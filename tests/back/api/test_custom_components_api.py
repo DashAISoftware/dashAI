@@ -134,3 +134,72 @@ def test_create_rejects_invalid_source(client):
         },
     )
     assert resp.status_code == 422
+
+
+def test_list_base_classes_offers_bases_not_concrete_components(client):
+    resp = client.get("/api/v1/custom-component/base-classes")
+    assert resp.status_code == 200
+    rows = {r["name"]: r for r in resp.json()}
+
+    assert "RandomForestClassifier" not in rows
+    assert rows["BaseModel"]["is_abstract"] is True
+    assert rows["BaseModel"]["type"] == "Model"
+    assert rows["BaseModel"]["origin"] == "core"
+
+
+def test_list_base_classes_covers_every_component_family(client):
+    resp = client.get("/api/v1/custom-component/base-classes")
+    names = {r["name"] for r in resp.json()}
+
+    assert {
+        "BaseModel",
+        "BaseGenerativeModel",
+        "BaseConverter",
+        "BaseMetric",
+        "BaseExplorer",
+    } <= names
+
+
+def test_list_base_classes_excludes_jobs_and_tasks(client):
+    resp = client.get("/api/v1/custom-component/base-classes")
+    rows = {r["name"] for r in resp.json()}
+
+    assert "DatasetJob" not in rows
+    assert not any(r["type"] in {"Job", "Task", "GenerativeTask"} for r in resp.json())
+
+
+def test_get_base_info_lists_overridable_methods_alongside_abstract_ones(client):
+    resp = client.get("/api/v1/custom-component/base-classes/BaseModel")
+    assert resp.status_code == 200
+    info = resp.json()
+
+    assert info["is_abstract"] is True
+    assert {"save", "load", "train"} <= {m["name"] for m in info["abstract_methods"]}
+
+    overridable = {m["name"] for m in info["overridable_methods"]}
+    assert overridable
+    assert overridable.isdisjoint({"save", "load", "train"})
+
+
+def test_get_parent_info_rejects_excluded_type(client):
+    resp = client.get("/api/v1/custom-component/base-classes/DatasetJob")
+    assert resp.status_code == 404
+
+
+def test_validate_accepts_subclass_of_concrete_component(client):
+    source = (
+        "from DashAI.back.models.scikit_learn.random_forest_classifier import "
+        "RandomForestClassifier\n\n\n"
+        "class TunedForest(RandomForestClassifier):\n"
+        '    DISPLAY_NAME = "Tuned Forest"\n'
+    )
+    resp = client.post(
+        "/api/v1/custom-component/validate",
+        json={
+            "source_code": source,
+            "class_name": "TunedForest",
+            "base_class": "RandomForestClassifier",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.json()["ok"] is True

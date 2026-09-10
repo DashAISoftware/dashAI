@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import traceback
 from dataclasses import dataclass, field
-from typing import List, Optional, Type
+from typing import TYPE_CHECKING, List, Optional, Type
 
-from DashAI.back.custom_components.introspection import resolve_base_class
+from DashAI.back.custom_components.introspection import resolve_parent_class
 from DashAI.back.custom_components.loader import load_user_class
+
+if TYPE_CHECKING:
+    from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 
 
 class ValidationError(Exception):
@@ -32,19 +35,31 @@ class ValidationResult:
 def validate_source(
     source: str,
     class_name: str,
-    base_class_name: str,
+    parent_class_name: str,
+    registry: "ComponentRegistry",
 ) -> ValidationResult:
     """Run syntax + inheritance + abstract method checks on the source.
 
     The class is imported in an isolated namespace; it is NOT registered into
     the ComponentRegistry. Returns a `ValidationResult` whose `cls` attribute
     holds the loaded class when `ok` is True.
+
+    Parameters
+    ----------
+    source : str
+        Python source defining the class.
+    class_name : str
+        Name of the class the source is expected to define.
+    parent_class_name : str
+        Name of the registered class or abstract base it must inherit from.
+    registry : ComponentRegistry
+        Registry used to resolve `parent_class_name`.
     """
     errors: List[str] = []
     warnings: List[str] = []
 
     try:
-        base_cls = resolve_base_class(base_class_name)
+        parent_cls = resolve_parent_class(parent_class_name, registry)
     except ValueError as e:
         return ValidationResult(ok=False, errors=[str(e)])
 
@@ -66,8 +81,8 @@ def validate_source(
             errors=[f"Error while loading source: {e}", tb],
         )
 
-    if not issubclass(cls, base_cls):
-        errors.append(f"Class '{class_name}' must inherit from '{base_class_name}'.")
+    if not issubclass(cls, parent_cls):
+        errors.append(f"Class '{class_name}' must inherit from '{parent_class_name}'.")
 
     remaining_abstract = getattr(cls, "__abstractmethods__", frozenset())
     if remaining_abstract:

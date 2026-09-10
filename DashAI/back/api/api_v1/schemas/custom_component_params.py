@@ -18,17 +18,23 @@ class ClassAttributeInfo(BaseModel):
     default: Any = None
 
 
+class OverridableMethodInfo(AbstractMethodInfo):
+    defined_in: str
+    stub: str
+
+
 class BaseClassSummary(BaseModel):
     name: str
     type: str
     import_path: str
-    enabled: bool
+    origin: str
+    is_abstract: bool
+    docstring: str = ""
 
 
 class BaseClassInfo(BaseClassSummary):
-    enabled: bool = True
-    docstring: str
     abstract_methods: List[AbstractMethodInfo]
+    overridable_methods: List[OverridableMethodInfo]
     class_attributes: List[ClassAttributeInfo]
     skeleton: str
 

@@ -24,9 +24,11 @@ from DashAI.back.api.api_v1.schemas.custom_component_params import (
     ValidationResponse,
 )
 from DashAI.back.custom_components.introspection import (
-    describe_base,
-    get_supported_base_classes,
-    resolve_base_class,
+    abstract_base_of,
+    classify_origin,
+    describe_parent,
+    get_extendable_components,
+    resolve_parent_class,
 )
 from DashAI.back.custom_components.originals import has_original
 from DashAI.back.custom_components.registry_bridge import (
@@ -72,13 +74,11 @@ def _delete_source_file(path_str: str | None) -> None:
 
 
 def _detect_base_class(cls: type) -> str | None:
-    """Return the name of the first supported base class `cls` extends, if any."""
-    from DashAI.back.custom_components.introspection import _SUPPORTED_BASES
-
-    for base_name, info in _SUPPORTED_BASES.items():
-        if info["class"] in cls.__mro__ and info["class"] is not cls:
-            return base_name
-    return None
+    """Return the name of the abstract DashAI base `cls` derives from."""
+    base = abstract_base_of(cls)
+    if base is None or base is cls:
+        return None
+    return base.__name__
 
 
 def _read_module_source(cls: type) -> str:
@@ -119,27 +119,24 @@ def _read_module_source(cls: type) -> str:
         ) from e
 
 
-def _classify_origin(cls: type) -> str:
-    """Best-effort classification of a component's origin by module path."""
-    module = cls.__module__ or ""
-    if module.startswith("dashai_custom_"):
-        return "custom"
-    if module.startswith("DashAI."):
-        return "core"
-    return "plugin"
-
-
 @router.get("/base-classes", response_model=List[BaseClassSummary])
-async def list_base_classes() -> List[Dict[str, Any]]:
-    """List base classes that can be extended via the editor."""
-    return get_supported_base_classes()
+@inject
+async def list_base_classes(
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
+) -> List[Dict[str, Any]]:
+    """List every class that can be extended via the editor."""
+    return get_extendable_components(component_registry)
 
 
 @router.get("/base-classes/{name}", response_model=BaseClassInfo)
-async def get_base_class(name: str) -> Dict[str, Any]:
-    """Introspect a base class: abstract methods, attributes, starter skeleton."""
+@inject
+async def get_base_class(
+    name: str,
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
+) -> Dict[str, Any]:
+    """Introspect a parent class: methods, attributes, starter skeleton."""
     try:
-        return describe_base(name)
+        return describe_parent(name, component_registry)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e)) from e
 
@@ -181,9 +178,9 @@ async def get_component_source(
         source_code = _read_module_source(cls)
         base_class = _detect_base_class(cls) or ""
         base_type = getattr(cls, "TYPE", "")
-        origin = _classify_origin(cls)
+        origin = classify_origin(cls)
 
-    editable = base_class != "" and _is_base_editable(base_class)
+    editable = base_class != "" and _is_base_editable(base_class, component_registry)
 
     return ComponentSourceResponse(
         class_name=class_name,
@@ -196,16 +193,45 @@ async def get_component_source(
     )
 
 
-def _is_base_editable(base_name: str) -> bool:
+def _registered_subclasses_of(
+    class_name: str,
+    candidates: List[str],
+    registry: "ComponentRegistry",
+) -> List[str]:
+    """Names among `candidates` whose registered class derives from `class_name`.
+
+    The stored `base_class` names the abstract base, not the immediate
+    superclass, so parentage between two custom components is only visible on
+    the loaded classes.
+    """
+    if class_name not in registry:
+        return []
+    parent_cls = registry[class_name]["class"]
+
+    children = []
+    for name in candidates:
+        if name not in registry:
+            continue
+        cls = registry[name]["class"]
+        if cls is not parent_cls and issubclass(cls, parent_cls):
+            children.append(name)
+    return children
+
+
+def _is_base_editable(base_name: str, registry: "ComponentRegistry") -> bool:
     try:
-        resolve_base_class(base_name)
+        resolve_parent_class(base_name, registry)
         return True
     except ValueError:
         return False
 
 
 @router.post("/validate", response_model=ValidationResponse)
-async def validate_component(body: ValidationRequest) -> Dict[str, Any]:
+@inject
+async def validate_component(
+    body: ValidationRequest,
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
+) -> Dict[str, Any]:
     """Dry-run check: compile source, load class, verify inheritance + abstracts.
 
     Does NOT persist or register anything.
@@ -213,7 +239,8 @@ async def validate_component(body: ValidationRequest) -> Dict[str, Any]:
     result = validate_source(
         source=body.source_code,
         class_name=body.class_name,
-        base_class_name=body.base_class,
+        parent_class_name=body.base_class,
+        registry=component_registry,
     )
     return result.to_dict()
 
@@ -264,7 +291,8 @@ async def create_custom_component(
     result = validate_source(
         source=body.source_code,
         class_name=body.class_name,
-        base_class_name=body.base_class,
+        parent_class_name=body.base_class,
+        registry=component_registry,
     )
     if not result.ok:
         raise HTTPException(
@@ -347,7 +375,10 @@ async def update_custom_component(
         new_base = body.base_class if body.base_class is not None else row.base_class
 
         result = validate_source(
-            source=new_source, class_name=new_class, base_class_name=new_base
+            source=new_source,
+            class_name=new_class,
+            parent_class_name=new_base,
+            registry=component_registry,
         )
         if not result.ok:
             raise HTTPException(
@@ -427,6 +458,28 @@ async def delete_custom_component(
         row = db.get(CustomComponent, component_id)
         if row is None:
             raise HTTPException(status_code=404, detail="Custom component not found")
+
+        siblings = (
+            db.execute(
+                select(CustomComponent.class_name).where(
+                    CustomComponent.id != row.id,
+                )
+            )
+            .scalars()
+            .all()
+        )
+        children = _registered_subclasses_of(
+            row.class_name, siblings, component_registry
+        )
+        if children:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"'{row.class_name}' is extended by {', '.join(children)}. "
+                    "Delete those components first."
+                ),
+            )
+
         # Restore the original only if this row was an override.
         unregister_custom(
             row.class_name,
