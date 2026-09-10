@@ -82,6 +82,89 @@ export default function CustomComponentsLeftBar() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [items, filter, query]);
 
+  const rows = useMemo(
+    () =>
+      filtered.map((c) => {
+        const selected =
+          draft.id != null
+            ? draft.id === c.customRow?.id
+            : draft.class_name === c.name;
+        const isOverride = c.origin === "custom-override";
+        const isCustomOnly = c.origin === "custom";
+        const chip = originChipProps(c.origin, t);
+        return (
+          <ListItem
+            key={c.name}
+            disablePadding
+            secondaryAction={
+              isOverride ? (
+                <Tooltip title={t("actions.revert")}>
+                  <IconButton
+                    edge="end"
+                    size="small"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setReverting(c.customRow);
+                    }}
+                  >
+                    <UndoIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              ) : isCustomOnly ? (
+                <Tooltip title={t("actions.delete")}>
+                  <IconButton
+                    edge="end"
+                    size="small"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeleting(c.customRow);
+                    }}
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              ) : null
+            }
+          >
+            <ListItemButton
+              selected={selected}
+              onClick={() => selectComponent(c)}
+              sx={{ pr: isOverride || isCustomOnly ? 6 : 2 }}
+            >
+              <ListItemText
+                primaryTypographyProps={{
+                  sx: { fontFamily: "monospace", fontSize: 13 },
+                  noWrap: true,
+                }}
+                secondaryTypographyProps={{ noWrap: true }}
+                primary={c.name}
+                secondary={
+                  <Box
+                    component="span"
+                    display="flex"
+                    gap={0.5}
+                    alignItems="center"
+                  >
+                    <Chip
+                      size="small"
+                      variant={chip.color === "default" ? "outlined" : "filled"}
+                      color={chip.color}
+                      label={chip.label}
+                      sx={{ height: 16, fontSize: 10 }}
+                    />
+                    <Typography variant="caption" color="text.secondary" noWrap>
+                      {c.base_type}
+                    </Typography>
+                  </Box>
+                }
+              />
+            </ListItemButton>
+          </ListItem>
+        );
+      }),
+    [filtered, draft.id, draft.class_name, selectComponent, t],
+  );
+
   return (
     <SideBar>
       <Box display="flex" flexDirection="column" height="100%">
@@ -155,90 +238,7 @@ export default function CustomComponentsLeftBar() {
             </Box>
           ) : (
             <List dense disablePadding>
-              {filtered.map((c) => {
-                const selected =
-                  draft.id != null
-                    ? draft.id === c.customRow?.id
-                    : draft.class_name === c.name;
-                const isOverride = c.origin === "custom-override";
-                const isCustomOnly = c.origin === "custom";
-                const chip = originChipProps(c.origin, t);
-                return (
-                  <ListItem
-                    key={c.name}
-                    disablePadding
-                    secondaryAction={
-                      isOverride ? (
-                        <Tooltip title={t("actions.revert")}>
-                          <IconButton
-                            edge="end"
-                            size="small"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setReverting(c.customRow);
-                            }}
-                          >
-                            <UndoIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      ) : isCustomOnly ? (
-                        <Tooltip title={t("actions.delete")}>
-                          <IconButton
-                            edge="end"
-                            size="small"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setDeleting(c.customRow);
-                            }}
-                          >
-                            <DeleteOutlineIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      ) : null
-                    }
-                  >
-                    <ListItemButton
-                      selected={selected}
-                      onClick={() => selectComponent(c)}
-                      sx={{ pr: isOverride || isCustomOnly ? 6 : 2 }}
-                    >
-                      <ListItemText
-                        primaryTypographyProps={{
-                          sx: { fontFamily: "monospace", fontSize: 13 },
-                          noWrap: true,
-                        }}
-                        secondaryTypographyProps={{ noWrap: true }}
-                        primary={c.name}
-                        secondary={
-                          <Box
-                            component="span"
-                            display="flex"
-                            gap={0.5}
-                            alignItems="center"
-                          >
-                            <Chip
-                              size="small"
-                              variant={
-                                chip.color === "default" ? "outlined" : "filled"
-                              }
-                              color={chip.color}
-                              label={chip.label}
-                              sx={{ height: 16, fontSize: 10 }}
-                            />
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                              noWrap
-                            >
-                              {c.base_type}
-                            </Typography>
-                          </Box>
-                        }
-                      />
-                    </ListItemButton>
-                  </ListItem>
-                );
-              })}
+              {rows}
             </List>
           )}
         </Box>

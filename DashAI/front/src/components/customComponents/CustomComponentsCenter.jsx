@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   Box,
   Button,
@@ -51,6 +51,10 @@ export default function CustomComponentsCenter() {
   } = useCustomComponents();
 
   const [revertOpen, setRevertOpen] = useState(false);
+  const handleSourceChange = useCallback(
+    (source_code) => setDraftField({ source_code }),
+    [setDraftField],
+  );
   const showValidation = Boolean(validation);
 
   const title = draft.class_name
@@ -143,10 +147,7 @@ export default function CustomComponentsCenter() {
       </Stack>
 
       <Box flexGrow={1} minHeight={0} p={1}>
-        <CodeEditor
-          value={draft.source_code}
-          onChange={(v) => setDraftField({ source_code: v })}
-        />
+        <CodeEditor value={draft.source_code} onChange={handleSourceChange} />
       </Box>
 
       <Divider
