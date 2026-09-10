@@ -40,6 +40,7 @@ const EMPTY_DRAFT = {
   base_class: "",
   description: "",
   source_code: "",
+  generatedSkeleton: "",
   isNew: true,
   isOverride: false,
   origin: "custom",
@@ -111,10 +112,15 @@ export function CustomComponentsProvider({ children }) {
         if (cancelled) return;
         setBaseInfo(info);
         setDraft((prev) => {
-          if (prev.isNew && !prev.dirty && !prev.source_code) {
-            return { ...prev, source_code: info.skeleton };
-          }
-          return prev;
+          if (!prev.isNew) return prev;
+          const untouched =
+            !prev.source_code || prev.source_code === prev.generatedSkeleton;
+          if (!untouched) return prev;
+          return {
+            ...prev,
+            source_code: info.skeleton,
+            generatedSkeleton: info.skeleton,
+          };
         });
       })
       .catch(() => !cancelled && setBaseInfo(null))
@@ -173,6 +179,7 @@ ${stub}
             base_class: customRow.base_class,
             description: customRow.description || "",
             source_code: customRow.source_code,
+            generatedSkeleton: "",
             isNew: false,
             isOverride: customRow.is_override,
             origin: customRow.is_override ? "custom-override" : "custom",
@@ -186,6 +193,7 @@ ${stub}
             base_class: info.base_class,
             description: "",
             source_code: info.source_code,
+            generatedSkeleton: "",
             isNew: true,
             isOverride: true,
             origin: info.origin,
