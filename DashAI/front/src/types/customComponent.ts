@@ -1,3 +1,5 @@
+export type ComponentOrigin = "core" | "plugin" | "custom" | "custom-override";
+
 export interface AbstractMethodInfo {
   name: string;
   signature: string;
@@ -10,16 +12,23 @@ export interface ClassAttributeInfo {
   default: unknown;
 }
 
+export interface OverridableMethodInfo extends AbstractMethodInfo {
+  defined_in: string;
+  stub: string;
+}
+
 export interface BaseClassSummary {
   name: string;
   type: string;
   import_path: string;
-  enabled: boolean;
+  origin: ComponentOrigin;
+  is_abstract: boolean;
+  docstring: string;
 }
 
 export interface BaseClassInfo extends BaseClassSummary {
-  docstring: string;
   abstract_methods: AbstractMethodInfo[];
+  overridable_methods: OverridableMethodInfo[];
   class_attributes: ClassAttributeInfo[];
   skeleton: string;
 }
@@ -47,8 +56,6 @@ export interface CustomComponent {
   created: string;
   last_modified: string;
 }
-
-export type ComponentOrigin = "core" | "plugin" | "custom" | "custom-override";
 
 export interface ComponentSource {
   class_name: string;

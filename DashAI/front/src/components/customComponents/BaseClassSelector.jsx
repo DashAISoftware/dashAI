@@ -1,47 +1,71 @@
 import React from "react";
-import {
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Tooltip,
-  Box,
-} from "@mui/material";
+import { Autocomplete, Box, Chip, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
 function BaseClassSelector({ value, onChange, options, disabled = false }) {
   const { t } = useTranslation("customComponents");
+
+  const selected = React.useMemo(
+    () => options.find((opt) => opt.name === value) ?? null,
+    [options, value],
+  );
+
+  const sorted = React.useMemo(
+    () =>
+      [...options].sort(
+        (a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name),
+      ),
+    [options],
+  );
+
   return (
-    <FormControl fullWidth size="small" disabled={disabled}>
-      <InputLabel>{t("fields.baseClass")}</InputLabel>
-      <Select
-        value={value || ""}
-        label={t("fields.baseClass")}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        {options.map((opt) => {
-          const item = (
-            <MenuItem key={opt.name} value={opt.name} disabled={!opt.enabled}>
-              <Box display="flex" flexDirection="column">
-                <span>{opt.name}</span>
-                <span style={{ fontSize: "0.75em", opacity: 0.65 }}>
-                  {opt.type}
-                  {!opt.enabled ? ` — ${t("comingSoon")}` : ""}
-                </span>
+    <Autocomplete
+      fullWidth
+      size="small"
+      disabled={disabled}
+      options={sorted}
+      value={selected}
+      groupBy={(opt) => opt.type}
+      getOptionLabel={(opt) => opt.name}
+      isOptionEqualToValue={(opt, val) => opt.name === val.name}
+      onChange={(_event, opt) => onChange(opt ? opt.name : "")}
+      renderInput={(params) => (
+        <TextField {...params} label={t("fields.baseClass")} />
+      )}
+      renderOption={(props, opt) => {
+        const { key, ...liProps } = props;
+        return (
+          <Box component="li" key={key} {...liProps}>
+            <Box
+              display="flex"
+              alignItems="center"
+              justifyContent="space-between"
+              width="100%"
+              gap={1}
+            >
+              <Box minWidth={0}>
+                <Typography variant="body2" noWrap>
+                  {opt.name}
+                </Typography>
+                {opt.docstring ? (
+                  <Typography variant="caption" color="text.secondary" noWrap>
+                    {opt.docstring}
+                  </Typography>
+                ) : null}
               </Box>
-            </MenuItem>
-          );
-          if (!opt.enabled) {
-            return (
-              <Tooltip key={opt.name} title={t("comingSoon")} placement="right">
-                <span>{item}</span>
-              </Tooltip>
-            );
-          }
-          return item;
-        })}
-      </Select>
-    </FormControl>
+              {opt.origin !== "core" ? (
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  color="info"
+                  label={t(`origin.${opt.origin}`)}
+                />
+              ) : null}
+            </Box>
+          </Box>
+        );
+      }}
+    />
   );
 }
 

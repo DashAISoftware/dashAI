@@ -3,7 +3,6 @@
   "pageSubtitle": "Crea o modifica componentes de DashAI directamente desde el navegador y regístralos al instante.",
   "tabDescription": "Escribe una clase de Python que herede de una clase base de DashAI. Estará disponible en toda la aplicación de inmediato.",
   "emptyState": "Aún no hay componentes personalizados. Haz clic en \"Nuevo\" para escribir el primero.",
-  "comingSoon": "Próximamente",
   "actions": {
     "new": "Nuevo",
     "edit": "Editar",
@@ -42,6 +41,9 @@
   "skeletonPanel": {
     "abstractTitle": "Métodos abstractos",
     "abstractHelp": "Debes implementar todos los métodos listados abajo.",
+    "overridableTitle": "Metodos sobrescribibles",
+    "overridableHelp": "La clase padre ya los implementa. Inserta uno para cambiar su comportamiento.",
+    "insert": "Insertar sobrescritura",
     "attrsTitle": "Atributos sobreescribibles",
     "noDocstring": "No hay documentación disponible.",
     "empty": "Elige una clase base para ver los métodos que debes implementar.",

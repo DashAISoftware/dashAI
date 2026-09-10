@@ -3,7 +3,6 @@
   "pageSubtitle": "Author or override DashAI components directly in the browser and register them instantly.",
   "tabDescription": "Write a Python class that inherits from a DashAI base class. It will be available immediately across the app.",
   "emptyState": "No custom components yet. Click \"New\" to write your first one.",
-  "comingSoon": "Coming soon",
   "actions": {
     "new": "New",
     "edit": "Edit",
@@ -42,6 +41,9 @@
   "skeletonPanel": {
     "abstractTitle": "Abstract methods",
     "abstractHelp": "You must implement every method listed below.",
+    "overridableTitle": "Overridable methods",
+    "overridableHelp": "The parent already implements these. Insert one to change its behaviour.",
+    "insert": "Insert override",
     "attrsTitle": "Overridable attributes",
     "noDocstring": "No documentation available.",
     "empty": "Pick a base class to see the methods you need to implement.",

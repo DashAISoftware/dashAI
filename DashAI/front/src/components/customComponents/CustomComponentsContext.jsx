@@ -129,8 +129,25 @@ export function CustomComponentsProvider({ children }) {
     setValidation(null);
   }, []);
 
+  const insertMethodStub = useCallback((stub) => {
+    setDraft((prev) => {
+      const body = prev.source_code.replace(/\s*$/, "");
+      return {
+        ...prev,
+        source_code: `${body}
+
+${stub}
+`,
+        dirty: true,
+      };
+    });
+    setValidation(null);
+  }, []);
+
   const startNewDraft = useCallback(() => {
-    const defaultBase = baseClasses.find((r) => r.enabled)?.name || "";
+    const defaultBase = baseClasses.some((r) => r.name === "BaseModel")
+      ? "BaseModel"
+      : "";
     setDraft({
       ...EMPTY_DRAFT,
       base_class: defaultBase,
@@ -344,6 +361,7 @@ export function CustomComponentsProvider({ children }) {
       classNameValid,
       canSubmit,
       setDraftField,
+      insertMethodStub,
       startNewDraft,
       selectComponent,
       runValidate,
@@ -369,6 +387,7 @@ export function CustomComponentsProvider({ children }) {
       classNameValid,
       canSubmit,
       setDraftField,
+      insertMethodStub,
       startNewDraft,
       selectComponent,
       runValidate,

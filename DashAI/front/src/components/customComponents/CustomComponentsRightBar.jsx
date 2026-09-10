@@ -23,6 +23,7 @@ export default function CustomComponentsRightBar() {
     loadingBaseInfo,
     draft,
     setDraftField,
+    insertMethodStub,
     classNameValid,
   } = useCustomComponents();
   const [tab, setTab] = React.useState(0);
@@ -92,7 +93,10 @@ export default function CustomComponentsRightBar() {
               <CircularProgress size={20} />
             </Box>
           ) : tab === 0 ? (
-            <MethodSkeletonPanel baseInfo={baseInfo} />
+            <MethodSkeletonPanel
+              baseInfo={baseInfo}
+              onInsert={insertMethodStub}
+            />
           ) : (
             <Box p={2}>
               {baseInfo?.docstring ? (
