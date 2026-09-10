@@ -6,6 +6,7 @@ access.
 """
 
 from __future__ import annotations
+import __future__
 
 import contextlib
 import sys
@@ -15,6 +16,8 @@ from typing import Type
 from pydantic import BaseModel
 
 MODULE_PREFIX = "dashai_custom_"
+
+_LAZY_ANNOTATIONS = __future__.annotations.compiler_flag
 
 
 def _module_name_for(class_name: str) -> str:
@@ -66,7 +69,13 @@ def load_user_class(
     previous = sys.modules.get(module_name)
     sys.modules[module_name] = module
     try:
-        compiled = compile(source, f"<custom:{class_name}>", "exec")
+        compiled = compile(
+            source,
+            f"<custom:{class_name}>",
+            "exec",
+            flags=_LAZY_ANNOTATIONS,
+            dont_inherit=True,
+        )
         exec(compiled, module.__dict__)
     except BaseException:
         # Roll back the sys.modules entry on failure so nothing stale lingers.

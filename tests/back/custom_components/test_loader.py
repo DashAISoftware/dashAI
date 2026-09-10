@@ -87,3 +87,20 @@ def test_load_user_class_rebuilds_pydantic_schema():
         assert "count" in schema["properties"]
     finally:
         unload_user_module("SchemaProbeModel")
+
+
+def test_annotations_stay_lazy_so_skeletons_need_no_typing_imports():
+    """Generated skeletons carry annotations copied from the parent signature.
+
+    Those names are not imported into the user's source, so annotations must
+    not be evaluated at definition time.
+    """
+    source = (
+        "class Annotated:\n"
+        "    def run(self, x) -> SomeUnimportedType:\n"
+        "        return x\n"
+    )
+
+    cls = load_user_class(source, "Annotated")
+
+    assert cls.run.__annotations__ == {"return": "SomeUnimportedType"}
