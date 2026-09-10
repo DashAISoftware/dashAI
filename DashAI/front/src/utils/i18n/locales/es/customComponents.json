@@ -39,15 +39,14 @@
     "editTitle": "Editar componente personalizado"
   },
   "skeletonPanel": {
-    "abstractTitle": "Métodos abstractos",
-    "abstractHelp": "Debes implementar todos los métodos listados abajo.",
-    "overridableTitle": "Metodos sobrescribibles",
-    "overridableHelp": "La clase padre ya los implementa. Inserta uno para cambiar su comportamiento.",
+    "abstractHelp": "Implementa cada metodo de abajo para que el componente funcione.",
+    "overridableHelp": "La clase base ya los implementa. Inserta uno para cambiar su comportamiento.",
     "insert": "Insertar sobrescritura",
     "attrsTitle": "Atributos sobreescribibles",
     "noDocstring": "No hay documentación disponible.",
-    "empty": "Elige una clase base para ver los métodos que debes implementar.",
-    "noBase": "Ninguna clase base seleccionada"
+    "empty": "Elige una clase base para ver que necesita tu componente.",
+    "noRequired": "Esta clase base no exige metodos. Escribe tu componente y guarda.",
+    "noOverridable": "Esta clase base no tiene nada que sobrescribir."
   },
   "validation": {
     "okTitle": "Validación exitosa",
@@ -76,10 +75,11 @@
   },
   "rightBar": {
     "title": "Configuración del componente",
-    "tabMethods": "Métodos",
-    "tabDocs": "Clase base",
     "noDocs": "No hay documentación disponible para esta clase base.",
-    "importPath": "Ruta de importación"
+    "importPath": "Ruta de importación",
+    "tabRequired": "Obligatorios",
+    "tabOverrides": "Sobrescrituras",
+    "tabBase": "Clase base"
   },
   "center": {
     "unsaved": "Cambios sin guardar"

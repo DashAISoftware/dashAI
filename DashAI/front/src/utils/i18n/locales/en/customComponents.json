@@ -39,15 +39,14 @@
     "editTitle": "Edit custom component"
   },
   "skeletonPanel": {
-    "abstractTitle": "Abstract methods",
-    "abstractHelp": "You must implement every method listed below.",
-    "overridableTitle": "Overridable methods",
-    "overridableHelp": "The parent already implements these. Insert one to change its behaviour.",
+    "abstractHelp": "Implement every method below for the component to run.",
+    "overridableHelp": "The base class already implements these. Insert one to change how it behaves.",
     "insert": "Insert override",
     "attrsTitle": "Overridable attributes",
     "noDocstring": "No documentation available.",
-    "empty": "Pick a base class to see the methods you need to implement.",
-    "noBase": "No base class selected"
+    "empty": "Pick a base class to see what your component needs.",
+    "noRequired": "This base class has no required methods. Write your component and save.",
+    "noOverridable": "This base class has nothing to override."
   },
   "validation": {
     "okTitle": "Validation passed",
@@ -76,10 +75,11 @@
   },
   "rightBar": {
     "title": "Component settings",
-    "tabMethods": "Methods",
-    "tabDocs": "Base class",
     "noDocs": "No documentation available for this base class.",
-    "importPath": "Import path"
+    "importPath": "Import path",
+    "tabRequired": "Required",
+    "tabOverrides": "Overrides",
+    "tabBase": "Base class"
   },
   "center": {
     "unsaved": "Unsaved changes"
