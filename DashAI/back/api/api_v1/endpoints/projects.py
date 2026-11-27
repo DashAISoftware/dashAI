@@ -22,6 +22,10 @@ from DashAI.back.api.api_v1.schemas.project_params import (
     ProjectCreateParams,
     ProjectResponse,
 )
+from DashAI.back.api.api_v1.schemas.request_params import (
+    DiscoverProjectResponse,
+    PersonSummary,
+)
 from DashAI.back.auth.catalog import PROJECT_PERMISSIONS
 from DashAI.back.auth.dependencies import (
     ProjectAccess,
@@ -32,6 +36,7 @@ from DashAI.back.auth.dependencies import (
 )
 from DashAI.back.dependencies.database.models import (
     Project,
+    ProjectRequest,
     Role,
     User,
     UserRoleProject,
@@ -224,6 +229,64 @@ def list_my_projects(
                 member_count=counts.get(m.project_id, 0),
             )
             for m in memberships
+        ]
+
+
+# Declared before /{project_id}, which would otherwise take "discover" as an id
+@router.get("/discover", response_model=List[DiscoverProjectResponse])
+def discover_projects(
+    user: User = Depends(get_current_user),
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+):
+    """List the active projects the current user is not in, to ask to join.
+
+    The one place where projects outside the user's reach are shown: only
+    their name, description, size and owners, never what is inside them.
+    """
+    with session_factory() as db:
+        mine = select(UserRoleProject.project_id).where(
+            UserRoleProject.user_id == user.id
+        )
+        projects = (
+            db.execute(
+                select(Project)
+                .options(
+                    selectinload(Project.members).selectinload(UserRoleProject.user),
+                    selectinload(Project.members).selectinload(UserRoleProject.role),
+                )
+                .where(Project.is_archived.is_(False), Project.id.not_in(mine))
+                .order_by(Project.name)
+            )
+            .scalars()
+            .all()
+        )
+        pending = dict(
+            db.execute(
+                select(ProjectRequest.project_id, ProjectRequest.id).where(
+                    ProjectRequest.requester_id == user.id,
+                    ProjectRequest.status == "pending",
+                )
+            ).all()
+        )
+
+        return [
+            DiscoverProjectResponse(
+                id=project.id,
+                name=project.name,
+                description=project.description,
+                member_count=len(project.members),
+                owners=[
+                    PersonSummary(
+                        id=m.user.id,
+                        username=m.user.username,
+                        social_name=m.user.social_name,
+                    )
+                    for m in sorted(project.members, key=lambda m: m.user.username)
+                    if m.role.uid == OWNER_ROLE_UID
+                ],
+                pending_request_id=pending.get(project.id),
+            )
+            for project in projects
         ]
 
 

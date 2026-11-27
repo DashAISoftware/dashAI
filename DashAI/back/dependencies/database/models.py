@@ -267,6 +267,63 @@ class Project(Base):
     )
 
 
+class ProjectRequest(Base):
+    """
+    A user asks for a role in a project: to join it, or to change the role
+    they already have there. The project's managers or an instance reviewer
+    approve it (the membership is created or changed) or reject it.
+    """
+
+    __tablename__ = "project_request"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected', 'cancelled')",
+            name="project_request_status",
+        ),
+        # One open request per person and project
+        Index(
+            "uq_project_request_pending",
+            "project_id",
+            "requester_id",
+            unique=True,
+            sqlite_where=text("status = 'pending'"),
+            postgresql_where=text("status = 'pending'"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(
+        ForeignKey("project.id", ondelete="CASCADE"), nullable=False
+    )
+    requester_id: Mapped[int] = mapped_column(
+        ForeignKey("user.id", ondelete="CASCADE"), nullable=False
+    )
+    # The project role asked for
+    role_id: Mapped[int] = mapped_column(
+        ForeignKey("role.id", ondelete="RESTRICT"), nullable=False
+    )
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="pending", server_default="pending"
+    )
+
+    # Who decided, when and why; empty while pending
+    reviewer_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("user.id", ondelete="SET NULL"), nullable=True
+    )
+    review_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+    created: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+    project: Mapped["Project"] = relationship("Project")
+    requester: Mapped["User"] = relationship("User", foreign_keys=[requester_id])
+    reviewer: Mapped[Optional["User"]] = relationship(
+        "User", foreign_keys=[reviewer_id]
+    )
+    role: Mapped["Role"] = relationship("Role")
+
+
 class Dataset(Base):
     """
     A dataset belongs to one project, and its name is unique inside it.
