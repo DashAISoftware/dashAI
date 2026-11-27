@@ -16,12 +16,11 @@ import * as authService from "./authService";
 const SessionContext = createContext(null);
 
 /**
- * Keeps the logged-in user and the list of accounts, and exposes the session
- * actions to the whole app through `useSession()`.
+ * Keeps the logged-in user and exposes the session actions to the whole app
+ * through `useSession()`.
  */
 export function SessionProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [users, setUsers] = useState([]);
   // True until the backend has said who is logged in; guards wait for it
   const [loading, setLoading] = useState(true);
   // True when a session that was open stopped being valid
@@ -46,15 +45,14 @@ export function SessionProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    Promise.all([
+    authService
+      .getCurrentUser()
       // An unreachable backend is treated as no session
-      authService.getCurrentUser().catch(() => null),
-      authService.getUsers(),
-    ]).then(([currentUser, allUsers]) => {
-      setUser(currentUser);
-      setUsers(allUsers);
-      setLoading(false);
-    });
+      .catch(() => null)
+      .then((currentUser) => {
+        setUser(currentUser);
+        setLoading(false);
+      });
   }, []);
 
   const login = useCallback(async (identifier, password) => {
@@ -81,17 +79,10 @@ export function SessionProvider({ children }) {
     return newUser;
   }, []);
 
-  // Own profile goes to the backend; other accounts are still mock data
-  const updateUser = useCallback(
-    async (userId, changes) => {
-      if (userId === user?.id) {
-        setUser(await authService.updateProfile(changes));
-        return;
-      }
-      setUsers(await authService.updateUser(userId, changes));
-    },
-    [user],
-  );
+  // Other accounts are managed from the admin views (api/users)
+  const updateProfile = useCallback(async (changes) => {
+    setUser(await authService.updateProfile(changes));
+  }, []);
 
   const changePassword = useCallback(
     (currentPassword, newPassword) =>
@@ -109,26 +100,24 @@ export function SessionProvider({ children }) {
   const value = useMemo(
     () => ({
       user,
-      users,
       loading,
       expired,
       isAuthenticated: Boolean(user),
       login,
       logout,
       register,
-      updateUser,
+      updateProfile,
       changePassword,
       can,
     }),
     [
       user,
-      users,
       loading,
       expired,
       login,
       logout,
       register,
-      updateUser,
+      updateProfile,
       changePassword,
       can,
     ],

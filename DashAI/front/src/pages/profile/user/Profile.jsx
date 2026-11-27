@@ -88,13 +88,12 @@ function EditProfilePanel({ user, onChange, onClose }) {
 }
 
 export default function Profile() {
-  const { user, updateUser } = useSession();
+  const { user, updateProfile } = useSession();
   const [editing, setEditing] = useState(false);
 
   // Saved in the backend and in the session, so the app bar and other views
   // see the change; the returned promise lets the field show save errors
-  const handleChange = (field, value) =>
-    updateUser(user.id, { [field]: value });
+  const handleChange = (field, value) => updateProfile({ [field]: value });
 
   return (
     <ProfileLayout

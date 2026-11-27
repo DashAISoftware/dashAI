@@ -1,14 +1,11 @@
 import * as authApi from "../../../api/auth";
-import { MOCK_USERS } from "./mockInstance";
 
 /**
  * Session service. The logged-in user, login, registration, profile edits and
  * password changes go to the backend (/api/v1/auth), which keeps the session
  * in an httpOnly cookie. Backend users are translated to the shape the views
- * already use (camelCase, nickname, globalRole as a name).
- *
- * The list of every account shown in the admin views is still mock data in
- * localStorage, because the backend has no user administration endpoints yet.
+ * already use (camelCase, nickname, globalRole as a name). Other accounts
+ * are managed from the admin views through /api/v1/user.
  */
 
 /**
@@ -133,63 +130,4 @@ export async function updateProfile(changes) {
 
 export async function changePassword(currentPassword, newPassword) {
   await callApi(() => authApi.changePassword(currentPassword, newPassword));
-}
-
-/* ==========================================================================
- * Mock accounts for the admin views. Replace with the user administration
- * endpoints once they exist.
- * ========================================================================== */
-
-const USERS_KEY = "dashai-demo-users";
-
-function readStorage(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeStorage(key, value) {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage unavailable (private mode, quota): changes last until reload
-  }
-}
-
-// The password never leaves this module
-function toPublicUser(user) {
-  const publicUser = { ...user };
-  delete publicUser.password;
-  return publicUser;
-}
-
-function loadUsers() {
-  return readStorage(USERS_KEY, MOCK_USERS);
-}
-
-export async function getUsers() {
-  return loadUsers().map(toPublicUser);
-}
-
-export async function updateUser(userId, changes) {
-  const safeChanges = { ...changes };
-  delete safeChanges.password;
-
-  const users = loadUsers().map((user) =>
-    user.id === userId ? { ...user, ...safeChanges } : user,
-  );
-  writeStorage(USERS_KEY, users);
-  return users.map(toPublicUser);
-}
-
-/**
- * Drops every change made to the mock accounts and goes back to MOCK_USERS.
- * Used by the debug tools of the login view.
- */
-export async function resetDemoData() {
-  writeStorage(USERS_KEY, null);
 }

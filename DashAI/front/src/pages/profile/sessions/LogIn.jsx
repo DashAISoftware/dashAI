@@ -4,24 +4,11 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Link from "@mui/material/Link";
 import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 
 import AuthCard from "../mem-utils/AuthCard";
 import PasswordField from "../mem-utils/PasswordField";
 import { useSession } from "../mem-utils/SessionContext";
-import { resetDemoData } from "../mem-utils/authService";
-
-/* ==========================================================================
- * DEBUG — demo data (development only)
- *
- * When SHOW_DEMO_ACCOUNTS is true, the login view shows a button that resets
- * the mock accounts listed in the admin views (stored in this browser). Real
- * accounts live in the backend and are not affected.
- *
- * TODO: remove this block and its JSX section before closing the feature.
- * ========================================================================== */
-const SHOW_DEMO_ACCOUNTS = true;
 
 export default function LogIn() {
   const navigate = useNavigate();
@@ -47,12 +34,6 @@ export default function LogIn() {
     } catch (loginError) {
       setError(loginError.message);
     }
-  };
-
-  const handleResetDemoData = async () => {
-    await resetDemoData();
-    // Reload so the session context reads the default accounts again
-    window.location.reload();
   };
 
   return (
@@ -117,35 +98,6 @@ export default function LogIn() {
           Iniciar sesión
         </Button>
       </Box>
-
-      {/* DEBUG — demo accounts, see SHOW_DEMO_ACCOUNTS at the top */}
-      {SHOW_DEMO_ACCOUNTS && (
-        <Box
-          sx={{
-            mt: 3,
-            p: 2,
-            border: "1px dashed",
-            borderColor: "warning.main",
-            borderRadius: 1,
-          }}
-        >
-          <Typography
-            variant="caption"
-            sx={{ display: "block", mb: 1, color: "warning.main" }}
-          >
-            Modo desarrollo: cuentas simuladas del panel de administración
-          </Typography>
-
-          <Button
-            size="small"
-            color="warning"
-            onClick={handleResetDemoData}
-            sx={{ textTransform: "none" }}
-          >
-            Restablecer datos de prueba
-          </Button>
-        </Box>
-      )}
     </AuthCard>
   );
 }

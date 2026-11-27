@@ -8,7 +8,7 @@ import { EmailRequestForm, NicknameForm } from "../utils/AccountForms";
 
 export default function ManageProfile() {
   const navigate = useNavigate();
-  const { user, updateUser } = useSession();
+  const { user, updateProfile } = useSession();
   const [pendingEmail, setPendingEmail] = useState(null);
   // Key of the form shown in the right panel, or null when closed
   const [activeForm, setActiveForm] = useState(null);
@@ -23,7 +23,7 @@ export default function ManageProfile() {
     nickname: (
       <NicknameForm
         nickname={user.nickname}
-        onSave={(nickname) => updateUser(user.id, { nickname })}
+        onSave={(nickname) => updateProfile({ nickname })}
         onClose={closeForm}
       />
     ),

@@ -1,34 +1,74 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 
+import * as usersApi from "../../../api/users";
 import ProfileLayout from "../mem-utils/ProfileLayout";
 import DetailPanel, {
   DetailField,
   DetailSection,
 } from "../mem-utils/DetailPanel";
 import StatusChip from "../mem-utils/StatusChip";
-import { GLOBAL_ROLES, MOCK_PROJECTS } from "../mem-utils/mockInstance";
 import { useSession } from "../mem-utils/SessionContext";
 import ManageUsersContent from "../utils/ManageUsersContent";
 
-function UserDetails({ user, onChange, onClose }) {
+const MESSAGES = {
+  "The administration account keeps its role and access":
+    "La cuenta de administración conserva siempre su rol y su acceso.",
+  "You cannot change your own role or access":
+    "No puedes cambiar tu propio rol ni tu acceso.",
+  "That role grants permissions you do not have":
+    "No puedes gestionar cuentas con más permisos que los tuyos.",
+  "You do not have permission to perform this action":
+    "No tienes permiso para realizar esta acción.",
+};
+
+function toMessage(error) {
+  const detail = error?.response?.data?.detail;
+  if (typeof detail === "string" && MESSAGES[detail]) return MESSAGES[detail];
+  return "No se pudo completar la acción. Inténtalo nuevamente.";
+}
+
+/**
+ * Translate an account from the API into the shape the table uses.
+ */
+function toRow(apiUser) {
+  return {
+    id: apiUser.id,
+    nickname: apiUser.username,
+    socialName: apiUser.social_name,
+    email: apiUser.email,
+    globalRole: apiUser.global_role.name,
+    globalRoleUid: apiUser.global_role.uid,
+    active: apiUser.is_active,
+    isSystem: apiUser.is_system,
+    projects: apiUser.projects,
+  };
+}
+
+/**
+ * Why the role and access of ``user`` cannot be changed, or null. The backend
+ * checks the same rules; this only avoids useless errors.
+ */
+function lockedReason(user, sessionUser) {
+  if (user.isSystem) {
+    return "La cuenta de administración conserva siempre su rol y su acceso.";
+  }
+  if (user.id === sessionUser.id) {
+    return "No puedes cambiar tu propio rol ni tu acceso.";
+  }
+  return null;
+}
+
+function UserDetails({ user, roles, onChange, onClose }) {
   const theme = useTheme();
   const { user: sessionUser } = useSession();
 
-  // An admin cannot demote or deactivate their own account
-  const isSelf = user?.id === sessionUser.id;
-
-  const memberships = user
-    ? MOCK_PROJECTS.flatMap((project) =>
-        project.members
-          .filter((member) => member.userId === user.id)
-          .map((member) => ({ project, role: member.role })),
-      )
-    : [];
+  const locked = user ? lockedReason(user, sessionUser) : null;
 
   return (
     <DetailPanel
@@ -51,25 +91,25 @@ function UserDetails({ user, onChange, onClose }) {
               select
               size="small"
               fullWidth
-              value={user.globalRole}
-              onChange={(event) => onChange({ globalRole: event.target.value })}
-              disabled={isSelf}
+              value={user.globalRoleUid}
+              onChange={(event) =>
+                onChange({ global_role_uid: event.target.value })
+              }
+              disabled={Boolean(locked)}
               helperText={
-                isSelf
-                  ? "No puedes cambiar tu propio rol."
-                  : "Define el acceso del usuario a toda la instancia."
+                locked ?? "Define el acceso del usuario a toda la instancia."
               }
             >
-              {GLOBAL_ROLES.map((role) => (
-                <MenuItem key={role} value={role}>
-                  {role}
+              {roles.map((role) => (
+                <MenuItem key={role.uid} value={role.uid}>
+                  {role.name}
                 </MenuItem>
               ))}
             </TextField>
           </DetailSection>
 
           <DetailSection label="Proyectos">
-            {memberships.length === 0 ? (
+            {user.projects.length === 0 ? (
               <Typography
                 variant="body2"
                 sx={{ color: theme.palette.text.disabled }}
@@ -77,9 +117,9 @@ function UserDetails({ user, onChange, onClose }) {
                 No pertenece a ningún proyecto.
               </Typography>
             ) : (
-              memberships.map(({ project, role }) => (
+              user.projects.map((project) => (
                 <DetailField key={project.id} label={project.name}>
-                  {role}
+                  {project.role.name}
                 </DetailField>
               ))
             )}
@@ -90,8 +130,8 @@ function UserDetails({ user, onChange, onClose }) {
               variant="outlined"
               size="small"
               color={user.active ? "error" : "primary"}
-              disabled={isSelf}
-              onClick={() => onChange({ active: !user.active })}
+              disabled={Boolean(locked)}
+              onClick={() => onChange({ is_active: !user.active })}
               sx={{ textTransform: "none" }}
             >
               {user.active ? "Desactivar cuenta" : "Reactivar cuenta"}
@@ -104,8 +144,8 @@ function UserDetails({ user, onChange, onClose }) {
                 color: theme.palette.text.disabled,
               }}
             >
-              Una cuenta desactivada no puede iniciar sesión, pero conserva sus
-              datos y proyectos.
+              Una cuenta desactivada no puede iniciar sesión y sus sesiones
+              abiertas se cierran, pero conserva sus datos y proyectos.
             </Typography>
           </DetailSection>
         </>
@@ -115,13 +155,39 @@ function UserDetails({ user, onChange, onClose }) {
 }
 
 export default function ManageUsers() {
-  // Accounts come from the toy session, so deactivating one blocks its login
-  const { users, updateUser } = useSession();
+  const [users, setUsers] = useState([]);
+  const [roles, setRoles] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    const [apiUsers, apiRoles] = await Promise.all([
+      usersApi.getUsers(),
+      usersApi.getRoles(),
+    ]);
+    setUsers(apiUsers.map(toRow));
+    setRoles(apiRoles.filter((role) => role.scope === "global"));
+  }, []);
+
+  useEffect(() => {
+    load().catch((e) => setError(toMessage(e)));
+  }, [load]);
 
   const selectedUser = users.find((user) => user.id === selectedId) ?? null;
 
-  const updateSelectedUser = (changes) => updateUser(selectedId, changes);
+  const updateSelectedUser = async (changes) => {
+    setError("");
+    try {
+      const updated = toRow(
+        await usersApi.changeUserAccess(selectedId, changes),
+      );
+      setUsers((current) =>
+        current.map((user) => (user.id === updated.id ? updated : user)),
+      );
+    } catch (e) {
+      setError(toMessage(e));
+    }
+  };
 
   return (
     <ProfileLayout
@@ -130,11 +196,17 @@ export default function ManageUsers() {
       rightPanel={
         <UserDetails
           user={selectedUser}
+          roles={roles}
           onChange={updateSelectedUser}
           onClose={() => setSelectedId(null)}
         />
       }
     >
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>
+          {error}
+        </Alert>
+      )}
       <ManageUsersContent
         users={users}
         selectedUserId={selectedId}
