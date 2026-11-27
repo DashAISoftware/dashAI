@@ -30,11 +30,13 @@ from DashAI.back.api.api_v1.endpoints.projects import router as projects
 from DashAI.back.api.api_v1.endpoints.prompts import router as prompts
 from DashAI.back.api.api_v1.endpoints.rag import router as rag
 from DashAI.back.api.api_v1.endpoints.reports import router as reports
+from DashAI.back.api.api_v1.endpoints.roles import router as roles
 from DashAI.back.api.api_v1.endpoints.runs import router as runs
 from DashAI.back.api.api_v1.endpoints.statistical_tests import (
     router as statistical_tests,
 )
 from DashAI.back.api.api_v1.endpoints.system import router as system
+from DashAI.back.api.api_v1.endpoints.users import router as users
 from DashAI.back.auth.dependencies import get_current_user
 
 # Every route needs a session, including the websockets (refused with 401
@@ -68,6 +70,8 @@ private.include_router(credentials, prefix="/credential")
 private.include_router(rag, prefix="/rag")
 private.include_router(system, prefix="/system")
 private.include_router(projects, prefix="/project")
+private.include_router(users, prefix="/user")
+private.include_router(roles, prefix="/role")
 
 api_router_v1 = APIRouter()
 api_router_v1.include_router(private)
