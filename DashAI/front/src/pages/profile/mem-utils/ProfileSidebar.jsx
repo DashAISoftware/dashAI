@@ -4,7 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 
 import SectionLabel from "./SectionLabel";
-import { useSession } from "./SessionContext";
+import useCanAccess from "./useCanAccess";
 import { PROFILE_SIDEBAR } from "./profileNavigation";
 
 function SidebarLink({ href, Icon, label, active }) {
@@ -61,13 +61,11 @@ function SidebarLink({ href, Icon, label, active }) {
 export default function ProfileSidebar() {
   const theme = useTheme();
   const { pathname } = useLocation();
-  const { can } = useSession();
+  const canAccess = useCanAccess();
 
   const sections = PROFILE_SIDEBAR.map((section) => ({
     ...section,
-    links: section.links.filter(
-      (link) => !link.permission || can(link.permission),
-    ),
+    links: section.links.filter(canAccess),
   })).filter((section) => section.links.length > 0);
 
   return (

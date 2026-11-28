@@ -9,8 +9,9 @@ import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettin
 
 /**
  * Navigation entries of the profile sidebar, grouped by section.
- * Links with a `permission` are shown only to users who have it; a section
- * without visible links is hidden.
+ * Links with a `permission` are shown only to users who have it, or who have
+ * `orInAnyProject` in some project (see useCanAccess); a section without
+ * visible links is hidden.
  */
 export const PROFILE_SIDEBAR = [
   {
@@ -72,6 +73,8 @@ export const PROFILE_SIDEBAR = [
         label: "Solicitudes",
         href: "/app/admin/requests",
         permission: "requests.review",
+        // Project owners review the requests of their projects
+        orInAnyProject: "projects.manage",
         Icon: FactCheckOutlinedIcon,
       },
       {

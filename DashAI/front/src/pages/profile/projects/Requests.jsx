@@ -1,58 +1,54 @@
-import React, { useState } from "react";
-import Box from "@mui/material/Box";
+import React, { useCallback, useEffect, useState } from "react";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 
+import * as requestsApi from "../../../api/requests";
 import ProfileLayout from "../mem-utils/ProfileLayout";
-import DetailPanel, {
-  DetailField,
-  DetailSection,
-} from "../mem-utils/DetailPanel";
+import DetailPanel, { DetailSection } from "../mem-utils/DetailPanel";
+import RequestSummary from "../mem-utils/RequestSummary";
+import { useProjects } from "../mem-utils/ProjectContext";
+import { requestTitle, toMessage } from "../mem-utils/requestUtils";
 import RequestsContent from "../utils/RequestsContent";
 
-function RequestDetails({ request, onClose }) {
+function RequestDetails({ request, onCancel, onClose }) {
   const theme = useTheme();
 
   return (
     <DetailPanel
-      title={request?.subject}
-      subtitle={request?.id}
+      title={request && requestTitle(request)}
+      subtitle={request?.project.name}
       onClose={onClose}
       emptyMessage="Selecciona una solicitud para visualizar información adicional."
     >
       {request && (
         <>
-          <DetailSection label="Información">
-            <DetailField label="Proyecto">{request.project}</DetailField>
-            <DetailField label="Solicitante">{request.requester}</DetailField>
-            <DetailField label="Estado">{request.status}</DetailField>
-          </DetailSection>
+          <RequestSummary request={request} />
 
-          <DetailSection label="Permisos solicitados">
-            {request.permissions.map((permission) => (
-              <Box key={permission} sx={{ py: 1 }}>
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: theme.palette.text.secondary,
-                    fontFamily: '"Geist Mono", monospace',
-                    fontSize: "0.8rem",
-                  }}
-                >
-                  {permission}
-                </Typography>
-              </Box>
-            ))}
-          </DetailSection>
-
-          <DetailSection label="Motivo">
-            <Typography
-              variant="body2"
-              sx={{ color: theme.palette.text.secondary, lineHeight: 1.6 }}
-            >
-              {request.reason}
-            </Typography>
-          </DetailSection>
+          {request.status === "pending" && (
+            <DetailSection label="Acciones">
+              <Button
+                variant="outlined"
+                size="small"
+                color="error"
+                onClick={onCancel}
+                sx={{ textTransform: "none" }}
+              >
+                Cancelar solicitud
+              </Button>
+              <Typography
+                variant="caption"
+                sx={{
+                  display: "block",
+                  mt: 1,
+                  color: theme.palette.text.disabled,
+                }}
+              >
+                Mientras esté pendiente puedes retirarla y enviar otra.
+              </Typography>
+            </DetailSection>
+          )}
         </>
       )}
     </DetailPanel>
@@ -60,22 +56,59 @@ function RequestDetails({ request, onClose }) {
 }
 
 export default function Requests() {
-  const [selectedRequest, setSelectedRequest] = useState(null);
+  const { refresh: refreshProjects } = useProjects();
+  const [requests, setRequests] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setRequests(await requestsApi.getMyRequests());
+  }, []);
+
+  useEffect(() => {
+    load().catch((e) => setError(toMessage(e)));
+    // A request may have been approved since the projects were loaded
+    refreshProjects().catch(() => {});
+  }, [load, refreshProjects]);
+
+  const selectedRequest =
+    requests.find((request) => request.id === selectedId) ?? null;
+
+  const cancelSelected = async () => {
+    setError("");
+    try {
+      const updated = await requestsApi.cancelRequest(selectedId);
+      setRequests((current) =>
+        current.map((request) =>
+          request.id === updated.id ? updated : request,
+        ),
+      );
+    } catch (e) {
+      setError(toMessage(e));
+    }
+  };
 
   return (
     <ProfileLayout
       title="Mis solicitudes"
-      subtitle="Consulta las solicitudes de acceso y permisos asociadas a tu cuenta."
+      subtitle="Consulta las solicitudes de acceso a proyectos que has enviado."
       rightPanel={
         <RequestDetails
           request={selectedRequest}
-          onClose={() => setSelectedRequest(null)}
+          onCancel={cancelSelected}
+          onClose={() => setSelectedId(null)}
         />
       }
     >
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>
+          {error}
+        </Alert>
+      )}
       <RequestsContent
-        selectedRequest={selectedRequest}
-        onSelectRequest={setSelectedRequest}
+        requests={requests}
+        selectedRequestId={selectedId}
+        onSelectRequest={setSelectedId}
       />
     </ProfileLayout>
   );

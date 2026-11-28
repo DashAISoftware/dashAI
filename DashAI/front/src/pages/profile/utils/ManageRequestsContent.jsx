@@ -1,26 +1,37 @@
 import React from "react";
 import Box from "@mui/material/Box";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 
 import ContentHeader from "../mem-utils/ContentHeader";
 import DataTable from "../mem-utils/DataTable";
 import StatusChip from "../mem-utils/StatusChip";
-import { getProjectName, getUserName } from "../mem-utils/mockInstance";
+import {
+  STATUS_LABELS,
+  formatDate,
+  requestTitle,
+} from "../mem-utils/requestUtils";
 
 export default function ManageRequestsContent({
   requests,
+  pendingOnly,
+  onChangePendingOnly,
   selectedRequestId,
   onSelectRequest,
 }) {
   const theme = useTheme();
   const pendingCount = requests.filter(
-    (request) => request.status === "Pendiente",
+    (request) => request.status === "pending",
   ).length;
+  const rows = pendingOnly
+    ? requests.filter((request) => request.status === "pending")
+    : requests;
 
   const columns = [
     {
-      key: "subject",
+      key: "title",
       label: "Solicitud",
       width: "2fr",
       render: (request, selected) => (
@@ -32,48 +43,47 @@ export default function ManageRequestsContent({
               fontWeight: selected ? 500 : 400,
             }}
           >
-            {request.subject}
+            {requestTitle(request)}
           </Typography>
           <Typography
             variant="caption"
-            sx={{
-              color: theme.palette.text.disabled,
-              fontFamily: '"Geist Mono", monospace',
-            }}
+            sx={{ color: theme.palette.text.disabled }}
           >
-            {request.id}
+            {formatDate(request.created)}
           </Typography>
         </Box>
       ),
     },
     {
-      key: "requesterId",
+      key: "requester",
       label: "Solicitante",
       render: (request) => (
         <Typography
           variant="body2"
           sx={{ color: theme.palette.text.secondary }}
         >
-          {getUserName(request.requesterId)}
+          {request.requester.social_name}
         </Typography>
       ),
     },
     {
-      key: "projectId",
+      key: "project",
       label: "Proyecto",
       render: (request) => (
         <Typography
           variant="body2"
           sx={{ color: theme.palette.text.secondary }}
         >
-          {getProjectName(request.projectId)}
+          {request.project.name}
         </Typography>
       ),
     },
     {
       key: "status",
       label: "Estado",
-      render: (request) => <StatusChip status={request.status} />,
+      render: (request) => (
+        <StatusChip status={STATUS_LABELS[request.status]} />
+      ),
     },
   ];
 
@@ -82,15 +92,40 @@ export default function ManageRequestsContent({
       <ContentHeader
         title="Solicitudes de acceso"
         subtitle={`${requests.length} solicitudes · ${pendingCount} pendientes`}
+        action={
+          <ToggleButtonGroup
+            size="small"
+            exclusive
+            value={pendingOnly ? "pending" : "all"}
+            onChange={(event, value) => {
+              if (value) onChangePendingOnly(value === "pending");
+            }}
+          >
+            <ToggleButton value="pending" sx={{ textTransform: "none" }}>
+              Pendientes
+            </ToggleButton>
+            <ToggleButton value="all" sx={{ textTransform: "none" }}>
+              Todas
+            </ToggleButton>
+          </ToggleButtonGroup>
+        }
       />
 
-      <DataTable
-        columns={columns}
-        rows={requests}
-        selectedId={selectedRequestId}
-        onRowClick={(request) => onSelectRequest(request.id)}
-        actionLabel="Revisar"
-      />
+      {rows.length === 0 ? (
+        <Typography variant="body2" sx={{ color: theme.palette.text.disabled }}>
+          {pendingOnly
+            ? "No hay solicitudes pendientes de revisión."
+            : "No hay solicitudes para revisar."}
+        </Typography>
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={rows}
+          selectedId={selectedRequestId}
+          onRowClick={(request) => onSelectRequest(request.id)}
+          actionLabel="Revisar"
+        />
+      )}
     </>
   );
 }

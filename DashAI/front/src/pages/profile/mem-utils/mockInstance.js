@@ -350,65 +350,8 @@ export const MOCK_PROJECTS = [
   },
 ];
 
-export const MOCK_REQUESTS = [
-  {
-    id: "REQ-001",
-    subject: "Acceso de edición al proyecto",
-    projectId: "PRJ-001",
-    requesterId: "USR-001",
-    status: "Pendiente",
-    permissions: ["datasets.write", "models.execute", "models.write"],
-    reason:
-      "Necesito modificar los datasets utilizados por el workflow de entrenamiento.",
-  },
-  {
-    id: "REQ-002",
-    subject: "Acceso a modelos generativos",
-    projectId: "PRJ-003",
-    requesterId: "USR-001",
-    status: "Aprobada",
-    permissions: ["generative.read", "generative.execute"],
-    reason:
-      "Necesito utilizar las herramientas generativas disponibles en el proyecto.",
-  },
-  {
-    id: "REQ-003",
-    subject: "Permiso para modificar datasets",
-    projectId: "PRJ-002",
-    requesterId: "USR-001",
-    status: "Rechazada",
-    permissions: ["datasets.write"],
-    reason:
-      "Se requiere acceso de edición para preparar los datos del proyecto.",
-  },
-  {
-    id: "REQ-004",
-    subject: "Unirse al proyecto como lector",
-    projectId: "PRJ-001",
-    requesterId: "USR-004",
-    status: "Pendiente",
-    permissions: ["datasets.read", "models.read"],
-    reason: "Quiero revisar los resultados del entrenamiento para mi informe.",
-  },
-  {
-    id: "REQ-005",
-    subject: "Ejecutar entrenamientos",
-    projectId: "PRJ-004",
-    requesterId: "USR-002",
-    status: "Pendiente",
-    permissions: ["models.execute"],
-    reason: "Debo entrenar una nueva versión del clasificador de imágenes.",
-  },
-];
-
 export function getUserName(userId) {
   return MOCK_USERS.find((user) => user.id === userId)?.socialName ?? userId;
-}
-
-export function getProjectName(projectId) {
-  return (
-    MOCK_PROJECTS.find((project) => project.id === projectId)?.name ?? projectId
-  );
 }
 
 export function getRolePermissions(roleName) {
@@ -437,21 +380,4 @@ export function getUserProjects(userId) {
         .join(", "),
     };
   });
-}
-
-/**
- * Requests made by the user, in the shape used by "Mis solicitudes".
- */
-export function getUserRequests(userId) {
-  return MOCK_REQUESTS.filter((request) => request.requesterId === userId).map(
-    (request) => ({
-      id: request.id,
-      subject: request.subject,
-      project: request.projectId,
-      status: request.status,
-      requester: getUserName(request.requesterId),
-      permissions: request.permissions,
-      reason: request.reason,
-    }),
-  );
 }

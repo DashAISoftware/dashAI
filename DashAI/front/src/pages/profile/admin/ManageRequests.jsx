@@ -1,81 +1,80 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 
+import * as requestsApi from "../../../api/requests";
 import ProfileLayout from "../mem-utils/ProfileLayout";
-import DetailPanel, {
-  DetailField,
-  DetailSection,
-} from "../mem-utils/DetailPanel";
-import StatusChip from "../mem-utils/StatusChip";
-import {
-  MOCK_REQUESTS,
-  getProjectName,
-  getUserName,
-} from "../mem-utils/mockInstance";
+import DetailPanel, { DetailSection } from "../mem-utils/DetailPanel";
+import RequestSummary from "../mem-utils/RequestSummary";
+import { useSession } from "../mem-utils/SessionContext";
+import { requestTitle, toMessage } from "../mem-utils/requestUtils";
 import ManageRequestsContent from "../utils/ManageRequestsContent";
+
+/**
+ * Why the current user cannot approve a pending request, or null. The backend
+ * already says whether they can (``can_decide``); this only explains it.
+ * Rejecting only needs the request not to be their own.
+ */
+function lockedReason(request, sessionUser) {
+  if (request.can_decide) return null;
+  if (request.requester.id === sessionUser.id) {
+    return "No puedes decidir tu propia solicitud.";
+  }
+  if (request.role.uid === "owner") {
+    return "Solo un dueño del proyecto o un administrador puede entregar el rol de dueño. Sí puedes rechazarla.";
+  }
+  return "No se puede aprobar: el proyecto está archivado o la cuenta del solicitante está desactivada. Sí puedes rechazarla.";
+}
 
 function RequestReview({ request, onDecide, onClose }) {
   const theme = useTheme();
+  const { user: sessionUser } = useSession();
+  const [note, setNote] = useState("");
+
+  // A note belongs to the request it was written for
+  useEffect(() => setNote(""), [request?.id]);
+
+  const pending = request?.status === "pending";
+  const locked = pending ? lockedReason(request, sessionUser) : null;
+  const canReject = pending && request.requester.id !== sessionUser.id;
 
   return (
     <DetailPanel
-      title={request?.subject}
-      subtitle={request?.id}
+      title={request && requestTitle(request)}
+      subtitle={request?.project.name}
       onClose={onClose}
       emptyMessage="Selecciona una solicitud para revisarla."
     >
       {request && (
         <>
-          <DetailSection label="Información">
-            <DetailField label="Solicitante">
-              {getUserName(request.requesterId)}
-            </DetailField>
-            <DetailField label="Proyecto">
-              {getProjectName(request.projectId)}
-            </DetailField>
-            <DetailField label="Estado">
-              <StatusChip status={request.status} />
-            </DetailField>
-          </DetailSection>
+          <RequestSummary request={request} />
 
-          <DetailSection label="Permisos solicitados">
-            {request.permissions.map((permission) => (
-              <Typography
-                key={permission}
-                variant="body2"
-                sx={{
-                  py: 0.5,
-                  color: theme.palette.text.secondary,
-                  fontFamily: '"Geist Mono", monospace',
-                  fontSize: "0.8rem",
-                }}
-              >
-                {permission}
-              </Typography>
-            ))}
-          </DetailSection>
-
-          <DetailSection label="Motivo">
-            <Typography
-              variant="body2"
-              sx={{ color: theme.palette.text.secondary, lineHeight: 1.6 }}
-            >
-              {request.reason}
-            </Typography>
-          </DetailSection>
-
-          {request.status === "Pendiente" && (
+          {pending && (
             <DetailSection label="Decisión">
+              <TextField
+                label="Nota para el solicitante (opcional)"
+                size="small"
+                fullWidth
+                multiline
+                minRows={2}
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                disabled={!canReject}
+                inputProps={{ maxLength: 2000 }}
+                sx={{ mb: 2 }}
+              />
               <Box sx={{ display: "flex", gap: 1 }}>
                 <Button
                   variant="contained"
                   size="small"
                   color="success"
                   disableElevation
-                  onClick={() => onDecide("Aprobada")}
+                  disabled={Boolean(locked)}
+                  onClick={() => onDecide("approve", note)}
                   sx={{ textTransform: "none" }}
                 >
                   Aprobar
@@ -84,7 +83,8 @@ function RequestReview({ request, onDecide, onClose }) {
                   variant="outlined"
                   size="small"
                   color="error"
-                  onClick={() => onDecide("Rechazada")}
+                  disabled={!canReject}
+                  onClick={() => onDecide("reject", note)}
                   sx={{ textTransform: "none" }}
                 >
                   Rechazar
@@ -98,8 +98,8 @@ function RequestReview({ request, onDecide, onClose }) {
                   color: theme.palette.text.disabled,
                 }}
               >
-                Al aprobar, el usuario recibe los permisos solicitados en el
-                proyecto.
+                {locked ??
+                  "Al aprobar, el usuario recibe el rol solicitado en el proyecto. Si ya tiene un rol mayor, lo conserva."}
               </Typography>
             </DetailSection>
           )}
@@ -110,23 +110,46 @@ function RequestReview({ request, onDecide, onClose }) {
 }
 
 export default function ManageRequests() {
-  const [requests, setRequests] = useState(MOCK_REQUESTS);
+  const [requests, setRequests] = useState([]);
+  const [pendingOnly, setPendingOnly] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    setRequests(await requestsApi.getRequestQueue());
+  }, []);
+
+  useEffect(() => {
+    load().catch((e) => setError(toMessage(e)));
+  }, [load]);
 
   const selectedRequest =
     requests.find((request) => request.id === selectedId) ?? null;
 
-  const decide = (status) =>
-    setRequests((previous) =>
-      previous.map((request) =>
-        request.id === selectedId ? { ...request, status } : request,
-      ),
-    );
+  const decide = async (decision, note) => {
+    setError("");
+    try {
+      const updated = await requestsApi.decideRequest(
+        selectedId,
+        decision,
+        note,
+      );
+      setRequests((current) =>
+        current.map((request) =>
+          request.id === updated.id ? updated : request,
+        ),
+      );
+    } catch (e) {
+      setError(toMessage(e));
+      // Someone else may have decided it meanwhile
+      load().catch(() => {});
+    }
+  };
 
   return (
     <ProfileLayout
       title="Gestionar solicitudes"
-      subtitle="Revisa las solicitudes de acceso y permisos de los usuarios de la instancia."
+      subtitle="Revisa las solicitudes de acceso a los proyectos que administras."
       rightPanel={
         <RequestReview
           request={selectedRequest}
@@ -135,8 +158,15 @@ export default function ManageRequests() {
         />
       }
     >
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError("")}>
+          {error}
+        </Alert>
+      )}
       <ManageRequestsContent
         requests={requests}
+        pendingOnly={pendingOnly}
+        onChangePendingOnly={setPendingOnly}
         selectedRequestId={selectedId}
         onSelectRequest={setSelectedId}
       />

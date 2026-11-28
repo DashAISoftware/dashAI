@@ -1,46 +1,41 @@
 import React from "react";
-import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
-import AddIcon from "@mui/icons-material/Add";
 
 import ContentHeader from "../mem-utils/ContentHeader";
-import ActionButton from "../mem-utils/ActionButton";
 import DataTable from "../mem-utils/DataTable";
-import { getUserRequests } from "../mem-utils/mockInstance";
-import { useSession } from "../mem-utils/SessionContext";
+import StatusChip from "../mem-utils/StatusChip";
+import {
+  STATUS_LABELS,
+  formatDate,
+  requestTitle,
+} from "../mem-utils/requestUtils";
 
-export default function RequestsContent({ selectedRequest, onSelectRequest }) {
+export default function RequestsContent({
+  requests,
+  selectedRequestId,
+  onSelectRequest,
+}) {
   const theme = useTheme();
-  const { user } = useSession();
-  const requests = getUserRequests(user.id);
+  const pendingCount = requests.filter(
+    (request) => request.status === "pending",
+  ).length;
 
   const columns = [
     {
-      key: "subject",
+      key: "title",
       label: "Solicitud",
       width: "2fr",
       render: (request, selected) => (
-        <Box sx={{ minWidth: 0 }}>
-          <Typography
-            variant="body2"
-            sx={{
-              color: theme.palette.text.primary,
-              fontWeight: selected ? 500 : 400,
-            }}
-          >
-            {request.subject}
-          </Typography>
-          <Typography
-            variant="caption"
-            sx={{
-              color: theme.palette.text.disabled,
-              fontFamily: '"Geist Mono", monospace',
-            }}
-          >
-            {request.id}
-          </Typography>
-        </Box>
+        <Typography
+          variant="body2"
+          sx={{
+            color: theme.palette.text.primary,
+            fontWeight: selected ? 500 : 400,
+          }}
+        >
+          {requestTitle(request)}
+        </Typography>
       ),
     },
     {
@@ -49,34 +44,53 @@ export default function RequestsContent({ selectedRequest, onSelectRequest }) {
       render: (request) => (
         <Typography
           variant="body2"
-          sx={{
-            color: theme.palette.text.secondary,
-            fontFamily: '"Geist Mono", monospace',
-            fontSize: "0.8rem",
-          }}
+          sx={{ color: theme.palette.text.secondary }}
         >
-          {request.project}
+          {request.project.name}
         </Typography>
       ),
     },
-    { key: "status", label: "Estado" },
+    {
+      key: "created",
+      label: "Fecha",
+      render: (request) => (
+        <Typography
+          variant="body2"
+          sx={{ color: theme.palette.text.secondary }}
+        >
+          {formatDate(request.created)}
+        </Typography>
+      ),
+    },
+    {
+      key: "status",
+      label: "Estado",
+      render: (request) => (
+        <StatusChip status={STATUS_LABELS[request.status]} />
+      ),
+    },
   ];
 
   return (
     <>
       <ContentHeader
         title="Solicitudes"
-        subtitle={`${requests.length} solicitudes asociadas a tu cuenta`}
-        action={<ActionButton icon={AddIcon}>Solicitar acceso</ActionButton>}
+        subtitle={`${requests.length} solicitudes · ${pendingCount} pendientes`}
       />
 
-      <DataTable
-        columns={columns}
-        rows={requests}
-        selectedId={selectedRequest?.id}
-        onRowClick={onSelectRequest}
-        actionLabel="Ver detalles"
-      />
+      {requests.length === 0 ? (
+        <Typography variant="body2" sx={{ color: theme.palette.text.disabled }}>
+          Aún no has solicitado acceso a ningún proyecto.
+        </Typography>
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={requests}
+          selectedId={selectedRequestId}
+          onRowClick={(request) => onSelectRequest(request.id)}
+          actionLabel="Ver detalles"
+        />
+      )}
     </>
   );
 }

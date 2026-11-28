@@ -282,7 +282,10 @@ function App() {
                         </Route>
                         <Route
                           element={
-                            <RequirePermission permission="requests.review" />
+                            <RequirePermission
+                              permission="requests.review"
+                              orInAnyProject="projects.manage"
+                            />
                           }
                         >
                           <Route

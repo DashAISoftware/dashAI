@@ -9,6 +9,7 @@ const STATUS_COLORS = {
   Pendiente: "warning",
   Aprobada: "success",
   Rechazada: "error",
+  Cancelada: "default",
 };
 
 /**

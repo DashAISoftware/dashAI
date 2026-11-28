@@ -1,13 +1,14 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import { Link as RouterLink } from "react-router-dom";
 
+import { getMyRequests } from "../../../api/requests";
 import EditButton from "../mem-utils/EditButton";
-import { getUserRequests } from "../mem-utils/mockInstance";
 import { useProjects } from "../mem-utils/ProjectContext";
+import { STATUS_LABELS, requestTitle } from "../mem-utils/requestUtils";
 
 // Number of projects and requests previewed in the profile
 const PREVIEW_COUNT = 2;
@@ -73,7 +74,13 @@ function PreviewList({ items, emptyMessage }) {
 export default function ProfileContent({ user, onEdit }) {
   const theme = useTheme();
   const projects = useProjects().projects.slice(0, PREVIEW_COUNT);
-  const requests = getUserRequests(user.id).slice(0, PREVIEW_COUNT);
+  const [requests, setRequests] = useState([]);
+
+  useEffect(() => {
+    getMyRequests()
+      .then((mine) => setRequests(mine.slice(0, PREVIEW_COUNT)))
+      .catch(() => setRequests([]));
+  }, []);
 
   return (
     <Box
@@ -468,8 +475,8 @@ export default function ProfileContent({ user, onEdit }) {
             <PreviewList
               items={requests.map((request) => ({
                 id: request.id,
-                title: request.subject,
-                detail: request.status,
+                title: `${requestTitle(request)} · ${request.project.name}`,
+                detail: STATUS_LABELS[request.status],
               }))}
               emptyMessage="No has realizado solicitudes."
             />

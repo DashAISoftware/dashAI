@@ -11,10 +11,12 @@ import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 
 import { useSession } from "./SessionContext";
+import useCanAccess from "./useCanAccess";
 
 /**
  * Menu groups separated by dividers. Items with a `permission` are shown only
- * to users who have it; a group without visible items is hidden.
+ * to users who have it, or who have `orInAnyProject` in some project (see
+ * useCanAccess); a group without visible items is hidden.
  */
 const MENU_GROUPS = [
   [
@@ -41,6 +43,8 @@ const MENU_GROUPS = [
       label: "Gestionar solicitudes",
       to: "/app/admin/requests",
       permission: "requests.review",
+      // Project owners review the requests of their projects
+      orInAnyProject: "projects.manage",
     },
     {
       label: "Roles y permisos",
@@ -75,7 +79,8 @@ export default function UserMenu() {
   const theme = useTheme();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { user, can, logout } = useSession();
+  const { user, logout } = useSession();
+  const canAccess = useCanAccess();
   const [anchorEl, setAnchorEl] = useState(null);
 
   const open = Boolean(anchorEl);
@@ -88,9 +93,9 @@ export default function UserMenu() {
     navigate("/app/login", { replace: true });
   };
 
-  const menuGroups = MENU_GROUPS.map((group) =>
-    group.filter((item) => !item.permission || can(item.permission)),
-  ).filter((group) => group.length > 0);
+  const menuGroups = MENU_GROUPS.map((group) => group.filter(canAccess)).filter(
+    (group) => group.length > 0,
+  );
 
   const dividerSx = { mx: 1.5, my: 1, borderColor: theme.palette.divider };
   const itemSx = { ...theme.typography.body2, px: 2, py: 1 };
