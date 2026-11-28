@@ -353,31 +353,3 @@ export const MOCK_PROJECTS = [
 export function getUserName(userId) {
   return MOCK_USERS.find((user) => user.id === userId)?.socialName ?? userId;
 }
-
-export function getRolePermissions(roleName) {
-  return MOCK_ROLES.find((role) => role.name === roleName)?.permissions ?? [];
-}
-
-/**
- * Projects the user belongs to, in the shape used by "Mis proyectos".
- */
-export function getUserProjects(userId) {
-  return MOCK_PROJECTS.filter((project) =>
-    project.members.some((member) => member.userId === userId),
-  ).map((project) => {
-    const role = project.members.find(
-      (member) => member.userId === userId,
-    ).role;
-    return {
-      id: project.id,
-      name: project.name,
-      role,
-      owner: getUserName(project.ownerId),
-      members: project.members.length,
-      permissions: getRolePermissions(role).length,
-      teamSummary: project.members
-        .map((member) => getUserName(member.userId).split(" ")[0])
-        .join(", "),
-    };
-  });
-}
