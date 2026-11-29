@@ -1,4 +1,4 @@
-`English <README.rst>`_ | `Português <README.pt.rst>`_
+**Languages:** `English <README.rst>`_ | `Português <README.pt.rst>`_
 
 ============
 dashAI
