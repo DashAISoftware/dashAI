@@ -1,9 +1,6 @@
-
-
-============
 **Languages:** [English](README.rst) | [Português](README.pt.md) 
 
-
+============
 dashAI
 ============
 
