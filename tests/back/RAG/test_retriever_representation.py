@@ -22,7 +22,8 @@ REPRESENTATION_PLACEHOLDERS: Dict[str, Tuple[str, ...]] = {
     "TFIDFRetriever": ("{similarity_function}", "{top_k}"),
     "DenseEmbeddingRetriever": (
         "{embedding_model}",
-        "{similarity_metric}",
+        "{vector_database}",
+        "{vector_database.similarity_metric}",
         "{top_k}",
     ),
     "SentenceTransformerCrossEncoderRetriever": ("{model_name}", "{top_k}"),
