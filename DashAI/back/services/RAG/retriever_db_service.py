@@ -238,6 +238,7 @@ class RetrieverDBService:
         bridge_id: int,
         chunk_set_id: int,
         embedding_model_id: int,
+        vector_index_folder: str | None = None,
         commit: bool = True,
     ) -> DenseRetrieverDBModel:
         """Persist a new dense retriever record and link it to its bridge.
@@ -248,6 +249,8 @@ class RetrieverDBService:
             bridge_id: FK to the bridge record.
             chunk_set_id: FK to the chunk set.
             embedding_model_id: FK to the embedding model.
+            vector_index_folder: Folder of the retriever's saved vector index, or
+                ``None`` when its vector database keeps no index on disk.
             commit: When ``True``, commit and refresh; otherwise only flush.
 
         Returns:
@@ -260,6 +263,7 @@ class RetrieverDBService:
             class_name=class_name,
             parameters=parameters,
             embedding_model_id=embedding_model_id,
+            vector_index_folder=vector_index_folder,
         )
         try:
             self.db.add(record)
