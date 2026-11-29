@@ -26,7 +26,7 @@ Requisitos
 
    * -
      - Instaladores desktop
-     - Instalação via PyPI / código-fonte
+     - Instalação via PyPI / a partir do código-fonte
    * - **Sistema operacional**
      - Windows 10/11 x64, macOS 14+ em Apple Silicon (sem compilação para Mac Intel),
        Linux x64 com glibc 2.35 ou superior e FUSE 2
