@@ -453,6 +453,12 @@ from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import (
 from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import (
     TFIDFRetriever,
 )
+from DashAI.back.models.RAG.retrievers.vector_database import (
+    FAISSFlatVectorDatabase,
+    FAISSHNSWVectorDatabase,
+    FAISSIVFVectorDatabase,
+    InMemoryVectorDatabase,
+)
 from DashAI.back.models.RAG.transformation import (
     LLMQueryDecomposer,
     LLMQueryExpander,
@@ -1121,6 +1127,11 @@ def get_initial_components():
         CosineSimilarity,
         EuclideanSimilarity,
         ManhattanSimilarity,
+        # Vector databases
+        InMemoryVectorDatabase,
+        FAISSFlatVectorDatabase,
+        FAISSHNSWVectorDatabase,
+        FAISSIVFVectorDatabase,
         # Retrievers
         BM25Retriever,
         TFIDFRetriever,
