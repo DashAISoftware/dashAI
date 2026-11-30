@@ -4,9 +4,13 @@ Any logged-in user can create a project and becomes its owner. Managing
 members needs ``projects.manage`` inside the project, and only owners (or an
 administrator) can give or take away the owner role. A project always keeps
 at least one owner.
+
+Administrators (``projects.oversee``) also list every project and archive or
+restore them. An archived project is closed to its members until restored.
 """
 
 import logging
+from datetime import datetime
 from typing import TYPE_CHECKING, Dict, List
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -19,8 +23,10 @@ from DashAI.back.api.api_v1.schemas.project_params import (
     MemberAddParams,
     MemberResponse,
     MemberRoleParams,
+    OverseenProjectResponse,
     ProjectCreateParams,
     ProjectResponse,
+    ProjectUpdateParams,
 )
 from DashAI.back.api.api_v1.schemas.request_params import (
     DiscoverProjectResponse,
@@ -32,6 +38,7 @@ from DashAI.back.auth.dependencies import (
     get_current_user,
     get_project_access,
     get_user_permissions,
+    require_permission,
     require_project_permission,
 )
 from DashAI.back.dependencies.database.models import (
@@ -50,6 +57,8 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 OWNER_ROLE_UID = "owner"
+# Left on the pending requests of a project when it is archived
+ARCHIVED_NOTE = "El proyecto fue archivado."
 
 
 def _role_summary(role: Role) -> RoleSummary:
@@ -140,6 +149,35 @@ def _check_keeps_an_owner(db: Session, membership: UserRoleProject) -> None:
             status_code=status.HTTP_409_CONFLICT,
             detail="A project must keep at least one owner",
         )
+
+
+def _owners(project: Project) -> List[PersonSummary]:
+    return [
+        PersonSummary(
+            id=m.user.id, username=m.user.username, social_name=m.user.social_name
+        )
+        for m in sorted(project.members, key=lambda m: m.user.username)
+        if m.role.uid == OWNER_ROLE_UID
+    ]
+
+
+def _with_members():
+    return (
+        selectinload(Project.members).selectinload(UserRoleProject.user),
+        selectinload(Project.members).selectinload(UserRoleProject.role),
+    )
+
+
+def _overseen_response(project: Project) -> OverseenProjectResponse:
+    return OverseenProjectResponse(
+        id=project.id,
+        name=project.name,
+        description=project.description,
+        created=project.created,
+        is_archived=project.is_archived,
+        member_count=len(project.members),
+        owners=_owners(project),
+    )
 
 
 def _member_response(membership: UserRoleProject) -> MemberResponse:
@@ -250,10 +288,7 @@ def discover_projects(
         projects = (
             db.execute(
                 select(Project)
-                .options(
-                    selectinload(Project.members).selectinload(UserRoleProject.user),
-                    selectinload(Project.members).selectinload(UserRoleProject.role),
-                )
+                .options(*_with_members())
                 .where(Project.is_archived.is_(False), Project.id.not_in(mine))
                 .order_by(Project.name)
             )
@@ -275,19 +310,27 @@ def discover_projects(
                 name=project.name,
                 description=project.description,
                 member_count=len(project.members),
-                owners=[
-                    PersonSummary(
-                        id=m.user.id,
-                        username=m.user.username,
-                        social_name=m.user.social_name,
-                    )
-                    for m in sorted(project.members, key=lambda m: m.user.username)
-                    if m.role.uid == OWNER_ROLE_UID
-                ],
+                owners=_owners(project),
                 pending_request_id=pending.get(project.id),
             )
             for project in projects
         ]
+
+
+# Declared before /{project_id} for the same reason
+@router.get("/all", response_model=List[OverseenProjectResponse])
+def list_all_projects(
+    user: User = Depends(require_permission("projects.oversee")),
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+):
+    """List every project of the instance, archived ones included."""
+    with session_factory() as db:
+        projects = (
+            db.execute(select(Project).options(*_with_members()).order_by(Project.name))
+            .scalars()
+            .all()
+        )
+        return [_overseen_response(p) for p in projects]
 
 
 @router.get("/{project_id}", response_model=ProjectResponse)
@@ -299,6 +342,93 @@ def get_project(
     with session_factory() as db:
         counts = _member_counts(db, [access.project.id])
     return _to_response(access, member_count=counts.get(access.project.id, 0))
+
+
+@router.patch("/{project_id}", response_model=ProjectResponse)
+def update_project(
+    params: ProjectUpdateParams,
+    access: ProjectAccess = Depends(require_project_permission("projects.manage")),
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+):
+    """Change the name or the description of a project."""
+    with session_factory() as db:
+        project = db.get(Project, access.project.id)
+        for field in params.model_fields_set:
+            setattr(project, field, getattr(params, field))
+        db.commit()
+        db.refresh(project)
+        counts = _member_counts(db, [project.id])
+        return _to_response(
+            ProjectAccess(
+                user=access.user,
+                project=project,
+                role=access.role,
+                permissions=access.permissions,
+            ),
+            member_count=counts.get(project.id, 0),
+        )
+
+
+def _set_archived(
+    session_factory: "sessionmaker", project_id: int, user: User, archived: bool
+) -> OverseenProjectResponse:
+    with session_factory() as db:
+        project = db.execute(
+            select(Project).options(*_with_members()).where(Project.id == project_id)
+        ).scalar_one_or_none()
+        if project is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Project not found"
+            )
+        if project.is_archived == archived:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "The project is already archived"
+                    if archived
+                    else "The project is not archived"
+                ),
+            )
+
+        project.is_archived = archived
+        if archived:
+            # Nobody can join an archived project, so its open requests close
+            pending = db.execute(
+                select(ProjectRequest).where(
+                    ProjectRequest.project_id == project.id,
+                    ProjectRequest.status == "pending",
+                )
+            ).scalars()
+            for request in pending:
+                request.status = "rejected"
+                request.reviewer_id = user.id
+                request.review_note = ARCHIVED_NOTE
+                request.reviewed_at = datetime.now()
+        db.commit()
+        return _overseen_response(project)
+
+
+@router.post("/{project_id}/archive", response_model=OverseenProjectResponse)
+def archive_project(
+    project_id: int,
+    user: User = Depends(require_permission("projects.oversee")),
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+):
+    """Archive a project: its members lose access until it is restored.
+
+    Nothing is deleted. Its pending requests are rejected.
+    """
+    return _set_archived(session_factory, project_id, user, archived=True)
+
+
+@router.post("/{project_id}/restore", response_model=OverseenProjectResponse)
+def restore_project(
+    project_id: int,
+    user: User = Depends(require_permission("projects.oversee")),
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+):
+    """Restore an archived project, with the same members and roles."""
+    return _set_archived(session_factory, project_id, user, archived=False)
 
 
 # Members

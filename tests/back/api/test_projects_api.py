@@ -285,3 +285,118 @@ def test_member_can_leave(client, owner, project, outsider):
     assert response.status_code == 204
     _login_as(client, owner)
     assert outsider["username"] not in _members(client, project)
+
+
+# Editing a project
+
+
+def test_owner_edits_name_and_description(client, project):
+    base = f"/api/v1/project/{project['id']}"
+
+    response = client.patch(base, json={"name": " Renamed ", "description": "New"})
+
+    assert response.status_code == 200, response.text
+    assert response.json()["name"] == "Renamed"
+    assert response.json()["description"] == "New"
+
+    # Fields left out stay; a blank description clears it
+    response = client.patch(base, json={"description": "  "})
+    assert response.json()["name"] == "Renamed"
+    assert response.json()["description"] is None
+
+
+@pytest.mark.parametrize(
+    "body", [{}, {"name": "   "}, {"name": None}, {"is_archived": True}]
+)
+def test_edit_rejects_invalid_changes(client, project, body):
+    response = client.patch(f"/api/v1/project/{project['id']}", json=body)
+
+    assert response.status_code == 422
+
+
+def test_members_without_projects_manage_cannot_edit(client, project, outsider):
+    _add(client, project, outsider, "manager")
+    _login_as(client, outsider)
+
+    response = client.patch(f"/api/v1/project/{project['id']}", json={"name": "X"})
+
+    assert response.status_code == 403
+
+
+# Overseeing every project
+
+
+def _archive(client, project, action="archive"):
+    return client.post(f"/api/v1/project/{project['id']}/{action}")
+
+
+def test_only_administrators_list_every_project(client, project, outsider):
+    _login_as(client, outsider)
+    assert client.get("/api/v1/project/all").status_code == 403
+
+    _make_admin(client, outsider)
+    _login_as(client, outsider)
+    found = {p["id"]: p for p in client.get("/api/v1/project/all").json()}
+
+    assert found[project["id"]]["member_count"] == 1
+    assert found[project["id"]]["is_archived"] is False
+    assert len(found[project["id"]]["owners"]) == 1
+
+
+def test_only_administrators_archive(client, project):
+    # The owner is logged in
+    assert _archive(client, project).status_code == 403
+    assert _archive(client, project, "restore").status_code == 403
+
+
+def test_archiving_closes_the_project_to_its_members(client, owner, project, outsider):
+    _make_admin(client, outsider)
+    _login_as(client, outsider)
+
+    response = _archive(client, project)
+
+    assert response.status_code == 200, response.text
+    assert response.json()["is_archived"] is True
+    assert _archive(client, project).status_code == 409
+    # Administrators still enter it, and still see it in the full list
+    assert client.get(f"/api/v1/project/{project['id']}").status_code == 200
+    archived = [p for p in client.get("/api/v1/project/all").json() if p["is_archived"]]
+    assert project["id"] in [p["id"] for p in archived]
+
+    _login_as(client, owner)
+    assert client.get(f"/api/v1/project/{project['id']}").status_code == 404
+    assert project["id"] not in [p["id"] for p in client.get("/api/v1/project/").json()]
+
+    _login_as(client, outsider)
+    assert _archive(client, project, "restore").status_code == 200
+    assert _archive(client, project, "restore").status_code == 409
+
+    _login_as(client, owner)
+    assert _members(client, project) == {owner["username"]: "owner"}
+
+
+def test_archiving_rejects_pending_requests(client, project, outsider):
+    applicant = _register(client)
+    response = client.post(
+        "/api/v1/request/",
+        json={"project_id": project["id"], "role_uid": "reader", "reason": "Why"},
+    )
+    assert response.status_code == 201, response.text
+    request_id = response.json()["id"]
+
+    _make_admin(client, outsider)
+    _login_as(client, outsider)
+    _archive(client, project)
+
+    _login_as(client, applicant)
+    mine = {r["id"]: r for r in client.get("/api/v1/request/mine").json()}
+    assert mine[request_id]["status"] == "rejected"
+    assert mine[request_id]["reviewer"]["id"] == outsider["id"]
+    assert mine[request_id]["review_note"] == "El proyecto fue archivado."
+
+
+def test_archiving_unknown_projects(client, outsider):
+    _make_admin(client, outsider)
+    _login_as(client, outsider)
+
+    assert client.post("/api/v1/project/999999/archive").status_code == 404

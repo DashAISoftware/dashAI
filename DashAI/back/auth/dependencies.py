@@ -116,6 +116,7 @@ def resolve_project_access(
     Inside a project only the project role counts: the global role does not
     add permissions there. The exception is ``projects.oversee``, which lets
     an administrator act on every project with all project permissions.
+    Archived projects are closed to their members; only administrators enter.
     """
     project = db.get(Project, project_id)
     if project is None:
@@ -137,7 +138,7 @@ def resolve_project_access(
             role=membership.role if membership else None,
             permissions=frozenset(PROJECT_PERMISSIONS),
         )
-    if membership is None:
+    if membership is None or project.is_archived:
         return None
     return ProjectAccess(
         user=user,
