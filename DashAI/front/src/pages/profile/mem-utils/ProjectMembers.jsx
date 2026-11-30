@@ -47,7 +47,7 @@ function toMessage(error) {
  * can only be given or taken by an owner or an administrator. The backend
  * checks the same rules; hiding the controls only avoids useless errors.
  */
-export default function ProjectMembers({ project }) {
+export default function ProjectMembers({ project, onChange }) {
   const theme = useTheme();
   const { user, can } = useSession();
   const { refresh } = useProjects();
@@ -81,7 +81,11 @@ export default function ProjectMembers({ project }) {
     setError("");
     try {
       await action();
-      await Promise.all([left ? null : loadMembers(), refresh()]);
+      await Promise.all([
+        left ? null : loadMembers(),
+        refresh(),
+        onChange ? onChange() : null,
+      ]);
       return true;
     } catch (e) {
       setError(toMessage(e));
@@ -245,4 +249,7 @@ ProjectMembers.propTypes = {
     my_role: PropTypes.shape({ uid: PropTypes.string }),
     my_permissions: PropTypes.arrayOf(PropTypes.string).isRequired,
   }).isRequired,
+  // Called after every change, for views that show other data about the
+  // members (such as the administration list)
+  onChange: PropTypes.func,
 };

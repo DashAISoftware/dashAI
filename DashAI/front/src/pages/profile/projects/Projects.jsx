@@ -14,14 +14,16 @@ import DetailPanel, {
 import ActionButton from "../mem-utils/ActionButton";
 import ProjectMembers from "../mem-utils/ProjectMembers";
 import { useProjects } from "../mem-utils/ProjectContext";
+import EditProjectDialog from "../mem-utils/EditProjectDialog";
 import RequestAccessDialog from "../mem-utils/RequestAccessDialog";
 import { toMessage } from "../mem-utils/requestUtils";
 import DiscoverProjectsContent from "../utils/DiscoverProjectsContent";
 import ProjectsContent from "../utils/ProjectsContent";
 
-function ProjectDetails({ project }) {
+function ProjectDetails({ project, onEdit }) {
   const theme = useTheme();
   const { currentProject, selectProject } = useProjects();
+  const canManage = project.my_permissions.includes("projects.manage");
 
   return (
     <>
@@ -48,6 +50,18 @@ function ProjectDetails({ project }) {
           >
             Trabajar en este proyecto
           </ActionButton>
+        )}
+        {canManage && (
+          <Link
+            component="button"
+            type="button"
+            variant="caption"
+            onClick={onEdit}
+            underline="hover"
+            sx={{ display: "block", mt: 2 }}
+          >
+            Editar nombre y descripción
+          </Link>
         )}
       </DetailSection>
 
@@ -115,7 +129,8 @@ function DiscoverDetails({ project, onRequest }) {
 }
 
 export default function Projects() {
-  const { projects } = useProjects();
+  const { projects, refresh } = useProjects();
+  const [editing, setEditing] = useState(null);
   const [discoverable, setDiscoverable] = useState([]);
   // The row shown in the panel, from either table
   const [selected, setSelected] = useState(null);
@@ -163,7 +178,9 @@ export default function Projects() {
           onClose={() => setSelected(null)}
           emptyMessage="Selecciona un proyecto para visualizar información adicional."
         >
-          {mine && <ProjectDetails project={mine} />}
+          {mine && (
+            <ProjectDetails project={mine} onEdit={() => setEditing(mine)} />
+          )}
           {other && (
             <DiscoverDetails
               project={other}
@@ -193,6 +210,16 @@ export default function Projects() {
         projects={discoverable}
         selectedProjectId={other?.id}
         onSelectProject={(id) => setSelected({ kind: "other", id })}
+      />
+
+      <EditProjectDialog
+        project={editing}
+        onClose={() => setEditing(null)}
+        onSaved={async () => {
+          setEditing(null);
+          // The new name also shows in the project selector
+          await refresh();
+        }}
       />
 
       <RequestAccessDialog

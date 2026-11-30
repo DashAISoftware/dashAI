@@ -1,20 +1,30 @@
 import React from "react";
 import Box from "@mui/material/Box";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 
 import ContentHeader from "../mem-utils/ContentHeader";
 import DataTable from "../mem-utils/DataTable";
 import StatusChip from "../mem-utils/StatusChip";
-import { getUserName } from "../mem-utils/mockInstance";
+
+const FILTERS = {
+  all: () => true,
+  active: (project) => !project.is_archived,
+  archived: (project) => project.is_archived,
+};
 
 export default function ManageProjectsContent({
   projects,
+  filter,
+  onChangeFilter,
   selectedProjectId,
   onSelectProject,
 }) {
   const theme = useTheme();
-  const activeCount = projects.filter((project) => !project.archived).length;
+  const archivedCount = projects.filter((p) => p.is_archived).length;
+  const rows = projects.filter(FILTERS[filter]);
 
   const columns = [
     {
@@ -25,6 +35,7 @@ export default function ManageProjectsContent({
         <Box sx={{ minWidth: 0 }}>
           <Typography
             variant="body2"
+            noWrap
             sx={{
               color: theme.palette.text.primary,
               fontWeight: selected ? 500 : 400,
@@ -32,47 +43,42 @@ export default function ManageProjectsContent({
           >
             {project.name}
           </Typography>
-          <Typography
-            variant="caption"
-            sx={{
-              color: theme.palette.text.disabled,
-              fontFamily: '"Geist Mono", monospace',
-            }}
-          >
-            {project.id}
-          </Typography>
+          {project.description && (
+            <Typography
+              variant="caption"
+              noWrap
+              component="div"
+              sx={{ color: theme.palette.text.disabled }}
+            >
+              {project.description}
+            </Typography>
+          )}
         </Box>
       ),
     },
     {
-      key: "ownerId",
-      label: "Dueño",
+      key: "owners",
+      label: "Dueños",
       render: (project) => (
         <Typography
           variant="body2"
+          noWrap
           sx={{ color: theme.palette.text.secondary }}
         >
-          {getUserName(project.ownerId)}
+          {project.owners.map((owner) => owner.social_name).join(", ")}
         </Typography>
       ),
     },
     {
-      key: "members",
-      label: "Miembros",
-      render: (project) => (
-        <Typography
-          variant="body2"
-          sx={{ color: theme.palette.text.secondary }}
-        >
-          {project.members.length}
-        </Typography>
-      ),
+      key: "member_count",
+      label: "Integrantes",
+      render: (project) => project.member_count,
     },
     {
-      key: "archived",
+      key: "is_archived",
       label: "Estado",
       render: (project) => (
-        <StatusChip status={project.archived ? "Archivado" : "Activo"} />
+        <StatusChip status={project.is_archived ? "Archivado" : "Activo"} />
       ),
     },
   ];
@@ -80,17 +86,43 @@ export default function ManageProjectsContent({
   return (
     <>
       <ContentHeader
-        title="Proyectos del servidor"
-        subtitle={`${projects.length} proyectos · ${activeCount} activos`}
+        title="Proyectos de la instancia"
+        subtitle={`${projects.length} proyectos · ${archivedCount} archivados`}
+        action={
+          <ToggleButtonGroup
+            size="small"
+            exclusive
+            value={filter}
+            onChange={(event, value) => {
+              if (value) onChangeFilter(value);
+            }}
+          >
+            <ToggleButton value="all" sx={{ textTransform: "none" }}>
+              Todos
+            </ToggleButton>
+            <ToggleButton value="active" sx={{ textTransform: "none" }}>
+              Activos
+            </ToggleButton>
+            <ToggleButton value="archived" sx={{ textTransform: "none" }}>
+              Archivados
+            </ToggleButton>
+          </ToggleButtonGroup>
+        }
       />
 
-      <DataTable
-        columns={columns}
-        rows={projects}
-        selectedId={selectedProjectId}
-        onRowClick={(project) => onSelectProject(project.id)}
-        actionLabel="Ver detalles"
-      />
+      {rows.length === 0 ? (
+        <Typography variant="body2" sx={{ color: theme.palette.text.disabled }}>
+          No hay proyectos en esta vista.
+        </Typography>
+      ) : (
+        <DataTable
+          columns={columns}
+          rows={rows}
+          selectedId={selectedProjectId}
+          onRowClick={(project) => onSelectProject(project.id)}
+          actionLabel="Gestionar"
+        />
+      )}
     </>
   );
 }

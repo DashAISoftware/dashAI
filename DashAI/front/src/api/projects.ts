@@ -1,8 +1,10 @@
 import api from "./api";
 import type {
   IDiscoverProject,
+  IOverseenProject,
   IProject,
   IProjectMember,
+  IProjectUpdate,
 } from "../types/project";
 
 const projectEndpoint = "/v1/project";
@@ -44,6 +46,34 @@ export const createProject = async (
 
 export const getProject = async (projectId: number): Promise<IProject> => {
   const response = await api.get<IProject>(`${projectEndpoint}/${projectId}`);
+  return response.data;
+};
+
+export const updateProject = async (
+  projectId: number,
+  changes: IProjectUpdate,
+): Promise<IProject> => {
+  const response = await api.patch<IProject>(
+    `${projectEndpoint}/${projectId}`,
+    changes,
+  );
+  return response.data;
+};
+
+// Administration: every project of the instance, archived ones included
+export const getAllProjects = async (): Promise<IOverseenProject[]> => {
+  const response = await api.get<IOverseenProject[]>(`${projectEndpoint}/all`);
+  return response.data;
+};
+
+export const setProjectArchived = async (
+  projectId: number,
+  archived: boolean,
+): Promise<IOverseenProject> => {
+  const action = archived ? "archive" : "restore";
+  const response = await api.post<IOverseenProject>(
+    `${projectEndpoint}/${projectId}/${action}`,
+  );
   return response.data;
 };
 

@@ -24,6 +24,23 @@ export interface IDiscoverProject {
   pending_request_id: number | null;
 }
 
+// A project as an administrator sees it (GET /v1/project/all)
+export interface IOverseenProject {
+  id: number;
+  name: string;
+  description: string | null;
+  created: string;
+  is_archived: boolean;
+  member_count: number;
+  owners: IPersonSummary[];
+}
+
+export interface IProjectUpdate {
+  name?: string;
+  // null or blank clears it
+  description?: string | null;
+}
+
 export interface IProjectMember {
   user_id: number;
   username: string;
