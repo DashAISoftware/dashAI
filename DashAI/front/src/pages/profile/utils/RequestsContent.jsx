@@ -1,7 +1,10 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
+import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 
+import ActionButton from "../mem-utils/ActionButton";
 import ContentHeader from "../mem-utils/ContentHeader";
 import DataTable from "../mem-utils/DataTable";
 import StatusChip from "../mem-utils/StatusChip";
@@ -17,6 +20,7 @@ export default function RequestsContent({
   onSelectRequest,
 }) {
   const theme = useTheme();
+  const navigate = useNavigate();
   const pendingCount = requests.filter(
     (request) => request.status === "pending",
   ).length;
@@ -76,6 +80,14 @@ export default function RequestsContent({
       <ContentHeader
         title="Solicitudes"
         subtitle={`${requests.length} solicitudes · ${pendingCount} pendientes`}
+        action={
+          <ActionButton
+            icon={TravelExploreIcon}
+            onClick={() => navigate("/app/profile/projects#discover")}
+          >
+            Solicitar acceso
+          </ActionButton>
+        }
       />
 
       {requests.length === 0 ? (

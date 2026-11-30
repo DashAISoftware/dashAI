@@ -8,6 +8,20 @@ export const getMyRequests = async (): Promise<IProjectRequest[]> => {
   return response.data;
 };
 
+// Ask for a role in a project, to join it or to change the current role
+export const createRequest = async (
+  projectId: number,
+  roleUid: string,
+  reason: string,
+): Promise<IProjectRequest> => {
+  const response = await api.post<IProjectRequest>(`${requestEndpoint}/`, {
+    project_id: projectId,
+    role_uid: roleUid,
+    reason,
+  });
+  return response.data;
+};
+
 export const cancelRequest = async (
   requestId: number,
 ): Promise<IProjectRequest> => {

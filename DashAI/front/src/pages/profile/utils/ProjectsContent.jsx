@@ -76,8 +76,9 @@ export default function ProjectsContent({ selectedProject, onSelectProject }) {
           variant="body2"
           sx={{ color: theme.palette.text.secondary, py: 4 }}
         >
-          Aún no perteneces a ningún proyecto. Crea uno o pide a su dueño que te
-          agregue con tu nickname.
+          Aún no perteneces a ningún proyecto. Crea uno, solicita acceso a uno
+          de los proyectos de abajo o pide a su dueño que te agregue con tu
+          nickname.
         </Typography>
       ) : (
         <DataTable

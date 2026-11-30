@@ -1,5 +1,9 @@
 import api from "./api";
-import type { IProject, IProjectMember } from "../types/project";
+import type {
+  IDiscoverProject,
+  IProject,
+  IProjectMember,
+} from "../types/project";
 
 const projectEndpoint = "/v1/project";
 
@@ -16,6 +20,14 @@ export const getCurrentProjectId = (): number | null => currentProjectId;
 
 export const getMyProjects = async (): Promise<IProject[]> => {
   const response = await api.get<IProject[]>(`${projectEndpoint}/`);
+  return response.data;
+};
+
+// Active projects the user is not in, to ask to join them
+export const getDiscoverProjects = async (): Promise<IDiscoverProject[]> => {
+  const response = await api.get<IDiscoverProject[]>(
+    `${projectEndpoint}/discover`,
+  );
   return response.data;
 };
 

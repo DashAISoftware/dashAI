@@ -14,6 +14,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import TravelExploreIcon from "@mui/icons-material/TravelExplore";
 
 import CreateProjectDialog from "./CreateProjectDialog";
 import { useProjects } from "./ProjectContext";
@@ -123,6 +124,17 @@ export default function ProjectSelector() {
             <AddIcon fontSize="small" />
           </ListItemIcon>
           <ListItemText primary="Nuevo proyecto" />
+        </MenuItem>
+        <MenuItem
+          onClick={() => {
+            close();
+            navigate("/app/profile/projects#discover");
+          }}
+        >
+          <ListItemIcon>
+            <TravelExploreIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Descubrir proyectos" />
         </MenuItem>
         <MenuItem
           onClick={() => {
