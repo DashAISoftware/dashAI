@@ -1055,6 +1055,52 @@ class TestRetrieverConfigRegression:
             "EuclideanSimilarity"
         )
 
+    def test_a_form_shaped_vector_database_is_stored_as_a_canonical_reference(
+        self, client: TestClient
+    ):
+        """The form wraps each nested component, here at two levels, in a
+        ``properties`` envelope; the stored configuration holds plain references."""
+
+        def wrapped(parent, component, params):
+            return {
+                "properties": {
+                    "component": parent,
+                    "params": {"comp": {"component": component, "params": params}},
+                }
+            }
+
+        params = _base_session_params()
+        params["name"] = "test_form_shaped_vector_database"
+        dense = self._dense_params(vector_database_ref())
+        dense["vector_database"] = wrapped(
+            "BaseVectorDatabase",
+            "FAISSHNSWVectorDatabase",
+            {
+                "similarity_metric": wrapped(
+                    "FAISSCompatibleMetric", "ManhattanSimilarity", {}
+                ),
+                "m": 16,
+                "ef_construction": 100,
+                "ef_search": 32,
+            },
+        )
+        params["parameters"]["retriever_model"] = {
+            "component": "DenseEmbeddingRetriever",
+            "params": dense,
+        }
+
+        resp = client.post("/api/v1/generative-session/", json=params)
+
+        assert resp.status_code == 201, resp.text
+        database = resp.json()["parameters"]["retriever_model"]["params"][
+            "vector_database"
+        ]
+        assert database["component"] == "FAISSHNSWVectorDatabase"
+        assert database["params"]["similarity_metric"] == {
+            "component": "ManhattanSimilarity",
+            "params": {},
+        }
+
     def test_a_retriever_without_a_vector_database_is_rejected(
         self, client: TestClient
     ):
