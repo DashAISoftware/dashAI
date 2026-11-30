@@ -4,6 +4,10 @@
     "createSession": "Criar uma sessão",
     "generativeHub": "Central Generativa"
   },
+  "citation": {
+    "chipLabel": "Ver fonte da citação {{number}}",
+    "page": "Página {{page}}"
+  },
   "documentReferences": {
     "chunkLabel": "Fragmento {{position}}",
     "chunkLabelWithPage": "Fragmento {{position}}, página {{page}}",

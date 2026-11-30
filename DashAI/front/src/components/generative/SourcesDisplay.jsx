@@ -18,6 +18,7 @@ import {
   Visibility as VisibilityIcon,
 } from "@mui/icons-material";
 import DocumentReferencesModal from "./DocumentReferencesModal";
+import { groupReferencesByDocument } from "./citations";
 
 const SourcesDisplay = ({ references, onOpenReference, isUser = false }) => {
   const { t } = useTranslation("generative");
@@ -46,17 +47,7 @@ const SourcesDisplay = ({ references, onOpenReference, isUser = false }) => {
 
   // Group references by document ID. A citation of a document that no longer
   // exists has no ID, so it is grouped by its document name instead.
-  const groupedReferences = referenceEntries.reduce((acc, [key, ref]) => {
-    const groupKey =
-      ref.document_id != null
-        ? String(ref.document_id)
-        : `name:${ref.document_name ?? key}`;
-    if (!acc[groupKey]) {
-      acc[groupKey] = [];
-    }
-    acc[groupKey].push({ key, ...ref });
-    return acc;
-  }, {});
+  const groupedReferences = groupReferencesByDocument(references);
 
   const pagesByDocument = Object.fromEntries(
     Object.entries(groupedReferences).map(([docId, chunks]) => [

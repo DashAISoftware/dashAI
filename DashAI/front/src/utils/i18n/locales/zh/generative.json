@@ -4,6 +4,10 @@
     "createSession": "创建会话",
     "generativeHub": "生成式中心"
   },
+  "citation": {
+    "chipLabel": "查看引用 {{number}} 的来源",
+    "page": "第 {{page}} 页"
+  },
   "documentReferences": {
     "chunkLabel": "第 {{position}} 块",
     "chunkLabelWithPage": "块 {{position}}，第 {{page}} 页",

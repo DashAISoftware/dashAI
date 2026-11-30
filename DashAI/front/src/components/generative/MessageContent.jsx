@@ -5,7 +5,12 @@ import { AudioMessage } from "./AudioMessage";
 import { VideoMessage } from "./VideoMessage";
 import LoadingDots from "../shared/LoadingDots";
 
-export function MessageContent({ messages, isUser, isWaiting }) {
+export function MessageContent({
+  messages,
+  isUser,
+  isWaiting,
+  references = null,
+}) {
   const theme = useTheme();
 
   return (
@@ -29,7 +34,9 @@ export function MessageContent({ messages, isUser, isWaiting }) {
             const type = message["data_type"];
             return (
               <Box key={message.id}>
-                {type === "str" && <TextMessage message={message.data} />}
+                {type === "str" && (
+                  <TextMessage message={message.data} references={references} />
+                )}
                 {type === "Image" && <ImageMessage image={message.data} />}
                 {type === "Audio" && <AudioMessage audio={message.data} />}
                 {type === "Video" && <VideoMessage video={message.data} />}

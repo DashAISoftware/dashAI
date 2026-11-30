@@ -10,6 +10,7 @@ function ChatBubbleComponent({
   timestamp = null,
   isUser = false,
   isWaiting = false,
+  references = null,
 }) {
   return (
     <Box
@@ -44,6 +45,7 @@ function ChatBubbleComponent({
           messages={messages}
           isUser={isUser}
           isWaiting={isWaiting}
+          references={references}
         />
 
         <ChatTimestamp timestamp={timestamp} isUser={isUser} />

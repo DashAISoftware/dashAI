@@ -610,6 +610,7 @@ export default function GenerativeChat({ indexStatus, generatorName }) {
                               messages={message.output}
                               sender={"Model"}
                               timestamp={null} // We'll handle timestamp separately
+                              references={message.referenceOutput}
                             />
                             <SourcesDisplay
                               references={message.referenceOutput}

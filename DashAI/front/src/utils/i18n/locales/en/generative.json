@@ -4,6 +4,10 @@
     "createSession": "Create a session",
     "generativeHub": "Generative Hub"
   },
+  "citation": {
+    "chipLabel": "View source for citation {{number}}",
+    "page": "Page {{page}}"
+  },
   "documentReferences": {
     "chunkLabel": "Chunk {{position}}",
     "chunkLabelWithPage": "Chunk {{position}}, page {{page}}",

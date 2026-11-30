@@ -4,6 +4,10 @@
     "createSession": "Sitzung erstellen",
     "generativeHub": "Generative Zentrale"
   },
+  "citation": {
+    "chipLabel": "Quelle für Zitat {{number}} anzeigen",
+    "page": "Seite {{page}}"
+  },
   "documentReferences": {
     "chunkLabel": "Chunk {{position}}",
     "chunkLabelWithPage": "Chunk {{position}}, Seite {{page}}",
