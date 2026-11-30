@@ -63,6 +63,21 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
     required component field, and a component field cannot be made optional
     without leaving the user without a selector, so it is a further sibling
     rather than a flag on this one.
+
+    References
+    ----------
+    - Kohavi, R. (1995). A Study of Cross-Validation and Bootstrap for
+      Accuracy Estimation and Model Selection. Proceedings of the 14th
+      International Joint Conference on Artificial Intelligence (IJCAI),
+      1137-1143.
+    - Raschka, S. (2020). Model Evaluation, Model Selection, and Algorithm
+      Selection in Machine Learning. arXiv:1811.12808.
+    - Hastie, T., Tibshirani, R., & Friedman, J. (2009). The Elements of
+      Statistical Learning (2nd ed.), ch. 7: Model Assessment and Selection.
+      Springer.
+    - James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021). An
+      Introduction to Statistical Learning (2nd ed.), ch. 5: Resampling
+      Methods. Springer.
     """
 
     SCHEMA = FitModelOverFoldsSchema
@@ -75,7 +90,7 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
         "x_folds",
         "y_folds",
     )
-    PROVIDES = ("model", "plot_paths", "fold_metrics")
+    PROVIDES = ("model", "hyperparameter_plots_path", "fold_metrics")
     RUNTIME_PARAMS = ("run_id", "artifact_prefix")
 
     def __init__(self, **config) -> None:
@@ -95,13 +110,13 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
         y_folds = ctx.require("y_folds")
         optimizable_parameters = ctx.require("optimizable_parameters")
 
-        plot_paths = []
+        plots_path = None
         try:
             if self._will_search(optimizable_parameters):
                 # Every read of the context happens in this file rather than in
                 # the shared helper: the contract audit parses it, so a require
                 # moved out makes a declared key look unread.
-                model, best_parameters, plot_paths = self._search(
+                model, best_parameters, plots_path = self._search(
                     model,
                     x_folds,
                     y_folds,
@@ -129,7 +144,7 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
             ) from e
 
         ctx.put("model", model)
-        ctx.put_ref("plot_paths", plot_paths)
+        ctx.put_ref("hyperparameter_plots_path", plots_path)
         ctx.put_ref("fold_metrics", fold_metrics)
 
     # ----------------------------------------------------------------- #

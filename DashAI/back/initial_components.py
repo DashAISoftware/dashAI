@@ -9,6 +9,7 @@ from DashAI.back.converters.document.image_captioning import (
 from DashAI.back.converters.document.item_filter import DocumentItemFilter
 from DashAI.back.converters.document.language_filter import LanguageFilter
 from DashAI.back.converters.document.ocr import OCRConverter
+from DashAI.back.converters.document.surya_ocr import SuryaOCRConverter
 from DashAI.back.converters.document.text_splitter import TextSplitter
 
 # Hugging Face module
@@ -85,6 +86,7 @@ from DashAI.back.converters.simple_converters.column_remover import ColumnRemove
 from DashAI.back.converters.simple_converters.date_features import (
     DateFeaturesConverter,
 )
+from DashAI.back.converters.simple_converters.date_range import DateRangeConverter
 from DashAI.back.converters.simple_converters.nan_remover import NanRemover
 from DashAI.back.converters.simple_converters.numeric_expansion import NumericExpansion
 from DashAI.back.converters.simple_converters.regex_replacer import RegexReplacer
@@ -280,6 +282,9 @@ from DashAI.back.models.forecasting.drift import DriftForecaster
 from DashAI.back.models.forecasting.exponential_smoothing import ExponentialSmoothing
 from DashAI.back.models.forecasting.mean import MeanForecaster
 from DashAI.back.models.forecasting.naive import NaiveForecaster
+from DashAI.back.models.forecasting.recursive_regression import (
+    RecursiveRegressionForecaster,
+)
 from DashAI.back.models.forecasting.seasonal_naive import SeasonalNaiveForecaster
 from DashAI.back.models.forecasting.theta import Theta
 from DashAI.back.models.hugging_face.albert_transformer import AlbertTransformer
@@ -335,7 +340,10 @@ from DashAI.back.models.hugging_face.phi_4_mini_instruct_model import (
 )
 from DashAI.back.models.hugging_face.pixart_sigma_model import PixArtSigma
 from DashAI.back.models.hugging_face.qwen_model import (
+    Qwen3_8B,
     Qwen25_05BInstruct,
+    Qwen25_3BInstruct,
+    Qwen25_7BInstruct,
     Qwen25_15BInstruct,
 )
 from DashAI.back.models.hugging_face.roberta_transformer import RobertaTransformer
@@ -386,18 +394,38 @@ from DashAI.back.models.hugging_face.xlm_roberta_transformer import (
 from DashAI.back.models.hugging_face.xlnet_transformer import XlnetTransformer
 from DashAI.back.models.lenet5_image_classifier import LeNet5ImageClassifier
 from DashAI.back.models.mlp_image_classifier import MLPImageClassifier
-from DashAI.back.models.RAG import RAGPipeline
 from DashAI.back.models.RAG.chunking_models import (
     CharacterChunkModel,
     RecursiveCharacterChunkModel,
     TokenChunkModel,
 )
 from DashAI.back.models.RAG.prompts import (
-    CustomAugmentationPrompt,
     CustomRAGGenerationPrompt,
-    DefaultAugmentationPrompt,
     DefaultQARAGGenerationPrompt,
     DefaultRAGGenerationPrompt,
+)
+from DashAI.back.models.RAG.prompts.evaluation import (
+    CustomAgenticRerankerPrompt,
+    CustomAgenticRetrieverPrompt,
+    DefaultAgenticRerankerPrompt,
+    DefaultAgenticRetrieverPrompt,
+)
+from DashAI.back.models.RAG.prompts.transformation import (
+    CustomQueryDecompositionPrompt,
+    CustomQueryExpansionPrompt,
+    CustomQueryRewritingPrompt,
+    DefaultQueryDecompositionPrompt,
+    DefaultQueryExpansionPrompt,
+    DefaultQueryRewritingPrompt,
+)
+from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (  # noqa: E501
+    AgenticEnsembleRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.agentic_reranker_retriever import (
+    AgenticRerankerRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.agentic_single_retriever import (
+    AgenticSingleRetriever,
 )
 from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
     MMRRerankerRetriever,
@@ -414,11 +442,27 @@ from DashAI.back.models.RAG.retrievers.cross_encoder import (
 from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
+from DashAI.back.models.RAG.retrievers.similarity import (
+    CosineSimilarity,
+    EuclideanSimilarity,
+    ManhattanSimilarity,
+)
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import (
     BM25Retriever,
 )
 from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import (
     TFIDFRetriever,
+)
+from DashAI.back.models.RAG.retrievers.vector_database import (
+    FAISSFlatVectorDatabase,
+    FAISSHNSWVectorDatabase,
+    FAISSIVFVectorDatabase,
+    InMemoryVectorDatabase,
+)
+from DashAI.back.models.RAG.transformation import (
+    LLMQueryDecomposer,
+    LLMQueryExpander,
+    LLMQueryRewriter,
 )
 from DashAI.back.models.resnet18_image_classifier import ResNet18ImageClassifier
 from DashAI.back.models.resnet50_image_classifier import ResNet50ImageClassifier
@@ -565,7 +609,6 @@ from DashAI.back.tasks.controlnet_task import ControlNetTask
 from DashAI.back.tasks.image_classification_task import ImageClassificationTask
 
 # Tasks
-from DashAI.back.tasks.RAG_task import RAGTask
 from DashAI.back.tasks.regression_task import RegressionTask
 from DashAI.back.tasks.single_series_forecasting_task import (
     SingleSeriesForecastingTask,
@@ -580,6 +623,9 @@ from DashAI.back.tasks.translation_task import TranslationTask
 from DashAI.back.units.apply_converter_unit import ApplyConverterUnit
 from DashAI.back.units.apply_cut_preprocessing_unit import ApplyCutPreprocessingUnit
 from DashAI.back.units.apply_dataset_schema_unit import ApplyDatasetSchemaUnit
+from DashAI.back.units.apply_document_pipeline_unit import (
+    ApplyDocumentPipelineUnit,
+)
 from DashAI.back.units.apply_session_preprocessing_unit import (
     ApplySessionPreprocessingUnit,
 )
@@ -630,6 +676,7 @@ from DashAI.back.units.save_dataset_to_path_unit import SaveDatasetToPathUnit
 from DashAI.back.units.save_dataset_unit import SaveDatasetUnit
 from DashAI.back.units.save_document_to_path_unit import SaveDocumentToPathUnit
 from DashAI.back.units.save_exploration_unit import SaveExplorationUnit
+from DashAI.back.units.save_forecasts_plot_unit import SaveForecastsPlotUnit
 from DashAI.back.units.save_forecasts_unit import SaveForecastsUnit
 from DashAI.back.units.save_model_unit import SaveModelUnit
 from DashAI.back.units.save_prediction_unit import SavePredictionUnit
@@ -642,6 +689,7 @@ from DashAI.back.units.store_uploaded_document_source_unit import (
     StoreUploadedDocumentSourceUnit,
 )
 from DashAI.back.units.transform_dataset_unit import TransformDatasetUnit
+from DashAI.back.workflows import InferenceWorkflow, RAGWorkflow
 
 logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
@@ -667,10 +715,11 @@ def get_initial_components():
         TextToImageGenerationTask,
         TextToTextGenerationTask,
         ControlNetTask,
-        RAGTask,
         ImageClassificationTask,
         ClusteringTask,
         SingleSeriesForecastingTask,
+        InferenceWorkflow,
+        RAGWorkflow,
         # Models
         NaiveForecaster,
         MeanForecaster,
@@ -679,6 +728,7 @@ def get_initial_components():
         ARIMA,
         ExponentialSmoothing,
         Theta,
+        RecursiveRegressionForecaster,
         FaissDBSCANClustering,
         FaissKMeansClustering,
         AdaBoostClassifier,
@@ -710,7 +760,6 @@ def get_initial_components():
         HistGradientBoostingClassifier,
         HistGradientBoostingRegression,
         KNeighborsClassifier,
-        RAGPipeline,
         KNeighborsRegression,
         KMeansClustering,
         LassoRegression,
@@ -741,6 +790,9 @@ def get_initial_components():
         PixArtSigma,
         Qwen25_05BInstruct,
         Qwen25_15BInstruct,
+        Qwen25_3BInstruct,
+        Qwen25_7BInstruct,
+        Qwen3_8B,
         OpusMtRoaEnTransformer,
         RandomForestClassifier,
         RobertaTransformer,
@@ -862,6 +914,7 @@ def get_initial_components():
         ScoreForecastsUnit,
         FitFinalForecasterUnit,
         SaveForecastsUnit,
+        SaveForecastsPlotUnit,
         ForecastHorizonUnit,
         FitModelOverFoldsUnit,
         FitModelOverNestedFoldsUnit,
@@ -896,6 +949,7 @@ def get_initial_components():
         StoreDatafileDocumentSourceUnit,
         ParseDocumentUnit,
         SaveDocumentToPathUnit,
+        ApplyDocumentPipelineUnit,
         RAGJob,
         # Reports
         ConfusionMatrix,
@@ -966,12 +1020,14 @@ def get_initial_components():
         TextSplitter,
         LanguageFilter,
         OCRConverter,
+        SuryaOCRConverter,
         ImageCaptioningConverter,
         Summarizer,
         ColumnArithmetic,
         ColumnConcat,
         NumericExpansion,
         DateFeaturesConverter,
+        DateRangeConverter,
         TimeResamplerConverter,
         TimeSeriesWindowConverter,
         TypeCast,
@@ -1054,8 +1110,28 @@ def get_initial_components():
         DefaultRAGGenerationPrompt,
         CustomRAGGenerationPrompt,
         DefaultQARAGGenerationPrompt,
-        DefaultAugmentationPrompt,
-        CustomAugmentationPrompt,
+        # Query Transformation Prompts
+        DefaultQueryRewritingPrompt,
+        CustomQueryRewritingPrompt,
+        DefaultQueryExpansionPrompt,
+        CustomQueryExpansionPrompt,
+        DefaultQueryDecompositionPrompt,
+        CustomQueryDecompositionPrompt,
+        # Agentic Retriever Prompts
+        DefaultAgenticRetrieverPrompt,
+        CustomAgenticRetrieverPrompt,
+        # Agentic Reranker Prompts
+        DefaultAgenticRerankerPrompt,
+        CustomAgenticRerankerPrompt,
+        # Similarity metrics
+        CosineSimilarity,
+        EuclideanSimilarity,
+        ManhattanSimilarity,
+        # Vector databases
+        InMemoryVectorDatabase,
+        FAISSFlatVectorDatabase,
+        FAISSHNSWVectorDatabase,
+        FAISSIVFVectorDatabase,
         # Retrievers
         BM25Retriever,
         TFIDFRetriever,
@@ -1064,6 +1140,13 @@ def get_initial_components():
         MMRRerankerRetriever,
         SequentialRetriever,
         ParallelRetriever,
+        AgenticSingleRetriever,
+        AgenticEnsembleRetriever,
+        AgenticRerankerRetriever,
+        # Query Transformation
+        LLMQueryRewriter,
+        LLMQueryExpander,
+        LLMQueryDecomposer,
     ]
 
     # Obtener plugins instalados

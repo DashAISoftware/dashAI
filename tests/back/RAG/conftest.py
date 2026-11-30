@@ -53,6 +53,48 @@ TFIDF_PARAMS = {
     "sublinear_tf": False,
 }
 
+RAG_TEST_GENERATOR = "Llama32_1BInstruct"
+RAG_WORKFLOW_PAYLOAD = {"workflow_name": "RAGWorkflow"}
+
+
+def rag_session_columns(parameters: dict) -> dict:
+    """Return the columns of a RAG session row holding ``parameters``.
+
+    Parameters
+    ----------
+    parameters : dict
+        The session parameters.
+
+    Returns
+    -------
+    dict
+        Task, workflow, model and parameters of a RAG session. The model is the
+        generation model the parameters name, or ``RAG_TEST_GENERATOR``.
+    """
+    return {
+        "task_name": "TextToTextGenerationTask",
+        "workflow_name": "RAGWorkflow",
+        "model_name": (parameters.get("generation_model") or {}).get("component")
+        or RAG_TEST_GENERATOR,
+        "parameters": parameters,
+    }
+
+
+def assert_rag_identity(data: dict, generator: str) -> None:
+    """Assert a session payload describes a RAG session run with ``generator``.
+
+    Parameters
+    ----------
+    data : dict
+        Session payload returned by the API.
+    generator : str
+        Expected generation model.
+    """
+    assert data["task_name"] == "TextToTextGenerationTask"
+    assert data["workflow_name"] == "RAGWorkflow"
+    assert data["model_name"] == generator
+
+
 # Shared constants for RAG E2E tests
 RAG_E2E_DOC_TEXT = (
     "DashAI is a graphical toolbox for training, evaluating and deploying "
@@ -69,7 +111,7 @@ def bm25_retriever_params() -> dict:
         "k1": 1.5,
         "b": 0.75,
         "delta": 0.0,
-        "similarity_function": "cosine",
+        "similarity_function": {"component": "CosineSimilarity", "params": {}},
         "top_k": 5,
     }
 
@@ -218,9 +260,9 @@ def _mark_download_required_components_present(app) -> None:
 
     Every GGUF text-generation checkpoint (Llama32_1BInstruct, Qwen25_15BInstruct,
     etc.) requires a download, so session creation would otherwise be rejected
-    with HTTP 409. Following the pattern in ``tests/back/api/conftest.py``, an
-    empty file inside ``<COMPONENT_PATH>/<ClassName>/<repo-leaf>`` is enough for
-    ``HFDownloadableMixin.is_downloaded`` to report the component as present.
+    with HTTP 409. GGUF components require a file matching ``GGUF_PATTERN`` (a
+    non-empty directory is no longer enough); other download-required
+    components are satisfied by a ``config.json`` placeholder.
     """
     registry = app.container["component_registry"]
     components_root = Path(app.container["config"]["COMPONENT_PATH"])
@@ -238,7 +280,13 @@ def _mark_download_required_components_present(app) -> None:
                 components_root / component_class.__name__ / repo_id.split("/")[-1]
             )
             repo_dir.mkdir(parents=True, exist_ok=True)
-            (repo_dir / "config.json").write_text("{}", encoding="utf-8")
+            pattern = getattr(component_class, "GGUF_PATTERN", None)
+            if pattern:
+                (repo_dir / pattern.replace("*", "placeholder")).write_text(
+                    "weights", encoding="utf-8"
+                )
+            else:
+                (repo_dir / "config.json").write_text("{}", encoding="utf-8")
 
 
 def remove_dir_with_retry(directory, max_attempts=5, sleep_seconds=1):
@@ -279,12 +327,7 @@ def _insert_rag_session(db, name: str) -> GenerativeSession:
     GenerativeSession
         The committed session.
     """
-    session = GenerativeSession(
-        name=name,
-        task_name="RAGTask",
-        model_name="RAGPipeline",
-        parameters={"documents": []},
-    )
+    session = GenerativeSession(name=name, **rag_session_columns({"documents": []}))
     db.add(session)
     db.commit()
     db.refresh(session)

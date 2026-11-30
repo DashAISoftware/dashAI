@@ -1,7 +1,13 @@
 import api from "./api";
+import type { IFolder } from "../types/folder";
 
 const documentsEndpoint = "/v1/documents";
 const documentsUrlBase = "/api/v1/documents";
+
+export interface IDocumentSession {
+  id: number;
+  name: string;
+}
 
 export interface IDataDocument {
   id: number;
@@ -11,12 +17,14 @@ export interface IDataDocument {
   file_path: string | null;
   dataloader: string | null;
   dataloader_params: Record<string, unknown> | null;
+  converter_pipeline: IDocumentPipelineStep[] | null;
   content_counts: Record<string, number> | null;
   total_pages: number | null;
   folder_id: number | null;
   status: number;
   created: string;
   last_modified: string;
+  sessions: IDocumentSession[];
 }
 
 export interface IDocumentContentItem {
@@ -38,11 +46,52 @@ export interface IDocumentContentPage {
   items: IDocumentContentItem[];
 }
 
+/**
+ * One converter applied to a document, with the parameters of that step.
+ *
+ * The pipeline is shared by every file of a batch; each converter only runs on
+ * the content types it declares, so a document without matching items skips
+ * the step.
+ */
+export interface IDocumentPipelineStep {
+  converter: string;
+  params?: Record<string, unknown>;
+}
+
 export interface IDocumentCreateParams {
   name: string;
   file_name: string;
   dataloader: string;
   dataloader_params: Record<string, unknown>;
+  folder_id?: number | null;
+  converter_pipeline?: IDocumentPipelineStep[] | null;
+}
+
+/**
+ * One document of a batch creation request.
+ *
+ * The bytes are not sent here: each document is created as a placeholder row
+ * and its file is uploaded afterwards through its own DocumentJob.
+ */
+export interface IDocumentBatchFile {
+  name: string;
+  file_name: string;
+  dataloader: string;
+  dataloader_params: Record<string, unknown>;
+}
+
+export interface IDocumentBatchParams {
+  /** Folder that groups every created document, or null for loose documents. */
+  folder_name: string | null;
+  files: IDocumentBatchFile[];
+  /** Converters applied to every file of the batch, or null for none. */
+  converter_pipeline?: IDocumentPipelineStep[] | null;
+}
+
+export interface IDocumentBatchResult {
+  /** The folder created for the batch, or null when no folder was requested. */
+  folder: IFolder | null;
+  documents: IDataDocument[];
 }
 
 export const createDocumentFromNotebook = async (
@@ -76,6 +125,26 @@ export const createDocument = async (
   return response.data;
 };
 
+/**
+ * Creates a folder and its documents in a single atomic request.
+ *
+ * Either every row is created or none is: a duplicate name answers 409 and an
+ * invalid loader, extension or parameter set answers 422, so the caller only
+ * has to resolve conflicts once before retrying.
+ *
+ * @param params - Optional folder name and the placeholder for each file.
+ * @returns The created folder (or null) and the placeholder documents.
+ */
+export const createDocumentsBatch = async (
+  params: IDocumentBatchParams,
+): Promise<IDocumentBatchResult> => {
+  const response = await api.post<IDocumentBatchResult>(
+    `${documentsEndpoint}/batch`,
+    params,
+  );
+  return response.data;
+};
+
 export const updateDocument = async (
   id: number,
   data: { name?: string; folder_id?: number | null },
@@ -87,8 +156,13 @@ export const updateDocument = async (
   return response.data;
 };
 
-export const deleteDocument = async (id: number): Promise<void> => {
-  await api.delete(`${documentsEndpoint}/${id}`);
+export const deleteDocument = async (
+  id: number,
+  cascadeSessions = false,
+): Promise<void> => {
+  await api.delete(`${documentsEndpoint}/${id}`, {
+    params: { cascade_sessions: cascadeSessions },
+  });
 };
 
 export const getDocumentContent = async (
@@ -135,6 +209,28 @@ export const getDocumentSourceViewUrl = (
   version
     ? `${documentsUrlBase}/${id}/source/view?v=${encodeURIComponent(version)}`
     : `${documentsUrlBase}/${id}/source/view`;
+
+/**
+ * Absolute URL of the inline source view, for iframes and new tabs.
+ *
+ * `getDocumentSourceViewUrl` is rooted at `/api`; in development the frontend
+ * runs on another origin, so the API base URL has to be prefixed (and its
+ * `/api` suffix removed to avoid `/api/api`).
+ *
+ * @param id - The document id.
+ * @param version - Optional cache-busting version.
+ * @returns The URL the browser can load directly.
+ */
+export const getDocumentSourceViewAbsoluteUrl = (
+  id: number,
+  version?: string | null,
+): string => {
+  const path = getDocumentSourceViewUrl(id, version);
+  const base = (api.defaults.baseURL ?? "").replace(/\/$/, "");
+  if (!base) return path;
+  const suffix = base.endsWith("/api") ? path.replace(/^\/api/, "") : path;
+  return `${base}${suffix}`;
+};
 
 export const getDocumentSourceDownloadUrl = (id: number): string =>
   `${documentsUrlBase}/${id}/source`;

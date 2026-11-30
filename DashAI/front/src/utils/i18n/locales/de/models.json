@@ -122,9 +122,6 @@
     "finalFoldFetch": "Finale Folds",
     "foldGraphs": "Fold-Grafiken",
     "forecasts": "Prognosen",
-    "actual": "Tatsächlich",
-    "forecast": "Prognose",
-    "predictionInterval": "{{level}}%-Intervall",
     "foldNumber": "Fold-Nummer",
     "frequency": "Häufigkeit",
     "generalMetrics": "Allgemeine Metriken",
@@ -419,6 +416,7 @@
     "cardinalityMax": "Dieser Converter akzeptiert höchstens {{max}} Spalten, ausgewählt sind {{selected}}.",
     "rows_not_supported": "Converter, die die Zeilenanzahl ändern, sind in Sitzungen noch nicht verfügbar.",
     "changes_rows": "Diese Aufgabe liest ihre Zeilen in zeitlicher Reihenfolge und nimmt daher keinen Converter, der Zeilen entfernt oder hinzufügt. Füllen Sie Lücken stattdessen mit einem Imputer.",
+    "notebook_only": "Dieser Converter läuft nur in einem Notizbuch: Eine Sitzung transformiert jede Aufteilung für sich. Wenden Sie ihn zuerst in einem Notizbuch auf den Datensatz an.",
     "n_components_exceeds": "Es werden {{n_components}} Komponenten angefordert, aber nur {{columns}} Spalten sind ausgewählt.",
     "unknown_converter": "Der Converter \"{{converter}}\" ist nicht verfügbar.",
     "invalid_params": "Ungültige Parameter: {{detail}}",
@@ -461,5 +459,23 @@
       "modelTakesNoExogenous": "{{model}} verwendet keine exogenen Variablen: Es prognostiziert nur aus der Zeitreihe.",
       "exogenousSwitchedOff": "„Exogene Variablen verwenden“ ist aus: {{model}} prognostiziert ohne sie."
     }
+  },
+  "resolved": {
+    "seasonFromStep": "nach der {{frequency}} Frequenz",
+    "seasonFromFrequency": "nach der Frequenz {{freq}} der Reihe",
+    "lagsFromSeason": "eine Saison von {{season}}",
+    "lagsAtLeast": "das Minimum, {{minimum}}: die Saison ist {{season}}"
+  },
+  "frequencyStep": {
+    "Y": "jährlichen",
+    "Q": "vierteljährlichen",
+    "M": "monatlichen",
+    "SM": "halbmonatlichen",
+    "W": "wöchentlichen",
+    "D": "täglichen",
+    "B": "werktäglichen",
+    "h": "stündlichen",
+    "min": "minütlichen",
+    "s": "sekündlichen"
   }
 }

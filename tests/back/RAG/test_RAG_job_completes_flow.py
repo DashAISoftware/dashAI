@@ -42,6 +42,7 @@ from tests.back.RAG.conftest import (
     BOW_PARAMS,
     TFIDF_PARAMS,
     _create_test_document,
+    rag_session_columns,
 )
 
 # ---------------------------------------------------------------------------
@@ -105,14 +106,14 @@ def _frontend_session_parameters(doc_id: int, retriever: str, prompt: str) -> di
             "k1": 1.5,
             "b": 0.75,
             "delta": 0.0,
-            "similarity_function": "cosine",
+            "similarity_function": {"component": "CosineSimilarity", "params": {}},
             "top_k": 5,
         }
     else:
         vectorizer = {"component": "TFIDFConverter", "params": dict(TFIDF_PARAMS)}
         retriever_params = {
             "vectorizer": vectorizer,
-            "similarity_function": "cosine",
+            "similarity_function": {"component": "CosineSimilarity", "params": {}},
             "top_k": 5,
         }
 
@@ -162,9 +163,9 @@ def test_rag_job_completes_full_flow(
         session_factory = client.app.container["session_factory"]
         with session_factory() as db:
             session = GenerativeSession(
-                task_name="RAGTask",
-                model_name="RAGPipeline",
-                parameters=_frontend_session_parameters(doc_id, retriever, prompt),
+                **rag_session_columns(
+                    _frontend_session_parameters(doc_id, retriever, prompt)
+                ),
                 name=f"job_flow_{retriever}_{run_tag}",
                 description=None,
             )

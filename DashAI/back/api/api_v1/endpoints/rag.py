@@ -15,20 +15,24 @@ from pydantic import BaseModel, Field
 from DashAI.back.core.utils import localize
 from DashAI.back.dependencies.database.models import GenerativeSession
 from DashAI.back.job.RAG_index_job import RAGIndexJob
+from DashAI.back.models.RAG.exceptions import RAGPipelineConfigError
 from DashAI.back.models.RAG.RAG_constants import RAG_PARAM_KEYS
 from DashAI.back.services.RAG.chunking_presets import (
     get_chunking_presets as resolve_chunking_presets,
 )
+from DashAI.back.services.RAG.exceptions import RAGPromptValidationError
 from DashAI.back.services.RAG.index_status_service import (
     STATUS_INDEXED,
     STATUS_INDEXING,
     STATUS_NO_DOCUMENTS,
     IndexStatusService,
 )
+from DashAI.back.services.RAG.prompt_service import PromptService
 from DashAI.back.services.RAG.retriever_presets import (
     get_retriever_presets as resolve_retriever_presets,
 )
 from DashAI.back.services.RAG.session_configuration_service import (
+    RAGSessionNotFoundError,
     SessionConfigurationService,
 )
 from DashAI.back.services.RAG.session_defaults_service import build_default_parameters
@@ -163,16 +167,21 @@ def session_configuration(
     Raises
     ------
     HTTPException
-        404 if the session does not exist.
+        404 if the session does not exist, 422 if its stored configuration is
+        malformed.
     """
     with session_factory() as db:
         try:
             configuration = SessionConfigurationService(
                 db, component_registry
             ).get_configuration(session_id)
-        except ValueError as e:
+        except RAGSessionNotFoundError as e:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail=str(e)
+            ) from e
+        except (ValueError, RAGPipelineConfigError) as e:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
             ) from e
     return localize(configuration, accept_language)
 
@@ -282,7 +291,19 @@ def start_session_indexing(
             return localize(state, accept_language)
 
         session = db.get(GenerativeSession, session_id)
-        missing = RAG_PARAM_KEYS - set(session.parameters or {})
+        # Prompts live in their own table; materialize them so the completeness
+        # check still sees a full pipeline before the job is enqueued.
+        try:
+            parameters = PromptService(
+                db, component_registry
+            ).materialize_session_parameters(session_id, dict(session.parameters or {}))
+        except RAGPromptValidationError as e:
+            # An unusable stored prompt is a state conflict the user can fix by
+            # choosing another prompt, not an internal server error.
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail=str(e)
+            ) from e
+        missing = RAG_PARAM_KEYS - set(parameters)
         if missing:
             # Unreachable for sessions created through the API, which always
             # get every key; a legacy row would otherwise fail deep inside the
@@ -296,7 +317,7 @@ def start_session_indexing(
 
         try:
             SessionValidationService(db, component_registry).validate_stored_retriever(
-                session.parameters or {}
+                parameters
             )
         except ValueError as e:
             raise HTTPException(
@@ -331,7 +352,8 @@ def _session_document_row(document) -> Dict[str, Any]:
     -------
     dict
         ``{id, name, file_name, file_type, status, total_pages,
-        content_counts, created}``; ``status`` is the integer value.
+        content_counts, folder_id, folder_name, created}``; ``status`` is the
+        integer value and ``folder_name`` is None for a loose document.
     """
     return {
         "id": document.id,
@@ -341,6 +363,8 @@ def _session_document_row(document) -> Dict[str, Any]:
         "status": document.status.value,
         "total_pages": document.total_pages,
         "content_counts": document.content_counts,
+        "folder_id": document.folder_id,
+        "folder_name": document.folder.name if document.folder is not None else None,
         "created": document.created,
     }
 

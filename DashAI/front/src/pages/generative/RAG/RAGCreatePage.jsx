@@ -4,11 +4,14 @@ import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import {
   Box,
+  Button,
   CircularProgress,
   Stack,
   TextField,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
 import ModuleContainer from "../../../components/layout/ModuleContainer";
 import LeftPanel from "../../../components/threeSectionLayout/panels/LeftPanel";
 import CenterPanel from "../../../components/threeSectionLayout/panels/CenterPanel";
@@ -22,12 +25,8 @@ import {
   useCredentialStatuses,
   getComponentCredentialState,
 } from "../../../components/credentials/credentialStatus";
-import {
-  RAG_MODEL_NAME,
-  RAG_TASK_NAME,
-  createRAGSession,
-  getGeneratorComponents,
-} from "../../../api/rag";
+import { createRAGSession, getGeneratorComponents } from "../../../api/rag";
+import { RAG_WORKFLOW_NAME } from "../../../constants/generativeWorkflows";
 import { useGenerative } from "../../../components/generative/GenerativeContext";
 import { useTaskDisplayName } from "../../../hooks/generative/useTaskDisplayName";
 import { useThreePanelLayout } from "../../../hooks/useThreePanelsLayout";
@@ -42,9 +41,8 @@ import { getApiErrorMessage } from "../../../utils/apiError";
  * This is what `/app/generative/rag` renders, so arriving from the hub puts
  * the cursor straight in the form. Existing sessions are listed on the left.
  *
- * Documents are uploaded into the session once it exists, so there is nothing
- * to pick here; everything else the pipeline needs has a backend default the
- * session view can change.
+ * Documents are added from the session view once it exists; everything else
+ * the pipeline needs has a backend default the session view can change.
  *
  * Chunking, retrieval and the prompt template are filled in by the backend and
  * stay editable in the session view, so creating a session is three decisions
@@ -57,8 +55,9 @@ export default function RAGCreatePage() {
   const { t } = useTranslation(["generative", "common"]);
   const { enqueueSnackbar } = useSnackbar();
   const threePanelLayout = useThreePanelLayout({ storageKey: "rag" });
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const { sessions, setSessions, deleteSessionById } = useGenerative();
-  const ragTitle = useTaskDisplayName(RAG_TASK_NAME);
+  const ragTitle = useTaskDisplayName(RAG_WORKFLOW_NAME);
 
   const [name, setName] = useState("");
   const [isNameTouched, setIsNameTouched] = useState(false);
@@ -139,6 +138,24 @@ export default function RAGCreatePage() {
     !modelUnavailable &&
     !submitting;
 
+  /**
+   * Adds the created session to the list and navigates to it.
+   *
+   * @param {{id: string|number}} created - The created session.
+   */
+  const finishCreatedSession = (created) => {
+    setSessions?.((prev) => [...(prev ?? []), created]);
+    enqueueSnackbar(t("generative:rag.messages.success"), {
+      variant: "success",
+    });
+    navigate(`/app/generative/rag/sessions/${created.id}`);
+  };
+
+  /**
+   * Creates the session and navigates to it.
+   *
+   * @returns {Promise<void>}
+   */
   const handleCreate = async () => {
     if (!canCreate) return;
     setSubmitting(true);
@@ -146,17 +163,11 @@ export default function RAGCreatePage() {
       const created = await createRAGSession({
         name: name.trim(),
         description: "",
-        task_name: RAG_TASK_NAME,
-        model_name: RAG_MODEL_NAME,
         parameters: {
           generation_model: { component: selectedModel.name, params: {} },
         },
       });
-      setSessions?.((prev) => [...(prev ?? []), created]);
-      enqueueSnackbar(t("generative:rag.messages.success"), {
-        variant: "success",
-      });
-      navigate(`/app/generative/rag/sessions/${created.id}`);
+      finishCreatedSession(created);
     } catch (error) {
       console.error("Error creating RAG session:", error);
       enqueueSnackbar(
@@ -214,12 +225,14 @@ export default function RAGCreatePage() {
                   flex: 1,
                   minHeight: 0,
                   overflowY: "auto",
+                  overscrollBehavior: "contain",
                   pt: 1.5,
                   pb: 2,
                 }}
               >
                 <Stack spacing={4}>
                   <TextField
+                    autoFocus
                     fullWidth
                     label={t("generative:rag.setup.sessionName")}
                     value={name}
@@ -231,7 +244,11 @@ export default function RAGCreatePage() {
                   />
 
                   <Box>
-                    <Typography variant="subtitle1" sx={{ mb: 1 }}>
+                    <Typography
+                      variant="subtitle2"
+                      component="h3"
+                      sx={{ mb: 1, fontWeight: 600 }}
+                    >
                       {t("generative:rag.create.selectModel")}
                     </Typography>
                     {loadingModels ? (
@@ -242,7 +259,17 @@ export default function RAGCreatePage() {
                           py: 6,
                         }}
                       >
-                        <CircularProgress />
+                        {reduceMotion ? (
+                          <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            role="status"
+                          >
+                            {t("common:loading")}
+                          </Typography>
+                        ) : (
+                          <CircularProgress />
+                        )}
                       </Box>
                     ) : (
                       <ComponentSelector
@@ -267,6 +294,16 @@ export default function RAGCreatePage() {
                 nextLabel={t("generative:button.createSession")}
                 loading={submitting}
                 variant="save"
+                leftContent={
+                  <Button
+                    variant="text"
+                    startIcon={<MenuBookIcon />}
+                    onClick={() => navigate("/app/generative/rag/prompts")}
+                    disabled={submitting}
+                  >
+                    {t("generative:rag.prompt.library.title")}
+                  </Button>
+                }
               />
             </Box>
           </CenterPanel>

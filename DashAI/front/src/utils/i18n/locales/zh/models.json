@@ -122,9 +122,6 @@
     "finalFoldFetch": "最终折",
     "foldGraphs": "折图表",
     "forecasts": "预测",
-    "actual": "实际值",
-    "forecast": "预测值",
-    "predictionInterval": "{{level}}% 区间",
     "foldNumber": "折编号",
     "frequency": "频率",
     "generalMetrics": "通用指标",
@@ -417,6 +414,7 @@
     "cardinalityMax": "此转换器最多接受 {{max}} 列，但选择了 {{selected}} 列。",
     "rows_not_supported": "会改变行数的转换器暂时无法在会话中使用。",
     "changes_rows": "此任务按时间顺序读取行，因此不能使用删除或添加行的转换器。请改用插补器填补空缺。",
+    "notebook_only": "此转换器只能在笔记本中运行：会话会分别转换每个划分。请先在笔记本中将其应用到数据集。",
     "n_components_exceeds": "要求 {{n_components}} 个成分，但只选择了 {{columns}} 列。",
     "unknown_converter": "转换器“{{converter}}”不可用。",
     "invalid_params": "参数无效：{{detail}}",
@@ -459,5 +457,23 @@
       "modelTakesNoExogenous": "{{model}} 不使用外生变量：仅根据序列预测。",
       "exogenousSwitchedOff": "“使用外生变量”已关闭：{{model}} 不使用它们进行预测。"
     }
+  },
+  "resolved": {
+    "seasonFromStep": "按{{frequency}}频率",
+    "seasonFromFrequency": "按序列的 {{freq}} 频率",
+    "lagsFromSeason": "一个季节，{{season}}",
+    "lagsAtLeast": "最小值 {{minimum}}：季节长度为 {{season}}"
+  },
+  "frequencyStep": {
+    "Y": "年度",
+    "Q": "季度",
+    "M": "月度",
+    "SM": "半月",
+    "W": "每周",
+    "D": "每日",
+    "B": "工作日",
+    "h": "每小时",
+    "min": "每分钟",
+    "s": "每秒"
   }
 }

@@ -1,26 +1,17 @@
 {
+  "textMessage": {
+    "reasoning": "Razonamiento"
+  },
   "button": {
     "backToTaskSelection": "Volver a Selección de Tarea",
     "createSession": "Crear una sesión",
-    "generativeHub": "Centro Generativo"
-  },
-  "documentReferences": {
-    "chunkLabel": "Fragmento {{position}}",
-    "chunkLabelWithPage": "Fragmento {{position}}, página {{page}}",
-    "chunksCount_many": "Este documento proporcionó {{count}} fragmentos para esta respuesta:",
-    "chunksCount_one": "Este documento proporcionó {{count}} fragmento para esta respuesta:",
-    "chunksCount_other": "Este documento proporcionó {{count}} fragmentos para esta respuesta:",
-    "close": "Cerrar",
-    "fallbackTitle": "Documento {{id}}",
-    "openDocument": "Abrir documento"
+    "dismissReply": "Descartar",
+    "generativeHub": "Centro Generativo",
+    "retryReply": "Reintentar"
   },
   "documentsBar": {
     "addFromData": "Agregar desde Datos",
     "addFromDataTitle": "Agregar documentos desde Datos",
-    "addSelected_many": "Agregar {{count}} documentos",
-    "addSelected_one": "Agregar {{count}} documento",
-    "addSelected_other": "Agregar {{count}} documentos",
-    "alreadyAttached": "Ya está en esta sesión",
     "attached_many": "Se agregaron {{count}} documentos a esta sesión",
     "attached_one": "Se agregó {{count}} documento a esta sesión",
     "attached_other": "Se agregaron {{count}} documentos a esta sesión",
@@ -30,26 +21,116 @@
     "failedAttach": "No se pudieron agregar los documentos",
     "failedDetach": "No se pudo quitar el documento",
     "failedFetch": "Error al obtener documentos",
+    "collapseFolder": "Ocultar los documentos de {{name}}",
+    "expandFolder": "Mostrar los documentos de {{name}}",
+    "folderDocumentCount_one": "{{count}} documento",
+    "folderDocumentCount_other": "{{count}} documentos",
     "noDocumentsFound": "No se encontraron documentos",
     "noDocumentsInSession": "No hay documentos en esta sesión",
-    "noLibraryDocuments": "Todavía no hay documentos en Datos. Sube uno para empezar.",
-    "noParsersFound": "Ningún procesador coincide con tu búsqueda",
-    "parseFailed": "no se pudo procesar el archivo",
-    "parserLabel": "Procesador",
     "preview": "Vista previa",
-    "processingUpload": "\"{{file}}\" se está procesando. Se agrega a esta sesión cuando esté listo.",
-    "searchParsers": "Buscar procesadores",
     "searchPlaceholder": "Buscar documentos",
-    "selectParser": "Selecciona un procesador para ver sus parámetros",
     "selectToSeeDetails": "Selecciona un documento para ver sus detalles",
-    "stillProcessing": "Aún se está procesando",
     "title": "Documentos",
+    "untitledFolder": "Carpeta sin nombre",
     "upload": "Subir",
-    "uploadFailedReason": "No se pudo subir \"{{file}}\": {{reason}}",
-    "uploadTitle": "Subir un documento a Datos",
-    "uploadToData": "Subir nuevo"
+    "uploadTitle": "Subir documentos a Datos",
+    "uploadToData": "Subir nuevo",
+    "retry": "Reintentar"
+  },
+  "documentUpload": {
+    "batchFailed": "No se pudieron crear los documentos",
+    "doneSummary_one": "{{count}} documento agregado a esta sesión",
+    "doneSummary_other": "{{count}} documentos agregados a esta sesión",
+    "dropzoneHint": "Arrastra archivos o una carpeta aquí",
+    "dropFailed": "No se pudieron leer los archivos arrastrados.",
+    "enqueueFailed": "No se pudo subir el archivo: {{reason}}",
+    "extensionNone": "Sin extensión",
+    "failedSummary_one": "{{count}} archivo falló",
+    "failedSummary_other": "{{count}} archivos fallaron",
+    "fileCount_one": "{{count}} archivo",
+    "fileCount_other": "{{count}} archivos",
+    "folderNameHint": "Los documentos se agrupan en esta carpeta en Datos; las subcarpetas se aplanan.",
+    "folderNameLabel": "Nombre de la carpeta",
+    "folderNameRequired": "Escribe un nombre de carpeta",
+    "largeSelectionBody_one": "{{count}} archivo se subirá y procesará de a uno. Puede tardar.",
+    "largeSelectionBody_other": "{{count}} archivos se subirán y procesarán de a uno. Puede tardar.",
+    "largeSelectionConfirm": "Continuar",
+    "largeSelectionTitle": "Selección grande",
+    "modeFile": "Archivos",
+    "modeFolder": "Carpeta",
+    "parseFailedReason": "no se pudo procesar el archivo",
+    "parserForExtension": "Procesador",
+    "parserParametersHint": "Estos parámetros se aplican a todos los archivos que use este procesador.",
+    "parserPerExtension": "Procesador por extensión",
+    "parserRequired": "Selecciona un procesador para cada extensión",
+    "processingNotice": "Mantén esta ventana abierta mientras se procesan los archivos.",
+    "progressSummary": "{{completed}} de {{total}} subidos",
+    "progressTitle": "Progreso de la subida",
+    "rootFolder": "Carpeta: {{name}}",
+    "selectFiles": "Elegir archivos",
+    "selectFilesToConfigure": "Selecciona archivos para configurar su procesador.",
+    "selectFolder": "Elegir carpeta",
+    "selectionSummary_one": "{{count}} archivo seleccionado",
+    "selectionSummary_other": "{{count}} archivos seleccionados",
+    "skipReasons": {
+      "empty": "archivo vacío",
+      "hidden": "archivo oculto",
+      "system": "archivo del sistema",
+      "tooLarge": "mayor que {{limit}}",
+      "unsupported": "sin procesador compatible",
+      "readError": "archivo ilegible"
+    },
+    "skippedSummary_one": "{{count}} archivo omitido",
+    "skippedSummary_other": "{{count}} archivos omitidos",
+    "sourceModeLabel": "Subir archivos o una carpeta",
+    "status": {
+      "error": "Error",
+      "pending": "Pendiente",
+      "processing": "Procesando",
+      "queued": "En cola",
+      "ready": "Listo",
+      "uploading": "Subiendo"
+    },
+    "attachFailedSummary_one": "{{count}} documento se procesó pero no se pudo agregar a esta sesión",
+    "attachFailedSummary_other": "{{count}} documentos se procesaron pero no se pudieron agregar a esta sesión",
+    "attachRetrying": "Agregando los documentos a esta sesión…",
+    "retryAttach": "Reintentar adjuntar",
+    "timeoutReason": "el archivo tardó demasiado en procesarse",
+    "loadersFailed": "No se pudieron cargar los procesadores",
+    "retryLoaders": "Reintentar",
+    "closeConfirmTitle": "¿Dejar de esperar la subida?",
+    "closeConfirmBody": "Los documentos ya procesados se agregarán a esta sesión. Los que sigan procesándose quedarán en Datos y podrás agregarlos desde \"Agregar desde Datos\".",
+    "closeConfirmAction": "Cerrar igual",
+    "folderRenamed": "La carpeta se guardó como \"{{name}}\" porque el nombre ya existía.",
+    "folderNameOverride": "Los documentos se guardarán en \"{{name}}\" en lugar del nombre de la carpeta raíz.",
+    "dropzoneLabel": "Área de subida",
+    "multipleRootFolders_one": "Se detectó {{count}} carpeta. Todos los archivos se guardarán en \"{{name}}\" y las subcarpetas se aplanan.",
+    "multipleRootFolders_other": "Se detectaron {{count}} carpetas. Todos los archivos se guardarán en \"{{name}}\" y las subcarpetas se aplanan.",
+    "failedDocumentsInData": "Los documentos fallidos quedan en Datos. Puedes borrarlos desde el módulo Datos.",
+    "renamedSummary_one": "{{count}} documento se renombró porque el nombre ya existía.",
+    "renamedSummary_other": "{{count}} documentos se renombraron porque los nombres ya existían.",
+    "parserAriaLabel": "Procesador para {{extension}}",
+    "pipelineTitle": "Pipeline de procesamiento",
+    "pipelineHint": "Opcionalmente, ejecuta convertidores de documentos sobre cada archivo subido, en orden. Configura el OCR aquí antes de seleccionar la carpeta.",
+    "pipelineAdd": "Añadir convertidor",
+    "pipelineEmpty": "No hay convertidores añadidos. Los archivos se subirán sin posprocesamiento.",
+    "pipelineStep": "Paso {{number}}",
+    "pipelineMoveUp": "Subir paso",
+    "pipelineMoveDown": "Bajar paso",
+    "pipelineRemove": "Quitar paso",
+    "pipelineRunsOn": "Se ejecuta en elementos de tipo {{types}}",
+    "pipelineRunsOnAll": "Se ejecuta en todos los tipos de contenido",
+    "pipelineSkipHint": "Cada convertidor solo se ejecuta sobre los tipos de contenido que declara; si un documento no tiene elementos compatibles, se omite ese paso.",
+    "pipelineImageHint": "Los convertidores de imágenes, como el OCR, necesitan un procesador que extraiga imágenes. Si tus PDF están escaneados, activa \"extraer imágenes\" en el procesador de PDF.",
+    "pipelineImageParserMismatch": "Los convertidores de imágenes, como el OCR, necesitan un procesador que extraiga imágenes. Activa \"extraer imágenes\" para {{extensions}} o quita el convertidor de imágenes.",
+    "pipelineLoadersFailed": "No se pudieron cargar los convertidores de documentos",
+    "pipelineRetry": "Reintentar",
+    "pipelineDownloadHint": "Los convertidores que requieren descarga deben descargarse antes de subir.",
+    "pipelineNoConverters": "No hay convertidores de documentos disponibles."
   },
   "error": {
+    "dismissFailed": "No se pudo quitar la respuesta",
+    "exportSession": "No se pudo exportar la sesión",
     "failedToCreateSession": "Error al crear la sesión",
     "failedToDeleteSession": "Error al eliminar sesión",
     "failedToDeleteSessions": "Error al eliminar las sesiones seleccionadas",
@@ -60,9 +141,11 @@
     "failedToLoadModels": "Error al cargar los modelos",
     "failedToSendMessage": "No se pudo enviar el mensaje",
     "failedToUpdateSession": "Error al actualizar la sesión",
+    "loadExportPreview": "No se pudo cargar la información de la sesión",
     "modelSwitchFailed": "No se pudo cambiar el modelo de la sesión",
     "nameRequired": "Se requiere un nombre",
-    "processError": "El proceso ha fallado. Eliminándolo... {{error}}",
+    "replyFailed": "El modelo no pudo responder",
+    "retryFailed": "No se pudo reintentar la respuesta",
     "sessionNameEmpty": "El nombre de la sesión no puede estar vacío",
     "sessionNameExists": "Ya existe una sesión con este nombre"
   },
@@ -81,7 +164,21 @@
     "createNewSessionDescription": "Elige un modelo, configura sus parámetros y empieza a conversar.",
     "deleteSessionConfirmation": "¿Seguro que quieres eliminar esta sesión? Esta acción no se puede deshacer.",
     "downloadRequired": "descarga requerida",
+    "exportIncludes": "El archivo incluye:",
+    "exportItemConfiguration": "Configuración: tarea, modelo y parámetros",
+    "exportItemDocuments_one": "{{count}} documento",
+    "exportItemDocuments_other": "{{count}} documentos",
     "generativeModule": "Módulo Generativo",
+    "importedDocuments_one": "Se agregó {{count}} documento al módulo Data.",
+    "importedDocuments_other": "Se agregaron {{count}} documentos al módulo Data.",
+    "importedIndexOnOpen": "El índice se creará al abrir la sesión.",
+    "importedNeedsDownload": "Estos modelos deben descargarse antes de usar la sesión: {{names}}",
+    "importedReusedDocuments_one": "{{count}} documento ya estaba en el módulo Data y se reutilizó.",
+    "importedReusedDocuments_other": "{{count}} documentos ya estaban en el módulo Data y se reutilizaron.",
+    "includeConversationHelp": "Revisa que la conversación no tenga información que no quieras compartir.",
+    "includeConversationImages": "Las imágenes del chat también se incluyen.",
+    "includeConversation_one": "Conversación ({{count}} mensaje)",
+    "includeConversation_other": "Conversación ({{count}} mensajes)",
     "modelChangeEvent": "Modelo cambiado: <1></1>",
     "modelHasNoParameters": "Este modelo no tiene parámetros configurables.",
     "modelNotDownloaded": "El modelo de esta sesión aún no está descargado. Descárgalo para continuar.",
@@ -89,6 +186,7 @@
     "nameAndDescribeYourSession": "Nombra tu sesión. Ajusta los parámetros a la derecha. Puedes cambiarlos en cualquier momento durante la sesión.",
     "nameYourSession": "Nombre su sesión",
     "newSession": "Nueva Sesión",
+    "noConversation": "Esta sesión aún no tiene mensajes terminados.",
     "noDescriptionAvailable": "No hay descripción disponible",
     "noInputAvailable": "No hay entrada disponible para esta tarea",
     "noSessionsFound": "No se encontraron sesiones",
@@ -105,6 +203,7 @@
     "selectSessionToViewParameters": "Seleccione una sesión para ver y editar sus parámetros.",
     "selectSessionsToDelete": "Seleccionar sesiones para eliminar",
     "sessionDescription": "Descripción de la sesión",
+    "sessionImported": "Sesión importada como \"{{session}}\"",
     "sessionInformation": "Información de la sesión",
     "sessionModel": "Modelo",
     "sessionName": "Nombre de la sesión",
@@ -113,6 +212,8 @@
     "startBySelectingATask": "Comienza seleccionando una tarea generativa.",
     "tourDisabledMessage": "Regresa al inicio para comenzar el tour",
     "typeYourMessage": "Escribe un mensaje",
+    "unfinishedNotExported_one": "{{count}} mensaje en curso o con error no se exporta.",
+    "unfinishedNotExported_other": "{{count}} mensajes en curso o con error no se exportan.",
     "untitledSession": "Sesión sin título"
   },
   "message": {
@@ -131,34 +232,40 @@
     "breadcrumbs": {
       "generative": "Generativo",
       "goBack": "Volver",
+      "prompts": "Prompts",
       "rag": "RAG",
       "sessionSuffix": "sesión"
+    },
+    "chatProgress": {
+      "generatingAnswer": "Usando fuentes para generar respuesta",
+      "loadingModel": "Cargando modelo...",
+      "searchingSources": "Buscando fuentes con query: {{queries}}",
+      "transformingQuery": "Transformando query…"
     },
     "chunking": {
       "advancedButton": "Abrir configuración avanzada"
     },
     "chunkingConfig": {
       "configureTitle": "Configurar modelo de chunking",
-      "modelLabel": "Modelo de chunking"
+      "modelLabel": "Modelo de chunking",
+      "overlapError": "El solapamiento ({{overlap}}) debe ser menor que el tamaño del chunk ({{size}})."
     },
     "common": {
       "loading": "Cargando..."
     },
     "composite": {
       "addChild": "Añadir nodo recuperador",
-      "allChunks": "Todos los fragmentos",
       "chunkFusion": "Fusión de chunks",
       "compositeInstructions": "Haz clic en el botón + para añadir un recuperador hijo a este compuesto. Haz clic sobre una tarjeta para editar sus parámetros o elegir otro modelo.",
       "configureNode": "Configurar nodo",
       "mergeStrategyInterleave": "Intercalar",
       "mergeStrategyRoundRobin": "Round robin",
-      "nestedCompositeNote": "Este es un recuperador compuesto. Sus hijos pueden configurarse en el árbol inferior.",
+      "nestedCompositeNote": "Este es un recuperador compuesto. Sus hijos se configuran en el árbol, fuera de este diálogo.",
       "parameters": "Parámetros",
       "removeNode": "Eliminar nodo",
       "reranking": "Reordenamiento",
       "retrieverDescription": "Elige un recuperador para configurar sus parámetros. Los recuperadores por palabras clave (BM25, TF-IDF) encuentran documentos por frecuencia de términos, los recuperadores densos capturan el significado semántico con vectores densos llamados embeddings y los recuperadores compuestos encadenan varios recuperadores, de forma secuencial o en paralelo.",
-      "selectModel": "Seleccionar modelo recuperador",
-      "selectedChunks": "Fragmentos seleccionados"
+      "selectModel": "Seleccionar modelo recuperador"
     },
     "config": {
       "advanced": "Configuración avanzada",
@@ -166,17 +273,36 @@
       "chunkCount_other": "{{count}} fragmentos",
       "contextBudget": "Presupuesto de contexto",
       "discard": "Descartar",
+      "queryTransformation": {
+        "advanced": "Configuración avanzada",
+        "enable": "Habilitar transformación de consultas",
+        "historyWindow": "Ventana de historial",
+        "incomplete": "Elige un prompt y un modelo de lenguaje antes de guardar.",
+        "language": "Idioma",
+        "llm": "Modelo de lenguaje",
+        "loadFailed": "No se pudieron cargar las opciones de transformación de consultas: {{reason}}",
+        "maxSubqueries": "Subconsultas máximas",
+        "needsDownloadedModel": "Descarga primero un modelo de lenguaje y luego habilita esta etapa.",
+        "nQueries": "Número de consultas",
+        "noneAvailable": "No hay técnicas de transformación de consultas registradas.",
+        "off": "Desactivada",
+        "prompt": "Prompt",
+        "promptRequired": "Esta técnica no tiene un prompt por defecto, así que no puede habilitarse.",
+        "unknownComponent": "{{component}}: este transformador no está registrado; elige un prompt y un modelo para continuar.",
+        "compositeIncomplete": "Agrega al menos un hijo a cada componente compuesto antes de guardar."
+      },
       "unsavedIn": "Cambios sin guardar en: {{sections}}"
     },
     "create": {
       "newSession": "Nueva sesión RAG",
       "selectModel": "Modelo de lenguaje",
-      "subtitle": "Un nombre y un modelo. Agrega tus documentos una vez creada la sesión; todo lo demás tiene un valor por defecto que puedes cambiar después.",
+      "subtitle": "Un nombre y un modelo. Agrega tus documentos una vez creada la sesi?n; todo lo dem?s tiene un valor por defecto que puedes cambiar despu?s.",
       "title": "Nueva sesión RAG"
     },
     "documentPreview": {
       "openInData": "Abrir en Datos",
-      "title": "Vista previa del documento"
+      "title": "Vista previa del documento",
+      "loadFailed": "No se pudo cargar este documento."
     },
     "generator": {
       "advancedButton": "Abrir configuración avanzada",
@@ -186,6 +312,84 @@
     "generatorConfig": {
       "configureTitle": "Configurar modelo generador (LLM)",
       "modelLabel": "Modelo generador"
+    },
+    "help": {
+      "button": "Acerca de esta sección",
+      "title": "Acerca de {{section}}",
+      "component": "Componente",
+      "howItWorks": "Cómo funciona",
+      "recommendations": "Recomendaciones",
+      "dismiss": "Entendido",
+      "unsaved": "Esta sección tiene cambios sin guardar. Esta explicación describe la configuración guardada; guarda los cambios para actualizarla.",
+      "parameters": "Parámetros principales",
+      "noParameters": "Esta etapa no tiene parámetros hasta que se configure.",
+      "noDescription": "Este parámetro no tiene descripción en el esquema del componente.",
+      "parameterHelp": {
+        "chunk_size": "Longitud de cada pasaje. Los valores pequeños mejoran la precisión; los grandes conservan más contexto.",
+        "chunk_overlap": "Texto que se repite entre pasajes consecutivos. Mantenlo por debajo del tamaño del fragmento para no saltarte frases.",
+        "top_k": "Número de pasajes recuperados y enviados al modelo. Un valor alto aporta más evidencia, pero consume contexto y puede añadir ruido.",
+        "temperature": "Aleatoriedad del texto generado. Los valores bajos mantienen la fidelidad a las fuentes; los altos hacen la respuesta más variada.",
+        "max_tokens": "Longitud máxima de la respuesta generada. Es solo el presupuesto de la respuesta: el prompt y los pasajes recuperados también ocupan la ventana de contexto, así que la suma de los tres debe caber en ella.",
+        "context_window": "Tokens totales que el modelo puede procesar a la vez, incluyendo el prompt, los pasajes recuperados y la respuesta.",
+        "template": "Instrucciones y marcadores que indican al modelo cómo usar la pregunta y los pasajes recuperados.",
+        "language": "Idioma esperado en la respuesta y en la redacción del prompt.",
+        "history_window": "Número de mensajes previos de la conversación que la transformación puede usar para interpretar la pregunta actual. Una ventana mayor aclara las preguntas de seguimiento, pero consume tokens y puede arrastrar contexto obsoleto.",
+        "n_queries": "Cuántas consultas de búsqueda alternativas genera el expansor por pregunta. Más variantes mejoran la cobertura, pero aumentan el coste y el ruido de la recuperación.",
+        "max_subqueries": "Número máximo de subpreguntas que puede producir el descomponedor. Déjalo vacío para no poner límite; los valores altos cubren preguntas complejas, pero multiplican las llamadas de recuperación.",
+        "enable_retrieve_then_expand": "Tras recuperar los mejores fragmentos, incluye también sus fragmentos vecinos para que el modelo vea el pasaje completo.",
+        "expand_window": "Número total de fragmentos de la ventana expandida, incluido el fragmento recuperado. Los valores impares centran la ventana en el fragmento recuperado; los pares dejan el fragmento extra después de él.",
+        "prompt": "Plantilla de prompt que indica al modelo que controla esta etapa.",
+        "llm_model": "Modelo de lenguaje que usa esta etapa para su razonamiento o reescritura interna.",
+        "device": "Dispositivo donde se ejecuta el modelo. Usa CPU si no tienes GPU o si el modelo es pequeño; usa una GPU cuando esté disponible para acelerar la inferencia, siempre que el modelo y sus controladores sean compatibles."
+      },
+      "sections": {
+        "chunking_model": {
+          "what": "La fragmentación divide cada documento en pasajes más pequeños antes de indexarlo. El recuperador busca en esos pasajes y el modelo responde a partir de los que recibe, así que el tamaño del fragmento decide cuánto texto llega con cada fuente.",
+          "recommendations": [
+            "Elige el tamaño del fragmento según el contenido: los fragmentos pequeños (unos 250 caracteres) van bien para preguntas frecuentes y búsquedas precisas; los de longitud de párrafo (unos 500) para prosa general; los de página o sección (2000-4000) para informes largos donde cada respuesta necesita contexto amplio.",
+            "Compromiso: los fragmentos pequeños mejoran la precisión de la recuperación y consumen menos contexto, pero pueden partir ideas; los grandes conservan el contexto pero ocupan más ventana del modelo y pueden enterrar la frase relevante.",
+            "Mantén la superposición en torno al 10-20% del tamaño del fragmento: protege las frases que cruzan un borde, pero un exceso de superposición duplica texto, infla el índice y consume contexto.",
+            "Elige la unidad según el contenido y el presupuesto: los caracteres se comportan de forma predecible entre idiomas; los tokens coinciden con el presupuesto real del modelo, así que prefiere tokens cuando la ventana de contexto esté ajustada. Vuelve a indexar después de cualquier cambio."
+          ]
+        },
+        "query_transformation": {
+          "what": "Etapa opcional que reescribe la pregunta del usuario antes de recuperar. Puede aclarar preguntas vagas, generar varias variantes de búsqueda o dividir una pregunta compleja en partes más simples.",
+          "disabled": "Esta etapa está desactivada. Actívala en la sección para elegir una técnica y configurar su prompt y modelo.",
+          "recommendations": [
+            "Reescribe cuando la pregunta dependa de la conversación o esté incompleta: por ejemplo, «¿y cuántas capas tiene?» se convierte en una pregunta autónoma. Añade una llamada al modelo, así que déjala desactivada para preguntas autosuficientes.",
+            "Expande cuando la redacción pueda no coincidir con los documentos (sinónimos, jerga, consultas muy cortas): genera varias variantes de búsqueda y mejora la cobertura, a costa de más llamadas de recuperación y posible ruido.",
+            "Descompón cuando la pregunta tenga varias partes que necesiten evidencia de pasajes distintos: las separa en subconsultas, pero multiplica las llamadas de recuperación y puede perder la relación entre las partes.",
+            "La reescritura conserva mejor la intención, la expansión mejora la cobertura y la descomposición maneja la complejidad. Revisa el prompt y el idioma de la transformación: una reescritura que cambia la intención recuperará pasajes equivocados."
+          ]
+        },
+        "retriever_model": {
+          "what": "La recuperación ordena los fragmentos indexados según la pregunta y devuelve los mejores. Esos fragmentos son la única evidencia que puede usar el generador, así que esta etapa decide en qué puede basarse la respuesta.",
+          "recommendations": [
+            "Los recuperadores por palabras clave (BM25, TF-IDF) son mejores para nombres exactos, códigos y términos poco frecuentes; los densos son mejores para paráfrasis y sinónimos. Los métodos dispersos son más rápidos y baratos; los densos necesitan un modelo de embeddings y más memoria.",
+            "El top-k intercambia cobertura por precisión: 5-10 es un buen rango inicial para respuestas concretas; auméntalo para preguntas amplias o comparativas, aceptando más ruido y consumo de contexto.",
+            "Los recuperadores compuestos (paralelos, secuenciales, con reranking) combinan ventajas pero multiplican coste y latencia. Úsalos cuando un único recuperador se quede claramente corto, no por defecto.",
+            "Recuperar y expandir restaura el contexto cercano y reduce respuestas fragmentadas, pero consume más presupuesto de contexto. Úsalo cuando los fragmentos sean pequeños; omítelo cuando ya contengan secciones completas."
+          ]
+        },
+        "generation_model": {
+          "what": "El modelo generador redacta la respuesta final a partir de los fragmentos recuperados y de la plantilla del prompt. Su ventana de contexto y sus límites de salida determinan cuánta evidencia cabe y cuánto puede extenderse la respuesta.",
+          "recommendations": [
+            "Elige según el despliegue: los modelos locales pequeños (unos 1-3B de parámetros) son rápidos y privados pero más débiles en razonamiento complejo; los locales grandes o externos mejoran la calidad pero necesitan más memoria, tiempo o coste de API.",
+            "La temperatura intercambia fidelidad por variedad: 0-0,3 para respuestas factuales basadas en documentos; 0,7-1,0 solo para lluvia de ideas o redacción creativa.",
+            "Los tokens máximos y la ventana de contexto intercambian longitud de respuesta y evidencia por memoria: las ventanas grandes admiten más fragmentos pero ralentizan la generación y pueden superar la RAM o la VRAM.",
+            "Los modelos locales necesitan descarga y hardware adecuado; los proveedores externos necesitan credenciales y pueden recibir tus documentos. Elige la opción que encaje con tus restricciones de privacidad y latencia."
+          ]
+        },
+        "prompt": {
+          "what": "La plantilla del prompt indica al modelo cómo usar los pasajes recuperados. Los marcadores como {input} y {chunks} se sustituyen en tiempo de ejecución, y la redacción y el orden de las instrucciones influyen mucho en la respuesta.",
+          "recommendations": [
+            "Conserva los marcadores obligatorios: {input} y {chunks} son la pregunta y la evidencia. Si los quitas, el modelo responde a ciegas.",
+            "Elige el estilo del prompt según la tarea: un prompt conciso de «responde solo con los pasajes» mejora la fidelidad; un prompt más conversacional mejora la legibilidad pero puede añadir detalles no respaldados.",
+            "Indica qué hacer cuando falta la respuesta: negarse explícitamente reduce las respuestas inventadas, mientras que adivinar aumenta la cobertura pero arriesga alucinaciones.",
+            "Las instrucciones breves y concretas son más fáciles de seguir y cuestan menos tokens; las listas largas permiten más reglas pero diluyen las importantes y consumen contexto."
+          ]
+        }
+      }
     },
     "index": {
       "chunkCount_one": "{{count}} fragmento",
@@ -208,26 +412,134 @@
     },
     "placeholders": {
       "insert": "Insertar {{placeholder}}",
+      "optionalTitle": "Marcadores opcionales",
       "title": "Marcadores obligatorios"
     },
     "prompt": {
       "editor": {
         "expand": "Abrir en un editor más grande",
         "missingPlaceholder": "A la plantilla le falta: {{placeholders}}",
+        "savedPrompt": "Prompts guardados",
+        "savedPromptHelp": "Carga una plantilla guardada en la biblioteca de prompts.",
+        "saveToLibrary": "Guardar en la biblioteca",
+        "saveToLibraryName": "Nombre del prompt",
         "seedLanguage": "Idioma de la plantilla",
+        "sessionOnlyHelp": "Los cambios aquí solo afectan a esta sesión. Edita los prompts compartidos desde la biblioteca de prompts.",
         "startFrom": "Partir de",
+        "selectPrompt": "Prompt",
+        "defaultPrompts": "Prompts por defecto",
         "startFromHelp": "Reemplaza la plantilla de abajo. La tuya se conserva hasta que elijas una.",
         "template": "Plantilla",
-        "templatePlaceholder": "Cada mensaje del usuario llega como {input}\nLos fragmentos recuperados llegan como {chunks}"
+        "templatePlaceholder": "Cada mensaje del usuario llega como {input}\nLos fragmentos recuperados llegan como {chunks}",
+        "unnamedPrompt": "Prompt {{id}}",
+        "malformedData": "Algunos prompts devueltos por el servidor están incompletos y se omitieron: {{names}}"
+      },
+      "field": {
+        "edit": "Editar plantilla",
+        "editTitle": "Editar plantilla del prompt",
+        "empty": "Este prompt todavía no tiene plantilla.",
+        "languageHelp": "Cambiar el idioma solo cambia la etiqueta; usa Cargar plantilla integrada para reemplazar la plantilla.",
+        "loadBuiltin": "Cargar plantilla integrada",
+        "loadError": "No se pudieron cargar las plantillas de prompt.",
+        "new": "Nuevo prompt",
+        "newTitle": "Nueva plantilla de prompt",
+        "saved": "Prompts guardados",
+        "savedHelp": "Aquí puedes seleccionar prompts compartidos de la biblioteca.",
+        "select": "Seleccionar prompt",
+        "sessionOnlyHelp": "Editar aquí cambia solo esta sesión. Edita los prompts compartidos desde la biblioteca de prompts."
       },
       "languages": {
         "en": "English",
         "es": "Español",
         "pt": "Português"
+      },
+      "library": {
+        "title": "Biblioteca de prompts",
+        "subtitle": "Plantillas reutilizables para sesiones RAG. Al eliminar un prompt compartido, elige si conservar o eliminar las sesiones que lo usan.",
+        "new": "Nuevo prompt",
+        "createTitle": "Nuevo prompt",
+        "createSubtitle": "Escribe o pega una plantilla. Para partir de una existente, cópiala o úsala como base desde el panel de detalles.",
+        "name": "Nombre del prompt",
+        "language": "Idioma",
+        "save": "Guardar prompt",
+        "created": "Prompt guardado",
+        "createError": "No se pudo guardar el prompt",
+        "empty": "Todavía no hay prompts guardados.",
+        "loadError": "No se pudo cargar la biblioteca de prompts",
+        "retry": "Reintentar",
+        "builtin": "Integrado",
+        "library": "Biblioteca",
+        "origin": "Origen",
+        "sessions": "Sesiones",
+        "copyTemplate": "Copiar plantilla",
+        "copied": "Plantilla copiada",
+        "copyError": "No se pudo copiar la plantilla",
+        "copySuffix": " (copia)",
+        "useAsBase": "Usar como base",
+        "edit": "Editar prompt",
+        "editTitle": "Editar prompt",
+        "editSubtitle": "Actualiza el nombre o la plantilla de este prompt compartido. Las sesiones que lo usan verán el cambio.",
+        "editLanguage": "Este prompt guarda una plantilla por idioma. Estás editando la de {{language}}; el resto se mantiene igual.",
+        "saved": "Prompt actualizado",
+        "duplicate": "Duplicar prompt",
+        "duplicated": "Prompt duplicado",
+        "duplicateExisting": "Ya existía un prompt llamado \"{{name}}\" con este contenido, así que se abrió en lugar de duplicarlo.",
+        "types": {
+          "generation": "Generación",
+          "transformation": "Transformación de consultas",
+          "evaluation": "Retriever"
+        },
+        "subtypes": {
+          "rewriting": "Reescritura",
+          "expansion": "Expansión",
+          "decomposition": "Descomposición",
+          "retriever": "Retriever agéntico",
+          "reranker": "Reranker agéntico"
+        },
+        "filterType": "Tipo de prompt",
+        "filterSubtype": "Subtipo",
+        "allTypes": "Todos los tipos",
+        "allSubtypes": "Todos los subtipos",
+        "noMatches": "Ningún prompt coincide con estos filtros.",
+        "view": "Ver prompt",
+        "delete": "Eliminar prompt",
+        "sessionCount_one": "{{count}} sesión",
+        "sessionCount_other": "{{count}} sesiones",
+        "deleteConfirm": "¿Seguro que quieres eliminar el prompt \"{{name}}\"? Esta acción no se puede deshacer.",
+        "deleteWarning": "Este prompt se eliminará de la biblioteca.",
+        "deleteCascadeWarning": "Las siguientes sesiones RAG usan este prompt y se eliminarán: {{sessions}}.",
+        "deleteKeepSessions": "Conservar sesiones",
+        "deleteCascadeSessions": "Eliminar sesiones",
+        "deleteOptionsHelp": "Estas sesiones RAG usan este prompt: {{sessions}}. Elige si conservarlas desvinculando el prompt o eliminarlas junto con él.",
+        "deleted": "Prompt eliminado",
+        "deleteError": "No se pudo eliminar el prompt",
+        "template": "Plantilla",
+        "templateLanguage": "Idioma de la plantilla",
+        "templatePreviewHelp": "Solo vista previa: cambiar el idioma no modifica el prompt guardado.",
+        "noTemplate": "Este prompt no tiene plantilla.",
+        "usedBy": "Usado por",
+        "notUsed": "Ninguna sesión RAG usa este prompt.",
+        "selectPrompt": "Selecciona un prompt para ver su plantilla y sus sesiones."
       }
     },
     "retrieverConfig": {
       "modelLabel": "Modelo de recuperación"
+    },
+    "schemaSummary": {
+      "labels": {
+        "b": "b",
+        "embedding_model": "modelo de embedding",
+        "k1": "k1",
+        "max_chunks": "máx. fragmentos",
+        "max_iters": "máx. iteraciones",
+        "merge_strategy": "fusión",
+        "mmr_lambda": "MMR λ",
+        "model_name": "modelo",
+        "similarity_function": "similitud",
+        "similarity_metric": "similitud",
+        "top_k": "top-k",
+        "vector_database": "base de datos vectorial"
+      }
     },
     "session": {
       "notFound": "Sesión no encontrada"
@@ -249,20 +561,84 @@
     }
   },
   "sourcesDisplay": {
-    "chunk_many": "fragmentos",
-    "chunk_one": "fragmento",
-    "chunk_other": "fragmentos",
-    "fallbackTitle": "Fuente {{id}}",
-    "pages_many": "páginas {{pages}}",
-    "pages_one": "página {{pages}}",
-    "pages_other": "páginas {{pages}}",
-    "provided": "proporcionó",
-    "viewChunks": "Ver fragmentos",
+    "chunks": "Fragmentos",
+    "noPipelineTrace": "No hay traza del pipeline para esta respuesta.",
+    "pipeline": "Pipeline",
     "viewSources": "Ver fuentes del mensaje"
+  },
+  "traceChunks": {
+    "allQueriesChip": "todas",
+    "chunkLabel": "Fragmento {{position}}",
+    "chunkLabelWithPage": "Fragmento {{position}}, página {{page}}",
+    "chunkRangeLabel": "Fragmentos {{first}}–{{last}}",
+    "chunkRangeLabelWithPage": "Fragmentos {{first}}–{{last}}, página {{page}}",
+    "chunkListLabel": "Fragmentos {{positions}}",
+    "chunkListLabelWithPage": "Fragmentos {{positions}}, página {{page}}",
+    "unitsAndChunksLabel": "{{units}} unidades · {{chunks}} fragmentos",
+    "chunksLabel_many": "{{count}} fragmentos",
+    "chunksLabel_one": "{{count}} fragmento",
+    "chunksLabel_other": "{{count}} fragmentos",
+    "chunksTab": "Fragmentos",
+    "discarded": "Este fragmento fue descartado: no llegó hasta el final del pipeline.",
+    "discardedCaption": "Estos candidatos se recuperaron pero no llegaron al conjunto final.",
+    "discardedTitle": "Descartados durante la selección",
+    "emptyState": "No se recuperaron fragmentos para esta respuesta.",
+    "fallbackTitle": "Documento {{id}}",
+    "foundBy": "Encontrado por {{retrievers}}",
+    "foundByQuery": "consulta {{index}}",
+    "openDocument": "Abrir documento",
+    "queryCandidates_many": "{{count}} candidatos",
+    "queryCandidates_one": "{{count}} candidato",
+    "queryCandidates_other": "{{count}} candidatos",
+    "queryTooltip": "Consulta {{index}}",
+    "rerankTitle": "Reordenamiento del pool ({{pool}} candidatos → {{kept}} conservados)",
+    "receivedCount_many": "{{chunks}} fragmentos de {{documents}} documentos",
+    "receivedCount_one": "{{chunks}} fragmento de {{documents}} documento",
+    "receivedCount_other": "{{chunks}} fragmentos de {{documents}} documentos",
+    "receivedTitle": "Fragmentos usados para esta respuesta",
+    "pipelineTab": "Pipeline",
+    "sectionsLabel": "Secciones de las fuentes del mensaje",
+    "selectedChunkHint": "Selecciona un fragmento del árbol para ver su contenido aquí.",
+    "showLess": "Mostrar menos",
+    "showMore": "Mostrar más",
+    "storyDirect": "El recuperador buscó directamente con tu mensaje.",
+    "storyKept": "{{kept}} de {{total}} fragmentos recuperados llegaron a la respuesta.",
+    "storyKeptAll_many": "Los {{count}} fragmentos recuperados llegaron a la respuesta.",
+    "storyKeptAll_one": "El {{count}} fragmento recuperado llegó a la respuesta.",
+    "storyKeptAll_other": "Los {{count}} fragmentos recuperados llegaron a la respuesta.",
+    "storyRewritten_many": "Tu mensaje se reescribió en {{count}} query de búsqueda.",
+    "storyRewritten_one": "Tu mensaje se reescribió en {{count}} query de búsqueda.",
+    "storyRewritten_other": "Tu mensaje se reescribió en {{count}} queries de búsqueda.",
+    "title": "Fuentes del mensaje",
+    "yourMessage": "Tu mensaje fue",
+    "rerankMalformed": "La entrada de reordenamiento de este trace está incompleta: faltan los candidatos o los chunks conservados."
   },
   "validation": {
     "apiKeyMissingDescription": "Este modelo requiere una API key para funcionar. Abre la configuración avanzada para añadir tu API key.",
     "contextSpace": "Con tu configuración actual tienes espacio para tus fuentes (chunks) y {{availableChars}} caracteres para tu mensaje.",
     "insufficientContextDescription": "El modelo seleccionado no tiene suficiente contexto para manejar la configuración actual de tamaño de fragmento y Top K. Por favor, reduce el tamaño de fragmento, el número de resultados (Top K), o selecciona un modelo con una ventana de contexto más grande."
+  },
+  "documentPicker": {
+    "search": "Buscar carpetas y documentos",
+    "noFolder": "Sin carpeta",
+    "noDocuments": "Todavía no hay documentos en Datos.",
+    "noResults": "No se encontraron documentos",
+    "folderCount_one": "{{count}} documento",
+    "folderCount_other": "{{count}} documentos",
+    "selectedSummary_one": "{{count}} documento seleccionado",
+    "selectedSummary_other": "{{count}} documentos seleccionados",
+    "selectFolder": "Seleccionar {{name}}",
+    "collapseFolder": "Ocultar los documentos de {{name}}",
+    "expandFolder": "Mostrar los documentos de {{name}}",
+    "alreadyAttached": "Ya está en esta sesión",
+    "processing": "Aún se está procesando",
+    "error": "Error",
+    "addSelected_one": "Agregar {{count}} documento",
+    "addSelected_other": "Agregar {{count}} documentos",
+    "selectDocuments": "Seleccionar documentos",
+    "clearSearchToSelectFolder": "Borra la búsqueda para seleccionar la carpeta completa"
+  },
+  "importError": {
+    "wrongKind": "Este archivo no es una sesión generativa. Las sesiones de modelos se importan desde el módulo de Modelos."
   }
 }

@@ -11,6 +11,9 @@ EXPECTED = {
     "SequentialRetriever": "Composite retrievers",
     "MMRRerankerRetriever": "Composite retrievers",
     "SentenceTransformerCrossEncoderRetriever": "Composite retrievers",
+    "AgenticSingleRetriever": "LLM retrievers",
+    "AgenticEnsembleRetriever": "LLM retrievers",
+    "AgenticRerankerRetriever": "LLM retrievers",
 }
 
 

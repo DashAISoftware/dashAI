@@ -20,7 +20,14 @@ Document existence is only enforced during POST (via
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.back.RAG.conftest import BOW_PARAMS, TFIDF_PARAMS, _create_test_document
+from tests.back.RAG.conftest import (
+    BOW_PARAMS,
+    RAG_WORKFLOW_PAYLOAD,
+    TFIDF_PARAMS,
+    _create_test_document,
+    assert_rag_identity,
+)
+from tests.back.RAG.vector_database_refs import vector_database_ref
 
 # ---------------------------------------------------------------------------
 # helpers
@@ -36,8 +43,7 @@ def test_doc_id(client: TestClient) -> int:
 def _base_session_params() -> dict:
     """Return the minimal valid RAG session payload (BM25 + Llama + DefaultPrompt)."""
     return {
-        "model_name": "RAGPipeline",
-        "task_name": "RAGTask",
+        **RAG_WORKFLOW_PAYLOAD,
         "parameters": {
             "chunking_model": {
                 "component": "CharacterChunkModel",
@@ -53,7 +59,10 @@ def _base_session_params() -> dict:
                     "k1": 1.5,
                     "b": 0.75,
                     "delta": 0.0,
-                    "similarity_function": "cosine",
+                    "similarity_function": {
+                        "component": "CosineSimilarity",
+                        "params": {},
+                    },
                     "top_k": 5,
                 },
             },
@@ -105,8 +114,7 @@ class TestCreateRAGSession:
         assert data["id"] is not None
         assert isinstance(data["id"], int)
         assert data["id"] > 0
-        assert data["model_name"] == "RAGPipeline"
-        assert data["task_name"] == "RAGTask"
+        assert_rag_identity(data, data["parameters"]["generation_model"]["component"])
         assert data["name"] == "test_create_valid_rag_session"
         assert data["description"] is None
         assert "created" in data
@@ -132,7 +140,7 @@ class TestCreateRAGSession:
         assert response.status_code == 201, response.text
         assert response.json()["description"] == "A test session for RAG validation"
 
-    @pytest.mark.parametrize("missing_key", ["model_name", "task_name", "name"])
+    @pytest.mark.parametrize("missing_key", ["workflow_name", "name", "parameters"])
     def test_create_rag_session_missing_top_level_field(
         self, client: TestClient, missing_key: str
     ):
@@ -196,8 +204,7 @@ class TestCreateRAGSession:
         """A name and a generation model are enough to create a session."""
         base = _base_session_params()
         params = {
-            "model_name": base["model_name"],
-            "task_name": base["task_name"],
+            **RAG_WORKFLOW_PAYLOAD,
             "name": "test_minimal_creation",
             "parameters": {
                 "generation_model": base["parameters"]["generation_model"],
@@ -392,23 +399,22 @@ class TestCreateRAGSession:
         )
 
     def test_create_rag_session_unknown_parameter_key(self, client: TestClient):
-        """Extra unknown keys inside ``parameters``.
+        """An unknown key inside ``parameters`` is rejected.
 
-        Pydantic v2 BaseModel with default config ignores extra fields during
-        ``model_validate``, so the unknown key is silently accepted (201).
-        The key is also stored in the session parameters.
+        The session configuration is a closed contract: a key no component
+        reads would be stored verbatim and silently ignored by the pipeline, so
+        the request fails instead of pretending the value was applied.
         """
         params = _base_session_params()
         params["name"] = "test_unknown_param_key"
         params["parameters"]["unexpected_extra_key"] = "should_be_ignored"
 
         response = client.post("/api/v1/generative-session/", json=params)
-        assert response.status_code == 201, (
-            f"Extra parameter key should be tolerated, "
+        assert response.status_code == 400, (
+            f"Unknown parameter key should be rejected, "
             f"got {response.status_code}: {response.text}"
         )
-        # The extra key may or may not be stored depending on model_validate
-        # with extra='ignore'.  Just assert no crash.
+        assert "unexpected_extra_key" in response.json()["detail"]
 
 
 # ===================================================================
@@ -496,7 +502,10 @@ class TestUpdateRAGSessionParams:
                         "component": "TFIDFConverter",
                         "params": dict(TFIDF_PARAMS),
                     },
-                    "similarity_function": "cosine",
+                    "similarity_function": {
+                        "component": "CosineSimilarity",
+                        "params": {},
+                    },
                     "top_k": 10,
                     "similarity_threshold": None,
                 },
@@ -732,10 +741,11 @@ class TestUpdateRAGSessionParams:
     # ------------------------------------------------------------------
 
     def test_update_rag_session_unknown_key(self, client: TestClient):
-        """Unknown key in PUT body is merged into parameters.
+        """An unknown key in the PUT body is rejected.
 
-        Pydantic ``model_validate`` with default ``extra='ignore'`` tolerates
-        extra keys, so the unknown key is persisted in the session.
+        The configuration is a closed contract: the key would be persisted and
+        never read by the pipeline, so the update would silently lose the
+        setting the user thought they were saving.
         """
         session = self._create_session(client, "test_update_unknown_key")
         session_id = session["id"]
@@ -744,11 +754,10 @@ class TestUpdateRAGSessionParams:
             f"/api/v1/generative-session/{session_id}/parameters",
             json={"unknown_key": "some_value"},
         )
-        assert resp.status_code == 200, (
-            f"Unknown key should be tolerated, got {resp.status_code}: {resp.text}"
+        assert resp.status_code == 400, (
+            f"Unknown key should be rejected, got {resp.status_code}: {resp.text}"
         )
-        # The unknown key is stored in parameters
-        assert "unknown_key" in resp.json()["parameters"]
+        assert "unknown_key" in resp.json()["detail"]
 
     # ------------------------------------------------------------------
     # Non-existent session
@@ -821,15 +830,17 @@ class TestPromptValidation:
                 {"template": "Context: {chunks}\nQuestion: {input}"},
                 201,
             ),
-            # valid: default prompt class with language and templates
+            # valid: custom prompt class with language and templates. Built-in
+            # default classes are seeded from the registry and cannot be
+            # created from the library.
             (
-                "DefaultRAGGenerationPrompt",
+                "CustomRAGGenerationPrompt",
                 {"language": "en", "templates": {"en": "Q: {input}\nC: {chunks}"}},
                 201,
             ),
-            # valid: QA prompt with language and templates
+            # valid: a second custom prompt body with a different template
             (
-                "DefaultQARAGGenerationPrompt",
+                "CustomRAGGenerationPrompt",
                 {"language": "en", "templates": {"en": "QA: {input}\nC: {chunks}"}},
                 201,
             ),
@@ -976,7 +987,7 @@ class TestRetrieverConfigRegression:
                         "overflow_strategy": "truncate",
                     },
                 },
-                "similarity_metric": "cosine",
+                "vector_database": vector_database_ref(),
                 "top_k": 10,
             },
         }
@@ -993,6 +1004,134 @@ class TestRetrieverConfigRegression:
             f"got '{stored['component']}'. "
             f"The embedding model name must not leak to the top level."
         )
+
+    # ------------------------------------------------------------------
+    # Vector databases
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _dense_params(vector_database: dict) -> dict:
+        return {
+            "embedding_model": {
+                "component": "ParaphraseMultilingualMiniLML12V2Embedding",
+                "params": {
+                    "device": "CPU",
+                    "batch_size": 32,
+                    "normalize": True,
+                    "overflow_strategy": "truncate",
+                },
+            },
+            "vector_database": vector_database,
+            "top_k": 10,
+        }
+
+    def test_a_faiss_vector_database_is_stored_with_its_parameters(
+        self, client: TestClient
+    ):
+        params = _base_session_params()
+        params["name"] = "test_faiss_vector_database"
+        params["parameters"]["retriever_model"] = {
+            "component": "DenseEmbeddingRetriever",
+            "params": self._dense_params(
+                vector_database_ref(
+                    "FAISSHNSWVectorDatabase",
+                    "EuclideanSimilarity",
+                    m=16,
+                    ef_construction=100,
+                    ef_search=32,
+                )
+            ),
+        }
+
+        resp = client.post("/api/v1/generative-session/", json=params)
+
+        assert resp.status_code == 201, resp.text
+        database = resp.json()["parameters"]["retriever_model"]["params"][
+            "vector_database"
+        ]
+        assert database["component"] == "FAISSHNSWVectorDatabase"
+        assert database["params"]["ef_search"] == 32
+        assert database["params"]["similarity_metric"]["component"] == (
+            "EuclideanSimilarity"
+        )
+
+    def test_a_form_shaped_vector_database_is_stored_as_a_canonical_reference(
+        self, client: TestClient
+    ):
+        """The form wraps each nested component, here at two levels, in a
+        ``properties`` envelope; the stored configuration holds plain references."""
+
+        def wrapped(parent, component, params):
+            return {
+                "properties": {
+                    "component": parent,
+                    "params": {"comp": {"component": component, "params": params}},
+                }
+            }
+
+        params = _base_session_params()
+        params["name"] = "test_form_shaped_vector_database"
+        dense = self._dense_params(vector_database_ref())
+        dense["vector_database"] = wrapped(
+            "BaseVectorDatabase",
+            "FAISSHNSWVectorDatabase",
+            {
+                "similarity_metric": wrapped(
+                    "FAISSCompatibleMetric", "ManhattanSimilarity", {}
+                ),
+                "m": 16,
+                "ef_construction": 100,
+                "ef_search": 32,
+            },
+        )
+        params["parameters"]["retriever_model"] = {
+            "component": "DenseEmbeddingRetriever",
+            "params": dense,
+        }
+
+        resp = client.post("/api/v1/generative-session/", json=params)
+
+        assert resp.status_code == 201, resp.text
+        database = resp.json()["parameters"]["retriever_model"]["params"][
+            "vector_database"
+        ]
+        assert database["component"] == "FAISSHNSWVectorDatabase"
+        assert database["params"]["similarity_metric"] == {
+            "component": "ManhattanSimilarity",
+            "params": {},
+        }
+
+    def test_a_retriever_without_a_vector_database_is_rejected(
+        self, client: TestClient
+    ):
+        params = _base_session_params()
+        params["name"] = "test_dense_without_vector_database"
+        dense = self._dense_params(vector_database_ref())
+        del dense["vector_database"]
+        params["parameters"]["retriever_model"] = {
+            "component": "DenseEmbeddingRetriever",
+            "params": dense,
+        }
+
+        resp = client.post("/api/v1/generative-session/", json=params)
+
+        assert resp.status_code == 400, resp.text
+
+    def test_a_vector_database_without_its_index_parameters_is_rejected(
+        self, client: TestClient
+    ):
+        params = _base_session_params()
+        params["name"] = "test_hnsw_without_parameters"
+        params["parameters"]["retriever_model"] = {
+            "component": "DenseEmbeddingRetriever",
+            "params": self._dense_params(
+                vector_database_ref("FAISSHNSWVectorDatabase")
+            ),
+        }
+
+        resp = client.post("/api/v1/generative-session/", json=params)
+
+        assert resp.status_code == 400, resp.text
 
     # ------------------------------------------------------------------
     # Bug 2: Empty-component children rejected
@@ -1023,7 +1162,10 @@ class TestRetrieverConfigRegression:
                             "k1": 1.5,
                             "b": 0.75,
                             "delta": 0.0,
-                            "similarity_function": "cosine",
+                            "similarity_function": {
+                                "component": "CosineSimilarity",
+                                "params": {},
+                            },
                             "top_k": 5,
                         },
                     },
@@ -1079,7 +1221,10 @@ class TestRetrieverConfigRegression:
                             "k1": 1.5,
                             "b": 0.75,
                             "delta": 0.0,
-                            "similarity_function": "cosine",
+                            "similarity_function": {
+                                "component": "CosineSimilarity",
+                                "params": {},
+                            },
                             "top_k": 5,
                         },
                     },
@@ -1116,7 +1261,7 @@ class TestRetrieverConfigRegression:
     def test_auto_save_partial_data_rejected(self, client: TestClient):
         """When auto-save fires with only ``embedding_model`` (simulating
         the frontend bug where store formValues is empty), the missing
-        ``similarity_metric``/``top_k`` fields cause validation to fail."""
+        ``vector_database``/``top_k`` fields cause validation to fail."""
         params = _base_session_params()
         params["name"] = "test_autosave_partial"
         params["parameters"]["retriever_model"] = {
@@ -1131,7 +1276,7 @@ class TestRetrieverConfigRegression:
                         "overflow_strategy": "truncate",
                     },
                 },
-                # NOTE: similarity_metric and top_k missing (auto-save bug)
+                # NOTE: vector_database and top_k missing (auto-save bug)
             },
         }
         resp = client.post("/api/v1/generative-session/", json=params)

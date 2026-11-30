@@ -124,9 +124,6 @@
     "finalFoldFetch": "Folds Finais",
     "foldGraphs": "Gráficos de Folds",
     "forecasts": "Previsões",
-    "actual": "Real",
-    "forecast": "Previsão",
-    "predictionInterval": "Intervalo de {{level}}%",
     "foldNumber": "Número do Fold",
     "frequency": "Frequência",
     "generalMetrics": "Métricas Gerais",
@@ -428,6 +425,7 @@
     "cardinalityMax": "Este conversor aceita no máximo {{max}} colunas, mas há {{selected}} selecionadas.",
     "rows_not_supported": "Conversores que alteram o número de linhas ainda não estão disponíveis em sessões.",
     "changes_rows": "Esta tarefa lê as suas linhas em ordem temporal, então não aceita um conversor que remova ou adicione linhas. Preencha as lacunas com um imputador.",
+    "notebook_only": "Este conversor só funciona em um caderno: uma sessão transforma cada partição separadamente. Aplique-o antes ao dataset em um caderno.",
     "n_components_exceeds": "Pede {{n_components}} componentes, mas há apenas {{columns}} colunas selecionadas.",
     "unknown_converter": "O conversor \"{{converter}}\" não está disponível.",
     "invalid_params": "Parâmetros inválidos: {{detail}}",
@@ -470,5 +468,23 @@
       "modelTakesNoExogenous": "{{model}} não usa variáveis exógenas: prevê apenas com a série.",
       "exogenousSwitchedOff": "\"Usar variáveis exógenas\" está desativado: {{model}} prevê sem elas."
     }
+  },
+  "resolved": {
+    "seasonFromStep": "segundo a frequência {{frequency}}",
+    "seasonFromFrequency": "segundo a frequência {{freq}} da série",
+    "lagsFromSeason": "uma temporada de {{season}}",
+    "lagsAtLeast": "o mínimo, {{minimum}}: a temporada é {{season}}"
+  },
+  "frequencyStep": {
+    "Y": "anual",
+    "Q": "trimestral",
+    "M": "mensal",
+    "SM": "semimensal",
+    "W": "semanal",
+    "D": "diária",
+    "B": "de dias úteis",
+    "h": "horária",
+    "min": "por minuto",
+    "s": "por segundo"
   }
 }

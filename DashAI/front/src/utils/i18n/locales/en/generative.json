@@ -1,24 +1,17 @@
 {
+  "textMessage": {
+    "reasoning": "Reasoning"
+  },
   "button": {
     "backToTaskSelection": "Back to Task Selection",
     "createSession": "Create a session",
-    "generativeHub": "Generative Hub"
-  },
-  "documentReferences": {
-    "chunkLabel": "Chunk {{position}}",
-    "chunkLabelWithPage": "Chunk {{position}}, page {{page}}",
-    "chunksCount_one": "This document provided {{count}} chunk for this response:",
-    "chunksCount_other": "This document provided {{count}} chunks for this response:",
-    "close": "Close",
-    "fallbackTitle": "Document {{id}}",
-    "openDocument": "Open document"
+    "dismissReply": "Dismiss",
+    "generativeHub": "Generative Hub",
+    "retryReply": "Retry"
   },
   "documentsBar": {
     "addFromData": "Add from Data",
     "addFromDataTitle": "Add documents from Data",
-    "addSelected_one": "Add {{count}} document",
-    "addSelected_other": "Add {{count}} documents",
-    "alreadyAttached": "Already in this session",
     "attached_one": "Added {{count}} document to this session",
     "attached_other": "Added {{count}} documents to this session",
     "detach": "Remove from session",
@@ -27,26 +20,116 @@
     "failedAttach": "Failed to add the documents",
     "failedDetach": "Failed to remove the document",
     "failedFetch": "Failed to fetch documents",
+    "collapseFolder": "Hide the documents in {{name}}",
+    "expandFolder": "Show the documents in {{name}}",
+    "folderDocumentCount_one": "{{count}} document",
+    "folderDocumentCount_other": "{{count}} documents",
     "noDocumentsFound": "No documents found",
     "noDocumentsInSession": "No documents in this session",
-    "noLibraryDocuments": "There are no documents in Data yet. Upload one to start.",
-    "noParsersFound": "No parsers match your search",
-    "parseFailed": "the file could not be parsed",
-    "parserLabel": "Parser",
     "preview": "Preview",
-    "processingUpload": "\"{{file}}\" is being processed. It joins this session when it is ready.",
-    "searchParsers": "Search parsers",
     "searchPlaceholder": "Search documents",
-    "selectParser": "Select a parser to see its parameters",
     "selectToSeeDetails": "Select a document to see its details",
-    "stillProcessing": "Still being processed",
     "title": "Documents",
+    "untitledFolder": "Untitled folder",
     "upload": "Upload",
-    "uploadFailedReason": "Could not upload \"{{file}}\": {{reason}}",
-    "uploadTitle": "Upload a document to Data",
-    "uploadToData": "Upload new"
+    "uploadTitle": "Upload documents to Data",
+    "uploadToData": "Upload new",
+    "retry": "Retry"
+  },
+  "documentUpload": {
+    "batchFailed": "Could not create the documents",
+    "doneSummary_one": "{{count}} document added to this session",
+    "doneSummary_other": "{{count}} documents added to this session",
+    "dropzoneHint": "Drag files or a folder here",
+    "dropFailed": "Could not read the dropped files.",
+    "enqueueFailed": "Could not upload the file: {{reason}}",
+    "extensionNone": "No extension",
+    "failedSummary_one": "{{count}} file failed",
+    "failedSummary_other": "{{count}} files failed",
+    "fileCount_one": "{{count}} file",
+    "fileCount_other": "{{count}} files",
+    "folderNameHint": "Documents are grouped in this folder in Data; subfolders are flattened.",
+    "folderNameLabel": "Folder name",
+    "folderNameRequired": "Enter a folder name",
+    "largeSelectionBody_one": "{{count}} file will be uploaded and processed one at a time. It may take a while.",
+    "largeSelectionBody_other": "{{count}} files will be uploaded and processed one at a time. It may take a while.",
+    "largeSelectionConfirm": "Continue",
+    "largeSelectionTitle": "Large selection",
+    "modeFile": "Files",
+    "modeFolder": "Folder",
+    "parseFailedReason": "the file could not be parsed",
+    "parserForExtension": "Parser",
+    "parserParametersHint": "These parameters apply to every file parsed with this parser.",
+    "parserPerExtension": "Parser per extension",
+    "parserRequired": "Select a parser for every extension",
+    "processingNotice": "Keep this window open while the files are processed.",
+    "progressSummary": "{{completed}} of {{total}} uploaded",
+    "progressTitle": "Upload progress",
+    "rootFolder": "Folder: {{name}}",
+    "selectFiles": "Choose files",
+    "selectFilesToConfigure": "Select files to configure their parser.",
+    "selectFolder": "Choose folder",
+    "selectionSummary_one": "{{count}} file selected",
+    "selectionSummary_other": "{{count}} files selected",
+    "skipReasons": {
+      "empty": "empty file",
+      "hidden": "hidden file",
+      "system": "system file",
+      "tooLarge": "larger than {{limit}}",
+      "unsupported": "no compatible parser",
+      "readError": "unreadable file"
+    },
+    "skippedSummary_one": "{{count}} file skipped",
+    "skippedSummary_other": "{{count}} files skipped",
+    "sourceModeLabel": "Upload files or a folder",
+    "status": {
+      "error": "Error",
+      "pending": "Pending",
+      "processing": "Processing",
+      "queued": "Queued",
+      "ready": "Ready",
+      "uploading": "Uploading"
+    },
+    "attachFailedSummary_one": "{{count}} document was parsed but could not be added to this session",
+    "attachFailedSummary_other": "{{count}} documents were parsed but could not be added to this session",
+    "attachRetrying": "Adding the documents to this session…",
+    "retryAttach": "Retry attaching",
+    "timeoutReason": "the file took too long to process",
+    "loadersFailed": "Could not load the parsers",
+    "retryLoaders": "Retry",
+    "closeConfirmTitle": "Stop waiting for the upload?",
+    "closeConfirmBody": "Documents that already finished will be added to this session. The ones still processing will stay in Data and can be added later from \"Add from Data\".",
+    "closeConfirmAction": "Close anyway",
+    "folderRenamed": "The folder was saved as \"{{name}}\" because the name was already taken.",
+    "folderNameOverride": "The documents will be saved in \"{{name}}\" instead of the root folder name.",
+    "dropzoneLabel": "Upload area",
+    "multipleRootFolders_one": "{{count}} folder detected. All files will be saved in \"{{name}}\" and subfolders are flattened.",
+    "multipleRootFolders_other": "{{count}} folders detected. All files will be saved in \"{{name}}\" and subfolders are flattened.",
+    "failedDocumentsInData": "Failed documents stay in Data. You can delete them from the Data module.",
+    "renamedSummary_one": "{{count}} document was renamed because its name was already taken.",
+    "renamedSummary_other": "{{count}} documents were renamed because their names were already taken.",
+    "parserAriaLabel": "Parser for {{extension}}",
+    "pipelineTitle": "Processing pipeline",
+    "pipelineHint": "Optionally run document converters on every uploaded file, in order. Configure OCR here before selecting the folder.",
+    "pipelineAdd": "Add converter",
+    "pipelineEmpty": "No converters added. The files will be uploaded without post-processing.",
+    "pipelineStep": "Step {{number}}",
+    "pipelineMoveUp": "Move step up",
+    "pipelineMoveDown": "Move step down",
+    "pipelineRemove": "Remove step",
+    "pipelineRunsOn": "Runs on {{types}} items",
+    "pipelineRunsOnAll": "Runs on every content type",
+    "pipelineSkipHint": "Each converter only runs on the content types it declares; a document with no matching items skips that step.",
+    "pipelineImageHint": "Image converters such as OCR need a parser that extracts images. If your PDFs are scanned, enable \"extract images\" in the PDF parser.",
+    "pipelineImageParserMismatch": "Image converters such as OCR need a parser that extracts images. Turn on \"extract images\" for {{extensions}} or remove the image converter.",
+    "pipelineLoadersFailed": "Could not load the document converters",
+    "pipelineRetry": "Retry",
+    "pipelineDownloadHint": "Converters that require a download must be downloaded before uploading.",
+    "pipelineNoConverters": "No document converters are available."
   },
   "error": {
+    "dismissFailed": "Could not remove the reply",
+    "exportSession": "Could not export the session",
     "failedToCreateSession": "Failed to create session",
     "failedToDeleteSession": "Failed to delete session",
     "failedToDeleteSessions": "Failed to delete the selected sessions",
@@ -57,9 +140,11 @@
     "failedToLoadModels": "Failed to load models",
     "failedToSendMessage": "Could not send the message",
     "failedToUpdateSession": "Failed to update session",
+    "loadExportPreview": "Could not load the session information",
     "modelSwitchFailed": "Failed to change the session model",
     "nameRequired": "Name is required",
-    "processError": "The process has failed. Deleting it... {{error}}",
+    "replyFailed": "The model could not answer",
+    "retryFailed": "Could not retry the reply",
     "sessionNameEmpty": "Session name cannot be empty",
     "sessionNameExists": "A session with this name already exists"
   },
@@ -77,7 +162,21 @@
     "createNewSessionDescription": "Pick a model, configure its parameters, and start chatting.",
     "deleteSessionConfirmation": "Are you sure you want to delete this session? This action cannot be undone.",
     "downloadRequired": "download required",
+    "exportIncludes": "The file includes:",
+    "exportItemConfiguration": "Configuration: task, model and parameters",
+    "exportItemDocuments_one": "{{count}} document",
+    "exportItemDocuments_other": "{{count}} documents",
     "generativeModule": "Generative Module",
+    "importedDocuments_one": "{{count}} document was added to the Data module.",
+    "importedDocuments_other": "{{count}} documents were added to the Data module.",
+    "importedIndexOnOpen": "The index will be built when the session opens.",
+    "importedNeedsDownload": "These models must be downloaded before using the session: {{names}}",
+    "importedReusedDocuments_one": "{{count}} document was already in the Data module and was reused.",
+    "importedReusedDocuments_other": "{{count}} documents were already in the Data module and were reused.",
+    "includeConversationHelp": "Check that the conversation holds nothing you do not want to share.",
+    "includeConversationImages": "Images from the chat are included too.",
+    "includeConversation_one": "Conversation ({{count}} message)",
+    "includeConversation_other": "Conversation ({{count}} messages)",
     "modelChangeEvent": "Model changed: <1></1>",
     "modelHasNoParameters": "This model has no configurable parameters.",
     "modelNotDownloaded": "This session's model is not downloaded yet. Download it to continue.",
@@ -85,6 +184,7 @@
     "nameAndDescribeYourSession": "Name your session. Tweak parameters on the right. You can change them at any time during the session.",
     "nameYourSession": "Name your session",
     "newSession": "New Session",
+    "noConversation": "This session has no finished messages yet.",
     "noDescriptionAvailable": "No description available",
     "noInputAvailable": "No input available for this task",
     "noSessionsFound": "No sessions found",
@@ -101,6 +201,7 @@
     "selectSessionToViewParameters": "Select a session to view and edit its parameters.",
     "selectSessionsToDelete": "Select sessions to delete",
     "sessionDescription": "Session Description",
+    "sessionImported": "Session imported as \"{{session}}\"",
     "sessionInformation": "Session Information",
     "sessionModel": "Model",
     "sessionName": "Session Name",
@@ -109,6 +210,8 @@
     "startBySelectingATask": "Start by selecting a generative task.",
     "tourDisabledMessage": "Return to home to start the tour",
     "typeYourMessage": "Type a message",
+    "unfinishedNotExported_one": "{{count}} message still running or that failed is not exported.",
+    "unfinishedNotExported_other": "{{count}} messages still running or that failed are not exported.",
     "untitledSession": "Untitled Session"
   },
   "message": {
@@ -127,34 +230,40 @@
     "breadcrumbs": {
       "generative": "Generative",
       "goBack": "Go back",
+      "prompts": "Prompts",
       "rag": "RAG",
       "sessionSuffix": "session"
+    },
+    "chatProgress": {
+      "generatingAnswer": "Using sources to generate the answer",
+      "loadingModel": "Loading model...",
+      "searchingSources": "Searching sources with query: {{queries}}",
+      "transformingQuery": "Transforming query…"
     },
     "chunking": {
       "advancedButton": "Open advanced configuration"
     },
     "chunkingConfig": {
       "configureTitle": "Configure Chunking Model",
-      "modelLabel": "Chunking Model"
+      "modelLabel": "Chunking Model",
+      "overlapError": "Chunk overlap ({{overlap}}) must be smaller than the chunk size ({{size}})."
     },
     "common": {
       "loading": "Loading..."
     },
     "composite": {
       "addChild": "Add retriever node",
-      "allChunks": "All chunks",
       "chunkFusion": "Chunk fusion",
       "compositeInstructions": "Click the + button to add a child retriever to this composite. Click on a retriever card to edit its parameters or choose another model.",
       "configureNode": "Configure node",
       "mergeStrategyInterleave": "Interleave",
       "mergeStrategyRoundRobin": "Round robin",
-      "nestedCompositeNote": "This is a composite retriever. Its children can be configured in the tree below.",
+      "nestedCompositeNote": "This is a composite retriever. Its children are configured in the tree, outside this dialog.",
       "parameters": "Parameters",
       "removeNode": "Remove node",
       "reranking": "Reranking",
       "retrieverDescription": "Choose a retriever to configure its parameters. Keyword retrievers (BM25, TF-IDF) find documents by term frequency. Embedding retrievers capture semantic meaning with dense vectors. Composite retrievers chain multiple retrievers together, sequentially or in parallel.",
-      "selectModel": "Select retriever model",
-      "selectedChunks": "Selected chunks"
+      "selectModel": "Select retriever model"
     },
     "config": {
       "advanced": "Advanced configuration",
@@ -162,6 +271,24 @@
       "chunkCount_other": "{{count}} chunks",
       "contextBudget": "Context budget",
       "discard": "Discard",
+      "queryTransformation": {
+        "advanced": "Advanced configuration",
+        "enable": "Enable query transformation",
+        "historyWindow": "History window",
+        "incomplete": "Choose a prompt and a language model before saving.",
+        "language": "Language",
+        "llm": "Language model",
+        "loadFailed": "Could not load the query transformation options: {{reason}}",
+        "maxSubqueries": "Max sub-queries",
+        "needsDownloadedModel": "Download a language model first, then enable this stage.",
+        "nQueries": "Number of queries",
+        "noneAvailable": "No query transformation techniques are registered.",
+        "off": "Off",
+        "prompt": "Prompt",
+        "promptRequired": "This technique has no default prompt, so it cannot be enabled.",
+        "unknownComponent": "{{component}}: this transformer is not registered; choose a prompt and a model to continue.",
+        "compositeIncomplete": "Add at least one child to every composite component before saving."
+      },
       "unsavedIn": "Unsaved changes in: {{sections}}"
     },
     "create": {
@@ -172,7 +299,8 @@
     },
     "documentPreview": {
       "openInData": "Open in Data",
-      "title": "Preview Document"
+      "title": "Preview Document",
+      "loadFailed": "Could not load this document."
     },
     "generator": {
       "advancedButton": "Open advanced configuration",
@@ -182,6 +310,84 @@
     "generatorConfig": {
       "configureTitle": "Configure Generator Model (LLM)",
       "modelLabel": "Generator Model"
+    },
+    "help": {
+      "button": "About this section",
+      "title": "About {{section}}",
+      "component": "Component",
+      "howItWorks": "How it works",
+      "recommendations": "Recommendations",
+      "dismiss": "Got it",
+      "unsaved": "This section has unsaved changes. This explanation describes the saved configuration; save your changes to update it.",
+      "parameters": "Main parameters",
+      "noParameters": "This stage has no parameters until it is configured.",
+      "noDescription": "This parameter has no description in the component schema.",
+      "parameterHelp": {
+        "chunk_size": "Length of each passage. Smaller values improve precision; larger values preserve more context.",
+        "chunk_overlap": "Text repeated between consecutive passages. Keep it below the chunk size so no sentence is skipped.",
+        "top_k": "Number of passages retrieved and sent to the model. Higher values add evidence but spend context and can add noise.",
+        "temperature": "Randomness of the generated text. Low values keep answers faithful to the sources; higher values make them more varied.",
+        "max_tokens": "Maximum number of new tokens the model may generate for the answer. It is only the answer budget: the prompt and the retrieved passages also consume the context window, so the sum of all three must fit within it.",
+        "context_window": "Total tokens the model can process at once, including the prompt, the retrieved passages and the answer.",
+        "template": "Instructions and placeholders that tell the model how to use the question and the retrieved passages.",
+        "language": "Language expected in the answer and in the prompt wording.",
+        "history_window": "Number of previous conversation messages the transformer may use to interpret the current question. A larger window clarifies follow-ups but costs tokens and can carry stale context.",
+        "n_queries": "How many alternative search queries the expander generates per question. More variants improve recall but increase retrieval cost and noise.",
+        "max_subqueries": "Maximum number of sub-questions the decomposer may produce. Leave it empty for no limit; higher values cover complex questions but multiply retrieval calls.",
+        "enable_retrieve_then_expand": "After retrieving the best chunks, also include their neighboring chunks so the model sees the complete passage.",
+        "expand_window": "Total number of chunks in the expanded window, including the retrieved chunk. Odd values center the window on the retrieved chunk; even values keep the extra chunk after it.",
+        "prompt": "Prompt template that instructs the model controlling this stage.",
+        "llm_model": "Language model used by this stage for its internal reasoning or rewriting.",
+        "device": "Device where the model runs. Use CPU if no GPU is available or the model is small; use a GPU when available to speed up inference, provided the model and its drivers are compatible."
+      },
+      "sections": {
+        "chunking_model": {
+          "what": "Chunking splits every document into smaller passages before indexing. The retriever searches those passages and the model answers from the ones it receives, so the chunk size decides how much text arrives with each source.",
+          "recommendations": [
+            "Choose the chunk size by content: small chunks (around 250 characters) suit FAQs and precise lookups; paragraph-length chunks (around 500) suit general prose; page or section chunks (2000-4000) suit long reports where each answer needs broad context.",
+            "Trade-off: smaller chunks improve retrieval precision and spend less context, but can split ideas; larger chunks preserve context but consume more of the model window and may bury the relevant sentence.",
+            "Keep overlap at 10-20% of the chunk size: it protects sentences that cross a boundary, but excessive overlap duplicates text, inflates the index and spends context.",
+            "Choose the unit by content and budget: characters behave predictably across languages; tokens match the model's real budget, so prefer tokens when the context window is tight. Re-index after any change."
+          ]
+        },
+        "query_transformation": {
+          "what": "An optional stage that rewrites the user's question before retrieval. It can clarify vague questions, produce several search variants, or split a complex question into simpler parts.",
+          "disabled": "This stage is currently off. Enable it in the section to choose a technique and configure its prompt and model.",
+          "recommendations": [
+            "Rewrite when the question depends on the conversation or is incomplete: for example, 'how many layers does it have?' becomes a standalone question. It adds one model call, so leave it off for self-contained questions.",
+            "Expand when the wording may not match the documents (synonyms, jargon, very short queries): it generates several search variants and improves recall, at the cost of more retrieval calls and possible noise.",
+            "Decompose when the question has several parts that need evidence from different passages: it splits them into sub-queries, but multiplies retrieval calls and can lose the relationship between parts.",
+            "Rewriting preserves intent best, expansion improves coverage, and decomposition handles complexity. Review the transformation prompt and language: a rewrite that changes the intent retrieves the wrong passages."
+          ]
+        },
+        "retriever_model": {
+          "what": "Retrieval ranks the indexed chunks against the question and returns the top ones. Those chunks are the only evidence the generator can use, so this stage decides what the answer can be based on.",
+          "recommendations": [
+            "Keyword retrievers (BM25, TF-IDF) are better for exact names, codes and rare terms; dense retrievers are better for paraphrases and synonyms. Sparse methods are faster and cheaper, while dense methods need an embedding model and more memory.",
+            "Top-k trades coverage for precision: 5-10 is a good starting range for focused answers; raise it for broad or comparative questions, accepting more noise and context use.",
+            "Composite retrievers (parallel, sequential, reranked) combine strengths but multiply cost and latency. Use them when one retriever clearly misses evidence, not as a default.",
+            "Retrieve-then-expand restores surrounding context and reduces fragmented answers, but consumes more context budget. Use it when chunks are small; skip it when chunks already contain complete sections."
+          ]
+        },
+        "generation_model": {
+          "what": "The generation model writes the final answer from the retrieved chunks and the prompt template. Its context window and output limits determine how much evidence fits and how long the answer can be.",
+          "recommendations": [
+            "Choose by deployment: small local models (around 1-3B parameters) are fast and private but weaker at complex reasoning; larger local or external models improve quality but need more memory, time or API cost.",
+            "Temperature trades faithfulness for variety: 0-0.3 for factual, document-grounded answers; 0.7-1.0 only for brainstorming or creative wording.",
+            "Max tokens and context window trade answer length and evidence for memory: larger windows fit more chunks but slow generation and can exceed RAM or VRAM.",
+            "Local models need a download and suitable hardware; external providers need credentials and may receive your documents. Choose the option that matches your privacy and latency constraints."
+          ]
+        },
+        "prompt": {
+          "what": "The prompt template tells the model how to use the retrieved passages. Placeholders such as {input} and {chunks} are replaced at run time, and the wording and order of the instructions strongly shape the answer.",
+          "recommendations": [
+            "Keep the required placeholders: {input} and {chunks} are the question and the evidence. Removing them makes the model answer blindly.",
+            "Choose the prompt style by task: a concise 'answer only from the passages' prompt improves faithfulness; a more conversational prompt improves readability but can add unsupported details.",
+            "Instruct what to do when the answer is missing: refusing explicitly reduces invented answers, while guessing increases coverage but risks hallucinations.",
+            "Short, specific instructions are easier to follow and cheaper in tokens; long lists can encode more rules but dilute the important ones and consume context."
+          ]
+        }
+      }
     },
     "index": {
       "chunkCount_one": "{{count}} chunk",
@@ -204,26 +410,134 @@
     },
     "placeholders": {
       "insert": "Insert {{placeholder}}",
+      "optionalTitle": "Optional Placeholders",
       "title": "Required Placeholders"
     },
     "prompt": {
       "editor": {
         "expand": "Open in a larger editor",
         "missingPlaceholder": "The template still needs: {{placeholders}}",
+        "savedPrompt": "Saved prompts",
+        "savedPromptHelp": "Loads a template you saved in the prompt library.",
+        "saveToLibrary": "Save to library",
+        "saveToLibraryName": "Prompt name",
         "seedLanguage": "Seed language",
+        "sessionOnlyHelp": "Changes here apply to this session only. Edit shared prompts from the prompt library.",
         "startFrom": "Start from",
+        "selectPrompt": "Prompt",
+        "defaultPrompts": "Default prompts",
         "startFromHelp": "Replaces the template below. Yours is kept until you pick one.",
         "template": "Template",
-        "templatePlaceholder": "Each user message arrives as {input}\nThe retrieved passages arrive as {chunks}"
+        "templatePlaceholder": "Each user message arrives as {input}\nThe retrieved passages arrive as {chunks}",
+        "unnamedPrompt": "Prompt {{id}}",
+        "malformedData": "Some prompts returned by the server are incomplete and were left out: {{names}}"
+      },
+      "field": {
+        "edit": "Edit template",
+        "editTitle": "Edit prompt template",
+        "empty": "This prompt has no template yet.",
+        "languageHelp": "Changing the language only changes the label; use Load built-in to replace the template.",
+        "loadBuiltin": "Load built-in",
+        "loadError": "Could not load prompt templates.",
+        "new": "New prompt",
+        "newTitle": "New prompt template",
+        "saved": "Saved prompts",
+        "savedHelp": "Shared prompts from the library can be selected here.",
+        "select": "Select prompt",
+        "sessionOnlyHelp": "Editing here changes this session only. Edit shared prompts from the prompt library."
       },
       "languages": {
         "en": "English",
         "es": "Español",
         "pt": "Português"
+      },
+      "library": {
+        "title": "Prompt library",
+        "subtitle": "Reusable templates for RAG sessions. When you delete a shared prompt, choose whether to keep or delete the sessions that use it.",
+        "new": "New prompt",
+        "createTitle": "New prompt",
+        "createSubtitle": "Write or paste a template. To start from an existing one, copy it or use it as a base from the details panel.",
+        "name": "Prompt name",
+        "language": "Language",
+        "save": "Save prompt",
+        "created": "Prompt saved",
+        "createError": "Could not save the prompt",
+        "empty": "No saved prompts yet.",
+        "loadError": "Could not load the prompt library",
+        "retry": "Retry",
+        "builtin": "Built-in",
+        "library": "Library",
+        "origin": "Origin",
+        "sessions": "Sessions",
+        "copyTemplate": "Copy template",
+        "copied": "Template copied",
+        "copyError": "Could not copy the template",
+        "copySuffix": " (copy)",
+        "useAsBase": "Use as base",
+        "edit": "Edit prompt",
+        "editTitle": "Edit prompt",
+        "editSubtitle": "Update the name or the template of this shared prompt. Sessions using it will see the change.",
+        "editLanguage": "This prompt stores one template per language. You are editing the {{language}} one; the others are kept as they are.",
+        "saved": "Prompt updated",
+        "duplicate": "Duplicate prompt",
+        "duplicated": "Prompt duplicated",
+        "duplicateExisting": "A prompt named \"{{name}}\" already had this content, so it was opened instead of duplicated.",
+        "types": {
+          "generation": "Generation",
+          "transformation": "Query transformation",
+          "evaluation": "Retriever"
+        },
+        "subtypes": {
+          "rewriting": "Rewriting",
+          "expansion": "Expansion",
+          "decomposition": "Decomposition",
+          "retriever": "Agentic retriever",
+          "reranker": "Agentic reranker"
+        },
+        "filterType": "Prompt type",
+        "filterSubtype": "Subtype",
+        "allTypes": "All types",
+        "allSubtypes": "All subtypes",
+        "noMatches": "No prompts match these filters.",
+        "view": "View prompt",
+        "delete": "Delete prompt",
+        "sessionCount_one": "{{count}} session",
+        "sessionCount_other": "{{count}} sessions",
+        "deleteConfirm": "Are you sure you want to delete the prompt \"{{name}}\"? This action cannot be undone.",
+        "deleteWarning": "This prompt will be removed from the library.",
+        "deleteCascadeWarning": "The following RAG sessions use this prompt and will be deleted: {{sessions}}.",
+        "deleteKeepSessions": "Keep sessions",
+        "deleteCascadeSessions": "Delete sessions",
+        "deleteOptionsHelp": "These RAG sessions use this prompt: {{sessions}}. Choose whether to keep them and detach the prompt, or delete them along with it.",
+        "deleted": "Prompt deleted",
+        "deleteError": "Could not delete the prompt",
+        "template": "Template",
+        "templateLanguage": "Template language",
+        "templatePreviewHelp": "Preview only: switching the language does not change the saved prompt.",
+        "noTemplate": "This prompt has no template.",
+        "usedBy": "Used by",
+        "notUsed": "No RAG session uses this prompt.",
+        "selectPrompt": "Select a prompt to see its template and sessions."
       }
     },
     "retrieverConfig": {
       "modelLabel": "Retriever model"
+    },
+    "schemaSummary": {
+      "labels": {
+        "b": "b",
+        "embedding_model": "embedding model",
+        "k1": "k1",
+        "max_chunks": "max chunks",
+        "max_iters": "max iterations",
+        "merge_strategy": "merge",
+        "mmr_lambda": "MMR λ",
+        "model_name": "model",
+        "similarity_function": "similarity",
+        "similarity_metric": "similarity",
+        "top_k": "top-k",
+        "vector_database": "vector database"
+      }
     },
     "session": {
       "notFound": "Session not found"
@@ -245,18 +559,79 @@
     }
   },
   "sourcesDisplay": {
-    "chunk_one": "chunk",
-    "chunk_other": "chunks",
-    "fallbackTitle": "sourcesDisplay.fallbackTitle",
-    "pages_one": "page {{pages}}",
-    "pages_other": "pages {{pages}}",
-    "provided": "provided",
-    "viewChunks": "View chunks",
+    "chunks": "Chunks",
+    "noPipelineTrace": "No pipeline trace is available for this answer.",
+    "pipeline": "Pipeline",
     "viewSources": "View message sources"
+  },
+  "traceChunks": {
+    "allQueriesChip": "All",
+    "chunkLabel": "Chunk {{position}}",
+    "chunkLabelWithPage": "Chunk {{position}}, page {{page}}",
+    "chunkRangeLabel": "Chunks {{first}}–{{last}}",
+    "chunkRangeLabelWithPage": "Chunks {{first}}–{{last}}, page {{page}}",
+    "chunkListLabel": "Chunks {{positions}}",
+    "chunkListLabelWithPage": "Chunks {{positions}}, page {{page}}",
+    "unitsAndChunksLabel": "{{units}} units · {{chunks}} chunks",
+    "chunksLabel_one": "{{count}} chunk",
+    "chunksLabel_other": "{{count}} chunks",
+    "chunksTab": "Chunks",
+    "discarded": "This chunk was discarded: it did not reach the end of the pipeline.",
+    "discardedCaption": "These candidates were retrieved but did not reach the final set.",
+    "discardedTitle": "Discarded during selection",
+    "emptyState": "No chunks were retrieved for this response.",
+    "fallbackTitle": "Document {{id}}",
+    "foundBy": "Found by {{retrievers}}",
+    "foundByQuery": "query {{index}}",
+    "openDocument": "Open document",
+    "queryCandidates_one": "{{count}} candidate",
+    "queryCandidates_other": "{{count}} candidates",
+    "queryTooltip": "Query {{index}}",
+    "rerankTitle": "Pool reranking ({{pool}} candidates → {{kept}} kept)",
+    "receivedCount_one": "{{chunks}} chunk from {{documents}} document",
+    "receivedCount_other": "{{chunks}} chunks from {{documents}} documents",
+    "receivedTitle": "Chunks used for this answer",
+    "pipelineTab": "Pipeline",
+    "sectionsLabel": "Message source sections",
+    "selectedChunkHint": "Select a chunk from the tree to see its content here.",
+    "showLess": "Show less",
+    "showMore": "Show more",
+    "storyDirect": "The retriever searched with your message directly.",
+    "storyKept": "{{kept}} of {{total}} retrieved chunks reached the answer.",
+    "storyKeptAll_one": "The {{count}} retrieved chunk reached the answer.",
+    "storyKeptAll_other": "All {{count}} retrieved chunks reached the answer.",
+    "storyRewritten_one": "Your message was rewritten into {{count}} search query.",
+    "storyRewritten_other": "Your message was rewritten into {{count}} search queries.",
+    "title": "Message sources",
+    "yourMessage": "Your message was",
+    "rerankMalformed": "The reranking entry of this trace is incomplete: its candidates or kept chunks are missing."
   },
   "validation": {
     "apiKeyMissingDescription": "This model requires an API key to function. Open Advanced Configuration to add your API key.",
     "contextSpace": "With your current configuration you have space for your sources (chunks) and {{availableChars}} characters for your message.",
     "insufficientContextDescription": "The selected model doesn't have enough context to handle the current Chunk Size and Top K settings. Please reduce the Chunk Size, the number of results (Top K), or select a model with a larger context window."
+  },
+  "documentPicker": {
+    "search": "Search folders and documents",
+    "noFolder": "No folder",
+    "noDocuments": "There are no documents in Data yet.",
+    "noResults": "No documents found",
+    "folderCount_one": "{{count}} document",
+    "folderCount_other": "{{count}} documents",
+    "selectedSummary_one": "{{count}} document selected",
+    "selectedSummary_other": "{{count}} documents selected",
+    "selectFolder": "Select {{name}}",
+    "collapseFolder": "Hide documents in {{name}}",
+    "expandFolder": "Show documents in {{name}}",
+    "alreadyAttached": "Already in this session",
+    "processing": "Still being processed",
+    "error": "Error",
+    "addSelected_one": "Add {{count}} document",
+    "addSelected_other": "Add {{count}} documents",
+    "selectDocuments": "Select documents",
+    "clearSearchToSelectFolder": "Clear the search to select the whole folder"
+  },
+  "importError": {
+    "wrongKind": "This file is not a generative session. Model sessions are imported from the Models module."
   }
 }

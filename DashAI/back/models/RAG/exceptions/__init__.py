@@ -18,7 +18,9 @@ Exception tree (simplified)::
     ├── RAGRetrieverError
     │   ├── RAGRetrieverMissingParameterError
     │   ├── RAGRetrieverCompositeValidationError
-    │   └── RAGRetrieverEmptyChildrenError
+    │   ├── RAGRetrieverEmptyChildrenError
+    │   ├── RAGRetrieverEvaluationError
+    │   └── RAGRetrieverRerankError
     ├── RAGPromptError
     │   ├── RAGPromptValidationError
     │   └── RAGPromptTemplateError
@@ -33,10 +35,15 @@ Exception tree (simplified)::
     ├── RAGEmbeddingError
     │   ├── RAGEmbeddingLoadError
     │   └── RAGEmbeddingEmptyInputError
+    ├── RAGVectorDatabaseError
+    │   └── RAGVectorIndexLoadError
     ├── RAGFactoryError
     │   └── RAGComponentNotFoundError
-    └── RAGTaskError
-        └── RAGTaskInputError
+    └── RAGQueryTransformationError
+        └── RAGTransformationError
+            ├── RAGTransformationConfigError
+            ├── RAGTransformationOutputError
+            └── RAGTransformationGenerationError
 """
 
 from DashAI.back.models.RAG.exceptions.base import RAGWorkflowError
@@ -81,11 +88,20 @@ from DashAI.back.models.RAG.exceptions.retriever import (
     RAGRetrieverCompositeValidationError,
     RAGRetrieverEmptyChildrenError,
     RAGRetrieverError,
+    RAGRetrieverEvaluationError,
+    RAGRetrieverRerankError,
     RAGRetrieverMissingParameterError,
 )
-from DashAI.back.models.RAG.exceptions.task import (
-    RAGTaskError,
-    RAGTaskInputError,
+from DashAI.back.models.RAG.exceptions.vector_database import (
+    RAGVectorDatabaseError,
+    RAGVectorIndexLoadError,
+)
+from DashAI.back.models.RAG.exceptions.transformation import (
+    RAGQueryTransformationError,
+    RAGTransformationConfigError,
+    RAGTransformationError,
+    RAGTransformationGenerationError,
+    RAGTransformationOutputError,
 )
 
 __all__ = [
@@ -105,6 +121,8 @@ __all__ = [
     "RAGRetrieverMissingParameterError",
     "RAGRetrieverCompositeValidationError",
     "RAGRetrieverEmptyChildrenError",
+    "RAGRetrieverEvaluationError",
+    "RAGRetrieverRerankError",
     # Prompt
     "RAGPromptError",
     "RAGPromptValidationError",
@@ -123,10 +141,16 @@ __all__ = [
     "RAGEmbeddingError",
     "RAGEmbeddingLoadError",
     "RAGEmbeddingEmptyInputError",
+    # Vector database
+    "RAGVectorDatabaseError",
+    "RAGVectorIndexLoadError",
     # Factory
     "RAGFactoryError",
     "RAGComponentNotFoundError",
-    # Task
-    "RAGTaskError",
-    "RAGTaskInputError",
+    # Transformation
+    "RAGQueryTransformationError",
+    "RAGTransformationError",
+    "RAGTransformationConfigError",
+    "RAGTransformationOutputError",
+    "RAGTransformationGenerationError",
 ]

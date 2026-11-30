@@ -13,6 +13,7 @@ import os
 import sqlite3
 import tempfile
 import uuid
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -27,8 +28,13 @@ from DashAI.back.models.RAG.RAG_pipeline import RAGPipelineConfig
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
+from DashAI.back.services.RAG.prompt_service import PromptService
 from DashAI.back.services.RAG.setup_service import SetupService
-from tests.back.RAG.conftest import RAG_E2E_DOC_TEXT, _add_document_to_session
+from tests.back.RAG.conftest import (
+    RAG_E2E_DOC_TEXT,
+    RAG_WORKFLOW_PAYLOAD,
+    _add_document_to_session,
+)
 
 
 class StubIndexLLMSchema(BaseSchema):
@@ -86,8 +92,7 @@ def _create_session(client: TestClient, name: str) -> int:
     response = client.post(
         "/api/v1/generative-session/",
         json={
-            "model_name": "RAGPipeline",
-            "task_name": "RAGTask",
+            **RAG_WORKFLOW_PAYLOAD,
             "name": f"{name}_{uuid.uuid4().hex[:8]}",
             "parameters": {
                 "generation_model": {"component": "StubIndexLLM", "params": {}},
@@ -118,11 +123,10 @@ def _setup_service(client: TestClient, session_id: int):
 
         def make_config() -> RAGPipelineConfig:
             session = db.get(GenerativeSession, session_id)
-            clean = {
-                k: v
-                for k, v in dict(session.parameters or {}).items()
-                if k in RAG_PARAM_KEYS
-            }
+            materialized = PromptService(
+                db, container["component_registry"]
+            ).materialize_session_parameters(session_id, dict(session.parameters or {}))
+            clean = {k: v for k, v in materialized.items() if k in RAG_PARAM_KEYS}
             return RAGPipelineConfig.from_kwargs(
                 db=db,
                 component_registry=container["component_registry"],
@@ -235,6 +239,37 @@ def test_index_job_makes_a_session_indexed(client: TestClient, written_documents
     assert after["retriever_ready"] is True
 
 
+def test_index_job_releases_the_retriever_and_the_reranker(
+    client: TestClient, written_documents: list, monkeypatch
+):
+    session_id, _ = _create_session_with_document(
+        client, "index_job_release", written_documents
+    )
+
+    class _Closable:
+        def __init__(self):
+            self.closed = 0
+
+        def close(self):
+            self.closed += 1
+
+    retriever, reranker = _Closable(), _Closable()
+    index = SimpleNamespace(
+        chunk_set_id=1,
+        total_chunks=1,
+        retriever=SimpleNamespace(model=retriever, db_record_id=None),
+        reranker=SimpleNamespace(model=reranker, db_record_id=None),
+    )
+    monkeypatch.setattr(
+        SetupService, "build_index", lambda self, config, progress=None: index
+    )
+
+    RAGIndexJob(session_id=session_id).run()
+
+    assert retriever.closed == 1
+    assert reranker.closed == 1
+
+
 def test_index_job_refuses_a_session_with_no_documents(client: TestClient):
     session_id = _create_session(client, "index_job_empty")
 
@@ -312,7 +347,12 @@ def test_index_endpoint_short_circuits_when_already_indexed(
 
 
 def _store_pre_branch_retriever(client: TestClient, session_id: int) -> None:
-    """Overwrite a session's retriever with the shape older versions stored."""
+    """Overwrite a session's retriever with an incomplete, pre-branch shape.
+
+    The vectorizer field and component are current, and the BM25 weighting and
+    similarity parameters are missing: such a configuration no longer validates,
+    which is what the index endpoint has to reject.
+    """
     session_factory = client.app.container["session_factory"]
     with session_factory() as db:
         session = db.get(GenerativeSession, session_id)
@@ -320,7 +360,7 @@ def _store_pre_branch_retriever(client: TestClient, session_id: int) -> None:
         parameters["retriever_model"] = {
             "component": "BM25Retriever",
             "params": {
-                "BM25Vectorizer": {"component": "BM25VectorizerModel", "params": {}},
+                "vectorizer": {"component": "BagOfWordsConverter", "params": {}},
                 "top_k": 5,
             },
         }

@@ -55,7 +55,8 @@ dependencies = [
     # uv sync is unaffected: the lock pins a compatible pair.
     "torch>=2.6",
     "torchvision>=0.21",
-    "transformers>=5.0.0",
+    # Surya OCR's Qwen3.5 checkpoint needs transformers 5.12.1 or newer.
+    "transformers>=5.12.1",
     "sentence-transformers",
     "controlnet_aux",
     "sacrebleu",
@@ -94,6 +95,7 @@ dependencies = [
     "python-docx>=1.2.0",
     "unstructured[docx,md,pptx,xlsx]>=0.27.34",
     "scikit-posthocs>=0.17.1",
+    "skforecast==0.26.0",
 ]
 
 [project.optional-dependencies]
