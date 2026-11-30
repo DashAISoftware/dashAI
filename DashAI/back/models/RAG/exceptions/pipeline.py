@@ -29,3 +29,7 @@ class RAGDatabaseError(RAGPipelineError):
 
 class RAGPipelineInputError(RAGPipelineError):
     """Invalid or malformed input data to the RAG pipeline."""
+
+
+class RAGCitationError(RAGPipelineRuntimeError):
+    """Generated answer cites a chunk number that was not retrieved."""

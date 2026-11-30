@@ -28,7 +28,10 @@ TEMPLATES = {
         "Retrieved documents:\n"
         "{chunks}\n"
         "\n"
-        "Answer the user's message based on the documents above."
+        "Answer the user's message based on the documents above. Cite the "
+        "source of each claim with its document number in square brackets, "
+        "such as [1], right after the claim. Use ONLY the numbers of the "
+        "retrieved documents shown above and never invent numbers."
     ),
     "es": (
         "Eres un asistente de IA con acceso a un conjunto de documentos "
@@ -46,7 +49,10 @@ TEMPLATES = {
         "{chunks}\n"
         "\n"
         "Responde al mensaje del usuario basándote en los documentos "
-        "anteriores."
+        "anteriores. Cita la fuente de cada afirmación con el número del "
+        "documento entre corchetes, como [1], justo después de la afirmación. "
+        "Usa SOLO los números de los documentos recuperados mostrados arriba "
+        "y nunca inventes números."
     ),
     "pt": (
         "Você é um assistente de IA com acesso a um conjunto de documentos "
@@ -63,7 +69,10 @@ TEMPLATES = {
         "Documentos recuperados:\n"
         "{chunks}\n"
         "\n"
-        "Responda à mensagem do usuário com base nos documentos acima."
+        "Responda à mensagem do usuário com base nos documentos acima. Cite a "
+        "fonte de cada afirmação com o número do documento entre colchetes, "
+        "como [1], logo após a afirmação. Use SOMENTE os números dos "
+        "documentos recuperados mostrados acima e nunca invente números."
     ),
 }
 
