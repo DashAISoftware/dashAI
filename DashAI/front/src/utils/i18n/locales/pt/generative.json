@@ -9,6 +9,10 @@
     "generativeHub": "Central Generativa",
     "retryReply": "Tentar novamente"
   },
+  "citation": {
+    "chipLabel": "Ver fonte da citação {{number}}",
+    "page": "Página {{page}}"
+  },
   "documentsBar": {
     "addFromData": "Adicionar de Dados",
     "addFromDataTitle": "Adicionar documentos de Dados",
