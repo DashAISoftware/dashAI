@@ -31,6 +31,7 @@ Exception tree (simplified)::
     │   ├── RAGPipelineInitializationError
     │   ├── RAGPipelineRuntimeError
     │   ├── RAGPipelineInputError
+    │   ├── RAGCitationError
     │   └── RAGDatabaseError
     ├── RAGEmbeddingError
     │   ├── RAGEmbeddingLoadError
@@ -70,6 +71,7 @@ from DashAI.back.models.RAG.exceptions.generation import (
     RAGGenerationModelError,
 )
 from DashAI.back.models.RAG.exceptions.pipeline import (
+    RAGCitationError,
     RAGDatabaseError,
     RAGPipelineConfigError,
     RAGPipelineError,
@@ -131,6 +133,7 @@ __all__ = [
     "RAGPipelineRuntimeError",
     "RAGPipelineInputError",
     "RAGDatabaseError",
+    "RAGCitationError",
     # Embedding
     "RAGEmbeddingError",
     "RAGEmbeddingLoadError",

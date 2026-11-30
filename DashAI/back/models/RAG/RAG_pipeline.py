@@ -17,6 +17,12 @@ from sqlalchemy.orm import Session
 
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.base_generative_model import BaseGenerativeModel
+from DashAI.back.models.RAG.citations import (
+    CITATION_MARKER_TEMPLATE,
+    FIRST_CITATION_NUMBER,
+    extract_citation_numbers,
+    validate_citations,
+)
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import (
     RAGPipelineConfigError,
@@ -99,6 +105,9 @@ class ChunkReference:
     source_positions : tuple of int or None
         Document positions covered by a retrieve-then-expand unit. ``None``
         for a stored chunk; the frontend uses it to render the covered range.
+    citation_number : int or None
+        1-based number shown to the LLM as ``[n]`` in retrieval order, None
+        for references stored before citations existed.
     """
 
     document_id: int
@@ -107,6 +116,7 @@ class ChunkReference:
     text: str
     page: Optional[int] = None
     source_positions: Optional[Tuple[int, ...]] = None
+    citation_number: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Return a JSON serializable dict representation.
@@ -129,6 +139,7 @@ class ChunkReference:
                 if self.source_positions is not None
                 else None
             ),
+            "citation_number": self.citation_number,
         }
 
 
@@ -670,6 +681,11 @@ class RAGPipeline(BaseGenerativeModel):
             chunk_text: str = retrieved_chunk.text
             page = retrieved_chunk.page
             ref: str = chunk_ref(retrieved_chunk)
+            if ref in chunk_dict:
+                # A chunk returned twice keeps its first number so every
+                # number written in the prompt has exactly one reference.
+                continue
+            citation_number = FIRST_CITATION_NUMBER + len(chunk_dict)
             chunk_dict[ref] = ChunkReference(
                 document_id=document_id,
                 document_name=document.file_name,
@@ -677,10 +693,12 @@ class RAGPipeline(BaseGenerativeModel):
                 text=chunk_text,
                 page=page,
                 source_positions=getattr(retrieved_chunk, "source_positions", None),
+                citation_number=citation_number,
             )
             location = f", page {page}" if page is not None else ""
+            marker = CITATION_MARKER_TEMPLATE.format(number=citation_number)
             chunks_texts.append(
-                f"Document {document.file_name}{location}, "
+                f"{marker} Document {document.file_name}{location}, "
                 f"{_chunk_label(retrieved_chunk)}, text:\n {chunk_text}"
             )
         return "\n\n".join(chunks_texts), chunk_dict
@@ -1043,6 +1061,12 @@ class RAGPipeline(BaseGenerativeModel):
                         input_message, chunks, resolved.transformed_queries
                     )
                     raw_message = self._generate_answer(history, prompt)
+                    valid_numbers = {
+                        reference.citation_number for reference in chunk_dict.values()
+                    }
+                    validate_citations(
+                        extract_citation_numbers(raw_message), valid_numbers
+                    )
                 finally:
                     generation_ms = (
                         time.perf_counter() - generation_started_at

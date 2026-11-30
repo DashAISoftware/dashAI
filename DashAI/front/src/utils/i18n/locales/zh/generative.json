@@ -9,6 +9,10 @@
     "generativeHub": "生成式中心",
     "retryReply": "重试"
   },
+  "citation": {
+    "chipLabel": "查看引用 {{number}} 的来源",
+    "page": "第 {{page}} 页"
+  },
   "documentsBar": {
     "addFromData": "从数据中添加",
     "addFromDataTitle": "从数据中添加文档",

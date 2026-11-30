@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "../../test-utils/renderWithProviders";
 import { TextMessage } from "./TextMessage";
 
@@ -52,5 +53,67 @@ describe("TextMessage code", () => {
 
     expect(copyButtons()).toHaveLength(1);
     expect(screen.getByText("python")).toBeInTheDocument();
+  });
+});
+
+describe("TextMessage citations", () => {
+  const references = {
+    "7_0": {
+      document_id: 7,
+      document_name: "paper.pdf",
+      document_position: 0,
+      text: "First chunk text",
+      page: 3,
+      citation_number: 1,
+    },
+    "7_1": {
+      document_id: 7,
+      document_name: "paper.pdf",
+      document_position: 1,
+      text: "Second chunk text",
+      page: null,
+      citation_number: 2,
+    },
+  };
+
+  test("a marker matching a chunk renders as a citation chip", () => {
+    renderWithProviders(
+      <TextMessage message="Fact [1] and more [2]." references={references} />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "View source for citation 1" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "View source for citation 2" }),
+    ).toBeInTheDocument();
+  });
+
+  test("a marker with no matching chunk stays plain text", () => {
+    renderWithProviders(
+      <TextMessage message="Claim [9]." references={references} />,
+    );
+
+    expect(screen.queryByRole("button", { name: /citation/i })).toBeNull();
+    expect(screen.getByText(/Claim \[9\]\./)).toBeInTheDocument();
+  });
+
+  test("clicking a chip opens only that chunk", () => {
+    renderWithProviders(
+      <TextMessage message="Fact [2]." references={references} />,
+    );
+
+    userEvent.click(
+      screen.getByRole("button", { name: "View source for citation 2" }),
+    );
+
+    expect(screen.getByText("Second chunk text")).toBeInTheDocument();
+    expect(screen.queryByText("First chunk text")).toBeNull();
+  });
+
+  test("without references markers render as plain text", () => {
+    renderWithProviders(<TextMessage message="Fact [1]." />);
+
+    expect(screen.queryByRole("button", { name: /citation/i })).toBeNull();
   });
 });
