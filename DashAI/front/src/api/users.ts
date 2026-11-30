@@ -1,5 +1,10 @@
 import api from "./api";
-import type { IManagedUser, IRole, IUserAccessChange } from "../types/user";
+import type {
+  IManagedUser,
+  IPermission,
+  IRole,
+  IUserAccessChange,
+} from "../types/user";
 
 export const getUsers = async (): Promise<IManagedUser[]> => {
   const response = await api.get<IManagedUser[]>("/v1/user/");
@@ -16,5 +21,10 @@ export const changeUserAccess = async (
 
 export const getRoles = async (): Promise<IRole[]> => {
   const response = await api.get<IRole[]>("/v1/role/");
+  return response.data;
+};
+
+export const getPermissions = async (): Promise<IPermission[]> => {
+  const response = await api.get<IPermission[]>("/v1/role/permissions");
   return response.data;
 };

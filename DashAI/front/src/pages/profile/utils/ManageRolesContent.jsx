@@ -6,12 +6,19 @@ import { useTheme } from "@mui/material/styles";
 import ContentHeader from "../mem-utils/ContentHeader";
 import DataTable from "../mem-utils/DataTable";
 
+export const SCOPE_LABELS = {
+  global: "Global",
+  project: "Proyecto",
+};
+
 export default function ManageRolesContent({
   roles,
-  selectedRoleId,
+  selectedRoleUid,
   onSelectRole,
 }) {
   const theme = useTheme();
+  // DataTable identifies rows by `id`; roles are identified by their uid
+  const rows = roles.map((role) => ({ ...role, id: role.uid }));
 
   const columns = [
     {
@@ -38,7 +45,16 @@ export default function ManageRolesContent({
         </Box>
       ),
     },
-    { key: "scope", label: "Alcance" },
+    {
+      key: "scope",
+      label: "Alcance",
+      render: (role) => SCOPE_LABELS[role.scope],
+    },
+    {
+      key: "is_system",
+      label: "Tipo",
+      render: (role) => (role.is_system ? "Fijo" : "Editable"),
+    },
     {
       key: "permissions",
       label: "Permisos",
@@ -62,9 +78,9 @@ export default function ManageRolesContent({
 
       <DataTable
         columns={columns}
-        rows={roles}
-        selectedId={selectedRoleId}
-        onRowClick={(role) => onSelectRole(role.id)}
+        rows={rows}
+        selectedId={selectedRoleUid}
+        onRowClick={(role) => onSelectRole(role.uid)}
         actionLabel="Ver permisos"
       />
     </>
