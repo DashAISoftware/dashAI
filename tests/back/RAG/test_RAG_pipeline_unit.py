@@ -15,6 +15,7 @@ import pytest
 
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.exceptions import (
+    RAGCitationError,
     RAGPipelineConfigError,
     RAGPipelineInputError,
     RAGPipelineRuntimeError,
@@ -488,7 +489,20 @@ class TestChunkReferenceToDict:
             "document_position": 3,
             "text": "some text",
             "page": None,
+            "citation_number": None,
         }
+
+    def test_citation_number_is_carried_and_serialized(self):
+        """A citation number set on the reference appears in to_dict()."""
+        ref = ChunkReference(
+            document_id=5,
+            document_name="test.pdf",
+            document_position=3,
+            text="some text",
+            citation_number=2,
+        )
+        assert ref.citation_number == 2
+        assert ref.to_dict()["citation_number"] == 2
 
     def test_page_is_carried_into_the_reference(self):
         """A retrieved chunk's page reaches the stored reference."""
@@ -499,3 +513,108 @@ class TestChunkReferenceToDict:
         result = pipeline.generate(({"role": "user", "content": "q"},))
 
         assert result.chunks["1_0"].page == 3
+
+
+# ===================================================================
+# RAGPipeline.generate() — inline citations
+# ===================================================================
+
+
+class TestRAGPipelineCitations:
+    """Verify citation numbering, prompt numbering and citation validation."""
+
+    @staticmethod
+    def _two_chunk_pipeline(answer: str, prompt_model=None) -> RAGPipeline:
+        """Build a pipeline that retrieves two chunks and returns ``answer``."""
+        chunk1 = Chunk(id=1, document_id=1, document_position=0, text="chunk A")
+        chunk2 = Chunk(id=2, document_id=2, document_position=1, text="chunk B")
+        retriever = MagicMock()
+        retriever.retrieve.return_value = [chunk1, chunk2]
+        llm = MagicMock()
+        llm.generate.return_value = [answer]
+        return _make_pipeline(
+            retriever=retriever,
+            prompt_model=prompt_model,
+            llm_model=llm,
+        )
+
+    def test_chunks_are_numbered_in_retrieval_order(self):
+        """Each reference gets a 1-based citation number in retrieval order."""
+        pipeline = self._two_chunk_pipeline("answer [1]")
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.chunks["1_0"].citation_number == 1
+        assert result.chunks["2_1"].citation_number == 2
+
+    def test_prompt_shows_citation_numbers(self):
+        """The chunks text given to the prompt is numbered [1], [2], ..."""
+        prompt_model = MagicMock()
+        prompt_model.format.return_value = "formatted"
+        pipeline = self._two_chunk_pipeline("answer [1]", prompt_model=prompt_model)
+        pipeline.generate(({"role": "user", "content": "q"},))
+        chunks_text = prompt_model.format.call_args.kwargs["chunks"]
+        assert chunks_text.startswith("[1] Document doc1.txt, chunk nº 0, text:")
+        assert "\n\n[2] Document doc2.txt, chunk nº 1, text:" in chunks_text
+
+    def test_valid_citations_are_kept_in_message(self):
+        """An answer citing retrieved numbers is returned unchanged."""
+        pipeline = self._two_chunk_pipeline("Fact one [1] and fact two [2][1].")
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == "Fact one [1] and fact two [2][1]."
+
+    def test_out_of_range_citation_raises(self):
+        """Citing [5] when only 2 chunks were retrieved → RAGCitationError."""
+        pipeline = self._two_chunk_pipeline("Unsupported claim [5].")
+        with pytest.raises(RAGCitationError, match=r"\[5\]"):
+            pipeline.generate(({"role": "user", "content": "q"},))
+
+    def test_citation_error_is_not_wrapped_as_llm_failure(self):
+        """RAGCitationError propagates unchanged, not as 'LLM generation' failure."""
+        pipeline = self._two_chunk_pipeline("Unsupported claim [5].")
+        with pytest.raises(RAGCitationError) as excinfo:
+            pipeline.generate(({"role": "user", "content": "q"},))
+        assert "LLM generation" not in str(excinfo.value)
+
+    def test_citation_without_retrieved_chunks_raises(self):
+        """A citation when retrieval returned nothing → RAGCitationError."""
+        retriever = MagicMock()
+        retriever.retrieve.return_value = []
+        llm = MagicMock()
+        llm.generate.return_value = ["claim [1]"]
+        pipeline = _make_pipeline(retriever=retriever, llm_model=llm)
+        with pytest.raises(RAGCitationError):
+            pipeline.generate(({"role": "user", "content": "q"},))
+
+    def test_answer_without_markers_succeeds(self):
+        """An answer with no citation markers is returned as-is."""
+        pipeline = self._two_chunk_pipeline("Plain answer without sources.")
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == "Plain answer without sources."
+
+    def test_duplicate_retrieved_chunk_is_numbered_once(self):
+        """A chunk returned twice gets one number and cannot be mis-cited."""
+        chunk = Chunk(id=1, document_id=1, document_position=0, text="chunk A")
+        other = Chunk(id=2, document_id=2, document_position=1, text="chunk B")
+        retriever = MagicMock()
+        retriever.retrieve.return_value = [chunk, chunk, other]
+        prompt_model = MagicMock()
+        prompt_model.format.return_value = "formatted"
+        llm = MagicMock()
+        llm.generate.return_value = ["B is here [2]"]
+        pipeline = _make_pipeline(
+            retriever=retriever, prompt_model=prompt_model, llm_model=llm
+        )
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.chunks["1_0"].citation_number == 1
+        assert result.chunks["2_1"].citation_number == 2
+        assert "[3]" not in prompt_model.format.call_args.kwargs["chunks"]
+
+        llm.generate.return_value = ["phantom third chunk [3]"]
+        with pytest.raises(RAGCitationError):
+            pipeline.generate(({"role": "user", "content": "q"},))
+
+    def test_bracketed_number_in_code_is_not_a_citation(self):
+        """A code sample such as ``x = [9]`` does not fail the answer."""
+        answer = "Use `a = [9]` or:\n```python\nx = [7]\n```\nsee [1]."
+        pipeline = self._two_chunk_pipeline(answer)
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == answer

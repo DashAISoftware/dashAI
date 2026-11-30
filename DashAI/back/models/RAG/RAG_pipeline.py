@@ -24,6 +24,12 @@ from DashAI.back.core.schema_fields import (
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.base_generative_model import BaseGenerativeModel
+from DashAI.back.models.RAG.citations import (
+    CITATION_MARKER_TEMPLATE,
+    FIRST_CITATION_NUMBER,
+    extract_citation_numbers,
+    validate_citations,
+)
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import (
     RAGPipelineConfigError,
@@ -78,6 +84,9 @@ class ChunkReference:
         The chunk text.
     page : int or None
         Page the chunk starts in, None when the format has no pages.
+    citation_number : int or None
+        1-based number shown to the LLM as ``[n]`` in retrieval order, None
+        for references stored before citations existed.
     """
 
     document_id: int
@@ -85,6 +94,7 @@ class ChunkReference:
     document_position: int
     text: str
     page: Optional[int] = None
+    citation_number: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Return a JSON serializable dict representation.
@@ -100,6 +110,7 @@ class ChunkReference:
             "document_position": self.document_position,
             "text": self.text,
             "page": self.page,
+            "citation_number": self.citation_number,
         }
 
 
@@ -419,16 +430,23 @@ class RAGPipeline(BaseGenerativeModel):
             chunk_text: str = retrieved_chunk.text
             page = retrieved_chunk.page
             chunk_ref: str = f"{document_id}_{chunk_position}"
+            if chunk_ref in chunk_dict:
+                # A chunk returned twice keeps its first number so every
+                # number written in the prompt has exactly one reference.
+                continue
+            citation_number = FIRST_CITATION_NUMBER + len(chunk_dict)
             chunk_dict[chunk_ref] = ChunkReference(
                 document_id=document_id,
                 document_name=document.file_name,
                 document_position=chunk_position,
                 text=chunk_text,
                 page=page,
+                citation_number=citation_number,
             )
             location = f", page {page}" if page is not None else ""
+            marker = CITATION_MARKER_TEMPLATE.format(number=citation_number)
             chunks_texts.append(
-                f"Document {document.file_name}{location}, "
+                f"{marker} Document {document.file_name}{location}, "
                 f"chunk nº {chunk_position}, text:\n {chunk_text}"
             )
         return "\n\n".join(chunks_texts), chunk_dict
@@ -449,6 +467,8 @@ class RAGPipeline(BaseGenerativeModel):
         Raises:
             RAGPipelineInputError: If input_data is empty or malformed.
             RAGPipelineRuntimeError: If any pipeline stage fails.
+            RAGCitationError: If the answer cites a number that matches no
+                retrieved chunk.
         """
         if not input_data:
             raise RAGPipelineInputError("input_data must not be empty.")
@@ -490,6 +510,8 @@ class RAGPipeline(BaseGenerativeModel):
                 raise RAGPipelineRuntimeError(
                     f"LLM output is not a string, got {type(raw_message).__name__}"
                 )
+            valid_numbers = {ref.citation_number for ref in chunk_dict.values()}
+            validate_citations(extract_citation_numbers(raw_message), valid_numbers)
             return RAGGenerationOutput(message=raw_message, chunks=chunk_dict)
         except RAGPipelineRuntimeError:
             raise

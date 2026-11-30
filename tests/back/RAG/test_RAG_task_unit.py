@@ -207,6 +207,19 @@ class TestRAGTaskProcessOutput:
         assert parsed["2_1"]["text"] == "text B"
         assert parsed["3_2"]["text"] == "text C"
 
+    def test_citation_number_is_serialized(self):
+        """Each chunk's citation_number is included in the stored Dict JSON."""
+        task = RAGTask()
+        chunks = {
+            "1_0": ChunkReference(1, "a.txt", 0, "text A", citation_number=1),
+            "2_1": ChunkReference(2, "b.txt", 1, "text B", citation_number=2),
+        }
+        output = RAGGenerationOutput(message="cited [2]", chunks=chunks)
+        result = task.process_output(output)
+        parsed = json.loads(result[1][0])
+        assert parsed["1_0"]["citation_number"] == 1
+        assert parsed["2_1"]["citation_number"] == 2
+
     def test_message_is_string_cast(self):
         """Message is cast to str even if it's already a string."""
         task = RAGTask()
