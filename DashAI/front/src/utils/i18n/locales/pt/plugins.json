@@ -55,7 +55,8 @@
     "explore": "Explorar",
     "fromGithub": "Do GitHub",
     "pageRange": "{{from}}–{{to}} de {{count}}",
-    "perPage": "Plugins por página:"
+    "perPage": "Plugins por página:",
+    "tourFromMain": "Inicie o tour na página principal de Plugins"
   },
   "filter": {
     "status": {

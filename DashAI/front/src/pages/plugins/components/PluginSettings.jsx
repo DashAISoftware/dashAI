@@ -57,10 +57,7 @@ function SettingsForm({ plugin, settings, onStale }) {
   };
 
   return (
-    <Box
-      data-tour="plugin-settings-form"
-      sx={{ display: "flex", flexDirection: "column", gap: 2 }}
-    >
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
         {t("plugins:settings.intro")}
       </Typography>

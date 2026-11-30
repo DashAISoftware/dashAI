@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Alert,
@@ -39,16 +39,8 @@ import {
 import { useSnackbar } from "notistack";
 import { Trans, useTranslation } from "react-i18next";
 import CustomLayout from "../../../components/custom/CustomLayout";
-import {
-  TourProvider,
-  useTourContext,
-} from "../../../components/tour/TourProvider";
-import {
-  isTourAtTarget,
-  runWhenPresent,
-  tourStepIndexOf,
-} from "../../../components/tour/tourUtils";
-import { TOUR_KEYS, TOUR_PLUGIN } from "../../../constants/tours";
+import { TourProvider } from "../../../components/tour/TourProvider";
+import { TOUR_KEYS } from "../../../constants/tours";
 import { useRememberedState } from "../../../hooks/useRememberedState";
 import {
   getPluginReadme,
@@ -412,74 +404,67 @@ function StoreDetail({ id, fromStore }) {
   };
 
   return (
-    <CustomLayout>
-      <Back name={plugin.name} />
-      <Header plugin={plugin}>
-        <Button
-          variant="outlined"
-          startIcon={<DownloadIcon />}
-          disabled={!entry.offered}
-          onClick={() => setInstalling(true)}
+    // The plugins tour goes on here from the plugins page, the only place it
+    // starts (Plugins.jsx).
+    <TourProvider
+      tourKey={TOUR_KEYS.PLUGINS}
+      autoStart={false}
+      disabled
+      disabledMessage={t("plugins:label.tourFromMain")}
+    >
+      <CustomLayout>
+        <Back name={plugin.name} />
+        <Header plugin={plugin}>
+          <Button
+            data-tour="plugin-detail-install"
+            variant="outlined"
+            startIcon={<DownloadIcon />}
+            disabled={!entry.offered}
+            onClick={() => setInstalling(true)}
+          >
+            {t("plugins:button.install")}
+          </Button>
+          <LinksMenu plugin={plugin} />
+        </Header>
+        {notice && (
+          <Notice severity={notice[0]} code={notice[1]} values={newest} />
+        )}
+        <DetailBody
+          readme={
+            readme === false ? (
+              <Typography sx={{ color: "text.secondary" }}>
+                {t("plugins:store.readmeFailed")}
+              </Typography>
+            ) : (
+              readme !== undefined && <Readme text={readme} urls={urls} />
+            )
+          }
         >
-          {t("plugins:button.install")}
-        </Button>
-        <LinksMenu plugin={plugin} />
-      </Header>
-      {notice && (
-        <Notice severity={notice[0]} code={notice[1]} values={newest} />
-      )}
-      <DetailBody
-        readme={
-          readme === false ? (
-            <Typography sx={{ color: "text.secondary" }}>
-              {t("plugins:store.readmeFailed")}
-            </Typography>
-          ) : (
-            readme !== undefined && <Readme text={readme} urls={urls} />
-          )
-        }
-      >
-        <TrustSection plugin={plugin} before />
-        <InstallationSection plugin={plugin} license={entry.license} />
-        <ComponentsSection plugin={plugin} />
-        <RequiresSections plugin={plugin} />
-        <DependenciesSection plugin={plugin} />
-        <AuthorSection plugin={plugin} />
-      </DetailBody>
-      <PluginDialog
-        open={installing}
-        mode="install"
-        plugin={plugin}
-        onClose={() => setInstalling(false)}
-        onDone={(...done) => {
-          setInstalling(false);
-          announce(...done);
-        }}
-      />
-    </CustomLayout>
+          <TrustSection plugin={plugin} before />
+          <InstallationSection plugin={plugin} license={entry.license} />
+          <ComponentsSection plugin={plugin} />
+          <RequiresSections plugin={plugin} />
+          <DependenciesSection plugin={plugin} />
+          <AuthorSection plugin={plugin} />
+        </DetailBody>
+        <PluginDialog
+          open={installing}
+          mode="install"
+          plugin={plugin}
+          onClose={() => setInstalling(false)}
+          onDone={(...done) => {
+            setInstalling(false);
+            announce(...done);
+          }}
+        />
+      </CustomLayout>
+    </TourProvider>
   );
 }
 StoreDetail.propTypes = {
   id: PropTypes.string.isRequired,
   fromStore: PropTypes.bool,
 };
-
-function SampleTour({ on, children }) {
-  if (!on) return children;
-  return (
-    <TourProvider tourKey={TOUR_KEYS.PLUGIN_SAMPLE}>{children}</TourProvider>
-  );
-}
-SampleTour.propTypes = {
-  on: PropTypes.bool.isRequired,
-  children: PropTypes.node.isRequired,
-};
-
-function TourRef({ into }) {
-  into.current = useTourContext();
-  return null;
-}
-TourRef.propTypes = { into: PropTypes.object.isRequired };
 
 export default function PluginsDetails() {
   const theme = useTheme();
@@ -500,7 +485,6 @@ export default function PluginsDetails() {
   const [busy, setBusy] = useState(false);
   const [switching, setSwitching] = useState(null); // the state just chosen
   const [tab, setTab] = useState("details");
-  const tour = useRef(null); // its TourProvider's, set by TourRef
 
   const plugin = plugins.find(({ id }) => id === pluginId);
   const readme = useReadme(plugin && `${plugin.id}@${plugin.version}`, () =>
@@ -613,9 +597,7 @@ export default function PluginsDetails() {
         variant: "info",
       });
       notifyPluginsChanged();
-      const guided = isTourAtTarget(tour.current, "plugin-uninstall-confirm");
-      if (guided) tour.current.handoffTour(tour.current.steps.length - 1);
-      navigate("/app/plugins", { state: { tourEnds: guided } });
+      navigate("/app/plugins");
     } catch (failure) {
       enqueueSnackbar(errorMessage(t, pluginError(failure)), {
         variant: "error",
@@ -625,29 +607,14 @@ export default function PluginsDetails() {
     }
   };
 
-  const goOn = (from, to) => {
-    const current = tour.current;
-    if (!isTourAtTarget(current, from)) return;
-    current.stopTour();
-    runWhenPresent(`[data-tour="${to}"]`, () =>
-      current.resumeAtStep(tourStepIndexOf(current, to)),
-    );
-  };
-  const askUninstall = () => {
-    setUninstalling(true);
-    goOn("plugin-detail-uninstall", "plugin-uninstall-confirm");
-  };
-  const closeUninstall = () => {
-    setUninstalling(false);
-    if (isTourAtTarget(tour.current, "plugin-uninstall-confirm")) {
-      tour.current.stopTour(); // kept installed, the tour ends unfinished
-    }
-  };
-
   return (
     <CustomLayout>
-      <SampleTour on={plugin.id === TOUR_PLUGIN}>
-        <TourRef into={tour} />
+      <TourProvider
+        tourKey={TOUR_KEYS.PLUGINS}
+        autoStart={false}
+        disabled
+        disabledMessage={t("plugins:label.tourFromMain")}
+      >
         <Back name={plugin.name} />
         <Header plugin={plugin}>
           <Tooltip
@@ -668,7 +635,6 @@ export default function PluginsDetails() {
           >
             {/* The box fits the text, so the switch stays put */}
             <FormControlLabel
-              data-tour="plugin-detail-switch"
               labelPlacement="start"
               sx={{
                 m: 0,
@@ -707,11 +673,10 @@ export default function PluginsDetails() {
             </Button>
           )}
           <Button
-            data-tour="plugin-detail-uninstall"
             variant="outlined"
             color="error"
             startIcon={<DeleteOutlineIcon />}
-            onClick={askUninstall}
+            onClick={() => setUninstalling(true)}
           >
             {t("plugins:button.uninstall")}
           </Button>
@@ -743,18 +708,11 @@ export default function PluginsDetails() {
         {plugin.has_settings && (
           <Tabs
             value={shown}
-            onChange={(event, value) => {
-              setTab(value);
-              goOn("plugin-detail-settings", "plugin-settings-form");
-            }}
+            onChange={(event, value) => setTab(value)}
             sx={{ mb: 3, borderBottom: `1px solid ${theme.palette.ui.border}` }}
           >
             <Tab value="details" label={t("plugins:tabs.details")} />
-            <Tab
-              value="settings"
-              label={t("plugins:tabs.settings")}
-              data-tour="plugin-detail-settings"
-            />
+            <Tab value="settings" label={t("plugins:tabs.settings")} />
           </Tabs>
         )}
 
@@ -801,7 +759,7 @@ export default function PluginsDetails() {
         />
         <Dialog
           open={uninstalling}
-          onClose={() => !busy && closeUninstall()}
+          onClose={() => !busy && setUninstalling(false)}
           maxWidth="xs"
           fullWidth
           slotProps={{ paper: { sx: { backgroundImage: "none" } } }}
@@ -819,15 +777,10 @@ export default function PluginsDetails() {
             )}
           </DialogContent>
           <DialogActions>
-            <Button onClick={closeUninstall} disabled={busy}>
+            <Button onClick={() => setUninstalling(false)} disabled={busy}>
               {t("plugins:button.cancel")}
             </Button>
-            <Button
-              data-tour="plugin-uninstall-confirm"
-              color="error"
-              onClick={uninstall}
-              disabled={busy}
-            >
+            <Button color="error" onClick={uninstall} disabled={busy}>
               {t(
                 busy
                   ? "plugins:button.uninstalling"
@@ -900,7 +853,7 @@ export default function PluginsDetails() {
             </Button>
           </DialogActions>
         </Dialog>
-      </SampleTour>
+      </TourProvider>
     </CustomLayout>
   );
 }

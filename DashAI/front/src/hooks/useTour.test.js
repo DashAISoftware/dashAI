@@ -58,17 +58,29 @@ describe("useTour auto-start", () => {
     expect(getToursAutostart).not.toHaveBeenCalled();
   });
 
-  it("continues in another tour handed off to, even completed", async () => {
+  it("continues a tour handed off from another page, even completed", async () => {
     localStorage.setItem(
       "dashai_tours_completed",
-      JSON.stringify({ pluginSample: true }),
+      JSON.stringify({ plugins: true }),
     );
     getToursAutostart.mockResolvedValue(false);
     const list = renderHook(() => useTour("plugins"));
-    act(() => list.result.current.handoffTour(0, "pluginSample"));
-    const { result } = renderHook(() => useTour("pluginSample"));
+    act(() => list.result.current.handoffTour(5));
+    list.unmount();
+    const { result } = renderHook(() =>
+      useTour("plugins", { autoStart: false }),
+    );
     await settleAutostart();
     expect(result.current.run).toBe(true);
-    expect(result.current.stepIndex).toBe(0);
+    expect(result.current.stepIndex).toBe(5);
+  });
+
+  it("with autoStart off stays closed on an unseen tour", async () => {
+    getToursAutostart.mockResolvedValue(true);
+    const { result } = renderHook(() =>
+      useTour("plugins", { autoStart: false }),
+    );
+    await settleAutostart();
+    expect(result.current.run).toBe(false);
   });
 });

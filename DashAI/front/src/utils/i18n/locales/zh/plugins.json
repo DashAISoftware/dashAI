@@ -55,7 +55,8 @@
     "explore": "探索",
     "fromGithub": "来自 GitHub",
     "pageRange": "第 {{from}}–{{to}} 个，共 {{count}} 个",
-    "perPage": "每页插件数："
+    "perPage": "每页插件数：",
+    "tourFromMain": "请从插件主页面开始引导"
   },
   "filter": {
     "status": {

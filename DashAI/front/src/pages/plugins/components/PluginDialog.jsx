@@ -37,8 +37,6 @@ import {
   updatePlugin,
 } from "../../../api/plugins";
 import CredentialsDialog from "../../../components/credentials/CredentialsDialog";
-import { useTourContext } from "../../../components/tour/TourProvider";
-import { isTourAtTarget } from "../../../components/tour/tourUtils";
 import {
   notifyPluginsChanged,
   useInstalledPlugins,
@@ -147,7 +145,6 @@ export default function PluginDialog({
   const theme = useTheme();
   const { t, i18n } = useTranslation(["plugins"]);
   const { enqueueSnackbar } = useSnackbar();
-  const tour = useTourContext();
   const fromRemote = !!plugin?.can_update;
   // Values, as a reread of the list must not restart an open dialog
   const location = plugin?.location;
@@ -260,7 +257,6 @@ export default function PluginDialog({
   };
 
   const confirm = async () => {
-    if (isTourAtTarget(tour, "plugin-confirm")) tour.stopTour();
     setStep("working");
     const also = []; // the names of those installed before it
     try {
@@ -568,10 +564,7 @@ export default function PluginDialog({
           {step === "upToDate" && <ResultBox older={change === "older"} />}
 
           {step === "review" && preview && (
-            <Box
-              data-tour="plugin-preview"
-              sx={{ display: "flex", flexDirection: "column", gap: 2 }}
-            >
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
               {zipFlow && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                   <InsertDriveFileOutlinedIcon
@@ -794,7 +787,6 @@ export default function PluginDialog({
           )}
           {step === "review" && (
             <Button
-              data-tour="plugin-confirm"
               variant="contained"
               onClick={confirm}
               disabled={!preview || !!invalid || (needsAck && !ack)}

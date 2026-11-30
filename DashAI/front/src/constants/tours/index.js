@@ -10,13 +10,7 @@ import {
 import { generativeTourSteps, generativeTourConfig } from "./generativeTour";
 import { hubTourSteps, hubTourConfig } from "./hubTour";
 import { hubImportTourSteps, hubImportTourConfig } from "./hubImportTour";
-import {
-  pluginsTourSteps,
-  pluginSampleTourSteps,
-  pluginsTourConfig,
-} from "./pluginsTour";
-
-export { TOUR_PLUGIN } from "./pluginsTour";
+import { pluginsTourSteps, pluginsTourConfig } from "./pluginsTour";
 
 export const tours = {
   home: {
@@ -59,10 +53,6 @@ export const tours = {
     steps: pluginsTourSteps,
     config: pluginsTourConfig,
   },
-  pluginSample: {
-    steps: pluginSampleTourSteps,
-    config: pluginsTourConfig,
-  },
 };
 
 export const TOUR_KEYS = {
@@ -76,5 +66,4 @@ export const TOUR_KEYS = {
   HUB: "hub",
   HUB_IMPORT: "hubImport",
   PLUGINS: "plugins",
-  PLUGIN_SAMPLE: "pluginSample",
 };

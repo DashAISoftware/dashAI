@@ -83,6 +83,8 @@ export const TourProvider = ({
   children,
   disabled: disabledProp = false,
   disabledMessage: disabledMessageProp = "Tour not available",
+  // false: runs only when handed off from another page (useTour).
+  autoStart = true,
 }) => {
   const { t } = useTranslation(["common"]);
   const theme = useTheme();
@@ -103,7 +105,7 @@ export const TourProvider = ({
     nextStep,
     resumeAtStep,
     markTourAsCompleted,
-  } = useTour(tourKey);
+  } = useTour(tourKey, { autoStart });
 
   const tourData = tours[tourKey];
 

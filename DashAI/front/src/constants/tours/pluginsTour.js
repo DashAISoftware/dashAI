@@ -2,6 +2,9 @@ import { Trans } from "react-i18next";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import GppGoodOutlinedIcon from "@mui/icons-material/GppGoodOutlined";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
+import ToggleOnOutlinedIcon from "@mui/icons-material/ToggleOnOutlined";
 import { homeTourConfig } from "./homeTour";
 
 const tipStyle = {
@@ -13,15 +16,10 @@ const tipStyle = {
   borderLeft: "3px solid #43A047",
 };
 
-// The card's icons, each with what it means, in a tip.
+// Icons in a tip, each with what it means.
 const iconSx = { fontSize: 16, verticalAlign: "text-bottom", mr: 0.5 };
 const iconList = { margin: 0, padding: 0, listStyle: "none" };
 
-// A target in the install dialog: inside its scrolling content (fixed on the
-// page), Joyride 2.9 places the spotlight by the target's offset in the dialog
-// unless it may unset that content's overflow (it doesn't scroll there).
-// Scrolling the page never shows a fixed dialog better.
-const inDialog = { disableScrollParentFix: false, disableScrolling: true };
 const interactive = { spotlightClicks: true, isInteractive: true };
 const titled = (key) => (
   <Trans i18nKey={key}>
@@ -39,7 +37,11 @@ const titled = (key) => (
 // reads `disableScrolling` as each step starts.
 const TOOLTIP_ROOM = 400; // px: the tallest of these tooltips, about
 const scrollIfHidden = (props) => {
-  const step = { disableBeacon: true, ...props };
+  // Copies getters as getters (the tabs step's).
+  const step = Object.defineProperties(
+    { disableBeacon: true },
+    Object.getOwnPropertyDescriptors(props),
+  );
   return step.target === "body" || step.disableScrolling
     ? step
     : Object.defineProperty(step, "disableScrolling", {
@@ -61,15 +63,54 @@ const scrollIfHidden = (props) => {
       });
 };
 
-// The store plugin the tour installs, and uninstalls at its end: shown only
-// while the tour runs.
-export const TOUR_PLUGIN = "sample-plugin";
+const action = (key) => (
+  <Trans i18nKey={key}>
+    <div>
+      <h3></h3>
+      <p></p>
+      <p>
+        <strong></strong>
+      </p>
+    </div>
+  </Trans>
+);
 
-// The user installs TOUR_PLUGIN, as the Hub's tour downloads iris:
-// Plugins.jsx hides the tour while the preview downloads and while it
-// installs, and resumes it once its next target shows. Opening the plugin
-// then hands off to its page's tour. Without it in the store (offline, or
-// another index) the tour ends before installing.
+// A tip listing three icons, each before its text in the locale.
+const iconTip = (first, second, third) => (
+  <div style={tipStyle}>
+    <ul style={iconList}>
+      <li>{first}</li>
+      <li>{second}</li>
+      <li>{third}</li>
+    </ul>
+  </div>
+);
+
+// Step 3 by the tab open: on Installed it asks for a click on Explore, where
+// the cards are (Plugins.jsx). One step either way, so the step numbers match
+// on the plugin's page, where the tour goes on.
+const onInstalled = () =>
+  document.querySelector('[data-tour="plugins-tabs"]')?.dataset.tab ===
+  "installed";
+
+const tabsStep = Object.defineProperties(
+  { target: '[data-tour="plugins-tabs"]', placement: "bottom" },
+  {
+    content: {
+      enumerable: true,
+      get: () =>
+        onInstalled()
+          ? action("pluginsTour:tabsGoExplore")
+          : titled("pluginsTour:tabs"),
+    },
+    spotlightClicks: { enumerable: true, get: onInstalled },
+    isInteractive: { enumerable: true, get: onInstalled },
+  },
+);
+
+// One tour, started only on the plugins page: opening the first card goes on
+// with it on that store plugin's page (Plugins.jsx), which explains the
+// installed plugin's controls too, so nobody installs one for the tour.
 export const pluginsTourSteps = [
   {
     target: "body",
@@ -81,58 +122,25 @@ export const pluginsTourSteps = [
     content: titled("pluginsTour:developers"),
     placement: "bottom",
   },
+  tabsStep,
   {
-    target: '[data-tour="plugins-tabs"]',
-    content: (
-      <Trans i18nKey="pluginsTour:tabs">
-        <div>
-          <h3></h3>
-          <p></p>
-          <p>
-            <strong></strong>
-          </p>
-        </div>
-      </Trans>
-    ),
+    target: '[data-tour="plugins-toolbar"]',
+    content: titled("pluginsTour:search"),
     placement: "bottom",
-    ...interactive,
   },
   {
-    // The first card (a page of them is too tall to point at), or what is
-    // shown instead of cards.
+    // The first card: a page of them is too tall to point at.
     target: '[data-tour="plugins-cards"]',
     content: (
       <Trans i18nKey="pluginsTour:cards">
         <div>
           <h3></h3>
           <p></p>
-          <div style={tipStyle}>
-            <ul style={iconList}>
-              <li>
-                <GppGoodOutlinedIcon
-                  sx={{ ...iconSx, color: "primary.main" }}
-                />
-              </li>
-              <li>
-                <GitHubIcon sx={iconSx} />
-              </li>
-              <li>
-                <WarningAmberIcon sx={{ ...iconSx, color: "warning.main" }} />
-              </li>
-            </ul>
-          </div>
-        </div>
-      </Trans>
-    ),
-    placement: "bottom",
-  },
-  {
-    target: '[data-tour="plugins-install"]',
-    content: (
-      <Trans i18nKey="pluginsTour:install">
-        <div>
-          <h3></h3>
-          <p></p>
+          {iconTip(
+            <GppGoodOutlinedIcon sx={{ ...iconSx, color: "primary.main" }} />,
+            <GitHubIcon sx={iconSx} />,
+            <WarningAmberIcon sx={{ ...iconSx, color: "warning.main" }} />,
+          )}
           <p>
             <strong></strong>
           </p>
@@ -142,70 +150,7 @@ export const pluginsTourSteps = [
     placement: "bottom",
     ...interactive,
   },
-  {
-    target: '[data-tour="plugin-preview"]',
-    content: (
-      <Trans i18nKey="pluginsTour:preview">
-        <div>
-          <h3></h3>
-          <p></p>
-          <p></p>
-        </div>
-      </Trans>
-    ),
-    placement: "left",
-    disableBackButton: true,
-    spotlightClicks: true, // its checkbox, when the level asks for it
-    ...inDialog,
-  },
-  {
-    target: '[data-tour="plugin-confirm"]',
-    content: (
-      <Trans i18nKey="pluginsTour:confirm">
-        <div>
-          <h3></h3>
-          <p>
-            <strong></strong>
-          </p>
-          <p style={tipStyle}></p>
-        </div>
-      </Trans>
-    ),
-    placement: "top",
-    disableBackButton: true,
-    ...interactive,
-    ...inDialog,
-  },
-  {
-    target: '[data-tour="plugins-installed"]',
-    content: (
-      <Trans i18nKey="pluginsTour:installed">
-        <div>
-          <h3></h3>
-          <p></p>
-          <p>
-            <strong></strong>
-          </p>
-        </div>
-      </Trans>
-    ),
-    placement: "bottom",
-    disableBackButton: true,
-    ...interactive,
-  },
-].map(scrollIfHidden);
-
-// TOUR_PLUGIN's page, where the catalog's tour goes on: what an installed
-// plugin's page shows, then the user opens its settings and uninstalls it.
-// PluginsDetails.jsx resumes the tour once the settings load and once the
-// confirm dialog opens; uninstalled, its last step shows in the catalog
-// (Plugins.jsx). Other plugins' pages have no tour.
-export const pluginSampleTourSteps = [
-  {
-    target: '[data-tour="plugin-detail-switch"]',
-    content: titled("pluginsTour:detailSwitch"),
-    placement: "bottom",
-  },
+  // On the store plugin's page.
   {
     target: '[data-tour="plugin-detail-trust"]',
     content: titled("pluginsTour:detailTrust"),
@@ -213,91 +158,38 @@ export const pluginSampleTourSteps = [
   },
   {
     target: '[data-tour="plugin-detail-panel"]',
-    content: (
-      <Trans i18nKey="pluginsTour:detailPanel">
-        <div>
-          <h3></h3>
-          <p></p>
-          <p></p>
-        </div>
-      </Trans>
-    ),
+    content: titled("pluginsTour:detailPanel"),
     // Beside the column, at its top: Joyride scrolls a "left" tooltip into
     // view, not the target, and on a column taller than the screen that hid
     // the column's top under the app bar.
     placement: "left-start",
   },
   {
-    target: '[data-tour="plugin-detail-settings"]',
-    content: (
-      <Trans i18nKey="pluginsTour:sampleSettings">
-        <div>
-          <h3></h3>
-          <p></p>
-          <p>
-            <strong></strong>
-          </p>
-        </div>
-      </Trans>
-    ),
+    target: '[data-tour="plugin-detail-install"]',
+    content: titled("pluginsTour:detailInstall"),
     placement: "bottom",
-    ...interactive,
-  },
-  {
-    target: '[data-tour="plugin-settings-form"]',
-    content: titled("pluginsTour:sampleSettingsForm"),
-    placement: "bottom",
-    disableBackButton: true,
-  },
-  {
-    target: '[data-tour="plugin-detail-uninstall"]',
-    content: (
-      <Trans i18nKey="pluginsTour:sampleUninstall">
-        <div>
-          <h3></h3>
-          <p></p>
-          <p>
-            <strong></strong>
-          </p>
-        </div>
-      </Trans>
-    ),
-    placement: "bottom",
-    ...interactive,
-  },
-  {
-    target: '[data-tour="plugin-uninstall-confirm"]',
-    content: (
-      <Trans i18nKey="pluginsTour:sampleConfirm">
-        <div>
-          <h3></h3>
-          <p></p>
-          <p>
-            <strong></strong>
-          </p>
-        </div>
-      </Trans>
-    ),
-    placement: "bottom", // above, it would hide what the dialog explains
-    disableBackButton: true,
-    ...interactive,
-    ...inDialog,
   },
   {
     target: "body",
     content: (
-      <Trans i18nKey="pluginsTour:sampleDone">
+      <Trans i18nKey="pluginsTour:detailAfterInstall">
         <div>
           <h3></h3>
           <p></p>
-          <p>
-            <strong></strong>
-          </p>
+          {iconTip(
+            <ToggleOnOutlinedIcon sx={iconSx} />,
+            <SettingsOutlinedIcon sx={iconSx} />,
+            <DeleteOutlineIcon sx={{ ...iconSx, color: "error.main" }} />,
+          )}
         </div>
       </Trans>
     ),
     placement: "center",
-    disableBackButton: true,
+  },
+  {
+    target: "body",
+    content: titled("pluginsTour:done"),
+    placement: "center",
   },
 ].map(scrollIfHidden);
 

@@ -16,7 +16,6 @@ import CodeIcon from "@mui/icons-material/Code";
 import PowerOutlinedIcon from "@mui/icons-material/PowerOutlined";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import { useSnackbar } from "notistack";
-import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import CustomLayout from "../../components/custom/CustomLayout";
 import CountBadge from "../../components/shared/CountBadge";
@@ -24,12 +23,8 @@ import {
   TourProvider,
   useTourContext,
 } from "../../components/tour/TourProvider";
-import {
-  isTourAtTarget,
-  runWhenPresent,
-  tourStepIndexOf,
-} from "../../components/tour/tourUtils";
-import { TOUR_KEYS, TOUR_PLUGIN } from "../../constants/tours";
+import { isTourAtTarget } from "../../components/tour/tourUtils";
+import { TOUR_KEYS } from "../../constants/tours";
 import { useRememberedState } from "../../hooks/useRememberedState";
 import PluginsCard from "./components/PluginsCard";
 import PluginsToolbar from "./components/PluginsToolbar";
@@ -51,15 +46,12 @@ import {
   updatesMessage,
 } from "./pluginUtils";
 
-const Message = ({ children, color = "text.secondary", tour }) => (
-  <Typography data-tour={tour} sx={{ color, py: 4, textAlign: "center" }}>
-    {children}
-  </Typography>
+const Message = ({ children, color = "text.secondary" }) => (
+  <Typography sx={{ color, py: 4, textAlign: "center" }}>{children}</Typography>
 );
 Message.propTypes = {
   children: PropTypes.node,
   color: PropTypes.string,
-  tour: PropTypes.string,
 };
 
 function PluginList({ view, children }) {
@@ -108,8 +100,6 @@ function StoreUnread({ store }) {
 }
 StoreUnread.propTypes = { store: PropTypes.object };
 
-const forTour = (plugin) => plugin.fromStore && plugin.id === TOUR_PLUGIN;
-
 function PluginsTab({
   tab,
   plugins,
@@ -119,7 +109,6 @@ function PluginsTab({
   view,
   onViewChange,
   onInstall,
-  tourPlugin,
 }) {
   const { t } = useTranslation(["plugins"]);
   const top = useRef(null);
@@ -129,15 +118,11 @@ function PluginsTab({
   );
   const [page, setPage] = useRememberedState(`plugins.page.${tab}`, 0);
   const [size, setSize] = useState(savedPageSize);
-  const shown = sortPlugins(
-    filterPlugins(plugins, filters, updates),
-    sortBy,
-  ).sort((a, b) => forTour(b) - forTour(a));
+  const shown = sortPlugins(filterPlugins(plugins, filters, updates), sortBy);
   const pages = Math.max(1, Math.ceil(shown.length / size));
   const current = Math.min(page, pages - 1);
   const variant = view === "list" ? "row" : "card";
   const visible = shown.slice(current * size, (current + 1) * size);
-  const first = visible.find((plugin) => forTour(plugin) && plugin.offered);
 
   return (
     <>
@@ -177,7 +162,6 @@ function PluginsTab({
                 }
                 action={
                   <Button
-                    data-tour={plugin === first ? "plugins-install" : undefined}
                     size="small"
                     variant="outlined"
                     aria-label={t("plugins:button.installNamed", {
@@ -197,19 +181,12 @@ function PluginsTab({
                 plugin={plugin}
                 newVersion={updates[plugin.id]}
                 variant={variant}
-                tour={
-                  plugin.id === tourPlugin
-                    ? "plugins-installed"
-                    : plugin === visible[0]
-                      ? "plugins-cards"
-                      : undefined
-                }
               />
             ),
           )}
         </PluginList>
       ) : (
-        <Message tour="plugins-cards">{t("plugins:empty.noMatches")}</Message>
+        <Message>{t("plugins:empty.noMatches")}</Message>
       )}
       {/* Shown even on one page, so the size picker stays reachable */}
       {shown.length > PAGE_SIZES[0] && (
@@ -246,10 +223,9 @@ PluginsTab.propTypes = {
   view: PropTypes.string.isRequired,
   onViewChange: PropTypes.func.isRequired,
   onInstall: PropTypes.func.isRequired,
-  tourPlugin: PropTypes.string,
 };
 
-function Catalog({ ending }) {
+function Catalog() {
   const theme = useTheme();
   const { t } = useTranslation(["plugins"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -267,17 +243,9 @@ function Catalog({ ending }) {
   const tour = useTourContext();
   const tourRef = useRef(tour);
   tourRef.current = tour;
-  const guided = useRef(null);
-  const [tourPlugin, setTourPlugin] = useState(null);
 
   const available = (store?.plugins ?? [])
-    .filter(
-      (entry) =>
-        !entry.installed &&
-        ((tour.run && !ending) ||
-          installing?.id === entry.id ||
-          entry.id !== TOUR_PLUGIN),
-    )
+    .filter((entry) => !entry.installed)
     .map(storePlugin);
   const pool = {
     explore: available,
@@ -291,60 +259,22 @@ function Catalog({ ending }) {
       : "plugins:button.checkUpdates",
   );
 
-  const resumeAt = (name) => {
-    tour.stopTour();
-    return runWhenPresent(`[data-tour="${name}"]`, () =>
-      tour.resumeAtStep(tourStepIndexOf(tour, name)),
-    );
-  };
   const install = (plugin) => {
     setInstalling(plugin);
     setInstalls((count) => count + 1);
-    if (isTourAtTarget(tour, "plugins-install")) {
-      guided.current = resumeAt("plugin-preview");
-    }
   };
   const installed = (plugin, verb, also) => {
     setInstalling(null);
     announce(plugin, verb, also);
-    if (!guided.current) return;
-    guided.current = null;
-    setTab("installed");
-    setTourPlugin(plugin.id);
-    resumeAt("plugins-installed");
   };
-  const closeInstall = () => {
-    setInstalling(null);
-    if (!guided.current) return;
-    guided.current(); // closed without installing, the tour stays hidden
-    guided.current = null;
-    tour.stopTour();
-  };
-
-  const installable = available.some(
-    (plugin) => forTour(plugin) && plugin.offered,
-  );
-  const storeSettled = !storeLoading && !store?.checking;
-  useEffect(() => {
-    if (
-      isTourAtTarget(tour, "plugins-install") &&
-      storeSettled &&
-      !installable
-    ) {
-      tour.completeTour();
-    }
-  }, [tour, storeSettled, installable]);
-  const navigate = useNavigate();
-  const ended = ending && !tour.run && tour.stepIndex >= tour.steps.length - 1;
-  useEffect(() => {
-    if (ended) navigate("/app/plugins", { replace: true });
-  }, [ended, navigate]);
+  // Opening a card goes on with the tour on its page. Marked completed here,
+  // so leaving it there doesn't start it again on this page.
   useEffect(
     () => () => {
       const current = tourRef.current;
-      if (!isTourAtTarget(current, "plugins-installed")) return;
+      if (!isTourAtTarget(current, "plugins-cards")) return;
       current.markTourAsCompleted();
-      current.handoffTour(0, TOUR_KEYS.PLUGIN_SAMPLE);
+      current.handoffTour(current.stepIndex + 1);
     },
     [],
   );
@@ -387,8 +317,14 @@ function Catalog({ ending }) {
     explore: storeLoading,
     installed: loading,
   }[tab];
+  // No card to open (store empty, unread or all installed): the tour skips
+  // the plugin's page, to its last step.
+  const noCard = tab === "explore" && !waiting && !pool.length;
+  const atCards = isTourAtTarget(tour, "plugins-cards");
+  useEffect(() => {
+    if (noCard && atCards) tour.goToStep(tour.steps.length - 1);
+  }, [noCard, atCards]);
   let content = null; // while reading, the lists answer fast so no placeholder
-  let listed = false; // cards (or no matches), the tour points at those
   if (waiting) {
     content = null;
   } else if (tab === "installed" && error) {
@@ -402,7 +338,6 @@ function Catalog({ ending }) {
   } else if (!pool.length) {
     content = empty;
   } else {
-    listed = true;
     content = (
       <PluginsTab
         key={tab}
@@ -414,7 +349,6 @@ function Catalog({ ending }) {
         view={view}
         onViewChange={setView}
         onInstall={install}
-        tourPlugin={tourPlugin}
       />
     );
   }
@@ -462,7 +396,10 @@ function Catalog({ ending }) {
       </Box>
 
       <Box
+        // `data-tab` tells the tour which step 3 to show: on Installed it
+        // asks for a click on Explore.
         data-tour="plugins-tabs"
+        data-tab={tab}
         sx={{
           display: "flex",
           alignItems: "center",
@@ -482,7 +419,8 @@ function Catalog({ ending }) {
             value="explore"
             label={t("plugins:label.explore")}
             onClick={() => {
-              if (isTourAtTarget(tour, "plugins-tabs")) tour.nextStep();
+              if (tab === "installed" && isTourAtTarget(tour, "plugins-tabs"))
+                tour.nextStep();
             }}
           />
           <Tab
@@ -529,8 +467,7 @@ function Catalog({ ending }) {
         )}
       </Box>
 
-      {/* Always there, whatever it shows, as the tour points here. */}
-      <Box data-tour={listed ? undefined : "plugins-cards"}>{content}</Box>
+      {content}
 
       <PluginDialog
         open={developing}
@@ -546,21 +483,17 @@ function Catalog({ ending }) {
         open={!!installing}
         mode="install"
         plugin={installing}
-        onClose={closeInstall}
+        onClose={() => setInstalling(null)}
         onDone={installed}
       />
     </CustomLayout>
   );
 }
 
-Catalog.propTypes = { ending: PropTypes.bool.isRequired };
-
 export default function PluginsPage() {
-  const ending = !!useLocation().state?.tourEnds;
-  const tourKey = ending ? TOUR_KEYS.PLUGIN_SAMPLE : TOUR_KEYS.PLUGINS;
   return (
-    <TourProvider key={tourKey} tourKey={tourKey}>
-      <Catalog ending={ending} />
+    <TourProvider tourKey={TOUR_KEYS.PLUGINS}>
+      <Catalog />
     </TourProvider>
   );
 }

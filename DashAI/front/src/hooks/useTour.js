@@ -29,7 +29,9 @@ const takeHandoff = (tourKey) => {
   return step;
 };
 
-export const useTour = (tourKey) => {
+// `autoStart: false`: a page that only continues a tour handed off to it
+// (e.g. the plugins tour on a plugin's page) never starts it on its own.
+export const useTour = (tourKey, { autoStart = true } = {}) => {
   const [run, setRun] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const runRef = useRef(false);
@@ -64,7 +66,7 @@ export const useTour = (tourKey) => {
       const completedTours = JSON.parse(
         localStorage.getItem(TOUR_STORAGE_KEY) || "{}",
       );
-      if (completedTours[tourKey]) return;
+      if (!autoStart || completedTours[tourKey]) return;
       // Auto-start can be turned off app-wide (`--no-tours`, e.g. for demos);
       // the navbar help button still starts tours on demand.
       getToursAutostart().then((enabled) => {
@@ -75,7 +77,7 @@ export const useTour = (tourKey) => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [tourKey, clearMissingWatch]);
+  }, [tourKey, autoStart, clearMissingWatch]);
 
   const startTour = useCallback(() => {
     clearMissingWatch();

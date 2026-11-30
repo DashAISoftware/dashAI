@@ -106,7 +106,7 @@ export default function PluginsToolbar({
   };
 
   return (
-    <Box sx={{ mb: 3 }}>
+    <Box data-tour="plugins-toolbar" sx={{ mb: 3 }}>
       <Box
         sx={{
           display: "flex",
