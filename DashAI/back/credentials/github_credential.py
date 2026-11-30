@@ -20,11 +20,14 @@ class GithubCredential(BaseCredential):
         zh="GitHub",
     )
     DESCRIPTION: Final = MultilingualString(
-        en="Personal access token for the GitHub API.",
-        es="Token de acceso personal para la API de GitHub.",
-        pt="Token de acesso pessoal para a API do GitHub.",
-        de="Persönliches Zugriffstoken für die GitHub API.",
-        zh="用于 GitHub API 的个人访问令牌。",
+        en="Personal access token for the GitHub API. Raises the hourly request limit.",
+        es="Token de acceso personal para la API de GitHub. Aumenta el límite de "
+        "solicitudes por hora.",
+        pt="Token de acesso pessoal para a API do GitHub. Aumenta o limite de "
+        "requisições por hora.",
+        de="Persönliches Zugriffstoken für die GitHub API. Erhöht das "
+        "stündliche Anfragelimit bei GitHub.",
+        zh="用于 GitHub API 的个人访问令牌。可提高每小时的请求次数上限。",
     )
     ICON: str = "Key"
 
