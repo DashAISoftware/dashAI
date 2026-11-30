@@ -7,7 +7,11 @@ from kink import di
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from DashAI.back.api.api_v1.schemas.user_params import RoleResponse
+from DashAI.back.api.api_v1.schemas.user_params import (
+    PermissionResponse,
+    RoleResponse,
+)
+from DashAI.back.auth.catalog import PERMISSIONS
 from DashAI.back.dependencies.database.models import Role
 
 if TYPE_CHECKING:
@@ -40,3 +44,19 @@ def list_roles(
             )
             for role in roles
         ]
+
+
+@router.get("/permissions", response_model=List[PermissionResponse])
+def list_permissions():
+    """List every permission of the catalog, in its order and by category.
+
+    Read from the catalog, which is synchronized with the database on
+    startup and is the only one that knows which permissions are instance
+    ones. Open to any logged-in user, like the roles.
+    """
+    return [
+        PermissionResponse(
+            uid=p.uid, name=p.name, category=p.category, instance=p.instance
+        )
+        for p in PERMISSIONS
+    ]

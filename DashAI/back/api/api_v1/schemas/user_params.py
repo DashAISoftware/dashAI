@@ -48,6 +48,15 @@ class UserAccessParams(BaseModel):
         return self
 
 
+class PermissionResponse(BaseModel):
+    uid: str
+    name: str
+    # Groups permissions in the UI ("Datos", "Modelos", "Instancia", ...)
+    category: str
+    # Instance permissions only make sense in a global role
+    instance: bool
+
+
 class RoleResponse(BaseModel):
     uid: str
     name: str

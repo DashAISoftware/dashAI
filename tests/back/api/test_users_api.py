@@ -88,6 +88,20 @@ def test_any_session_lists_the_roles(client, accounts):
     )
 
 
+def test_any_session_lists_the_permissions(client, accounts):
+    _login(client, "bob")
+    response = client.get("/api/v1/role/permissions")
+
+    assert response.status_code == 200
+    permissions = {p["uid"]: p for p in response.json()}
+    assert permissions["datasets.read"]["category"] == "Datos"
+    assert permissions["datasets.read"]["instance"] is False
+    assert permissions["users.manage"]["instance"] is True
+    # Every permission a role holds is in the catalog
+    roles = client.get("/api/v1/role/").json()
+    assert {uid for role in roles for uid in role["permissions"]} <= set(permissions)
+
+
 # Listing
 
 
