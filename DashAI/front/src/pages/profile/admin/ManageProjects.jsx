@@ -35,8 +35,10 @@ function ArchiveSection({ project, onConfirm }) {
   const theme = useTheme();
   const [confirming, setConfirming] = useState(false);
 
-  // Asking again for every project
-  useEffect(() => setConfirming(false), [project.id]);
+  // Asking again for every project, and every time it is archived or
+  // restored: otherwise a confirmed archive would still be pending after
+  // restoring
+  useEffect(() => setConfirming(false), [project.id, project.is_archived]);
 
   if (project.is_archived) {
     return (
