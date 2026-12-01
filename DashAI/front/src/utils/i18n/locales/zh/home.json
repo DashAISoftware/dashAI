@@ -11,7 +11,7 @@
     "inference": "推理",
     "installation": "安装",
     "modelComparison": "模型比较",
-    "parameterConfig": "参数配置",
+    "parameterConfig": "超参数配置",
     "regression": "回归",
     "tabularClassification": "表格分类",
     "textClassification": "文本分类",

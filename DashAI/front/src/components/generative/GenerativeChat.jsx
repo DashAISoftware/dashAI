@@ -647,7 +647,7 @@ export default function GenerativeChat({
                     >
                       {message.isModelChange
                         ? "Model changed: "
-                        : "Parameters updated: "}
+                        : "Hyperparameters updated: "}
                       <span>{message.changedMessage}</span>
                     </Trans>
                   </Typography>
