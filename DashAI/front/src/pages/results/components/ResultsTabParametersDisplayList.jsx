@@ -21,7 +21,7 @@ import PropTypes from "prop-types";
  * parameter or an object with its own parameters.
  */
 function ResultsTabParametersDisplayList({ name, value }) {
-  const [open, setOpen] = useState(name === "Parameters");
+  const [open, setOpen] = useState(name === "Hyperparameters");
 
   if (value == null) {
     return null;
