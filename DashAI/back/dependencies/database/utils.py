@@ -146,6 +146,7 @@ def upgrade_plugin_info_in_db(
                 logger.debug("Plugin found, updating the info.")
                 plugin = existing_plugins[0]
                 setattr(plugin, "installed_version", raw_plugin.lastest_version)
+                setattr(plugin, "author", raw_plugin.author)
                 setattr(plugin, "verified", raw_plugin.verified)
                 setattr(plugin, "license", raw_plugin.license)
                 setattr(plugin, "lastest_version", raw_plugin.lastest_version)
