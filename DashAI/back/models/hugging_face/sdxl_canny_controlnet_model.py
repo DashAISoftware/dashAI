@@ -14,6 +14,13 @@ from DashAI.back.dependencies.downloads.downloadable import (
     HFDownloadableMixin,
 )
 from DashAI.back.models.controlnet_model import ControlNetModel as BaseControlNetModel
+from DashAI.back.models.hugging_face.controlnet_fields import (
+    SDXL_CONTROLNET_GUIDANCE_SCALE,
+    ControlNetSeedField,
+    SDXLControlNetGuidanceField,
+    negative_prompt_field,
+    seeded_generator,
+)
 from DashAI.back.models.hugging_face.diffusion_memory import (
     GpuMemoryModeField,
     place_pipeline,
@@ -33,6 +40,8 @@ class SDXLCannyControlNetSchema(BaseSchema):
     (``controlnet_conditioning_scale``), and hardware target (``device``) for
     ``SDXLCannyControlNetModel``.
     """
+
+    negative_prompt: negative_prompt_field("low quality, bad quality, sketches") = None
 
     canny_low_threshold: schema_field(
         int_field(ge=0, le=255),
@@ -204,6 +213,8 @@ class SDXLCannyControlNetSchema(BaseSchema):
         ),
     )  # type: ignore
 
+    guidance_scale: SDXLControlNetGuidanceField = SDXL_CONTROLNET_GUIDANCE_SCALE
+
     device: schema_field(
         enum_field(enum=DEVICE_ENUM),
         placeholder=DEVICE_PLACEHOLDER,
@@ -240,6 +251,8 @@ class SDXLCannyControlNetSchema(BaseSchema):
     )  # type: ignore
 
     gpu_memory_mode: GpuMemoryModeField = "auto"  # type: ignore
+
+    seed: ControlNetSeedField = -1
 
     # A range the underlying library takes as one tuple, which the schema
     # cannot express, so it is split into two fields. OpenCV does not complain and
@@ -420,6 +433,12 @@ class SDXLCannyControlNetModel(HFDownloadableMixin, BaseControlNetModel):
             gpu_memory_mode : str
                 How much of the pipeline stays on the GPU; see
                 ``place_pipeline``. Defaults to ``"auto"``.
+            negative_prompt : str, optional
+                What to keep out of the image; empty or ``None`` skips it.
+            seed : int
+                Generation seed; -1 draws new random noise on each run.
+            guidance_scale : float
+                Classifier-free guidance scale, 5.0 by default.
             num_inference_steps : int
                 Number of denoising steps during generation.
             controlnet_conditioning_scale : float
@@ -463,6 +482,9 @@ class SDXLCannyControlNetModel(HFDownloadableMixin, BaseControlNetModel):
         self.canny_high_threshold = kwargs.get("canny_high_threshold", 200)
         self.controlnet_conditioning_scale = kwargs.get("controlnet_conditioning_scale")
         self.num_inference_steps = kwargs.get("num_inference_steps")
+        self.negative_prompt = kwargs.get("negative_prompt")
+        self.seed = kwargs.get("seed")
+        self.guidance_scale = kwargs.get("guidance_scale")
 
         self.pipe = place_pipeline(
             self.pipe, self.device, kwargs.get("gpu_memory_mode")
@@ -491,6 +513,9 @@ class SDXLCannyControlNetModel(HFDownloadableMixin, BaseControlNetModel):
             prompt=prompt,
             image=canny_image,
             num_inference_steps=self.num_inference_steps,
+            negative_prompt=self.negative_prompt or None,
+            generator=seeded_generator(self.seed, self.device),
+            guidance_scale=self.guidance_scale,
             controlnet_conditioning_scale=float(self.controlnet_conditioning_scale),
             height=image.size[1],
             width=image.size[0],

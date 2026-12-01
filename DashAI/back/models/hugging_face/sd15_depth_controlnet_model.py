@@ -12,6 +12,11 @@ from DashAI.back.dependencies.downloads.downloadable import (
     HFDownloadableMixin,
 )
 from DashAI.back.models.controlnet_model import ControlNetModel as BaseControlNetModel
+from DashAI.back.models.hugging_face.controlnet_fields import (
+    ControlNetSeedField,
+    negative_prompt_field,
+    seeded_generator,
+)
 from DashAI.back.models.hugging_face.diffusion_memory import (
     GpuMemoryModeField,
     place_pipeline,
@@ -30,6 +35,8 @@ class SD15DepthControlNetSchema(BaseSchema):
     (``guidance_scale``), and hardware target (``device``) for
     ``SD15DepthControlNetModel``.
     """
+
+    negative_prompt: negative_prompt_field("") = None
 
     num_inference_steps: schema_field(
         int_field(ge=1),
@@ -185,6 +192,8 @@ class SD15DepthControlNetSchema(BaseSchema):
     )  # type: ignore
 
     gpu_memory_mode: GpuMemoryModeField = "auto"  # type: ignore
+
+    seed: ControlNetSeedField = -1
 
 
 def get_depth_map_sd15(image, device, model_source="Intel/dpt-hybrid-midas"):
@@ -349,6 +358,10 @@ class SD15DepthControlNetModel(HFDownloadableMixin, BaseControlNetModel):
             gpu_memory_mode : str
                 How much of the pipeline stays on the GPU; see
                 ``place_pipeline``. Defaults to ``"auto"``.
+            negative_prompt : str, optional
+                What to keep out of the image; empty or ``None`` skips it.
+            seed : int
+                Generation seed; -1 draws new random noise on each run.
             num_inference_steps : int
                 Number of denoising steps during generation.
             controlnet_conditioning_scale : float
@@ -378,6 +391,8 @@ class SD15DepthControlNetModel(HFDownloadableMixin, BaseControlNetModel):
 
         self.controlnet_conditioning_scale = kwargs.get("controlnet_conditioning_scale")
         self.num_inference_steps = kwargs.get("num_inference_steps")
+        self.negative_prompt = kwargs.get("negative_prompt")
+        self.seed = kwargs.get("seed")
         self.guidance_scale = kwargs.get("guidance_scale")
 
         self.pipe = place_pipeline(
@@ -407,6 +422,8 @@ class SD15DepthControlNetModel(HFDownloadableMixin, BaseControlNetModel):
             prompt=prompt,
             image=depth_map,
             num_inference_steps=self.num_inference_steps,
+            negative_prompt=self.negative_prompt or None,
+            generator=seeded_generator(self.seed, self.device),
             guidance_scale=self.guidance_scale,
             controlnet_conditioning_scale=self.controlnet_conditioning_scale,
         )

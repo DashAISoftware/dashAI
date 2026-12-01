@@ -14,6 +14,7 @@ Everything it returns is read-only and derived; nothing here mutates a session.
 import logging
 from typing import Any, Dict, List, Optional
 
+from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import GenerativeSession
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
@@ -32,10 +33,6 @@ from DashAI.back.models.RAG.RAG_constants import (
 )
 from DashAI.back.services.RAG import chunking_presets, retriever_presets
 from DashAI.back.services.RAG.prompt_service import PromptService
-from DashAI.back.services.RAG.session_defaults_service import (
-    RAG_CONTEXT_WINDOW,
-    RAG_MAX_TOKENS,
-)
 
 log = logging.getLogger(__name__)
 
@@ -670,6 +667,12 @@ class SessionConfigurationService:
         priced the same way — see :meth:`_retrieval_chunk_count` — so a
         multi-query pool is never reported as a single query's worth of chunks.
 
+        A ``context_window`` or ``max_tokens`` the session does not store is
+        read from the generation model's own schema placeholders, the same
+        values plain inference uses. A model that declares no context window
+        cannot be measured: its budget reports a 0 window and stays valid, so
+        the session shows no false "insufficient context" error.
+
         Parameters
         ----------
         chunking, retriever, prompt, generation : Dict[str, Any]
@@ -684,13 +687,17 @@ class SessionConfigurationService:
             The window, the tokens already committed and what is left, plus
             whether the configuration fits.
         """
-        generation_params = generation.get("params") or {}
+        model_defaults = resolve_component_defaults(
+            generation.get("component") or "", self._registry
+        )
+        generation_params = {**model_defaults, **(generation.get("params") or {})}
         context_window = generation_params.get("context_window")
-        if not isinstance(context_window, int):
-            context_window = RAG_CONTEXT_WINDOW
+        known_window = isinstance(context_window, int)
+        if not known_window:
+            context_window = 0
         max_tokens = generation_params.get("max_tokens")
         if not isinstance(max_tokens, int):
-            max_tokens = RAG_MAX_TOKENS
+            max_tokens = 0
 
         chunk_count = self._retrieval_chunk_count(retriever, transformation)
         used_by_chunks = self._chunk_tokens(chunking) * chunk_count
@@ -705,5 +712,5 @@ class SessionConfigurationService:
             "used_by_chunks": used_by_chunks,
             "used_by_prompt": used_by_prompt,
             "available": max(0, available),
-            "is_valid": available > 0,
+            "is_valid": available > 0 or not known_window,
         }
