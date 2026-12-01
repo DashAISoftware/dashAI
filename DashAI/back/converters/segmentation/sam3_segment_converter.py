@@ -512,9 +512,10 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         existing converter test relies on), it is returned unchanged and
         neither the HuggingFace credential nor the network are touched.
         Otherwise a real :class:`SAM3Segmenter` is built lazily, pointed at
-        this component's own downloaded weights (or the Hub repo id as a
-        fallback), after applying the stored HuggingFace credential so a
-        gated download can authenticate.
+        this component's own downloaded weights, or at the Hub repo id as a
+        fallback. Only the fallback applies the stored HuggingFace credential
+        so a gated download can authenticate; downloaded weights load without
+        a login, which needs the network.
 
         Returns
         -------
@@ -529,7 +530,8 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         # from_pretrained failure is turned into an actionable message by
         # SAM3Segmenter._ensure_loaded, naming the model page and the
         # required credential instead of a raw HTTP 401/403.
-        self.get_credential("HuggingFaceCredential").apply()
+        if not self.is_downloaded():
+            self.get_credential("HuggingFaceCredential").apply()
 
         self._segmenter = SAM3Segmenter(
             model_source=self._pretrained_source(None),
