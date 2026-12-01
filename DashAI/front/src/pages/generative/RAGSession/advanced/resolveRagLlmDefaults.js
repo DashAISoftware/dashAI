@@ -6,9 +6,9 @@ import { LLM_MODEL_KEY } from "../../../../constants/rag";
  * The only LLM parameter RAG sets on its helper stages.
  *
  * Kept in sync with `merge_rag_helper_llm_params()` in
- * `DashAI/back/models/RAG/RAG_defaults.py`. The owning component's placeholder
- * also carries the rest of the default LLM recipe (`device`, ...), which must
- * not be seeded over the selected model's own values.
+ * `DashAI/back/models/RAG/RAG_defaults.py`. Every other value, the device
+ * included, comes from the selected model's own schema, so the device is the
+ * one the user picks or the default of the model's device enum.
  */
 const RAG_HELPER_LLM_KEYS = ["temperature"];
 
