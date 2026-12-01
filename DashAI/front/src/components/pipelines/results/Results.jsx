@@ -106,7 +106,7 @@ function PipelineResults({ pipelineId, onClose }) {
                   variant="scrollable"
                 >
                   <Tab label="Info" />
-                  <Tab label="Parameters" />
+                  <Tab label="Hyperparameters" />
                   <Tab label="Metrics" />
                   <Tab label="Graphs" />
                 </Tabs>
