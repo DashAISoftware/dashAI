@@ -5,6 +5,10 @@ from contextlib import suppress
 
 from kink import di
 
+from DashAI.back.credentials.requirements import (
+    credential_labels,
+    missing_credentials,
+)
 from DashAI.back.job.base_job import BaseJob, JobError
 
 log = logging.getLogger(__name__)
@@ -60,7 +64,8 @@ class ComponentDownloadJob(BaseJob):
         Raises
         ------
         JobError
-            If the component is not registered or does not require a download.
+            If the component is not registered, does not require a download or
+            lacks a stored key for one of its required credentials.
         """
         component_registry = di["component_registry"]
         name = self.kwargs["component_name"]
@@ -72,6 +77,13 @@ class ComponentDownloadJob(BaseJob):
 
         if not getattr(component_class, "REQUIRES_DOWNLOAD", False):
             raise JobError(f"Component {name} does not require a download")
+
+        missing = missing_credentials(component_class)
+        if missing:
+            raise JobError(
+                f"{name} requires authenticating {credential_labels(missing)} "
+                "before downloading. Add the key in Credentials and try again."
+            )
 
         self.report_progress(0.0, "Starting download")
         try:
