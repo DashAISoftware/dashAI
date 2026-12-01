@@ -156,7 +156,7 @@
     "columnTypesDistribution": "列类型分布",
     "configureAndUpload": "配置并上传",
     "configureDataset": "配置您的数据集",
-    "configureParameters": "配置参数",
+    "configureParameters": "配置超参数",
     "configureParametersStep": "步骤 {{step}}：配置参数",
     "configureScope": "配置范围",
     "configureToolTitle": "配置 {{toolType}}：{{toolName}}",

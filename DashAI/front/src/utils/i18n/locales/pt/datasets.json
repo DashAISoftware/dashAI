@@ -161,7 +161,7 @@
     "columnTypesDistribution": "Distribuição dos Tipos de Coluna",
     "configureAndUpload": "Configurar e Enviar",
     "configureDataset": "Configure seu conjunto de dados",
-    "configureParameters": "Configurar Parâmetros",
+    "configureParameters": "Configurar Hiperparâmetros",
     "configureParametersStep": "Etapa {{step}}: Configurar Parâmetros",
     "configureScope": "Configurar Escopo",
     "configureToolTitle": "Configurar {{toolType}}: {{toolName}}",

@@ -417,7 +417,7 @@
     "notebook_only": "此转换器只能在笔记本中运行：会话会分别转换每个划分。请先在笔记本中将其应用到数据集。",
     "n_components_exceeds": "要求 {{n_components}} 个成分，但只选择了 {{columns}} 列。",
     "unknown_converter": "转换器“{{converter}}”不可用。",
-    "invalid_params": "参数无效：{{detail}}",
+    "invalid_params": "超参数无效：{{detail}}",
     "converter_rejected": "转换器拒绝此配置：{{detail}}",
     "inference_fallback": "无法预先确定此转换器的结果；其输出显示为一个大小未知的块。",
     "count_unknown_bound": "要求 {{n_components}} 个成分；列数是否足够要到训练时才能确定。",

@@ -157,7 +157,7 @@
     "columnTypesDistribution": "Spaltentypenverteilung",
     "configureAndUpload": "Konfigurieren & Hochladen",
     "configureDataset": "Ihren Datensatz konfigurieren",
-    "configureParameters": "Parameter konfigurieren",
+    "configureParameters": "Hyperparameter konfigurieren",
     "configureParametersStep": "Schritt {{step}}: Parameter konfigurieren",
     "configureScope": "Bereich konfigurieren",
     "configureToolTitle": "{{toolType}} konfigurieren: {{toolName}}",

@@ -220,7 +220,7 @@
   "optimizerParameters": "Optimizer Hyperparameters",
   "or": "or",
   "other": "Other",
-  "parameter": "Parameter",
+  "parameter": "Hyperparameter",
   "parameters": "Parameters",
   "pipelines": "Pipelines",
   "plugins": "Plugins",

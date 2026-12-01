@@ -419,7 +419,7 @@
     "notebook_only": "This converter only runs in a notebook: a session transforms each split on its own. Apply it to the dataset in a notebook first.",
     "n_components_exceeds": "It asks for {{n_components}} components, but only {{columns}} columns are selected.",
     "unknown_converter": "The converter \"{{converter}}\" is not available.",
-    "invalid_params": "Invalid parameters: {{detail}}",
+    "invalid_params": "Invalid hyperparameters: {{detail}}",
     "converter_rejected": "The converter rejects this configuration: {{detail}}",
     "inference_fallback": "The result of this converter cannot be anticipated; its output is shown as one block of unknown size.",
     "count_unknown_bound": "Asks for {{n_components}} components; whether there are enough columns is only known once trained.",

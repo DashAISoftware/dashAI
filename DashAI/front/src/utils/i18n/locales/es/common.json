@@ -232,7 +232,7 @@
   "optimizerParameters": "Hiperparámetros del Optimizador",
   "or": "o",
   "other": "Otro",
-  "parameter": "Parámetro",
+  "parameter": "Hiperparámetro",
   "parameters": "Parámetros",
   "pipelines": "Pipelines",
   "plugins": "Plugins",

@@ -183,7 +183,7 @@
     "columnTypesDistribution": "Distribución de Tipos de Columna",
     "configureAndUpload": "Configurar y Subir",
     "configureDataset": "Configure su dataset",
-    "configureParameters": "Configurar Parámetros",
+    "configureParameters": "Configurar Hiperparámetros",
     "configureParametersStep": "Paso {{step}}: Configurar Parámetros",
     "configureScope": "Configurar Alcance",
     "configureToolTitle": "Configurar {{toolType}}: {{toolName}}",

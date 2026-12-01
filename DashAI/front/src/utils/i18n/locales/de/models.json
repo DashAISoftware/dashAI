@@ -419,7 +419,7 @@
     "notebook_only": "Dieser Converter läuft nur in einem Notizbuch: Eine Sitzung transformiert jede Aufteilung für sich. Wenden Sie ihn zuerst in einem Notizbuch auf den Datensatz an.",
     "n_components_exceeds": "Es werden {{n_components}} Komponenten angefordert, aber nur {{columns}} Spalten sind ausgewählt.",
     "unknown_converter": "Der Converter \"{{converter}}\" ist nicht verfügbar.",
-    "invalid_params": "Ungültige Parameter: {{detail}}",
+    "invalid_params": "Ungültige Hyperparameter: {{detail}}",
     "converter_rejected": "Der Converter lehnt diese Konfiguration ab: {{detail}}",
     "inference_fallback": "Das Ergebnis dieses Converters lässt sich nicht vorhersehen; seine Ausgabe wird als ein Block unbekannter Größe angezeigt.",
     "count_unknown_bound": "Es werden {{n_components}} Komponenten angefordert; ob genug Spalten vorhanden sind, zeigt sich erst beim Training.",

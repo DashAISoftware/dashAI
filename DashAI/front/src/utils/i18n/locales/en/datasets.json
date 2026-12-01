@@ -176,7 +176,7 @@
     "columnTypesDistribution": "Column Types Distribution",
     "configureAndUpload": "Configure & Upload",
     "configureDataset": "Configure your dataset",
-    "configureParameters": "Configure Parameters",
+    "configureParameters": "Configure Hyperparameters",
     "configureParametersStep": "Step {{step}}: Configure Parameters",
     "configureScope": "Configure Scope",
     "configureToolTitle": "Configure {{toolType}}: {{toolName}}",

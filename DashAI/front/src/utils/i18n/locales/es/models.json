@@ -428,7 +428,7 @@
     "notebook_only": "Este convertidor solo funciona en un cuaderno: una sesión transforma cada partición por separado. Aplícalo antes al dataset en un cuaderno.",
     "n_components_exceeds": "Pide {{n_components}} componentes, pero solo hay {{columns}} columnas seleccionadas.",
     "unknown_converter": "El converter \"{{converter}}\" no está disponible.",
-    "invalid_params": "Parámetros inválidos: {{detail}}",
+    "invalid_params": "Hiperparámetros inválidos: {{detail}}",
     "converter_rejected": "El converter rechaza esta configuración: {{detail}}",
     "inference_fallback": "No se puede anticipar el resultado de este converter; su salida se muestra como un bloque de tamaño desconocido.",
     "count_unknown_bound": "Pide {{n_components}} componentes; si alcanzan las columnas se sabe recién al entrenar.",
