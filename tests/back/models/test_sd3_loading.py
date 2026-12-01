@@ -5,7 +5,6 @@ from unittest.mock import MagicMock
 import pytest
 from kink import di
 
-from DashAI.back.models.hugging_face import stable_diffusion_v3_model as sd3_module
 from DashAI.back.models.hugging_face.stable_diffusion_v3_model import (
     StableDiffusion3Medium,
 )
@@ -40,12 +39,11 @@ def component_root(tmp_path):
 
 @pytest.fixture
 def from_pretrained(monkeypatch):
-    """Replace the diffusers Hub loader and keep the pipeline on the CPU."""
+    """Replace the diffusers loader and forbid a Hub login."""
     from diffusers import DiffusionPipeline
 
     loader = MagicMock(return_value=MagicMock())
     monkeypatch.setattr(DiffusionPipeline, "from_pretrained", loader)
-    monkeypatch.setattr(sd3_module, "place_pipeline", lambda pipeline, *_: pipeline)
     monkeypatch.setattr(
         "huggingface_hub.login",
         MagicMock(side_effect=AssertionError("huggingface_hub.login was called")),
