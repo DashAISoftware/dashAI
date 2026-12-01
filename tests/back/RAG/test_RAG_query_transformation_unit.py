@@ -871,6 +871,12 @@ class TestGGUFFunctionCalling:
         instance.max_tokens = 7
         instance.temperature = 0.1
         instance.frequency_penalty = 0.2
+        instance.top_p = 0.8
+        instance.top_k = 20
+        instance.min_p = 0.0
+        instance.repeat_penalty = 1.05
+        instance.presence_penalty = 0.3
+        instance.seed = 11
         return instance
 
     def _spec(self):
@@ -918,6 +924,12 @@ class TestGGUFFunctionCalling:
         assert fake.received["max_tokens"] == 7
         assert fake.received["temperature"] == 0.1
         assert fake.received["frequency_penalty"] == 0.2
+        assert fake.received["top_p"] == 0.8
+        assert fake.received["top_k"] == 20
+        assert fake.received["min_p"] == 0.0
+        assert fake.received["repeat_penalty"] == 1.05
+        assert fake.received["presence_penalty"] == 0.3
+        assert fake.received["seed"] == 11
 
     def test_generate_function_call_missing_call_raises(self):
         fake = FakeLlama(result={"choices": [{"message": {"content": "no call"}}]})
