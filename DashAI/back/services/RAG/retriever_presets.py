@@ -24,9 +24,15 @@ SEMANTIC_PRESET_KEY = "semantic"
 HYBRID_PRESET_KEY = "hybrid"
 
 #: Keys that never decide which preset a configuration belongs to. ``top_k`` is
-#: a slider, and the retrieve-then-expand options are post-processing knobs, so
-#: a legacy session (without them) and one that set them still match a preset.
-_IGNORED_MATCH_KEYS: Final[Tuple[str, ...]] = ("top_k", ENABLE_FIELD, WINDOW_FIELD)
+#: a slider, the retrieve-then-expand options are post-processing knobs and the
+#: device only places a model on the hardware, so a legacy session (without
+#: them) and one that set them still match a preset.
+_IGNORED_MATCH_KEYS: Final[Tuple[str, ...]] = (
+    "top_k",
+    ENABLE_FIELD,
+    WINDOW_FIELD,
+    "device",
+)
 
 #: Preset a session gets when it does not choose one. Keyword retrieval is the
 #: only paradigm that needs no model download, so it is the one default that can
@@ -196,9 +202,10 @@ def _strip_match_ignored_keys(value: Dict[str, Any]) -> Dict[str, Any]:
 def match_preset_key(component: str, params: Dict[str, Any], registry) -> Optional[str]:
     """Return the preset key a retriever config corresponds to, if any.
 
-    ``top_k`` and the retrieve-then-expand options are ignored at every level,
-    so a session created before those options existed still matches its preset,
-    and so does the same recipe with them set to any value.
+    ``top_k``, the retrieve-then-expand options and ``device`` are ignored at
+    every level, so a session created before those options existed still
+    matches its preset, and so does the same recipe with them set to any value
+    or run on any device.
 
     Parameters
     ----------
