@@ -59,7 +59,7 @@
     "modeFolder": "Ordner",
     "parseFailedReason": "die Datei konnte nicht verarbeitet werden",
     "parserForExtension": "Parser",
-    "parserParametersHint": "Diese Parameter gelten für alle Dateien, die dieser Parser verarbeitet.",
+    "parserParametersHint": "Diese Hyperparameter gelten für alle Dateien, die dieser Parser verarbeitet.",
     "parserPerExtension": "Parser pro Erweiterung",
     "parserRequired": "Wählen Sie für jede Erweiterung einen Parser",
     "processingNotice": "Lassen Sie dieses Fenster offen, während die Dateien verarbeitet werden.",

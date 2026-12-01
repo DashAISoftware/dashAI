@@ -59,7 +59,7 @@
     "modeFolder": "文件夹",
     "parseFailedReason": "无法解析该文件",
     "parserForExtension": "解析器",
-    "parserParametersHint": "这些参数适用于使用此解析器的所有文件。",
+    "parserParametersHint": "这些超参数适用于使用此解析器的所有文件。",
     "parserPerExtension": "按扩展名选择解析器",
     "parserRequired": "请为每种扩展名选择解析器",
     "processingNotice": "处理文件期间请保持此窗口打开。",

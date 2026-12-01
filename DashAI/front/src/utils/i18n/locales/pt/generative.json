@@ -60,7 +60,7 @@
     "modeFolder": "Pasta",
     "parseFailedReason": "não foi possível processar o arquivo",
     "parserForExtension": "Processador",
-    "parserParametersHint": "Estes parâmetros se aplicam a todos os arquivos processados com este processador.",
+    "parserParametersHint": "Estes hiperparâmetros se aplicam a todos os arquivos processados com este processador.",
     "parserPerExtension": "Processador por extensão",
     "parserRequired": "Selecione um processador para cada extensão",
     "processingNotice": "Mantenha esta janela aberta enquanto os arquivos são processados.",

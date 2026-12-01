@@ -60,7 +60,7 @@
     "modeFolder": "Carpeta",
     "parseFailedReason": "no se pudo procesar el archivo",
     "parserForExtension": "Procesador",
-    "parserParametersHint": "Estos parámetros se aplican a todos los archivos que use este procesador.",
+    "parserParametersHint": "Estos hiperparámetros se aplican a todos los archivos que use este procesador.",
     "parserPerExtension": "Procesador por extensión",
     "parserRequired": "Selecciona un procesador para cada extensión",
     "processingNotice": "Mantén esta ventana abierta mientras se procesan los archivos.",

@@ -59,7 +59,7 @@
     "modeFolder": "Folder",
     "parseFailedReason": "the file could not be parsed",
     "parserForExtension": "Parser",
-    "parserParametersHint": "These parameters apply to every file parsed with this parser.",
+    "parserParametersHint": "These hyperparameters apply to every file parsed with this parser.",
     "parserPerExtension": "Parser per extension",
     "parserRequired": "Select a parser for every extension",
     "processingNotice": "Keep this window open while the files are processed.",
