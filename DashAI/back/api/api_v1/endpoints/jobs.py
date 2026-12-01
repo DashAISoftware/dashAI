@@ -7,6 +7,7 @@ owners were recorded. Another user's job answers 404, as if it did not exist.
 """
 
 import asyncio
+import json
 import logging
 from contextlib import suppress
 from datetime import datetime, timezone
@@ -52,6 +53,46 @@ ALLOWED_JOB_TYPES = frozenset(
         "ReportJob",
     }
 )
+
+
+# Kwargs only the server may set: they point at files on the server's disk,
+# which jobs read and delete. A client could otherwise send any path
+SERVER_ONLY_KWARGS = ("file_path", "temp_dir", "filename", "n_sample")
+# Marks a manual input as a file the server saved; only the server writes it
+IMAGE_FILE_MARKER = "__image_file__"
+
+
+def _has_image_file_marker(value) -> bool:
+    if isinstance(value, dict):
+        return IMAGE_FILE_MARKER in value or any(
+            _has_image_file_marker(v) for v in value.values()
+        )
+    if isinstance(value, list):
+        return any(_has_image_file_marker(v) for v in value)
+    return False
+
+
+def _client_kwargs(kwargs_str: str) -> dict:
+    """Parse the client's kwargs, keeping out what only the server may set.
+
+    Answers 422 if the kwargs are not an object or carry the image file
+    marker; drops the server-only kwargs, which the server sets afterwards
+    when a file is uploaded.
+    """
+    kwargs = json.loads(kwargs_str)
+    if not isinstance(kwargs, dict):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="kwargs must be an object",
+        )
+    if _has_image_file_marker(kwargs):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="Invalid kwargs",
+        )
+    for key in SERVER_ONLY_KWARGS:
+        kwargs.pop(key, None)
+    return kwargs
 
 
 def _sees_every_job(user: User) -> bool:
@@ -246,7 +287,6 @@ async def enqueue_job(
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
 ):
     """Create a runner job and put it in the job queue."""
-    import json
     import os
     import tempfile
 
@@ -288,7 +328,7 @@ async def enqueue_job(
                     detail="Missing job_type or kwargs",
                 )
 
-            kwargs = json.loads(kwargs_str)
+            kwargs = _client_kwargs(kwargs_str)
             kwargs.update(
                 file_path=file_path,
                 temp_dir=temp_dir,
@@ -308,7 +348,7 @@ async def enqueue_job(
                     detail="Missing job_type or kwargs",
                 )
 
-            kwargs = json.loads(kwargs_str)
+            kwargs = _client_kwargs(kwargs_str)
 
             # Handle image files for manual predictions
             import re
@@ -334,7 +374,7 @@ async def enqueue_job(
                     file_path = os.path.join(temp_dir, f"{row_idx}_{col_name}")
                     with open(file_path, "wb") as f:
                         f.write(file_bytes)
-                    manual_input[row_idx][col_name] = {"__image_file__": file_path}
+                    manual_input[row_idx][col_name] = {IMAGE_FILE_MARKER: file_path}
 
         if job_type not in ALLOWED_JOB_TYPES:
             raise HTTPException(
