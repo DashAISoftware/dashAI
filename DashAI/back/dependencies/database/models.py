@@ -1595,9 +1595,12 @@ class CustomComponent(Base):
     file_path: Mapped[str] = mapped_column(String, nullable=True)
     description: Mapped[str] = mapped_column(String, nullable=True)
     is_override: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
+    created: Mapped[DateTime] = mapped_column(
+        DateTime, nullable=True, default=datetime.now
+    )
     last_modified: Mapped[DateTime] = mapped_column(
         DateTime,
+        nullable=True,
         default=datetime.now,
         onupdate=datetime.now,
     )
