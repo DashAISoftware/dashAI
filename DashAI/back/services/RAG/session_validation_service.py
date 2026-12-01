@@ -15,6 +15,7 @@ Usage
     validated = validation_svc.validate_update_payload(update_params)
 """
 
+import copy
 import logging
 from typing import Any
 
@@ -36,16 +37,47 @@ from DashAI.back.models.RAG.prompts.generation.default_RAG_generation_prompt imp
 )
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_MODEL_KEYS,
+    RAG_OPTIONAL_MODEL_KEYS,
+    RAG_PARAM_DOCUMENTS,
     RAG_PARAM_GENERATION_MODEL,
+    RAG_PARAM_KEYS,
+    RAG_PARAM_RETRIEVER_MODEL,
 )
-from DashAI.back.services.RAG.document_service import DocumentService
+from DashAI.back.services.RAG.exceptions import RAGPromptValidationError
 from DashAI.back.services.RAG.prompt_service import PromptService
+from DashAI.back.services.RAG.query_transformation_validation import (
+    DEFAULT_TRANSFORMATION_PROMPT_NAMES,
+    QueryTransformationValidationService,
+)
+from DashAI.back.services.RAG.retriever_evaluation_validation import (
+    DEFAULT_AGENTIC_PROMPT_NAMES,
+    RetrieverEvaluationValidationService,
+)
 from DashAI.back.services.RAG.session_defaults_service import (
     build_default_parameters,
     generation_model_overrides,
 )
 
 log = logging.getLogger(__name__)
+
+#: Rejection message for clients trying to set the document list directly.
+_DOCUMENTS_NOT_SETTABLE = (
+    "'documents' is managed by the session documents endpoints: attach a Data "
+    "document to the session instead of setting this list."
+)
+
+STALE_RETRIEVER_MESSAGE = (
+    "This session's retriever configuration uses components that no longer "
+    "exist or have changed. Choose a retriever again."
+)
+
+#: Top-level keys a RAG session configuration may carry. ``prompts`` is
+#: accepted here because the create payload may merge it back for the binding
+#: sync. Anything else is a client bug: it would be stored verbatim and never
+#: read by the pipeline.
+_ALLOWED_SESSION_KEYS = frozenset(
+    {*RAG_PARAM_KEYS, *RAG_OPTIONAL_MODEL_KEYS, "prompt_id", "prompts"}
+)
 
 DEFAULT_PROMPT_NAMES = frozenset(
     {
@@ -86,7 +118,12 @@ class SessionValidationService:
         self._db = db
         self._registry = registry
         self._prompt_service = PromptService(db, registry)
-        self._document_service = DocumentService(db, registry)
+        self._transformation_validator = QueryTransformationValidationService(
+            registry, self._prompt_service.validate_prompt_template
+        )
+        self._retriever_evaluation_validator = RetrieverEvaluationValidationService(
+            registry, self._prompt_service.validate_prompt_template
+        )
 
     # ------------------------------------------------------------------
     # Public API
@@ -99,10 +136,11 @@ class SessionValidationService:
     ) -> dict[str, Any]:
         """Validate and normalise parameters for a *new* RAG session.
 
-        Only ``documents`` and ``generation_model`` are required: neither has a
-        sensible default. ``chunking_model``, ``retriever_model`` and ``prompt``
-        are filled in from the backend defaults when the caller omits them, so a
-        session can be created from just a name, its documents and a model.
+        Only ``generation_model`` is required: it has no sensible default.
+        ``chunking_model``, ``retriever_model`` and ``prompt`` are filled in
+        from the backend defaults when the caller omits them, so a session can
+        be created from just a name and a model. ``documents`` always starts
+        empty -- documents are uploaded into the session afterwards.
 
         Parameters
         ----------
@@ -115,7 +153,8 @@ class SessionValidationService:
         -------
         dict
             Normalised and validated parameters dict, with
-            ``prompt_id`` resolved to ``prompt`` if applicable.
+            ``prompt_id`` resolved into ``prompt`` and kept for the binding
+            sync.
 
         Raises
         ------
@@ -123,6 +162,7 @@ class SessionValidationService:
             If any validation check fails.
         """
         normalized = normalize_payload(dict(raw_params))
+        self._reject_unknown_keys(normalized)
 
         # ── 0a. Fill in the components the user does not have to choose ──
         # Only keys the caller actually omitted are defaulted; anything sent
@@ -134,16 +174,25 @@ class SessionValidationService:
 
         # ── 0b. Resolve prompt_id early (before structure validation) ──
         # The caller may provide prompt_id (an integer FK) instead of a full
-        # prompt component ref.  Convert it *before* validating model keys so
-        # that prompt_id is transparently treated as prompt.
+        # prompt component ref. Convert it *before* validating model keys so
+        # that prompt_id is transparently treated as prompt. The id is kept in
+        # the generation input: the binding sync needs it to tell an explicit
+        # selection (which must pass the draft-ownership guard) from a
+        # content-addressed edit.
         if "prompt_id" in normalized:
             self._prompt_service.validate_prompt_exists(normalized["prompt_id"])
-            prompt_id = normalized.pop("prompt_id")
+            prompt_id = normalized["prompt_id"]
             prompt = self._prompt_service.resolve_prompt_id_to_component(prompt_id)
-            normalized["prompt"] = prompt
+            normalized["prompt"] = {**prompt, "prompt_id": prompt_id}
 
         # ── 1. Validate structure of every model key (defaults applied) ──
         self._validate_model_keys(normalized, require_all=True)
+
+        # Validate the optional query transformation stage.
+        self._transformation_validator.validate(normalized)
+
+        # Validate the agentic retriever's nested refs.
+        self._validate_retriever_evaluation(normalized)
 
         # ── 2. Validate components exist in registry ──
         component_errors = validate_component_refs(normalized, self._registry)
@@ -153,13 +202,20 @@ class SessionValidationService:
         # ── 2b. Fill in the picked generation model's parameters ──
         self._apply_generation_model_defaults(normalized)
 
+        self._transformation_validator.apply_defaults(normalized, is_new=True)
+        self._apply_retriever_evaluation_defaults(normalized)
+
         # ── 3. Strictly validate every component's params against its schema ──
         param_errors = self._validate_component_params(normalized)
         if param_errors:
             raise ValueError("; ".join(param_errors))
 
-        # ── 4. Validate documents ──
-        self._validate_documents(normalized)
+        # ── 4. Documents are owned by the document endpoints ──
+        # A session starts empty: there is no session id to attach documents to
+        # until it exists. Say so instead of silently dropping the list.
+        if normalized.get(RAG_PARAM_DOCUMENTS):
+            raise ValueError(_DOCUMENTS_NOT_SETTABLE)
+        normalized[RAG_PARAM_DOCUMENTS] = []
 
         # ── 5. Validate prompt template placeholders ──
         if "prompt" in normalized:
@@ -185,7 +241,7 @@ class SessionValidationService:
         -------
         dict
             Normalised and validated params dict, with ``prompt_id``
-            resolved to ``prompt`` if applicable.
+            resolved into ``prompt`` and kept for the binding sync.
 
         Raises
         ------
@@ -193,20 +249,30 @@ class SessionValidationService:
             If any validation check fails.
         """
         normalized = normalize_payload(dict(new_params))
+        self._reject_unknown_keys(normalized)
 
         # ── 0. Resolve prompt_id early (before schema validation) ──
         # Mirror the POST flow: resolve prompt_id to a ``{component, params}``
         # ref BEFORE validating component schemas so the resolved prompt is
         # validated against its own schema (strict contract on updates too).
+        # ``prompt_id`` is preserved so the binding sync can enforce the
+        # draft-ownership guard instead of treating the edit as content-only.
         if "prompt_id" in normalized:
             self._prompt_service.validate_prompt_exists(normalized["prompt_id"])
-            normalized["prompt"] = self._prompt_service.resolve_prompt_id_to_component(
-                normalized["prompt_id"]
-            )
-            del normalized["prompt_id"]
+            prompt_id = normalized["prompt_id"]
+            normalized["prompt"] = {
+                **self._prompt_service.resolve_prompt_id_to_component(prompt_id),
+                "prompt_id": prompt_id,
+            }
 
         # ── 1. Validate structure of provided model keys ──
         self._validate_model_keys(normalized, require_all=False)
+
+        # Validate the optional query transformation stage.
+        self._transformation_validator.validate(normalized)
+
+        # Validate the agentic retriever's nested refs.
+        self._validate_retriever_evaluation(normalized)
 
         # ── 2. Validate components exist in registry ──
         component_errors = validate_component_refs(normalized, self._registry)
@@ -216,14 +282,17 @@ class SessionValidationService:
         # ── 2b. Fill in the picked generation model's parameters ──
         self._apply_generation_model_defaults(normalized)
 
+        self._transformation_validator.apply_defaults(normalized, is_new=False)
+        self._apply_retriever_evaluation_defaults(normalized)
+
         # ── 3. Strictly validate every component's params against its schema ──
         param_errors = self._validate_component_params(normalized)
         if param_errors:
             raise ValueError("; ".join(param_errors))
 
-        # ── 4. Validate documents if provided ──
-        if "documents" in normalized:
-            self._validate_documents(normalized)
+        # ── 4. Documents are not editable through this endpoint ──
+        if RAG_PARAM_DOCUMENTS in normalized:
+            raise ValueError(_DOCUMENTS_NOT_SETTABLE)
 
         # ── 5. Validate prompt component ref (already resolved in step 0) ──
         if "prompt" in normalized:
@@ -231,9 +300,60 @@ class SessionValidationService:
 
         return normalized
 
+    def validate_stored_retriever(self, parameters: dict[str, Any]) -> None:
+        """Check that a stored retriever still matches the current components.
+
+        Sessions saved by older versions can reference components that were
+        removed or whose schema changed. Nothing is written back.
+
+        Parameters
+        ----------
+        parameters : dict
+            The session's stored parameters.
+
+        Raises
+        ------
+        ValueError
+            With :data:`STALE_RETRIEVER_MESSAGE` if the stored
+            ``retriever_model`` fails the component and schema checks.
+        """
+        retriever = parameters.get("retriever_model")
+        if retriever is None:
+            return
+        try:
+            self.validate_update_payload({"retriever_model": copy.deepcopy(retriever)})
+        except ValueError as e:
+            log.warning("Stale retriever configuration: %s", e)
+            raise ValueError(STALE_RETRIEVER_MESSAGE) from e
+
     # ------------------------------------------------------------------
     # Private helpers
     # ------------------------------------------------------------------
+
+    def _reject_unknown_keys(self, normalized: dict[str, Any]) -> None:
+        """Reject top-level keys no RAG component reads.
+
+        A typo such as ``retreiver_model`` would otherwise be stored in the
+        session configuration, silently ignored by the pipeline, and the user
+        would see the parameter they set disappear from the session.
+
+        Parameters
+        ----------
+        normalized : dict
+            Normalised parameters dict.
+
+        Raises
+        ------
+        ValueError
+            If the payload carries keys outside the RAG contract.
+        """
+        unknown = sorted(set(normalized) - _ALLOWED_SESSION_KEYS)
+        if unknown:
+            raise ValueError(
+                "Unknown session parameter(s): "
+                + ", ".join(repr(key) for key in unknown)
+                + "."
+            )
 
     def _validate_model_keys(
         self,
@@ -307,20 +427,63 @@ class SessionValidationService:
         # without overriding a value the caller chose.
         ref["params"] = {**defaults, **generation_model_overrides(), **params}
 
+    def _validate_retriever_evaluation(self, normalized: dict[str, Any]) -> None:
+        """Validate the nested refs of every agentic retriever, when used.
+
+        The retriever does not have to be the top-level ``retriever_model``: it
+        can be nested inside another composite, so the walk mirrors
+        ``_apply_retriever_evaluation_defaults``. Any other retriever is left to
+        the generic component validation.
+
+        Parameters
+        ----------
+        normalized : dict
+            Normalised parameters dict, read-only here.
+
+        Raises
+        ------
+        ValueError
+            If an agentic retriever's nested ``prompt``/``llm_model``
+            refs are malformed.
+        """
+        self._retriever_evaluation_validator.validate_recursive(
+            normalized.get(RAG_PARAM_RETRIEVER_MODEL)
+        )
+
+    def _apply_retriever_evaluation_defaults(self, normalized: dict[str, Any]) -> None:
+        """Fill every agentic retriever's omitted nested params.
+
+        The agentic retriever does not have to be the top-level
+        ``retriever_model``: it can be nested inside another composite, so the
+        defaults pass walks the whole retriever tree.
+
+        Parameters
+        ----------
+        normalized : dict
+            Normalised parameters dict, mutated in place when applicable.
+        """
+        ref = normalized.get(RAG_PARAM_RETRIEVER_MODEL)
+        if isinstance(ref, dict):
+            self._retriever_evaluation_validator.apply_defaults_recursive(ref)
+
     def _validate_component_params(self, normalized: dict[str, Any]) -> list[str]:
         """Validate every ``{component, params}`` against its own schema.
 
         Recursively walks ``normalized`` (via :func:`find_component_refs`) so
-        nested sub-components such as the ``BM25VectorizerModel`` inside a
+        nested sub-components such as the ``BagOfWordsConverter`` inside a
         ``BM25Retriever`` are also validated.
 
-        The only tolerated incomplete payload is the default prompts
-        (``DefaultRAGGenerationPrompt`` / ``DefaultQARAGGenerationPrompt``)
+        The only tolerated incomplete payload is a default prompt — the
+        generation pair (``DefaultRAGGenerationPrompt`` /
+        ``DefaultQARAGGenerationPrompt``), the transformation trio
+        (``DefaultQueryRewritingPrompt`` / ``DefaultQueryExpansionPrompt`` /
+        ``DefaultQueryDecompositionPrompt``) or an agentic prompt
+        (``DefaultAgenticRetrieverPrompt`` / ``DefaultAgenticRerankerPrompt``) —
         with a language-only ``{"language": ...}`` body: the template is
         injected from the component's ``metadata["templates"]`` *before*
-        validation and written back into ``normalized`` so the session
-        stores the resolved template. No other component may rely on
-        backend-provided defaults.
+        validation and written back into ``normalized`` so the session stores
+        the resolved template. No other component may rely on backend-provided
+        defaults.
 
         Parameters
         ----------
@@ -348,7 +511,24 @@ class SessionValidationService:
                 continue
             candidate = dict(params)
             template = candidate.get("template")
-            if name in DEFAULT_PROMPT_NAMES and not (
+            is_default_prompt = (
+                name in DEFAULT_PROMPT_NAMES
+                or name in DEFAULT_TRANSFORMATION_PROMPT_NAMES
+                or name in DEFAULT_AGENTIC_PROMPT_NAMES
+            )
+            if is_default_prompt:
+                # A default prompt may leave its template blank so the language
+                # text is injected below, but a value of the wrong type (a
+                # number, a list, a malformed ``templates`` map) is a client
+                # error: the schema would coerce or ignore it silently.
+                try:
+                    self._prompt_service.validate_prompt_params_shape(
+                        candidate, allow_missing=True, allow_blank_template=True
+                    )
+                except RAGPromptValidationError as e:
+                    errors.append(f"Invalid parameters for '{name}' at '{path}': {e}")
+                    continue
+            if is_default_prompt and not (
                 isinstance(template, str) and template.strip()
             ):
                 # Default prompts are the ONLY tolerated incomplete payload:
@@ -367,24 +547,3 @@ class SessionValidationService:
             except ValidationError as e:
                 errors.append(f"Invalid parameters for '{name}' at '{path}': {e}")
         return errors
-
-    def _validate_documents(self, normalized: dict[str, Any]) -> None:
-        """Check documents list is non-empty and all IDs exist in DB.
-
-        Parameters
-        ----------
-        normalized : dict
-            Normalised parameters dict (must contain ``documents``).
-
-        Raises
-        ------
-        ValueError
-            If documents are empty, not all integers, or any ID is
-            missing from the database.
-        """
-        docs = normalized.get("documents", [])
-        if not docs:
-            raise ValueError("Documents list must not be empty.")
-        if not all(isinstance(d, int) for d in docs):
-            raise ValueError("Documents must be a list of integers.")
-        self._document_service.validate_exist(docs)

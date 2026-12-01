@@ -26,10 +26,12 @@ export default function GenerativeContent() {
     selectedSessionId,
     setSelectedSessionId,
     setSelectedTaskName,
+    setSelectedWorkflowName,
     setSelectedDisplayName,
     setStepIndex,
     sessions,
     tasks,
+    fetchSessions,
   } = useGenerative();
   const tourContext = useTourContext();
   const { setDisabled } = tourContext ?? {};
@@ -39,12 +41,21 @@ export default function GenerativeContent() {
     "/app/generative/sessions/new",
   );
 
+  // The module's list holds every task's sessions, but the app-level provider
+  // fetches it once at start-up. A task with its own entry point scopes a
+  // provider of its own, so a RAG session created (or deleted) there would be
+  // missing from this list until a reload — refresh on entering the module.
+  useEffect(() => {
+    fetchSessions?.();
+  }, [fetchSessions]);
+
   useEffect(() => {
     const path = location.pathname;
 
     if (isCreating) {
       setSelectedSessionId(null);
       setSelectedTaskName("");
+      setSelectedWorkflowName(null);
       setSelectedDisplayName(null);
       setStepIndex(1);
       return;
@@ -57,6 +68,7 @@ export default function GenerativeContent() {
       if (!session) return;
       const task = tasks.find((tk) => tk.name === session.task_name);
       setSelectedTaskName(session.task_name);
+      setSelectedWorkflowName(session.workflow_name);
       setSelectedDisplayName(task?.display_name ?? null);
       setSelectedSessionId(id);
       setStepIndex(0);
@@ -66,6 +78,7 @@ export default function GenerativeContent() {
     if (path === "/app/generative" || path === "/app/generative/") {
       setSelectedSessionId(null);
       setSelectedTaskName("");
+      setSelectedWorkflowName(null);
       setSelectedDisplayName(null);
       setStepIndex(0);
     }

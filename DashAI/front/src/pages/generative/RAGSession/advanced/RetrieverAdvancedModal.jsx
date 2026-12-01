@@ -1,20 +1,13 @@
 import { useState, useRef } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  IconButton,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Button, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { FormSchemaProvider } from "../../../../contexts/schema";
 import RetrieverConfigurationStep from "./RetrieverConfigurationStep";
+import RAGAdvancedDialog from "../../../../components/shared/RAGAdvancedDialog";
 
 /**
  * Full-screen modal dialog for advanced retriever configuration.
- * Wraps RetrieverConfigurationStep in a dialog with save/cancel actions.
+ * Wraps RetrieverConfigurationStep in the shared RAG advanced dialog shell.
  *
  * @param {object} props
  * @param {boolean} props.open - Whether the dialog is open.
@@ -23,6 +16,8 @@ import RetrieverConfigurationStep from "./RetrieverConfigurationStep";
  * @param {Array} [props.allParadigms] - All available retriever paradigms.
  * @param {object} [props.retrieverModel] - The current retriever model.
  * @param {function} props.setRetrieverModel - State setter for the retriever model.
+ * @param {string|null} [props.downloadMessage] - Names the models the retriever
+ *   still needs downloaded; while set, the dialog cannot be confirmed.
  * @returns {JSX.Element} The advanced retriever modal.
  */
 export default function RetrieverAdvancedModal({
@@ -32,15 +27,11 @@ export default function RetrieverAdvancedModal({
   allParadigms,
   retrieverModel,
   setRetrieverModel,
+  downloadMessage = null,
 }) {
   const { t } = useTranslation(["generative"]);
   const [stepValid, setStepValid] = useState(false);
   const retrieverStepRef = useRef(null);
-
-  /** Closes the modal without saving. */
-  const handleClose = () => {
-    onClose();
-  };
 
   /**
    * Triggers a save of the current form values and closes the modal.
@@ -53,63 +44,46 @@ export default function RetrieverAdvancedModal({
   };
 
   return (
-    <Dialog
+    <RAGAdvancedDialog
       open={open}
-      onClose={handleClose}
-      maxWidth="md"
-      fullWidth
-      PaperProps={{
-        sx: { minHeight: "500px" },
-      }}
+      onClose={onClose}
+      title={t("generative:rag.advanced.retrieverTitle")}
+      actions={
+        <>
+          {downloadMessage && (
+            <Typography
+              variant="caption"
+              color="warning.main"
+              sx={{ mr: "auto" }}
+            >
+              {downloadMessage}
+            </Typography>
+          )}
+          <Button onClick={onClose} variant="outlined">
+            {t("generative:rag.advanced.close")}
+          </Button>
+          <Button
+            onClick={handleSave}
+            variant="contained"
+            color="primary"
+            disabled={!stepValid || Boolean(downloadMessage)}
+          >
+            {t("generative:rag.advanced.done")}
+          </Button>
+        </>
+      }
     >
-      <DialogTitle
-        sx={{
-          bgcolor: "background.paper",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
+      <FormSchemaProvider
+        key={`retriever-advanced-${retrieverModel?.component}`}
       >
-        {t("generative:rag.advanced.retrieverTitle")}
-        <IconButton
-          onClick={handleClose}
-          size="small"
-          sx={{ color: "text.secondary" }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-
-      <DialogContent
-        dividers
-        sx={{ bgcolor: "background.paper", minHeight: 400 }}
-      >
-        <FormSchemaProvider
-          key={`retriever-advanced-${retrieverModel?.component}`}
-        >
-          <RetrieverConfigurationStep
-            ref={retrieverStepRef}
-            allParadigms={allParadigms}
-            retrieverModel={retrieverModel}
-            setRetrieverModel={setRetrieverModel}
-            setNextEnabled={setStepValid}
-          />
-        </FormSchemaProvider>
-      </DialogContent>
-
-      <DialogActions sx={{ p: 2, bgcolor: "background.paper" }}>
-        <Button onClick={handleClose} variant="outlined">
-          {t("generative:rag.advanced.close")}
-        </Button>
-        <Button
-          onClick={handleSave}
-          variant="contained"
-          color="primary"
-          disabled={!stepValid}
-        >
-          {t("generative:rag.advanced.done")}
-        </Button>
-      </DialogActions>
-    </Dialog>
+        <RetrieverConfigurationStep
+          ref={retrieverStepRef}
+          allParadigms={allParadigms}
+          retrieverModel={retrieverModel}
+          setRetrieverModel={setRetrieverModel}
+          setNextEnabled={setStepValid}
+        />
+      </FormSchemaProvider>
+    </RAGAdvancedDialog>
   );
 }

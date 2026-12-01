@@ -1,36 +1,135 @@
 {
+  "textMessage": {
+    "reasoning": "思考过程"
+  },
   "button": {
     "backToTaskSelection": "返回任务选择",
     "createSession": "创建会话",
-    "generativeHub": "生成式中心"
-  },
-  "documentReferences": {
-    "chunkLabel": "第 {{position}} 块",
-    "chunksCount_one": "此文档为此回复提供了 {{count}} 个块：",
-    "chunksCount_other": "此文档为此回复提供了 {{count}} 个块：",
-    "close": "关闭",
-    "fallbackTitle": "文档 {{id}}"
+    "dismissReply": "忽略",
+    "generativeHub": "生成式中心",
+    "retryReply": "重试"
   },
   "documentsBar": {
-    "addDocuments": "添加文档",
-    "available": " 可用",
-    "detailedView": "查看详细视图",
-    "documentCount_one": "{{count}} 个文档",
-    "documentCount_other": "{{count}} 个文档",
+    "addFromData": "从数据中添加",
+    "addFromDataTitle": "从数据中添加文档",
+    "attached_one": "已向此会话添加 {{count}} 个文档",
+    "attached_other": "已向此会话添加 {{count}} 个文档",
+    "detach": "从会话中移除",
+    "detachWarning": "文档仍保留在数据中。此会话将在没有它的情况下重新建立索引。",
+    "detached": "已从此会话中移除“{{file}}”",
+    "failedAttach": "无法添加文档",
+    "failedDetach": "无法移除文档",
     "failedFetch": "获取文档失败",
-    "failedUpload": "上传文档失败",
-    "inCurrentSession": " 在当前会话中",
-    "noDocumentsAvailable": "没有可用的文档",
+    "collapseFolder": "隐藏 {{name}} 中的文档",
+    "expandFolder": "显示 {{name}} 中的文档",
+    "folderDocumentCount_one": "{{count}} 个文档",
+    "folderDocumentCount_other": "{{count}} 个文档",
     "noDocumentsFound": "未找到文档",
     "noDocumentsInSession": "此会话中没有文档",
+    "preview": "预览",
     "searchPlaceholder": "搜索文档",
-    "successUpload_one": "成功上传 {{count}} 个文档",
-    "successUpload_other": "成功上传 {{count}} 个文档",
+    "selectToSeeDetails": "选择一个文档以查看其详细信息",
     "title": "文档",
-    "uploadDocuments": "上传您的文档",
-    "uploadFailedReason": "无法上传“{{file}}”：{{reason}}"
+    "untitledFolder": "未命名文件夹",
+    "upload": "上传",
+    "uploadTitle": "上传文档到数据",
+    "uploadToData": "上传新文档",
+    "retry": "重试"
+  },
+  "documentUpload": {
+    "batchFailed": "无法创建文档",
+    "doneSummary_one": "已向此会话添加 {{count}} 个文档",
+    "doneSummary_other": "已向此会话添加 {{count}} 个文档",
+    "dropzoneHint": "将文件或文件夹拖到此处",
+    "dropFailed": "无法读取拖放的文件。",
+    "enqueueFailed": "无法上传文件：{{reason}}",
+    "extensionNone": "无扩展名",
+    "failedSummary_one": "{{count}} 个文件失败",
+    "failedSummary_other": "{{count}} 个文件失败",
+    "fileCount_one": "{{count}} 个文件",
+    "fileCount_other": "{{count}} 个文件",
+    "folderNameHint": "文档将在数据中归入此文件夹；子文件夹会被扁平化。",
+    "folderNameLabel": "文件夹名称",
+    "folderNameRequired": "请输入文件夹名称",
+    "largeSelectionBody_one": "将逐个上传并处理 {{count}} 个文件，可能需要一些时间。",
+    "largeSelectionBody_other": "将逐个上传并处理 {{count}} 个文件，可能需要一些时间。",
+    "largeSelectionConfirm": "继续",
+    "largeSelectionTitle": "选择过多",
+    "modeFile": "文件",
+    "modeFolder": "文件夹",
+    "parseFailedReason": "无法解析该文件",
+    "parserForExtension": "解析器",
+    "parserParametersHint": "这些参数适用于使用此解析器的所有文件。",
+    "parserPerExtension": "按扩展名选择解析器",
+    "parserRequired": "请为每种扩展名选择解析器",
+    "processingNotice": "处理文件期间请保持此窗口打开。",
+    "progressSummary": "已上传 {{completed}}/{{total}}",
+    "progressTitle": "上传进度",
+    "rootFolder": "文件夹：{{name}}",
+    "selectFiles": "选择文件",
+    "selectFilesToConfigure": "选择文件以配置其解析器。",
+    "selectFolder": "选择文件夹",
+    "selectionSummary_one": "已选择 {{count}} 个文件",
+    "selectionSummary_other": "已选择 {{count}} 个文件",
+    "skipReasons": {
+      "empty": "空文件",
+      "hidden": "隐藏文件",
+      "system": "系统文件",
+      "tooLarge": "大于 {{limit}}",
+      "unsupported": "没有兼容的解析器",
+      "readError": "无法读取的文件"
+    },
+    "skippedSummary_one": "已跳过 {{count}} 个文件",
+    "skippedSummary_other": "已跳过 {{count}} 个文件",
+    "sourceModeLabel": "上传文件或文件夹",
+    "status": {
+      "error": "错误",
+      "pending": "待处理",
+      "processing": "处理中",
+      "queued": "排队中",
+      "ready": "完成",
+      "uploading": "上传中"
+    },
+    "attachFailedSummary_one": "{{count}} 个文档已处理，但无法添加到此会话",
+    "attachFailedSummary_other": "{{count}} 个文档已处理，但无法添加到此会话",
+    "attachRetrying": "正在将文档添加到此会话…",
+    "retryAttach": "重试添加",
+    "timeoutReason": "文件处理时间过长",
+    "loadersFailed": "无法加载解析器",
+    "retryLoaders": "重试",
+    "closeConfirmTitle": "停止等待上传？",
+    "closeConfirmBody": "已处理完成的文档将添加到此会话。仍在处理的文档会保留在数据中，之后可通过“从数据中添加”加入。",
+    "closeConfirmAction": "仍然关闭",
+    "folderRenamed": "由于名称已被占用，文件夹已保存为“{{name}}”。",
+    "folderNameOverride": "文档将保存到“{{name}}”，而不是根文件夹名称。",
+    "dropzoneLabel": "上传区域",
+    "multipleRootFolders_one": "检测到 {{count}} 个文件夹。所有文件将保存到“{{name}}”，子文件夹会被扁平化。",
+    "multipleRootFolders_other": "检测到 {{count}} 个文件夹。所有文件将保存到“{{name}}”，子文件夹会被扁平化。",
+    "failedDocumentsInData": "失败的文档会保留在数据中，可在“数据”模块中删除。",
+    "renamedSummary_one": "由于名称已被占用，{{count}} 个文档已被重命名。",
+    "renamedSummary_other": "由于名称已被占用，{{count}} 个文档已被重命名。",
+    "parserAriaLabel": "{{extension}} 的解析器",
+    "pipelineTitle": "处理流水线",
+    "pipelineHint": "可选：按顺序对每个上传文件运行文档转换器。选择文件夹前可在此配置 OCR。",
+    "pipelineAdd": "添加转换器",
+    "pipelineEmpty": "尚未添加转换器。文件将在不进行后处理的情况下上传。",
+    "pipelineStep": "第 {{number}} 步",
+    "pipelineMoveUp": "上移步骤",
+    "pipelineMoveDown": "下移步骤",
+    "pipelineRemove": "移除步骤",
+    "pipelineRunsOn": "作用于 {{types}} 类型的内容项",
+    "pipelineRunsOnAll": "作用于所有内容类型",
+    "pipelineSkipHint": "每个转换器只作用于其声明的内容类型；若文档没有匹配的内容项，则跳过该步骤。",
+    "pipelineImageHint": "OCR 等图像转换器需要能提取图像的解析器。如果 PDF 是扫描件，请在 PDF 解析器中启用“提取图像”。",
+    "pipelineImageParserMismatch": "OCR 等图像转换器需要能提取图像的解析器。请为 {{extensions}} 启用“提取图像”，或移除图像转换器。",
+    "pipelineLoadersFailed": "无法加载文档转换器",
+    "pipelineRetry": "重试",
+    "pipelineDownloadHint": "需要下载的转换器必须先完成下载才能上传。",
+    "pipelineNoConverters": "没有可用的文档转换器。"
   },
   "error": {
+    "dismissFailed": "无法移除该回复",
+    "exportSession": "无法导出会话",
     "failedToCreateSession": "创建会话失败",
     "failedToDeleteSession": "删除会话失败",
     "failedToDeleteSessions": "删除所选会话失败",
@@ -39,10 +138,13 @@
     "failedToFetchSessions": "获取会话列表失败",
     "failedToFetchTasks": "获取生成式任务失败",
     "failedToLoadModels": "加载模型失败",
+    "failedToSendMessage": "无法发送消息",
     "failedToUpdateSession": "更新会话失败",
+    "loadExportPreview": "无法加载会话信息",
     "modelSwitchFailed": "更改会话模型失败",
     "nameRequired": "名称为必填项",
-    "processError": "处理失败，正在删除...{{error}}",
+    "replyFailed": "模型无法回答",
+    "retryFailed": "无法重试该回复",
     "sessionNameEmpty": "会话名称不能为空",
     "sessionNameExists": "已存在同名会话"
   },
@@ -60,7 +162,17 @@
     "createNewSessionDescription": "选择模型，配置参数，开始对话。",
     "deleteSessionConfirmation": "确定要删除此会话吗？此操作无法撤销。",
     "downloadRequired": "需下载",
+    "exportIncludes": "文件包含：",
+    "exportItemConfiguration": "配置：任务、模型和参数",
+    "exportItemDocuments_other": "{{count}} 个文档",
     "generativeModule": "生成式模块",
+    "importedDocuments_other": "已向数据模块添加 {{count}} 个文档。",
+    "importedIndexOnOpen": "打开会话时将自动建立索引。",
+    "importedNeedsDownload": "使用此会话前必须下载以下模型：{{names}}",
+    "importedReusedDocuments_other": "{{count}} 个文档已在数据模块中，已直接复用。",
+    "includeConversationHelp": "请确认对话中没有你不想分享的信息。",
+    "includeConversationImages": "聊天中的图片也会一并包含。",
+    "includeConversation_other": "对话（{{count}} 条消息）",
     "modelChangeEvent": "模型已更改：<1></1>",
     "modelHasNoParameters": "此模型没有可配置的参数。",
     "modelNotDownloaded": "该会话的模型尚未下载。请先下载后再继续。",
@@ -68,6 +180,7 @@
     "nameAndDescribeYourSession": "为会话命名。在右侧调整参数，您可以在会话期间随时更改它们。",
     "nameYourSession": "为您的会话命名",
     "newSession": "新建会话",
+    "noConversation": "此会话还没有已完成的消息。",
     "noDescriptionAvailable": "暂无描述",
     "noInputAvailable": "此任务无可用输入",
     "noSessionsFound": "未找到会话",
@@ -84,6 +197,7 @@
     "selectSessionToViewParameters": "选择会话以查看和编辑其参数。",
     "selectSessionsToDelete": "选择要删除的会话",
     "sessionDescription": "会话描述",
+    "sessionImported": "会话已导入为“{{session}}”",
     "sessionInformation": "会话信息",
     "sessionModel": "模型",
     "sessionName": "会话名称",
@@ -92,6 +206,7 @@
     "startBySelectingATask": "从选择生成式任务开始。",
     "tourDisabledMessage": "返回首页以开始引导",
     "typeYourMessage": "输入消息",
+    "unfinishedNotExported_other": "{{count}} 条进行中或出错的消息不会被导出。",
     "untitledSession": "未命名会话"
   },
   "message": {
@@ -108,102 +223,78 @@
       "retrieverTitle": "高级检索配置"
     },
     "breadcrumbs": {
-      "documents": "文档",
       "generative": "生成式",
       "goBack": "返回",
       "prompts": "提示词",
       "rag": "RAG",
       "sessionSuffix": "会话"
     },
+    "chatProgress": {
+      "generatingAnswer": "正在根据来源生成回答",
+      "loadingModel": "正在加载模型...",
+      "searchingSources": "正在使用查询搜索来源：{{queries}}",
+      "transformingQuery": "正在转换查询…"
+    },
     "chunking": {
       "advancedButton": "打开高级配置"
     },
     "chunkingConfig": {
       "configureTitle": "配置分块模型",
-      "modelLabel": "分块模型"
+      "modelLabel": "分块模型",
+      "overlapError": "分块重叠 ({{overlap}}) 必须小于分块大小 ({{size}})。"
     },
     "common": {
       "loading": "加载中..."
     },
     "composite": {
       "addChild": "添加检索节点",
-      "allChunks": "所有块",
       "chunkFusion": "分块融合",
-      "compositeGroup": "组合检索器",
       "compositeInstructions": "点击 + 按钮向此组合添加子检索器。点击检索器卡片以编辑其参数或选择其他模型。",
       "configureNode": "配置节点",
-      "denseGroup": "稠密检索器",
-      "keywordGroup": "关键词检索器",
       "mergeStrategyInterleave": "交错合并",
       "mergeStrategyRoundRobin": "轮询",
-      "nestedCompositeNote": "这是一个组合检索器。其子节点可以在下方的树中配置。",
+      "nestedCompositeNote": "这是一个组合检索器。其子节点在此对话框之外的树中配置。",
       "parameters": "参数",
       "removeNode": "删除节点",
       "reranking": "重新排序",
       "retrieverDescription": "选择一个检索器来配置其参数。关键词检索器（BM25、TF-IDF）通过词频查找文档。嵌入检索器通过稠密向量捕获语义含义。组合检索器按顺序或并行地链接多个检索器。",
-      "selectModel": "选择检索模型",
-      "selectedChunks": "已选块",
-      "simpleGroup": "简单检索器"
+      "selectModel": "选择检索模型"
     },
     "config": {
       "advanced": "高级配置",
       "chunkCount_other": "{{count}} 个块",
-      "contextBudget": "上下文预算"
+      "contextBudget": "上下文预算",
+      "discard": "放弃更改",
+      "queryTransformation": {
+        "advanced": "高级配置",
+        "enable": "启用查询转换",
+        "historyWindow": "历史窗口",
+        "language": "语言",
+        "llm": "语言模型",
+        "maxSubqueries": "最大子查询数",
+        "needsDownloadedModel": "请先下载一个语言模型，然后再启用此阶段。",
+        "nQueries": "查询数量",
+        "noneAvailable": "未注册任何查询转换技术。",
+        "off": "已关闭",
+        "prompt": "提示词",
+        "incomplete": "保存前请选择提示词和语言模型。",
+        "loadFailed": "无法加载查询转换选项：{{reason}}",
+        "promptRequired": "该技术没有默认提示词，无法启用。",
+        "unknownComponent": "{{component}}: 此转换器未注册；请选择提示词和模型以继续。",
+        "compositeIncomplete": "保存前，请为每个复合组件至少添加一个子组件。"
+      },
+      "unsavedIn": "以下部分有未保存的更改：{{sections}}"
     },
     "create": {
-      "defaultsNotice": "以下设置默认应用，可在会话中修改：",
+      "newSession": "新建 RAG 会话",
       "selectModel": "语言模型",
-      "subtitle": "一个名称、你的文档和一个模型。其余设置都有合理的默认值，之后可以修改。",
+      "subtitle": "?????????????????????????????????????????",
       "title": "新建 RAG 会话"
     },
     "documentPreview": {
-      "noPreview": "此文件类型没有可用的预览。",
-      "pdfPreview": "PDF 预览不可用。",
-      "title": "文档预览"
-    },
-    "documents": {
-      "duplicate": {
-        "affectedSessions": "受影响的会话：",
-        "cancel": "取消",
-        "confirm": "更新",
-        "message": "此文件已上传。是否要更新它？",
-        "noAffectedSessions": "当前没有会话使用此文档。",
-        "title": "文件已存在",
-        "warning": "这将删除这些会话的已拟合模型（嵌入、检索器）。"
-      },
-      "emptyUploadText": "上传您的文档",
-      "extractorModal": {
-        "close": "关闭",
-        "explanation": "处理PDF文本有多种方式。每个提取器可能根据文档结构产生不同的结果——尝试不同选项并比较输出结果。重要提示：RAG仅使用文本。如果您的PDF包含带有文字的图像（扫描文档、图表），您必须使用支持OCR的提取器（如EasyOCR）将这些图像转换为RAG可以使用的文本。没有OCR，图像将被忽略。",
-        "extractText": "提取文本",
-        "extractedContentLabel": "提取的文本",
-        "extracting": "正在提取文本...",
-        "extractorLabel": "提取器",
-        "noContent": "选择一个提取器，文本将显示在此处。",
-        "rawContentLabel": "原始文件",
-        "saveExtractor": "保存提取器",
-        "upToDate": "已就绪"
-      },
-      "table": {
-        "actions": "操作",
-        "addDocument": "添加文档",
-        "configureExtractor": "配置提取器",
-        "created": "创建时间",
-        "currentDocuments": "当前文档",
-        "delete": "删除",
-        "emptyUploadText": "上传您的文档",
-        "extractor": "提取器",
-        "id": "ID",
-        "lastModified": "最后修改",
-        "name": "名称",
-        "noDocumentsAvailable": "没有可用的文档。",
-        "preview": "预览",
-        "type": "类型",
-        "unknownType": "未知"
-      },
-      "uploadButton": "上传文档",
-      "uploadFailed": "无法上传该文档。",
-      "uploadFailedReason": "无法上传“{{file}}”：{{reason}}"
+      "openInData": "在数据中打开",
+      "title": "文档预览",
+      "loadFailed": "无法加载此文档。"
     },
     "generator": {
       "advancedButton": "打开高级配置",
@@ -214,38 +305,95 @@
       "configureTitle": "配置生成器模型 (LLM)",
       "modelLabel": "生成器模型"
     },
-    "home": {
-      "documents": "文档",
-      "documentsDescription": "上传文档并选择文本提取方式。",
-      "newSession": "新建 RAG 会话",
-      "newSessionDescription": "选择文档和模型，即可开始对话。",
-      "prompts": "提示词",
-      "promptsDescription": "管理会话可用的提示词模板。",
-      "subtitle": "与你自己的文档对话。",
-      "title": "检索增强生成"
+    "help": {
+      "button": "关于此部分",
+      "title": "关于{{section}}",
+      "component": "组件",
+      "howItWorks": "工作原理",
+      "recommendations": "建议",
+      "dismiss": "明白了",
+      "unsaved": "此部分有未保存的更改。此说明描述的是已保存的配置；请保存更改以更新说明。",
+      "parameters": "主要参数",
+      "noParameters": "此阶段在配置前没有参数。",
+      "noDescription": "组件架构中未提供此参数的说明。",
+      "parameterHelp": {
+        "chunk_size": "每个片段的长度。较小的值提高精确度；较大的值保留更多上下文。",
+        "chunk_overlap": "相邻片段之间重复的文本。请保持小于片段大小，以免漏掉句子。",
+        "top_k": "检索并发送给模型的片段数量。较高的值提供更多证据，但会消耗上下文并可能引入噪声。",
+        "temperature": "生成文本的随机性。较低的值使回答更忠实于来源；较高的值使回答更多样。",
+        "max_tokens": "生成回答的最大长度。这只是回答的预算：提示词和检索到的片段也会占用上下文窗口，因此三者之和必须能容纳在其中。",
+        "context_window": "模型一次可处理的 token 总数，包括提示词、检索到的片段和回答。",
+        "template": "告诉模型如何使用问题和检索到的片段的指令与占位符。",
+        "language": "回答和提示词措辞所使用的语言。",
+        "history_window": "转换阶段可用于解释当前问题的先前对话消息数量。较大的窗口有助于澄清追问，但会消耗 token，并可能带入过时上下文。",
+        "n_queries": "扩展器为每个问题生成的替代搜索查询数量。更多变体可提高召回率，但会增加检索成本和噪声。",
+        "max_subqueries": "分解器最多可生成的子问题数量。留空表示不限制；较高的值可覆盖复杂问题，但会成倍增加检索调用。",
+        "enable_retrieve_then_expand": "检索到最佳片段后，同时包含其相邻片段，使模型看到完整段落。",
+        "expand_window": "扩展窗口中的片段总数（包含已检索片段）。奇数值以已检索片段为中心；偶数值将额外的片段放在其之后。",
+        "prompt": "指导控制此阶段的模型的提示词模板。",
+        "llm_model": "此阶段用于内部推理或重写的语言模型。",
+        "device": "运行模型的设备。没有 GPU 或模型较小时使用 CPU；有可用 GPU 时使用 GPU 可加快推理，前提是模型和驱动兼容。"
+      },
+      "sections": {
+        "chunking_model": {
+          "what": "切分会在索引前将每个文档拆分为较小的片段。检索器会在这些片段中搜索，模型根据收到的片段作答，因此片段大小决定了每个来源携带多少文本。",
+          "recommendations": [
+            "根据内容选择片段大小：小片段（约 250 个字符）适合常见问答和精确查找；段落长度的片段（约 500）适合一般散文；页面或章节片段（2000-4000）适合需要宽上下文的长篇报告。",
+            "权衡：较小的片段提高检索精确度并减少上下文消耗，但可能割裂思路；较大的片段保留上下文，但占用更多模型窗口，并可能淹没相关句子。",
+            "将重叠保持在片段大小的 10-20%：它能保护跨越边界的句子，但过度重叠会重复文本、膨胀索引并消耗上下文。",
+            "根据内容和预算选择单位：字符在不同语言中表现可预测；token 与模型的真实预算一致，因此上下文窗口紧张时优先使用 token。任何更改后请重新索引。"
+          ]
+        },
+        "query_transformation": {
+          "what": "可选阶段，在检索前重写用户的问题。它可以澄清模糊问题、生成多个搜索变体，或将复杂问题拆分为更简单的部分。",
+          "disabled": "此阶段当前已关闭。在对应部分启用它，以选择技术并配置其提示词和模型。",
+          "recommendations": [
+            "当问题依赖对话或不完整时使用重写：例如“它有多少层？”会变成独立的问题。这会增加一次模型调用，因此对于自足的问题请保持关闭。",
+            "当措辞可能与文档不匹配（同义词、术语、非常短的查询）时使用扩展：它会生成多个搜索变体并提高召回率，代价是更多检索调用和可能的噪声。",
+            "当问题包含多个部分且需要来自不同片段的证据时使用分解：它会把问题拆分为子查询，但会成倍增加检索调用，并可能丢失各部分之间的关系。",
+            "重写最能保留意图，扩展提高覆盖率，分解处理复杂性。请检查转换的提示词和语言：改变意图的重写会检索到错误的片段。"
+          ]
+        },
+        "retriever_model": {
+          "what": "检索会根据问题对已索引的片段排序并返回最佳的片段。这些片段是生成器唯一可用的证据，因此此阶段决定回答可以依据什么。",
+          "recommendations": [
+            "关键词检索器（BM25、TF-IDF）更适合精确名称、代码和罕见术语；稠密检索器更适合改写和同义词。稀疏方法更快、更便宜，而稠密方法需要嵌入模型和更多内存。",
+            "Top-k 在覆盖率和精确度之间取舍：5-10 是聚焦回答的良好起始范围；对于广泛或比较类问题可提高，但会接受更多噪声和上下文消耗。",
+            "组合检索器（并行、顺序、重排序）能结合优势，但会成倍增加成本和延迟。当一个检索器明显漏掉证据时使用，不要作为默认。",
+            "检索后扩展可恢复周围上下文并减少碎片化回答，但会消耗更多上下文预算。片段较小时使用；当片段已包含完整章节时可跳过。"
+          ]
+        },
+        "generation_model": {
+          "what": "生成模型根据检索到的片段和提示词模板撰写最终回答。其上下文窗口和输出限制决定了能容纳多少证据以及回答可以有多长。",
+          "recommendations": [
+            "根据部署方式选择：小型本地模型（约 1-3B 参数）速度快且私密，但复杂推理能力较弱；更大的本地或外部模型质量更好，但需要更多内存、时间或 API 成本。",
+            "温度以多样性换取忠实度：0-0.3 用于基于文档的事实性回答；0.7-1.0 仅用于头脑风暴或创意措辞。",
+            "最大 token 数和上下文窗口以内存换取回答长度和证据：更大的窗口容纳更多片段，但会降低生成速度，并可能超出 RAM 或 VRAM。",
+            "本地模型需要下载和合适的硬件；外部提供商需要凭据，并可能接收你的文档。请选择符合你的隐私和延迟约束的选项。"
+          ]
+        },
+        "prompt": {
+          "what": "提示词模板告诉模型如何使用检索到的段落。诸如 {input} 和 {chunks} 的占位符会在运行时替换，指令的措辞和顺序会显著影响回答。",
+          "recommendations": [
+            "保留必需占位符：{input} 和 {chunks} 分别代表问题和证据。移除它们会使模型盲目作答。",
+            "根据任务选择提示词风格：简洁的“仅根据片段回答”提示词可提高忠实度；更口语化的提示词可提高可读性，但可能添加无依据的细节。",
+            "说明缺少答案时应如何处理：明确拒绝可减少编造的回答，而猜测会增加覆盖率，但有产生幻觉的风险。",
+            "简短、具体的指令更容易遵循且消耗更少 token；长列表可以编码更多规则，但会稀释重要规则并消耗上下文。"
+          ]
+        }
+      }
     },
     "index": {
       "chunkCount_other": "{{count}} 个块",
+      "indexCancelled": "索引在完成前已停止",
+      "indexFailed": "索引失败",
+      "indexing": "正在建立索引…",
       "indexingInProgress": "正在为文档建立索引…",
-      "notIndexed": "未建立索引"
+      "notIndexed": "未建立索引",
+      "retryIndexing": "重试"
     },
     "messages": {
       "success": "RAG 会话创建成功"
-    },
-    "newPrompt": {
-      "cancel": "取消",
-      "description": "提示词模板定义了如何集成文档块和聊天消息以生成回复。自定义提示词以调整您的 RAG 会话行为。",
-      "error": "创建提示词失败",
-      "languageLabel": "语言（可选）",
-      "nameLabel": "提示词名称",
-      "nameRequired": "提示词名称为必填项",
-      "placeholdersInfo": "使用 {chunks} 表示检索到的文档块将被插入的位置，使用 {input} 表示用户消息。",
-      "promptLabel": "提示词",
-      "promptPlaceholder": "您可以在此修改提示词，例如：\n每条用户消息添加为 {input}\n来源添加为 {chunks}",
-      "save": "保存",
-      "success": "提示词创建成功！",
-      "title": "创建新提示词",
-      "unsavedChanges": "您有未保存的更改。确定要取消吗？"
     },
     "paramsPanel": {
       "failedToLoad": "加载 RAG 会话失败",
@@ -255,61 +403,138 @@
     },
     "placeholders": {
       "insert": "插入 {{placeholder}}",
+      "optionalTitle": "可选占位符",
       "title": "必填占位符"
     },
     "prompt": {
-      "collapse": "收起",
-      "createNewPrompt": "创建新提示词",
-      "defaultGenerationPrompt": "默认生成提示词",
-      "defaultQAGenerationPrompt": "默认问答生成提示词",
-      "description": "选择一种提示词模板，定义如何组合检索到的上下文和聊天消息以生成回复。",
-      "descriptionToggle": "描述",
-      "expand": "展开",
-      "language": "语言",
+      "editor": {
+        "expand": "在更大的编辑器中打开",
+        "missingPlaceholder": "模板还缺少：{{placeholders}}",
+        "savedPrompt": "已保存的提示词",
+        "savedPromptHelp": "加载你在提示词库中保存的模板。",
+        "saveToLibrary": "保存到提示词库",
+        "saveToLibraryName": "提示词名称",
+        "seedLanguage": "模板语言",
+        "sessionOnlyHelp": "此处的更改仅应用于当前会话。共享提示词请在提示词库中编辑。",
+        "startFrom": "以此为起点",
+        "selectPrompt": "提示词",
+        "defaultPrompts": "默认提示词",
+        "startFromHelp": "会替换下方的模板。在你选择之前，你的内容会保留。",
+        "template": "模板",
+        "templatePlaceholder": "每条用户消息以 {input} 传入\n检索到的片段以 {chunks} 传入",
+        "unnamedPrompt": "提示词 {{id}}",
+        "malformedData": "服务器返回的部分提示词不完整，已被省略：{{names}}"
+      },
+      "field": {
+        "edit": "编辑模板",
+        "editTitle": "编辑提示词模板",
+        "empty": "此提示词还没有模板。",
+        "languageHelp": "切换语言只会更改标签；使用“加载内置模板”替换模板。",
+        "loadBuiltin": "加载内置模板",
+        "loadError": "无法加载提示词模板。",
+        "new": "新建提示词",
+        "newTitle": "新建提示词模板",
+        "saved": "已保存的提示词",
+        "savedHelp": "你可以在这里选择提示词库中的共享提示词。",
+        "select": "选择提示词",
+        "sessionOnlyHelp": "在此编辑仅更改当前会话。共享提示词请在提示词库中编辑。"
+      },
       "languages": {
         "en": "English",
         "es": "Español",
         "pt": "Português"
       },
-      "newPromptButton": "新建提示词",
-      "openPrompts": "打开提示词库",
-      "promptLabel": "提示词",
-      "selectTemplate": "选择提示词模板",
-      "selectTemplatePlaceholder": "例如：默认提示词、自定义指令",
-      "selectedTemplate": "已选择的提示词模板："
-    },
-    "promptView": {
-      "close": "关闭",
-      "language": "语言",
-      "languageNone": "无语言",
-      "languageNotAvailable": "语言不可用",
-      "noContent": "无模板内容",
-      "table": {
-        "actions": "操作",
-        "choosePrompt": "选择或自定义您的提示词以定义模型的行为。",
-        "created": "创建时间",
-        "currentPrompts": "当前提示词",
-        "edited": "编辑时间",
-        "id": "ID",
+      "library": {
+        "title": "提示词库",
+        "subtitle": "供 RAG 会话复用的模板。删除共享提示词时，可选择保留或删除正在使用它的会话。",
+        "new": "新建提示词",
+        "createTitle": "新建提示词",
+        "createSubtitle": "编写或粘贴模板。若想从已有模板开始，可在详情面板中复制或以此为基准。",
+        "name": "提示词名称",
         "language": "语言",
-        "name": "名称",
-        "newPrompt": "新建提示词",
-        "type": "类型",
-        "viewPrompt": "查看提示词"
-      },
-      "templateContent": "模板内容",
-      "type": "类型",
-      "untitledPrompt": "提示词"
+        "save": "保存提示词",
+        "created": "提示词已保存",
+        "createError": "无法保存提示词",
+        "empty": "还没有已保存的提示词。",
+        "loadError": "无法加载提示词库",
+        "retry": "重试",
+        "builtin": "内置",
+        "library": "库",
+        "origin": "来源",
+        "sessions": "会话",
+        "copyTemplate": "复制模板",
+        "copied": "模板已复制",
+        "copyError": "无法复制模板",
+        "copySuffix": "（副本）",
+        "useAsBase": "以此为基准",
+        "edit": "编辑提示词",
+        "editTitle": "编辑提示词",
+        "editSubtitle": "更新此共享提示词的名称或模板。使用它的会话会看到更改。",
+        "editLanguage": "此提示词为每种语言各存一份模板。你正在编辑 {{language}} 模板，其他语言保持不变。",
+        "saved": "提示词已更新",
+        "duplicate": "复制提示词",
+        "duplicated": "提示词已复制",
+        "duplicateExisting": "已存在名为“{{name}}”且内容相同的提示词，因此直接打开它，而不是新建副本。",
+        "types": {
+          "generation": "生成",
+          "transformation": "查询改写",
+          "evaluation": "检索器"
+        },
+        "subtypes": {
+          "rewriting": "重写",
+          "expansion": "扩展",
+          "decomposition": "分解",
+          "retriever": "智能体检索器",
+          "reranker": "智能体重排器"
+        },
+        "filterType": "提示词类型",
+        "filterSubtype": "子类型",
+        "allTypes": "全部类型",
+        "allSubtypes": "全部子类型",
+        "noMatches": "没有符合这些筛选条件的提示词。",
+        "view": "查看提示词",
+        "delete": "删除提示词",
+        "sessionCount_one": "{{count}} 个会话",
+        "sessionCount_other": "{{count}} 个会话",
+        "deleteConfirm": "确定要删除提示词“{{name}}”吗？此操作无法撤销。",
+        "deleteWarning": "此提示词将从提示词库中移除。",
+        "deleteCascadeWarning": "以下 RAG 会话正在使用此提示词，将被一并删除：{{sessions}}。",
+        "deleteKeepSessions": "保留会话",
+        "deleteCascadeSessions": "删除会话",
+        "deleteOptionsHelp": "以下 RAG 会话正在使用此提示词：{{sessions}}。请选择是保留它们并解除提示词绑定，还是将它们一并删除。",
+        "deleted": "提示词已删除",
+        "deleteError": "无法删除提示词",
+        "template": "模板",
+        "templateLanguage": "模板语言",
+        "templatePreviewHelp": "仅供预览：切换语言不会更改已保存的提示词。",
+        "noTemplate": "此提示词没有模板。",
+        "usedBy": "使用者",
+        "notUsed": "没有 RAG 会话使用此提示词。",
+        "selectPrompt": "选择一个提示词以查看其模板和会话。"
+      }
     },
     "retrieverConfig": {
       "modelLabel": "检索模型"
+    },
+    "schemaSummary": {
+      "labels": {
+        "b": "b",
+        "embedding_model": "嵌入模型",
+        "k1": "k1",
+        "max_chunks": "最大片段",
+        "max_iters": "最大迭代",
+        "merge_strategy": "合并",
+        "mmr_lambda": "MMR λ",
+        "model_name": "模型",
+        "similarity_function": "相似度",
+        "similarity_metric": "相似度",
+        "top_k": "top-k"
+      }
     },
     "session": {
       "notFound": "未找到会话"
     },
     "setup": {
-      "selectDocuments": "选择文档",
-      "selectDocumentsDescription": "上传新文档或从现有文档中选择以用于 RAG。",
       "sessionName": "会话名称 *"
     },
     "summary": {
@@ -322,49 +547,83 @@
       "sessionUpdated": "会话更新成功"
     },
     "validation": {
-      "modelComponentMissing": "模型组件没有选择名称。",
-      "modelParamsIncomplete": "\"{{model}}\" 的参数不完整。请在高级设置中重新配置。",
       "nameRequired": "会话名称为必填项"
     }
   },
-  "ragDocumentsPage": {
-    "contentPanel": {
-      "loadingContent": "正在加载内容...",
-      "noContent": "未提取到内容",
-      "noDocumentSelected": "选择一个文档以查看其处理后的内容"
-    },
-    "description": "管理 RAG 会话的文档。请注意，RAG 仅使用文本：评估可用的提取器并为每种文档类型选择最合适的提取器（例如，对扫描文档使用支持 OCR 的提取器）。",
-    "detailPanel": {
-      "changeExtractorConfirmBody_other": "此文档已配置提取器。是否要更改它？",
-      "changeExtractorConfirmTitle": "更改提取器",
-      "contentPreview": "内容预览",
-      "documentInfo": "文档信息",
-      "extracting": "正在提取文本...",
-      "extractor": "提取器",
-      "name": "名称",
-      "noContent": "尚未提取内容。请点击\"处理文档\"以提取文本。",
-      "noDocumentSelected": "选择一个文档以查看详情",
-      "processAndShowContent": "处理文档并显示内容",
-      "saveExtractor": "保存提取器",
-      "type": "类型"
-    },
-    "title": "RAG 文档"
-  },
-  "ragPromptsPage": {
-    "description": "管理 RAG 会话的提示词：查看所有可用的提示词并创建新的，以提升您的 AI 交互体验。",
-    "title": "RAG 提示词"
-  },
   "sourcesDisplay": {
-    "chunk_one": "个块",
-    "chunk_other": "个块",
-    "fallbackTitle": "来源 {{id}}",
-    "provided": "提供了",
-    "viewChunks": "查看块",
+    "chunks": "内容块",
+    "noPipelineTrace": "此回答没有可用的流水线追踪。",
+    "pipeline": "流水线",
     "viewSources": "查看消息来源"
+  },
+  "traceChunks": {
+    "allQueriesChip": "全部",
+    "chunkLabel": "内容块 {{position}}",
+    "chunkLabelWithPage": "内容块 {{position}}，第 {{page}} 页",
+    "chunkRangeLabel": "内容块 {{first}}–{{last}}",
+    "chunkRangeLabelWithPage": "内容块 {{first}}–{{last}}，第 {{page}} 页",
+    "chunkListLabel": "内容块 {{positions}}",
+    "chunkListLabelWithPage": "内容块 {{positions}}，第 {{page}} 页",
+    "unitsAndChunksLabel": "{{units}} 个单元 · {{chunks}} 个内容块",
+    "chunksLabel_one": "{{count}} 个内容块",
+    "chunksLabel_other": "{{count}} 个内容块",
+    "chunksTab": "内容块",
+    "discarded": "该内容块已被丢弃：没有到达流程末端。",
+    "discardedCaption": "这些候选已被检索，但没有进入最终集合。",
+    "discardedTitle": "在选择过程中被丢弃",
+    "emptyState": "本次回答未检索到任何内容块。",
+    "fallbackTitle": "文档 {{id}}",
+    "foundBy": "由 {{retrievers}} 检索到",
+    "foundByQuery": "查询 {{index}}",
+    "openDocument": "打开文档",
+    "queryCandidates_one": "{{count}} 个候选",
+    "queryCandidates_other": "{{count}} 个候选",
+    "queryTooltip": "查询 {{index}}",
+    "rerankTitle": "候选池重排序（{{pool}} 个候选 → 保留 {{kept}} 个）",
+    "receivedCount_one": "来自 {{documents}} 个文档的 {{chunks}} 个内容块",
+    "receivedCount_other": "来自 {{documents}} 个文档的 {{chunks}} 个内容块",
+    "receivedTitle": "用于此回答的内容块",
+    "pipelineTab": "流水线",
+    "sectionsLabel": "消息来源分区",
+    "selectedChunkHint": "从树中选择一个内容块以在此处查看其内容。",
+    "showLess": "收起",
+    "showMore": "展开",
+    "storyDirect": "检索器直接使用你的消息进行搜索。",
+    "storyKept": "{{total}} 个检索到的内容块中有 {{kept}} 个进入了回答。",
+    "storyKeptAll_one": "{{count}} 个检索到的内容块进入了回答。",
+    "storyKeptAll_other": "全部 {{count}} 个检索到的内容块进入了回答。",
+    "storyRewritten_one": "你的消息被改写为 {{count}} 个搜索查询。",
+    "storyRewritten_other": "你的消息被改写为 {{count}} 个搜索查询。",
+    "title": "消息来源",
+    "yourMessage": "你的消息是",
+    "rerankMalformed": "此追踪的重排序条目不完整：缺少候选或保留的片段。"
   },
   "validation": {
     "apiKeyMissingDescription": "此模型需要 API 密钥才能运行。打开高级配置以添加您的 API 密钥。",
     "contextSpace": "使用当前配置，您有空间容纳源（块）和 {{availableChars}} 个字符用于您的消息。",
     "insufficientContextDescription": "所选模型没有足够的上下文来处理当前的块大小和 Top K 设置。请减小块大小、减少结果数量 (Top K)，或选择具有更大上下文窗口的模型。"
+  },
+  "documentPicker": {
+    "search": "搜索文件夹和文档",
+    "noFolder": "未分类",
+    "noDocuments": "数据中还没有文档。",
+    "noResults": "未找到文档",
+    "folderCount_one": "{{count}} 个文档",
+    "folderCount_other": "{{count}} 个文档",
+    "selectedSummary_one": "已选择 {{count}} 个文档",
+    "selectedSummary_other": "已选择 {{count}} 个文档",
+    "selectFolder": "选择 {{name}}",
+    "collapseFolder": "隐藏 {{name}} 中的文档",
+    "expandFolder": "显示 {{name}} 中的文档",
+    "alreadyAttached": "已在此会话中",
+    "processing": "仍在处理中",
+    "error": "错误",
+    "addSelected_one": "添加 {{count}} 个文档",
+    "addSelected_other": "添加 {{count}} 个文档",
+    "selectDocuments": "选择文档",
+    "clearSearchToSelectFolder": "清除搜索以选择整个文件夹"
+  },
+  "importError": {
+    "wrongKind": "此文件不是生成式会话。模型会话请在“模型”模块中导入。"
   }
 }

@@ -1,15 +1,15 @@
 from abc import ABC
-from typing import Any, Dict, Final, List
+from typing import Any, Dict, List
 
-from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.documents import Chunk, SourceDocument
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.persistence import (
     DensePersistence,
     SparsePersistence,
 )
-from DashAI.back.models.RAG.retrievers.retriever_model import RetrieverModel
 
 
-class UnitRetriever(RetrieverModel, ABC):
+class UnitRetriever(BaseRetriever, ABC):
     """Leaf: abstract base for unit retrievers.
 
     A unit retriever cannot contain children — it is the leaf node in the
@@ -17,14 +17,12 @@ class UnitRetriever(RetrieverModel, ABC):
     or dense retrievers.
     """
 
-    TYPE: Final[str] = "RetrieverModel"
-
     def __init__(self, **kwargs):
         """Initialize the unit retriever.
 
         Args:
             **kwargs: Keyword arguments forwarded to the parent
-                :class:`RetrieverModel`.
+                :class:`BaseRetriever`.
         """
         super().__init__(**kwargs)
 
@@ -33,6 +31,7 @@ class UnitRetriever(RetrieverModel, ABC):
         env_RAG_path: str,  # noqa: N803
         chunks: Dict[int, Dict[int, Chunk]],
         persistence: Any,
+        documents: Dict[int, SourceDocument] | None = None,
     ) -> None:
         """Inject runtime infrastructure with type-checked persistence.
 
@@ -42,6 +41,7 @@ class UnitRetriever(RetrieverModel, ABC):
                 to :class:`Chunk` instances.
             persistence: A :class:`SparsePersistence` or
                 :class:`DensePersistence` instance.
+            documents: Optional document mapping forwarded to the base.
 
         Raises:
             TypeError: If *persistence* is not a supported persistence type.
@@ -51,7 +51,7 @@ class UnitRetriever(RetrieverModel, ABC):
                 f"Expected SparsePersistence or DensePersistence, "
                 f"got {type(persistence).__name__}"
             )
-        super().inject_infra(env_RAG_path, chunks, persistence)
+        super().inject_infra(env_RAG_path, chunks, persistence, documents)
 
     def _check_infra(self) -> None:
         """Raise if infrastructure has not been injected.
@@ -65,7 +65,7 @@ class UnitRetriever(RetrieverModel, ABC):
                 "Call inject_infra() before retrieve()."
             )
 
-    def add(self, child: RetrieverModel) -> None:
+    def add(self, child: BaseRetriever) -> None:
         """Add a child retriever (not supported for unit retrievers).
 
         Args:
@@ -79,7 +79,7 @@ class UnitRetriever(RetrieverModel, ABC):
             " cannot contain children."
         )
 
-    def remove(self, child: RetrieverModel) -> None:
+    def remove(self, child: BaseRetriever) -> None:
         """Remove a child retriever (not supported for unit retrievers).
 
         Args:
@@ -93,7 +93,7 @@ class UnitRetriever(RetrieverModel, ABC):
             " cannot contain children."
         )
 
-    def get_children(self) -> List[RetrieverModel]:
+    def get_children(self) -> List[BaseRetriever]:
         """Return the (empty) list of child retrievers.
 
         Returns:

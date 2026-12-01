@@ -1,235 +1,170 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import {
+  Alert,
   Box,
-  Typography,
   Button,
-  Dialog,
+  CircularProgress,
   IconButton,
+  Stack,
   Tooltip,
+  Typography,
+  useMediaQuery,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/AddCircleOutline";
-import ViewListIcon from "@mui/icons-material/ViewList";
-import { useNavigate } from "react-router-dom";
-import SearchBar from "../../threeSectionLayout/SearchBar";
-import DocumentList from "./DocumentList";
-import Upload from "../../shared/Upload";
-import DuplicateDocumentDialog from "./DuplicateDocumentDialog";
+import LibraryAddIcon from "@mui/icons-material/LibraryAdd";
+import UploadFileIcon from "@mui/icons-material/UploadFile";
+import DeleteIcon from "@mui/icons-material/Delete";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import DescriptionIcon from "@mui/icons-material/Description";
+import { useTheme } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
+import SearchBar from "../../threeSectionLayout/SearchBar";
+import DeleteConfirmationModal from "../../threeSectionLayout/DeleteConfirmationModal";
+import DocumentGroupList from "./DocumentGroupList";
+import DocumentPreviewModal from "./DocumentPreviewModal";
+import AddFromDataDialog from "./AddFromDataDialog";
+import RAGDocumentUpload from "./RAGDocumentUpload";
 import { getApiErrorMessage } from "../../../utils/apiError";
+import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
 import {
-  getSessionDocuments,
-  addDocument,
-  loadDocuments,
+  attachSessionDocuments,
+  detachSessionDocument,
+  listSessionDocuments,
 } from "../../../api/rag";
 
-/**
- * Documents sidebar showing a searchable list of documents for the current RAG session.
- * Supports upload and navigation to the full document table view.
- *
- * @param {object}   props
- * @param {number|string} [props.selectedSessionId] - Session ID to scope documents to.
- * @param {string}   props.taskName - Task name for context (e.g. "RAGTask").
- * @param {function} [props.onDocumentChange] - Callback fired after document upload.
- * @param {boolean}  [props.showSearch=true] - Whether to show the search bar.
- * @returns {JSX.Element}
- */
+function toRow(doc) {
+  return {
+    id: doc.id,
+    name: doc.name,
+    status: doc.status,
+    totalPages: doc.total_pages,
+    created: doc.created,
+    folderId: doc.folder_id ?? null,
+    folderName: doc.folder_name ?? null,
+  };
+}
+
+const LOAD_STATUS = Object.freeze({
+  LOADING: "loading",
+  READY: "ready",
+  ERROR: "error",
+});
+
 export default function DocumentsBar({
-  selectedSessionId,
-  taskName,
+  sessionId,
+  indexStatus,
   onDocumentChange,
   showSearch = true,
-  indexStatus,
 }) {
   const { t } = useTranslation("generative");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [documents, setDocuments] = useState([]);
-  const [filteredDocuments, setFilteredDocuments] = useState([]);
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const [duplicatePending, setDuplicatePending] = useState(null);
   const { enqueueSnackbar } = useSnackbar();
-  const navigate = useNavigate();
+  const theme = useTheme();
+  const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const { fetchFolders } = useDatasetsAndNotebooks() ?? {};
 
-  const goToDocumentsDetail = () => {
-    navigate("/app/generative/rag/documents");
-  };
+  const [documents, setDocuments] = useState([]);
+  const [status, setStatus] = useState(LOAD_STATUS.LOADING);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState(null);
+  const [pendingDetach, setPendingDetach] = useState(null);
+  const requestIdRef = useRef(0);
 
-  // Per-document chunk counts, so each row can say whether it is indexed.
   const indexStateByDocument = useMemo(() => {
+    const indexing = indexStatus?.status === "indexing";
     const map = {};
     (indexStatus?.documents ?? []).forEach((entry) => {
-      map[entry.document_id] = entry;
+      map[entry.document_id] = { ...entry, indexing };
     });
     return map;
   }, [indexStatus]);
 
-  useEffect(() => {
-    const fetchDocuments = async () => {
-      try {
-        let data;
-        if (selectedSessionId) {
-          data = await getSessionDocuments(selectedSessionId);
-        } else {
-          data = await loadDocuments();
-        }
-
-        const transformedDocuments = data.map((doc) => ({
-          id: doc.id,
-          name: doc.file_name,
-          type: doc.file_type,
-          uploadedAt: doc.created,
-          file_name: doc.file_name,
-          file_type: doc.file_type,
-          preview: doc.preview_url,
-          created: doc.created,
-          optional_metadata: doc.optional_metadata,
-        }));
-
-        setDocuments(transformedDocuments);
-        setFilteredDocuments(transformedDocuments);
-      } catch (error) {
-        enqueueSnackbar(t("documentsBar.failedFetch"), {
-          variant: "error",
-        });
-        console.error("Failed to fetch documents:", error);
-      }
-    };
-
-    fetchDocuments();
-  }, [selectedSessionId, enqueueSnackbar, t]);
-
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setFilteredDocuments(documents);
-      return;
+  const fetchDocuments = useCallback(async () => {
+    if (!sessionId) return;
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
+    setStatus(LOAD_STATUS.LOADING);
+    try {
+      const data = await listSessionDocuments(sessionId);
+      if (requestId !== requestIdRef.current) return;
+      setDocuments(data.map(toRow));
+      setStatus(LOAD_STATUS.READY);
+    } catch (error) {
+      if (requestId !== requestIdRef.current) return;
+      console.error("Failed to fetch documents:", error);
+      setStatus(LOAD_STATUS.ERROR);
     }
+  }, [sessionId]);
 
-    const filtered = documents.filter((doc) =>
-      doc.name.toLowerCase().includes(searchQuery.toLowerCase()),
-    );
-    setFilteredDocuments(filtered);
-  }, [searchQuery, documents]);
+  useEffect(() => {
+    setDocuments([]);
+    fetchDocuments();
+  }, [fetchDocuments]);
 
-  /**
-   * Handles file upload, saving each file and updating local document state immediately.
-   * If a file already exists (409), pauses and asks the user for confirmation.
-   * @param {File|File[]} files - File(s) to upload.
-   * @param {string} [url] - Optional source URL.
-   */
-  const handleFileUpload = async (files, url) => {
-    if (!files) return;
+  const attachedIds = useMemo(
+    () => new Set(documents.map((doc) => doc.id)),
+    [documents],
+  );
 
-    const fileList = Array.isArray(files) ? files : [files];
-    let uploadedCount = 0;
+  const filteredDocuments = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return documents;
+    return documents.filter((doc) => doc.name.toLowerCase().includes(query));
+  }, [documents, searchQuery]);
 
-    for (const file of fileList) {
+  const handleAttach = useCallback(
+    async (documentIds) => {
+      if (documentIds.length === 0) return true;
       try {
-        const result = await addDocument({
-          file,
-          optional_metadata: {
-            name: file.name,
-            source: url || "local_upload",
-          },
-        });
-
-        if (result.duplicate) {
-          setDuplicatePending({
-            file,
-            url: url || "local_upload",
-            affectedSessions: result.affectedSessions || [],
-          });
-          return;
-        }
-
-        const savedDoc = result.document;
-
-        // Add to local state immediately for UI feedback
-        const transformedDoc = {
-          id: savedDoc.id,
-          name: savedDoc.file_name,
-          type: savedDoc.file_type,
-          uploadedAt: savedDoc.created,
-          file_name: savedDoc.file_name,
-          file_type: savedDoc.file_type,
-          preview: savedDoc.preview_url,
-          created: savedDoc.created,
-          optional_metadata: savedDoc.optional_metadata,
-        };
-
-        setDocuments((prevDocs) => [transformedDoc, ...prevDocs]);
-        uploadedCount += 1;
-      } catch (error) {
-        // Anything other than a duplicate: tell the user which file failed and
-        // why, then keep going with the rest of the selection.
-        console.error("Upload failed:", error);
+        const data = await attachSessionDocuments(sessionId, documentIds);
+        setDocuments(data.map(toRow));
+        setStatus(LOAD_STATUS.READY);
         enqueueSnackbar(
-          t("documentsBar.uploadFailedReason", {
-            file: file.name,
-            reason: getApiErrorMessage(error, t("documentsBar.failedUpload")),
-          }),
+          t("documentsBar.attached", { count: documentIds.length }),
+          { variant: "success" },
+        );
+        onDocumentChange?.();
+        return true;
+      } catch (error) {
+        console.error("Failed to attach documents:", error);
+        enqueueSnackbar(
+          getApiErrorMessage(error, t("documentsBar.failedAttach")),
           { variant: "error" },
         );
-      }
-    }
-
-    if (uploadedCount > 0) {
-      enqueueSnackbar(
-        t("documentsBar.successUpload", { count: uploadedCount }),
-        { variant: "success" },
-      );
-      if (onDocumentChange) {
-        onDocumentChange();
-      }
-    }
-    setUploadOpen(false);
-  };
-
-  /**
-   * Re-uploads the pending duplicate file with force=true after user confirmation.
-   */
-  const handleConfirmDuplicate = async () => {
-    if (!duplicatePending) return;
-    const { file, url } = duplicatePending;
-    setDuplicatePending(null);
-    try {
-      const result = await addDocument({
-        file,
-        optional_metadata: { name: file.name, source: url },
-        force: true,
-      });
-      if (!result.duplicate) {
-        const savedDoc = result.document;
-        const transformedDoc = {
-          id: savedDoc.id,
-          name: savedDoc.file_name,
-          type: savedDoc.file_type,
-          uploadedAt: savedDoc.created,
-          file_name: savedDoc.file_name,
-          file_type: savedDoc.file_type,
-          preview: savedDoc.preview_url,
-          created: savedDoc.created,
-          optional_metadata: savedDoc.optional_metadata,
-        };
-        setDocuments((prevDocs) => [transformedDoc, ...prevDocs]);
-        enqueueSnackbar(t("documentsBar.successUpload", { count: 1 }), {
-          variant: "success",
-        });
-        if (onDocumentChange) {
-          onDocumentChange();
+        return false;
+      } finally {
+        // A batch upload creates its Data folder before the jobs finish; the
+        // app-level folder list has to learn about it for "Add from Data".
+        try {
+          await fetchFolders?.();
+        } catch {
+          // Best effort: the Data module refreshes folders when it mounts.
         }
       }
-    } catch (error) {
-      enqueueSnackbar(t("documentsBar.failedUpload"), {
-        variant: "error",
-      });
-      console.error("Failed to upload document:", error);
-    } finally {
-      setUploadOpen(false);
-    }
-  };
+    },
+    [sessionId, enqueueSnackbar, t, onDocumentChange, fetchFolders],
+  );
 
-  const handleDetailedView = () => {
-    navigate("/app/generative/rag/documents");
+  const handleConfirmDetach = async () => {
+    const doc = pendingDetach;
+    setPendingDetach(null);
+    if (!doc) return;
+    try {
+      await detachSessionDocument(sessionId, doc.id);
+      setDocuments((previous) => previous.filter((row) => row.id !== doc.id));
+      enqueueSnackbar(t("documentsBar.detached", { file: doc.name }), {
+        variant: "success",
+      });
+      onDocumentChange?.();
+    } catch (error) {
+      console.error("Failed to detach document:", error);
+      enqueueSnackbar(
+        getApiErrorMessage(error, t("documentsBar.failedDetach")),
+        { variant: "error" },
+      );
+    }
   };
 
   return (
@@ -240,100 +175,151 @@ export default function DocumentsBar({
         overflow: "hidden",
         height: "100%",
         width: "100%",
-        minWidth: 0, // Prevent flex shrinking issues
-        maxWidth: "100%", // Ensure consistent width
+        minWidth: 0,
+        maxWidth: "100%",
       }}
     >
-      <Box sx={{ p: 2, flexShrink: 0 }}>
-        <Box
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          flexShrink: 0,
+          py: 2,
+          px: 4,
+          mx: 4,
+          mt: 4,
+          mb: 2,
+        }}
+      >
+        <DescriptionIcon
+          sx={{ color: theme.palette.primary.main, mr: 4, fontSize: 20 }}
+        />
+        <Typography
+          noWrap
+          color="text.primary"
+          sx={{ ...theme.typography.h5, flex: 1 }}
+        >
+          {t("documentsBar.title")}
+        </Typography>
+        <Typography
+          variant="body2"
+          component="div"
           sx={{
+            bgcolor: "primary.main",
+            color: "primary.contrastText",
+            borderRadius: 10,
+            minWidth: 20,
+            px: 0.75,
+            height: 20,
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between",
+            justifyContent: "center",
           }}
         >
-          <Typography variant="h6">{t("documentsBar.title")}</Typography>
-          <Tooltip title={t("documentsBar.detailedView")}>
-            <IconButton size="small" onClick={goToDocumentsDetail}>
-              <ViewListIcon />
+          {documents.length > 99 ? "99+" : documents.length}
+        </Typography>
+        <Stack direction="row" spacing={0.5} sx={{ ml: 2 }}>
+          <Tooltip title={t("documentsBar.addFromData")}>
+            <IconButton
+              size="small"
+              onClick={() => setPickerOpen(true)}
+              aria-label={t("documentsBar.addFromData")}
+            >
+              <LibraryAddIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
-        </Box>
-        <Typography variant="caption" sx={{ color: "text.secondary", mt: 1 }}>
-          {t("documentsBar.documentCount", { count: filteredDocuments.length })}
-          {selectedSessionId
-            ? t("documentsBar.inCurrentSession")
-            : t("documentsBar.available")}
-        </Typography>
+          <Tooltip title={t("documentsBar.uploadToData")}>
+            <IconButton
+              size="small"
+              onClick={() => setUploadOpen(true)}
+              aria-label={t("documentsBar.uploadToData")}
+            >
+              <UploadFileIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Tooltip>
+        </Stack>
       </Box>
-      {/* Add documents button - only show when no session is selected */}
-      {!selectedSessionId && (
-        <Box sx={{ flexShrink: 0, px: 2, pb: 2 }}>
-          <Button
-            variant="contained"
-            fullWidth
-            color="primary"
-            startIcon={<AddIcon />}
-            onClick={() => setUploadOpen(true)}
-          >
-            {t("documentsBar.addDocuments")}
-          </Button>
+
+      {/* {showSearch && documents.length > 1 && (
+        <Box sx={{ px: 4, pb: 2, flexShrink: 0 }}>
+          <SearchBar
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            onClear={() => setSearchQuery("")}
+            placeholder={t("documentsBar.searchPlaceholder")}
+          />
         </Box>
-      )}
-      {showSearch && documents.length >= 1 && (
-        <Box
-          sx={{ p: 2, borderBottom: 1, borderColor: "divider", flexShrink: 0 }}
-        >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Box sx={{ flex: 1 }}>
-              <SearchBar
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onClear={() => setSearchQuery("")}
-                placeholder={t("documentsBar.searchPlaceholder")}
-              />
-            </Box>
-            {!selectedSessionId && (
-              <Tooltip title={t("documentsBar.detailedView")} placement="top">
-                <IconButton
-                  size="medium"
-                  onClick={handleDetailedView}
-                  sx={{
-                    color: "text.secondary",
-                    "&:hover": { color: "primary.main" },
-                  }}
-                >
-                  <ViewListIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-          </Box>
-        </Box>
-      )}
+      )} */}
 
       <Box
         sx={{
-          flex: "0 1 45vh", // Take up to 40% of viewport height, but can shrink
+          flex: 1,
+          minHeight: 0,
           overflowY: "auto",
           overflowX: "hidden",
-          p: 2,
+          overscrollBehavior: "contain",
+          px: 4,
+          pb: 2,
           width: "100%",
           minWidth: 0,
-          maxWidth: "100%",
-          minHeight: 0, // Allow shrinking when needed
         }}
       >
-        {filteredDocuments.length > 0 ? (
-          <DocumentList
-            documents={filteredDocuments}
-            indexStateByDocument={indexStateByDocument}
-          />
-        ) : (
+        {status === LOAD_STATUS.LOADING ? (
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
+              height: "100%",
+              p: 2,
+            }}
+          >
+            {reduceMotion ? (
+              <Typography variant="body2" color="text.secondary" role="status">
+                {t("common:loading")}
+              </Typography>
+            ) : (
+              <CircularProgress size={28} aria-label={t("common:loading")} />
+            )}
+          </Box>
+        ) : status === LOAD_STATUS.ERROR ? (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" size="small" onClick={fetchDocuments}>
+                {t("documentsBar.retry")}
+              </Button>
+            }
+          >
+            {t("documentsBar.failedFetch")}
+          </Alert>
+        ) : filteredDocuments.length > 0 ? (
+          <DocumentGroupList
+            documents={filteredDocuments}
+            indexStateByDocument={indexStateByDocument}
+            onDocumentClick={setPreviewDoc}
+            renderActions={(doc) => (
+              <>
+                <Tooltip title={t("documentsBar.detach")}>
+                  <IconButton
+                    size="small"
+                    onClick={() => setPendingDetach(doc)}
+                    aria-label={t("documentsBar.detach")}
+                  >
+                    <DeleteIcon fontSize="small" color="error" />
+                  </IconButton>
+                </Tooltip>
+              </>
+            )}
+          />
+        ) : (
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 1,
               height: "100%",
               p: 2,
             }}
@@ -344,50 +330,71 @@ export default function DocumentsBar({
             >
               {searchQuery
                 ? t("documentsBar.noDocumentsFound")
-                : selectedSessionId
-                  ? t("documentsBar.noDocumentsInSession")
-                  : t("documentsBar.noDocumentsAvailable")}
+                : t("documentsBar.noDocumentsInSession")}
             </Typography>
+            {!searchQuery && (
+              <Stack
+                direction="row"
+                spacing={1}
+                useFlexGap
+                sx={{ flexWrap: "wrap", justifyContent: "center" }}
+              >
+                <Button
+                  size="small"
+                  startIcon={<LibraryAddIcon fontSize="small" />}
+                  onClick={() => setPickerOpen(true)}
+                >
+                  {t("documentsBar.addFromData")}
+                </Button>
+                <Button
+                  size="small"
+                  startIcon={<UploadFileIcon fontSize="small" />}
+                  onClick={() => setUploadOpen(true)}
+                >
+                  {t("documentsBar.uploadToData")}
+                </Button>
+              </Stack>
+            )}
           </Box>
         )}
       </Box>
 
-      <Dialog
+      {pickerOpen && (
+        <AddFromDataDialog
+          open
+          onClose={() => setPickerOpen(false)}
+          attachedIds={attachedIds}
+          onConfirm={handleAttach}
+        />
+      )}
+
+      <RAGDocumentUpload
         open={uploadOpen}
         onClose={() => setUploadOpen(false)}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{
-          sx: {
-            maxHeight: "80vh",
-            minHeight: "300px",
-            display: "flex",
-            flexDirection: "column",
-          },
-        }}
-      >
-        <Box
-          sx={{
-            flex: 1,
-            overflow: "auto",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <Upload
-            onFileUpload={handleFileUpload}
-            multiple={true}
-            emptyUploadText={t("documentsBar.uploadDocuments")}
-            sx={{ flex: 1 }}
-          />
-        </Box>
-      </Dialog>
-      <DuplicateDocumentDialog
-        open={duplicatePending !== null}
-        affectedSessions={duplicatePending?.affectedSessions || []}
-        onCancel={() => setDuplicatePending(null)}
-        onConfirm={handleConfirmDuplicate}
+        onReady={handleAttach}
+      />
+
+      <DocumentPreviewModal
+        open={previewDoc !== null}
+        onClose={() => setPreviewDoc(null)}
+        document={previewDoc}
+      />
+
+      <DeleteConfirmationModal
+        open={pendingDetach !== null}
+        onClose={() => setPendingDetach(null)}
+        onConfirm={handleConfirmDetach}
+        content={pendingDetach?.name}
+        warning={t("documentsBar.detachWarning")}
       />
     </Box>
   );
 }
+
+DocumentsBar.propTypes = {
+  sessionId: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
+    .isRequired,
+  indexStatus: PropTypes.object,
+  onDocumentChange: PropTypes.func,
+  showSearch: PropTypes.bool,
+};

@@ -1,66 +1,63 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { CircularProgress, Box, Typography } from "@mui/material";
-import { getHyperparameterPlot as getHyperparameterPlotRequest } from "../../api/run";
 import { enqueueSnackbar } from "notistack";
-import { checkHowManyOptimazers } from "../../utils/schema";
-import ArtifactViewer from "../shared/ArtifactViewer";
+import {
+  deleteRunPlotOverride,
+  getRunPlots,
+  saveRunPlotOverride,
+} from "../../api/run";
+import { patchArtifactPayload } from "../../utils/artifactOverrides";
+import ArtifactList from "../shared/ArtifactList";
+
+const VIEW = "hyperparameter";
 
 function HyperparameterPlots({ run }) {
-  // Each plot now arrives as a typed artifact ({type, payload, title}) built
-  // server side, same contract Explainers/Explorers use - no client side
-  // parsing or title guessing needed.
-  const [historicalPlot, setHistoricalPlot] = useState(null);
-  const [slicePlot, setSlicePlot] = useState(null);
-  const [contourPlot, setContourPlot] = useState(null);
-  const [importancePlot, setImportancePlot] = useState(null);
+  const [plots, setPlots] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const optimizables = checkHowManyOptimazers({
-    params: run.parameters,
-  });
-
-  const getHyperparameterPlot = async () => {
+  const fetchPlots = useCallback(async () => {
     try {
-      setLoading(true);
-      if (optimizables >= 2) {
-        const [historical, slice, contour, importance] = await Promise.all([
-          getHyperparameterPlotRequest(run.id, 1),
-          getHyperparameterPlotRequest(run.id, 2),
-          getHyperparameterPlotRequest(run.id, 3),
-          getHyperparameterPlotRequest(run.id, 4),
-        ]);
-
-        setHistoricalPlot(historical);
-        setSlicePlot(slice);
-        setContourPlot(contour);
-        setImportancePlot(importance);
-      } else if (optimizables === 1) {
-        const [historical, slice] = await Promise.all([
-          getHyperparameterPlotRequest(run.id, 1),
-          getHyperparameterPlotRequest(run.id, 2),
-        ]);
-
-        setHistoricalPlot(historical);
-        setSlicePlot(slice);
-      }
+      setPlots(await getRunPlots(run.id, VIEW));
     } catch (error) {
-      enqueueSnackbar("Error while trying to obtain hyperparameter plots", {
-        variant: "error",
-      });
-      console.error("Error loading hyperparameter plots:", error);
-    } finally {
-      setLoading(false);
+      setPlots([]);
+      if (error?.response?.status !== 404) {
+        enqueueSnackbar("Error while trying to obtain hyperparameter plots", {
+          variant: "error",
+        });
+        console.error("Error loading hyperparameter plots:", error);
+      }
     }
-  };
+  }, [run.id]);
 
   useEffect(() => {
     if (run.status === 3) {
-      getHyperparameterPlot();
+      setLoading(true);
+      fetchPlots().finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
-  }, [run.id, run.status, run.parameters]);
+  }, [run.id, run.status, fetchPlots]);
+
+  const handleSaveOverride = async (index, figure) => {
+    try {
+      await saveRunPlotOverride(run.id, VIEW, index, figure);
+      setPlots((prev) =>
+        patchArtifactPayload(prev, index, JSON.stringify(figure)),
+      );
+    } catch (error) {
+      console.error("Error saving hyperparameter plot override:", error);
+    }
+  };
+
+  const handleResetOverride = async (index) => {
+    try {
+      await deleteRunPlotOverride(run.id, VIEW, index);
+      await fetchPlots();
+    } catch (error) {
+      console.error("Error resetting hyperparameter plot override:", error);
+    }
+  };
 
   if (loading) {
     return (
@@ -129,7 +126,7 @@ function HyperparameterPlots({ run }) {
     );
   }
 
-  if (!historicalPlot && !slicePlot) {
+  if (plots.length === 0) {
     return (
       <Box
         sx={{
@@ -146,36 +143,15 @@ function HyperparameterPlots({ run }) {
     );
   }
 
-  const artifacts = [
-    historicalPlot,
-    slicePlot,
-    optimizables >= 2 && contourPlot,
-    optimizables >= 2 && importancePlot,
-  ].filter(Boolean);
-
   return (
     <Box sx={{ p: 4 }}>
-      <Box
-        sx={{
-          display: "grid",
-          gap: 4,
-          // Wider floor than Live Metrics' panels (420px) - these plots carry
-          // more horizontal detail (legend, colorbar, wide trial axis) and
-          // look sparse/oversized stretched full width on a wide screen, but
-          // still don't need a whole row to themselves once there's room for
-          // a second column.
-          gridTemplateColumns: "repeat(auto-fit, minmax(600px, 1fr))",
+      <ArtifactList
+        items={plots}
+        ctx={{
+          onSaveOverride: handleSaveOverride,
+          onResetOverride: handleResetOverride,
         }}
-      >
-        {artifacts.map((artifact, index) => (
-          <ArtifactViewer
-            key={artifact.index ?? index}
-            artifact={artifact}
-            siblingArtifacts={artifacts}
-            siblingIndex={index}
-          />
-        ))}
-      </Box>
+      />
     </Box>
   );
 }
@@ -184,7 +160,6 @@ HyperparameterPlots.propTypes = {
   run: PropTypes.shape({
     id: PropTypes.number.isRequired,
     status: PropTypes.number.isRequired,
-    parameters: PropTypes.object.isRequired,
   }).isRequired,
 };
 

@@ -8,15 +8,13 @@ SQLAlchemy ``filter`` bug fixed in
 
 import numpy as np
 import pytest
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
-from DashAI.back.dependencies.database.models import Base, GenerativeSession
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverEmptyChildrenError,
     RAGRetrieverError,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
     MMRRerankerRetriever,
 )
@@ -26,8 +24,7 @@ from DashAI.back.models.RAG.retrievers.cross_encoder import (
 from DashAI.back.models.RAG.retrievers.cross_encoder.cross_encoder_retriever import (
     CrossEncoderRetriever,
 )
-from DashAI.back.models.RAG.retrievers.retriever_model import RetrieverModel
-from DashAI.back.services.RAG.cleanup_service import CleanupService
+from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 
 def _make_chunk(chunk_id: int, doc_id: int = 1) -> Chunk:
@@ -35,7 +32,7 @@ def _make_chunk(chunk_id: int, doc_id: int = 1) -> Chunk:
     return Chunk(chunk_id, doc_id, chunk_id, f"chunk-{chunk_id}")
 
 
-class _FakeChildRetriever(RetrieverModel):
+class _FakeChildRetriever(BaseRetriever):
     """In-memory child retriever with configurable chunks and vectors."""
 
     def __init__(self, chunks, vectors=None, default_top_k: int | None = None):
@@ -62,9 +59,8 @@ class _FakeChildRetriever(RetrieverModel):
         self.retrieve_calls.append((query, top_k))
         if top_k is None:
             top_k = self._default_top_k
-        if top_k is None:
-            return list(self._chunks)
-        return list(self._chunks[:top_k])
+        chunks = list(self._chunks) if top_k is None else list(self._chunks[:top_k])
+        return chunks, retriever_trace(self, chunks)
 
     def score_chunks(self, chunk_ids, query):
         """Return a constant distance for every requested chunk."""
@@ -105,7 +101,7 @@ class _FakeNLICrossEncoder:
         return np.asarray(self._logits)
 
 
-class _FakeVectorsUnavailableChild(RetrieverModel):
+class _FakeVectorsUnavailableChild(BaseRetriever):
     """Child that scores chunks but raises on ``get_chunk_vectors``."""
 
     def __init__(self, chunks):
@@ -115,9 +111,8 @@ class _FakeVectorsUnavailableChild(RetrieverModel):
 
     def retrieve(self, query: str, top_k: int | None = None, **kwargs):
         """Return the configured chunks, trimmed to top_k when given."""
-        if top_k is None:
-            return list(self._chunks)
-        return list(self._chunks[:top_k])
+        chunks = list(self._chunks) if top_k is None else list(self._chunks[:top_k])
+        return chunks, retriever_trace(self, chunks)
 
     def score_chunks(self, chunk_ids, query):
         """Return a constant distance for every requested chunk."""
@@ -147,13 +142,38 @@ def test_retrieve_uses_configured_top_k_and_honors_override():
         scores={c.id: float(10 - c.id) for c in chunks},
     )
 
-    default_result = retriever.retrieve("query")
-    assert len(default_result) == 3
+    default_chunks, default_trace = retriever.retrieve("query")
+    assert len(default_chunks) == 3
+    assert child.retrieve_calls[-1] == ("query", None)
+    assert default_trace["name"] == "_FakeCrossEncoderRetriever"
+    assert default_trace["children"][0]["name"] == "_FakeChildRetriever"
+
+    override_chunks, _ = retriever.retrieve("query", top_k=2)
+    assert len(override_chunks) == 2
     assert child.retrieve_calls[-1] == ("query", None)
 
-    override_result = retriever.retrieve("query", top_k=2)
-    assert len(override_result) == 2
-    assert child.retrieve_calls[-1] == ("query", None)
+
+def test_retrieve_trace_records_rerank_scores():
+    """When re-scoring runs, the trace node carries per-chunk scores."""
+    chunks = [_make_chunk(i) for i in range(4)]
+    child = _FakeChildRetriever(chunks)
+    retriever = _FakeCrossEncoderRetriever(
+        children=[child],
+        top_k=2,
+        scores={c.id: float(c.id) for c in chunks},
+    )
+
+    result, trace = retriever.retrieve("query")
+
+    assert [c.id for c in result] == [3, 2]
+    assert trace["chunks"] == ["1_3", "1_2"]
+    assert [entry["ref"] for entry in trace["scores"]] == [
+        "1_3",
+        "1_2",
+        "1_1",
+        "1_0",
+    ]
+    assert [entry["score"] for entry in trace["scores"]] == [3.0, 2.0, 1.0, 0.0]
 
 
 def test_retrieve_returns_candidates_in_child_order_below_top_k():
@@ -165,9 +185,11 @@ def test_retrieve_returns_candidates_in_child_order_below_top_k():
         top_k=5,
     )
 
-    result = retriever.retrieve("query")
+    result, trace = retriever.retrieve("query")
     assert result == chunks
     assert child.retrieve_calls[-1] == ("query", None)
+    # No re-scoring happened, so the node carries no cross-encoder scores.
+    assert "scores" not in trace
 
 
 def test_retrieve_candidate_set_capped_by_child_own_top_k():
@@ -186,7 +208,7 @@ def test_retrieve_candidate_set_capped_by_child_own_top_k():
         top_k=5,
     )
 
-    result = retriever.retrieve("query")
+    result, _ = retriever.retrieve("query")
 
     assert child.retrieve_calls[-1] == ("query", None)
     assert len(result) == 2
@@ -422,100 +444,8 @@ def test_mmr_falls_back_when_child_vectors_unavailable():
         top_k=3,
     )
 
-    result = mmr.retrieve("query")
+    result, trace = mmr.retrieve("query")
 
     assert [c.id for c in result] == [0, 1, 2]
-
-
-def test_other_sessions_with_same_config_ignores_list_order():
-    """Config matching treats document lists as equal regardless of order."""
-    engine = create_engine("sqlite://")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine)
-    db = Session()
-    try:
-        parameters = {
-            "documents": [1, 2],
-            "chunking_model": {
-                "component": "CharacterChunkModel",
-                "params": {"chunk_size": 400},
-            },
-        }
-        db.add(
-            GenerativeSession(
-                id=1,
-                task_name="RAGTask",
-                model_name="RAGPipeline",
-                parameters=parameters,
-                name="session-one",
-            )
-        )
-        db.add(
-            GenerativeSession(
-                id=2,
-                task_name="RAGTask",
-                model_name="RAGPipeline",
-                parameters={"documents": [2, 1]},
-                name="session-two",
-            )
-        )
-        db.commit()
-
-        service = CleanupService(db)
-        assert (
-            service._other_sessions_with_same_config(1, parameters, keys=("documents",))
-            is True
-        )
-    finally:
-        db.close()
-        engine.dispose()
-
-
-def test_other_sessions_with_same_config_ignores_current_session():
-    """Cleanup config matching excludes the current session and finds others."""
-    engine = create_engine("sqlite://")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine)
-    db = Session()
-    try:
-        parameters = {
-            "documents": [1],
-            "chunking_model": {
-                "component": "CharacterChunkModel",
-                "params": {"chunk_size": 400},
-            },
-        }
-        db.add(
-            GenerativeSession(
-                id=1,
-                task_name="RAGTask",
-                model_name="RAGPipeline",
-                parameters=parameters,
-                name="session-one",
-            )
-        )
-        db.commit()
-
-        service = CleanupService(db)
-        assert (
-            service._other_sessions_with_same_config(1, parameters, keys=("documents",))
-            is False
-        )
-
-        db.add(
-            GenerativeSession(
-                id=2,
-                task_name="RAGTask",
-                model_name="RAGPipeline",
-                parameters=parameters,
-                name="session-two",
-            )
-        )
-        db.commit()
-        assert (
-            service._other_sessions_with_same_config(1, parameters, keys=("documents",))
-            is True
-        )
-    finally:
-        db.close()
-        engine.dispose()
+    assert trace["name"] == "MMRRerankerRetriever"
+    assert trace["children"][0]["name"] == "_FakeVectorsUnavailableChild"

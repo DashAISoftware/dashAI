@@ -1,7 +1,7 @@
 """Component API module."""
 
 import logging
-from typing import TYPE_CHECKING, Any, Dict, List, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Literal, Union
 
 from fastapi import APIRouter, Depends, Header, Query, Response, status
 from fastapi.exceptions import HTTPException
@@ -15,7 +15,6 @@ from DashAI.back.core.utils import MultilingualString, localize
 if TYPE_CHECKING:
     from DashAI.back.dependencies.registry import ComponentRegistry
 
-logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
 
 router = APIRouter()
@@ -37,6 +36,12 @@ def _delete_class(component_dict: Dict[str, Any]) -> Dict[str, Any]:
     return {key: value for key, value in component_dict.items() if key != "class"}
 
 
+def _runs_in_session(component_dict: Dict[str, Any]) -> bool:
+    """Whether a session can run a component; any non-converter can."""
+    runs_in_session = getattr(component_dict.get("class"), "runs_in_session", None)
+    return runs_in_session() if callable(runs_in_session) else True
+
+
 @router.get("/")
 @inject
 async def get_components(
@@ -46,6 +51,8 @@ async def get_components(
     related_component: Union[str, None] = None,
     component_parent: Union[str, None] = None,
     has_related_of_type: Union[str, None] = None,
+    data_kind: Annotated[Union[Literal["dataset", "document"], None], Query()] = None,
+    in_session: bool = False,
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ) -> List[Dict[str, Any]]:
     """Retrieve components from the register according to the provided parameters.
@@ -81,6 +88,14 @@ async def get_components(
         If specified, the function returns only components that have at least one
         related component of the specified type (e.g., "Model"). This is useful for
         filtering tasks that have associated models, by default None.
+    data_kind : Union[Literal["dataset", "document"], None], optional
+        If specified, the function returns only the components whose metadata
+        lists that data kind. Components without data kinds (models, tasks)
+        are left out, by default None.
+    in_session : bool, optional
+        If True, converters a model session cannot run are left out
+        (``BaseConverter.runs_in_session``). The session's converter catalog
+        asks for it; other components pass untouched, by default False.
     component_registry: ComponentRegistry
         Registry that provides metadata and class references for the
         components available in DashAI.
@@ -184,6 +199,21 @@ async def get_components(
             selected_components,
             components_with_related_type,
         )
+
+    if data_kind is not None:
+        selected_components = {
+            name: component_dict
+            for name, component_dict in selected_components.items()
+            if data_kind
+            in ((component_dict.get("metadata") or {}).get("data_kinds") or [])
+        }
+
+    if in_session:
+        selected_components = {
+            name: component_dict
+            for name, component_dict in selected_components.items()
+            if _runs_in_session(component_dict)
+        }
 
     # Reconcile the download state of download required components against the
     # filesystem before returning. Downloads happen in the worker process, so
@@ -463,6 +493,7 @@ async def update_component() -> None:
 async def get_child_components(
     component_name: str,
     recursive: bool = False,
+    accept_language: str | None = Header(default=None),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
     """Get child components of a specific component.
@@ -470,6 +501,8 @@ async def get_child_components(
     Args:
         component_name (str): The name of the component to get children for.
         recursive (bool): Whether to get child components recursively.
+        accept_language (str | None): The 'Accept-Language' header used to
+            localize display names, descriptions and metadata.
 
     Returns:
         List[Dict[str, Any]]: A list of child component dictionaries.
@@ -477,7 +510,7 @@ async def get_child_components(
     children_list = component_registry.get_child_components(
         component_name, recursive=recursive
     )
-    return [_delete_class(child) for child in children_list]
+    return [localize(_delete_class(child), accept_language) for child in children_list]
 
 
 @router.get("/image/{component_name}/", status_code=status.HTTP_200_OK)

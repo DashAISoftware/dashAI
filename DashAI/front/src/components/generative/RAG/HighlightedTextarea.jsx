@@ -23,9 +23,10 @@ const HighlightedTextarea = forwardRef(function HighlightedTextarea(
 
   useImperativeHandle(ref, () => inputRef.current, []);
 
-  const bgColor = theme.palette.placeholder?.bg || theme.palette.warning.light;
-  const textColor =
-    theme.palette.placeholder?.text || theme.palette.warning.dark;
+  // The theme's dedicated placeholder palette is what every prompt template
+  // highlight uses, so the editor matches the read-only previews.
+  const bgColor = theme.palette.placeholder.bg;
+  const textColor = theme.palette.placeholder.text;
 
   const handleScroll = useCallback(() => {
     const input = inputRef.current;
@@ -50,7 +51,7 @@ const HighlightedTextarea = forwardRef(function HighlightedTextarea(
   };
 
   return (
-    <Box sx={{ mt: 2, width: "100%", ...sx }}>
+    <Box sx={{ width: "100%", ...sx }}>
       {label && (
         <Typography variant="body2" sx={{ mb: 0.5, color: "text.secondary" }}>
           {label}
@@ -88,7 +89,7 @@ const HighlightedTextarea = forwardRef(function HighlightedTextarea(
                 },
                 theme.typography.code.fontFamily,
               )
-            : placeholder || ""}
+            : null}
         </Box>
 
         <Box
@@ -108,22 +109,28 @@ const HighlightedTextarea = forwardRef(function HighlightedTextarea(
             color: "transparent",
             caretColor: (t) => t.palette.text.primary,
             backgroundColor: "transparent",
-            resize: "vertical",
+            // The highlight backdrop is a separate layer and cannot follow a
+            // manual resize, so the editor grows through its own rows instead.
+            resize: "none",
             outline: "none",
             "&::placeholder": {
               color: (t) => t.palette.text.secondary,
               opacity: 1,
             },
             "&::selection": {
-              backgroundColor: "primary.light",
+              // Translucent: the glyphs themselves live on the backdrop, so an
+              // opaque selection colour would paint over the selected text.
+              backgroundColor: "rgba(44, 122, 255, 0.30)",
             },
             "&:focus": {
               borderColor: "primary.main",
               borderWidth: 2,
               p: "15.5px 13px",
             },
-            "&:hover": {
-              borderColor: (t) => t.palette.text.primary,
+            "@media (hover: hover)": {
+              "&:hover": {
+                borderColor: (t) => t.palette.text.primary,
+              },
             },
           }}
           {...textareaProps}

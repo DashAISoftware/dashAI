@@ -1,5 +1,8 @@
 {
   "actions": "Acciones",
+  "copyFailed": "No se pudo copiar: {{reason}}",
+  "copy": "Copiar",
+  "copied": "Copiado",
   "holdout": "Reservado",
   "hub": "Hub",
   "add": "Agregar",
@@ -28,9 +31,8 @@
     "confirmDelete": "¿Eliminar los archivos descargados de {{name}}? Podrás descargarlo de nuevo más tarde.",
     "delete": "Eliminar descarga",
     "deleted": "Descarga eliminada",
-    "deleteWithSize": "Eliminar descarga ({{size}})",
     "done": "Componente descargado",
-    "download": "Descargar ({{size}})",
+    "download": "Descargar",
     "downloading": "Descargando...",
     "failed": "La descarga del componente ha fallado",
     "mustDownload": "Este modelo debe descargarse antes de usarlo",
@@ -84,12 +86,26 @@
   "finish": "Finalizar",
   "finished": "Finalizado",
   "from": "Desde",
+  "full": "Completo",
   "generative": "Generativo",
   "graphs": "Gráficos",
   "hardwareMonitor": {
     "connecting": "Conectando al monitor de hardware...",
     "cpu": "CPU",
     "gpu": "GPU",
+    "loadedModels": {
+      "empty": "No hay modelos cargados",
+      "error": "No se pudo liberar el modelo",
+      "inUse": "En uso",
+      "lastUsed": "Último uso: {{time}}",
+      "params": {
+        "context_window": "Ventana de contexto",
+        "device": "Dispositivo"
+      },
+      "title": "Modelos cargados",
+      "unload": "Liberar",
+      "unloading": "Liberando..."
+    },
     "overall": "General",
     "ram": "RAM",
     "title": "Monitor de Hardware",
@@ -113,6 +129,7 @@
     "confirmClearAll": "¿Estás seguro de que deseas eliminar TODOS los trabajos registrados?",
     "confirmClearAllDetail": "Esto cancelará todos los trabajos de la cola.",
     "confirmDeleteJob": "¿Estás seguro de que deseas eliminar este trabajo?",
+    "confirmCancelJob": "¿Estás seguro de que deseas cancelar este trabajo?",
     "deleteJob": "Eliminar trabajo",
     "details": {
       "errorMessage": "Mensaje de error",
@@ -129,7 +146,9 @@
       "running": "En ejecución",
       "completed": "Completado",
       "failed": "Fallido",
-      "deleted": "Eliminado"
+      "deleted": "Eliminado",
+      "cancelled": "Cancelado",
+      "killed": "Interrumpido"
     },
     "failedCount_one": "{{count}} fallido",
     "failedCount_many": "{{count}} fallidos",
@@ -138,6 +157,7 @@
     "noActiveJobs": "No hay trabajos activos",
     "noCompletedJobs": "No hay trabajos completados",
     "cancelJob": "Cancelar trabajo",
+    "jobCancelled": "El trabajo fue cancelado.",
     "noJobs": "No hay trabajos en la cola",
     "refresh": "Actualizar",
     "relativeTime": {
@@ -285,5 +305,30 @@
   "viewDetails": "Ver Detalles",
   "viewLess": "Ver menos",
   "viewMore": "Ver más",
-  "yes": "Sí"
+  "yes": "Sí",
+  "data": "Datos",
+  "defaultName": {
+    "dataset": "Dataset",
+    "notebook": "Cuaderno",
+    "pipeline": "Pipeline",
+    "document": "Documento",
+    "localExplainer": "Explicador_local",
+    "globalExplainer": "Explicador_global"
+  },
+  "componentTree": {
+    "configureNode": "Configurar componente",
+    "addChild": "Añadir componente hijo",
+    "removeNode": "Eliminar componente",
+    "selectComponent": "Componente",
+    "parameters": "Parámetros",
+    "containerNote": "Este componente contiene otros componentes. Sus hijos se configuran en el árbol, fuera de este diálogo.",
+    "loadFailed": "No se pudieron cargar los componentes: {{reason}}",
+    "unknownComponent": "El componente {{component}} no está disponible, por lo que no se puede mostrar su árbol.",
+    "unknownChild": "El componente {{component}} no está disponible. Reemplázalo o elimínalo antes de guardar.",
+    "configureNodeNamed": "Configurar el componente {{name}}",
+    "noSchema": "El componente {{component}} no tiene esquema de configuración, por lo que no se puede seleccionar.",
+    "formUnavailable": "El formulario de ajustes aún no está listo. Inténtalo de nuevo en un momento."
+  },
+  "component": "Componente",
+  "null": "Nulo"
 }

@@ -18,8 +18,11 @@ from DashAI.back.dependencies.config_builder import build_config_dict
 from DashAI.back.dependencies.database.backfill import (
     backfill_dataset_counts,
     backfill_explorer_artifacts,
+    backfill_rag_documents,
+    backfill_rag_retrievers,
 )
 from DashAI.back.dependencies.database.migrate import migrate_on_startup
+from DashAI.back.dependencies.model_cache_status import clear_loaded_models
 from DashAI.back.plugins.environment import activate_plugins_directory
 from DashAI.back.seeds import seed_datasets_if_first_run
 
@@ -108,6 +111,12 @@ def create_app(
         sqlite_file_path=pathlib.Path(config["SQLITE_DB_PATH"]),
     )
 
+    # No worker is alive yet, so rows left by a previous run are stale
+    try:
+        clear_loaded_models(di["session_factory"])
+    except Exception:
+        logger.exception("Could not clear stale loaded model rows")
+
     logger.debug("4a. Snapshotting original components and rehydrating overrides.")
     snapshot_originals(container["component_registry"])
     rehydrate_custom_components()
@@ -119,6 +128,14 @@ def create_app(
     # explorations can only be upgraded while their explorer is installed.
     logger.debug("4b-bis. Backfilling explorer render artifacts.")
     backfill_explorer_artifacts(di["session_factory"])
+
+    logger.debug("4b-ter. Converting legacy RAG documents into Data documents.")
+    backfill_rag_documents(
+        di["session_factory"], di["component_registry"], config["DOCUMENTS_PATH"]
+    )
+
+    logger.debug("4b-quater. Converting legacy RAG retriever configurations.")
+    backfill_rag_retrievers(di["session_factory"], di["component_registry"])
 
     if enable_seeding:
         logger.debug("4c. Seeding initial datasets if first run.")

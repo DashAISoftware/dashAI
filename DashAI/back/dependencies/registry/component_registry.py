@@ -7,7 +7,6 @@ from beartype.typing import Dict, List, Type
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.registry.relationship_manager import RelationshipManager
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
@@ -141,6 +140,7 @@ class ComponentRegistry:
             ancestor
             for ancestor in new_component.__mro__
             if "Base" in ancestor.__name__
+            and (ancestor is not new_component or "TYPE" in vars(new_component))
         ]
 
         base_classes_cantidates = [

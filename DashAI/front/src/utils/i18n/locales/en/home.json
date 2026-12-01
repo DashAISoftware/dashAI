@@ -18,7 +18,7 @@
     "translation": "translation"
   },
   "description": {
-    "datasets": "Create and manage the datasets registered in the application.",
+    "datasets": "Upload and manage the datasets and documents registered in the application.",
     "generative": "Interact with AI models to inference and generate new content.",
     "models": "Configure tasks, train and compare models in organized sessions.",
     "plugins": "Browse and manage plugins to extend dashAI's functionality."
@@ -28,6 +28,15 @@
     "resources": "Resources",
     "welcomeDashboardAI": "Welcome to dashAI!",
     "welcomeSubtitle": "Select a module to get started"
+  },
+  "link": {
+    "directMail": "Contact us",
+    "discord": "Discord",
+    "documentation": "Documentation",
+    "github": "GitHub",
+    "mailingList": "Mailing list",
+    "tutorials": "Tutorials",
+    "website": "Website"
   },
   "tag": {
     "advanced": "Advanced",

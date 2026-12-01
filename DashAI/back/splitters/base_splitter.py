@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABCMeta, abstractmethod
-from typing import TYPE_CHECKING, Any, Dict, Final, List
+from typing import TYPE_CHECKING, Any, Dict, Final, List, Optional
 
 from sklearn.preprocessing import LabelEncoder
 
@@ -22,12 +22,6 @@ class BaseSplitter(ConfigObject, metaclass=ABCMeta):
 
     TYPE: Final[str] = "Splitter"
 
-    # How this splitter carves the dataset, which decides the evaluation
-    # strategy it belongs to and therefore where the frontend may offer it.
-    # "holdout" splitters produce one set of partitions; "folds" splitters
-    # produce several train and validation pairs. Without this the frontend
-    # cannot tell the two apart and has to hardcode a splitter name, which is
-    # how a shuffling splitter ended up being offered for time series.
     PARTITIONING: str = "holdout"
 
     # Name of the partition the model was fitted on. Every other partition a
@@ -35,18 +29,34 @@ class BaseSplitter(ConfigObject, metaclass=ABCMeta):
     # carry an explanation when the test partition came out empty.
     TRAINING_PARTITION: str = "train"
 
+    GEOMETRY: str = "unknown"
+
+    # Why a run of this splitter has no partitions of rows at all, for a
+    # splitter that cuts something else (a backtest cuts steps). None for a
+    # splitter of rows. Said in place of "this partition is empty", which
+    # would send the user looking for rows the run never had.
+    NO_ROW_PARTITIONS: Optional[str] = None
+
     @classmethod
     def get_metadata(cls) -> Dict[str, Any]:
         """Return metadata describing how this splitter carves the dataset.
+
+        ``geometry`` names the shape of the carve rather than the splitter. It
+        is declared rather than inferred from the schema parameters: two
+        splitters can take the same ``n_splits`` and still lay their folds out
+        differently. The preview the wizard draws is computed by
+        :meth:`preview`, by the splitter that knows its own shape; a splitter
+        with none returns None there, and the wizard says so.
 
         Returns
         -------
         Dict[str, Any]
             Mapping with ``partitioning``, which the frontend uses to decide
             whether the splitter belongs to the holdout or the
-            cross-validation strategy.
+            cross-validation strategy, and ``geometry``, the shape of the
+            carve.
         """
-        return {"partitioning": cls.PARTITIONING}
+        return {"partitioning": cls.PARTITIONING, "geometry": cls.GEOMETRY}
 
     @classmethod
     def explainable_partitions(
@@ -120,6 +130,64 @@ class BaseSplitter(ConfigObject, metaclass=ABCMeta):
             }
         )
         return splits
+
+    @classmethod
+    def preview(
+        cls,
+        params: Dict[str, Any],
+        dataset: Dict[str, Any],
+        split_type: Optional[str] = None,
+        indexes: Optional[Dict[str, List[int]]] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Describe how this splitter would carve a dataset, for the wizard.
+
+        The session wizard draws what this returns and enables its next step
+        only when ``errors`` is empty; it computes none of it. A splitter whose
+        shape has no preview returns None, and the wizard says so.
+
+        Parameters
+        ----------
+        params : dict
+            The splitter's parameters, as the session would store them.
+        dataset : dict
+            ``total_rows``, and for a predefined split the sizes of the
+            dataset's own partitions (``train_size``, ``val_size``,
+            ``test_size``).
+        split_type : str, optional
+            How a holdout is given: ``"random"`` (proportions), ``"manual"``
+            or ``"predefined"`` (row indexes). Folds and backtests ignore it.
+        indexes : dict, optional
+            Row indexes per partition, for the index modes.
+
+        Returns
+        -------
+        dict or None
+            ``rows`` to draw (each a list of ``{role, fraction}`` segments, or
+            an ellipsis standing for hidden rows), ``notes``, the ``shares``
+            of each role, the ``errors`` that make the configuration invalid
+            (``{key, values}``, for the frontend to translate) and the
+            ``partitions`` that receive rows, which pick the metrics a session
+            records.
+        """
+        return None
+
+    def validate_size(self, n_rows: int) -> None:
+        """Refuse a dataset this splitter cannot carve, before any run.
+
+        The session API calls it with the dataset's row count. Most splitters
+        carve any count and accept every one; a backtest needs enough steps for
+        its windows (``OriginSplitter``).
+
+        Parameters
+        ----------
+        n_rows : int
+            The rows in the session's dataset.
+
+        Raises
+        ------
+        ValueError
+            If the dataset is too short, saying what to change.
+        """
 
     def __init__(self, splits_data):
         """Initialize the common splitter configuration.

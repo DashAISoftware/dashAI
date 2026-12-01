@@ -18,7 +18,7 @@
     "translation": "tradução"
   },
   "description": {
-    "datasets": "Crie e gerencie os conjuntos de dados registrados na aplicação.",
+    "datasets": "Envie e gerencie os conjuntos de dados e documentos registrados na aplicação.",
     "generative": "Interaja com modelos de IA para inferência e gere novo conteúdo.",
     "models": "Configure tarefas, treine e compare modelos em sessões organizadas.",
     "plugins": "Explore e gerencie plugins para estender a funcionalidade do dashAI."
@@ -28,6 +28,15 @@
     "resources": "Recursos",
     "welcomeDashboardAI": "Bem-vindo ao dashAI!",
     "welcomeSubtitle": "Selecione um módulo para começar"
+  },
+  "link": {
+    "directMail": "Fale conosco",
+    "discord": "Discord",
+    "documentation": "Documentação",
+    "github": "GitHub",
+    "mailingList": "Lista de e-mails",
+    "tutorials": "Tutoriais",
+    "website": "Site"
   },
   "tag": {
     "advanced": "Avançado",

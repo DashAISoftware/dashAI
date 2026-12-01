@@ -23,27 +23,39 @@ from sqlalchemy.orm import Session
 from DashAI.back.core.schema_fields.utils import normalize_payload
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.documents.chunk import Chunk
+from DashAI.back.models.RAG.documents.source_document import SourceDocument
 from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverEmptyChildrenError,
     RAGRetrieverError,
     RAGRetrieverMissingParameterError,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
-from DashAI.back.models.RAG.retrievers.dense.dense_retriever import DenseRetriever
+from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
+    DenseEmbeddingRetriever,
+)
 from DashAI.back.models.RAG.retrievers.persistence import (
     DensePersistence,
     SparsePersistence,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
+    strip_expansion_options,
+)
 from DashAI.back.models.RAG.retrievers.retriever_factory import (
     RetrieverFactory,
+    resolve_component_params,
 )
-from DashAI.back.models.RAG.retrievers.retriever_model import RetrieverModel
 from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
 from DashAI.back.models.RAG.utils import hash_function
 from DashAI.back.services.RAG.embedding_storage_service import EmbeddingStorageService
+from DashAI.back.services.RAG.retrieval_llm_service import (
+    RetrievalLLMService,
+    RetrievalLLMServiceResult,
+)
 from DashAI.back.services.RAG.retriever_db_service import RetrieverDBService
+from DashAI.back.services.RAG.utils import build_corpus_content_hash
 
 log = logging.getLogger(__name__)
 
@@ -51,7 +63,7 @@ log = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class RetrieverSetupResult:
     db_record_id: int
-    model: RetrieverModel
+    model: BaseRetriever
 
 
 class RetrieverSetupService:
@@ -82,6 +94,8 @@ class RetrieverSetupService:
         chunks: dict[int, dict[int, Chunk]],
         chunk_set_id: int,
         pipeline_id: int,
+        chunking_key: str,
+        documents: dict[int, SourceDocument] | None = None,
     ):
         """Initialize the retriever setup service.
 
@@ -93,8 +107,16 @@ class RetrieverSetupService:
             registry: Application component registry.
             env_RAG_path: Base RAG data directory path.
             chunks: Nested dict of chunks keyed by document_id and index.
-            chunk_set_id: FK to the owning chunk set.
+            chunk_set_id: FK to the owning chunk set. It keys this session's DB
+                rows only; fitted artifacts are addressed by content, so the
+                same corpus and configuration share them across chunk sets.
             pipeline_id: FK to the owning pipeline.
+            chunking_key: Session-independent hash of the chunking
+                configuration. Different chunking always resolves to different
+                artifact folders, even if it happens to produce identical
+                chunks. Required: the chunking configuration is part of every
+                artifact identity.
+            documents: Optional document mapping injected into the retrievers.
         """
         self._db = db
         self._registry = registry
@@ -102,10 +124,13 @@ class RetrieverSetupService:
         self._chunks = chunks
         self._chunk_set_id = chunk_set_id
         self._pipeline_id = pipeline_id
+        self._documents = documents
+        self._chunking_key = chunking_key
         self._db_service = RetrieverDBService(db)
         self._embedding_service = EmbeddingStorageService(
             env_RAG_path, self._db_service
         )
+        self._retrieval_llms: dict[int, RetrievalLLMServiceResult] = {}
 
     # ── Public API ─────────────────────────────────────────────────────
 
@@ -114,18 +139,20 @@ class RetrieverSetupService:
         component_name: str,
         params: dict[str, Any],
         persistence: DensePersistence | SparsePersistence | None = None,
-    ) -> RetrieverModel:
+    ) -> BaseRetriever:
         """Phase 1: Build model in memory. No I/O, no DB."""
-        factory = RetrieverFactory(self._registry, self._env_RAG_path, self._chunks)
+        factory = RetrieverFactory(
+            self._registry, self._env_RAG_path, self._chunks, self._documents
+        )
         result = factory.create(component_name, params, persistence)
         return result.model
 
-    def initialize_model(self, model: RetrieverModel) -> None:
+    def initialize_model(self, model: BaseRetriever) -> None:
         """Phase 2: Initialize model (load embeddings, similarity matrices)."""
         model.init_model()
 
     def persist_model(
-        self, model: RetrieverModel, component_name: str, sorted_params: dict
+        self, model: BaseRetriever, component_name: str, sorted_params: dict
     ) -> int:
         """Phase 3: Persist to DB and return bridge_id."""
         bridge_id = self._save_unit(model, sorted_params)
@@ -136,6 +163,11 @@ class RetrieverSetupService:
         self, component_name: str, params: dict[str, Any]
     ) -> RetrieverSetupResult:
         """Complete retriever setup: build -> initialize -> persist.
+
+        The retrieve-then-expand options are post-processing knobs, so they are
+        removed from the configuration used as the *identity* (cache lookup and
+        persistence) while the live model is still built from the full
+        parameters. Toggling them therefore never forces a re-index.
 
         Parameters
         ----------
@@ -155,9 +187,9 @@ class RetrieverSetupService:
         if issubclass(model_class, CompositeRetriever):
             return self._setup_composite(model_class, params)
 
-        sorted_params = dict(sorted(params.items()))
+        identity_params = dict(sorted(strip_expansion_options(params).items()))
         loaded = self._load_unit_from_db(
-            model_class, model_class.__name__, sorted_params
+            model_class, model_class.__name__, identity_params, params
         )
         if loaded is not None:
             return RetrieverSetupResult(db_record_id=loaded.get_id(), model=loaded)
@@ -167,7 +199,7 @@ class RetrieverSetupService:
 
         self.initialize_model(model)
 
-        bridge_id = self.persist_model(model, component_name, sorted_params)
+        bridge_id = self.persist_model(model, component_name, identity_params)
         return RetrieverSetupResult(db_record_id=bridge_id, model=model)
 
     # ── Private: Composite ─────────────────────────────────────────────
@@ -196,11 +228,17 @@ class RetrieverSetupService:
                 "Composite retriever must have at least one child"
             )
         children = [self._setup_child(c) for c in children_configs]
+        resolved_params = resolve_component_params(
+            model_class,
+            {k: v for k, v in params.items() if k != "children"},
+            self._registry,
+            llm_resolver=self._resolve_retrieval_llm,
+        )
         model = model_class(
             children=[c.model for c in children],
-            **{k: v for k, v in params.items() if k != "children"},
+            **resolved_params,
         )
-        model.inject_infra(self._env_RAG_path, self._chunks, None)
+        model.inject_infra(self._env_RAG_path, self._chunks, None, self._documents)
 
         try:
             bridge = self._db_service.save_composite(
@@ -226,45 +264,90 @@ class RetrieverSetupService:
             params=child_config["params"],
         )
 
+    def _resolve_retrieval_llm(
+        self, component_name: str, params: dict
+    ) -> RetrievalLLMServiceResult:
+        """Resolve a nested ``llm_model`` reference through the DB-backed service.
+
+        The lookup-or-create still runs for every reference, so the stored record
+        is found or created exactly as before. Identical configurations (same
+        ``db_record_id``) within this service share one lazy proxy, so sibling
+        retrievers that nest the same helper LLM load its backend once. Sharing
+        is safe because :class:`LazyLLM` reloads itself after ``close()``.
+
+        Parameters
+        ----------
+        component_name : str
+            Registered LLM component name.
+        params : dict
+            LLM constructor parameters.
+
+        Returns
+        -------
+        RetrievalLLMServiceResult
+            The lookup-or-create result exposing ``db_record_id`` and a lazy
+            proxy for ``model``. The real backend is constructed on first use
+            and released when the retriever's stage ends.
+        """
+        service = RetrievalLLMService(self._db, self._registry)
+        lookup = service.get_or_create_lazy(component_name, params)
+        shared = self._retrieval_llms.get(lookup.db_record_id)
+        if shared is None:
+            self._retrieval_llms[lookup.db_record_id] = lookup
+            return lookup
+        return shared
+
     # ── Private: Unit ──────────────────────────────────────────────────
 
     def _load_unit_from_db(
-        self, model_class: type, class_name: str, sorted_params: dict[str, Any]
-    ) -> RetrieverModel | None:
+        self,
+        model_class: type,
+        class_name: str,
+        identity_params: dict[str, Any],
+        model_params: dict[str, Any],
+    ) -> BaseRetriever | None:
         """Load a unit retriever (dense or sparse) from the DB cache.
 
         Args:
             model_class: Retriever model class.
             class_name: Component class name string.
-            sorted_params: Deterministically sorted parameters.
+            identity_params: Deterministically sorted parameters without the
+                retrieve-then-expand options; this is the cache key.
+            model_params: Full configuration, used to build the live model so it
+                keeps its expansion options.
 
         Returns:
             Initialized retriever model, or ``None`` if not cached.
         """
-        if issubclass(model_class, DenseRetriever):
-            return self._load_dense(class_name, sorted_params)
+        if issubclass(model_class, DenseEmbeddingRetriever):
+            return self._load_dense(class_name, identity_params, model_params)
         if issubclass(model_class, SparseRetriever):
-            return self._load_sparse(class_name, sorted_params)
+            return self._load_sparse(class_name, identity_params, model_params)
         return None
 
     def _load_dense(
-        self, class_name: str, sorted_params: dict[str, Any]
-    ) -> RetrieverModel | None:
+        self,
+        class_name: str,
+        identity_params: dict[str, Any],
+        model_params: dict[str, Any],
+    ) -> BaseRetriever | None:
         """Load a dense retriever from the DB cache by its natural key.
 
         Args:
             class_name: Component class name string.
-            sorted_params: Deterministically sorted parameters.
+            identity_params: Deterministically sorted parameters without the
+                retrieve-then-expand options; this is the cache key.
+            model_params: Full configuration used to build the live model.
 
         Returns:
-            Fully initialized DenseRetriever, or ``None`` if not cached.
+            Fully initialized DenseEmbeddingRetriever, or ``None`` if not cached.
 
         Raises:
             SQLAlchemyError: On database lookup failure.
         """
         try:
             record = self._db_service.find_dense(
-                class_name, sorted_params, self._chunk_set_id
+                class_name, identity_params, self._chunk_set_id
             )
         except SQLAlchemyError:
             log.exception("Database error during dense retriever lookup.")
@@ -272,10 +355,10 @@ class RetrieverSetupService:
         if record is None:
             return None
         persistence = self._build_dense_persistence(record.embedding_model_id)
-        factory = RetrieverFactory(self._registry, self._env_RAG_path, self._chunks)
-        result = factory.create(
-            class_name, dict(sorted_params), persistence=persistence
+        factory = RetrieverFactory(
+            self._registry, self._env_RAG_path, self._chunks, self._documents
         )
+        result = factory.create(class_name, dict(model_params), persistence=persistence)
         model = result.model
         model.init_model()
         bridge = self._db_service.find_bridge_for_sub_table(record, class_name)
@@ -284,13 +367,18 @@ class RetrieverSetupService:
         return model
 
     def _load_sparse(
-        self, class_name: str, sorted_params: dict[str, Any]
-    ) -> RetrieverModel | None:
+        self,
+        class_name: str,
+        identity_params: dict[str, Any],
+        model_params: dict[str, Any],
+    ) -> BaseRetriever | None:
         """Load a sparse retriever from the DB cache by its natural key.
 
         Args:
             class_name: Component class name string.
-            sorted_params: Deterministically sorted parameters.
+            identity_params: Deterministically sorted parameters without the
+                retrieve-then-expand options; this is the cache key.
+            model_params: Full configuration used to build the live model.
 
         Returns:
             Fully initialized SparseRetriever, or ``None`` if not cached.
@@ -300,7 +388,7 @@ class RetrieverSetupService:
         """
         try:
             record = self._db_service.find_sparse(
-                class_name, sorted_params, self._chunk_set_id
+                class_name, identity_params, self._chunk_set_id
             )
         except SQLAlchemyError:
             log.exception("Database error during sparse retriever lookup.")
@@ -308,10 +396,10 @@ class RetrieverSetupService:
         if record is None:
             return None
         persistence = SparsePersistence(model_dir=record.storage_folder)
-        factory = RetrieverFactory(self._registry, self._env_RAG_path, self._chunks)
-        result = factory.create(
-            class_name, dict(sorted_params), persistence=persistence
+        factory = RetrieverFactory(
+            self._registry, self._env_RAG_path, self._chunks, self._documents
         )
+        result = factory.create(class_name, dict(model_params), persistence=persistence)
         model = result.model
         model.init_model()
         bridge = self._db_service.find_bridge_for_sub_table(record, class_name)
@@ -334,7 +422,7 @@ class RetrieverSetupService:
         Raises:
             RAGRetrieverError: If the retriever type is unsupported.
         """
-        if issubclass(model_class, DenseRetriever):
+        if issubclass(model_class, DenseEmbeddingRetriever):
             return self._build_dense_persistence_for(params)
         elif issubclass(model_class, SparseRetriever):
             return self._build_sparse_persistence_for(model_class, params)
@@ -350,10 +438,8 @@ class RetrieverSetupService:
         schema-component format ``{"component": "<class>", "params": {...}}``,
         set by ``DenseEmbeddingRetriever.__init__``.
 
-        When the embedding model key is absent (e.g. for
-        ``HuggingFaceDenseRetriever`` subclasses that create the embedding
-        internally during ``init_model()``), an empty persistence is returned
-        and the caller must handle embedding computation in Phase 2.
+        When the embedding model key is absent, an empty persistence is
+        returned and the caller must handle embedding computation in Phase 2.
 
         Args:
             params: Configuration parameters containing ``embedding_model``
@@ -386,10 +472,19 @@ class RetrieverSetupService:
     def _build_sparse_persistence_for(
         self, model_class: type, params: dict
     ) -> SparsePersistence:
-        """Build a SparsePersistence object with a deterministic storage folder.
+        """Build a SparsePersistence object with a content-addressed folder.
 
-        The folder path is derived from a hash of class name, params, and
-        chunk set id to support idempotent lookups.
+        The folder is derived from the retriever class, the parameters that
+        actually shape the fitted matrix, and a hash of the corpus content. No
+        session id, chunk-set id or chunk-set signature participates: two
+        sessions over the same corpus with the same configuration share one
+        fitted state, while a different corpus produces a different folder.
+
+        Parameters excluded from the identity: the retrieve-then-expand options
+        (post-processing), ``top_k`` (how many rows are returned, not how they
+        are scored) and ``similarity_function`` (the distance used at query
+        time). Vectorizer, ``k1``/``b``/``delta`` and the TF-IDF settings all
+        stay, because changing them changes the fitted matrix.
 
         Args:
             model_class: Retriever model class.
@@ -398,12 +493,16 @@ class RetrieverSetupService:
         Returns:
             A SparsePersistence instance pointing to the computed folder.
         """
+        artifact_params = strip_expansion_options(params)
+        artifact_params.pop("top_k", None)
+        artifact_params.pop("similarity_function", None)
         identity = hash_function(
             json.dumps(
                 {
                     "class_name": model_class.__name__,
-                    "params": dict(sorted(params.items())),
-                    "chunk_set_id": self._chunk_set_id,
+                    "params": dict(sorted(artifact_params.items())),
+                    "corpus": build_corpus_content_hash(self._chunks),
+                    "chunking": self._chunking_key,
                 },
                 sort_keys=True,
             )
@@ -418,6 +517,15 @@ class RetrieverSetupService:
     def _build_dense_persistence(self, embedding_model_id: int) -> DensePersistence:
         """Build a DensePersistence with matrix directories for every document.
 
+        Each folder is addressed by the document's own content, so the same
+        document and embedding model reuse one ``embeddings.npy`` across
+        sessions and ``compute_missing_embeddings`` skips re-embedding it.
+
+        A session indexed before the folders were addressed by content keeps
+        its matrices under ``doc_id-{doc}__chunk_set_id-{set}__…``. While the
+        content folder holds no matrix yet, that folder is used instead, so the
+        first answer after an upgrade does not embed the documents again.
+
         Args:
             embedding_model_id: FK to the embedding model record.
 
@@ -425,25 +533,65 @@ class RetrieverSetupService:
             A DensePersistence instance with per-document matrix dirs.
         """
         matrix_dirs: dict[int, str] = {}
-        for doc_id in self._chunks:
+        for doc_id, document_chunks in self._chunks.items():
+            content_key = hash_function(
+                json.dumps(
+                    {
+                        "corpus": build_corpus_content_hash({doc_id: document_chunks}),
+                        "chunking": self._chunking_key,
+                    },
+                    sort_keys=True,
+                )
+            )[:16]
             folder = EmbeddingStorageService.build_matrix_dir_name(
                 doc_id,
-                self._chunk_set_id,
+                content_key,
                 embedding_model_id,
             )
-            matrix_dirs[doc_id] = os.path.join(
-                self._env_RAG_path,
-                "embeddings",
-                folder,
+            matrix_dirs[doc_id] = self._existing_matrix_dir(
+                os.path.join(self._env_RAG_path, "embeddings", folder),
+                doc_id,
+                embedding_model_id,
             )
         return DensePersistence(
             matrix_dirs=matrix_dirs,
             embedding_model_id=embedding_model_id,
         )
 
+    def _existing_matrix_dir(
+        self, content_dir: str, doc_id: int, embedding_model_id: int
+    ) -> str:
+        """Return the folder that already holds this document's matrix.
+
+        The content folder wins whenever it has a matrix. Otherwise a matrix
+        written for this very chunk set before the folders were addressed by
+        content is reused: the chunk set fixes the chunks, and they were
+        embedded in the same order (document position ascending), so its rows
+        line up. Without either, the content folder is where the matrix goes.
+
+        Args:
+            content_dir: The content-addressed folder of the matrix.
+            doc_id: Owning document id.
+            embedding_model_id: FK to the embedding model record.
+
+        Returns:
+            The folder to read the matrix from, or to write it into.
+        """
+        if os.path.isfile(os.path.join(content_dir, "embeddings.npy")):
+            return content_dir
+        legacy_dir = os.path.join(
+            self._env_RAG_path,
+            "embeddings",
+            f"doc_id-{doc_id}__chunk_set_id-{self._chunk_set_id}__"
+            f"embedding_model_id-{embedding_model_id}",
+        )
+        if os.path.isfile(os.path.join(legacy_dir, "embeddings.npy")):
+            return legacy_dir
+        return content_dir
+
     # ── Private: Persistence ───────────────────────────────────────────
 
-    def _save_unit(self, model: RetrieverModel, sorted_params: dict[str, Any]) -> int:
+    def _save_unit(self, model: BaseRetriever, sorted_params: dict[str, Any]) -> int:
         """Persist a unit retriever (dense or sparse) and return its bridge id.
 
         Args:
@@ -456,20 +604,22 @@ class RetrieverSetupService:
         Raises:
             ValueError: If the retriever type is unsupported.
         """
-        if isinstance(model, DenseRetriever):
+        if isinstance(model, DenseEmbeddingRetriever):
             return self._save_dense(model, sorted_params)
         if isinstance(model, SparseRetriever):
             return self._save_sparse(model, sorted_params)
         raise ValueError(f"Unsupported retriever: {type(model).__name__}")
 
-    def _save_dense(self, model: DenseRetriever, sorted_params: dict[str, Any]) -> int:
+    def _save_dense(
+        self, model: DenseEmbeddingRetriever, sorted_params: dict[str, Any]
+    ) -> int:
         """Persist a dense retriever: embedding matrices, bridge, and detail record.
 
         All DB operations share a single transaction; the caller's session
         is committed once at the end.
 
         Args:
-            model: The initialized DenseRetriever.
+            model: The initialized DenseEmbeddingRetriever.
             sorted_params: Deterministically sorted parameters.
 
         Returns:
@@ -553,7 +703,9 @@ class RetrieverSetupService:
             SQLAlchemyError: On any DB persistence failure.
             IOError: If the model cannot be saved to disk.
         """
-        model.save()
+        model_dir = model.persistence.model_dir
+        if model.needs_save() or not model_dir or not os.path.isdir(model_dir):
+            model.save()
 
         try:
             bridge = self._db_service.create_bridge(

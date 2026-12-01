@@ -94,12 +94,15 @@ export const TourProvider = ({
     stepIndex,
     startTour,
     stopTour,
+    completeTour,
+    handoffTour,
     resetTour,
     resetAllTours,
     handleJoyrideCallback,
     goToStep,
     nextStep,
     resumeAtStep,
+    markTourAsCompleted,
   } = useTour(tourKey);
 
   const tourData = tours[tourKey];
@@ -165,11 +168,14 @@ export const TourProvider = ({
     steps: tourData.steps,
     startTour,
     stopTour,
+    completeTour,
+    handoffTour,
     resetTour,
     resetAllTours,
     goToStep,
     nextStep,
     resumeAtStep,
+    markTourAsCompleted,
     setDisabled,
   };
 

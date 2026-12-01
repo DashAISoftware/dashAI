@@ -1,5 +1,8 @@
 {
   "actions": "操作",
+  "copyFailed": "复制失败：{{reason}}",
+  "copy": "复制",
+  "copied": "已复制",
   "holdout": "保留数据",
   "hub": "数据中心",
   "add": "添加",
@@ -28,9 +31,8 @@
     "confirmDelete": "删除 {{name}} 的已下载文件？之后可以重新下载。",
     "delete": "删除下载",
     "deleted": "下载已删除",
-    "deleteWithSize": "删除下载（{{size}}）",
     "done": "组件已下载",
-    "download": "下载 ({{size}})",
+    "download": "下载",
     "downloading": "下载中...",
     "failed": "组件下载失败",
     "mustDownload": "使用前必须先下载此模型",
@@ -80,12 +82,26 @@
   "finish": "完成",
   "finished": "已完成",
   "from": "从",
+  "full": "完整",
   "generative": "生成式",
   "graphs": "图表",
   "hardwareMonitor": {
     "connecting": "正在连接硬件监控...",
     "cpu": "CPU",
     "gpu": "GPU",
+    "loadedModels": {
+      "empty": "没有已加载的模型",
+      "error": "无法释放模型",
+      "inUse": "使用中",
+      "lastUsed": "最近使用：{{time}}",
+      "params": {
+        "context_window": "上下文窗口",
+        "device": "设备"
+      },
+      "title": "已加载的模型",
+      "unload": "释放",
+      "unloading": "正在释放..."
+    },
     "overall": "整体",
     "ram": "内存",
     "title": "硬件监控",
@@ -108,6 +124,7 @@
     "confirmClearAll": "确定要删除所有已注册的任务吗？",
     "confirmClearAllDetail": "这将取消队列中的所有任务。",
     "confirmDeleteJob": "确定要删除此任务吗？",
+    "confirmCancelJob": "确定要取消此任务吗？",
     "deleteJob": "删除任务",
     "details": {
       "errorMessage": "错误信息",
@@ -124,7 +141,9 @@
       "running": "运行中",
       "completed": "已完成",
       "failed": "已失败",
-      "deleted": "已删除"
+      "deleted": "已删除",
+      "cancelled": "已取消",
+      "killed": "已中断"
     },
     "failedCount_one": "{{count}} 个失败",
     "failedCount_other": "{{count}} 个失败",
@@ -132,6 +151,7 @@
     "noActiveJobs": "无活动任务",
     "noCompletedJobs": "无已完成任务",
     "cancelJob": "取消任务",
+    "jobCancelled": "任务已取消。",
     "noJobs": "队列中无任务",
     "refresh": "刷新",
     "relativeTime": {
@@ -262,5 +282,30 @@
   "viewDetails": "查看详情",
   "viewLess": "查看更少",
   "viewMore": "查看更多",
-  "yes": "是"
+  "yes": "是",
+  "data": "数据",
+  "defaultName": {
+    "dataset": "数据集",
+    "notebook": "笔记本",
+    "pipeline": "流水线",
+    "document": "文档",
+    "localExplainer": "局部解释器",
+    "globalExplainer": "全局解释器"
+  },
+  "componentTree": {
+    "configureNode": "配置组件",
+    "addChild": "添加子组件",
+    "removeNode": "移除组件",
+    "selectComponent": "组件",
+    "parameters": "参数",
+    "containerNote": "此组件包含其他组件。其子组件在此对话框之外的树中配置。",
+    "loadFailed": "无法加载组件：{{reason}}",
+    "unknownComponent": "组件 {{component}} 不可用，因此无法显示其树。",
+    "unknownChild": "组件 {{component}} 不可用。保存前请替换或删除它。",
+    "configureNodeNamed": "配置组件 {{name}}",
+    "noSchema": "组件 {{component}} 没有配置模式，因此无法选择。",
+    "formUnavailable": "设置表单尚未就绪，请稍后重试。"
+  },
+  "component": "组件",
+  "null": "空"
 }

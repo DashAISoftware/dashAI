@@ -3,13 +3,14 @@ import PropTypes from "prop-types";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Alert,
   Box,
   Button,
-  Chip,
   CircularProgress,
   Collapse,
-  Divider,
   IconButton,
   LinearProgress,
   Stack,
@@ -17,15 +18,19 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import EditIcon from "@mui/icons-material/Edit";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
-import PromptParamsCard from "./PromptParamsCard";
+import PresetCardList from "./PresetCardList";
+import RAGSectionHelpDialog from "./RAGSectionHelpDialog";
+import PromptEditor from "./PromptEditor";
 import GeneratorPicker from "./GeneratorPicker";
+import QueryTransformationPicker from "./QueryTransformationPicker";
 import ChunkingAdvancedModal from "../../../pages/generative/RAGSession/advanced/ChunkingAdvancedModal";
 import RetrieverAdvancedModal from "../../../pages/generative/RAGSession/advanced/RetrieverAdvancedModal";
-import { loadRetrieverKinds } from "../../../pages/generative/RAGSession/retrieverKinds";
 import {
   getChunkingPresets,
   getRAGSession,
@@ -35,84 +40,52 @@ import {
   updateGenerativeSessionParams,
 } from "../../../api/rag";
 import { updateGenerativeSession } from "../../../api/session";
+import { getRequiredDownloads } from "../../../api/component";
+import { subscribeAnyDownloadState } from "../../models/model/ComponentDownloadControl";
 import { getApiErrorMessage } from "../../../utils/apiError";
 
-/** Section keys, matching the RAG parameter keys the backend uses. */
+/**
+ * Section keys, matching the RAG parameter keys the backend uses, in the order
+ * the pipeline applies them: split the documents, transform the query, retrieve
+ * from them, answer with a model, phrase it with a prompt.
+ */
 const SECTIONS = [
   "chunking_model",
+  "query_transformation",
   "retriever_model",
-  "prompt",
   "generation_model",
+  "prompt",
 ];
 
 /**
- * A collapsible configuration section with a backend-supplied title.
+ * Merge the parameters a save returned into the draft the panel keeps.
  *
- * @param {object} props
- * @param {string} props.title - Localized section name.
- * @param {string} [props.summary] - One-line current value, shown when collapsed.
- * @param {string} [props.info] - Contextual help, shown behind an info icon.
- * @param {boolean} props.expanded - Whether the section is open.
- * @param {Function} props.onToggle - Toggles the section.
- * @param {JSX.Element} props.children - The section body.
- * @returns {JSX.Element} The section.
+ * Saving normalizes the payload backend-side -- nested LLM params the user
+ * left untouched are written with the RAG defaults, for instance -- so the
+ * response, not the request, is what the panel must display afterwards.
+ * Only the five RAG sections are taken from it; a key the response omits
+ * keeps the draft's current value.
+ *
+ * `query_transformation` is copied even when it is null: an absent optional
+ * stage is a value the endpoint round-trips, not a missing key, so it must be
+ * able to clear whatever the draft held.
+ *
+ * @param {object} current - The current draft.
+ * @param {object} [parameters] - The `parameters` returned by the update.
+ * @returns {object} The draft to treat as saved.
  */
-function ConfigSection({ title, summary, info, expanded, onToggle, children }) {
-  return (
-    <Box sx={{ borderBottom: 1, borderColor: "divider", py: 1 }}>
-      <Box
-        onClick={onToggle}
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          cursor: "pointer",
-          gap: 1,
-        }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          <Stack direction="row" spacing={0.5} alignItems="center">
-            <Typography variant="subtitle2">{title}</Typography>
-            {info && (
-              <Tooltip title={info}>
-                <InfoOutlinedIcon
-                  fontSize="inherit"
-                  sx={{ color: "text.secondary" }}
-                />
-              </Tooltip>
-            )}
-          </Stack>
-          {summary && (
-            <Typography variant="caption" color="text.secondary" noWrap>
-              {summary}
-            </Typography>
-          )}
-        </Box>
-        <IconButton size="small">
-          <ExpandMoreIcon
-            fontSize="small"
-            sx={{
-              transform: expanded ? "rotate(180deg)" : "rotate(0deg)",
-              transition: "transform 0.2s",
-            }}
-          />
-        </IconButton>
-      </Box>
-      <Collapse in={expanded} timeout="auto" unmountOnExit>
-        <Box sx={{ pt: 2, pb: 1 }}>{children}</Box>
-      </Collapse>
-    </Box>
-  );
-}
+function mergeSavedParameters(current, parameters) {
+  if (!parameters) return current;
 
-ConfigSection.propTypes = {
-  title: PropTypes.string.isRequired,
-  summary: PropTypes.string,
-  info: PropTypes.string,
-  expanded: PropTypes.bool.isRequired,
-  onToggle: PropTypes.func.isRequired,
-  children: PropTypes.node,
-};
+  const next = { ...current };
+  for (const key of SECTIONS) {
+    if (!Object.prototype.hasOwnProperty.call(parameters, key)) continue;
+    // The presence check already decided the key is part of the response, so
+    // copy the value verbatim: a falsy value is a real value, not "missing".
+    next[key] = parameters[key];
+  }
+  return next;
+}
 
 /**
  * The single place a RAG session is configured.
@@ -125,24 +98,32 @@ ConfigSection.propTypes = {
  * @param {object}   props
  * @param {number}   props.sessionId - The RAG session being configured.
  * @param {object}   [props.indexStatus] - Current indexing state, for the
- *   re-indexing warning.
+ *   progress, re-indexing and failure notices.
  * @param {Function} [props.onSaved] - Called after parameters are persisted.
+ * @param {Function} [props.onRetryIndexing] - Called to restart a failed index.
  * @param {Function} [props.onSessionRenamed] - Called with the new name.
+ * @param {Function} [props.onGeneratorChange] - Called with the generator
+ *   selected in the draft, saved or not, so the chat can gate on it.
  * @returns {JSX.Element} The configuration panel.
  */
 export default function RAGConfigPanel({
   sessionId,
   indexStatus,
   onSaved,
+  onRetryIndexing,
   onSessionRenamed,
+  onGeneratorChange,
 }) {
-  const { t } = useTranslation(["generative", "common"]);
+  const { t, i18n } = useTranslation(["generative", "common"]);
   const { enqueueSnackbar } = useSnackbar();
+  const theme = useTheme();
 
   const [configuration, setConfiguration] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [expanded, setExpanded] = useState({});
+  const [expandedSection, setExpandedSection] = useState(SECTIONS[0]);
+  const [promptValid, setPromptValid] = useState(true);
 
   // Editable working copy of the parameters, seeded from the session.
   const [draft, setDraft] = useState(null);
@@ -159,9 +140,15 @@ export default function RAGConfigPanel({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
 
+  // Which section's help modal is open, if any.
+  const [helpSection, setHelpSection] = useState(null);
+
   const load = useCallback(async () => {
     if (!sessionId) return;
+    // A help modal left open belongs to the section of the session being left.
+    setHelpSection(null);
     setLoading(true);
+    setLoadFailed(false);
     try {
       const [session, resolved] = await Promise.all([
         getRAGSession(sessionId),
@@ -173,6 +160,9 @@ export default function RAGConfigPanel({
           component: "",
           params: {},
         },
+        // Null, not `{component: ""}`: the stage is optional and its absent
+        // form is the null the endpoint expects back.
+        query_transformation: parameters.query_transformation ?? null,
         retriever_model: parameters.retriever_model || {
           component: "",
           params: {},
@@ -190,6 +180,7 @@ export default function RAGConfigPanel({
       setDescription(session.description || "");
     } catch (error) {
       console.error("Failed to load RAG configuration:", error);
+      setLoadFailed(true);
       enqueueSnackbar(t("generative:rag.paramsPanel.failedToLoad"), {
         variant: "error",
       });
@@ -212,11 +203,8 @@ export default function RAGConfigPanel({
       );
   }, []);
 
-  // The advanced retriever builder needs the full component list, and its
-  // grouping needs the retriever taxonomy the backend exposes.
   useEffect(() => {
-    loadRetrieverKinds()
-      .then(() => getRetrieverComponents("RetrieverModel"))
+    getRetrieverComponents("BaseRetriever")
       .then(setRetrieverComponents)
       .catch((error) =>
         console.error("Failed to load retriever components:", error),
@@ -232,24 +220,94 @@ export default function RAGConfigPanel({
       );
   }, [topK]);
 
+  const generatorName = draft?.generation_model?.component;
+  useEffect(() => {
+    if (generatorName !== undefined) onGeneratorChange?.(generatorName);
+  }, [generatorName, onGeneratorChange]);
+
+  const retrieverKey = JSON.stringify(draft?.retriever_model ?? null);
+  const [missingRetrieverDownloads, setMissingRetrieverDownloads] = useState(
+    [],
+  );
+  useEffect(() => {
+    const retrieverModel = JSON.parse(retrieverKey);
+    if (!retrieverModel?.component) {
+      setMissingRetrieverDownloads([]);
+      return undefined;
+    }
+    let cancelled = false;
+    const check = () =>
+      getRequiredDownloads({ retriever_model: retrieverModel })
+        .then((missing) => {
+          if (!cancelled) setMissingRetrieverDownloads(missing);
+        })
+        .catch(() => {
+          if (!cancelled) setMissingRetrieverDownloads([]);
+        });
+    const timer = setTimeout(check, 300);
+    const unsubscribe = subscribeAnyDownloadState(() => check());
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [retrieverKey]);
+  const retrieverDownloadMessage =
+    missingRetrieverDownloads.length > 0
+      ? t("common:componentDownload.mustDownloadNested", {
+          names: missingRetrieverDownloads
+            .map((missing) => missing.display_name || missing.name)
+            .join(", "),
+        })
+      : null;
+
   const dirty = useMemo(
     () => JSON.stringify(draft) !== JSON.stringify(savedDraft),
     [draft, savedDraft],
   );
 
+  // Which sections hold unsaved edits. One Save still sends the whole draft --
+  // the endpoint replaces every parameter at once -- but with the sections
+  // behind tabs a pending change is otherwise invisible from another tab.
+  const dirtySections = useMemo(() => {
+    if (!draft || !savedDraft) return [];
+    return SECTIONS.filter(
+      (key) => JSON.stringify(draft[key]) !== JSON.stringify(savedDraft[key]),
+    );
+  }, [draft, savedDraft]);
+
   const updateSection = useCallback((key, value) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  const toggleSection = (key) =>
-    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
-
   const handleSave = async () => {
     if (!dirty || saving) return;
     setSaving(true);
+    const requestDraft = draft;
     try {
-      await updateGenerativeSessionParams(sessionId, draft);
-      setSavedDraft(draft);
+      const updated = await updateGenerativeSessionParams(
+        sessionId,
+        requestDraft,
+      );
+      // Show what was stored rather than what was sent: the endpoint fills in
+      // the RAG defaults for untouched nested params, so keeping the request
+      // would leave the forms displaying values the backend just replaced.
+      const saved = mergeSavedParameters(requestDraft, updated?.parameters);
+      // Edits made while the PUT was pending must survive. For sections the
+      // user did not touch, adopt the normalized stored value; for the ones
+      // they did touch, keep the newer draft and leave it dirty for the next
+      // save (which will normalize it in turn). The functional updater reads
+      // the latest state atomically, without a ref that can lag a render.
+      setDraft((prev) => {
+        const next = { ...prev };
+        for (const key of SECTIONS) {
+          const unchangedWhileSaving =
+            JSON.stringify(prev?.[key]) === JSON.stringify(requestDraft?.[key]);
+          if (unchangedWhileSaving) next[key] = saved[key];
+        }
+        return next;
+      });
+      setSavedDraft(saved);
       const resolved = await getSessionConfiguration(sessionId);
       setConfiguration(resolved);
       enqueueSnackbar(t("generative:rag.paramsPanel.updated"), {
@@ -269,6 +327,8 @@ export default function RAGConfigPanel({
       setSaving(false);
     }
   };
+
+  const handleDiscard = () => setDraft(savedDraft);
 
   const handleSaveMetadata = async () => {
     const trimmed = name.trim();
@@ -296,11 +356,43 @@ export default function RAGConfigPanel({
     }
   };
 
-  if (loading || !configuration || !draft) {
+  if (loading) {
     return (
       <SideBar>
-        <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
-          <CircularProgress />
+        <Box
+          sx={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <CircularProgress
+            size={32}
+            aria-label={t("generative:rag.common.loading")}
+          />
+        </Box>
+      </SideBar>
+    );
+  }
+
+  // A failed load used to leave the spinner up forever: `configuration` stayed
+  // null and the guard below never let the panel through. Offer the one action
+  // that can still help instead of a permanent loading state.
+  if (loadFailed || !configuration || !draft) {
+    return (
+      <SideBar>
+        <Box sx={{ p: 4 }}>
+          <Alert
+            severity="error"
+            action={
+              <Button size="small" color="inherit" onClick={load}>
+                {t("generative:rag.index.retryIndexing")}
+              </Button>
+            }
+          >
+            {t("generative:rag.paramsPanel.failedToLoad")}
+          </Alert>
         </Box>
       </SideBar>
     );
@@ -362,6 +454,18 @@ export default function RAGConfigPanel({
    * @param {string} key - The configuration section key.
    * @returns {string} The summary line.
    */
+  const retrieverDisplayName = (component) => {
+    if (!component) return null;
+    if (component === configuration.retriever_model?.component) {
+      return configuration.retriever_model.display_name || component;
+    }
+    const found = retrieverComponents.find((item) => item.name === component);
+    const displayName = found?.display_name;
+    if (!displayName) return component;
+    if (typeof displayName === "string") return displayName;
+    return displayName[i18n.language] || displayName.en || component;
+  };
+
   const sectionSummary = (key) => {
     const section = configuration[key];
     if (!section) return "";
@@ -371,27 +475,37 @@ export default function RAGConfigPanel({
       if (preset) {
         return [preset.display_name, preset.description]
           .filter(Boolean)
-          .join(" · ");
+          .join(", ");
       }
       return [section.preset_display_name, section.summary]
         .filter(Boolean)
-        .join(" · ");
+        .join(", ");
     }
 
     if (key === "retriever_model") {
+      const ref = draft.retriever_model;
+      const unchanged =
+        JSON.stringify(ref) === JSON.stringify(savedDraft?.retriever_model);
       const preset = matchedPreset(key, retrieverPresets);
-      const label =
+      const presetLabel =
         preset?.display_name ||
-        section.preset_display_name ||
-        section.display_name;
+        (unchanged ? section.preset_display_name : null);
+      const retrieverLabel = retrieverDisplayName(ref?.component);
+      const topK = ref?.params?.top_k ?? section.top_k;
       return [
-        label,
-        section.top_k
-          ? t("generative:rag.config.chunkCount", { count: section.top_k })
-          : null,
+        presetLabel,
+        retrieverLabel !== presetLabel ? retrieverLabel : null,
+        topK ? t("generative:rag.config.chunkCount", { count: topK }) : null,
       ]
         .filter(Boolean)
-        .join(" · ");
+        .join(", ");
+    }
+
+    if (key === "query_transformation") {
+      if (!draft.query_transformation) {
+        return t("generative:rag.config.queryTransformation.off");
+      }
+      return section.display_name || "";
     }
 
     return section.display_name || "";
@@ -399,30 +513,22 @@ export default function RAGConfigPanel({
 
   const sectionBody = (key) => {
     if (key === "chunking_model") {
-      const active = activePresetKey("chunking_model", chunkingPresets);
       return (
         <Stack spacing={1.5}>
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            {chunkingPresets.map((preset) => (
-              <Chip
-                key={preset.key}
-                label={preset.display_name}
-                size="small"
-                color={active === preset.key ? "primary" : "default"}
-                variant={active === preset.key ? "filled" : "outlined"}
-                onClick={() =>
-                  updateSection("chunking_model", {
-                    component: preset.component,
-                    params: preset.params,
-                  })
-                }
-              />
-            ))}
-          </Stack>
+          <PresetCardList
+            presets={chunkingPresets}
+            activeKey={activePresetKey("chunking_model", chunkingPresets)}
+            onSelect={(preset) =>
+              updateSection("chunking_model", {
+                component: preset.component,
+                params: preset.params,
+              })
+            }
+          />
           <Button
             variant="outlined"
             size="small"
-            sx={{ alignSelf: "flex-start" }}
+            fullWidth
             onClick={() => setShowChunkingAdvanced(true)}
           >
             {t("generative:rag.config.advanced")}
@@ -438,30 +544,27 @@ export default function RAGConfigPanel({
     }
 
     if (key === "retriever_model") {
-      const active = activePresetKey("retriever_model", retrieverPresets);
       return (
         <Stack spacing={1.5}>
-          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-            {retrieverPresets.map((preset) => (
-              <Chip
-                key={preset.key}
-                label={preset.display_name}
-                size="small"
-                color={active === preset.key ? "primary" : "default"}
-                variant={active === preset.key ? "filled" : "outlined"}
-                onClick={() =>
-                  updateSection("retriever_model", {
-                    component: preset.component,
-                    params: preset.params,
-                  })
-                }
-              />
-            ))}
-          </Stack>
+          <PresetCardList
+            presets={retrieverPresets}
+            activeKey={activePresetKey("retriever_model", retrieverPresets)}
+            onSelect={(preset) =>
+              updateSection("retriever_model", {
+                component: preset.component,
+                params: preset.params,
+              })
+            }
+          />
+          {retrieverDownloadMessage && (
+            <Alert severity="warning" sx={{ py: 0.5 }}>
+              {retrieverDownloadMessage}
+            </Alert>
+          )}
           <Button
             variant="outlined"
             size="small"
-            sx={{ alignSelf: "flex-start" }}
+            fullWidth
             onClick={() => setShowRetrieverAdvanced(true)}
           >
             {t("generative:rag.config.advanced")}
@@ -475,17 +578,28 @@ export default function RAGConfigPanel({
             setRetrieverModel={(value) =>
               updateSection("retriever_model", value)
             }
+            downloadMessage={retrieverDownloadMessage}
           />
         </Stack>
       );
     }
 
+    if (key === "query_transformation") {
+      return (
+        <QueryTransformationPicker
+          value={draft.query_transformation}
+          onChange={(value) => updateSection("query_transformation", value)}
+          section={configuration.query_transformation}
+        />
+      );
+    }
+
     if (key === "prompt") {
       return (
-        <PromptParamsCard
+        <PromptEditor
           promptModel={draft.prompt}
           setPromptModel={(value) => updateSection("prompt", value)}
-          onTokenCountChange={() => {}}
+          onValidityChange={setPromptValid}
         />
       );
     }
@@ -499,119 +613,353 @@ export default function RAGConfigPanel({
     );
   };
 
+  const indexNotices = [];
+  if (indexStatus?.status === "indexing") {
+    indexNotices.push(
+      <Alert key="indexing" severity="info" sx={{ py: 0.5 }}>
+        {indexStatus.message}
+        <LinearProgress
+          variant={
+            typeof indexStatus.job?.progress === "number"
+              ? "determinate"
+              : "indeterminate"
+          }
+          value={indexStatus.job?.progress ?? 0}
+          sx={{ mt: 0.75, height: 4, borderRadius: 2 }}
+        />
+      </Alert>,
+    );
+  }
+  if (indexStatus?.status === "stale") {
+    indexNotices.push(
+      <Alert key="stale" severity="warning" sx={{ py: 0.5 }}>
+        {indexStatus.message}
+      </Alert>,
+    );
+  }
+  if (
+    ["error", "killed"].includes(indexStatus?.job?.status) &&
+    indexStatus?.status !== "indexing"
+  ) {
+    indexNotices.push(
+      <Alert
+        key="failed"
+        severity="error"
+        sx={{ py: 0.5 }}
+        action={
+          onRetryIndexing && (
+            <Button
+              size="small"
+              color="inherit"
+              onClick={() => onRetryIndexing()}
+            >
+              {t("generative:rag.index.retryIndexing")}
+            </Button>
+          )
+        }
+      >
+        {indexStatus.job.error || t("generative:rag.index.indexFailed")}
+      </Alert>,
+    );
+  }
+  if (
+    indexStatus?.job?.status === "cancelled" &&
+    ["not_indexed", "stale"].includes(indexStatus?.status)
+  ) {
+    indexNotices.push(
+      <Alert
+        key="cancelled"
+        severity="warning"
+        sx={{ py: 0.5 }}
+        action={
+          onRetryIndexing && (
+            <Button
+              size="small"
+              color="inherit"
+              onClick={() => onRetryIndexing()}
+            >
+              {t("generative:rag.index.retryIndexing")}
+            </Button>
+          )
+        }
+      >
+        {t("generative:rag.index.indexCancelled")}
+      </Alert>,
+    );
+  }
+
   return (
     <SideBar>
       <Box
         sx={{
-          p: 2,
-          height: "100%",
+          px: 4,
+          borderBottom: `1px solid ${theme.palette.ui.border}`,
+          flexShrink: 0,
           display: "flex",
-          flexDirection: "column",
+          alignItems: "center",
           gap: 1,
+          height: 64,
         }}
       >
-        {/* Session identity */}
-        {editingMetadata ? (
-          <Stack spacing={1}>
-            <TextField
-              size="small"
-              label={t("generative:rag.summary.sessionName")}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-            <TextField
-              size="small"
-              multiline
-              rows={2}
-              label={t("generative:rag.summary.sessionDescription")}
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-            <Stack direction="row" spacing={1} justifyContent="flex-end">
-              <Button size="small" onClick={() => setEditingMetadata(false)}>
-                {t("generative:rag.summary.cancel")}
-              </Button>
-              <Button
-                size="small"
-                variant="contained"
-                onClick={handleSaveMetadata}
-              >
-                {t("generative:rag.summary.save")}
-              </Button>
-            </Stack>
-          </Stack>
-        ) : (
-          <Stack direction="row" alignItems="center" spacing={0.5}>
-            <Typography variant="h6" noWrap sx={{ flex: 1, minWidth: 0 }}>
-              {name}
-            </Typography>
-            <IconButton
-              size="small"
-              onClick={() => setEditingMetadata(true)}
-              aria-label={t("generative:rag.summary.edit")}
-            >
-              <EditIcon fontSize="small" />
-            </IconButton>
-          </Stack>
-        )}
+        <Typography
+          variant="h6"
+          color="text.primary"
+          noWrap
+          sx={{ flex: 1, minWidth: 0 }}
+        >
+          {name}
+        </Typography>
+        <Tooltip title={t("generative:rag.summary.edit")}>
+          <IconButton
+            size="small"
+            onClick={() => setEditingMetadata((open) => !open)}
+            aria-label={t("generative:rag.summary.edit")}
+            color={editingMetadata ? "primary" : "default"}
+          >
+            <EditIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      </Box>
 
-        {indexStatus?.status === "stale" && (
-          <Alert severity="warning" sx={{ py: 0.5 }}>
-            {indexStatus.message}
+      <Collapse in={editingMetadata} unmountOnExit sx={{ flexShrink: 0 }}>
+        <Stack
+          spacing={2}
+          sx={{
+            p: 4,
+            borderBottom: `1px solid ${theme.palette.ui.border}`,
+          }}
+        >
+          <TextField
+            autoFocus
+            size="small"
+            label={t("generative:rag.summary.sessionName")}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <TextField
+            size="small"
+            multiline
+            rows={2}
+            label={t("generative:rag.summary.sessionDescription")}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+          />
+          <Stack direction="row" spacing={1} justifyContent="flex-end">
+            <Button size="small" onClick={() => setEditingMetadata(false)}>
+              {t("generative:rag.summary.cancel")}
+            </Button>
+            <Button
+              size="small"
+              variant="contained"
+              onClick={handleSaveMetadata}
+            >
+              {t("generative:rag.summary.save")}
+            </Button>
+          </Stack>
+        </Stack>
+      </Collapse>
+
+      {indexNotices.length > 0 && (
+        <Stack spacing={1} sx={{ px: 4, pt: 3, flexShrink: 0 }}>
+          {indexNotices}
+        </Stack>
+      )}
+
+      <Box
+        sx={{
+          flex: 1,
+          overflowY: "auto",
+          overscrollBehavior: "contain",
+          minHeight: 0,
+        }}
+      >
+        {SECTIONS.map((key) => {
+          const section = configuration[key];
+          const invalid = key === "prompt" && !promptValid;
+          return (
+            <Accordion
+              key={key}
+              expanded={expandedSection === key}
+              onChange={(_event, open) => setExpandedSection(open ? key : null)}
+              disableGutters
+              square
+              elevation={0}
+              sx={{
+                bgcolor: "transparent",
+                borderBottom: `1px solid ${theme.palette.ui.border}`,
+                "&::before": { display: "none" },
+              }}
+            >
+              <Box sx={{ display: "flex", alignItems: "center" }}>
+                <AccordionSummary
+                  expandIcon={
+                    <ExpandMoreIcon sx={{ color: "text.secondary" }} />
+                  }
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    pl: 4,
+                    pr: 0,
+                    "& .MuiAccordionSummary-content": { my: 2, minWidth: 0 },
+                  }}
+                >
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <Typography
+                        id={`rag-section-title-${key}`}
+                        variant="subtitle2"
+                        color={invalid ? "error.main" : "text.primary"}
+                        sx={{ fontWeight: 600 }}
+                      >
+                        {section.section_name}
+                      </Typography>
+                      {dirtySections.includes(key) && (
+                        <FiberManualRecordIcon
+                          sx={{ fontSize: 8 }}
+                          color="warning"
+                        />
+                      )}
+                    </Stack>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      noWrap
+                      sx={{ display: "block" }}
+                    >
+                      {sectionSummary(key)}
+                    </Typography>
+                  </Box>
+                </AccordionSummary>
+                <Tooltip
+                  title={t("generative:rag.help.title", {
+                    section: section.section_name,
+                  })}
+                >
+                  <IconButton
+                    size="small"
+                    aria-label={t("generative:rag.help.button")}
+                    aria-describedby={`rag-section-title-${key}`}
+                    onClick={() => setHelpSection(key)}
+                    sx={{
+                      ml: 1,
+                      mr: 4,
+                      color: "text.secondary",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <HelpOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+              <AccordionDetails sx={{ px: 4, pt: 0, pb: 4 }}>
+                {section.description && (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mb: 3 }}
+                  >
+                    {section.description}
+                  </Typography>
+                )}
+                {sectionBody(key)}
+              </AccordionDetails>
+            </Accordion>
+          );
+        })}
+      </Box>
+
+      <RAGSectionHelpDialog
+        open={Boolean(helpSection)}
+        onClose={() => setHelpSection(null)}
+        sectionKey={helpSection}
+        section={helpSection ? configuration[helpSection] : null}
+        dirty={helpSection ? dirtySections.includes(helpSection) : false}
+      />
+
+      <Box
+        sx={{
+          flexShrink: 0,
+          px: 4,
+          py: 3,
+          borderTop: `1px solid ${theme.palette.ui.border}`,
+          bgcolor: "background.box",
+        }}
+      >
+        <Stack
+          direction="row"
+          alignItems="baseline"
+          justifyContent="space-between"
+          spacing={1}
+        >
+          <Typography variant="subtitle2">
+            {t("generative:rag.config.contextBudget")}
+          </Typography>
+          <Typography
+            variant="caption"
+            color={budget.is_valid ? "text.secondary" : "error.main"}
+          >
+            {budgetUsed}%
+          </Typography>
+        </Stack>
+        <LinearProgress
+          variant="determinate"
+          value={budgetUsed}
+          color={budget.is_valid ? "primary" : "error"}
+          sx={{ mt: 1, borderRadius: 1, height: 6 }}
+        />
+        <Typography
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: "block", mt: 1 }}
+        >
+          {t("generative:validation.contextSpace", {
+            availableChars: budget.available.toLocaleString(),
+          })}
+        </Typography>
+        {!budget.is_valid && (
+          <Alert severity="error" sx={{ mt: 2, py: 0.5 }}>
+            {t("generative:validation.insufficientContextDescription")}
           </Alert>
         )}
 
-        <Divider />
+        {dirtySections.some((key) => key !== expandedSection) && (
+          <Typography
+            variant="caption"
+            color="warning.main"
+            sx={{ display: "block", mt: 2 }}
+          >
+            {t("generative:rag.config.unsavedIn", {
+              sections: dirtySections
+                .map((key) => configuration[key].section_name)
+                .join(", "),
+            })}
+          </Typography>
+        )}
 
-        <Box sx={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
-          {SECTIONS.map((key) => (
-            <ConfigSection
-              key={key}
-              title={configuration[key].section_name}
-              summary={sectionSummary(key)}
-              info={configuration[key].description || undefined}
-              expanded={Boolean(expanded[key])}
-              onToggle={() => toggleSection(key)}
-            >
-              {sectionBody(key)}
-            </ConfigSection>
-          ))}
-
-          {/* Context budget, computed by the backend from the live config. */}
-          <Box sx={{ pt: 2 }}>
-            <Typography variant="subtitle2">
-              {t("generative:rag.config.contextBudget")}
-            </Typography>
-            <LinearProgress
-              variant="determinate"
-              value={budgetUsed}
-              color={budget.is_valid ? "primary" : "error"}
-              sx={{ my: 1, borderRadius: 1, height: 6 }}
-            />
-            <Typography variant="caption" color="text.secondary">
-              {t("generative:validation.contextSpace", {
-                availableChars: budget.available.toLocaleString(),
-              })}
-            </Typography>
-            {!budget.is_valid && (
-              <Alert severity="error" sx={{ mt: 1, py: 0.5 }}>
-                {t("generative:validation.insufficientContextDescription")}
-              </Alert>
-            )}
-          </Box>
-        </Box>
-
-        <Divider />
-        <Box sx={{ display: "flex", justifyContent: "flex-end", pt: 1 }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          justifyContent="flex-end"
+          sx={{ mt: 3 }}
+        >
+          <Button onClick={handleDiscard} disabled={!dirty}>
+            {t("generative:rag.config.discard")}
+          </Button>
           <Button
             variant="contained"
-            size="small"
             onClick={handleSave}
-            disabled={!dirty || saving || !modelAvailable}
+            loading={saving}
+            disabled={
+              !dirty ||
+              saving ||
+              !modelAvailable ||
+              !promptValid ||
+              missingRetrieverDownloads.length > 0
+            }
           >
             {t("generative:rag.paramsPanel.save")}
           </Button>
-        </Box>
+        </Stack>
       </Box>
     </SideBar>
   );
@@ -622,5 +970,7 @@ RAGConfigPanel.propTypes = {
     .isRequired,
   indexStatus: PropTypes.object,
   onSaved: PropTypes.func,
+  onRetryIndexing: PropTypes.func,
   onSessionRenamed: PropTypes.func,
+  onGeneratorChange: PropTypes.func,
 };

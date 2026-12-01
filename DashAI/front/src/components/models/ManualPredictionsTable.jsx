@@ -25,6 +25,9 @@ import { useSnackbar } from "notistack";
 import DatasetTable from "../notebooks/dataset/DatasetTable";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
 import InputField from "../predictions/InputField";
+import UnseenCategoriesAlert, {
+  mergeUnseen,
+} from "../predictions/UnseenCategoriesAlert";
 import {
   getDatasetFile,
   getDatasetTypesByFilePath,
@@ -44,6 +47,7 @@ import {
   formatPredictionRows,
 } from "../../utils/predictionFormat";
 import "../shared/leanDatasetTable/leanDatasetTable.css";
+import { useSessionColumns } from "../../hooks/useTaskMetadata";
 
 // Manual predictions are entered by hand, so each one only ever produces a
 // handful of rows — fetching the full result in one call (instead of the
@@ -245,13 +249,31 @@ export default function ManualPredictionsTable({
     };
   }, [run, session]);
 
-  const inputColumns = modelSession?.input_columns ?? EMPTY_ARRAY;
+  // Manual prediction submits raw values that the backend runs through the
+  // session's persisted preprocessor before predicting — it only ever
+  // accepts real dataset columns (BaseTask.process_manual_input rejects
+  // anything else), never a converter's already-resolved output name like
+  // "pca_1". A session with no preprocessing has input refs already
+  // wrapping its input columns 1:1, so this resolves to the same thing then.
+  const sessionInputs = useSessionColumns(modelSession);
+  const inputColumns = useMemo(
+    () => sessionInputs?.rawInputs ?? EMPTY_ARRAY,
+    [sessionInputs],
+  );
 
   const createEmptyRow = useCallback(() => {
     if (!inputSample || inputColumns.length === 0) return {};
-    const randomIndex = Math.floor(
-      Math.random() * inputSample[inputColumns[0]].length,
+    // Defensive: a column missing from the sample (shouldn't happen once
+    // inputColumns is raw-keyed to match inputSample/inputTypes, but this is
+    // exactly the shape of bug that used to crash the whole tab) falls back
+    // to an empty prefill instead of throwing — the user can still type a
+    // value by hand.
+    const sampleColumn = inputColumns.find(
+      (col) => inputSample[col]?.length > 0,
     );
+    const randomIndex = sampleColumn
+      ? Math.floor(Math.random() * inputSample[sampleColumn].length)
+      : 0;
     const row = {};
     inputColumns.forEach((col) => {
       const typeInfo = inputTypes[col];
@@ -264,7 +286,7 @@ export default function ManualPredictionsTable({
         row[col] =
           typeInfo.categories[randomIndex % typeInfo.categories.length];
       } else {
-        row[col] = inputSample[col][randomIndex];
+        row[col] = inputSample[col]?.[randomIndex];
       }
     });
     return row;
@@ -380,26 +402,47 @@ export default function ManualPredictionsTable({
           },
           async (result) => {
             console.error("Prediction job failed:", result);
+            const wasCancelled = result?.status === "cancelled";
             enqueueSnackbar(
-              t("prediction:error.predictionFailed", {
-                error: result.error || t("common:unknownError"),
-              }),
-              { variant: "error" },
+              wasCancelled
+                ? t("common:jobQueue.jobCancelled")
+                : t("prediction:error.predictionFailed", {
+                    error: result.error || t("common:unknownError"),
+                  }),
+              { variant: wasCancelled ? "info" : "error" },
             );
             // This entry will never gain a real row, so it can't rely on the
             // `allRows` cleanup effect - drop it here instead.
             setManualEntries((prev) => prev.filter((e) => e.key !== entry.key));
+            let updatedPredictions = null;
             try {
-              const updatedPredictions = await getPredictions(run.id);
-              const updatedPrediction = updatedPredictions.find(
-                (p) => p.id === prediction.id,
-              );
-              if (onSaved) onSaved(updatedPrediction || prediction);
+              updatedPredictions = await getPredictions(run.id);
             } catch (refreshError) {
               console.error(
                 "Error refreshing prediction after job failure:",
                 refreshError,
               );
+            }
+            const updatedPrediction = updatedPredictions?.find(
+              (p) => p.id === prediction.id,
+            );
+            const shouldDiscard =
+              updatedPrediction?.status !== 3 &&
+              (wasCancelled || updatedPrediction?.status === 4);
+            if (shouldDiscard) {
+              try {
+                await deletePrediction(prediction.id);
+              } catch (deleteError) {
+                console.error(
+                  "Error deleting prediction after job failure:",
+                  deleteError,
+                );
+              }
+              if (onDelete) onDelete();
+              return;
+            }
+            if (updatedPredictions && onSaved) {
+              onSaved(updatedPrediction || prediction);
             }
           },
         );
@@ -590,6 +633,7 @@ export default function ManualPredictionsTable({
 
   return (
     <Box>
+      <UnseenCategoriesAlert unseen={mergeUnseen(finishedPredictions)} />
       <DatasetTable
         fetchPage={fetchPage}
         initialPageSize={25}

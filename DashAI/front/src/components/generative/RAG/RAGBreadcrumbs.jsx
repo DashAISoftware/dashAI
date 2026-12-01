@@ -8,7 +8,6 @@ import Box from "@mui/material/Box";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useGenerative } from "../GenerativeContext";
-import { RAG_TASK_NAME } from "../../../api/rag";
 
 /** Root of the RAG entry point, in the canonical lowercase form. */
 const RAG_ROOT = "/app/generative/rag";
@@ -61,16 +60,13 @@ function RAGBreadcrumbs({ sessionName }) {
       },
     ];
 
-    if (path === `${RAG_ROOT}/documents`)
+    if (sessionName)
       return [
         ...base,
-        {
-          label: t("generative:rag.breadcrumbs.documents"),
-          path: null,
-          current: true,
-        },
+        { label: sessionName, path: null, current: true, isSession: true },
       ];
-    if (path === `${RAG_ROOT}/prompts`)
+
+    if (path === `${RAG_ROOT}/prompts`) {
       return [
         ...base,
         {
@@ -79,22 +75,9 @@ function RAGBreadcrumbs({ sessionName }) {
           current: true,
         },
       ];
-    if (path === `${RAG_ROOT}/new`)
-      return [
-        ...base,
-        {
-          label: t("generative:rag.create.title"),
-          path: null,
-          current: true,
-        },
-      ];
+    }
 
-    if (sessionName)
-      return [
-        ...base,
-        { label: sessionName, path: null, current: true, isSession: true },
-      ];
-
+    // The RAG root is the creation form, so it is the end of the trail.
     base[1] = { ...base[1], path: null, current: true };
     return base;
   };
@@ -113,7 +96,6 @@ function RAGBreadcrumbs({ sessionName }) {
     }
     if (path === RAG_ROOT) {
       setSelectedSessionId?.(null);
-      setSelectedTaskName?.(RAG_TASK_NAME);
       setSelectedDisplayName?.(null);
       setStepIndex?.(0);
     }
@@ -148,9 +130,12 @@ function RAGBreadcrumbs({ sessionName }) {
           size="small"
           sx={{
             color: "text.secondary",
-            "&:hover": {
-              color: "primary.main",
-              backgroundColor: "action.hover",
+            flexShrink: 0,
+            "@media (hover: hover)": {
+              "&:hover": {
+                color: "primary.main",
+                backgroundColor: "action.hover",
+              },
             },
           }}
           aria-label={t("generative:rag.breadcrumbs.goBack")}
@@ -161,15 +146,24 @@ function RAGBreadcrumbs({ sessionName }) {
       <Breadcrumbs
         aria-label="breadcrumb"
         sx={{
-          minHeight: "24px", // Ensure consistent height
+          minHeight: "24px",
+          minWidth: 0,
           display: "flex",
           alignItems: "center",
+          flexWrap: "nowrap",
+          overflow: "hidden",
         }}
       >
         {breadcrumbs.map((breadcrumb, index) => {
           if (breadcrumb.current) {
             return (
-              <Typography key={index} color="text.primary">
+              <Typography
+                key={index}
+                color="text.primary"
+                noWrap
+                aria-current="page"
+                sx={{ minWidth: 0 }}
+              >
                 {breadcrumb.isSession ? (
                   <>
                     <em>{breadcrumb.label}</em>{" "}
@@ -185,13 +179,19 @@ function RAGBreadcrumbs({ sessionName }) {
               <Link
                 key={index}
                 underline="hover"
-                color="inherit"
+                color="text.secondary"
                 href="#"
                 onClick={(e) => {
                   e.preventDefault();
                   handleNavigate(breadcrumb.path);
                 }}
-                sx={{ cursor: "pointer" }}
+                sx={{
+                  cursor: "pointer",
+                  flexShrink: 0,
+                  "@media (hover: hover)": {
+                    "&:hover": { color: "primary.main" },
+                  },
+                }}
               >
                 {breadcrumb.label}
               </Link>

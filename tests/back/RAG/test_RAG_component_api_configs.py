@@ -14,32 +14,29 @@ Note: Session creation validates only the top-level RAGPipeline schema
 pipeline runtime, not during session creation.
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
-from tests.back.RAG.conftest import _create_test_document
-
-
-@pytest.fixture(scope="module")
-def test_doc_id(client: TestClient) -> int:
-    """Module-scoped test document ID shared across all component config tests."""
-    return _create_test_document(client, suffix="_component_configs")
-
+from DashAI.back.models.RAG.retrievers.similarity import (
+    CosineSimilarity,
+    EuclideanSimilarity,
+)
+from tests.back.RAG.conftest import (
+    BOW_PARAMS,
+    RAG_WORKFLOW_PAYLOAD,
+    TFIDF_PARAMS,
+    assert_rag_identity,
+)
 
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
 
-ST_MINI_LM = "sentence-transformers/all-MiniLM-L6-v2"
 
-
-def _base_params(test_doc_id: int) -> dict:
+def _base_params() -> dict:
     """Return the minimal default RAG session payload."""
     return {
-        "model_name": "RAGPipeline",
-        "task_name": "RAGTask",
+        **RAG_WORKFLOW_PAYLOAD,
         "parameters": {
-            "documents": [test_doc_id],
             "chunking_model": {
                 "component": "CharacterChunkModel",
                 "params": {"chunk_size": 400, "chunk_overlap": 40},
@@ -47,21 +44,17 @@ def _base_params(test_doc_id: int) -> dict:
             "retriever_model": {
                 "component": "BM25Retriever",
                 "params": {
-                    "BM25Vectorizer": {
-                        "component": "BM25VectorizerModel",
-                        "params": {
-                            "strip_accents": None,
-                            "lowercase": True,
-                            "stop_words": None,
-                            "max_df": 1.0,
-                            "min_df": 0.0,
-                            "max_features": None,
-                        },
+                    "vectorizer": {
+                        "component": "BagOfWordsConverter",
+                        "params": dict(BOW_PARAMS),
                     },
                     "k1": 1.5,
                     "b": 0.75,
                     "delta": 0.0,
-                    "similarity_function": "cosine",
+                    "similarity_function": {
+                        "component": "CosineSimilarity",
+                        "params": {},
+                    },
                     "top_k": 5,
                 },
             },
@@ -86,44 +79,43 @@ def _base_params(test_doc_id: int) -> dict:
 
 
 def _dense_st_retriever(
-    similarity_metric: str = "cosine",
+    similarity_metric: str = CosineSimilarity.__name__,
     top_k: int = 10,
-    model_name: str = ST_MINI_LM,
 ) -> dict:
-    """Build a DenseEmbeddingRetriever + SentenceTransformerEmbedding config."""
+    """Build a DenseEmbeddingRetriever + AllMiniLML6V2Embedding config."""
     return {
         "component": "DenseEmbeddingRetriever",
         "params": {
             "embedding_model": {
-                "component": "SentenceTransformerEmbedding",
+                "component": "AllMiniLML6V2Embedding",
                 "params": {
-                    "model_name": model_name,
-                    "overflow_strategy": "truncate",
+                    "device": "CPU",
+                    "batch_size": 32,
                     "normalize": True,
-                    "device": "cpu",
+                    "overflow_strategy": "truncate",
                 },
             },
-            "similarity_metric": similarity_metric,
+            "similarity_metric": {"component": similarity_metric, "params": {}},
             "top_k": top_k,
         },
     }
 
 
 def _dense_st_alt_retriever(top_k: int = 10) -> dict:
-    """Build a DenseEmbeddingRetriever + SentenceTransformerEmbedding config."""
+    """Build a DenseEmbeddingRetriever + AllMiniLML6V2Embedding config."""
     return {
         "component": "DenseEmbeddingRetriever",
         "params": {
             "embedding_model": {
-                "component": "SentenceTransformerEmbedding",
+                "component": "AllMiniLML6V2Embedding",
                 "params": {
-                    "model_name": ST_MINI_LM,
-                    "overflow_strategy": "truncate",
+                    "device": "CPU",
+                    "batch_size": 32,
                     "normalize": True,
-                    "device": "cpu",
+                    "overflow_strategy": "truncate",
                 },
             },
-            "similarity_metric": "cosine",
+            "similarity_metric": {"component": "CosineSimilarity", "params": {}},
             "top_k": top_k,
         },
     }
@@ -141,8 +133,7 @@ def _post_and_get(client: TestClient, params: dict):
     assert response.status_code == 201, f"Session creation failed: {response.text}"
     data = response.json()
     assert data["id"] is not None
-    assert data["model_name"] == "RAGPipeline"
-    assert data["task_name"] == "RAGTask"
+    assert_rag_identity(data, data["parameters"]["generation_model"]["component"])
     assert data["name"] == params["name"]
     session_id = data["id"]
     get_resp = client.get(f"/api/v1/generative-session/{session_id}")
@@ -159,9 +150,9 @@ class TestEncodingModels:
     """6 configurations: sparse and dense encoding models
     with hyperparameter variations."""
 
-    def test_encoding_bm25_default(self, client: TestClient, test_doc_id: int):
+    def test_encoding_bm25_default(self, client: TestClient):
         """BM25Retriever with all default hyperparams."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Enc BM25 Default"
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
@@ -169,34 +160,28 @@ class TestEncodingModels:
         assert ret["params"]["k1"] == 1.5
         assert ret["params"]["b"] == 0.75
         assert ret["params"]["delta"] == 0.0
-        assert ret["params"]["similarity_function"] == "cosine"
+        assert ret["params"]["similarity_function"]["component"] == "CosineSimilarity"
         assert ret["params"]["top_k"] == 5
 
-    def test_encoding_bm25_custom_hyperparams(
-        self, client: TestClient, test_doc_id: int
-    ):
+    def test_encoding_bm25_custom_hyperparams(self, client: TestClient):
         """BM25Retriever with custom hyperparams
         k1=2.0, b=0.5, delta=0.5, euclidean, top_k=7."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Enc BM25 Custom"
         params["parameters"]["retriever_model"] = {
             "component": "BM25Retriever",
             "params": {
-                "BM25Vectorizer": {
-                    "component": "BM25VectorizerModel",
-                    "params": {
-                        "strip_accents": None,
-                        "lowercase": True,
-                        "stop_words": None,
-                        "max_df": 1.0,
-                        "min_df": 0.0,
-                        "max_features": None,
-                    },
+                "vectorizer": {
+                    "component": "BagOfWordsConverter",
+                    "params": dict(BOW_PARAMS),
                 },
                 "k1": 2.0,
                 "b": 0.5,
                 "delta": 0.5,
-                "similarity_function": "euclidean",
+                "similarity_function": {
+                    "component": "EuclideanSimilarity",
+                    "params": {},
+                },
                 "top_k": 7,
             },
         }
@@ -206,109 +191,86 @@ class TestEncodingModels:
         assert ret["params"]["k1"] == 2.0
         assert ret["params"]["b"] == 0.5
         assert ret["params"]["delta"] == 0.5
-        assert ret["params"]["similarity_function"] == "euclidean"
+        assert (
+            ret["params"]["similarity_function"]["component"] == "EuclideanSimilarity"
+        )
         assert ret["params"]["top_k"] == 7
 
-    def test_encoding_tfidf_default(self, client: TestClient, test_doc_id: int):
+    def test_encoding_tfidf_default(self, client: TestClient):
         """TFIDFRetriever with default hyperparams."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Enc TFIDF Default"
         params["parameters"]["retriever_model"] = {
             "component": "TFIDFRetriever",
             "params": {
-                "TFIDFVectorizer": {
-                    "component": "TFIDFVectorizerModel",
-                    "params": {
-                        "strip_accents": "None",
-                        "lowercase": True,
-                        "analyzer": "word",
-                        "stop_words": [],
-                        "ngram_range": [1, 1],
-                        "max_df": 1.0,
-                        "min_df": 0.0,
-                        "max_features": 1000,
-                        "norm": "l2",
-                        "use_idf": True,
-                        "smooth_idf": True,
-                        "sublinear_tf": False,
-                    },
+                "vectorizer": {
+                    "component": "TFIDFConverter",
+                    "params": dict(TFIDF_PARAMS),
                 },
-                "similarity_function": "cosine",
+                "similarity_function": {"component": "CosineSimilarity", "params": {}},
                 "top_k": 5,
             },
         }
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
         assert ret["component"] == "TFIDFRetriever"
-        assert ret["params"]["similarity_function"] == "cosine"
+        assert ret["params"]["similarity_function"]["component"] == "CosineSimilarity"
         assert ret["params"]["top_k"] == 5
 
-    def test_encoding_tfidf_custom(self, client: TestClient, test_doc_id: int):
+    def test_encoding_tfidf_custom(self, client: TestClient):
         """TFIDFRetriever with similarity_function=manhattan, top_k=15."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Enc TFIDF Custom"
         params["parameters"]["retriever_model"] = {
             "component": "TFIDFRetriever",
             "params": {
-                "TFIDFVectorizer": {
-                    "component": "TFIDFVectorizerModel",
-                    "params": {
-                        "strip_accents": "None",
-                        "lowercase": True,
-                        "analyzer": "word",
-                        "stop_words": [],
-                        "ngram_range": [1, 1],
-                        "max_df": 1.0,
-                        "min_df": 0.0,
-                        "max_features": 1000,
-                        "norm": "l2",
-                        "use_idf": True,
-                        "smooth_idf": True,
-                        "sublinear_tf": False,
-                    },
+                "vectorizer": {
+                    "component": "TFIDFConverter",
+                    "params": dict(TFIDF_PARAMS),
                 },
-                "similarity_function": "manhattan",
+                "similarity_function": {
+                    "component": "ManhattanSimilarity",
+                    "params": {},
+                },
                 "top_k": 15,
             },
         }
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
         assert ret["component"] == "TFIDFRetriever"
-        assert ret["params"]["similarity_function"] == "manhattan"
+        assert (
+            ret["params"]["similarity_function"]["component"] == "ManhattanSimilarity"
+        )
         assert ret["params"]["top_k"] == 15
 
-    def test_encoding_dense_sentence_transformer(
-        self, client: TestClient, test_doc_id: int
-    ):
-        """DenseEmbeddingRetriever + SentenceTransformerEmbedding (all-MiniLM-L6-v2)."""
-        params = _base_params(test_doc_id)
+    def test_encoding_dense_sentence_transformer(self, client: TestClient):
+        """DenseEmbeddingRetriever + AllMiniLML6V2Embedding."""
+        params = _base_params()
         params["name"] = "Enc Dense ST"
         params["parameters"]["retriever_model"] = _dense_st_retriever(top_k=10)
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
         assert ret["component"] == "DenseEmbeddingRetriever"
         embed = ret["params"]["embedding_model"]
-        assert embed["component"] == "SentenceTransformerEmbedding"
-        assert embed["params"]["model_name"] == ST_MINI_LM
+        assert embed["component"] == "AllMiniLML6V2Embedding"
         assert embed["params"]["normalize"] is True
-        assert embed["params"]["device"] == "cpu"
-        assert ret["params"]["similarity_metric"] == "cosine"
+        assert embed["params"]["device"] == "CPU"
+        assert ret["params"]["similarity_metric"]["component"] == "CosineSimilarity"
         assert ret["params"]["top_k"] == 10
 
-    def test_encoding_dense_st_alt(self, client: TestClient, test_doc_id: int):
-        """DenseEmbeddingRetriever + SentenceTransformerEmbedding (all-MiniLM-L6-v2)."""
-        params = _base_params(test_doc_id)
+    def test_encoding_dense_st_alt(self, client: TestClient):
+        """DenseEmbeddingRetriever + AllMiniLML6V2Embedding."""
+        params = _base_params()
         params["name"] = "Enc Dense ST Alt"
         params["parameters"]["retriever_model"] = _dense_st_alt_retriever(top_k=10)
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
         assert ret["component"] == "DenseEmbeddingRetriever"
         embed = ret["params"]["embedding_model"]
-        assert embed["component"] == "SentenceTransformerEmbedding"
-        assert embed["params"]["model_name"] == ST_MINI_LM
+        assert embed["component"] == "AllMiniLML6V2Embedding"
         assert embed["params"]["normalize"] is True
-        assert embed["params"]["device"] == "cpu"
-        assert ret["params"]["similarity_metric"] == "cosine"
+        assert embed["params"]["device"] == "CPU"
+        assert ret["params"]["similarity_metric"]["component"] == "CosineSimilarity"
         assert ret["params"]["top_k"] == 10
 
 
@@ -320,58 +282,65 @@ class TestEncodingModels:
 class TestRankingFunctions:
     """4 ranking function configurations evaluated with different encoding models."""
 
-    def test_ranking_dense_cosine(self, client: TestClient, test_doc_id: int):
+    def test_ranking_dense_cosine(self, client: TestClient):
         """DenseEmbeddingRetriever with cosine similarity."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Rank Cosine"
         params["parameters"]["retriever_model"] = _dense_st_retriever(
-            similarity_metric="cosine", top_k=10
+            similarity_metric=CosineSimilarity.__name__, top_k=10
         )
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
-        assert ret["params"]["similarity_metric"] == "cosine"
+        assert ret["params"]["similarity_metric"]["component"] == "CosineSimilarity"
         assert ret["params"]["top_k"] == 10
 
-    def test_ranking_dense_euclidean(self, client: TestClient, test_doc_id: int):
+    def test_ranking_dense_euclidean(self, client: TestClient):
         """DenseEmbeddingRetriever with euclidean similarity."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Rank Euclidean"
         params["parameters"]["retriever_model"] = _dense_st_retriever(
-            similarity_metric="euclidean", top_k=10
+            similarity_metric=EuclideanSimilarity.__name__, top_k=10
         )
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
-        assert ret["params"]["similarity_metric"] == "euclidean"
+        assert ret["params"]["similarity_metric"]["component"] == "EuclideanSimilarity"
         assert ret["params"]["top_k"] == 10
 
-    def test_ranking_sparse_manhattan(self, client: TestClient, test_doc_id: int):
+    def test_ranking_sparse_manhattan(self, client: TestClient):
         """BM25Retriever with manhattan similarity."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Rank Manhattan"
-        params["parameters"]["retriever_model"]["params"]["similarity_function"] = (
-            "manhattan"
-        )
+        params["parameters"]["retriever_model"]["params"]["similarity_function"] = {
+            "component": "ManhattanSimilarity",
+            "params": {},
+        }
         params["parameters"]["retriever_model"]["params"]["top_k"] = 10
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
         assert ret["component"] == "BM25Retriever"  # guard: depends on _base_params
-        assert ret["params"]["similarity_function"] == "manhattan"
+        assert (
+            ret["params"]["similarity_function"]["component"] == "ManhattanSimilarity"
+        )
         assert ret["params"]["top_k"] == 10
 
-    def test_ranking_mmr_reranker(self, client: TestClient, test_doc_id: int):
+    def test_ranking_mmr_reranker(self, client: TestClient):
         """MMRRerankerRetriever (lambda=0.7) wrapping DenseEmbeddingRetriever.
 
         The child's own ``top_k`` (40) defines the candidate set and the
         reranker selects ``top_k`` (10) of them.
         """
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Rank MMR"
         params["parameters"]["retriever_model"] = {
             "component": "MMRRerankerRetriever",
             "params": {
                 "mmr_lambda": 0.7,
                 "top_k": 10,
-                "children": [_dense_st_retriever(similarity_metric="cosine", top_k=40)],
+                "children": [
+                    _dense_st_retriever(
+                        similarity_metric=CosineSimilarity.__name__, top_k=40
+                    )
+                ],
             },
         }
         stored = _post_and_get(client, params)
@@ -384,7 +353,7 @@ class TestRankingFunctions:
         assert children[0]["component"] == "DenseEmbeddingRetriever"
         assert (
             children[0]["params"]["embedding_model"]["component"]
-            == "SentenceTransformerEmbedding"
+            == "AllMiniLML6V2Embedding"
         )
         assert children[0]["params"]["top_k"] == 40
 
@@ -397,80 +366,71 @@ class TestRankingFunctions:
 class TestTopK:
     """6 top-K configurations using different encodings and ranking functions."""
 
-    def test_topk_bm25_3(self, client: TestClient, test_doc_id: int):
+    def test_topk_bm25_3(self, client: TestClient):
         """BM25Retriever with top_k=3."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "TopK BM25 3"
         params["parameters"]["retriever_model"]["params"]["top_k"] = 3
         stored = _post_and_get(client, params)
         assert stored["parameters"]["retriever_model"]["params"]["top_k"] == 3
 
-    def test_topk_tfidf_5(self, client: TestClient, test_doc_id: int):
+    def test_topk_tfidf_5(self, client: TestClient):
         """TFIDFRetriever with top_k=5."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "TopK TFIDF 5"
         params["parameters"]["retriever_model"] = {
             "component": "TFIDFRetriever",
             "params": {
-                "TFIDFVectorizer": {
-                    "component": "TFIDFVectorizerModel",
-                    "params": {
-                        "strip_accents": "None",
-                        "lowercase": True,
-                        "analyzer": "word",
-                        "stop_words": [],
-                        "ngram_range": [1, 1],
-                        "max_df": 1.0,
-                        "min_df": 0.0,
-                        "max_features": 1000,
-                        "norm": "l2",
-                        "use_idf": True,
-                        "smooth_idf": True,
-                        "sublinear_tf": False,
-                    },
+                "vectorizer": {
+                    "component": "TFIDFConverter",
+                    "params": dict(TFIDF_PARAMS),
                 },
-                "similarity_function": "cosine",
+                "similarity_function": {"component": "CosineSimilarity", "params": {}},
                 "top_k": 5,
             },
         }
         stored = _post_and_get(client, params)
         assert stored["parameters"]["retriever_model"]["params"]["top_k"] == 5
 
-    def test_topk_dense_st_10(self, client: TestClient, test_doc_id: int):
+    def test_topk_dense_st_10(self, client: TestClient):
         """DenseEmbeddingRetriever + SentenceTransformer with top_k=10."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "TopK Dense ST 10"
         params["parameters"]["retriever_model"] = _dense_st_retriever(top_k=10)
         stored = _post_and_get(client, params)
         assert stored["parameters"]["retriever_model"]["params"]["top_k"] == 10
 
-    def test_topk_dense_st_15(self, client: TestClient, test_doc_id: int):
-        """DenseEmbeddingRetriever + SentenceTransformerEmbedding with top_k=15."""
-        params = _base_params(test_doc_id)
+    def test_topk_dense_st_15(self, client: TestClient):
+        """DenseEmbeddingRetriever + AllMiniLML6V2Embedding with top_k=15."""
+        params = _base_params()
         params["name"] = "TopK Dense ST 15"
         params["parameters"]["retriever_model"] = _dense_st_alt_retriever(top_k=15)
         stored = _post_and_get(client, params)
         assert stored["parameters"]["retriever_model"]["params"]["top_k"] == 15
 
-    def test_topk_bm25_20(self, client: TestClient, test_doc_id: int):
+    def test_topk_bm25_20(self, client: TestClient):
         """BM25Retriever with top_k=20."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "TopK BM25 20"
         params["parameters"]["retriever_model"]["params"]["top_k"] = 20
         stored = _post_and_get(client, params)
         assert stored["parameters"]["retriever_model"]["params"]["top_k"] == 20
 
-    def test_topk_mmr_12(self, client: TestClient, test_doc_id: int):
+    def test_topk_mmr_12(self, client: TestClient):
         """MMRRerankerRetriever with top_k=12; the child retrieves 36 via its
         own top_k and the reranker selects 12."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "TopK MMR 12"
         params["parameters"]["retriever_model"] = {
             "component": "MMRRerankerRetriever",
             "params": {
                 "mmr_lambda": 0.5,
                 "top_k": 12,
-                "children": [_dense_st_retriever(similarity_metric="cosine", top_k=36)],
+                "children": [
+                    _dense_st_retriever(
+                        similarity_metric=CosineSimilarity.__name__, top_k=36
+                    )
+                ],
             },
         }
         stored = _post_and_get(client, params)
@@ -488,9 +448,9 @@ class TestChunkingStrategies:
     """6 chunking strategy configurations with different algorithms
     and parameters (chunk_size, chunk_overlap)."""
 
-    def test_chunking_char_small(self, client: TestClient, test_doc_id: int):
+    def test_chunking_char_small(self, client: TestClient):
         """CharacterChunkModel with chunk_size=256, chunk_overlap=25."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Chunk Char 256/25"
         params["parameters"]["chunking_model"] = {
             "component": "CharacterChunkModel",
@@ -502,9 +462,9 @@ class TestChunkingStrategies:
         assert chunk["params"]["chunk_size"] == 256
         assert chunk["params"]["chunk_overlap"] == 25
 
-    def test_chunking_char_paragraph(self, client: TestClient, test_doc_id: int):
+    def test_chunking_char_paragraph(self, client: TestClient):
         """CharacterChunkModel with chunk_size=500, chunk_overlap=50."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Chunk Char 500/50"
         params["parameters"]["chunking_model"] = {
             "component": "CharacterChunkModel",
@@ -516,9 +476,9 @@ class TestChunkingStrategies:
         assert chunk["params"]["chunk_size"] == 500
         assert chunk["params"]["chunk_overlap"] == 50
 
-    def test_chunking_char_page(self, client: TestClient, test_doc_id: int):
+    def test_chunking_char_page(self, client: TestClient):
         """CharacterChunkModel with chunk_size=2000, chunk_overlap=200."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Chunk Char 2000/200"
         params["parameters"]["chunking_model"] = {
             "component": "CharacterChunkModel",
@@ -530,9 +490,9 @@ class TestChunkingStrategies:
         assert chunk["params"]["chunk_size"] == 2000
         assert chunk["params"]["chunk_overlap"] == 200
 
-    def test_chunking_recursive_custom(self, client: TestClient, test_doc_id: int):
+    def test_chunking_recursive_custom(self, client: TestClient):
         """RecursiveCharacterChunkModel with custom separators."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Chunk Recursive Custom"
         params["parameters"]["chunking_model"] = {
             "component": "RecursiveCharacterChunkModel",
@@ -549,9 +509,9 @@ class TestChunkingStrategies:
         assert chunk["params"]["chunk_overlap"] == 100
         assert chunk["params"]["separators"] == ["\n\n", "\n", ".", " ", ""]
 
-    def test_chunking_token_e5_mistral(self, client: TestClient, test_doc_id: int):
+    def test_chunking_token_e5_mistral(self, client: TestClient):
         """TokenChunkModel with e5-mistral tokenizer, chunk_size=300, overlap=60."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Chunk Token E5"
         params["parameters"]["chunking_model"] = {
             "component": "TokenChunkModel",
@@ -568,9 +528,9 @@ class TestChunkingStrategies:
         assert chunk["params"]["chunk_size"] == 300
         assert chunk["params"]["chunk_overlap"] == 60
 
-    def test_chunking_token_bert_spanish(self, client: TestClient, test_doc_id: int):
+    def test_chunking_token_bert_spanish(self, client: TestClient):
         """TokenChunkModel with BERT Spanish tokenizer, chunk_size=512, overlap=50."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Chunk Token BERT ES"
         params["parameters"]["chunking_model"] = {
             "component": "TokenChunkModel",
@@ -599,18 +559,18 @@ class TestChunkingStrategies:
 class TestPrompts:
     """4 prompt configurations validating formatting and chat session consistency."""
 
-    def test_prompt_default_rag_en(self, client: TestClient, test_doc_id: int):
+    def test_prompt_default_rag_en(self, client: TestClient):
         """DefaultRAGGenerationPrompt with language=en."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Prompt RAG EN"
         stored = _post_and_get(client, params)
         prompt = stored["parameters"]["prompt"]
         assert prompt["component"] == "DefaultRAGGenerationPrompt"
         assert prompt["params"]["language"] == "en"
 
-    def test_prompt_default_rag_es(self, client: TestClient, test_doc_id: int):
+    def test_prompt_default_rag_es(self, client: TestClient):
         """DefaultRAGGenerationPrompt with language=es."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Prompt RAG ES"
         params["parameters"]["prompt"] = {
             "component": "DefaultRAGGenerationPrompt",
@@ -621,9 +581,9 @@ class TestPrompts:
         assert prompt["component"] == "DefaultRAGGenerationPrompt"
         assert prompt["params"]["language"] == "es"
 
-    def test_prompt_default_qna_en(self, client: TestClient, test_doc_id: int):
+    def test_prompt_default_qna_en(self, client: TestClient):
         """DefaultQARAGGenerationPrompt with language=en."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Prompt QnA EN"
         params["parameters"]["prompt"] = {
             "component": "DefaultQARAGGenerationPrompt",
@@ -634,10 +594,10 @@ class TestPrompts:
         assert prompt["component"] == "DefaultQARAGGenerationPrompt"
         assert prompt["params"]["language"] == "en"
 
-    def test_prompt_custom_template(self, client: TestClient, test_doc_id: int):
+    def test_prompt_custom_template(self, client: TestClient):
         """CustomRAGGenerationPrompt with user-defined template."""
         template_text = "Answer the question based on: {chunks}\n\nQuestion: {input}"
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Prompt Custom"
         params["parameters"]["prompt"] = {
             "component": "CustomRAGGenerationPrompt",
@@ -658,9 +618,9 @@ class TestGeneratorModels:
     """8 generator model configurations with different models
     and hyperparameters (≤8B)."""
 
-    def test_generator_llama_1b_default(self, client: TestClient, test_doc_id: int):
+    def test_generator_llama_1b_default(self, client: TestClient):
         """Llama 3.2-1B with default hyperparams."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Gen Llama 1B Default"
         stored = _post_and_get(client, params)
         gen = stored["parameters"]["generation_model"]
@@ -671,9 +631,9 @@ class TestGeneratorModels:
         assert gen["params"]["context_window"] == 512
         assert gen["params"]["device"] == "CPU"
 
-    def test_generator_llama_3b_custom(self, client: TestClient, test_doc_id: int):
+    def test_generator_llama_3b_custom(self, client: TestClient):
         """Llama 3.2-3B with custom hyperparams."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Gen Llama 3B Custom"
         params["parameters"]["generation_model"] = {
             "component": "Llama32_3BInstruct",
@@ -694,9 +654,9 @@ class TestGeneratorModels:
         assert gen["params"]["context_window"] == 2048
         assert gen["params"]["device"] == "CPU"
 
-    def test_generator_mistral_7b_default(self, client: TestClient, test_doc_id: int):
+    def test_generator_mistral_7b_default(self, client: TestClient):
         """Mistral 7B v0.3 with default hyperparams."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Gen Mistral 7B Default"
         params["parameters"]["generation_model"] = {
             "component": "Mistral7BInstructV03",
@@ -717,9 +677,9 @@ class TestGeneratorModels:
         assert gen["params"]["context_window"] == 512
         assert gen["params"]["device"] == "CPU"
 
-    def test_generator_qwen_0_5b_default(self, client: TestClient, test_doc_id: int):
+    def test_generator_qwen_0_5b_default(self, client: TestClient):
         """Qwen 2.5-0.5B with default hyperparams."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Gen Qwen 0.5B Default"
         params["parameters"]["generation_model"] = {
             "component": "Qwen25_05BInstruct",
@@ -740,9 +700,9 @@ class TestGeneratorModels:
         assert gen["params"]["context_window"] == 512
         assert gen["params"]["device"] == "CPU"
 
-    def test_generator_qwen_1_5b_custom(self, client: TestClient, test_doc_id: int):
+    def test_generator_qwen_1_5b_custom(self, client: TestClient):
         """Qwen 2.5-1.5B with custom hyperparams."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Gen Qwen 1.5B Custom"
         params["parameters"]["generation_model"] = {
             "component": "Qwen25_15BInstruct",
@@ -763,9 +723,9 @@ class TestGeneratorModels:
         assert gen["params"]["context_window"] == 1024
         assert gen["params"]["device"] == "CPU"
 
-    def test_generator_smol_1_7b_default(self, client: TestClient, test_doc_id: int):
+    def test_generator_smol_1_7b_default(self, client: TestClient):
         """SmolLM2 1.7B with default hyperparams."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Gen SmolLM 1.7B Default"
         params["parameters"]["generation_model"] = {
             "component": "SmolLM2_17BInstruct",
@@ -786,9 +746,9 @@ class TestGeneratorModels:
         assert gen["params"]["context_window"] == 512
         assert gen["params"]["device"] == "CPU"
 
-    def test_generator_phi4_mini_default(self, client: TestClient, test_doc_id: int):
+    def test_generator_phi4_mini_default(self, client: TestClient):
         """Phi4MiniInstructModel with default hyperparams."""
-        params = _base_params(test_doc_id)
+        params = _base_params()
         params["name"] = "Gen Phi4 Mini Default"
         params["parameters"]["generation_model"] = {
             "component": "Phi4MiniInstructModel",

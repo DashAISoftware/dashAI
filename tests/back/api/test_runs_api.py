@@ -21,17 +21,19 @@ def create_model_session(client: TestClient, dataset_id):
             "dataset_id": dataset_id,
             "task_name": "TabularClassificationTask",
             "name": "Test Experiment",
-            "input_columns": [
-                "SepalLengthCm",
-                "SepalWidthCm",
-                "PetalLengthCm",
-                "PetalWidthCm",
-            ],
-            "output_columns": ["Species"],
+            "column_roles": {
+                "features": [
+                    {"kind": "raw", "name": "SepalLengthCm"},
+                    {"kind": "raw", "name": "SepalWidthCm"},
+                    {"kind": "raw", "name": "PetalLengthCm"},
+                    {"kind": "raw", "name": "PetalWidthCm"},
+                ],
+                "target": [{"kind": "raw", "name": "Species"}],
+            },
             "train_metrics": [],
             "validation_metrics": [],
             "test_metrics": [],
-            "evaluation_strategy": "holdout",
+            "evaluation_strategy": "HoldoutEvaluationStrategy",
             "splits": json.dumps(
                 {
                     "train": 0.5,
@@ -69,10 +71,6 @@ def test_create_run(client: TestClient, model_session_id: int):
             },
             "goal_metric": "Accuracy",
             "description": "This is a test run",
-            "plot_history_path": "path/to/history.png",  # Add missing fields
-            "plot_slice_path": "path/to/slice.png",
-            "plot_contour_path": "path/to/contour.png",
-            "plot_importance_path": "path/to/importance.png",
         },
     )
     assert response.status_code == 201
@@ -95,10 +93,6 @@ def test_create_run(client: TestClient, model_session_id: int):
             },
             "goal_metric": "Accuracy",
             "description": "This is a test run",
-            "plot_history_path": "path/to/history.png",  # Add missing fields
-            "plot_slice_path": "path/to/slice.png",
-            "plot_contour_path": "path/to/contour.png",
-            "plot_importance_path": "path/to/importance.png",
         },
     )
     assert response.status_code == 201
@@ -137,13 +131,15 @@ def test_create_run_with_cross_validation_strategy(client: TestClient, dataset_i
             "dataset_id": dataset_id,
             "task_name": "TabularClassificationTask",
             "name": "CV Session",
-            "input_columns": [
-                "SepalLengthCm",
-                "SepalWidthCm",
-                "PetalLengthCm",
-                "PetalWidthCm",
-            ],
-            "output_columns": ["Species"],
+            "column_roles": {
+                "features": [
+                    {"kind": "raw", "name": "SepalLengthCm"},
+                    {"kind": "raw", "name": "SepalWidthCm"},
+                    {"kind": "raw", "name": "PetalLengthCm"},
+                    {"kind": "raw", "name": "PetalWidthCm"},
+                ],
+                "target": [{"kind": "raw", "name": "Species"}],
+            },
             "train_metrics": [],
             "validation_metrics": [],
             "test_metrics": [],
@@ -193,10 +189,6 @@ def test_create_run_with_cross_validation_strategy(client: TestClient, dataset_i
             },
             "goal_metric": "Accuracy",
             "description": "Cross-validation test run",
-            "plot_history_path": "path/to/history.png",
-            "plot_slice_path": "path/to/slice.png",
-            "plot_contour_path": "path/to/contour.png",
-            "plot_importance_path": "path/to/importance.png",
         },
     )
     assert create_run_response.status_code == 201, create_run_response.text

@@ -1,9 +1,13 @@
 """Read-only view of whether a RAG session's documents are already indexed.
 
-Indexing is not a job of its own: chunking, embedding and retriever fitting all
-happen inside ``RAGJob`` while answering a chat message, and everything is
-content-addressed, so "is this indexed?" is answered by looking for the rows the
-pipeline would otherwise create.
+Indexing normally runs as ``RAGIndexJob``, started when documents change or a
+configuration change invalidates the index. Everything it builds is
+content-addressed, so "is this indexed?" is answered by looking for the rows
+that job would otherwise create — which also covers the fallback case where the
+chat job did the indexing itself.
+
+Whether a run is currently *in flight* is the one thing the database cannot
+answer, so that comes from the job queue via ``index_job_service``.
 
 This service only reads. It never chunks, embeds or writes, so it is safe to
 call on every page load.
@@ -12,65 +16,78 @@ call on every page load.
 import logging
 from typing import Any, Dict, List, Optional
 
-from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
-    Chunk as ChunkDBModel,
-)
-from DashAI.back.dependencies.database.models import (
-    Document,
+    DataDocument,
     GenerativeSession,
     GenerativeSessionParameterHistory,
     RAGChunkSet,
+    RAGChunkSetDocument,
 )
+from DashAI.back.dependencies.job_queues.base_job_queue import BaseJobQueue
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_PARAM_CHUNKING_MODEL,
     RAG_PARAM_DOCUMENTS,
     RAG_PARAM_RETRIEVER_MODEL,
 )
-from DashAI.back.models.RAG.retrievers.dense.dense_retriever import DenseRetriever
+from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
+    DenseEmbeddingRetriever,
+)
+from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
+    strip_expansion_options,
+)
 from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
 from DashAI.back.services.RAG.chunking_service import ChunkingService
+from DashAI.back.services.RAG.index_job_service import get_index_job, get_live_index_job
 from DashAI.back.services.RAG.retriever_db_service import RetrieverDBService
 
 log = logging.getLogger(__name__)
 
+#: The session holds no documents, so there is nothing to index yet.
+STATUS_NO_DOCUMENTS = "no_documents"
 #: Session has never been indexed under any configuration.
 STATUS_NOT_INDEXED = "not_indexed"
 #: A previous configuration was indexed, the current one is not.
 STATUS_STALE = "stale"
+#: An indexing job is running right now.
+STATUS_INDEXING = "indexing"
 #: Everything the pipeline needs is already on disk and in the database.
 STATUS_INDEXED = "indexed"
 
 _MESSAGES = {
+    STATUS_NO_DOCUMENTS: MultilingualString(
+        en="Add a document to this session to start asking questions.",
+        es="Agrega un documento a esta sesión para empezar a hacer preguntas.",
+        pt="Adicione um documento a esta sessão para começar a fazer perguntas.",
+        de="Fügen Sie dieser Sitzung ein Dokument hinzu, um Fragen zu stellen.",
+        zh="向此会话添加文档后即可开始提问。",
+    ),
     STATUS_NOT_INDEXED: MultilingualString(
-        en="The documents will be indexed when you send your first message.",
-        es="Los documentos se indexarán cuando envíes tu primer mensaje.",
-        pt="Os documentos serão indexados quando você enviar a primeira mensagem.",
-        de="Die Dokumente werden beim Senden der ersten Nachricht indexiert.",
-        zh="文档将在你发送第一条消息时建立索引。",
+        en="These documents are not indexed yet.",
+        es="Estos documentos aún no están indexados.",
+        pt="Estes documentos ainda não estão indexados.",
+        de="Diese Dokumente sind noch nicht indexiert.",
+        zh="这些文档尚未建立索引。",
     ),
     STATUS_STALE: MultilingualString(
-        en=(
-            "The configuration changed, so the documents will be re-indexed "
-            "with your next message."
-        ),
-        es=(
-            "La configuración cambió, así que los documentos se reindexarán "
-            "en tu próximo mensaje."
-        ),
-        pt=(
-            "A configuração mudou, então os documentos serão reindexados na "
-            "sua próxima mensagem."
-        ),
+        en="The configuration changed, so the documents need to be re-indexed.",
+        es=("La configuración cambió, así que los documentos se deben reindexar."),
+        pt=("A configuração mudou, então os documentos precisam ser reindexados."),
         de=(
-            "Die Konfiguration hat sich geändert, daher werden die Dokumente "
-            "mit der nächsten Nachricht neu indexiert."
+            "Die Konfiguration hat sich geändert, daher müssen die Dokumente "
+            "neu indexiert werden."
         ),
-        zh="配置已更改，文档将在你的下一条消息时重新建立索引。",
+        zh="配置已更改，文档需要重新建立索引。",
+    ),
+    STATUS_INDEXING: MultilingualString(
+        en="Indexing the documents…",
+        es="Indexando los documentos…",
+        pt="Indexando os documentos…",
+        de="Die Dokumente werden indexiert…",
+        zh="正在为文档建立索引…",
     ),
     STATUS_INDEXED: MultilingualString(
         en="The documents are indexed and ready to answer questions.",
@@ -85,7 +102,12 @@ _MESSAGES = {
 class IndexStatusService:
     """Reports the indexing state of a RAG session without mutating anything."""
 
-    def __init__(self, db: Session, registry: ComponentRegistry):
+    def __init__(
+        self,
+        db: Session,
+        registry: ComponentRegistry,
+        job_queue: Optional[BaseJobQueue] = None,
+    ):
         """Initialise the service.
 
         Parameters
@@ -94,9 +116,14 @@ class IndexStatusService:
             SQLAlchemy session used for the read-only lookups.
         registry : ComponentRegistry
             Registry used to tell dense retrievers from sparse ones.
+        job_queue : Optional[BaseJobQueue]
+            Queue consulted for a running indexing job. Optional so callers
+            that only care about what is persisted can omit it; without it the
+            service simply never reports ``indexing``.
         """
         self._db = db
         self._registry = registry
+        self._job_queue = job_queue
         # Reused so the signature matches the one the pipeline computes; a
         # second implementation would drift and misreport a stale index.
         self._chunking = ChunkingService(db, registry)
@@ -116,8 +143,11 @@ class IndexStatusService:
         -------
         dict
             ``{status, chunk_set_id, total_chunks, retriever_ready, documents,
-            message}``. ``message`` is a :class:`MultilingualString` the caller
-            is expected to localize.
+            message, needs_reindex}``. ``message`` is a
+            :class:`MultilingualString` the caller is expected to localize;
+            ``needs_reindex`` is True after legacy documents were converted
+            or a session was imported with its documents, and until the
+            session is indexed again.
 
         Raises
         ------
@@ -129,14 +159,14 @@ class IndexStatusService:
             raise ValueError(f"Generative session {session_id} does not exist.")
 
         parameters = dict(session.parameters or {})
-        # Documents come from the session parameters, never from
-        # RAGDocumentPipelineSessionLink: nothing in production writes that
-        # table, so it is always empty.
+        # Read from the parameters rather than the session's documents
+        # relationship: _was_indexed_before compares against historized
+        # parameters, and both sides have to come from the same source.
         document_ids = [
             doc_id for doc_id in parameters.get(RAG_PARAM_DOCUMENTS) or [] if doc_id
         ]
 
-        chunk_set = self._find_chunk_set(document_ids, parameters)
+        chunk_set = self._find_chunk_set(session_id, document_ids, parameters)
         counts = self._chunk_counts(chunk_set.id, document_ids) if chunk_set else {}
         documents = self._describe_documents(document_ids, counts)
         total_chunks = sum(counts.values())
@@ -145,11 +175,16 @@ class IndexStatusService:
             parameters.get(RAG_PARAM_RETRIEVER_MODEL), chunk_set.id
         )
         all_chunked = bool(document_ids) and all(doc["indexed"] for doc in documents)
+        # Resolved even when the job is already over: a failed run has to stay
+        # visible after a reload, and the queue row holds the error message.
+        job = get_index_job(session, self._job_queue)
         status = self._resolve_status(
             session_id=session_id,
             parameters=parameters,
             all_chunked=all_chunked,
             retriever_ready=retriever_ready,
+            has_documents=bool(document_ids),
+            is_indexing=get_live_index_job(session, self._job_queue) is not None,
         )
 
         return {
@@ -159,6 +194,16 @@ class IndexStatusService:
             "retriever_ready": retriever_ready,
             "documents": documents,
             "message": _MESSAGES[status],
+            "needs_reindex": bool(session.needs_reindex),
+            "job_id": session.index_job_id if job else None,
+            "job": {
+                "status": job["status"],
+                "progress": job["progress"],
+                "progress_message": job["progress_message"],
+                "error": job["error"],
+            }
+            if job
+            else None,
         }
 
     # ── Private helpers ───────────────────────────────────────────────
@@ -169,8 +214,19 @@ class IndexStatusService:
         parameters: Dict[str, Any],
         all_chunked: bool,
         retriever_ready: bool,
+        has_documents: bool,
+        is_indexing: bool = False,
     ) -> str:
-        """Classify the session into one of the three indexing states."""
+        """Classify the session into one of the five indexing states."""
+        if not has_documents:
+            # Reporting "not indexed" here would promise an indexing run that
+            # cannot happen, and hide the one thing the user has to do.
+            return STATUS_NO_DOCUMENTS
+        if is_indexing:
+            # Beats "indexed" on purpose: a re-index of a stale configuration
+            # finds the old rows still in place, and reporting it as done would
+            # invite a question the pipeline cannot yet answer.
+            return STATUS_INDEXING
         if all_chunked and retriever_ready:
             return STATUS_INDEXED
         if self._was_indexed_before(session_id, parameters):
@@ -190,14 +246,38 @@ class IndexStatusService:
         }
 
     def _find_chunk_set(
-        self, document_ids: List[int], parameters: Dict[str, Any]
+        self,
+        session_id: int,
+        document_ids: List[int],
+        parameters: Dict[str, Any],
     ) -> Optional[RAGChunkSet]:
-        """Return the chunk set matching a configuration, without creating it."""
+        """Return the session's chunk set for a configuration, without creating it.
+
+        Parameters
+        ----------
+        session_id : int
+            The session owning the chunk set.
+        document_ids : list of int
+            ``data_document`` ids of the configuration.
+        parameters : dict
+            Session parameters holding the chunking configuration.
+
+        Returns
+        -------
+        RAGChunkSet or None
+            The matching chunk set, if it was ever built.
+        """
         config = self._pipeline_config(parameters)
         if not document_ids or config is None:
             return None
-        signature = self._chunking.build_chunk_set_signature(document_ids, config)
-        return self._db.query(RAGChunkSet).filter_by(signature=signature).first()
+        signature = self._chunking.build_chunk_set_signature(
+            session_id, document_ids, config
+        )
+        return (
+            self._db.query(RAGChunkSet)
+            .filter_by(signature=signature, session_id=session_id)
+            .first()
+        )
 
     def _was_indexed_before(
         self, session_id: int, current_parameters: Dict[str, Any]
@@ -223,7 +303,7 @@ class IndexStatusService:
             document_ids = [
                 doc_id for doc_id in parameters.get(RAG_PARAM_DOCUMENTS) or [] if doc_id
             ]
-            chunk_set = self._find_chunk_set(document_ids, parameters)
+            chunk_set = self._find_chunk_set(session_id, document_ids, parameters)
             if chunk_set and self._chunk_counts(chunk_set.id, document_ids):
                 return True
         return False
@@ -235,12 +315,14 @@ class IndexStatusService:
         if not document_ids:
             return {}
         rows = (
-            self._db.query(ChunkDBModel.document_id, func.count(ChunkDBModel.id))
-            .filter(
-                ChunkDBModel.chunk_set_id == chunk_set_id,
-                ChunkDBModel.document_id.in_(document_ids),
+            self._db.query(
+                RAGChunkSetDocument.document_id, RAGChunkSetDocument.n_chunks
             )
-            .group_by(ChunkDBModel.document_id)
+            .filter(
+                RAGChunkSetDocument.chunk_set_id == chunk_set_id,
+                RAGChunkSetDocument.document_id.in_(document_ids),
+                RAGChunkSetDocument.n_chunks > 0,
+            )
             .all()
         )
         return dict(rows)
@@ -248,14 +330,28 @@ class IndexStatusService:
     def _describe_documents(
         self, document_ids: List[int], counts: Dict[int, int]
     ) -> List[Dict[str, Any]]:
-        """Build the per-document rows the UI renders next to each file."""
+        """Build the per document rows the UI renders next to each document.
+
+        Parameters
+        ----------
+        document_ids : list of int
+            ``data_document`` ids of the session.
+        counts : dict of int to int
+            Chunks per document in the current chunk set.
+
+        Returns
+        -------
+        list of dict
+            ``{document_id, name, file_name, chunks, indexed}`` per document.
+        """
         documents = []
         for document_id in document_ids:
-            record = self._db.get(Document, document_id)
+            record = self._db.get(DataDocument, document_id)
             chunks = counts.get(document_id, 0)
             documents.append(
                 {
                     "document_id": document_id,
+                    "name": record.name if record else None,
                     "file_name": record.file_name if record else None,
                     "chunks": chunks,
                     "indexed": chunks > 0,
@@ -270,7 +366,9 @@ class IndexStatusService:
 
         Composite retrievers are never cached by the pipeline — only their
         children are — so a composite is ready exactly when all of its leaves
-        are.
+        are. The retrieve-then-expand options are stripped before the lookup:
+        they are post-processing knobs, so toggling them must not report a
+        stale index.
         """
         if not isinstance(retriever, dict) or not retriever.get("component"):
             return False
@@ -288,9 +386,9 @@ class IndexStatusService:
         if component not in self._registry:
             return False
         model_class = self._registry[component]["class"]
-        sorted_params = dict(sorted(params.items()))
+        sorted_params = dict(sorted(strip_expansion_options(params).items()))
         try:
-            if issubclass(model_class, DenseRetriever):
+            if issubclass(model_class, DenseEmbeddingRetriever):
                 return (
                     self._retrievers.find_dense(component, sorted_params, chunk_set_id)
                     is not None

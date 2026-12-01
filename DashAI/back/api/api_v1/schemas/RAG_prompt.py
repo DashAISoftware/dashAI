@@ -18,12 +18,26 @@ class RAGPromptSchema(BaseModel):
 
 
 class RAGPromptUpdateSchema(BaseModel):
-    """Schema for updating an existing RAG prompt.
+    """Schema for editing a prompt saved in the library.
 
     Attributes:
-        name: Optional new name for the prompt.
-        parameters: Optional new configuration dict.
+        name: New display name. ``None`` keeps the stored name.
+        parameters: New configuration including template(s). ``None`` keeps the
+            stored parameters.
     """
 
     name: Optional[str] = None
+    parameters: Optional[Dict[str, Any]] = None
+
+
+class RAGPromptForkSchema(BaseModel):
+    """Schema for creating a user-owned copy of a prompt.
+
+    Attributes:
+        name: Name for the new prompt.
+        parameters: Optional configuration override. ``None`` reuses the source
+            prompt's content.
+    """
+
+    name: str
     parameters: Optional[Dict[str, Any]] = None

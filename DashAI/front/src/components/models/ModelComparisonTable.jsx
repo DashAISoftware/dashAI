@@ -104,21 +104,15 @@ function ModelComparisonTable({
 
   const runTypeStyles = {
     withoutHpo: {
-      bg: theme.palette.dataType.default,
-      border: theme.palette.dataType.default,
-      color: theme.palette.dataType.default,
+      bg: "transparent",
       label: "Sin HPO",
     },
     withHpo: {
-      bg: theme.palette.accent.tealDim,
-      border: theme.palette.accent.tealBorder,
-      color: theme.palette.accent.teal,
+      bg: theme.palette.accentInverse.purpleDim,
       label: "HPO",
     },
     nestedCv: {
-      bg: "#585370",
-      border: "#585370",
-      color: "#585370",
+      bg: theme.palette.accentInverse.amberDim,
       label: "CV anidado",
     },
   };
@@ -135,20 +129,31 @@ function ModelComparisonTable({
     const prefix = metricSplit === "validation" ? "val" : metricSplit;
 
     runs.forEach((run) => {
-      const metricsKey = `${metricSplit}_metrics`;
-      if (run[metricsKey]) {
-        Object.keys(run[metricsKey]).forEach((key) =>
+      // A metric with no value on a run (MAPE on a zero) still has its
+      // column: the run says why, under {split}_metrics_unavailable.
+      [
+        run[`${metricSplit}_metrics`],
+        run[`${metricSplit}_metrics_unavailable`],
+      ].forEach((values) => {
+        Object.keys(values ?? {}).forEach((key) =>
           metricsSet.add(`${prefix}_${key}`),
         );
-      }
+      });
     });
+
+    // A metric the backend declares not optimizable (interval coverage) has
+    // no direction that makes it better, so no run is the best by it.
+    const directionOf = (metricInfo) =>
+      metricInfo?.metadata?.optimizable === false
+        ? undefined
+        : metricInfo?.metadata?.maximize;
 
     // Compute best value per metric field
     const bestValues = {};
     Array.from(metricsSet).forEach((metricField) => {
-      const metricName = metricField.replace(/^(test|train|val)_/, "");
+      const metricName = metricField.replace(/^(test|train|val|full)_/, "");
       const metricInfo = metrics.find((m) => m.name === metricName);
-      const maximize = metricInfo?.metadata?.maximize;
+      const maximize = directionOf(metricInfo);
       if (maximize === undefined || maximize === null) return;
 
       const metricsKey = `${metricSplit}_metrics`;
@@ -169,10 +174,10 @@ function ModelComparisonTable({
     });
 
     return Array.from(metricsSet).map((metricField) => {
-      const metricName = metricField.replace(/^(test|train|val)_/, "");
+      const metricName = metricField.replace(/^(test|train|val|full)_/, "");
       const metricInfo = metrics.find((m) => m.name === metricName);
       const metricDescription = metricInfo?.description || metricName;
-      const maximize = metricInfo?.metadata?.maximize;
+      const maximize = directionOf(metricInfo);
 
       const directionArrow =
         maximize === true ? "↑" : maximize === false ? "↓" : "";
@@ -220,7 +225,23 @@ function ModelComparisonTable({
 
           if (isRunning) return "-";
           const val = cell.getValue();
-          if (val === null || val === undefined) return "-";
+          if (val === null || val === undefined) {
+            const reason =
+              row.original[`${metricSplit}_metrics_unavailable`]?.[metricName];
+            return reason ? (
+              <Tooltip title={reason} arrow placement="top">
+                <Box
+                  component="span"
+                  aria-label={reason}
+                  sx={{ cursor: "help" }}
+                >
+                  -
+                </Box>
+              </Tooltip>
+            ) : (
+              "-"
+            );
+          }
 
           const value = Number(val);
           if (isNaN(value)) return val;
@@ -440,7 +461,7 @@ function ModelComparisonTable({
     state: { columnOrder },
     muiTableBodyRowProps: ({ row }) => {
       const runType = getRunType(row.original);
-      const { bg, border } = runTypeStyles[runType] ?? runTypeStyles.withoutHpo;
+      const { bg } = runTypeStyles[runType] ?? runTypeStyles.withoutHpo;
       return {
         onClick: () => {
           if (onRowClick) onRowClick(row.original.id);
@@ -448,7 +469,6 @@ function ModelComparisonTable({
         sx: {
           cursor: onRowClick ? "pointer" : "default",
           backgroundColor: bg,
-          borderLeft: `3px solid ${border}`,
           "&:hover td": { backgroundColor: "transparent" },
         },
       };
@@ -485,7 +505,7 @@ function ModelComparisonTable({
                 height: 12,
                 borderRadius: "50%",
                 backgroundColor: item.bg,
-                border: `1px solid ${item.border}`,
+                border: `1px solid ${theme.palette.ui.border}`,
               }}
             />
             <Typography variant="body2" color="text.secondary">
@@ -514,7 +534,7 @@ ModelComparisonTable.propTypes = {
   onViewDetails: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   onRowClick: PropTypes.func,
-  metricSplit: PropTypes.oneOf(["train", "validation", "test"]),
+  metricSplit: PropTypes.oneOf(["train", "validation", "test", "full"]),
 };
 
 export default ModelComparisonTable;

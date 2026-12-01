@@ -21,6 +21,7 @@ import {
 } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import ComponentDownloadControl from "../models/model/ComponentDownloadControl";
+import TagBadges from "../shared/TagBadges";
 import CredentialsDialog from "../credentials/CredentialsDialog";
 import {
   useCredentialStatuses,
@@ -47,6 +48,7 @@ function ComponentSelector({
   emptyText,
   getIcon,
   flat = false,
+  showFooter = true,
   tourDataFor = null,
   tourDataMatchFn = null,
   onDownloadChange = null,
@@ -132,6 +134,7 @@ function ComponentSelector({
       credentialsLoaded,
     );
     const requiresDownload = Boolean(component.metadata?.requires_download);
+    const tags = component.metadata?.tags ?? [];
     const needsDownload = requiresDownload && !component.downloaded;
     // The card is always selectable so its details show in the side bar; the
     // unmet download/credential requirements only dim the content as a hint.
@@ -205,6 +208,7 @@ function ComponentSelector({
             >
               {getDescription(component, t("noDescriptionAvailable"))}
             </Typography>
+            <TagBadges tags={tags} sx={{ mt: 2 }} />
           </Box>
           {/* Credential status and selection check share the top right corner. */}
           <Stack
@@ -410,29 +414,34 @@ function ComponentSelector({
         )}
       </Box>
 
-      <Box
-        sx={{
-          pt: 4,
-          borderTop: 1,
-          borderColor: "divider",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <Typography variant="body2" color="text.secondary">
-          {t("componentsAvailable", { count: filtered.length })}
-        </Typography>
-        {selected && (
-          <Chip
-            icon={<CheckIcon />}
-            label={getLabel(selected)}
-            color="primary"
-            variant="outlined"
-            size="small"
-          />
-        )}
-      </Box>
+      {/* A running count of the options is only worth the strip when the list
+          is long enough to be worth scanning; the selected card already shows
+          its own tick. */}
+      {showFooter && (
+        <Box
+          sx={{
+            pt: 4,
+            borderTop: 1,
+            borderColor: "divider",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Typography variant="body2" color="text.secondary">
+            {t("componentsAvailable", { count: filtered.length })}
+          </Typography>
+          {selected && (
+            <Chip
+              icon={<CheckIcon />}
+              label={getLabel(selected)}
+              color="primary"
+              variant="outlined"
+              size="small"
+            />
+          )}
+        </Box>
+      )}
 
       <CredentialsDialog
         open={credentialsDialogOpen}
@@ -458,6 +467,7 @@ ComponentSelector.propTypes = {
   emptyText: PropTypes.string,
   getIcon: PropTypes.func,
   flat: PropTypes.bool,
+  showFooter: PropTypes.bool,
   tourDataFor: PropTypes.string,
   tourDataMatchFn: PropTypes.func,
   onDownloadChange: PropTypes.func,

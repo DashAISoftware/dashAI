@@ -2,121 +2,325 @@
 
 ## Routes
 
-| Path                           | Component        | Purpose                       |
-| ------------------------------ | ---------------- | ----------------------------- |
-| `/app/generative`              | `SessionRouter`  | Routes to RAG or non-RAG view |
-| `/app/generative/sessions/:id` | `RAGSessionPage` | RAG session detail + chat     |
+RAG is a standalone entry point of the generative module, not a step inside
+generic session creation. All its routes are declared in
+`DashAI/front/src/App.jsx` and wrapped in a `RAGScope`, which provides a
+`GenerativeProvider` filtered to `RAGTask` so the shared session list stays
+separate. Route matching is case-insensitive, so older `/RAG/...` links keep
+working.
 
-## Main RAG Page Flow
+| Path                               | Component        | Purpose                         |
+| ---------------------------------- | ---------------- | ------------------------------- |
+| `/app/generative/rag`              | `RAGCreatePage`  | Create a session (name + model) |
+| `/app/generative/rag/sessions/:id` | `RAGSessionPage` | Documents, chat, configuration  |
+| `/app/generative/rag/new`          | redirect         | → `/app/generative/rag`         |
+| `/app/generative/rag/documents`    | redirect         | → `/app/generative/rag`         |
+| `/app/generative/rag/prompts`      | `RAGPromptsPage` | Prompt library (create/delete)  |
 
-All files under `pages/generative/RAGSession/`:
+**The entry point is the creation form.** Picking RAG in the hub used to land on
+a menu whose only remaining card was "new session" — a leftover from when
+documents and prompts sat beside it — so starting a session took two clicks.
+Existing sessions are listed in the left panel of that same screen.
 
-1. **`RAGSessionSetup.jsx`** — Session creation form with accordion sections:
-   - Document selection, chunking config, retriever config (3-preset card
-     system), prompt template selection, generator (LLM) config.
-   - Uses `RAGCard`, `SectionCard`, and `RAGSectionColumn` layout components.
+`/app/generative/sessions/:id` is served by `SessionRouter`, which redirects a
+`RAGTask` session to its own route. The map from a standalone task to its route
+lives in `components/generative/standaloneEntryPoints.js`; the backend decides
+*which* tasks are standalone, via each task's `metadata.entry_point`.
 
-2. **`RAGSessionPage.jsx`** — 3-panel orchestrator (uses `ThreePanelLayout`):
-   - Left: session list + `RAGDocumentsPanel` (document manager)
-   - Center: `RAGSessionSetup` form / `RAGSessionSummary` view / `GenerativeChat` view
-   - Right: `RAGInfoBar` (educational) / `RAGParamsPanel` (parameter editing)
+The redirects exist because there is no catch-all route: without them a bookmark
+of `/rag/new` or of the removed documents page would render a blank page.
 
-3. **`GenerativeChat`** (`components/generative/GenerativeChat.jsx`) — Active chat
-   view shared with non-RAG sessions.
+## The session view
 
-### Per-Stage Config Sections
+`pages/generative/RAGSession/RAGSessionPage.jsx` is a three-panel layout:
 
-Each pipeline stage has a section component in `sections/`:
+```
+LeftPanel
+  GenerativeHubHeader        ← 64px, above the split
+  DocumentsBar               ← flex 1 1 55%
+  SessionBar showHeader={false}  ← flex 1 1 45%
+CenterPanel
+  RAGBreadcrumbs             ← page chrome, px:4 pt:4
+  GenerativeChat
+RightPanel
+  RAGConfigPanel
+```
 
-- `ChunkingSection.jsx`
-- `RetrieverSection.jsx`
-- `GeneratorSection.jsx`
-- `PromptSection.jsx`
+Two things about this shape are deliberate:
 
-Each section renders inside a `SectionCard` layout wrapper using `RAGSectionColumn`.
+- **The header sits above the split.** It used to live inside `SessionBar`,
+  which RAG mounted in the lower 40% of the column inside an `overflow: auto`
+  box — so the way back to the hub rendered half-way down and scrolled out of
+  sight. `GenerativeHubHeader` is now its own component, `SessionBar` takes
+  `showHeader={false}` here, and both halves may shrink (`1 1 X%`, not `0 0 X%`)
+  rather than forcing an outer scroll.
+- **The chat is the only centre content.** Opening a session lands straight in
+  the conversation, and adjusting retrieval or the model never takes it off
+  screen. Reading a document happens in a modal for the same reason.
 
-### Page-Level Shared Components
+While a turn is in flight, `GenerativeChat` chooses between two status rows:
+`RAGChatProgress` when `process.progress` resolves to a known stage or carries
+an LLM narrative, and the generic waiting bubble otherwise. `RAGChatProgress`
+maps `transforming`, `retrieving` (queries joined by `"; "`) and `generating`
+through `resolveRAGProgressText`. LLM-backed stages may add `message` and
+`justification`; a message replaces the localized stage fallback, and the
+justification renders as a smaller secondary line. A justification-only
+retriever update (which may omit `queries`) renders the justification itself.
+A null, unknown or malformed payload with no narrative resolves to null, so an
+unrecognized stage can never leave the row blank. The backend resets `progress`
+to null when the answer arrives, and the finished branch replaces the status
+row.
 
-In `pages/generative/RAGSession/components/`:
+`RAGBreadcrumbs` is rendered by the page. It used to be rendered by
+`GenerativeChat`, which is shared with every generative task and so carried a
+`taskName === "RAGTask"` check — and drew the trail inside its own centred
+column, lower than the same trail on every other RAG screen.
 
-- `RAGCard.jsx` — Accordion-based card with expand/collapse and step indicators
-- `SectionCard.jsx` — Flexbox layout wrapper for section content
-- `RAGSectionColumn.jsx` — Vertical column layout for stacked sections
-- `PresetCard.jsx` — Clickable preset selection card (Keyword/Semantic/Hybrid)
-- `GeneratorBody.jsx` — Generator configuration content
-- `AdvancedConfigCard.jsx` — Card with navigate-to-advanced-modal button
-- `sectionUtils.jsx` — Utility functions (`getDescription`, `renderTemplateWithHighlights`)
+## The configuration panel
 
-### Advanced Configuration Modals
+`components/generative/RAG/RAGConfigPanel.jsx`, fed by
+`GET /v1/rag/sessions/{id}/configuration` (typed `IRAGConfiguration`).
 
-In `advanced/` (9 files):
+```
+Fixed header:  session name (editable) · stale-index alert · PillTabs
+Body:          the active tab — summary line, info tooltip, content
+Fixed footer:  context budget · "unsaved changes in …" · Discard · Save
+```
 
-- `CompositeRetrieverBuilder.jsx` — Visual builder for composite retriever trees
-- `RetrieverConfigurationStep.jsx` — Step within composite builder
-- `RetrieverAdvancedModal.jsx` — Advanced retriever settings dialog
-- `RetrieverNodeConfig.jsx` — Configuration panel for individual retriever nodes
-- `ChunkingConfigurationStep.jsx` — Step-level chunking config
-- `ChunkingAdvancedModal.jsx` — Advanced chunking settings dialog
-- `GeneratorConfigurationStep.jsx` — Step-level generator config
-- `GeneratorAdvancedModal.jsx` — Advanced generator settings dialog
-- `NewPromptModal.jsx` — Custom prompt creation dialog
+- The five sections are tabs, in the order the pipeline applies them: chunking,
+  query transformation, retrieval, model, prompt. Labels come from
+  `configuration[key].section_name`, already localized by the backend, so the
+  tabs need no translation keys of their own.
+- `PillTabs` lays the tabs out on a `repeat(2, 1fr)` grid with its indicator
+  hidden: the panel can be 15–40% of the viewport and the labels are
+  backend-supplied, so five abreast would wrap or hide half of themselves
+  behind a scroll button. The selected tab is marked by its own surface and
+  underline instead, and the odd fifth starts a new row.
+- **Every tab body stays mounted**, hidden rather than unrendered.
+  `GeneratorPicker` reports whether its model can actually run through a
+  callback, so a tab the user never opened would leave Save enabled for a model
+  that cannot answer.
+- One Save sends the whole draft, because edits can be hidden on other tabs and
+  a per-tab save would drop them; the endpoint merges the draft over the stored
+  parameters. Since tabs hide pending edits, each edited tab gets a dot, a line
+  above Save names them, and there is a Discard button.
 
-### Supporting Components
+### Query transformation
 
-In `components/generative/RAG/`:
+The `query_transformation` section is optional: it holds a `{component, params}`
+reference, or `null` when the stage is off. `QueryTransformationPicker` owns its
+own option loading, so the panel only wires the section.
 
-- **Session & summary:** `RAGSessionSummary.jsx`, `RAGBreadcrumbs.jsx`
-- **Info & params:** `RAGInfoBar.jsx`, `RAGParamsPanel.jsx`
-- **Documents:** `DocumentSelector.jsx`, `DocumentList.jsx`, `DocumentListItem.jsx`,
-  `DocumentPreviewModal.jsx`, `DocumentsBar.jsx`, `DocumentTable.jsx`,
-  `RAGDocumentsPanel.jsx`, `DocumentDetailPanel.jsx`
-- **Generator:** `GeneratorParamsCard.jsx`
-- **Prompts:** `PromptParamsCard.jsx`, `PromptSelectionTable.jsx`,
-  `PromptViewModal.jsx`, `PlaceholdersList.jsx`
-- **Utilities:** `HighlightedTextarea.jsx`, `ragValidation.js`
+- The enable switch is disabled while no transformer is registered (no children
+  of `BaseQueryTransformation`). Turning it on selects the first technique;
+  turning it off writes `null`.
+- The technique cards are a `PresetCardList` over the registered transformers.
+  A card is matched on `component` alone, because the server fills each
+  transformer's `params` with defaults that differ from the empty `{}` a card
+  seeds.
+- Enabling builds the `{component, params}` reference the PUT expects: the
+  generator declared by the transformer schema's `llm_model` placeholder (else
+  the first downloaded generator) and the technique's `default` prompt with
+  `language: "en"`. Both are seeded because the backend validates them when the
+  stage is enabled; everything else is left to the server.
+- If the saved component is no longer registered, an info alert names it and
+  the remaining technique cards stay available to pick a replacement.
+- The Advanced button (disabled while the stage is off) opens
+  `QueryTransformationAdvancedModal`, which renders the nested LLM parameters
+  from the backend schema through `FormSchema`, and the transformer's own
+  parameters — prompt included — through `FormSchemaWithPrompts`, whose prompt
+  selector only offers the technique's prompts.
+- The section summary shows the backend's `display_name` when the draft is
+  enabled and the "off" label when it is `null`.
 
-A `setup/` directory exists with empty `sections/`, `components/`, and `advanced/`
-subdirectories, reserved for a future setup-component refactor.
+`PresetCardList` renders the chunking and retrieval presets, and the query
+transformation techniques, as cards in `ComponentSelector`'s idiom — a primary
+border and a tick when active. It is a `ButtonBase`, so a preset is reachable
+and operable from the keyboard rather than a click-only `Paper`. It does not
+reuse `ComponentSelector`: the search field, category chips, download controls
+and viewport-breakpoint grid it also brings do not apply to a preset recipe,
+and two columns are unreadable at this width.
 
-## Key Features
+## The prompt
 
-- **Retriever Presets** — 3-card system: Keyword (BM25), Semantic (Dense),
-  Hybrid (Sequential BM25 + Dense).
-- **Retriever tree view** — `CompositeRetrieverBuilder` renders a tree with
-  vertical spine + horizontal connectors per child. Operation cards (reranking,
-  chunk fusion) appear as final clickable nodes with per-type summaries
-  (MMR: lambda + top_k, CrossEncoder: model_name, Parallel: merge strategy).
-  All nodes and operation cards are clickable to open `RetrieverNodeConfig`.
-- **Document Selection UI** — Full document table with search, selection,
-  preview modal, multi-select, and collapsible `DocumentDetailPanel` with
-  extractor selector and schema-driven form.
-- **Pre-save validation** — `RAGSessionSetup.validateConfiguration()` recursively
-  checks all `{component, params}` refs for completeness before saving the
-  session, showing snackbar warnings and blocking the save.
-- **Error propagation** — `resolveDefaults` throwOnError option propagates API
-  failures instead of silently returning `{}`; `RetrieverSection` shows an
-  error state instead of building presets with incomplete configs.
-- **Context Window Validation** — Validates that
-  `chunk_size * top_k + prompt_tokens <= context_window`.
-- **Multi-Language Prompts** — Templates in en/es/pt/de/zh, selected via
-  dropdown.
-- **Template Highlighting** — `renderTemplateWithHighlights()` renders
-  `{placeholders}` with colored backgrounds for visual clarity.
-- **Translation Keys** — All RAG translations use the `generative:rag.*`
-  namespace.
+`components/generative/RAG/PromptEditor.jsx` edits the session's own template.
+The session still owns the text it sends: Save writes the whole draft, so a
+half-finished template never reaches the pipeline. The registry's built-in
+templates (`getDefaultPrompts`) seed the editor, and the "Saved prompts" select
+seeds it from a template stored in the prompt library.
 
-## API Layer
+The prompt library is `/app/generative/rag/prompts` (`RAGPromptsPage`). It lists
+the user-created rows (`is_library=True`) and the built-in defaults
+(`is_library=False`, marked "Built-in" and read-only) from every prompt family:
+generation, query transformation and retrieval evaluation. Type
+and subtype selects filter the list (for example "Query transformation" +
+"Rewriting", or "Retrieval" + "Agentic reranker"). It shows the sessions using each
+one and supports create and delete. Deleting asks for confirmation; when
+sessions use the prompt, the warning names them because the delete cascades
+through `DELETE /api/v1/prompt/{id}?cascade_sessions=true`. Internal
+`pipeline_*` rows never appear and cannot be deleted from this page.
 
-All RAG API calls use standard DashAI endpoints:
+The create dialog asks for a type, a subtype when the type has one, a name and
+a template. It has no "Start from" or "Seed language" controls, so it cannot
+look like it edits a built-in. The type/subtype pair selects the concrete
+`Custom*` prompt class, and placeholder validation is driven by that class's
+metadata. To reuse an existing template, the details panel offers "Copy
+template" (to the clipboard) and "Use as base" (opens a new prompt with the
+same type/subtype and template pre-filled).
 
-| Endpoint                                                | Purpose                     |
-| ------------------------------------------------------- | --------------------------- |
-| `/api/v1/generative-session/`                           | Session CRUD                |
-| `/api/v1/generative-process/`                           | Process CRUD                |
-| `/api/v1/job/`                                          | Job dispatch                |
-| `/api/v1/document/`                                     | Document management         |
-| `/api/v1/document/{id}/view`                            | Document preview (inline)   |
-| `/api/v1/document/{id}/extract`                         | On-demand extraction        |
-| `/api/v1/document/{id}/extractor`                       | Update extractor assignment |
-| `/api/v1/prompt/`                                       | Prompt management           |
-| `/api/v1/component/{name}/children/?include_flags=true` | Child components with flags |
+`HighlightedTextarea`, `PlaceholdersList` and `renderTemplateWithHighlights` are
+reused. The textarea keeps its highlight backdrop aligned by sharing one grid
+cell with the input, and leaves the native placeholder visible rather than
+drawing a second copy over it. A template missing `{chunks}` or `{input}` marks
+its tab and blocks Save.
+
+## Deleting a document
+
+The Data module's document confirmation reads `document.sessions` from
+`GET /api/v1/documents/`. When a RAG session uses the document, the warning
+names the sessions that will also be deleted; `useDocuments.deleteDocumentById`
+then calls `DELETE /api/v1/documents/{id}?cascade_sessions=true`. Without the
+cascade flag the backend still refuses with `409` and the same session list, so
+a stale page cannot delete dependent sessions silently.
+
+## Sources and the retrieval trace
+
+Each answered RAG turn with references or a trace renders `SourcesDisplay`
+under the answer (`GenerativeChat.jsx` checks
+`message.referenceOutput || message.traceOutput`). It reports the number of
+distinct documents and offers two toggles, **Chunks** and **Pipeline**, that
+expand an inline `TraceChunksPanel` below the header with that turn's
+`userMessage`, `trace` (`message.traceOutput`) and `references`
+(`message.referenceOutput`). The **Pipeline** toggle is disabled when the trace
+has no renderable entry. The panel can be minimized with its X, by clicking the
+active toggle again, or with Escape.
+
+When the trace has at least one renderable entry, the panel holds two views,
+both kept mounted so chunk expansion and query selection survive a view switch:
+
+- **Chunks** — the final reference chunks grouped by document, with a heading
+  that counts chunks and documents and a per-document count. Each card carries
+  its provenance ("Found by <retriever> (query N)"), derived from
+  `computeProvenance`, plus copy and open-document actions. Bodies longer than
+  480 characters collapse behind Show more / Show less, clamped to eight lines.
+- **Pipeline** — a one-line summary of whether the query was transformed and
+  how many candidates survived (kept vs. total, from `collectTraceStats`), a
+  selected-chunk panel (or a hint), a per-query selector ("All" plus one chip
+  per query when there are several), one `RetrieverTraceTree` per query (plus
+  the pool-reranking tree in the "All" view), and
+  the discarded candidates as chips. Clicking a surviving tree chunk
+  highlights its final card and fills the selected-chunk panel; clicking a
+  discarded one raises a warning snackbar instead. The selected-chunk panel
+  carries its own close action, which clears the selection and returns focus to
+  the panel body.
+
+`RetrieverTraceTree` mirrors `CompositeRetrieverBuilder`'s geometry: composite
+nodes in purple, leaves in amber, each node's own chunks indented beneath it
+with cross-encoder scores inline and children rendered recursively.
+
+`traceUtils.js` holds the pure derivations (`isQueryTransformed`,
+`filterRenderableEntries`, `groupReferencesByDocument`, `collectTraceStats`,
+`computeDiscardedRefs`, `computeProvenance`, `getDocumentTitle`,
+`resolveChunkLabel`), so the panel only handles layout and interaction.
+
+Legacy answers degrade rather than break. With no trace — `null`, a non-array,
+or entries whose `retriever` is not an object — the panel drops the two views
+and renders a single column of the user message and final chunks. An empty or
+absent reference map shows the chunks empty state and leaves the tree rows
+non-interactive. The view and query selection reset only when the panel closes
+and reopens, not when polling rebuilds the props, and a selection that falls
+outside a shrunken trace falls back to the All view.
+
+## Creating a session
+
+`pages/generative/RAG/RAGCreatePage.jsx` is what `/app/generative/rag` renders,
+and it asks for a name and a model. Documents are attached from the Data module
+once it exists. Only the generation model is sent at creation; the remaining
+stages load from the backend's resolved configuration in the session view, with
+query transformation starting off.
+
+"Back" on this page leaves RAG for the generative hub, because this page is the
+RAG root — there is no longer a menu above it to return to.
+
+## Advanced configuration
+
+In `pages/generative/RAGSession/advanced/`:
+
+- `ChunkingAdvancedModal` / `ChunkingConfigurationStep`
+- `RetrieverAdvancedModal` / `RetrieverConfigurationStep`
+- `GeneratorAdvancedModal` / `GeneratorConfigurationStep`
+- `QueryTransformationAdvancedModal` — the nested LLM parameters, rendered from
+  the transformer schema, and the transformer's own parameters (prompt
+  included)
+- `CompositeRetrieverBuilder` / `RetrieverNodeConfig` — the composite retriever
+  tree, with a vertical spine and clickable operation nodes.
+
+The editors share `RAGAdvancedDialog`: one title row with a close control, one
+scrolling divided body and one action row, so moving between chunking,
+retriever, generator and query transformation never moves the controls. The
+prompt editor's expanded view and the nested prompt dialog use the same shell.
+
+### Prompt-typed schema fields
+
+Schemas that declare prompt properties — the LLM function-calling retrievers
+(`AgenticRerankerPrompt`, `AgenticRetrieverPrompt`) and the query transformers
+(`QueryTransformationPrompt` and its techniques) — are rendered by
+`components/generative/RAG/FormSchemaWithPrompts.jsx` instead of `FormSchema`.
+It is a drop-in alternative with the same props: it walks the schema in
+declaration order, draws each prompt key as a same-level card (component
+selector, highlighted template preview, create/edit actions) at the position
+that key declares, and delegates every other run of fields to
+`FormSchemaRenderFields`, so optimizers, unions, nested component references,
+relevance rules and autosave behave exactly as before. Prompt cards honour the
+schema's relevance rules too: a hidden prompt is not rendered and a disabled one
+keeps its card but cannot be edited.
+
+`PromptFieldCard` reads the current selection from the field value (canonical
+`{component, params}` or the legacy subform shape) through `promptSchema.js`,
+which also resolves built-in templates per language, required placeholders and
+the concrete default prompts. Only prompts with built-in templates populate the
+selector; the generic custom classes are reached through the **New prompt**
+action instead of being listed as if they were implementations.
+`PromptTemplateDialog` writes the template that
+is stored in that same ref: it edits the session's own parameters and never a
+prompt library row, because there is no shared prompt library.
+`usePromptOptions` loads the children of the declared parent, so a schema gains
+the richer prompt editor without per-schema prompt code.
+
+## API layer
+
+| Endpoint                                                          | Purpose                                            |
+| ----------------------------------------------------------------- | -------------------------------------------------- |
+| `/api/v1/generative-session/`                                     | Session CRUD                                       |
+| `/api/v1/generative-session/{id}/parameters`                      | Configuration (whole-set)                          |
+| `/api/v1/generative-process/`                                     | A chat turn                                        |
+| `/api/v1/job/`                                                    | Background jobs (document ingestion)               |
+| `/api/v1/rag/sessions/{id}/documents`                             | A session's documents (list, attach, detach)       |
+| `/api/v1/documents/{id}`                                          | Document metadata for the preview                  |
+| `/api/v1/documents/{id}/content`                                  | Document preview content                           |
+| `/api/v1/documents/{id}/outline`                                  | Document preview outline                           |
+| `/api/v1/rag/sessions/{id}/configuration`                         | Resolved configuration                             |
+| `/api/v1/rag/sessions/{id}/index-status`                          | Whether documents are indexed                      |
+| `/api/v1/rag/sessions/{id}/index`                                 | Start or refresh indexing                          |
+| `/api/v1/rag/{chunking,retriever}-presets`                        | Preset recipes                                     |
+| `/api/v1/component/{name}/children/?recursive=true`               | Child components (retrievers, chunkers, prompts)   |
+| `/api/v1/component/?related_component=TextToTextGenerationTask`   | Generator components                               |
+
+## Tests
+
+`yarn test`, using `src/test-utils/renderWithProviders.jsx` — which supplies the
+real theme, needed because `PillTabs` reads `theme.palette.ui.box` and a bare
+`createTheme()` does not have it.
+
+- `SourcesDisplay.test.jsx` — the document count, the Chunks/Pipeline toggles,
+  the inline panel props, switching views, closing, and the disabled Pipeline
+  state.
+- `utils.test.ts` — the transforming, retrieving (queries joined by `"; "`) and
+  generating fallbacks, and that a null payload resolves to nothing.
+- `GenerativeChat.test.jsx` — an in-flight RAG message shows the live stage
+  line when the payload resolves and falls back to the waiting bubble when it
+  does not.
+
+`PromptFieldCard`, `PromptTemplateDialog`, `FormSchemaWithPrompts` and
+`usePromptOptions` have no automated coverage; the behaviour described above was
+verified with `yarn build` and Prettier rather than tests.

@@ -21,6 +21,7 @@ import { SaveDatasetModal } from "../datasetCreation/SaveDatasetModal";
 import { getDataset, getDatasetFileFiltered } from "../../../api/datasets";
 import DatasetTable from "../dataset/DatasetTable";
 import { NotebookHistoryModal } from "./NotebookHistoryModal";
+import ApplyingConvertersOverlay from "../converter/ApplyingConvertersOverlay";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
@@ -39,6 +40,7 @@ export default function DatasetPreviewNotebook({
     createDataset,
     clearSelectedDataset,
     deleteDataset,
+    fetchDatasets,
     replaceDatasets,
   } = useDatasetsAndNotebooks();
 
@@ -56,6 +58,9 @@ export default function DatasetPreviewNotebook({
   const converters = useMemo(
     () => explorersAndConverters.filter((item) => item.type === "converter"),
     [explorersAndConverters],
+  );
+  const converterRunning = converters.some(
+    (converter) => converter.status !== 3 && converter.status !== 4,
   );
   const converterKey = useMemo(
     () => converters.map((c) => `${c.id}:${c.status}`).join("|"),
@@ -138,16 +143,25 @@ export default function DatasetPreviewNotebook({
 
       //Failure
       async (result) => {
+        if (result?.status === "cancelled") {
+          enqueueSnackbar(t("common:jobQueue.jobCancelled"), {
+            variant: "info",
+          });
+          fetchDatasets().catch(console.error);
+          return;
+        }
+
         // The poller can fire onError when a job finishes too quickly to be
         // observed in the changes stream. Confirm the dataset actually failed
         // before deleting it / surfacing the error.
         try {
           const persisted = await getDataset(datasetId);
-          if (persisted && persisted.status === "finished") {
+          if (persisted && persisted.status === 3) {
             enqueueSnackbar(
               t("datasets:message.datasetCreationSuccess", { datasetName }),
               { variant: "success" },
             );
+            fetchDatasets().catch(console.error);
             return;
           }
         } catch (e) {
@@ -158,15 +172,17 @@ export default function DatasetPreviewNotebook({
 
         enqueueSnackbar(
           t("datasets:error.failedToCreateDataset", {
-            error: result?.error || t("common:unknownError"),
+            error: result?.error_msg || t("common:unknownError"),
           }),
           { variant: "error" },
         );
 
         try {
           await deleteDataset(datasetId);
+          replaceDatasets((prev) => prev.filter((d) => d.id !== datasetId));
         } catch (e) {
           console.error(e);
+          fetchDatasets().catch(console.error);
         }
         clearSelectedDataset();
       },
@@ -289,7 +305,8 @@ export default function DatasetPreviewNotebook({
         </AccordionSummary>
 
         <AccordionDetails>
-          <Box sx={{ width: "100%" }}>
+          <Box sx={{ width: "100%", position: "relative", borderRadius: 1 }}>
+            <ApplyingConvertersOverlay open={converterRunning} />
             {convertersLoaded && (
               <DatasetTable
                 fetchPage={fetchDatasetPage}

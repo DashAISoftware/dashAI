@@ -7,6 +7,7 @@ from sqlalchemy import (
     JSON,
     BigInteger,
     Boolean,
+    CheckConstraint,
     DateTime,
     Enum,
     Float,
@@ -26,6 +27,7 @@ from DashAI.back.core.enums.status import (
     ConverterStatus,
     DatafileStatus,
     DatasetStatus,
+    DocumentStatus,
     ExplainerStatus,
     ExplorerStatus,
     PluginStatus,
@@ -62,6 +64,7 @@ class Folder(Base):
     )
 
     datasets: Mapped[List["Dataset"]] = relationship(back_populates="folder")
+    data_documents: Mapped[List["DataDocument"]] = relationship(back_populates="folder")
 
 
 class Dataset(Base):
@@ -107,10 +110,14 @@ class Dataset(Base):
     def set_status_as_started(self) -> None:
         """
         Update the status of the dataset to started and set created to now.
+
+        Unlike ``Run`` or ``Explorer``, this table has no ``start_time`` /
+        ``end_time`` columns, so there is nothing to stamp beyond the timestamps
+        it does declare. Assigning them anyway only set an attribute on the
+        instance that was dropped at commit and read back as missing.
         """
         self.status = DatasetStatus.STARTED
         self.created = datetime.now()
-        self.start_time = datetime.now()
 
     def set_status_as_finished(self) -> None:
         """
@@ -118,13 +125,77 @@ class Dataset(Base):
         """
         self.status = DatasetStatus.FINISHED
         self.last_modified = datetime.now()
-        self.end_time = datetime.now()
 
     def set_status_as_error(self) -> None:
         """
         Update the status of the dataset to error.
         """
         self.status = DatasetStatus.ERROR
+
+
+class DataDocument(Base):
+    __tablename__ = "data_document"
+    """
+    Persistent document uploaded through the Data module.
+
+    The parsed contents live on disk under ``file_path``; this row keeps the
+    source description, the dataloader that parsed it and its status.
+    """
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    file_name: Mapped[str] = mapped_column(String, nullable=False)
+    file_type: Mapped[str] = mapped_column(String, nullable=False)
+    file_hash: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    file_path: Mapped[str] = mapped_column(String, nullable=False, default="")
+    dataloader: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    dataloader_params: Mapped[Optional[Dict[str, Any]]] = mapped_column(
+        JSON, nullable=True
+    )
+    converter_pipeline: Mapped[Optional[List[Dict[str, Any]]]] = mapped_column(
+        JSON, nullable=True
+    )
+    content_counts: Mapped[Optional[Dict[str, int]]] = mapped_column(
+        JSON, nullable=True
+    )
+    total_pages: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    folder_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("folder.id", ondelete="SET NULL"), nullable=True
+    )
+    huey_id: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    status: Mapped[Enum] = mapped_column(
+        Enum(DocumentStatus), nullable=False, default=DocumentStatus.NOT_STARTED
+    )
+    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
+    last_modified: Mapped[DateTime] = mapped_column(
+        DateTime,
+        default=datetime.now,
+        onupdate=datetime.now,
+    )
+
+    folder: Mapped[Optional["Folder"]] = relationship(back_populates="data_documents")
+    notebooks: Mapped[List["Notebook"]] = relationship(
+        cascade="all, delete-orphan", back_populates="document"
+    )
+
+    def set_status_as_delivered(self) -> None:
+        """Mark the document as delivered to the job queue."""
+        self.status = DocumentStatus.DELIVERED
+        self.last_modified = datetime.now()
+
+    def set_status_as_started(self) -> None:
+        """Mark the document as being parsed."""
+        self.status = DocumentStatus.STARTED
+        self.last_modified = datetime.now()
+
+    def set_status_as_finished(self) -> None:
+        """Mark the document as parsed and stored."""
+        self.status = DocumentStatus.FINISHED
+        self.last_modified = datetime.now()
+
+    def set_status_as_error(self) -> None:
+        """Mark the document as failed."""
+        self.status = DocumentStatus.ERROR
+        self.last_modified = datetime.now()
 
 
 class ModelSession(Base):
@@ -136,8 +207,6 @@ class ModelSession(Base):
     dataset_id: Mapped[int] = mapped_column(ForeignKey("dataset.id"))
     name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     task_name: Mapped[str] = mapped_column(String, nullable=False)
-    input_columns: Mapped[str] = mapped_column(JSON, nullable=False)
-    output_columns: Mapped[str] = mapped_column(JSON, nullable=False)
 
     # Metrics per split
     train_metrics: Mapped[list[str]] = mapped_column(JSON, nullable=True)
@@ -146,6 +215,23 @@ class ModelSession(Base):
 
     evaluation_strategy: Mapped[str] = mapped_column(String, nullable=False)
     splits: Mapped[str] = mapped_column(JSON, nullable=False)
+    preprocessing: Mapped[dict] = mapped_column(JSON, nullable=True)
+    # The columns by role, as the task declares them: per role, the refs
+    # chosen and the column names they resolve to (see
+    # tasks/session_roles.py).
+    column_roles: Mapped[dict] = mapped_column(JSON, nullable=False)
+    preprocessing_status: Mapped[str] = mapped_column(
+        String, nullable=False, default="ready", server_default="ready"
+    )
+    preprocessing_error: Mapped[str] = mapped_column(String, nullable=True)
+    preprocessing_artifacts_path: Mapped[str] = mapped_column(String, nullable=True)
+    # The Huey task id PreprocessingJob was enqueued with — lets the frontend
+    # track this specific job via the same shared job-polling mechanism the
+    # Job Queue widget uses (useJobTracker/startJobPolling), instead of
+    # polling preprocessing_status on its own separate timer. Keeping both
+    # "is it done" signals on the same underlying poll loop is what keeps
+    # them from ever drifting out of sync with each other.
+    preprocessing_job_id: Mapped[str] = mapped_column(String, nullable=True)
     created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
     last_modified: Mapped[DateTime] = mapped_column(
         DateTime,
@@ -178,14 +264,19 @@ class Run(Base):
     model_name: Mapped[str] = mapped_column(String)
     parameters: Mapped[JSON] = mapped_column(JSON)
     split_indexes: Mapped[str] = mapped_column(JSON, nullable=True)
+    # What a forecasting run did with its session's exogenous variables:
+    # {"used", "columns": [{"name", "type"}], "reason"}, the raw columns a
+    # prediction has to bring. NULL for a session without them.
+    exogenous: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    # What a forecasting run's parameters left empty resolved to when it
+    # trained, and where from: {name: {"value", "reason": {"key", "values"}}}.
+    # The parameters keep the empty value, so a retrain resolves it again.
+    # NULL until a forecasting run trains.
+    resolved_parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
     # optimizer
     optimizer_name: Mapped[str] = mapped_column(String)
     optimizer_parameters: Mapped[JSON] = mapped_column(JSON)
     nested: Mapped[JSON] = mapped_column(JSON, nullable=True)
-    plot_history_path: Mapped[str] = mapped_column(String, nullable=True)
-    plot_slice_path: Mapped[str] = mapped_column(String, nullable=True)
-    plot_contour_path: Mapped[str] = mapped_column(String, nullable=True)
-    plot_importance_path: Mapped[str] = mapped_column(String, nullable=True)
     # goal metrics
     goal_metric: Mapped[str] = mapped_column(String)
     # artifacts
@@ -205,6 +296,7 @@ class Run(Base):
         "Prediction", cascade="all, delete-orphan", back_populates="run"
     )
     metrics = relationship("Metric", cascade="all, delete-orphan", back_populates="run")
+    plots = relationship("RunPlot", cascade="all, delete-orphan")
 
     def set_status_as_delivered(self) -> None:
         """Update the status of the run to delivered and set delivery_time to now."""
@@ -226,6 +318,26 @@ class Run(Base):
         self.status = RunStatus.ERROR
 
 
+class RunPlot(Base):
+    __tablename__ = "run_plot"
+    """
+    The saved plots of one view of a run (``"hyperparameter"`` or
+    ``"forecasts"``): a pickled artifact list and the user's edits to it.
+    """
+    __table_args__ = (UniqueConstraint("run_id", "view", name="uq_run_plot_view"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(
+        ForeignKey("run.id", ondelete="CASCADE"), nullable=False
+    )
+    view: Mapped[str] = mapped_column(String, nullable=False)
+    artifacts_path: Mapped[str] = mapped_column(String, nullable=False)
+    plot_overrides: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    created: Mapped[DateTime] = mapped_column(
+        DateTime, default=datetime.now, nullable=True
+    )
+
+
 class Prediction(Base):
     __tablename__ = "prediction"
     """
@@ -235,6 +347,9 @@ class Prediction(Base):
     run_id: Mapped[int] = mapped_column(ForeignKey("run.id", ondelete="CASCADE"))
     dataset_id: Mapped[int] = mapped_column(ForeignKey("dataset.id"), nullable=True)
     split: Mapped[str] = mapped_column(String, nullable=True)
+    # How many steps past the end of the training series to forecast, for a
+    # task that predicts by horizon. NULL for a prediction of rows.
+    horizon: Mapped[int] = mapped_column(Integer, nullable=True)
     huey_id: Mapped[str] = mapped_column(String, nullable=True)
     created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
     last_modified: Mapped[DateTime] = mapped_column(
@@ -249,6 +364,11 @@ class Prediction(Base):
     delivery_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
     start_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
     end_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
+    # The categories of the predicted rows that training never saw, which an
+    # encoder treated instead of refusing: one record per encoder and column
+    # (``unseen_record``). Empty when there were none; NULL for predictions
+    # made before it was recorded, or that did not finish.
+    unseen_categories: Mapped[list] = mapped_column(JSON, nullable=True)
 
     # Relationships
     run: Mapped["Run"] = relationship("Run", back_populates="predictions")
@@ -288,7 +408,10 @@ class Metric(Base):
     level: Mapped[LevelEnum] = mapped_column(Enum(LevelEnum), nullable=False)
 
     name: Mapped[str] = mapped_column(String, nullable=False)
-    value: Mapped[float] = mapped_column(Float, nullable=False)
+    # NULL when the metric has no value on this data, and then
+    # unavailable_reason says why (MAPE on a series with a zero, say).
+    value: Mapped[float] = mapped_column(Float, nullable=True)
+    unavailable_reason: Mapped[str] = mapped_column(String, nullable=True)
     std_value: Mapped[float] = mapped_column(Float, nullable=True)
     step: Mapped[int] = mapped_column(Integer, nullable=False)
     fold_index: Mapped[int] = mapped_column(Integer, nullable=True)
@@ -495,6 +618,11 @@ class GenerativeProcess(Base):
     delivery_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
     start_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
     end_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
+    # Live pipeline stage payload while the process runs (see RAG_constants);
+    # set back to None when the process finishes or errors.
+    progress: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    # Usage, finish reason and non-text parts of the reply (see generation_result.py).
+    generation_metadata: Mapped[JSON] = mapped_column(JSON, nullable=True)
 
     session = relationship("GenerativeSession", back_populates="processes")
     input = relationship(
@@ -542,6 +670,18 @@ class GenerativeProcess(Base):
         """Update the status of the process to error."""
         self.status = RunStatus.ERROR
 
+    def set_progress(self, progress: Optional[Dict[str, Any]]) -> None:
+        """Set the live pipeline stage payload on the process.
+
+        Parameters
+        ----------
+        progress : dict or None
+            The current stage payload (see ``RAG_constants`` for the exact
+            shapes) while the process runs, or None to clear it once the
+            process finishes or errors.
+        """
+        self.progress = progress
+
 
 class ProcessData(Base):
     __tablename__ = "process_data"
@@ -580,9 +720,19 @@ class GenerativeSession(Base):
     # model and parameters
     model_name: Mapped[str] = mapped_column(String)
     parameters: Mapped[JSON] = mapped_column(JSON)
+    workflow_name: Mapped[str] = mapped_column(
+        String, nullable=False, server_default="InferenceWorkflow"
+    )
     # metadata
     name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     description: Mapped[str] = mapped_column(String, nullable=True)
+    # Huey id of the RAG indexing job most recently started for this session.
+    # A pointer, never the truth: the job queue stays authoritative for whether
+    # that job is still alive, so a stale id simply resolves to nothing.
+    index_job_id: Mapped[str] = mapped_column(String, nullable=True)
+    needs_reindex: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
 
     # Relationship with GenerativeSessionParameterHistory
     parameters_history: Mapped[List["GenerativeSessionParameterHistory"]] = (
@@ -598,24 +748,18 @@ class GenerativeSession(Base):
         "GenerativeProcess", cascade="all, delete-orphan", back_populates="session"
     )
 
-    # Relationship with RAGDocumentPipelineSessionLink
-    pipeline_links: Mapped[List["RAGDocumentPipelineSessionLink"]] = relationship(
-        back_populates="session"
+    documents: Mapped[List["DataDocument"]] = relationship(
+        "DataDocument",
+        secondary="rag_session_document",
+        viewonly=True,
+        order_by="DataDocument.id",
     )
-
-
-class Pipeline(Base):
-    __tablename__ = "pipeline"
-    """
-    Table to store all the information about a pipeline.
-    """
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String, nullable=False)
-    steps: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
-    edges: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
-    exploration: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-    train: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-    prediction: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
+    document_links: Mapped[List["RAGSessionDocument"]] = relationship(
+        "RAGSessionDocument",
+        back_populates="session",
+        cascade="all, delete-orphan",
+        order_by="RAGSessionDocument.id",
+    )
 
 
 class Converter(Base):
@@ -676,12 +820,25 @@ class Converter(Base):
 
 class Notebook(Base):
     __tablename__ = "notebook"
+    __table_args__ = (
+        CheckConstraint(
+            "(dataset_id IS NOT NULL AND document_id IS NULL) "
+            "OR (dataset_id IS NULL AND document_id IS NOT NULL)",
+            name="notebook_exactly_one_source",
+        ),
+    )
     """
     Table to store all the information about a notebook.
+
+    A notebook works on a private copy of exactly one source, a dataset or a
+    document.
     """
     id: Mapped[int] = mapped_column(primary_key=True)
-    dataset_id: Mapped[int] = mapped_column(
-        ForeignKey("dataset.id", ondelete="CASCADE")
+    dataset_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("dataset.id", ondelete="CASCADE"), nullable=True
+    )
+    document_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("data_document.id", ondelete="CASCADE"), nullable=True
     )
     created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
     last_modified: Mapped[DateTime] = mapped_column(
@@ -692,14 +849,28 @@ class Notebook(Base):
     file_path: Mapped[str] = mapped_column(String, nullable=False)
     name: Mapped[str] = mapped_column(String, nullable=True)
     description: Mapped[str] = mapped_column(String, nullable=True)
-    # Relationships
     explorers: Mapped[List["Explorer"]] = relationship(
         back_populates="notebook", cascade="all, delete-orphan"
     )
     converters: Mapped[List["Converter"]] = relationship(
         back_populates="notebook", cascade="all, delete-orphan"
     )
-    dataset: Mapped["Dataset"] = relationship(back_populates="notebooks")
+    dataset: Mapped[Optional["Dataset"]] = relationship(back_populates="notebooks")
+    document: Mapped[Optional["DataDocument"]] = relationship(
+        back_populates="notebooks"
+    )
+
+    @property
+    def data_kind(self) -> str:
+        """Kind of data the notebook works on.
+
+        Returns
+        -------
+        str
+            ``"document"`` when the notebook was created from a document,
+            ``"dataset"`` otherwise.
+        """
+        return "document" if self.document_id is not None else "dataset"
 
 
 class GenerativeSessionParameterHistory(Base):
@@ -714,6 +885,12 @@ class GenerativeSessionParameterHistory(Base):
         nullable=False,
     )
     parameters: Mapped[JSON] = mapped_column(JSON, nullable=False)
+    # Snapshot of every prompt slot binding at the time of the snapshot, keyed
+    # by slot path. Nullable because rows written before the prompt redesign
+    # stored prompts inside ``parameters`` and have no snapshot.
+    prompt_bindings: Mapped[Optional[dict[str, Any]]] = mapped_column(
+        JSON, nullable=True
+    )
     # Model active when this snapshot was taken. Nullable so pre-migration rows
     # remain valid; the parameters-history derivation only emits a model-change
     # event when two consecutive snapshots both carry a model name that differs.
@@ -823,169 +1000,25 @@ RAG tables
 """
 
 
-class RAGExtractor(Base):
-    __tablename__ = "rag_extractor"
-    """
-    Canonical extractor configuration shared across documents.
-
-    Stores a component_name + params pair. Multiple documents can reference
-    the same extractor config via extractor_id FK.
-    """
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    component_name: Mapped[str] = mapped_column(String, nullable=False)
-    params: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
-
-    # Relationship back to documents using this extractor
-    documents: Mapped[List["Document"]] = relationship(
-        "Document", back_populates="extractor_record"
-    )
-
-
-class ProcessedDocumentContent(Base):
-    __tablename__ = "processed_document_content"
-    """
-    Cache of extracted document text, one row per document (1:1).
-
-    The signature captures the file content hash and the extractor
-    configuration used. It is kept for tracking purposes but no longer
-    participates in uniqueness: re-extraction overwrites the single row.
-    """
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    document_id: Mapped[int] = mapped_column(
-        ForeignKey("document.id", ondelete="CASCADE"), nullable=False
-    )
-    content: Mapped[str] = mapped_column(Text, nullable=False)
-    signature: Mapped[Optional[str]] = mapped_column(String, nullable=True)
-    char_count: Mapped[int] = mapped_column(Integer, nullable=False)
-
-    document: Mapped["Document"] = relationship(
-        "Document", back_populates="processed_contents"
-    )
-
-    __table_args__ = (
-        UniqueConstraint("document_id", name="uq_processed_document_content_document"),
-    )
-
-
-class Document(Base):
-    __tablename__ = "document"
-    """
-    Table to store all the information about a document.
-    """
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    file_name: Mapped[str] = mapped_column(String, nullable=False)
-    file_type: Mapped[str] = mapped_column(String, nullable=False)
-    file_path: Mapped[str] = mapped_column(String, nullable=False)
-    file_hash: Mapped[str] = mapped_column(String, nullable=False, unique=True)
-    optional_metadata: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-    extractor_id: Mapped[int] = mapped_column(
-        ForeignKey("rag_extractor.id", ondelete="RESTRICT"), nullable=False
-    )
-    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
-    last_modified: Mapped[DateTime] = mapped_column(
-        DateTime,
-        default=datetime.now,
-        onupdate=datetime.now,
-    )
-
-    # Create a relationship for the related sessions and related chunks
-    pipeline_links: Mapped[List["RAGDocumentPipelineSessionLink"]] = relationship(
-        "RAGDocumentPipelineSessionLink",
-        cascade="all, delete-orphan",
-        back_populates="document",
-    )
-
-    chunks: Mapped[List["Chunk"]] = relationship(
-        "Chunk",
-        back_populates="document",
-        cascade="all, delete-orphan",
-    )
-
-    embedding_matrices: Mapped[List["RAGEmbeddingMatrix"]] = relationship(
-        "RAGEmbeddingMatrix", back_populates="document", cascade="all, delete-orphan"
-    )
-
-    extractor_record: Mapped[Optional["RAGExtractor"]] = relationship(
-        "RAGExtractor", back_populates="documents"
-    )
-
-    processed_contents: Mapped[List["ProcessedDocumentContent"]] = relationship(
-        "ProcessedDocumentContent",
-        back_populates="document",
-        cascade="all, delete-orphan",
-    )
-
-    @property
-    def get_related_sessions(self) -> List["GenerativeSession"]:
-        """Return a list of sessions related to the document."""
-        return [link.session for link in self.pipeline_links]
-
-    @property
-    def get_related_pipelines(self) -> List["RAGPipeline"]:
-        """Return a list of pipelines related to the document."""
-        return [link.pipeline for link in self.pipeline_links]
-
-    def get_embedding_matrix(
-        self, chunk_set_id: int, embedding_model_id: int
-    ) -> Optional["RAGEmbeddingMatrix"]:
-        for matrix in self.embedding_matrices:
-            if (
-                matrix.chunk_set_id == chunk_set_id
-                and matrix.embedding_model_id == embedding_model_id
-            ):
-                return matrix
-        return None
-
-
-class Chunk(Base):
-    __tablename__ = "chunk"
-    """
-    Table to store all the information about a chunk.
-    """
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    chunk_set_id: Mapped[int] = mapped_column(
-        ForeignKey("rag_chunk_set.id", ondelete="CASCADE"), nullable=False
-    )
-    document_id: Mapped[int] = mapped_column(
-        ForeignKey("document.id", ondelete="CASCADE"), nullable=False
-    )
-    chunk_index: Mapped[int] = mapped_column(Integer, nullable=False)
-    text: Mapped[str] = mapped_column(Text, nullable=False)
-    chunk_metadata: Mapped[Optional[dict]] = mapped_column(
-        "metadata", JSON, nullable=True
-    )
-
-    document: Mapped["Document"] = relationship("Document", back_populates="chunks")
-    chunk_set: Mapped["RAGChunkSet"] = relationship(
-        "RAGChunkSet", back_populates="chunks"
-    )
-
-    __table_args__ = (
-        UniqueConstraint(
-            "chunk_set_id",
-            "document_id",
-            "chunk_index",
-            name="uix_chunk_set_doc_index",
-        ),
-    )
-
-
 class RAGChunkSet(Base):
+    """Identity of the chunks one session built over a set of documents.
+
+    The signature hashes the owning session, the document ids and the chunking
+    configuration, so two sessions never share a chunk set even when they use
+    the same Data documents with the same settings. ``session_id`` is NULL only
+    for chunk sets detached by migration d8f3a1c6e2b9 (stored in the old
+    format) or built before sessions owned them; the startup cleanup deletes
+    those.
+    """
+
     __tablename__ = "rag_chunk_set"
-    """
-    Canonical identity for a set of chunks produced by a processing pipeline.
-    Two sessions with the same documents + same pipeline config share the same
-    chunk set (same signature → same row).
-    """
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     signature: Mapped[str] = mapped_column(String, nullable=False, unique=True)
     parameters: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
-
-    chunks: Mapped[List["Chunk"]] = relationship(
-        "Chunk",
-        back_populates="chunk_set",
-        cascade="all, delete-orphan",
+    session_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("generative_session.id", ondelete="CASCADE"), nullable=True
     )
+
     documents: Mapped[List["RAGChunkSetDocument"]] = relationship(
         "RAGChunkSetDocument",
         back_populates="chunk_set",
@@ -1004,20 +1037,21 @@ class RAGChunkSet(Base):
 
 class RAGChunkSetDocument(Base):
     __tablename__ = "rag_chunk_set_document"
-    """Which documents belong to a chunk set."""
+    """Which documents belong to a chunk set and where their chunks are stored."""
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     chunk_set_id: Mapped[int] = mapped_column(
         ForeignKey("rag_chunk_set.id", ondelete="CASCADE"), nullable=False
     )
     document_id: Mapped[int] = mapped_column(
-        ForeignKey("document.id", ondelete="CASCADE"), nullable=False
+        ForeignKey("data_document.id", ondelete="CASCADE"), nullable=False
     )
+    path: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    n_chunks: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
 
     chunk_set: Mapped["RAGChunkSet"] = relationship(
         "RAGChunkSet",
         back_populates="documents",
     )
-    document: Mapped["Document"] = relationship("Document")
 
     __table_args__ = (
         UniqueConstraint(
@@ -1026,6 +1060,63 @@ class RAGChunkSetDocument(Base):
             name="uix_chunk_set_document",
         ),
     )
+
+
+class RAGSessionDocument(Base):
+    """A Data module document used by one RAG session.
+
+    The document belongs to the Data module and may be used by several
+    sessions; deleting the link never deletes the document. The pair is
+    unique, so a session holds a document at most once.
+    """
+
+    __tablename__ = "rag_session_document"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey("generative_session.id", ondelete="CASCADE"), nullable=False
+    )
+    data_document_id: Mapped[int] = mapped_column(
+        ForeignKey("data_document.id", ondelete="RESTRICT"), nullable=False
+    )
+    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
+
+    session: Mapped["GenerativeSession"] = relationship(
+        "GenerativeSession", back_populates="document_links"
+    )
+    data_document: Mapped["DataDocument"] = relationship("DataDocument")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "session_id", "data_document_id", name="uq_rag_session_document_pair"
+        ),
+    )
+
+
+class RAGLegacyDocument(Base):
+    """A legacy RAG document waiting to become a ``DataDocument``.
+
+    Filled by migration ``c5d1a9e74f28`` from the dropped ``document`` and
+    ``rag_extractor`` tables, emptied by ``backfill_rag_documents``. ``id``
+    keeps the legacy document id so chat citations can be remapped, and
+    ``error`` records why a row could not be converted.
+    """
+
+    __tablename__ = "rag_legacy_document"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    file_name: Mapped[str] = mapped_column(String, nullable=False)
+    file_type: Mapped[str] = mapped_column(String, nullable=False)
+    file_path: Mapped[str] = mapped_column(String, nullable=False)
+    file_hash: Mapped[str] = mapped_column(String, nullable=False)
+    optional_metadata: Mapped[Optional[Dict[str, Any]]] = mapped_column(
+        JSON, nullable=True
+    )
+    extractor_component: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    extractor_params: Mapped[Optional[Dict[str, Any]]] = mapped_column(
+        JSON, nullable=True
+    )
+    created: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    error: Mapped[Optional[str]] = mapped_column(String, nullable=True)
 
 
 class RAGRetrieverChunkSet(Base):
@@ -1063,6 +1154,22 @@ class RAGPrompt(Base):
     name: Mapped[str] = mapped_column(String, nullable=True)
     parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
     parameters_hash: Mapped[str] = mapped_column(String, nullable=False)
+    #: Whether this row was created by a user from the prompt library. Rows
+    #: created by ``get_or_create`` for a session's pipeline, and the built-in
+    #: defaults, are internal and must not be deleted from the library UI.
+    is_library: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
+    #: Whether this row is a code-owned default. Defaults are immutable: the
+    #: service refuses to edit or delete them, and forks create custom rows.
+    is_default: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
+    #: Prompt this row was forked from, kept for lineage. Null for new prompts.
+    #: A soft reference on purpose: a self-referential FK makes SQLite batch
+    #: table rebuilds fail with a circular dependency, and deletion already
+    #: clears the column explicitly.
+    based_on_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
     last_modified: Mapped[DateTime] = mapped_column(
         DateTime,
@@ -1070,14 +1177,44 @@ class RAGPrompt(Base):
         onupdate=datetime.now,
     )
 
-    # Relationship with RAGPipeline
+    # No cascade: rows here are deduplicated by parameters_hash, so one row is
+    # shared by every session that landed on the same template. Cascading would
+    # delete *other* sessions' pipelines along with the prompt.
     pipelines: Mapped[List["RAGPipeline"]] = relationship(
-        "RAGPipeline", back_populates="prompt", cascade="all, delete-orphan"
+        "RAGPipeline", back_populates="prompt", passive_deletes=True
     )
 
     __table_args__ = (
         UniqueConstraint("parameters_hash", name="uq_rag_prompt_params_hash"),
+        # Prompt ids are referenced by session bindings and pipeline snapshots.
+        # Without AUTOINCREMENT, SQLite reuses the id of a deleted row, so a
+        # stale reference could silently resolve to an unrelated prompt.
+        {"sqlite_autoincrement": True},
     )
+
+
+class RAGSessionPrompt(Base):
+    """Table mapping each prompt slot of a RAG session to the prompt row it uses.
+
+    The pairs ``(session_id, slot_path)`` are the primary key: a slot holds one
+    prompt at a time, and reassigning it replaces the link. ``slot_path`` names
+    the pipeline location (for example ``generation`` or
+    ``query_transformation.prompt``), so a session can reference prompts that
+    live outside its top-level ``parameters.prompt`` entry.
+    """
+
+    __tablename__ = "rag_session_prompt"
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey("generative_session.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    slot_path: Mapped[str] = mapped_column(String, primary_key=True)
+    prompt_id: Mapped[int] = mapped_column(
+        ForeignKey("rag_prompt.id", ondelete="RESTRICT"), nullable=False
+    )
+    #: Language selected on the binding. Only meaningful for default prompts,
+    #: whose parameters carry one template per language.
+    language: Mapped[Optional[str]] = mapped_column(String, nullable=True)
 
 
 class RAGGenerationModel(Base):
@@ -1100,6 +1237,24 @@ class RAGGenerationModel(Base):
     )
 
 
+class RAGRetrievalModel(Base):
+    __tablename__ = "rag_retrieval_model"
+    """
+    Table to store the LLM used by the agentic composite retrievers to
+    judge retrieval sufficiency. Kept separate from the generation model table:
+    a retrieval-evaluation model is a distinct role and must be deduplicated on
+    its own.
+    """
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    class_name: Mapped[str] = mapped_column(String, nullable=False)
+    parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    parameters_hash: Mapped[str] = mapped_column(String, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("parameters_hash", name="uq_rag_retrieval_model_params_hash"),
+    )
+
+
 class RAGPipeline(Base):
     __tablename__ = "rag_pipeline"
     """
@@ -1117,7 +1272,7 @@ class RAGPipeline(Base):
         ForeignKey("rag_chunking_model.id", ondelete="CASCADE"), nullable=True
     )
     prompt_id: Mapped[Optional[int]] = mapped_column(
-        ForeignKey("rag_prompt.id", ondelete="CASCADE"), nullable=True
+        ForeignKey("rag_prompt.id", ondelete="SET NULL"), nullable=True
     )
     generation_model_id: Mapped[Optional[int]] = mapped_column(
         ForeignKey("rag_generation_model.id", ondelete="CASCADE"), nullable=True
@@ -1135,9 +1290,6 @@ class RAGPipeline(Base):
     prompt: Mapped["RAGPrompt"] = relationship("RAGPrompt", back_populates="pipelines")
     generation_model: Mapped["RAGGenerationModel"] = relationship(
         "RAGGenerationModel", back_populates="pipelines"
-    )
-    pipeline_links: Mapped[List["RAGDocumentPipelineSessionLink"]] = relationship(
-        "RAGDocumentPipelineSessionLink", back_populates="pipeline"
     )
 
 
@@ -1335,7 +1487,7 @@ class RAGEmbeddingMatrix(Base):
     """
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     document_id: Mapped[int] = mapped_column(
-        ForeignKey("document.id", ondelete="CASCADE"), nullable=False
+        ForeignKey("data_document.id", ondelete="CASCADE"), nullable=False
     )
     chunk_set_id: Mapped[int] = mapped_column(
         ForeignKey("rag_chunk_set.id", ondelete="CASCADE"), nullable=False
@@ -1352,9 +1504,6 @@ class RAGEmbeddingMatrix(Base):
         onupdate=datetime.now,
     )
 
-    document: Mapped["Document"] = relationship(
-        "Document", back_populates="embedding_matrices"
-    )
     chunk_set: Mapped["RAGChunkSet"] = relationship(
         "RAGChunkSet",
         back_populates="embedding_matrices",
@@ -1395,37 +1544,6 @@ class RAGEmbeddingMatrix(Base):
             )
             .first()
         )
-
-
-"""
-RAG relationship tables
-"""
-
-
-class RAGDocumentPipelineSessionLink(Base):
-    __tablename__ = "rag_document_pipeline_session_link"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    document_id: Mapped[int] = mapped_column(
-        ForeignKey("document.id", ondelete="CASCADE"), nullable=False
-    )
-    session_id: Mapped[int] = mapped_column(
-        ForeignKey("generative_session.id", ondelete="CASCADE"), nullable=False
-    )
-    pipeline_id: Mapped[int] = mapped_column(
-        ForeignKey("rag_pipeline.id", ondelete="CASCADE"), nullable=False
-    )
-
-    # Relationships
-    document = relationship("Document", back_populates="pipeline_links")
-    pipeline = relationship("RAGPipeline", back_populates="pipeline_links")
-    session = relationship("GenerativeSession", back_populates="pipeline_links")
-
-    __table_args__ = (
-        UniqueConstraint("document_id", "session_id", name="uix_document_session"),
-        UniqueConstraint("session_id", "pipeline_id", name="uix_session_pipeline"),
-        UniqueConstraint("document_id", "pipeline_id", name="uix_document_pipeline"),
-    )
 
 
 class Datafile(Base):
@@ -1546,4 +1664,29 @@ class Credential(Base):
         DateTime,
         default=datetime.now,
         onupdate=datetime.now,
+    )
+
+
+class LoadedModel(Base):
+    """A model the job worker currently keeps loaded in memory.
+
+    The worker writes one row per cached model and the API reads them, since
+    both live in different processes.
+    """
+
+    __tablename__ = "loaded_model"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    worker_pid: Mapped[int] = mapped_column(Integer, nullable=False)
+    slot: Mapped[str] = mapped_column(String, nullable=False)
+    key: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    label: Mapped[str] = mapped_column(String, nullable=False)
+    load_params: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    ram_bytes: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    gpu_bytes: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    loaded_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    last_used_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    in_use: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    unload_requested: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
     )

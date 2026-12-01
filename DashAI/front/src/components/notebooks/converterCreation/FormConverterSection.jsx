@@ -1,13 +1,16 @@
 import React, { useState } from "react";
 import { Box } from "@mui/material";
-import { saveConverter } from "../../../api/converter";
+import { getConverterById, saveConverter } from "../../../api/converter";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useSnackbar } from "notistack";
 import ParameterStepConverter from "./ParameterStepConverter";
 import ScopeStepConverter from "./ScopeStepConverter";
 import { startJobPolling } from "../../../utils/jobPoller";
 import { enqueueConverterJob } from "../../../api/job";
-import { getDatasetTypesByFilePath } from "../../../api/datasets";
+import {
+  fetchNotebookColumnTypes,
+  isDocumentNotebook,
+} from "../notebookColumns";
 import { useTranslation } from "react-i18next";
 
 export default function FormConverterSection({
@@ -29,6 +32,15 @@ export default function FormConverterSection({
   } = useExplorersAndConverters();
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["common", "datasets"]);
+
+  // A document is rewritten in place: there are no columns to drop, so the
+  // option is hidden there (the backend ignores it on documents anyway).
+  const excludeFields = isDocumentNotebook(notebook)
+    ? ["drop_source_columns"]
+    : [];
+  const hasVisibleParams = Object.keys(tool.schema.properties).some(
+    (name) => !excludeFields.includes(name),
+  );
 
   const handleSaveConverter = async (params) => {
     const data = {
@@ -57,13 +69,34 @@ export default function FormConverterSection({
           },
         );
 
+        const syncConverterStatus = async () => {
+          try {
+            const updated = await getConverterById(data.id);
+            setExplorersAndConverters((prev) =>
+              prev.map((item) =>
+                item.id === data.id && item.type === "converter"
+                  ? { ...item, status: updated.status }
+                  : item,
+              ),
+            );
+
+            if (updated.status === 3 && notebook?.file_path) {
+              fetchNotebookColumnTypes(notebook)
+                .then((types) => setColumnTypes(types ?? {}))
+                .catch(console.error);
+            }
+          } catch (error) {
+            console.error("Failed to refresh converter status:", error);
+          }
+        };
+
         enqueueConverterJob(data.id)
           .then((jobResponse) => {
             if (jobResponse && jobResponse.id) {
               startJobPolling(
                 jobResponse.id,
 
-                (result) => {
+                () => {
                   enqueueSnackbar(
                     t("datasets:message.converterProcessed", {
                       name: tool.name,
@@ -73,37 +106,25 @@ export default function FormConverterSection({
                     },
                   );
 
-                  setExplorersAndConverters((prev) =>
-                    prev.map((item) =>
-                      item.id === data.id && item.type === "converter"
-                        ? { ...item, status: 3 }
-                        : item,
-                    ),
-                  );
-
-                  if (notebook?.file_path) {
-                    getDatasetTypesByFilePath(notebook.file_path)
-                      .then((types) => setColumnTypes(types ?? {}))
-                      .catch(console.error);
-                  }
+                  syncConverterStatus();
                 },
 
                 (result) => {
-                  console.error("Converter job failed:", result);
-                  enqueueSnackbar(
-                    t("datasets:error.converterFailedWithInfo", {
-                      error: result.error_msg || t("common:unknownError"),
-                    }),
-                    { variant: "error" },
-                  );
+                  if (result?.status === "cancelled") {
+                    enqueueSnackbar(t("common:jobQueue.jobCancelled"), {
+                      variant: "info",
+                    });
+                  } else {
+                    console.error("Converter job failed:", result);
+                    enqueueSnackbar(
+                      t("datasets:error.converterFailedWithInfo", {
+                        error: result?.error_msg || t("common:unknownError"),
+                      }),
+                      { variant: "error" },
+                    );
+                  }
 
-                  setExplorersAndConverters((prev) =>
-                    prev.map((item) =>
-                      item.id === data.id && item.type === "converter"
-                        ? { ...item, status: 4 }
-                        : item,
-                    ),
-                  );
+                  syncConverterStatus();
                 },
               );
             }
@@ -149,7 +170,7 @@ export default function FormConverterSection({
           setColumns={setColumns}
           notebook={notebook}
           nextStep={
-            Object.values(tool.schema.properties).length > 0
+            hasVisibleParams
               ? () => setStep((s) => s + 1)
               : () => handleSaveConverter({})
           }
@@ -166,6 +187,7 @@ export default function FormConverterSection({
           handleSaveConverter={handleSaveConverter}
           setStep={setStep}
           hideButtons={hideButtons}
+          excludeFields={excludeFields}
         />
       )}
     </Box>
