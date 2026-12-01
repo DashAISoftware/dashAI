@@ -13,7 +13,9 @@ from DashAI.back.dependencies.downloads.downloadable import (
 )
 from DashAI.back.models.controlnet_model import ControlNetModel as BaseControlNetModel
 from DashAI.back.models.hugging_face.controlnet_fields import (
+    SDXL_CONTROLNET_GUIDANCE_SCALE,
     ControlNetSeedField,
+    SDXLControlNetGuidanceField,
     negative_prompt_field,
     seeded_generator,
 )
@@ -123,6 +125,8 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
             zh="ControlNet条件强度",
         ),
     )  # type: ignore
+
+    guidance_scale: SDXLControlNetGuidanceField = SDXL_CONTROLNET_GUIDANCE_SCALE
 
     device: schema_field(
         enum_field(enum=DEVICE_ENUM),
@@ -323,6 +327,8 @@ class StableDiffusionXLV1ControlNet(HFDownloadableMixin, BaseControlNetModel):
                 What to keep out of the image; empty or ``None`` skips it.
             seed : int
                 Generation seed; -1 draws new random noise on each run.
+            guidance_scale : float
+                Classifier-free guidance scale, 5.0 by default.
             num_inference_steps : int
                 Number of denoising steps during generation.
             controlnet_conditioning_scale : float
@@ -366,6 +372,7 @@ class StableDiffusionXLV1ControlNet(HFDownloadableMixin, BaseControlNetModel):
         self.num_inference_steps = kwargs.get("num_inference_steps")
         self.negative_prompt = kwargs.get("negative_prompt")
         self.seed = kwargs.get("seed")
+        self.guidance_scale = kwargs.get("guidance_scale")
 
         self.pipe = place_pipeline(
             self.pipe, self.device, kwargs.get("gpu_memory_mode")
@@ -396,6 +403,7 @@ class StableDiffusionXLV1ControlNet(HFDownloadableMixin, BaseControlNetModel):
             num_inference_steps=self.num_inference_steps,
             negative_prompt=self.negative_prompt or None,
             generator=seeded_generator(self.seed, self.device),
+            guidance_scale=self.guidance_scale,
             controlnet_conditioning_scale=self.controlnet_conditioning_scale,
             height=image.size[1],
             width=image.size[0],

@@ -1,4 +1,4 @@
-"""Tests for the negative prompt and seed fields of the ControlNets."""
+"""Tests for the negative prompt, seed and guidance fields of the ControlNets."""
 
 import pytest
 
@@ -26,6 +26,7 @@ ALL_CONTROLNETS = [
     SDXLCannyControlNetModel,
     StableDiffusionXLV1ControlNet,
 ]
+SDXL_CONTROLNETS = [SDXLCannyControlNetModel, StableDiffusionXLV1ControlNet]
 
 
 def _placeholders(cls):
@@ -36,6 +37,8 @@ def _placeholders(cls):
 def _stored_params(cls):
     """Parameters saved before the new fields existed."""
     new_fields = {"negative_prompt", "seed"}
+    if cls in SDXL_CONTROLNETS:
+        new_fields.add("guidance_scale")
     return {
         key: value for key, value in _placeholders(cls).items() if key not in new_fields
     }
@@ -48,12 +51,20 @@ def test_every_controlnet_exposes_a_negative_prompt_and_a_seed(cls):
     assert _placeholders(cls)["seed"] == -1
 
 
+@pytest.mark.parametrize("cls", SDXL_CONTROLNETS)
+def test_sdxl_controlnets_expose_the_pipeline_guidance(cls):
+    """The SDXL pipelines ran at a hidden 5.0; it is now a field with that value."""
+    assert _placeholders(cls)["guidance_scale"] == 5.0
+
+
 @pytest.mark.parametrize("cls", ALL_CONTROLNETS)
 def test_stored_params_without_the_new_fields_still_validate(cls):
     validated = cls.SCHEMA.model_validate(_stored_params(cls))
 
     assert validated.negative_prompt is None
     assert validated.seed == -1
+    if cls in SDXL_CONTROLNETS:
+        assert validated.guidance_scale == 5.0
 
 
 def test_canny_negative_prompt_starts_from_the_model_card_text():

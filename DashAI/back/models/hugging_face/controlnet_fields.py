@@ -1,13 +1,15 @@
 """Hyperparameter fields shared by the ControlNet models.
 
-Every ControlNet wrapper takes the same negative prompt and seed. The fields
-carry a pydantic default so stored configurations written before them still
-validate.
+Every ControlNet wrapper takes the same negative prompt and seed, and the
+SDXL wrappers also take the classifier-free guidance scale their pipeline
+otherwise fixes at 5.0. The fields carry a pydantic default so stored
+configurations written before them still validate.
 """
 
 from typing import TYPE_CHECKING, Any, Optional
 
 from DashAI.back.core.schema_fields import (
+    float_field,
     int_field,
     schema_field,
     string_field,
@@ -16,6 +18,8 @@ from DashAI.back.core.utils import MultilingualString
 
 if TYPE_CHECKING:
     import torch
+
+SDXL_CONTROLNET_GUIDANCE_SCALE = 5.0
 
 
 def negative_prompt_field(placeholder: str) -> Any:
@@ -104,6 +108,50 @@ ControlNetSeedField = schema_field(
     ),
     alias=MultilingualString(
         en="Seed", es="Semilla", pt="Semente", de="Seed", zh="随机种子"
+    ),
+)
+
+SDXLControlNetGuidanceField = schema_field(
+    float_field(ge=0.0),
+    placeholder=SDXL_CONTROLNET_GUIDANCE_SCALE,
+    step=0.5,
+    description=MultilingualString(
+        en=(
+            "Classifier-free guidance (CFG) scale: how strictly the image follows "
+            "the text prompt. 5.0 is the default of the SDXL ControlNet pipeline; "
+            "the model card suggests trying other values. 1.0 or less turns "
+            "guidance off."
+        ),
+        es=(
+            "Escala de Classifier-Free Guidance (CFG): qué tan estrictamente la "
+            "imagen sigue el prompt. 5.0 es el valor por defecto del pipeline "
+            "ControlNet de SDXL; la ficha del modelo sugiere probar otros "
+            "valores. 1.0 o menos desactiva la guía."
+        ),
+        pt=(
+            "Escala de Classifier-Free Guidance (CFG): com que rigor a imagem "
+            "segue o prompt. 5.0 é o padrão do pipeline ControlNet do SDXL; a "
+            "ficha do modelo sugere testar outros valores. 1.0 ou menos desativa "
+            "a orientação."
+        ),
+        de=(
+            "Classifier-Free-Guidance-Skala (CFG): wie streng das Bild dem "
+            "Text-Prompt folgt. 5.0 ist der Standard der SDXL-ControlNet-Pipeline; "
+            "die Modellkarte empfiehlt, andere Werte zu testen. 1.0 oder weniger "
+            "schaltet die Führung ab."
+        ),
+        zh=(
+            "无分类器引导（CFG）缩放系数：图像遵循文本提示的严格程度。"
+            "5.0 是 SDXL ControlNet 流水线的默认值；模型卡建议尝试其他值。"
+            "1.0 或更低表示关闭引导。"
+        ),
+    ),
+    alias=MultilingualString(
+        en="Guidance scale",
+        es="Escala de guía",
+        pt="Escala de orientação",
+        de="Führungsskala",
+        zh="引导缩放系数",
     ),
 )
 
