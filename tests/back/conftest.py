@@ -131,6 +131,26 @@ def fixture_credential_store():
     engine.dispose()
 
 
+class _UntouchableStore:
+    def __getattr__(self, name):
+        raise AssertionError(f"The credential store was used: {name}")
+
+
+@pytest.fixture(name="untouchable_credential_store")
+def fixture_untouchable_credential_store():
+    """Fail the test if anything reads the credential store."""
+    try:
+        previous = di["credential_store"]
+    except KeyError:
+        previous = None
+    di["credential_store"] = _UntouchableStore()
+    yield
+    if previous is None:
+        del di["credential_store"]
+    else:
+        di["credential_store"] = previous
+
+
 def remove_dir_with_retry(directory, max_attempts=5, sleep_seconds=1):
     for _attempt in range(max_attempts):
         try:
