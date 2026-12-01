@@ -256,15 +256,15 @@
     "composite": {
       "addChild": "Añadir nodo recuperador",
       "chunkFusion": "Fusión de chunks",
-      "compositeInstructions": "Haz clic en el botón + para añadir un recuperador hijo a este compuesto. Haz clic sobre una tarjeta para editar sus parámetros o elegir otro modelo.",
+      "compositeInstructions": "Haz clic en el botón + para añadir un recuperador hijo a este compuesto. Haz clic sobre una tarjeta para editar sus hiperparámetros o elegir otro modelo.",
       "configureNode": "Configurar nodo",
       "mergeStrategyInterleave": "Intercalar",
       "mergeStrategyRoundRobin": "Round robin",
       "nestedCompositeNote": "Este es un recuperador compuesto. Sus hijos se configuran en el árbol, fuera de este diálogo.",
-      "parameters": "Parámetros",
+      "parameters": "Hiperparámetros",
       "removeNode": "Eliminar nodo",
       "reranking": "Reordenamiento",
-      "retrieverDescription": "Elige un recuperador para configurar sus parámetros. Los recuperadores por palabras clave (BM25, TF-IDF) encuentran documentos por frecuencia de términos, los recuperadores densos capturan el significado semántico con vectores densos llamados embeddings y los recuperadores compuestos encadenan varios recuperadores, de forma secuencial o en paralelo.",
+      "retrieverDescription": "Elige un recuperador para configurar sus hiperparámetros. Los recuperadores por palabras clave (BM25, TF-IDF) encuentran documentos por frecuencia de términos, los recuperadores densos capturan el significado semántico con vectores densos llamados embeddings y los recuperadores compuestos encadenan varios recuperadores, de forma secuencial o en paralelo.",
       "selectModel": "Seleccionar modelo recuperador"
     },
     "config": {
@@ -321,9 +321,9 @@
       "recommendations": "Recomendaciones",
       "dismiss": "Entendido",
       "unsaved": "Esta sección tiene cambios sin guardar. Esta explicación describe la configuración guardada; guarda los cambios para actualizarla.",
-      "parameters": "Parámetros principales",
-      "noParameters": "Esta etapa no tiene parámetros hasta que se configure.",
-      "noDescription": "Este parámetro no tiene descripción en el esquema del componente.",
+      "parameters": "Hiperparámetros principales",
+      "noParameters": "Esta etapa no tiene hiperparámetros hasta que se configure.",
+      "noDescription": "Este hiperparámetro no tiene descripción en el esquema del componente.",
       "parameterHelp": {
         "chunk_size": "Longitud de cada pasaje. Los valores pequeños mejoran la precisión; los grandes conservan más contexto.",
         "chunk_overlap": "Texto que se repite entre pasajes consecutivos. Mantenlo por debajo del tamaño del fragmento para no saltarte frases.",
@@ -406,9 +406,9 @@
     },
     "paramsPanel": {
       "failedToLoad": "Error al cargar la sesión RAG",
-      "failedToUpdate": "Error al actualizar los parámetros RAG",
+      "failedToUpdate": "Error al actualizar los hiperparámetros RAG",
       "save": "Guardar",
-      "updated": "Parámetros RAG actualizados"
+      "updated": "Hiperparámetros RAG actualizados"
     },
     "placeholders": {
       "insert": "Insertar {{placeholder}}",

@@ -249,15 +249,15 @@
     "composite": {
       "addChild": "添加检索节点",
       "chunkFusion": "分块融合",
-      "compositeInstructions": "点击 + 按钮向此组合添加子检索器。点击检索器卡片以编辑其参数或选择其他模型。",
+      "compositeInstructions": "点击 + 按钮向此组合添加子检索器。点击检索器卡片以编辑其超参数或选择其他模型。",
       "configureNode": "配置节点",
       "mergeStrategyInterleave": "交错合并",
       "mergeStrategyRoundRobin": "轮询",
       "nestedCompositeNote": "这是一个组合检索器。其子节点在此对话框之外的树中配置。",
-      "parameters": "参数",
+      "parameters": "超参数",
       "removeNode": "删除节点",
       "reranking": "重新排序",
-      "retrieverDescription": "选择一个检索器来配置其参数。关键词检索器（BM25、TF-IDF）通过词频查找文档。嵌入检索器通过稠密向量捕获语义含义。组合检索器按顺序或并行地链接多个检索器。",
+      "retrieverDescription": "选择一个检索器来配置其超参数。关键词检索器（BM25、TF-IDF）通过词频查找文档。嵌入检索器通过稠密向量捕获语义含义。组合检索器按顺序或并行地链接多个检索器。",
       "selectModel": "选择检索模型"
     },
     "config": {
@@ -313,9 +313,9 @@
       "recommendations": "建议",
       "dismiss": "明白了",
       "unsaved": "此部分有未保存的更改。此说明描述的是已保存的配置；请保存更改以更新说明。",
-      "parameters": "主要参数",
-      "noParameters": "此阶段在配置前没有参数。",
-      "noDescription": "组件架构中未提供此参数的说明。",
+      "parameters": "主要超参数",
+      "noParameters": "此阶段在配置前没有超参数。",
+      "noDescription": "组件架构中未提供此超参数的说明。",
       "parameterHelp": {
         "chunk_size": "每个片段的长度。较小的值提高精确度；较大的值保留更多上下文。",
         "chunk_overlap": "相邻片段之间重复的文本。请保持小于片段大小，以免漏掉句子。",
@@ -397,9 +397,9 @@
     },
     "paramsPanel": {
       "failedToLoad": "加载 RAG 会话失败",
-      "failedToUpdate": "更新 RAG 参数失败",
+      "failedToUpdate": "更新 RAG 超参数失败",
       "save": "保存",
-      "updated": "RAG 参数已更新"
+      "updated": "RAG 超参数已更新"
     },
     "placeholders": {
       "insert": "插入 {{placeholder}}",

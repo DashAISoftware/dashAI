@@ -319,7 +319,7 @@
     "addChild": "Adicionar componente filho",
     "removeNode": "Remover componente",
     "selectComponent": "Componente",
-    "parameters": "Parâmetros",
+    "parameters": "Hiperparâmetros",
     "containerNote": "Este componente contém outros componentes. Seus filhos são configurados na árvore, fora deste diálogo.",
     "loadFailed": "Não foi possível carregar os componentes: {{reason}}",
     "unknownComponent": "O componente {{component}} não está disponível, então sua árvore não pode ser exibida.",

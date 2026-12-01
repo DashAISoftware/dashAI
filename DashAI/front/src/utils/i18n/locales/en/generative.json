@@ -254,15 +254,15 @@
     "composite": {
       "addChild": "Add retriever node",
       "chunkFusion": "Chunk fusion",
-      "compositeInstructions": "Click the + button to add a child retriever to this composite. Click on a retriever card to edit its parameters or choose another model.",
+      "compositeInstructions": "Click the + button to add a child retriever to this composite. Click on a retriever card to edit its hyperparameters or choose another model.",
       "configureNode": "Configure node",
       "mergeStrategyInterleave": "Interleave",
       "mergeStrategyRoundRobin": "Round robin",
       "nestedCompositeNote": "This is a composite retriever. Its children are configured in the tree, outside this dialog.",
-      "parameters": "Parameters",
+      "parameters": "Hyperparameters",
       "removeNode": "Remove node",
       "reranking": "Reranking",
-      "retrieverDescription": "Choose a retriever to configure its parameters. Keyword retrievers (BM25, TF-IDF) find documents by term frequency. Embedding retrievers capture semantic meaning with dense vectors. Composite retrievers chain multiple retrievers together, sequentially or in parallel.",
+      "retrieverDescription": "Choose a retriever to configure its hyperparameters. Keyword retrievers (BM25, TF-IDF) find documents by term frequency. Embedding retrievers capture semantic meaning with dense vectors. Composite retrievers chain multiple retrievers together, sequentially or in parallel.",
       "selectModel": "Select retriever model"
     },
     "config": {
@@ -319,9 +319,9 @@
       "recommendations": "Recommendations",
       "dismiss": "Got it",
       "unsaved": "This section has unsaved changes. This explanation describes the saved configuration; save your changes to update it.",
-      "parameters": "Main parameters",
-      "noParameters": "This stage has no parameters until it is configured.",
-      "noDescription": "This parameter has no description in the component schema.",
+      "parameters": "Main hyperparameters",
+      "noParameters": "This stage has no hyperparameters until it is configured.",
+      "noDescription": "This hyperparameter has no description in the component schema.",
       "parameterHelp": {
         "chunk_size": "Length of each passage. Smaller values improve precision; larger values preserve more context.",
         "chunk_overlap": "Text repeated between consecutive passages. Keep it below the chunk size so no sentence is skipped.",
@@ -404,9 +404,9 @@
     },
     "paramsPanel": {
       "failedToLoad": "Failed to load RAG session",
-      "failedToUpdate": "Failed to update RAG parameters",
+      "failedToUpdate": "Failed to update RAG hyperparameters",
       "save": "Save",
-      "updated": "RAG parameters updated"
+      "updated": "RAG hyperparameters updated"
     },
     "placeholders": {
       "insert": "Insert {{placeholder}}",
