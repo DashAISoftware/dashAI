@@ -28,7 +28,6 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PARAM_QUERY_TRANSFORMATION,
     RERANKER_KEY,
 )
-from DashAI.back.models.RAG.RAG_defaults import merge_rag_llm_params
 from DashAI.back.models.RAG.retrievers.capabilities import (
     ChunkScorer,
     ScoringChild,
@@ -36,9 +35,6 @@ from DashAI.back.models.RAG.retrievers.capabilities import (
 from DashAI.back.models.RAG.transformation import BaseQueryTransformation
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
-)
-from DashAI.back.services.RAG.session_defaults_service import (
-    transformation_llm_overrides,
 )
 
 log = logging.getLogger(__name__)
@@ -71,9 +67,8 @@ class QueryTransformationValidationService:
     ``validate`` performs the full structural plus class check (prompt and
     ``llm_model`` subclass enforcement, plus template validation through the
     injected callable). ``apply_defaults`` resolves the transformer's and the
-    nested LLM's omitted parameters from their schemas, with the shared RAG LLM
-    overrides (10000 context window, 300 max tokens, 0.1 temperature) sitting
-    between those schema placeholders and any caller-sent value.
+    nested LLM's omitted parameters from their schemas, under any caller-sent
+    value.
     """
 
     def __init__(
@@ -364,12 +359,8 @@ class QueryTransformationValidationService:
         resolved prompt template is later injected from its language-driven
         defaults by the component-params pass.
 
-        The nested LLM receives the shared RAG overrides: ``context_window``
-        10000, ``max_tokens`` 300 and ``temperature`` 0.1, instead of the model
-        schema's 512/100/0.7 placeholders. A caller value equal to the schema
-        placeholder is treated as "not customized" and replaced by the override
-        (the shared frontend writes those placeholders when another LLM is
-        selected); an explicit non-default value always wins.
+        The nested LLM gets its own schema placeholders, the same defaults it
+        has in plain inference.
 
         The default reranker and the default sub-query cap are injected only
         for a new session. An update that resends a stage without the
@@ -411,25 +402,24 @@ class QueryTransformationValidationService:
         ref["params"] = merged
 
     def _apply_llm_defaults(self, llm_ref: Dict[str, Any]) -> None:
-        """Resolve the nested transformation LLM's params with the RAG overrides.
+        """Resolve the nested transformation LLM's omitted params from its schema.
 
         Parameters
         ----------
         llm_ref : Dict[str, Any]
             The nested ``llm_model`` reference, mutated in place. A missing or
             malformed ``params`` container counts as empty, so the reference is
-            normalized to the full schema defaults plus the overrides.
+            normalized to the full schema defaults.
         """
         llm_name = llm_ref.get("component")
         llm_params = llm_ref.get("params")
         if not llm_name:
             return
         caller_params = llm_params if isinstance(llm_params, dict) else {}
-        llm_ref["params"] = merge_rag_llm_params(
-            resolve_component_defaults(llm_name, self._registry),
-            caller_params,
-            transformation_llm_overrides(),
-        )
+        llm_ref["params"] = {
+            **resolve_component_defaults(llm_name, self._registry),
+            **caller_params,
+        }
 
     def _apply_prompt_defaults(self, prompt_ref: Dict[str, Any]) -> None:
         """Resolve the nested prompt's placeholders under the caller values.

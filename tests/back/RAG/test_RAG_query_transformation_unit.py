@@ -1457,10 +1457,10 @@ class TestTechniqueDefaultPromptPlaceholders:
         }
         resolved = resolve_component_defaults("LLMQueryRewriter", registry)
         assert resolved["llm_model"]["component"] == "Qwen3_8B"
-        # The RAG recipe in the placeholder overrides the GGUF schema values.
-        assert resolved["llm_model"]["params"]["max_tokens"] == 300
-        assert resolved["llm_model"]["params"]["temperature"] == 0.1
-        assert resolved["llm_model"]["params"]["context_window"] == 10_000
+        assert resolved["llm_model"]["params"] == {
+            **resolve_component_defaults("Qwen3_8B", registry),
+            **default_function_calling_llm()["params"],
+        }
 
 
 # ===================================================================
@@ -1735,7 +1735,7 @@ def _rewriter_ref_with_llm(llm_model: dict) -> dict:
 
 
 class TestApplyDefaultsTransformationLLM:
-    """The transformation LLM gets the RAG defaults, not the schema placeholders."""
+    """The transformation LLM gets its own schema placeholders, as in inference."""
 
     def _apply(self, ref: dict) -> dict:
         service = QueryTransformationValidationService(
@@ -1745,38 +1745,17 @@ class TestApplyDefaultsTransformationLLM:
         service.apply_defaults(normalized, is_new=True)
         return normalized["query_transformation"]
 
-    def test_omitted_llm_params_get_the_rag_defaults(self):
+    def test_omitted_llm_params_get_the_schema_defaults(self):
         ref = _rewriter_ref_with_llm({"component": "Qwen25_15BTest", "params": {}})
 
         stored = self._apply(ref)
 
         llm_params = stored["params"]["llm_model"]["params"]
-        assert llm_params["context_window"] == 10_000
-        assert llm_params["max_tokens"] == 300
-        assert llm_params["temperature"] == 0.1
+        assert llm_params["context_window"] == 8192
+        assert llm_params["max_tokens"] == 1024
+        assert llm_params["temperature"] == 0.7
         assert stored["params"]["history_window"] == 2
-        # The overrides are stage-scoped: the transformer itself never carries them.
         assert "context_window" not in stored["params"]
-
-    def test_schema_placeholders_are_replaced_by_the_rag_defaults(self):
-        """The shared UI writes the GGUF placeholders; RAG overrides them."""
-        ref = _rewriter_ref_with_llm(
-            {
-                "component": "Qwen25_15BTest",
-                "params": {
-                    "context_window": 512,
-                    "max_tokens": 100,
-                    "temperature": 0.7,
-                },
-            }
-        )
-
-        stored = self._apply(ref)
-
-        llm_params = stored["params"]["llm_model"]["params"]
-        assert llm_params["context_window"] == 10_000
-        assert llm_params["max_tokens"] == 300
-        assert llm_params["temperature"] == 0.1
 
     def test_explicit_caller_values_win(self):
         ref = _rewriter_ref_with_llm(
@@ -1797,16 +1776,16 @@ class TestApplyDefaultsTransformationLLM:
         assert llm_params["max_tokens"] == 500
         assert llm_params["temperature"] == 0.3
 
-    def test_absent_llm_params_normalized_to_schema_and_override(self):
+    def test_absent_llm_params_normalized_to_schema(self):
         ref = _rewriter_ref_with_llm({"component": "Qwen25_15BTest"})
 
         stored = self._apply(ref)
 
         llm_params = stored["params"]["llm_model"]["params"]
-        assert llm_params["context_window"] == 10_000
-        assert llm_params["max_tokens"] == 300
-        assert llm_params["temperature"] == 0.1
-        assert llm_params["frequency_penalty"] == 0.1
+        assert llm_params["context_window"] == 8192
+        assert llm_params["max_tokens"] == 1024
+        assert llm_params["temperature"] == 0.7
+        assert llm_params["frequency_penalty"] == 0.0
         assert llm_params["device"]
 
     def test_explicit_2048_context_window_is_preserved(self):

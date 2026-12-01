@@ -55,7 +55,6 @@ from DashAI.back.services.RAG.retriever_evaluation_validation import (
 )
 from DashAI.back.services.RAG.session_defaults_service import (
     build_default_parameters,
-    generation_model_overrides,
 )
 
 log = logging.getLogger(__name__)
@@ -422,10 +421,7 @@ class SessionValidationService:
         if not name or not isinstance(params, dict):
             return
         defaults = resolve_component_defaults(name, self._registry)
-        # RAG-specific overrides sit between the schema placeholders and what
-        # the caller sent: they widen the context window a RAG pipeline needs,
-        # without overriding a value the caller chose.
-        ref["params"] = {**defaults, **generation_model_overrides(), **params}
+        ref["params"] = {**defaults, **params}
 
     def _validate_retriever_evaluation(self, normalized: dict[str, Any]) -> None:
         """Validate the nested refs of every agentic retriever, when used.
