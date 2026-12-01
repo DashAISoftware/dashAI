@@ -212,7 +212,9 @@ def llama_sampling_arguments(model: Any) -> Dict[str, Any]:
     """Return every sampling argument of a llama.cpp chat completion.
 
     Each value is passed explicitly, so llama-cpp-python never falls back to
-    its own defaults and the configured values are the ones that run.
+    its own defaults and the configured values are the ones that run. A
+    subclass whose ``__init__`` predates the sampling fields and leaves one of
+    them unset gets the shared default for it instead of an ``AttributeError``.
 
     Parameters
     ----------
@@ -230,13 +232,15 @@ def llama_sampling_arguments(model: Any) -> Dict[str, Any]:
     return {
         "max_tokens": model.max_tokens,
         "temperature": model.temperature,
-        "top_p": model.top_p,
-        "top_k": model.top_k,
-        "min_p": model.min_p,
-        "repeat_penalty": model.repeat_penalty,
-        "presence_penalty": model.presence_penalty,
+        "top_p": getattr(model, "top_p", DEFAULT_TOP_P),
+        "top_k": getattr(model, "top_k", DEFAULT_TOP_K),
+        "min_p": getattr(model, "min_p", DEFAULT_MIN_P),
+        "repeat_penalty": getattr(model, "repeat_penalty", DEFAULT_REPEAT_PENALTY),
+        "presence_penalty": getattr(
+            model, "presence_penalty", DEFAULT_PRESENCE_PENALTY
+        ),
         "frequency_penalty": model.frequency_penalty,
-        "seed": _sampling_seed(model.seed),
+        "seed": _sampling_seed(getattr(model, "seed", DEFAULT_SEED)),
     }
 
 
