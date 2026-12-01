@@ -18,7 +18,6 @@ import { useCustomComponents } from "./CustomComponentsContext";
 
 const REQUIRED_TAB = 0;
 const OVERRIDES_TAB = 1;
-const BASE_TAB = 2;
 
 const groupLabelSx = {
   textTransform: "uppercase",
