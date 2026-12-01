@@ -12,6 +12,11 @@ from DashAI.back.dependencies.downloads.downloadable import (
     HFDownloadableMixin,
 )
 from DashAI.back.models.controlnet_model import ControlNetModel as BaseControlNetModel
+from DashAI.back.models.hugging_face.controlnet_fields import (
+    ControlNetSeedField,
+    negative_prompt_field,
+    seeded_generator,
+)
 from DashAI.back.models.hugging_face.diffusion_memory import (
     GpuMemoryModeField,
     place_pipeline,
@@ -30,6 +35,8 @@ class SD15HEDControlNetSchema(BaseSchema):
     (``guidance_scale``), and hardware target (``device``) for
     ``SD15HEDControlNetModel``.
     """
+
+    negative_prompt: negative_prompt_field("") = None
 
     num_inference_steps: schema_field(
         int_field(ge=1),
@@ -175,6 +182,8 @@ class SD15HEDControlNetSchema(BaseSchema):
 
     gpu_memory_mode: GpuMemoryModeField = "auto"  # type: ignore
 
+    seed: ControlNetSeedField = -1
+
 
 class SD15HEDControlNetModel(HFDownloadableMixin, BaseControlNetModel):
     """HED soft-edge-conditioned ControlNet pipeline built on Stable Diffusion 1.5.
@@ -295,6 +304,10 @@ class SD15HEDControlNetModel(HFDownloadableMixin, BaseControlNetModel):
             gpu_memory_mode : str
                 How much of the pipeline stays on the GPU; see
                 ``place_pipeline``. Defaults to ``"auto"``.
+            negative_prompt : str, optional
+                What to keep out of the image; empty or ``None`` skips it.
+            seed : int
+                Generation seed; -1 draws new random noise on each run.
             num_inference_steps : int
                 Number of denoising steps during generation.
             controlnet_conditioning_scale : float
@@ -338,6 +351,8 @@ class SD15HEDControlNetModel(HFDownloadableMixin, BaseControlNetModel):
 
         self.controlnet_conditioning_scale = kwargs.get("controlnet_conditioning_scale")
         self.num_inference_steps = kwargs.get("num_inference_steps")
+        self.negative_prompt = kwargs.get("negative_prompt")
+        self.seed = kwargs.get("seed")
         self.guidance_scale = kwargs.get("guidance_scale")
 
         self.pipe = place_pipeline(
@@ -365,6 +380,8 @@ class SD15HEDControlNetModel(HFDownloadableMixin, BaseControlNetModel):
             prompt=prompt,
             image=hed_image,
             num_inference_steps=self.num_inference_steps,
+            negative_prompt=self.negative_prompt or None,
+            generator=seeded_generator(self.seed, self.device),
             guidance_scale=self.guidance_scale,
             controlnet_conditioning_scale=self.controlnet_conditioning_scale,
         )
