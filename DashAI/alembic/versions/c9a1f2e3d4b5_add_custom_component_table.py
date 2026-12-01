@@ -4,6 +4,11 @@ Revision ID: c9a1f2e3d4b5
 Revises: b4f9e70098e7
 Create Date: 2026-04-17 10:00:00.000000
 
+Databases migrated on project/component-editor before it merged develop
+in December 2026 already hold this table: the old chain listed this
+lineage as a parent of 3db684f4090a. Upgrading them now runs this revision
+again, so it skips the table when it exists.
+
 """
 
 from typing import Sequence, Union
@@ -12,7 +17,6 @@ import sqlalchemy as sa
 
 from alembic import op
 
-# revision identifiers, used by Alembic.
 revision: str = "c9a1f2e3d4b5"
 down_revision: Union[str, None] = "b4f9e70098e7"
 branch_labels: Union[str, Sequence[str], None] = None
@@ -20,6 +24,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    if sa.inspect(op.get_bind()).has_table("custom_component"):
+        return
     op.create_table(
         "custom_component",
         sa.Column("id", sa.Integer(), nullable=False),
