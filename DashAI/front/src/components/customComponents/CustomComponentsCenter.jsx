@@ -23,13 +23,13 @@ const VALIDATION_SLOT_HEIGHT = 160;
 function originChip(origin, t) {
   switch (origin) {
     case "custom":
-      return { label: t("origin.custom"), color: "primary" };
+      return { label: t("customComponents:origin.custom"), color: "primary" };
     case "custom-override":
-      return { label: t("origin.modified"), color: "warning" };
+      return { label: t("customComponents:origin.modified"), color: "warning" };
     case "core":
-      return { label: t("origin.core"), color: "default" };
+      return { label: t("customComponents:origin.core"), color: "default" };
     case "plugin":
-      return { label: t("origin.plugin"), color: "secondary" };
+      return { label: t("customComponents:origin.plugin"), color: "secondary" };
     default:
       return null;
   }
