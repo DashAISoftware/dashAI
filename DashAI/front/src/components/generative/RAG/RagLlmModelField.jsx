@@ -18,8 +18,8 @@ import { resolveLocalizedText } from "../../../utils/localize";
 import {
   getModelFromSubform,
   getParamsFromSubform,
-  resolveDefaults,
 } from "../../../utils/schema";
+import { resolveRagLlmDefaults } from "../../../pages/generative/RAGSession/advanced/resolveRagLlmDefaults";
 
 /** Parent class every text-generation component shares in the registry. */
 export const LLM_MODEL_PARENT = "TextToTextGenerationTaskModel";
@@ -49,9 +49,9 @@ function paramsToPersist(values) {
 /**
  * Schema card for a RAG stage's nested LLM reference.
  *
- * A newly selected LLM is seeded from its own schema defaults, the same values
- * it has in plain inference, together with the download control and the
- * parameter form of a RAG stage.
+ * A newly selected LLM is seeded from its own schema defaults at the helper
+ * temperature the owning component declares (`resolveRagLlmDefaults`),
+ * together with the download control and the parameter form of a RAG stage.
  *
  * @param {object}   props
  * @param {string}   props.ownerComponent - Registered name of the retriever or
@@ -120,7 +120,7 @@ export default function RagLlmModelField({
       const requestId = seedRequestRef.current + 1;
       seedRequestRef.current = requestId;
       try {
-        const defaults = await resolveDefaults(name);
+        const defaults = await resolveRagLlmDefaults(ownerComponent, name);
         if (requestId !== seedRequestRef.current) return null;
         seededKeyRef.current = `${ownerComponent}::${name}`;
         return defaults || {};

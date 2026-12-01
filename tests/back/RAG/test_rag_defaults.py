@@ -29,6 +29,7 @@ from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_FUNCTION_CALL_MAX_TRIALS,
     DEFAULT_MAX_CHUNKS,
     DEFAULT_MAX_ITERS,
+    DEFAULT_RAG_HELPER_LLM_TEMPERATURE,
     DEFAULT_RERANKER_K1,
     DEFAULT_RERANKER_TOP_K,
     DEFAULT_SEMANTIC_MODEL_NAME,
@@ -39,6 +40,7 @@ from DashAI.back.models.RAG.RAG_defaults import (
     default_hybrid_retriever,
     default_keyword_retriever,
     default_semantic_retriever,
+    merge_rag_helper_llm_params,
 )
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (  # noqa: E501
     AgenticEnsembleRetriever,
@@ -56,6 +58,11 @@ from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
+from DashAI.back.models.RAG.transformation import (
+    LLMQueryDecomposer,
+    LLMQueryExpander,
+    LLMQueryRewriter,
+)
 
 #: Bag-of-words parameters the keyword default ships: the schema placeholders,
 #: with ``max_features`` unset so BM25 weights the whole vocabulary.
@@ -224,6 +231,7 @@ class TestDefaultFunctionCallingLLM:
 
         assert ref["component"] == "Qwen3_8B"
         assert ref["params"] == {
+            "temperature": 0.1,
             "device": "CPU",
             "enable_thinking": False,
         }
@@ -286,6 +294,51 @@ class TestDefaultFunctionCallingLLM:
             "device",
             "enable_thinking",
         }
+
+
+class TestRagHelperLLMTemperature:
+    """Helper LLM calls sample at 0.1; the rest stays the model's own default."""
+
+    SCHEMA: Dict[str, Any] = {
+        "max_tokens": 1024,
+        "temperature": 0.7,
+        "context_window": 8192,
+        "device": "CPU",
+    }
+
+    def test_helper_temperature_is_pinned(self):
+        assert DEFAULT_RAG_HELPER_LLM_TEMPERATURE == 0.1
+
+    def test_only_the_temperature_departs_from_the_schema(self):
+        merged = merge_rag_helper_llm_params(self.SCHEMA)
+
+        assert merged == {**self.SCHEMA, "temperature": 0.1}
+
+    def test_caller_values_win(self):
+        caller = {"temperature": 0.4, "max_tokens": 256}
+
+        merged = merge_rag_helper_llm_params(self.SCHEMA, caller)
+
+        assert merged["temperature"] == 0.4
+        assert merged["max_tokens"] == 256
+        assert caller == {"temperature": 0.4, "max_tokens": 256}
+
+    def test_model_without_a_temperature_gets_none(self):
+        assert merge_rag_helper_llm_params({"n_ctx": 4096}) == {"n_ctx": 4096}
+
+    def test_every_helper_llm_placeholder_samples_at_the_helper_temperature(self):
+        for component in (
+            AgenticSingleRetriever,
+            AgenticEnsembleRetriever,
+            AgenticRerankerRetriever,
+            LLMQueryRewriter,
+            LLMQueryExpander,
+            LLMQueryDecomposer,
+        ):
+            placeholder = component.get_schema()["properties"]["llm_model"][
+                "placeholder"
+            ]
+            assert placeholder["params"]["temperature"] == 0.1, component.__name__
 
 
 # ---------------------------------------------------------------------------

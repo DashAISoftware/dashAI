@@ -408,7 +408,7 @@ class TestApplyDefaults:
         params = ref["params"]
         assert params["top_k"] == 5
         assert params["llm_model"]["params"]["max_tokens"] == 1024
-        assert params["llm_model"]["params"]["temperature"] == 0.7
+        assert params["llm_model"]["params"]["temperature"] == 0.1
         assert params["llm_model"]["params"]["context_window"] == 8192
         assert params["prompt"]["params"]["language"] == "en"
 
@@ -446,7 +446,7 @@ class TestApplyDefaults:
         llm_params = ref["params"]["llm_model"]["params"]
         assert llm_params["context_window"] == 8192
         assert llm_params["max_tokens"] == 1024
-        assert llm_params["temperature"] == 0.7
+        assert llm_params["temperature"] == 0.1
 
     @pytest.mark.parametrize(
         "retriever",

@@ -172,7 +172,7 @@ class TestCreateWithTransformation:
         llm_params = stored["params"]["llm_model"]["params"]
         assert llm_params["context_window"] == 8192
         assert llm_params["max_tokens"] == 1024
-        assert llm_params["temperature"] == 0.7
+        assert llm_params["temperature"] == 0.1
 
         fetched = client.get("/api/v1/generative-session/" + str(response.json()["id"]))
         assert fetched.status_code == 200, fetched.text
@@ -181,7 +181,7 @@ class TestCreateWithTransformation:
         ]["params"]
         assert fetched_llm["context_window"] == 8192
         assert fetched_llm["max_tokens"] == 1024
-        assert fetched_llm["temperature"] == 0.7
+        assert fetched_llm["temperature"] == 0.1
 
     def test_create_explicit_transformation_llm_params_win(self, client: TestClient):
         params = _base_session_params()
@@ -437,7 +437,7 @@ class TestUpdateTransformation:
         ]["params"]
         assert llm_params["context_window"] == 8192
         assert llm_params["max_tokens"] == 1024
-        assert llm_params["temperature"] == 0.7
+        assert llm_params["temperature"] == 0.1
 
     def test_update_explicit_2048_context_window_survives(self, client: TestClient):
         """An explicit non-placeholder value is not a legacy 2048 default."""

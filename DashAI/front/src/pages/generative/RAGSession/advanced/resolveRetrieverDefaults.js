@@ -10,7 +10,7 @@ const COMPONENT_REF_TYPE = "object";
  * The shared formatter builds a component field's defaults from the *nested*
  * component's schema and ignores the placeholder `params`. That is fine for
  * most fields, but RAG uses the placeholder to override nested values: the
- * retrieval LLM's portable device, declared through
+ * retrieval LLM's helper temperature and portable device, declared through
  * `default_function_calling_llm()`. This RAG-local step restores that intent
  * without changing the shared formatter.
  *

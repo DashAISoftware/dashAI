@@ -1735,7 +1735,7 @@ def _rewriter_ref_with_llm(llm_model: dict) -> dict:
 
 
 class TestApplyDefaultsTransformationLLM:
-    """The transformation LLM gets its own schema placeholders, as in inference."""
+    """The transformation LLM gets its schema placeholders at the helper temperature."""
 
     def _apply(self, ref: dict) -> dict:
         service = QueryTransformationValidationService(
@@ -1745,7 +1745,7 @@ class TestApplyDefaultsTransformationLLM:
         service.apply_defaults(normalized, is_new=True)
         return normalized["query_transformation"]
 
-    def test_omitted_llm_params_get_the_schema_defaults(self):
+    def test_omitted_llm_params_get_the_helper_defaults(self):
         ref = _rewriter_ref_with_llm({"component": "Qwen25_15BTest", "params": {}})
 
         stored = self._apply(ref)
@@ -1753,7 +1753,7 @@ class TestApplyDefaultsTransformationLLM:
         llm_params = stored["params"]["llm_model"]["params"]
         assert llm_params["context_window"] == 8192
         assert llm_params["max_tokens"] == 1024
-        assert llm_params["temperature"] == 0.7
+        assert llm_params["temperature"] == 0.1
         assert stored["params"]["history_window"] == 2
         assert "context_window" not in stored["params"]
 
@@ -1784,7 +1784,7 @@ class TestApplyDefaultsTransformationLLM:
         llm_params = stored["params"]["llm_model"]["params"]
         assert llm_params["context_window"] == 8192
         assert llm_params["max_tokens"] == 1024
-        assert llm_params["temperature"] == 0.7
+        assert llm_params["temperature"] == 0.1
         assert llm_params["frequency_penalty"] == 0.0
         assert llm_params["device"]
 

@@ -18,7 +18,7 @@ import FormSchema from "../../../../components/shared/FormSchema";
 import FormSchemaWithPrompts from "../../../../components/generative/RAG/FormSchemaWithPrompts";
 import FormSchemaContainer from "../../../../components/shared/FormSchemaContainer";
 import RAGAdvancedDialog from "../../../../components/shared/RAGAdvancedDialog";
-import { resolveDefaults } from "../../../../utils/schema";
+import { resolveRagLlmDefaults } from "./resolveRagLlmDefaults";
 
 /**
  * Transformer params that keep their specialized control instead of being
@@ -41,7 +41,8 @@ const NULLABLE_TRANSFORMER_FIELDS = [MAX_SUBQUERIES_KEY, RERANKER_KEY];
  * must persist.
  *
  * The stage's nested LLM params are merged backend-side as
- * `{...schema_defaults, ...caller_params}`. So the form must only ever send
+ * `{...schema_defaults, temperature, ...caller_params}`, where `temperature`
+ * is the RAG helper temperature. So the form must only ever send
  * the keys the user actually meant to set:
  *
  *  - A cleared field is dropped, so the backend re-resolves it.
@@ -53,7 +54,8 @@ const NULLABLE_TRANSFORMER_FIELDS = [MAX_SUBQUERIES_KEY, RERANKER_KEY];
  *
  * @param {object} carriedParams The ref's params captured when the form was
  *   seeded, i.e. what the user had stored before this edit.
- * @param {object} seedDefaults The seed values: the LLM's schema defaults.
+ * @param {object} seedDefaults The seed values: the LLM's schema defaults at
+ *   the helper temperature.
  * @param {object} values The complete values FormSchema hands back.
  * @returns {object} The params to persist for `llm_model`.
  */
@@ -225,7 +227,7 @@ export default function QueryTransformationAdvancedModal({
     setSeedError(null);
 
     let cancelled = false;
-    resolveDefaults(llmComponent, { throwOnError: true })
+    resolveRagLlmDefaults(model.component, llmComponent)
       .then((defaults) => {
         if (cancelled) return;
         seedDefaultsRef.current = defaults;

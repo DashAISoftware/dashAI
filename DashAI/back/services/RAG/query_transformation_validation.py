@@ -28,6 +28,7 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PARAM_QUERY_TRANSFORMATION,
     RERANKER_KEY,
 )
+from DashAI.back.models.RAG.RAG_defaults import merge_rag_helper_llm_params
 from DashAI.back.models.RAG.retrievers.capabilities import (
     ChunkScorer,
     ScoringChild,
@@ -402,24 +403,28 @@ class QueryTransformationValidationService:
         ref["params"] = merged
 
     def _apply_llm_defaults(self, llm_ref: Dict[str, Any]) -> None:
-        """Resolve the nested transformation LLM's omitted params from its schema.
+        """Resolve the nested transformation LLM's omitted params.
+
+        The omitted params come from the LLM's schema, except the temperature,
+        which is the RAG helper temperature (see
+        :func:`~DashAI.back.models.RAG.RAG_defaults.merge_rag_helper_llm_params`).
 
         Parameters
         ----------
         llm_ref : Dict[str, Any]
             The nested ``llm_model`` reference, mutated in place. A missing or
             malformed ``params`` container counts as empty, so the reference is
-            normalized to the full schema defaults.
+            normalized to the full defaults.
         """
         llm_name = llm_ref.get("component")
         llm_params = llm_ref.get("params")
         if not llm_name:
             return
         caller_params = llm_params if isinstance(llm_params, dict) else {}
-        llm_ref["params"] = {
-            **resolve_component_defaults(llm_name, self._registry),
-            **caller_params,
-        }
+        llm_ref["params"] = merge_rag_helper_llm_params(
+            resolve_component_defaults(llm_name, self._registry),
+            caller_params,
+        )
 
     def _apply_prompt_defaults(self, prompt_ref: Dict[str, Any]) -> None:
         """Resolve the nested prompt's placeholders under the caller values.

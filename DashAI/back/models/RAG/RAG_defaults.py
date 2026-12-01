@@ -10,7 +10,9 @@ agentic composite retrievers:
   order the merged retrieval pool of the query-transformation stage),
 * the default semantic embedding checkpoint,
 * the default RAG function-calling LLM (the registered Qwen3 8B, with the
-  generation defaults of its own schema, the same as in plain inference).
+  generation defaults of its own schema, the same as in plain inference),
+* the sampling temperature of the RAG helper LLMs (query transformation and
+  the agentic retrievers) and the merge rule that applies it.
 
 The recipes are expressed as plain ``{component, params}`` dictionaries with
 component names as strings, so this module never imports component classes and
@@ -21,7 +23,8 @@ caller.
 
 import copy
 import math
-from typing import Any, Dict
+from collections.abc import Mapping
+from typing import Any, Dict, Optional
 
 #: Number of chunks the default retrievers select.
 DEFAULT_TOP_K = 10
@@ -38,6 +41,8 @@ DEFAULT_SEMANTIC_MODEL_NAME = (
 #: lowercase ``"cpu"`` would not validate and a GPU label would differ per
 #: machine (breaking preset equality); ``"CPU"`` is the only portable value.
 DEFAULT_DEVICE = "CPU"
+
+DEFAULT_RAG_HELPER_LLM_TEMPERATURE = 0.1
 
 #: Number of texts the default embedding converter encodes together.
 DEFAULT_EMBEDDING_BATCH_SIZE = 32
@@ -129,6 +134,7 @@ _SEMANTIC_PARAMS: Dict[str, Any] = {
 }
 
 _FUNCTION_CALLING_LLM_PARAMS: Dict[str, Any] = {
+    "temperature": DEFAULT_RAG_HELPER_LLM_TEMPERATURE,
     "device": DEFAULT_DEVICE,
     "enable_thinking": False,
 }
@@ -271,10 +277,11 @@ def default_function_calling_llm() -> Dict[str, Any]:
     """Return the default RAG function-calling LLM reference.
 
     The default is the registered Qwen3 8B component on the portable
-    :data:`DEFAULT_DEVICE`. Its generation parameters are left out so they
-    resolve to the placeholders of its own schema: an LLM has the same
-    sampling defaults, context window and token budget in every RAG stage as
-    in plain inference.
+    :data:`DEFAULT_DEVICE`, sampling at the helper temperature
+    :data:`DEFAULT_RAG_HELPER_LLM_TEMPERATURE`. Its other generation
+    parameters are left out so they resolve to the placeholders of its own
+    schema: the context window and token budget are the same as in plain
+    inference.
 
     Returns
     -------
@@ -285,3 +292,36 @@ def default_function_calling_llm() -> Dict[str, Any]:
         "component": FUNCTION_CALLING_LLM_COMPONENT,
         "params": copy.deepcopy(_FUNCTION_CALLING_LLM_PARAMS),
     }
+
+
+def merge_rag_helper_llm_params(
+    schema_defaults: Mapping[str, Any],
+    caller_params: Optional[Mapping[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Resolve the parameters of a RAG helper LLM.
+
+    The query transformation stage and the agentic retrievers call an LLM to
+    emit a structured function call, whose output must not vary between runs.
+    They sample at :data:`DEFAULT_RAG_HELPER_LLM_TEMPERATURE` instead of the
+    model's chat temperature; every other parameter keeps the model's schema
+    default. A value the caller sent always wins, and a model that declares no
+    ``temperature`` field is never handed one.
+
+    Parameters
+    ----------
+    schema_defaults : Mapping[str, Any]
+        The helper LLM's resolved schema placeholders.
+    caller_params : Mapping[str, Any], optional
+        The parameters the caller sent. Never mutated.
+
+    Returns
+    -------
+    Dict[str, Any]
+        ``{**schema_defaults, temperature, **caller_params}``.
+    """
+    helper_params = (
+        {"temperature": DEFAULT_RAG_HELPER_LLM_TEMPERATURE}
+        if "temperature" in schema_defaults
+        else {}
+    )
+    return {**schema_defaults, **helper_params, **(caller_params or {})}
