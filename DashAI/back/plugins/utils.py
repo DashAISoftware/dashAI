@@ -43,6 +43,9 @@ __all__ = [
 _PYPI_SIMPLE_JSON_ACCEPT = "application/vnd.pypi.simple.v1+json"
 _PYPI_SIMPLE_URL = "https://pypi.org/simple/"
 _REQUEST_TIMEOUT_SECONDS = 15
+_MAX_LICENSE_NAME_LENGTH = 80
+
+_UNKNOWN_LICENSE = "Unknown"
 
 # Author metadata that identifies a plugin as published by the official
 # DashAI account (PyPI user "dashai.nocode"). PyPI does not expose the
@@ -159,6 +162,84 @@ def pypi_project_exists(plugin_name: str) -> Optional[bool]:
     return None
 
 
+def _is_license_name(text: str) -> bool:
+    """Tell whether a license field holds a short license name.
+
+    Parameters
+    ----------
+    text : str
+        The stripped value of the ``license`` field.
+
+    Returns
+    -------
+    bool
+        False for an empty value, the "UNKNOWN" placeholder of old setuptools
+        releases, and a whole license text (several lines or too long).
+    """
+    return (
+        bool(text)
+        and text.upper() != "UNKNOWN"
+        and "\n" not in text
+        and len(text) <= _MAX_LICENSE_NAME_LENGTH
+    )
+
+
+def _license_from_classifiers(classifiers) -> List[str]:
+    """Read the license names of the "License ::" trove classifiers.
+
+    Parameters
+    ----------
+    classifiers : list of str or None
+        The ``classifiers`` field of the PyPI metadata.
+
+    Returns
+    -------
+    List[str]
+        The last segment of each license classifier, without duplicates and
+        skipping the bare "License :: OSI Approved" classifier.
+    """
+    if not isinstance(classifiers, list):
+        return []
+    names = []
+    for classifier in classifiers:
+        if not isinstance(classifier, str):
+            continue
+        parts = [part.strip() for part in classifier.split("::")]
+        if len(parts) < 2 or parts[0] != "License":
+            continue
+        if parts[1:] == ["OSI Approved"]:
+            continue
+        name = parts[-1]
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def _license_name(info: dict) -> str:
+    """Pick the license shown for a plugin from its PyPI metadata.
+
+    Parameters
+    ----------
+    info : dict
+        The ``info`` object of the PyPI JSON API for the project.
+
+    Returns
+    -------
+    str
+        The ``license_expression`` (PEP 639) when present, else the
+        ``license`` field when it is a short name, else the names of the
+        "License ::" classifiers joined with ", ", else "Unknown".
+    """
+    expression = info.get("license_expression")
+    if isinstance(expression, str) and expression.strip():
+        return expression.strip()
+    license_field = info.get("license")
+    if isinstance(license_field, str) and _is_license_name(license_field.strip()):
+        return license_field.strip()
+    names = _license_from_classifiers(info.get("classifiers"))
+    return ", ".join(names) if names else _UNKNOWN_LICENSE
+
+
 def get_plugin_by_name_from_pypi(plugin_name: str) -> dict:
     """
     Get a plugin json data from PyPI by its name.
@@ -210,6 +291,7 @@ def get_plugin_by_name_from_pypi(plugin_name: str) -> dict:
 
     if raw_plugin["author"] is None or raw_plugin["author"] == "":
         raw_plugin["author"] = "Unknown author"
+    raw_plugin["license"] = _license_name(raw_plugin)
 
     raw_plugin["installed_version"] = raw_plugin["version"]
     raw_plugin["lastest_version"] = raw_plugin["version"]
