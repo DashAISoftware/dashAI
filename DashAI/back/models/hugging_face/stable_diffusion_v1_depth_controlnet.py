@@ -39,7 +39,7 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
 
     num_inference_steps: schema_field(
         int_field(ge=1),
-        placeholder=15,
+        placeholder=30,
         description=MultilingualString(
             en=(
                 "Number of denoising steps to run. More steps refine the image but "
@@ -81,39 +81,46 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
 
     controlnet_conditioning_scale: schema_field(
         float_field(ge=0.0),
-        placeholder=1.0,
+        placeholder=0.5,
         description=MultilingualString(
             en=(
                 "Weight of the ControlNet depth conditioning relative to the base "
                 "diffusion pipeline. Valid range is 0.0-2.0. At 0.0 the depth map "
-                "has no effect; at 1.0 (default) the output closely follows the "
-                "input image structure; above 1.5 the depth constraint dominates "
-                "and may produce overly rigid results."
+                "has no effect; 0.5 (default) is the value the model card "
+                "recommends for good generalization; at 1.0 the output closely "
+                "follows the input image structure; above 1.5 the depth "
+                "constraint dominates and may produce overly rigid results."
             ),
             es=(
                 "Peso del condicionamiento de profundidad ControlNet relativo al "
                 "pipeline de difusión base. Rango válido: 0.0-2.0. En 0.0 el mapa "
-                "de profundidad no tiene efecto; en 1.0 (por defecto) la salida "
-                "sigue de cerca la estructura de la imagen de entrada; por encima "
-                "de 1.5 la restricción de profundidad domina y puede producir "
-                "resultados demasiado rígidos."
+                "de profundidad no tiene efecto; 0.5 (por defecto) es el valor que "
+                "la ficha del modelo recomienda para generalizar bien; en 1.0 la "
+                "salida sigue de cerca la estructura de la imagen de entrada; por "
+                "encima de 1.5 la restricción de profundidad domina y puede "
+                "producir resultados demasiado rígidos."
             ),
             pt=(
                 "Peso do condicionamento de profundidade do ControlNet relativo ao "
                 "pipeline de difusão base. Intervalo válido: 0.0-2.0. Em 0.0 o mapa "
-                "de profundidade não tem efeito; em 1.0 (padrão) a saída segue de "
-                "perto a estrutura da imagem de entrada; acima de 1.5 a restrição de "
-                "profundidade domina e pode produzir resultados excessivamente rígidos."
+                "de profundidade não tem efeito; 0.5 (padrão) é o valor que a "
+                "ficha do modelo recomenda para generalizar bem; em 1.0 a saída "
+                "segue de perto a estrutura da imagem de entrada; acima de 1.5 a "
+                "restrição de profundidade domina e pode produzir resultados "
+                "excessivamente rígidos."
             ),
             de=(
                 "Gewichtung des ControlNet-Tiefenkonditionierens (Bereich 0.0-2.0). "
-                "Bei 0.0 hat die Tiefenkarte keinen Effekt; bei 1.0 (Standard) folgt "
-                "die Ausgabe eng der Eingangsbildstruktur; über 1.5 dominiert die "
-                "Tiefenbeschränkung und kann zu übermäßig starren Ergebnissen führen."
+                "Bei 0.0 hat die Tiefenkarte keinen Effekt; 0.5 (Standard) ist der "
+                "Wert, den die Modellkarte für gute Generalisierung empfiehlt; bei "
+                "1.0 folgt die Ausgabe eng der Eingangsbildstruktur; über 1.5 "
+                "dominiert die Tiefenbeschränkung und kann zu übermäßig starren "
+                "Ergebnissen führen."
             ),
             zh=(
                 "ControlNet深度条件权重（范围0.0-2.0）。"
-                "0.0时深度图无效果；1.0（默认）时输出紧密跟随输入图像结构；"
+                "0.0时深度图无效果；0.5（默认）是模型卡为良好泛化推荐的值；"
+                "1.0时输出紧密跟随输入图像结构；"
                 "超过1.5时深度约束主导，可能产生过于刚硬的结果。"
             ),
         ),

@@ -67,6 +67,13 @@ def test_stored_params_without_the_new_fields_still_validate(cls):
         assert validated.guidance_scale == 5.0
 
 
+def test_sdxl_depth_starts_from_the_model_card_recipe():
+    placeholders = _placeholders(StableDiffusionXLV1ControlNet)
+
+    assert placeholders["num_inference_steps"] == 30
+    assert placeholders["controlnet_conditioning_scale"] == 0.5
+
+
 def test_canny_negative_prompt_starts_from_the_model_card_text():
     schema = SDXLCannyControlNetModel.SCHEMA.model_json_schema()
     assert "low quality, bad quality, sketches" in str(
