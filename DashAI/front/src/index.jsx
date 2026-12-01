@@ -4,9 +4,9 @@ import "./styles/geist-font.css";
 import "./index.css";
 import CssBaseline from "@mui/material/CssBaseline";
 import App from "./App";
-import reportWebVitals from "./reportWebVitals";
 import { SnackbarProvider } from "notistack";
 import { CustomThemeProvider } from "./contexts/ThemeContext";
+import "./utils/i18n";
 
 // Benign browser warning fired by ResizeObserver when observers cascade in the
 // same frame (Monaco + resizable panels). The CRA dev overlay treats any window
@@ -30,7 +30,6 @@ window.addEventListener("unhandledrejection", (event) => {
 });
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
-import "./utils/i18n";
 
 root.render(
   <React.StrictMode>
@@ -48,8 +47,3 @@ root.render(
     </CustomThemeProvider>
   </React.StrictMode>,
 );
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
