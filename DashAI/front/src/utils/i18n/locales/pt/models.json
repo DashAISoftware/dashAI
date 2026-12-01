@@ -209,7 +209,7 @@
     "operationsWillBeDeletedWarning": "Estas operações serão excluídas permanentemente e não podem ser recuperadas. Tem certeza de que deseja continuar?",
     "optimizer": "Otimizador",
     "optimizerConfiguration": "Configure as definições do otimizador de hiperparâmetros",
-    "optimizerParameters": "Parâmetros do Otimizador",
+    "optimizerParameters": "Hiperparâmetros do Otimizador",
     "outerFoldFetch": "Folds Externos",
     "outerFolds": "Número de folds",
     "outerSplitter": "Divisor para o loop externo",

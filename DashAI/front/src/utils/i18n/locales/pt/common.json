@@ -229,7 +229,7 @@
   "notStarted": "Não Iniciado",
   "optimize": "Otimizar",
   "optimizer": "Otimizador",
-  "optimizerParameters": "Parâmetros do Otimizador",
+  "optimizerParameters": "Hiperparâmetros do Otimizador",
   "or": "ou",
   "other": "Outro",
   "parameter": "Parâmetro",

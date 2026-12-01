@@ -243,7 +243,7 @@
     "operations": "Operations",
     "operationsWillBeDeletedWarning": "These operations will be permanently removed and cannot be recovered. Are you sure you want to continue?",
     "optimizerConfiguration": "Configure hyperparameter optimizer settings",
-    "optimizerParameters": "Optimizer Parameters",
+    "optimizerParameters": "Optimizer Hyperparameters",
     "optimizer": "Optimizer",
     "outputColumns": "Output columns",
     "pleaseSelectMetricToOptimize": "Please select a metric to optimize.",

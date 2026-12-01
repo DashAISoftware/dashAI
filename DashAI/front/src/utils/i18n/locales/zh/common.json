@@ -207,7 +207,7 @@
   "notStarted": "未开始",
   "optimize": "优化",
   "optimizer": "优化器",
-  "optimizerParameters": "优化器参数",
+  "optimizerParameters": "优化器超参数",
   "or": "或",
   "other": "其他",
   "parameter": "参数",

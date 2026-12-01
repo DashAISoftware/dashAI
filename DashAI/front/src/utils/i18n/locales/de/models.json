@@ -206,7 +206,7 @@
     "operationsWillBeDeletedWarning": "Diese Operationen werden dauerhaft gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?",
     "optimizer": "Optimierer",
     "optimizerConfiguration": "Einstellungen des Hyperparameter-Optimierers konfigurieren",
-    "optimizerParameters": "Optimiererparameter",
+    "optimizerParameters": "Hyperparameter des Optimierers",
     "outerFoldFetch": "Äußere Folds",
     "outerFolds": "Anzahl der Folds",
     "outerSplitter": "Splitter für die äußere Schleife",

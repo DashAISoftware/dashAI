@@ -205,7 +205,7 @@
     "operationsWillBeDeletedWarning": "这些操作将被永久删除且无法恢复。确定要继续吗？",
     "optimizer": "优化器",
     "optimizerConfiguration": "配置超参数优化器设置",
-    "optimizerParameters": "优化器参数",
+    "optimizerParameters": "优化器超参数",
     "outerFoldFetch": "外层折",
     "outerFolds": "折数",
     "outerSplitter": "外层循环划分器",

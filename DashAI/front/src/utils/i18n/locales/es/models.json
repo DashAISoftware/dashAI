@@ -248,7 +248,7 @@
     "operations": "Operaciones",
     "operationsWillBeDeletedWarning": "Estas operaciones se eliminarán permanentemente y no se pueden recuperar. ¿Está seguro de que desea continuar?",
     "optimizerConfiguration": "Configure los ajustes del optimizador de hiperparámetros",
-    "optimizerParameters": "Parámetros del Optimizador",
+    "optimizerParameters": "Hiperparámetros del Optimizador",
     "optimizer": "Optimizador",
     "outputColumns": "Columnas de salida",
     "pleaseSelectMetricToOptimize": "Por favor seleccione una métrica para optimizar.",
