@@ -1,7 +1,7 @@
 {
   "button": {
     "deleteRun": "Durchlauf löschen",
-    "editParameters": "Parameter bearbeiten",
+    "editParameters": "Hyperparameter bearbeiten",
     "editRun": "Durchlauf bearbeiten",
     "newExperiment": "Neues Experiment",
     "run": "Ausführen",
@@ -73,7 +73,7 @@
     "numRepeatsDescription": "Anzahl der Wiederholungen des Kreuzvalidierungsprozesses. Ein höherer Wert liefert präzisere Werte, erfordert aber mehr Trainingszeit. Muss eine ganze Zahl größer als 1 sein.",
     "optimizer": "Optimierer",
     "optimizerMetric": "Optimierungsmetrik",
-    "parameterModification": "Parametermodifikation",
+    "parameterModification": "Hyperparametermodifikation",
     "predefined": "Vordefiniert",
     "prepareDataset": "Datensatz vorbereiten",
     "random": "Zufällig",

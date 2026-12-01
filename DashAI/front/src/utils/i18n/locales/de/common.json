@@ -198,7 +198,7 @@
   "missing": "Fehlend",
   "model": "Modell",
   "modelName": "Modellname",
-  "modelParameters": "Modellparameter",
+  "modelParameters": "Modellhyperparameter",
   "models": "Modelle",
   "modelToConfig": "{{model}}-Konfiguration",
   "moreOptions": "Weitere Optionen",

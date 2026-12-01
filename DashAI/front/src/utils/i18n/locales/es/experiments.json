@@ -1,7 +1,7 @@
 {
   "button": {
     "deleteRun": "Eliminar Ejecución",
-    "editParameters": "Editar Parámetros",
+    "editParameters": "Editar Hiperparámetros",
     "editRun": "Editar Ejecución",
     "newExperiment": "Nuevo Experimento",
     "run": "Ejecutar",
@@ -63,7 +63,7 @@
     "noSplitConfigNeeded": "Este tipo de tarea entrena con el dataset completo — no requiere configurar una partición de entrenamiento, validación y prueba.",
     "optimizer": "Optimizador",
     "optimizerMetric": "Métrica de Optimización",
-    "parameterModification": "Modificación de Parámetros",
+    "parameterModification": "Modificación de Hiperparámetros",
     "prepareDataset": "Preparar dataset",
     "predefined": "Predefinido",
     "random": "Aleatorio",

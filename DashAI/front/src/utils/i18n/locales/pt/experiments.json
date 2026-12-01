@@ -1,7 +1,7 @@
 {
   "button": {
     "deleteRun": "Excluir Execução",
-    "editParameters": "Editar Parâmetros",
+    "editParameters": "Editar Hiperparâmetros",
     "editRun": "Editar Execução",
     "newExperiment": "Novo Experimento",
     "run": "Executar",
@@ -73,7 +73,7 @@
     "numRepeatsDescription": "Número de vezes que o processo de validação cruzada será repetido. Um valor mais alto gera valores mais precisos, mas requer mais tempo de treinamento. Deve ser um número inteiro maior que 1.",
     "optimizer": "Otimizador",
     "optimizerMetric": "Métrica de Otimização",
-    "parameterModification": "Modificação de Parâmetros",
+    "parameterModification": "Modificação de Hiperparâmetros",
     "predefined": "Predefinido",
     "prepareDataset": "Preparar conjunto de dados",
     "random": "Aleatório",

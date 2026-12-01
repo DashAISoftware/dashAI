@@ -210,7 +210,7 @@
   "missing": "Faltante",
   "model": "Modelo",
   "modelName": "Nombre del Modelo",
-  "modelParameters": "Parámetros del Modelo",
+  "modelParameters": "Hiperparámetros del Modelo",
   "models": "Modelos",
   "modelToConfig": "Configuración de {{model}}",
   "moreOptions": "Más Opciones",

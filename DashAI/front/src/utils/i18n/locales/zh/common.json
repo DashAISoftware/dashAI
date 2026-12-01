@@ -188,7 +188,7 @@
   "missing": "缺失",
   "model": "模型",
   "modelName": "模型名称",
-  "modelParameters": "模型参数",
+  "modelParameters": "模型超参数",
   "models": "模型",
   "modelToConfig": "{{model}} 配置",
   "moreOptions": "更多选项",

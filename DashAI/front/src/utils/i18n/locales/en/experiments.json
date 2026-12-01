@@ -1,7 +1,7 @@
 {
   "button": {
     "deleteRun": "Delete Run",
-    "editParameters": "Edit Parameters",
+    "editParameters": "Edit Hyperparameters",
     "editRun": "Edit Run",
     "newExperiment": "New Experiment",
     "run": "Run",
@@ -63,7 +63,7 @@
     "noSplitConfigNeeded": "This task type trains on the full dataset — no train/validation/test split needs to be configured.",
     "optimizer": "Optimizer",
     "optimizerMetric": "Optimization Metric",
-    "parameterModification": "Parameter Modification",
+    "parameterModification": "Hyperparameter Modification",
     "prepareDataset": "Prepare dataset",
     "predefined": "Predefined",
     "random": "Random",
