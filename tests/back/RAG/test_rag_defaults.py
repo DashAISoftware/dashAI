@@ -216,20 +216,6 @@ class TestRetrieverFactories:
 # ---------------------------------------------------------------------------
 
 
-GENERATION_KEYS = {
-    "max_tokens",
-    "temperature",
-    "top_p",
-    "top_k",
-    "min_p",
-    "repeat_penalty",
-    "presence_penalty",
-    "frequency_penalty",
-    "seed",
-    "context_window",
-}
-
-
 class TestDefaultFunctionCallingLLM:
     """The default RAG LLM is Qwen3 8B with the defaults of its own schema."""
 
@@ -237,8 +223,10 @@ class TestDefaultFunctionCallingLLM:
         ref = default_function_calling_llm()
 
         assert ref["component"] == "Qwen3_8B"
-        assert ref["params"]["device"] == DEFAULT_DEVICE
-        assert not GENERATION_KEYS & ref["params"].keys()
+        assert ref["params"] == {
+            "device": "CPU",
+            "enable_thinking": False,
+        }
 
     def test_default_llm_resolves_to_its_own_schema_placeholders(self):
         """A RAG stage gets the same LLM defaults as plain inference."""
@@ -275,6 +263,29 @@ class TestDefaultFunctionCallingLLM:
     def test_default_llm_component_is_registered(self):
         registered = {component.__name__ for component in get_initial_components()}
         assert "Qwen3_8B" in registered
+
+    def test_default_llm_params_cover_every_schema_field(self):
+        schema = Qwen3_8B.get_schema()
+        resolved = resolve_component_defaults(
+            "Qwen3_8B", {"Qwen3_8B": {"schema": schema}}
+        )
+        validated = Qwen3_8B.SCHEMA.model_validate(
+            {**resolved, **default_function_calling_llm()["params"]}
+        )
+        assert set(validated.model_dump()) == {
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "top_k",
+            "min_p",
+            "repeat_penalty",
+            "presence_penalty",
+            "frequency_penalty",
+            "seed",
+            "context_window",
+            "device",
+            "enable_thinking",
+        }
 
 
 # ---------------------------------------------------------------------------
