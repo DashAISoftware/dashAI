@@ -750,13 +750,17 @@ class HueyJobQueue(BaseJobQueue):
             with suppress(Exception):
                 job_blob = self.serializer._serialize(task.args[0])
 
+            # Set by put() before enqueuing, so each user only sees their jobs
+            owner_user_id = getattr(task.args[0], "kwargs", {}).get(OWNER_USER_KWARG)
+
             exec_sql(
                 (
                     "INSERT OR REPLACE INTO task_copy "
-                    "(id, task_type, job_name, status, job_blob, last_update) "
-                    f"VALUES (?, ?, ?, ?, ?, {NOW_MICRO})"
+                    "(id, task_type, job_name, status, job_blob, owner_user_id, "
+                    "last_update) "
+                    f"VALUES (?, ?, ?, ?, ?, ?, {NOW_MICRO})"
                 ),
-                (task.id, job_type, job_name, "not_started", job_blob),
+                (task.id, job_type, job_name, "not_started", job_blob, owner_user_id),
             )
 
         @self.huey.signal(SIGNAL_EXECUTING)
@@ -825,6 +829,8 @@ class HueyJobQueue(BaseJobQueue):
           consumer dequeued it can still mark its entity as error
         - entity_marked (INTEGER): 1 once a cancel request marked the job's
           entity as error, so the consumer does not mark it a second time
+        - owner_user_id (INTEGER): the user who enqueued the job; NULL for jobs
+          enqueued before it was recorded, which only administrators see
         """
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
@@ -840,7 +846,8 @@ class HueyJobQueue(BaseJobQueue):
                     progress REAL,
                     progress_message TEXT,
                     job_blob BLOB,
-                    entity_marked INTEGER NOT NULL DEFAULT 0
+                    entity_marked INTEGER NOT NULL DEFAULT 0,
+                    owner_user_id INTEGER
                 )
                 """)
             # Idempotent migration: add pid column to pre-existing databases
@@ -857,6 +864,8 @@ class HueyJobQueue(BaseJobQueue):
                     "ALTER TABLE task_copy ADD COLUMN "
                     "entity_marked INTEGER NOT NULL DEFAULT 0"
                 )
+            if "owner_user_id" not in existing:
+                conn.execute("ALTER TABLE task_copy ADD COLUMN owner_user_id INTEGER")
             conn.execute(
                 (
                     "CREATE INDEX IF NOT EXISTS idx_task_copy_last_update "
@@ -947,39 +956,69 @@ class HueyJobQueue(BaseJobQueue):
 
         return result
 
-    def to_list(self) -> list[dict]:
-        with sqlite3.connect(self.db_path) as conn:
-            conn.row_factory = sqlite3.Row
-            cur = conn.cursor()
-            cur.execute("""
-                SELECT id, task_type, job_name, enqueued_at, status, last_update,
-                       error_msg, progress, progress_message
-                FROM task_copy
-                ORDER BY last_update DESC
-                """)
-            return [dict(row) for row in cur.fetchall()]
+    _LIST_COLUMNS = (
+        "id, task_type, job_name, enqueued_at, status, last_update, "
+        "error_msg, progress, progress_message, owner_user_id"
+    )
 
-    def changes_since(self, since: str) -> list[dict]:
+    def to_list(self, owner_user_id: int | None = None) -> list[dict]:
+        """List the jobs, newest first.
+
+        With ``owner_user_id``, only the jobs that user enqueued; without it,
+        every job of the instance.
         """
-        Return jobs whose last_update is strictly greater than the given timestamp.
-        The 'since' timestamp is normalized to UTC with microseconds to avoid
-        same-second race conditions.
-        """
-        cutoff = self._normalize_to_utc_str(since)
+        where, params = self._owner_filter(owner_user_id)
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
             cur.execute(
-                """
-                SELECT id, task_type, job_name, enqueued_at, status, last_update,
-                        error_msg, progress, progress_message
-                FROM task_copy
-                WHERE last_update >= ?
-                ORDER BY last_update DESC
-                """,
-                (cutoff,),
+                f"SELECT {self._LIST_COLUMNS} FROM task_copy "
+                f"{'WHERE ' + where if where else ''} "
+                "ORDER BY last_update DESC",
+                params,
             )
             return [dict(row) for row in cur.fetchall()]
+
+    def changes_since(self, since: str, owner_user_id: int | None = None) -> list[dict]:
+        """
+        Return jobs whose last_update is strictly greater than the given timestamp.
+        The 'since' timestamp is normalized to UTC with microseconds to avoid
+        same-second race conditions. ``owner_user_id`` filters as in to_list.
+        """
+        cutoff = self._normalize_to_utc_str(since)
+        where, params = self._owner_filter(owner_user_id)
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cur = conn.cursor()
+            cur.execute(
+                f"SELECT {self._LIST_COLUMNS} FROM task_copy "
+                f"WHERE last_update >= ? {'AND ' + where if where else ''} "
+                "ORDER BY last_update DESC",
+                (cutoff, *params),
+            )
+            return [dict(row) for row in cur.fetchall()]
+
+    @staticmethod
+    def _owner_filter(owner_user_id: int | None) -> tuple[str, tuple]:
+        if owner_user_id is None:
+            return "", ()
+        return "owner_user_id = ?", (owner_user_id,)
+
+    def owner_of(self, job_id: str) -> int | None:
+        """Return who enqueued a job, or None if it was not recorded.
+
+        Raises
+        ------
+        JobQueueError
+            If there is no job with that id.
+        """
+        with sqlite3.connect(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT owner_user_id FROM task_copy WHERE id = ?", (str(job_id),)
+            ).fetchone()
+        if row is None:
+            raise JobQueueError(f"No job with id={job_id}")
+        return row[0]
 
     def peek(self, job_id: str | None = None) -> BaseJob:
         with sqlite3.connect(self.db_path) as conn:

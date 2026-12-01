@@ -215,6 +215,41 @@ def test_jobs_run_as_the_user_that_enqueued_them(test_job_queue: HueyJobQueue):
     assert ActingUserJob.seen == [7, None]
 
 
+def test_the_owner_is_recorded_and_filters_the_lists(test_job_queue: HueyJobQueue):
+    with acting_as(7):
+        mine = test_job_queue.put(DummyJob()).id
+    with acting_as(8):
+        theirs = test_job_queue.put(DummyJob()).id
+    old = test_job_queue.put(DummyJob()).id
+
+    assert test_job_queue.owner_of(mine) == 7
+    assert test_job_queue.owner_of(old) is None
+    with pytest.raises(JobQueueError):
+        test_job_queue.owner_of("missing")
+
+    assert [j["id"] for j in test_job_queue.to_list(7)] == [mine]
+    every = {j["id"] for j in test_job_queue.to_list()}
+    assert {mine, theirs, old} <= every
+    changed = test_job_queue.changes_since("1970-01-01 00:00:00", 8)
+    assert [j["id"] for j in changed] == [theirs]
+
+
+def test_ensure_task_copy_table_adds_the_owner_column(tmp_path):
+    with sqlite3.connect(tmp_path / "legacy.db") as conn:
+        conn.execute(
+            "CREATE TABLE task_copy (id TEXT PRIMARY KEY, task_type TEXT NOT NULL, "
+            "job_name TEXT, enqueued_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, "
+            "status TEXT NOT NULL, "
+            "last_update DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, error_msg TEXT)"
+        )
+
+    HueyJobQueue("legacy", path_db=str(tmp_path))
+
+    with sqlite3.connect(tmp_path / "legacy.db") as conn:
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(task_copy)")}
+    assert "owner_user_id" in cols
+
+
 def test_jobs_ignore_the_owner_sent_by_the_client(test_job_queue: HueyJobQueue):
     ActingUserJob.seen = []
 

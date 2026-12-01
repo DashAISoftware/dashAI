@@ -97,8 +97,13 @@ class BaseJobQueue(metaclass=ABCMeta):
         raise NotImplementedError
 
     @abstractmethod
-    def to_list(self) -> List[BaseJob]:
+    def to_list(self, owner_user_id: Optional[int] = None) -> List[BaseJob]:
         """List all the jobs in the queue and returns them.
+
+        Parameters
+        ----------
+        owner_user_id : Optional[int]
+            Only the jobs enqueued by this user; None lists every job.
 
         Returns
         ----------

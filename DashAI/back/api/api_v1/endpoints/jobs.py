@@ -1,8 +1,16 @@
+"""Job endpoints: enqueue jobs and follow or cancel them.
+
+Each user sees, follows and cancels only the jobs they enqueued. The queue is
+one for the whole instance, so seeing and cancelling every job belongs to the
+instance administrators (``instance.manage``), as do the jobs enqueued before
+owners were recorded. Another user's job answers 404, as if it did not exist.
+"""
+
 import asyncio
 import logging
 from contextlib import suppress
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 from fastapi.exceptions import HTTPException
@@ -11,6 +19,8 @@ from streaming_form_data import StreamingFormDataParser
 from streaming_form_data.targets import FileTarget, ValueTarget
 from streaming_form_data.validators import MaxSizeValidator
 
+from DashAI.back.auth.dependencies import get_current_user, get_user_permissions
+from DashAI.back.dependencies.database.models import User
 from DashAI.back.dependencies.job_queues.base_job_queue import JobQueueError
 from DashAI.back.job.base_job import JobError
 
@@ -23,6 +33,50 @@ logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+# The jobs the frontend enqueues. Any other component of the registry is
+# refused: the registry also holds every other component (models, splitters,
+# units) and internal jobs such as ComponentDownloadJob, which must not be
+# started from outside
+ALLOWED_JOB_TYPES = frozenset(
+    {
+        "ConverterJob",
+        "DatafileJob",
+        "DatasetJob",
+        "ExplainerJob",
+        "ExplorerJob",
+        "GenerativeJob",
+        "ModelJob",
+        "PipelineJob",
+        "PredictJob",
+        "ReportJob",
+    }
+)
+
+
+def _sees_every_job(user: User) -> bool:
+    return "instance.manage" in get_user_permissions(user)
+
+
+def _owner_filter(user: User) -> Optional[int]:
+    """The owner to list jobs for: None (every job) for administrators."""
+    return None if _sees_every_job(user) else user.id
+
+
+def _job_not_found() -> HTTPException:
+    return HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Job not found")
+
+
+def _check_owns(job_queue: "BaseJobQueue", job_id: str, user: User) -> None:
+    """Answer 404 unless the job exists and the user may act on it."""
+    if _sees_every_job(user):
+        return
+    try:
+        owner = job_queue.owner_of(job_id)
+    except JobQueueError as e:
+        raise _job_not_found() from e
+    if owner != user.id:
+        raise _job_not_found()
 
 
 @router.get("/is_empty")
@@ -51,6 +105,7 @@ async def get_job_changes(
         description="UTC ISO8601 or 'YYYY-MM-DD HH:MM:SS[.ffffff]'",
     ),
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    user: User = Depends(get_current_user),
 ):
     """
     Get jobs that have changed since the given timestamp (UTC).
@@ -65,7 +120,7 @@ async def get_job_changes(
             f"%Y-%m-%d %H:%M:%S.{_now.microsecond // 1000:03d}"
         )
 
-        jobs = job_queue.changes_since(since_decoded)
+        jobs = job_queue.changes_since(since_decoded, _owner_filter(user))
 
         is_queue_empty = job_queue.is_empty()
         recently_completed = any(
@@ -101,8 +156,10 @@ async def get_job_changes(
 async def get_job_status(
     task_id: str,
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    user: User = Depends(get_current_user),
 ):
     """Get status of a specific job."""
+    _check_owns(job_queue, task_id, user)
     try:
         return job_queue.status(task_id)
     except JobQueueError as e:
@@ -117,8 +174,10 @@ async def get_job_status(
 async def get_job(
     job_id: str,
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    user: User = Depends(get_current_user),
 ):
     """Return the selected job from the job queue."""
+    _check_owns(job_queue, job_id, user)
     try:
         return job_queue.peek(job_id)
     except JobQueueError as e:
@@ -132,12 +191,13 @@ async def get_job(
 @inject
 async def get_jobs(
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    user: User = Depends(get_current_user),
 ):
     """
-    Get all jobs from the queue.
+    Get the user's jobs from the queue (every job for administrators).
     """
     try:
-        return job_queue.to_list()
+        return job_queue.to_list(_owner_filter(user))
     except Exception as e:
         logger.exception(f"Error retrieving jobs: {e}")
         raise HTTPException(
@@ -149,12 +209,16 @@ async def get_jobs(
 @router.get("/{job_id}/details")
 @inject
 async def get_job_details(
-    job_id: str, job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"])
+    job_id: str,
+    job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    user: User = Depends(get_current_user),
 ):
     """
     Get detailed information about a job, including its associated entity.
     """
     from DashAI.back.dependencies.database.utils import find_entity_by_huey_id
+
+    _check_owns(job_queue, job_id, user)
 
     try:
         entity_info = find_entity_by_huey_id(job_id)
@@ -272,6 +336,12 @@ async def enqueue_job(
                         f.write(file_bytes)
                     manual_input[row_idx][col_name] = {"__image_file__": file_path}
 
+        if job_type not in ALLOWED_JOB_TYPES:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Unknown job type",
+            )
+
         # instantiate job with only primitive args
         JobClass = component_registry[job_type]["class"]
         job = JobClass(**kwargs)
@@ -312,8 +382,10 @@ async def enqueue_job(
 @inject
 async def cancel_all_jobs(
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    user: User = Depends(get_current_user),
 ):
-    """Cancel all jobs in the queue (both queued and running).
+    """Cancel the user's jobs (both queued and running); every job of the
+    instance for administrators.
 
     Queued jobs are cancelled first. Cancelling the running job frees the
     consumer, which would otherwise start the next queued job before the loop
@@ -323,6 +395,8 @@ async def cancel_all_jobs(
     ----------
     job_queue : BaseJobQueue
         The job queue, injected.
+    user : User
+        The current user, injected.
 
     Returns
     -------
@@ -336,7 +410,8 @@ async def cancel_all_jobs(
     """
     try:
         all_jobs = sorted(
-            job_queue.to_list(), key=lambda j: j.get("status") != "not_started"
+            job_queue.to_list(_owner_filter(user)),
+            key=lambda j: j.get("status") != "not_started",
         )
         cancelled = 0
         for job_info in all_jobs:
@@ -362,8 +437,10 @@ async def cancel_all_jobs(
 async def cancel_job(
     job_id: str,
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    user: User = Depends(get_current_user),
 ):
     """Cancel the job with id job_id (queued or running)."""
+    _check_owns(job_queue, job_id, user)
     try:
         # cancel() may call _await_exit which busy-waits up to 30 s on POSIX;
         # run it in a thread so the event loop stays responsive (fix #5).
