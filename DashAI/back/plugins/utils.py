@@ -50,11 +50,14 @@ _REQUEST_TIMEOUT_SECONDS = 15
 # matching the package's declared author metadata.
 _VERIFIED_AUTHOR_EMAIL = "dashaisoftware@gmail.com"
 _VERIFIED_AUTHOR_NAME = "dashai team"
+_VERIFIED_PYPI_USERS = frozenset({"sirnasti", "emdiaz"})
 
 
-def _is_verified_author(author: str, author_email: str) -> bool:
+def _is_verified_author(
+    author: str, author_email: str, pypi_users: Iterable[str] = ()
+) -> bool:
     """Check whether a plugin's author metadata matches the official DashAI
-    account.
+    account or the project is held by a verified PyPI account.
 
     Parameters
     ----------
@@ -63,15 +66,24 @@ def _is_verified_author(author: str, author_email: str) -> bool:
     author_email : str
         The author email declared in the package metadata. PyPI may format
         this as a bare address or as "Name <address>".
+    pypi_users : Iterable[str], optional
+        The PyPI usernames holding a role on the project, as listed in the
+        "ownership" field of the PyPI JSON API. Compared case insensitively.
 
     Returns
     -------
     bool
-        True if the metadata matches the official DashAI author, else False.
+        True if the metadata matches the official DashAI author or any of the
+        PyPI users is verified, else False.
     """
     email = (author_email or "").lower()
     name = (author or "").lower()
-    return _VERIFIED_AUTHOR_EMAIL in email or name == _VERIFIED_AUTHOR_NAME
+    users = {(user or "").lower() for user in pypi_users}
+    return (
+        _VERIFIED_AUTHOR_EMAIL in email
+        or name == _VERIFIED_AUTHOR_NAME
+        or not users.isdisjoint(_VERIFIED_PYPI_USERS)
+    )
 
 
 def _get_pypi_project_status(plugin_name: str) -> str:
@@ -204,8 +216,11 @@ def get_plugin_by_name_from_pypi(plugin_name: str) -> dict:
 
     raw_plugin["tags"] = [{"name": keyword} for keyword in keywords]
 
+    ownership = response_data.get("ownership") or {}
     raw_plugin["verified"] = _is_verified_author(
-        raw_plugin.get("author"), raw_plugin.get("author_email")
+        raw_plugin.get("author"),
+        raw_plugin.get("author_email"),
+        [role.get("user") for role in ownership.get("roles") or []],
     )
 
     if raw_plugin["author"] is None or raw_plugin["author"] == "":
