@@ -26,6 +26,8 @@ import math
 from collections.abc import Mapping
 from typing import Any, Dict, Optional
 
+from DashAI.back.models import utils as device_enums
+
 #: Number of chunks the default retrievers select.
 DEFAULT_TOP_K = 10
 
@@ -35,12 +37,6 @@ DEFAULT_TOP_K = 10
 DEFAULT_SEMANTIC_MODEL_NAME = (
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 )
-
-#: Device label shared by the default embedding converter and the RAG LLM. Both
-#: schemas declare an enum of the machine's GPU labels plus ``"CPU"``, so a
-#: lowercase ``"cpu"`` would not validate and a GPU label would differ per
-#: machine (breaking preset equality); ``"CPU"`` is the only portable value.
-DEFAULT_DEVICE = "CPU"
 
 DEFAULT_RAG_HELPER_LLM_TEMPERATURE = 0.1
 
@@ -115,29 +111,38 @@ _KEYWORD_PARAMS: Dict[str, Any] = {
     "top_k": DEFAULT_TOP_K,
 }
 
-#: Complete text embedding parameters (the schema fills no missing values).
-_SEMANTIC_EMBEDDING_PARAMS: Dict[str, Any] = {
-    "device": DEFAULT_DEVICE,
-    "batch_size": DEFAULT_EMBEDDING_BATCH_SIZE,
-    "normalize": True,
-    "overflow_strategy": DEFAULT_EMBEDDING_OVERFLOW_STRATEGY,
-}
-
-#: Complete semantic retriever parameters, before applying ``top_k``.
-_SEMANTIC_PARAMS: Dict[str, Any] = {
-    "embedding_model": {
-        "component": PARAPHRASE_MULTILINGUAL_EMBEDDING_COMPONENT,
-        "params": _SEMANTIC_EMBEDDING_PARAMS,
-    },
-    "similarity_metric": {"component": COSINE_SIMILARITY_COMPONENT, "params": {}},
-    "top_k": DEFAULT_TOP_K,
-}
-
 _FUNCTION_CALLING_LLM_PARAMS: Dict[str, Any] = {
     "temperature": DEFAULT_RAG_HELPER_LLM_TEMPERATURE,
-    "device": DEFAULT_DEVICE,
     "enable_thinking": False,
 }
+
+
+def _semantic_params() -> Dict[str, Any]:
+    """Return the complete semantic retriever parameters, before ``top_k``.
+
+    The embedding converter's schema fills no missing value, so the recipe
+    names every parameter. Its device is the default of the shared torch
+    device enum (``DEVICE_PLACEHOLDER`` in ``DashAI.back.models.utils``): the
+    first GPU when one is available, otherwise ``"CPU"``.
+
+    Returns
+    -------
+    Dict[str, Any]
+        A fresh semantic retriever params dict.
+    """
+    return {
+        "embedding_model": {
+            "component": PARAPHRASE_MULTILINGUAL_EMBEDDING_COMPONENT,
+            "params": {
+                "device": device_enums.DEVICE_PLACEHOLDER,
+                "batch_size": DEFAULT_EMBEDDING_BATCH_SIZE,
+                "normalize": True,
+                "overflow_strategy": DEFAULT_EMBEDDING_OVERFLOW_STRATEGY,
+            },
+        },
+        "similarity_metric": {"component": COSINE_SIMILARITY_COMPONENT, "params": {}},
+        "top_k": DEFAULT_TOP_K,
+    }
 
 
 def default_keyword_retriever(top_k: int = DEFAULT_TOP_K) -> Dict[str, Any]:
@@ -178,7 +183,7 @@ def default_semantic_retriever(top_k: int = DEFAULT_TOP_K) -> Dict[str, Any]:
         reference using the paraphrase-multilingual MiniLM embedding converter
         (:data:`DEFAULT_SEMANTIC_MODEL_NAME`).
     """
-    params = copy.deepcopy(_SEMANTIC_PARAMS)
+    params = _semantic_params()
     params["top_k"] = top_k
     return {"component": SEMANTIC_RETRIEVER_COMPONENT, "params": params}
 
@@ -276,12 +281,12 @@ def default_agentic_reranker_prompt() -> Dict[str, Any]:
 def default_function_calling_llm() -> Dict[str, Any]:
     """Return the default RAG function-calling LLM reference.
 
-    The default is the registered Qwen3 8B component on the portable
-    :data:`DEFAULT_DEVICE`, sampling at the helper temperature
-    :data:`DEFAULT_RAG_HELPER_LLM_TEMPERATURE`. Its other generation
+    The default is the registered Qwen3 8B component, sampling at the helper
+    temperature :data:`DEFAULT_RAG_HELPER_LLM_TEMPERATURE`. Its other
     parameters are left out so they resolve to the placeholders of its own
     schema: the context window and token budget are the same as in plain
-    inference.
+    inference, and the device is the default of the shared llama.cpp device
+    enum (``LLAMA_DEVICE_PLACEHOLDER``) unless the user selects another.
 
     Returns
     -------

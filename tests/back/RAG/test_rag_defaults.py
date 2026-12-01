@@ -23,7 +23,6 @@ from DashAI.back.models.RAG.RAG_constants import (
     COMPOSITE_RETRIEVER_NAMES,
 )
 from DashAI.back.models.RAG.RAG_defaults import (
-    DEFAULT_DEVICE,
     DEFAULT_EMBEDDING_BATCH_SIZE,
     DEFAULT_EMBEDDING_OVERFLOW_STRATEGY,
     DEFAULT_FUNCTION_CALL_MAX_TRIALS,
@@ -63,6 +62,7 @@ from DashAI.back.models.RAG.transformation import (
     LLMQueryExpander,
     LLMQueryRewriter,
 )
+from DashAI.back.models.utils import DEVICE_PLACEHOLDER
 
 #: Bag-of-words parameters the keyword default ships: the schema placeholders,
 #: with ``max_features`` unset so BM25 weights the whole vocabulary.
@@ -82,7 +82,7 @@ BAG_OF_WORDS_DEFAULTS = {
 
 #: Embedding parameters the semantic default ships: the schema placeholders.
 EMBEDDING_DEFAULTS = {
-    "device": DEFAULT_DEVICE,
+    "device": DEVICE_PLACEHOLDER,
     "batch_size": DEFAULT_EMBEDDING_BATCH_SIZE,
     "normalize": True,
     "overflow_strategy": DEFAULT_EMBEDDING_OVERFLOW_STRATEGY,
@@ -204,7 +204,7 @@ class TestRetrieverFactories:
             default_semantic_retriever()["params"]["embedding_model"]["params"][
                 "device"
             ]
-            == DEFAULT_DEVICE
+            == DEVICE_PLACEHOLDER
         )
 
         hybrid = default_hybrid_retriever()
@@ -232,7 +232,6 @@ class TestDefaultFunctionCallingLLM:
         assert ref["component"] == "Qwen3_8B"
         assert ref["params"] == {
             "temperature": 0.1,
-            "device": "CPU",
             "enable_thinking": False,
         }
 
@@ -463,7 +462,7 @@ class TestAgenticRetrieverPlaceholders:
         ]
 
 
-def test_defaults_module_only_imports_the_standard_library():
+def test_defaults_module_imports_only_the_standard_library_and_device_enums():
     """The defaults module cannot create import cycles with component classes."""
     import DashAI.back.models.RAG.RAG_defaults as module
 
@@ -471,7 +470,9 @@ def test_defaults_module_only_imports_the_standard_library():
     imported = []
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
-            imported.append(node.module or "")
+            imported.extend(f"{node.module or ''}.{alias.name}" for alias in node.names)
         elif isinstance(node, ast.Import):
             imported.extend(alias.name for alias in node.names)
-    assert not any(name.startswith("DashAI") for name in imported)
+    assert [name for name in imported if name.startswith("DashAI")] == [
+        "DashAI.back.models.utils"
+    ]
