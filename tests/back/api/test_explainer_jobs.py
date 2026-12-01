@@ -554,16 +554,7 @@ def test_job_with_wrong_explainer(client: TestClient):
         data=form_data_wrong,
     )
 
-    if response.status_code == 500:
-        return
-
-    assert response.status_code == 201, response.text
-    job_id = response.json()["id"]
-
-    job_status = client.get(f"/api/v1/job/status/{job_id}").json()
-    assert job_status["status"] == "error", (
-        f"Job with wrong explainer should fail, got status {job_status['status']}"
-    )
+    assert response.status_code == 404, response.text
 
 
 def _cv_session(client: TestClient, dataset_id: int, name: str) -> int:

@@ -21,11 +21,14 @@ from streaming_form_data.targets import FileTarget, ValueTarget
 from streaming_form_data.validators import MaxSizeValidator
 
 from DashAI.back.auth.dependencies import get_current_user, get_user_permissions
+from DashAI.back.auth.job_access import ALLOWED_JOB_TYPES, check_job_access
 from DashAI.back.dependencies.database.models import User
 from DashAI.back.dependencies.job_queues.base_job_queue import JobQueueError
 from DashAI.back.job.base_job import JobError
 
 if TYPE_CHECKING:
+    from sqlalchemy.orm import sessionmaker
+
     from DashAI.back.dependencies.job_queues import BaseJobQueue
     from DashAI.back.dependencies.registry import ComponentRegistry
 
@@ -34,25 +37,6 @@ logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-
-# The jobs the frontend enqueues. Any other component of the registry is
-# refused: the registry also holds every other component (models, splitters,
-# units) and internal jobs such as ComponentDownloadJob, which must not be
-# started from outside
-ALLOWED_JOB_TYPES = frozenset(
-    {
-        "ConverterJob",
-        "DatafileJob",
-        "DatasetJob",
-        "ExplainerJob",
-        "ExplorerJob",
-        "GenerativeJob",
-        "ModelJob",
-        "PipelineJob",
-        "PredictJob",
-        "ReportJob",
-    }
-)
 
 
 # Kwargs only the server may set: they point at files on the server's disk,
@@ -285,8 +269,14 @@ async def enqueue_job(
     request: Request,
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    user: User = Depends(get_current_user),
 ):
-    """Create a runner job and put it in the job queue."""
+    """Create a runner job and put it in the job queue.
+
+    Only the job types the app uses are accepted, and each one needs the
+    user's permission on the project of the object it works on.
+    """
     import os
     import tempfile
 
@@ -381,6 +371,8 @@ async def enqueue_job(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail="Unknown job type",
             )
+        with session_factory() as db:
+            check_job_access(db, user, job_type, kwargs)
 
         # instantiate job with only primitive args
         JobClass = component_registry[job_type]["class"]

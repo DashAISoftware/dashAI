@@ -315,8 +315,7 @@ def test_job_with_wrong_run(client: TestClient):
         "/api/v1/job/",
         data={"job_type": "ModelJob", "kwargs": json.dumps({"run_id": 31415})},
     )
-    assert response.status_code == 500, response.text
-    assert response.status_code == 500, response.text
+    assert response.status_code == 404, response.text
 
 
 def _run_with_splits(
