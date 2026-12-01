@@ -3,6 +3,7 @@ import json
 import logging
 import pathlib
 import sys
+from email.utils import getaddresses
 from typing import TYPE_CHECKING, Iterable, List, Optional
 
 import requests
@@ -45,6 +46,7 @@ _PYPI_SIMPLE_URL = "https://pypi.org/simple/"
 _REQUEST_TIMEOUT_SECONDS = 15
 _MAX_LICENSE_NAME_LENGTH = 80
 
+_UNKNOWN_AUTHOR = "Unknown author"
 _UNKNOWN_LICENSE = "Unknown"
 
 # Author metadata that identifies a plugin as published by the official
@@ -160,6 +162,38 @@ def pypi_project_exists(plugin_name: str) -> Optional[bool]:
     if response.status_code == 404:
         return False
     return None
+
+
+def _display_author(author: Optional[str], author_email: Optional[str]) -> str:
+    """Build the author shown for a plugin from the metadata the verified
+    check reads.
+
+    Parameters
+    ----------
+    author : str or None
+        The author name declared in the package metadata. When it is not
+        empty it is returned unchanged.
+    author_email : str or None
+        The author email declared in the package metadata. PEP 621 tools
+        write an author given with both name and email only here, as
+        "Name <address>", possibly several separated by commas.
+
+    Returns
+    -------
+    str
+        The author name, the names found in ``author_email`` joined with
+        ", ", or "Unknown author" when neither holds a name.
+    """
+    if isinstance(author, str) and author.strip():
+        return author
+    if not isinstance(author_email, str):
+        return _UNKNOWN_AUTHOR
+    names = []
+    for name, _ in getaddresses([author_email]):
+        name = name.strip()
+        if name and name not in names:
+            names.append(name)
+    return ", ".join(names) if names else _UNKNOWN_AUTHOR
 
 
 def _is_license_name(text: str) -> bool:
@@ -289,8 +323,9 @@ def get_plugin_by_name_from_pypi(plugin_name: str) -> dict:
         raw_plugin.get("author"), raw_plugin.get("author_email")
     )
 
-    if raw_plugin["author"] is None or raw_plugin["author"] == "":
-        raw_plugin["author"] = "Unknown author"
+    raw_plugin["author"] = _display_author(
+        raw_plugin.get("author"), raw_plugin.get("author_email")
+    )
     raw_plugin["license"] = _license_name(raw_plugin)
 
     raw_plugin["installed_version"] = raw_plugin["version"]
