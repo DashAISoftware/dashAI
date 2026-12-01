@@ -438,6 +438,9 @@ class Plugin(Base):
     verified: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="0"
     )
+    license: Mapped[str] = mapped_column(
+        String, nullable=False, default="Unknown", server_default="Unknown"
+    )
     installed_version: Mapped[str] = mapped_column(String, nullable=False)
     lastest_version: Mapped[str] = mapped_column(String, nullable=False)
     tags: Mapped[List["Tag"]] = relationship(
