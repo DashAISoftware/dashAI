@@ -70,6 +70,7 @@ import modelsTourPT from "./locales/pt/modelsTour.json";
 import modelsSessionTourPT from "./locales/pt/modelsSessionTour.json";
 import homePT from "./locales/pt/home.json";
 import pluginsPT from "./locales/pt/plugins.json";
+import customComponentsPT from "./locales/pt/customComponents.json";
 import generativeTourPT from "./locales/pt/generativeTour.json";
 import hubTourPT from "./locales/pt/hubTour.json";
 import configurableObjectDE from "./locales/de/configurableObject.json";
@@ -89,6 +90,7 @@ import modelsTourDE from "./locales/de/modelsTour.json";
 import modelsSessionTourDE from "./locales/de/modelsSessionTour.json";
 import homeDE from "./locales/de/home.json";
 import pluginsDE from "./locales/de/plugins.json";
+import customComponentsDE from "./locales/de/customComponents.json";
 import generativeTourDE from "./locales/de/generativeTour.json";
 import hubTourDE from "./locales/de/hubTour.json";
 import configurableObjectZH from "./locales/zh/configurableObject.json";
@@ -108,6 +110,7 @@ import modelsTourZH from "./locales/zh/modelsTour.json";
 import modelsSessionTourZH from "./locales/zh/modelsSessionTour.json";
 import homeZH from "./locales/zh/home.json";
 import pluginsZH from "./locales/zh/plugins.json";
+import customComponentsZH from "./locales/zh/customComponents.json";
 import generativeTourZH from "./locales/zh/generativeTour.json";
 import hubTourZH from "./locales/zh/hubTour.json";
 import hubZH from "./locales/zh/hub.json";
@@ -178,6 +181,7 @@ const resources = {
     datasets: datasetsPT,
     prediction: predictionPT,
     plugins: pluginsPT,
+    customComponents: customComponentsPT,
     home: homePT,
     homeTour: homeTourPT,
     datasetsTour: datasetsTourPT,
@@ -201,6 +205,7 @@ const resources = {
     datasets: datasetsDE,
     prediction: predictionDE,
     plugins: pluginsDE,
+    customComponents: customComponentsDE,
     home: homeDE,
     homeTour: homeTourDE,
     datasetsTour: datasetsTourDE,
@@ -224,6 +229,7 @@ const resources = {
     datasets: datasetsZH,
     prediction: predictionZH,
     plugins: pluginsZH,
+    customComponents: customComponentsZH,
     home: homeZH,
     homeTour: homeTourZH,
     datasetsTour: datasetsTourZH,

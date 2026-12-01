@@ -1,0 +1,93 @@
+{
+  "pageTitle": "自定义组件",
+  "pageSubtitle": "直接在浏览器中编写或覆盖 DashAI 组件，并立即注册。",
+  "tabDescription": "编写一个继承自 DashAI 基类的 Python 类。它会立即在整个应用中可用。",
+  "emptyState": "还没有自定义组件。点击“新建”编写第一个。",
+  "actions": {
+    "new": "新建",
+    "edit": "编辑",
+    "delete": "删除",
+    "revert": "还原",
+    "validate": "验证",
+    "create": "创建",
+    "createOverride": "保存覆盖",
+    "update": "保存更改"
+  },
+  "origin": {
+    "custom": "自定义",
+    "modified": "已修改",
+    "core": "核心",
+    "plugin": "插件"
+  },
+  "columns": {
+    "className": "类",
+    "baseClass": "基类",
+    "type": "类型",
+    "description": "描述",
+    "lastModified": "最后修改",
+    "actions": "操作"
+  },
+  "fields": {
+    "baseClass": "基类",
+    "className": "类名",
+    "classNameHint": "使用驼峰命名，例如 MyCustomModel",
+    "classNameHelp": "必须以大写字母开头，且只能包含字母、数字或下划线。",
+    "description": "描述（可选）"
+  },
+  "dialog": {
+    "createTitle": "新建自定义组件",
+    "editTitle": "编辑自定义组件"
+  },
+  "skeletonPanel": {
+    "abstractHelp": "实现下面的所有方法，组件才能运行。",
+    "overridableHelp": "基类已经实现了这些方法。插入一个即可改变其行为。",
+    "insert": "插入覆盖",
+    "attrsTitle": "可覆盖的属性",
+    "noDocstring": "没有可用的文档。",
+    "empty": "选择一个基类，查看组件需要实现的内容。",
+    "noRequired": "此基类没有必须实现的方法。编写组件并保存即可。",
+    "noOverridable": "此基类没有可覆盖的内容。"
+  },
+  "validation": {
+    "okTitle": "验证通过",
+    "okBody": "该类可以编译，继承自所选基类，并实现了所有抽象方法。",
+    "errorTitle": "验证失败"
+  },
+  "deleteDialog": {
+    "title": "删除自定义组件",
+    "body": "确定要删除“{{name}}”吗？它将从注册表中移除并从磁盘删除。此操作无法撤销。"
+  },
+  "revertDialog": {
+    "title": "还原为原始版本",
+    "body": "放弃对“{{name}}”的更改，并恢复 DashAI 自带的原始组件？"
+  },
+  "leftBar": {
+    "title": "组件",
+    "searchPlaceholder": "按名称、类或类型搜索…",
+    "noMatches": "没有符合搜索条件的组件。",
+    "empty": "没有可用的组件。",
+    "filters": {
+      "all": "全部",
+      "modified": "已修改",
+      "custom": "自定义",
+      "core": "内置"
+    }
+  },
+  "rightBar": {
+    "title": "组件设置",
+    "noDocs": "此基类没有可用的文档。",
+    "importPath": "导入路径",
+    "tabRequired": "必需",
+    "tabOverrides": "覆盖",
+    "tabBase": "基类"
+  },
+  "center": {
+    "unsaved": "未保存的更改"
+  },
+  "messages": {
+    "created": "“{{name}}”现已在应用中可用。",
+    "updated": "“{{name}}”已更新。",
+    "deleted": "“{{name}}”已删除。",
+    "reverted": "“{{name}}”已还原为原始版本。"
+  }
+}

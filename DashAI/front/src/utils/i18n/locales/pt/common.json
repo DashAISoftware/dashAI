@@ -236,6 +236,7 @@
   "parameters": "Parâmetros",
   "pipelines": "Pipelines",
   "plugins": "Plugins",
+  "customComponents": "Componentes personalizados",
   "processing": "Processando...",
   "remove": "Excluir",
   "refresh": "Atualizar",

@@ -1,0 +1,93 @@
+{
+  "pageTitle": "Eigene Komponenten",
+  "pageSubtitle": "Erstelle oder überschreibe DashAI Komponenten direkt im Browser und registriere sie sofort.",
+  "tabDescription": "Schreibe eine Python Klasse, die von einer DashAI Basisklasse erbt. Sie ist sofort in der ganzen App verfügbar.",
+  "emptyState": "Noch keine eigenen Komponenten. Klicke auf \"Neu\", um deine erste zu schreiben.",
+  "actions": {
+    "new": "Neu",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "revert": "Zurücksetzen",
+    "validate": "Prüfen",
+    "create": "Erstellen",
+    "createOverride": "Überschreibung speichern",
+    "update": "Änderungen speichern"
+  },
+  "origin": {
+    "custom": "Eigene",
+    "modified": "Geändert",
+    "core": "Kern",
+    "plugin": "Plugin"
+  },
+  "columns": {
+    "className": "Klasse",
+    "baseClass": "Basisklasse",
+    "type": "Typ",
+    "description": "Beschreibung",
+    "lastModified": "Zuletzt geändert",
+    "actions": "Aktionen"
+  },
+  "fields": {
+    "baseClass": "Basisklasse",
+    "className": "Klassenname",
+    "classNameHint": "Verwende CamelCase, z. B. MyCustomModel",
+    "classNameHelp": "Muss mit einem Großbuchstaben beginnen und darf nur Buchstaben, Ziffern oder Unterstriche enthalten.",
+    "description": "Beschreibung (optional)"
+  },
+  "dialog": {
+    "createTitle": "Neue eigene Komponente",
+    "editTitle": "Eigene Komponente bearbeiten"
+  },
+  "skeletonPanel": {
+    "abstractHelp": "Implementiere alle Methoden unten, damit die Komponente läuft.",
+    "overridableHelp": "Die Basisklasse implementiert diese bereits. Füge eine ein, um ihr Verhalten zu ändern.",
+    "insert": "Überschreibung einfügen",
+    "attrsTitle": "Überschreibbare Attribute",
+    "noDocstring": "Keine Dokumentation verfügbar.",
+    "empty": "Wähle eine Basisklasse, um zu sehen, was deine Komponente braucht.",
+    "noRequired": "Diese Basisklasse hat keine Pflichtmethoden. Schreibe deine Komponente und speichere.",
+    "noOverridable": "Diese Basisklasse hat nichts zum Überschreiben."
+  },
+  "validation": {
+    "okTitle": "Prüfung bestanden",
+    "okBody": "Die Klasse kompiliert, erbt von der gewählten Basis und implementiert alle abstrakten Methoden.",
+    "errorTitle": "Prüfung fehlgeschlagen"
+  },
+  "deleteDialog": {
+    "title": "Eigene Komponente löschen",
+    "body": "Möchtest du \"{{name}}\" wirklich löschen? Sie wird aus der Registry entfernt und von der Festplatte gelöscht. Das kann nicht rückgängig gemacht werden."
+  },
+  "revertDialog": {
+    "title": "Auf das Original zurücksetzen",
+    "body": "Deine Änderungen an \"{{name}}\" verwerfen und die mit DashAI ausgelieferte Originalkomponente wiederherstellen?"
+  },
+  "leftBar": {
+    "title": "Komponenten",
+    "searchPlaceholder": "Nach Name, Klasse oder Typ suchen…",
+    "noMatches": "Keine Komponente passt zu deiner Suche.",
+    "empty": "Keine Komponenten verfügbar.",
+    "filters": {
+      "all": "Alle",
+      "modified": "Geändert",
+      "custom": "Eigene",
+      "core": "Integriert"
+    }
+  },
+  "rightBar": {
+    "title": "Komponenteneinstellungen",
+    "noDocs": "Für diese Basisklasse ist keine Dokumentation verfügbar.",
+    "importPath": "Importpfad",
+    "tabRequired": "Pflicht",
+    "tabOverrides": "Überschreibungen",
+    "tabBase": "Basisklasse"
+  },
+  "center": {
+    "unsaved": "Ungespeicherte Änderungen"
+  },
+  "messages": {
+    "created": "\"{{name}}\" ist jetzt in der App verfügbar.",
+    "updated": "\"{{name}}\" wurde aktualisiert.",
+    "deleted": "\"{{name}}\" wurde gelöscht.",
+    "reverted": "\"{{name}}\" wurde auf das Original zurückgesetzt."
+  }
+}

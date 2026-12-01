@@ -214,6 +214,7 @@
   "parameters": "参数",
   "pipelines": "流水线",
   "plugins": "插件",
+  "customComponents": "自定义组件",
   "processing": "处理中...",
   "remove": "移除",
   "refresh": "刷新",

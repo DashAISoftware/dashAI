@@ -1,0 +1,93 @@
+{
+  "pageTitle": "Componentes personalizados",
+  "pageSubtitle": "Crie ou substitua componentes do DashAI diretamente no navegador e registre-os na hora.",
+  "tabDescription": "Escreva uma classe Python que herde de uma classe base do DashAI. Ela ficará disponível imediatamente em todo o aplicativo.",
+  "emptyState": "Ainda não há componentes personalizados. Clique em \"Novo\" para escrever o primeiro.",
+  "actions": {
+    "new": "Novo",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "revert": "Reverter",
+    "validate": "Validar",
+    "create": "Criar",
+    "createOverride": "Salvar substituição",
+    "update": "Salvar alterações"
+  },
+  "origin": {
+    "custom": "Personalizado",
+    "modified": "Modificado",
+    "core": "Núcleo",
+    "plugin": "Plugin"
+  },
+  "columns": {
+    "className": "Classe",
+    "baseClass": "Classe base",
+    "type": "Tipo",
+    "description": "Descrição",
+    "lastModified": "Última modificação",
+    "actions": "Ações"
+  },
+  "fields": {
+    "baseClass": "Classe base",
+    "className": "Nome da classe",
+    "classNameHint": "Use CamelCase, por exemplo MyCustomModel",
+    "classNameHelp": "Deve começar com letra maiúscula e conter apenas letras, dígitos ou sublinhados.",
+    "description": "Descrição (opcional)"
+  },
+  "dialog": {
+    "createTitle": "Novo componente personalizado",
+    "editTitle": "Editar componente personalizado"
+  },
+  "skeletonPanel": {
+    "abstractHelp": "Implemente todos os métodos abaixo para que o componente funcione.",
+    "overridableHelp": "A classe base já implementa estes métodos. Insira um para mudar seu comportamento.",
+    "insert": "Inserir substituição",
+    "attrsTitle": "Atributos substituíveis",
+    "noDocstring": "Não há documentação disponível.",
+    "empty": "Escolha uma classe base para ver o que seu componente precisa.",
+    "noRequired": "Esta classe base não tem métodos obrigatórios. Escreva seu componente e salve.",
+    "noOverridable": "Esta classe base não tem nada para substituir."
+  },
+  "validation": {
+    "okTitle": "Validação aprovada",
+    "okBody": "A classe compila, herda da base selecionada e implementa todos os métodos abstratos.",
+    "errorTitle": "Falha na validação"
+  },
+  "deleteDialog": {
+    "title": "Excluir componente personalizado",
+    "body": "Tem certeza de que deseja excluir \"{{name}}\"? Ele será removido do registro e apagado do disco. Esta ação não pode ser desfeita."
+  },
+  "revertDialog": {
+    "title": "Reverter para o original",
+    "body": "Descartar suas alterações em \"{{name}}\" e restaurar o componente original incluído no DashAI?"
+  },
+  "leftBar": {
+    "title": "Componentes",
+    "searchPlaceholder": "Pesquisar por nome, classe ou tipo…",
+    "noMatches": "Nenhum componente corresponde à sua pesquisa.",
+    "empty": "Nenhum componente disponível.",
+    "filters": {
+      "all": "Todos",
+      "modified": "Modificados",
+      "custom": "Personalizados",
+      "core": "Integrados"
+    }
+  },
+  "rightBar": {
+    "title": "Configurações do componente",
+    "noDocs": "Não há documentação disponível para esta classe base.",
+    "importPath": "Caminho de importação",
+    "tabRequired": "Obrigatórios",
+    "tabOverrides": "Substituições",
+    "tabBase": "Classe base"
+  },
+  "center": {
+    "unsaved": "Alterações não salvas"
+  },
+  "messages": {
+    "created": "\"{{name}}\" já está disponível no aplicativo.",
+    "updated": "\"{{name}}\" foi atualizado.",
+    "deleted": "\"{{name}}\" foi excluído.",
+    "reverted": "\"{{name}}\" foi revertido para o original."
+  }
+}
