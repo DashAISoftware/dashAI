@@ -26,7 +26,7 @@ export default function DatafileInfoPanel({ datafile }) {
       {/* Title */}
       <Box
         sx={{
-          p: 2,
+          p: 4,
           borderBottom: `1px solid ${theme.palette.ui.border}`,
           flexShrink: 0,
           height: 64,
@@ -47,7 +47,7 @@ export default function DatafileInfoPanel({ datafile }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            p: 3,
+            p: 4,
           }}
         >
           <Typography variant="body2" color="text.secondary" textAlign="center">
@@ -57,9 +57,9 @@ export default function DatafileInfoPanel({ datafile }) {
       ) : (
         <Box sx={{ flex: 1, overflowY: "auto" }}>
           <Box
-            sx={{ p: 2, borderBottom: `1px solid ${theme.palette.divider}` }}
+            sx={{ p: 4, borderBottom: `1px solid ${theme.palette.ui.border}` }}
           >
-            <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+            <Typography variant="h5" sx={{ fontWeight: 700 }} gutterBottom>
               {datafile.name}
             </Typography>
 
@@ -76,25 +76,35 @@ export default function DatafileInfoPanel({ datafile }) {
             )}
           </Box>
 
-          <Box sx={{ p: 2 }}>
+          <Box sx={{ p: 4 }}>
             {datafile.description && (
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                 {datafile.description}
               </Typography>
             )}
 
-            <Divider sx={{ mb: 1.5 }} />
+            <Divider sx={{ mb: 4 }} />
 
-            <Stack spacing={1}>
+            <Stack spacing={3}>
               <Box>
-                <Typography variant="caption" color="text.secondary">
+                <Typography
+                  variant="sectionLabel"
+                  component="div"
+                  color="text.secondary"
+                  sx={{ mb: 1 }}
+                >
                   {t("hub:source")}
                 </Typography>
                 <Typography variant="body2">{datafile.source_name}</Typography>
               </Box>
 
               <Box>
-                <Typography variant="caption" color="text.secondary">
+                <Typography
+                  variant="sectionLabel"
+                  component="div"
+                  color="text.secondary"
+                  sx={{ mb: 1 }}
+                >
                   {t("hub:size")}
                 </Typography>
                 <Typography variant="body2">
@@ -105,10 +115,10 @@ export default function DatafileInfoPanel({ datafile }) {
               {datafile.tags?.length > 0 && (
                 <Box>
                   <Typography
-                    variant="caption"
+                    variant="sectionLabel"
+                    component="div"
                     color="text.secondary"
-                    display="block"
-                    mb={0.5}
+                    sx={{ mb: 1 }}
                   >
                     {t("hub:tags")}
                   </Typography>
