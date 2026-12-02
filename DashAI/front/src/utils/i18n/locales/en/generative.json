@@ -517,7 +517,8 @@
         "noTemplate": "This prompt has no template.",
         "usedBy": "Used by",
         "notUsed": "No RAG session uses this prompt.",
-        "selectPrompt": "Select a prompt to see its template and sessions."
+        "selectPrompt": "Select a prompt to see its template and sessions.",
+        "details": "Prompt details"
       }
     },
     "retrieverConfig": {

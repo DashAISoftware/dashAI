@@ -31,6 +31,7 @@ import ModuleContainer from "../../../components/layout/ModuleContainer";
 import LeftPanel from "../../../components/threeSectionLayout/panels/LeftPanel";
 import CenterPanel from "../../../components/threeSectionLayout/panels/CenterPanel";
 import RightPanel from "../../../components/threeSectionLayout/panels/RightPanel";
+import SideBar from "../../../components/threeSectionLayout/panelContainers/SideBar";
 import SessionBar from "../../../components/generative/SessionBar";
 import RAGBreadcrumbs from "../../../components/generative/RAG/RAGBreadcrumbs";
 import DeleteConfirmationModal from "../../../components/threeSectionLayout/DeleteConfirmationModal";
@@ -713,135 +714,170 @@ export default function RAGPromptsPage() {
           </CenterPanel>
 
           <RightPanel toggleButtonTop="50%">
-            <Box
-              sx={{
-                height: "100%",
-                overflowY: "auto",
-                bgcolor: "background.box",
-                p: 2,
-              }}
-            >
+            <SideBar>
+              <Box
+                sx={{
+                  p: 4,
+                  borderBottom: `1px solid ${theme.palette.ui.border}`,
+                  flexShrink: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  height: 64,
+                }}
+              >
+                <Typography variant="h6" color="text.primary">
+                  {t("generative:rag.prompt.library.details")}
+                </Typography>
+              </Box>
               {selected ? (
-                <Stack spacing={2}>
-                  <Box>
-                    <Typography variant="h6">
-                      {selected.name || `Prompt ${selected.id}`}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {selected.class_name}
-                    </Typography>
-                    <Stack direction="row" spacing={0.5} sx={{ mt: 1 }}>
-                      <Tooltip
-                        title={t("generative:rag.prompt.library.copyTemplate")}
-                      >
-                        <IconButton
-                          size="small"
-                          aria-label={t(
+                <Box sx={{ flex: 1, overflowY: "auto", p: 4 }}>
+                  <Stack spacing={4}>
+                    <Box>
+                      <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                        {selected.name || `Prompt ${selected.id}`}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {selected.class_name}
+                      </Typography>
+                      <Stack direction="row" spacing={0.5} sx={{ mt: 1 }}>
+                        <Tooltip
+                          title={t(
                             "generative:rag.prompt.library.copyTemplate",
                           )}
-                          onClick={handleCopyTemplate}
                         >
-                          <ContentCopyIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip
-                        title={t("generative:rag.prompt.library.useAsBase")}
+                          <IconButton
+                            size="small"
+                            aria-label={t(
+                              "generative:rag.prompt.library.copyTemplate",
+                            )}
+                            onClick={handleCopyTemplate}
+                          >
+                            <ContentCopyIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip
+                          title={t("generative:rag.prompt.library.useAsBase")}
+                        >
+                          <IconButton
+                            size="small"
+                            aria-label={t(
+                              "generative:rag.prompt.library.useAsBase",
+                            )}
+                            onClick={handleUseAsBase}
+                          >
+                            <PlaylistAddIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </Stack>
+                    </Box>
+                    <Divider />
+                    <Box>
+                      <Typography
+                        variant="sectionLabel"
+                        component="div"
+                        color="text.secondary"
+                        sx={{ mb: 2 }}
                       >
-                        <IconButton
+                        {t("generative:rag.prompt.library.template")}
+                      </Typography>
+                      {templateLanguages.length > 1 && (
+                        <TextField
+                          select
                           size="small"
-                          aria-label={t(
-                            "generative:rag.prompt.library.useAsBase",
+                          label={t(
+                            "generative:rag.prompt.library.templateLanguage",
                           )}
-                          onClick={handleUseAsBase}
+                          value={visibleLanguage ?? ""}
+                          onChange={(event) =>
+                            setLanguageChoice({
+                              promptId: selected.id,
+                              language: event.target.value,
+                            })
+                          }
+                          helperText={t(
+                            "generative:rag.prompt.library.templatePreviewHelp",
+                          )}
+                          sx={{ mb: 1, minWidth: 180 }}
                         >
-                          <PlaylistAddIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    </Stack>
-                  </Box>
-                  <Divider />
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                      {t("generative:rag.prompt.library.template")}
-                    </Typography>
-                    {templateLanguages.length > 1 && (
-                      <TextField
-                        select
-                        size="small"
-                        label={t(
-                          "generative:rag.prompt.library.templateLanguage",
-                        )}
-                        value={visibleLanguage ?? ""}
-                        onChange={(event) =>
-                          setLanguageChoice({
-                            promptId: selected.id,
-                            language: event.target.value,
-                          })
-                        }
-                        helperText={t(
-                          "generative:rag.prompt.library.templatePreviewHelp",
-                        )}
-                        sx={{ mb: 1, minWidth: 180 }}
+                          {templateLanguages.map((code) => (
+                            <MenuItem key={code} value={code}>
+                              {t(`generative:rag.prompt.languages.${code}`, {
+                                defaultValue: code,
+                              })}
+                            </MenuItem>
+                          ))}
+                        </TextField>
+                      )}
+                      <Box
+                        aria-live="polite"
+                        sx={{
+                          p: 2,
+                          border: 1,
+                          borderColor: "divider",
+                          borderRadius: 1,
+                          bgcolor: "background.paper",
+                          fontFamily: theme.typography.code.fontFamily,
+                          whiteSpace: "pre-wrap",
+                          wordBreak: "break-word",
+                          lineHeight: 1.6,
+                        }}
                       >
-                        {templateLanguages.map((code) => (
-                          <MenuItem key={code} value={code}>
-                            {t(`generative:rag.prompt.languages.${code}`, {
-                              defaultValue: code,
-                            })}
-                          </MenuItem>
-                        ))}
-                      </TextField>
-                    )}
-                    <Box
-                      aria-live="polite"
-                      sx={{
-                        p: 2,
-                        border: 1,
-                        borderColor: "divider",
-                        borderRadius: 1,
-                        bgcolor: "background.paper",
-                        fontFamily: theme.typography.code.fontFamily,
-                        whiteSpace: "pre-wrap",
-                        wordBreak: "break-word",
-                        lineHeight: 1.6,
-                      }}
-                    >
-                      {renderTemplateWithHighlights(
-                        visibleTemplate,
-                        placeholderColors,
-                        theme.typography.code.fontFamily,
-                      ) ?? (
+                        {renderTemplateWithHighlights(
+                          visibleTemplate,
+                          placeholderColors,
+                          theme.typography.code.fontFamily,
+                        ) ?? (
+                          <Typography variant="body2" color="text.secondary">
+                            {t("generative:rag.prompt.library.noTemplate")}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
+                    <Box>
+                      <Typography
+                        variant="sectionLabel"
+                        component="div"
+                        color="text.secondary"
+                        sx={{ mb: 2 }}
+                      >
+                        {t("generative:rag.prompt.library.usedBy")}
+                      </Typography>
+                      {(selected.sessions ?? []).length === 0 ? (
                         <Typography variant="body2" color="text.secondary">
-                          {t("generative:rag.prompt.library.noTemplate")}
+                          {t("generative:rag.prompt.library.notUsed")}
                         </Typography>
+                      ) : (
+                        <Stack spacing={0.5}>
+                          {(selected.sessions ?? []).map((session) => (
+                            <Typography key={session.id} variant="body2">
+                              {session.name}
+                            </Typography>
+                          ))}
+                        </Stack>
                       )}
                     </Box>
-                  </Box>
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                      {t("generative:rag.prompt.library.usedBy")}
-                    </Typography>
-                    {(selected.sessions ?? []).length === 0 ? (
-                      <Typography variant="body2" color="text.secondary">
-                        {t("generative:rag.prompt.library.notUsed")}
-                      </Typography>
-                    ) : (
-                      <Stack spacing={0.5}>
-                        {(selected.sessions ?? []).map((session) => (
-                          <Typography key={session.id} variant="body2">
-                            {session.name}
-                          </Typography>
-                        ))}
-                      </Stack>
-                    )}
-                  </Box>
-                </Stack>
+                  </Stack>
+                </Box>
               ) : (
-                <Typography variant="body2" color="text.secondary">
-                  {t("generative:rag.prompt.library.selectPrompt")}
-                </Typography>
+                <Box
+                  sx={{
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    p: 4,
+                  }}
+                >
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    textAlign="center"
+                  >
+                    {t("generative:rag.prompt.library.selectPrompt")}
+                  </Typography>
+                </Box>
               )}
-            </Box>
+            </SideBar>
           </RightPanel>
         </ModuleContainer>
 
