@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState } from "react";
 import { Box, Button, Alert, AlertTitle, Skeleton } from "@mui/material";
 import SearchBar from "./SearchBar";
 import CustomLayout from "../custom/CustomLayout";
@@ -23,27 +23,6 @@ export default function SelectOptionMenu({
     option.name.toLowerCase().includes(search.toLowerCase()),
   );
   const { t } = useTranslation(["common", "datasets"]);
-
-  // Cards share a single dynamic height, sized to fit whichever card's
-  // content needs the most space, so text never gets cut off. Each OptionBox
-  // measures its own natural (unconstrained) height and reports it here.
-  const [cardHeights, setCardHeights] = useState({});
-  const visibleNames = useMemo(
-    () => filteredOptions.map((option) => option.name).join("|"),
-    [filteredOptions],
-  );
-  useEffect(() => {
-    setCardHeights({});
-  }, [visibleNames]);
-  const handleMeasure = useCallback((name, height) => {
-    setCardHeights((prev) =>
-      prev[name] === height ? prev : { ...prev, [name]: height },
-    );
-  }, []);
-  const cardHeightValues = Object.values(cardHeights);
-  const cardHeight = cardHeightValues.length
-    ? Math.max(...cardHeightValues)
-    : null;
 
   return (
     <CustomLayout title={title} subtitle={subtitle} padding={0}>
@@ -91,6 +70,7 @@ export default function SelectOptionMenu({
               "@500": "repeat(2, minmax(0, 1fr))",
               "@800": "repeat(3, minmax(0, 1fr))",
             },
+            gridAutoRows: "1fr",
             gap: 2,
             mt: 4,
           }}
@@ -106,24 +86,21 @@ export default function SelectOptionMenu({
                 option;
 
               return (
-                <Box key={index}>
-                  <OptionBox
-                    optionName={display_name}
-                    description={description}
-                    onClick={() => goToNextStep(option.name)}
-                    Icon={Icon}
-                    minHeight={cardHeight}
-                    onMeasure={(height) => handleMeasure(option.name, height)}
-                    dataTour={
-                      dataTour && dataTourTarget && name === dataTourTarget
+                <OptionBox
+                  key={index}
+                  optionName={display_name}
+                  description={description}
+                  onClick={() => goToNextStep(option.name)}
+                  Icon={Icon}
+                  dataTour={
+                    dataTour && dataTourTarget && name === dataTourTarget
+                      ? dataTour
+                      : dataTour && !dataTourTarget
                         ? dataTour
-                        : dataTour && !dataTourTarget
-                          ? dataTour
-                          : undefined
-                    }
-                    {...otherProps}
-                  />
-                </Box>
+                        : undefined
+                  }
+                  {...otherProps}
+                />
               );
             })}
         </Box>
