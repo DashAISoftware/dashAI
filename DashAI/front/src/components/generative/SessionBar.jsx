@@ -246,7 +246,7 @@ export default function SessionBar({
 
         {/* Search Bar */}
         {showSearch && sessions.length > SEARCH_THRESHOLD && (
-          <Box px={2} pb={2} flex={"0 0 auto"}>
+          <Box px={4} pb={4} flex={"0 0 auto"}>
             <SearchBar
               placeholder={t("generative:label.searchSessions")}
               value={searchQuery}
