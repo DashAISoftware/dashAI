@@ -4,12 +4,15 @@ Roles cannot be created or deleted: the six below always exist. Fixed roles
 (``is_system``) get their permissions from a rule and are recomputed on every
 startup, so new permissions reach them automatically. Editable roles are
 created once with default permissions; after that the database wins, so an
-administrator's edits are kept.
+administrator's edits are kept. A permission added to the catalog later is
+the exception: when it first reaches the database, editable roles whose
+defaults include it get it too, since no administrator could have chosen
+about it yet.
 """
 
 import logging
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Callable, Dict, List, Tuple
+from typing import TYPE_CHECKING, Callable, Dict, List, Set, Tuple
 
 from sqlalchemy import select
 
@@ -40,6 +43,7 @@ PERMISSIONS: List[PermissionSpec] = [
     PermissionSpec("datasets.export", "Descargar datasets", "Datos"),
     PermissionSpec("notebooks.read", "Ver notebooks", "Datos"),
     PermissionSpec("notebooks.write", "Crear y modificar notebooks", "Datos"),
+    PermissionSpec("notebooks.delete", "Eliminar notebooks", "Datos"),
     PermissionSpec("models.read", "Ver sesiones y resultados", "Modelos"),
     PermissionSpec(
         "models.write", "Crear y modificar sesiones de modelos y pipelines", "Modelos"
@@ -170,9 +174,13 @@ ROLES: List[RoleSpec] = [
 ]
 
 
-def _sync_permissions(db) -> Dict[str, Permission]:
-    """Create missing permissions and refresh the labels of existing ones."""
+def _sync_permissions(db) -> Tuple[Dict[str, Permission], Set[str]]:
+    """Create missing permissions and refresh the labels of existing ones.
+
+    Returns every permission by uid and the uids created in this run.
+    """
     existing = {p.uid: p for p in db.execute(select(Permission)).scalars()}
+    added = set()
 
     for spec in PERMISSIONS:
         permission = existing.get(spec.uid)
@@ -180,6 +188,7 @@ def _sync_permissions(db) -> Dict[str, Permission]:
             permission = Permission(uid=spec.uid)
             db.add(permission)
             existing[spec.uid] = permission
+            added.add(spec.uid)
         permission.name = spec.name
         permission.category = spec.category
 
@@ -189,11 +198,17 @@ def _sync_permissions(db) -> Dict[str, Permission]:
     if unknown:
         logger.warning("Permissions not in the catalog: %s.", ", ".join(unknown))
 
-    return existing
+    return existing, added
 
 
-def _sync_roles(db, permissions: Dict[str, Permission]) -> Tuple[int, int]:
-    """Create missing roles and recompute the permissions of fixed ones."""
+def _sync_roles(
+    db, permissions: Dict[str, Permission], added: Set[str]
+) -> Tuple[int, int]:
+    """Create missing roles and recompute the permissions of fixed ones.
+
+    Editable roles keep their permissions, except that they get the ones
+    created in this run (``added``) that their defaults include.
+    """
     existing = {r.uid: r for r in db.execute(select(Role)).scalars()}
     created = updated = 0
 
@@ -210,13 +225,17 @@ def _sync_roles(db, permissions: Dict[str, Permission]) -> Tuple[int, int]:
         role.scope = spec.scope
         role.is_system = spec.fixed
 
-        # Editable roles keep whatever an administrator set after creation
         if is_new or spec.fixed:
             wanted = {permissions[uid] for uid in spec.permissions()}
-            if set(role.permissions) != wanted:
-                role.permissions = sorted(wanted, key=lambda p: p.uid)
-                if not is_new:
-                    updated += 1
+        else:
+            # Editable roles keep whatever an administrator set after
+            # creation, plus the defaults that did not exist back then
+            new_defaults = added.intersection(spec.permissions())
+            wanted = set(role.permissions) | {permissions[uid] for uid in new_defaults}
+        if set(role.permissions) != wanted:
+            role.permissions = sorted(wanted, key=lambda p: p.uid)
+            if not is_new:
+                updated += 1
 
     return created, updated
 
@@ -233,9 +252,9 @@ def sync_auth_catalog(session_factory: "sessionmaker") -> None:
     """
     with session_factory() as db:
         try:
-            permissions = _sync_permissions(db)
+            permissions, added = _sync_permissions(db)
             db.flush()
-            created, updated = _sync_roles(db, permissions)
+            created, updated = _sync_roles(db, permissions, added)
             db.commit()
         except Exception:
             db.rollback()
@@ -243,7 +262,7 @@ def sync_auth_catalog(session_factory: "sessionmaker") -> None:
 
     if created or updated:
         logger.info(
-            "Auth catalog synced: %d roles created, %d fixed roles updated.",
+            "Auth catalog synced: %d roles created, %d roles updated.",
             created,
             updated,
         )

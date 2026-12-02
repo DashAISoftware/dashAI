@@ -135,6 +135,35 @@ def test_editable_role_edits_are_kept(session_factory):
     )
 
 
+def test_a_new_permission_reaches_the_editable_roles_that_default_to_it(
+    session_factory,
+):
+    # An install from before the permission existed: it is missing, and an
+    # administrator edited the manager role
+    sync_auth_catalog(session_factory)
+    with session_factory() as db:
+        new = db.execute(
+            select(Permission).where(Permission.uid == "notebooks.delete")
+        ).scalar_one()
+        for role in db.execute(select(Role)).scalars():
+            if new in role.permissions:
+                role.permissions.remove(new)
+        manager = db.execute(select(Role).where(Role.uid == "manager")).scalar_one()
+        manager.permissions = [
+            p for p in manager.permissions if p.uid != "datasets.delete"
+        ]
+        db.delete(new)
+        db.commit()
+
+    sync_auth_catalog(session_factory)
+
+    manager_permissions = _role_permissions(session_factory, "manager")
+    assert "notebooks.delete" in manager_permissions
+    assert "datasets.delete" not in manager_permissions
+    assert "notebooks.delete" not in _role_permissions(session_factory, "collaborator")
+    assert "notebooks.delete" in _role_permissions(session_factory, "owner")
+
+
 def test_unknown_permission_is_kept_and_reported(session_factory, caplog):
     sync_auth_catalog(session_factory)
     with session_factory() as db:
