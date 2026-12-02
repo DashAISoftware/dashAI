@@ -6,21 +6,16 @@ import {
   Select,
   FormControl,
   InputLabel,
-  TextField,
   MenuItem,
-  InputAdornment,
 } from "@mui/material";
 import ViewListIcon from "@mui/icons-material/ViewList";
 import ViewModuleIcon from "@mui/icons-material/ViewModule";
-import SearchIcon from "@mui/icons-material/Search";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 
 function PluginsToolbar({
   cardView,
   handleCardViewChange,
-  searchField,
-  handleSearchFieldChange,
   type,
   handleTypeChange,
   sortBy,
@@ -37,25 +32,6 @@ function PluginsToolbar({
   return (
     <Grid container justifyContent={"space-between"} paddingBottom={4}>
       <Grid container size={{ xs: 8 }} spacing={4}>
-        <Grid size={{ xs: 8 }}>
-          <TextField
-            id="input-with-icon-textfield"
-            label={t("common:search")}
-            variant="outlined"
-            value={searchField}
-            onChange={handleSearchFieldChange}
-            fullWidth
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon />
-                  </InputAdornment>
-                ),
-              },
-            }}
-          />
-        </Grid>
         <Grid>
           <FormControl variant="outlined" sx={{ minWidth: 120 }}>
             <InputLabel id="select-type-label">
@@ -131,8 +107,6 @@ function PluginsToolbar({
 PluginsToolbar.propTypes = {
   cardView: PropTypes.bool.isRequired,
   handleCardViewChange: PropTypes.func.isRequired,
-  searchField: PropTypes.string.isRequired,
-  handleSearchFieldChange: PropTypes.func.isRequired,
   type: PropTypes.string.isRequired,
   handleTypeChange: PropTypes.func.isRequired,
   sortBy: PropTypes.string.isRequired,

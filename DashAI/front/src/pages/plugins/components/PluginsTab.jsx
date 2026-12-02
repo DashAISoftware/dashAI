@@ -1,92 +1,99 @@
-import React from "react";
-import { Box, Button, Grid, Tab, Tabs, Typography } from "@mui/material";
-import { TabContext, TabPanel } from "@mui/lab";
+import { Box, Button, Tab, Tabs, Typography } from "@mui/material";
 import PropTypes from "prop-types";
-import PluginsContent from "./PluginsContent";
 import { Link } from "react-router-dom";
-import usePluginsTab from "../hooks/usePluginsTab";
 import { Update as UpdateIcon } from "@mui/icons-material";
-import { updatePluginsDBFromPypi as updatePluginsFromPypi } from "../../../api/plugins";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
+import PluginsContent from "./PluginsContent";
+import { updatePluginsDBFromPypi as updatePluginsFromPypi } from "../../../api/plugins";
 
-/**
- * component to display plugins main tabs
- * @param {boolean} refreshPluginsFlag
- * @param {function} setRefreshPluginsFlag
- * @returns
- */
-function PluginsTab({ refreshPluginsFlag, setRefreshPluginsFlag }) {
-  const { tabs, pluginTags, loading, tabValue, handleTabChange } =
-    usePluginsTab({
-      refreshPluginsFlag,
-      setRefreshPluginsFlag,
-    });
+function PluginsTab({
+  tabs,
+  pluginTags,
+  loading,
+  tabValue,
+  searchQuery,
+  refreshPluginsFlag,
+  setRefreshPluginsFlag,
+}) {
   const { t } = useTranslation(["plugins"]);
   const { enqueueSnackbar } = useSnackbar();
+  const activeTab = tabs[Number(tabValue)] ?? tabs[0];
+
+  const handleRefresh = async () => {
+    setRefreshPluginsFlag(true);
+    try {
+      await updatePluginsFromPypi();
+    } catch (error) {
+      enqueueSnackbar(t("plugins:error.updatePlugins"), { variant: "error" });
+    }
+  };
 
   return (
     <Box sx={{ width: "100%" }}>
-      <TabContext value={tabValue}>
-        <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-          <Tabs value={tabValue} onChange={handleTabChange} aria-label="tabs">
-            {tabs.map(({ label, to }, i) => (
-              <Tab
-                component={Link}
-                key={i}
-                label={label}
-                value={i.toString()}
-                to={to}
-              />
-            ))}
-          </Tabs>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: 4,
+          mb: 4,
+        }}
+      >
+        <Box>
+          <Typography variant="h4" component="h1">
+            {t("plugins:label.pluginsModule")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            {t("plugins:label.pluginsModuleSubtitle")}
+          </Typography>
         </Box>
-        {tabs.map(({ label, plugins }, i) => (
-          <TabPanel key={i} value={i.toString()} sx={{ p: 0 }}>
-            <Grid
-              container
-              alignItems={"center"}
-              justifyContent={"space-between"}
-            >
-              <Grid>
-                <Typography variant="h4" py={4}>
-                  {t("plugins:label.plugins", { label })}
-                </Typography>
-              </Grid>
-              <Grid>
-                <Button
-                  variant="contained"
-                  onClick={async () => {
-                    setRefreshPluginsFlag(true);
-                    try {
-                      await updatePluginsFromPypi();
-                    } catch (error) {
-                      enqueueSnackbar(t("plugins:error.updatePlugins"), {
-                        variant: "error",
-                      });
-                    }
-                  }}
-                  endIcon={<UpdateIcon />}
-                >
-                  {t("plugins:button.refresh")}
-                </Button>
-              </Grid>
-            </Grid>
-            <PluginsContent
-              refreshPluginsFlag={refreshPluginsFlag}
-              setRefreshPluginsFlag={setRefreshPluginsFlag}
-              plugins={plugins}
-              pluginTags={pluginTags}
-              loading={loading}
+        <Button
+          variant="contained"
+          size="small"
+          onClick={handleRefresh}
+          startIcon={<UpdateIcon />}
+        >
+          {t("plugins:button.refresh")}
+        </Button>
+      </Box>
+      <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 4 }}>
+        <Tabs value={tabValue} aria-label="tabs">
+          {tabs.map(({ label, to }, i) => (
+            <Tab
+              component={Link}
+              key={to}
+              label={label}
+              value={i.toString()}
+              to={to}
             />
-          </TabPanel>
-        ))}
-      </TabContext>
+          ))}
+        </Tabs>
+      </Box>
+      <PluginsContent
+        refreshPluginsFlag={refreshPluginsFlag}
+        setRefreshPluginsFlag={setRefreshPluginsFlag}
+        plugins={activeTab.plugins}
+        pluginTags={pluginTags}
+        loading={loading}
+        searchQuery={searchQuery}
+      />
     </Box>
   );
 }
 
 PluginsTab.propTypes = {
+  tabs: PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string.isRequired,
+      plugins: PropTypes.array.isRequired,
+      to: PropTypes.string.isRequired,
+    }),
+  ).isRequired,
+  pluginTags: PropTypes.arrayOf(PropTypes.string).isRequired,
+  loading: PropTypes.bool,
+  tabValue: PropTypes.string.isRequired,
+  searchQuery: PropTypes.string,
   refreshPluginsFlag: PropTypes.bool.isRequired,
   setRefreshPluginsFlag: PropTypes.func.isRequired,
 };

@@ -22,16 +22,10 @@ function PluginsContent({
   refreshPluginsFlag,
   setRefreshPluginsFlag,
   loading,
+  searchQuery,
 }) {
-  const {
-    pluginsToShow,
-    searchField,
-    handleSearchFieldChange,
-    type,
-    handleTypeChange,
-    sortBy,
-    handleSortByChange,
-  } = usePluginsContent({ plugins });
+  const { pluginsToShow, type, handleTypeChange, sortBy, handleSortByChange } =
+    usePluginsContent({ plugins, searchQuery });
 
   const [cardView, setCardView] = React.useState(true);
   const handleCardViewChange = (event, newAlignment) => {
@@ -46,8 +40,6 @@ function PluginsContent({
       <PluginsToolbar
         cardView={cardView}
         handleCardViewChange={handleCardViewChange}
-        searchField={searchField}
-        handleSearchFieldChange={handleSearchFieldChange}
         type={type}
         handleTypeChange={handleTypeChange}
         sortBy={sortBy}
@@ -142,6 +134,7 @@ PluginsContent.propTypes = {
   refreshPluginsFlag: PropTypes.bool.isRequired,
   setRefreshPluginsFlag: PropTypes.func.isRequired,
   pluginTags: PropTypes.arrayOf(PropTypes.string).isRequired,
+  searchQuery: PropTypes.string,
 };
 
 export default PluginsContent;

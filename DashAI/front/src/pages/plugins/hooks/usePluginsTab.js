@@ -44,7 +44,7 @@ export default function usePluginsTab({
     },
   ];
 
-  const { category } = useParams();
+  const category = (useParams()["*"] ?? "").split("/")[0];
 
   const currentTab = () => {
     switch (category) {

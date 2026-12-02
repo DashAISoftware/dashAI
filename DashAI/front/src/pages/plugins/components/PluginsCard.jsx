@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Typography, ButtonBase, Tooltip, useTheme } from "@mui/material";
 import PropTypes from "prop-types";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import usePluginsUpdate from "../hooks/usePluginsUpdate";
 import { PluginStatus } from "../../../types/plugin";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -20,7 +20,8 @@ function PluginsCard({
   setRefreshPluginsFlag,
 }) {
   const navigate = useNavigate();
-  const { category } = useParams();
+  const category =
+    plugin.status === PluginStatus.INSTALLED ? "installed" : "browse";
   const { t } = useTranslation(["plugins"]);
   const theme = useTheme();
 

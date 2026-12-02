@@ -5,16 +5,11 @@ import { useEffect, useState } from "react";
  * @param {object} plugins plugins to display
  * @returns pluginsToShow, hooks for toolbar
  */
-export default function usePluginsContent({ plugins }) {
+export default function usePluginsContent({ plugins, searchQuery = "" }) {
   const [pluginsToShow, setPluginsToShow] = useState(plugins);
 
-  const [searchField, setSearchField] = useState("");
   const [type, setType] = useState("");
   const [sortBy, setSortBy] = useState("latest");
-
-  const handleSearchFieldChange = (event) => {
-    setSearchField(event.target.value);
-  };
 
   const handleTypeChange = (event) => {
     setType(event.target.value);
@@ -29,7 +24,7 @@ export default function usePluginsContent({ plugins }) {
       const includesSearch = plugin.name
         .toLowerCase()
         .replace(/-/g, " ")
-        .includes(searchField.toLowerCase().replace(/-/g, " "));
+        .includes(searchQuery.toLowerCase().replace(/-/g, " "));
       const includesType =
         type === "" || plugin.tags.some((tag) => tag.name === type);
       return includesSearch && includesType;
@@ -56,12 +51,10 @@ export default function usePluginsContent({ plugins }) {
 
   useEffect(() => {
     filterPlugins();
-  }, [plugins, searchField, type, sortBy]);
+  }, [plugins, searchQuery, type, sortBy]);
 
   return {
     pluginsToShow,
-    searchField,
-    handleSearchFieldChange,
     type,
     handleTypeChange,
     sortBy,
