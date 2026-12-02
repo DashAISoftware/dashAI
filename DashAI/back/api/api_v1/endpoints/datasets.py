@@ -37,6 +37,8 @@ from DashAI.back.dependencies.database.models import (
     Dataset,
     Folder,
     ModelSession,
+    Notebook,
+    Prediction,
     User,
 )
 
@@ -214,6 +216,101 @@ def dataset_permission(action: str):
     ) -> User:
         with session_factory() as db:
             check_dataset_access(db, user, db.get(Dataset, dataset_id), action)
+        return user
+
+    return dependency
+
+
+# Some routes read data by its folder on disk instead of by id: the frontend
+# sends the ``file_path`` of a dataset or a notebook, or the ``results_path``
+# of a prediction. The path is looked up exactly among those rows, so a
+# path that belongs to none of them answers 404, and the row's project gives
+# the permission. Downloading needs ``datasets.export`` whatever the owner,
+# since it takes the data out of the project.
+
+_PATH_READ_PERMISSIONS = {"notebook": "notebooks.read", "prediction": "models.read"}
+
+
+def _check_project_permission(
+    db: "Session", user: User, project_id: Optional[int], permission: str
+) -> None:
+    """Check ``permission`` in the project; without one, administrators only."""
+    if project_id is None:
+        if "projects.oversee" not in get_user_permissions(user):
+            raise _forbidden()
+        return
+    access = resolve_project_access(db, user, project_id)
+    if access is None:
+        raise _dataset_not_found()
+    if permission not in access.permissions:
+        raise _forbidden()
+
+
+def check_path_access(db: "Session", user: User, path: str, action: str) -> None:
+    """Check that ``user`` may ``action`` the data stored at ``path``.
+
+    Parameters
+    ----------
+    db : Session
+        Open database session.
+    user : User
+        The current user.
+    path : str
+        Folder of a dataset, a notebook or a prediction's results.
+    action : str
+        "read" or "export".
+
+    Raises
+    ------
+    HTTPException
+        404 if no dataset, notebook or prediction is stored at ``path``, or
+        it belongs to a project the user cannot enter; 403 if the user lacks
+        the permission.
+    """
+    if not path:
+        raise _dataset_not_found()
+
+    dataset = (
+        db.execute(select(Dataset).where(Dataset.file_path == path)).scalars().first()
+    )
+    if dataset is not None:
+        check_dataset_access(db, user, dataset, action)
+        return
+
+    notebook = (
+        db.execute(select(Notebook).where(Notebook.file_path == path)).scalars().first()
+    )
+    prediction = (
+        db.execute(select(Prediction).where(Prediction.results_path == path))
+        .scalars()
+        .first()
+    )
+    if notebook is not None:
+        owner, project_id = "notebook", notebook.project_id
+    elif prediction is not None:
+        owner, project_id = "prediction", prediction.run.model_session.project_id
+    else:
+        raise _dataset_not_found()
+
+    permission = (
+        _PATH_READ_PERMISSIONS[owner] if action == "read" else "datasets.export"
+    )
+    _check_project_permission(db, user, project_id, permission)
+
+
+def path_permission(action: str):
+    """Build a dependency that checks ``action`` on the query's ``path``.
+
+    Usage: ``dependencies=[Depends(path_permission("read"))]``.
+    """
+
+    def dependency(
+        path: str,
+        user: User = Depends(get_current_user),
+        session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    ) -> User:
+        with session_factory() as db:
+            check_path_access(db, user, path, action)
         return user
 
     return dependency
@@ -463,7 +560,7 @@ def _load_and_filter_table(
 
 
 # Server-side filtering and pagination
-@router.get("/filter/", dependencies=[Depends(get_current_user)])
+@router.get("/filter/", dependencies=[Depends(path_permission("read"))])
 async def filter_dataset_file(
     path: str,
     page: int = 0,
@@ -778,7 +875,7 @@ async def get_sample(
     return sample
 
 
-@router.get("/sample/file", dependencies=[Depends(get_current_user)])
+@router.get("/sample/file", dependencies=[Depends(path_permission("read"))])
 @inject
 async def get_sample_by_file(
     path: str,
@@ -837,7 +934,7 @@ async def get_sample_by_file(
     return sample
 
 
-@router.get("/file/info", dependencies=[Depends(get_current_user)])
+@router.get("/file/info", dependencies=[Depends(path_permission("read"))])
 @inject
 async def get_info_by_file(
     path: str,
@@ -1027,7 +1124,7 @@ async def get_types(
     return columns_spec
 
 
-@router.get("/types/file", dependencies=[Depends(get_current_user)])
+@router.get("/types/file", dependencies=[Depends(path_permission("read"))])
 @inject
 async def get_types_by_file_path(
     path: str,
@@ -1705,7 +1802,7 @@ async def update_column_encoder(
     return get_columns_spec(os.path.join(dataset_file_path, "dataset"))
 
 
-@router.get("/file/", dependencies=[Depends(get_current_user)])
+@router.get("/file/", dependencies=[Depends(path_permission("read"))])
 async def get_dataset_file(
     path: str,
     page: int = 0,
@@ -1937,7 +2034,7 @@ async def _build_export_response(
         )
 
 
-@router.get("/export/csv", dependencies=[Depends(get_current_user)])
+@router.get("/export/csv", dependencies=[Depends(path_permission("export"))])
 async def export_dataset_as_csv(
     path: str,
     filter_model: Optional[str] = None,
