@@ -150,7 +150,7 @@ export default function InlineExplainerCreator({
                       result?.error_msg || result?.error || "Unknown error",
                   },
                 ),
-                { variant: "error", autoHideDuration: SNACKBAR_AUTO_HIDE_MS },
+                { variant: "error" },
               );
             }
             if (onCreated) onCreated();
@@ -166,7 +166,7 @@ export default function InlineExplainerCreator({
             ? "explainers:error.localExplainerJobEnqueueError"
             : "explainers:error.globalExplainerJobEnqueueError",
         ),
-        { variant: "error", autoHideDuration: SNACKBAR_AUTO_HIDE_MS },
+        { variant: "error" },
       );
       console.error("Error details:", error);
       throw error;
@@ -202,7 +202,7 @@ export default function InlineExplainerCreator({
             ? "explainers:error.localExplainerCreationError"
             : "explainers:error.globalExplainerCreationError",
         ),
-        { variant: "error", autoHideDuration: SNACKBAR_AUTO_HIDE_MS },
+        { variant: "error" },
       );
       console.error("Error details:", error);
       return false;

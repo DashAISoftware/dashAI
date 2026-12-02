@@ -15,8 +15,6 @@ import ConfigureReportStep from "./ConfigureReportStep";
 import { createAndRunReport } from "./createAndRunReport";
 import DialogHeader from "../shared/DialogHeader";
 
-const SNACKBAR_AUTO_HIDE_MS = 5000;
-
 /**
  * Creation dialog for one evaluation report.
  *
@@ -73,7 +71,6 @@ export default function InlineReportCreator({
     } catch (error) {
       enqueueSnackbar(t("reports:error.create"), {
         variant: "error",
-        autoHideDuration: SNACKBAR_AUTO_HIDE_MS,
       });
       console.error("Error details:", error);
     } finally {
