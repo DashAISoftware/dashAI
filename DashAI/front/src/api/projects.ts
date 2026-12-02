@@ -10,8 +10,8 @@ import type {
 const projectEndpoint = "/v1/project";
 
 // The project the user is working in. Set by the ProjectProvider and read by
-// the calls of project-scoped resources (datasets for now), so the views that
-// make those calls do not need to pass it around
+// the calls of project-scoped resources (datasets, model sessions and
+// notebooks), so the views that make those calls do not need to pass it around
 let currentProjectId: number | null = null;
 
 export const setCurrentProjectId = (projectId: number | null): void => {
@@ -19,6 +19,18 @@ export const setCurrentProjectId = (projectId: number | null): void => {
 };
 
 export const getCurrentProjectId = (): number | null => currentProjectId;
+
+// Query params for calls that need the current project, such as creating a
+// resource in it. `action` completes the error shown when there is none
+export const requireProjectParams = (
+  action: string,
+): { project_id: number } => {
+  const projectId = getCurrentProjectId();
+  if (projectId === null) {
+    throw new Error(`Selecciona un proyecto para ${action}.`);
+  }
+  return { project_id: projectId };
+};
 
 export const getMyProjects = async (): Promise<IProject[]> => {
   const response = await api.get<IProject[]>(`${projectEndpoint}/`);

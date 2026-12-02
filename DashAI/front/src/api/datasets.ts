@@ -1,21 +1,15 @@
 import api from "./api";
-import { getCurrentProjectId } from "./projects";
+import { getCurrentProjectId, requireProjectParams } from "./projects";
 import type { IDataset } from "../types/dataset";
 
 const datasetEndpoint = "/v1/dataset";
 
 // New datasets always go to the current project
-const requireProjectParams = (): { project_id: number } => {
-  const projectId = getCurrentProjectId();
-  if (projectId === null) {
-    throw new Error("Selecciona un proyecto para crear datasets.");
-  }
-  return { project_id: projectId };
-};
+const CREATE_DATASETS = "crear datasets";
 
 export const copyDataset = async (formData: object): Promise<object> => {
   const response = await api.post<object>(`${datasetEndpoint}/copy`, formData, {
-    params: requireProjectParams(),
+    params: requireProjectParams(CREATE_DATASETS),
   });
   return response.data;
 };
@@ -87,7 +81,7 @@ export const createDataset = async (name: string): Promise<IDataset> => {
   const response = await api.post<IDataset>(
     `${datasetEndpoint}/`,
     { name: name },
-    { params: requireProjectParams() },
+    { params: requireProjectParams(CREATE_DATASETS) },
   );
   return response.data;
 };

@@ -1,4 +1,5 @@
 import api from "./api";
+import { getCurrentProjectId, requireProjectParams } from "./projects";
 import type {
   IColumnRef,
   IConverterStep,
@@ -8,8 +9,15 @@ import type {
 
 const endpointURL = "/v1/model-session";
 
+// The current project's model sessions; outside a project there are none
 export const getModelSessions = async (): Promise<IModelSession[]> => {
-  const response = await api.get<IModelSession[]>(`${endpointURL}/`);
+  const projectId = getCurrentProjectId();
+  if (projectId === null) {
+    return [];
+  }
+  const response = await api.get<IModelSession[]>(`${endpointURL}/`, {
+    params: { project_id: projectId },
+  });
   return response.data;
 };
 
@@ -49,7 +57,10 @@ export const createModelSession = async (
     input_column_refs: inputColumnRefs,
   };
 
-  const response = await api.post<IModelSession>("/v1/model-session/", data);
+  // New sessions always go to the current project
+  const response = await api.post<IModelSession>("/v1/model-session/", data, {
+    params: requireProjectParams("crear sesiones de modelos"),
+  });
   return response.data;
 };
 
