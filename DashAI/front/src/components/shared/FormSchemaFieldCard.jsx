@@ -94,10 +94,10 @@ export function DescriptionBlock({ text, isError }) {
   const needsTruncation = text.length > CHAR_LIMIT;
   const displayed =
     expanded || !needsTruncation ? text : `${text.slice(0, CHAR_LIMIT)}\u2026`;
-  const color = isError ? "error.main" : "text.disabled";
+  const color = isError ? "error.main" : "text.secondary";
 
   return (
-    <Box sx={{ mt: 2, pb: 2 }}>
+    <Box sx={{ mt: 1, pb: 2 }}>
       <ReactMarkdown components={mdComponents(color)}>
         {displayed}
       </ReactMarkdown>
@@ -110,7 +110,7 @@ export function DescriptionBlock({ text, isError }) {
           underline="hover"
           onClick={() => setExpanded((prev) => !prev)}
           sx={{
-            mt: 1,
+            mt: 0.5,
             display: "inline-block",
             background: "none",
             border: "none",
@@ -141,6 +141,13 @@ DescriptionBlock.propTypes = {
  * @param {node}   headerRight  - Optional right-side header slot (optimize toggle, expand button…)
  * @param {node}   children     - The actual input(s)
  */
+function normalizeKey(text) {
+  return String(text ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+}
+
 function FormSchemaFieldCard({
   label,
   paramKey,
@@ -149,53 +156,86 @@ function FormSchemaFieldCard({
   headerRight,
   children,
 }) {
+  const showKey =
+    Boolean(paramKey) &&
+    Boolean(label) &&
+    normalizeKey(label) !== normalizeKey(paramKey);
+
   return (
     <Paper variant="outlined" sx={{ borderRadius: 2, overflow: "hidden" }}>
-      {/* ── Header ── */}
       <Box
         sx={{
-          px: 6,
-          py: 3,
+          px: 3,
+          pt: 2,
           display: "flex",
           alignItems: "center",
-          gap: 4,
-          borderBottom: "1px solid",
-          borderColor: "divider",
+          gap: 2,
+          minHeight: 30,
         }}
       >
-        <Box flex={1} minWidth={0}>
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            display: "flex",
+            alignItems: "baseline",
+            flexWrap: "wrap",
+            columnGap: 1.5,
+          }}
+        >
           <Typography
             variant="body2"
             fontWeight={600}
             color={errorMessage ? "error.main" : "text.primary"}
+            sx={{ fontSize: "13px", lineHeight: 1.4 }}
           >
             {label ?? paramKey}
           </Typography>
+          {showKey && (
+            <Typography
+              component="code"
+              variant="code"
+              sx={{ fontSize: "11px", color: "text.secondary" }}
+            >
+              {paramKey}
+            </Typography>
+          )}
         </Box>
 
         {headerRight}
       </Box>
 
-      {/* ── Body ── */}
       <FormCardProvider>
         <Box
           sx={{
-            px: 6,
-            pt: 2,
-            pb: description || errorMessage ? 2 : 4,
-            // Hide the floating label — the card header already shows it
+            px: 3,
+            pt: 1,
+            pb: description || errorMessage ? 0 : 3,
             "& .MuiInputLabel-root": { display: "none" },
-            // Remove the label notch indent from outlined inputs
             "& .MuiOutlinedInput-notchedOutline legend > span": {
               display: "none",
             },
+            "& .MuiInputBase-root": { fontSize: "13px" },
+            "& .MuiOutlinedInput-input, & .MuiSelect-select.MuiOutlinedInput-input":
+              {
+                paddingTop: "6px",
+                paddingBottom: "6px",
+                paddingLeft: "10px",
+                minHeight: "auto",
+              },
+            "& .MuiSelect-select .MuiListItemText-root": { my: 0 },
+            "& .MuiSelect-select .MuiListItemText-primary": {
+              fontSize: "13px",
+              lineHeight: 1.4375,
+            },
+            "& .MuiFormHelperText-root": { mt: 0.5, mx: 0, fontSize: "11px" },
           }}
         >
           {children}
         </Box>
 
         {(description || errorMessage) && (
-          <Box sx={{ px: 6 }}>
+          <Box sx={{ px: 3 }}>
             <DescriptionBlock
               text={errorMessage ?? description}
               isError={Boolean(errorMessage)}
