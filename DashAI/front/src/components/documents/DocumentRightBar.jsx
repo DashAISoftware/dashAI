@@ -26,12 +26,11 @@ function Section({ title, hint, children }) {
   return (
     <Box
       sx={{
-        px: 3,
-        py: 2.5,
-        borderBottom: `1px solid ${theme.palette.ui.borderLight}`,
+        p: 4,
+        borderBottom: `1px solid ${theme.palette.ui.border}`,
       }}
     >
-      <Typography sx={{ fontSize: "13px", fontWeight: 600 }}>
+      <Typography variant="sectionLabel" component="div" color="text.secondary">
         {title}
       </Typography>
       {hint && (
@@ -43,7 +42,7 @@ function Section({ title, hint, children }) {
           {hint}
         </Typography>
       )}
-      <Box sx={{ mt: 1.5 }}>{children}</Box>
+      <Box sx={{ mt: 2 }}>{children}</Box>
     </Box>
   );
 }

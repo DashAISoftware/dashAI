@@ -914,7 +914,11 @@ export default function RAGConfigPanel({
           justifyContent="space-between"
           spacing={1}
         >
-          <Typography variant="subtitle2">
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+          >
             {t("generative:rag.config.contextBudget")}
           </Typography>
           <Typography

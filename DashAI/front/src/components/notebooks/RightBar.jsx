@@ -37,14 +37,15 @@ function SectionHeader({ icon: Icon, label, count, mt, theme, t }) {
         mb: 3,
         mt: mt ?? 0,
         pb: 1,
-        borderBottom: "1px solid",
-        borderColor: theme.palette.divider,
+        borderBottom: `1px solid ${theme.palette.ui.border}`,
       }}
     >
       <Icon sx={{ fontSize: 18, color: theme.palette.accent.main }} />
       <Typography
-        variant="subtitle2"
-        sx={{ flex: 1, color: "text.primary", fontWeight: 600 }}
+        variant="sectionLabel"
+        component="div"
+        color="text.secondary"
+        sx={{ flex: 1 }}
       >
         {label}
       </Typography>
@@ -461,7 +462,11 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
                   flexShrink: 0,
                 }}
               >
-                <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                <Typography
+                  variant="sectionLabel"
+                  component="div"
+                  color="text.secondary"
+                >
                   {t("datasets:label.viewMode")}
                 </Typography>
                 <ToggleButtonGroup
