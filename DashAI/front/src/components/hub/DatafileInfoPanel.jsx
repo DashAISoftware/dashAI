@@ -78,12 +78,17 @@ export default function DatafileInfoPanel({ datafile }) {
 
           <Box sx={{ p: 4 }}>
             {datafile.description && (
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {datafile.description}
-              </Typography>
+              <>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mb: 2 }}
+                >
+                  {datafile.description}
+                </Typography>
+                <Divider sx={{ mb: 4 }} />
+              </>
             )}
-
-            <Divider sx={{ mb: 4 }} />
 
             <Stack spacing={3}>
               <Box>

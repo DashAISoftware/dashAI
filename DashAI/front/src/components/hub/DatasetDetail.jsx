@@ -222,12 +222,17 @@ export default function DatasetDetail({
 
           <Box sx={{ p: 4 }}>
             {(extraInfo?.description || dataset.description) && (
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {extraInfo?.description || dataset.description}
-              </Typography>
+              <>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mb: 2 }}
+                >
+                  {extraInfo?.description || dataset.description}
+                </Typography>
+                <Divider sx={{ mb: 4 }} />
+              </>
             )}
-
-            <Divider sx={{ mb: 4 }} />
 
             <Stack spacing={3}>
               <Box>
