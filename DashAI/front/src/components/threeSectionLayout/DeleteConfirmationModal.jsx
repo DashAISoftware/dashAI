@@ -1,14 +1,17 @@
 import { useId } from "react";
 import {
   Alert,
+  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
   Typography,
 } from "@mui/material";
+import { DeleteOutline } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import DialogHeader from "../shared/DialogHeader";
+import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 
 /**
  * Confirmation dialog for a destructive action.
@@ -62,18 +65,37 @@ export default function DeleteConfirmationModal({
       open={open}
       onClose={deleting ? undefined : onClose}
       onClick={(e) => e.stopPropagation()}
-      maxWidth="sm"
+      maxWidth="xs"
       fullWidth
       aria-labelledby={titleId}
-      slotProps={{ transition: { onExited } }}
+      slotProps={{
+        transition: { onExited },
+        paper: { sx: dialogSurfaceSx },
+        backdrop: {
+          sx: (theme) => ({
+            backgroundColor:
+              theme.palette.mode === "dark"
+                ? "rgba(10,10,9,0.62)"
+                : "rgba(0,28,52,0.32)",
+            backdropFilter: "blur(3px)",
+          }),
+        },
+      }}
     >
       <DialogHeader
         id={titleId}
         title={t("common:confirmDeletion")}
+        icon={
+          <Box sx={(theme) => iconTileSx(theme, theme.palette.error.main, 36)}>
+            <DeleteOutline sx={{ fontSize: 20 }} />
+          </Box>
+        }
         onClose={onClose}
         closeDisabled={deleting}
       />
-      <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <DialogContent
+        sx={{ display: "flex", flexDirection: "column", gap: 3, px: 6, pb: 5 }}
+      >
         <Typography
           variant="body1"
           sx={{ whiteSpace: "pre-line" }}
@@ -87,7 +109,17 @@ export default function DeleteConfirmationModal({
         </Typography>
         {warning && <Alert severity={warningSeverity}>{warning}</Alert>}
       </DialogContent>
-      <DialogActions sx={{ flexWrap: "wrap", px: 4, pb: 4 }}>
+      <DialogActions
+        sx={(theme) => ({
+          flexWrap: "wrap",
+          gap: 2,
+          px: 6,
+          py: 3.5,
+          backgroundColor: theme.palette.background.box,
+          borderTop: `1px solid ${theme.palette.ui.border}`,
+          "& > :not(style) ~ :not(style)": { ml: 0 },
+        })}
+      >
         <Button
           key="cancel"
           onClick={onClose}
