@@ -40,6 +40,9 @@ async def serve_files(
             return RedirectResponse(url="/app/")
         path = Path(f"{front_build_path}/{file}").absolute()
         os.stat(path)
-        return FileResponse(path)
+        response = FileResponse(path)
+        if file.startswith("assets/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
     except FileNotFoundError:
         return RedirectResponse(url="/app/")
