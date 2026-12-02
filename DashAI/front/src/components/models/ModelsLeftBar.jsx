@@ -302,22 +302,25 @@ export default function ModelsLeftBar({ onToggle }) {
     navigate("/app/models");
   };
 
+  const hasSelectedItem = Boolean(selectedDatasetId || selectedSessionId);
+
   return (
     <SideBar>
-      {/* Create new item button */}
       <Box p={4} sx={{ height: "64px", display: "flex", alignItems: "center" }}>
-        {selectedDatasetId || selectedSessionId ? (
+        <Typography variant="body1" color="textSecondary">
+          {t("models:label.modelsModule")}
+        </Typography>
+      </Box>
+
+      {hasSelectedItem && (
+        <Box px={4} pb={4} sx={{ height: "48px", flexShrink: 0 }}>
           <NewItemButton
             onClick={handleNewSessionButton}
             title={t("models:button.modelsHub")}
             EndIcon={ViewModuleIcon}
           />
-        ) : (
-          <Typography variant="body1" color="textSecondary">
-            {t("models:label.modelsModule")}
-          </Typography>
-        )}
-      </Box>
+        </Box>
+      )}
 
       {/* Search bar global */}
       {totalItems > SEARCH_THRESHOLD && (
