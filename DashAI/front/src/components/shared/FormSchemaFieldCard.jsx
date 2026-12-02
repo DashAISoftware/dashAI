@@ -1,6 +1,6 @@
 import { Box, Link, Paper, Typography } from "@mui/material";
 import PropTypes from "prop-types";
-import React, { useState } from "react";
+import React, { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import { FormCardProvider } from "../../contexts/FormCardContext";
@@ -85,7 +85,10 @@ const mdComponents = (color) => ({
   ),
 });
 
-export function DescriptionBlock({ text, isError }) {
+export const DescriptionBlock = memo(function DescriptionBlock({
+  text,
+  isError,
+}) {
   const [expanded, setExpanded] = useState(false);
   const { t } = useTranslation(["common"]);
 
@@ -122,7 +125,7 @@ export function DescriptionBlock({ text, isError }) {
       )}
     </Box>
   );
-}
+});
 
 DescriptionBlock.propTypes = {
   text: PropTypes.string,
