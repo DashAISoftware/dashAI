@@ -257,6 +257,7 @@ export default function RAGSessionPage() {
               onRetryIndexing={startIndexing}
               onSessionRenamed={handleSessionRenamed}
               onGeneratorChange={setGeneratorName}
+              sessionName={sessions.find((s) => s.id === sessionId)?.name}
             />
           </RightPanel>
         </ModuleContainer>
