@@ -1,6 +1,7 @@
 {
   "button": {
     "install": "Install",
+    "pluginsHub": "Plugins hub",
     "refresh": "Refresh",
     "return": "Return",
     "uninstall": "Uninstall",
@@ -14,15 +15,29 @@
     "upgradingPlugin": "Error while upgrading plugin."
   },
   "label": {
+    "author": "Author",
+    "available": "Available",
     "browse": "Browse",
+    "community": "Community",
     "details": "Details",
     "installed": "Installed",
+    "installedVersion": "Installed version",
     "latest": "Latest",
+    "latestVersion": "Latest version",
+    "license": "License",
+    "noPluginsFound": "No plugins match your search.",
     "noPluginsToShow": "No plugins to show (try refreshing)",
+    "notInstalled": "Not installed",
     "oldest": "Oldest",
+    "pluginDetails": "Plugin details",
     "plugins": "{{label}} - Plugins",
+    "pluginsModule": "Plugins Module",
+    "pluginsModuleSubtitle": "Browse plugins that add models, tasks, dataloaders and more to DashAI.",
+    "selectPluginHint": "Select a plugin to see its details.",
+    "status": "Status",
     "tags": "Tags",
     "verified": "Verified plugin from dashAI",
+    "verifiedShort": "Verified",
     "version": "Version: {{version}}",
     "versionInstalledLatestAvailable": "Version installed: <1></1> | Latest version available: <3></3>"
   },

@@ -1,6 +1,7 @@
 {
   "button": {
     "install": "安装",
+    "pluginsHub": "插件中心",
     "refresh": "刷新",
     "return": "返回",
     "uninstall": "卸载",
@@ -14,15 +15,29 @@
     "upgradingPlugin": "升级插件时出错。"
   },
   "label": {
+    "author": "作者",
+    "available": "可用",
     "browse": "浏览",
+    "community": "社区",
     "details": "详情",
     "installed": "已安装",
+    "installedVersion": "已安装版本",
     "latest": "最新",
+    "latestVersion": "最新版本",
+    "license": "许可证",
+    "noPluginsFound": "没有与搜索匹配的插件。",
     "noPluginsToShow": "暂无插件（请尝试刷新）",
+    "notInstalled": "未安装",
     "oldest": "最旧",
+    "pluginDetails": "插件详情",
     "plugins": "{{label}} - 插件",
+    "pluginsModule": "插件模块",
+    "pluginsModuleSubtitle": "浏览为 DashAI 添加模型、任务、数据加载器等功能的插件。",
+    "selectPluginHint": "选择一个插件以查看其详情。",
+    "status": "状态",
     "tags": "标签",
     "verified": "来自 dashAI 的已验证插件",
+    "verifiedShort": "已验证",
     "version": "版本：{{version}}",
     "versionInstalledLatestAvailable": "已安装版本：<1></1> | 最新可用版本：<3></3>"
   },

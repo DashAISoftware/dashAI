@@ -1,6 +1,7 @@
 {
   "button": {
     "install": "Instalar",
+    "pluginsHub": "Central de plugins",
     "refresh": "Atualizar",
     "return": "Voltar",
     "uninstall": "Desinstalar",
@@ -14,15 +15,29 @@
     "upgradingPlugin": "Erro ao atualizar o plugin."
   },
   "label": {
+    "author": "Autor",
+    "available": "Disponíveis",
     "browse": "Explorar",
+    "community": "Comunidade",
     "details": "Detalhes",
     "installed": "Instalados",
+    "installedVersion": "Versão instalada",
     "latest": "Mais recentes",
+    "latestVersion": "Versão mais recente",
+    "license": "Licença",
+    "noPluginsFound": "Nenhum plugin corresponde à sua busca.",
     "noPluginsToShow": "Nenhum plugin para mostrar (tente atualizar)",
+    "notInstalled": "Não instalado",
     "oldest": "Mais antigos",
+    "pluginDetails": "Detalhes do plugin",
     "plugins": "Plugins - {{label}}",
+    "pluginsModule": "Módulo de Plugins",
+    "pluginsModuleSubtitle": "Explore plugins que adicionam modelos, tarefas, carregadores de dados e mais ao DashAI.",
+    "selectPluginHint": "Selecione um plugin para ver seus detalhes.",
+    "status": "Status",
     "tags": "Etiquetas",
     "verified": "Plugin verificado da dashAI",
+    "verifiedShort": "Verificado",
     "version": "Versão: {{version}}",
     "versionInstalledLatestAvailable": "Versão instalada: <1></1> | Última versão disponível: <3></3>"
   },
