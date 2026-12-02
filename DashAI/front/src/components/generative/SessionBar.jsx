@@ -26,6 +26,8 @@ import ExportGenerativeSessionDialog from "./ExportGenerativeSessionDialog";
  * @param {Function} [props.handleNewSessionButton] - Overrides the new-session action.
  * @param {Function} [props.handleSessionDelete] - Overrides delete behaviour.
  * @param {boolean} [props.showSearch=true] - Whether to show the search field.
+ * @param {string} [props.searchQuery] - Filters the sessions from outside, for
+ *   a view that draws one search field above several lists.
  * @param {boolean} [props.showHeader=true] - Whether to render the hub header.
  *   A view that already puts the header above its own layout turns this off, so
  *   the row is not repeated part-way down the panel.
@@ -41,6 +43,7 @@ export default function SessionBar({
   handleNewSessionButton: handleNewSessionButtonProp,
   handleSessionDelete: handleSessionDeleteProp,
   showSearch = true,
+  searchQuery: searchQueryProp,
   showHeader = true,
   title,
 }) {
@@ -120,16 +123,18 @@ export default function SessionBar({
     });
   }, [sessions, groupLabelFor]);
 
+  const activeQuery = searchQueryProp ?? searchQuery;
+
   useEffect(() => {
-    if (searchQuery.trim() === "") {
+    if (activeQuery.trim() === "") {
       setFilteredSessions(sessions);
     } else {
       const filtered = sessions.filter((session) =>
-        session.name.toLowerCase().includes(searchQuery.toLowerCase()),
+        session.name.toLowerCase().includes(activeQuery.toLowerCase()),
       );
       setFilteredSessions(filtered);
     }
-  }, [searchQuery, sessions]);
+  }, [activeQuery, sessions]);
 
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);

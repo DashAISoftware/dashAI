@@ -8,6 +8,7 @@ import CenterPanel from "../../../components/threeSectionLayout/panels/CenterPan
 import RightPanel from "../../../components/threeSectionLayout/panels/RightPanel";
 import SessionBar from "../../../components/generative/SessionBar";
 import GenerativeHubHeader from "../../../components/generative/GenerativeHubHeader";
+import SearchBar from "../../../components/threeSectionLayout/SearchBar";
 import GenerativeChat from "../../../components/generative/GenerativeChat";
 import DocumentsBar from "../../../components/generative/RAG/DocumentsBar";
 import RAGConfigPanel from "../../../components/generative/RAG/RAGConfigPanel";
@@ -19,6 +20,8 @@ import { useTaskDisplayName } from "../../../hooks/generative/useTaskDisplayName
 import { useThreePanelLayout } from "../../../hooks/useThreePanelsLayout";
 import { ThreePanelLayoutContext } from "../../../components/threeSectionLayout/panels/ThreePanelLayoutContext";
 import { FormSchemaProvider } from "../../../contexts/schema";
+
+const SEARCH_THRESHOLD = 10;
 
 /**
  * A RAG session: documents on the left, the chat in the centre, configuration
@@ -53,6 +56,14 @@ export default function RAGSessionPage() {
   const [notFound, setNotFound] = useState(false);
   const [indexStatus, setIndexStatus] = useState(null);
   const [generatorName, setGeneratorName] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const totalItems = sessions.length + (indexStatus?.documents?.length ?? 0);
+  const showSearch = totalItems > SEARCH_THRESHOLD;
+
+  useEffect(() => {
+    if (!showSearch) setSearchQuery("");
+  }, [showSearch]);
 
   const sessionId = Number(urlSessionId);
   const isValidId = Number.isFinite(sessionId) && sessionId > 0;
@@ -213,6 +224,17 @@ export default function RAGSessionPage() {
                 showHubButton
                 onHubClick={() => navigate("/app/generative")}
               />
+              {showSearch && (
+                <Box px={4} pb={4} flex={"0 0 auto"}>
+                  <SearchBar
+                    placeholder={t(
+                      "generative:documentsBar.searchDocumentsAndSessions",
+                    )}
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                  />
+                </Box>
+              )}
               <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
               {/* Both halves may shrink, and each scrolls its own content:
                   a fixed basis with an outer scroll pushed the header out of
@@ -222,7 +244,7 @@ export default function RAGSessionPage() {
                   sessionId={sessionId}
                   indexStatus={indexStatus}
                   onDocumentChange={startIndexing}
-                  showSearch
+                  searchQuery={searchQuery}
                 />
               </Box>
               <Box sx={{ flex: "1 1 45%", minHeight: 0, display: "flex" }}>
@@ -233,6 +255,7 @@ export default function RAGSessionPage() {
                   handleSessionDelete={handleSessionDelete}
                   onToggle={threePanelLayout.handleToggleLeft}
                   showSearch={false}
+                  searchQuery={searchQuery}
                   showHeader={false}
                   title={ragTitle}
                 />
