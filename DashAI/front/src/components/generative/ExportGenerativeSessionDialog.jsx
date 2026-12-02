@@ -7,11 +7,9 @@ import {
   Checkbox,
   CircularProgress,
   FormControlLabel,
-  IconButton,
-  Modal,
+  Dialog,
   Typography,
 } from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import {
@@ -21,6 +19,7 @@ import {
 import { getApiErrorMessageAsync } from "../../utils/apiError";
 import { triggerDownload } from "../../utils/downloadArtifact";
 import { formatBytes, sessionFilename } from "../../utils/sessionFile";
+import DialogHeader from "../shared/DialogHeader";
 
 /** One row of what the file always carries, marked with a bullet. */
 function IncludedItem({ children }) {
@@ -115,148 +114,124 @@ export default function ExportGenerativeSessionDialog({
     (includeConversation ? preview?.media_size_bytes || 0 : 0);
 
   return (
-    <Modal open={open} onClose={onClose}>
-      <Box
-        onClick={(e) => e.stopPropagation()}
-        sx={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          width: { xs: "90%", sm: 480 },
-          bgcolor: "background.paper",
-          borderRadius: 2,
-          boxShadow: 12,
-          outline: "none",
-        }}
-      >
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      onClick={(e) => e.stopPropagation()}
+      slotProps={{ paper: { sx: { maxWidth: 480 } } }}
+    >
+      <DialogHeader
+        title={t("models:label.exportSessionTitle", {
+          name: preview?.session_name || "",
+        })}
+        onClose={onClose}
+      />
+
+      {!preview ? (
+        <Box sx={{ p: 4, display: "flex", justifyContent: "center" }}>
+          <CircularProgress size={28} />
+        </Box>
+      ) : (
         <Box
           sx={{
-            p: 2,
+            p: 3,
+            pt: 0,
             display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
+            flexDirection: "column",
+            gap: 2,
           }}
         >
-          <Typography variant="h6" component="h2">
-            {t("models:label.exportSessionTitle", {
-              name: preview?.session_name || "",
-            })}
-          </Typography>
-          <IconButton
-            onClick={onClose}
-            size="small"
-            aria-label={t("common:close")}
-            sx={{ color: "text.secondary" }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </Box>
-
-        {!preview ? (
-          <Box sx={{ p: 4, display: "flex", justifyContent: "center" }}>
-            <CircularProgress size={28} />
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              p: 3,
-              pt: 0,
-              display: "flex",
-              flexDirection: "column",
-              gap: 2,
-            }}
-          >
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-              <Typography variant="body2" color="text.secondary">
-                {t("generative:label.exportIncludes")}
-              </Typography>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+            <Typography variant="body2" color="text.secondary">
+              {t("generative:label.exportIncludes")}
+            </Typography>
+            <IncludedItem>
+              {t("generative:label.exportItemConfiguration")}
+            </IncludedItem>
+            {preview.document_count > 0 && (
               <IncludedItem>
-                {t("generative:label.exportItemConfiguration")}
-              </IncludedItem>
-              {preview.document_count > 0 && (
-                <IncludedItem>
-                  {t("generative:label.exportItemDocuments", {
-                    count: preview.document_count,
-                  })}
-                </IncludedItem>
-              )}
-              <Box>
-                <FormControlLabel
-                  sx={{ m: 0, gap: 1 }}
-                  control={
-                    <Checkbox
-                      size="small"
-                      sx={{ p: 0 }}
-                      checked={includeConversation}
-                      disabled={!hasMessages}
-                      onChange={(e) => setIncludeConversation(e.target.checked)}
-                    />
-                  }
-                  label={
-                    <Typography variant="body2">
-                      {t("generative:label.includeConversation", {
-                        count: preview.message_count,
-                      })}
-                    </Typography>
-                  }
-                />
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  display="block"
-                  sx={{ pl: 3.5 }}
-                >
-                  {hasMessages
-                    ? [
-                        preview.media_size_bytes > 0 &&
-                          t("generative:label.includeConversationImages"),
-                        t("generative:label.includeConversationHelp"),
-                      ]
-                        .filter(Boolean)
-                        .join(" ")
-                    : t("generative:label.noConversation")}
-                </Typography>
-              </Box>
-            </Box>
-
-            {includeConversation && preview.unfinished_count > 0 && (
-              <Alert severity="info">
-                {t("generative:label.unfinishedNotExported", {
-                  count: preview.unfinished_count,
+                {t("generative:label.exportItemDocuments", {
+                  count: preview.document_count,
                 })}
-              </Alert>
+              </IncludedItem>
             )}
-
-            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <Box>
+              <FormControlLabel
+                sx={{ m: 0, gap: 1 }}
+                control={
+                  <Checkbox
+                    size="small"
+                    sx={{ p: 0 }}
+                    checked={includeConversation}
+                    disabled={!hasMessages}
+                    onChange={(e) => setIncludeConversation(e.target.checked)}
+                  />
+                }
+                label={
+                  <Typography variant="body2">
+                    {t("generative:label.includeConversation", {
+                      count: preview.message_count,
+                    })}
+                  </Typography>
+                }
+              />
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ flexGrow: 1 }}
+                display="block"
+                sx={{ pl: 3.5 }}
               >
-                {size > 0 &&
-                  t("models:label.approxSize", { size: formatBytes(size) })}
+                {hasMessages
+                  ? [
+                      preview.media_size_bytes > 0 &&
+                        t("generative:label.includeConversationImages"),
+                      t("generative:label.includeConversationHelp"),
+                    ]
+                      .filter(Boolean)
+                      .join(" ")
+                  : t("generative:label.noConversation")}
               </Typography>
-              <Button onClick={onClose} sx={{ color: "text.secondary" }}>
-                {t("common:cancel")}
-              </Button>
-              <Button
-                variant="contained"
-                onClick={handleExport}
-                disabled={exporting}
-                startIcon={
-                  exporting ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : null
-                }
-              >
-                {t("common:export")}
-              </Button>
             </Box>
           </Box>
-        )}
-      </Box>
-    </Modal>
+
+          {includeConversation && preview.unfinished_count > 0 && (
+            <Alert severity="info">
+              {t("generative:label.unfinishedNotExported", {
+                count: preview.unfinished_count,
+              })}
+            </Alert>
+          )}
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ flexGrow: 1 }}
+            >
+              {size > 0 &&
+                t("models:label.approxSize", { size: formatBytes(size) })}
+            </Typography>
+            <Button onClick={onClose} sx={{ color: "text.secondary" }}>
+              {t("common:cancel")}
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleExport}
+              disabled={exporting}
+              startIcon={
+                exporting ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : null
+              }
+            >
+              {t("common:export")}
+            </Button>
+          </Box>
+        </Box>
+      )}
+    </Dialog>
   );
 }
 

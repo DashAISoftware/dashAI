@@ -6,17 +6,18 @@ import {
   Button,
   CircularProgress,
   IconButton,
-  Modal,
+  Dialog,
   Tooltip,
   Typography,
 } from "@mui/material";
-import { Close as CloseIcon, FileDownload } from "@mui/icons-material";
+import { FileDownload } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import { useNavigate } from "react-router-dom";
 import { importModelSession } from "../../api/modelSession";
 import { describeSessionImportError } from "../../utils/sessionImportError";
 import { startComponentDownload } from "./model/ComponentDownloadControl";
+import DialogHeader from "../shared/DialogHeader";
 
 /**
  * Header button that imports a .dashai file as a new session.
@@ -255,60 +256,28 @@ export default function ImportSessionButton({ onImported }) {
         hidden
         onChange={handleFile}
       />
-      <Modal
+      <Dialog
         open={phase !== "closed"}
         onClose={close}
         disableEscapeKeyDown={importing}
+        fullWidth
+        maxWidth="sm"
+        onClick={(e) => e.stopPropagation()}
+        slotProps={{ paper: { sx: { maxWidth: 480 } } }}
       >
+        <DialogHeader title={title} onClose={importing ? undefined : close} />
         <Box
-          onClick={(e) => e.stopPropagation()}
           sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: { xs: "90%", sm: 480 },
-            bgcolor: "background.paper",
-            borderRadius: 2,
-            boxShadow: 12,
-            outline: "none",
+            p: 3,
+            pt: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 2,
           }}
         >
-          <Box
-            sx={{
-              p: 2,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <Typography variant="h6" component="h2">
-              {title}
-            </Typography>
-            {!importing && (
-              <IconButton
-                onClick={close}
-                size="small"
-                aria-label={t("common:close")}
-                sx={{ color: "text.secondary" }}
-              >
-                <CloseIcon />
-              </IconButton>
-            )}
-          </Box>
-          <Box
-            sx={{
-              p: 3,
-              pt: 0,
-              display: "flex",
-              flexDirection: "column",
-              gap: 2,
-            }}
-          >
-            {renderBody()}
-          </Box>
+          {renderBody()}
         </Box>
-      </Modal>
+      </Dialog>
     </>
   );
 }

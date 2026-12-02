@@ -7,11 +7,9 @@ import {
   Checkbox,
   CircularProgress,
   FormControlLabel,
-  IconButton,
-  Modal,
+  Dialog,
   Typography,
 } from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import {
@@ -21,6 +19,7 @@ import {
 import { getApiErrorMessageAsync } from "../../utils/apiError";
 import { triggerDownload } from "../../utils/downloadArtifact";
 import { formatBytes, sessionFilename } from "../../utils/sessionFile";
+import DialogHeader from "../shared/DialogHeader";
 
 /**
  * Choose the runs of a session and download them as a .dashai file.
@@ -92,151 +91,126 @@ export default function ExportSessionDialog({ open, sessionId, onClose }) {
     : 0;
 
   return (
-    <Modal open={open} onClose={onClose}>
-      <Box
-        onClick={(e) => e.stopPropagation()}
-        sx={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          width: { xs: "90%", sm: 520 },
-          maxHeight: "85vh",
-          overflowY: "auto",
-          bgcolor: "background.paper",
-          borderRadius: 2,
-          boxShadow: 12,
-          outline: "none",
-        }}
-      >
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      onClick={(e) => e.stopPropagation()}
+      slotProps={{ paper: { sx: { maxWidth: 520 } } }}
+    >
+      <DialogHeader
+        title={t("models:label.exportSessionTitle", {
+          name: preview?.session_name || "",
+        })}
+        onClose={onClose}
+      />
+
+      {!preview ? (
+        <Box sx={{ p: 4, display: "flex", justifyContent: "center" }}>
+          <CircularProgress size={28} />
+        </Box>
+      ) : (
         <Box
           sx={{
-            p: 2,
+            p: 3,
+            pt: 0,
             display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
+            flexDirection: "column",
+            gap: 2,
           }}
         >
-          <Typography variant="h6" component="h2">
-            {t("models:label.exportSessionTitle", {
-              name: preview?.session_name || "",
+          <Box sx={{ display: "flex", gap: 1 }}>
+            <Button size="small" onClick={() => setSelected(selectableIds)}>
+              {t("models:button.selectAll")}
+            </Button>
+            <Button size="small" onClick={() => setSelected([])}>
+              {t("models:button.selectNone")}
+            </Button>
+          </Box>
+
+          <Box sx={{ display: "flex", flexDirection: "column" }}>
+            {preview.runs.map((run) => {
+              const asRecipe = !run.with_model || !includeModels;
+              const detail = run.in_progress
+                ? t("models:label.waitUntilFinished")
+                : asRecipe
+                  ? t("models:label.recipeOnly")
+                  : run.goal_metric_value != null
+                    ? `${run.goal_metric} ${run.goal_metric_value.toFixed(3)}`
+                    : "";
+              return (
+                <FormControlLabel
+                  key={run.id}
+                  control={
+                    <Checkbox
+                      size="small"
+                      checked={selected.includes(run.id)}
+                      disabled={run.in_progress}
+                      onChange={() => toggle(run.id)}
+                    />
+                  }
+                  label={
+                    <Box
+                      sx={{ display: "flex", gap: 1, alignItems: "baseline" }}
+                    >
+                      <Typography variant="body2">{run.name}</Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {detail}
+                      </Typography>
+                    </Box>
+                  }
+                />
+              );
             })}
-          </Typography>
-          <IconButton
-            onClick={onClose}
-            size="small"
-            sx={{ color: "text.secondary" }}
-          >
-            <CloseIcon />
-          </IconButton>
+          </Box>
+
+          <Box>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={includeModels}
+                  onChange={(e) => setIncludeModels(e.target.checked)}
+                />
+              }
+              label={t("models:label.includeTrainedModels")}
+            />
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              display="block"
+            >
+              {t("models:label.includeTrainedModelsHelp")}
+            </Typography>
+          </Box>
+
+          <Alert severity="info">
+            {t("models:label.approxSize", { size: formatBytes(size) })}.{" "}
+            {t("models:label.includesDataset", {
+              name: preview.dataset_name,
+            })}
+          </Alert>
+
+          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
+            <Button onClick={onClose} sx={{ color: "text.secondary" }}>
+              {t("common:cancel")}
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleExport}
+              disabled={selected.length === 0 || exporting}
+              startIcon={
+                exporting ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : null
+              }
+            >
+              {t("common:export")}
+            </Button>
+          </Box>
         </Box>
-
-        {!preview ? (
-          <Box sx={{ p: 4, display: "flex", justifyContent: "center" }}>
-            <CircularProgress size={28} />
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              p: 3,
-              pt: 0,
-              display: "flex",
-              flexDirection: "column",
-              gap: 2,
-            }}
-          >
-            <Box sx={{ display: "flex", gap: 1 }}>
-              <Button size="small" onClick={() => setSelected(selectableIds)}>
-                {t("models:button.selectAll")}
-              </Button>
-              <Button size="small" onClick={() => setSelected([])}>
-                {t("models:button.selectNone")}
-              </Button>
-            </Box>
-
-            <Box sx={{ display: "flex", flexDirection: "column" }}>
-              {preview.runs.map((run) => {
-                const asRecipe = !run.with_model || !includeModels;
-                const detail = run.in_progress
-                  ? t("models:label.waitUntilFinished")
-                  : asRecipe
-                    ? t("models:label.recipeOnly")
-                    : run.goal_metric_value != null
-                      ? `${run.goal_metric} ${run.goal_metric_value.toFixed(3)}`
-                      : "";
-                return (
-                  <FormControlLabel
-                    key={run.id}
-                    control={
-                      <Checkbox
-                        size="small"
-                        checked={selected.includes(run.id)}
-                        disabled={run.in_progress}
-                        onChange={() => toggle(run.id)}
-                      />
-                    }
-                    label={
-                      <Box
-                        sx={{ display: "flex", gap: 1, alignItems: "baseline" }}
-                      >
-                        <Typography variant="body2">{run.name}</Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {detail}
-                        </Typography>
-                      </Box>
-                    }
-                  />
-                );
-              })}
-            </Box>
-
-            <Box>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={includeModels}
-                    onChange={(e) => setIncludeModels(e.target.checked)}
-                  />
-                }
-                label={t("models:label.includeTrainedModels")}
-              />
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                display="block"
-              >
-                {t("models:label.includeTrainedModelsHelp")}
-              </Typography>
-            </Box>
-
-            <Alert severity="info">
-              {t("models:label.approxSize", { size: formatBytes(size) })}.{" "}
-              {t("models:label.includesDataset", {
-                name: preview.dataset_name,
-              })}
-            </Alert>
-
-            <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
-              <Button onClick={onClose} sx={{ color: "text.secondary" }}>
-                {t("common:cancel")}
-              </Button>
-              <Button
-                variant="contained"
-                onClick={handleExport}
-                disabled={selected.length === 0 || exporting}
-                startIcon={
-                  exporting ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : null
-                }
-              >
-                {t("common:export")}
-              </Button>
-            </Box>
-          </Box>
-        )}
-      </Box>
-    </Modal>
+      )}
+    </Dialog>
   );
 }
 

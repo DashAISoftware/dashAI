@@ -1,14 +1,14 @@
 import { useId } from "react";
 import {
   Alert,
-  Box,
   Button,
-  IconButton,
-  Modal,
+  Dialog,
+  DialogActions,
+  DialogContent,
   Typography,
 } from "@mui/material";
-import { Close } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
+import DialogHeader from "../shared/DialogHeader";
 
 /**
  * Confirmation dialog for a destructive action.
@@ -55,126 +55,75 @@ export default function DeleteConfirmationModal({
 }) {
   const { t } = useTranslation(["common"]);
   const titleId = useId();
-  // Every action shares one layout so the buttons wrap instead of overflowing
-  // on a narrow dialog.
   const actionSx = { flex: { xs: "1 1 100%", sm: "0 0 auto" } };
 
   return (
-    <Modal
+    <Dialog
       open={open}
       onClose={deleting ? undefined : onClose}
+      onClick={(e) => e.stopPropagation()}
+      maxWidth="sm"
+      fullWidth
+      aria-labelledby={titleId}
       slotProps={{ transition: { onExited } }}
     >
-      <Box
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        // The modal is portaled but React still bubbles events through the
-        // component tree, so without this a click inside it would reach an
-        // ancestor's onClick (e.g. a clickable model row) and trigger it.
-        onClick={(e) => e.stopPropagation()}
-        sx={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          width: { xs: "90%", sm: 560 },
-          bgcolor: "background.paper",
-          borderRadius: 2,
-          boxShadow: 12,
-          p: 0,
-          outline: "none",
-        }}
-      >
-        {/* Header */}
-        <Box
-          sx={{
-            p: 2,
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
+      <DialogHeader
+        id={titleId}
+        title={t("common:confirmDeletion")}
+        onClose={onClose}
+        closeDisabled={deleting}
+      />
+      <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <Typography
+          variant="body1"
+          sx={{ whiteSpace: "pre-line" }}
+          color="text.secondary"
         >
-          <Typography id={titleId} variant="h6" component="h2">
-            {t("common:confirmDeletion")}
-          </Typography>
-          <IconButton
-            onClick={onClose}
-            size="small"
-            disabled={deleting}
-            aria-label={t("common:close")}
-            sx={{ color: "text.secondary" }}
-          >
-            <Close />
-          </IconButton>
-        </Box>
-
-        {/* Content */}
-        <Box sx={{ p: 3, display: "flex", flexDirection: "column", gap: 2 }}>
-          <Typography
-            variant="body1"
-            sx={{ whiteSpace: "pre-line" }}
-            color="text.secondary"
-          >
-            {content ||
-              t(
-                "common:confirmDeletionMessage",
-                "Are you sure you want to delete this item? This action cannot be undone.",
-              )}
-          </Typography>
-          {warning && <Alert severity={warningSeverity}>{warning}</Alert>}
-
-          {/* Footer */}
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "flex-end",
-              alignItems: "center",
-              gap: 1.5,
-              mt: 1,
-              flexWrap: "wrap",
-            }}
-          >
-            <Button
-              key="cancel"
-              onClick={onClose}
-              disabled={deleting}
-              autoFocus
-              sx={[actionSx, { color: "text.secondary" }]}
-            >
-              {t("common:cancel")}
-            </Button>
-            {onSecondary && (
-              <Button
-                key="secondary"
-                onClick={onSecondary}
-                variant={secondaryVariant}
-                disabled={deleting}
-                // A promoted (contained) action carries its own emphasis, so
-                // the subdued text colour only applies to a plain one.
-                sx={[
-                  actionSx,
-                  secondaryVariant === "contained"
-                    ? {}
-                    : { color: "text.secondary" },
-                ]}
-              >
-                {secondaryLabel ?? t("common:cancel")}
-              </Button>
+          {content ||
+            t(
+              "common:confirmDeletionMessage",
+              "Are you sure you want to delete this item? This action cannot be undone.",
             )}
-            <Button
-              key="confirm"
-              onClick={onConfirm}
-              color="error"
-              variant={confirmVariant}
-              disabled={deleting}
-              sx={actionSx}
-            >
-              {confirmLabel ?? t("common:delete")}
-            </Button>
-          </Box>
-        </Box>
-      </Box>
-    </Modal>
+        </Typography>
+        {warning && <Alert severity={warningSeverity}>{warning}</Alert>}
+      </DialogContent>
+      <DialogActions sx={{ flexWrap: "wrap", px: 4, pb: 4 }}>
+        <Button
+          key="cancel"
+          onClick={onClose}
+          disabled={deleting}
+          autoFocus
+          sx={[actionSx, { color: "text.secondary" }]}
+        >
+          {t("common:cancel")}
+        </Button>
+        {onSecondary && (
+          <Button
+            key="secondary"
+            onClick={onSecondary}
+            variant={secondaryVariant}
+            disabled={deleting}
+            sx={[
+              actionSx,
+              secondaryVariant === "contained"
+                ? {}
+                : { color: "text.secondary" },
+            ]}
+          >
+            {secondaryLabel ?? t("common:cancel")}
+          </Button>
+        )}
+        <Button
+          key="confirm"
+          onClick={onConfirm}
+          color="error"
+          variant={confirmVariant}
+          disabled={deleting}
+          sx={actionSx}
+        >
+          {confirmLabel ?? t("common:delete")}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

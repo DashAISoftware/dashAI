@@ -1,13 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import {
-  Modal,
-  TextField,
-  Box,
-  Typography,
-  IconButton,
-  Switch,
-} from "@mui/material";
-import { Close } from "@mui/icons-material";
+import { Dialog, TextField, Box, Typography, Switch } from "@mui/material";
 import { shouldRecommendDisableMetadata } from "../../../utils/metadataRecommendation";
 import ComputeMetadataConfirmDialog from "../../datasets/ComputeMetadataConfirmDialog";
 import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
@@ -26,6 +18,7 @@ import { useExplorersAndConverters } from "../context/ExplorersAndConvertersCont
 import { generateSequentialName } from "../../../utils/nameGenerator";
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
+import DialogHeader from "../../shared/DialogHeader";
 
 export function SaveDatasetModal({
   open,
@@ -202,136 +195,106 @@ export function SaveDatasetModal({
 
   return (
     <>
-      <Modal open={open} onClose={() => {}}>
+      <Dialog
+        open={open}
+        onClose={() => {}}
+        fullWidth
+        maxWidth="sm"
+        slotProps={{ paper: { sx: { maxWidth: 560 } } }}
+      >
+        <DialogHeader
+          title={t("datasets:label.saveProcessedDataset")}
+          onClose={handleClose}
+        />
+
+        {/* Static fields — always visible, never scroll */}
         <Box
           sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: { xs: "90%", sm: 560 },
-            maxHeight: "90vh",
-            bgcolor: "background.paper",
-            borderRadius: 2,
-            boxShadow: 12,
-            p: 0,
-            outline: "none",
+            px: 3,
+            pt: 3,
             display: "flex",
             flexDirection: "column",
+            gap: 3,
+            flexShrink: 0,
+          }}
+          data-tour="save-dataset-modal-notebook"
+        >
+          <NoteBox
+            message={t("datasets:label.newDatasetCreatedWithTransformations")}
+          />
+          <TextField
+            fullWidth
+            label={t("datasets:label.datasetName")}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            variant="outlined"
+            error={Boolean(nameError)}
+            helperText={nameError}
+          />
+
+          <FormSchemaFieldCard
+            label={t("datasets:computeMetadata.label")}
+            description={t("datasets:computeMetadata.helper")}
+          >
+            <Box sx={{ pt: 2 }}>
+              <Switch
+                checked={computeMetadata}
+                onChange={(e) => setComputeMetadata(e.target.checked)}
+                size="small"
+                name="compute_metadata"
+              />
+            </Box>
+          </FormSchemaFieldCard>
+
+          <Typography variant="subtitle2">
+            {t("datasets:label.appliedTransformations")}
+          </Typography>
+        </Box>
+
+        {/* Scrollable converter list */}
+        <Box
+          sx={{
+            px: 3,
+            pb: 2,
+            overflowY: "auto",
+            flex: 1,
+            minHeight: 0,
           }}
         >
-          {/* Header */}
-          <Box
-            sx={{
-              p: 2,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              borderBottom: "1px solid rgba(255, 255, 255, 0.1)",
-              flexShrink: 0,
-            }}
-          >
-            <Typography variant="h6" component="h2">
-              {t("datasets:label.saveProcessedDataset")}
+          {localConverters.length === 0 ? (
+            <Typography variant="body2" color="text.secondary">
+              {t("datasets:label.noTransformationsApplied")}
             </Typography>
-            <IconButton
-              onClick={handleClose}
-              size="small"
-              sx={{ color: "text.secondary" }}
-            >
-              <Close />
-            </IconButton>
-          </Box>
-
-          {/* Static fields — always visible, never scroll */}
-          <Box
-            sx={{
-              px: 3,
-              pt: 3,
-              display: "flex",
-              flexDirection: "column",
-              gap: 3,
-              flexShrink: 0,
-            }}
-            data-tour="save-dataset-modal-notebook"
-          >
-            <NoteBox
-              message={t("datasets:label.newDatasetCreatedWithTransformations")}
+          ) : (
+            <ConverterHistoryList
+              converters={localConverters}
+              onConverterDelete={handleConverterDeleteClick}
+              showDeleteButtons={true}
             />
-            <TextField
-              fullWidth
-              label={t("datasets:label.datasetName")}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              variant="outlined"
-              error={Boolean(nameError)}
-              helperText={nameError}
-            />
-
-            <FormSchemaFieldCard
-              label={t("datasets:computeMetadata.label")}
-              description={t("datasets:computeMetadata.helper")}
-            >
-              <Box sx={{ pt: 2 }}>
-                <Switch
-                  checked={computeMetadata}
-                  onChange={(e) => setComputeMetadata(e.target.checked)}
-                  size="small"
-                  name="compute_metadata"
-                />
-              </Box>
-            </FormSchemaFieldCard>
-
-            <Typography variant="subtitle2">
-              {t("datasets:label.appliedTransformations")}
-            </Typography>
-          </Box>
-
-          {/* Scrollable converter list */}
-          <Box
-            sx={{
-              px: 3,
-              pb: 2,
-              overflowY: "auto",
-              flex: 1,
-              minHeight: 0,
-            }}
-          >
-            {localConverters.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
-                {t("datasets:label.noTransformationsApplied")}
-              </Typography>
-            ) : (
-              <ConverterHistoryList
-                converters={localConverters}
-                onConverterDelete={handleConverterDeleteClick}
-                showDeleteButtons={true}
-              />
-            )}
-          </Box>
-
-          {/* Footer - always visible */}
-          <Box sx={{ px: 3, pb: 3, flexShrink: 0 }}>
-            {hasNoColumns && (
-              <Typography
-                variant="caption"
-                color="error"
-                sx={{ display: "block", mb: 1, textAlign: "center" }}
-              >
-                {t("datasets:error.cannotSaveEmptyDataset")}
-              </Typography>
-            )}
-            <StepperNavigationFooter
-              onBack={handleClose}
-              onNext={handleSubmit}
-              nextDisabled={Boolean(nameError) || hasNoColumns}
-              backLabel={t("common:cancel")}
-              nextLabel={t("common:upload")}
-              variant="save"
-            />
-          </Box>
+          )}
         </Box>
-      </Modal>
+
+        {/* Footer - always visible */}
+        <Box sx={{ px: 3, pb: 3, flexShrink: 0 }}>
+          {hasNoColumns && (
+            <Typography
+              variant="caption"
+              color="error"
+              sx={{ display: "block", mb: 1, textAlign: "center" }}
+            >
+              {t("datasets:error.cannotSaveEmptyDataset")}
+            </Typography>
+          )}
+          <StepperNavigationFooter
+            onBack={handleClose}
+            onNext={handleSubmit}
+            nextDisabled={Boolean(nameError) || hasNoColumns}
+            backLabel={t("common:cancel")}
+            nextLabel={t("common:upload")}
+            variant="save"
+          />
+        </Box>
+      </Dialog>
 
       <DeleteConfirmationModal
         open={openDeleteConfirmation}
