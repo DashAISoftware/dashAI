@@ -1,19 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import { evaluateColumnEligibility } from "../../utils/columnEligibility";
-import {
-  Box,
-  Typography,
-  Tabs,
-  Tab,
-  ToggleButtonGroup,
-  ToggleButton,
-} from "@mui/material";
+import { Box, Typography, Tabs, Tab, ToggleButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { ViewList, ViewModule } from "@mui/icons-material";
 import AnalyticsIcon from "@mui/icons-material/Analytics";
 import TransformIcon from "@mui/icons-material/Transform";
 import SearchBar from "../threeSectionLayout/SearchBar";
+import PillToggleButtonGroup from "../shared/PillToggleButtonGroup";
 import DescriptionPanel from "./DescriptionPanel";
 import ToolList from "./tool/ToolList";
 import ToolGrid from "./tool/ToolGrid";
@@ -40,7 +34,7 @@ function SectionHeader({ icon: Icon, label, count, mt, theme, t }) {
         borderBottom: `1px solid ${theme.palette.ui.border}`,
       }}
     >
-      <Icon sx={{ fontSize: 18, color: theme.palette.accent.main }} />
+      <Icon sx={{ fontSize: 18, color: theme.palette.primary.main }} />
       <Typography
         variant="sectionLabel"
         component="div"
@@ -404,7 +398,10 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
               value={activeTab}
               onChange={handleChangeTab}
               centered
-              sx={{ flexShrink: 0 }}
+              sx={{
+                flexShrink: 0,
+                borderBottom: `1px solid ${theme.palette.ui.border}`,
+              }}
             >
               <Tab
                 data-tour="explorers-tab"
@@ -469,22 +466,10 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
                 >
                   {t("datasets:label.viewMode")}
                 </Typography>
-                <ToggleButtonGroup
+                <PillToggleButtonGroup
                   value={viewMode}
-                  exclusive
                   onChange={(_, newMode) => newMode && setViewMode(newMode)}
                   size="small"
-                  sx={{
-                    "& .MuiToggleButton-root": {
-                      color: "text.secondary",
-                      border: "1px solid",
-                      borderColor: theme.palette.ui.border,
-                      "&.Mui-selected": {
-                        bgcolor: theme.palette.ui.border,
-                        color: theme.palette.accent.main,
-                      },
-                    },
-                  }}
                 >
                   <ToggleButton value="list">
                     <ViewList sx={{ fontSize: 18 }} />
@@ -492,7 +477,7 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
                   <ToggleButton value="grid">
                     <ViewModule sx={{ fontSize: 18 }} />
                   </ToggleButton>
-                </ToggleButtonGroup>
+                </PillToggleButtonGroup>
               </Box>
 
               {/* Tool list and description */}
