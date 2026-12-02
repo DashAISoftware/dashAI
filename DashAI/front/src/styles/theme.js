@@ -17,6 +17,19 @@ const getTheme = (mode) => ({
       appBarHeightLg: "74px",
       sidebarWidth: "220px",
     },
+    radius: {
+      surface: 0,
+      control: 0,
+    },
+    motion: {
+      fast: "120ms",
+      base: "180ms",
+      slow: "260ms",
+      easing: "cubic-bezier(0.2, 0, 0, 1)",
+    },
+    dash: {
+      slope: "-6deg",
+    },
   },
 
   palette: {
@@ -324,6 +337,16 @@ const getTheme = (mode) => ({
           background: ${
             mode === "dark" ? "rgba(44,122,255,0.12)" : "rgba(0,28,52,0.15)"
           };
+        }
+        @keyframes dashRise {
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          *, *::before, *::after {
+            animation-duration: 1ms !important;
+            transition-duration: 1ms !important;
+          }
         }
       `,
     },
