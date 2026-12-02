@@ -13,6 +13,7 @@ import { ModelIcon } from "./model/ModelIcon";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
 import RunEditDialog from "./RunEditDialog";
 import RunStatusDot from "../shared/RunStatusDot";
+import { cardArrowSx, cardSurfaceSx, iconTileSx } from "../../styles/surfaces";
 import { useModelDownloadGate } from "./model/ComponentDownloadControl";
 import {
   useCredentialStatuses,
@@ -67,22 +68,11 @@ function ModelCardCompact({
       elevation={0}
       onClick={onOpen}
       sx={{
+        ...cardSurfaceSx(theme, { marked: true, accent: statusMain }),
         display: "flex",
         flexDirection: "column",
-        cursor: "pointer",
-        border: 1,
-        borderColor: alpha(statusMain, 0.35),
-        transition:
-          "border-color 0.15s, box-shadow 0.2s ease-out, transform 0.15s ease-out",
-        "&:hover": {
-          borderColor: theme.palette.primary.main,
-          transform: "translateY(-3px)",
-          boxShadow: `0 6px 16px ${alpha(theme.palette.common.black, 0.35)}`,
-          "& .card-chevron-icon": { color: theme.palette.primary.main },
-        },
         ...(isHighlighted && {
-          transition:
-            "border-color 0.15s, box-shadow 1.2s ease-out, transform 0.15s ease-out",
+          transition: `border-color ${theme.layout.motion.base}, box-shadow 1.2s ease-out, transform ${theme.layout.motion.base}`,
           boxShadow: `0 0 0 3px ${alpha(
             theme.palette.primary.main,
             0.4,
@@ -92,25 +82,15 @@ function ModelCardCompact({
     >
       <Box
         sx={{
-          pt: 1.5,
-          pb: 2.5,
-          px: 2.5,
+          pt: 4,
+          pb: 3,
+          px: 4,
           display: "flex",
           alignItems: "center",
-          gap: 2,
+          gap: 3,
         }}
       >
-        <Box
-          sx={{
-            p: 1.5,
-            borderRadius: 1,
-            bgcolor: "action.hover",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
+        <Box sx={iconTileSx(theme, theme.palette.text.primary, 36)}>
           <ModelIcon
             iconName={model?.metadata?.icon}
             color={model?.color || model?.metadata?.color}
@@ -220,31 +200,24 @@ function ModelCardCompact({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          px: 2.5,
-          pt: 0.75,
-          pb: 1.5,
+          mx: 4,
+          py: 2,
+          borderTop: `1px dashed ${theme.palette.ui.border}`,
         }}
       >
         <Typography
-          variant="caption"
-          color="text.disabled"
-          sx={{
-            fontSize: "0.6rem",
-            fontWeight: 500,
-            letterSpacing: 0.4,
-            textTransform: "uppercase",
-          }}
+          variant="sectionLabel"
+          component="div"
+          color="text.secondary"
         >
-          {t("models:label.metrics")} | {t("models:label.operations")}
+          {t("models:label.metrics")} · {t("models:label.operations")}
         </Typography>
-        <ChevronRight
-          className="card-chevron-icon"
-          sx={{
-            fontSize: 16,
-            color: "text.disabled",
-            transition: "color 0.15s",
-          }}
-        />
+        <Box
+          className="card-arrow"
+          sx={{ ...cardArrowSx(theme), width: 24, height: 24 }}
+        >
+          <ChevronRight />
+        </Box>
       </Box>
     </Paper>
   );
