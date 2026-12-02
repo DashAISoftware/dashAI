@@ -31,3 +31,7 @@ code {
 [data-theme="dark"] .updatemenu-item-rect {
   fill: var(--dashai-plot-menu-highlight, #1f1e1d) !important;
 }
+
+.app-snackbar-stack {
+  top: 61px !important;
+}
