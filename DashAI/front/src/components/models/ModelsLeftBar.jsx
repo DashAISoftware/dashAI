@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Box, Divider, Typography } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 import Biotech from "@mui/icons-material/Biotech";
 import ViewModuleIcon from "@mui/icons-material/ViewModule";
 import Footer from "../threeSectionLayout/Footer";
@@ -45,7 +44,6 @@ export default function ModelsLeftBar({ onToggle }) {
   } = useModels();
   const navigate = useNavigate();
 
-  const theme = useTheme();
   const [searchQuery, setSearchQuery] = useState("");
   const [filteredDatasets, setFilteredDatasets] = useState(datasets);
   const [filteredSessions, setFilteredSessions] = useState(sessions);
@@ -333,9 +331,7 @@ export default function ModelsLeftBar({ onToggle }) {
         </Box>
       )}
 
-      <Divider
-        sx={{ width: "90%", bgcolor: theme.palette.ui.borderDark, mx: "auto" }}
-      />
+      <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
 
       {/* Scrollable content */}
       <Box display="flex" flexDirection="column" flex={1} minHeight={0}>
@@ -359,13 +355,7 @@ export default function ModelsLeftBar({ onToggle }) {
           onMoveDataset={moveDatasetToFolder}
         />
 
-        <Divider
-          sx={{
-            width: "90%",
-            bgcolor: theme.palette.ui.borderDark,
-            mx: "auto",
-          }}
-        />
+        <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
 
         <GroupedCollapsibleList
           groups={sortedGroupedSessions}
