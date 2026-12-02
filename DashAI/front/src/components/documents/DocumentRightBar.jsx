@@ -1,6 +1,12 @@
 import { memo, useMemo } from "react";
 import PropTypes from "prop-types";
-import { Box, ButtonBase, Tooltip, Typography } from "@mui/material";
+import {
+  Box,
+  ButtonBase,
+  CircularProgress,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
@@ -310,6 +316,38 @@ export default function DocumentRightBar({
             {t("datasets:document.details")}
           </Typography>
         </Box>
+        {outline === null && (
+          <Box
+            sx={{
+              flex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              p: 4,
+            }}
+          >
+            <CircularProgress size={32} />
+          </Box>
+        )}
+        {outline?.length === 0 && (
+          <Box
+            sx={{
+              flex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              p: 4,
+            }}
+          >
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              textAlign="center"
+            >
+              {t("datasets:document.noOutline")}
+            </Typography>
+          </Box>
+        )}
         {outline && outline.length > 0 && (
           <Box sx={{ overflowY: "auto", flex: 1 }}>
             <Section title={t("datasets:document.outline")}>
