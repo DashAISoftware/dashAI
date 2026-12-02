@@ -1,15 +1,12 @@
 import { useState, useCallback } from "react";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   Button,
   Box,
   Typography,
-  IconButton,
 } from "@mui/material";
-import { Close } from "@mui/icons-material";
 import ConverterHistoryList from "../converter/ConverterHistoryList";
 import DeleteConfirmationModal from "../../threeSectionLayout/DeleteConfirmationModal";
 import ItemsToDeleteList from "../converter/ItemsToDeleteList";
@@ -20,6 +17,7 @@ import {
 } from "../../../api/notebook";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useTranslation } from "react-i18next";
+import DialogHeader from "../../shared/DialogHeader";
 
 export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
   const { explorersAndConverters, setExplorersAndConverters } =
@@ -113,15 +111,12 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
   return (
     <>
       <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-        <DialogTitle>
-          {t("datasets:label.notebookHistory", { notebook: notebook.name })}
-          <IconButton
-            onClick={onClose}
-            sx={{ position: "absolute", right: 8, top: 8 }}
-          >
-            <Close />
-          </IconButton>
-        </DialogTitle>
+        <DialogHeader
+          title={t("datasets:label.notebookHistory", {
+            notebook: notebook.name,
+          })}
+          onClose={onClose}
+        />
         <DialogContent>
           <Box sx={{ mt: 2 }}>
             {converters.length === 0 ? (

@@ -6,12 +6,9 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
-  IconButton,
   Stack,
   Typography,
 } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
 import ReactMarkdown from "react-markdown";
 import { useTranslation } from "react-i18next";
 import useUpdateInstall from "./useUpdateInstall";
@@ -19,6 +16,7 @@ import {
   UpdateInstallButton,
   UpdateInstallStatus,
 } from "./UpdateInstallControls";
+import DialogHeader from "../shared/DialogHeader";
 
 // Channels without an installer are updated from a terminal.
 const UPDATE_COMMANDS = {
@@ -87,26 +85,11 @@ export default function UpdatesDialog({ open, onClose, info }) {
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ pb: 1, bgcolor: "background.paper" }}>
-        <Stack direction="row" alignItems="flex-start" spacing={1.5}>
-          <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-              {t("title")}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t("subtitle")}
-            </Typography>
-          </Box>
-          <IconButton
-            onClick={onClose}
-            aria-label="close"
-            size="small"
-            sx={{ mt: -0.5, mr: -0.5 }}
-          >
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-      </DialogTitle>
+      <DialogHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        onClose={onClose}
+      />
       <DialogContent
         dividers
         sx={{ pt: 3, pb: 3, bgcolor: "background.paper" }}

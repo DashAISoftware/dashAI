@@ -6,9 +6,9 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
 } from "@mui/material";
 import { getDocumentSourceViewAbsoluteUrl } from "../../../api/documents";
+import DialogHeader from "../../shared/DialogHeader";
 
 /**
  * Shows the original uploaded file (the PDF source) of a Data document.
@@ -31,9 +31,10 @@ export default function DocumentSourcePreviewDialog({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
-      <DialogTitle>
-        {document?.name ?? t("generative:documentsBar.preview")}
-      </DialogTitle>
+      <DialogHeader
+        title={document?.name ?? t("generative:documentsBar.preview")}
+        onClose={onClose}
+      />
       <DialogContent sx={{ p: 0, height: "75vh", overflow: "hidden" }}>
         {document && (
           <Box

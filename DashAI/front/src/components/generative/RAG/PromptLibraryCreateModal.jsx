@@ -6,7 +6,6 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   MenuItem,
   Stack,
   TextField,
@@ -18,6 +17,7 @@ import PromptEditor from "./PromptEditor";
 import { createRAGPrompt } from "../../../api/rag";
 import { getChildComponents } from "../../../api/component";
 import { getApiErrorMessage } from "../../../utils/apiError";
+import DialogHeader from "../../shared/DialogHeader";
 
 const FALLBACK_COMPONENT = "CustomRAGGenerationPrompt";
 
@@ -217,9 +217,10 @@ export default function PromptLibraryCreateModal({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>
-        {t("generative:rag.prompt.library.createTitle")}
-      </DialogTitle>
+      <DialogHeader
+        title={t("generative:rag.prompt.library.createTitle")}
+        onClose={onClose}
+      />
       <DialogContent dividers>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {t("generative:rag.prompt.library.createSubtitle")}

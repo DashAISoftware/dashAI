@@ -2,13 +2,13 @@ import React from "react";
 import PropTypes from "prop-types";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogContentText,
   DialogActions,
   Button,
   Typography,
 } from "@mui/material";
+import DialogHeader from "../shared/DialogHeader";
 
 export default function TemplateModal({
   open,
@@ -19,7 +19,7 @@ export default function TemplateModal({
 }) {
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-      <DialogTitle>{title}</DialogTitle>
+      <DialogHeader title={title} onClose={handleClose} />
       <DialogContent>
         <DialogContentText component="div">
           <Typography

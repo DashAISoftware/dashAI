@@ -1,18 +1,15 @@
 import PropTypes from "prop-types";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
-  Box,
   Typography,
-  IconButton,
   Button,
 } from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import SingleTestResult from "./SingleTestResult";
 import PerRunResults from "./PerRunResults";
+import DialogHeader from "../shared/DialogHeader";
 
 /**
  * Modal showing the full details of a saved statistical test.
@@ -37,33 +34,11 @@ export default function SavedStatisticalTestResults({ open, onClose, group }) {
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ bgcolor: "background.paper" }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
-          }}
-        >
-          <Box>
-            <Typography variant="h6" component="span">
-              {title}
-            </Typography>
-            {head.name && head.test_name && (
-              <Typography variant="body2" color="text.secondary">
-                {head.test_name}
-              </Typography>
-            )}
-          </Box>
-          <IconButton
-            onClick={onClose}
-            size="small"
-            sx={{ color: "text.secondary" }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </Box>
-      </DialogTitle>
+      <DialogHeader
+        title={title}
+        subtitle={head.name && head.test_name ? head.test_name : null}
+        onClose={onClose}
+      />
 
       <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
         {head.description && (

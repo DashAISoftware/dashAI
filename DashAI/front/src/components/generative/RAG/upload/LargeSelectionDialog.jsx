@@ -5,9 +5,9 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   Typography,
 } from "@mui/material";
+import DialogHeader from "../../../shared/DialogHeader";
 
 /**
  * Confirms a large selection before it starts.
@@ -32,9 +32,10 @@ export default function LargeSelectionDialog({
 
   return (
     <Dialog open={open} onClose={onCancel} maxWidth="xs" fullWidth>
-      <DialogTitle>
-        {t("generative:documentUpload.largeSelectionTitle")}
-      </DialogTitle>
+      <DialogHeader
+        title={t("generative:documentUpload.largeSelectionTitle")}
+        onClose={onCancel}
+      />
       <DialogContent>
         <Typography variant="body2" color="text.secondary">
           {t("generative:documentUpload.largeSelectionBody", { count })}

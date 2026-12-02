@@ -4,7 +4,6 @@ import {
   Tooltip,
   IconButton,
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   Button,
@@ -28,6 +27,7 @@ import FormSchema from "./FormSchema";
 import FormSchemaLayout from "./FormSchemaLayout";
 import useSchema from "../../hooks/useSchema";
 import ComponentDownloadControl from "../models/model/ComponentDownloadControl";
+import DialogHeader from "./DialogHeader";
 
 /**
  * Renders a parent-model selector field as a card. The "configure sub-model"
@@ -205,7 +205,10 @@ function FormSchemaFieldWithParent({
           },
         }}
       >
-        <DialogTitle>{`${selectedModelName} Configuration`}</DialogTitle>
+        <DialogHeader
+          title={`${selectedModelName} Configuration`}
+          onClose={() => setOpenSubModal(false)}
+        />
         <FormSchemaProvider key={`subform-provider-${selectedModelName}`}>
           <DialogContent dividers sx={{ minHeight: 200 }}>
             {selectedModelName && (

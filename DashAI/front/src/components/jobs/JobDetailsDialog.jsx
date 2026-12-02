@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   Button,
@@ -18,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { getJobDetails } from "../../api/job";
 import { formatDate } from "../../utils";
 import { getStatusText } from "../../utils/jobStatusText";
+import DialogHeader from "../shared/DialogHeader";
 
 const JobDetailsDialog = ({ job, open, onClose }) => {
   const { t } = useTranslation(["common"]);
@@ -52,8 +52,10 @@ const JobDetailsDialog = ({ job, open, onClose }) => {
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>
-        {t("common:jobQueue.details.title")}
+      <DialogHeader
+        title={t("common:jobQueue.details.title")}
+        onClose={onClose}
+      >
         <Chip
           label={getStatusText(displayJob.status, t)}
           color={
@@ -69,9 +71,9 @@ const JobDetailsDialog = ({ job, open, onClose }) => {
                     : "default"
           }
           size="small"
-          sx={{ ml: 2 }}
+          sx={{ mt: "2px" }}
         />
-      </DialogTitle>
+      </DialogHeader>
 
       <DialogContent>
         {loading ? (

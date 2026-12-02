@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   Stack,
   TextField,
   Typography,
@@ -27,6 +26,7 @@ import {
   storedPromptShape,
   storedPromptTemplates,
 } from "./promptSchema";
+import DialogHeader from "../../shared/DialogHeader";
 
 /**
  * The template the editor starts from.
@@ -204,7 +204,10 @@ export default function PromptLibraryEditModal({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>{t("generative:rag.prompt.library.editTitle")}</DialogTitle>
+      <DialogHeader
+        title={t("generative:rag.prompt.library.editTitle")}
+        onClose={onClose}
+      />
       <DialogContent dividers>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {t("generative:rag.prompt.library.editSubtitle")}

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   Button,
@@ -17,6 +16,7 @@ import ErrorIcon from "@mui/icons-material/Error";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { validateTypeChanges } from "../../../api/datasets";
 import { useTranslation } from "react-i18next";
+import DialogHeader from "../../shared/DialogHeader";
 
 // The backend reads a Date column's strptime format off the data, so the
 // confirmed change has to carry what it resolved rather than what we sent.
@@ -77,7 +77,10 @@ export const TypeChangeValidator = ({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{t("datasets:label.validateTypeChanges")}</DialogTitle>
+      <DialogHeader
+        title={t("datasets:label.validateTypeChanges")}
+        onClose={onClose}
+      />
       <DialogContent>
         {validating && (
           <Box display="flex" justifyContent="center" alignItems="center" p={6}>

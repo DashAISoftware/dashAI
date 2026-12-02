@@ -1,15 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
-  Box,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
-  IconButton,
   Typography,
 } from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
 import { LoadingButton } from "@mui/lab";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
@@ -17,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import useSchema from "../../hooks/useSchema";
 import ConfigureReportStep from "./ConfigureReportStep";
 import { createAndRunReport } from "./createAndRunReport";
+import DialogHeader from "../shared/DialogHeader";
 
 const SNACKBAR_AUTO_HIDE_MS = 5000;
 
@@ -86,27 +83,10 @@ export default function InlineReportCreator({
 
   return (
     <Dialog open={open} onClose={onCancel} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ bgcolor: "background.paper" }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Typography variant="h6" component="span">
-            {t("reports:label.newReport")}
-            {`: ${displayName || reportName}`}
-          </Typography>
-          <IconButton
-            onClick={onCancel}
-            size="small"
-            sx={{ color: "text.secondary" }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </Box>
-      </DialogTitle>
+      <DialogHeader
+        title={`${t("reports:label.newReport")}: ${displayName || reportName}`}
+        onClose={onCancel}
+      />
 
       <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
         {hasParameters ? (

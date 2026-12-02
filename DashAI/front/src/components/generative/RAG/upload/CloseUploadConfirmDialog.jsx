@@ -6,8 +6,8 @@ import {
   DialogActions,
   DialogContent,
   DialogContentText,
-  DialogTitle,
 } from "@mui/material";
+import DialogHeader from "../../../shared/DialogHeader";
 
 /**
  * Confirms closing the upload dialog while its files are still being processed.
@@ -30,9 +30,10 @@ export default function CloseUploadConfirmDialog({
 
   return (
     <Dialog open={open} onClose={onCancel} maxWidth="xs" fullWidth>
-      <DialogTitle>
-        {t("generative:documentUpload.closeConfirmTitle")}
-      </DialogTitle>
+      <DialogHeader
+        title={t("generative:documentUpload.closeConfirmTitle")}
+        onClose={onCancel}
+      />
       <DialogContent>
         <DialogContentText>
           {t("generative:documentUpload.closeConfirmBody")}

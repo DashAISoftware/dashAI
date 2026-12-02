@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import PropTypes from "prop-types";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   Box,
@@ -20,10 +19,9 @@ import {
   Alert,
   Divider,
   Chip,
-  IconButton,
   TextField,
 } from "@mui/material";
-import { Close as CloseIcon, Check as CheckIcon } from "@mui/icons-material";
+import { Check as CheckIcon } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import {
   getFoldMetrics,
@@ -32,6 +30,7 @@ import {
 } from "../../api/statisticalTests";
 import SingleTestResult from "./SingleTestResult";
 import PerRunResults from "./PerRunResults";
+import DialogHeader from "../shared/DialogHeader";
 
 export default function StatisticalTestsModal({
   test,
@@ -385,24 +384,7 @@ export default function StatisticalTestsModal({
       fullWidth
       PaperProps={{ sx: { minHeight: "500px" } }}
     >
-      <DialogTitle sx={{ bgcolor: "background.paper" }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          {testTitle}
-          <IconButton
-            onClick={onClose}
-            size="small"
-            sx={{ color: "text.secondary" }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </Box>
-      </DialogTitle>
+      <DialogHeader title={testTitle} onClose={onClose} />
 
       <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
         {error && (

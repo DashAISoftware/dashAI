@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import PropTypes from "prop-types";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   Button,
@@ -13,11 +12,9 @@ import {
   StepLabel,
   TextField,
   Box,
-  IconButton,
   Tooltip,
   Typography,
 } from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
 import { useSnackbar } from "notistack";
 import FormSchemaWithSelectedModel from "../shared/FormSchemaWithSelectedModel";
 import FormSchemaContainer from "../shared/FormSchemaContainer";
@@ -39,6 +36,7 @@ import { useTourContext } from "../tour/TourProvider";
 import { checkIfHaveOptimazers } from "../../utils/schema";
 import { useModels } from "./ModelsContext";
 import { getApiErrorMessage } from "../../utils/apiError";
+import DialogHeader from "../shared/DialogHeader";
 
 const DEFAULT_INNER_CONFIG = {
   splitterType: null, // null means: derive from outer splitter on mount
@@ -383,24 +381,10 @@ function AddModelDialog({
         sx: { minHeight: "500px" },
       }}
     >
-      <DialogTitle sx={{ bgcolor: "background.paper" }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          {t("models:label.addModelToSession")}
-          <IconButton
-            onClick={handleClose}
-            size="small"
-            sx={{ color: "text.secondary" }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </Box>
-      </DialogTitle>
+      <DialogHeader
+        title={t("models:label.addModelToSession")}
+        onClose={handleClose}
+      />
 
       <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
         <Stepper activeStep={activeStep} sx={{ mb: 6 }}>

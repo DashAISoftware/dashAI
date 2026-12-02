@@ -1,24 +1,20 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
-  Box,
-  Typography,
   Button,
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
-  IconButton,
   Stepper,
   Step,
   StepLabel,
   Alert,
 } from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
 import RetrainConfirmDialog from "./RetrainConfirmDialog";
 import RunEditForm from "./RunEditForm";
 import useRunEditForm from "../../hooks/useRunEditForm";
+import DialogHeader from "../shared/DialogHeader";
 
 /**
  * Editable-parameters dialog for a run — the same form used to configure it
@@ -97,26 +93,7 @@ export default function RunEditDialog({
         fullWidth
         PaperProps={{ sx: { minHeight: "500px" } }}
       >
-        <DialogTitle sx={{ bgcolor: "background.paper" }}>
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <Typography variant="h6" component="span">
-              {t("models:label.editRun")}
-            </Typography>
-            <IconButton
-              size="small"
-              onClick={onClose}
-              sx={{ color: "text.secondary" }}
-            >
-              <CloseIcon />
-            </IconButton>
-          </Box>
-        </DialogTitle>
+        <DialogHeader title={t("models:label.editRun")} onClose={onClose} />
 
         <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
           <Alert severity="info" sx={{ mb: 6 }}>

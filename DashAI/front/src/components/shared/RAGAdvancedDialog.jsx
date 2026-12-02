@@ -1,14 +1,6 @@
 import PropTypes from "prop-types";
-import { useTranslation } from "react-i18next";
-import {
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Typography,
-} from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
+import { Dialog, DialogActions, DialogContent } from "@mui/material";
+import DialogHeader from "./DialogHeader";
 
 /**
  * The dialog shell every RAG advanced editor wears.
@@ -53,8 +45,6 @@ export default function RAGAdvancedDialog({
   dialogProps,
   closeDisabled = false,
 }) {
-  const { t } = useTranslation(["common"]);
-
   return (
     <Dialog
       open={open}
@@ -71,32 +61,11 @@ export default function RAGAdvancedDialog({
       }}
       {...dialogProps}
     >
-      <DialogTitle
-        component="div"
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 2,
-          bgcolor: "background.paper",
-        }}
-      >
-        <Typography
-          variant="h6"
-          component="h2"
-          sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}
-        >
-          {title}
-        </Typography>
-        <IconButton
-          onClick={onClose}
-          size="small"
-          disabled={closeDisabled}
-          aria-label={t("common:close")}
-          sx={{ color: "text.secondary", flexShrink: 0, mr: -0.5 }}
-        >
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={title}
+        onClose={onClose}
+        closeDisabled={closeDisabled}
+      />
 
       <DialogContent
         dividers

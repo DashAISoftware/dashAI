@@ -4,16 +4,13 @@ import {
   Box,
   Typography,
   Button,
-  IconButton,
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   ToggleButton,
 } from "@mui/material";
 import { LoadingButton } from "@mui/lab";
 import {
-  Close as CloseIcon,
   AddCircleOutline,
   PlayArrow as PlayArrowIcon,
 } from "@mui/icons-material";
@@ -26,6 +23,7 @@ import ManualPredictionsTable from "../ManualPredictionsTable";
 import DatasetPredictionPanel from "../DatasetPredictionPanel";
 import HorizonPredictionPanel from "../HorizonPredictionPanel";
 import { useTaskMetadata } from "../../../hooks/useTaskMetadata";
+import DialogHeader from "../../shared/DialogHeader";
 
 /**
  * The Predictions tab, as the session's task says it predicts
@@ -212,26 +210,10 @@ export default function PredictionResultsTab({
           fullWidth
           PaperProps={{ sx: { minHeight: "500px" } }}
         >
-          <DialogTitle sx={{ bgcolor: "background.paper" }}>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              <Typography variant="h6" component="span">
-                {t("models:button.newDatasetPrediction")}
-              </Typography>
-              <IconButton
-                size="small"
-                onClick={() => setShowDatasetPanel(false)}
-                sx={{ color: "text.secondary" }}
-              >
-                <CloseIcon />
-              </IconButton>
-            </Box>
-          </DialogTitle>
+          <DialogHeader
+            title={t("models:button.newDatasetPrediction")}
+            onClose={() => setShowDatasetPanel(false)}
+          />
           <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
             <DatasetPredictionPanel
               run={run}

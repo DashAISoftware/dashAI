@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   DialogActions,
   Button,
@@ -44,6 +43,7 @@ import { deleteAllJobs } from "../../api/job";
 import { useJobManager, forceRefreshNow } from "../../hooks/useJobPolling";
 import { useTranslation } from "react-i18next";
 import { getStatusText } from "../../utils/jobStatusText";
+import DialogHeader from "../shared/DialogHeader";
 
 export const StatusIcon = ({ status }) => {
   switch (status) {
@@ -738,11 +738,15 @@ const JobQueueWidget = () => {
         onClose={cancelDeleteJob}
         aria-labelledby="delete-job-dialog-title"
       >
-        <DialogTitle id="delete-job-dialog-title">
-          {isActiveJob(jobToDelete)
-            ? t("common:jobQueue.cancelJob")
-            : t("common:jobQueue.deleteJob")}
-        </DialogTitle>
+        <DialogHeader
+          id="delete-job-dialog-title"
+          title={
+            isActiveJob(jobToDelete)
+              ? t("common:jobQueue.cancelJob")
+              : t("common:jobQueue.deleteJob")
+          }
+          onClose={cancelDeleteJob}
+        />
         <DialogContent>
           <Typography>
             {isActiveJob(jobToDelete)
@@ -774,9 +778,11 @@ const JobQueueWidget = () => {
         onClose={cancelClearAllJobs}
         aria-labelledby="clear-all-dialog-title"
       >
-        <DialogTitle id="clear-all-dialog-title">
-          {t("common:jobQueue.clearAllJobs")}
-        </DialogTitle>
+        <DialogHeader
+          id="clear-all-dialog-title"
+          title={t("common:jobQueue.clearAllJobs")}
+          onClose={cancelClearAllJobs}
+        />
         <DialogContent>
           <Typography>
             {t("common:jobQueue.confirmClearAll")}

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
   Stack,
   TextField,
@@ -16,7 +15,6 @@ import {
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import CloseIcon from "@mui/icons-material/Close";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import {
@@ -25,6 +23,7 @@ import {
   deleteCredential,
 } from "../../api/credentials";
 import { setCredentialStatus, setCredentialStatuses } from "./credentialStatus";
+import DialogHeader from "../shared/DialogHeader";
 
 function CredentialRow({ credential, onChanged }) {
   const { t } = useTranslation("credentials");
@@ -214,26 +213,11 @@ export default function CredentialsDialog({ open, onClose }) {
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ pb: 1, bgcolor: "background.paper" }}>
-        <Stack direction="row" alignItems="flex-start" spacing={1.5}>
-          <Box sx={{ flexGrow: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-              {t("title")}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t("subtitle")}
-            </Typography>
-          </Box>
-          <IconButton
-            onClick={onClose}
-            aria-label="close"
-            size="small"
-            sx={{ mt: -0.5, mr: -0.5 }}
-          >
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-      </DialogTitle>
+      <DialogHeader
+        title={t("title")}
+        subtitle={t("subtitle")}
+        onClose={onClose}
+      />
       <DialogContent
         dividers
         sx={{ pt: 3, pb: 3, bgcolor: "background.paper" }}

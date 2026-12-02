@@ -9,7 +9,6 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
   Stack,
   TextField,
   ToggleButton,
@@ -32,6 +31,7 @@ import {
   SKIP_REASON,
   UPLOAD_MODE,
 } from "./uploadConstants";
+import DialogHeader from "../../../shared/DialogHeader";
 
 const SKIPPED_LIST_MAX_HEIGHT = 120;
 
@@ -493,9 +493,10 @@ export default function DocumentSourcePicker({
         maxWidth="lg"
         fullWidth
       >
-        <DialogTitle>
-          {previewFile?.name ?? t("documentsBar.preview")}
-        </DialogTitle>
+        <DialogHeader
+          title={previewFile?.name ?? t("documentsBar.preview")}
+          onClose={() => setPreviewFile(null)}
+        />
         <DialogContent sx={{ p: 0, height: "75vh", overflow: "hidden" }}>
           {previewUrl && (
             <Box

@@ -1,18 +1,10 @@
 import React from "react";
-import {
-  Box,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  IconButton,
-  Typography,
-  Divider,
-} from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
+import { Box, Dialog, DialogContent, Typography, Divider } from "@mui/material";
 
 import { TabColumns, TabParameters } from "./tabs";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../../../utils";
+import DialogHeader from "../../shared/DialogHeader";
 
 /**
  * Read only detail view of one explorer: when it ran, which columns it used
@@ -46,25 +38,12 @@ export default function ExplorerInfoModal({
         },
       }}
     >
-      <DialogTitle
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 2,
-          flexShrink: 0,
-          bgcolor: "background.paper",
-        }}
-      >
-        <Typography variant="h6" component="div">
-          {t("datasets:label.detailsForExplorer", {
-            name: explorerComponent?.display_name,
-          })}
-        </Typography>
-        <Box sx={{ flexGrow: 1 }} />
-        <IconButton onClick={onClose} aria-label={t("common:close")}>
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
+      <DialogHeader
+        title={t("datasets:label.detailsForExplorer", {
+          name: explorerComponent?.display_name,
+        })}
+        onClose={onClose}
+      />
 
       <Divider sx={{ flexShrink: 0 }} />
 

@@ -1,19 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
-  Box,
   Button,
   Dialog,
   DialogActions,
   DialogContent,
-  DialogTitle,
-  IconButton,
   Step,
   StepLabel,
   Stepper,
-  Typography,
 } from "@mui/material";
-import { Close as CloseIcon } from "@mui/icons-material";
 import { LoadingButton } from "@mui/lab";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
@@ -29,6 +24,7 @@ import { TIMESTAMP_KEYS } from "../../constants/timestamp";
 import ConfigureExplainerStep from "./ConfigureExplainerStep";
 import SelectDatasetStep from "./SelectDatasetStep";
 import SetNameAndExplainerStep from "./SetNameAndExplainerStep";
+import DialogHeader from "../shared/DialogHeader";
 
 const SNACKBAR_AUTO_HIDE_MS = 5000;
 export default function InlineExplainerCreator({
@@ -244,31 +240,14 @@ export default function InlineExplainerCreator({
         sx: { minHeight: "500px" },
       }}
     >
-      <DialogTitle sx={{ bgcolor: "background.paper" }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Typography variant="h6" component="span">
-            {t(
-              isLocal
-                ? "explainers:label.newLocalExplainer"
-                : "explainers:label.newGlobalExplainer",
-            )}
-            {hasPreselected ? `: ${preselectedExplainer}` : ""}
-          </Typography>
-          <IconButton
-            onClick={onCancel}
-            size="small"
-            sx={{ color: "text.secondary" }}
-          >
-            <CloseIcon />
-          </IconButton>
-        </Box>
-      </DialogTitle>
+      <DialogHeader
+        title={`${t(
+          isLocal
+            ? "explainers:label.newLocalExplainer"
+            : "explainers:label.newGlobalExplainer",
+        )}${hasPreselected ? `: ${preselectedExplainer}` : ""}`}
+        onClose={onCancel}
+      />
 
       <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
         <Stepper activeStep={activeStep} sx={{ mb: 3 }}>

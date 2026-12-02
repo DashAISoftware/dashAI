@@ -6,19 +6,18 @@ import {
 import PropTypes from "prop-types";
 import {
   Box,
-  IconButton,
   Typography,
   Button,
   Dialog,
   DialogContent,
-  DialogTitle,
   DialogActions,
 } from "@mui/material";
-import { Close as CloseIcon, ViewColumn } from "@mui/icons-material";
+import { ViewColumn } from "@mui/icons-material";
 import { getDatasetTypesByFilePath } from "../../../api/datasets";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import { useTableLocalization } from "../../../utils/useTableLocalization";
+import DialogHeader from "../../shared/DialogHeader";
 
 /**
  * Modal to select a class column for supervised learning
@@ -183,24 +182,10 @@ const ConverterTargetColumnModal = ({
             },
           }}
         >
-          <DialogTitle sx={{ bgcolor: "background.paper" }}>
-            <Box
-              sx={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-              }}
-            >
-              {t("datasets:button.setColumn")}
-              <IconButton
-                onClick={() => setOpen(false)}
-                size="small"
-                sx={{ color: "text.secondary" }}
-              >
-                <CloseIcon />
-              </IconButton>
-            </Box>
-          </DialogTitle>
+          <DialogHeader
+            title={t("datasets:button.setColumn")}
+            onClose={() => setOpen(false)}
+          />
 
           <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
             <Box>
