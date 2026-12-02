@@ -9,6 +9,7 @@ import RightPanel from "../../../components/threeSectionLayout/panels/RightPanel
 import SessionBar from "../../../components/generative/SessionBar";
 import GenerativeHubHeader from "../../../components/generative/GenerativeHubHeader";
 import SearchBar from "../../../components/threeSectionLayout/SearchBar";
+import SideBar from "../../../components/threeSectionLayout/panelContainers/SideBar";
 import GenerativeChat from "../../../components/generative/GenerativeChat";
 import DocumentsBar from "../../../components/generative/RAG/DocumentsBar";
 import RAGConfigPanel from "../../../components/generative/RAG/RAGConfigPanel";
@@ -209,15 +210,7 @@ export default function RAGSessionPage() {
       <ThreePanelLayoutContext.Provider value={threePanelLayout}>
         <ModuleContainer>
           <LeftPanel data-tour="sessions-left-panel">
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-                minHeight: 0,
-                bgcolor: "background.box",
-              }}
-            >
+            <SideBar>
               {/* Above the split, so the way out of a session sits where it
                   does on every other screen in the module. */}
               <GenerativeHubHeader
@@ -260,7 +253,7 @@ export default function RAGSessionPage() {
                   title={ragTitle}
                 />
               </Box>
-            </Box>
+            </SideBar>
           </LeftPanel>
 
           <CenterPanel>
