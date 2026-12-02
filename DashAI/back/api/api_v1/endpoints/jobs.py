@@ -193,9 +193,25 @@ async def enqueue_job(
 
         # parse multipart/form-data with file
         if "multipart/form-data" in content_type and "filename" in request.headers:
-            filename = request.headers.get("filename", "uploaded_file")
+            raw_filename = request.headers.get("filename", "uploaded_file")
+            # Never trust the client-supplied name as a path. Keep only the
+            # final path component so an absolute path or ".." in the header
+            # cannot make the upload land outside temp_dir (os.path.join drops
+            # temp_dir entirely when handed an absolute path).
+            filename = os.path.basename(raw_filename)
+            if filename in ("", ".", ".."):
+                filename = "uploaded_file"
             temp_dir = tempfile.mkdtemp()
             file_path = os.path.join(temp_dir, filename)
+            # Defense in depth: refuse anything that still resolves outside
+            # temp_dir before a single byte is written.
+            if os.path.commonpath(
+                [os.path.realpath(file_path), os.path.realpath(temp_dir)]
+            ) != os.path.realpath(temp_dir):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Invalid filename",
+                )
 
             parser = StreamingFormDataParser(headers=request.headers)
             parser.register(
