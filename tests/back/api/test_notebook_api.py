@@ -1,11 +1,13 @@
 from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset
+from tests.back.api.member_project import member_project_id
 
 
 def test_delete_notebook(client: TestClient, dataset_1: Dataset) -> None:
     response = client.post(
         "/api/v1/notebook/",
+        params={"project_id": member_project_id(client)},
         json={"name": "delete_me", "dataset_id": dataset_1.id},
     )
     assert response.status_code == 201, response.text
@@ -26,6 +28,7 @@ def test_bulk_delete_notebooks(client: TestClient, dataset_1: Dataset) -> None:
     for name in ["bulk_delete_notebook_1", "bulk_delete_notebook_2"]:
         response = client.post(
             "/api/v1/notebook/",
+            params={"project_id": member_project_id(client)},
             json={"name": name, "dataset_id": dataset_1.id},
         )
         assert response.status_code == 201, response.text

@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset, Run, RunStatus
+from tests.back.api.member_project import member_project_id
 
 
 @pytest.fixture(scope="module", name="dataset_id")
@@ -17,6 +18,7 @@ def create_model_session(client: TestClient, dataset_id):
     """Create model session 1."""
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_id,
             "task_name": "TabularClassificationTask",
@@ -133,6 +135,7 @@ def test_create_run_with_cross_validation_strategy(client: TestClient, dataset_i
     """A model session using CV should persist the CV split configuration."""
     create_session_response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_id,
             "task_name": "TabularClassificationTask",

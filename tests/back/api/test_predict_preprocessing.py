@@ -3,11 +3,13 @@ import json
 from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset
+from tests.back.api.member_project import member_project_id
 
 
 def _create_and_train_session_with_binarizer(client: TestClient, dataset_id: int):
     session_response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_id,
             "task_name": "TabularClassificationTask",

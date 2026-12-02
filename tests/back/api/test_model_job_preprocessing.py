@@ -3,11 +3,13 @@ import json
 from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset
+from tests.back.api.member_project import member_project_id
 
 
 def _create_session_with_binarizer(client: TestClient, dataset_id: int, name: str):
     return client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_id,
             "task_name": "TabularClassificationTask",
@@ -100,6 +102,7 @@ def test_model_job_trains_with_cross_validation_and_per_fold_preprocessing(
 ):
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_1.id,
             "task_name": "TabularClassificationTask",

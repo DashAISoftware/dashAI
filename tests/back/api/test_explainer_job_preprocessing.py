@@ -25,11 +25,13 @@ from DashAI.back.dependencies.database.models import (
     LocalExplainer,
     ModelSession,
 )
+from tests.back.api.member_project import member_project_id
 
 
 def _train_session_with_scaler(client: TestClient, dataset_id: int):
     session_response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_id,
             "task_name": "TabularClassificationTask",

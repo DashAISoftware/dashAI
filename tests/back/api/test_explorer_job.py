@@ -28,6 +28,7 @@ from DashAI.back.core.enums.status import ExplorerStatus
 from DashAI.back.dependencies.database.models import Explorer
 from DashAI.back.job.base_job import JobError
 from DashAI.back.job.explorer_job import ExplorerJob
+from tests.back.api.member_project import member_project_id
 
 #: ``DescribeExplorer.__init__`` reads these three keys unconditionally, and the
 #: schema declares no defaults, so a valid configuration always carries all of
@@ -46,6 +47,7 @@ def create_notebook(client: TestClient, dataset_1):
     """
     response = client.post(
         "/api/v1/notebook/",
+        params={"project_id": member_project_id(client)},
         json={"dataset_id": dataset_1.id, "name": "explorer job test"},
     )
     assert response.status_code == 201, response.text

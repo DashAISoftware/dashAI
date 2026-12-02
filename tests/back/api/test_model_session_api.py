@@ -3,6 +3,7 @@ import json
 from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset
+from tests.back.api.member_project import member_project_id
 
 SESSION_PARAMS = {
     "task_name": "TabularClassificationTask",
@@ -35,6 +36,7 @@ SESSION_PARAMS = {
 def test_delete_model_session(client: TestClient, dataset_1: Dataset) -> None:
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={**SESSION_PARAMS, "dataset_id": dataset_1.id, "name": "delete_me"},
     )
     assert response.status_code == 201, response.text
@@ -55,6 +57,7 @@ def test_create_model_session_without_preprocessing_is_ready_immediately(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             **SESSION_PARAMS,
             "dataset_id": dataset_1.id,
@@ -73,6 +76,7 @@ def test_create_model_session_with_preprocessing_fits_and_resolves_columns(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             **SESSION_PARAMS,
             "dataset_id": dataset_1.id,
@@ -111,6 +115,7 @@ def test_create_model_session_with_preprocessing_requires_input_column_refs(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             **SESSION_PARAMS,
             "dataset_id": dataset_1.id,
@@ -149,6 +154,7 @@ def test_a_resampling_step_without_a_seed_is_stored_with_seed_42(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             **SESSION_PARAMS,
             "dataset_id": dataset_1.id,
@@ -179,6 +185,7 @@ def test_bulk_delete_model_sessions(client: TestClient, dataset_1: Dataset) -> N
     for name in ["bulk_delete_session_1", "bulk_delete_session_2"]:
         response = client.post(
             "/api/v1/model-session/",
+            params={"project_id": member_project_id(client)},
             json={**SESSION_PARAMS, "dataset_id": dataset_1.id, "name": name},
         )
         assert response.status_code == 201, response.text
@@ -260,6 +267,7 @@ def test_create_model_session_rejects_an_invalid_chain(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             **SESSION_PARAMS,
             "dataset_id": dataset_1.id,
@@ -285,6 +293,7 @@ def test_create_model_session_rejects_an_input_the_chain_consumed(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             **SESSION_PARAMS,
             "dataset_id": dataset_1.id,

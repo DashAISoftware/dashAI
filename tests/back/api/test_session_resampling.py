@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from DashAI.back.dependencies.database.models import Dataset
 from DashAI.back.job.dataset_job import DatasetJob
 from DashAI.back.splitters.splits_payload import schema_placeholder_defaults
+from tests.back.api.member_project import member_project_id
 
 RUN_PARAMS = {
     "model_name": "KNeighborsClassifier",
@@ -96,6 +97,7 @@ def test_a_session_with_onehot_and_smote_trains_and_evaluates(
     ]
     session = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": imbalanced_dataset.id,
             "task_name": "TabularClassificationTask",

@@ -20,6 +20,7 @@ from DashAI.back.models.base_model import BaseModel
 from DashAI.back.splitters.holdout import HoldoutSplitter
 from DashAI.back.splitters.k_fold import KFoldSplitter
 from DashAI.back.tasks.base_task import BaseTask
+from tests.back.api.member_project import member_project_id
 
 input_columns = ["SepalLengthCm", "SepalWidthCm", "PetalLengthCm", "PetalWidthCm"]
 output_columns = ["Species"]
@@ -215,6 +216,7 @@ def create_model_session(client: TestClient, dataset_id: int):
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=dataset_id,
+            project_id=member_project_id(client),
             name="DummyExperiment",
             task_name="DummyTask",
             input_columns=input_columns,
@@ -563,6 +565,7 @@ def _cv_session(client: TestClient, dataset_id: int, name: str) -> int:
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=dataset_id,
+            project_id=member_project_id(client),
             name=f"CVExperiment_{name}",
             task_name="DummyTask",
             input_columns=input_columns,

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import List, Union
+from typing import List, Optional, Union
 
 from pydantic import BaseModel
 
@@ -16,6 +16,7 @@ class NotebookCreate(NotebookBase):
 class Notebook(NotebookBase):
     id: int
     dataset_id: int
+    project_id: Optional[int] = None
     created: datetime
     last_modified: datetime
     file_path: str

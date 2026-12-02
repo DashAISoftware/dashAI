@@ -16,6 +16,7 @@ from DashAI.back.models.base_model import BaseModel
 from DashAI.back.optimizers.optuna_optimizer import OptunaOptimizer
 from DashAI.back.splitters.holdout import HoldoutSplitter
 from DashAI.back.tasks.base_task import BaseTask
+from tests.back.api.member_project import member_project_id
 
 
 class DummyTask(BaseTask):
@@ -128,6 +129,7 @@ def create_model_session(client: TestClient, dataset_id: int, test_registry):
     with session() as db:
         model_session = ModelSession(
             dataset_id=dataset_id,
+            project_id=member_project_id(client),
             name="DummyExperiment",
             task_name="DummyTask",
             input_columns=["SepalLengthCm"],
@@ -595,6 +597,7 @@ def test_delete_model_session_cleans_up_run_files(
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=dataset_id,
+            project_id=member_project_id(client),
             name="CleanupSession",
             task_name="DummyTask",
             input_columns=["SepalLengthCm"],

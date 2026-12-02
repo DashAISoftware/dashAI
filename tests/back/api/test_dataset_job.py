@@ -32,6 +32,7 @@ from DashAI.back.dataloaders.classes.dashai_dataset import load_dataset
 from DashAI.back.dependencies.database.models import Datafile, Dataset
 from DashAI.back.job.base_job import JobError
 from DashAI.back.job.dataset_job import DatasetJob
+from tests.back.api.member_project import member_project_id
 
 IRIS_COLUMNS = [
     "SepalLengthCm",
@@ -418,6 +419,7 @@ def create_notebook(client: TestClient, dataset_1):
     """
     response = client.post(
         "/api/v1/notebook/",
+        params={"project_id": member_project_id(client)},
         json={"dataset_id": dataset_1.id, "name": "dataset job net"},
     )
     assert response.status_code == 201, response.text

@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset, GlobalExplainer
 from DashAI.back.job.dataset_job import DatasetJob
+from tests.back.api.member_project import member_project_id
 
 RUN_PARAMS = {
     "model_name": "KNeighborsClassifier",
@@ -77,6 +78,7 @@ def test_a_session_with_nan_remover_trains_and_explains(
     raw = [{"kind": "raw", "name": "age"}, {"kind": "raw", "name": "height"}]
     session = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": incomplete_dataset.id,
             "task_name": "TabularClassificationTask",

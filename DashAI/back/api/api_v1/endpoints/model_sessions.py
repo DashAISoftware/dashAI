@@ -14,6 +14,11 @@ from DashAI.back.api.api_v1.schemas.model_sessions_params import (
     PreprocessingStructureParams,
 )
 from DashAI.back.api.utils import remove_path
+from DashAI.back.auth.dependencies import (
+    ProjectAccess,
+    check_dataset_in_project,
+    require_project_permission,
+)
 from DashAI.back.dependencies.database.models import Dataset, ModelSession, Run
 from DashAI.back.job.preprocessing_job import PreprocessingJob
 from DashAI.back.preprocessing.column_ref import ConverterSequence, RawColumnRef
@@ -61,12 +66,15 @@ _DASHAI_VALUE_TYPE_NAMES = {
 @router.get("/")
 @inject
 async def get_model_sessions(
+    access: ProjectAccess = Depends(require_project_permission("models.read")),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
-    """Retrieve a list of the stored model sessions in the database.
+    """Retrieve the model sessions of the project given in ``project_id``.
 
     Parameters
     ----------
+    access : ProjectAccess
+        The current user's access to the project, which needs ``models.read``.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
         The generated session can be used to access and query the database.
@@ -79,7 +87,11 @@ async def get_model_sessions(
     """
     with session_factory() as db:
         try:
-            all_model_sessions = db.query(ModelSession).all()
+            all_model_sessions = (
+                db.query(ModelSession)
+                .filter(ModelSession.project_id == access.project.id)
+                .all()
+            )
         except exc.SQLAlchemyError as e:
             log.exception(e)
             raise HTTPException(
@@ -477,16 +489,23 @@ def _check_preprocessing_structure(
 @inject
 async def create_model_session(
     params: ModelSessionParams,
+    access: ProjectAccess = Depends(require_project_permission("models.write")),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
 ):
     """Create a new model session.
 
+    The session belongs to the project given in the ``project_id`` query
+    parameter, which needs ``models.write``. Its dataset must be of that
+    project or universal.
+
     Parameters
     ----------
     params : ModelSessionParams
         The new model session parameters.
+    access : ProjectAccess
+        The current user's access to the project.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
         The generated session can be used to access and query the database.
@@ -538,11 +557,9 @@ async def create_model_session(
 
     with session_factory() as db:
         try:
-            dataset = db.get(Dataset, params.dataset_id)
-            if not dataset:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND, detail="Dataset not found"
-                )
+            dataset = check_dataset_in_project(
+                access, db.get(Dataset, params.dataset_id)
+            )
             dataset_path = f"{dataset.file_path}/dataset"
             data_filepath = os.path.join(dataset_path, "data.arrow")
 
@@ -569,6 +586,7 @@ async def create_model_session(
 
             model_session = ModelSession(
                 dataset_id=params.dataset_id,
+                project_id=access.project.id,
                 task_name=params.task_name,
                 name=params.name,
                 input_columns=params.input_columns,
@@ -763,11 +781,18 @@ async def update_model_session(
 
                 # Check if name is different from current name
                 if new_name != model_session.name:
-                    # Check if name already exists
+                    # Names are unique inside a project, not across the
+                    # instance
+                    same_project = (
+                        ModelSession.project_id.is_(None)
+                        if model_session.project_id is None
+                        else ModelSession.project_id == model_session.project_id
+                    )
                     exists = db.execute(
                         select(ModelSession.id).where(
                             ModelSession.name == new_name,
                             ModelSession.id != model_session_id,
+                            same_project,
                         )
                     ).scalar()
                     if exists:

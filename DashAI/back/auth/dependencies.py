@@ -12,6 +12,7 @@ from DashAI.back.auth.catalog import PROJECT_PERMISSIONS
 from DashAI.back.auth.cookies import AUTH_COOKIE_NAME
 from DashAI.back.auth.tokens import InvalidTokenError, decode_access_token
 from DashAI.back.dependencies.database.models import (
+    Dataset,
     Project,
     Role,
     User,
@@ -208,6 +209,43 @@ def require_project_permission(permission_uid: str) -> Callable[..., ProjectAcce
         return access
 
     return dependency
+
+
+def check_dataset_in_project(
+    access: ProjectAccess, dataset: Optional[Dataset]
+) -> Dataset:
+    """Check that a dataset can be used to build something in a project.
+
+    Universal datasets (without a project) can be used from every project,
+    since every user can read them. Otherwise the dataset must be in the
+    project and the role must read datasets; one of another project looks
+    missing, so its data does not reach this one.
+
+    Parameters
+    ----------
+    access : ProjectAccess
+        The user's access to the project being built in.
+    dataset : Optional[Dataset]
+        The dataset, or None if it does not exist.
+
+    Returns
+    -------
+    Dataset
+        The dataset, once checked.
+
+    Raises
+    ------
+    HTTPException
+        404 if the dataset does not exist or is in another project, 403 if
+        the role cannot read the project's datasets.
+    """
+    if dataset is None or dataset.project_id not in (None, access.project.id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Dataset not found"
+        )
+    if dataset.project_id is not None and "datasets.read" not in access.permissions:
+        raise _forbidden()
+    return dataset
 
 
 def require_permission(permission_uid: str) -> Callable[..., User]:

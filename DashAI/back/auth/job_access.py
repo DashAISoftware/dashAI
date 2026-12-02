@@ -1,16 +1,14 @@
 """Who may enqueue each job type, following its kwargs up to a project.
 
 Every job the app enqueues works on something stored in the database (a run,
-a notebook, a dataset). Its kwargs name that object, which leads to a dataset
-and through it to a project, where the user needs a permission. Objects in a
-project the user cannot enter look missing (404); a role without the
-permission answers 403.
+a notebook, a dataset). Its kwargs name that object, which leads to the model
+session, notebook or dataset that holds its project, where the user needs a
+permission. Objects in a project the user cannot enter look missing (404); a
+role without the permission answers 403.
 
-Chains that end at a universal dataset (no project) are open to every user
-for now: model sessions and notebooks take their project from their dataset,
-so the ones built on universal data belong to no project. Giving them a
-project of their own closes this. Jobs without a chain yet (``None`` below)
-only need a session.
+Objects without a project are administrators' only: sessions and notebooks
+that predate projects, and universal datasets when written. Jobs without a
+chain yet (``None`` below) only need a session.
 """
 
 from typing import Callable, Dict, Optional
@@ -68,8 +66,10 @@ def _get(db: Session, model, object_id: int, what: str):
 def _require(
     db: Session, user: User, project_id: Optional[int], permission: str, what: str
 ) -> None:
-    """Check ``permission`` in the project; universal (None) lets through."""
+    """Check ``permission`` in the project; without one, administrators only."""
     if project_id is None:
+        if "projects.oversee" not in get_user_permissions(user):
+            raise _forbidden()
         return
     access = resolve_project_access(db, user, project_id)
     if access is None:
@@ -78,21 +78,19 @@ def _require(
         raise _forbidden()
 
 
-def _run_dataset(db: Session, run_id: int, what: str) -> Dataset:
-    """The dataset a run was trained on, which holds the run's project."""
+def _run_project(db: Session, run_id: int, what: str) -> Optional[int]:
+    """The project of a run, which is its model session's."""
     run = _get(db, Run, run_id, what)
-    model_session = _get(db, ModelSession, run.model_session_id, what)
-    return _get(db, Dataset, model_session.dataset_id, what)
+    return _get(db, ModelSession, run.model_session_id, what).project_id
 
 
 def _notebook_project(db: Session, notebook_id: int, what: str) -> Optional[int]:
-    notebook = _get(db, Notebook, notebook_id, what)
-    return _get(db, Dataset, notebook.dataset_id, what).project_id
+    return _get(db, Notebook, notebook_id, what).project_id
 
 
 def _check_run(db: Session, user: User, run_id: int, what: str) -> Optional[int]:
     """Check ``models.execute`` on the run's project and return that project."""
-    project_id = _run_dataset(db, run_id, what).project_id
+    project_id = _run_project(db, run_id, what)
     _require(db, user, project_id, "models.execute", what)
     return project_id
 
@@ -159,23 +157,17 @@ def _dataset_job(db: Session, user: User, kwargs: dict) -> None:
     """Writing a dataset; from a notebook, also reading the notebook.
 
     Universal datasets are changed only by administrators. A dataset made
-    from a notebook stays in the notebook's project; a notebook on universal
-    data may be saved in any project.
+    from a notebook stays in the notebook's project; one from a notebook
+    without a project is up to the administrators, who alone reach it.
     """
     dataset = _get(db, Dataset, _id(kwargs, "dataset_id"), "Dataset")
-    if dataset.project_id is None:
-        if "projects.oversee" not in get_user_permissions(user):
-            raise _forbidden()
-    else:
-        _require(db, user, dataset.project_id, "datasets.write", "Dataset")
+    _require(db, user, dataset.project_id, "datasets.write", "Dataset")
 
     if kwargs.get("notebook_id") is None:
         return
     notebook_project_id = _notebook_project(db, _id(kwargs, "notebook_id"), "Notebook")
-    if notebook_project_id is None:
-        return
     _require(db, user, notebook_project_id, "notebooks.read", "Notebook")
-    if dataset.project_id != notebook_project_id:
+    if notebook_project_id is not None and dataset.project_id != notebook_project_id:
         raise _forbidden()
 
 

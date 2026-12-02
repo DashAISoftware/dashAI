@@ -12,6 +12,11 @@ from DashAI.back.api.api_v1.schemas.notebook_params import (
     NotebookCreate,
     NotebookUpdateParams,
 )
+from DashAI.back.auth.dependencies import (
+    ProjectAccess,
+    check_dataset_in_project,
+    require_project_permission,
+)
 from DashAI.back.dependencies.database.models import (
     Converter,
     Dataset,
@@ -32,15 +37,22 @@ router = APIRouter()
 @inject
 def create_notebook(
     params: NotebookCreate,
+    access: ProjectAccess = Depends(require_project_permission("notebooks.write")),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     config: dict = Depends(lambda: di["config"]),
 ):
     """Create a new notebook entry in the database.
 
+    The notebook belongs to the project given in the ``project_id`` query
+    parameter, which needs ``notebooks.write``. Its dataset must be of that
+    project or universal, since the notebook copies the dataset's data.
+
     Parameters
     ----------
     params : schemas.NotebookCreate
         The parameters for creating a notebook.
+    access : ProjectAccess
+        The current user's access to the project.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
         The generated session can be used to access and query the database.
@@ -62,11 +74,8 @@ def create_notebook(
     db: "Session"
 
     with session_factory() as db:
+        dataset = check_dataset_in_project(access, db.get(Dataset, params.dataset_id))
         try:
-            dataset_id = params.dataset_id
-            # Get the dataset
-            dataset = db.query(Dataset).filter(Dataset.id == dataset_id).first()
-
             # Copy the dataset
             dataset_folder = dataset.file_path
             random_name = uuid.uuid4().hex[:8]
@@ -83,6 +92,7 @@ def create_notebook(
                 "name": notebook_data.get("name") or "Untitled Notebook",
             }
             notebook_data["file_path"] = new_folder_path
+            notebook_data["project_id"] = access.project.id
             notebook_model = Notebook(**notebook_data)
             db.add(notebook_model)
             db.commit()
@@ -101,19 +111,23 @@ def create_notebook(
 @router.get("/", response_model=list[NotebookSchema])
 @inject
 def get_notebooks(
+    access: ProjectAccess = Depends(require_project_permission("notebooks.read")),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
-    """Get all notebooks from the database.
+    """Get the notebooks of the project given in ``project_id``.
 
     Parameters
     ----------
+    access : ProjectAccess
+        The current user's access to the project, which needs
+        ``notebooks.read``.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
 
     Returns
     -------
     list[schemas.Notebook]
-        A list of all notebooks in the database.
+        The project's notebooks.
 
     Raises
     ------
@@ -123,7 +137,11 @@ def get_notebooks(
     db: Session
     with session_factory() as db:
         try:
-            notebooks = db.query(Notebook).all()
+            notebooks = (
+                db.query(Notebook)
+                .filter(Notebook.project_id == access.project.id)
+                .all()
+            )
 
         except Exception as e:
             log.error(f"Error retrieving notebooks: {e}")

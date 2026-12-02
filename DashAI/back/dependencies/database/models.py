@@ -415,13 +415,33 @@ class Dataset(Base):
 
 
 class ModelSession(Base):
-    __tablename__ = "model_session"
     """
     Table to store all the information about a model session.
+
+    A session belongs to the project it was created in, and its name is
+    unique inside it. Sessions without a project predate projects and were
+    built on universal datasets; only administrators reach them.
     """
+
+    __tablename__ = "model_session"
+    __table_args__ = (
+        UniqueConstraint("project_id", "name", name="uq_model_session_project_id_name"),
+        # SQLite treats every NULL as distinct, so the constraint above does not
+        # stop two sessions without a project from sharing a name; this index does
+        Index(
+            "uq_model_session_no_project_name",
+            "name",
+            unique=True,
+            sqlite_where=text("project_id IS NULL"),
+        ),
+    )
+
     id: Mapped[int] = mapped_column(primary_key=True)
     dataset_id: Mapped[int] = mapped_column(ForeignKey("dataset.id"))
-    name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    project_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("project.id", ondelete="RESTRICT"), nullable=True
+    )
+    name: Mapped[str] = mapped_column(String, nullable=False)
     task_name: Mapped[str] = mapped_column(String, nullable=False)
     input_columns: Mapped[str] = mapped_column(JSON, nullable=False)
     output_columns: Mapped[str] = mapped_column(JSON, nullable=False)
@@ -1143,13 +1163,22 @@ class Converter(Base):
 
 
 class Notebook(Base):
-    __tablename__ = "notebook"
     """
     Table to store all the information about a notebook.
+
+    A notebook belongs to the project it was created in. Notebooks without a
+    project predate projects and were built on universal datasets; only
+    administrators reach them.
     """
+
+    __tablename__ = "notebook"
+
     id: Mapped[int] = mapped_column(primary_key=True)
     dataset_id: Mapped[int] = mapped_column(
         ForeignKey("dataset.id", ondelete="CASCADE")
+    )
+    project_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("project.id", ondelete="RESTRICT"), nullable=True
     )
     created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
     last_modified: Mapped[DateTime] = mapped_column(

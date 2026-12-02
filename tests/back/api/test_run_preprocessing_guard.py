@@ -3,6 +3,7 @@ import json
 from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset, ModelSession
+from tests.back.api.member_project import member_project_id
 
 
 def test_run_creation_is_rejected_while_preprocessing_is_pending(
@@ -10,6 +11,7 @@ def test_run_creation_is_rejected_while_preprocessing_is_pending(
 ):
     session_response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_1.id,
             "task_name": "TabularClassificationTask",
@@ -79,6 +81,7 @@ def test_run_creation_surfaces_the_preprocessing_error_when_failed(
 ):
     session_response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_1.id,
             "task_name": "TabularClassificationTask",

@@ -34,6 +34,7 @@ from DashAI.back.dependencies.database.models import (
 from DashAI.back.job.base_job import JobError
 from DashAI.back.job.predict_job import PredictJob
 from DashAI.back.preprocessing.session_preprocessor import load_final_preprocessor
+from tests.back.api.member_project import member_project_id
 
 RAW_INPUT_COLUMNS = [
     "SepalLengthCm",
@@ -59,6 +60,7 @@ def create_preprocessing_session(client: TestClient, dataset_1: Dataset):
     """
     response = client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_1.id,
             "task_name": "TabularClassificationTask",

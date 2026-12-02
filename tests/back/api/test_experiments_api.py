@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset
+from tests.back.api.member_project import member_project_id
 
 input_columns_1 = ["SepalLengthCm", "SepalWidthCm", "PetalLengthCm", "PetalWidthCm"]
 input_columns_2 = ["SepalLengthCm", "PetalWidthCm"]
@@ -31,6 +32,7 @@ def create_model_session_1(client: TestClient, dataset_id: int):
     """Create model session 1."""
     return client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_id,
             "task_name": "TabularClassificationTask",
@@ -56,6 +58,7 @@ def create_model_session_2(client: TestClient, dataset_id: int):
     """Create model session 2."""
     return client.post(
         "/api/v1/model-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_id,
             "task_name": "TabularClassificationTask",
@@ -105,7 +108,9 @@ def test_create_and_get_model_session(
 
 def test_get_all_model_sessions(client: TestClient, dataset_id: int):
     """Test that all model sessions can be retrieved."""
-    response = client.get("/api/v1/model-session")
+    response = client.get(
+        "/api/v1/model-session", params={"project_id": member_project_id(client)}
+    )
 
     assert response.status_code == 200
 
