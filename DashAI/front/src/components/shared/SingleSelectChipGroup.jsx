@@ -41,7 +41,10 @@ const SingleSelectChipGroup = ({
           value={option.key}
           sx={{
             textTransform: "none",
-            px: 3,
+            height: 24,
+            px: 2,
+            py: 0,
+            fontSize: "12px",
             border: "1px solid transparent",
             color: "text.secondary",
             bgcolor: "ui.box",
