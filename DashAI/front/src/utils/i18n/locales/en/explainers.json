@@ -1,9 +1,9 @@
 {
   "button": {
-    "addExplainer": "Add Explainer",
+    "addExplainer": "Add explainer",
     "backToExplainers": "Back to explainers",
-    "hidePlot": "Hide Plot",
-    "showPlot": "Show Plot",
+    "hidePlot": "Hide plot",
+    "showPlot": "Show plot",
     "close": "Close",
     "download": "Download",
     "downloadPng": "Download as PNG",

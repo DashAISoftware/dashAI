@@ -1,11 +1,11 @@
 {
   "button": {
-    "deleteRun": "Delete Run",
-    "editParameters": "Edit Parameters",
-    "editRun": "Edit Run",
-    "newExperiment": "New Experiment",
+    "deleteRun": "Delete run",
+    "editParameters": "Edit parameters",
+    "editRun": "Edit run",
+    "newExperiment": "New experiment",
     "run": "Run",
-    "runAll": "Run All"
+    "runAll": "Run all"
   },
   "error": {
     "errorCreatingExperiment": "Error creating experiment",

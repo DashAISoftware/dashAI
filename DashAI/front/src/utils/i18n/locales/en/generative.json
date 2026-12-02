@@ -3,10 +3,10 @@
     "reasoning": "Reasoning"
   },
   "button": {
-    "backToTaskSelection": "Back to Task Selection",
+    "backToTaskSelection": "Back to task selection",
     "createSession": "Create a session",
     "dismissReply": "Dismiss",
-    "generativeHub": "Generative Hub",
+    "generativeHub": "Generative hub",
     "retryReply": "Retry"
   },
   "documentsBar": {

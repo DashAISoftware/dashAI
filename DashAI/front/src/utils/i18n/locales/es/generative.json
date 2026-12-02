@@ -3,10 +3,10 @@
     "reasoning": "Razonamiento"
   },
   "button": {
-    "backToTaskSelection": "Volver a Selección de Tarea",
+    "backToTaskSelection": "Volver a selección de tarea",
     "createSession": "Crear una sesión",
     "dismissReply": "Descartar",
-    "generativeHub": "Centro Generativo",
+    "generativeHub": "Centro generativo",
     "retryReply": "Reintentar"
   },
   "documentsBar": {

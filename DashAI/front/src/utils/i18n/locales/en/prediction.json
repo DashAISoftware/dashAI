@@ -1,9 +1,9 @@
 {
   "button": {
-    "deleteSelected_one": "Delete Selected ({{count}})",
-    "deleteSelected_other": "Delete Selected ({{count}})",
-    "downloadResults": "Download Prediction Results",
-    "runPrediction": "Run Prediction",
+    "deleteSelected_one": "Delete selected ({{count}})",
+    "deleteSelected_other": "Delete selected ({{count}})",
+    "downloadResults": "Download prediction results",
+    "runPrediction": "Run prediction",
     "generateDates": "Show the next dates"
   },
   "error": {

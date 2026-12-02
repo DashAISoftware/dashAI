@@ -1,10 +1,10 @@
 {
   "button": {
-    "deleteSelected_one": "Excluir Selecionada ({{count}})",
-    "deleteSelected_many": "Excluir Selecionadas ({{count}})",
-    "deleteSelected_other": "Excluir Selecionadas ({{count}})",
-    "downloadResults": "Baixar Resultados da Previsão",
-    "runPrediction": "Executar Previsão",
+    "deleteSelected_one": "Excluir selecionada ({{count}})",
+    "deleteSelected_many": "Excluir selecionadas ({{count}})",
+    "deleteSelected_other": "Excluir selecionadas ({{count}})",
+    "downloadResults": "Baixar resultados da previsão",
+    "runPrediction": "Executar previsão",
     "generateDates": "Mostrar as próximas datas"
   },
   "error": {

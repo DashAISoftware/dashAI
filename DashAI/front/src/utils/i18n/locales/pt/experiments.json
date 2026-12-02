@@ -1,11 +1,11 @@
 {
   "button": {
-    "deleteRun": "Excluir Execução",
-    "editParameters": "Editar Parâmetros",
-    "editRun": "Editar Execução",
-    "newExperiment": "Novo Experimento",
+    "deleteRun": "Excluir execução",
+    "editParameters": "Editar parâmetros",
+    "editRun": "Editar execução",
+    "newExperiment": "Novo experimento",
     "run": "Executar",
-    "runAll": "Executar Tudo"
+    "runAll": "Executar tudo"
   },
   "error": {
     "errorCreatingExperiment": "Erro ao criar experimento",

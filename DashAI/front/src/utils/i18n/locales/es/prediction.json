@@ -1,10 +1,10 @@
 {
   "button": {
-    "deleteSelected_one": "Eliminar Seleccionada ({{count}})",
-    "deleteSelected_many": "Eliminar Seleccionadas ({{count}})",
-    "deleteSelected_other": "Eliminar Seleccionadas ({{count}})",
-    "downloadResults": "Descargar Resultados de Predicción",
-    "runPrediction": "Ejecutar Predicción",
+    "deleteSelected_one": "Eliminar seleccionada ({{count}})",
+    "deleteSelected_many": "Eliminar seleccionadas ({{count}})",
+    "deleteSelected_other": "Eliminar seleccionadas ({{count}})",
+    "downloadResults": "Descargar resultados de predicción",
+    "runPrediction": "Ejecutar predicción",
     "generateDates": "Mostrar las fechas siguientes"
   },
   "error": {
