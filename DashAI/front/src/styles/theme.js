@@ -270,7 +270,7 @@ const getTheme = (mode) => ({
       fontSize: "16px",
       fontWeight: 500,
       letterSpacing: "-0.01em",
-      textTransform: "uppercase",
+      textTransform: "none",
     },
   },
 
