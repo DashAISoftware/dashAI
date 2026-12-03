@@ -100,12 +100,15 @@ def test_a_package_carries_the_model_preprocessor_and_an_empty_schema(
     assert "Iris-setosa" in types[CLASS_COLUMN]["categories"]
 
 
-def test_an_unfinished_run_cannot_be_exported(client, dataset_1, tmp_path):
+@pytest.mark.parametrize("model_file", ["never_saved", "gone"])
+def test_a_run_without_its_saved_model_cannot_be_exported(
+    client, dataset_1, tmp_path, model_file
+):
     session_factory = client.app.container["session_factory"]
     with session_factory() as db:
         session = ModelSession(
             dataset_id=dataset_1.id,
-            name="model-package-unfinished-session",
+            name=f"model-package-{model_file}-session",
             task_name="TabularClassificationTask",
             column_roles=xy_roles(RAW_INPUT_COLUMNS, [CLASS_COLUMN]),
             train_metrics=[],
@@ -125,6 +128,9 @@ def test_an_unfinished_run_cannot_be_exported(client, dataset_1, tmp_path):
             name="Unfinished",
             goal_metric="Accuracy",
         )
+        if model_file == "gone":
+            run.run_path = str(tmp_path / "gone" / "model")
+            run.set_status_as_finished()
         db.add(run)
         db.commit()
         run_id = run.id
