@@ -1,6 +1,5 @@
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { Grid } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import RoleColumnSelectors from "./RoleColumnSelectors";
 import {
@@ -79,7 +78,7 @@ function BaseColumnsStep({
   };
 
   return (
-    <Grid container spacing={2}>
+    <>
       <RoleColumnSelectors
         roles={protectedRolesFirst(roles)}
         selection={selection}
@@ -101,7 +100,7 @@ function BaseColumnsStep({
         }
         disabled={rawColumnNames.length === 0}
       />
-    </Grid>
+    </>
   );
 }
 

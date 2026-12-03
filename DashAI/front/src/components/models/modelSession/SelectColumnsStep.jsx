@@ -1,12 +1,16 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 
-import { Grid, Box, Alert, AlertTitle, Chip } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import Callout from "../../shared/Callout";
+import { TagChip } from "../../shared/TagChip";
 import RoleColumnSelectors from "./RoleColumnSelectors";
 import { getComponents as getComponentsRequest } from "../../../api/component";
 import { validateColumns as validateColumnsRequest } from "../../../api/modelSession";
 import { useSnackbar } from "notistack";
-import { getColorByColumnType } from "../../../utils";
 import { getColumnTypeLabel } from "../../../utils/typesLists";
 import { useTranslation, Trans } from "react-i18next";
 import {
@@ -53,6 +57,7 @@ function SelectColumnsStep({
 }) {
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["experiments", "models", "common"]);
+  const theme = useTheme();
 
   const [convertersMeta, setConvertersMeta] = useState({});
 
@@ -269,7 +274,7 @@ function SelectColumnsStep({
 
   const renderTypesAsChips = (typesList) => {
     if (!typesList || typesList.length === 0) {
-      return <span>{t("common:any")}</span>;
+      return <TagChip label={t("common:any")} />;
     }
     return (
       <Box
@@ -279,23 +284,16 @@ function SelectColumnsStep({
           gap: 1,
           flexWrap: "wrap",
           alignItems: "center",
+          mx: 1,
         }}
       >
         {typesList.map((type, index) => (
           <React.Fragment key={type}>
-            <Chip
-              label={getColumnTypeLabel(type, t)}
-              size="small"
-              sx={{
-                backgroundColor: getColorByColumnType(type),
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: "0.75rem",
-                height: "22px",
-              }}
-            />
+            <TagChip label={getColumnTypeLabel(type, t)} />
             {index < typesList.length - 1 && (
-              <span style={{ margin: "0 4px" }}>{t("common:or")}</span>
+              <Box component="span" sx={{ color: "text.secondary" }}>
+                {t("common:or")}
+              </Box>
             )}
           </React.Fragment>
         ))}
@@ -311,86 +309,91 @@ function SelectColumnsStep({
   return (
     <React.Fragment>
       {structureMissing && structureError && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {t("models:structure.loadError")}
-        </Alert>
+        <Callout
+          tone={theme.palette.error.main}
+          Icon={ErrorOutlineIcon}
+          title={t("models:structure.loadError")}
+        />
       )}
       {roles.length > 0 && !validationPending && !structureMissing && (
-        <Alert
-          severity={columnsAreValid ? "success" : "error"}
-          sx={{
-            mb: 2,
-            "& .MuiAlert-icon": { fontSize: 24 },
-            bgcolor: (theme) =>
-              `${theme.palette[columnsAreValid ? "success" : "error"].main}40`,
-            border: (theme) =>
-              `1px solid ${
-                theme.palette[columnsAreValid ? "success" : "error"].main
-              }`,
-          }}
-          data-tour="models-validation-alert"
+        <Callout
+          tone={
+            columnsAreValid
+              ? theme.palette.success.main
+              : theme.palette.error.main
+          }
+          Icon={columnsAreValid ? CheckCircleOutlineIcon : ErrorOutlineIcon}
+          dataTour="models-validation-alert"
+          title={t(
+            columnsAreValid
+              ? "experiments:label.columnsValidRequirements"
+              : "experiments:label.columnsInvalidRequirements",
+            { taskName: taskDisplayName || newExp.task_name },
+          )}
         >
-          <AlertTitle>
-            {t(
-              columnsAreValid
-                ? "experiments:label.columnsValidRequirements"
-                : "experiments:label.columnsInvalidRequirements",
-              { taskName: taskDisplayName || newExp.task_name },
-            )}
-          </AlertTitle>
-          <Grid container spacing={4}>
+          <Box
+            component="ul"
+            sx={{
+              listStyle: "none",
+              m: 0,
+              mt: 2,
+              p: 0,
+              display: "grid",
+              gap: 1.5,
+            }}
+          >
             {roles.map((role) => (
-              <Grid size={{ xs: 12 }} key={role.name}>
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 2,
-                    flexWrap: "wrap",
+              <Box
+                component="li"
+                key={role.name}
+                sx={{
+                  fontSize: 13,
+                  lineHeight: "26px",
+                  color: "text.secondary",
+                  "& > span": { verticalAlign: "middle" },
+                }}
+              >
+                <Trans
+                  i18nKey="experiments:label.datasetRoleColumnRequirements"
+                  values={{
+                    role: role.label,
+                    cardinality: describeCardinality(role),
                   }}
                 >
-                  <Trans
-                    i18nKey="experiments:label.datasetRoleColumnRequirements"
-                    values={{
-                      role: role.label,
-                      cardinality: describeCardinality(role),
-                    }}
-                  >
-                    <span>The columns of the role must be of the types</span>
-                    {renderTypesAsChips(role.types)}
-                    <span>, and they should have a cardinality of </span>
-                    <span>cardinality.</span>
-                  </Trans>
-                </Box>
-              </Grid>
+                  <span>The columns of the role must be of the types</span>
+                  {renderTypesAsChips(role.types)}
+                  <span>, and they should have a cardinality of </span>
+                  <span>cardinality.</span>
+                </Trans>
+              </Box>
             ))}
-            {!columnsAreValid && validationError && (
-              <Grid size={{ xs: 12 }}>{validationError}</Grid>
-            )}
-          </Grid>
-        </Alert>
+          </Box>
+          {!columnsAreValid && validationError && (
+            <Typography sx={{ mt: 2, fontSize: 13, color: "error.main" }}>
+              {validationError}
+            </Typography>
+          )}
+        </Callout>
       )}
 
-      <Grid container spacing={2}>
-        <RoleColumnSelectors
-          roles={protectedRolesFirst(roles)}
-          selection={selection}
-          onChange={(name, keys) =>
-            setSelection((prev) => ({ ...prev, [name]: keys }))
-          }
-          optionsFor={(role) =>
-            optionsForRole(role, baseOptionsFor(role), selection, roles)
-          }
-          columnTypes={columnTypesForSelector}
-          optionLabels={optionLabels}
-          errorFor={missing}
-          helperTextFor={(role) =>
-            missing(role) ? t("common:required") : (role.description ?? "")
-          }
-          disabledFor={fixedRole}
-          disabled={rawColumnNames.length === 0}
-        />
-      </Grid>
+      <RoleColumnSelectors
+        roles={protectedRolesFirst(roles)}
+        selection={selection}
+        onChange={(name, keys) =>
+          setSelection((prev) => ({ ...prev, [name]: keys }))
+        }
+        optionsFor={(role) =>
+          optionsForRole(role, baseOptionsFor(role), selection, roles)
+        }
+        columnTypes={columnTypesForSelector}
+        optionLabels={optionLabels}
+        errorFor={missing}
+        helperTextFor={(role) =>
+          missing(role) ? t("common:required") : (role.description ?? "")
+        }
+        disabledFor={fixedRole}
+        disabled={rawColumnNames.length === 0}
+      />
     </React.Fragment>
   );
 }
