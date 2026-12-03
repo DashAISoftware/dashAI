@@ -255,6 +255,50 @@ def check_project_permission(
         raise _forbidden()
 
 
+def check_input_dataset(
+    db: Session, user: User, dataset_id: int, project_id: Optional[int]
+) -> Dataset:
+    """Check a dataset a run predicts or explains on.
+
+    Universal datasets may be used from any project. Otherwise the user must
+    read the dataset, and it must be in the run's project, so its data does
+    not reach another project.
+
+    Parameters
+    ----------
+    db : Session
+        Open database session.
+    user : User
+        The current user.
+    dataset_id : int
+        Id of the dataset.
+    project_id : Optional[int]
+        Project of the run.
+
+    Returns
+    -------
+    Dataset
+        The dataset, once checked.
+
+    Raises
+    ------
+    HTTPException
+        404 if the dataset does not exist or is in a project the user cannot
+        enter; 403 if the user cannot read it or it is in another project.
+    """
+    dataset = db.get(Dataset, dataset_id)
+    if dataset is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Dataset not found"
+        )
+    if dataset.project_id is None:
+        return dataset
+    check_project_permission(db, user, dataset.project_id, "datasets.read", "Dataset")
+    if dataset.project_id != project_id:
+        raise _forbidden()
+    return dataset
+
+
 def check_dataset_in_project(
     access: ProjectAccess, dataset: Optional[Dataset]
 ) -> Dataset:

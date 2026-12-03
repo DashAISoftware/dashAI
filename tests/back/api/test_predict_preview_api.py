@@ -27,6 +27,7 @@ from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset, ModelSession, Run
 from DashAI.back.job.model_job import ModelJob
+from tests.back.api.member_project import member_project_id
 
 INPUT_COLUMNS = [
     "SepalLengthCm",
@@ -69,6 +70,7 @@ def create_model_session(client: TestClient, dataset_1: Dataset):
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=dataset_1.id,
+            project_id=member_project_id(client),
             name="PreviewSession",
             task_name="TabularClassificationTask",
             input_columns=INPUT_COLUMNS,
@@ -254,7 +256,7 @@ def test_a_missing_run_is_a_404(client):
     response = _preview(client, 999999)
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Run not found for id 999999"
+    assert response.json()["detail"] == "Run not found"
 
 
 def test_a_missing_model_session_is_a_404(client, trained_run_id, restore_run):
@@ -265,8 +267,9 @@ def test_a_missing_model_session_is_a_404(client, trained_run_id, restore_run):
 
     response = _preview(client, trained_run_id)
 
+    # Without its session the run has no project, so it looks missing
     assert response.status_code == 404
-    assert response.json()["detail"] == "Model session not found"
+    assert response.json()["detail"] == "Run not found"
 
 
 def test_a_missing_training_dataset_row_is_a_404(

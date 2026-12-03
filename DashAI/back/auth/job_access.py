@@ -16,7 +16,10 @@ from typing import Callable, Dict, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from DashAI.back.auth.dependencies import check_project_permission
+from DashAI.back.auth.dependencies import (
+    check_input_dataset,
+    check_project_permission,
+)
 from DashAI.back.dependencies.database.models import (
     Converter,
     Dataset,
@@ -80,22 +83,6 @@ def _check_run(db: Session, user: User, run_id: int, what: str) -> Optional[int]
     return project_id
 
 
-def _check_input_dataset(
-    db: Session, user: User, dataset_id: int, run_project_id: Optional[int]
-) -> None:
-    """A dataset to predict or explain on: readable and in the run's project.
-
-    Universal datasets may be used from any project. A dataset of another
-    project may not, so its data does not reach the run's project.
-    """
-    dataset = _get(db, Dataset, dataset_id, "Dataset")
-    if dataset.project_id is None:
-        return
-    check_project_permission(db, user, dataset.project_id, "datasets.read", "Dataset")
-    if dataset.project_id != run_project_id:
-        raise _forbidden()
-
-
 def _model_job(db: Session, user: User, kwargs: dict) -> None:
     _check_run(db, user, _id(kwargs, "run_id"), "Run")
 
@@ -109,7 +96,7 @@ def _predict_job(db: Session, user: User, kwargs: dict) -> None:
     prediction = _get(db, Prediction, _id(kwargs, "prediction_id"), "Prediction")
     project_id = _check_run(db, user, prediction.run_id, "Prediction")
     if prediction.dataset_id is not None:
-        _check_input_dataset(db, user, prediction.dataset_id, project_id)
+        check_input_dataset(db, user, prediction.dataset_id, project_id)
 
 
 def _explainer_job(db: Session, user: User, kwargs: dict) -> None:
@@ -123,7 +110,7 @@ def _explainer_job(db: Session, user: User, kwargs: dict) -> None:
     explainer = _get(db, model, _id(kwargs, "explainer_id"), "Explainer")
     project_id = _check_run(db, user, explainer.run_id, "Explainer")
     if scope == "local":
-        _check_input_dataset(db, user, explainer.dataset_id, project_id)
+        check_input_dataset(db, user, explainer.dataset_id, project_id)
 
 
 def _explorer_job(db: Session, user: User, kwargs: dict) -> None:

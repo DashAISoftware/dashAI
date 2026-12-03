@@ -324,19 +324,13 @@ def create_prediction(client: TestClient, trained_run_id: int, dataset: Dataset)
 def test_get_all_predictions(
     client: TestClient, trained_run_id: int, prediction_id: int
 ):
-    """Test getting all predictions with optional filtering."""
-    # Get all predictions
-    response = client.get("/api/v1/predict/")
-    assert response.status_code == 200, response.text
-    predictions = response.json()
-    assert isinstance(predictions, list)
-    assert len(predictions) > 0
-
+    """Test getting predictions filtered by run and by id."""
     # Filter by run_id
     response = client.get("/api/v1/predict/", params={"run_id": trained_run_id})
     assert response.status_code == 200, response.text
     predictions = response.json()
     assert isinstance(predictions, list)
+    assert len(predictions) > 0
     assert all(pred["run_id"] == trained_run_id for pred in predictions)
 
     # Filter by prediction_id

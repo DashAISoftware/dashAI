@@ -8,6 +8,9 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 from kink import di, inject
 from sqlalchemy import exc, select
 
+from DashAI.back.api.api_v1.endpoints.model_sessions import (
+    check_model_session_access,
+)
 from DashAI.back.api.api_v1.schemas.statistical_tests_params import (
     PairwiseResultResponse,
     StatisticalTestParams,
@@ -15,8 +18,9 @@ from DashAI.back.api.api_v1.schemas.statistical_tests_params import (
     StatisticalTestRequest,
     StatisticalTestResponse,
 )
+from DashAI.back.auth.dependencies import get_current_user, get_user_permissions
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.dependencies.database.models import StatisticalTest
+from DashAI.back.dependencies.database.models import StatisticalTest, User
 from DashAI.back.dependencies.registry import ComponentRegistry
 from DashAI.back.statistical_tests.base_statistical_test import BaseStatisticalTest
 from DashAI.back.statistical_tests.statistical_test_result import StatisticalTestResult
@@ -243,6 +247,7 @@ async def run_statistical_test(
 @inject
 async def save_statistical_tests(
     items: List[StatisticalTestParams],
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Persist one or more statistical test results chosen by the user.
@@ -279,6 +284,18 @@ async def save_statistical_tests(
         try:
             batch_group_id = uuid4().hex if len(items) > 1 else None
 
+            # Each result is saved in a model session, which needs
+            # models.write in its project
+            for item in items:
+                if item.model_session_id is None:
+                    raise HTTPException(
+                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        detail="model_session_id is required",
+                    )
+                check_model_session_access(
+                    db, user, item.model_session_id, "models.write"
+                )
+
             rows = []
             for item in items:
                 row = StatisticalTest(**item.model_dump())
@@ -307,6 +324,7 @@ async def save_statistical_tests(
 async def list_saved_statistical_tests(
     model_session_id: Optional[int] = None,
     group_id: Optional[str] = None,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """List saved results, optionally filtered by model session or batch group.
@@ -329,7 +347,14 @@ async def list_saved_statistical_tests(
         try:
             stmt = select(StatisticalTest)
             if model_session_id is not None:
+                check_model_session_access(db, user, model_session_id, "models.read")
                 stmt = stmt.where(StatisticalTest.model_session_id == model_session_id)
+            elif "projects.oversee" not in get_user_permissions(user):
+                # Without a session the results of every project are listed
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You do not have permission to perform this action",
+                )
             if group_id is not None:
                 stmt = stmt.where(StatisticalTest.group_id == group_id)
             stmt = stmt.order_by(StatisticalTest.created.desc())
@@ -346,6 +371,7 @@ async def list_saved_statistical_tests(
 @inject
 async def delete_saved_statistical_test(
     result_id: int,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Delete a saved statistical test result by id.
@@ -375,6 +401,13 @@ async def delete_saved_statistical_test(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail="Saved statistical test not found",
                 )
+            check_model_session_access(
+                db,
+                user,
+                row.model_session_id,
+                "models.delete",
+                "Saved statistical test",
+            )
             db.delete(row)
             db.commit()
             return {"deleted": True, "id": result_id}

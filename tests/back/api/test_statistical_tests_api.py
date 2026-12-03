@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import Dataset, ModelSession
+from tests.back.api.member_project import member_project_id
 
 
 @pytest.fixture(name="model_session_id")
@@ -12,6 +13,7 @@ def create_model_session_id(client: TestClient, dataset_1: Dataset):
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=dataset_1.id,
+            project_id=member_project_id(client),
             name="statistical-tests-session",
             task_name="TabularClassificationTask",
             input_columns=["SepalLengthCm", "SepalWidthCm"],
@@ -167,8 +169,10 @@ def test_save_list_and_delete_statistical_tests(
     assert any(item["name"] == "First result" for item in listed_items)
 
     group_id = saved_items[0]["group_id"]
+    # A batch is listed inside its session: alone it would cross projects
     filtered_response = client.get(
-        f"/api/v1/statistical-tests/saved?group_id={group_id}"
+        "/api/v1/statistical-tests/saved",
+        params={"model_session_id": model_session_id, "group_id": group_id},
     )
     assert filtered_response.status_code == 200, filtered_response.text
     filtered_items = filtered_response.json()

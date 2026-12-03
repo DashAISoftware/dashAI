@@ -40,6 +40,7 @@ from DashAI.back.job.base_job import JobError
 from DashAI.back.job.dataset_job import DatasetJob
 from DashAI.back.job.model_job import ModelJob
 from DashAI.back.job.predict_job import PredictJob
+from tests.back.api.member_project import member_project_id
 
 INPUT_COLUMNS = [
     "SepalLengthCm",
@@ -76,6 +77,7 @@ def create_model_session(client: TestClient, dataset_1: Dataset):
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=dataset_1.id,
+            project_id=member_project_id(client),
             name="PredictJobSession",
             task_name="TabularClassificationTask",
             input_columns=INPUT_COLUMNS,
@@ -353,6 +355,7 @@ def create_regression_run(client: TestClient, integer_target_dataset: Dataset):
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=integer_target_dataset.id,
+            project_id=member_project_id(client),
             name="PredictJobRegressionSession",
             task_name="RegressionTask",
             input_columns=REGRESSION_INPUTS,

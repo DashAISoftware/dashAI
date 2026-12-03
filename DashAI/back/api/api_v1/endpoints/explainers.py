@@ -1,17 +1,23 @@
 import logging
 from dataclasses import asdict
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from fastapi import APIRouter, Depends, status
 from fastapi.exceptions import HTTPException
 from kink import di, inject
-from sqlalchemy import exc, select
+from sqlalchemy import exc, or_, select
 
+from DashAI.back.api.api_v1.endpoints.runs import check_run_access, run_permission
 from DashAI.back.api.api_v1.schemas.explainers_params import (
     GlobalExplainerParams,
     LocalExplainerParams,
     ValidateDatasetParams,
     ValidDatasetsParams,
+)
+from DashAI.back.auth.dependencies import (
+    check_input_dataset,
+    get_current_user,
+    get_user_permissions,
 )
 from DashAI.back.core.artifacts import (
     Artifact,
@@ -27,11 +33,12 @@ from DashAI.back.dependencies.database.models import (
     LocalExplainer,
     ModelSession,
     Run,
+    User,
 )
 from DashAI.back.splitters.splits_payload import run_splits
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.orm import Session, sessionmaker
 
     from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 
@@ -39,6 +46,69 @@ logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
 
 router = APIRouter()
+
+_EXPLAINER_MODELS = {"global": GlobalExplainer, "local": LocalExplainer}
+
+
+def check_explainer_access(
+    db: "Session", user: User, scope: str, explainer_id: int, permission: str
+):
+    """Return the explainer if the user has ``permission`` in its project.
+
+    An explainer belongs to a run, whose model session gives the project.
+
+    Raises
+    ------
+    HTTPException
+        400 if ``scope`` is not "global" or "local"; 404 if the explainer
+        does not exist or is in a project the user cannot enter; 403 if the
+        user lacks the permission.
+    """
+    model = _EXPLAINER_MODELS.get(scope)
+    if model is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid scope"
+        )
+    explainer = db.get(model, explainer_id)
+    if explainer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Explainer not found"
+        )
+    check_run_access(db, user, explainer.run_id, permission, "Explainer")
+    return explainer
+
+
+def explainer_permission(permission: str, scope: Optional[str] = None):
+    """Build a dependency that checks ``permission`` on the path's explainer.
+
+    With ``scope`` the route is of that kind of explainer; without it, the
+    scope comes from the path too. Usage:
+    ``dependencies=[Depends(explainer_permission("models.read", "global"))]``.
+    """
+    if scope is not None:
+
+        def dependency(
+            explainer_id: int,
+            user: User = Depends(get_current_user),
+            session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+        ) -> User:
+            with session_factory() as db:
+                check_explainer_access(db, user, scope, explainer_id, permission)
+            return user
+
+        return dependency
+
+    def scoped_dependency(
+        scope: str,
+        explainer_id: int,
+        user: User = Depends(get_current_user),
+        session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    ) -> User:
+        with session_factory() as db:
+            check_explainer_access(db, user, scope, explainer_id, permission)
+        return user
+
+    return scoped_dependency
 
 
 def _resolve_story_explainer(
@@ -249,6 +319,7 @@ def _attach_stories(
 @inject
 async def get_global_explainers(
     run_id: int = None,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Returns the global explainers in the database.
@@ -275,13 +346,18 @@ async def get_global_explainers(
     with session_factory() as db:
         try:
             if run_id is not None:
-                # Filter by run_id
+                check_run_access(db, user, run_id, "models.read")
                 global_explainers = db.scalars(
                     select(GlobalExplainer).where(GlobalExplainer.run_id == run_id)
                 ).all()
-            else:
-                # Return all global explainers
+            elif "projects.oversee" in get_user_permissions(user):
+                # Every project's explainers: administrators only
                 global_explainers = db.scalars(select(GlobalExplainer)).all()
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You do not have permission to perform this action",
+                )
 
         except exc.SQLAlchemyError as e:
             log.exception(e)
@@ -293,7 +369,10 @@ async def get_global_explainers(
     return global_explainers
 
 
-@router.get("/global/{explainer_id}")
+@router.get(
+    "/global/{explainer_id}",
+    dependencies=[Depends(explainer_permission("models.read", "global"))],
+)
 @inject
 async def get_global_explanation(
     explainer_id: int,
@@ -355,7 +434,10 @@ async def get_global_explanation(
     return explanation
 
 
-@router.get("/global/plot/{explainer_id}")
+@router.get(
+    "/global/plot/{explainer_id}",
+    dependencies=[Depends(explainer_permission("models.read", "global"))],
+)
 @inject
 async def get_global_explanation_plot(
     explainer_id: int,
@@ -444,6 +526,7 @@ async def get_global_explanation_plot(
 @inject
 async def upload_global_explainer(
     params: GlobalExplainerParams,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Endpoint to create a global explainer
@@ -478,6 +561,8 @@ async def upload_global_explainer(
                     status_code=status.HTTP_404_NOT_FOUND, detail="Run not found"
                 )
 
+            # Explaining runs the model
+            check_run_access(db, user, params.run_id, "models.execute")
             explainer = GlobalExplainer(
                 run_id=params.run_id,
                 explainer_name=params.explainer_name,
@@ -498,7 +583,10 @@ async def upload_global_explainer(
             ) from e
 
 
-@router.delete("/global/{explainer_id}")
+@router.delete(
+    "/global/{explainer_id}",
+    dependencies=[Depends(explainer_permission("models.delete", "global"))],
+)
 @inject
 async def delete_global_explainer(
     explainer_id: int,
@@ -552,6 +640,7 @@ async def delete_global_explainer(
 @inject
 async def get_local_explainers(
     run_id: int = None,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Returns the local explainers in the database.
@@ -578,13 +667,18 @@ async def get_local_explainers(
     with session_factory() as db:
         try:
             if run_id is not None:
-                # Filter by run_id
+                check_run_access(db, user, run_id, "models.read")
                 local_explainers = db.scalars(
                     select(LocalExplainer).where(LocalExplainer.run_id == run_id)
                 ).all()
-            else:
-                # Return all local explainers
+            elif "projects.oversee" in get_user_permissions(user):
+                # Every project's explainers: administrators only
                 local_explainers = db.scalars(select(LocalExplainer)).all()
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You do not have permission to perform this action",
+                )
 
         except exc.SQLAlchemyError as e:
             log.exception(e)
@@ -596,7 +690,10 @@ async def get_local_explainers(
     return local_explainers
 
 
-@router.get("/local/{explainer_id}")
+@router.get(
+    "/local/{explainer_id}",
+    dependencies=[Depends(explainer_permission("models.read", "local"))],
+)
 @inject
 async def get_local_explanation(
     explainer_id: int,
@@ -658,7 +755,10 @@ async def get_local_explanation(
     return explanation
 
 
-@router.get("/local/plot/{explainer_id}")
+@router.get(
+    "/local/plot/{explainer_id}",
+    dependencies=[Depends(explainer_permission("models.read", "local"))],
+)
 @inject
 async def get_local_explanation_plot(
     explainer_id: int,
@@ -748,7 +848,10 @@ async def get_local_explanation_plot(
     return artifacts
 
 
-@router.put("/{scope}/plot/{explainer_id}/override")
+@router.put(
+    "/{scope}/plot/{explainer_id}/override",
+    dependencies=[Depends(explainer_permission("models.write"))],
+)
 @inject
 async def save_plot_override(
     scope: str,
@@ -802,7 +905,10 @@ async def save_plot_override(
     return {"status": "ok"}
 
 
-@router.delete("/{scope}/plot/{explainer_id}/override/{index}")
+@router.delete(
+    "/{scope}/plot/{explainer_id}/override/{index}",
+    dependencies=[Depends(explainer_permission("models.write"))],
+)
 @inject
 async def delete_plot_override(
     scope: str,
@@ -855,6 +961,7 @@ async def delete_plot_override(
 @inject
 async def upload_local_explainer(
     params: LocalExplainerParams,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Endpoint to create a local explainer
@@ -893,6 +1000,12 @@ async def upload_local_explainer(
                     status_code=status.HTTP_404_NOT_FOUND, detail="Run not found"
                 )
 
+            # Explaining runs the model, on a dataset of its project or
+            # a universal one
+            run = check_run_access(db, user, params.run_id, "models.execute")
+            check_input_dataset(
+                db, user, params.dataset_id, run.model_session.project_id
+            )
             explainer = LocalExplainer(
                 run_id=params.run_id,
                 explainer_name=params.explainer_name,
@@ -916,7 +1029,10 @@ async def upload_local_explainer(
             ) from e
 
 
-@router.delete("/local/{explainer_id}")
+@router.delete(
+    "/local/{explainer_id}",
+    dependencies=[Depends(explainer_permission("models.delete", "local"))],
+)
 @inject
 async def delete_local_explainer(
     explainer_id: int,
@@ -984,6 +1100,7 @@ async def update_explainer() -> None:
 @inject
 async def validate_dataset(
     params: ValidateDatasetParams,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     from DashAI.back.dataloaders.classes.dashai_dataset import load_dataset
@@ -1003,6 +1120,8 @@ async def validate_dataset(
                     detail="Model session not found",
                 )
 
+            check_run_access(db, user, params.run_id, "models.read")
+            check_input_dataset(db, user, params.dataset_id, model_session.project_id)
             dataset: Dataset = db.get(Dataset, params.dataset_id)
             if not dataset:
                 raise HTTPException(
@@ -1072,7 +1191,10 @@ async def validate_dataset(
     return validation_response
 
 
-@router.get("/explainable-splits/{run_id}")
+@router.get(
+    "/explainable-splits/{run_id}",
+    dependencies=[Depends(run_permission("models.read"))],
+)
 @inject
 async def get_explainable_splits(
     run_id: int,
@@ -1142,6 +1264,7 @@ async def get_explainable_splits(
 @inject
 async def valid_datasets(
     params: ValidDatasetsParams,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Return the ids of every dataset that can be explained by a run's model.
@@ -1150,6 +1273,10 @@ async def valid_datasets(
     their types match the training dataset. The run, model session and training
     dataset are loaded once and every dataset is checked in a single request so
     the frontend does not have to validate them one at a time.
+
+    It needs ``models.read`` in the run's project, and only the datasets an
+    explanation of the run may use are checked: those of that project and the
+    universal ones.
 
     Parameters
     ----------
@@ -1178,7 +1305,15 @@ async def valid_datasets(
                     detail="Model session not found",
                 )
             training_dataset: Dataset = db.get(Dataset, model_session.dataset_id)
-            datasets = db.scalars(select(Dataset)).all()
+            check_run_access(db, user, params.run_id, "models.read")
+            datasets = db.scalars(
+                select(Dataset).where(
+                    or_(
+                        Dataset.project_id.is_(None),
+                        Dataset.project_id == model_session.project_id,
+                    )
+                )
+            ).all()
         except exc.SQLAlchemyError as e:
             log.exception(e)
             raise HTTPException(
