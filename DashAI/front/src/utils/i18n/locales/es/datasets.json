@@ -702,6 +702,7 @@
     "documentTitle": "Sube tu documento",
     "readingFile": "Leyendo el archivo",
     "fileReady": "Archivo listo para subir",
-    "removeFile": "Quitar archivo"
+    "removeFile": "Quitar archivo",
+    "folderError": "La carga continúa, pero no se pudo poner en la carpeta elegida."
   }
 }

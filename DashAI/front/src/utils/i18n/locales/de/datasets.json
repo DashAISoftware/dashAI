@@ -686,6 +686,7 @@
     "documentTitle": "Dokument hochladen",
     "readingFile": "Datei wird gelesen",
     "fileReady": "Datei bereit zum Hochladen",
-    "removeFile": "Datei entfernen"
+    "removeFile": "Datei entfernen",
+    "folderError": "Der Upload läuft weiter, konnte aber nicht in den gewählten Ordner gelegt werden."
   }
 }

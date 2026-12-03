@@ -23,6 +23,7 @@ type DataKind = "dataset" | "document";
 interface UploadContext {
   datasets: { name: string }[];
   documents: { name: string }[];
+  folders?: { id: number; name: string }[];
   addDatasetOptimistically: (dataset: unknown) => void;
   startDatasetPolling: (dataset: unknown, job: unknown) => void;
   addDocumentOptimistically: (document: unknown) => void;
@@ -257,6 +258,7 @@ export default function UploadDataSteps({ backHome }: UploadDataStepsProps) {
           formHasErrors={formHasErrors}
           existingDatasets={datasets}
           computeMetadata={computeMetadata}
+          folders={ctx.folders ?? []}
         />
       )}
 
@@ -269,6 +271,7 @@ export default function UploadDataSteps({ backHome }: UploadDataStepsProps) {
           formHasErrors={formHasErrors}
           existingDocuments={documents}
           onDocumentCreated={handleDocumentCreated}
+          folders={ctx.folders ?? []}
         />
       )}
     </Box>

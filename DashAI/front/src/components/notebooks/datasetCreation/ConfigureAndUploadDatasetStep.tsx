@@ -12,7 +12,7 @@ import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import Upload from "./Upload";
 import { enqueueDatasetJob } from "../../../api/job";
-import { createDataset } from "../../../api/datasets";
+import { createDataset, updateDataset } from "../../../api/datasets";
 import { forceRefreshNow } from "../../../utils/jobPoller";
 import { useTourContext } from "../../tour/TourProvider";
 import {
@@ -21,6 +21,7 @@ import {
 } from "../../../utils/naming";
 import StepperNavigationFooter from "../../shared/StepperNavigationFooter";
 import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
+import FolderSelect from "../../shared/FolderSelect";
 import ComputeMetadataConfirmDialogView from "../../datasets/ComputeMetadataConfirmDialog";
 import { shouldRecommendDisableMetadata } from "../../../utils/metadataRecommendation";
 import type { PickableComponent } from "../../custom/componentTypes";
@@ -52,6 +53,7 @@ interface ConfigureAndUploadDatasetStepProps {
   existingDatasets?: { name: string }[];
   computeMetadata?: boolean;
   onPreviewMetrics?: (metrics: PreviewMetrics) => void;
+  folders?: { id: number; name: string }[];
 }
 
 const ComputeMetadataConfirmDialog =
@@ -75,6 +77,7 @@ export default function ConfigureAndUploadDatasetStep({
   existingDatasets = [],
   computeMetadata = true,
   onPreviewMetrics,
+  folders = [],
 }: ConfigureAndUploadDatasetStepProps) {
   const { t } = useTranslation(["common", "datasets"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -91,6 +94,7 @@ export default function ConfigureAndUploadDatasetStep({
     [existingDatasets, t],
   );
   const [datasetName, setDatasetName] = useState("");
+  const [folderId, setFolderId] = useState<number | null>(null);
   const lastAutoFilledRef = useRef<string | null>(null);
   const [uploadEnabled, setUploadEnabled] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -174,6 +178,20 @@ export default function ConfigureAndUploadDatasetStep({
             effectiveName,
           )) as unknown as CreatedDataset;
         }
+        if (folderId != null) {
+          try {
+            data = {
+              ...data,
+              ...((await updateDataset(data.id, {
+                folder_id: folderId,
+              })) as unknown as CreatedDataset),
+            };
+          } catch {
+            enqueueSnackbar(t("datasets:upload.folderError"), {
+              variant: "warning",
+            });
+          }
+        }
         try {
           const job = await enqueueDatasetJob(data.id, file, url, params);
           forceRefreshNow();
@@ -200,6 +218,7 @@ export default function ConfigureAndUploadDatasetStep({
       selectedDataloader,
       fileToUpload,
       datasetName,
+      folderId,
       columnTypes,
       columnRenames,
       formSubmitRef,
@@ -265,17 +284,37 @@ export default function ConfigureAndUploadDatasetStep({
         gap: 4,
       }}
     >
-      <FormSchemaFieldCard label={t("datasets:label.datasetName")}>
-        <TextField
-          value={datasetName}
-          onChange={(event) => setDatasetName(event.target.value)}
-          fullWidth
-          size="small"
-          slotProps={{
-            htmlInput: { "aria-label": t("datasets:label.datasetName") },
-          }}
-        />
-      </FormSchemaFieldCard>
+      <Box
+        sx={{
+          display: "grid",
+          gap: 3,
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            md: "minmax(0, 2fr) minmax(0, 1fr)",
+          },
+        }}
+      >
+        <FormSchemaFieldCard label={t("datasets:label.datasetName")}>
+          <TextField
+            value={datasetName}
+            onChange={(event) => setDatasetName(event.target.value)}
+            fullWidth
+            size="small"
+            slotProps={{
+              htmlInput: { "aria-label": t("datasets:label.datasetName") },
+            }}
+          />
+        </FormSchemaFieldCard>
+        <FormSchemaFieldCard label={t("datasets:spec.folder")}>
+          <FolderSelect
+            value={folderId}
+            onChange={setFolderId}
+            folders={folders}
+            label={t("datasets:spec.folder")}
+            disabled={uploading}
+          />
+        </FormSchemaFieldCard>
+      </Box>
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
         <Upload
           onFileUpload={(file, url) => {

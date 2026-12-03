@@ -682,6 +682,7 @@
     "documentTitle": "上传你的文档",
     "readingFile": "正在读取文件",
     "fileReady": "文件已准备好上传",
-    "removeFile": "移除文件"
+    "removeFile": "移除文件",
+    "folderError": "上传仍在继续，但无法放入所选文件夹。"
   }
 }

@@ -702,6 +702,7 @@
     "documentTitle": "Envie seu documento",
     "readingFile": "Lendo o arquivo",
     "fileReady": "Arquivo pronto para enviar",
-    "removeFile": "Remover arquivo"
+    "removeFile": "Remover arquivo",
+    "folderError": "O envio continua, mas não foi possível colocá-lo na pasta escolhida."
   }
 }

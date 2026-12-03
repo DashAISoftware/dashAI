@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import Upload from "../../shared/Upload";
 import StepperNavigationFooter from "../../shared/StepperNavigationFooter";
 import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
+import FolderSelect from "../../shared/FolderSelect";
 import { useModelDownloadGate } from "../../models/model/ComponentDownloadControl";
 import {
   createDocument,
@@ -31,6 +32,7 @@ interface ConfigureAndUploadDocumentStepProps {
   formHasErrors?: boolean;
   existingDocuments?: { name: string }[];
   onDocumentCreated: (document: CreatedDocument, job: { id: string }) => void;
+  folders?: { id: number; name: string }[];
 }
 
 const useDownloadGate = useModelDownloadGate as unknown as (
@@ -55,6 +57,7 @@ export default function ConfigureAndUploadDocumentStep({
   formHasErrors = false,
   existingDocuments = [],
   onDocumentCreated,
+  folders = [],
 }: ConfigureAndUploadDocumentStepProps) {
   const { t } = useTranslation(["datasets", "common"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -67,6 +70,7 @@ export default function ConfigureAndUploadDocumentStep({
     [existingDocuments, t],
   );
   const [documentName, setDocumentName] = useState("");
+  const [folderId, setFolderId] = useState<number | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const { modelNotDownloaded } = useDownloadGate(
@@ -98,6 +102,7 @@ export default function ConfigureAndUploadDocumentStep({
     file_name: string;
     dataloader: string;
     dataloader_params: Record<string, unknown>;
+    folder_id: number | null;
   }): Promise<CreatedDocument> => {
     try {
       return (await createDocument(
@@ -127,6 +132,7 @@ export default function ConfigureAndUploadDocumentStep({
         file_name: file.name,
         dataloader: selectedLoader.name,
         dataloader_params: formSubmitRef.current?.values || {},
+        folder_id: folderId,
       });
     } catch (error) {
       const detail = (error as { response?: { data?: { detail?: unknown } } })
@@ -168,18 +174,38 @@ export default function ConfigureAndUploadDocumentStep({
         gap: 4,
       }}
     >
-      <FormSchemaFieldCard label={t("datasets:document.documentName")}>
-        <TextField
-          value={documentName}
-          placeholder={defaultName}
-          onChange={(event) => setDocumentName(event.target.value)}
-          fullWidth
-          size="small"
-          slotProps={{
-            htmlInput: { "aria-label": t("datasets:document.documentName") },
-          }}
-        />
-      </FormSchemaFieldCard>
+      <Box
+        sx={{
+          display: "grid",
+          gap: 3,
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            md: "minmax(0, 2fr) minmax(0, 1fr)",
+          },
+        }}
+      >
+        <FormSchemaFieldCard label={t("datasets:document.documentName")}>
+          <TextField
+            value={documentName}
+            placeholder={defaultName}
+            onChange={(event) => setDocumentName(event.target.value)}
+            fullWidth
+            size="small"
+            slotProps={{
+              htmlInput: { "aria-label": t("datasets:document.documentName") },
+            }}
+          />
+        </FormSchemaFieldCard>
+        <FormSchemaFieldCard label={t("datasets:spec.folder")}>
+          <FolderSelect
+            value={folderId}
+            onChange={setFolderId}
+            folders={folders}
+            label={t("datasets:spec.folder")}
+            disabled={uploading}
+          />
+        </FormSchemaFieldCard>
+      </Box>
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
         <Upload onFileUpload={handleFileUpload} extensions={extensions} />
       </Box>

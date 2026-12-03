@@ -686,6 +686,7 @@
     "documentTitle": "Upload your document",
     "readingFile": "Reading the file",
     "fileReady": "File ready to upload",
-    "removeFile": "Remove file"
+    "removeFile": "Remove file",
+    "folderError": "The upload continues, but it could not be put in the chosen folder."
   }
 }
