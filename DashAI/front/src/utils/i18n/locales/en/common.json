@@ -317,5 +317,7 @@
     "formUnavailable": "The settings form is not ready yet. Try again in a moment."
   },
   "component": "Component",
-  "null": "Null"
+  "null": "Null",
+  "filterList": "Filter the list",
+  "documents": "Documents"
 }

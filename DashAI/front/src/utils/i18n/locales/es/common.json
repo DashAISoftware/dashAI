@@ -329,5 +329,7 @@
     "formUnavailable": "El formulario de ajustes aún no está listo. Inténtalo de nuevo en un momento."
   },
   "component": "Componente",
-  "null": "Nulo"
+  "null": "Nulo",
+  "filterList": "Filtrar la lista",
+  "documents": "Documentos"
 }

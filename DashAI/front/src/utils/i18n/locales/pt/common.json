@@ -329,5 +329,7 @@
     "formUnavailable": "O formulário de configurações ainda não está pronto. Tente novamente em instantes."
   },
   "component": "Componente",
-  "null": "Nulo"
+  "null": "Nulo",
+  "filterList": "Filtrar a lista",
+  "documents": "Documentos"
 }

@@ -317,5 +317,7 @@
     "formUnavailable": "Das Einstellungsformular ist noch nicht bereit. Versuche es gleich noch einmal."
   },
   "component": "Komponente",
-  "null": "Null"
+  "null": "Null",
+  "filterList": "Liste filtern",
+  "documents": "Dokumente"
 }
