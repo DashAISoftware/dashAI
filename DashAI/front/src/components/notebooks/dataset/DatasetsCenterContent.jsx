@@ -163,8 +163,9 @@ export default function DatasetsCenterContent() {
           width: "100%",
           height: "100%",
           overflow: "auto",
-          px: 4,
-          pt: 4,
+          px: 5,
+          pt: 3,
+          pb: 4,
         }}
       >
         <DataBreadcrumbs />
