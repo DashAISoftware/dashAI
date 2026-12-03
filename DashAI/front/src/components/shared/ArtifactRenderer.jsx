@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
 import plotlyStackedHeight from "../../utils/plotlyStackedHeight";
+import themeTableTraces from "../../utils/plotlyTableTheme";
 import TableArtifact from "./TableArtifact";
 
 /**
@@ -46,6 +47,12 @@ function ArtifactRenderer({ artifact, height = 380 }) {
     return applyThemeToLayout(parsedFigure.layout, theme);
   }, [parsedFigure, theme, artifact.overridden]);
 
+  const themedData = useMemo(() => {
+    if (!parsedFigure) return [];
+    if (artifact.overridden) return parsedFigure.data;
+    return themeTableTraces(parsedFigure.data, theme);
+  }, [parsedFigure, theme, artifact.overridden]);
+
   const highlightedCells = useMemo(() => {
     if (artifact.type !== "table") return new Set();
     const cells = artifact.payload?.highlight ?? [];
@@ -72,7 +79,7 @@ function ArtifactRenderer({ artifact, height = 380 }) {
         if (!parsedFigure) return null;
         return (
           <Plot
-            data={parsedFigure.data}
+            data={themedData}
             layout={plotLayout}
             config={{ displayModeBar: false }}
             useResizeHandler
