@@ -1,15 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useLocation, useMatch } from "react-router-dom";
-import { Box, Divider, Typography } from "@mui/material";
+import { Box, Divider } from "@mui/material";
 import DescriptionIcon from "@mui/icons-material/Description";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
-import ViewModuleIcon from "@mui/icons-material/ViewModule";
 import { DOCUMENT_STATUS } from "../../hooks/datasets/useDocuments";
 import Footer from "../threeSectionLayout/Footer";
 import CollapsibleList from "../threeSectionLayout/CollapsibleList";
 import DatasetFolderList from "../threeSectionLayout/DatasetFolderList";
-import SearchBar from "../threeSectionLayout/SearchBar";
-import NewItemButton from "../threeSectionLayout/NewItemButton";
+import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import InfoNotebookModal from "./notebook/InfoNotebookModal";
 import { useTranslation } from "react-i18next";
@@ -18,6 +16,8 @@ import { useDatasetsAndNotebooks } from "../custom/contexts/DatasetsAndNotebooks
 
 const DATASET_KIND = "dataset";
 const DOCUMENT_KIND = "document";
+const NOTEBOOK_KIND = "notebook";
+const DATAFILE_KIND = "datafile";
 
 const toDataItemId = (kind, id) => `${kind}:${id}`;
 
@@ -71,15 +71,19 @@ export default function DatasetsNotebooksLeftBar({
   const [filteredDocuments, setFilteredDocuments] = useState(documents);
   const [selectedInfoNotebook, setSelectedInfoNotebook] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilters, setActiveFilters] = useState([]);
   const { t } = useTranslation(["datasets", "common", "hub"]);
 
-  const SEARCH_THRESHOLD = 10;
-  const totalItems =
-    datasets.length + notebooks.length + downloads.length + documents.length;
+  const isShown = (kind) =>
+    activeFilters.length === 0 || activeFilters.includes(kind);
 
-  useEffect(() => {
-    if (totalItems <= SEARCH_THRESHOLD) setSearchQuery("");
-  }, [totalItems]);
+  const filterOptions = [
+    { value: DATASET_KIND, label: t("common:datasets") },
+    { value: DOCUMENT_KIND, label: t("common:documents") },
+    isHub
+      ? { value: DATAFILE_KIND, label: t("hub:downloadedDatasets") }
+      : { value: NOTEBOOK_KIND, label: t("datasets:label.notebooks") },
+  ];
 
   useEffect(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -228,20 +232,23 @@ export default function DatasetsNotebooksLeftBar({
     });
   };
 
+  const showDatasets = isShown(DATASET_KIND);
+  const showDocuments = isShown(DOCUMENT_KIND);
+
   const dataItems = useMemo(
     () => [
-      ...filteredDatasets.map((dataset) => ({
+      ...(showDatasets ? filteredDatasets : []).map((dataset) => ({
         ...dataset,
         id: toDataItemId(DATASET_KIND, dataset.id),
         dataKind: DATASET_KIND,
       })),
-      ...filteredDocuments.map((item) => ({
+      ...(showDocuments ? filteredDocuments : []).map((item) => ({
         ...item,
         id: toDataItemId(DOCUMENT_KIND, item.id),
         dataKind: DOCUMENT_KIND,
       })),
     ],
-    [filteredDatasets, filteredDocuments],
+    [filteredDatasets, filteredDocuments, showDatasets, showDocuments],
   );
 
   const selectedDataItemId = selectedDatasetId
@@ -388,73 +395,54 @@ export default function DatasetsNotebooksLeftBar({
     return true;
   };
 
-  const handleNewSessionButton = () => {
-    navigate("/app/data");
-  };
-
   return (
     <SideBar>
-      {/* Create new item button */}
-      <Box p={4} sx={{ height: "64px", display: "flex", alignItems: "center" }}>
-        {selectedDatasetId || selectedNotebookId || selectedDocumentId ? (
-          <NewItemButton
-            onClick={handleNewSessionButton}
-            title={t("datasets:button.datasetHub")}
-            EndIcon={ViewModuleIcon}
-          />
-        ) : (
-          <Typography variant="body1" color="textSecondary">
-            {t("datasets:label.datasetModule")}
-          </Typography>
-        )}
-      </Box>
-
-      {/* Search bar global */}
-      {totalItems > SEARCH_THRESHOLD && (
-        <Box px={4} pb={4} flex={"0 0 auto"}>
-          <SearchBar
-            placeholder={t("datasets:label.searchDatasetsNotebooks")}
-            value={searchQuery}
-            onChange={handleSearchChange}
-          />
-        </Box>
-      )}
+      <LeftBarSearch
+        placeholder={t("datasets:label.searchDatasetsNotebooks")}
+        value={searchQuery}
+        onChange={handleSearchChange}
+        filters={filterOptions}
+        activeFilters={activeFilters}
+        onFiltersChange={setActiveFilters}
+      />
 
       <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
 
       {/* Scrollable content */}
       <Box display="flex" flexDirection="column" flex={1} minHeight={0}>
-        <DatasetFolderList
-          datasets={dataItems}
-          folders={folders}
-          openFolderIds={openFolderIds}
-          setOpenFolderIds={setOpenFolderIds}
-          selectedItemId={selectedDataItemId}
-          onItemClick={onDataItemClick}
-          onItemDelete={onDataItemDelete}
-          onItemEdit={onDataItemEdit}
-          onMoveDataset={onDataItemMove}
-          onCreateFolder={createFolder}
-          onRenameFolder={renameFolder}
-          onDeleteFolder={deleteFolderById}
-          onBulkDelete={onBulkDataDelete}
-          title={t("datasets:label.availableData")}
-          getItemDescription={getDataItemDescription}
-          getDeleteConfirmationContent={getDataDeleteConfirmationContent}
-          getDeleteConfirmationWarning={getDataDeleteConfirmationWarning}
-          selectItemsTooltip={t(
-            "datasets:label.selectDataToDelete",
-            "Select data to delete",
-          )}
-          getBulkDeleteConfirmationContent={
-            getBulkDataDeleteConfirmationContent
-          }
-          getBulkDeleteConfirmationWarning={
-            getBulkDataDeleteConfirmationWarning
-          }
-        />
+        {(showDatasets || showDocuments) && (
+          <DatasetFolderList
+            datasets={dataItems}
+            folders={folders}
+            openFolderIds={openFolderIds}
+            setOpenFolderIds={setOpenFolderIds}
+            selectedItemId={selectedDataItemId}
+            onItemClick={onDataItemClick}
+            onItemDelete={onDataItemDelete}
+            onItemEdit={onDataItemEdit}
+            onMoveDataset={onDataItemMove}
+            onCreateFolder={createFolder}
+            onRenameFolder={renameFolder}
+            onDeleteFolder={deleteFolderById}
+            onBulkDelete={onBulkDataDelete}
+            title={t("datasets:label.availableData")}
+            getItemDescription={getDataItemDescription}
+            getDeleteConfirmationContent={getDataDeleteConfirmationContent}
+            getDeleteConfirmationWarning={getDataDeleteConfirmationWarning}
+            selectItemsTooltip={t(
+              "datasets:label.selectDataToDelete",
+              "Select data to delete",
+            )}
+            getBulkDeleteConfirmationContent={
+              getBulkDataDeleteConfirmationContent
+            }
+            getBulkDeleteConfirmationWarning={
+              getBulkDataDeleteConfirmationWarning
+            }
+          />
+        )}
 
-        {!isHub && (
+        {!isHub && isShown(NOTEBOOK_KIND) && (
           <>
             <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
 
@@ -486,7 +474,7 @@ export default function DatasetsNotebooksLeftBar({
           </>
         )}
 
-        {isHub && (
+        {isHub && isShown(DATAFILE_KIND) && (
           <>
             <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
 
