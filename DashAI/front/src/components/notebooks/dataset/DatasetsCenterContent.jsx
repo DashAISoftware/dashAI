@@ -122,6 +122,7 @@ export default function DatasetsCenterContent() {
       <DocumentView
         key={selectedDocumentId}
         dataDocument={selectedDocument}
+        documentId={selectedDocumentId}
         onNewNotebook={handleNewNotebookFromDocument}
       />
     );

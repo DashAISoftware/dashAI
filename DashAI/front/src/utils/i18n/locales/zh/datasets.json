@@ -590,7 +590,12 @@
       "image": "图像",
       "page_header": "页眉",
       "page_footer": "页脚"
-    }
+    },
+    "usedBy": "RAG 会话",
+    "notFound": "未找到文档",
+    "barProcessing": "解析完成后将显示大纲和组成。",
+    "barFailed": "解析失败，没有可显示的大纲。",
+    "barMissing": "在左侧栏中选择一个文档以查看其详情。"
   },
   "documentNotebook": {
     "sourceKind": "笔记本来源",
@@ -670,7 +675,9 @@
     "modified": "修改时间",
     "quality": "质量评分",
     "rows": "行数",
-    "task": "任务"
+    "task": "任务",
+    "path": "路径",
+    "fileType": "文件类型"
   },
   "upload": {
     "accepted": "支持的文件",

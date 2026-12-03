@@ -594,7 +594,12 @@
       "image": "Image",
       "page_header": "Page header",
       "page_footer": "Page footer"
-    }
+    },
+    "usedBy": "RAG sessions",
+    "notFound": "Document not found",
+    "barProcessing": "The outline and composition appear when parsing finishes.",
+    "barFailed": "Parsing failed, so there is no outline to show.",
+    "barMissing": "Select a document in the left bar to see its details."
   },
   "documentNotebook": {
     "sourceKind": "Notebook source",
@@ -674,7 +679,9 @@
     "modified": "Modified",
     "quality": "Quality score",
     "rows": "Rows",
-    "task": "Task"
+    "task": "Task",
+    "path": "Path",
+    "fileType": "File type"
   },
   "upload": {
     "accepted": "Accepted files",

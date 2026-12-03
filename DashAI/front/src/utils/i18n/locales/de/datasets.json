@@ -594,7 +594,12 @@
       "image": "Bild",
       "page_header": "Kopfzeile",
       "page_footer": "Fußzeile"
-    }
+    },
+    "usedBy": "RAG Sitzungen",
+    "notFound": "Dokument nicht gefunden",
+    "barProcessing": "Gliederung und Zusammensetzung erscheinen, sobald die Verarbeitung abgeschlossen ist.",
+    "barFailed": "Die Verarbeitung ist fehlgeschlagen, daher gibt es keine Gliederung.",
+    "barMissing": "Wählen Sie links ein Dokument aus, um seine Details zu sehen."
   },
   "documentNotebook": {
     "sourceKind": "Quelle des Notizbuchs",
@@ -674,7 +679,9 @@
     "modified": "Geändert",
     "quality": "Qualitätswert",
     "rows": "Zeilen",
-    "task": "Aufgabe"
+    "task": "Aufgabe",
+    "path": "Pfad",
+    "fileType": "Dateityp"
   },
   "upload": {
     "accepted": "Erlaubte Dateien",

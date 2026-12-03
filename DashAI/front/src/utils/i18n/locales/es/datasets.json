@@ -608,7 +608,12 @@
       "image": "Imagen",
       "page_header": "Encabezado de página",
       "page_footer": "Pie de página"
-    }
+    },
+    "usedBy": "Sesiones RAG",
+    "notFound": "Documento no encontrado",
+    "barProcessing": "El esquema y la composición aparecen cuando termina el procesamiento.",
+    "barFailed": "El procesamiento falló, así que no hay esquema que mostrar.",
+    "barMissing": "Selecciona un documento en la barra izquierda para ver sus detalles."
   },
   "documentNotebook": {
     "sourceKind": "Origen del cuaderno",
@@ -690,7 +695,9 @@
     "modified": "Modificado",
     "quality": "Puntaje de calidad",
     "rows": "Filas",
-    "task": "Tarea"
+    "task": "Tarea",
+    "path": "Ruta",
+    "fileType": "Tipo de archivo"
   },
   "upload": {
     "accepted": "Archivos aceptados",

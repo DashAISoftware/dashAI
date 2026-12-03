@@ -1,0 +1,267 @@
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Typography,
+} from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import AddIcon from "@mui/icons-material/Add";
+import DeleteIcon from "@mui/icons-material/Delete";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import DocumentReader from "./DocumentReader";
+import DocumentRightBar, { type DocumentBarState } from "./DocumentRightBar";
+import DocumentSpecSheet from "./DocumentSpecSheet";
+import BackCrumb from "../shared/BackCrumb";
+import { SpecStatus } from "../shared/SpecSheet";
+import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
+import { useDatasetsAndNotebooks } from "../custom/contexts/DatasetsAndNotebooksContext";
+import {
+  getDocument,
+  getDocumentContent,
+  getDocumentOutline,
+  type IDataDocument,
+} from "../../api/documents";
+import { DOCUMENT_STATUS } from "../../hooks/datasets/useDocuments";
+import { dashButtonSx } from "../../styles/dashButton";
+import type { DataFolder } from "../notebooks/dataTypes/dataModule";
+
+interface DocumentViewContext {
+  folders?: DataFolder[];
+  setRightBarContent: (content: ReactNode) => void;
+  deleteDocumentById?: (id: number) => Promise<boolean>;
+  fetchDocuments?: () => Promise<unknown>;
+}
+
+interface DocumentViewProps {
+  dataDocument?: IDataDocument | null;
+  documentId?: number | null;
+  onNewNotebook?: () => void;
+}
+
+const barStateOf = (
+  dataDocument: IDataDocument | null | undefined,
+  missing: boolean,
+): DocumentBarState => {
+  if (!dataDocument) return missing ? "missing" : "loading";
+  if (dataDocument.status === DOCUMENT_STATUS.FINISHED) return "ready";
+  if (dataDocument.status === DOCUMENT_STATUS.ERROR) return "failed";
+  return "processing";
+};
+
+export default function DocumentView({
+  dataDocument,
+  documentId,
+  onNewNotebook,
+}: DocumentViewProps) {
+  const theme = useTheme();
+  const navigate = useNavigate();
+  const { t } = useTranslation(["datasets", "common"]);
+  const { folders, setRightBarContent, deleteDocumentById, fetchDocuments } =
+    useDatasetsAndNotebooks() as unknown as DocumentViewContext;
+  const [missing, setMissing] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const id = dataDocument?.id ?? documentId ?? null;
+  const barState = barStateOf(dataDocument, missing);
+
+  const fetchPage = useCallback(
+    (contentType: string, offset: number, limit: number) =>
+      getDocumentContent(Number(id), contentType, offset, limit),
+    [id],
+  );
+  const fetchOutline = useCallback(() => getDocumentOutline(Number(id)), [id]);
+
+  useEffect(() => {
+    if (dataDocument || documentId == null) return undefined;
+    let cancelled = false;
+    getDocument(documentId)
+      .then(() => {
+        if (!cancelled) void fetchDocuments?.();
+      })
+      .catch((error: { response?: { status?: number } }) => {
+        if (!cancelled && error.response?.status === 404) setMissing(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [dataDocument, documentId, fetchDocuments]);
+
+  useEffect(() => {
+    if (barState === "ready") return;
+    setRightBarContent(<DocumentRightBar state={barState} />);
+  }, [barState, setRightBarContent]);
+
+  useEffect(() => () => setRightBarContent(null), [setRightBarContent]);
+
+  const goToData = () => navigate("/app/data");
+
+  const frame = (children: ReactNode) => (
+    <Box sx={{ px: 5, pt: 3, pb: 6 }}>
+      <BackCrumb
+        rootLabel={t("common:data")}
+        onRoot={goToData}
+        current={dataDocument?.name}
+      />
+      {children}
+    </Box>
+  );
+
+  if (!dataDocument) {
+    if (missing) {
+      return frame(
+        <Alert
+          severity="warning"
+          sx={{ borderRadius: `${theme.layout.radius.surface}px` }}
+        >
+          {t("datasets:document.notFound")}
+        </Alert>,
+      );
+    }
+    return (
+      <Box
+        role="status"
+        sx={{
+          height: "100%",
+          minHeight: 240,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 3,
+        }}
+      >
+        <CircularProgress size={24} />
+        <Typography color="text.secondary">{t("common:loading")}</Typography>
+      </Box>
+    );
+  }
+
+  const handleDelete = async () => {
+    setDeleteOpen(false);
+    if (!deleteDocumentById) return;
+    const deleted = await deleteDocumentById(dataDocument.id);
+    if (deleted) goToData();
+  };
+
+  const newNotebookButton = (
+    <Box
+      component="button"
+      type="button"
+      disabled={barState !== "ready" || !onNewNotebook}
+      onClick={onNewNotebook}
+      sx={dashButtonSx(theme, "primary")}
+    >
+      <AddIcon />
+      {t("datasets:button.newNotebook")}
+    </Box>
+  );
+
+  if (barState === "failed") {
+    const sessions = (dataDocument.sessions ?? []).map(
+      (session) => session.name,
+    );
+    return frame(
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <DocumentSpecSheet
+          document={dataDocument}
+          folders={folders}
+          status={
+            <SpecStatus
+              label={t("datasets:document.statusError")}
+              tone={theme.palette.error.main}
+            />
+          }
+        />
+        <Alert
+          severity="error"
+          sx={{ borderRadius: `${theme.layout.radius.surface}px` }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              startIcon={<DeleteIcon />}
+              disabled={!deleteDocumentById}
+              onClick={() => setDeleteOpen(true)}
+            >
+              {t("common:delete")}
+            </Button>
+          }
+        >
+          {t("datasets:document.errorMessage")}
+        </Alert>
+        <DeleteConfirmationModal
+          open={deleteOpen}
+          onClose={() => setDeleteOpen(false)}
+          onConfirm={handleDelete}
+          content={t("datasets:document.confirmDelete", {
+            name: dataDocument.name,
+          })}
+          warning={
+            sessions.length > 0
+              ? t("datasets:document.cascadeWarning", {
+                  sessions: sessions.join(", "),
+                })
+              : undefined
+          }
+        />
+      </Box>,
+    );
+  }
+
+  if (barState === "processing") {
+    return frame(
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <DocumentSpecSheet
+          document={dataDocument}
+          folders={folders}
+          status={
+            <SpecStatus
+              label={t("datasets:document.statusProcessing")}
+              tone={theme.palette.info.main}
+            />
+          }
+          actions={newNotebookButton}
+        />
+        <Box
+          role="status"
+          sx={{
+            minHeight: 200,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 3,
+            border: `1px dashed ${theme.palette.ui.borderMed}`,
+            borderRadius: `${theme.layout.radius.sheet - 2}px`,
+            p: 6,
+          }}
+        >
+          <CircularProgress color="primary" size={28} />
+          <Typography sx={{ fontWeight: 600 }}>
+            {t("datasets:document.processingTitle")}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" textAlign="center">
+            {t("datasets:document.processingMessage")}
+          </Typography>
+        </Box>
+      </Box>,
+    );
+  }
+
+  return frame(
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <DocumentSpecSheet
+        document={dataDocument}
+        folders={folders}
+        actions={newNotebookButton}
+      />
+      <DocumentReader
+        fetchPage={fetchPage}
+        fetchOutline={fetchOutline}
+        imageCount={dataDocument.content_counts?.Image ?? 0}
+        totalPages={dataDocument.total_pages}
+      />
+    </Box>,
+  );
+}

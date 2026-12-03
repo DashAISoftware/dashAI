@@ -608,7 +608,12 @@
       "image": "Imagem",
       "page_header": "Cabeçalho da página",
       "page_footer": "Rodapé da página"
-    }
+    },
+    "usedBy": "Sessões RAG",
+    "notFound": "Documento não encontrado",
+    "barProcessing": "O sumário e a composição aparecem quando o processamento termina.",
+    "barFailed": "O processamento falhou, então não há sumário para mostrar.",
+    "barMissing": "Selecione um documento na barra esquerda para ver seus detalhes."
   },
   "documentNotebook": {
     "sourceKind": "Origem do caderno",
@@ -690,7 +695,9 @@
     "modified": "Modificado",
     "quality": "Pontuação de qualidade",
     "rows": "Linhas",
-    "task": "Tarefa"
+    "task": "Tarefa",
+    "path": "Caminho",
+    "fileType": "Tipo de arquivo"
   },
   "upload": {
     "accepted": "Arquivos aceitos",
