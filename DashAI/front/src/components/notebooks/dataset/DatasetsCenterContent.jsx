@@ -101,6 +101,7 @@ export default function DatasetsCenterContent() {
       <NotebookVisualization
         key={selectedNotebookId}
         notebook={selectedNotebook}
+        notebookId={selectedNotebookId}
         existingDatasets={datasets}
       />
     );

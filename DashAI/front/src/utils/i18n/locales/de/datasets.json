@@ -347,8 +347,8 @@
     "rowsWithAnyMissingValue": "Zeilen mit mindestens einem fehlenden Wert",
     "rowsWithMultipleMissingValues": "Zeilen mit mehreren fehlenden Werten",
     "saveProcessedDataset": "Verarbeiteten Datensatz speichern",
-    "scopeColumns": "Bereich - Spalten",
-    "scopeRows": "Bereich - Zeilen",
+    "scopeColumns": "Spalten im Bereich",
+    "scopeRows": "Zeilen im Bereich",
     "searchConverters": "Converter suchen",
     "searchDatasetsNotebooks": "Datensätze und Notizbücher suchen",
     "searchExplorersConverters": "Explorer/Konverter suchen",
@@ -694,5 +694,24 @@
     "fileReady": "Datei bereit zum Hochladen",
     "removeFile": "Datei entfernen",
     "folderError": "Der Upload läuft weiter, konnte aber nicht in den gewählten Ordner gelegt werden."
+  },
+  "notebook": {
+    "stepNumber": "Schritt {{index}}",
+    "exploration": "Exploration",
+    "transformation": "Transformation",
+    "explorations": "Explorationen",
+    "transformations": "Transformationen",
+    "appliedTransformations": "Angewandte Transformationen",
+    "allSteps": "Alle Schritte",
+    "steps": "Notizbuchschritte",
+    "addHint": "Wählen Sie rechts ein Werkzeug oder ziehen Sie es hierher",
+    "emptyHint": "Explorationen zeichnen Diagramme und Statistiken, ohne die Daten zu ändern. Transformationen ändern die Daten und werden der Reihe nach angewendet.",
+    "noExplorations": "Noch keine Explorationen",
+    "noTransformations": "Noch keine Transformationen",
+    "data": "Daten",
+    "dataSize": "{{rows}} Zeilen, {{columns}} Spalten",
+    "fromDataset": "Aus Datensatz",
+    "appliedSteps": "Angewandte Schritte",
+    "notFound": "Notizbuch nicht gefunden"
   }
 }

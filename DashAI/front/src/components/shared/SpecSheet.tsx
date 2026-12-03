@@ -22,6 +22,7 @@ interface SpecSheetProps {
   cells: SpecCellData[];
   status?: ReactNode;
   actions?: ReactNode;
+  minCellWidth?: number;
 }
 
 function SpecCell({
@@ -100,6 +101,7 @@ export default function SpecSheet({
   cells,
   status,
   actions,
+  minCellWidth = 150,
 }: SpecSheetProps) {
   const theme = useTheme();
   const visibleCells = cells.filter(
@@ -149,7 +151,7 @@ export default function SpecSheet({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+            gridTemplateColumns: `repeat(auto-fill, minmax(${minCellWidth}px, 1fr))`,
           }}
         >
           {visibleCells.map(({ key, ...cell }) => (

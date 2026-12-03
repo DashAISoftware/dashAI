@@ -345,8 +345,8 @@
     "rowsWithAnyMissingValue": "含任意缺失值的行",
     "rowsWithMultipleMissingValues": "含多个缺失值的行",
     "saveProcessedDataset": "保存处理后的数据集",
-    "scopeColumns": "范围 - 列",
-    "scopeRows": "范围 - 行",
+    "scopeColumns": "范围内的列",
+    "scopeRows": "范围内的行",
     "searchConverters": "搜索转换器",
     "searchDatasetsNotebooks": "搜索数据集和笔记本",
     "searchExplorersConverters": "搜索探索器/转换器",
@@ -690,5 +690,24 @@
     "fileReady": "文件已准备好上传",
     "removeFile": "移除文件",
     "folderError": "上传仍在继续，但无法放入所选文件夹。"
+  },
+  "notebook": {
+    "stepNumber": "第 {{index}} 步",
+    "exploration": "探索",
+    "transformation": "转换",
+    "explorations": "探索",
+    "transformations": "转换",
+    "appliedTransformations": "已应用的转换",
+    "allSteps": "全部步骤",
+    "steps": "笔记本步骤",
+    "addHint": "在右侧栏选择工具或将其拖到此处",
+    "emptyHint": "探索会生成图表和统计信息而不改变数据。转换会改变数据并按顺序应用。",
+    "noExplorations": "暂无探索",
+    "noTransformations": "暂无转换",
+    "data": "数据",
+    "dataSize": "{{rows}} 行，{{columns}} 列",
+    "fromDataset": "来自数据集",
+    "appliedSteps": "已应用步骤",
+    "notFound": "未找到笔记本"
   }
 }
