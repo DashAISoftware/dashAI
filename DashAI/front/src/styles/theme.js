@@ -13,8 +13,7 @@ const getTheme = (mode) => ({
       max: 16, // 64px — hero / full-page sections
     },
     dimensions: {
-      appBarHeight: "53px",
-      appBarHeightLg: "74px",
+      railWidth: 76,
       sidebarWidth: "220px",
     },
     radius: {

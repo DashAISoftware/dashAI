@@ -1,0 +1,249 @@
+import { useContext, useEffect, useState, type MouseEvent } from "react";
+import {
+  Box,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Popover,
+} from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import MonitorHeartOutlinedIcon from "@mui/icons-material/MonitorHeartOutlined";
+import SystemUpdateAltOutlinedIcon from "@mui/icons-material/SystemUpdateAltOutlined";
+import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import TranslateIcon from "@mui/icons-material/Translate";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import CheckIcon from "@mui/icons-material/Check";
+import { useTranslation } from "react-i18next";
+import RailButton from "./RailButton";
+import HardwareMonitorPanel from "../hardware/HardwareMonitorPanel";
+import CredentialsDialog from "../credentials/CredentialsDialog";
+import UpdatesDialog from "../updates/UpdatesDialog";
+import { useHardwareMonitor } from "../../hooks/useHardwareMonitor";
+import { useTourRegistry } from "../../contexts/TourRegistryContext";
+import { ColorModeContext } from "../../contexts/ThemeContext";
+import { getUpdateCheck } from "../../api/system";
+
+interface ActiveTour {
+  disabled?: boolean;
+  disabledMessage?: string;
+  resetTour: () => void;
+  startTour: () => void;
+}
+
+interface TourRegistry {
+  getActive: () => ActiveTour | null;
+  subscribe: (listener: () => void) => () => void;
+}
+
+interface UpdateInfo {
+  update_available?: boolean;
+  latest_version?: string;
+}
+
+const NOOP_REGISTRY: TourRegistry = {
+  getActive: () => null,
+  subscribe: () => () => {},
+};
+
+export const LANGUAGES = [
+  { code: "es", flag: "🇨🇱", name: "Español" },
+  { code: "en", flag: "🇺🇸", name: "English" },
+  { code: "pt", flag: "🇧🇷", name: "Português" },
+  { code: "de", flag: "🇩🇪", name: "Deutsch" },
+  { code: "zh", flag: "🇨🇳", name: "中文" },
+] as const;
+
+const besideRail = {
+  anchorOrigin: { vertical: "bottom", horizontal: "right" },
+  transformOrigin: { vertical: "bottom", horizontal: "left" },
+  slotProps: { paper: { sx: { ml: 2 } } },
+} as const;
+
+export function HardwareTool() {
+  const { t } = useTranslation(["common"]);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const open = Boolean(anchorEl);
+  const { stats, connected } = useHardwareMonitor(open);
+
+  return (
+    <>
+      <RailButton
+        label={t("common:hardwareMonitor.title")}
+        icon={<MonitorHeartOutlinedIcon />}
+        onClick={(event: MouseEvent<HTMLButtonElement>) =>
+          setAnchorEl(event.currentTarget)
+        }
+        active={open}
+        popupOpen={open}
+      />
+      <Popover
+        open={open}
+        anchorEl={anchorEl}
+        onClose={() => setAnchorEl(null)}
+        {...besideRail}
+      >
+        <HardwareMonitorPanel stats={stats} connected={connected} />
+      </Popover>
+    </>
+  );
+}
+
+export function UpdatesTool() {
+  const { t } = useTranslation(["updates"]);
+  const [open, setOpen] = useState(false);
+  const [info, setInfo] = useState<UpdateInfo | null>(null);
+
+  useEffect(() => {
+    getUpdateCheck()
+      .then((result) => setInfo(result as UpdateInfo))
+      .catch(() => setInfo(null));
+  }, []);
+
+  const updateAvailable = Boolean(info?.update_available);
+
+  return (
+    <>
+      <RailButton
+        label={t("updates:title")}
+        tooltip={
+          updateAvailable
+            ? t("updates:updateAvailableTooltip", {
+                version: info?.latest_version,
+              })
+            : t("updates:title")
+        }
+        icon={<SystemUpdateAltOutlinedIcon />}
+        onClick={() => setOpen(true)}
+        badge={updateAvailable}
+        active={open}
+      />
+      <UpdatesDialog open={open} onClose={() => setOpen(false)} info={info} />
+    </>
+  );
+}
+
+export function CredentialsTool() {
+  const { t } = useTranslation(["credentials"]);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <RailButton
+        label={t("credentials:title")}
+        icon={<VpnKeyOutlinedIcon />}
+        onClick={() => setOpen(true)}
+        active={open}
+      />
+      <CredentialsDialog open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
+export function TourTool() {
+  const { t } = useTranslation(["common"]);
+  const registry =
+    (useTourRegistry() as unknown as TourRegistry | null) ?? NOOP_REGISTRY;
+  const [active, setActive] = useState<ActiveTour | null>(() =>
+    registry.getActive(),
+  );
+
+  useEffect(() => {
+    setActive(registry.getActive());
+    return registry.subscribe(() => setActive(registry.getActive()));
+  }, [registry]);
+
+  const disabled = !active || Boolean(active.disabled);
+  const tooltip = !active
+    ? t("common:noTourAvailable")
+    : active.disabled
+      ? active.disabledMessage
+      : t("common:startTour");
+
+  return (
+    <RailButton
+      label={t("common:startTour")}
+      tooltip={tooltip}
+      icon={<HelpOutlineIcon />}
+      disabled={disabled}
+      onClick={() => {
+        if (active && !active.disabled) {
+          active.resetTour();
+          active.startTour();
+        }
+      }}
+    />
+  );
+}
+
+export function LanguageTool() {
+  const { t, i18n } = useTranslation(["common"]);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const open = Boolean(anchorEl);
+  const current = i18n.language.split("-")[0];
+
+  return (
+    <>
+      <RailButton
+        label={t("common:language")}
+        icon={<TranslateIcon />}
+        corner={current}
+        onClick={(event: MouseEvent<HTMLButtonElement>) =>
+          setAnchorEl(event.currentTarget)
+        }
+        active={open}
+        popupOpen={open}
+      />
+      <Menu
+        anchorEl={anchorEl}
+        open={open}
+        onClose={() => setAnchorEl(null)}
+        {...besideRail}
+        slotProps={{ paper: { sx: { ml: 2, minWidth: 200 } } }}
+      >
+        {LANGUAGES.map((language) => {
+          const selected = language.code === current;
+          return (
+            <MenuItem
+              key={language.code}
+              selected={selected}
+              lang={language.code}
+              onClick={() => {
+                i18n.changeLanguage(language.code);
+                setAnchorEl(null);
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 28 }}>
+                {selected ? <CheckIcon fontSize="small" /> : null}
+              </ListItemIcon>
+              <Box component="span" aria-hidden sx={{ mr: 2 }}>
+                {language.flag}
+              </Box>
+              <ListItemText primary={language.name} />
+            </MenuItem>
+          );
+        })}
+      </Menu>
+    </>
+  );
+}
+
+export function ThemeTool() {
+  const theme = useTheme();
+  const { t } = useTranslation(["common"]);
+  const colorMode = useContext(ColorModeContext);
+  const dark = theme.palette.mode === "dark";
+  const label = dark
+    ? t("common:switchToLightMode")
+    : t("common:switchToDarkMode");
+
+  return (
+    <RailButton
+      label={label}
+      icon={dark ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}
+      onClick={colorMode.toggleColorMode}
+    />
+  );
+}

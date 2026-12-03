@@ -331,5 +331,8 @@
   "component": "Componente",
   "null": "Nulo",
   "filterList": "Filtrar la lista",
-  "documents": "Documentos"
+  "documents": "Documentos",
+  "home": "Inicio",
+  "language": "Idioma",
+  "mainNavigation": "Navegación principal"
 }

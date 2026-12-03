@@ -319,5 +319,8 @@
   "component": "Komponente",
   "null": "Null",
   "filterList": "Liste filtern",
-  "documents": "Dokumente"
+  "documents": "Dokumente",
+  "home": "Start",
+  "language": "Sprache",
+  "mainNavigation": "Hauptnavigation"
 }

@@ -319,5 +319,8 @@
   "component": "Component",
   "null": "Null",
   "filterList": "Filter the list",
-  "documents": "Documents"
+  "documents": "Documents",
+  "home": "Home",
+  "language": "Language",
+  "mainNavigation": "Main navigation"
 }

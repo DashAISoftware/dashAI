@@ -309,5 +309,8 @@
   "component": "组件",
   "null": "空",
   "filterList": "筛选列表",
-  "documents": "文档"
+  "documents": "文档",
+  "home": "首页",
+  "language": "语言",
+  "mainNavigation": "主导航"
 }
