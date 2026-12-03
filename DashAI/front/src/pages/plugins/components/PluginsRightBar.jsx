@@ -1,10 +1,11 @@
 import PropTypes from "prop-types";
-import { Box, Chip, Stack, Typography } from "@mui/material";
+import { Box, Button, Chip, Stack, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import { useTranslation } from "react-i18next";
 import SideBar from "../../../components/threeSectionLayout/panelContainers/SideBar";
 import { PluginStatus } from "../../../types/plugin";
+import { pluginDisplayName } from "./PluginListSection";
 
 function InfoRow({ label, children }) {
   return (
@@ -22,7 +23,7 @@ InfoRow.propTypes = {
   children: PropTypes.node,
 };
 
-export default function PluginsRightBar({ plugin }) {
+export default function PluginsRightBar({ plugin, onOpen }) {
   const theme = useTheme();
   const { t } = useTranslation(["plugins"]);
   const isInstalled = plugin?.status === PluginStatus.INSTALLED;
@@ -64,6 +65,30 @@ export default function PluginsRightBar({ plugin }) {
             </Box>
           ) : (
             <>
+              <Box sx={{ pb: 2 }}>
+                <Typography variant="h6" color="text.primary">
+                  {pluginDisplayName(plugin)}
+                </Typography>
+                {plugin.summary && (
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ mt: 1 }}
+                  >
+                    {plugin.summary}
+                  </Typography>
+                )}
+                {onOpen && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => onOpen(plugin)}
+                    sx={{ mt: 3 }}
+                  >
+                    {t("plugins:button.openPlugin")}
+                  </Button>
+                )}
+              </Box>
               <InfoRow label={t("plugins:label.author")}>
                 <Typography variant="body1">{plugin.author}</Typography>
                 <Box
@@ -130,4 +155,5 @@ export default function PluginsRightBar({ plugin }) {
 
 PluginsRightBar.propTypes = {
   plugin: PropTypes.object,
+  onOpen: PropTypes.func,
 };

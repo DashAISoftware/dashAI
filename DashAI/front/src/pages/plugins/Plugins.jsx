@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import ModuleContainer from "../../components/layout/ModuleContainer";
 import LeftPanel from "../../components/threeSectionLayout/panels/LeftPanel";
@@ -8,7 +8,7 @@ import { ThreePanelLayoutContext } from "../../components/threeSectionLayout/pan
 import { useThreePanelLayout } from "../../hooks/useThreePanelsLayout";
 import { PluginStatus } from "../../types/plugin";
 import usePluginsTab from "./hooks/usePluginsTab";
-import PluginsLeftBar, { SEARCH_THRESHOLD } from "./components/PluginsLeftBar";
+import PluginsLeftBar from "./components/PluginsLeftBar";
 import PluginsRightBar from "./components/PluginsRightBar";
 import PluginsTab from "./components/PluginsTab";
 import PluginDetailView from "./components/PluginDetailView";
@@ -27,6 +27,7 @@ function PluginsPage() {
   const id = segments[1] === "details" ? segments[2] : undefined;
   const [refreshPluginsFlag, setRefreshPluginsFlag] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [highlightedId, setHighlightedId] = useState(null);
 
   const { tabs, pluginTags, loading, tabValue } = usePluginsTab({
     refreshPluginsFlag,
@@ -35,21 +36,25 @@ function PluginsPage() {
 
   const installed = tabs[1].plugins;
   const available = tabs[0].plugins;
-  const totalCount = installed.length + available.length;
+  const allPlugins = useMemo(
+    () => [...installed, ...available],
+    [installed, available],
+  );
 
-  useEffect(() => {
-    if (totalCount <= SEARCH_THRESHOLD) setSearchQuery("");
-  }, [totalCount]);
-
-  const selectedId = id != null ? Number(id) : null;
-  const selectedPlugin = useMemo(
+  const openedId = id != null ? Number(id) : null;
+  const openedPlugin = useMemo(
     () =>
-      selectedId == null
+      openedId == null
         ? null
-        : ([...installed, ...available].find(
-            (plugin) => plugin.id === selectedId,
-          ) ?? null),
-    [installed, available, selectedId],
+        : (allPlugins.find((plugin) => plugin.id === openedId) ?? null),
+    [allPlugins, openedId],
+  );
+  const highlightedPlugin = useMemo(
+    () =>
+      highlightedId == null
+        ? null
+        : (allPlugins.find((plugin) => plugin.id === highlightedId) ?? null),
+    [allPlugins, highlightedId],
   );
 
   const pathFor = (plugin) =>
@@ -57,7 +62,11 @@ function PluginsPage() {
       plugin.status === PluginStatus.INSTALLED ? "installed" : "browse"
     }/details/${plugin.id}`;
 
-  const handleSelect = (plugin) => navigate(pathFor(plugin));
+  const handleHighlight = (plugin) => setHighlightedId(plugin.id);
+  const handleOpen = (plugin) => {
+    setHighlightedId(plugin.id);
+    navigate(pathFor(plugin));
+  };
   const handleBack = () => navigate(`/app/plugins/${category}`);
   const handleChanged = (plugin, nowInstalled) => {
     setRefreshPluginsFlag(true);
@@ -74,21 +83,18 @@ function PluginsPage() {
         <LeftPanel>
           <PluginsLeftBar
             installed={installed.filter((p) => matchesQuery(p, searchQuery))}
-            available={available.filter((p) => matchesQuery(p, searchQuery))}
-            totalCount={totalCount}
             loading={loading}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            selectedId={selectedId}
-            onSelect={handleSelect}
-            onBack={handleBack}
+            selectedId={openedId}
+            onSelect={handleOpen}
           />
         </LeftPanel>
         <CenterPanel>
-          {selectedPlugin ? (
+          {openedPlugin ? (
             <PluginDetailView
-              key={selectedPlugin.id}
-              plugin={selectedPlugin}
+              key={openedPlugin.id}
+              plugin={openedPlugin}
               onBack={handleBack}
               onChanged={handleChanged}
             />
@@ -101,11 +107,17 @@ function PluginsPage() {
               searchQuery={searchQuery}
               refreshPluginsFlag={refreshPluginsFlag}
               setRefreshPluginsFlag={setRefreshPluginsFlag}
+              selectedId={highlightedId}
+              onSelect={handleHighlight}
+              onOpen={handleOpen}
             />
           )}
         </CenterPanel>
         <RightPanel toggleButtonTop="50%">
-          <PluginsRightBar plugin={selectedPlugin} />
+          <PluginsRightBar
+            plugin={openedPlugin ?? highlightedPlugin}
+            onOpen={openedPlugin ? undefined : handleOpen}
+          />
         </RightPanel>
       </ModuleContainer>
     </ThreePanelLayoutContext.Provider>
