@@ -205,13 +205,22 @@ function ModelCardCompact({
           borderTop: `1px dashed ${theme.palette.ui.border}`,
         }}
       >
-        <Typography
-          variant="sectionLabel"
-          component="div"
-          color="text.secondary"
-        >
-          {t("models:label.metrics")} · {t("models:label.operations")}
-        </Typography>
+        <Box sx={{ display: "flex", gap: 4 }}>
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+          >
+            {t("models:label.metrics")}
+          </Typography>
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+          >
+            {t("models:label.operations")}
+          </Typography>
+        </Box>
         <Box
           className="card-arrow"
           sx={{ ...cardArrowSx(theme), width: 24, height: 24 }}

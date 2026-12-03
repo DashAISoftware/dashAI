@@ -479,7 +479,7 @@ export default function DocumentSourcePicker({
                     noWrap
                     title={entry.relativePath}
                   >
-                    {entry.relativePath} — {skipReasonLabel(entry.reason, t)}
+                    {entry.relativePath}: {skipReasonLabel(entry.reason, t)}
                   </Typography>
                 ))}
               </Box>

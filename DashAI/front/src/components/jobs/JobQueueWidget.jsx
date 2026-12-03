@@ -442,7 +442,7 @@ const JobQueueWidget = () => {
             }}
           >
             <Box display="flex" alignItems="center">
-              <Tooltip title="Drag to move · Double-click to reset">
+              <Tooltip title={t("common:jobQueue.dragHint")}>
                 <DragIndicatorIcon
                   fontSize="small"
                   sx={{ opacity: 0.6, mr: 1 }}

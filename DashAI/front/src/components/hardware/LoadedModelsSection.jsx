@@ -96,7 +96,7 @@ export default function LoadedModelsSection({ tick }) {
           model.gpu_bytes != null && `~${formatBytes(model.gpu_bytes)} GPU`,
         ]
           .filter(Boolean)
-          .join(" · ");
+          .join(", ");
         return (
           <Box
             key={model.id}
@@ -153,7 +153,7 @@ export default function LoadedModelsSection({ tick }) {
                   }),
                 ]
                   .filter(Boolean)
-                  .join(" · ")}
+                  .join(", ")}
               </Typography>
             </Box>
             <Button

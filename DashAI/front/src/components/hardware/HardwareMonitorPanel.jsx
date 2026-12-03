@@ -25,7 +25,7 @@ function UsageBar({ label, value, detail, color = "primary" }) {
         </Typography>
         <Typography variant="body2" color="text.secondary">
           {value !== null ? `${percent.toFixed(1)}%` : "N/A"}
-          {detail ? ` · ${detail}` : ""}
+          {detail ? `, ${detail}` : ""}
         </Typography>
       </Box>
       <LinearProgress
@@ -67,7 +67,7 @@ export default function HardwareMonitorPanel({ stats, connected }) {
             color="text.secondary"
             sx={{ ml: 4 }}
           >
-            {cpu.frequency_mhz.toFixed(0)} MHz · {cpu.cores_physical}C/
+            {cpu.frequency_mhz.toFixed(0)} MHz, {cpu.cores_physical}C/
             {cpu.cores_logical}T
           </Typography>
         )}
@@ -122,7 +122,7 @@ export default function HardwareMonitorPanel({ stats, connected }) {
               />
               {gpu.memory_percent != null && (
                 <UsageBar
-                  label={`VRAM · ${formatBytes(
+                  label={`VRAM ${formatBytes(
                     gpu.memory_used,
                   )} / ${formatBytes(gpu.memory_total)}`}
                   value={gpu.memory_percent}

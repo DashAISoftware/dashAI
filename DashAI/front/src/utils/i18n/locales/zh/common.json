@@ -118,13 +118,14 @@
   "jobQueue": {
     "activeCount_one": "{{count}} 个活动中",
     "activeCount_other": "{{count}} 个活动中",
+    "cancelJob": "取消任务",
     "clearAll": "清除全部",
     "clearAllJobs": "清除所有任务",
     "clearing": "清除中...",
+    "confirmCancelJob": "确定要取消此任务吗？",
     "confirmClearAll": "确定要删除所有已注册的任务吗？",
     "confirmClearAllDetail": "这将取消队列中的所有任务。",
     "confirmDeleteJob": "确定要删除此任务吗？",
-    "confirmCancelJob": "确定要取消此任务吗？",
     "deleteJob": "删除任务",
     "details": {
       "errorMessage": "错误信息",
@@ -136,22 +137,13 @@
       "title": "任务详情",
       "unnamedJob": "未命名任务"
     },
-    "status": {
-      "queued": "排队中",
-      "running": "运行中",
-      "completed": "已完成",
-      "failed": "已失败",
-      "deleted": "已删除",
-      "cancelled": "已取消",
-      "killed": "已中断"
-    },
+    "dragHint": "拖动以移动，双击以重置",
     "failedCount_one": "{{count}} 个失败",
     "failedCount_other": "{{count}} 个失败",
     "hideCompleted": "隐藏已完成",
+    "jobCancelled": "任务已取消。",
     "noActiveJobs": "无活动任务",
     "noCompletedJobs": "无已完成任务",
-    "cancelJob": "取消任务",
-    "jobCancelled": "任务已取消。",
     "noJobs": "队列中无任务",
     "refresh": "刷新",
     "relativeTime": {
@@ -175,6 +167,15 @@
       "unknown": "时间未知"
     },
     "showCompleted": "显示已完成",
+    "status": {
+      "queued": "排队中",
+      "running": "运行中",
+      "completed": "已完成",
+      "failed": "已失败",
+      "deleted": "已删除",
+      "cancelled": "已取消",
+      "killed": "已中断"
+    },
     "title": "任务队列"
   },
   "json": "JSON",

@@ -123,12 +123,12 @@ export default function PluginsRightBar({ plugin, onOpen }) {
               </InfoRow>
               <InfoRow label={t("plugins:label.installedVersion")}>
                 <Typography variant="body1">
-                  {plugin.installed_version || "-"}
+                  {plugin.installed_version || t("plugins:label.notInstalled")}
                 </Typography>
               </InfoRow>
               <InfoRow label={t("plugins:label.latestVersion")}>
                 <Typography variant="body1">
-                  {plugin.lastest_version || "-"}
+                  {plugin.lastest_version || t("plugins:label.unknownVersion")}
                 </Typography>
               </InfoRow>
               {plugin.tags?.length > 0 && (

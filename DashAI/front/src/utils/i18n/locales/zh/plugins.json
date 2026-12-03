@@ -41,6 +41,7 @@
     "status": "状态",
     "summary": "摘要",
     "tags": "标签",
+    "unknownVersion": "未知",
     "verified": "来自 dashAI 的已验证插件",
     "verifiedShort": "已验证",
     "version": "版本：{{version}}",

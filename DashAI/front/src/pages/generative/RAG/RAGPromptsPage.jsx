@@ -363,7 +363,7 @@ export default function RAGPromptsPage() {
             `generative:rag.prompt.library.subtypes.${prompt.prompt_subtype}`,
             { defaultValue: prompt.prompt_subtype },
           );
-          return `${type} · ${subtype}`;
+          return `${type}, ${subtype}`;
         },
       },
       {

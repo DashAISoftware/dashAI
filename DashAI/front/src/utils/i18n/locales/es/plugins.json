@@ -41,6 +41,7 @@
     "status": "Estado",
     "summary": "Resumen",
     "tags": "Etiquetas",
+    "unknownVersion": "Desconocida",
     "verified": "Plugin verificado de dashAI",
     "verifiedShort": "Verificado",
     "version": "Versión: {{version}}",

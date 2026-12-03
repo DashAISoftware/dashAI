@@ -41,6 +41,7 @@
     "status": "Status",
     "summary": "Summary",
     "tags": "Tags",
+    "unknownVersion": "Unknown",
     "verified": "Verified plugin from dashAI",
     "verifiedShort": "Verified",
     "version": "Version: {{version}}",

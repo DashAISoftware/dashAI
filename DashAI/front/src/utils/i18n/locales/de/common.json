@@ -120,13 +120,14 @@
   "jobQueue": {
     "activeCount_one": "{{count}} aktiv",
     "activeCount_other": "{{count}} aktiv",
+    "cancelJob": "Aufgabe abbrechen",
     "clearAll": "Alle löschen",
     "clearAllJobs": "Alle Aufgaben löschen",
     "clearing": "Wird gelöscht...",
+    "confirmCancelJob": "Sind Sie sicher, dass Sie diese Aufgabe abbrechen möchten?",
     "confirmClearAll": "Sind Sie sicher, dass Sie ALLE registrierten Aufgaben löschen möchten?",
     "confirmClearAllDetail": "Dadurch werden alle Aufgaben in der Warteschlange abgebrochen.",
     "confirmDeleteJob": "Sind Sie sicher, dass Sie diese Aufgabe löschen möchten?",
-    "confirmCancelJob": "Sind Sie sicher, dass Sie diese Aufgabe abbrechen möchten?",
     "deleteJob": "Aufgabe löschen",
     "details": {
       "errorMessage": "Fehlermeldung",
@@ -138,22 +139,13 @@
       "title": "Aufgabendetails",
       "unnamedJob": "Unbenannte Aufgabe"
     },
-    "status": {
-      "queued": "In der Warteschlange",
-      "running": "Wird ausgeführt",
-      "completed": "Abgeschlossen",
-      "failed": "Fehlgeschlagen",
-      "deleted": "Gelöscht",
-      "cancelled": "Abgebrochen",
-      "killed": "Unterbrochen"
-    },
+    "dragHint": "Zum Verschieben ziehen, Doppelklick zum Zurücksetzen",
     "failedCount_one": "{{count}} fehlgeschlagen",
     "failedCount_other": "{{count}} fehlgeschlagen",
     "hideCompleted": "Abgeschlossene ausblenden",
+    "jobCancelled": "Die Aufgabe wurde abgebrochen.",
     "noActiveJobs": "Keine aktiven Aufgaben",
     "noCompletedJobs": "Keine abgeschlossenen Aufgaben",
-    "cancelJob": "Aufgabe abbrechen",
-    "jobCancelled": "Die Aufgabe wurde abgebrochen.",
     "noJobs": "Keine Aufgaben in der Warteschlange",
     "refresh": "Aktualisieren",
     "relativeTime": {
@@ -185,6 +177,15 @@
       "unknown": "Zeitpunkt unbekannt"
     },
     "showCompleted": "Abgeschlossene anzeigen",
+    "status": {
+      "queued": "In der Warteschlange",
+      "running": "Wird ausgeführt",
+      "completed": "Abgeschlossen",
+      "failed": "Fehlgeschlagen",
+      "deleted": "Gelöscht",
+      "cancelled": "Abgebrochen",
+      "killed": "Unterbrochen"
+    },
     "title": "Aufgabenwarteschlange"
   },
   "json": "JSON",
