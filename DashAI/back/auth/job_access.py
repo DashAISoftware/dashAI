@@ -16,7 +16,7 @@ from typing import Callable, Dict, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from DashAI.back.auth.dependencies import get_user_permissions, resolve_project_access
+from DashAI.back.auth.dependencies import check_project_permission
 from DashAI.back.dependencies.database.models import (
     Converter,
     Dataset,
@@ -63,21 +63,6 @@ def _get(db: Session, model, object_id: int, what: str):
     return obj
 
 
-def _require(
-    db: Session, user: User, project_id: Optional[int], permission: str, what: str
-) -> None:
-    """Check ``permission`` in the project; without one, administrators only."""
-    if project_id is None:
-        if "projects.oversee" not in get_user_permissions(user):
-            raise _forbidden()
-        return
-    access = resolve_project_access(db, user, project_id)
-    if access is None:
-        raise _not_found(what)
-    if permission not in access.permissions:
-        raise _forbidden()
-
-
 def _run_project(db: Session, run_id: int, what: str) -> Optional[int]:
     """The project of a run, which is its model session's."""
     run = _get(db, Run, run_id, what)
@@ -91,7 +76,7 @@ def _notebook_project(db: Session, notebook_id: int, what: str) -> Optional[int]
 def _check_run(db: Session, user: User, run_id: int, what: str) -> Optional[int]:
     """Check ``models.execute`` on the run's project and return that project."""
     project_id = _run_project(db, run_id, what)
-    _require(db, user, project_id, "models.execute", what)
+    check_project_permission(db, user, project_id, "models.execute", what)
     return project_id
 
 
@@ -106,7 +91,7 @@ def _check_input_dataset(
     dataset = _get(db, Dataset, dataset_id, "Dataset")
     if dataset.project_id is None:
         return
-    _require(db, user, dataset.project_id, "datasets.read", "Dataset")
+    check_project_permission(db, user, dataset.project_id, "datasets.read", "Dataset")
     if dataset.project_id != run_project_id:
         raise _forbidden()
 
@@ -144,13 +129,13 @@ def _explainer_job(db: Session, user: User, kwargs: dict) -> None:
 def _explorer_job(db: Session, user: User, kwargs: dict) -> None:
     explorer = _get(db, Explorer, _id(kwargs, "explorer_id"), "Explorer")
     project_id = _notebook_project(db, explorer.notebook_id, "Explorer")
-    _require(db, user, project_id, "notebooks.write", "Explorer")
+    check_project_permission(db, user, project_id, "notebooks.write", "Explorer")
 
 
 def _converter_job(db: Session, user: User, kwargs: dict) -> None:
     converter = _get(db, Converter, _id(kwargs, "converter_id"), "Converter")
     project_id = _notebook_project(db, converter.notebook_id, "Converter")
-    _require(db, user, project_id, "notebooks.write", "Converter")
+    check_project_permission(db, user, project_id, "notebooks.write", "Converter")
 
 
 def _dataset_job(db: Session, user: User, kwargs: dict) -> None:
@@ -161,12 +146,14 @@ def _dataset_job(db: Session, user: User, kwargs: dict) -> None:
     without a project is up to the administrators, who alone reach it.
     """
     dataset = _get(db, Dataset, _id(kwargs, "dataset_id"), "Dataset")
-    _require(db, user, dataset.project_id, "datasets.write", "Dataset")
+    check_project_permission(db, user, dataset.project_id, "datasets.write", "Dataset")
 
     if kwargs.get("notebook_id") is None:
         return
     notebook_project_id = _notebook_project(db, _id(kwargs, "notebook_id"), "Notebook")
-    _require(db, user, notebook_project_id, "notebooks.read", "Notebook")
+    check_project_permission(
+        db, user, notebook_project_id, "notebooks.read", "Notebook"
+    )
     if notebook_project_id is not None and dataset.project_id != notebook_project_id:
         raise _forbidden()
 

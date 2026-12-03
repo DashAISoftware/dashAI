@@ -15,6 +15,8 @@ from DashAI.back.api.api_v1.schemas.notebook_params import (
 from DashAI.back.auth.dependencies import (
     ProjectAccess,
     check_dataset_in_project,
+    check_project_permission,
+    get_current_user,
     require_project_permission,
 )
 from DashAI.back.dependencies.database.models import (
@@ -22,6 +24,7 @@ from DashAI.back.dependencies.database.models import (
     Dataset,
     Explorer,
     Notebook,
+    User,
 )
 
 if TYPE_CHECKING:
@@ -31,6 +34,65 @@ logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+def check_notebook_access(
+    db: "Session",
+    user: User,
+    notebook_id: int,
+    permission: str,
+    what: str = "Notebook",
+) -> Notebook:
+    """Return the notebook if the user has ``permission`` in its project.
+
+    Explorers and converters belong to a notebook, so their routes check the
+    permission on their notebook's project too, naming themselves in the 404.
+
+    Parameters
+    ----------
+    db : Session
+        Open database session.
+    user : User
+        The current user.
+    notebook_id : int
+        Id of the notebook.
+    permission : str
+        Uid of the required project permission, such as "notebooks.read".
+    what : str
+        Name of the object for the 404 message.
+
+    Raises
+    ------
+    HTTPException
+        404 if the notebook does not exist or is in a project the user cannot
+        enter; 403 if the user lacks the permission, or the notebook has no
+        project and the user is not an administrator.
+    """
+    notebook = db.get(Notebook, notebook_id)
+    if notebook is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"{what} not found"
+        )
+    check_project_permission(db, user, notebook.project_id, permission, what)
+    return notebook
+
+
+def notebook_permission(permission: str):
+    """Build a dependency that checks ``permission`` on the path's notebook.
+
+    Usage: ``dependencies=[Depends(notebook_permission("notebooks.read"))]``.
+    """
+
+    def dependency(
+        notebook_id: int,
+        user: User = Depends(get_current_user),
+        session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    ) -> User:
+        with session_factory() as db:
+            check_notebook_access(db, user, notebook_id, permission)
+        return user
+
+    return dependency
 
 
 @router.post("/", response_model=NotebookSchema, status_code=status.HTTP_201_CREATED)
@@ -153,7 +215,11 @@ def get_notebooks(
     return notebooks
 
 
-@router.get("/{notebook_id}", response_model=NotebookSchema)
+@router.get(
+    "/{notebook_id}",
+    response_model=NotebookSchema,
+    dependencies=[Depends(notebook_permission("notebooks.read"))],
+)
 @inject
 def get_notebook(
     notebook_id: int,
@@ -191,7 +257,10 @@ def get_notebook(
         return notebook
 
 
-@router.get("/{notebook_id}/explorers")
+@router.get(
+    "/{notebook_id}/explorers",
+    dependencies=[Depends(notebook_permission("notebooks.read"))],
+)
 @inject
 def get_notebook_explorer_list(
     notebook_id: int,
@@ -231,7 +300,10 @@ def get_notebook_explorer_list(
         return explorers.all()
 
 
-@router.get("/{notebook_id}/converters")
+@router.get(
+    "/{notebook_id}/converters",
+    dependencies=[Depends(notebook_permission("notebooks.read"))],
+)
 @inject
 async def get_notebook_converter(
     notebook_id: int,
@@ -277,6 +349,7 @@ async def get_notebook_converter(
 @inject
 async def delete_notebooks(
     params: NotebookBulkDeleteParams,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Delete multiple notebooks, in a single transaction.
@@ -285,7 +358,12 @@ async def delete_notebooks(
     ----------
     params : NotebookBulkDeleteParams
         The IDs of the notebooks to delete. IDs that do not match an existing
-        notebook are silently skipped rather than failing the whole request.
+        notebook are silently skipped rather than failing the whole request,
+        and so are notebooks of projects the user cannot enter, which look
+        missing. If the user cannot delete any of the others, none is deleted.
+    user : User
+        The current user, who needs ``notebooks.delete`` in each notebook's
+        project.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
         The generated session can be used to access and query the database.
@@ -300,10 +378,16 @@ async def delete_notebooks(
     file_paths = []
     with session_factory() as db:
         try:
+            notebooks = []
             for notebook_id in params.ids:
-                notebook = db.get(Notebook, notebook_id)
-                if not notebook:
-                    continue
+                try:
+                    notebooks.append(
+                        check_notebook_access(db, user, notebook_id, "notebooks.delete")
+                    )
+                except HTTPException as e:
+                    if e.status_code != status.HTTP_404_NOT_FOUND:
+                        raise
+            for notebook in notebooks:
                 file_paths.append(notebook.file_path)
                 db.delete(notebook)
 
@@ -322,7 +406,10 @@ async def delete_notebooks(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.delete("/{notebook_id}")
+@router.delete(
+    "/{notebook_id}",
+    dependencies=[Depends(notebook_permission("notebooks.delete"))],
+)
 @inject
 async def delete_notebook(
     notebook_id: int,
@@ -383,7 +470,10 @@ async def delete_notebook(
         ) from e
 
 
-@router.patch("/{notebook_id}")
+@router.patch(
+    "/{notebook_id}",
+    dependencies=[Depends(notebook_permission("notebooks.write"))],
+)
 @inject
 async def update_notebook(
     notebook_id: int,

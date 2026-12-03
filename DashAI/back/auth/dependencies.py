@@ -211,6 +211,50 @@ def require_project_permission(permission_uid: str) -> Callable[..., ProjectAcce
     return dependency
 
 
+def check_project_permission(
+    db: Session,
+    user: User,
+    project_id: Optional[int],
+    permission: str,
+    what: str,
+) -> None:
+    """Check a permission in the project an object belongs to.
+
+    Objects without a project (sessions and notebooks that predate projects,
+    universal datasets when written) are for administrators only.
+
+    Parameters
+    ----------
+    db : Session
+        Open database session.
+    user : User
+        The current user.
+    project_id : Optional[int]
+        Project of the object, or None if it has none.
+    permission : str
+        Uid of the required project permission, such as "notebooks.read".
+    what : str
+        Name of the object for the 404 message, such as "Notebook".
+
+    Raises
+    ------
+    HTTPException
+        404 if the user cannot enter the project, so the object looks
+        missing; 403 if the user lacks the permission.
+    """
+    if project_id is None:
+        if "projects.oversee" not in get_user_permissions(user):
+            raise _forbidden()
+        return
+    access = resolve_project_access(db, user, project_id)
+    if access is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"{what} not found"
+        )
+    if permission not in access.permissions:
+        raise _forbidden()
+
+
 def check_dataset_in_project(
     access: ProjectAccess, dataset: Optional[Dataset]
 ) -> Dataset:

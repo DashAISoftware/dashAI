@@ -6,6 +6,7 @@ import pathlib
 from DashAI.back.core.enums.status import ExplorerStatus
 from DashAI.back.dependencies.database.models import Dataset, Explorer, Notebook
 from DashAI.back.exploration.artifact_store import write_artifacts
+from tests.back.api.member_project import member_project_id
 
 ORIGINAL_FIGURE = {
     "data": [{"y": [1, 2, 3], "type": "bar"}],
@@ -41,7 +42,11 @@ def _make_explorer(client, tmp_path_name="explorer_artifacts"):
         dataset = Dataset(name=f"ds-{tmp_path_name}", file_path="/tmp/ds")
         db.add(dataset)
         db.commit()
-        notebook = Notebook(dataset_id=dataset.id, file_path="/tmp/nb")
+        notebook = Notebook(
+            dataset_id=dataset.id,
+            project_id=member_project_id(client),
+            file_path="/tmp/nb",
+        )
         db.add(notebook)
         db.commit()
         explorer = Explorer(

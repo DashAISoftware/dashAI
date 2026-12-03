@@ -6,7 +6,13 @@ from fastapi.exceptions import HTTPException
 from kink import di, inject
 from sqlalchemy import exc
 
+from DashAI.back.api.api_v1.endpoints.notebook import (
+    check_notebook_access,
+    notebook_permission,
+)
 from DashAI.back.api.api_v1.schemas import converter_params as schemas
+from DashAI.back.auth.dependencies import get_current_user
+from DashAI.back.dependencies.database.models import Converter, User
 
 if TYPE_CHECKING:
     from sqlalchemy.orm.session import sessionmaker
@@ -17,10 +23,39 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+def converter_permission(permission: str):
+    """Build a dependency that checks ``permission`` on the path's converter.
+
+    A converter belongs to a notebook, so the permission is checked in the
+    notebook's project. Usage:
+    ``dependencies=[Depends(converter_permission("notebooks.read"))]``.
+    """
+
+    def dependency(
+        converter_id: int,
+        user: User = Depends(get_current_user),
+        session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    ) -> User:
+        with session_factory() as db:
+            converter = db.get(Converter, converter_id)
+            if converter is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Converter not found",
+                )
+            check_notebook_access(
+                db, user, converter.notebook_id, permission, "Converter"
+            )
+        return user
+
+    return dependency
+
+
 @router.post("/", status_code=status.HTTP_201_CREATED)
 @inject
 async def post_notebook_converter(
     params: schemas.ConverterParams,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Save a list of converters to apply to the notebook.
@@ -31,6 +66,9 @@ async def post_notebook_converter(
         ID of the notebook.
     converters : Dict[str, ConverterParams]
         A dictionary with the converters to apply to the notebook.
+    user : User
+        The current user, who needs ``notebooks.write`` in the notebook's
+        project.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
         The generated session can be used to access and query the database.
@@ -45,17 +83,9 @@ async def post_notebook_converter(
     HTTPException
         If the notebook is not found or if there is an internal database error.
     """
-    from DashAI.back.dependencies.database.models import Converter, Notebook
-
     with session_factory() as db:
+        check_notebook_access(db, user, params.notebook_id, "notebooks.write")
         try:
-            notebook = db.get(Notebook, params.notebook_id)
-            if not notebook:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Notebook not found",
-                )
-
             converter_name = params.converter
             converter_parameters = params.parameters.serialize()
 
@@ -79,7 +109,10 @@ async def post_notebook_converter(
             ) from e
 
 
-@router.get("/{converter_id}")
+@router.get(
+    "/{converter_id}",
+    dependencies=[Depends(converter_permission("notebooks.read"))],
+)
 @inject
 async def get_converter(
     converter_id: int,
@@ -105,18 +138,9 @@ async def get_converter(
     HTTPException
         If the converter list is not found or if there is an internal database error.
     """
-    from DashAI.back.dependencies.database.models import Converter
-
     with session_factory() as db:
         try:
-            converter = db.get(Converter, converter_id)
-            if not converter:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Converter list not found",
-                )
-
-            return converter
+            return db.get(Converter, converter_id)
 
         except exc.SQLAlchemyError as e:
             logger.exception(e)
@@ -126,7 +150,10 @@ async def get_converter(
             ) from e
 
 
-@router.get("/notebook/{notebook_id}")
+@router.get(
+    "/notebook/{notebook_id}",
+    dependencies=[Depends(notebook_permission("notebooks.read"))],
+)
 @inject
 async def get_converters_by_notebook(
     notebook_id: int,
@@ -153,7 +180,6 @@ async def get_converters_by_notebook(
         If there is an internal database error.
     """
     from DashAI.back.core.enums.status import ConverterStatus
-    from DashAI.back.dependencies.database.models import Converter
 
     with session_factory() as db:
         try:
@@ -173,27 +199,29 @@ async def get_converters_by_notebook(
             ) from e
 
 
-@router.delete("/{converter_id}")
+@router.delete(
+    "/{converter_id}",
+    dependencies=[Depends(converter_permission("notebooks.write"))],
+)
 @inject
 async def delete_converter(
     converter_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
 ):
-    """Delete a converter list from the database."""
+    """Delete a converter and the converters and explorers made after it.
+
+    The notebook's data is restored from its dataset and the earlier
+    converters are enqueued again, so this needs ``notebooks.write``.
+    """
     import shutil
 
-    from DashAI.back.dependencies.database.models import Converter, Explorer
+    from DashAI.back.dependencies.database.models import Explorer
     from DashAI.back.job.converter_job import ConverterJob
 
     with session_factory() as db:
         try:
             converter = db.get(Converter, converter_id)
-            if not converter:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="Converter list not found",
-                )
             notebook = converter.notebook
 
             previous_converters = (

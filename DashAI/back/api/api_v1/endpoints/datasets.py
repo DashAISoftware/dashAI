@@ -28,6 +28,7 @@ from DashAI.back.api.api_v1.schemas.datasets_params import (
 )
 from DashAI.back.auth.dependencies import (
     ProjectAccess,
+    check_project_permission,
     get_current_user,
     get_user_permissions,
     require_project_permission,
@@ -231,21 +232,6 @@ def dataset_permission(action: str):
 _PATH_READ_PERMISSIONS = {"notebook": "notebooks.read", "prediction": "models.read"}
 
 
-def _check_project_permission(
-    db: "Session", user: User, project_id: Optional[int], permission: str
-) -> None:
-    """Check ``permission`` in the project; without one, administrators only."""
-    if project_id is None:
-        if "projects.oversee" not in get_user_permissions(user):
-            raise _forbidden()
-        return
-    access = resolve_project_access(db, user, project_id)
-    if access is None:
-        raise _dataset_not_found()
-    if permission not in access.permissions:
-        raise _forbidden()
-
-
 def check_path_access(db: "Session", user: User, path: str, action: str) -> None:
     """Check that ``user`` may ``action`` the data stored at ``path``.
 
@@ -295,7 +281,7 @@ def check_path_access(db: "Session", user: User, path: str, action: str) -> None
     permission = (
         _PATH_READ_PERMISSIONS[owner] if action == "read" else "datasets.export"
     )
-    _check_project_permission(db, user, project_id, permission)
+    check_project_permission(db, user, project_id, permission, "Dataset")
 
 
 def path_permission(action: str):
