@@ -4,16 +4,19 @@ from pydantic import BaseModel
 
 
 class RunParams(BaseModel):
+    """The run a client creates.
+
+    The files of a run (the trained model and the optimization plots) are
+    written by the server when the run is trained, so their paths are not
+    accepted here; a client that sends them has them ignored.
+    """
+
     model_session_id: int
     model_name: str
     name: str
     parameters: dict
     optimizer_name: str
     optimizer_parameters: dict
-    plot_history_path: str
-    plot_slice_path: str
-    plot_contour_path: str
-    plot_importance_path: str
     goal_metric: str
     description: Union[str, None] = None
     nested: Optional[dict] = None

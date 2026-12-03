@@ -181,10 +181,6 @@ def create_run(client: TestClient, model_session_id: int, test_registry):
             },
             "goal_metric": "",
             "description": "This is a test run",
-            "plot_history_path": "path/to/history.png",
-            "plot_slice_path": "path/to/slice.png",
-            "plot_contour_path": "path/to/contour.png",
-            "plot_importance_path": "path/to/importance.png",
         },
     )
     assert response.status_code == 201, response.text
@@ -365,10 +361,6 @@ def _run_with_splits(
             },
             "goal_metric": "",
             "description": "Run over a specific splits payload",
-            "plot_history_path": "path/to/history.png",
-            "plot_slice_path": "path/to/slice.png",
-            "plot_contour_path": "path/to/contour.png",
-            "plot_importance_path": "path/to/importance.png",
         },
     )
     assert response.status_code == 201, response.text
@@ -493,10 +485,6 @@ def test_legacy_manual_splits_still_train(client: TestClient, model_session_id: 
             },
             "goal_metric": "",
             "description": "Run over a legacy manual split payload",
-            "plot_history_path": "path/to/history.png",
-            "plot_slice_path": "path/to/slice.png",
-            "plot_contour_path": "path/to/contour.png",
-            "plot_importance_path": "path/to/importance.png",
         },
     )
     assert response.status_code == 201, response.text
