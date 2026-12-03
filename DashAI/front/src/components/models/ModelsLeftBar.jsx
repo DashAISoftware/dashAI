@@ -1,15 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { Box, Divider, Typography } from "@mui/material";
+import { Box, Divider } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import Biotech from "@mui/icons-material/Biotech";
-import ViewModuleIcon from "@mui/icons-material/ViewModule";
 import Footer from "../threeSectionLayout/Footer";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import DatasetFolderList from "../threeSectionLayout/DatasetFolderList";
 import GroupedCollapsibleList from "../threeSectionLayout/GroupedCollapsibleList";
-import SearchBar from "../threeSectionLayout/SearchBar";
-import NewItemButton from "../threeSectionLayout/NewItemButton";
+import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
 import InfoSessionModal from "./InfoSessionModal";
 import ExportSessionDialog from "./ExportSessionDialog";
 import ImportSessionButton from "./ImportSessionButton";
@@ -53,12 +51,15 @@ export default function ModelsLeftBar({ onToggle }) {
   const [exportSessionId, setExportSessionId] = useState(null);
   const { t } = useTranslation(["models", "datasets", "common"]);
 
-  const SEARCH_THRESHOLD = 10;
-  const totalItems = datasets.length + sessions.length;
-
-  useEffect(() => {
-    if (totalItems <= SEARCH_THRESHOLD) setSearchQuery("");
-  }, [totalItems]);
+  const [activeFilters, setActiveFilters] = useState([]);
+  const showDatasets =
+    activeFilters.length === 0 || activeFilters.includes("dataset");
+  const showSessions =
+    activeFilters.length === 0 || activeFilters.includes("session");
+  const filterOptions = [
+    { value: "dataset", label: t("common:datasets") },
+    { value: "session", label: t("common:sessions") },
+  ];
 
   const getTaskDisplayName = React.useCallback(
     (taskName) => {
@@ -298,37 +299,16 @@ export default function ModelsLeftBar({ onToggle }) {
     navigate(`/app/models/sessions/${sessionId}`);
   };
 
-  const handleNewSessionButton = () => {
-    navigate("/app/models");
-  };
-
   return (
     <SideBar>
-      {/* Create new item button */}
-      <Box p={4} sx={{ height: "64px", display: "flex", alignItems: "center" }}>
-        {selectedDatasetId || selectedSessionId ? (
-          <NewItemButton
-            onClick={handleNewSessionButton}
-            title={t("models:button.modelsHub")}
-            EndIcon={ViewModuleIcon}
-          />
-        ) : (
-          <Typography variant="body1" color="textSecondary">
-            {t("models:label.modelsModule")}
-          </Typography>
-        )}
-      </Box>
-
-      {/* Search bar global */}
-      {totalItems > SEARCH_THRESHOLD && (
-        <Box px={4} pb={4} flex={"0 0 auto"}>
-          <SearchBar
-            placeholder={t("models:label.searchDatasetsSessions")}
-            value={searchQuery}
-            onChange={handleSearchChange}
-          />
-        </Box>
-      )}
+      <LeftBarSearch
+        placeholder={t("models:label.searchDatasetsSessions")}
+        value={searchQuery}
+        onChange={handleSearchChange}
+        filters={filterOptions}
+        activeFilters={activeFilters}
+        onFiltersChange={setActiveFilters}
+      />
 
       <Divider
         sx={{ width: "90%", bgcolor: theme.palette.ui.borderDark, mx: "auto" }}
@@ -336,62 +316,70 @@ export default function ModelsLeftBar({ onToggle }) {
 
       {/* Scrollable content */}
       <Box display="flex" flexDirection="column" flex={1} minHeight={0}>
-        <DatasetFolderList
-          datasets={filteredDatasets}
-          folders={folders}
-          openFolderIds={openFolderIds}
-          setOpenFolderIds={setOpenFolderIds}
-          selectedItemId={selectedDatasetId}
-          onItemClick={onDatasetClick}
-          onItemDelete={onDatasetDelete}
-          onItemEdit={editDataset}
-          onBulkDelete={onBulkDatasetDelete}
-          title={t("datasets:label.availableDatasets")}
-          getItemDescription={getDatasetDescription}
-          getDeleteConfirmationContent={getDatasetDeleteConfirmationContent}
-          getDeleteConfirmationWarning={getDatasetDeleteConfirmationWarning}
-          onCreateFolder={createFolder}
-          onRenameFolder={renameFolder}
-          onDeleteFolder={deleteFolderById}
-          onMoveDataset={moveDatasetToFolder}
-        />
+        {showDatasets && (
+          <DatasetFolderList
+            datasets={filteredDatasets}
+            folders={folders}
+            openFolderIds={openFolderIds}
+            setOpenFolderIds={setOpenFolderIds}
+            selectedItemId={selectedDatasetId}
+            onItemClick={onDatasetClick}
+            onItemDelete={onDatasetDelete}
+            onItemEdit={editDataset}
+            onBulkDelete={onBulkDatasetDelete}
+            title={t("datasets:label.availableDatasets")}
+            getItemDescription={getDatasetDescription}
+            getDeleteConfirmationContent={getDatasetDeleteConfirmationContent}
+            getDeleteConfirmationWarning={getDatasetDeleteConfirmationWarning}
+            onCreateFolder={createFolder}
+            onRenameFolder={renameFolder}
+            onDeleteFolder={deleteFolderById}
+            onMoveDataset={moveDatasetToFolder}
+          />
+        )}
 
-        <Divider
-          sx={{
-            width: "90%",
-            bgcolor: theme.palette.ui.borderDark,
-            mx: "auto",
-          }}
-        />
+        {showDatasets && showSessions && (
+          <Divider
+            sx={{
+              width: "90%",
+              bgcolor: theme.palette.ui.borderDark,
+              mx: "auto",
+            }}
+          />
+        )}
 
-        <GroupedCollapsibleList
-          groups={sortedGroupedSessions}
-          selectedItemId={selectedSessionId}
-          onItemClick={onSessionClick}
-          onItemDelete={onSessionDelete}
-          onItemEdit={editSession}
-          onItemInfo={handleSessionInfo}
-          onItemExport={setExportSessionId}
-          headerActions={
-            <ImportSessionButton
-              onImported={() => Promise.all([fetchSessions(), fetchDatasets()])}
-            />
-          }
-          title={t("common:sessions")}
-          Icon={Biotech}
-          getItemDescription={getSessionDescription}
-          getDeleteConfirmationContent={getSessionDeleteConfirmationContent}
-          openGroups={openSections}
-          onOpenGroupsChange={setOpenSections}
-          onBulkDelete={onBulkSessionDelete}
-          selectItemsTooltip={t(
-            "models:label.selectSessionsToDelete",
-            "Select sessions to delete",
-          )}
-          getBulkDeleteConfirmationContent={
-            getSessionBulkDeleteConfirmationContent
-          }
-        />
+        {showSessions && (
+          <GroupedCollapsibleList
+            groups={sortedGroupedSessions}
+            selectedItemId={selectedSessionId}
+            onItemClick={onSessionClick}
+            onItemDelete={onSessionDelete}
+            onItemEdit={editSession}
+            onItemInfo={handleSessionInfo}
+            onItemExport={setExportSessionId}
+            headerActions={
+              <ImportSessionButton
+                onImported={() =>
+                  Promise.all([fetchSessions(), fetchDatasets()])
+                }
+              />
+            }
+            title={t("common:sessions")}
+            Icon={Biotech}
+            getItemDescription={getSessionDescription}
+            getDeleteConfirmationContent={getSessionDeleteConfirmationContent}
+            openGroups={openSections}
+            onOpenGroupsChange={setOpenSections}
+            onBulkDelete={onBulkSessionDelete}
+            selectItemsTooltip={t(
+              "models:label.selectSessionsToDelete",
+              "Select sessions to delete",
+            )}
+            getBulkDeleteConfirmationContent={
+              getSessionBulkDeleteConfirmationContent
+            }
+          />
+        )}
       </Box>
 
       {/* Footer */}
