@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from DashAI.back.core.enums.status import RunStatus
+from DashAI.back.core.enums.status import DatasetStatus, RunStatus
 from DashAI.back.dependencies.database.models import (
     Dataset,
     Folder,
@@ -45,6 +45,7 @@ from tests.back.api.trained_runs import (
     add_metrics,
     fit_classifier_behind_preprocessing,
     fit_regressor,
+    new_regression_session,
     new_run,
     predicted_in_app,
 )
@@ -221,6 +222,33 @@ def test_export_refuses_no_runs_runs_in_progress_and_foreign_runs(
 def test_a_missing_session_cannot_be_exported(client, tmp_path):
     with pytest.raises(SessionNotFoundError):
         _build(client, 999999, [1], tmp_path / "x.dashai")
+
+
+def test_a_session_on_a_failed_dataset_cannot_be_exported(
+    client, tmp_path, monkeypatch
+):
+    (tmp_path / "dataset").mkdir()
+    (tmp_path / "dataset" / "data.arrow").write_bytes(b"not the session dataset")
+    monkeypatch.chdir(tmp_path)
+    session_factory = client.app.container["session_factory"]
+    with session_factory() as db:
+        dataset = Dataset(
+            name="session-package-failed-dataset",
+            file_path="",
+            status=DatasetStatus.ERROR,
+        )
+        db.add(dataset)
+        db.commit()
+        db.refresh(dataset)
+    session_id = new_regression_session(
+        client, dataset, "session-package-failed-dataset-session"
+    )
+    run_id = new_run(session_factory, session_id, "LinearRegression", {})
+
+    with pytest.raises(SessionNotExportableError):
+        _build(client, session_id, [run_id], tmp_path / "failed.dashai")
+
+    assert not (tmp_path / "failed.dashai").exists()
 
 
 def test_the_preview_lists_runs_and_sizes(client, classifier):
