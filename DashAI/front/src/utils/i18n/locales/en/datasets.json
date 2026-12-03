@@ -602,7 +602,8 @@
     "notFound": "Document not found",
     "barProcessing": "The outline and composition appear when parsing finishes.",
     "barFailed": "Parsing failed, so there is no outline to show.",
-    "barMissing": "Select a document in the left bar to see its details."
+    "barMissing": "Select a document in the left bar to see its details.",
+    "openOriginal": "Open original"
   },
   "documentNotebook": {
     "sourceKind": "Notebook source",

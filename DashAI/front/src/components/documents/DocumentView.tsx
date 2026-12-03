@@ -8,6 +8,8 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -22,6 +24,9 @@ import {
   getDocument,
   getDocumentContent,
   getDocumentOutline,
+  getDocumentSourceDownloadAbsoluteUrl,
+  getDocumentSourceViewAbsoluteUrl,
+  hasDocumentSource,
   type IDataDocument,
 } from "../../api/documents";
 import { DOCUMENT_STATUS } from "../../hooks/datasets/useDocuments";
@@ -64,6 +69,7 @@ export default function DocumentView({
     useDatasetsAndNotebooks() as unknown as DocumentViewContext;
   const [missing, setMissing] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [sourceAvailable, setSourceAvailable] = useState(false);
   const id = dataDocument?.id ?? documentId ?? null;
   const barState = barStateOf(dataDocument, missing);
 
@@ -95,6 +101,18 @@ export default function DocumentView({
   }, [barState, setRightBarContent]);
 
   useEffect(() => () => setRightBarContent(null), [setRightBarContent]);
+
+  useEffect(() => {
+    setSourceAvailable(false);
+    if (barState !== "ready" || id == null) return undefined;
+    let cancelled = false;
+    hasDocumentSource(Number(id)).then((available) => {
+      if (!cancelled) setSourceAvailable(available);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [barState, id]);
 
   const goToData = () => navigate("/app/data");
 
@@ -161,6 +179,30 @@ export default function DocumentView({
       {t("datasets:button.newNotebook")}
     </Box>
   );
+
+  const sourceActions = sourceAvailable ? (
+    <>
+      <Box
+        component="a"
+        href={getDocumentSourceViewAbsoluteUrl(dataDocument.id)}
+        target="_blank"
+        rel="noopener noreferrer"
+        sx={dashButtonSx(theme, "secondary")}
+      >
+        <OpenInNewIcon />
+        {t("datasets:document.openOriginal")}
+      </Box>
+      <Box
+        component="a"
+        href={getDocumentSourceDownloadAbsoluteUrl(dataDocument.id)}
+        download={dataDocument.file_name ?? true}
+        sx={dashButtonSx(theme, "secondary")}
+      >
+        <FileDownloadOutlinedIcon />
+        {t("datasets:document.download")}
+      </Box>
+    </>
+  ) : null;
 
   if (barState === "failed") {
     const sessions = (dataDocument.sessions ?? []).map(
@@ -259,7 +301,12 @@ export default function DocumentView({
       <DocumentSpecSheet
         document={dataDocument}
         folders={folders}
-        actions={newNotebookButton}
+        actions={
+          <>
+            {sourceActions}
+            {newNotebookButton}
+          </>
+        }
       />
       <DocumentReader
         fetchPage={fetchPage}

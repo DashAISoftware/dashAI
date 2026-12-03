@@ -598,7 +598,8 @@
     "notFound": "未找到文档",
     "barProcessing": "解析完成后将显示大纲和组成。",
     "barFailed": "解析失败，没有可显示的大纲。",
-    "barMissing": "在左侧栏中选择一个文档以查看其详情。"
+    "barMissing": "在左侧栏中选择一个文档以查看其详情。",
+    "openOriginal": "打开原始文件"
   },
   "documentNotebook": {
     "sourceKind": "笔记本来源",

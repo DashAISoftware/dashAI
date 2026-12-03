@@ -616,7 +616,8 @@
     "notFound": "Documento no encontrado",
     "barProcessing": "El esquema y la composición aparecen cuando termina el procesamiento.",
     "barFailed": "El procesamiento falló, así que no hay esquema que mostrar.",
-    "barMissing": "Selecciona un documento en la barra izquierda para ver sus detalles."
+    "barMissing": "Selecciona un documento en la barra izquierda para ver sus detalles.",
+    "openOriginal": "Abrir original"
   },
   "documentNotebook": {
     "sourceKind": "Origen del cuaderno",

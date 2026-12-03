@@ -602,7 +602,8 @@
     "notFound": "Dokument nicht gefunden",
     "barProcessing": "Gliederung und Zusammensetzung erscheinen, sobald die Verarbeitung abgeschlossen ist.",
     "barFailed": "Die Verarbeitung ist fehlgeschlagen, daher gibt es keine Gliederung.",
-    "barMissing": "Wählen Sie links ein Dokument aus, um seine Details zu sehen."
+    "barMissing": "Wählen Sie links ein Dokument aus, um seine Details zu sehen.",
+    "openOriginal": "Original öffnen"
   },
   "documentNotebook": {
     "sourceKind": "Quelle des Notizbuchs",

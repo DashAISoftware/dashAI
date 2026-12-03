@@ -616,7 +616,8 @@
     "notFound": "Documento não encontrado",
     "barProcessing": "O sumário e a composição aparecem quando o processamento termina.",
     "barFailed": "O processamento falhou, então não há sumário para mostrar.",
-    "barMissing": "Selecione um documento na barra esquerda para ver seus detalhes."
+    "barMissing": "Selecione um documento na barra esquerda para ver seus detalhes.",
+    "openOriginal": "Abrir original"
   },
   "documentNotebook": {
     "sourceKind": "Origem do caderno",
