@@ -2,46 +2,69 @@ import { Box, Breadcrumbs, IconButton, Link, Typography } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { useTranslation } from "react-i18next";
 
-interface BackCrumbProps {
-  rootLabel: string;
-  onRoot: () => void;
-  current?: string | null;
+export interface CrumbItem {
+  label: string;
+  onClick?: () => void;
 }
 
-export default function BackCrumb({
-  rootLabel,
-  onRoot,
-  current,
-}: BackCrumbProps) {
+interface BackCrumbProps {
+  items: CrumbItem[];
+  onBack?: () => void;
+}
+
+export default function BackCrumb({ items, onBack }: BackCrumbProps) {
   const { t } = useTranslation(["common"]);
+  const parent = [...items.slice(0, -1)].reverse().find((item) => item.onClick);
+  const back = onBack ?? parent?.onClick;
+  const last = items.length - 1;
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
-      <IconButton
-        size="small"
-        aria-label={t("common:back")}
-        onClick={onRoot}
-        sx={{ color: "text.secondary" }}
-      >
-        <ArrowBackIcon fontSize="small" />
-      </IconButton>
-      <Breadcrumbs sx={{ fontSize: 13, minWidth: 0 }}>
-        <Link
-          component="button"
-          type="button"
-          underline="hover"
-          color="inherit"
-          onClick={onRoot}
-          sx={{ fontSize: 13 }}
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1,
+        minHeight: 30,
+        mb: 3,
+      }}
+    >
+      {back && (
+        <IconButton
+          size="small"
+          aria-label={t("common:back")}
+          onClick={back}
+          sx={{ color: "text.secondary" }}
         >
-          {rootLabel}
-        </Link>
-        {current && (
-          <Typography
-            noWrap
-            sx={{ fontSize: 13, color: "text.primary", fontWeight: 500 }}
-          >
-            {current}
-          </Typography>
+          <ArrowBackIcon fontSize="small" />
+        </IconButton>
+      )}
+      <Breadcrumbs sx={{ fontSize: 13, minWidth: 0 }}>
+        {items.map((item, index) =>
+          index === last || !item.onClick ? (
+            <Typography
+              key={`${index}-${item.label}`}
+              noWrap
+              aria-current={index === last ? "page" : undefined}
+              sx={{
+                fontSize: 13,
+                color: index === last ? "text.primary" : "text.secondary",
+                fontWeight: index === last ? 500 : 400,
+              }}
+            >
+              {item.label}
+            </Typography>
+          ) : (
+            <Link
+              key={`${index}-${item.label}`}
+              component="button"
+              type="button"
+              underline="hover"
+              color="inherit"
+              onClick={item.onClick}
+              sx={{ fontSize: 13 }}
+            >
+              {item.label}
+            </Link>
+          ),
         )}
       </Breadcrumbs>
     </Box>

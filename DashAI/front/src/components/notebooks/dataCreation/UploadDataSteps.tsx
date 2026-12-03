@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Box, Typography } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import SelectDataloaderStep from "../datasetCreation/SelectDataloaderStep";
@@ -43,64 +42,6 @@ interface UploadDataStepsProps {
 
 const loaderDataKind = (loader: PickableComponent): DataKind =>
   loadsDataKind(loader, "document") ? "document" : "dataset";
-
-function StepChip({
-  index,
-  label,
-  active,
-  done,
-}: {
-  index: number;
-  label: string;
-  active: boolean;
-  done: boolean;
-}) {
-  const theme = useTheme();
-  return (
-    <Box
-      component="li"
-      aria-current={active ? "step" : undefined}
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 1.5,
-        height: 28,
-        pl: 1,
-        pr: 3,
-        borderRadius: 999,
-        bgcolor: active
-          ? alpha(theme.palette.primary.main, 0.1)
-          : "transparent",
-        color: active ? "primary.main" : "text.secondary",
-        fontSize: 12.5,
-        fontWeight: active ? 600 : 500,
-      }}
-    >
-      <Box
-        component="span"
-        sx={{
-          width: 20,
-          height: 20,
-          borderRadius: "50%",
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: 11,
-          fontWeight: 600,
-          bgcolor: active || done ? "primary.main" : "transparent",
-          color: active || done ? "primary.contrastText" : "text.secondary",
-          border:
-            active || done
-              ? "none"
-              : `1px solid ${theme.palette.ui.borderDark}`,
-        }}
-      >
-        {index}
-      </Box>
-      {label}
-    </Box>
-  );
-}
 
 export default function UploadDataSteps({ backHome }: UploadDataStepsProps) {
   const ctx = useDatasetsAndNotebooks() as unknown as UploadContext;
@@ -287,31 +228,6 @@ export default function UploadDataSteps({ backHome }: UploadDataStepsProps) {
           <Typography sx={{ fontSize: 13.5, color: "text.secondary", mt: 0.5 }}>
             {subtitle}
           </Typography>
-        </Box>
-        <Box
-          component="ol"
-          aria-label={t("datasets:upload.steps")}
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            listStyle: "none",
-            m: 0,
-            p: 0,
-          }}
-        >
-          <StepChip
-            index={1}
-            label={t("datasets:upload.stepChoose")}
-            active={step === 0}
-            done={step > 0}
-          />
-          <StepChip
-            index={2}
-            label={t("datasets:upload.stepConfigure")}
-            active={step === 1}
-            done={false}
-          />
         </Box>
       </Box>
 

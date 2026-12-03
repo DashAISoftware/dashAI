@@ -705,9 +705,6 @@
     "documentTitle": "Envie seu documento",
     "readingFile": "Lendo o arquivo",
     "fileReady": "Arquivo pronto para enviar",
-    "removeFile": "Remover arquivo",
-    "steps": "Etapas do envio",
-    "stepChoose": "Escolha um carregador",
-    "stepConfigure": "Envie e configure"
+    "removeFile": "Remover arquivo"
   }
 }

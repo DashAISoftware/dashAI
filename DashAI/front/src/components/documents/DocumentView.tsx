@@ -100,9 +100,11 @@ export default function DocumentView({
   const frame = (children: ReactNode) => (
     <Box sx={{ px: 5, pt: 3, pb: 6 }}>
       <BackCrumb
-        rootLabel={t("common:data")}
-        onRoot={goToData}
-        current={dataDocument?.name}
+        onBack={goToData}
+        items={[
+          { label: t("common:data"), onClick: goToData },
+          ...(dataDocument ? [{ label: dataDocument.name }] : []),
+        ]}
       />
       {children}
     </Box>

@@ -303,9 +303,11 @@ export default function DatasetVisualization({
 
   const crumb = inDataModule ? (
     <BackCrumb
-      rootLabel={t("common:data")}
-      onRoot={() => navigate("/app/data")}
-      current={dataset?.name}
+      onBack={() => navigate("/app/data")}
+      items={[
+        { label: t("common:data"), onClick: () => navigate("/app/data") },
+        ...(dataset ? [{ label: dataset.name }] : []),
+      ]}
     />
   ) : null;
 
