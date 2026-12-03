@@ -189,7 +189,14 @@ export const TextTab = ({ textStats, scrollToColumn, setScrollToColumn }) => {
                     fontWeight="bold"
                     color="text.primary"
                     gutterBottom
-                    sx={{ textTransform: "uppercase" }}
+                    sx={{
+                      textTransform: "uppercase",
+                      fontFamily: '"Geist Mono", monospace',
+                      fontSize: 11,
+                      letterSpacing: "0.12em",
+                      fontWeight: 600,
+                      color: "text.secondary",
+                    }}
                   >
                     {t("datasets:label.lengthMetrics")}
                   </Typography>

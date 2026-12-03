@@ -21,9 +21,9 @@
   flex: 1 1 auto;
   min-height: 0;
   background: var(--lean-body-bg, transparent);
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid var(--lean-border, rgba(128, 128, 128, 0.3));
   border-bottom: none;
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--lean-radius, 10px) var(--lean-radius, 10px) 0 0;
 }
 
 .lean-table {
@@ -45,10 +45,10 @@
   z-index: 1;
   background: var(--lean-header-bg, #1f1f1f);
   color: var(--lean-header-fg, inherit);
-  text-align: center;
+  text-align: left;
   vertical-align: top;
-  padding: 6px 10px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.4);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--lean-border, rgba(128, 128, 128, 0.4));
   min-width: 120px;
   white-space: nowrap;
 }
@@ -60,8 +60,10 @@
 .lean-table thead th.lean-th--pinned {
   z-index: 2;
   min-width: 160px;
-  background:
-    linear-gradient(rgba(100, 150, 255, 0.16), rgba(100, 150, 255, 0.16)),
+  background: linear-gradient(
+      rgba(100, 150, 255, 0.16),
+      rgba(100, 150, 255, 0.16)
+    ),
     var(--lean-header-bg, #1f1f1f);
   box-shadow: -2px 0 4px rgba(0, 0, 0, 0.35);
 }
@@ -74,16 +76,20 @@
 .lean-cell--pinned {
   position: sticky;
   z-index: 1;
-  background:
-    linear-gradient(rgba(100, 150, 255, 0.08), rgba(100, 150, 255, 0.08)),
+  background: linear-gradient(
+      rgba(100, 150, 255, 0.08),
+      rgba(100, 150, 255, 0.08)
+    ),
     var(--lean-body-bg, #1f1f1f);
   box-shadow: -2px 0 4px rgba(0, 0, 0, 0.35);
 }
 
 .lean-th-filter--pinned {
   z-index: 2;
-  background:
-    linear-gradient(rgba(100, 150, 255, 0.16), rgba(100, 150, 255, 0.16)),
+  background: linear-gradient(
+      rgba(100, 150, 255, 0.16),
+      rgba(100, 150, 255, 0.16)
+    ),
     var(--lean-header-bg, #1f1f1f);
   box-shadow: -2px 0 4px rgba(0, 0, 0, 0.35);
 }
@@ -130,7 +136,10 @@
 }
 
 .lean-th-type {
-  font-size: 11px;
+  font-size: 10.5px;
+  font-family: "Geist Mono", monospace;
+  letter-spacing: 0.02em;
+  color: var(--lean-muted, inherit);
 }
 
 .lean-th-type > span:first-child {
@@ -138,8 +147,8 @@
 }
 
 .lean-cell {
-  padding: 4px 10px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--lean-divider, rgba(128, 128, 128, 0.15));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -158,8 +167,10 @@
    instead of using a plain rgba background. */
 .lean-row--editable .lean-cell--pinned,
 .lean-row--editable .lean-cell--actions {
-  background:
-    linear-gradient(rgba(100, 150, 255, 0.16), rgba(100, 150, 255, 0.16)),
+  background: linear-gradient(
+      rgba(100, 150, 255, 0.16),
+      rgba(100, 150, 255, 0.16)
+    ),
     var(--lean-body-bg, #1f1f1f);
 }
 
@@ -416,4 +427,8 @@
 
 .lean-row--clickable:hover {
   background: var(--lean-row-hover, rgba(255, 255, 255, 0.06));
+}
+
+.lean-table tbody tr:hover .lean-cell {
+  background: var(--lean-row-hover, rgba(255, 255, 255, 0.04));
 }

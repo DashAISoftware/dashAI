@@ -712,6 +712,9 @@
     "dataSize": "{{rows}} rows, {{columns}} columns",
     "fromDataset": "From dataset",
     "appliedSteps": "Applied steps",
-    "notFound": "Notebook not found"
+    "notFound": "Notebook not found",
+    "enlargeImage": "Enlarge the example image",
+    "previewCaption": "{{name}}, {{total}} columns",
+    "missingTotal": "Total {{total}}"
   }
 }

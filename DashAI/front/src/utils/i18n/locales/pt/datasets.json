@@ -728,6 +728,9 @@
     "dataSize": "{{rows}} linhas, {{columns}} colunas",
     "fromDataset": "Do conjunto de dados",
     "appliedSteps": "Passos aplicados",
-    "notFound": "Caderno não encontrado"
+    "notFound": "Caderno não encontrado",
+    "enlargeImage": "Ampliar a imagem de exemplo",
+    "previewCaption": "{{name}}, {{total}} colunas",
+    "missingTotal": "Total {{total}}"
   }
 }

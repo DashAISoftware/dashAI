@@ -15,12 +15,15 @@ export const StatBox = ({ label, value }) => {
 
   return (
     <Paper
-      elevation={1}
+      elevation={0}
       sx={{
-        p: 4,
-        textAlign: "center",
-        borderRadius: 2,
-        bgcolor: theme.palette.ui.panelMedium,
+        px: 3.5,
+        py: 3,
+        textAlign: "left",
+        borderRadius: `${theme.layout.radius.surface}px`,
+        bgcolor: theme.palette.background.box,
+        border: `1px solid ${theme.palette.ui.borderMed}`,
+        backgroundImage: "none",
         width: "200px",
         overflow: "hidden",
       }}
@@ -28,10 +31,11 @@ export const StatBox = ({ label, value }) => {
       <Tooltip title={isTruncated ? String(value) : ""} placement="top">
         <Typography
           ref={textRef}
-          variant="h5"
-          fontWeight="bold"
+          fontWeight={700}
           onMouseEnter={handleMouseEnter}
           sx={{
+            fontSize: 20,
+            fontFamily: '"Geist Mono", monospace',
             color: theme.palette.text.primary,
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -41,7 +45,7 @@ export const StatBox = ({ label, value }) => {
           {value}
         </Typography>
       </Tooltip>
-      <Typography variant="body2" color="text.secondary">
+      <Typography sx={{ mt: 0.5, fontSize: 12, color: "text.secondary" }}>
         {label}
       </Typography>
     </Paper>

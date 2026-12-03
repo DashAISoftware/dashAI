@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Box, Typography, Card, CardContent, Chip } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import {
   ResponsiveContainer,
   BarChart,
@@ -63,20 +63,45 @@ const OverviewTab = ({
               {t("datasets:label.datasetPreview")}
             </Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-              {typeCounts.map(([type, count]) => (
-                <Chip
-                  key={type}
-                  label={`${count} ${getColumnTypeLabel(type, t)}`}
-                  size="small"
-                  sx={{
-                    backgroundColor: getColorByColumnType(type, theme),
-                    color: "#fff",
-                    fontWeight: 600,
-                    fontSize: "0.75rem",
-                    height: "22px",
-                  }}
-                />
-              ))}
+              {typeCounts.map(([type, count]) => {
+                const tone = getColorByColumnType(type, theme);
+                return (
+                  <Box
+                    key={type}
+                    component="span"
+                    sx={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 1.5,
+                      height: 24,
+                      px: 2.5,
+                      borderRadius: `${theme.layout.radius.pill}px`,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: "text.primary",
+                      bgcolor: alpha(tone, 0.1),
+                      border: `1px solid ${alpha(tone, 0.35)}`,
+                    }}
+                  >
+                    <Box
+                      component="span"
+                      sx={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: "50%",
+                        bgcolor: tone,
+                      }}
+                    />
+                    <Box
+                      component="span"
+                      sx={{ fontFamily: '"Geist Mono", monospace' }}
+                    >
+                      {count}
+                    </Box>
+                    {getColumnTypeLabel(type, t)}
+                  </Box>
+                );
+              })}
             </Box>
           </Box>
           <DatasetTable
@@ -116,10 +141,9 @@ const OverviewTab = ({
                 {t("datasets:label.missingValuesOverview")}
               </Typography>
               <Chip
-                label={`Total: ${Object.values(nan).reduce(
-                  (sum, v) => sum + v,
-                  0,
-                )}`}
+                label={t("datasets:notebook.missingTotal", {
+                  total: Object.values(nan).reduce((sum, v) => sum + v, 0),
+                })}
                 size="small"
                 variant="outlined"
                 sx={{ fontWeight: "bold" }}

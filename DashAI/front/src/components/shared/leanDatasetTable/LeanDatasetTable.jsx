@@ -372,10 +372,14 @@ function LeanDatasetTable({
     <Box
       className="lean-root"
       sx={{
-        "--lean-header-bg": theme.palette.ui.panelDark,
+        "--lean-header-bg": theme.palette.background.box,
         "--lean-header-fg": theme.palette.text.primary,
-        "--lean-body-bg": theme.palette.ui.panelDark,
+        "--lean-body-bg": theme.palette.background.paper,
         "--lean-row-hover": theme.palette.action.hover,
+        "--lean-border": theme.palette.ui.borderMed,
+        "--lean-divider": theme.palette.divider,
+        "--lean-radius": `${theme.layout.radius.surface}px`,
+        "--lean-muted": theme.palette.text.secondary,
       }}
     >
       <LeanToolbar
@@ -608,10 +612,10 @@ function LeanDatasetTable({
         <Box
           sx={{
             backgroundColor: "var(--lean-body-bg)",
-            border: "1px solid rgba(128, 128, 128, 0.3)",
-            borderTop: "none",
-            borderBottomLeftRadius: 4,
-            borderBottomRightRadius: 4,
+            border: "1px solid var(--lean-border)",
+            borderTop: "1px solid var(--lean-divider)",
+            borderBottomLeftRadius: "var(--lean-radius)",
+            borderBottomRightRadius: "var(--lean-radius)",
             px: 2,
             py: 1,
           }}
@@ -625,10 +629,10 @@ function LeanDatasetTable({
           component="div"
           sx={{
             backgroundColor: "var(--lean-body-bg)",
-            border: "1px solid rgba(128, 128, 128, 0.3)",
-            borderTop: "none",
-            borderBottomLeftRadius: 4,
-            borderBottomRightRadius: 4,
+            border: "1px solid var(--lean-border)",
+            borderTop: "1px solid var(--lean-divider)",
+            borderBottomLeftRadius: "var(--lean-radius)",
+            borderBottomRightRadius: "var(--lean-radius)",
           }}
           count={total}
           page={page}

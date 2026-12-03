@@ -708,6 +708,9 @@
     "dataSize": "{{rows}} 行，{{columns}} 列",
     "fromDataset": "来自数据集",
     "appliedSteps": "已应用步骤",
-    "notFound": "未找到笔记本"
+    "notFound": "未找到笔记本",
+    "enlargeImage": "放大示例图片",
+    "previewCaption": "{{name}}，{{total}} 列",
+    "missingTotal": "合计 {{total}}"
   }
 }

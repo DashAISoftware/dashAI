@@ -712,6 +712,9 @@
     "dataSize": "{{rows}} Zeilen, {{columns}} Spalten",
     "fromDataset": "Aus Datensatz",
     "appliedSteps": "Angewandte Schritte",
-    "notFound": "Notizbuch nicht gefunden"
+    "notFound": "Notizbuch nicht gefunden",
+    "enlargeImage": "Beispielbild vergrößern",
+    "previewCaption": "{{name}}, {{total}} Spalten",
+    "missingTotal": "Gesamt {{total}}"
   }
 }

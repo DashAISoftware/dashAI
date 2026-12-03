@@ -15,6 +15,7 @@ import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import DataObjectOutlinedIcon from "@mui/icons-material/DataObjectOutlined";
 import html2canvas from "html2canvas";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@mui/material/styles";
 
 /**
  * @param {Object} props
@@ -30,6 +31,7 @@ export default function ExportableCard({
 }) {
   const ref = useRef(null);
   const { t } = useTranslation(["datasets"]);
+  const theme = useTheme();
   const [anchorEl, setAnchorEl] = useState(null);
   const [capturing, setCapturing] = useState(false);
   const open = Boolean(anchorEl);
@@ -138,7 +140,18 @@ export default function ExportableCard({
   const hasData = Boolean(exportData);
 
   return (
-    <Card ref={ref} sx={{ position: "relative", ...sx }} {...props}>
+    <Card
+      ref={ref}
+      sx={{
+        position: "relative",
+        borderRadius: `${theme.layout.radius.surface}px`,
+        border: `1px solid ${theme.palette.ui.borderMed}`,
+        boxShadow: "none",
+        backgroundImage: "none",
+        ...sx,
+      }}
+      {...props}
+    >
       {!capturing && (
         <Tooltip title={t("datasets:label.exportImage")} arrow>
           <IconButton
