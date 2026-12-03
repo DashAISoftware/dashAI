@@ -1,14 +1,12 @@
 import { useCallback, useState, useEffect, useRef } from "react";
 import {
   Button,
-  Grid,
   Typography,
   CircularProgress,
   Box,
   Alert,
   Divider,
   Tab,
-  Tooltip,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import {
@@ -26,7 +24,7 @@ import {
 } from "../api/datasets";
 import { useTourContext } from "./tour/TourProvider";
 import { formatDate } from "../pages/results/constants/formatDate";
-import Header from "./notebooks/dataset/header/Header";
+import DatasetSpecSheet from "./notebooks/dataset/header/DatasetSpecSheet";
 import OverviewTab from "./notebooks/dataset/tabs/OverviewTab";
 import { NumericTab } from "./notebooks/dataset/tabs/NumericTab";
 import { CategoricalTab } from "./notebooks/dataset/tabs/CategoricalTab";
@@ -74,6 +72,8 @@ export default function DatasetVisualization({
 
   const contextDatasets =
     datasetsContext?.datasets ?? modelsContext?.datasets ?? [];
+  const contextFolders =
+    datasetsContext?.folders ?? modelsContext?.folders ?? [];
   const deleteDatasetById =
     datasetsContext?.deleteDatasetById ?? modelsContext?.deleteDatasetById;
   const fetchDatasets =
@@ -280,146 +280,56 @@ export default function DatasetVisualization({
         {/* Quick Stats Section */}
         {!isProcessing && datasetInfo && (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            {/* Dataset quality score */}
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-              }}
-            >
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                <Typography variant="h4">{dataset.name}</Typography>
-              </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                <Tooltip
-                  title={t("datasets:label.dataQualityScoreTooltip")}
-                  arrow
-                >
-                  <Alert
-                    severity={
-                      datasetInfo?.quality_info?.data_quality_score >= 80
-                        ? "success"
-                        : datasetInfo?.quality_info?.data_quality_score >= 50
-                          ? "warning"
-                          : datasetInfo?.quality_info?.data_quality_score
-                            ? "error"
-                            : "info"
+            <DatasetSpecSheet
+              dataset={dataset}
+              datasetInfo={datasetInfo}
+              folders={contextFolders}
+              actions={
+                <Button
+                  variant="contained"
+                  endIcon={<AddIcon />}
+                  disabled={isProcessing}
+                  className="new-notebook-button"
+                  {...(tourContextType === "datasets"
+                    ? { "data-tour": "datasets-new-notebook-button" }
+                    : {})}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (onNewItem) {
+                      onNewItem();
                     }
-                    sx={{
-                      fontSize: "1rem",
-                      height: "45px",
-                      display: "flex",
-                      alignItems: "center",
-                      p: "0 12px",
-                    }}
-                  >
-                    {t("datasets:label.qualityScore", {
-                      value:
-                        datasetInfo?.quality_info?.data_quality_score != null
-                          ? datasetInfo.quality_info.data_quality_score.toFixed(
-                              2,
-                            )
-                          : t("common:na"),
-                      unit:
-                        datasetInfo?.quality_info?.data_quality_score != null
-                          ? "%"
-                          : "",
-                    })}
-                  </Alert>
-                </Tooltip>
-              </Box>
-            </Box>
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                mb: 2,
-                flexWrap: "wrap",
-              }}
-            >
-              <Box
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                }}
-              >
-                <Typography variant="subtitle1" color="text.secondary">
-                  {formatDate(dataset.created)}
-                </Typography>
-              </Box>
-
-              {/* Buttons */}
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "flex-end",
-                  gap: 4,
-                  flexDirection: "column",
-                }}
-              >
-                <Grid
-                  sx={{
-                    minHeight: "40px",
-                    display: "flex",
-                    gap: 4,
-                    flexWrap: "wrap",
-                    justifyContent: "flex-start",
-                  }}
-                >
-                  <Button
-                    variant="contained"
-                    endIcon={<AddIcon />}
-                    disabled={isProcessing}
-                    className="new-notebook-button"
-                    {...(tourContextType === "datasets"
-                      ? { "data-tour": "datasets-new-notebook-button" }
-                      : {})}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (onNewItem) {
-                        onNewItem();
-                      }
-                      if (tourContext && tourContext.run) {
-                        const waitForNoteBox = (attempts = 0) => {
-                          const noteBox =
-                            document.querySelector(".notebook-note-box");
-                          if (noteBox) {
-                            setTimeout(() => {
-                              if (
-                                tourContext &&
-                                typeof tourContext.nextStep === "function"
-                              ) {
-                                tourContext.nextStep();
-                              }
-                            }, 300);
-                          } else if (attempts < 50) {
-                            setTimeout(() => waitForNoteBox(attempts + 1), 100);
-                          } else {
+                    if (tourContext && tourContext.run) {
+                      const waitForNoteBox = (attempts = 0) => {
+                        const noteBox =
+                          document.querySelector(".notebook-note-box");
+                        if (noteBox) {
+                          setTimeout(() => {
                             if (
                               tourContext &&
                               typeof tourContext.nextStep === "function"
                             ) {
                               tourContext.nextStep();
                             }
+                          }, 300);
+                        } else if (attempts < 50) {
+                          setTimeout(() => waitForNoteBox(attempts + 1), 100);
+                        } else {
+                          if (
+                            tourContext &&
+                            typeof tourContext.nextStep === "function"
+                          ) {
+                            tourContext.nextStep();
                           }
-                        };
-                        waitForNoteBox();
-                      }
-                    }}
-                    sx={{ height: "40px" }}
-                  >
-                    {newItemButtonText}
-                  </Button>
-                </Grid>
-              </Box>
-            </Box>
-            <Header
-              totalRows={datasetInfo?.total_rows}
-              totalColumns={datasetInfo?.total_columns}
-              fileSize={datasetInfo?.general_info?.memory_usage_mb}
+                        }
+                      };
+                      waitForNoteBox();
+                    }
+                  }}
+                  sx={{ height: "40px" }}
+                >
+                  {newItemButtonText}
+                </Button>
+              }
             />
             {/* Compute-metadata missing notice */}
             {!datasetInfo?.general_info && (
