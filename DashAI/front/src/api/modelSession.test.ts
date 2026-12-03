@@ -1,7 +1,11 @@
 jest.mock("./api");
 
 import api from "./api";
-import { createModelSession } from "./modelSession";
+import {
+  createModelSession,
+  getPreprocessingStructure,
+  validateColumns,
+} from "./modelSession";
 import { setCurrentProjectId } from "./projects";
 
 const IN_PROJECT = { params: { project_id: 3 } };
@@ -90,6 +94,58 @@ describe("createModelSession", () => {
         "holdout",
         JSON.parse("{}"),
       ),
+    ).rejects.toThrow("Selecciona un proyecto");
+    expect(api.post).not.toHaveBeenCalled();
+  });
+});
+
+describe("session wizard checks", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (api.post as jest.Mock).mockResolvedValue({ data: {} });
+    setCurrentProjectId(3);
+  });
+
+  afterAll(() => setCurrentProjectId(null));
+
+  it("validates columns in the current project", async () => {
+    await validateColumns("TabularClassificationTask", 1, ["age"], ["label"]);
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/model-session/validation",
+      expect.objectContaining({ dataset_id: 1 }),
+      IN_PROJECT,
+    );
+  });
+
+  it("estimates the preprocessing structure in the current project", async () => {
+    await getPreprocessingStructure({
+      datasetId: 1,
+      candidates: ["age"],
+      outputColumns: ["label"],
+      steps: [],
+    });
+
+    expect(api.post).toHaveBeenCalledWith(
+      "/v1/model-session/preprocessing/structure",
+      expect.objectContaining({ dataset_id: 1 }),
+      IN_PROJECT,
+    );
+  });
+
+  it("refuses both outside a project", async () => {
+    setCurrentProjectId(null);
+
+    await expect(
+      validateColumns("TabularClassificationTask", 1, ["age"], ["label"]),
+    ).rejects.toThrow("Selecciona un proyecto");
+    await expect(
+      getPreprocessingStructure({
+        datasetId: 1,
+        candidates: ["age"],
+        outputColumns: ["label"],
+        steps: [],
+      }),
     ).rejects.toThrow("Selecciona un proyecto");
     expect(api.post).not.toHaveBeenCalled();
   });

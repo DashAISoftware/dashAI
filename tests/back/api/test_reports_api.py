@@ -38,6 +38,7 @@ from DashAI.back.reports.regression.residual_plot import ResidualPlot
 from DashAI.back.splitters.holdout import HoldoutSplitter
 from DashAI.back.splitters.k_fold import KFoldSplitter
 from DashAI.back.tasks.tabular_classification_task import TabularClassificationTask
+from tests.back.api.member_project import member_project_id
 
 INPUT_COLUMNS = ["SepalLengthCm", "SepalWidthCm", "PetalLengthCm", "PetalWidthCm"]
 OUTPUT_COLUMNS = ["Species"]
@@ -82,6 +83,7 @@ def create_model_session(client: TestClient, dataset_1: Dataset, test_registry):
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=dataset_1.id,
+            project_id=member_project_id(client),
             name="ReportsSession",
             task_name="TabularClassificationTask",
             input_columns=INPUT_COLUMNS,
@@ -345,6 +347,7 @@ def train_a_cross_validated_model(
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=dataset_1.id,
+            project_id=member_project_id(client),
             name="ReportsCVSession",
             task_name="TabularClassificationTask",
             input_columns=INPUT_COLUMNS,

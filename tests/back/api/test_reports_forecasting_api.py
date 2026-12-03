@@ -33,6 +33,7 @@ from DashAI.back.optimizers.optuna_optimizer import OptunaOptimizer
 from DashAI.back.reports.forecasting.forecast_vs_actual import ForecastVsActual
 from DashAI.back.splitters.temporal_holdout import TemporalHoldoutSplitter
 from DashAI.back.tasks.forecasting_task import ForecastingTask
+from tests.back.api.member_project import member_project_id
 
 
 @pytest.fixture(scope="module", name="test_registry", autouse=True)
@@ -110,6 +111,7 @@ def create_model_session(client: TestClient, forecasting_dataset: int):
     with session_factory() as db:
         model_session = ModelSession(
             dataset_id=forecasting_dataset,
+            project_id=member_project_id(client),
             name="ForecastingReportsSession",
             task_name="ForecastingTask",
             input_columns=["date"],

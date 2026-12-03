@@ -8,6 +8,9 @@ import type {
 } from "../types/modelSession";
 
 const endpointURL = "/v1/model-session";
+// Validating columns and estimating the preprocessing structure are steps of
+// creating a session, so they also need the current project
+const CREATE_SESSIONS = "crear sesiones de modelos";
 
 // The current project's model sessions; outside a project there are none
 export const getModelSessions = async (): Promise<IModelSession[]> => {
@@ -59,7 +62,7 @@ export const createModelSession = async (
 
   // New sessions always go to the current project
   const response = await api.post<IModelSession>("/v1/model-session/", data, {
-    params: requireProjectParams("crear sesiones de modelos"),
+    params: requireProjectParams(CREATE_SESSIONS),
   });
   return response.data;
 };
@@ -115,6 +118,7 @@ export const validateColumns = async (
   const response = await api.post<object>(
     "/v1/model-session/validation",
     formData,
+    { params: requireProjectParams(CREATE_SESSIONS) },
   );
   return response.data;
 };
@@ -144,6 +148,7 @@ export const getPreprocessingStructure = async ({
         scope,
       })),
     },
+    { params: requireProjectParams(CREATE_SESSIONS) },
   );
   return response.data;
 };

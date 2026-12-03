@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, WebSocket
 from fastapi.websockets import WebSocketDisconnect
 from kink import di, inject
 
+from DashAI.back.api.api_v1.endpoints.runs import run_permission
 from DashAI.back.core.enums.status import RunStatus
 from DashAI.back.dependencies.database.models import Metric, Run
 
@@ -17,7 +18,10 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.websocket("/ws/{run_id}")
+@router.websocket(
+    "/ws/{run_id}",
+    dependencies=[Depends(run_permission("models.read"))],
+)
 @inject
 async def live_metrics_websocket(
     websocket: WebSocket,

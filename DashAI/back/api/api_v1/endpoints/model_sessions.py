@@ -17,9 +17,16 @@ from DashAI.back.api.utils import remove_path
 from DashAI.back.auth.dependencies import (
     ProjectAccess,
     check_dataset_in_project,
+    check_project_permission,
+    get_current_user,
     require_project_permission,
 )
-from DashAI.back.dependencies.database.models import Dataset, ModelSession, Run
+from DashAI.back.dependencies.database.models import (
+    Dataset,
+    ModelSession,
+    Run,
+    User,
+)
 from DashAI.back.job.preprocessing_job import PreprocessingJob
 from DashAI.back.preprocessing.column_ref import ConverterSequence, RawColumnRef
 from DashAI.back.preprocessing.structure import (
@@ -34,7 +41,7 @@ from DashAI.back.splitters.splits_payload import (
 )
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.orm import Session, sessionmaker
 
     from DashAI.back.dependencies.job_queues import BaseJobQueue
     from DashAI.back.dependencies.registry import ComponentRegistry
@@ -45,6 +52,87 @@ logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+def check_model_session_access(
+    db: "Session",
+    user: User,
+    model_session_id: int,
+    permission: str,
+    what: str = "Model session",
+) -> ModelSession:
+    """Return the model session if the user has ``permission`` in its project.
+
+    Runs and what is made from them (predictions, explanations, reports)
+    belong to a session, so their routes check the permission on the
+    session's project too, naming themselves in the 404.
+
+    Parameters
+    ----------
+    db : Session
+        Open database session.
+    user : User
+        The current user.
+    model_session_id : int
+        Id of the model session.
+    permission : str
+        Uid of the required project permission, such as "models.read".
+    what : str
+        Name of the object for the 404 message.
+
+    Raises
+    ------
+    HTTPException
+        404 if the session does not exist or is in a project the user cannot
+        enter; 403 if the user lacks the permission, or the session has no
+        project and the user is not an administrator.
+    """
+    model_session = db.get(ModelSession, model_session_id)
+    if model_session is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"{what} not found"
+        )
+    check_project_permission(db, user, model_session.project_id, permission, what)
+    return model_session
+
+
+def model_session_permission(permission: str):
+    """Build a dependency that checks ``permission`` on the path's session.
+
+    Usage:
+    ``dependencies=[Depends(model_session_permission("models.read"))]``.
+    """
+
+    def dependency(
+        model_session_id: int,
+        user: User = Depends(get_current_user),
+        session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    ) -> User:
+        with session_factory() as db:
+            check_model_session_access(db, user, model_session_id, permission)
+        return user
+
+    return dependency
+
+
+def _check_new_dataset(
+    db: "Session", user: User, model_session: ModelSession, dataset_id: int
+) -> None:
+    """Check the dataset a session is moved to, with the rule of creation.
+
+    It must be of the session's project or universal, so the session's data
+    does not come from another project.
+    """
+    dataset = db.get(Dataset, dataset_id)
+    if dataset is None or dataset.project_id not in (None, model_session.project_id):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Dataset not found"
+        )
+    if dataset.project_id is not None:
+        check_project_permission(
+            db, user, dataset.project_id, "datasets.read", "Dataset"
+        )
+
 
 # Every concrete value type name that DashAIValue's wildcard covers (i.e. every
 # DashAIValue subclass in DashAI/back/types/value_types.py), used so a task
@@ -101,7 +189,10 @@ async def get_model_sessions(
         return all_model_sessions
 
 
-@router.get("/{model_session_id}")
+@router.get(
+    "/{model_session_id}",
+    dependencies=[Depends(model_session_permission("models.read"))],
+)
 @inject
 async def get_model_session(
     model_session_id: int,
@@ -197,6 +288,7 @@ def _type_allowed(type_name, allowed_types) -> bool:
 @inject
 async def get_preprocessing_structure(
     params: PreprocessingStructureParams,
+    access: ProjectAccess = Depends(require_project_permission("models.write")),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
@@ -204,7 +296,10 @@ async def get_preprocessing_structure(
 
     Read only: nothing is fit and nothing is stored. The session wizard calls
     it on every change to the chain, to offer only columns that exist at each
-    step and to flag steps that cannot work.
+    step and to flag steps that cannot work. It is a step of creating a
+    session, so it follows the rule of creation: ``models.write`` in the
+    ``project_id`` query parameter, and a dataset of that project or
+    universal.
 
     Parameters
     ----------
@@ -218,6 +313,7 @@ async def get_preprocessing_structure(
         state.
     """
     with session_factory() as db:
+        check_dataset_in_project(access, db.get(Dataset, params.dataset_id))
         try:
             sample = _load_sample_dataset(db, params.dataset_id)
         except exc.SQLAlchemyError as e:
@@ -239,6 +335,7 @@ async def get_preprocessing_structure(
 @inject
 async def validate_columns(
     params: ColumnsValidationParams,
+    access: ProjectAccess = Depends(require_project_permission("models.write")),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
@@ -248,8 +345,12 @@ async def validate_columns(
     estimated final structure and its type checked against the task's input
     types; the original columns among them also go through the task's own
     validation, as without preprocessing.
+
+    Like the structure estimate, it is a step of creating a session and
+    follows the rule of creation.
     """
     with session_factory() as db:
+        check_dataset_in_project(access, db.get(Dataset, params.dataset_id))
         try:
             minimal_dataset = _load_sample_dataset(db, params.dataset_id)
 
@@ -633,6 +734,7 @@ async def create_model_session(
 @inject
 async def delete_model_sessions(
     params: ModelSessionBulkDeleteParams,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Delete multiple model sessions, in a single transaction.
@@ -642,7 +744,12 @@ async def delete_model_sessions(
     params : ModelSessionBulkDeleteParams
         The IDs of the model sessions to delete. IDs that do not match an
         existing model session are silently skipped rather than failing the
-        whole request.
+        whole request, and so are sessions of projects the user cannot enter,
+        which look missing. If the user cannot delete any of the others, none
+        is deleted.
+    user : User
+        The current user, who needs ``models.delete`` in each session's
+        project.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
         The generated session can be used to access and query the database.
@@ -653,10 +760,18 @@ async def delete_model_sessions(
     """
     with session_factory() as db:
         try:
+            model_sessions = []
             for model_session_id in params.ids:
-                model_session = db.get(ModelSession, model_session_id)
-                if not model_session:
-                    continue
+                try:
+                    model_sessions.append(
+                        check_model_session_access(
+                            db, user, model_session_id, "models.delete"
+                        )
+                    )
+                except HTTPException as e:
+                    if e.status_code != status.HTTP_404_NOT_FOUND:
+                        raise
+            for model_session in model_sessions:
                 db.delete(model_session)
 
             db.commit()
@@ -669,7 +784,10 @@ async def delete_model_sessions(
             ) from e
 
 
-@router.delete("/{model_session_id}")
+@router.delete(
+    "/{model_session_id}",
+    dependencies=[Depends(model_session_permission("models.delete"))],
+)
 @inject
 async def delete_model_session(
     model_session_id: int,
@@ -736,13 +854,17 @@ async def delete_model_session(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.patch("/{model_session_id}")
+@router.patch(
+    "/{model_session_id}",
+    dependencies=[Depends(model_session_permission("models.write"))],
+)
 @inject
 async def update_model_session(
     model_session_id: int,
     dataset_id: Union[int, None] = None,
     task_name: Union[str, None] = None,
     name: Union[str, None] = None,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Update the model session associated with the provided ID.
@@ -803,6 +925,7 @@ async def update_model_session(
                     setattr(model_session, "name", new_name)
 
             if dataset_id:
+                _check_new_dataset(db, user, model_session, dataset_id)
                 setattr(model_session, "dataset_id", dataset_id)
             if task_name:
                 setattr(model_session, "task_name", task_name)

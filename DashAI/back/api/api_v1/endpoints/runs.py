@@ -7,8 +7,12 @@ from fastapi.exceptions import HTTPException
 from kink import di, inject
 from sqlalchemy import exc, select
 
+from DashAI.back.api.api_v1.endpoints.model_sessions import (
+    check_model_session_access,
+)
 from DashAI.back.api.api_v1.schemas.runs_params import RunParams, UpdateRunParams
 from DashAI.back.api.utils import remove_path
+from DashAI.back.auth.dependencies import get_current_user, get_user_permissions
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.dependencies.database.models import (
     GlobalExplainer,
@@ -19,17 +23,74 @@ from DashAI.back.dependencies.database.models import (
     Report,
     Run,
     RunStatus,
+    User,
 )
 from DashAI.back.dependencies.downloads.nested import missing_downloads
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.orm import Session, sessionmaker
 
 
 logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+def check_run_access(
+    db: "Session", user: User, run_id: int, permission: str, what: str = "Run"
+) -> Run:
+    """Return the run if the user has ``permission`` in its project.
+
+    A run belongs to a model session, whose project gives the permission.
+    Predictions, explanations and reports belong to a run, so their routes
+    check the permission through it too, naming themselves in the 404.
+
+    Parameters
+    ----------
+    db : Session
+        Open database session.
+    user : User
+        The current user.
+    run_id : int
+        Id of the run.
+    permission : str
+        Uid of the required project permission, such as "models.read".
+    what : str
+        Name of the object for the 404 message.
+
+    Raises
+    ------
+    HTTPException
+        404 if the run does not exist or is in a project the user cannot
+        enter; 403 if the user lacks the permission, or the run's session has
+        no project and the user is not an administrator.
+    """
+    run = db.get(Run, run_id)
+    if run is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"{what} not found"
+        )
+    check_model_session_access(db, user, run.model_session_id, permission, what)
+    return run
+
+
+def run_permission(permission: str):
+    """Build a dependency that checks ``permission`` on the path's run.
+
+    Usage: ``dependencies=[Depends(run_permission("models.read"))]``.
+    """
+
+    def dependency(
+        run_id: int,
+        user: User = Depends(get_current_user),
+        session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    ) -> User:
+        with session_factory() as db:
+            check_run_access(db, user, run_id, permission)
+        return user
+
+    return dependency
 
 
 def get_metrics_for_run(db, run_id: int, level_enum=LevelEnum.LAST):
@@ -103,11 +164,14 @@ def attach_metrics_to_run(db, run) -> None:
 @inject
 async def get_runs(
     model_session_id: Union[int, None] = None,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Retrieve a list of the stored model session runs in the database.
 
-    The runs can be filtered by model_session_id if the parameter is passed.
+    The runs can be filtered by model_session_id if the parameter is passed,
+    which needs ``models.read`` in the session's project. Without it, the
+    runs of every project are listed, so only administrators may.
 
     Parameters
     ----------
@@ -131,17 +195,17 @@ async def get_runs(
     with session_factory() as db:
         try:
             if model_session_id is not None:
-                model_session = db.get(ModelSession, model_session_id)
-                if not model_session:
-                    raise HTTPException(
-                        status_code=status.HTTP_404_NOT_FOUND,
-                        detail="Model session not found",
-                    )
+                check_model_session_access(db, user, model_session_id, "models.read")
                 runs = db.scalars(
                     select(Run).where(Run.model_session_id == model_session_id)
                 ).all()
-            else:
+            elif "projects.oversee" in get_user_permissions(user):
                 runs = db.query(Run).all()
+            else:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You do not have permission to perform this action",
+                )
 
             # Add metrics to each run
             for run in runs:
@@ -156,7 +220,10 @@ async def get_runs(
         return runs
 
 
-@router.get("/{run_id}")
+@router.get(
+    "/{run_id}",
+    dependencies=[Depends(run_permission("models.read"))],
+)
 @inject
 async def get_run_by_id(
     run_id: int,
@@ -202,7 +269,10 @@ async def get_run_by_id(
         return run
 
 
-@router.get("/plot/{run_id}/{plot_type}")
+@router.get(
+    "/plot/{run_id}/{plot_type}",
+    dependencies=[Depends(run_permission("models.read"))],
+)
 @inject
 async def get_hyperparameter_optimization_plot(
     run_id: int,
@@ -264,10 +334,11 @@ async def get_hyperparameter_optimization_plot(
 @inject
 async def upload_run(
     params: RunParams,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     component_registry=Depends(lambda: di["component_registry"]),
 ):
-    """Create a new run.
+    """Create a new run in a model session, which needs ``models.write``.
 
     Parameters
     ----------
@@ -294,6 +365,7 @@ async def upload_run(
         If the model requires a download but has not been downloaded yet (HTTP 409).
     """
     with session_factory() as db:
+        check_model_session_access(db, user, params.model_session_id, "models.write")
         try:
             model_session = db.get(ModelSession, params.model_session_id)
             if not model_session:
@@ -366,7 +438,10 @@ async def upload_run(
             ) from e
 
 
-@router.delete("/{run_id}")
+@router.delete(
+    "/{run_id}",
+    dependencies=[Depends(run_permission("models.delete"))],
+)
 @inject
 async def delete_run(
     run_id: int,
@@ -425,7 +500,10 @@ async def delete_run(
             ) from e
 
 
-@router.patch("/{run_id}")
+@router.patch(
+    "/{run_id}",
+    dependencies=[Depends(run_permission("models.write"))],
+)
 @inject
 async def update_run(
     run_id: int,
@@ -515,7 +593,10 @@ async def update_run(
             ) from e
 
 
-@router.patch("/{run_id}/reset")
+@router.patch(
+    "/{run_id}/reset",
+    dependencies=[Depends(run_permission("models.write"))],
+)
 @inject
 async def reset_run_by_id(
     run_id: int,
@@ -540,7 +621,10 @@ async def reset_run_by_id(
             ) from e
 
 
-@router.get("/{run_id}/operations/count")
+@router.get(
+    "/{run_id}/operations/count",
+    dependencies=[Depends(run_permission("models.read"))],
+)
 @inject
 async def get_run_operations_count(
     run_id: int,
@@ -607,7 +691,10 @@ async def get_run_operations_count(
             ) from e
 
 
-@router.delete("/{run_id}/operations")
+@router.delete(
+    "/{run_id}/operations",
+    dependencies=[Depends(run_permission("models.delete"))],
+)
 @inject
 async def delete_run_operations(
     run_id: int,
@@ -830,7 +917,10 @@ def _group_fold_metrics(db, run_id: int, level, split_enum):
     return metrics_by_name
 
 
-@router.get("/{run_id}/fold-metrics")
+@router.get(
+    "/{run_id}/fold-metrics",
+    dependencies=[Depends(run_permission("models.read"))],
+)
 @inject
 async def get_fold_metrics(
     run_id: int,
@@ -890,7 +980,10 @@ async def get_fold_metrics(
             ) from e
 
 
-@router.get("/{run_id}/outer-averaged-metrics")
+@router.get(
+    "/{run_id}/outer-averaged-metrics",
+    dependencies=[Depends(run_permission("models.read"))],
+)
 @inject
 async def get_outer_averaged_metrics(
     run_id: int,

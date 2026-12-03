@@ -137,6 +137,7 @@ def test_validate_columns_rejects_group_refs_without_preprocessing(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/validation",
+        params={"project_id": member_project_id(client)},
         json={
             "task_name": "TabularClassificationTask",
             "dataset_id": dataset_1.id,
@@ -216,6 +217,7 @@ def test_preprocessing_structure_returns_the_state_after_each_step(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/preprocessing/structure",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_1.id,
             "candidates": ["SepalLengthCm", "SepalWidthCm"],
@@ -243,6 +245,7 @@ def test_preprocessing_structure_reports_a_ref_to_a_missing_column(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/preprocessing/structure",
+        params={"project_id": member_project_id(client)},
         json={
             "dataset_id": dataset_1.id,
             "candidates": ["SepalLengthCm"],
@@ -321,6 +324,7 @@ def test_validate_columns_with_preprocessing_accepts_a_generated_column(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/validation",
+        params={"project_id": member_project_id(client)},
         json={
             "task_name": "TabularClassificationTask",
             "dataset_id": dataset_1.id,
@@ -342,6 +346,7 @@ def test_validate_columns_with_preprocessing_rejects_an_input_cast_to_text(
 ) -> None:
     response = client.post(
         "/api/v1/model-session/validation",
+        params={"project_id": member_project_id(client)},
         json={
             "task_name": "TabularClassificationTask",
             "dataset_id": dataset_1.id,

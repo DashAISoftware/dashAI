@@ -169,6 +169,7 @@ def test_delete_model_session(client: TestClient):
 def test_get_columns_validation_valid(client: TestClient, dataset_id: int):
     response = client.post(
         "/api/v1/model-session/validation",
+        params={"project_id": member_project_id(client)},
         json={
             "task_name": "TabularClassificationTask",
             "dataset_id": dataset_id,
@@ -189,6 +190,7 @@ def test_get_columns_validation_valid(client: TestClient, dataset_id: int):
 def test_get_columns_validation_wrong_task_name(client: TestClient, dataset_id: int):
     response = client.post(
         "/api/v1/model-session/validation",
+        params={"project_id": member_project_id(client)},
         json={
             "task_name": "TabularClassTask",
             "dataset_id": dataset_id,
@@ -210,6 +212,7 @@ def test_get_columns_validation_wrong_task_name(client: TestClient, dataset_id: 
 def test_get_columns_validation_wrong_dataset(client: TestClient):
     response = client.post(
         "/api/v1/model-session/validation",
+        params={"project_id": member_project_id(client)},
         json={
             "task_name": "TabularClassificationTask",
             "dataset_id": 127,

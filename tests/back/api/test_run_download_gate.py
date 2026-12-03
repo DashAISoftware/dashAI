@@ -2,6 +2,8 @@
 
 from kink import di
 
+from tests.back.api.member_project import member_project_id
+
 _RUN_PAYLOAD_BASE = {
     "parameters": {},
     "optimizer_name": "OptunaOptimizer",
@@ -56,6 +58,8 @@ def _make_model_session(client, suffix=""):
     from DashAI.back.dependencies.database.models import Dataset, ModelSession
 
     unique = suffix or uuid.uuid4().hex[:8]
+    # Before opening the session: it writes the project with its own
+    project_id = member_project_id(client)
     sf = client.app.container["session_factory"]
     with sf() as db:
         ds = Dataset(name=f"__gate_test_ds_{unique}__", file_path="")
@@ -63,6 +67,7 @@ def _make_model_session(client, suffix=""):
         db.flush()
         ms = ModelSession(
             dataset_id=ds.id,
+            project_id=project_id,
             name=f"__gate_test_ms_{unique}__",
             task_name="TabularClassificationTask",
             input_columns=[],

@@ -261,7 +261,9 @@ def test_enqueue_jobs(client: TestClient, run_id: int):
     assert job_id_2 in job_ids, f"Job ID {job_id_2} not found in job list"
 
 
-def test_execute_jobs(client: TestClient, run_id: int, failed_run_id: int):
+def test_execute_jobs(
+    client: TestClient, model_session_id: int, run_id: int, failed_run_id: int
+):
     response = client.post(
         "/api/v1/job/",
         data={"job_type": "ModelJob", "kwargs": json.dumps({"run_id": run_id})},
@@ -276,7 +278,7 @@ def test_execute_jobs(client: TestClient, run_id: int, failed_run_id: int):
     assert response.status_code == 201, response.text
     failed_job_id = response.json()["id"]
 
-    response = client.get("/api/v1/run")
+    response = client.get("/api/v1/run", params={"model_session_id": model_session_id})
     data = response.json()
     for run in data:
         assert run["status"] in [1, 3, 4]
