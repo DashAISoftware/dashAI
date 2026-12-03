@@ -313,5 +313,11 @@
   "documents": "文档",
   "home": "首页",
   "language": "语言",
-  "mainNavigation": "主导航"
+  "mainNavigation": "主导航",
+  "filterShow": "显示",
+  "filterTask": "任务",
+  "filterFolder": "文件夹",
+  "clearFilters": "清除筛选",
+  "clearSearch": "清除搜索",
+  "removeFilter": "移除筛选"
 }

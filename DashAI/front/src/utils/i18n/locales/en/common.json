@@ -323,5 +323,11 @@
   "documents": "Documents",
   "home": "Home",
   "language": "Language",
-  "mainNavigation": "Main navigation"
+  "mainNavigation": "Main navigation",
+  "filterShow": "Show",
+  "filterTask": "Task",
+  "filterFolder": "Folder",
+  "clearFilters": "Clear filters",
+  "clearSearch": "Clear search",
+  "removeFilter": "Remove filter"
 }

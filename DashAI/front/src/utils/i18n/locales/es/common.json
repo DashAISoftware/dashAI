@@ -335,5 +335,11 @@
   "documents": "Documentos",
   "home": "Inicio",
   "language": "Idioma",
-  "mainNavigation": "Navegación principal"
+  "mainNavigation": "Navegación principal",
+  "filterShow": "Mostrar",
+  "filterTask": "Tarea",
+  "filterFolder": "Carpeta",
+  "clearFilters": "Quitar filtros",
+  "clearSearch": "Borrar búsqueda",
+  "removeFilter": "Quitar filtro"
 }

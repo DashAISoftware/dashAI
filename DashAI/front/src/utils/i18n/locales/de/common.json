@@ -323,5 +323,11 @@
   "documents": "Dokumente",
   "home": "Start",
   "language": "Sprache",
-  "mainNavigation": "Hauptnavigation"
+  "mainNavigation": "Hauptnavigation",
+  "filterShow": "Anzeigen",
+  "filterTask": "Aufgabe",
+  "filterFolder": "Ordner",
+  "clearFilters": "Filter zurücksetzen",
+  "clearSearch": "Suche löschen",
+  "removeFilter": "Filter entfernen"
 }

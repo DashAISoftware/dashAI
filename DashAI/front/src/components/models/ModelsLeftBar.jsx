@@ -7,7 +7,7 @@ import Footer from "../threeSectionLayout/Footer";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import DatasetFolderList from "../threeSectionLayout/DatasetFolderList";
 import GroupedCollapsibleList from "../threeSectionLayout/GroupedCollapsibleList";
-import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
+import LeftBarSearch, { isShown } from "../threeSectionLayout/LeftBarSearch";
 import InfoSessionModal from "./InfoSessionModal";
 import ExportSessionDialog from "./ExportSessionDialog";
 import ImportSessionButton from "./ImportSessionButton";
@@ -51,14 +51,18 @@ export default function ModelsLeftBar({ onToggle }) {
   const [exportSessionId, setExportSessionId] = useState(null);
   const { t } = useTranslation(["models", "datasets", "common"]);
 
-  const [activeFilters, setActiveFilters] = useState([]);
-  const showDatasets =
-    activeFilters.length === 0 || activeFilters.includes("dataset");
-  const showSessions =
-    activeFilters.length === 0 || activeFilters.includes("session");
-  const filterOptions = [
-    { value: "dataset", label: t("common:datasets") },
-    { value: "session", label: t("common:sessions") },
+  const [activeFilters, setActiveFilters] = useState({});
+  const showDatasets = isShown(activeFilters, "show", "dataset");
+  const showSessions = isShown(activeFilters, "show", "session");
+  const filterGroups = [
+    {
+      key: "show",
+      label: t("common:filterShow"),
+      options: [
+        { value: "dataset", label: t("common:datasets") },
+        { value: "session", label: t("common:sessions") },
+      ],
+    },
   ];
 
   const getTaskDisplayName = React.useCallback(
@@ -305,9 +309,9 @@ export default function ModelsLeftBar({ onToggle }) {
         placeholder={t("models:label.searchDatasetsSessions")}
         value={searchQuery}
         onChange={handleSearchChange}
-        filters={filterOptions}
-        activeFilters={activeFilters}
-        onFiltersChange={setActiveFilters}
+        groups={filterGroups}
+        active={activeFilters}
+        onActiveChange={setActiveFilters}
       />
 
       <Divider
