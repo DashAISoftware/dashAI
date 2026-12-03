@@ -950,10 +950,18 @@ async def copy_dataset(
     -------
     Dataset
         The newly created dataset.
+
+    Raises
+    ------
+    HTTPException
+        404 for an unknown dataset; 422 when it is not finished or has no
+        stored files; 409 when the copy name is taken; 500 when the copy or
+        the database write fails.
     """
     import shutil
 
     from DashAI.back.core.enums.status import DatasetStatus
+    from DashAI.back.core.stored_paths import copy_stored_tree, is_stored_directory
 
     dataset_id = dataset["dataset_id"]
     logger.debug(f"Copying dataset with ID {dataset_id}.")
@@ -971,12 +979,17 @@ async def copy_dataset(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Original dataset is not in finished state",
             )
+        if not is_stored_directory(original_dataset.file_path):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Original dataset has no stored files",
+            )
 
         # Create a new folder for the copied dataset
         new_name = f"{original_dataset.name}_copy"
         new_folder_path = config["DATASETS_PATH"] / new_name
         try:
-            shutil.copytree(original_dataset.file_path, new_folder_path)
+            copy_stored_tree(original_dataset.file_path, new_folder_path)
         except FileExistsError:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
