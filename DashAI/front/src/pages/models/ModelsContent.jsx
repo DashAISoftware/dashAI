@@ -147,7 +147,7 @@ export default function ModelsContent() {
           disabled={step !== 0}
           disabledMessage={t("models:label.tourDisabledMessage")}
         >
-          <ModuleContainer>
+          <ModuleContainer sheets>
             {/* Left Panel */}
             <LeftPanel data-tour="models-left-panel">
               <ModelsLeftBar onToggle={threePanelLayout.handleToggleLeft} />
