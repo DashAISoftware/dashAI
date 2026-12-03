@@ -140,6 +140,7 @@ export default function NotebookSteps({
 }: {
   notebook: NotebookRecord;
 }) {
+  const documentMode = notebook.data_kind === "document";
   const theme = useTheme();
   const { t } = useTranslation(["datasets", "common"]);
   const tourContext = useTourContext() as unknown as TourHandle | null;
@@ -585,6 +586,7 @@ export default function NotebookSteps({
                       highlighted={isHighlighted}
                       onDelete={handleDelete}
                       onStatusChange={handleStatusChange}
+                      documentMode={documentMode}
                     />
                   </Box>
                 );

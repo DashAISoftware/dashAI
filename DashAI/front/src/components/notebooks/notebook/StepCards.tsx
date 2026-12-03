@@ -24,6 +24,7 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import LoadingText from "../../shared/LoadingText";
+import { describeItemScope as describeItemScopeJs } from "../documentNotebook/documentItems";
 import { iconTileSx } from "../../../styles/surfaces";
 import { getComponentById } from "../../../api/component";
 import {
@@ -46,8 +47,13 @@ import {
   type NotebookStep,
 } from "./notebookTypes";
 
+const describeItemScope = describeItemScopeJs as unknown as (
+  t: unknown,
+  column: unknown,
+) => string;
+
 const MIN_PLOT_HEIGHT = 160;
-export const EXPLORER_CARD_HEIGHT = 460;
+export const EXPLORER_CARD_HEIGHT = 520;
 
 const highlight = (color: string) => keyframes`
   0% { box-shadow: none; }
@@ -297,6 +303,7 @@ interface CardProps {
     status: number,
     type: NotebookStep["type"],
   ) => void;
+  documentMode?: boolean;
 }
 
 export const ExplorerCard = memo(function ExplorerCard({
@@ -489,6 +496,7 @@ function ParamCell({ label, value }: { label: string; value: string }) {
           fontSize: 13,
           fontWeight: 600,
           overflowWrap: "anywhere",
+          whiteSpace: "pre-line",
         }}
       >
         {value}
@@ -503,6 +511,7 @@ export const ConverterCard = memo(function ConverterCard({
   highlighted,
   onDelete,
   onStatusChange,
+  documentMode = false,
 }: CardProps) {
   const theme = useTheme();
   const { t } = useTranslation(["datasets", "common"]);
@@ -568,22 +577,35 @@ export const ConverterCard = memo(function ConverterCard({
                 bgcolor: "background.box",
               }}
             >
-              <ParamCell
-                label={t("datasets:label.targetColumn")}
-                value={target || t("common:none")}
-              />
-              <ParamCell
-                label={t("datasets:label.scopeColumns")}
-                value={
-                  columns.length === 0
-                    ? t("common:all")
-                    : columns.map((column) => column.columnName).join(", ")
-                }
-              />
-              <ParamCell
-                label={t("datasets:label.scopeRows")}
-                value={rows.length === 0 ? t("common:all") : rows.join(", ")}
-              />
+              {documentMode ? (
+                <ParamCell
+                  label={t("datasets:documentNotebook.items")}
+                  value={columns
+                    .map((column) => describeItemScope(t, column))
+                    .join("\n")}
+                />
+              ) : (
+                <>
+                  <ParamCell
+                    label={t("datasets:label.targetColumn")}
+                    value={target || t("common:none")}
+                  />
+                  <ParamCell
+                    label={t("datasets:label.scopeColumns")}
+                    value={
+                      columns.length === 0
+                        ? t("common:all")
+                        : columns.map((column) => column.columnName).join(", ")
+                    }
+                  />
+                  <ParamCell
+                    label={t("datasets:label.scopeRows")}
+                    value={
+                      rows.length === 0 ? t("common:all") : rows.join(", ")
+                    }
+                  />
+                </>
+              )}
             </Box>
           )}
         </Box>

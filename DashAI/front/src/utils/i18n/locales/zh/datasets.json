@@ -711,6 +711,7 @@
     "notFound": "未找到笔记本",
     "enlargeImage": "放大示例图片",
     "previewCaption": "{{name}}，{{total}} 列",
-    "missingTotal": "合计 {{total}}"
+    "missingTotal": "合计 {{total}}",
+    "fromDocument": "来自文档"
   }
 }

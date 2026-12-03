@@ -715,6 +715,7 @@
     "notFound": "Notebook not found",
     "enlargeImage": "Enlarge the example image",
     "previewCaption": "{{name}}, {{total}} columns",
-    "missingTotal": "Total {{total}}"
+    "missingTotal": "Total {{total}}",
+    "fromDocument": "From document"
   }
 }

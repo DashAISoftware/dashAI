@@ -715,6 +715,7 @@
     "notFound": "Notizbuch nicht gefunden",
     "enlargeImage": "Beispielbild vergrößern",
     "previewCaption": "{{name}}, {{total}} Spalten",
-    "missingTotal": "Gesamt {{total}}"
+    "missingTotal": "Gesamt {{total}}",
+    "fromDocument": "Aus Dokument"
   }
 }

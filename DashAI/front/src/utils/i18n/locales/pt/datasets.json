@@ -731,6 +731,7 @@
     "notFound": "Caderno não encontrado",
     "enlargeImage": "Ampliar a imagem de exemplo",
     "previewCaption": "{{name}}, {{total}} colunas",
-    "missingTotal": "Total {{total}}"
+    "missingTotal": "Total {{total}}",
+    "fromDocument": "Do documento"
   }
 }

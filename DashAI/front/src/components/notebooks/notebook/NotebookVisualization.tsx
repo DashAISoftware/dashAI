@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Box, CircularProgress, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
@@ -6,14 +6,9 @@ import { useTranslation } from "react-i18next";
 import BackCrumb from "../../shared/BackCrumb";
 import LoadingText from "../../shared/LoadingText";
 import DatasetNotebook from "./DatasetNotebook";
-import DocumentNotebookViewJs from "../documentNotebook/DocumentNotebookView";
+import DocumentNotebook from "../documentNotebook/DocumentNotebook";
 import { getNotebook } from "../../../api/notebook";
 import type { NotebookRecord } from "./notebookTypes";
-
-const DocumentNotebookView =
-  DocumentNotebookViewJs as unknown as ComponentType<{
-    notebook: NotebookRecord;
-  }>;
 
 interface NotebookVisualizationProps {
   notebook?: NotebookRecord | null;
@@ -83,7 +78,7 @@ export default function NotebookVisualization({
     );
   }
   if (notebook.data_kind === "document") {
-    return <DocumentNotebookView notebook={notebook} />;
+    return <DocumentNotebook notebook={notebook} />;
   }
   return (
     <DatasetNotebook notebook={notebook} existingDatasets={existingDatasets} />
