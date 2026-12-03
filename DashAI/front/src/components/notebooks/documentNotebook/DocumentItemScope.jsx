@@ -47,16 +47,16 @@ function KindChip({ kind, count, selected, onToggle }) {
       sx={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 1,
-        px: 1.5,
-        py: 0.5,
-        borderRadius: 999,
-        border: 1,
-        borderColor: selected ? color : theme.palette.ui.border,
-        bgcolor: selected ? alpha(color, 0.14) : "transparent",
+        gap: 1.25,
+        height: 26,
+        px: 2.5,
+        borderRadius: `${theme.layout.radius.pill}px`,
+        border: `1px solid ${selected ? color : theme.palette.ui.borderMed}`,
+        bgcolor: selected ? alpha(color, 0.12) : "background.paper",
         color: selected ? "text.primary" : "text.secondary",
-        fontSize: "13px",
-        transition: "background-color 0.15s, border-color 0.15s",
+        fontSize: 12.5,
+        fontWeight: 600,
+        transition: `background-color ${theme.layout.motion.fast}, border-color ${theme.layout.motion.fast}`,
         "&:hover": { borderColor: color },
         "&.Mui-focusVisible": {
           outline: `2px solid ${theme.palette.primary.main}`,
@@ -64,18 +64,18 @@ function KindChip({ kind, count, selected, onToggle }) {
         },
       }}
     >
-      <Box sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: color }} />
+      <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: color }} />
       {kindLabel(t, kind)}
-      <Typography
+      <Box
         component="span"
         sx={{
-          fontSize: "12px",
-          color: "text.secondary",
-          fontVariantNumeric: "tabular-nums",
+          fontFamily: '"Geist Mono", monospace',
+          fontSize: 11,
+          opacity: 0.8,
         }}
       >
         {count}
-      </Typography>
+      </Box>
     </ButtonBase>
   );
 }
@@ -113,13 +113,15 @@ function TypeCard({
   return (
     <Box
       sx={{
-        border: 1,
-        borderColor: selected ? "primary.main" : theme.palette.ui.border,
-        borderRadius: 1,
+        border: `1px solid ${
+          selected ? theme.palette.primary.main : theme.palette.ui.borderMed
+        }`,
+        borderRadius: `${theme.layout.radius.surface}px`,
         opacity: eligible ? 1 : 0.55,
         bgcolor: selected
           ? alpha(theme.palette.primary.main, 0.04)
-          : "transparent",
+          : "background.paper",
+        transition: `border-color ${theme.layout.motion.fast}, background-color ${theme.layout.motion.fast}`,
       }}
     >
       <Box
@@ -140,11 +142,11 @@ function TypeCard({
           size="small"
           sx={{ p: 0.5 }}
         />
-        {Icon && <Icon sx={{ fontSize: 20, color: "text.secondary" }} />}
-        <Typography sx={{ fontWeight: 600, flex: 1 }}>
+        {Icon && <Icon sx={{ fontSize: 18, color: "text.secondary" }} />}
+        <Typography sx={{ fontSize: 13.5, fontWeight: 700, flex: 1 }}>
           {contentTypeLabel(t, typeName)}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
           {eligible
             ? t("datasets:documentNotebook.itemCount", { count: info.count })
             : t("datasets:documentNotebook.scopeNotCompatible")}
@@ -160,13 +162,14 @@ function TypeCard({
               mb: 1,
             }}
           >
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="sectionLabel" color="text.secondary">
               {t("datasets:documentNotebook.scopeKinds")}
             </Typography>
             <Link
               component="button"
               type="button"
               variant="caption"
+              underline="hover"
               onClick={() => onSetKinds(allKinds)}
             >
               {t("datasets:documentNotebook.selectAll")}
@@ -175,6 +178,7 @@ function TypeCard({
               component="button"
               type="button"
               variant="caption"
+              underline="hover"
               onClick={() => onSetKinds([])}
             >
               {t("datasets:documentNotebook.selectNone")}
@@ -205,6 +209,7 @@ function TypeCard({
                 component="button"
                 type="button"
                 variant="caption"
+                underline="hover"
                 onClick={onTogglePicker}
                 aria-expanded={pickerOpen}
                 sx={{ display: "block", mt: 1.5 }}
@@ -439,7 +444,7 @@ export default function DocumentItemScope({
           onClearPicked={() => updatePicked(typeName, () => ({}))}
         />
       ))}
-      <Typography variant="body2" color="text.secondary">
+      <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
         {t("datasets:documentNotebook.scopeSummary", {
           selected: selectedCount,
           total,

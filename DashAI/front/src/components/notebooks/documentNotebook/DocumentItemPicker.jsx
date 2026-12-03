@@ -14,6 +14,7 @@ import { getNotebookDocumentOutline } from "../../../api/notebook";
 import { normalizeUrl } from "../../../utils/urlUtils";
 import { kindColor, kindLabel } from "../../documents/documentKinds";
 import useNotebookItems from "./useNotebookItems";
+import LoadingText from "../../shared/LoadingText";
 
 const ROW_HEIGHT = 44;
 const LIST_HEIGHT = 264;
@@ -46,9 +47,9 @@ function PickerRow({ item, checked, onToggle }) {
       />
       <Typography
         sx={{
-          fontSize: "12px",
+          fontSize: 12,
+          fontFamily: '"Geist Mono", monospace',
           color: "text.secondary",
-          fontVariantNumeric: "tabular-nums",
           textAlign: "right",
         }}
       >
@@ -57,14 +58,14 @@ function PickerRow({ item, checked, onToggle }) {
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
         <Box
           sx={{
-            width: 8,
-            height: 8,
+            width: 7,
+            height: 7,
             borderRadius: "50%",
             bgcolor: kindColor(theme, item.kind),
             flexShrink: 0,
           }}
         />
-        <Typography sx={{ fontSize: "13px" }} noWrap>
+        <Typography sx={{ fontSize: 12.5, fontWeight: 600 }} noWrap>
           {kindLabel(t, item.kind)}
         </Typography>
       </Box>
@@ -78,7 +79,7 @@ function PickerRow({ item, checked, onToggle }) {
             display: "block",
             maxHeight: 32,
             maxWidth: 96,
-            borderRadius: 0.5,
+            borderRadius: `${theme.layout.radius.control}px`,
           }}
         />
       ) : (
@@ -111,7 +112,8 @@ export default function DocumentItemPicker({
   onSelectAll,
   onClear,
 }) {
-  const { t } = useTranslation(["datasets"]);
+  const { t } = useTranslation(["datasets", "common"]);
+  const theme = useTheme();
   const content = useNotebookItems(notebookId, typeName, kinds, null);
   const [selecting, setSelecting] = useState(false);
   const pickedCount = Object.keys(picked).length;
@@ -154,6 +156,7 @@ export default function DocumentItemPicker({
             component="button"
             type="button"
             variant="caption"
+            underline="hover"
             onClick={onClear}
           >
             {t("datasets:documentNotebook.scopeClearPicked")}
@@ -162,9 +165,8 @@ export default function DocumentItemPicker({
       </Box>
       <Box
         sx={{
-          border: 1,
-          borderColor: "divider",
-          borderRadius: 1,
+          border: `1px solid ${theme.palette.ui.borderMed}`,
+          borderRadius: `${theme.layout.radius.surface}px`,
           bgcolor: "background.paper",
           overflow: "hidden",
         }}
@@ -179,7 +181,9 @@ export default function DocumentItemPicker({
             }}
           >
             {content.loading ? (
-              <CircularProgress size={20} />
+              <LoadingText live sx={{ fontSize: 13, color: "text.secondary" }}>
+                {t("common:loading")}
+              </LoadingText>
             ) : (
               <Typography variant="body2" color="text.secondary">
                 {t("datasets:documentNotebook.noItems")}
