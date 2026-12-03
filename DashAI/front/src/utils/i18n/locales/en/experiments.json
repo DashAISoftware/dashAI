@@ -134,7 +134,7 @@
   "splitPreview": {
     "title": "Split preview",
     "unavailable": "This splitter does not describe its shape yet, so there is nothing to draw.",
-    "loading": "Drawing the split…",
+    "loading": "Drawing the split",
     "failed": "The preview could not be computed ({{reason}}). You can go on: the session checks these parameters when it is created.",
     "retry": "Retry",
     "invalid": "The splitter cannot use these parameters; check the marked fields of its form.",

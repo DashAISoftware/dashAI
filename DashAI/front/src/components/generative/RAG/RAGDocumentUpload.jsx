@@ -29,6 +29,7 @@ import {
   UPLOAD_PHASE,
   UPLOAD_WARNING_THRESHOLD,
 } from "./upload/uploadConstants";
+import LoadingText from "../../shared/LoadingText";
 
 /**
  * @param {object} loader - A DataLoader component.
@@ -638,7 +639,9 @@ export default function RAGDocumentUpload({ open, onClose, onReady }) {
                   }}
                 >
                   <Typography variant="body2">
-                    {t("generative:rag.common.loading")}
+                    <LoadingText>
+                      {t("generative:rag.common.loading")}
+                    </LoadingText>
                   </Typography>
                 </Box>
               ) : supportedEntries.length === 0 ? (

@@ -137,8 +137,8 @@ function DatasetSelector({
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
                     {t("datasets:label.rowsColumnsInfo", {
-                      totalRows: option.total_rows ?? "...",
-                      totalColumns: option.total_columns ?? "...",
+                      totalRows: option.total_rows ?? "?",
+                      totalColumns: option.total_columns ?? "?",
                     })}
                   </Typography>
                 </Box>

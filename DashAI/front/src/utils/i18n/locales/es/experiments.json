@@ -134,7 +134,7 @@
   "splitPreview": {
     "title": "Vista previa de la división",
     "unavailable": "Este divisor aún no declara su forma, así que no hay nada que dibujar.",
-    "loading": "Dibujando la división…",
+    "loading": "Dibujando la división",
     "failed": "No se pudo calcular la vista previa ({{reason}}). Puedes continuar: la sesión revisa estos parámetros al crearse.",
     "retry": "Reintentar",
     "invalid": "El divisor no puede usar estos parámetros; revisa los campos marcados de su formulario.",

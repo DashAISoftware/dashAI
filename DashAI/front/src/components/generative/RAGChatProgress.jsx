@@ -6,6 +6,7 @@ import {
   useTheme,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import LoadingText from "../shared/LoadingText";
 import { ChatAvatar } from "./ChatAvatar";
 import { resolveRAGProgressText } from "./utils";
 
@@ -104,7 +105,7 @@ export default function RAGChatProgress({ progress }) {
                 overflow: "hidden",
               }}
             >
-              {primaryText}
+              <LoadingText>{primaryText}</LoadingText>
             </Typography>
             {resolved.detail ? (
               <Typography

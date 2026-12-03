@@ -44,7 +44,7 @@ const LeanEncoderChip = memo(function LeanEncoderChip({
 
   return (
     <EncoderChipBase
-      encoder={pending ? "..." : encoder}
+      encoder={encoder}
       onSelect={handleSelect}
       disabled={pending}
       encoderLabel={encoderLabel}

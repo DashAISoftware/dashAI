@@ -45,6 +45,7 @@ import { useDatasetsAndNotebooks } from "./custom/contexts/DatasetsAndNotebooksC
 import { useModels } from "./models/ModelsContext";
 import { dashButtonSx } from "../styles/dashButton";
 import type { DataDataset, DataFolder } from "./notebooks/dataTypes/dataModule";
+import LoadingText from "./shared/LoadingText";
 
 type Stats = Record<string, unknown>;
 
@@ -342,7 +343,9 @@ export default function DatasetVisualization({
         }}
       >
         <CircularProgress size={24} />
-        <Typography color="text.secondary">{t("common:loading")}</Typography>
+        <Typography color="text.secondary">
+          <LoadingText>{t("common:loading")}</LoadingText>
+        </Typography>
       </Box>
     );
   }
@@ -434,7 +437,7 @@ export default function DatasetVisualization({
         >
           <CircularProgress color="primary" size={28} />
           <Typography sx={{ fontWeight: 600 }}>
-            {t("datasets:label.processingTitle")}
+            <LoadingText>{t("datasets:label.processingTitle")}</LoadingText>
           </Typography>
           <Typography variant="body2" color="text.secondary" textAlign="center">
             {t("datasets:label.processingMessage")}

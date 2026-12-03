@@ -34,6 +34,7 @@ import { ThreePanelLayoutContext } from "../../../components/threeSectionLayout/
 import { FormSchemaProvider } from "../../../contexts/schema";
 import { generateSequentialName } from "../../../utils/nameGenerator";
 import { getApiErrorMessage } from "../../../utils/apiError";
+import LoadingText from "../../../components/shared/LoadingText";
 
 /**
  * The RAG entry point: create a session from a name and a model.
@@ -263,7 +264,7 @@ export default function RAGCreatePage() {
                             color="text.secondary"
                             role="status"
                           >
-                            {t("common:loading")}
+                            <LoadingText>{t("common:loading")}</LoadingText>
                           </Typography>
                         ) : (
                           <CircularProgress />

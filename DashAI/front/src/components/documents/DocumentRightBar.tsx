@@ -21,6 +21,7 @@ import {
   type KindCounts,
   type OutlineItem,
 } from "./documentTypes";
+import LoadingText from "../shared/LoadingText";
 
 const STRIP_HEIGHT = 320;
 const MAX_BANDS = 320;
@@ -411,7 +412,7 @@ export default function DocumentRightBar({
       <BarMessage>
         <CircularProgress size={22} />
         <Typography variant="body2" color="text.secondary">
-          {t("common:loading")}
+          <LoadingText>{t("common:loading")}</LoadingText>
         </Typography>
       </BarMessage>
     );

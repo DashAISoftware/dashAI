@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import LoadingText from "../../shared/LoadingText";
 
 export default function ApplyingConvertersOverlay({ open }) {
   const { t } = useTranslation(["datasets"]);
@@ -26,7 +27,7 @@ export default function ApplyingConvertersOverlay({ open }) {
     >
       <CircularProgress size={28} />
       <Typography variant="body2" color="text.secondary">
-        {t("datasets:label.applyingConverters")}
+        <LoadingText>{t("datasets:label.applyingConverters")}</LoadingText>
       </Typography>
     </Box>
   );

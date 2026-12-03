@@ -19,6 +19,7 @@ import { describeSessionImportError } from "../../utils/sessionImportError";
 import { startComponentDownload } from "../models/model/ComponentDownloadControl";
 import { sessionRouteFor } from "./workflowEntryPoints";
 import DialogHeader from "../shared/DialogHeader";
+import LoadingText from "../shared/LoadingText";
 
 /**
  * Header button that imports a .dashai file as a new generative session.
@@ -108,7 +109,9 @@ export default function ImportGenerativeSessionButton({ onImported }) {
       return (
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, py: 2 }}>
           <CircularProgress size={28} />
-          <Typography>{t("models:label.importingSession")}</Typography>
+          <Typography>
+            <LoadingText>{t("models:label.importingSession")}</LoadingText>
+          </Typography>
         </Box>
       );
     }
@@ -180,9 +183,13 @@ export default function ImportGenerativeSessionButton({ onImported }) {
                   disabled={downloadStarted}
                   onClick={downloadMissing}
                 >
-                  {downloadStarted
-                    ? t("common:componentDownload.downloading")
-                    : t("common:componentDownload.download")}
+                  {downloadStarted ? (
+                    <LoadingText>
+                      {t("common:componentDownload.downloading")}
+                    </LoadingText>
+                  ) : (
+                    t("common:componentDownload.download")
+                  )}
                 </Button>
               }
             >

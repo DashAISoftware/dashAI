@@ -14,6 +14,7 @@ import LeanToolbar from "./LeanToolbar";
 import { defaultOpForType, toBackendOperator } from "./operators";
 
 import "./leanDatasetTable.css";
+import LoadingText from "../LoadingText";
 
 // Matches the fixed width set on .lean-th--actions / .lean-cell--actions in
 // leanDatasetTable.css — used to offset the pinned target column so it sits
@@ -596,7 +597,7 @@ function LeanDatasetTable({
             color="text.secondary"
             sx={{ p: 1.5, textAlign: "center" }}
           >
-            {t("datasets:table.loadingMore")}
+            <LoadingText>{t("datasets:table.loadingMore")}</LoadingText>
           </Typography>
         )}
         {infiniteScroll && rows.length < total && (

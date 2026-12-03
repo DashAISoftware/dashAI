@@ -5,6 +5,7 @@ import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import SplitsCard from "./SplitsCard";
 import { SPLIT_ROLES } from "../../../utils/splitPreview";
+import LoadingText from "../../shared/LoadingText";
 
 const LEGEND_ORDER = [
   SPLIT_ROLES.TRAIN,
@@ -69,15 +70,17 @@ function SplitPreview({
             </Typography>
           ))}
           <Typography variant="caption" color="text.secondary">
-            {loading
-              ? t("experiments:splitPreview.loading")
-              : failure?.invalid
-                ? t("experiments:splitPreview.invalid")
-                : failure
-                  ? t("experiments:splitPreview.failed", {
-                      reason: failure.reason,
-                    })
-                  : t("experiments:splitPreview.unavailable")}
+            {loading ? (
+              <LoadingText>{t("experiments:splitPreview.loading")}</LoadingText>
+            ) : failure?.invalid ? (
+              t("experiments:splitPreview.invalid")
+            ) : failure ? (
+              t("experiments:splitPreview.failed", {
+                reason: failure.reason,
+              })
+            ) : (
+              t("experiments:splitPreview.unavailable")
+            )}
           </Typography>
           {!loading && failure && !failure.invalid && onRetry && (
             <Box>

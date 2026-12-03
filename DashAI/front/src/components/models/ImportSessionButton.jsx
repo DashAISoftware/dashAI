@@ -18,6 +18,7 @@ import { importModelSession } from "../../api/modelSession";
 import { describeSessionImportError } from "../../utils/sessionImportError";
 import { startComponentDownload } from "./model/ComponentDownloadControl";
 import DialogHeader from "../shared/DialogHeader";
+import LoadingText from "../shared/LoadingText";
 
 /**
  * Header button that imports a .dashai file as a new session.
@@ -117,7 +118,9 @@ export default function ImportSessionButton({ onImported }) {
         >
           <CircularProgress size={28} />
           <Box>
-            <Typography>{t("models:label.importingSession")}</Typography>
+            <Typography>
+              <LoadingText>{t("models:label.importingSession")}</LoadingText>
+            </Typography>
             <Typography variant="body2" color="text.secondary">
               {t("models:label.importingSessionHelp")}
             </Typography>
@@ -189,9 +192,13 @@ export default function ImportSessionButton({ onImported }) {
                   disabled={downloadStarted}
                   onClick={downloadUntrained}
                 >
-                  {downloadStarted
-                    ? t("common:componentDownload.downloading")
-                    : t("common:componentDownload.download")}
+                  {downloadStarted ? (
+                    <LoadingText>
+                      {t("common:componentDownload.downloading")}
+                    </LoadingText>
+                  ) : (
+                    t("common:componentDownload.download")
+                  )}
                 </Button>
               }
             >

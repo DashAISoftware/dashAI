@@ -40,6 +40,7 @@ import DeleteSweepOutlinedIcon from "@mui/icons-material/DeleteSweepOutlined";
 import RemoveIcon from "@mui/icons-material/Remove";
 import { useTranslation } from "react-i18next";
 import RailButton from "../shell/RailButton";
+import LoadingText from "../shared/LoadingText";
 import JobDetailsDialogView from "./JobDetailsDialog";
 import DialogHeaderView from "../shared/DialogHeader";
 import { deleteAllJobs, deleteJob } from "../../api/job";
@@ -379,7 +380,7 @@ export default function JobQueueTool() {
     </Tooltip>
   );
 
-  const message = (text: string, tone = "text.secondary") => (
+  const message = (text: ReactNode, tone = "text.secondary") => (
     <Typography
       role="status"
       sx={{ px: 4, py: 6, fontSize: 12.5, color: tone, textAlign: "center" }}
@@ -488,7 +489,9 @@ export default function JobQueueTool() {
             </Box>
 
             <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-              {loading && jobs.length === 0 && message(t("common:loading"))}
+              {loading &&
+                jobs.length === 0 &&
+                message(<LoadingText>{t("common:loading")}</LoadingText>)}
               {error && message(t("common:jobQueue.loadError"), "error.main")}
               {!loading &&
                 !error &&

@@ -19,6 +19,7 @@ import {
   resolveDefaultGeneratorName,
   resolveLabel,
 } from "../../../utils/ragQueryTransformation";
+import LoadingText from "../../shared/LoadingText";
 
 /**
  * The optional query transformation stage, edited as a `{component, params}`
@@ -158,7 +159,7 @@ export default function QueryTransformationPicker({
         <Stack direction="row" spacing={1} alignItems="center">
           <CircularProgress size={14} />
           <Typography variant="caption" color="text.secondary">
-            {t("common:loading")}
+            <LoadingText>{t("common:loading")}</LoadingText>
           </Typography>
         </Stack>
       )}

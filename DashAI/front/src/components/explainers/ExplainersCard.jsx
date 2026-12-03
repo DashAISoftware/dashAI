@@ -21,6 +21,7 @@ import {
   saveExplainerPlotOverride,
 } from "../../api/explainer";
 import { useTranslation } from "react-i18next";
+import LoadingText from "../shared/LoadingText";
 
 const RUNNING_STATUSES = [1, 2]; // Delivered or Started
 
@@ -146,7 +147,9 @@ export default function ExplainersCard({
             {isRunning ? (
               <Box sx={{ py: 2, textAlign: "center" }}>
                 <Typography variant="body2" color="text.secondary">
-                  {t("explainers:label.explainerInProgress")}
+                  <LoadingText>
+                    {t("explainers:label.explainerInProgress")}
+                  </LoadingText>
                 </Typography>
               </Box>
             ) : (

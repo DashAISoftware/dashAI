@@ -30,6 +30,7 @@ import {
   getTargetDecimals,
   formatPredictionRows,
 } from "../../utils/predictionFormat";
+import LoadingText from "../shared/LoadingText";
 
 const RUNNING_STATUSES = [1, 2]; // Delivered or Started
 
@@ -223,7 +224,9 @@ export default function PredictionCard({
           >
             <CircularProgress size={24} />
             <Typography variant="body2" sx={{ mt: 2 }}>
-              {t("prediction:label.predictionInProgress")}
+              <LoadingText>
+                {t("prediction:label.predictionInProgress")}
+              </LoadingText>
             </Typography>
           </Box>
         )}

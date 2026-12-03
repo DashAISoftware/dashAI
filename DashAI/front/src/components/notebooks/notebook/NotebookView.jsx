@@ -17,6 +17,7 @@ import { deleteExplorer } from "../../../api/explorer";
 import { deleteConverterById } from "../../../api/converter";
 import { startJobPolling } from "../../../utils/jobPoller";
 import { useTranslation } from "react-i18next";
+import LoadingText from "../../shared/LoadingText";
 
 // Height of one explorer/converter cell. Explorer cards measure their leftover
 // space and size their plot to it, so changing this number is all it takes to
@@ -306,7 +307,9 @@ export default function NotebookView({ notebook }) {
         sx={{ display: "flex", justifyContent: "center", alignItems: "center" }}
       >
         <CircularProgress color="primary" />
-        <Typography>{t("common:loading")}</Typography>
+        <Typography>
+          <LoadingText>{t("common:loading")}</LoadingText>
+        </Typography>
       </Box>
     );
   }

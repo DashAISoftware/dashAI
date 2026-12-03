@@ -92,7 +92,7 @@
     },
     "attachFailedSummary_one": "{{count}} 个文档已处理，但无法添加到此会话",
     "attachFailedSummary_other": "{{count}} 个文档已处理，但无法添加到此会话",
-    "attachRetrying": "正在将文档添加到此会话…",
+    "attachRetrying": "正在将文档添加到此会话",
     "retryAttach": "重试添加",
     "timeoutReason": "文件处理时间过长",
     "loadersFailed": "无法加载解析器",
@@ -189,7 +189,7 @@
     "pickAModelGroupedByTask": "选择模型。模型按任务分组。",
     "readMore": "阅读更多",
     "searchDocumentsSessions": "搜索文档和会话",
-    "searchModels": "搜索模型...",
+    "searchModels": "搜索模型",
     "searchSessions": "搜索会话",
     "selectGenerativeTask": "选择生成式任务以开始新会话",
     "selectModel": "选择模型",
@@ -232,9 +232,9 @@
     },
     "chatProgress": {
       "generatingAnswer": "正在根据来源生成回答",
-      "loadingModel": "正在加载模型...",
+      "loadingModel": "正在加载模型",
       "searchingSources": "正在使用查询搜索来源：{{queries}}",
-      "transformingQuery": "正在转换查询…"
+      "transformingQuery": "正在转换查询"
     },
     "chunking": {
       "advancedButton": "打开高级配置"
@@ -245,7 +245,7 @@
       "overlapError": "分块重叠 ({{overlap}}) 必须小于分块大小 ({{size}})。"
     },
     "common": {
-      "loading": "加载中..."
+      "loading": "加载中"
     },
     "composite": {
       "addChild": "添加检索节点",
@@ -388,8 +388,8 @@
       "chunkCount_other": "{{count}} 个块",
       "indexCancelled": "索引在完成前已停止",
       "indexFailed": "索引失败",
-      "indexing": "正在建立索引…",
-      "indexingInProgress": "正在为文档建立索引…",
+      "indexing": "正在建立索引",
+      "indexingInProgress": "正在为文档建立索引",
       "notIndexed": "未建立索引",
       "retryIndexing": "重试"
     },

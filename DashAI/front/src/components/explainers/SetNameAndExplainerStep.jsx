@@ -99,7 +99,7 @@ function SetNameAndExplainerStep({
           onSelect={setSelectedExplainer}
           flat
           searchPlaceholder={t("explainers:label.searchExplainers", {
-            defaultValue: "Search explainers...",
+            defaultValue: "Search explainers",
           })}
         />
       )}

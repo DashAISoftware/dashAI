@@ -37,6 +37,7 @@ import {
 
 import { useModels } from "./ModelsContext";
 import { useTourContext } from "../tour/TourProvider";
+import LoadingText from "../shared/LoadingText";
 
 export default function SessionVisualization() {
   const [selectedRunId, setSelectedRunId] = useState(null);
@@ -366,7 +367,7 @@ export default function SessionVisualization() {
       >
         <CircularProgress />
         <Typography variant="body1" color="text.secondary">
-          {t("models:label.preprocessingInProgress")}
+          <LoadingText>{t("models:label.preprocessingInProgress")}</LoadingText>
         </Typography>
       </Box>
     );

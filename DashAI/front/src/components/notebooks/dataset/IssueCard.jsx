@@ -37,7 +37,7 @@ const IssueCard = ({ title, count, items, severity = "info" }) => {
       {items.length > 0 && (
         <Typography variant="caption">
           {items.slice(0, 3).join(", ")}
-          {items.length > 3 && "..."}
+          {items.length > 3 && ` +${items.length - 3}`}
         </Typography>
       )}
     </Box>

@@ -9,6 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import LoadingText from "../shared/LoadingText";
 
 const formatSize = (bytes) => {
   if (bytes == null) return "";
@@ -52,9 +53,13 @@ export function UpdateInstallStatus({ updater, manualUrl }) {
           color="text.secondary"
           sx={{ display: "block", mt: 0.75 }}
         >
-          {progress == null
-            ? t("downloadingShort")
-            : t("downloading", { percent: Math.round(progress) })}
+          {progress == null ? (
+            <LoadingText>{t("downloadingShort")}</LoadingText>
+          ) : (
+            <LoadingText>
+              {t("downloading", { percent: Math.round(progress) })}
+            </LoadingText>
+          )}
         </Typography>
       </Box>
     );
@@ -130,7 +135,11 @@ export function UpdateInstallButton({ updater, channel }) {
   if (phase === "downloading" || phase === "installing") {
     return (
       <Button variant="contained" disabled>
-        {phase === "downloading" ? t("downloadingShort") : t("installing")}
+        {phase === "downloading" ? (
+          <LoadingText>{t("downloadingShort")}</LoadingText>
+        ) : (
+          <LoadingText>{t("installing")}</LoadingText>
+        )}
       </Button>
     );
   }

@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { getDatasetInfo } from "../../api/hub";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import LoadingDots from "../shared/LoadingDots";
+import LoadingText from "../shared/LoadingText";
 
 /**
  * Right panel — detailed view of a selected Hub dataset with action buttons.
@@ -75,7 +76,7 @@ export default function DatasetDetail({
           disabled
           startIcon={<CircularProgress size={14} />}
         >
-          {t("hub:startingDownload")}
+          <LoadingText>{t("hub:startingDownload")}</LoadingText>
         </Button>
       );
     }
@@ -101,7 +102,7 @@ export default function DatasetDetail({
           disabled
           startIcon={<CircularProgress size={14} />}
         >
-          {t("hub:downloading")}
+          <LoadingText>{t("hub:downloading")}</LoadingText>
         </Button>
       );
     }

@@ -93,7 +93,7 @@
     },
     "attachFailedSummary_one": "{{count}} documento se procesó pero no se pudo agregar a esta sesión",
     "attachFailedSummary_other": "{{count}} documentos se procesaron pero no se pudieron agregar a esta sesión",
-    "attachRetrying": "Agregando los documentos a esta sesión…",
+    "attachRetrying": "Agregando los documentos a esta sesión",
     "retryAttach": "Reintentar adjuntar",
     "timeoutReason": "el archivo tardó demasiado en procesarse",
     "loadersFailed": "No se pudieron cargar los procesadores",
@@ -195,7 +195,7 @@
     "pickAModelGroupedByTask": "Elige un modelo. Los modelos están agrupados por tarea.",
     "readMore": "Leer más",
     "searchDocumentsSessions": "Buscar documentos y sesiones",
-    "searchModels": "Buscar modelos...",
+    "searchModels": "Buscar modelos",
     "searchSessions": "Buscar sesiones",
     "selectGenerativeTask": "Seleccione una tarea generativa para comenzar una nueva sesión",
     "selectModel": "Seleccione un modelo",
@@ -239,9 +239,9 @@
     },
     "chatProgress": {
       "generatingAnswer": "Usando fuentes para generar respuesta",
-      "loadingModel": "Cargando modelo...",
+      "loadingModel": "Cargando modelo",
       "searchingSources": "Buscando fuentes con query: {{queries}}",
-      "transformingQuery": "Transformando query…"
+      "transformingQuery": "Transformando query"
     },
     "chunking": {
       "advancedButton": "Abrir configuración avanzada"
@@ -252,7 +252,7 @@
       "overlapError": "El solapamiento ({{overlap}}) debe ser menor que el tamaño del chunk ({{size}})."
     },
     "common": {
-      "loading": "Cargando..."
+      "loading": "Cargando"
     },
     "composite": {
       "addChild": "Añadir nodo recuperador",
@@ -397,8 +397,8 @@
       "chunkCount_other": "{{count}} fragmentos",
       "indexCancelled": "La indexación se detuvo antes de terminar",
       "indexFailed": "Falló la indexación",
-      "indexing": "Indexando…",
-      "indexingInProgress": "Indexando documentos…",
+      "indexing": "Indexando",
+      "indexingInProgress": "Indexando documentos",
       "notIndexed": "Sin indexar",
       "retryIndexing": "Reintentar"
     },

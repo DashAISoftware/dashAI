@@ -55,7 +55,7 @@ export default function SelectOptionMenu({
         {searchBar && (
           <Box width={"450px"}>
             <SearchBar
-              placeholder={t("common:searchPlaceholder", "Search ...")}
+              placeholder={t("common:searchPlaceholder", "Search")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />

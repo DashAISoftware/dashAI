@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import PipelineStepCard from "./PipelineStepCard";
 import { CONVERTERS_STATUS } from "./uploadConstants";
+import LoadingText from "../../../shared/LoadingText";
 
 /**
  * Optional batch-wide converter pipeline of the upload dialog.
@@ -138,9 +139,11 @@ export default function DocumentPipelineEditor({
         sx={{ alignSelf: "flex-start", minWidth: 260, maxWidth: "100%" }}
       >
         <MenuItem value="" disabled>
-          {loading
-            ? t("generative:rag.common.loading")
-            : t("generative:documentUpload.pipelineAdd")}
+          {loading ? (
+            <LoadingText>{t("generative:rag.common.loading")}</LoadingText>
+          ) : (
+            t("generative:documentUpload.pipelineAdd")
+          )}
         </MenuItem>
         {converters.map((converter) => (
           <MenuItem key={converter.name} value={converter.name}>

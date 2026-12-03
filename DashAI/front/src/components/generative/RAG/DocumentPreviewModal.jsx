@@ -19,6 +19,7 @@ import {
 import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
 import { getDocument, getDocumentContent } from "../../../api/documents";
 import { DOCUMENT_STATUS } from "../../../hooks/datasets/useDocuments";
+import LoadingText from "../../shared/LoadingText";
 
 function CenteredState({ children }) {
   return (
@@ -169,7 +170,9 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
       return (
         <CenteredState>
           <CircularProgress />
-          <Typography>{t("datasets:document.processingTitle")}</Typography>
+          <Typography>
+            <LoadingText>{t("datasets:document.processingTitle")}</LoadingText>
+          </Typography>
         </CenteredState>
       );
     return (

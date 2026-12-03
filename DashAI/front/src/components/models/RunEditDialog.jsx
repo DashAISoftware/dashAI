@@ -16,6 +16,7 @@ import RunEditForm from "./RunEditForm";
 import useRunEditForm from "../../hooks/useRunEditForm";
 import DialogHeader from "../shared/DialogHeader";
 import { useModels } from "./ModelsContext";
+import LoadingText from "../shared/LoadingText";
 
 /**
  * Editable-parameters dialog for a run — the same form used to configure it
@@ -137,11 +138,15 @@ export default function RunEditDialog({
               isSaving || (isLastStep ? !canSave : !formProps.editedName.trim())
             }
           >
-            {isLastStep
-              ? isSaving
-                ? t("common:saving")
-                : t("common:save")
-              : t("common:next")}
+            {isLastStep ? (
+              isSaving ? (
+                <LoadingText>{t("common:saving")}</LoadingText>
+              ) : (
+                t("common:save")
+              )
+            ) : (
+              t("common:next")
+            )}
           </Button>
         </DialogActions>
       </Dialog>

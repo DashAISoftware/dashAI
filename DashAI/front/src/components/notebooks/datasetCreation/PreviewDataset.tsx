@@ -19,6 +19,7 @@ import PreviewDatasetTable, {
 } from "./PreviewDatasetTable";
 import { estimateTotalRows } from "../../../utils/metadataRecommendation";
 import { iconTileSx } from "../../../styles/surfaces";
+import LoadingText from "../../shared/LoadingText";
 
 type ColumnTypes = Record<string, ColumnTypeInfo>;
 
@@ -220,7 +221,7 @@ export default function PreviewDataset({
       >
         <CircularProgress size={24} />
         <Typography sx={{ fontSize: 13.5, color: "text.secondary" }}>
-          {t("datasets:label.previewLoading")}
+          <LoadingText>{t("datasets:label.previewLoading")}</LoadingText>
         </Typography>
       </Box>
     );

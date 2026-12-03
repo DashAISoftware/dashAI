@@ -22,6 +22,7 @@ import {
 import ExplorerInfoModal from "./ExplorerInfoModal";
 import { useExplorerResults } from "./useExplorerResults";
 import { useTranslation } from "react-i18next";
+import LoadingText from "../../shared/LoadingText";
 
 // Floor for the measured plot height, so a short card degrades to a scrollable
 // plot rather than a squashed, unreadable one.
@@ -312,7 +313,9 @@ export default function ExplorerBox({
             }}
           >
             <CircularProgress size={24} sx={{ mr: 2 }} />
-            <Typography>{t("common:processing")}</Typography>
+            <Typography>
+              <LoadingText>{t("common:processing")}</LoadingText>
+            </Typography>
           </Box>
         )}
         {openExplorerDetails && (

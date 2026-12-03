@@ -30,6 +30,7 @@ import {
   detachSessionDocument,
   listSessionDocuments,
 } from "../../../api/rag";
+import LoadingText from "../../shared/LoadingText";
 
 function toRow(doc) {
   return {
@@ -262,7 +263,7 @@ export default function DocumentsBar({
           >
             {reduceMotion ? (
               <Typography variant="body2" color="text.secondary" role="status">
-                {t("common:loading")}
+                <LoadingText>{t("common:loading")}</LoadingText>
               </Typography>
             ) : (
               <CircularProgress size={28} aria-label={t("common:loading")} />

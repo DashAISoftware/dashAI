@@ -92,7 +92,7 @@
     },
     "attachFailedSummary_one": "{{count}} Dokument wurde verarbeitet, konnte aber nicht zu dieser Sitzung hinzugefügt werden",
     "attachFailedSummary_other": "{{count}} Dokumente wurden verarbeitet, konnten aber nicht zu dieser Sitzung hinzugefügt werden",
-    "attachRetrying": "Die Dokumente werden zu dieser Sitzung hinzugefügt…",
+    "attachRetrying": "Die Dokumente werden zu dieser Sitzung hinzugefügt",
     "retryAttach": "Hinzufügen erneut versuchen",
     "timeoutReason": "die Datei hat zu lange für die Verarbeitung gebraucht",
     "loadersFailed": "Die Parser konnten nicht geladen werden",
@@ -193,7 +193,7 @@
     "pickAModelGroupedByTask": "Wählen Sie ein Modell. Modelle sind nach Aufgabe gruppiert.",
     "readMore": "Mehr lesen",
     "searchDocumentsSessions": "Dokumente und Sitzungen durchsuchen",
-    "searchModels": "Modelle suchen...",
+    "searchModels": "Modelle suchen",
     "searchSessions": "Sitzungen suchen",
     "selectGenerativeTask": "Generative Aufgabe für neue Sitzung auswählen",
     "selectModel": "Modell auswählen",
@@ -237,9 +237,9 @@
     },
     "chatProgress": {
       "generatingAnswer": "Quellen werden zum Generieren der Antwort verwendet",
-      "loadingModel": "Modell wird geladen...",
+      "loadingModel": "Modell wird geladen",
       "searchingSources": "Suche Quellen mit der Abfrage: {{queries}}",
-      "transformingQuery": "Abfrage wird umgewandelt…"
+      "transformingQuery": "Abfrage wird umgewandelt"
     },
     "chunking": {
       "advancedButton": "Erweiterte Konfiguration öffnen"
@@ -250,7 +250,7 @@
       "overlapError": "Die Überlappung ({{overlap}}) muss kleiner als die Chunk-Größe ({{size}}) sein."
     },
     "common": {
-      "loading": "Wird geladen..."
+      "loading": "Wird geladen"
     },
     "composite": {
       "addChild": "Retriever-Knoten hinzufügen",
@@ -395,8 +395,8 @@
       "chunkCount_other": "{{count}} Chunks",
       "indexCancelled": "Die Indexierung wurde vor dem Abschluss abgebrochen",
       "indexFailed": "Indexierung fehlgeschlagen",
-      "indexing": "Wird indexiert…",
-      "indexingInProgress": "Dokumente werden indexiert…",
+      "indexing": "Wird indexiert",
+      "indexingInProgress": "Dokumente werden indexiert",
       "notIndexed": "Nicht indexiert",
       "retryIndexing": "Wiederholen"
     },

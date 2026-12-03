@@ -92,7 +92,7 @@
     },
     "attachFailedSummary_one": "{{count}} document was parsed but could not be added to this session",
     "attachFailedSummary_other": "{{count}} documents were parsed but could not be added to this session",
-    "attachRetrying": "Adding the documents to this session…",
+    "attachRetrying": "Adding the documents to this session",
     "retryAttach": "Retry attaching",
     "timeoutReason": "the file took too long to process",
     "loadersFailed": "Could not load the parsers",
@@ -193,7 +193,7 @@
     "pickAModelGroupedByTask": "Pick a model. Models are grouped by task.",
     "readMore": "Read more",
     "searchDocumentsSessions": "Search documents and sessions",
-    "searchModels": "Search models...",
+    "searchModels": "Search models",
     "searchSessions": "Search sessions",
     "selectGenerativeTask": "Select a generative task to start a new session",
     "selectModel": "Select a model",
@@ -237,9 +237,9 @@
     },
     "chatProgress": {
       "generatingAnswer": "Using sources to generate the answer",
-      "loadingModel": "Loading model...",
+      "loadingModel": "Loading model",
       "searchingSources": "Searching sources with query: {{queries}}",
-      "transformingQuery": "Transforming query…"
+      "transformingQuery": "Transforming query"
     },
     "chunking": {
       "advancedButton": "Open advanced configuration"
@@ -250,7 +250,7 @@
       "overlapError": "Chunk overlap ({{overlap}}) must be smaller than the chunk size ({{size}})."
     },
     "common": {
-      "loading": "Loading..."
+      "loading": "Loading"
     },
     "composite": {
       "addChild": "Add retriever node",
@@ -395,8 +395,8 @@
       "chunkCount_other": "{{count}} chunks",
       "indexCancelled": "Indexing was stopped before it finished",
       "indexFailed": "Indexing failed",
-      "indexing": "Indexing…",
-      "indexingInProgress": "Indexing documents…",
+      "indexing": "Indexing",
+      "indexingInProgress": "Indexing documents",
       "notIndexed": "Not indexed",
       "retryIndexing": "Retry"
     },

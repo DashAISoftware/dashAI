@@ -21,6 +21,7 @@ import { getConverterById } from "../../../api/converter";
 import { useTranslation } from "react-i18next";
 import { useTableLocalization } from "../../../utils/useTableLocalization";
 import { describeItemScope } from "../documentNotebook/documentItems";
+import LoadingText from "../../shared/LoadingText";
 
 function documentScopeRows(converter, t) {
   return [
@@ -162,7 +163,10 @@ export default function ConverterBox({
         "@keyframes newItemHighlight": {
           "0%": { boxShadow: "none" },
           "20%": {
-            boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.65)}, 0 0 24px 8px ${alpha(theme.palette.primary.main, 0.2)}`,
+            boxShadow: `0 0 0 3px ${alpha(
+              theme.palette.primary.main,
+              0.65,
+            )}, 0 0 24px 8px ${alpha(theme.palette.primary.main, 0.2)}`,
           },
           "100%": { boxShadow: "none" },
         },
@@ -277,7 +281,9 @@ export default function ConverterBox({
             }}
           >
             <CircularProgress size={20} sx={{ mr: 2 }} />
-            <Typography>{t("common:processing")}</Typography>
+            <Typography>
+              <LoadingText>{t("common:processing")}</LoadingText>
+            </Typography>
           </Box>
         )}
       </Box>

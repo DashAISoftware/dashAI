@@ -20,6 +20,7 @@ import {
   getParamsFromSubform,
 } from "../../../utils/schema";
 import { resolveRagLlmDefaults } from "../../../pages/generative/RAGSession/advanced/resolveRagLlmDefaults";
+import LoadingText from "../../shared/LoadingText";
 
 /** Parent class every text-generation component shares in the registry. */
 export const LLM_MODEL_PARENT = "TextToTextGenerationTaskModel";
@@ -254,7 +255,7 @@ export default function RagLlmModelField({
 
       {!models && (
         <Typography variant="caption" color="text.secondary">
-          {t("generative:rag.common.loading")}
+          <LoadingText>{t("generative:rag.common.loading")}</LoadingText>
         </Typography>
       )}
 

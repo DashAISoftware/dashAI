@@ -42,6 +42,7 @@ import {
   splitRAGOutputRows,
 } from "./utils";
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
+import LoadingText from "../shared/LoadingText";
 
 /**
  * Extracts the user's message text from a process's input rows.
@@ -740,7 +741,9 @@ export default function GenerativeChat({
                             color="text.secondary"
                             sx={{ ml: "40px" }}
                           >
-                            {t("generative:rag.index.indexingInProgress")}
+                            <LoadingText>
+                              {t("generative:rag.index.indexingInProgress")}
+                            </LoadingText>
                           </Typography>
                         )}
                       </>

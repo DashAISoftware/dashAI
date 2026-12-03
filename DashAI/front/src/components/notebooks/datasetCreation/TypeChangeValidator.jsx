@@ -17,6 +17,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { validateTypeChanges } from "../../../api/datasets";
 import { useTranslation } from "react-i18next";
 import DialogHeader from "../../shared/DialogHeader";
+import LoadingText from "../../shared/LoadingText";
 
 // The backend reads a Date column's strptime format off the data, so the
 // confirmed change has to carry what it resolved rather than what we sent.
@@ -85,7 +86,11 @@ export const TypeChangeValidator = ({
         {validating && (
           <Box display="flex" justifyContent="center" alignItems="center" p={6}>
             <CircularProgress />
-            <Box ml={4}>{t("datasets:label.validatingTypeChanges")}</Box>
+            <Box ml={4}>
+              <LoadingText>
+                {t("datasets:label.validatingTypeChanges")}
+              </LoadingText>
+            </Box>
           </Box>
         )}
 

@@ -18,6 +18,7 @@ import {
   FILE_STATUS,
   UPLOAD_PHASE,
 } from "./uploadConstants";
+import LoadingText from "../../../shared/LoadingText";
 
 const ITEM_LIST_MAX_HEIGHT = 320;
 
@@ -298,7 +299,9 @@ export default function UploadProgressPanel({
 
       {attachPending && (
         <Alert severity="info">
-          {t("generative:documentUpload.attachRetrying")}
+          <LoadingText>
+            {t("generative:documentUpload.attachRetrying")}
+          </LoadingText>
         </Alert>
       )}
 

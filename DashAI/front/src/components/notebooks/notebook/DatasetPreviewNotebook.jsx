@@ -120,7 +120,7 @@ export default function DatasetPreviewNotebook({
         }}
       >
         <CircularProgress color="primary" />
-        <Typography>{t("common:loading")}...</Typography>
+        <Typography>{t("common:loading")}</Typography>
       </Box>
     );
   }

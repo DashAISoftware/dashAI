@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 import { getLoadedModels, unloadModel } from "../../api/loadedModels";
 import { formatBytes } from "./formatBytes";
+import LoadingText from "../shared/LoadingText";
 
 function formatLastUsed(value) {
   // The backend sends UTC datetimes, possibly without a timezone suffix.
@@ -163,9 +164,13 @@ export default function LoadedModelsSection({ tick }) {
               disabled={model.in_use || pending}
               onClick={() => handleUnload(model.id)}
             >
-              {pending
-                ? t("common:hardwareMonitor.loadedModels.unloading")
-                : t("common:hardwareMonitor.loadedModels.unload")}
+              {pending ? (
+                <LoadingText>
+                  {t("common:hardwareMonitor.loadedModels.unloading")}
+                </LoadingText>
+              ) : (
+                t("common:hardwareMonitor.loadedModels.unload")
+              )}
             </Button>
           </Box>
         );

@@ -77,8 +77,8 @@ export default function DatasetAutocomplete({
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
                     {t("datasets:label.rowsColumnsInfo", {
-                      totalRows: option.total_rows ?? "...",
-                      totalColumns: option.total_columns ?? "...",
+                      totalRows: option.total_rows ?? "?",
+                      totalColumns: option.total_columns ?? "?",
                     })}
                   </Typography>
                 </Box>
@@ -120,8 +120,8 @@ export default function DatasetAutocomplete({
               {/* Single line for Rows | Columns */}
               <Typography variant="body2" fontWeight="medium">
                 {t("datasets:label.rowsColumnsInfo", {
-                  totalRows: selectedDataset.total_rows ?? "...",
-                  totalColumns: selectedDataset.total_columns ?? "...",
+                  totalRows: selectedDataset.total_rows ?? "?",
+                  totalColumns: selectedDataset.total_columns ?? "?",
                 })}
               </Typography>
             </Box>

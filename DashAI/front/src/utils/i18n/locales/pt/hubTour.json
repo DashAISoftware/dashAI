@@ -1,5 +1,5 @@
 {
-  "addToDashAI": "<0><0>Adicionar ao dashAI</0><1>Quando o download terminar, o botão mudará para \"Adicionar ao dashAI\".</1><2><0>Clique em \"Adicionar ao dashAI\" para importar o datafile como conjunto de dados.</0></2><3>💡 O download do iris leva só alguns segundos. Se o botão ainda disser \"Baixando...\", aguarde um momento.</3></0>",
+  "addToDashAI": "<0><0>Adicionar ao dashAI</0><1>Quando o download terminar, o botão mudará para \"Adicionar ao dashAI\".</1><2><0>Clique em \"Adicionar ao dashAI\" para importar o datafile como conjunto de dados.</0></2><3>💡 O download do iris leva só alguns segundos. Se o botão ainda disser \"Baixando\", aguarde um momento.</3></0>",
   "datafileInfo": "<0><0>Informações do Datafile</0><1>Aqui está o resumo do datafile: fonte, tamanho, etiquetas e um link para a página original.</1></0>",
   "datafilesList": "<0><0>Seus Datafiles</0><1>Os datafiles que você baixou aparecem aqui, junto com a fonte de origem. Enquanto são baixados, você acompanha o status nesta lista.</1><2>Você pode voltar a um datafile a qualquer momento para importá-lo, ou excluí-lo quando não precisar mais.</2></0>",
   "datasetName": "<0><0>Nome do conjunto de dados</0><1>Este é o nome com que o conjunto de dados aparecerá na sua lista. Por padrão é o nome do datafile, mas você pode alterá-lo.</1></0>",

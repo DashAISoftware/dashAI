@@ -20,6 +20,7 @@ import { useDatasetsAndNotebooks } from "../../components/custom/contexts/Datase
 import { loadsDataKind } from "../../utils/dataKinds";
 import { TourProvider } from "../../components/tour/TourProvider";
 import { TOUR_KEYS } from "../../constants/tours";
+import LoadingText from "../../components/shared/LoadingText";
 
 export default function HubImportPage() {
   const { datafileId } = useParams();
@@ -206,7 +207,11 @@ export default function HubImportPage() {
             >
               <CircularProgress color="primary" />
               <Typography variant="h6">
-                {datafileLoading ? t("common:loading") : t("hub:downloading")}
+                {datafileLoading ? (
+                  <LoadingText>{t("common:loading")}</LoadingText>
+                ) : (
+                  <LoadingText>{t("hub:downloading")}</LoadingText>
+                )}
               </Typography>
               {!datafileLoading && (
                 <Typography variant="body2" color="text.secondary">

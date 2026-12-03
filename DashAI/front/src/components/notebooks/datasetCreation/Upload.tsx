@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import PreviewDataset from "./PreviewDataset";
 import DropZone from "../../shared/DropZone";
 import { useTourContext } from "../../tour/TourProvider";
+import LoadingText from "../../shared/LoadingText";
 
 type UploadState = "empty" | "loading" | "loaded";
 
@@ -205,7 +206,7 @@ export default function Upload({
         >
           <CircularProgress size={24} />
           <Typography color="text.secondary">
-            {t("datasets:label.datasetLoading")}
+            <LoadingText>{t("datasets:label.datasetLoading")}</LoadingText>
           </Typography>
         </Box>
       )}

@@ -6,6 +6,7 @@ import Chip from "@mui/material/Chip";
 import { useTranslation } from "react-i18next";
 import { formatBytes } from "./formatBytes";
 import LoadedModelsSection from "./LoadedModelsSection";
+import LoadingText from "../shared/LoadingText";
 
 function UsageBar({ label, value, detail, color = "primary" }) {
   const percent = value ?? 0;
@@ -48,7 +49,7 @@ export default function HardwareMonitorPanel({ stats, connected }) {
     return (
       <Box sx={{ p: 8, width: PANEL_WIDTH, maxWidth: "100%" }}>
         <Typography variant="body2" color="text.secondary" textAlign="center">
-          {t("common:hardwareMonitor.connecting")}
+          <LoadingText>{t("common:hardwareMonitor.connecting")}</LoadingText>
         </Typography>
       </Box>
     );
@@ -122,9 +123,9 @@ export default function HardwareMonitorPanel({ stats, connected }) {
               />
               {gpu.memory_percent != null && (
                 <UsageBar
-                  label={`VRAM ${formatBytes(
-                    gpu.memory_used,
-                  )} / ${formatBytes(gpu.memory_total)}`}
+                  label={`VRAM ${formatBytes(gpu.memory_used)} / ${formatBytes(
+                    gpu.memory_total,
+                  )}`}
                   value={gpu.memory_percent}
                   color="warning"
                 />

@@ -34,6 +34,7 @@ import PreviewDataset from "../notebooks/datasetCreation/PreviewDataset";
 import { loadsDataKind } from "../../utils/dataKinds";
 import { useTourContext } from "../tour/TourProvider";
 import { isTourAtTarget, useTourStageSync } from "../tour/tourUtils";
+import LoadingText from "../shared/LoadingText";
 
 // File and DataLoader the hub import tour points to (the scikit-learn/iris
 // download from HuggingFace ships Iris.csv next to a SQLite copy).
@@ -543,7 +544,7 @@ export default function HubImportPanel({
                   }
                   tourDataMatchFn={(c) => c.name === TOUR_DATALOADER}
                   searchPlaceholder={t("datasets:searchDataloaders", {
-                    defaultValue: "Search data loaders...",
+                    defaultValue: "Search data loaders",
                   })}
                 />
               </Box>
@@ -672,11 +673,13 @@ export default function HubImportPanel({
               disabled={!canImport}
               data-tour="hub-import-button"
             >
-              {importing
-                ? t("hub:importing")
-                : isDocument
-                  ? t("hub:importDocument")
-                  : t("hub:importDataset")}
+              {importing ? (
+                <LoadingText>{t("hub:importing")}</LoadingText>
+              ) : isDocument ? (
+                t("hub:importDocument")
+              ) : (
+                t("hub:importDataset")
+              )}
             </Button>
           )}
         </Box>

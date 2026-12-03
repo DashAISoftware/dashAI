@@ -31,6 +31,7 @@ import {
 import SingleTestResult from "./SingleTestResult";
 import PerRunResults from "./PerRunResults";
 import DialogHeader from "../shared/DialogHeader";
+import LoadingText from "../shared/LoadingText";
 
 export default function StatisticalTestsModal({
   test,
@@ -732,7 +733,7 @@ export default function StatisticalTestsModal({
           {loading ? (
             <>
               <CircularProgress size={20} sx={{ mr: 1 }} />
-              {t("common:executing")}
+              <LoadingText>{t("common:executing")}</LoadingText>
             </>
           ) : (
             t("common:execute")
