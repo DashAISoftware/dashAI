@@ -131,6 +131,7 @@ const ConverterTargetColumnModal = ({
 
   const table = useMaterialReactTable({
     columns,
+    paginationDisplayMode: "pages",
     data: datasetColumns,
     muiTableBodyCellProps: { sx: { whiteSpace: "pre" } },
     localization,

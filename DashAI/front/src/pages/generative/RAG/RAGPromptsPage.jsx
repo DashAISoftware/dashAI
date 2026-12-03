@@ -495,6 +495,7 @@ export default function RAGPromptsPage() {
 
   const table = useMaterialReactTable({
     columns,
+    paginationDisplayMode: "pages",
     data: filteredPrompts,
     getRowId: (prompt) => String(prompt.id),
     localization,
