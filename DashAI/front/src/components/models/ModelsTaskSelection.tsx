@@ -7,6 +7,7 @@ import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { useTranslation } from "react-i18next";
 import BackCrumb from "../shared/BackCrumb";
+import Callout from "../shared/Callout";
 import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
 import { iconTileSx } from "../../styles/surfaces";
 import { dashButtonSx } from "../../styles/dashButton";
@@ -42,42 +43,6 @@ interface ModelsTaskSelectionProps {
   onGoToDatasets?: () => void;
   preselectedDataset?: ModelsDataset | null;
   fitsPreselected?: (task: ModelTask) => boolean | null;
-}
-
-function Callout({
-  tone,
-  Icon,
-  title,
-  children,
-}: {
-  tone: string;
-  Icon: ComponentType<SvgIconProps>;
-  title: string;
-  children: ReactNode;
-}) {
-  const theme = useTheme();
-  return (
-    <Box
-      role="status"
-      sx={{
-        display: "flex",
-        alignItems: "flex-start",
-        gap: 3,
-        px: 4,
-        py: 3.5,
-        mt: 5,
-        borderRadius: `${theme.layout.radius.surface}px`,
-        bgcolor: alpha(tone, theme.palette.mode === "dark" ? 0.12 : 0.07),
-        border: `1px solid ${alpha(tone, 0.35)}`,
-      }}
-    >
-      <Icon sx={{ fontSize: 20, color: tone, mt: 0.25 }} />
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography sx={{ fontSize: 14, fontWeight: 700 }}>{title}</Typography>
-        {children}
-      </Box>
-    </Box>
-  );
 }
 
 export default function ModelsTaskSelection({
@@ -143,6 +108,7 @@ export default function ModelsTaskSelection({
           tone={theme.palette.warning.main}
           Icon={WarningAmberOutlinedIcon}
           title={t("datasets:label.noDatasetsAvailable")}
+          sx={{ mt: 5 }}
         >
           <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 0.5 }}>
             {t("datasets:label.uploadDatasetBeforeCreatingSession")}
@@ -165,6 +131,7 @@ export default function ModelsTaskSelection({
           tone={theme.palette.error.main}
           Icon={ErrorOutlineIcon}
           title={t("models:taskSelect.emptyTitle")}
+          sx={{ mt: 5 }}
         >
           <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 0.5 }}>
             {t("models:taskSelect.emptyText")}
