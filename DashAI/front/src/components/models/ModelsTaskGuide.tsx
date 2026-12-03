@@ -196,11 +196,11 @@ export default function ModelsTaskGuide() {
     const hasMax = Number.isFinite(max);
     const amount =
       hasMin && hasMax && min === max
-        ? t("models:guide.exactly", { count: min })
+        ? t("models:guide.exactly", { amount: min })
         : hasMin && hasMax
           ? t("models:guide.range", { min, max })
           : hasMin
-            ? t("models:guide.atLeast", { count: min })
+            ? t("models:guide.atLeast", { amount: min })
             : t("models:guide.anyNumber");
     return `${
       role.required ? t("models:guide.required") : t("models:guide.optional")
@@ -445,7 +445,7 @@ export default function ModelsTaskGuide() {
               {fitting.length > DATASET_LIMIT && (
                 <Note>
                   {t("models:guide.moreItems", {
-                    count: fitting.length - DATASET_LIMIT,
+                    amount: fitting.length - DATASET_LIMIT,
                   })}
                 </Note>
               )}
@@ -472,7 +472,7 @@ export default function ModelsTaskGuide() {
               {taskSessions.length > SESSION_LIMIT && (
                 <Note>
                   {t("models:guide.moreItems", {
-                    count: taskSessions.length - SESSION_LIMIT,
+                    amount: taskSessions.length - SESSION_LIMIT,
                   })}
                 </Note>
               )}
@@ -504,7 +504,7 @@ export default function ModelsTaskGuide() {
                 <Box component="li">
                   <Note>
                     {t("models:guide.moreItems", {
-                      count: models.length - MODEL_LIMIT,
+                      amount: models.length - MODEL_LIMIT,
                     })}
                   </Note>
                 </Box>
