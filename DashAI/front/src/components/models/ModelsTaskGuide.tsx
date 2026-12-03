@@ -17,6 +17,7 @@ import type { SvgIconProps } from "@mui/material/SvgIcon";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import KeyIcon from "@mui/icons-material/VpnKeyOutlined";
 import type { TFunction } from "i18next";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -29,6 +30,11 @@ import { iconTileSx } from "../../styles/surfaces";
 import { dashButtonSx } from "../../styles/dashButton";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../utils/typesLists";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
+import ModelDownloadStatusIconView from "./model/ModelDownloadStatusIcon";
+import {
+  getComponentCredentialState as getCredentialStateJs,
+  useCredentialStatuses as useCredentialStatusesJs,
+} from "../credentials/credentialStatus";
 import {
   datasetFitsTask,
   isUnsupervised,
@@ -50,6 +56,79 @@ const getColumnTypeLabel = getColumnTypeLabelJs as unknown as (
   type: string,
   t: TFunction,
 ) => string;
+
+const ModelDownloadStatusIcon =
+  ModelDownloadStatusIconView as unknown as ComponentType<{
+    model: ModelComponent;
+    disabled?: boolean;
+  }>;
+
+const useCredentialStatuses = useCredentialStatusesJs as unknown as () => {
+  statuses: Record<string, boolean>;
+  loaded: boolean;
+};
+
+const getComponentCredentialState = getCredentialStateJs as unknown as (
+  component: ModelComponent,
+  statuses: Record<string, boolean>,
+  loaded: boolean,
+) => { locked: boolean; requiredPlatforms: string };
+
+function GuideModelRow({ model }: { model: ModelComponent }) {
+  const { t } = useTranslation(["credentials"]);
+  const { statuses, loaded } = useCredentialStatuses();
+  const { locked, requiredPlatforms } = getComponentCredentialState(
+    model,
+    statuses,
+    loaded,
+  );
+  const requiresDownload = Boolean(model.metadata?.requires_download);
+  return (
+    <Box
+      component="li"
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1.5,
+        minHeight: 30,
+        px: 3,
+        py: 0.25,
+        fontSize: 13,
+      }}
+    >
+      <Box
+        component="span"
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {model.display_name || model.name}
+      </Box>
+      {locked && (
+        <Tooltip
+          title={t("credentials:requiredTooltip", {
+            platform: requiredPlatforms,
+          })}
+        >
+          <KeyIcon
+            aria-label={t("credentials:requiredTooltip", {
+              platform: requiredPlatforms,
+            })}
+            sx={{ fontSize: 16 }}
+            color="warning"
+          />
+        </Tooltip>
+      )}
+      {requiresDownload && (
+        <ModelDownloadStatusIcon model={model} disabled={locked} />
+      )}
+    </Box>
+  );
+}
 
 const DATASET_LIMIT = 5;
 const SESSION_LIMIT = 4;
@@ -492,13 +571,7 @@ export default function ModelsTaskGuide() {
           ) : (
             <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
               {models.slice(0, MODEL_LIMIT).map((model) => (
-                <Box
-                  component="li"
-                  key={model.name}
-                  sx={{ px: 3, py: 0.75, fontSize: 13 }}
-                >
-                  {model.display_name || model.name}
-                </Box>
+                <GuideModelRow key={model.name} model={model} />
               ))}
               {models.length > MODEL_LIMIT && (
                 <Box component="li">

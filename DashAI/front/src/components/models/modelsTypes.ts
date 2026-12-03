@@ -49,6 +49,10 @@ export interface ModelsDataset {
 export interface ModelComponent {
   name: string;
   display_name?: string;
+  metadata?: { requires_download?: boolean; [key: string]: unknown };
+  required_credentials?: string[];
+  optional_credentials?: string[];
+  credentials_satisfied?: boolean;
 }
 
 export interface ModelsContextSlice {
