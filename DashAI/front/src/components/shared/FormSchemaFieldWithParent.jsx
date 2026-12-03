@@ -206,7 +206,7 @@ function FormSchemaFieldWithParent({
         }}
       >
         <DialogHeader
-          title={`${selectedModelName} Configuration`}
+          title={selectedComponent?.display_name || selectedModelName}
           onClose={() => setOpenSubModal(false)}
         />
         <FormSchemaProvider key={`subform-provider-${selectedModelName}`}>

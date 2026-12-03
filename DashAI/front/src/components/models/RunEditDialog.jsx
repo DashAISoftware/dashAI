@@ -15,6 +15,7 @@ import RetrainConfirmDialog from "./RetrainConfirmDialog";
 import RunEditForm from "./RunEditForm";
 import useRunEditForm from "../../hooks/useRunEditForm";
 import DialogHeader from "../shared/DialogHeader";
+import { useModels } from "./ModelsContext";
 
 /**
  * Editable-parameters dialog for a run — the same form used to configure it
@@ -35,6 +36,11 @@ export default function RunEditDialog({
 }) {
   const { t } = useTranslation(["models", "common"]);
   const [activeStep, setActiveStep] = useState(0);
+  const modelsContext = useModels();
+  const modelComponent = (modelsContext?.allModels ?? []).find(
+    (component) => component.name === run?.model_name,
+  );
+  const modelTitle = modelComponent?.display_name || run?.model_name;
 
   const formProps = useRunEditForm({
     run,
@@ -93,7 +99,11 @@ export default function RunEditDialog({
         fullWidth
         PaperProps={{ sx: { minHeight: "500px" } }}
       >
-        <DialogHeader title={t("models:label.editRun")} onClose={onClose} />
+        <DialogHeader
+          title={modelTitle || t("models:label.editRun")}
+          subtitle={modelTitle ? t("models:label.editRun") : undefined}
+          onClose={onClose}
+        />
 
         <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
           <Alert severity="info" sx={{ mb: 6 }}>

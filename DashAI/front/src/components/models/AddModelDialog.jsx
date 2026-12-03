@@ -382,7 +382,14 @@ function AddModelDialog({
       }}
     >
       <DialogHeader
-        title={t("models:label.addModelToSession")}
+        title={
+          modelDisplayName ||
+          selectedModel ||
+          t("models:label.addModelToSession")
+        }
+        subtitle={
+          selectedModel ? t("models:label.addModelToSession") : undefined
+        }
         onClose={handleClose}
       />
 
