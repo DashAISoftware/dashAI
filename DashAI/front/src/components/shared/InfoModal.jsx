@@ -10,6 +10,7 @@ import TableRow from "@mui/material/TableRow";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import DialogHeader from "./DialogHeader";
+import { dialogSurfaceSx } from "../../styles/surfaces";
 
 export default function InfoModal({
   title,
@@ -27,7 +28,7 @@ export default function InfoModal({
       onClose={onClose}
       fullWidth
       maxWidth="sm"
-      slotProps={{ paper: { sx: { maxWidth: 500 } } }}
+      slotProps={{ paper: { sx: [dialogSurfaceSx, { maxWidth: 500 }] } }}
     >
       <DialogHeader title={title} subtitle={subtitle} onClose={onClose} />
       <Box sx={{ p: 6, overflowY: "auto", flex: 1, minHeight: 0 }}>

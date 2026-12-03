@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Typography, Chip } from "@mui/material";
+import { Box, Typography } from "@mui/material";
+import { TagChip } from "../shared/TagChip";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../../utils";
 import { getComponents } from "../../api/component";
@@ -192,12 +193,7 @@ export default function SessionInfoContent({
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
       <Box>
-        <Chip
-          label={getTaskDisplayName()}
-          color="primary"
-          size="small"
-          sx={{ mb: 2 }}
-        />
+        <TagChip label={getTaskDisplayName()} />
         {session.description && session.description.trim() && (
           <Box sx={{ mt: 2 }}>
             <Typography variant="subtitle2" sx={{ mb: 2 }}>
