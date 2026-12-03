@@ -112,6 +112,8 @@ import ReportsSidebar from "../reports/ReportsSidebar";
 import StatisticalTestsList from "./StatisticalTestsList";
 import StatisticalTestsModal from "./StatisticalTestsModal";
 import { REPORTS_TAB } from "./runResults/ResultsTabsHeader";
+import ModelsTaskGuide from "./ModelsTaskGuide";
+import ModelsDatasetRightBar from "./ModelsDatasetRightBar";
 
 const EXPLAINERS_TAB = 1;
 
@@ -139,6 +141,8 @@ export default function ModelsRightBar({ onToggle }) {
     datasetInfo,
     setDatasetTab,
     sessionRightContent,
+    step,
+    selectedSessionId,
     runDetailTab,
     triggerExplainerRefresh,
     triggerReportRefresh,
@@ -300,6 +304,21 @@ export default function ModelsRightBar({ onToggle }) {
         session={session}
         datasets={datasets}
         tasks={tasks}
+      />
+    );
+  }
+
+  const onModelsRoot = !session && !selectedSessionId && !sessionRightContent;
+
+  if (onModelsRoot && step === 0) {
+    return <ModelsTaskGuide />;
+  }
+
+  if (onModelsRoot && step === 2) {
+    return (
+      <ModelsDatasetRightBar
+        datasetInfo={datasetInfo}
+        onNavigateTab={setDatasetTab}
       />
     );
   }
