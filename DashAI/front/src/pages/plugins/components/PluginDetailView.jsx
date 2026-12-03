@@ -3,7 +3,6 @@ import {
   Box,
   Breadcrumbs,
   Button,
-  Chip,
   CircularProgress,
   Divider,
   IconButton,
@@ -27,6 +26,7 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { useTranslation } from "react-i18next";
+import TagChipList from "../../../components/shared/TagChip";
 import { PluginStatus } from "../../../types/plugin";
 import usePluginsUpdate from "../hooks/usePluginsUpdate";
 import usePluginsUpgrade from "../hooks/usePluginsUpgrade";
@@ -118,22 +118,10 @@ export default function PluginDetailView({ plugin, onBack, onChanged }) {
             {plugin.summary}
           </Typography>
           {plugin.tags?.length > 0 && (
-            <Stack
-              direction="row"
-              spacing={1}
-              useFlexGap
-              flexWrap="wrap"
+            <TagChipList
+              tags={plugin.tags.map((tag) => tag.name)}
               sx={{ mt: 2 }}
-            >
-              {plugin.tags.map((tag) => (
-                <Chip
-                  key={tag.id}
-                  label={tag.name}
-                  size="small"
-                  variant="outlined"
-                />
-              ))}
-            </Stack>
+            />
           )}
         </Box>
         <Stack direction="row" spacing={2} sx={{ flexShrink: 0 }}>
