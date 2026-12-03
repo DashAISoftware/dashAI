@@ -1,19 +1,19 @@
 {
   "chip": {
     "contentGeneration": "Inhaltserzeugung",
-    "customIntegrations": "benutzerdefinierte Integrationen",
+    "customIntegrations": "Benutzerdefinierte Integrationen",
     "dataCleaning": "Datenbereinigung",
     "dataImport": "Datenimport",
     "dataTransformation": "Datentransformation",
     "exploreConvertData": "Datenexploration",
     "extensions": "Erweiterungen",
-    "generativeTasks": "generative Aufgaben",
+    "generativeTasks": "Generative Aufgaben",
     "inference": "Inferenz",
     "installation": "Installation",
     "modelComparison": "Modellvergleich",
     "parameterConfig": "Parameterkonfiguration",
     "regression": "Regression",
-    "tabularClassification": "tabellarische Klassifikation",
+    "tabularClassification": "Tabellarische Klassifikation",
     "textClassification": "Textklassifikation",
     "translation": "Übersetzung"
   },

@@ -1,21 +1,21 @@
 {
   "chip": {
-    "contentGeneration": "content generation",
-    "customIntegrations": "custom integrations",
+    "contentGeneration": "Content generation",
+    "customIntegrations": "Custom integrations",
     "dataCleaning": "Data cleaning",
     "dataImport": "Data import",
     "dataTransformation": "Data transformation",
     "exploreConvertData": "Data exploration",
-    "extensions": "extensions",
-    "generativeTasks": "generative tasks",
-    "inference": "inference",
-    "installation": "installation",
-    "modelComparison": "model comparison",
-    "parameterConfig": "parameter configuration",
-    "regression": "regression",
-    "tabularClassification": "tabular classification",
-    "textClassification": "text classification",
-    "translation": "translation"
+    "extensions": "Extensions",
+    "generativeTasks": "Generative tasks",
+    "inference": "Inference",
+    "installation": "Installation",
+    "modelComparison": "Model comparison",
+    "parameterConfig": "Parameter configuration",
+    "regression": "Regression",
+    "tabularClassification": "Tabular classification",
+    "textClassification": "Text classification",
+    "translation": "Translation"
   },
   "description": {
     "datasets": "Upload and manage the datasets and documents registered in the application.",
