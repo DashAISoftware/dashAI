@@ -1,20 +1,34 @@
-import ComponentSelector from "../../custom/ComponentSelector";
 import { Box, CircularProgress, Stack } from "@mui/material";
-import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
+import ComponentSelector from "../../custom/ComponentSelector";
 import StepperNavigationFooter from "../../shared/StepperNavigationFooter";
+import { useTourContext } from "../../tour/TourProvider";
 import { useModelDownloadGate } from "../../models/model/ComponentDownloadControl";
+import type { PickableComponent } from "../../custom/componentTypes";
 
-/**
- * This component renders a selector for available dataloaders
- * @param {function} goToNextStep - Function to navigate to the next step in the dataset creation flow.
- * @param {function} goToPrevStep - Function to navigate back to the previous step in the dataset creation flow.
- * @param {object} selectedDataloader - The currently selected dataloader
- * @param {function} setSelectedDataloader - Function to update the selected dataloader
- * @param {Array} dataloaders - List of available dataloaders (fetched by parent)
- * @param {boolean} loadingDataloaders - Whether dataloaders are still loading
- * @param {function} onDownloadChange - Called with a dataloader and its new download state after an inline download or delete
- */
+interface TourHandle {
+  run?: boolean;
+  steps?: { target?: string }[];
+  stepIndex?: number;
+  nextStep?: () => void;
+}
+
+interface SelectDataloaderStepProps {
+  goToNextStep: () => void;
+  goToPrevStep: () => void;
+  selectedDataloader?: PickableComponent | null;
+  setSelectedDataloader: (loader: PickableComponent) => void;
+  dataloaders?: PickableComponent[];
+  loadingDataloaders?: boolean;
+  onDownloadChange?:
+    ((loader: PickableComponent, isDownloaded: boolean) => void) | null;
+}
+
+const useDownloadGate = useModelDownloadGate as unknown as (
+  model: PickableComponent | null | undefined,
+  name: string,
+) => { modelNotDownloaded: boolean };
+
 export default function SelectDataloaderStep({
   goToNextStep,
   goToPrevStep,
@@ -23,10 +37,10 @@ export default function SelectDataloaderStep({
   dataloaders = [],
   loadingDataloaders = false,
   onDownloadChange = null,
-}) {
-  const tourContext = useTourContext();
+}: SelectDataloaderStepProps) {
+  const tourContext = useTourContext() as unknown as TourHandle | null;
   const { t } = useTranslation(["datasets", "common"]);
-  const { modelNotDownloaded } = useModelDownloadGate(
+  const { modelNotDownloaded } = useDownloadGate(
     selectedDataloader,
     selectedDataloader?.name ?? "",
   );
@@ -37,7 +51,7 @@ export default function SelectDataloaderStep({
       const observer = new MutationObserver(() => {
         if (document.querySelector('[data-tour="upload-area"]')) {
           observer.disconnect();
-          tourContext.nextStep();
+          tourContext.nextStep?.();
         }
       });
       observer.observe(document.body, { childList: true, subtree: true });
@@ -49,20 +63,22 @@ export default function SelectDataloaderStep({
       <Box sx={{ flex: 1, minHeight: 0 }}>
         {loadingDataloaders ? (
           <Box
+            role="status"
             sx={{
               height: "100%",
+              minHeight: 240,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <CircularProgress />
+            <CircularProgress size={28} />
           </Box>
         ) : (
           <ComponentSelector
-            components={dataloaders.map((d) => ({
-              ...d,
-              category: d.metadata?.category,
+            components={dataloaders.map((loader) => ({
+              ...loader,
+              category: loader.metadata?.category,
             }))}
             categoryKey="category"
             selected={selectedDataloader || null}
@@ -70,23 +86,20 @@ export default function SelectDataloaderStep({
             onSelect={(item) => {
               setSelectedDataloader(item);
               const currentTarget =
-                tourContext?.steps?.[tourContext?.stepIndex]?.target;
+                tourContext?.steps?.[tourContext?.stepIndex ?? 0]?.target;
               if (
                 tourContext?.run &&
                 currentTarget === '[data-tour="csv-dataloader-option"]' &&
                 item?.name?.toLowerCase().includes("csv")
               ) {
-                tourContext.nextStep();
+                tourContext.nextStep?.();
               }
             }}
-            searchPlaceholder={t("datasets:searchDataloaders", {
-              defaultValue: "Search data loaders...",
-            })}
+            searchPlaceholder={t("datasets:searchDataloaders")}
             tourDataFor={tourContext?.run ? "csv-dataloader-option" : null}
           />
         )}
       </Box>
-
       <StepperNavigationFooter
         onBack={goToPrevStep}
         onNext={handleNext}

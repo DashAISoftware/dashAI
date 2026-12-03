@@ -329,5 +329,7 @@
   "filterFolder": "Folder",
   "clearFilters": "Clear filters",
   "clearSearch": "Clear search",
-  "removeFilter": "Remove filter"
+  "removeFilter": "Remove filter",
+  "on": "On",
+  "off": "Off"
 }

@@ -329,5 +329,7 @@
   "filterFolder": "Ordner",
   "clearFilters": "Filter zurücksetzen",
   "clearSearch": "Suche löschen",
-  "removeFilter": "Filter entfernen"
+  "removeFilter": "Filter entfernen",
+  "on": "An",
+  "off": "Aus"
 }

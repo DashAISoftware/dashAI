@@ -341,5 +341,7 @@
   "filterFolder": "Pasta",
   "clearFilters": "Limpar filtros",
   "clearSearch": "Limpar pesquisa",
-  "removeFilter": "Remover filtro"
+  "removeFilter": "Remover filtro",
+  "on": "Ativado",
+  "off": "Desativado"
 }

@@ -341,5 +341,7 @@
   "filterFolder": "Carpeta",
   "clearFilters": "Quitar filtros",
   "clearSearch": "Borrar búsqueda",
-  "removeFilter": "Quitar filtro"
+  "removeFilter": "Quitar filtro",
+  "on": "Activado",
+  "off": "Desactivado"
 }

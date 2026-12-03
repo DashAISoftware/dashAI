@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
-import PropTypes from "prop-types";
+import { useMemo, useState, type MutableRefObject } from "react";
 import { Box, TextField } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import Upload from "../../shared/Upload";
 import StepperNavigationFooter from "../../shared/StepperNavigationFooter";
+import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import { useModelDownloadGate } from "../../models/model/ComponentDownloadControl";
 import {
   createDocument,
@@ -15,28 +15,47 @@ import { forceRefreshNow } from "../../../utils/jobPoller";
 import {
   generateSequentialName,
   getNextAvailableName,
-} from "../../../utils/nameGenerator";
+} from "../../../utils/naming";
+import type { PickableComponent } from "../../custom/componentTypes";
 
-function hasSupportedExtension(fileName, extensions) {
-  if (!extensions || extensions.length === 0) return true;
-  const lower = fileName.toLowerCase();
-  return extensions.some((extension) => lower.endsWith(extension));
+interface CreatedDocument {
+  id: number;
+  name: string;
 }
 
-function stripExtension(fileName) {
+interface ConfigureAndUploadDocumentStepProps {
+  selectedLoader: PickableComponent;
+  goToPrevStep: () => void;
+  backHome: () => void;
+  formSubmitRef: MutableRefObject<{ values?: Record<string, unknown> } | null>;
+  formHasErrors?: boolean;
+  existingDocuments?: { name: string }[];
+  onDocumentCreated: (document: CreatedDocument, job: { id: string }) => void;
+}
+
+const useDownloadGate = useModelDownloadGate as unknown as (
+  model: PickableComponent,
+  name: string,
+) => { modelNotDownloaded: boolean };
+
+const hasSupportedExtension = (fileName: string, extensions: string[]) =>
+  extensions.length === 0 ||
+  extensions.some((extension) => fileName.toLowerCase().endsWith(extension));
+
+const stripExtension = (fileName: string) => {
   const dot = fileName.lastIndexOf(".");
   return dot > 0 ? fileName.slice(0, dot) : fileName;
-}
+};
 
 export default function ConfigureAndUploadDocumentStep({
   selectedLoader,
   goToPrevStep,
   backHome,
   formSubmitRef,
-  formHasErrors,
-  existingDocuments,
+  formHasErrors = false,
+  existingDocuments = [],
   onDocumentCreated,
-}) {
+}: ConfigureAndUploadDocumentStepProps) {
   const { t } = useTranslation(["datasets", "common"]);
   const { enqueueSnackbar } = useSnackbar();
   const { defaultName } = useMemo(
@@ -48,16 +67,16 @@ export default function ConfigureAndUploadDocumentStep({
     [existingDocuments, t],
   );
   const [documentName, setDocumentName] = useState("");
-  const [file, setFile] = useState(null);
+  const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
-  const { modelNotDownloaded } = useModelDownloadGate(
+  const { modelNotDownloaded } = useDownloadGate(
     selectedLoader,
     selectedLoader.name,
   );
   const extensions = selectedLoader?.metadata?.supported_extensions || [];
   const effectiveName = documentName.trim() || defaultName;
 
-  const handleFileUpload = (files) => {
+  const handleFileUpload = (files: File[] | null) => {
     const selected = Array.isArray(files) ? (files[0] ?? null) : null;
     if (selected && !hasSupportedExtension(selected.name, extensions)) {
       enqueueSnackbar(
@@ -70,26 +89,38 @@ export default function ConfigureAndUploadDocumentStep({
       return;
     }
     setFile(selected);
-    if (selected && !documentName.trim()) {
+    if (selected && !documentName.trim())
       setDocumentName(stripExtension(selected.name));
-    }
   };
 
-  const createWithFreeName = async (payload) => {
+  const createWithFreeName = async (payload: {
+    name: string;
+    file_name: string;
+    dataloader: string;
+    dataloader_params: Record<string, unknown>;
+  }): Promise<CreatedDocument> => {
     try {
-      return await createDocument(payload);
+      return (await createDocument(
+        payload as never,
+      )) as unknown as CreatedDocument;
     } catch (error) {
-      if (error.response?.status !== 409) throw error;
+      if (
+        (error as { response?: { status?: number } }).response?.status !== 409
+      )
+        throw error;
       const nextName = getNextAvailableName(payload.name, existingDocuments);
       setDocumentName(nextName);
-      return createDocument({ ...payload, name: nextName });
+      return (await createDocument({
+        ...payload,
+        name: nextName,
+      } as never)) as unknown as CreatedDocument;
     }
   };
 
   const handleSubmit = async () => {
     if (!file) return;
     setUploading(true);
-    let created;
+    let created: CreatedDocument;
     try {
       created = await createWithFreeName({
         name: effectiveName,
@@ -98,12 +129,15 @@ export default function ConfigureAndUploadDocumentStep({
         dataloader_params: formSubmitRef.current?.values || {},
       });
     } catch (error) {
-      const detail = error.response?.data?.detail;
+      const detail = (error as { response?: { data?: { detail?: unknown } } })
+        .response?.data?.detail;
       enqueueSnackbar(
         typeof detail === "string"
           ? detail
           : t("datasets:document.createError"),
-        { variant: "error" },
+        {
+          variant: "error",
+        },
       );
       setUploading(false);
       return;
@@ -112,7 +146,7 @@ export default function ConfigureAndUploadDocumentStep({
       const job = await enqueueDocumentJob(created.id, created.name, file);
       forceRefreshNow();
       onDocumentCreated(created, job);
-    } catch (error) {
+    } catch {
       await deleteDocument(created.id).catch(() => {});
       enqueueSnackbar(t("datasets:document.enqueueError"), {
         variant: "error",
@@ -131,24 +165,23 @@ export default function ConfigureAndUploadDocumentStep({
         width: "100%",
         flex: 1,
         minHeight: 0,
+        gap: 4,
       }}
     >
-      <Box sx={{ mb: 4 }}>
+      <FormSchemaFieldCard label={t("datasets:document.documentName")}>
         <TextField
-          label={t("datasets:document.documentName")}
           value={documentName}
           placeholder={defaultName}
-          onChange={(e) => setDocumentName(e.target.value)}
+          onChange={(event) => setDocumentName(event.target.value)}
           fullWidth
+          size="small"
+          slotProps={{
+            htmlInput: { "aria-label": t("datasets:document.documentName") },
+          }}
         />
-      </Box>
+      </FormSchemaFieldCard>
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-        <Upload
-          onFileUpload={handleFileUpload}
-          emptyUploadText={t("datasets:document.dropFile", {
-            extensions: extensions.join(", "),
-          })}
-        />
+        <Upload onFileUpload={handleFileUpload} extensions={extensions} />
       </Box>
       <StepperNavigationFooter
         onBack={goToPrevStep}
@@ -160,13 +193,3 @@ export default function ConfigureAndUploadDocumentStep({
     </Box>
   );
 }
-
-ConfigureAndUploadDocumentStep.propTypes = {
-  selectedLoader: PropTypes.object.isRequired,
-  goToPrevStep: PropTypes.func.isRequired,
-  backHome: PropTypes.func.isRequired,
-  formSubmitRef: PropTypes.shape({ current: PropTypes.any }).isRequired,
-  formHasErrors: PropTypes.bool,
-  existingDocuments: PropTypes.array,
-  onDocumentCreated: PropTypes.func.isRequired,
-};
