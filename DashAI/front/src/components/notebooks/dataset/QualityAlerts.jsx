@@ -115,7 +115,9 @@ export const QualityAlerts = ({
       sx={{
         boxShadow: "none",
         border: (theme) =>
-          `1px solid ${hasIssues ? theme.palette.warning.main : theme.palette.success.main}`,
+          `1px solid ${
+            hasIssues ? theme.palette.warning.main : theme.palette.success.main
+          }`,
         borderRadius: "8px !important",
         bgcolor: (theme) =>
           hasIssues
@@ -152,7 +154,6 @@ export const QualityAlerts = ({
               fontWeight: "bold",
             }}
           >
-            —{" "}
             {hasIssues
               ? t("datasets:label.qualityIssuesFound", {
                   count: warnings.length,

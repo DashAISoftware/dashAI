@@ -26,7 +26,7 @@ const CorrelationsTab = ({ correlations }) => {
       cols.forEach((col2, j) => {
         if (i < j && Math.abs(z[i][j]) > 0.5) {
           strong.push({
-            pair: `${col1} - ${col2}`,
+            pair: `${col1}, ${col2}`,
             correlation: z[i][j],
           });
         }
@@ -79,7 +79,7 @@ const CorrelationsTab = ({ correlations }) => {
                       },
                     }
                   : {}),
-                hovertemplate: "%{x} — %{y}<br>r = %{z:.3f}<extra></extra>",
+                hovertemplate: "%{x}, %{y}<br>r = %{z:.3f}<extra></extra>",
                 showscale: true,
                 colorbar: {
                   title: {
