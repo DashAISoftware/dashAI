@@ -5,7 +5,11 @@ import FormSchemaFieldWithOptions from "./FormSchemaFieldWithOptions";
 import FormSchemaFieldWithCollapse from "./FormSchemaFieldWithCollapse";
 import FormSchemaFieldWithOptimizers from "./FormSchemaFieldWithOptimizers";
 import FormSchemaFieldWithParent from "./FormSchemaFieldWithParent";
-import { getSchemaRules, normalizeEmptyValue } from "../../utils/schema";
+import {
+  fieldTitle,
+  getSchemaRules,
+  normalizeEmptyValue,
+} from "../../utils/schema";
 import { evaluateRules } from "../../utils/ruleEngine";
 import { FormCardProvider } from "../../contexts/FormCardContext";
 import { Box, Stack, Typography } from "@mui/material";
@@ -70,10 +74,14 @@ function SubFieldItem({
         },
       }}
     >
-      <SubFieldHeader
-        label={fieldSubschema.title ?? subField}
-        paramKey={subField}
-      />
+      <Typography
+        variant="body2"
+        fontWeight={600}
+        color="text.primary"
+        sx={{ mb: 1 }}
+      >
+        {fieldTitle(fieldSubschema.title, subField)}
+      </Typography>
       <FormCardProvider>
         <FormSchemaField
           objName={`${objName}.${subField}`}
@@ -95,26 +103,6 @@ function SubFieldItem({
   );
 }
 
-function SubFieldHeader({ label, paramKey }) {
-  return (
-    <Box sx={{ mb: 1 }}>
-      <Typography variant="body2" fontWeight={600} color="text.primary">
-        {label}
-      </Typography>
-      {paramKey && paramKey !== label && (
-        <Typography
-          component="span"
-          variant="caption"
-          color="text.secondary"
-          sx={{ fontFamily: "monospace" }}
-        >
-          {paramKey}
-        </Typography>
-      )}
-    </Box>
-  );
-}
-
 SubFieldItem.propTypes = {
   objName: PropTypes.string.isRequired,
   subField: PropTypes.string.isRequired,
@@ -123,11 +111,6 @@ SubFieldItem.propTypes = {
   handleChange: PropTypes.func.isRequired,
   setError: PropTypes.func,
   fieldSubschema: PropTypes.object.isRequired,
-};
-
-SubFieldHeader.propTypes = {
-  label: PropTypes.string,
-  paramKey: PropTypes.string,
 };
 
 function FormSchemaRenderFields({

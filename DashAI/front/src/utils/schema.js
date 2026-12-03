@@ -14,6 +14,15 @@ import { withRules } from "./ruleEngine";
  */
 export const SCHEMA_RULES = Symbol.for("dashai.schemaRules");
 
+export const fieldTitle = (title, key) => {
+  if (title) return title;
+  return String(key ?? "")
+    .split(".")
+    .pop()
+    .replace(/_/g, " ")
+    .replace(/\w/g, (letter) => letter.toUpperCase());
+};
+
 /**
  * Read the cross-field rules off a formatted schema.
  *

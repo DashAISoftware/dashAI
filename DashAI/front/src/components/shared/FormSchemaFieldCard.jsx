@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import { FormCardProvider } from "../../contexts/FormCardContext";
+import { fieldTitle } from "../../utils/schema";
 
 const CHAR_LIMIT = 120;
 
@@ -131,23 +132,16 @@ DescriptionBlock.propTypes = {
 
 /**
  * Card shell used by all FormSchema field variants.
- * Renders a header row (avatar + label + param key + optional right slot)
+ * Renders a header row (title + optional right slot)
  * and a body with the input(s) followed by an inline truncated description.
  *
- * @param {string} label        - Display label shown bold in the header
- * @param {string} paramKey     - Technical key shown in monospace below the label
+ * @param {string} label        - Schema title, from the field display name
+ * @param {string} paramKey     - Field name, title cased when there is no label
  * @param {string} description  - Parameter description shown inline below the input
  * @param {string} errorMessage - When set, replaces description and renders in red
  * @param {node}   headerRight  - Optional right-side header slot (optimize toggle, expand button…)
  * @param {node}   children     - The actual input(s)
  */
-function normalizeKey(text) {
-  return String(text ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, "_");
-}
-
 function FormSchemaFieldCard({
   label,
   paramKey,
@@ -156,11 +150,6 @@ function FormSchemaFieldCard({
   headerRight,
   children,
 }) {
-  const showKey =
-    Boolean(paramKey) &&
-    Boolean(label) &&
-    normalizeKey(label) !== normalizeKey(paramKey);
-
   return (
     <Paper variant="outlined" sx={{ borderRadius: 2, overflow: "hidden" }}>
       <Box
@@ -173,34 +162,14 @@ function FormSchemaFieldCard({
           minHeight: 30,
         }}
       >
-        <Box
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            display: "flex",
-            alignItems: "baseline",
-            flexWrap: "wrap",
-            columnGap: 1.5,
-          }}
+        <Typography
+          variant="body2"
+          fontWeight={600}
+          color={errorMessage ? "error.main" : "text.primary"}
+          sx={{ flex: 1, minWidth: 0, fontSize: "13px", lineHeight: 1.4 }}
         >
-          <Typography
-            variant="body2"
-            fontWeight={600}
-            color={errorMessage ? "error.main" : "text.primary"}
-            sx={{ fontSize: "13px", lineHeight: 1.4 }}
-          >
-            {label ?? paramKey}
-          </Typography>
-          {showKey && (
-            <Typography
-              component="code"
-              variant="code"
-              sx={{ fontSize: "11px", color: "text.secondary" }}
-            >
-              {paramKey}
-            </Typography>
-          )}
-        </Box>
+          {fieldTitle(label, paramKey)}
+        </Typography>
 
         {headerRight}
       </Box>
