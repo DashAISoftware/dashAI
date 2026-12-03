@@ -672,15 +672,12 @@
   "spec": {
     "columns": "Spalten",
     "created": "Erstellt",
-    "file": "Datei",
     "folder": "Ordner",
-    "id": "ID",
     "memory": "Speicher",
     "modified": "Geändert",
     "quality": "Qualitätswert",
     "rows": "Zeilen",
     "task": "Aufgabe",
-    "path": "Pfad",
     "fileType": "Dateityp"
   },
   "upload": {

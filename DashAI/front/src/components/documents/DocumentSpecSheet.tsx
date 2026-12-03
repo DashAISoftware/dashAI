@@ -80,12 +80,6 @@ export default function DocumentSpecSheet({
       value: document.last_modified ? formatDate(document.last_modified) : null,
     },
     {
-      key: "id",
-      label: t("datasets:spec.id"),
-      value: `#${document.id}`,
-      mono: true,
-    },
-    {
       key: "sessions",
       label: t("datasets:document.usedBy"),
       value: sessions.length > 0 ? sessions.join(", ") : null,
@@ -96,14 +90,7 @@ export default function DocumentSpecSheet({
       label: t("datasets:document.fileName"),
       value: document.file_name,
       mono: true,
-      wide: true,
-    },
-    {
-      key: "path",
-      label: t("datasets:spec.path"),
-      value: document.file_path,
-      mono: true,
-      wide: true,
+      truncate: true,
     },
   ];
 

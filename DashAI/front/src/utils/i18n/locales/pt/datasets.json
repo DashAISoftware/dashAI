@@ -688,15 +688,12 @@
   "spec": {
     "columns": "Colunas",
     "created": "Criado",
-    "file": "Arquivo",
     "folder": "Pasta",
-    "id": "ID",
     "memory": "Memória",
     "modified": "Modificado",
     "quality": "Pontuação de qualidade",
     "rows": "Linhas",
     "task": "Tarefa",
-    "path": "Caminho",
     "fileType": "Tipo de arquivo"
   },
   "upload": {

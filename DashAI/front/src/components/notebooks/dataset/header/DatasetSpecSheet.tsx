@@ -107,19 +107,6 @@ export default function DatasetSpecSheet({
       label: t("datasets:spec.modified"),
       value: dataset.last_modified ? formatDate(dataset.last_modified) : null,
     },
-    {
-      key: "id",
-      label: t("datasets:spec.id"),
-      value: `#${dataset.id}`,
-      mono: true,
-    },
-    {
-      key: "file",
-      label: t("datasets:spec.file"),
-      value: dataset.file_path || null,
-      mono: true,
-      wide: true,
-    },
   ];
 
   return (

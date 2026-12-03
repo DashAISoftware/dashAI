@@ -668,15 +668,12 @@
   "spec": {
     "columns": "列数",
     "created": "创建时间",
-    "file": "文件",
     "folder": "文件夹",
-    "id": "ID",
     "memory": "内存",
     "modified": "修改时间",
     "quality": "质量评分",
     "rows": "行数",
     "task": "任务",
-    "path": "路径",
     "fileType": "文件类型"
   },
   "upload": {
