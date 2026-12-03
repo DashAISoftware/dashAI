@@ -1,13 +1,12 @@
 import { Box, Divider } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import FolderIcon from "@mui/icons-material/Folder";
-import SearchBar from "../threeSectionLayout/SearchBar";
+import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import InfoSessionModal from "./InfoSessionModal";
 import GroupedCollapsibleList from "../threeSectionLayout/GroupedCollapsibleList";
 import Footer from "../threeSectionLayout/Footer";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
-import GenerativeHubHeader from "./GenerativeHubHeader";
 import { useTranslation } from "react-i18next";
 import { useGenerative } from "./GenerativeContext";
 import { sessionRouteFor } from "./workflowEntryPoints";
@@ -23,12 +22,10 @@ import ExportGenerativeSessionDialog from "./ExportGenerativeSessionDialog";
  * @param {Array} [props.sessions] - Overrides the sessions from context.
  * @param {number} [props.selectedSessionId] - Overrides the current selection.
  * @param {Function} [props.handleSessionClick] - Overrides click behaviour.
- * @param {Function} [props.handleNewSessionButton] - Overrides the new-session action.
  * @param {Function} [props.handleSessionDelete] - Overrides delete behaviour.
  * @param {boolean} [props.showSearch=true] - Whether to show the search field.
- * @param {boolean} [props.showHeader=true] - Whether to render the hub header.
- *   A view that already puts the header above its own layout turns this off, so
- *   the row is not repeated part-way down the panel.
+ * @param {string} [props.searchQuery] - Filters the list from a search field
+ *   the view renders itself.
  * @param {string} [props.title] - Heading for the list. Defaults to the module
  *   name; a view scoped to one task passes that task's display name.
  * @returns {JSX.Element} The session sidebar.
@@ -38,10 +35,9 @@ export default function SessionBar({
   sessions: sessionsProp,
   selectedSessionId: selectedSessionIdProp,
   handleSessionClick: handleSessionClickProp,
-  handleNewSessionButton: handleNewSessionButtonProp,
   handleSessionDelete: handleSessionDeleteProp,
   showSearch = true,
-  showHeader = true,
+  searchQuery: searchQueryProp,
   title,
 }) {
   const navigate = useNavigate();
@@ -65,12 +61,6 @@ export default function SessionBar({
   const [selectedInfoSession, setSelectedInfoSession] = useState(null);
   const { t } = useTranslation(["generative", "common"]);
   const [exportSessionId, setExportSessionId] = useState(null);
-
-  const SEARCH_THRESHOLD = 10;
-
-  useEffect(() => {
-    if (sessions.length <= SEARCH_THRESHOLD) setSearchQuery("");
-  }, [sessions.length]);
 
   // Create a map of task_name to display_name for quick lookup
   const taskDisplayNameMap = useMemo(
@@ -120,16 +110,18 @@ export default function SessionBar({
     });
   }, [sessions, groupLabelFor]);
 
+  const activeQuery = searchQueryProp ?? searchQuery;
+
   useEffect(() => {
-    if (searchQuery.trim() === "") {
+    if (activeQuery.trim() === "") {
       setFilteredSessions(sessions);
     } else {
       const filtered = sessions.filter((session) =>
-        session.name.toLowerCase().includes(searchQuery.toLowerCase()),
+        session.name.toLowerCase().includes(activeQuery.toLowerCase()),
       );
       setFilteredSessions(filtered);
     }
-  }, [searchQuery, sessions]);
+  }, [activeQuery, sessions]);
 
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
@@ -141,14 +133,6 @@ export default function SessionBar({
     if (session) {
       setSelectedInfoSession(session);
     }
-  };
-
-  const handleNewSessionButton = () => {
-    if (handleNewSessionButtonProp) {
-      handleNewSessionButtonProp();
-      return;
-    }
-    navigate("/app/generative");
   };
 
   const handleSessionClick = (sessionId) => {
@@ -237,25 +221,16 @@ export default function SessionBar({
         justifyContent={"flex-start"}
         minHeight={0}
       >
-        {showHeader && (
-          <GenerativeHubHeader
-            showHubButton={Boolean(selectedSessionId)}
-            onHubClick={handleNewSessionButton}
-          />
-        )}
-
-        {/* Search Bar */}
-        {showSearch && sessions.length > SEARCH_THRESHOLD && (
-          <Box px={2} pb={2} flex={"0 0 auto"}>
-            <SearchBar
+        {showSearch && (
+          <>
+            <LeftBarSearch
               placeholder={t("generative:label.searchSessions")}
               value={searchQuery}
               onChange={handleSearchChange}
             />
-          </Box>
+            <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
+          </>
         )}
-
-        <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
 
         {/* Sessions */}
         <GroupedCollapsibleList

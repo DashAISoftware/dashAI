@@ -580,10 +580,8 @@ export default function RAGPromptsPage() {
               handleSessionClick={(sessionId) =>
                 navigate(`/app/generative/rag/sessions/${sessionId}`)
               }
-              handleNewSessionButton={() => navigate("/app/generative/rag")}
               handleSessionDelete={deleteSessionById}
               onToggle={threePanelLayout.handleToggleLeft}
-              showSearch={false}
               title={ragTitle}
             />
           </LeftPanel>

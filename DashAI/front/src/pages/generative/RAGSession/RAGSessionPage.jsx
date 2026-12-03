@@ -7,7 +7,7 @@ import LeftPanel from "../../../components/threeSectionLayout/panels/LeftPanel";
 import CenterPanel from "../../../components/threeSectionLayout/panels/CenterPanel";
 import RightPanel from "../../../components/threeSectionLayout/panels/RightPanel";
 import SessionBar from "../../../components/generative/SessionBar";
-import GenerativeHubHeader from "../../../components/generative/GenerativeHubHeader";
+import LeftBarSearch from "../../../components/threeSectionLayout/LeftBarSearch";
 import GenerativeChat from "../../../components/generative/GenerativeChat";
 import DocumentsBar from "../../../components/generative/RAG/DocumentsBar";
 import RAGConfigPanel from "../../../components/generative/RAG/RAGConfigPanel";
@@ -53,6 +53,7 @@ export default function RAGSessionPage() {
   const [notFound, setNotFound] = useState(false);
   const [indexStatus, setIndexStatus] = useState(null);
   const [generatorName, setGeneratorName] = useState(null);
+  const [leftQuery, setLeftQuery] = useState("");
 
   const sessionId = Number(urlSessionId);
   const isValidId = Number.isFinite(sessionId) && sessionId > 0;
@@ -207,11 +208,10 @@ export default function RAGSessionPage() {
                 bgcolor: "background.box",
               }}
             >
-              {/* Above the split, so the way out of a session sits where it
-                  does on every other screen in the module. */}
-              <GenerativeHubHeader
-                showHubButton
-                onHubClick={() => navigate("/app/generative")}
+              <LeftBarSearch
+                placeholder={t("generative:label.searchDocumentsSessions")}
+                value={leftQuery}
+                onChange={(event) => setLeftQuery(event.target.value)}
               />
               <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
               {/* Both halves may shrink, and each scrolls its own content:
@@ -222,7 +222,7 @@ export default function RAGSessionPage() {
                   sessionId={sessionId}
                   indexStatus={indexStatus}
                   onDocumentChange={startIndexing}
-                  showSearch
+                  searchQuery={leftQuery}
                 />
               </Box>
               <Box sx={{ flex: "1 1 45%", minHeight: 0, display: "flex" }}>
@@ -233,7 +233,7 @@ export default function RAGSessionPage() {
                   handleSessionDelete={handleSessionDelete}
                   onToggle={threePanelLayout.handleToggleLeft}
                   showSearch={false}
-                  showHeader={false}
+                  searchQuery={leftQuery}
                   title={ragTitle}
                 />
               </Box>
