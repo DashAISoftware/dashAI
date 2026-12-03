@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import {
   Box,
-  Button,
   Chip,
+  Button,
   CircularProgress,
   Divider,
   Link,
@@ -17,6 +17,7 @@ import ErrorIcon from "@mui/icons-material/Error";
 import AddIcon from "@mui/icons-material/Add";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import TagChipList from "../shared/TagChip";
 import { getDatasetInfo } from "../../api/hub";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import LoadingDots from "../shared/LoadingDots";
@@ -256,20 +257,7 @@ export default function DatasetDetail({
                   >
                     {t("hub:tags")}
                   </Typography>
-                  <Stack direction="row" flexWrap="wrap" gap={0.5} useFlexGap>
-                    {(extraInfo?.tags ?? dataset.tags).map((tag) => (
-                      <Chip
-                        key={tag}
-                        label={tag}
-                        size="small"
-                        variant="outlined"
-                        sx={{
-                          ...theme.typography.statusBadge,
-                          border: `1px solid ${theme.palette.divider}`,
-                        }}
-                      />
-                    ))}
-                  </Stack>
+                  <TagChipList tags={extraInfo?.tags ?? dataset.tags} />
                 </Box>
               )}
             </Stack>

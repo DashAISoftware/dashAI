@@ -1,8 +1,9 @@
 import PropTypes from "prop-types";
-import { Box, Button, Chip, Stack, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import { useTranslation } from "react-i18next";
+import TagChipList from "../../../components/shared/TagChip";
 import SideBar from "../../../components/threeSectionLayout/panelContainers/SideBar";
 import { PluginStatus } from "../../../types/plugin";
 import { pluginDisplayName } from "./PluginListSection";
@@ -133,16 +134,7 @@ export default function PluginsRightBar({ plugin, onOpen }) {
               </InfoRow>
               {plugin.tags?.length > 0 && (
                 <InfoRow label={t("plugins:label.tags")}>
-                  <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
-                    {plugin.tags.map((tag) => (
-                      <Chip
-                        key={tag.id}
-                        label={tag.name}
-                        size="small"
-                        variant="outlined"
-                      />
-                    ))}
-                  </Stack>
+                  <TagChipList tags={plugin.tags.map((tag) => tag.name)} />
                 </InfoRow>
               )}
             </>

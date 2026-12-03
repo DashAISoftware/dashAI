@@ -1,7 +1,8 @@
-import { Box, Chip, Divider, Link, Stack, Typography } from "@mui/material";
+import { Box, Divider, Link, Stack, Typography } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import TagChipList from "../shared/TagChip";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 
 const formatSize = (bytes) => {
@@ -112,20 +113,7 @@ export default function DatafileInfoPanel({ datafile }) {
                   >
                     {t("hub:tags")}
                   </Typography>
-                  <Stack direction="row" flexWrap="wrap" gap={0.5} useFlexGap>
-                    {datafile.tags.map((tag) => (
-                      <Chip
-                        key={tag}
-                        label={tag}
-                        size="small"
-                        variant="outlined"
-                        sx={{
-                          ...theme.typography.statusBadge,
-                          border: `1px solid ${theme.palette.divider}`,
-                        }}
-                      />
-                    ))}
-                  </Stack>
+                  <TagChipList tags={datafile.tags} />
                 </Box>
               )}
             </Stack>

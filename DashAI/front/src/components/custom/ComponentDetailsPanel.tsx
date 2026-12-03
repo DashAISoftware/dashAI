@@ -5,9 +5,9 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
+import TagChipList from "../shared/TagChip";
 import {
   DescriptionText,
-  TagBadges,
   type DetailsSection,
   type PickableComponent,
 } from "./componentTypes";
@@ -123,7 +123,7 @@ export default function ComponentDetailsPanel({
               {tags.length > 0 && (
                 <Box>
                   {label(t("tags"))}
-                  <TagBadges tags={tags} sx={{ mt: 1.5 }} />
+                  <TagChipList tags={tags} sx={{ mt: 1.5 }} />
                 </Box>
               )}
               {extraSections?.map((section) => (
