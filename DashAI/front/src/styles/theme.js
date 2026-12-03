@@ -18,8 +18,11 @@ const getTheme = (mode) => ({
       sidebarWidth: "220px",
     },
     radius: {
-      surface: 0,
-      control: 0,
+      control: 8,
+      surface: 10,
+      sheet: 14,
+      dialog: 16,
+      pill: 999,
     },
     motion: {
       fast: "120ms",

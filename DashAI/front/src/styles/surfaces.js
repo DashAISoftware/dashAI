@@ -91,7 +91,7 @@ export const dialogSurfaceSx = (theme) => ({
   backgroundImage: "none",
   backgroundColor: theme.palette.background.paper,
   border: `1px solid ${theme.palette.ui.borderMed}`,
-  borderRadius: `${theme.layout.radius.surface}px`,
+  borderRadius: `${theme.layout.radius.dialog}px`,
   boxShadow: `0 28px 64px -24px ${alpha(
     theme.palette.primary.dark,
     theme.palette.mode === "dark" ? 0.95 : 0.5,
