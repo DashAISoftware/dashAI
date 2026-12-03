@@ -24,7 +24,6 @@ import { useTranslation } from "react-i18next";
 import {
   ComponentDownloadControl,
   CredentialsDialog,
-  TagBadges,
   getComponentCredentialState,
   useCredentialStatuses,
   type PickableComponent,
@@ -142,7 +141,7 @@ export default function ComponentSelector({
   const categoryLabel = (category: string) =>
     category === ALL_CATEGORY ? t("common:all") : category;
 
-  const renderCard = (component: PickableComponent) => {
+  const renderRow = (component: PickableComponent) => {
     const isSelected = selected?.name === component.name;
     const icon = getIcon?.(component);
     const {
@@ -152,7 +151,6 @@ export default function ComponentSelector({
       optionalPlatforms,
     } = getComponentCredentialState(component, statuses, loaded);
     const requiresDownload = Boolean(component.metadata?.requires_download);
-    const tags = component.metadata?.tags ?? [];
     const notReady = locked || (requiresDownload && !component.downloaded);
     const tourTarget =
       tourDataFor &&
@@ -163,12 +161,13 @@ export default function ComponentSelector({
     return (
       <Box
         key={component.name}
+        component="li"
         role="button"
         tabIndex={0}
         aria-pressed={isSelected}
         data-tour={tourTarget ? tourDataFor : undefined}
         onClick={() => onSelect(component)}
-        onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown={(event: KeyboardEvent<HTMLLIElement>) => {
           if (event.target !== event.currentTarget) return;
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
@@ -178,154 +177,145 @@ export default function ComponentSelector({
         sx={{
           position: "relative",
           display: "flex",
-          flexDirection: "column",
-          gap: 2.5,
-          p: 3.5,
+          alignItems: "center",
+          gap: 3,
+          minHeight: 56,
+          pl: 4,
+          pr: 3,
+          py: 2,
           cursor: "pointer",
-          borderRadius: `${radius.surface}px`,
-          border: `1px solid ${
-            isSelected ? theme.palette.primary.main : theme.palette.ui.borderMed
-          }`,
           bgcolor: isSelected
-            ? alpha(theme.palette.primary.main, 0.06)
+            ? alpha(theme.palette.primary.main, 0.07)
             : "background.paper",
-          boxShadow: isSelected
-            ? `0 0 0 3px ${alpha(theme.palette.primary.main, 0.12)}`
-            : "none",
-          transition: `border-color ${motion.base} ${motion.easing}, transform ${motion.base} ${motion.easing}, box-shadow ${motion.base} ${motion.easing}`,
+          borderTop: `1px solid ${theme.palette.divider}`,
+          "&:first-of-type": { borderTop: "none" },
+          transition: `background-color ${motion.fast} ${motion.easing}`,
           "&::before": {
             content: '""',
             position: "absolute",
-            top: -1,
-            left: 16,
-            width: isSelected ? 28 : 0,
-            height: 3,
-            bgcolor: "primary.main",
+            left: 0,
+            top: 8,
+            bottom: 8,
+            width: 3,
+            borderRadius: "0 2px 2px 0",
+            bgcolor: isSelected ? "primary.main" : "transparent",
             transform: `skewY(${dash.slope})`,
-            transformOrigin: "left top",
-            transition: `width ${motion.slow} ${motion.easing}`,
           },
           "&:hover": {
-            borderColor: isSelected
-              ? theme.palette.primary.main
-              : alpha(theme.palette.primary.main, 0.5),
-            transform: "translateY(-1px)",
+            bgcolor: isSelected
+              ? alpha(theme.palette.primary.main, 0.1)
+              : theme.palette.action.hover,
           },
           "&:focus-visible": {
             outline: `2px solid ${theme.palette.primary.main}`,
-            outlineOffset: 2,
+            outlineOffset: -2,
           },
         }}
       >
-        <Box
-          sx={{
-            display: "flex",
-            gap: 3,
-            alignItems: "flex-start",
-            opacity: notReady ? 0.6 : 1,
-          }}
-        >
-          {icon && (
-            <Box
-              sx={{
-                width: 36,
-                height: 36,
-                flexShrink: 0,
-                borderRadius: `${radius.surface}px`,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: isSelected ? "primary.contrastText" : "text.primary",
-                bgcolor: isSelected ? "primary.main" : "action.hover",
-              }}
-            >
-              {icon}
-            </Box>
-          )}
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography noWrap sx={{ fontSize: 14, fontWeight: 600 }}>
-              {getLabel(component)}
-            </Typography>
-            <Typography
-              sx={{
-                mt: 0.5,
-                fontSize: 12.5,
-                lineHeight: 1.45,
-                color: "text.secondary",
-                display: "-webkit-box",
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: "vertical",
-                overflow: "hidden",
-              }}
-            >
-              {getDescription(component, t("custom:noDescriptionAvailable"))}
-            </Typography>
-            <TagBadges tags={tags} sx={{ mt: 2 }} />
-          </Box>
-          <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            sx={{ flexShrink: 0 }}
-          >
-            {(locked || optionalCredentials.length > 0) && (
-              <Tooltip
-                title={
-                  locked
-                    ? t("credentials:requiredTooltip", {
-                        platform: requiredPlatforms,
-                      })
-                    : t("credentials:optionalTooltip", {
-                        platform: optionalPlatforms,
-                      })
-                }
-              >
-                <IconButton
-                  size="small"
-                  color={locked ? "warning" : "default"}
-                  aria-label={t("credentials:manage")}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setCredentialsOpen(true);
-                  }}
-                >
-                  <KeyIcon fontSize="small" />
-                </IconButton>
-              </Tooltip>
-            )}
-            {isSelected && <CheckCircleIcon fontSize="small" color="primary" />}
-          </Stack>
-        </Box>
-        {requiresDownload && (
+        {icon && (
           <Box
-            onClick={(event) => event.stopPropagation()}
-            sx={{ display: "inline-flex", alignSelf: "flex-start" }}
+            sx={{
+              width: 32,
+              height: 32,
+              flexShrink: 0,
+              borderRadius: `${radius.control}px`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: isSelected ? "primary.contrastText" : "text.primary",
+              bgcolor: isSelected ? "primary.main" : "action.hover",
+              opacity: notReady ? 0.6 : 1,
+            }}
           >
-            <ComponentDownloadControl
-              component={component}
-              onStatusChange={(isDownloaded) =>
-                onDownloadChange?.(component, isDownloaded)
-              }
-            />
+            {icon}
           </Box>
         )}
+        <Box sx={{ flex: 1, minWidth: 0, opacity: notReady ? 0.6 : 1 }}>
+          <Typography
+            noWrap
+            sx={{
+              fontSize: 13.5,
+              fontWeight: 600,
+              color: isSelected ? "primary.main" : "text.primary",
+            }}
+          >
+            {getLabel(component)}
+          </Typography>
+          <Typography
+            noWrap
+            title={getDescription(component)}
+            sx={{ mt: 0.25, fontSize: 12.5, color: "text.secondary" }}
+          >
+            {getDescription(component, t("custom:noDescriptionAvailable"))}
+          </Typography>
+        </Box>
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          sx={{ flexShrink: 0 }}
+        >
+          {requiresDownload && (
+            <Box
+              onClick={(event) => event.stopPropagation()}
+              sx={{ display: "inline-flex" }}
+            >
+              <ComponentDownloadControl
+                component={component}
+                onStatusChange={(isDownloaded) =>
+                  onDownloadChange?.(component, isDownloaded)
+                }
+              />
+            </Box>
+          )}
+          {(locked || optionalCredentials.length > 0) && (
+            <Tooltip
+              title={
+                locked
+                  ? t("credentials:requiredTooltip", {
+                      platform: requiredPlatforms,
+                    })
+                  : t("credentials:optionalTooltip", {
+                      platform: optionalPlatforms,
+                    })
+              }
+            >
+              <IconButton
+                size="small"
+                color={locked ? "warning" : "default"}
+                aria-label={t("credentials:manage")}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setCredentialsOpen(true);
+                }}
+              >
+                <KeyIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
+          <CheckCircleIcon
+            fontSize="small"
+            color="primary"
+            sx={{ visibility: isSelected ? "visible" : "hidden" }}
+          />
+        </Stack>
       </Box>
     );
   };
 
-  const cardGrid = (items: PickableComponent[]) => (
+  const rowList = (items: PickableComponent[]) => (
     <Box
+      component="ul"
       sx={{
-        display: "grid",
-        gap: 3,
-        gridTemplateColumns: {
-          xs: "1fr",
-          md: "repeat(2, minmax(0, 1fr))",
-          xl: "repeat(3, minmax(0, 1fr))",
-        },
+        listStyle: "none",
+        m: 0,
+        p: 0,
+        overflow: "hidden",
+        border: `1px solid ${theme.palette.ui.borderMed}`,
+        borderRadius: `${radius.surface}px`,
       }}
     >
-      {items.map(renderCard)}
+      {items.map(renderRow)}
     </Box>
   );
 
@@ -454,7 +444,7 @@ export default function ComponentSelector({
           filtered.length === 0 ? (
             emptyState
           ) : (
-            cardGrid(filtered)
+            rowList(filtered)
           )
         ) : (
           <Stack spacing={4}>
@@ -523,7 +513,7 @@ export default function ComponentSelector({
                     />
                   </Box>
                   <Collapse in={open} unmountOnExit>
-                    <Box sx={{ pt: 2 }}>{cardGrid(items)}</Box>
+                    <Box sx={{ pt: 2 }}>{rowList(items)}</Box>
                   </Collapse>
                 </Box>
               );

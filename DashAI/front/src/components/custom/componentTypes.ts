@@ -1,5 +1,4 @@
 import type { ComponentType, ReactNode } from "react";
-import TagBadgesView from "../shared/TagBadges";
 import DescriptionTextView from "../shared/DescriptionText";
 import ComponentDownloadControlView from "../models/model/ComponentDownloadControl";
 import CredentialsDialogView from "../credentials/CredentialsDialog";
@@ -30,11 +29,6 @@ export interface CredentialState {
   requiredPlatforms: string;
   optionalPlatforms: string;
 }
-
-export const TagBadges = TagBadgesView as unknown as ComponentType<{
-  tags?: string[];
-  sx?: object;
-}>;
 
 export const DescriptionText = DescriptionTextView as unknown as ComponentType<{
   text: string;
