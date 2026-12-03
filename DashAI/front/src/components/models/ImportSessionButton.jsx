@@ -19,6 +19,8 @@ import { describeSessionImportError } from "../../utils/sessionImportError";
 import { startComponentDownload } from "./model/ComponentDownloadControl";
 import DialogHeader from "../shared/DialogHeader";
 import LoadingText from "../shared/LoadingText";
+import StepperNavigationFooter from "../shared/StepperNavigationFooter";
+import { dialogSurfaceSx } from "../../styles/surfaces";
 
 /**
  * Header button that imports a .dashai file as a new session.
@@ -133,22 +135,20 @@ export default function ImportSessionButton({ onImported }) {
       return (
         <>
           <Alert severity="error">{importError?.message}</Alert>
-          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
-            {importError?.pluginsLink ? (
-              <>
-                <Button onClick={close} sx={{ color: "text.secondary" }}>
-                  {t("common:close")}
-                </Button>
-                <Button variant="contained" onClick={goToPlugins}>
-                  {t("models:button.goToPlugins")}
-                </Button>
-              </>
-            ) : (
-              <Button variant="contained" onClick={close}>
-                {t("common:close")}
-              </Button>
-            )}
-          </Box>
+          {importError?.pluginsLink ? (
+            <StepperNavigationFooter
+              onBack={close}
+              onNext={goToPlugins}
+              backLabel={t("common:close")}
+              nextLabel={t("models:button.goToPlugins")}
+            />
+          ) : (
+            <StepperNavigationFooter
+              showBack={false}
+              onNext={close}
+              nextLabel={t("common:close")}
+            />
+          )}
         </>
       );
     }
@@ -207,11 +207,11 @@ export default function ImportSessionButton({ onImported }) {
               })}
             </Alert>
           )}
-          <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-            <Button variant="contained" onClick={close}>
-              {t("models:button.gotIt")}
-            </Button>
-          </Box>
+          <StepperNavigationFooter
+            showBack={false}
+            onNext={close}
+            nextLabel={t("models:button.gotIt")}
+          />
         </>
       );
     }
@@ -221,14 +221,12 @@ export default function ImportSessionButton({ onImported }) {
         <Alert severity="warning">
           {t("models:label.importSessionWarning")}
         </Alert>
-        <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
-          <Button onClick={close} sx={{ color: "text.secondary" }}>
-            {t("common:cancel")}
-          </Button>
-          <Button variant="contained" onClick={() => inputRef.current?.click()}>
-            {t("models:button.chooseFile")}
-          </Button>
-        </Box>
+        <StepperNavigationFooter
+          onBack={close}
+          onNext={() => inputRef.current?.click()}
+          backLabel={t("common:cancel")}
+          nextLabel={t("models:button.chooseFile")}
+        />
       </>
     );
   };
@@ -247,6 +245,7 @@ export default function ImportSessionButton({ onImported }) {
             disabled={importing}
             onClick={() => setPhase("warning")}
             aria-label={t("models:button.importSession")}
+            sx={{ color: "text.secondary" }}
           >
             {importing ? (
               <CircularProgress size={16} />
@@ -270,7 +269,7 @@ export default function ImportSessionButton({ onImported }) {
         fullWidth
         maxWidth="sm"
         onClick={(e) => e.stopPropagation()}
-        slotProps={{ paper: { sx: { maxWidth: 480 } } }}
+        slotProps={{ paper: { sx: [dialogSurfaceSx, { maxWidth: 480 }] } }}
       >
         <DialogHeader title={title} onClose={importing ? undefined : close} />
         <Box

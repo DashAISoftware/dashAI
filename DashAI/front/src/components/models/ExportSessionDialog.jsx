@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
-  Alert,
   Box,
   Button,
   Checkbox,
@@ -20,6 +19,10 @@ import { getApiErrorMessageAsync } from "../../utils/apiError";
 import { triggerDownload } from "../../utils/downloadArtifact";
 import { formatBytes, sessionFilename } from "../../utils/sessionFile";
 import DialogHeader from "../shared/DialogHeader";
+import StepperNavigationFooter from "../shared/StepperNavigationFooter";
+import LoadingText from "../shared/LoadingText";
+import NoteBox from "../notebooks/NoteBox";
+import { dialogSurfaceSx } from "../../styles/surfaces";
 
 /**
  * Choose the runs of a session and download them as a .dashai file.
@@ -97,7 +100,7 @@ export default function ExportSessionDialog({ open, sessionId, onClose }) {
       fullWidth
       maxWidth="sm"
       onClick={(e) => e.stopPropagation()}
-      slotProps={{ paper: { sx: { maxWidth: 520 } } }}
+      slotProps={{ paper: { sx: [dialogSurfaceSx, { maxWidth: 520 }] } }}
     >
       <DialogHeader
         title={t("models:label.exportSessionTitle", {
@@ -107,8 +110,20 @@ export default function ExportSessionDialog({ open, sessionId, onClose }) {
       />
 
       {!preview ? (
-        <Box sx={{ p: 4, display: "flex", justifyContent: "center" }}>
-          <CircularProgress size={28} />
+        <Box
+          sx={{
+            p: 4,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 2,
+            color: "text.secondary",
+          }}
+        >
+          <CircularProgress size={20} />
+          <Typography variant="body2">
+            <LoadingText>{t("common:loading")}</LoadingText>
+          </Typography>
         </Box>
       ) : (
         <Box
@@ -129,7 +144,18 @@ export default function ExportSessionDialog({ open, sessionId, onClose }) {
             </Button>
           </Box>
 
-          <Box sx={{ display: "flex", flexDirection: "column" }}>
+          <Box
+            sx={(theme) => ({
+              display: "flex",
+              flexDirection: "column",
+              px: 2,
+              py: 1,
+              border: `1px solid ${theme.palette.ui.borderMed}`,
+              borderRadius: `${theme.layout.radius.surface}px`,
+              maxHeight: 280,
+              overflowY: "auto",
+            })}
+          >
             {preview.runs.map((run) => {
               const asRecipe = !run.with_model || !includeModels;
               const detail = run.in_progress
@@ -184,30 +210,21 @@ export default function ExportSessionDialog({ open, sessionId, onClose }) {
             </Typography>
           </Box>
 
-          <Alert severity="info">
-            {t("models:label.approxSize", { size: formatBytes(size) })}.{" "}
-            {t("models:label.includesDataset", {
+          <NoteBox
+            message={`${t("models:label.approxSize", {
+              size: formatBytes(size),
+            })}. ${t("models:label.includesDataset", {
               name: preview.dataset_name,
-            })}
-          </Alert>
-
-          <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
-            <Button onClick={onClose} sx={{ color: "text.secondary" }}>
-              {t("common:cancel")}
-            </Button>
-            <Button
-              variant="contained"
-              onClick={handleExport}
-              disabled={selected.length === 0 || exporting}
-              startIcon={
-                exporting ? (
-                  <CircularProgress size={16} color="inherit" />
-                ) : null
-              }
-            >
-              {t("common:export")}
-            </Button>
-          </Box>
+            })}`}
+          />
+          <StepperNavigationFooter
+            onBack={onClose}
+            onNext={handleExport}
+            backLabel={t("common:cancel")}
+            nextLabel={t("common:export")}
+            nextDisabled={selected.length === 0}
+            loading={exporting}
+          />
         </Box>
       )}
     </Dialog>
