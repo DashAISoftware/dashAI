@@ -108,6 +108,7 @@ export default function ChartExpandDialog({
               maxHeight: "none",
               display: "flex",
               flexDirection: "column",
+              outline: "none",
             },
           ],
         },

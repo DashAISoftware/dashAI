@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Box } from "@mui/material";
 
@@ -114,6 +114,21 @@ function GroupedArtifactsView({
   const selected = selectedProp ?? localSelected;
   const setSelected = onSelect ?? setLocalSelected;
   const groups = grouped.groups ?? [];
+  const fallbackTitleRef = useRef(fallbackGroupTitle);
+  fallbackTitleRef.current = fallbackGroupTitle;
+  const allArtifacts = useMemo(
+    () =>
+      (grouped.groups ?? []).flatMap((g, i) => {
+        const fallback = fallbackTitleRef.current;
+        const groupTitle = g.title ?? (fallback ? fallback(i) : null);
+        return g.artifacts.map((artifact) =>
+          artifact.title || !groupTitle
+            ? artifact
+            : { ...artifact, title: groupTitle },
+        );
+      }),
+    [grouped],
+  );
   if (groups.length === 0) return null;
 
   const group = groups[selected] ?? groups[0];
@@ -126,7 +141,6 @@ function GroupedArtifactsView({
   // Fullscreen navigation spans every group's artifacts (flattened), so the
   // viewer can page across groups even when each group has a single artifact.
   // The selected group's artifacts occupy the slice starting at `offset`.
-  const allArtifacts = groups.flatMap((g) => g.artifacts);
   const offset = groups
     .slice(0, selected)
     .reduce((n, g) => n + g.artifacts.length, 0);
