@@ -2,6 +2,8 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ComponentType,
@@ -33,6 +35,7 @@ import {
   updateExplorerResults,
 } from "../../../api/explorer";
 import { getConverterById } from "../../../api/converter";
+import plotlyStackedHeight from "../../../utils/plotlyStackedHeight";
 import {
   ArtifactViewer,
   ExplorerInfoModal,
@@ -325,23 +328,42 @@ export const ExplorerCard = memo(function ExplorerCard({
     useExplorerResults(step);
   const [infoOpen, setInfoOpen] = useState(false);
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const cardHeightRef = useRef(EXPLORER_CARD_HEIGHT);
   const [plotHeight, setPlotHeight] = useState<number | null>(null);
+  const [outerChrome, setOuterChrome] = useState<number | null>(null);
+  const innerChrome = parseFloat(theme.spacing(3)) * 2 + 2;
+  const stackedHeight = useMemo(
+    () =>
+      artifact?.type === "plotly"
+        ? plotlyStackedHeight(artifact.payload)
+        : null,
+    [artifact],
+  );
+  const cardHeight =
+    stackedHeight != null && outerChrome != null
+      ? Math.max(
+          EXPLORER_CARD_HEIGHT,
+          Math.round(stackedHeight + innerChrome + outerChrome),
+        )
+      : EXPLORER_CARD_HEIGHT;
+
+  useLayoutEffect(() => {
+    cardHeightRef.current = cardHeight;
+  }, [cardHeight]);
 
   useEffect(() => {
     const element = bodyRef.current;
     if (!element || typeof ResizeObserver === "undefined") return undefined;
-    const chrome = parseFloat(theme.spacing(3)) * 2 + 2;
     const observer = new ResizeObserver(([entry]) => {
+      const bodyHeight = entry.contentRect.height;
+      setOuterChrome(Math.round(cardHeightRef.current - bodyHeight));
       setPlotHeight(
-        Math.max(
-          MIN_PLOT_HEIGHT,
-          Math.round(entry.contentRect.height - chrome),
-        ),
+        Math.max(MIN_PLOT_HEIGHT, Math.round(bodyHeight - innerChrome)),
       );
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [theme, step.status]);
+  }, [innerChrome, step.status]);
 
   const handleSaveEdit = useCallback(
     async (figure: unknown) => {
@@ -406,7 +428,7 @@ export const ExplorerCard = memo(function ExplorerCard({
       Icon={AnalyticsOutlinedIcon}
       tone={theme.palette.primary.main}
       highlighted={highlighted}
-      fixedHeight={EXPLORER_CARD_HEIGHT}
+      fixedHeight={cardHeight}
       className="explorer-box"
       actions={
         <>

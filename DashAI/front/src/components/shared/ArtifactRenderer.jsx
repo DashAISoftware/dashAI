@@ -6,6 +6,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
+import plotlyStackedHeight from "../../utils/plotlyStackedHeight";
 import TableArtifact from "./TableArtifact";
 
 /**
@@ -55,9 +56,14 @@ function ArtifactRenderer({ artifact, height = 380 }) {
   // render sends Plotly through a full relayout. Ancestors re-render often
   // (starting a drag is enough), and each one would otherwise relayout every
   // mounted plot at once.
+  const plotHeight = useMemo(() => {
+    const stacked = plotlyStackedHeight(parsedFigure);
+    return stacked ? Math.max(height, stacked) : height;
+  }, [parsedFigure, height]);
+
   const plotLayout = useMemo(
-    () => ({ ...themedLayout, height, autosize: true }),
-    [themedLayout, height],
+    () => ({ ...themedLayout, height: plotHeight, autosize: true }),
+    [themedLayout, plotHeight],
   );
 
   const renderContent = () => {
