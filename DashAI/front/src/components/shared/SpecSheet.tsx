@@ -151,7 +151,7 @@ export default function SpecSheet({
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: `repeat(auto-fill, minmax(${minCellWidth}px, 1fr))`,
+            gridTemplateColumns: `repeat(auto-fit, minmax(${minCellWidth}px, 1fr))`,
           }}
         >
           {visibleCells.map(({ key, ...cell }) => (
