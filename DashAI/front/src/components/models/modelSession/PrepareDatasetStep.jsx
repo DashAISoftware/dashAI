@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 
-import {
-  Grid,
-  Box,
-  Alert,
-  AlertTitle,
-  FormControlLabel,
-  Switch,
-  Typography,
-} from "@mui/material";
+import { Box, Switch, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
+import Callout from "../../shared/Callout";
+import LoadingText from "../../shared/LoadingText";
+import SessionConfigBar, {
+  ConfigEmpty,
+} from "../sessionConfig/SessionConfigBar";
+import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import SplitDatasetRows from "./SplitDatasetRows";
 import PreprocessingPurpose from "./PreprocessingPurpose";
 import { useTranslation } from "react-i18next";
@@ -45,6 +46,7 @@ function PrepareDatasetStep({
 }) {
   const { setSessionRightContent } = useModels();
   const { t } = useTranslation(["experiments", "models", "common"]);
+  const theme = useTheme();
 
   const [applyPreprocessing, setApplyPreprocessing] = useState(
     Boolean(newExp.applyPreprocessing),
@@ -173,35 +175,51 @@ function PrepareDatasetStep({
   // Push SplitDatasetRows (or loading spinner) into the right bar
   useEffect(() => {
     if (infoLoading) {
-      setSessionRightContent(null);
+      setSessionRightContent(
+        <SessionConfigBar
+          title={t("models:label.configureSession")}
+          Icon={TuneOutlinedIcon}
+        >
+          <ConfigEmpty>
+            <LoadingText>
+              {t("models:sessionConfig.loadingDataset")}
+            </LoadingText>
+          </ConfigEmpty>
+        </SessionConfigBar>,
+      );
       return () => setSessionRightContent(null);
     }
     setSessionRightContent(
-      <SplitDatasetRows
-        datasetId={dataset?.id}
-        datasetInfo={datasetInfo}
-        rowsPartitionsIndex={rowsPartitionsIndex}
-        setRowsPartitionsIndex={setRowsPartitionsIndex}
-        setSplitsReady={setSplitsReady}
-        setSplitPartitions={setSplitPartitions}
-        splitType={splitType}
-        setSplitType={setSplitType}
-        SPLIT_TYPES={SPLIT_TYPES}
-        splitterParams={splitterParams}
-        setSplitterParams={setSplitterParams}
-        paramsError={paramsError}
-        setParamsError={setParamsError}
-        evaluationStrategy={evaluationStrategy}
-        setEvaluationStrategy={setEvaluationStrategy}
-        splitter={splitter}
-        setSplitter={setSplitter}
-        strategyKind={strategyKind}
-        setStrategyKind={setStrategyKind}
-        groupColumn={groupColumn}
-        setGroupColumn={setGroupColumn}
-        inputColumnNames={datasetInfo.column_names || []}
-        taskName={newExp.task_name}
-      />,
+      <SessionConfigBar
+        title={t("models:label.configureSession")}
+        Icon={TuneOutlinedIcon}
+      >
+        <SplitDatasetRows
+          datasetId={dataset?.id}
+          datasetInfo={datasetInfo}
+          rowsPartitionsIndex={rowsPartitionsIndex}
+          setRowsPartitionsIndex={setRowsPartitionsIndex}
+          setSplitsReady={setSplitsReady}
+          setSplitPartitions={setSplitPartitions}
+          splitType={splitType}
+          setSplitType={setSplitType}
+          SPLIT_TYPES={SPLIT_TYPES}
+          splitterParams={splitterParams}
+          setSplitterParams={setSplitterParams}
+          paramsError={paramsError}
+          setParamsError={setParamsError}
+          evaluationStrategy={evaluationStrategy}
+          setEvaluationStrategy={setEvaluationStrategy}
+          splitter={splitter}
+          setSplitter={setSplitter}
+          strategyKind={strategyKind}
+          setStrategyKind={setStrategyKind}
+          groupColumn={groupColumn}
+          setGroupColumn={setGroupColumn}
+          inputColumnNames={datasetInfo.column_names || []}
+          taskName={newExp.task_name}
+        />
+      </SessionConfigBar>,
     );
     return () => setSessionRightContent(null);
   }, [
@@ -218,62 +236,101 @@ function PrepareDatasetStep({
     dataset?.id,
   ]);
 
+  const missingEntries = Object.entries(datasetInfo?.nan ?? {}).filter(
+    ([, count]) => count > 0,
+  );
+
   return (
     <React.Fragment>
-      {!infoLoading && datasetInfo.nan ? (
-        Object.values(datasetInfo.nan).some((v) => v > 0) ? (
-          <Alert
-            severity="warning"
+      {!infoLoading && missingEntries.length > 0 && (
+        <Callout
+          tone={theme.palette.warning.main}
+          Icon={WarningAmberOutlinedIcon}
+          title={t("experiments:label.missingValuesDetected")}
+        >
+          <Box
+            component="ul"
             sx={{
-              mb: 2,
-              "& .MuiAlert-icon": { fontSize: 24 },
-              bgcolor: (theme) => `${theme.palette.warning.main}40`,
-              border: (theme) => `1px solid ${theme.palette.warning.main}`,
+              listStyle: "none",
+              m: 0,
+              mt: 2,
+              p: 0,
+              display: "grid",
+              columnGap: 6,
+              rowGap: 1,
+              gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
             }}
           >
-            <AlertTitle>
-              {t("experiments:label.missingValuesDetected")}
-            </AlertTitle>
-            <Grid container spacing={4}>
-              {Object.entries(datasetInfo.nan)
-                .filter(([_, count]) => count > 0)
-                .map(([col, count]) => (
-                  <Grid size={{ xs: 12 }} key={col}>
-                    - {col}: {count} {t("experiments:label.missingValues")}
-                  </Grid>
-                ))}
-            </Grid>
-            <p>{t("experiments:label.recommendPreprocessMissingValues")}</p>
-          </Alert>
-        ) : null
-      ) : null}
+            {missingEntries.map(([column, count]) => (
+              <Box
+                component="li"
+                key={column}
+                sx={{
+                  display: "flex",
+                  alignItems: "baseline",
+                  gap: 2,
+                  fontSize: 13,
+                  minWidth: 0,
+                }}
+              >
+                <Box
+                  component="span"
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {column}
+                </Box>
+                <Box
+                  component="span"
+                  sx={{ color: "text.secondary", whiteSpace: "nowrap" }}
+                >
+                  <Box
+                    component="span"
+                    sx={{
+                      fontFamily: '"Geist Mono", monospace',
+                      color: "warning.main",
+                      mr: 1,
+                    }}
+                  >
+                    {count}
+                  </Box>
+                  {t("experiments:label.missingValues")}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+          <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 2 }}>
+            {t("experiments:label.recommendPreprocessMissingValues")}
+          </Typography>
+        </Callout>
+      )}
 
       {offersPreprocessing && (
-        <Box
-          sx={{
-            mt: 2,
-            p: 6,
-            border: 1,
-            borderColor: "divider",
-            borderRadius: 2,
-          }}
+        <FormSchemaFieldCard
+          label={t("models:label.applyPreprocessing")}
+          headerRight={
+            <Switch
+              size="small"
+              checked={applyPreprocessing}
+              onChange={(event) => setApplyPreprocessing(event.target.checked)}
+              slotProps={{
+                input: { "aria-label": t("models:label.applyPreprocessing") },
+              }}
+            />
+          }
         >
-          <FormControlLabel
-            control={
-              <Switch
-                checked={applyPreprocessing}
-                onChange={(event) =>
-                  setApplyPreprocessing(event.target.checked)
-                }
-              />
-            }
-            label={t("models:label.applyPreprocessing")}
-          />
-          <Typography variant="caption" component="p" sx={{ color: "grey" }}>
+          <Typography
+            sx={{ fontSize: 12, lineHeight: 1.45, color: "text.secondary" }}
+          >
             {t("models:label.applyPreprocessingDescription")}
           </Typography>
           <PreprocessingPurpose strategyKind={strategyKind} />
-        </Box>
+        </FormSchemaFieldCard>
       )}
     </React.Fragment>
   );

@@ -324,27 +324,7 @@ export default function ModelsRightBar({ onToggle }) {
   }
 
   if (sessionRightContent) {
-    return (
-      <SideBar>
-        <Box
-          sx={{
-            p: 4,
-            borderBottom: `1px solid ${theme.palette.ui.border}`,
-            flexShrink: 0,
-            height: 64,
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <Typography variant="h6" color="text.primary">
-            {t("models:label.configureSession")}
-          </Typography>
-        </Box>
-        <Box sx={{ flex: 1, overflowY: "auto", p: 2 }}>
-          {sessionRightContent}
-        </Box>
-      </SideBar>
-    );
+    return <SideBar>{sessionRightContent}</SideBar>;
   }
 
   return (

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Button, Collapse, Stack, Typography } from "@mui/material";
+import { Box, ButtonBase, Collapse, Stack, Typography } from "@mui/material";
 import { ExpandMore } from "@mui/icons-material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
@@ -21,11 +21,15 @@ function PartitionChip({ color, label }) {
     <Box
       component="span"
       sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        height: 20,
         bgcolor: color,
         color: "common.white",
-        px: 1,
-        py: 0.25,
-        borderRadius: 1,
+        px: 1.75,
+        borderRadius: "6px",
+        fontSize: 11.5,
+        fontWeight: 600,
         whiteSpace: "nowrap",
       }}
     >
@@ -62,7 +66,7 @@ function PreprocessingPurpose({ strategyKind }) {
       alignItems="center"
       flexWrap="wrap"
       useFlexGap
-      sx={{ my: 1 }}
+      sx={{ my: 1.5, fontSize: 12.5, color: "text.secondary" }}
     >
       <PartitionChip
         color={colors[SPLIT_ROLES.TRAIN]}
@@ -97,39 +101,52 @@ function PreprocessingPurpose({ strategyKind }) {
   );
 
   return (
-    <Box>
-      <Button
-        size="small"
+    <Box sx={{ mt: 2 }}>
+      <ButtonBase
         onClick={() => setOpen((prev) => !prev)}
-        endIcon={
-          <ExpandMore
-            sx={{
-              transform: open ? "rotate(180deg)" : "none",
-              transition: "transform 0.2s",
-            }}
-          />
-        }
-        sx={{ px: 0, textTransform: "none" }}
+        aria-expanded={open}
+        sx={{
+          gap: 0.5,
+          fontSize: 12.5,
+          fontWeight: 600,
+          color: "primary.main",
+          borderRadius: "6px",
+          "&.Mui-focusVisible": {
+            outline: `2px solid ${theme.palette.primary.main}`,
+            outlineOffset: 2,
+          },
+        }}
       >
         {t("models:preprocessingPurpose.toggle")}
-      </Button>
+        <ExpandMore
+          sx={{
+            fontSize: 18,
+            transform: open ? "rotate(180deg)" : "none",
+            transition: `transform ${theme.layout.motion.base} ${theme.layout.motion.easing}`,
+          }}
+        />
+      </ButtonBase>
       <Collapse in={open}>
         <Stack
-          spacing={1}
-          sx={{ mt: 1, pl: 2, borderLeft: 2, borderColor: "divider" }}
+          spacing={2}
+          sx={{
+            mt: 2.5,
+            pl: 3,
+            borderLeft: `2px solid ${theme.palette.divider}`,
+          }}
         >
           {REASONS.map((reason) => (
             <Box key={reason}>
-              <Typography variant="body2">
-                <b>{t(`models:preprocessingPurpose.${reason}Title`)}</b>{" "}
+              <Typography sx={{ fontSize: 13, lineHeight: 1.5 }}>
+                <Box component="span" sx={{ fontWeight: 700 }}>
+                  {t(`models:preprocessingPurpose.${reason}Title`)}
+                </Box>{" "}
                 {t(`models:preprocessingPurpose.${reason}`)}
               </Typography>
               {reason === "honestMetrics" && (
                 <>
-                  <Typography variant="body2" component="div">
-                    {diagram}
-                  </Typography>
-                  <Typography variant="body2">
+                  <Box>{diagram}</Box>
+                  <Typography sx={{ fontSize: 13, lineHeight: 1.5 }}>
                     {t(
                       isCv
                         ? "models:preprocessingPurpose.honestMetricsCvOutcome"

@@ -2,20 +2,19 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { parseRangeToIndex } from "../../../utils/parseRange";
 import {
-  Alert,
   FormHelperText,
-  Grid,
-  Paper,
   Box,
-  Stack,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
   Select,
   MenuItem,
   FormControl,
 } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import Callout from "../../shared/Callout";
+import SegmentedControl from "../../shared/SegmentedControl";
+import { ConfigHint, ConfigSection } from "../sessionConfig/SessionConfigBar";
 import FormSchema from "../../shared/FormSchema";
 import FormSchemaLayout from "../../shared/FormSchemaLayout";
 import SplitsCard from "./SplitsCard";
@@ -57,8 +56,9 @@ function SplitDatasetRows({
   inputColumnNames,
   taskName,
 }) {
-  const { t } = useTranslation(["experiments", "common"]);
+  const { t } = useTranslation(["experiments", "models", "common"]);
   const { enqueueSnackbar } = useSnackbar();
+  const theme = useTheme();
   const totalRows = datasetInfo.total_rows;
   // The share of each partition the dataset carries of its own, as the
   // dataset info declares it; none when it carries no partitions.
@@ -379,219 +379,175 @@ function SplitDatasetRows({
   // named, not selected.
   const singleSplitter = allowedSplitters.length === 1;
   const splitterSelect = (label) => (
-    <SplitsCard label={label}>
-      {singleSplitter ? (
-        <Typography variant="body2">
-          {allowedSplitters[0].display_name ?? allowedSplitters[0].name}
-        </Typography>
-      ) : (
-        <FormControl fullWidth size="small">
-          <Select
-            value={splitter ?? ""}
-            onChange={(e) => setSplitter(e.target.value)}
-          >
-            {allowedSplitters.map((type) => (
-              <MenuItem key={type.name} value={type}>
-                {type.display_name}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      )}
-    </SplitsCard>
+    <Box sx={{ px: 4, pb: 3 }}>
+      <SplitsCard label={label}>
+        {singleSplitter ? (
+          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+            {allowedSplitters[0].display_name ?? allowedSplitters[0].name}
+          </Typography>
+        ) : (
+          <FormControl fullWidth size="small">
+            <Select
+              value={splitter ?? ""}
+              onChange={(e) => setSplitter(e.target.value)}
+              inputProps={{ "aria-label": label }}
+            >
+              {allowedSplitters.map((type) => (
+                <MenuItem key={type.name} value={type}>
+                  {type.display_name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        )}
+      </SplitsCard>
+    </Box>
   );
-  // Where the splitter is shown, a single one is described by its own text
-  // alone: the strategy's would say the same. The holdout section shows no
-  // splitter and keeps both (§6.7).
   const strategyDescription =
     !isHoldout && singleSplitter ? null : selectedStrategy?.description;
 
+  const shareCell = (id) => (
+    <Box key={id} sx={{ minWidth: 0 }}>
+      <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+        {t(`common:${id}`)}
+      </Typography>
+      <Typography
+        sx={{
+          mt: 0.5,
+          fontSize: 13.5,
+          fontWeight: 600,
+          fontFamily: '"Geist Mono", monospace',
+        }}
+      >
+        {predefinedShare(id)}
+      </Typography>
+    </Box>
+  );
+
   return (
-    <Stack spacing={4} data-tour="exp-dataset-splits">
-      {/* Evaluation Strategy Selector, when the task offers a choice */}
+    <Box data-tour="exp-dataset-splits">
       {allowedStrategies.length > 1 && (
-        <Paper variant="outlined" sx={{ borderRadius: 2, overflow: "hidden" }}>
-          <Box
-            sx={{
-              px: 8,
-              py: 3,
-              borderBottom: "1px solid",
-              borderColor: "divider",
-            }}
-          >
-            <Typography variant="body2" fontWeight={600}>
-              {t("experiments:label.selectEvaluationStrategy")}
-            </Typography>
-          </Box>
-          <Box sx={{ px: 8, pt: 2, pb: 4 }}>
-            <ToggleButtonGroup
-              value={evaluationStrategy}
-              exclusive={true}
-              onChange={(_, value) => {
-                value && setEvaluationStrategy(value);
-              }}
-              fullWidth
-              size="small"
-            >
-              {allowedStrategies.map((strategy) => (
-                <ToggleButton
-                  key={strategy.name}
-                  value={strategy.name}
-                  sx={{ textTransform: "none", fontSize: "0.8rem" }}
-                >
-                  {strategy.display_name ?? strategy.name}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </Box>
-        </Paper>
+        <ConfigSection label={t("experiments:label.selectEvaluationStrategy")}>
+          <SegmentedControl
+            ariaLabel={t("experiments:label.selectEvaluationStrategy")}
+            value={evaluationStrategy}
+            onChange={(value) => setEvaluationStrategy(value)}
+            options={allowedStrategies.map((strategy) => ({
+              value: strategy.name,
+              label: strategy.display_name ?? strategy.name,
+            }))}
+          />
+        </ConfigSection>
       )}
 
-      {/* HOLDOUT SECTION */}
       {strategyKind === STRATEGY_KINDS.HOLDOUT && (
         <>
-          {/* Split type selector */}
-          <Paper
-            variant="outlined"
-            sx={{ borderRadius: 2, overflow: "hidden" }}
-          >
-            <Box
-              sx={{
-                px: 8,
-                py: 3,
-                borderBottom: "1px solid",
-                borderColor: "divider",
-              }}
-            >
-              <Typography variant="body2" fontWeight={600}>
-                {t("experiments:label.splitType")}
-              </Typography>
-            </Box>
-            <Box sx={{ px: 8, pt: 2, pb: 4 }}>
-              <ToggleButtonGroup
-                value={splitType}
-                exclusive
-                onChange={handleSplitTypeChange}
-                fullWidth
-                size="small"
-              >
-                {splitOptions.map((opt) => (
-                  <ToggleButton
-                    key={opt.value}
-                    value={opt.value}
-                    disabled={opt.disabled}
-                    sx={{ textTransform: "none", fontSize: "0.8rem" }}
-                  >
-                    {opt.label}
-                  </ToggleButton>
-                ))}
-              </ToggleButtonGroup>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ display: "block", mb: 3 }}
-              >
-                {t("experiments:label.selectHowToDivideDataset")}
-              </Typography>
-            </Box>
-          </Paper>
+          <ConfigSection label={t("experiments:label.splitType")}>
+            <SegmentedControl
+              ariaLabel={t("experiments:label.splitType")}
+              value={splitType}
+              onChange={(value) => handleSplitTypeChange(null, value)}
+              options={splitOptions}
+            />
+            <ConfigHint>
+              {t("experiments:label.selectHowToDivideDataset")}
+            </ConfigHint>
+          </ConfigSection>
 
-          {/* Predefined */}
           {splitType === SPLIT_TYPES.PREDEFINED && (
-            <SplitsCard
-              label={t("experiments:label.splits")}
-              description={t("experiments:label.splitsDescription")}
-            >
-              <Grid container spacing={2}>
-                {["train", "validation", "test"].map((id) => (
-                  <Grid key={id} size={{ xs: 4 }}>
-                    <TextField
-                      label={t(`common:${id}`)}
-                      value={predefinedShare(id)}
-                      type="number"
-                      size="small"
-                      fullWidth
-                      disabled
-                      slotProps={{ inputLabel: { shrink: true } }}
-                      sx={{
-                        "& .MuiInputBase-input.Mui-disabled": {
-                          WebkitTextFillColor: "#999",
-                        },
-                        "& .MuiInputLabel-root.Mui-disabled": {
-                          color: "#bbb",
-                        },
-                      }}
-                    />
-                  </Grid>
-                ))}
-              </Grid>
-            </SplitsCard>
+            <Box sx={{ px: 4, pb: 3 }}>
+              <SplitsCard
+                label={t("experiments:label.splits")}
+                description={t("experiments:label.splitsDescription")}
+              >
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                    gap: 2,
+                  }}
+                >
+                  {["train", "validation", "test"].map(shareCell)}
+                </Box>
+              </SplitsCard>
+            </Box>
           )}
 
-          {/* Manual */}
           {splitType === SPLIT_TYPES.MANUAL && (
-            <SplitsCard
-              label={t("experiments:label.rowIndexes")}
-              description={t("experiments:label.rowIndexesDescription")}
-              errorMessage={manualMessage || undefined}
-            >
-              <Grid container spacing={2}>
-                {splitFields.map(({ id, label }) => (
-                  <Grid key={id} size={{ xs: 4 }}>
-                    <TextField
-                      id={id}
-                      label={label}
-                      size="small"
-                      fullWidth
-                      error={Boolean(manualMessage)}
-                      onChange={handleRowsChange}
-                      slotProps={{ inputLabel: { shrink: true } }}
-                    />
-                  </Grid>
-                ))}
-              </Grid>
-            </SplitsCard>
+            <Box sx={{ px: 4, pb: 3 }}>
+              <SplitsCard
+                label={t("experiments:label.rowIndexes")}
+                description={t("experiments:label.rowIndexesDescription")}
+                errorMessage={manualMessage || undefined}
+              >
+                <Box sx={{ display: "grid", gap: 2 }}>
+                  {splitFields.map(({ id, label }) => (
+                    <Box key={id}>
+                      <Typography
+                        component="label"
+                        htmlFor={id}
+                        sx={{
+                          display: "block",
+                          fontSize: 11.5,
+                          color: "text.secondary",
+                          mb: 0.5,
+                        }}
+                      >
+                        {label}
+                      </Typography>
+                      <TextField
+                        id={id}
+                        size="small"
+                        fullWidth
+                        error={Boolean(manualMessage)}
+                        onChange={handleRowsChange}
+                      />
+                    </Box>
+                  ))}
+                </Box>
+              </SplitsCard>
+            </Box>
           )}
         </>
       )}
 
-      {/* CROSS-VALIDATION SECTION */}
       {strategyKind === STRATEGY_KINDS.CV && (
         <>
-          {/* CV Type Selector */}
           {splitterSelect(t("experiments:label.cvType"))}
 
-          {/* Group Column */}
           {Boolean(splitter?.schema?.properties?.group_column) && (
-            <SplitsCard
-              label={t("experiments:label.groupColumn")}
-              description={t("experiments:label.groupColumnDescription")}
-              warning={groupColumnError && !groupColumn ? true : false}
-            >
-              <FormControl fullWidth size="small">
-                <Select
-                  value={groupColumn || ""}
-                  onChange={handleGroupColumnChange}
-                  error={groupColumnError && !groupColumn}
-                  displayEmpty
-                >
-                  <MenuItem value="" disabled>
-                    <em>{t("experiments:label.selectAColumn")}</em>
-                  </MenuItem>
-                  {inputColumnNames?.map((col) => (
-                    <MenuItem key={col} value={col}>
-                      {col}
+            <Box sx={{ px: 4, pb: 3 }}>
+              <SplitsCard
+                label={t("experiments:label.groupColumn")}
+                description={t("experiments:label.groupColumnDescription")}
+                warning={groupColumnError && !groupColumn ? true : false}
+              >
+                <FormControl fullWidth size="small">
+                  <Select
+                    value={groupColumn || ""}
+                    onChange={handleGroupColumnChange}
+                    error={groupColumnError && !groupColumn}
+                    displayEmpty
+                    inputProps={{
+                      "aria-label": t("experiments:label.groupColumn"),
+                    }}
+                  >
+                    <MenuItem value="" disabled>
+                      <em>{t("experiments:label.selectAColumn")}</em>
                     </MenuItem>
-                  )) || []}
-                </Select>
-              </FormControl>
-            </SplitsCard>
+                    {inputColumnNames?.map((col) => (
+                      <MenuItem key={col} value={col}>
+                        {col}
+                      </MenuItem>
+                    )) || []}
+                  </Select>
+                </FormControl>
+              </SplitsCard>
+            </Box>
           )}
         </>
       )}
 
-      {/* ANY OTHER STRATEGY: its splitter, chosen or fixed, and the
-          splitter's own form */}
       {strategyKind &&
         ![
           STRATEGY_KINDS.HOLDOUT,
@@ -601,26 +557,35 @@ function SplitDatasetRows({
         allowedSplitters.length > 0 &&
         splitterSelect(t("experiments:label.splitter"))}
 
-      {/* FULL DATASET SECTION: nothing is carved, so there is no splitter to
-          choose and no partition to preview */}
       {strategyKind === STRATEGY_KINDS.FULL ? (
-        <Alert severity="info">
-          {t("experiments:label.noSplitConfigNeeded")}
-        </Alert>
+        <Box sx={{ px: 4, pb: 3 }}>
+          <Callout
+            tone={theme.palette.primary.main}
+            Icon={InfoOutlinedIcon}
+            title={t("models:sessionConfig.fullDatasetTitle")}
+          >
+            <Typography
+              sx={{ fontSize: 12.5, color: "text.secondary", mt: 0.5 }}
+            >
+              {t("experiments:label.noSplitConfigNeeded")}
+            </Typography>
+          </Callout>
+        </Box>
       ) : (
-        <SplitPreview
-          preview={preview}
-          loading={previewLoading || (Boolean(splitterName) && !paramsOwned)}
-          failure={previewFailure}
-          onRetry={retryPreview}
-          description={strategyDescription}
-          splitterDescription={splitter?.description}
-        />
+        <ConfigSection label={t("experiments:splitPreview.title")}>
+          <SplitPreview
+            preview={preview}
+            loading={previewLoading || (Boolean(splitterName) && !paramsOwned)}
+            failure={previewFailure}
+            onRetry={retryPreview}
+            description={strategyDescription}
+            splitterDescription={splitter?.description}
+          />
+        </ConfigSection>
       )}
 
-      {/* Splitter parameters, generated from the component schema */}
       {splitterName && (
-        <>
+        <ConfigSection label={t("models:sessionConfig.splitterParams")}>
           <FormSchemaLayout>
             <FormSchema
               autoSave
@@ -633,13 +598,13 @@ function SplitDatasetRows({
             />
           </FormSchemaLayout>
           {splitsMessage && (
-            <FormHelperText error sx={{ px: 4 }}>
+            <FormHelperText error sx={{ mt: 1.5, fontSize: 12 }}>
               {splitsMessage}
             </FormHelperText>
           )}
-        </>
+        </ConfigSection>
       )}
-    </Stack>
+    </Box>
   );
 }
 
