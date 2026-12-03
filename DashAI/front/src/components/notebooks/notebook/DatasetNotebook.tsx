@@ -95,6 +95,7 @@ const NotebookHistoryModal =
     onClose: () => void;
     notebook: NotebookRecord;
     converters: NotebookStep[];
+    documentMode?: boolean;
   }>;
 
 const pollJob = startJobPolling as unknown as (

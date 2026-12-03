@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { Box, Link, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import AutoStoriesOutlinedIcon from "@mui/icons-material/AutoStoriesOutlined";
+import HistoryIcon from "@mui/icons-material/History";
 import { useNavigate } from "react-router-dom";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
@@ -11,6 +12,7 @@ import SpecSheet from "../../shared/SpecSheet";
 import NotebookSteps from "../notebook/NotebookSteps";
 import DocumentItemsPanel, { type ItemSelection } from "./DocumentItemsPanel";
 import SaveDocumentModal from "./SaveDocumentModal";
+import { NotebookHistoryModal as NotebookHistoryModalView } from "../notebook/NotebookHistoryModal";
 import { createDocumentFromNotebook } from "../../../api/documents";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
@@ -19,7 +21,17 @@ import {
   isActiveStatus,
   useStepsContext,
   type NotebookRecord,
+  type NotebookStep,
 } from "../notebook/notebookTypes";
+
+const NotebookHistoryModal =
+  NotebookHistoryModalView as unknown as ComponentType<{
+    open: boolean;
+    onClose: () => void;
+    notebook: NotebookRecord;
+    converters: NotebookStep[];
+    documentMode?: boolean;
+  }>;
 
 interface TypeInfo {
   count?: number;
@@ -50,6 +62,7 @@ export default function DocumentNotebook({
   };
   const { explorersAndConverters, columnTypes } = useStepsContext();
   const [saveOpen, setSaveOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const numbers = new Intl.NumberFormat(i18n.language);
 
@@ -115,23 +128,34 @@ export default function DocumentNotebook({
     }
   };
 
-  const saveButton = (
-    <Tooltip
-      title={running ? t("datasets:documentNotebook.saveDocumentWait") : ""}
-    >
-      <span>
-        <Box
-          component="button"
-          type="button"
-          disabled={running || saving}
-          onClick={() => setSaveOpen(true)}
-          sx={dashButtonSx(theme, "primary")}
-        >
-          <AddIcon />
-          {t("datasets:documentNotebook.saveAsNewDocument")}
-        </Box>
-      </span>
-    </Tooltip>
+  const actions = (
+    <>
+      <Box
+        component="button"
+        type="button"
+        onClick={() => setHistoryOpen(true)}
+        sx={dashButtonSx(theme, "secondary")}
+      >
+        <HistoryIcon />
+        {t("datasets:notebook.appliedSteps")}
+      </Box>
+      <Tooltip
+        title={running ? t("datasets:documentNotebook.saveDocumentWait") : ""}
+      >
+        <span>
+          <Box
+            component="button"
+            type="button"
+            disabled={running || saving}
+            onClick={() => setSaveOpen(true)}
+            sx={dashButtonSx(theme, "primary")}
+          >
+            <AddIcon />
+            {t("datasets:documentNotebook.saveAsNewDocument")}
+          </Box>
+        </span>
+      </Tooltip>
+    </>
   );
 
   const status = source ? (
@@ -175,7 +199,7 @@ export default function DocumentNotebook({
           Icon={AutoStoriesOutlinedIcon}
           iconColor={theme.palette.accent.amber}
           status={status}
-          actions={saveButton}
+          actions={actions}
           minCellWidth={140}
           cells={[
             {
@@ -226,6 +250,13 @@ export default function DocumentNotebook({
         appliedConverters={applied as never}
         existingDocuments={documents}
         saving={saving}
+      />
+      <NotebookHistoryModal
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        notebook={notebook}
+        converters={applied}
+        documentMode
       />
     </Box>
   );

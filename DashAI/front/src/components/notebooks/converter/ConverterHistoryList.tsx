@@ -2,10 +2,12 @@ import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import TransformIcon from "@mui/icons-material/Transform";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { formatDate as formatDateJs } from "../../../pages/results/constants/formatDate";
 import { iconTileSx } from "../../../styles/surfaces";
 import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
+import { describeItemScope as describeItemScopeJs } from "../documentNotebook/documentItems";
 
 interface HistoryConverter {
   id: number;
@@ -20,14 +22,21 @@ interface ConverterHistoryListProps {
   converters: HistoryConverter[];
   onConverterDelete?: (converter: HistoryConverter) => void;
   showDeleteButtons?: boolean;
+  documentMode?: boolean;
 }
 
 const formatDate = formatDateJs as unknown as (value: string) => string;
+
+const describeItemScope = describeItemScopeJs as unknown as (
+  t: TFunction,
+  column: unknown,
+) => string;
 
 export default function ConverterHistoryList({
   converters,
   onConverterDelete,
   showDeleteButtons = false,
+  documentMode = false,
 }: ConverterHistoryListProps) {
   const theme = useTheme();
   const { t } = useTranslation(["common", "datasets"]);
@@ -87,7 +96,22 @@ export default function ConverterHistoryList({
               <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
                 {displayName(converter.converter)}
               </Typography>
-              {scope && (
+              {scope && documentMode && (
+                <Typography
+                  sx={{
+                    mt: 0.5,
+                    fontSize: 12,
+                    color: "text.secondary",
+                    whiteSpace: "pre-line",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {(scope.columns ?? [])
+                    .map((column) => describeItemScope(t, column))
+                    .join("\n")}
+                </Typography>
+              )}
+              {scope && !documentMode && (
                 <Typography
                   sx={{
                     mt: 0.5,

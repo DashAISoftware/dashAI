@@ -21,7 +21,13 @@ import DialogHeader from "../../shared/DialogHeader";
 import { dialogSurfaceSx } from "../../../styles/surfaces";
 import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 
-export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
+export function NotebookHistoryModal({
+  open,
+  onClose,
+  notebook,
+  converters,
+  documentMode = false,
+}) {
   const { explorersAndConverters, setExplorersAndConverters } =
     useExplorersAndConverters();
   const [openDeleteConverterConfirmation, setOpenDeleteConverterConfirmation] =
@@ -144,6 +150,7 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
                 converters={converters}
                 onConverterDelete={handleConverterDeleteClick}
                 showDeleteButtons={true}
+                documentMode={documentMode}
               />
             )}
           </Box>
