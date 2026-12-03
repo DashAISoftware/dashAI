@@ -675,5 +675,16 @@
     "quality": "Quality score",
     "rows": "Rows",
     "task": "Task"
+  },
+  "upload": {
+    "accepted": "Accepted files",
+    "dropToAdd": "Drop the file to add it",
+    "documentTitle": "Upload your document",
+    "readingFile": "Reading the file",
+    "fileReady": "File ready to upload",
+    "removeFile": "Remove file",
+    "steps": "Upload steps",
+    "stepChoose": "Choose a loader",
+    "stepConfigure": "Upload and configure"
   }
 }

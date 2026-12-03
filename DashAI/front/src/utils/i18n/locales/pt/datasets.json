@@ -691,5 +691,16 @@
     "quality": "Pontuação de qualidade",
     "rows": "Linhas",
     "task": "Tarefa"
+  },
+  "upload": {
+    "accepted": "Arquivos aceitos",
+    "dropToAdd": "Solte o arquivo para adicioná-lo",
+    "documentTitle": "Envie seu documento",
+    "readingFile": "Lendo o arquivo",
+    "fileReady": "Arquivo pronto para enviar",
+    "removeFile": "Remover arquivo",
+    "steps": "Etapas do envio",
+    "stepChoose": "Escolha um carregador",
+    "stepConfigure": "Envie e configure"
   }
 }

@@ -675,5 +675,16 @@
     "quality": "Qualitätswert",
     "rows": "Zeilen",
     "task": "Aufgabe"
+  },
+  "upload": {
+    "accepted": "Erlaubte Dateien",
+    "dropToAdd": "Datei loslassen, um sie hinzuzufügen",
+    "documentTitle": "Dokument hochladen",
+    "readingFile": "Datei wird gelesen",
+    "fileReady": "Datei bereit zum Hochladen",
+    "removeFile": "Datei entfernen",
+    "steps": "Schritte zum Hochladen",
+    "stepChoose": "Loader wählen",
+    "stepConfigure": "Hochladen und konfigurieren"
   }
 }

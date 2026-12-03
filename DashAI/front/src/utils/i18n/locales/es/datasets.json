@@ -691,5 +691,16 @@
     "quality": "Puntaje de calidad",
     "rows": "Filas",
     "task": "Tarea"
+  },
+  "upload": {
+    "accepted": "Archivos aceptados",
+    "dropToAdd": "Suelta el archivo para agregarlo",
+    "documentTitle": "Sube tu documento",
+    "readingFile": "Leyendo el archivo",
+    "fileReady": "Archivo listo para subir",
+    "removeFile": "Quitar archivo",
+    "steps": "Pasos de la subida",
+    "stepChoose": "Elige un cargador",
+    "stepConfigure": "Sube y configura"
   }
 }
