@@ -486,5 +486,14 @@
     "h": "horaria",
     "min": "por minuto",
     "s": "por segundo"
+  },
+  "taskSelect": {
+    "sessionCount_one": "{{count}} sesión",
+    "sessionCount_other": "{{count}} sesiones",
+    "fits": "Encaja con {{name}}",
+    "doesNotFit": "Necesita otras columnas",
+    "emptyTitle": "No hay tareas para mostrar",
+    "emptyText": "No se pudieron cargar las tareas, o ninguna tarea tiene modelos instalados.",
+    "retry": "Reintentar"
   }
 }

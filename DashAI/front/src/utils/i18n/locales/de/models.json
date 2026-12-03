@@ -477,5 +477,14 @@
     "h": "stündlichen",
     "min": "minütlichen",
     "s": "sekündlichen"
+  },
+  "taskSelect": {
+    "sessionCount_one": "{{count}} Sitzung",
+    "sessionCount_other": "{{count}} Sitzungen",
+    "fits": "Passt zu {{name}}",
+    "doesNotFit": "Braucht andere Spalten",
+    "emptyTitle": "Keine Aufgaben vorhanden",
+    "emptyText": "Die Aufgaben konnten nicht geladen werden, oder keine Aufgabe hat installierte Modelle.",
+    "retry": "Erneut versuchen"
   }
 }

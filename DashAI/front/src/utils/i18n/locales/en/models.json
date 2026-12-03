@@ -477,5 +477,14 @@
     "h": "hourly",
     "min": "minute",
     "s": "second"
+  },
+  "taskSelect": {
+    "sessionCount_one": "{{count}} session",
+    "sessionCount_other": "{{count}} sessions",
+    "fits": "Fits {{name}}",
+    "doesNotFit": "Needs other columns",
+    "emptyTitle": "No tasks to show",
+    "emptyText": "The tasks could not be loaded, or no task has models installed.",
+    "retry": "Try again"
   }
 }

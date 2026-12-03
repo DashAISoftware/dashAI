@@ -92,6 +92,7 @@ export function ModelsProvider({ children }) {
   const [selectedModel, setSelectedModel] = useState(null);
   const [configOpen, setConfigOpen] = useState(false);
   const [step, setStep] = useState(0);
+  const [focusedTaskName, setFocusedTaskName] = useState(null);
   const [activeRunId, setActiveRunId] = useState(null);
   const [datasetInfo, setDatasetInfo] = useState(null);
   const [datasetTab, setDatasetTab] = useState(0);
@@ -235,6 +236,8 @@ export function ModelsProvider({ children }) {
       allModels,
       allMetrics,
       getModelsForTask,
+      focusedTaskName,
+      setFocusedTaskName,
       step,
       setStep,
       activeRunId,
@@ -325,6 +328,7 @@ export function ModelsProvider({ children }) {
       allModels,
       allMetrics,
       getModelsForTask,
+      focusedTaskName,
       step,
       activeRunId,
       runs,

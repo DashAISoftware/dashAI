@@ -486,5 +486,14 @@
     "h": "horária",
     "min": "por minuto",
     "s": "por segundo"
+  },
+  "taskSelect": {
+    "sessionCount_one": "{{count}} sessão",
+    "sessionCount_other": "{{count}} sessões",
+    "fits": "Compatível com {{name}}",
+    "doesNotFit": "Precisa de outras colunas",
+    "emptyTitle": "Não há tarefas para mostrar",
+    "emptyText": "Não foi possível carregar as tarefas, ou nenhuma tarefa tem modelos instalados.",
+    "retry": "Tentar novamente"
   }
 }
