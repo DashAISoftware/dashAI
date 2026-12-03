@@ -343,5 +343,7 @@
   "clearSearch": "Borrar búsqueda",
   "removeFilter": "Quitar filtro",
   "on": "Activado",
-  "off": "Desactivado"
+  "off": "Desactivado",
+  "paginationRange": "{{from}} a {{to}} de {{total}}",
+  "paginationRangeMore": "{{from}} a {{to}} de más de {{to}}"
 }

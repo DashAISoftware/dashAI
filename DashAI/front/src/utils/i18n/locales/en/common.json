@@ -331,5 +331,7 @@
   "clearSearch": "Clear search",
   "removeFilter": "Remove filter",
   "on": "On",
-  "off": "Off"
+  "off": "Off",
+  "paginationRange": "{{from}} to {{to}} of {{total}}",
+  "paginationRangeMore": "{{from}} to {{to}} of more than {{to}}"
 }

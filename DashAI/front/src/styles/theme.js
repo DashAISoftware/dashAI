@@ -1,3 +1,5 @@
+import i18n from "i18next";
+
 const getTheme = (mode) => ({
   spacing: 4,
 
@@ -290,6 +292,14 @@ const getTheme = (mode) => ({
   },
 
   components: {
+    MuiTablePagination: {
+      defaultProps: {
+        labelDisplayedRows: ({ from, to, count }) =>
+          count === -1
+            ? i18n.t("common:paginationRangeMore", { from, to })
+            : i18n.t("common:paginationRange", { from, to, total: count }),
+      },
+    },
     MuiIconButton: {
       styleOverrides: {
         colorPrimary: ({ theme }) => ({
