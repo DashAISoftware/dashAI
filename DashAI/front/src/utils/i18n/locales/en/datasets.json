@@ -432,7 +432,9 @@
     "viewMode": "View mode",
     "xAxis": "X Axis",
     "yAxis": "Y Axis",
-    "reverseColorscale": "Reverse colorscale"
+    "reverseColorscale": "Reverse colorscale",
+    "rowsColumns": "{{rows}} rows, {{columns}} columns",
+    "noMatches": "Nothing matches the search or filters."
   },
   "message": {
     "columnTypesUpdated": "Column types updated successfully",

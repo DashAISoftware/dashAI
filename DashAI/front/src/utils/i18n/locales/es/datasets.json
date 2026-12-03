@@ -444,7 +444,9 @@
     "viewMode": "Modo de Vista",
     "xAxis": "Eje X",
     "yAxis": "Eje Y",
-    "reverseColorscale": "Invertir escala de colores"
+    "reverseColorscale": "Invertir escala de colores",
+    "rowsColumns": "{{rows}} filas, {{columns}} columnas",
+    "noMatches": "Nada coincide con la búsqueda o los filtros."
   },
   "message": {
     "columnTypesUpdated": "Tipos de columnas actualizados exitosamente",

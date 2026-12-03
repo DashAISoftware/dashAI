@@ -430,7 +430,9 @@
     "viewMode": "视图模式",
     "xAxis": "X 轴",
     "yAxis": "Y 轴",
-    "reverseColorscale": "反转色阶"
+    "reverseColorscale": "反转色阶",
+    "rowsColumns": "{{rows}} 行，{{columns}} 列",
+    "noMatches": "没有符合搜索或筛选条件的内容。"
   },
   "computeMetadata": {
     "label": "计算扩展元数据（EDA）",

@@ -432,7 +432,9 @@
     "valueType": "Wertetyp",
     "viewMode": "Ansichtsmodus",
     "xAxis": "X-Achse",
-    "yAxis": "Y-Achse"
+    "yAxis": "Y-Achse",
+    "rowsColumns": "{{rows}} Zeilen, {{columns}} Spalten",
+    "noMatches": "Nichts passt zur Suche oder zu den Filtern."
   },
   "message": {
     "columnTypesUpdated": "Spaltentypen erfolgreich aktualisiert",
