@@ -519,6 +519,8 @@
     "sessionCount_other": "{{count}} Sitzungen",
     "fits": "Passt zu {{name}}",
     "doesNotFit": "Braucht andere Spalten",
+    "search": "Aufgaben suchen",
+    "noMatches": "Keine Aufgabe passt zur Suche",
     "emptyTitle": "Keine Aufgaben vorhanden",
     "emptyText": "Die Aufgaben konnten nicht geladen werden, oder keine Aufgabe hat installierte Modelle.",
     "retry": "Erneut versuchen"

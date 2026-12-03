@@ -519,6 +519,8 @@
     "sessionCount_other": "{{count}} sessions",
     "fits": "Fits {{name}}",
     "doesNotFit": "Needs other columns",
+    "search": "Search tasks",
+    "noMatches": "No task matches the search",
     "emptyTitle": "No tasks to show",
     "emptyText": "The tasks could not be loaded, or no task has models installed.",
     "retry": "Try again"

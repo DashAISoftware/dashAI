@@ -516,6 +516,8 @@
     "sessionCount_other": "{{count}} 个会话",
     "fits": "适用于 {{name}}",
     "doesNotFit": "需要其他列",
+    "search": "搜索任务",
+    "noMatches": "没有与搜索匹配的任务",
     "emptyTitle": "没有可显示的任务",
     "emptyText": "无法加载任务，或者没有任务安装了模型。",
     "retry": "重试"

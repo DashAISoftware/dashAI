@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react";
+import { useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { Box, ButtonBase, Skeleton, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
@@ -7,6 +7,7 @@ import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { useTranslation } from "react-i18next";
 import BackCrumb from "../shared/BackCrumb";
+import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
 import { iconTileSx } from "../../styles/surfaces";
 import { dashButtonSx } from "../../styles/dashButton";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
@@ -99,6 +100,23 @@ export default function ModelsTaskSelection({
   const { t } = useTranslation(["models", "datasets", "common"]);
   const { radius, motion } = theme.layout;
   const tone = theme.palette.primary.main;
+  const [query, setQuery] = useState("");
+  const shownTasks = useMemo(() => {
+    const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return tasks;
+    return tasks.filter((task) => {
+      const text = [
+        task.display_name,
+        task.name,
+        task.description,
+        task.metadata?.short_description,
+      ]
+        .filter((part): part is string => typeof part === "string")
+        .join(" ")
+        .toLowerCase();
+      return tokens.every((token) => text.includes(token));
+    });
+  }, [tasks, query]);
 
   return (
     <Box sx={{ px: 6, pt: crumb ? 3 : 6, pb: 8, maxWidth: 1240 }}>
@@ -162,10 +180,26 @@ export default function ModelsTaskSelection({
         </Callout>
       )}
 
+      {!loading && tasks.length > 0 && (
+        <Box sx={{ mt: 4, mx: -3, maxWidth: 460 }}>
+          <LeftBarSearch
+            placeholder={t("models:taskSelect.search")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </Box>
+      )}
+
+      {!loading && tasks.length > 0 && shownTasks.length === 0 && (
+        <Typography sx={{ mt: 4, fontSize: 13, color: "text.secondary" }}>
+          {t("models:taskSelect.noMatches")}
+        </Typography>
+      )}
+
       <Box
         aria-busy={loading}
         sx={{
-          mt: 6,
+          mt: !loading && tasks.length > 0 ? 2 : 6,
           display: "grid",
           gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
           gap: 3,
@@ -181,7 +215,7 @@ export default function ModelsTaskSelection({
             />
           ))}
         {!loading &&
-          tasks.map((task) => {
+          shownTasks.map((task) => {
             const Icon = iconByName(task.metadata?.icon);
             const active = task.name === focusedTaskName;
             const count = sessionCounts[task.name] ?? 0;

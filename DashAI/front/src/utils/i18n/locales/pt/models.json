@@ -528,6 +528,8 @@
     "sessionCount_other": "{{count}} sessões",
     "fits": "Compatível com {{name}}",
     "doesNotFit": "Precisa de outras colunas",
+    "search": "Pesquisar tarefas",
+    "noMatches": "Nenhuma tarefa corresponde à pesquisa",
     "emptyTitle": "Não há tarefas para mostrar",
     "emptyText": "Não foi possível carregar as tarefas, ou nenhuma tarefa tem modelos instalados.",
     "retry": "Tentar novamente"
