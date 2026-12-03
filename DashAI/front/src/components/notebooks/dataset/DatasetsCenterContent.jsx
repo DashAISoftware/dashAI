@@ -6,7 +6,7 @@ import UploadDataSteps from "../dataCreation/UploadDataSteps";
 import UploadNotebookSteps from "../notebookCreation/UploadNotebookSteps";
 import DatasetVisualization from "../../DatasetVisualization";
 import DocumentView from "../../documents/DocumentView";
-import SelectOptionMenu from "../../threeSectionLayout/SelectOptionMenu";
+import DataModuleRoot from "./DataModuleRoot";
 import DataBreadcrumbs from "../DataBreadcrumbs";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
 import { useTourContext } from "../../tour/TourProvider";
@@ -181,27 +181,26 @@ export default function DatasetsCenterContent() {
   }
   if (step === 0) {
     return (
-      <SelectOptionMenu
+      <DataModuleRoot
         title={t("datasets:label.datasetModule")}
         subtitle={t("datasets:label.datasetModuleSubtitle")}
         options={[
           {
             name: "data",
-            display_name: t("datasets:label.uploadData"),
+            displayName: t("datasets:label.uploadData"),
             description: t("datasets:label.uploadDataDescription"),
             Icon: UploadDataIcon,
-            "data-tour": "dataset-option",
+            dataTour: "dataset-option",
           },
           {
             name: "notebook",
-            display_name: t("datasets:label.createNewNotebook"),
+            displayName: t("datasets:label.createNewNotebook"),
             description: t("datasets:label.createNewNotebookDescription"),
             Icon: NotebookIcon,
-            "data-tour": "notebook-option",
+            dataTour: "notebook-option",
           },
         ]}
-        searchBar={false}
-        goToNextStep={goToNextStep}
+        onSelect={goToNextStep}
       />
     );
   }

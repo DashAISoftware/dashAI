@@ -1,56 +1,84 @@
-import PropTypes from "prop-types";
-import { Box, Paper, Tooltip, Typography } from "@mui/material";
+import type { ReactNode } from "react";
+import { Box, Tooltip, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../../../../pages/results/constants/formatDate";
+import { iconTileSx } from "../../../../styles/surfaces";
+import {
+  TASK_KEYS,
+  type DataDataset,
+  type DataFolder,
+} from "../../dataTypes/dataModule";
 
-const TASK_KEYS = {
-  "Tabular Classification": "tabularClassification",
-  "Image Classification": "imageClassification",
-  "Text Classification": "textClassification",
-  Translation: "translation",
-  Regression: "regression",
-  EDA: "eda",
-};
+export interface DatasetInfoSummary {
+  total_rows?: number;
+  total_columns?: number;
+  general_info?: { memory_usage_mb?: number } | null;
+  quality_info?: { data_quality_score?: number | null } | null;
+}
 
-const qualityColor = (score) => {
-  if (score == null) return "text.primary";
-  if (score >= 80) return "success.main";
-  if (score >= 50) return "warning.main";
-  return "error.main";
-};
+interface SpecCellData {
+  key: string;
+  label: string;
+  value: ReactNode;
+  mono?: boolean;
+  wide?: boolean;
+  color?: string;
+  tooltip?: string;
+}
 
-function SpecCell({ label, value, mono, wide, color, tooltip }) {
+interface DatasetSpecSheetProps {
+  dataset: DataDataset;
+  datasetInfo?: DatasetInfoSummary | null;
+  folders?: DataFolder[];
+  actions?: ReactNode;
+  status?: ReactNode;
+}
+
+function SpecCell({
+  label,
+  value,
+  mono,
+  wide,
+  color,
+  tooltip,
+}: Omit<SpecCellData, "key">) {
+  const theme = useTheme();
   const content = (
     <Typography
-      variant="body2"
-      fontWeight={600}
-      color={color ?? "text.primary"}
+      component="div"
       sx={{
-        fontFamily: mono ? "monospace" : undefined,
+        mt: 0.5,
+        fontSize: 13.5,
+        fontWeight: 600,
+        lineHeight: 1.35,
+        color: color ?? "text.primary",
+        fontFamily: mono ? '"Geist Mono", monospace' : undefined,
         wordBreak: wide ? "break-all" : "normal",
       }}
     >
       {value}
     </Typography>
   );
-
   return (
     <Box
       sx={{
         px: 4,
-        py: 3,
+        py: 2.5,
         minWidth: 0,
         gridColumn: wide ? "1 / -1" : "auto",
-        borderTop: 1,
-        borderColor: "divider",
+        borderTop: `1px solid ${theme.palette.divider}`,
       }}
     >
-      <Typography variant="caption" color="text.secondary">
+      <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
         {label}
       </Typography>
       {tooltip ? (
         <Tooltip title={tooltip} arrow placement="bottom-start">
-          {content}
+          <Box component="span" sx={{ display: "inline-block" }}>
+            {content}
+          </Box>
         </Tooltip>
       ) : (
         content
@@ -59,21 +87,14 @@ function SpecCell({ label, value, mono, wide, color, tooltip }) {
   );
 }
 
-SpecCell.propTypes = {
-  label: PropTypes.string.isRequired,
-  value: PropTypes.node,
-  mono: PropTypes.bool,
-  wide: PropTypes.bool,
-  color: PropTypes.string,
-  tooltip: PropTypes.string,
-};
-
 export default function DatasetSpecSheet({
   dataset,
   datasetInfo,
   folders,
   actions,
-}) {
+  status,
+}: DatasetSpecSheetProps) {
+  const theme = useTheme();
   const { t, i18n } = useTranslation(["datasets", "common"]);
   const numberFormat = new Intl.NumberFormat(i18n.language);
   const score = datasetInfo?.quality_info?.data_quality_score;
@@ -82,8 +103,16 @@ export default function DatasetSpecSheet({
     (folder) => folder.id === dataset.folder_id,
   )?.name;
   const taskKey = dataset.task ? TASK_KEYS[dataset.task] : null;
+  const qualityColor =
+    score == null
+      ? "text.primary"
+      : score >= 80
+        ? "success.main"
+        : score >= 50
+          ? "warning.main"
+          : "error.main";
 
-  const cells = [
+  const cells: SpecCellData[] = [
     {
       key: "rows",
       label: t("datasets:spec.rows"),
@@ -113,7 +142,7 @@ export default function DatasetSpecSheet({
       label: t("datasets:spec.quality"),
       value: score != null ? `${score.toFixed(1)} %` : null,
       mono: true,
-      color: qualityColor(score),
+      color: qualityColor,
       tooltip: t("datasets:label.dataQualityScoreTooltip"),
     },
     {
@@ -156,21 +185,39 @@ export default function DatasetSpecSheet({
   ].filter((cell) => cell.value != null && cell.value !== "");
 
   return (
-    <Paper variant="outlined" sx={{ overflow: "hidden" }}>
+    <Box
+      component="section"
+      aria-label={dataset.name}
+      sx={{
+        border: `1px solid ${theme.palette.ui.borderMed}`,
+        borderRadius: `${theme.layout.radius.sheet - 2}px`,
+        overflow: "hidden",
+        bgcolor: "background.paper",
+      }}
+    >
       <Box
         sx={{
-          px: 4,
-          py: 3,
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
           gap: 3,
+          flexWrap: "wrap",
+          px: 4,
+          py: 3.5,
         }}
       >
-        <Typography variant="h5" component="h1" sx={{ minWidth: 0 }} noWrap>
-          {dataset.name}
-        </Typography>
+        <Box sx={iconTileSx(theme, theme.palette.accent.amber, 40)}>
+          <TableChartOutlinedIcon sx={{ fontSize: 21 }} />
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            component="h1"
+            noWrap
+            sx={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}
+          >
+            {dataset.name}
+          </Typography>
+          {status && <Box sx={{ mt: 0.5 }}>{status}</Box>}
+        </Box>
         {actions && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
             {actions}
@@ -180,20 +227,13 @@ export default function DatasetSpecSheet({
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
         }}
       >
         {cells.map(({ key, ...cell }) => (
           <SpecCell key={key} {...cell} />
         ))}
       </Box>
-    </Paper>
+    </Box>
   );
 }
-
-DatasetSpecSheet.propTypes = {
-  dataset: PropTypes.object.isRequired,
-  datasetInfo: PropTypes.object,
-  folders: PropTypes.array,
-  actions: PropTypes.node,
-};

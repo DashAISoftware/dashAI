@@ -5,6 +5,7 @@ import LeftPanel from "../../components/threeSectionLayout/panels/LeftPanel";
 import DatasetsNotebooksLeftBar from "../../components/notebooks/DatasetNotebookLeftBar";
 import CenterPanel from "../../components/threeSectionLayout/panels/CenterPanel";
 import RightBar from "../../components/notebooks/RightBar";
+import DatasetRightBar from "../../components/notebooks/dataset/DatasetRightBar";
 import RightPanel from "../../components/threeSectionLayout/panels/RightPanel";
 import DatasetsCenterContent from "../../components/notebooks/dataset/DatasetsCenterContent";
 import { TourProvider } from "../../components/tour/TourProvider";
@@ -95,7 +96,7 @@ export default function DatasetsContent() {
 
   return (
     <ThreePanelLayoutContext.Provider value={threePanelLayout}>
-      <ModuleContainer>
+      <ModuleContainer sheets>
         <LeftPanel>
           <DatasetsNotebooksLeftBar
             onToggle={threePanelLayout.handleToggleLeft}
@@ -150,14 +151,7 @@ export default function DatasetsContent() {
                   <DatasetsCenterContent />
                 </CenterPanel>
                 <RightPanel toggleButtonTop="50%">
-                  {rightBarContent ? (
-                    rightBarContent
-                  ) : (
-                    <RightBar
-                      notebook={null}
-                      onToggle={threePanelLayout.handleToggleRight}
-                    />
-                  )}
+                  {rightBarContent ? rightBarContent : <DatasetRightBar />}
                 </RightPanel>
               </>
             </TourProvider>
@@ -172,14 +166,7 @@ export default function DatasetsContent() {
                   <DatasetsCenterContent />
                 </CenterPanel>
                 <RightPanel toggleButtonTop="50%">
-                  {rightBarContent ? (
-                    rightBarContent
-                  ) : (
-                    <RightBar
-                      notebook={null}
-                      onToggle={threePanelLayout.handleToggleRight}
-                    />
-                  )}
+                  {rightBarContent ? rightBarContent : <DatasetRightBar />}
                 </RightPanel>
               </>
             </TourProvider>
