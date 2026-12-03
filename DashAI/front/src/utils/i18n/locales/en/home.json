@@ -25,6 +25,7 @@
   },
   "label": {
     "community": "Community",
+    "copyright": "© {{year}} dashAI, MIT License",
     "resources": "Resources",
     "welcomeDashboardAI": "Welcome to dashAI!",
     "welcomeSubtitle": "Select a module to get started"
@@ -41,5 +42,21 @@
   "tag": {
     "advanced": "Advanced",
     "beginner": "Get Started"
+  },
+  "hero": {
+    "subtitle": "Pick a path. Each one walks you through its steps, and you can come back here anytime.",
+    "title": "What do you want to do today?"
+  },
+  "path": {
+    "data": "Prepare a dataset",
+    "generative": "Generate with a model",
+    "models": "Train and compare models"
+  },
+  "button": {
+    "browsePlugins": "Browse plugins",
+    "start": "Start"
+  },
+  "plugins": {
+    "title": "Need something DashAI does not have yet?"
   }
 }

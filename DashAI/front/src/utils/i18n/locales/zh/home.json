@@ -25,6 +25,7 @@
   },
   "label": {
     "community": "社区",
+    "copyright": "© {{year}} dashAI，MIT 许可证",
     "resources": "资源",
     "welcomeDashboardAI": "欢迎使用 dashAI！",
     "welcomeSubtitle": "选择一个模块开始使用"
@@ -41,5 +42,21 @@
   "tag": {
     "advanced": "高级",
     "beginner": "入门"
+  },
+  "hero": {
+    "subtitle": "选择一条路径。每条路径都会带你完成各个步骤，你可以随时回到这里。",
+    "title": "今天想做什么？"
+  },
+  "path": {
+    "data": "准备数据集",
+    "generative": "使用模型生成",
+    "models": "训练和比较模型"
+  },
+  "button": {
+    "browsePlugins": "浏览插件",
+    "start": "开始"
+  },
+  "plugins": {
+    "title": "需要 DashAI 尚未提供的功能吗？"
   }
 }
