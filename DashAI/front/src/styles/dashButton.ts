@@ -32,6 +32,11 @@ export function dashButtonSx(
     flexShrink: 0,
     transition: `background-color ${ease}, border-color ${ease}, padding ${ease}, color ${ease}`,
     "& svg": { fontSize: 18 },
+    "&:disabled, &[aria-disabled='true']": {
+      cursor: "default",
+      opacity: 0.45,
+      pointerEvents: "none",
+    },
   };
 
   if (tone === "primary") {
