@@ -333,5 +333,9 @@
   "on": "On",
   "off": "Off",
   "paginationRange": "{{from}} to {{to}} of {{total}}",
-  "paginationRangeMore": "{{from}} to {{to}} of more than {{to}}"
+  "paginationRangeMore": "{{from}} to {{to}} of more than {{to}}",
+  "moveToFolder": "Move to folder",
+  "moveToFolderHint": "Choose where to keep {{name}}.",
+  "currentLocation": "Current",
+  "move": "Move"
 }

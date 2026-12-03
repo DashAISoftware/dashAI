@@ -21,6 +21,7 @@ export interface ItemBoxProps {
   onDelete?: () => void;
   onEdit?: (name: string) => Promise<unknown> | unknown;
   onInfo?: () => void;
+  onMove?: () => void;
   onExport?: () => void;
   deleteConfirmationContent?: string;
   deleteConfirmationWarning?: string;
@@ -39,6 +40,7 @@ const ItemBox = forwardRef<HTMLDivElement, ItemBoxProps>(function ItemBox(
     onDelete,
     onEdit,
     onInfo,
+    onMove,
     onExport,
     deleteConfirmationContent,
     deleteConfirmationWarning,
@@ -203,6 +205,7 @@ const ItemBox = forwardRef<HTMLDivElement, ItemBoxProps>(function ItemBox(
         <ItemMenu
           itemId={id}
           onInfo={onInfo}
+          onMove={onMove}
           onExport={onExport}
           onDelete={onDelete}
           onEdit={onEdit ? () => setIsEditing(true) : undefined}

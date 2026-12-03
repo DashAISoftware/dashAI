@@ -45,6 +45,7 @@ import {
 } from "@dnd-kit/core";
 import { useTranslation } from "react-i18next";
 import DeleteConfirmationModal from "./DeleteConfirmationModal";
+import MoveToFolderDialog from "./MoveToFolderDialog";
 import ItemBox from "./ItemBox";
 import SectionHeader from "./SectionHeader";
 
@@ -69,6 +70,7 @@ interface RowHandlers<T extends FolderListItem> {
   onItemDelete: (id: ItemId) => void;
   onItemEdit?: (id: ItemId, name: string) => Promise<unknown> | unknown;
   onItemInfo?: (id: ItemId) => void;
+  onItemMove?: (id: ItemId) => void;
   getItemDescription?: (item: T) => string;
   getDeleteConfirmationContent?: (item: T) => string;
   getDeleteConfirmationWarning?: (item: T) => string | undefined;
@@ -170,6 +172,7 @@ function Rows<T extends FolderListItem>({
     onItemDelete,
     onItemEdit,
     onItemInfo,
+    onItemMove,
     getItemDescription,
     getDeleteConfirmationContent,
     getDeleteConfirmationWarning,
@@ -192,6 +195,7 @@ function Rows<T extends FolderListItem>({
                 : undefined
             }
             onInfo={onItemInfo ? () => onItemInfo(item.id) : undefined}
+            onMove={onItemMove ? () => onItemMove(item.id) : undefined}
             deleteConfirmationContent={getDeleteConfirmationContent?.(item)}
             deleteConfirmationWarning={getDeleteConfirmationWarning?.(item)}
             selectable={selectionMode}
@@ -477,6 +481,7 @@ export default function DatasetFolderList<T extends FolderListItem>({
   const [selectedIds, setSelectedIds] = useState<Set<ItemId>>(() => new Set());
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [moveItemId, setMoveItemId] = useState<ItemId | null>(null);
 
   useEffect(() => {
     if (isCreatingFolder && newFolderInputRef.current)
@@ -569,10 +574,13 @@ export default function DatasetFolderList<T extends FolderListItem>({
     onItemDelete,
     onItemEdit,
     onItemInfo,
+    onItemMove: folders.length > 0 ? setMoveItemId : undefined,
     getItemDescription,
     getDeleteConfirmationContent,
     getDeleteConfirmationWarning,
   };
+  const moveItem =
+    moveItemId == null ? null : (itemById[String(moveItemId)] ?? null);
 
   return (
     <Box
@@ -786,6 +794,17 @@ export default function DatasetFolderList<T extends FolderListItem>({
           </DragOverlay>
         </DndContext>
       </Box>
+
+      <MoveToFolderDialog
+        open={moveItem != null}
+        itemName={moveItem?.name ?? ""}
+        folders={folders}
+        currentFolderId={moveItem?.folder_id ?? null}
+        onClose={() => setMoveItemId(null)}
+        onMove={(folderId) => {
+          if (moveItem) onMoveDataset(moveItem.id, folderId);
+        }}
+      />
 
       <DeleteConfirmationModal
         open={bulkDeleteOpen}

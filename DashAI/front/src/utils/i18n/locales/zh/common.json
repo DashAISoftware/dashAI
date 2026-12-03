@@ -323,5 +323,9 @@
   "on": "开",
   "off": "关",
   "paginationRange": "第 {{from}} 至 {{to}} 条，共 {{total}} 条",
-  "paginationRangeMore": "第 {{from}} 至 {{to}} 条，共超过 {{to}} 条"
+  "paginationRangeMore": "第 {{from}} 至 {{to}} 条，共超过 {{to}} 条",
+  "moveToFolder": "移动到文件夹",
+  "moveToFolderHint": "选择 {{name}} 的存放位置。",
+  "currentLocation": "当前",
+  "move": "移动"
 }

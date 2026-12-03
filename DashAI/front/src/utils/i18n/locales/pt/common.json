@@ -345,5 +345,9 @@
   "on": "Ativado",
   "off": "Desativado",
   "paginationRange": "{{from}} a {{to}} de {{total}}",
-  "paginationRangeMore": "{{from}} a {{to}} de mais de {{to}}"
+  "paginationRangeMore": "{{from}} a {{to}} de mais de {{to}}",
+  "moveToFolder": "Mover para pasta",
+  "moveToFolderHint": "Escolha onde guardar {{name}}.",
+  "currentLocation": "Atual",
+  "move": "Mover"
 }
