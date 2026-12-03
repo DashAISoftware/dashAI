@@ -21,6 +21,7 @@ import type { SvgIconProps } from "@mui/material/SvgIcon";
 import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
 import TransformIcon from "@mui/icons-material/Transform";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { useSnackbar } from "notistack";
@@ -327,6 +328,7 @@ export const ExplorerCard = memo(function ExplorerCard({
   const { loading, artifact, error, fetchExplorerResults } =
     useExplorerResults(step);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const cardHeightRef = useRef(EXPLORER_CARD_HEIGHT);
   const [plotHeight, setPlotHeight] = useState<number | null>(null);
@@ -418,6 +420,7 @@ export const ExplorerCard = memo(function ExplorerCard({
   );
   const finished = step.status === STEP_FINISHED;
   const failed = step.status === STEP_FAILED;
+  const canExpand = finished && !loading && !error && Boolean(artifact);
 
   return (
     <StepShell
@@ -432,6 +435,18 @@ export const ExplorerCard = memo(function ExplorerCard({
       className="explorer-box"
       actions={
         <>
+          {canExpand && (
+            <Tooltip title={t("common:openFullWidth")}>
+              <IconButton
+                size="small"
+                aria-label={t("common:openFullWidth")}
+                onClick={() => setExpanded(true)}
+                sx={{ borderRadius: `${theme.layout.radius.control}px` }}
+              >
+                <OpenInFullIcon sx={{ fontSize: 17 }} />
+              </IconButton>
+            </Tooltip>
+          )}
           {finished && (
             <Tooltip title={t("common:info")}>
               <IconButton
@@ -482,6 +497,9 @@ export const ExplorerCard = memo(function ExplorerCard({
               onResetEdit={handleResetEdit}
               canReset={Boolean(artifact.overridden)}
               height={plotHeight}
+              expandTitle={title}
+              expanded={expanded}
+              onExpandedChange={setExpanded}
             />
           )}
         </Box>

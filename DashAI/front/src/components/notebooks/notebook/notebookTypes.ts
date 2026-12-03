@@ -105,6 +105,9 @@ export const ArtifactViewer = ArtifactViewerView as unknown as ComponentType<{
   onResetEdit?: () => Promise<void>;
   canReset?: boolean;
   height?: number | null;
+  expandTitle?: string;
+  expanded?: boolean;
+  onExpandedChange?: (open: boolean) => void;
 }>;
 
 export const ExplorerInfoModal =
