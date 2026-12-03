@@ -71,14 +71,16 @@ export const useModelsSlice = () =>
 
 export const FINISHED_DATASET = 3;
 
+const readableTaskName = (name: string) =>
+  name
+    .replace("Task", "")
+    .replace(/([A-Z])/g, " $1")
+    .trim();
+
 export const taskDisplayName = (task?: ModelTask | null, fallback = "") =>
   task
-    ? task.display_name ||
-      task.name
-        .replace("Task", "")
-        .replace(/([A-Z])/g, " $1")
-        .trim()
-    : fallback;
+    ? task.display_name || readableTaskName(task.name)
+    : readableTaskName(fallback);
 
 export const isUnsupervised = (task?: ModelTask | null) =>
   task?.metadata?.requires_target === false;
