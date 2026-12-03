@@ -4,6 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import { useTranslation } from "react-i18next";
 import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
+import RightBarHeader from "../../threeSectionLayout/panelContainers/RightBarHeader";
 import ColumnInsightsView from "./ColumnInsights";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
 
@@ -38,24 +39,10 @@ export default function DatasetRightBar() {
           minHeight: 0,
         }}
       >
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            px: 4.5,
-            py: 4,
-            flexShrink: 0,
-            borderBottom: `1px solid ${theme.palette.divider}`,
-          }}
-        >
-          <InsightsOutlinedIcon
-            sx={{ fontSize: 19, color: "text.secondary" }}
-          />
-          <Typography component="h2" sx={{ fontSize: 15, fontWeight: 600 }}>
-            {t("datasets:label.analysisTools")}
-          </Typography>
-        </Box>
+        <RightBarHeader
+          title={t("datasets:label.analysisTools")}
+          Icon={InsightsOutlinedIcon}
+        />
         {datasetInfo ? (
           <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
             <ColumnInsights
