@@ -1,20 +1,11 @@
-import type { ComponentType } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import { useTranslation } from "react-i18next";
 import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../../threeSectionLayout/panelContainers/RightBarHeader";
-import ColumnInsightsView from "./ColumnInsights";
+import ColumnInsights from "./ColumnInsights";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
-
-interface InsightsProps {
-  numericStats?: Record<string, unknown>;
-  textStats?: Record<string, unknown>;
-}
-
-const ColumnInsights =
-  ColumnInsightsView as unknown as ComponentType<InsightsProps>;
 
 interface DataContextSlice {
   datasetInfo?: {
