@@ -19,6 +19,7 @@ import { useExplorersAndConverters } from "../context/ExplorersAndConvertersCont
 import { useTranslation } from "react-i18next";
 import DialogHeader from "../../shared/DialogHeader";
 import { dialogSurfaceSx } from "../../../styles/surfaces";
+import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 
 export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
   const { explorersAndConverters, setExplorersAndConverters } =
@@ -29,6 +30,9 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
   const [deleteModalContent, setDeleteModalContent] = useState("");
   const [itemsToDelete, setItemsToDelete] = useState([]);
   const { t } = useTranslation(["datasets", "common"]);
+  const displayName = useComponentDisplayNames(
+    converters.map((converter) => converter.converter),
+  );
 
   const fetchExplorersAndConverters = useCallback(async () => {
     try {
@@ -75,12 +79,12 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
 
       setDeleteModalContent(
         t("datasets:label.deleteConverterConfirmation", {
-          converter: converter?.converter,
+          converter: displayName(converter?.converter),
         }),
       );
       setOpenDeleteConverterConfirmation(true);
     },
-    [getItemsToDelete],
+    [getItemsToDelete, displayName, t],
   );
 
   const handleConfirmConverterDelete = useCallback(async () => {

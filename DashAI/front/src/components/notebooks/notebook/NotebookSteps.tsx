@@ -30,6 +30,7 @@ import { deleteConverterById } from "../../../api/converter";
 import { startJobPolling } from "../../../utils/jobPoller";
 import { useTourContext } from "../../tour/TourProvider";
 import { iconTileSx } from "../../../styles/surfaces";
+import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 
 type Filter = "all" | "explorer" | "converter";
 
@@ -54,6 +55,11 @@ interface TourHandle {
 function DeleteList({ items }: { items: NotebookStep[] }) {
   const theme = useTheme();
   const { t } = useTranslation(["common", "datasets"]);
+  const displayName = useComponentDisplayNames(
+    items.map((item) =>
+      item.type === "converter" ? item.converter : item.exploration_type,
+    ),
+  );
   if (items.length === 0) return null;
   return (
     <Box
@@ -116,9 +122,11 @@ function DeleteList({ items }: { items: NotebookStep[] }) {
                 ? t("datasets:label.converter")
                 : t("datasets:label.explorer")}
               {": "}
-              {item.type === "converter"
-                ? item.converter
-                : item.exploration_type}
+              {displayName(
+                item.type === "converter"
+                  ? item.converter
+                  : item.exploration_type,
+              )}
             </Box>
             {index === 0 && (
               <Box
@@ -165,6 +173,10 @@ export default function NotebookSteps({
   );
   const [converterToDelete, setConverterToDelete] =
     useState<NotebookStep | null>(null);
+  const deleteName = useComponentDisplayNames([
+    explorerToDelete?.exploration_type,
+    converterToDelete?.converter,
+  ]);
   const listRef = useRef<VirtuosoHandle | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
@@ -601,7 +613,7 @@ export default function NotebookSteps({
         onClose={() => setExplorerToDelete(null)}
         onConfirm={confirmExplorerDelete}
         content={t("datasets:label.deleteExplorerConfirmation", {
-          explorer: explorerToDelete?.exploration_type,
+          explorer: deleteName(explorerToDelete?.exploration_type),
         })}
       />
       <DeleteConfirmationModal
@@ -612,7 +624,7 @@ export default function NotebookSteps({
           <Box>
             <Typography>
               {t("datasets:label.deleteConverterConfirmation", {
-                converter: converterToDelete?.converter,
+                converter: deleteName(converterToDelete?.converter),
               })}
             </Typography>
             <DeleteList items={itemsToDelete} />

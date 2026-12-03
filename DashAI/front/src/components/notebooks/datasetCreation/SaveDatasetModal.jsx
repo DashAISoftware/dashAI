@@ -20,6 +20,7 @@ import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
 import DialogHeader from "../../shared/DialogHeader";
 import { dialogSurfaceSx } from "../../../styles/surfaces";
+import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 
 export function SaveDatasetModal({
   open,
@@ -52,6 +53,9 @@ export function SaveDatasetModal({
   const { t } = useTranslation(["datasets", "common"]);
   const { explorersAndConverters, setExplorersAndConverters } =
     useExplorersAndConverters();
+  const displayName = useComponentDisplayNames(
+    localConverters.map((converter) => converter.converter),
+  );
 
   const { defaultName } = useMemo(() => {
     if (tourContext && tourContext.run) {
@@ -116,12 +120,12 @@ export function SaveDatasetModal({
       setItemsToDelete(items);
       setDeleteModalContent(
         t("datasets:label.deleteConverterConfirmation", {
-          converter: converter?.converter,
+          converter: displayName(converter?.converter),
         }),
       );
       setOpenDeleteConfirmation(true);
     },
-    [getItemsToDelete, t],
+    [getItemsToDelete, t, displayName],
   );
 
   const handleConfirmConverterDelete = useCallback(async () => {

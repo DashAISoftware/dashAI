@@ -5,6 +5,7 @@ import TransformIcon from "@mui/icons-material/Transform";
 import { useTranslation } from "react-i18next";
 import { formatDate as formatDateJs } from "../../../pages/results/constants/formatDate";
 import { iconTileSx } from "../../../styles/surfaces";
+import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 
 interface HistoryConverter {
   id: number;
@@ -30,6 +31,9 @@ export default function ConverterHistoryList({
 }: ConverterHistoryListProps) {
   const theme = useTheme();
   const { t } = useTranslation(["common", "datasets"]);
+  const displayName = useComponentDisplayNames(
+    converters.map((converter) => converter.converter),
+  );
   return (
     <Box
       component="ol"
@@ -81,7 +85,7 @@ export default function ConverterHistoryList({
             </Box>
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
-                {converter.converter}
+                {displayName(converter.converter)}
               </Typography>
               {scope && (
                 <Typography

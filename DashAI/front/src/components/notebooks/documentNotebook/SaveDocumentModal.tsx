@@ -11,6 +11,7 @@ import DialogHeaderView from "../../shared/DialogHeader";
 import { generateSequentialName as generateNameJs } from "../../../utils/nameGenerator";
 import { describeItemScope as describeJs } from "./documentItems";
 import { dialogSurfaceSx, iconTileSx } from "../../../styles/surfaces";
+import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 
 interface AppliedConverter {
   id: number;
@@ -54,6 +55,9 @@ export default function SaveDocumentModal({
   const theme = useTheme();
   const { t } = useTranslation(["datasets", "common"]);
   const [name, setName] = useState("");
+  const displayName = useComponentDisplayNames(
+    appliedConverters.map((converter) => converter.converter),
+  );
   const { defaultName } = useMemo(
     () =>
       generateSequentialName({
@@ -166,7 +170,7 @@ export default function SaveDocumentModal({
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
                   <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
-                    {converter.converter}
+                    {displayName(converter.converter)}
                   </Typography>
                   <Typography
                     sx={{
