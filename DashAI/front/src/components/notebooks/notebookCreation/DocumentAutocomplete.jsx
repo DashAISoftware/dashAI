@@ -63,7 +63,7 @@ export default function DocumentAutocomplete({
                         `${t("common:created")}: ${formatDate(option.created)}`,
                       ]
                         .filter(Boolean)
-                        .join(" | ")
+                        .join(", ")
                     : t("datasets:documentNotebook.documentNotReady")}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
@@ -96,7 +96,7 @@ export default function DocumentAutocomplete({
             <Typography variant="body2">
               {[selectedDocument.file_name, selectedDocument.dataloader]
                 .filter(Boolean)
-                .join(" | ")}
+                .join(", ")}
             </Typography>
             <Typography variant="body2" fontWeight="medium">
               {describeContent(selectedDocument, t)}
