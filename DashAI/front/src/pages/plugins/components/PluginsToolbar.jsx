@@ -1,21 +1,9 @@
 import React from "react";
-import {
-  Grid,
-  ToggleButtonGroup,
-  ToggleButton,
-  Select,
-  FormControl,
-  InputLabel,
-  MenuItem,
-} from "@mui/material";
-import ViewListIcon from "@mui/icons-material/ViewList";
-import ViewModuleIcon from "@mui/icons-material/ViewModule";
+import { Grid, Select, FormControl, InputLabel, MenuItem } from "@mui/material";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 
 function PluginsToolbar({
-  cardView,
-  handleCardViewChange,
   type,
   handleTypeChange,
   sortBy,
@@ -65,22 +53,6 @@ function PluginsToolbar({
         justifyContent={"flex-end"}
       >
         <Grid>
-          <ToggleButtonGroup
-            value={cardView}
-            exclusive
-            onChange={handleCardViewChange}
-            aria-label="card view mode"
-          >
-            <ToggleButton value={true} aria-label="grid view">
-              <ViewModuleIcon />
-            </ToggleButton>
-            <ToggleButton value={false} aria-label="list view">
-              <ViewListIcon />
-            </ToggleButton>
-          </ToggleButtonGroup>
-        </Grid>
-
-        <Grid>
           <FormControl variant="outlined" sx={{ minWidth: 120 }}>
             <InputLabel id="select-sort-by-label">
               {t("common:sortBy")}
@@ -105,8 +77,6 @@ function PluginsToolbar({
 }
 
 PluginsToolbar.propTypes = {
-  cardView: PropTypes.bool.isRequired,
-  handleCardViewChange: PropTypes.func.isRequired,
   type: PropTypes.string.isRequired,
   handleTypeChange: PropTypes.func.isRequired,
   sortBy: PropTypes.string.isRequired,

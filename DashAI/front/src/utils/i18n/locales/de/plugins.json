@@ -1,6 +1,7 @@
 {
   "button": {
     "install": "Installieren",
+    "openPlugin": "Plugin öffnen",
     "pluginsHub": "Plugin-Hub",
     "refresh": "Aktualisieren",
     "return": "Zurück",
@@ -25,6 +26,7 @@
     "latest": "Neueste",
     "latestVersion": "Neueste Version",
     "license": "Lizenz",
+    "noInstalledPlugins": "Noch keine Plugins installiert.",
     "noPluginsFound": "Keine Plugins entsprechen Ihrer Suche.",
     "noPluginsToShow": "Keine Plugins anzeigbar (versuchen Sie zu aktualisieren)",
     "notInstalled": "Nicht installiert",
@@ -33,12 +35,16 @@
     "plugins": "{{label}} - Plugins",
     "pluginsModule": "Plugin-Modul",
     "pluginsModuleSubtitle": "Durchsuchen Sie Plugins, die DashAI um Modelle, Aufgaben, Datenlader und mehr erweitern.",
+    "rowHint": "Klicke auf ein Plugin, um die Details zu sehen, und doppelklicke, um es zu öffnen.",
+    "searchPlugins": "Plugins durchsuchen",
     "selectPluginHint": "Wählen Sie ein Plugin aus, um seine Details zu sehen.",
     "status": "Status",
+    "summary": "Zusammenfassung",
     "tags": "Schlagwörter",
     "verified": "Verifiziertes Plugin von dashAI",
     "verifiedShort": "Verifiziert",
     "version": "Version: {{version}}",
+    "versionColumn": "Version",
     "versionInstalledLatestAvailable": "Installierte Version: <1></1> | Neueste verfügbare Version: <3></3>"
   },
   "message": {

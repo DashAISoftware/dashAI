@@ -15,6 +15,9 @@ function PluginsTab({
   searchQuery,
   refreshPluginsFlag,
   setRefreshPluginsFlag,
+  selectedId,
+  onSelect,
+  onOpen,
 }) {
   const { t } = useTranslation(["plugins"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -47,6 +50,9 @@ function PluginsTab({
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
             {t("plugins:label.pluginsModuleSubtitle")}
           </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {t("plugins:label.rowHint")}
+          </Typography>
         </Box>
         <Button
           variant="contained"
@@ -77,6 +83,9 @@ function PluginsTab({
         pluginTags={pluginTags}
         loading={loading}
         searchQuery={searchQuery}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        onOpen={onOpen}
       />
     </Box>
   );
@@ -96,6 +105,9 @@ PluginsTab.propTypes = {
   searchQuery: PropTypes.string,
   refreshPluginsFlag: PropTypes.bool.isRequired,
   setRefreshPluginsFlag: PropTypes.func.isRequired,
+  selectedId: PropTypes.number,
+  onSelect: PropTypes.func.isRequired,
+  onOpen: PropTypes.func.isRequired,
 };
 
 export default PluginsTab;

@@ -1,8 +1,7 @@
-import React from "react";
 import PluginsToolbar from "./PluginsToolbar";
 import PropTypes from "prop-types";
 import { Grid, Typography, Card } from "@mui/material";
-import PluginCard from "./PluginsCard";
+import PluginRowList from "./PluginRowList";
 import usePluginsContent from "../hooks/usePluginsContent";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useTranslation } from "react-i18next";
@@ -23,23 +22,18 @@ function PluginsContent({
   setRefreshPluginsFlag,
   loading,
   searchQuery,
+  selectedId,
+  onSelect,
+  onOpen,
 }) {
   const { pluginsToShow, type, handleTypeChange, sortBy, handleSortByChange } =
     usePluginsContent({ plugins, searchQuery });
 
-  const [cardView, setCardView] = React.useState(true);
-  const handleCardViewChange = (event, newAlignment) => {
-    if (newAlignment !== null) {
-      setCardView(newAlignment);
-    }
-  };
   const { t } = useTranslation(["plugins"]);
 
   return (
     <>
       <PluginsToolbar
-        cardView={cardView}
-        handleCardViewChange={handleCardViewChange}
         type={type}
         handleTypeChange={handleTypeChange}
         sortBy={sortBy}
@@ -81,30 +75,14 @@ function PluginsContent({
         </Grid>
       )}
 
-      {/* Plugins Grid */}
       {!loading && !!pluginsToShow.length && (
-        <Grid container spacing={2}>
-          {pluginsToShow.map((plugin, i) => (
-            <Grid
-              key={i}
-              size={{
-                xl: cardView ? 4 : 12,
-                lg: cardView ? 4 : 12,
-                md: cardView ? 6 : 12,
-                sm: 12,
-                xs: 12,
-              }}
-              height={cardView ? "250px" : "auto"}
-            >
-              <PluginCard
-                plugin={plugin}
-                cardView={cardView}
-                refreshPluginsFlag={refreshPluginsFlag}
-                setRefreshPluginsFlag={setRefreshPluginsFlag}
-              />
-            </Grid>
-          ))}
-        </Grid>
+        <PluginRowList
+          plugins={pluginsToShow}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          onOpen={onOpen}
+          onChanged={() => setRefreshPluginsFlag(true)}
+        />
       )}
     </>
   );
@@ -135,6 +113,9 @@ PluginsContent.propTypes = {
   setRefreshPluginsFlag: PropTypes.func.isRequired,
   pluginTags: PropTypes.arrayOf(PropTypes.string).isRequired,
   searchQuery: PropTypes.string,
+  selectedId: PropTypes.number,
+  onSelect: PropTypes.func.isRequired,
+  onOpen: PropTypes.func.isRequired,
 };
 
 export default PluginsContent;
