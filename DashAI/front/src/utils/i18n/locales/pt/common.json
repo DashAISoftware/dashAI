@@ -142,7 +142,6 @@
       "title": "Detalhes do trabalho",
       "unnamedJob": "Trabalho sem nome"
     },
-    "dragHint": "Arraste para mover, clique duas vezes para redefinir",
     "failedCount_many": "{{count}} com falha",
     "failedCount_one": "{{count}} com falha",
     "failedCount_other": "{{count}} com falha",
@@ -198,7 +197,9 @@
       "cancelled": "Cancelado",
       "killed": "Interrompido"
     },
-    "title": "Fila de trabalhos"
+    "title": "Fila de trabalhos",
+    "minimize": "Minimizar",
+    "loadError": "Não foi possível carregar os trabalhos"
   },
   "json": "JSON",
   "lastModified": "Última Modificação",

@@ -19,7 +19,6 @@ import Generative from "./pages/generative/Generative";
 import { GenerativeProvider } from "./components/generative/GenerativeContext";
 import HubContent from "./pages/hub/HubContent";
 import HubImportPage from "./pages/hub/HubImportPage";
-import JobQueueWidget from "./components/jobs/JobQueueWidget";
 import RAGCreatePage from "./pages/generative/RAG/RAGCreatePage";
 import RAGPromptsPage from "./pages/generative/RAG/RAGPromptsPage";
 import RAGSessionPage from "./pages/generative/RAGSession/RAGSessionPage";
@@ -172,7 +171,6 @@ function App() {
                   <Route path="/app/plugins/*" element={<PluginsPage />} />
                 </Routes>
               </AppShell>
-              <JobQueueWidget />
             </GenerativeProvider>
           </ModelsProvider>
         </DatasetsProvider>

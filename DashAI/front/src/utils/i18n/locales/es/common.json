@@ -142,7 +142,6 @@
       "title": "Detalles del trabajo",
       "unnamedJob": "Trabajo sin nombre"
     },
-    "dragHint": "Arrastra para mover, doble clic para restablecer",
     "failedCount_many": "{{count}} fallidos",
     "failedCount_one": "{{count}} fallido",
     "failedCount_other": "{{count}} fallidos",
@@ -198,7 +197,9 @@
       "cancelled": "Cancelado",
       "killed": "Interrumpido"
     },
-    "title": "Cola de trabajos"
+    "title": "Cola de trabajos",
+    "minimize": "Minimizar",
+    "loadError": "No se pudieron cargar los trabajos"
   },
   "json": "JSON",
   "lastModified": "Última Modificación",

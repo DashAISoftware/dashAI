@@ -1,5 +1,11 @@
 import { forwardRef, type MouseEvent, type ReactNode } from "react";
-import { Badge, Box, IconButton, Tooltip } from "@mui/material";
+import {
+  Badge,
+  Box,
+  CircularProgress,
+  IconButton,
+  Tooltip,
+} from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 
 export interface RailButtonProps {
@@ -10,6 +16,8 @@ export interface RailButtonProps {
   active?: boolean;
   disabled?: boolean;
   badge?: boolean;
+  count?: number;
+  busy?: boolean;
   corner?: string;
   popupOpen?: boolean;
 }
@@ -24,6 +32,8 @@ const RailButton = forwardRef<HTMLButtonElement, RailButtonProps>(
       active,
       disabled,
       badge,
+      count = 0,
+      busy = false,
       corner,
       popupOpen,
     },
@@ -64,11 +74,35 @@ const RailButton = forwardRef<HTMLButtonElement, RailButtonProps>(
               "& svg": { fontSize: 20 },
             }}
           >
+            {busy && (
+              <CircularProgress
+                aria-hidden
+                size={30}
+                thickness={2.4}
+                sx={{
+                  position: "absolute",
+                  top: 3,
+                  left: 5,
+                  color: alpha(theme.palette.primary.main, 0.55),
+                }}
+              />
+            )}
             <Badge
               color="primary"
-              variant="dot"
-              invisible={!badge}
+              variant={count > 0 ? "standard" : "dot"}
+              badgeContent={count > 0 ? count : undefined}
+              invisible={!badge && count === 0}
               overlap="circular"
+              max={99}
+              sx={{
+                "& .MuiBadge-badge": {
+                  fontFamily: '"Geist Mono", monospace',
+                  fontSize: 10,
+                  height: 16,
+                  minWidth: 16,
+                  px: 0.5,
+                },
+              }}
             >
               {icon}
             </Badge>

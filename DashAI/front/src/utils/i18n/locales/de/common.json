@@ -139,7 +139,6 @@
       "title": "Aufgabendetails",
       "unnamedJob": "Unbenannte Aufgabe"
     },
-    "dragHint": "Zum Verschieben ziehen, Doppelklick zum Zurücksetzen",
     "failedCount_one": "{{count}} fehlgeschlagen",
     "failedCount_other": "{{count}} fehlgeschlagen",
     "hideCompleted": "Abgeschlossene ausblenden",
@@ -186,7 +185,9 @@
       "cancelled": "Abgebrochen",
       "killed": "Unterbrochen"
     },
-    "title": "Aufgabenwarteschlange"
+    "title": "Aufgabenwarteschlange",
+    "minimize": "Minimieren",
+    "loadError": "Die Aufgaben konnten nicht geladen werden"
   },
   "json": "JSON",
   "lastModified": "Zuletzt geändert",

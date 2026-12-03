@@ -137,7 +137,6 @@
       "title": "任务详情",
       "unnamedJob": "未命名任务"
     },
-    "dragHint": "拖动以移动，双击以重置",
     "failedCount_one": "{{count}} 个失败",
     "failedCount_other": "{{count}} 个失败",
     "hideCompleted": "隐藏已完成",
@@ -176,7 +175,9 @@
       "cancelled": "已取消",
       "killed": "已中断"
     },
-    "title": "任务队列"
+    "title": "任务队列",
+    "minimize": "最小化",
+    "loadError": "无法加载任务"
   },
   "json": "JSON",
   "lastModified": "最后修改",

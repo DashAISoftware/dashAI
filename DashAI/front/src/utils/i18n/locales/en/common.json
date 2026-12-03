@@ -139,7 +139,6 @@
       "title": "Job Details",
       "unnamedJob": "Unnamed Job"
     },
-    "dragHint": "Drag to move, double click to reset",
     "failedCount_one": "{{count}} failed",
     "failedCount_other": "{{count}} failed",
     "hideCompleted": "Hide Completed",
@@ -186,7 +185,9 @@
       "cancelled": "Cancelled",
       "killed": "Interrupted"
     },
-    "title": "Job Queue"
+    "title": "Job Queue",
+    "minimize": "Minimize",
+    "loadError": "Could not load the jobs"
   },
   "json": "JSON",
   "lastModified": "Last Modified",

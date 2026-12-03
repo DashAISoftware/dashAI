@@ -23,6 +23,7 @@ import {
   TourTool,
   UpdatesTool,
 } from "./RailTools";
+import JobQueueTool from "../jobs/JobQueueTool";
 
 interface RailModule {
   key: string;
@@ -179,6 +180,7 @@ export default function AppRail() {
 
       <Box sx={{ flex: 1, minHeight: 16 }} />
 
+      <JobQueueTool />
       <HardwareTool />
       <UpdatesTool />
       <CredentialsTool />
