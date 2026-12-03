@@ -50,6 +50,7 @@ interface ConfigureToolModalProps {
     tool: ToolShape;
     notebook: NotebookShape;
   }>;
+  columnTypes?: Record<string, unknown>;
 }
 
 const DatasetTable = DatasetTableView as unknown as ComponentType<{
@@ -76,7 +77,7 @@ const isDocumentNotebook = isDocumentNotebookJs as unknown as (
   notebook: NotebookShape,
 ) => boolean;
 
-function StepChip({
+export function StepChip({
   index,
   label,
   active,
@@ -141,15 +142,18 @@ export default function ConfigureToolModal({
   handleClose,
   notebook,
   FormSection,
+  columnTypes: columnTypesOverride,
 }: ConfigureToolModalProps) {
   const theme = useTheme();
   const titleId = useId();
   const { t } = useTranslation(["datasets", "common"]);
   const [step, setStep] = useState(0);
   const [imageOpen, setImageOpen] = useState(false);
-  const { columnTypes } = useExplorersAndConverters() as unknown as {
-    columnTypes: Record<string, unknown>;
-  };
+  const { columnTypes: contextColumnTypes } =
+    useExplorersAndConverters() as unknown as {
+      columnTypes: Record<string, unknown>;
+    };
+  const columnTypes = columnTypesOverride ?? contextColumnTypes;
 
   const fetchDatasetPage = useCallback(
     async (
