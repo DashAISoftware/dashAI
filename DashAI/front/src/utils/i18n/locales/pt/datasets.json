@@ -449,7 +449,9 @@
     "noMatches": "Nada corresponde à pesquisa ou aos filtros.",
     "previewLoading": "Carregando a prévia",
     "columnTypeOf": "Tipo de {{column}}",
-    "previewImageAlt": "Imagem em {{column}}"
+    "previewImageAlt": "Imagem em {{column}}",
+    "listView": "Visualização em lista",
+    "gridView": "Visualização em grade"
   },
   "message": {
     "columnTypesUpdated": "Tipos de colunas atualizados com sucesso",

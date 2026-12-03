@@ -435,7 +435,9 @@
     "noMatches": "没有符合搜索或筛选条件的内容。",
     "previewLoading": "正在加载预览",
     "columnTypeOf": "{{column}} 的类型",
-    "previewImageAlt": "{{column}} 中的图像"
+    "previewImageAlt": "{{column}} 中的图像",
+    "listView": "列表视图",
+    "gridView": "网格视图"
   },
   "computeMetadata": {
     "label": "计算扩展元数据（EDA）",
