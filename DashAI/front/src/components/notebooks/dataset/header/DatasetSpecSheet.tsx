@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { Box, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../../../../pages/results/constants/formatDate";
-import { iconTileSx } from "../../../../styles/surfaces";
+import SpecSheet, { type SpecCellData } from "../../../shared/SpecSheet";
 import {
   TASK_KEYS,
   type DataDataset,
@@ -18,73 +17,12 @@ export interface DatasetInfoSummary {
   quality_info?: { data_quality_score?: number | null } | null;
 }
 
-interface SpecCellData {
-  key: string;
-  label: string;
-  value: ReactNode;
-  mono?: boolean;
-  wide?: boolean;
-  color?: string;
-  tooltip?: string;
-}
-
 interface DatasetSpecSheetProps {
   dataset: DataDataset;
   datasetInfo?: DatasetInfoSummary | null;
   folders?: DataFolder[];
   actions?: ReactNode;
   status?: ReactNode;
-}
-
-function SpecCell({
-  label,
-  value,
-  mono,
-  wide,
-  color,
-  tooltip,
-}: Omit<SpecCellData, "key">) {
-  const theme = useTheme();
-  const content = (
-    <Typography
-      component="div"
-      sx={{
-        mt: 0.5,
-        fontSize: 13.5,
-        fontWeight: 600,
-        lineHeight: 1.35,
-        color: color ?? "text.primary",
-        fontFamily: mono ? '"Geist Mono", monospace' : undefined,
-        wordBreak: wide ? "break-all" : "normal",
-      }}
-    >
-      {value}
-    </Typography>
-  );
-  return (
-    <Box
-      sx={{
-        px: 4,
-        py: 2.5,
-        minWidth: 0,
-        gridColumn: wide ? "1 / -1" : "auto",
-        borderTop: `1px solid ${theme.palette.divider}`,
-      }}
-    >
-      <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
-        {label}
-      </Typography>
-      {tooltip ? (
-        <Tooltip title={tooltip} arrow placement="bottom-start">
-          <Box component="span" sx={{ display: "inline-block" }}>
-            {content}
-          </Box>
-        </Tooltip>
-      ) : (
-        content
-      )}
-    </Box>
-  );
 }
 
 export default function DatasetSpecSheet({
@@ -182,58 +120,16 @@ export default function DatasetSpecSheet({
       mono: true,
       wide: true,
     },
-  ].filter((cell) => cell.value != null && cell.value !== "");
+  ];
 
   return (
-    <Box
-      component="section"
-      aria-label={dataset.name}
-      sx={{
-        border: `1px solid ${theme.palette.ui.borderMed}`,
-        borderRadius: `${theme.layout.radius.sheet - 2}px`,
-        overflow: "hidden",
-        bgcolor: "background.paper",
-      }}
-    >
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 3,
-          flexWrap: "wrap",
-          px: 4,
-          py: 3.5,
-        }}
-      >
-        <Box sx={iconTileSx(theme, theme.palette.accent.amber, 40)}>
-          <TableChartOutlinedIcon sx={{ fontSize: 21 }} />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            component="h1"
-            noWrap
-            sx={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}
-          >
-            {dataset.name}
-          </Typography>
-          {status && <Box sx={{ mt: 0.5 }}>{status}</Box>}
-        </Box>
-        {actions && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            {actions}
-          </Box>
-        )}
-      </Box>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
-        }}
-      >
-        {cells.map(({ key, ...cell }) => (
-          <SpecCell key={key} {...cell} />
-        ))}
-      </Box>
-    </Box>
+    <SpecSheet
+      title={dataset.name}
+      Icon={TableChartOutlinedIcon}
+      iconColor={theme.palette.accent.amber}
+      cells={cells}
+      status={status}
+      actions={actions}
+    />
   );
 }

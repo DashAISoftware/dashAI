@@ -10,17 +10,13 @@ import {
 import {
   Alert,
   Box,
-  Breadcrumbs,
   Button,
   CircularProgress,
-  IconButton,
-  Link,
   Tab,
   Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -43,6 +39,8 @@ import QualityTab from "./notebooks/dataset/tabs/QualityTab";
 import CorrelationsTab from "./notebooks/dataset/tabs/CorrelationsTab";
 import { QualityAlerts } from "./notebooks/dataset/QualityAlerts";
 import { TextTab } from "./notebooks/dataset/tabs/TextTab";
+import BackCrumb from "./shared/BackCrumb";
+import { SpecStatus } from "./shared/SpecSheet";
 import { useDatasetsAndNotebooks } from "./custom/contexts/DatasetsAndNotebooksContext";
 import { useModels } from "./models/ModelsContext";
 import { dashButtonSx } from "../styles/dashButton";
@@ -304,35 +302,11 @@ export default function DatasetVisualization({
   };
 
   const crumb = inDataModule ? (
-    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
-      <IconButton
-        size="small"
-        aria-label={t("common:back")}
-        onClick={() => navigate("/app/data")}
-        sx={{ color: "text.secondary" }}
-      >
-        <ArrowBackIcon fontSize="small" />
-      </IconButton>
-      <Breadcrumbs sx={{ fontSize: 13 }}>
-        <Link
-          component="button"
-          type="button"
-          underline="hover"
-          color="inherit"
-          onClick={() => navigate("/app/data")}
-          sx={{ fontSize: 13 }}
-        >
-          {t("common:data")}
-        </Link>
-        {dataset && (
-          <Typography
-            sx={{ fontSize: 13, color: "text.primary", fontWeight: 500 }}
-          >
-            {dataset.name}
-          </Typography>
-        )}
-      </Breadcrumbs>
-    </Box>
+    <BackCrumb
+      rootLabel={t("common:data")}
+      onRoot={() => navigate("/app/data")}
+      current={dataset?.name}
+    />
   ) : null;
 
   const frame = (children: ReactNode) => (
@@ -372,12 +346,7 @@ export default function DatasetVisualization({
   }
 
   const statusLine = (label: string, tone: string) => (
-    <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1.5 }}>
-      <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: tone }} />
-      <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
-        {label}
-      </Typography>
-    </Box>
+    <SpecStatus label={label} tone={tone} />
   );
 
   const newItemButton = (
