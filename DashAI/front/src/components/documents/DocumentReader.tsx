@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import PropTypes from "prop-types";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import {
   Alert,
   Box,
@@ -10,21 +16,41 @@ import {
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import DocumentRightBar from "./DocumentRightBar";
-import DocumentHeader from "./DocumentHeader";
 import DocumentToolbar from "./DocumentToolbar";
-import DocumentKindFilter from "./DocumentKindFilter";
-import DocumentRenderer from "./DocumentRenderer";
 import DocumentImageGrid from "./DocumentImageGrid";
-import { countKinds, scrollToPage, scrollToPosition } from "./documentKinds";
+import {
+  DocumentKindFilter,
+  DocumentRenderer,
+  countKinds,
+  scrollToPage,
+  scrollToPosition,
+  type ContentItem,
+  type ContentPage,
+  type FetchOutline,
+  type FetchPage,
+  type OutlineItem,
+  type PagedContent,
+} from "./documentTypes";
 import { useDatasetsAndNotebooks } from "../custom/contexts/DatasetsAndNotebooksContext";
 
 const PAGE_SIZE = 100;
-const VIEWS = ["document", "structure", "images"];
+const VIEWS = ["document", "structure", "images"] as const;
 const JUMP_LOOKAHEAD = 25;
 const SPY_MARGIN = "-96px 0px -55% 0px";
 const BOTTOM_TOLERANCE = 4;
 
-function scrollParent(element) {
+type View = (typeof VIEWS)[number];
+
+interface PendingJump {
+  position: number;
+  page: number | null;
+}
+
+interface ReaderContext {
+  setRightBarContent: (content: React.ReactNode) => void;
+}
+
+function scrollParent(element: HTMLElement) {
   let node = element.parentElement;
   while (node) {
     const { overflowY } = window.getComputedStyle(node);
@@ -34,7 +60,10 @@ function scrollParent(element) {
   return null;
 }
 
-function lastVisiblePosition(elements, scroller) {
+function lastVisiblePosition(
+  elements: NodeListOf<HTMLElement>,
+  scroller: HTMLElement,
+) {
   const bottom = scroller.getBoundingClientRect().bottom;
   for (let index = elements.length - 1; index >= 0; index -= 1) {
     if (elements[index].getBoundingClientRect().top < bottom) {
@@ -44,16 +73,20 @@ function lastVisiblePosition(elements, scroller) {
   return null;
 }
 
-export function usePagedContent(fetchPage, contentType, enabled) {
-  const [items, setItems] = useState([]);
+export function usePagedContent(
+  fetchPage: FetchPage,
+  contentType: string,
+  enabled: boolean,
+): PagedContent {
+  const [items, setItems] = useState<ContentItem[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const startedRef = useRef(false);
-  const itemsRef = useRef([]);
+  const itemsRef = useRef<ContentItem[]>([]);
   const totalRef = useRef(Infinity);
 
-  const append = useCallback((page) => {
+  const append = useCallback((page: ContentPage) => {
     if (page.offset !== itemsRef.current.length) return;
     itemsRef.current = [...itemsRef.current, ...page.items];
     totalRef.current = page.total;
@@ -66,7 +99,7 @@ export function usePagedContent(fetchPage, contentType, enabled) {
     setFailed(false);
     try {
       append(await fetchPage(contentType, itemsRef.current.length, PAGE_SIZE));
-    } catch (error) {
+    } catch {
       setFailed(true);
     } finally {
       setLoading(false);
@@ -74,7 +107,7 @@ export function usePagedContent(fetchPage, contentType, enabled) {
   }, [fetchPage, contentType, append]);
 
   const loadThrough = useCallback(
-    async (position) => {
+    async (position: number) => {
       try {
         while (
           itemsRef.current.length < totalRef.current &&
@@ -85,7 +118,7 @@ export function usePagedContent(fetchPage, contentType, enabled) {
             await fetchPage(contentType, itemsRef.current.length, PAGE_SIZE),
           );
         }
-      } catch (error) {
+      } catch {
         setFailed(true);
       }
     },
@@ -95,24 +128,30 @@ export function usePagedContent(fetchPage, contentType, enabled) {
   useEffect(() => {
     if (!enabled || startedRef.current) return;
     startedRef.current = true;
-    loadMore();
+    void loadMore();
   }, [enabled, loadMore]);
 
   return { items, total, loading, failed, loadMore, loadThrough };
 }
 
-function useVisiblePosition(containerRef, enabled, renderKey) {
-  const [position, setPosition] = useState(null);
+function useVisiblePosition(
+  containerRef: RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+  renderKey: string,
+) {
+  const [position, setPosition] = useState<number | null>(null);
   useEffect(() => {
     const container = containerRef.current;
     if (!enabled || !container || !window.IntersectionObserver) {
       return undefined;
     }
-    const elements = container.querySelectorAll("[data-document-position]");
+    const elements = container.querySelectorAll<HTMLElement>(
+      "[data-document-position]",
+    );
     const scroller = scrollParent(container);
-    const visible = new Set();
+    const visible = new Set<number>();
     let frame = 0;
-    let reported = null;
+    let reported: number | null = null;
     const read = () => {
       frame = 0;
       const atBottom =
@@ -120,8 +159,8 @@ function useVisiblePosition(containerRef, enabled, renderKey) {
         scroller.scrollTop > 0 &&
         scroller.scrollTop + scroller.clientHeight >=
           scroller.scrollHeight - BOTTOM_TOLERANCE;
-      let next = null;
-      if (atBottom) {
+      let next: number | null = null;
+      if (atBottom && scroller) {
         next = lastVisiblePosition(elements, scroller);
       } else if (visible.size > 0) {
         next = Math.min(...visible);
@@ -137,7 +176,9 @@ function useVisiblePosition(containerRef, enabled, renderKey) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const value = Number(entry.target.dataset.documentPosition);
+          const value = Number(
+            (entry.target as HTMLElement).dataset.documentPosition,
+          );
           if (entry.isIntersecting) visible.add(value);
           else visible.delete(value);
         });
@@ -156,13 +197,13 @@ function useVisiblePosition(containerRef, enabled, renderKey) {
   return position;
 }
 
-export function LoadMoreFooter({ content }) {
+export function LoadMoreFooter({ content }: { content: PagedContent }) {
   const { t } = useTranslation(["datasets"]);
   return (
     <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
       {content.loading && <CircularProgress size={24} />}
       {!content.loading && content.items.length < content.total && (
-        <Button variant="outlined" onClick={content.loadMore}>
+        <Button variant="outlined" onClick={() => void content.loadMore()}>
           {t("datasets:document.loadMore")}
         </Button>
       )}
@@ -170,32 +211,33 @@ export function LoadMoreFooter({ content }) {
   );
 }
 
-LoadMoreFooter.propTypes = { content: PropTypes.object.isRequired };
+interface DocumentReaderProps {
+  fetchPage: FetchPage;
+  fetchOutline: FetchOutline;
+  imageCount?: number;
+  totalPages?: number | null;
+}
 
 export default function DocumentReader({
   fetchPage,
   fetchOutline,
-  counts = {},
+  imageCount = 0,
   totalPages = null,
-  enabled = true,
-}) {
+}: DocumentReaderProps) {
   const { t } = useTranslation(["datasets"]);
   const theme = useTheme();
-  const { setRightBarContent } = useDatasetsAndNotebooks();
+  const { setRightBarContent } =
+    useDatasetsAndNotebooks() as unknown as ReaderContext;
   const [tab, setTab] = useState(0);
   const [showKinds, setShowKinds] = useState(false);
-  const [kindFilter, setKindFilter] = useState([]);
-  const [outline, setOutline] = useState(null);
-  const [pendingJump, setPendingJump] = useState(null);
-  const bodyRef = useRef(null);
-  const view = VIEWS[tab];
+  const [kindFilter, setKindFilter] = useState<string[]>([]);
+  const [outline, setOutline] = useState<OutlineItem[] | null>(null);
+  const [pendingJump, setPendingJump] = useState<PendingJump | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const view: View = VIEWS[tab];
 
-  const content = usePagedContent(fetchPage, "all", enabled);
-  const images = usePagedContent(
-    fetchPage,
-    "Image",
-    enabled && view === "images",
-  );
+  const content = usePagedContent(fetchPage, "all", true);
+  const images = usePagedContent(fetchPage, "Image", view === "images");
   const { loadThrough } = content;
 
   const kindCounts = useMemo(() => countKinds(outline ?? []), [outline]);
@@ -204,7 +246,7 @@ export default function DocumentReader({
     [outline],
   );
   const pageStarts = useMemo(() => {
-    const starts = new Map();
+    const starts = new Map<number, number>();
     (outline ?? []).forEach((item) => {
       if (item.page !== null && !starts.has(item.page)) {
         starts.set(item.page, item.position);
@@ -228,7 +270,7 @@ export default function DocumentReader({
 
   const visiblePosition = useVisiblePosition(
     bodyRef,
-    enabled && view !== "images",
+    view !== "images",
     `${view}-${showKinds}-${content.items.length}-${kindFilter.join()}`,
   );
   const currentPosition = visiblePosition ?? outline?.[0]?.position ?? null;
@@ -238,7 +280,6 @@ export default function DocumentReader({
       : null;
 
   useEffect(() => {
-    if (!enabled) return undefined;
     let cancelled = false;
     fetchOutline()
       .then((body) => {
@@ -250,10 +291,10 @@ export default function DocumentReader({
     return () => {
       cancelled = true;
     };
-  }, [fetchOutline, enabled]);
+  }, [fetchOutline]);
 
   const jumpTo = useCallback(
-    async (position) => {
+    async (position: number) => {
       setTab((current) => (VIEWS[current] === "images" ? 0 : current));
       await loadThrough(position);
       setPendingJump({ position, page: null });
@@ -262,7 +303,7 @@ export default function DocumentReader({
   );
 
   const jumpToPage = useCallback(
-    async (page) => {
+    async (page: number) => {
       const position = pageStarts.get(page);
       if (position === undefined) return;
       await loadThrough(position);
@@ -272,16 +313,16 @@ export default function DocumentReader({
   );
 
   const changeKindFilter = useCallback(
-    (kinds) => {
+    (kinds: string[]) => {
       setKindFilter(kinds);
       const first = (outline ?? []).find((item) => kinds.includes(item.kind));
-      if (first) loadThrough(first.position);
+      if (first) void loadThrough(first.position);
     },
     [outline, loadThrough],
   );
 
   const selectKind = useCallback(
-    (kind) => {
+    (kind: string) => {
       setTab(1);
       changeKindFilter([kind]);
     },
@@ -293,11 +334,11 @@ export default function DocumentReader({
     const frame = requestAnimationFrame(() => {
       if (pendingJump.page === null || !scrollToPage(pendingJump.page)) {
         for (
-          let p = pendingJump.position;
-          p < pendingJump.position + JUMP_LOOKAHEAD;
-          p += 1
+          let position = pendingJump.position;
+          position < pendingJump.position + JUMP_LOOKAHEAD;
+          position += 1
         ) {
-          if (scrollToPosition(p, theme.palette.primary.main)) break;
+          if (scrollToPosition(position, theme.palette.primary.main)) break;
         }
       }
       setPendingJump(null);
@@ -308,9 +349,10 @@ export default function DocumentReader({
   useEffect(() => {
     setRightBarContent(
       <DocumentRightBar
+        state="ready"
         outline={outline}
         currentPosition={view === "images" ? null : currentPosition}
-        onJump={jumpTo}
+        onJump={(position) => void jumpTo(position)}
         onSelectKind={selectKind}
       />,
     );
@@ -318,36 +360,29 @@ export default function DocumentReader({
 
   useEffect(() => () => setRightBarContent(null), [setRightBarContent]);
 
-  if (!enabled) return null;
-
   const active = view === "images" ? images : content;
   const visibleItems = view === "structure" ? structureItems : active.items;
 
   return (
-    <>
-      <Box sx={{ mb: 4 }}>
-        <DocumentHeader
-          totalPages={totalPages}
-          textCount={counts.Text}
-          imageCount={counts.Image}
-        />
-      </Box>
-
+    <Box>
       <DocumentToolbar
         tab={tab}
         onTabChange={setTab}
-        imageCount={counts.Image ?? 0}
+        imageCount={imageCount}
         showKinds={showKinds}
         onShowKindsChange={setShowKinds}
         page={currentPage}
         totalPages={totalPages ?? pages.length}
         pages={pages}
-        onPageChange={jumpToPage}
+        onPageChange={(page) => void jumpToPage(page)}
       />
 
-      <Box ref={bodyRef} sx={{ mt: 3, mb: 4 }}>
+      <Box ref={bodyRef} sx={{ mt: 4 }}>
         {active.failed && (
-          <Alert severity="error" sx={{ mb: 2 }}>
+          <Alert
+            severity="error"
+            sx={{ mb: 3, borderRadius: `${theme.layout.radius.surface}px` }}
+          >
             {t("datasets:document.loadingFailed")}
           </Alert>
         )}
@@ -362,16 +397,28 @@ export default function DocumentReader({
         )}
 
         {!active.loading && !active.failed && visibleItems.length === 0 && (
-          <Typography variant="body2" color="text.secondary">
-            {t("datasets:document.noContent")}
-          </Typography>
+          <Box
+            role="status"
+            sx={{
+              py: 8,
+              px: 4,
+              textAlign: "center",
+              border: `1px dashed ${theme.palette.ui.borderMed}`,
+              borderRadius: `${theme.layout.radius.sheet - 2}px`,
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              {t("datasets:document.noContent")}
+            </Typography>
+          </Box>
         )}
 
         {view === "document" && content.items.length > 0 && (
           <Box
             sx={{
               bgcolor: "background.box",
-              borderRadius: 1,
+              borderRadius: `${theme.layout.radius.sheet - 2}px`,
+              border: `1px solid ${theme.palette.ui.borderLight}`,
               p: { xs: 2, md: 4 },
             }}
           >
@@ -389,19 +436,14 @@ export default function DocumentReader({
         )}
 
         {view === "images" && images.items.length > 0 && (
-          <DocumentImageGrid images={images.items} onOpen={jumpTo} />
+          <DocumentImageGrid
+            images={images.items}
+            onOpen={(position) => void jumpTo(position)}
+          />
         )}
 
         <LoadMoreFooter content={active} />
       </Box>
-    </>
+    </Box>
   );
 }
-
-DocumentReader.propTypes = {
-  fetchPage: PropTypes.func.isRequired,
-  fetchOutline: PropTypes.func.isRequired,
-  counts: PropTypes.objectOf(PropTypes.number),
-  totalPages: PropTypes.number,
-  enabled: PropTypes.bool,
-};
