@@ -1,21 +1,17 @@
 {
   "chip": {
-    "contentGeneration": "Geração de conteúdo",
     "customIntegrations": "Integrações personalizadas",
     "dataCleaning": "Limpeza de dados",
     "dataImport": "Importação de dados",
     "dataTransformation": "Transformação de dados",
-    "exploreConvertData": "Exploração de dados",
     "extensions": "Extensões",
     "generativeTasks": "Tarefas generativas",
     "inference": "Inferência",
     "installation": "Instalação",
     "modelComparison": "Comparação de modelos",
     "parameterConfig": "Configuração de parâmetros",
-    "regression": "Regressão",
     "tabularClassification": "Classificação tabular",
-    "textClassification": "Classificação de texto",
-    "translation": "Tradução"
+    "textClassification": "Classificação de texto"
   },
   "description": {
     "datasets": "Envie e gerencie os conjuntos de dados e documentos registrados na aplicação.",

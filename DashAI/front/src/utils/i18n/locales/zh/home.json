@@ -1,21 +1,17 @@
 {
   "chip": {
-    "contentGeneration": "内容生成",
     "customIntegrations": "自定义集成",
     "dataCleaning": "数据清洗",
     "dataImport": "数据导入",
     "dataTransformation": "数据变换",
-    "exploreConvertData": "数据探索",
     "extensions": "扩展",
     "generativeTasks": "生成式任务",
     "inference": "推理",
     "installation": "安装",
     "modelComparison": "模型比较",
     "parameterConfig": "参数配置",
-    "regression": "回归",
     "tabularClassification": "表格分类",
-    "textClassification": "文本分类",
-    "translation": "翻译"
+    "textClassification": "文本分类"
   },
   "description": {
     "datasets": "上传和管理应用中注册的数据集和文档。",
