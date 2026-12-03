@@ -446,7 +446,10 @@
     "yAxis": "Eixo Y",
     "reverseColorscale": "Inverter escala de cores",
     "rowsColumns": "{{rows}} linhas, {{columns}} colunas",
-    "noMatches": "Nada corresponde à pesquisa ou aos filtros."
+    "noMatches": "Nada corresponde à pesquisa ou aos filtros.",
+    "previewLoading": "Carregando a prévia",
+    "columnTypeOf": "Tipo de {{column}}",
+    "previewImageAlt": "Imagem em {{column}}"
   },
   "message": {
     "columnTypesUpdated": "Tipos de colunas atualizados com sucesso",

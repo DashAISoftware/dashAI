@@ -434,7 +434,10 @@
     "xAxis": "X-Achse",
     "yAxis": "Y-Achse",
     "rowsColumns": "{{rows}} Zeilen, {{columns}} Spalten",
-    "noMatches": "Nichts passt zur Suche oder zu den Filtern."
+    "noMatches": "Nichts passt zur Suche oder zu den Filtern.",
+    "previewLoading": "Vorschau wird geladen",
+    "columnTypeOf": "Typ von {{column}}",
+    "previewImageAlt": "Bild in {{column}}"
   },
   "message": {
     "columnTypesUpdated": "Spaltentypen erfolgreich aktualisiert",

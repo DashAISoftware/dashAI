@@ -434,7 +434,10 @@
     "yAxis": "Y Axis",
     "reverseColorscale": "Reverse colorscale",
     "rowsColumns": "{{rows}} rows, {{columns}} columns",
-    "noMatches": "Nothing matches the search or filters."
+    "noMatches": "Nothing matches the search or filters.",
+    "previewLoading": "Loading the preview",
+    "columnTypeOf": "Type of {{column}}",
+    "previewImageAlt": "Image in {{column}}"
   },
   "message": {
     "columnTypesUpdated": "Column types updated successfully",
@@ -482,7 +485,7 @@
     "loadingMore": "Loading more…",
     "rowsLoaded_one": "{{count}} of {{total}} row loaded",
     "rowsLoaded_other": "{{count}} of {{total}} rows loaded",
-    "doubleClickToRename": "Double-click to rename",
+    "doubleClickToRename": "Double click to rename",
     "predictedColumn": "Prediction",
     "sortedAsc": "Sorted ascending - click for descending",
     "sortedDesc": "Sorted descending - click to clear",

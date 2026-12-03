@@ -220,7 +220,7 @@
   "remove": "移除",
   "refresh": "刷新",
   "required": "必填",
-  "renameColumn": "双击以重命名列",
+  "renameColumn": "双击或按 Enter 重命名列",
   "results": "结果",
   "retrain": "重新训练",
   "rows": "行",

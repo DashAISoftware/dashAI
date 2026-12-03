@@ -11,7 +11,7 @@ function useEncoderLabel() {
   return (enc) => {
     if (enc === "one_hot") return t("common:encoderOneHot");
     if (enc === "label") return t("common:encoderLabel");
-    return enc ?? "-";
+    return enc ?? t("common:none");
   };
 }
 

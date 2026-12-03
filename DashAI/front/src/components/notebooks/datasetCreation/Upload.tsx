@@ -1,19 +1,11 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type ComponentType,
-  type MouseEvent,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
 import JSZip from "jszip";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
-import PreviewDatasetView from "./PreviewDataset";
+import PreviewDataset from "./PreviewDataset";
 import DropZone from "../../shared/DropZone";
 import { useTourContext } from "../../tour/TourProvider";
 
@@ -42,16 +34,6 @@ interface UploadProps {
   onPreviewLoaded?: () => void;
   onPreviewMetrics?: (metrics: PreviewMetrics) => void;
 }
-
-const PreviewDataset = PreviewDatasetView as unknown as ComponentType<{
-  datasetData: { file: File | null; params: Record<string, unknown> };
-  onChangeDataset: (event: MouseEvent<HTMLElement>) => void;
-  onPreviewError?: (error: boolean) => void;
-  onTypesChanged?: (types: unknown) => void;
-  onColumnRename?: (oldName: string, newName: string) => void;
-  onPreviewLoaded?: () => void;
-  onPreviewMetrics?: (metrics: PreviewMetrics) => void;
-}>;
 
 const IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
 
