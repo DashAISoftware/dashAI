@@ -197,7 +197,7 @@
     "correlations": "Correlaciones",
     "createDataset": "Crear Dataset",
     "createNewNotebook": "Cuaderno",
-    "createNewNotebookDescription": "Inicia una nueva sesión de análisis con un dataset existente.",
+    "createNewNotebookDescription": "Inicia una nueva sesión de análisis con un dataset o documento existente",
     "customArray": "Arreglo personalizado",
     "dataloaderConfiguration": "Configuración del Dataloader",
     "dataQuality": "Calidad de Datos",

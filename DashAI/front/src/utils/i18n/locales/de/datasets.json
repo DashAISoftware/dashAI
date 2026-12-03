@@ -183,7 +183,7 @@
     "correlations": "Korrelationen",
     "createDataset": "Datensatz erstellen",
     "createNewNotebook": "Notizbuch",
-    "createNewNotebookDescription": "Starten Sie eine neue Analysesitzung mit einem vorhandenen Datensatz.",
+    "createNewNotebookDescription": "Starten Sie eine neue Analysesitzung mit einem vorhandenen Datensatz oder Dokument",
     "customArray": "Benutzerdefiniertes Array",
     "dataQuality": "Datenqualität",
     "dataQualityScoreTooltip": "Der Datenqualitätswert wird auf Basis verschiedener Faktoren berechnet, einschließlich fehlender Werte, doppelter Zeilen und Datenkonsistenz. Ein höherer Wert zeigt bessere Datenqualität an.",

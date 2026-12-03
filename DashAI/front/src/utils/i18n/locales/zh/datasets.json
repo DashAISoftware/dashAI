@@ -182,7 +182,7 @@
     "correlations": "相关性",
     "createDataset": "创建数据集",
     "createNewNotebook": "笔记本",
-    "createNewNotebookDescription": "使用现有数据集开始新的分析会话。",
+    "createNewNotebookDescription": "使用现有数据集或文档开始新的分析会话",
     "customArray": "自定义数组",
     "dataQuality": "数据质量",
     "dataQualityScoreTooltip": "数据质量评分基于多种因素计算，包括缺失值、重复行和数据一致性。评分越高表示数据质量越好。",

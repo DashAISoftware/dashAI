@@ -190,7 +190,7 @@
     "correlations": "Correlações",
     "createDataset": "Criar Conjunto de Dados",
     "createNewNotebook": "Caderno",
-    "createNewNotebookDescription": "Inicia uma nova sessão de análise com um conjunto de dados existente.",
+    "createNewNotebookDescription": "Inicia uma nova sessão de análise com um conjunto de dados ou documento existente",
     "customArray": "Array personalizado",
     "dataQuality": "Qualidade dos Dados",
     "dataQualityScoreTooltip": "A qualidade dos dados é calculada com base na presença de valores ausentes, duplicatas e diversidade de tipos de dados nas colunas.",
