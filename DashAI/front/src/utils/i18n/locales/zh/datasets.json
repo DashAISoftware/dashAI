@@ -341,7 +341,7 @@
     "restrictedDataTypes": "限制的数据类型：<1><0></0></1>",
     "rightSkewedWarning": "<0>右偏分布：</0>考虑应用对数变换。",
     "rowIndicesPlaceholder": "0,1,2,5,10 或 all",
-    "rowsColumnsInfo": "行数：{{totalRows}} | 列数：{{totalColumns}}",
+    "rowsColumnsInfo": "行数：{{totalRows}}, 列数：{{totalColumns}}",
     "rowsWithAnyMissingValue": "含任意缺失值的行",
     "rowsWithMultipleMissingValues": "含多个缺失值的行",
     "saveProcessedDataset": "保存处理后的数据集",

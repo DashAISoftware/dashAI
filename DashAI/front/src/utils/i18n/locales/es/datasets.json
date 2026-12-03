@@ -355,7 +355,7 @@
     "restrictedDataTypes": "Tipos de datos restringidos: <1><0></0></1>",
     "rightSkewedWarning": "<0>Distribución sesgada a la derecha:</0> Considera aplicar una transformación logarítmica.",
     "rowIndicesPlaceholder": "0,1,2,5,10 o todos",
-    "rowsColumnsInfo": "Filas: {{totalRows}} | Columnas: {{totalColumns}}",
+    "rowsColumnsInfo": "Filas: {{totalRows}}, Columnas: {{totalColumns}}",
     "rowsWithAnyMissingValue": "Filas con cualquier valor faltante",
     "rowsWithMultipleMissingValues": "Filas con múltiples valores faltantes",
     "saveProcessedDataset": "Guardar Dataset Procesado",

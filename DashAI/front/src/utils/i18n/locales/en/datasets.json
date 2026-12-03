@@ -346,7 +346,7 @@
     "restrictedDataTypes": "Restricted data types: <1><0></0></1>",
     "rightSkewedWarning": "<0>Right-skewed distribution:</0> Consider applying a log transformation.",
     "rowIndicesPlaceholder": "0,1,2,5,10 or all",
-    "rowsColumnsInfo": "Rows: {{totalRows}} | Columns: {{totalColumns}}",
+    "rowsColumnsInfo": "Rows: {{totalRows}}, Columns: {{totalColumns}}",
     "rowsWithAnyMissingValue": "Rows with any missing value",
     "rowsWithMultipleMissingValues": "Rows with multiple missing values",
     "saveProcessedDataset": "Save Processed Dataset",

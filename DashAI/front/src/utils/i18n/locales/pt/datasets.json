@@ -351,7 +351,7 @@
     "restrictedDataTypes": "Tipos de dados restritos: <1><0></0></1>",
     "rightSkewedWarning": "<0>Distribuição assimétrica à direita:</0> Considere aplicar uma transformação logarítmica.",
     "rowIndicesPlaceholder": "0,1,2,5,10 ou todos",
-    "rowsColumnsInfo": "Linhas: {{totalRows}} | Colunas: {{totalColumns}}",
+    "rowsColumnsInfo": "Linhas: {{totalRows}}, Colunas: {{totalColumns}}",
     "rowsWithAnyMissingValue": "Linhas com qualquer valor ausente",
     "rowsWithMultipleMissingValues": "Linhas com múltiplos valores ausentes",
     "saveProcessedDataset": "Salvar Conjunto de Dados Processado",
