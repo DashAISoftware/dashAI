@@ -18,6 +18,7 @@ import {
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useTranslation } from "react-i18next";
 import DialogHeader from "../../shared/DialogHeader";
+import { dialogSurfaceSx } from "../../../styles/surfaces";
 
 export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
   const { explorersAndConverters, setExplorersAndConverters } =
@@ -110,7 +111,13 @@ export function NotebookHistoryModal({ open, onClose, notebook, converters }) {
 
   return (
     <>
-      <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        maxWidth="sm"
+        fullWidth
+        slotProps={{ paper: { sx: dialogSurfaceSx } }}
+      >
         <DialogHeader
           title={t("datasets:label.notebookHistory", {
             notebook: notebook.name,

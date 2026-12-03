@@ -19,6 +19,7 @@ import { generateSequentialName } from "../../../utils/nameGenerator";
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
 import DialogHeader from "../../shared/DialogHeader";
+import { dialogSurfaceSx } from "../../../styles/surfaces";
 
 export function SaveDatasetModal({
   open,
@@ -200,7 +201,7 @@ export function SaveDatasetModal({
         onClose={() => {}}
         fullWidth
         maxWidth="sm"
-        slotProps={{ paper: { sx: { maxWidth: 560 } } }}
+        slotProps={{ paper: { sx: [dialogSurfaceSx, { maxWidth: 560 }] } }}
       >
         <DialogHeader
           title={t("datasets:label.saveProcessedDataset")}
@@ -222,15 +223,19 @@ export function SaveDatasetModal({
           <NoteBox
             message={t("datasets:label.newDatasetCreatedWithTransformations")}
           />
-          <TextField
-            fullWidth
-            label={t("datasets:label.datasetName")}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            variant="outlined"
-            error={Boolean(nameError)}
-            helperText={nameError}
-          />
+          <FormSchemaFieldCard label={t("datasets:label.datasetName")}>
+            <TextField
+              fullWidth
+              size="small"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              error={Boolean(nameError)}
+              helperText={nameError}
+              slotProps={{
+                htmlInput: { "aria-label": t("datasets:label.datasetName") },
+              }}
+            />
+          </FormSchemaFieldCard>
 
           <FormSchemaFieldCard
             label={t("datasets:computeMetadata.label")}
@@ -246,8 +251,8 @@ export function SaveDatasetModal({
             </Box>
           </FormSchemaFieldCard>
 
-          <Typography variant="subtitle2">
-            {t("datasets:label.appliedTransformations")}
+          <Typography sx={{ fontSize: 13.5, fontWeight: 700 }}>
+            {t("datasets:notebook.appliedSteps")}
           </Typography>
         </Box>
 
