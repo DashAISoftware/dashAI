@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Checkbox, TablePagination, Typography } from "@mui/material";
+import {
+  Box,
+  Checkbox,
+  Pagination,
+  TablePagination,
+  Typography,
+} from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
@@ -46,6 +52,7 @@ function LeanDatasetTable({
   enableRowSelection = false,
   selectedRowIndices = null,
   onRowSelectionChange = null,
+  pageButtons = false,
   rowActions,
   targetColumn,
   editableRows = [],
@@ -624,6 +631,30 @@ function LeanDatasetTable({
             {t("datasets:table.rowsLoaded", { count: rows.length, total })}
           </Typography>
         </Box>
+      ) : pageButtons ? (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "flex-end",
+            backgroundColor: "var(--lean-body-bg)",
+            border: "1px solid var(--lean-border)",
+            borderTop: "1px solid var(--lean-divider)",
+            borderBottomLeftRadius: "var(--lean-radius)",
+            borderBottomRightRadius: "var(--lean-radius)",
+            px: 2,
+            py: 1,
+          }}
+        >
+          <Pagination
+            size="small"
+            count={Math.max(1, Math.ceil(total / pageSize))}
+            page={page + 1}
+            onChange={(_e, p) => setPage(p - 1)}
+            siblingCount={0}
+            showFirstButton
+            showLastButton
+          />
+        </Box>
       ) : (
         <TablePagination
           component="div"
@@ -680,6 +711,7 @@ LeanDatasetTable.propTypes = {
   enableRowSelection: PropTypes.bool,
   selectedRowIndices: PropTypes.instanceOf(Set),
   onRowSelectionChange: PropTypes.func,
+  pageButtons: PropTypes.bool,
   rowActions: PropTypes.func,
   targetColumn: PropTypes.string,
   editableRows: PropTypes.arrayOf(

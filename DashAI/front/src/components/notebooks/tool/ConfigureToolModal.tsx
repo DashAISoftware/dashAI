@@ -66,6 +66,7 @@ const DatasetTable = DatasetTableView as unknown as ComponentType<{
   columnTypes: Record<string, unknown>;
   enableTopToolbar: boolean;
   enableRowsPerPageSelector: boolean;
+  pageButtons?: boolean;
 }>;
 
 const DocumentComposition =
@@ -463,6 +464,7 @@ export default function ConfigureToolModal({
                     columnTypes={columnTypes}
                     enableTopToolbar={false}
                     enableRowsPerPageSelector={false}
+                    pageButtons
                   />
                 </Box>
               </>
