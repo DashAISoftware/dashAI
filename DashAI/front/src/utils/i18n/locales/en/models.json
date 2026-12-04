@@ -576,5 +576,8 @@
   "compare": {
     "training": "Training",
     "noValue": "No value"
+  },
+  "info": {
+    "evaluation": "Evaluation"
   }
 }

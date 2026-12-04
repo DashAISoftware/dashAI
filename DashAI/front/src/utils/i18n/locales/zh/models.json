@@ -573,5 +573,8 @@
   "compare": {
     "training": "训练中",
     "noValue": "无值"
+  },
+  "info": {
+    "evaluation": "评估方式"
   }
 }

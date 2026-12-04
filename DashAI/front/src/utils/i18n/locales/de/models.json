@@ -576,5 +576,8 @@
   "compare": {
     "training": "Training läuft",
     "noValue": "Kein Wert"
+  },
+  "info": {
+    "evaluation": "Evaluierung"
   }
 }

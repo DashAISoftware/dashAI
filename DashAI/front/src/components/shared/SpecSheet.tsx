@@ -25,7 +25,7 @@ interface SpecSheetProps {
   minCellWidth?: number;
 }
 
-function SpecCell({
+export function SpecCell({
   label,
   value,
   mono,
