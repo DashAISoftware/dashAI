@@ -566,5 +566,11 @@
     "emptyTitle": "No tasks to show",
     "emptyText": "The tasks could not be loaded, or no task has models installed.",
     "retry": "Try again"
+  },
+  "session": {
+    "runs": "Runs",
+    "emptyHint": "Pick a model in the right bar, or drag one here, to add the first run.",
+    "metricSplit": "Metric split",
+    "comparisonView": "Comparison view"
   }
 }

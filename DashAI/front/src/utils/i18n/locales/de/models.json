@@ -566,5 +566,11 @@
     "emptyTitle": "Keine Aufgaben vorhanden",
     "emptyText": "Die Aufgaben konnten nicht geladen werden, oder keine Aufgabe hat installierte Modelle.",
     "retry": "Erneut versuchen"
+  },
+  "session": {
+    "runs": "Läufe",
+    "emptyHint": "Wähle ein Modell in der rechten Leiste oder ziehe es hierher, um den ersten Lauf hinzuzufügen.",
+    "metricSplit": "Aufteilung der Metriken",
+    "comparisonView": "Vergleichsansicht"
   }
 }
