@@ -32,6 +32,13 @@ class MSE(RegressionMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_squared_error.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Mean Squared Error (MSE)",
+        es="Error Cuadrático Medio (MSE)",
+        pt="Erro Quadrático Médio (MSE)",
+        de="Mittlerer quadratischer Fehler (MSE)",
+        zh="均方误差（MSE）",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Mean Squared Error (MSE) measures the average "

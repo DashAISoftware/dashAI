@@ -66,6 +66,14 @@ class EvaluateModelUnit(BaseUnit):
     unit, one that returns them instead of persisting them.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Evaluate Model",
+        es="Evaluar Modelo",
+        pt="Avaliar Modelo",
+        de="Modell evaluieren",
+        zh="评估模型",
+    )
+
     SCHEMA = EvaluateModelSchema
 
     # run_id is configuration, not context: no unit publishes it.

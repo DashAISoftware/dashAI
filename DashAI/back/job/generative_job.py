@@ -5,6 +5,7 @@ from kink import inject
 from sqlalchemy import exc
 
 from DashAI.back.core.enums.status import RunStatus
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     GenerativeProcess,
     GenerativeSession,
@@ -34,6 +35,14 @@ log = logging.getLogger(__name__)
 
 class GenerativeJob(BaseJob):
     """GenerativeJob class to infer with generative models ."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Generation",
+        es="Generación",
+        pt="Geração",
+        de="Generierung",
+        zh="生成",
+    )
 
     USES_MODEL_CACHE = True
 

@@ -2,6 +2,7 @@
 
 import logging
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -23,6 +24,14 @@ class SaveDatasetUnit(BaseUnit):
     job queue stores ``str(exc)``, never the ``__cause__`` chain. Swallowing it
     would drop the diagnosis exactly when it is needed.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Save Dataset",
+        es="Guardar Dataset",
+        pt="Salvar Dataset",
+        de="Datensatz speichern",
+        zh="保存数据集",
+    )
 
     REQUIRES = ("dataset", "dataset_path")
     PROVIDES = ()

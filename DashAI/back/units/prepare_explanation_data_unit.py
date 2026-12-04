@@ -122,6 +122,14 @@ class PrepareExplanationDataUnit(BaseUnit):
     produces.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Prepare Explanation Data",
+        es="Preparar Datos de Explicación",
+        pt="Preparar Dados de Explicação",
+        de="Erklärungsdaten vorbereiten",
+        zh="准备解释数据",
+    )
+
     SCHEMA = PrepareExplanationDataSchema
 
     # Exactly the keys ``execute`` reads, and no more. ``dataset_id`` is

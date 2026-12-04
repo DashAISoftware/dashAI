@@ -47,6 +47,13 @@ class MatthewsCorrCoef(ClassificationMetric):
            sklearn.metrics.matthews_corrcoef.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Matthews Correlation Coefficient",
+        es="Coeficiente de Correlación de Matthews",
+        pt="Coeficiente de Correlação de Matthews",
+        de="Matthews-Korrelationskoeffizient",
+        zh="Matthews 相关系数",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "The Matthews Correlation Coefficient measures the correlation "

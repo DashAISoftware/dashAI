@@ -35,6 +35,13 @@ class Silhouette(ClusteringMetric):
     """
 
     MAXIMIZE = True
+    DISPLAY_NAME = MultilingualString(
+        en="Silhouette Score",
+        es="Coeficiente de Silueta",
+        pt="Coeficiente de Silhueta",
+        de="Silhouettenkoeffizient",
+        zh="轮廓系数",
+    )
     DESCRIPTION = MultilingualString(
         en="Measures how well samples fit within their assigned clusters.",
         es="Mide que tan bien las muestras calzan dentro de sus clusters asignados.",
