@@ -1,17 +1,16 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import {
-  FormControlLabel,
-  Checkbox,
-  Alert,
   Box,
   Link,
   Collapse,
+  Switch,
   Typography,
   MenuItem,
   TextField,
-  Divider,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
+import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import { useTranslation } from "react-i18next";
 import { getComponentById } from "../../../api/component";
 import { useSnackbar } from "notistack";
@@ -35,6 +34,7 @@ function NestedCVSelector({
   outerSplit,
   maxInnerFolds,
 }) {
+  const theme = useTheme();
   const { t } = useTranslation(["models", "common"]);
   const { enqueueSnackbar } = useSnackbar();
   const [outerSplitterComponent, setOuterSplitterComponent] = useState(null);
@@ -98,126 +98,125 @@ function NestedCVSelector({
     currentFolds < 2 ||
     currentFolds > maxInnerFolds;
 
+  const caption = (text) => (
+    <Typography
+      component="span"
+      sx={{
+        display: "block",
+        mb: 1,
+        fontSize: 12,
+        fontWeight: 600,
+        color: "text.secondary",
+      }}
+    >
+      {text}
+    </Typography>
+  );
+
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-      <FormControlLabel
-        control={
-          <Checkbox
-            checked={useNestedCV}
-            onChange={(e) => onChange(e.target.checked)}
-          />
-        }
-        label={t("models:label.nestedCrossValidation")}
-      />
-
-      <Collapse in={!useNestedCV} unmountOnExit>
-        <Alert severity="info" sx={{ py: 1.5 }}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-            <div>{t("models:message.processChosenNormalHPO")}</div>
-            <Typography variant="body2" color="text.secondary">
-              {t("models:message.computationalCostNormalHPO")}
-            </Typography>
-          </Box>
-        </Alert>
-      </Collapse>
-
-      <Collapse in={useNestedCV} unmountOnExit>
-        <Alert severity="info" sx={{ py: 1.5 }}>
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-            <div>
+    <FormSchemaFieldCard
+      label={t("models:label.nestedCrossValidation")}
+      headerRight={
+        <Switch
+          size="small"
+          checked={useNestedCV}
+          onChange={(e) => onChange(e.target.checked)}
+          slotProps={{
+            input: { "aria-label": t("models:label.nestedCrossValidation") },
+          }}
+        />
+      }
+    >
+      <Box
+        sx={{
+          px: 3,
+          py: 2.5,
+          borderRadius: `${theme.layout.radius.control}px`,
+          bgcolor: alpha(
+            theme.palette.info.main,
+            theme.palette.mode === "dark" ? 0.12 : 0.06,
+          ),
+          border: `1px solid ${alpha(theme.palette.info.main, 0.25)}`,
+        }}
+      >
+        <Typography sx={{ fontSize: 12.5, lineHeight: 1.5 }}>
+          {useNestedCV ? (
+            <>
               {t("models:message.processChosenNestedCV") + " "}
               {learnMoreLink}
-            </div>
-            <Typography variant="body2" color="text.secondary">
-              {t("models:message.computationalCostNestedCV")}
-            </Typography>
-          </Box>
-        </Alert>
-      </Collapse>
+            </>
+          ) : (
+            t("models:message.processChosenNormalHPO")
+          )}
+        </Typography>
+        <Typography sx={{ mt: 1, fontSize: 12, color: "text.secondary" }}>
+          {useNestedCV
+            ? t("models:message.computationalCostNestedCV")
+            : t("models:message.computationalCostNormalHPO")}
+        </Typography>
+      </Box>
 
       <Collapse in={useNestedCV} unmountOnExit>
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 2,
-            p: 2,
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: 1,
-            bgcolor: "background.default",
-          }}
-        >
-          <Typography variant="subtitle2">
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 3, mt: 3.5 }}>
+          <Typography sx={{ fontSize: 12.5, fontWeight: 600 }}>
             {t("models:label.innerLoopConfiguration")}
           </Typography>
-
-          {/* Outer loop — read only for reference */}
-          <Box sx={{ display: "flex", gap: 2 }}>
-            <Box sx={{ flex: 1 }}>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ mb: 0.5, display: "block" }}
-              >
-                {t("models:label.outerSplitter")}
-              </Typography>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: "minmax(0, 1fr) 120px",
+              gap: 3,
+            }}
+          >
+            <Box>
+              {caption(t("models:label.outerSplitter"))}
               <TextField
-                value={outerSplitterComponent?.display_name || "-"}
+                value={outerSplitterComponent?.display_name || ""}
                 size="small"
                 disabled
                 fullWidth
                 helperText={t("models:label.outerSplitterInherited")}
               />
             </Box>
-            <Box sx={{ width: 120 }}>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ mb: 0.5, display: "block" }}
-              >
-                {t("models:label.outerFolds")}
-              </Typography>
+            <Box>
+              {caption(t("models:label.outerFolds"))}
               <TextField
-                value={outerSplit?.n_splits ?? "-"}
+                value={outerSplit?.n_splits ?? ""}
                 size="small"
                 disabled
                 fullWidth
               />
             </Box>
-          </Box>
-
-          <Divider />
-
-          {/* Inner loop — configurable */}
-          <Box sx={{ display: "flex", gap: 2 }}>
-            <TextField
-              select
-              label={t("models:label.innerSplitter")}
-              value={innerConfig?.splitterType}
-              onChange={handleInnerSplitterChange}
-              size="small"
-              fullWidth
-            >
-              {innerSplitterOptions?.map((splitter) => (
-                <MenuItem key={splitter.name} value={splitter.name}>
-                  {splitter.display_name}
-                </MenuItem>
-              ))}
-            </TextField>
-
-            <TextField
-              label={t("models:label.innerFolds")}
-              type="number"
-              value={foldsValue}
-              onChange={handleInnerFoldsChange}
-              size="small"
-              sx={{ width: 120, flexShrink: 0 }}
-              inputProps={{ min: 2, max: maxInnerFolds }}
-            />
+            <Box>
+              {caption(t("models:label.innerSplitter"))}
+              <TextField
+                select
+                value={innerConfig?.splitterType ?? ""}
+                onChange={handleInnerSplitterChange}
+                size="small"
+                fullWidth
+              >
+                {innerSplitterOptions?.map((splitter) => (
+                  <MenuItem key={splitter.name} value={splitter.name}>
+                    {splitter.display_name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Box>
+            <Box>
+              {caption(t("models:label.innerFolds"))}
+              <TextField
+                type="number"
+                value={foldsValue}
+                onChange={handleInnerFoldsChange}
+                size="small"
+                fullWidth
+                inputProps={{ min: 2, max: maxInnerFolds }}
+              />
+            </Box>
           </Box>
           {showFoldsWarning && (
-            <Typography variant="body2" color="warning.main">
+            <Typography sx={{ fontSize: 12, color: "warning.main" }}>
               {t("models:message.innerFoldsOutOfRange", {
                 min: 2,
                 max: maxInnerFolds,
@@ -226,7 +225,7 @@ function NestedCVSelector({
           )}
         </Box>
       </Collapse>
-    </Box>
+    </FormSchemaFieldCard>
   );
 }
 
