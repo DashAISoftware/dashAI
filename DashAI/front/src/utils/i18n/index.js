@@ -2,25 +2,47 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 
-const localeFiles = import.meta.glob("./locales/*/*.json", {
+const fallbackFiles = import.meta.glob("./locales/en/*.json", {
   eager: true,
   import: "default",
 });
 
-const resources = {};
-for (const [path, content] of Object.entries(localeFiles)) {
-  const [, language, namespace] = path.match(
-    /\.\/locales\/([^/]+)\/([^/]+)\.json$/,
-  );
-  resources[language] ??= {};
-  resources[language][namespace] = content;
+const lazyFiles = import.meta.glob(
+  ["./locales/*/*.json", "!./locales/en/*.json"],
+  {
+    import: "default",
+  },
+);
+
+const resources = { en: {} };
+for (const [path, content] of Object.entries(fallbackFiles)) {
+  const [, namespace] = path.match(/\.\/locales\/en\/([^/]+)\.json$/);
+  resources.en[namespace] = content;
 }
 
-i18n
+const lazyLocaleBackend = {
+  type: "backend",
+  init() {},
+  read(language, namespace, callback) {
+    const load = lazyFiles[`./locales/${language}/${namespace}.json`];
+    if (!load) {
+      callback(null, {});
+      return;
+    }
+    load().then(
+      (content) => callback(null, content),
+      (error) => callback(error, null),
+    );
+  },
+};
+
+export const i18nReady = i18n
+  .use(lazyLocaleBackend)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
+    partialBundledLanguages: true,
     supportedLngs: ["en", "es", "pt", "de", "zh"],
     nonExplicitSupportedLngs: true,
     fallbackLng: "en",

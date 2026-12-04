@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import Badge from "@mui/material/Badge";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
@@ -6,7 +6,8 @@ import SystemUpdateAltOutlinedIcon from "@mui/icons-material/SystemUpdateAltOutl
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { getUpdateCheck } from "../../api/system";
-import UpdatesDialog from "./UpdatesDialog";
+
+const UpdatesDialog = lazy(() => import("./UpdatesDialog"));
 
 export default function UpdatesButton() {
   const theme = useTheme();
@@ -60,7 +61,9 @@ export default function UpdatesButton() {
           </Badge>
         </IconButton>
       </Tooltip>
-      <UpdatesDialog open={open} onClose={() => setOpen(false)} info={info} />
+      <Suspense fallback={null}>
+        <UpdatesDialog open={open} onClose={() => setOpen(false)} info={info} />
+      </Suspense>
     </>
   );
 }

@@ -13,7 +13,6 @@ import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import DataObjectOutlinedIcon from "@mui/icons-material/DataObjectOutlined";
-import html2canvas from "html2canvas";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -48,6 +47,7 @@ export default function ExportableCard({
       try {
         // Wait a tick so the hidden button is removed from the DOM before capture
         await new Promise((r) => requestAnimationFrame(r));
+        const { default: html2canvas } = await import("html2canvas");
         const canvas = await html2canvas(element, {
           backgroundColor: null,
           scale: 2,
@@ -78,6 +78,7 @@ export default function ExportableCard({
       setCapturing(true);
       try {
         await new Promise((r) => requestAnimationFrame(r));
+        const { default: html2canvas } = await import("html2canvas");
         const canvas = await html2canvas(chart, {
           backgroundColor: null,
           scale: 2,
