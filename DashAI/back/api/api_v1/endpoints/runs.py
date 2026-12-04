@@ -475,7 +475,7 @@ async def get_run_plots(
         gets it drawn and saved here from its forecasts file.
     """
     from DashAI.back.core.artifacts import apply_plot_overrides
-    from DashAI.back.core.run_plots import read_run_plot_file
+    from DashAI.back.core.run_plots import UnsafePlotFileError, read_run_plot_file
 
     with session_factory() as db:
         row = _finished_run_plot(db, run_id, view)
@@ -485,7 +485,7 @@ async def get_run_plots(
             raise _no_plots(view)
         try:
             items = read_run_plot_file(row.artifacts_path)
-        except OSError as e:
+        except (OSError, UnsafePlotFileError) as e:
             raise _no_plots(view) from e
         return apply_plot_overrides(items, row.plot_overrides)
 
@@ -522,7 +522,7 @@ async def save_run_plot_override(
         404 if the run or its plots are missing; 422 if ``index`` is not a
         plot of that view.
     """
-    from DashAI.back.core.run_plots import read_run_plot_file
+    from DashAI.back.core.run_plots import UnsafePlotFileError, read_run_plot_file
 
     with session_factory() as db:
         row = _finished_run_plot(db, run_id, view)
@@ -530,7 +530,7 @@ async def save_run_plot_override(
             raise _no_plots(view)
         try:
             items = read_run_plot_file(row.artifacts_path)
-        except OSError as e:
+        except (OSError, UnsafePlotFileError) as e:
             raise _no_plots(view) from e
         if body.index not in _plotly_leaf_indexes(items):
             raise HTTPException(

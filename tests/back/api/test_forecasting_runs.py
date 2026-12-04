@@ -776,7 +776,7 @@ def test_a_run_plot_missing_from_the_archive_is_skipped(client, tmp_path):
     broken = tmp_path / "broken.dashai"
     with zipfile.ZipFile(package) as source, zipfile.ZipFile(broken, "w") as out:
         for item in source.infolist():
-            if not item.filename.endswith("hyperparameter_plots.pickle"):
+            if not item.filename.endswith("hyperparameter_plots.json"):
                 out.writestr(item, source.read(item.filename))
 
     imported = _imported_run(client, broken)
@@ -842,7 +842,7 @@ def test_a_grouped_hpo_plot_goes_to_the_legacy_entries_as_its_first_figure(
     def figure(title):
         return PlotlyArtifact(payload='{"data": [], "layout": {}}', title=title)
 
-    path = tmp_path / "hyperparameter_plots_1.pickle"
+    path = tmp_path / "hyperparameter_plots_1.json"
     write_run_plot_file(
         path,
         [

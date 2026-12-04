@@ -1,12 +1,17 @@
 """Import a ``.dashai`` file as a new model session.
 
-Importing never opens a pickle: it checks the manifest and the recipe, copies
-files into the DashAI folders and creates new rows. The models only run code
-when they are used. Nothing that already exists is changed: names that clash
-get a number, and a failure halfway removes every row and file it created.
+Importing checks the manifest and the recipe, copies files into the DashAI
+folders and creates new rows. Saved plots are read as plain data only (JSON,
+or a legacy pickle through a reader that refuses every class and function) and
+written back as JSON, so a crafted plot file cannot run code. Trained models
+and preprocessors are pickles by nature and run code when they are used, so
+only files from a trusted source should be imported. Nothing that already
+exists is changed: names that clash get a number, and a failure halfway
+removes every row and file it created.
 """
 
 import json
+import logging
 import os
 import shutil
 import tempfile
@@ -43,13 +48,15 @@ from DashAI.back.units.forecast_scope import forecasts_file
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
 
+logger = logging.getLogger(__name__)
+
 NOT_A_SESSION = "{path} is not a DashAI session file"
 
 
 def _import_run_plots(
     entry: Dict[str, Any], workdir: Path, runs_dir: Path, key: str, created: list
 ) -> List[tuple]:
-    """Copy a run's saved plots out of the package, for its ``run_plot`` rows.
+    """Read a run's saved plots out of the package, for its ``run_plot`` rows.
 
     A package with ``run_plots`` carries every view and its edits; an item
     whose file is not in the archive, whose view is not one of ``VIEWS`` or
@@ -58,6 +65,10 @@ def _import_run_plots(
     only the legacy one-pickle-per-plot HPO entries, combined here into the
     ``hyperparameter`` view.
 
+    Every plot file is read as plain data and written again as JSON, never
+    copied as is, so what lands in the runs folder is always safe to open. A
+    file that is not plain data is skipped with a warning.
+
     Returns
     -------
     list of tuple
@@ -65,7 +76,9 @@ def _import_run_plots(
     """
     from DashAI.back.core.run_plots import (
         VIEWS,
+        UnsafePlotFileError,
         legacy_hpo_leaves,
+        read_run_plot_file,
         run_plot_file,
         write_run_plot_file,
     )
@@ -79,17 +92,26 @@ def _import_run_plots(
                 continue
             if not source.is_file():
                 continue
+            try:
+                items = read_run_plot_file(source)
+            except UnsafePlotFileError as error:
+                logger.warning("Skipped the imported %s plots: %s", item["view"], error)
+                continue
             seen.add(item["view"])
             target = run_plot_file(runs_dir, item["view"], key)
             created.append(target)
-            shutil.copy2(source, target)
+            write_run_plot_file(target, items)
             plots.append((item["view"], target, item.get("plot_overrides")))
         return plots
 
     legacy = entry.get("plots") or {}
-    leaves = legacy_hpo_leaves(
-        [str(workdir / legacy[field]) for field in PLOT_FIELDS if legacy.get(field)]
-    )
+    try:
+        leaves = legacy_hpo_leaves(
+            [str(workdir / legacy[field]) for field in PLOT_FIELDS if legacy.get(field)]
+        )
+    except UnsafePlotFileError as error:
+        logger.warning("Skipped the imported hyperparameter plots: %s", error)
+        leaves = []
     if leaves:
         target = run_plot_file(runs_dir, "hyperparameter", key)
         created.append(target)

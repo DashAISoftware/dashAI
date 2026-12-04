@@ -256,7 +256,8 @@ def _legacy_plots(path: Path, staging: Path, run_dir: str) -> Dict[str, str]:
     """Write a run's HPO plots one pickle per plot, as format 3 first did.
 
     A DashAI that predates ``run_plots`` reads only these, one figure per
-    file, so a plot saved as a group goes as its first figure.
+    file, so a plot saved as a group goes as its first figure. Each holds
+    plain data only, which this DashAI reads back without loading any class.
 
     Returns
     -------
@@ -375,6 +376,7 @@ def build_session_package(
         If no run is chosen, or a chosen run belongs to another session or is
         still training.
     """
+    from DashAI.back.core.run_plots import read_run_plot_file, write_run_plot_file
     from DashAI.back.dependencies.database.models import (
         Dataset,
         Metric,
@@ -490,8 +492,10 @@ def build_session_package(
                 for plot in run["run_plots"]:
                     if not Path(plot["path"]).is_file():
                         continue
-                    artifacts_entry = f"{run_dir}/{plot['view']}_plots.pickle"
-                    _copy(Path(plot["path"]), staging / artifacts_entry)
+                    artifacts_entry = f"{run_dir}/{plot['view']}_plots.json"
+                    target = staging / artifacts_entry
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    write_run_plot_file(target, read_run_plot_file(plot["path"]))
                     entry["run_plots"].append(
                         {
                             "view": plot["view"],
