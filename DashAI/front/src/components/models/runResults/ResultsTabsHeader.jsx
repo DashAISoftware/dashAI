@@ -5,7 +5,8 @@ import {
 } from "../../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../../utils/splitsPayload";
 import PropTypes from "prop-types";
-import { Box, Typography, Tab, Tooltip, Chip } from "@mui/material";
+import { Box, Typography, Tab, Tooltip } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import PillTabs from "../../shared/PillTabs";
 import { useModels } from "../ModelsContext";
@@ -22,28 +23,86 @@ export const REPORTS_TAB = 6;
 /** The forecasts of every origin, for a strategy that declares them. */
 export const FORECASTS_TAB = 7;
 
-const groupLabelSx = {
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
-  fontWeight: 600,
-  pl: 2,
-  pt: 1,
+function TabGroup({ label, children }) {
+  const theme = useTheme();
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1.5 }}>
+        <Box
+          aria-hidden
+          sx={{
+            width: 14,
+            height: 4,
+            borderRadius: "1px",
+            bgcolor: "primary.main",
+            transform: `skewY(${theme.layout.dash.slope})`,
+          }}
+        />
+        <Typography variant="sectionLabel" color="text.secondary">
+          {label}
+        </Typography>
+      </Box>
+      {children}
+    </Box>
+  );
+}
+
+TabGroup.propTypes = {
+  label: PropTypes.string.isRequired,
+  children: PropTypes.node,
 };
 
-// Matches the MUI small Chip's height, so tabs with a count chip don't grow
-// taller than plain-text tabs and push their label off-center.
-const TAB_LABEL_HEIGHT = 24;
-// Shared width for every tab (both Metrics rows and the Operations row), so
-// pills line up horizontally instead of each one hugging its own label
-// length. Sized to fit the longest label + chip ("Nested CV Results").
-const TAB_LABEL_WIDTH = 140;
-const tabLabelRowSx = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  gap: 2,
-  height: TAB_LABEL_HEIGHT,
-  width: TAB_LABEL_WIDTH,
+function TabLabel({ label, count = null, tooltip = "" }) {
+  const theme = useTheme();
+  const body = (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1.5,
+        px: 0.5,
+        pointerEvents: "auto",
+        whiteSpace: "nowrap",
+      }}
+    >
+      <span>{label}</span>
+      {count !== null && (
+        <Box
+          component="span"
+          sx={{
+            minWidth: 18,
+            px: 0.75,
+            borderRadius: "9px",
+            fontFamily: '"Geist Mono", monospace',
+            fontSize: 11,
+            lineHeight: "18px",
+            textAlign: "center",
+            color: "primary.main",
+            bgcolor: alpha(theme.palette.primary.main, 0.12),
+          }}
+        >
+          {count}
+        </Box>
+      )}
+    </Box>
+  );
+  return tooltip ? <Tooltip title={tooltip}>{body}</Tooltip> : body;
+}
+
+TabLabel.propTypes = {
+  label: PropTypes.string.isRequired,
+  count: PropTypes.number,
+  tooltip: PropTypes.string,
+};
+
+const pillSx = {
+  "& .MuiTab-root": {
+    px: 2.5,
+    minWidth: 0,
+    fontSize: 13,
+    fontWeight: 550,
+  },
+  "& .MuiTabs-scrollButtons.Mui-disabled": { opacity: 0.3 },
 };
 
 /**
@@ -115,126 +174,99 @@ export default function ResultsTabsHeader({
       ? t("models:message.explainabilityNeedsHoldout")
       : "";
 
+  const metricsValue = [0, 3, 4, 5, FORECASTS_TAB].includes(activeTab)
+    ? activeTab
+    : false;
+  const operationsValue = [1, 2, REPORTS_TAB].includes(activeTab)
+    ? activeTab
+    : false;
+
   return (
-    <Box sx={{ display: "flex", alignItems: "flex-start" }}>
-      <Box sx={{ display: "flex", flexDirection: "column" }}>
-        <Typography variant="caption" color="text.secondary" sx={groupLabelSx}>
-          {t("models:label.metrics")}
-        </Typography>
-        {/* Stacked rows instead of a single pill bar: each PillTabs sizes its
-            tabs to their own content, and the second row only takes up space
-            when Cross Validation adds fold/nested-CV results. */}
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-          <PillTabs
-            value={[0, 3].includes(activeTab) ? activeTab : false}
-            onChange={(e, newValue) => onTabChange(newValue)}
-            aria-label="Result characteristics tabs"
-          >
-            <Tab
-              value={0}
-              label={
-                <Box sx={tabLabelRowSx}>{t("models:label.liveMetrics")}</Box>
-              }
-            />
-            <Tab
-              value={3}
-              label={
-                <Tooltip title={hyperparametersTooltip}>
-                  <Box sx={{ ...tabLabelRowSx, pointerEvents: "auto" }}>
-                    {t("models:label.hyperparameters")}
-                  </Box>
-                </Tooltip>
-              }
-              disabled={!isFinished || optimizables === 0}
-            />
-          </PillTabs>
-          {(showsFolds || isCrossValidation || showsForecasts) && (
-            <PillTabs
-              value={
-                [4, 5, FORECASTS_TAB].includes(activeTab) ? activeTab : false
-              }
-              onChange={(e, newValue) => onTabChange(newValue)}
-              aria-label="Result evaluation tabs"
-            >
-              {showsFolds && (
-                <Tab
-                  value={4}
-                  label={
-                    <Box sx={tabLabelRowSx}>{t("models:label.foldGraphs")}</Box>
-                  }
-                  disabled={!isFinished}
-                />
-              )}
-              {/* Nested cross-validation is a cross-validation feature: the
-                  run dialog offers it only there. */}
-              {isCrossValidation && (
-                <Tab
-                  value={5}
-                  label={
-                    <Tooltip title={nestedCvResultsTooltip}>
-                      <Box sx={{ ...tabLabelRowSx, pointerEvents: "auto" }}>
-                        {t("models:label.nestedCvResults")}
-                      </Box>
-                    </Tooltip>
-                  }
-                  disabled={!isFinished || !isNestedCrossValidation}
-                />
-              )}
-              {showsForecasts && (
-                <Tab
-                  value={FORECASTS_TAB}
-                  label={
-                    <Tooltip title={notFinishedTooltip}>
-                      <Box sx={{ ...tabLabelRowSx, pointerEvents: "auto" }}>
-                        {t("models:label.forecasts")}
-                      </Box>
-                    </Tooltip>
-                  }
-                  disabled={!isFinished}
-                />
-              )}
-            </PillTabs>
-          )}
-        </Box>
-      </Box>
-
-      {/* Empty spacer just for the horizontal gap between groups. Kept out of
-          the flex height/alignment calculation so the actual rule (positioned
-          absolutely inside it) can be sized freely without pushing the tabs
-          around. */}
-      <Box sx={{ position: "relative", alignSelf: "stretch", width: 0, mx: 4 }}>
-        <Box
-          sx={{
-            position: "absolute",
-            top: 32,
-            bottom: -16,
-            left: 0,
-            width: "1px",
-            bgcolor: "divider",
-          }}
-        />
-      </Box>
-
-      <Box sx={{ display: "flex", flexDirection: "column" }}>
-        <Typography variant="caption" color="text.secondary" sx={groupLabelSx}>
-          {t("models:label.operations")}
-        </Typography>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "flex-end",
+        flexWrap: "wrap",
+        columnGap: 5,
+        rowGap: 3,
+      }}
+    >
+      <TabGroup label={t("models:label.metrics")}>
         <PillTabs
-          value={[1, 2, REPORTS_TAB].includes(activeTab) ? activeTab : false}
+          minHeight={38}
+          variant="scrollable"
+          scrollButtons="auto"
+          value={metricsValue}
           onChange={(e, newValue) => onTabChange(newValue)}
-          aria-label="Result operations tabs"
+          aria-label={t("models:label.metrics")}
+          sx={pillSx}
+        >
+          <Tab
+            value={0}
+            label={<TabLabel label={t("models:label.liveMetrics")} />}
+          />
+          <Tab
+            value={3}
+            label={
+              <TabLabel
+                label={t("models:label.hyperparameters")}
+                tooltip={hyperparametersTooltip}
+              />
+            }
+            disabled={!isFinished || optimizables === 0}
+          />
+          {showsFolds && (
+            <Tab
+              value={4}
+              label={<TabLabel label={t("models:label.foldGraphs")} />}
+              disabled={!isFinished}
+            />
+          )}
+          {isCrossValidation && (
+            <Tab
+              value={5}
+              label={
+                <TabLabel
+                  label={t("models:label.nestedCvResults")}
+                  tooltip={nestedCvResultsTooltip}
+                />
+              }
+              disabled={!isFinished || !isNestedCrossValidation}
+            />
+          )}
+          {showsForecasts && (
+            <Tab
+              value={FORECASTS_TAB}
+              label={
+                <TabLabel
+                  label={t("models:label.forecasts")}
+                  tooltip={notFinishedTooltip}
+                />
+              }
+              disabled={!isFinished}
+            />
+          )}
+        </PillTabs>
+      </TabGroup>
+
+      <TabGroup label={t("models:label.operations")}>
+        <PillTabs
+          minHeight={38}
+          variant="scrollable"
+          scrollButtons="auto"
+          value={operationsValue}
+          onChange={(e, newValue) => onTabChange(newValue)}
+          aria-label={t("models:label.operations")}
+          sx={pillSx}
         >
           <Tab
             value={1}
             label={
-              <Tooltip title={explainabilityTooltip}>
-                <Box sx={{ ...tabLabelRowSx, pointerEvents: "auto" }}>
-                  <span>{t("models:label.explainability")}</span>
-                  {isFinished && (
-                    <Chip label={explainerCount} size="small" color="primary" />
-                  )}
-                </Box>
-              </Tooltip>
+              <TabLabel
+                label={t("models:label.explainability")}
+                count={isFinished ? explainerCount : null}
+                tooltip={explainabilityTooltip}
+              />
             }
             disabled={!isFinished || !hasDataToExplain}
           />
@@ -242,42 +274,30 @@ export default function ResultsTabsHeader({
             <Tab
               value={2}
               label={
-                <Tooltip title={notFinishedTooltip}>
-                  <Box sx={{ ...tabLabelRowSx, pointerEvents: "auto" }}>
-                    <span>{t("models:label.predictions")}</span>
-                    {isFinished && (
-                      <Chip
-                        label={predictionCount}
-                        size="small"
-                        color="primary"
-                      />
-                    )}
-                  </Box>
-                </Tooltip>
+                <TabLabel
+                  label={t("models:label.predictions")}
+                  count={isFinished ? predictionCount : null}
+                  tooltip={notFinishedTooltip}
+                />
               }
               disabled={!isFinished}
             />
           )}
-          {/* Reports score held-out splits, which a session without splits
-              (clustering) does not have. */}
           {supportsPredictions && (
             <Tab
               value={REPORTS_TAB}
               label={
-                <Tooltip title={notFinishedTooltip}>
-                  <Box sx={{ ...tabLabelRowSx, pointerEvents: "auto" }}>
-                    <span>{t("models:label.reports")}</span>
-                    {isFinished && (
-                      <Chip label={reportCount} size="small" color="primary" />
-                    )}
-                  </Box>
-                </Tooltip>
+                <TabLabel
+                  label={t("models:label.reports")}
+                  count={isFinished ? reportCount : null}
+                  tooltip={notFinishedTooltip}
+                />
               }
               disabled={!isFinished}
             />
           )}
         </PillTabs>
-      </Box>
+      </TabGroup>
     </Box>
   );
 }
