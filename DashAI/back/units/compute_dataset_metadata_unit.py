@@ -80,6 +80,14 @@ class ComputeDatasetMetadataUnit(BaseUnit):
     makes the unit chainable, and the contract audit reads the ``ctx.put`` call.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Compute Dataset Metadata",
+        es="Calcular Metadatos del Dataset",
+        pt="Calcular Metadados do Dataset",
+        de="Datensatzmetadaten berechnen",
+        zh="计算数据集元数据",
+    )
+
     SCHEMA = ComputeDatasetMetadataSchema
 
     REQUIRES = ("dataset",)

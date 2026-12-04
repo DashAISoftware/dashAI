@@ -70,6 +70,14 @@ class ScoreClustersUnit(BaseUnit):
     reaches a comparison poisons every one downstream of it.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Score Clusters",
+        es="Evaluar Clústeres",
+        pt="Avaliar Clusters",
+        de="Cluster bewerten",
+        zh="评估聚类",
+    )
+
     SCHEMA = ScoreClustersSchema
 
     REQUIRES = ("model", "features")

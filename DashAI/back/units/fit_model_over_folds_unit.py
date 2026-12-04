@@ -7,6 +7,7 @@ import numpy as np
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -79,6 +80,14 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
       Introduction to Statistical Learning (2nd ed.), ch. 5: Resampling
       Methods. Springer.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Fit Model over Folds",
+        es="Entrenar Modelo por Pliegues",
+        pt="Treinar Modelo por Partições",
+        de="Modell über Folds trainieren",
+        zh="按折训练模型",
+    )
 
     SCHEMA = FitModelOverFoldsSchema
 

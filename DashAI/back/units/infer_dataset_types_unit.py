@@ -52,6 +52,14 @@ class InferDatasetTypesUnit(BaseUnit):
     carried across a chain of transformations.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Infer Dataset Types",
+        es="Inferir Tipos del Dataset",
+        pt="Inferir Tipos do Dataset",
+        de="Datentypen ableiten",
+        zh="推断数据集类型",
+    )
+
     SCHEMA = InferDatasetTypesSchema
 
     REQUIRES = ("dataset",)

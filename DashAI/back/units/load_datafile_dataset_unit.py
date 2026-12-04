@@ -108,6 +108,14 @@ class LoadDatafileDatasetUnit(BaseUnit):
     to save back to.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Load Downloaded Dataset",
+        es="Cargar Dataset Descargado",
+        pt="Carregar Dataset Baixado",
+        de="Heruntergeladenen Datensatz laden",
+        zh="加载下载的数据集",
+    )
+
     SCHEMA = LoadDatafileDatasetSchema
 
     PROVIDES = ("dataset",)

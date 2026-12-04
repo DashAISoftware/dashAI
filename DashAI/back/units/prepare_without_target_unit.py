@@ -111,6 +111,14 @@ class PrepareWithoutTargetUnit(BaseUnit):
     both kinds of task.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Prepare without Target",
+        es="Preparar sin Objetivo",
+        pt="Preparar sem Alvo",
+        de="Ohne Zielvariable vorbereiten",
+        zh="无目标准备",
+    )
+
     SCHEMA = PrepareWithoutTargetSchema
 
     REQUIRES = ("dataset", "dataset_id")

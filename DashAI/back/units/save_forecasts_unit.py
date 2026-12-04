@@ -3,6 +3,7 @@
 import logging
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -30,6 +31,14 @@ class SaveForecastsUnit(BaseUnit):
     truncated file behind. ``artifact_prefix`` is a runtime parameter, as in
     ``SaveModelUnit``: no unit publishes it.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Save Forecasts",
+        es="Guardar Pronósticos",
+        pt="Salvar Previsões",
+        de="Prognosen speichern",
+        zh="保存预测",
+    )
 
     SCHEMA = SaveForecastsSchema
 

@@ -4,6 +4,7 @@ import logging
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.fit_model_over_folds_unit import FitModelOverFoldsUnit
@@ -79,6 +80,14 @@ class FitModelOverNestedFoldsUnit(FitModelOverFoldsUnit):
     - Raschka, S. (2020). Model Evaluation, Model Selection, and Algorithm
       Selection in Machine Learning. arXiv:1811.12808.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Fit Model over Nested Folds",
+        es="Entrenar Modelo por Pliegues Anidados",
+        pt="Treinar Modelo por Partições Aninhadas",
+        de="Modell über verschachtelte Folds trainieren",
+        zh="按嵌套折训练模型",
+    )
 
     SCHEMA = FitModelOverNestedFoldsSchema
 

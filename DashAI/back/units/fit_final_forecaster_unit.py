@@ -3,6 +3,7 @@
 import logging
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -29,6 +30,14 @@ class FitFinalForecasterUnit(BaseUnit):
     cut, which ``final.pkl`` made from the whole series, the same fit that
     transforms the future when predicting.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Fit Final Forecaster",
+        es="Entrenar Pronosticador Final",
+        pt="Treinar Previsor Final",
+        de="Finales Prognosemodell trainieren",
+        zh="训练最终预测器",
+    )
 
     SCHEMA = FitFinalForecasterSchema
 
