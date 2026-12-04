@@ -102,11 +102,6 @@ export default function DatasetSpecSheet({
       label: t("datasets:spec.created"),
       value: dataset.created ? formatDate(dataset.created) : null,
     },
-    {
-      key: "modified",
-      label: t("datasets:spec.modified"),
-      value: dataset.last_modified ? formatDate(dataset.last_modified) : null,
-    },
   ];
 
   return (
