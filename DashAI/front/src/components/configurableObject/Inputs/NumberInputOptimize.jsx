@@ -1,13 +1,8 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import FormInputWrapper from "./FormInputWrapper";
-import {
-  FormControl,
-  FormControlLabel,
-  Switch,
-  Box,
-  Typography,
-} from "@mui/material";
+import SearchRangeFields from "./SearchRangeFields";
+import { FormControl, FormControlLabel, Switch } from "@mui/material";
 import InputWithDebounce from "../../shared/InputWithDebounce";
 import { useTranslation } from "react-i18next";
 
@@ -120,50 +115,16 @@ function OptimizeNumberInput({
         </FormControl>
       )}
       {canOptimize && switchState ? (
-        <Box display="flex" gap={4}>
-          <Box flex={1}>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ mb: 1, display: "block" }}
-            >
-              {t("lowerBound")}
-            </Typography>
-            <InputWithDebounce
-              variant="outlined"
-              size="small"
-              name={`${name}-lower`}
-              value={mergedLower !== null ? mergedLower : ""}
-              onChange={handleChangeLower}
-              error={lowerError !== null}
-              helperText={lowerError}
-              type="number"
-              slotProps={slotProps}
-              sx={{ width: "100%" }}
-            />
-          </Box>
-          <Box flex={1}>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ mb: 1, display: "block" }}
-            >
-              {t("upperBound")}
-            </Typography>
-            <InputWithDebounce
-              variant="outlined"
-              size="small"
-              name={`${name}-upper`}
-              value={mergedUpper !== null ? mergedUpper : ""}
-              onChange={handleChangeUpper}
-              error={upperError !== null}
-              helperText={upperError}
-              type="number"
-              slotProps={slotProps}
-              sx={{ width: "100%" }}
-            />
-          </Box>
-        </Box>
+        <SearchRangeFields
+          name={name}
+          lower={mergedLower}
+          upper={mergedUpper}
+          onLowerChange={handleChangeLower}
+          onUpperChange={handleChangeUpper}
+          lowerError={lowerError}
+          upperError={upperError}
+          htmlInput={inputAttributes}
+        />
       ) : (
         <InputWithDebounce
           variant="outlined"

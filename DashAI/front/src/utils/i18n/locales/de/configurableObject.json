@@ -11,5 +11,7 @@
   "optionNone": "Keine",
   "optionTrue": "Wahr",
   "searchedOptions": "Zu durchsuchende Optionen",
-  "upperBound": "Obere Grenze des Suchraums"
+  "upperBound": "Obere Grenze des Suchraums",
+  "searchRange": "Suchbereich",
+  "rangeTo": "bis"
 }

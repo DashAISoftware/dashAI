@@ -2,16 +2,19 @@ import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import {
   Box,
-  Checkbox,
-  Chip,
+  ButtonBase,
   FormControl,
   FormControlLabel,
+  FormHelperText,
   ListItemText,
   MenuItem,
   Switch,
   Typography,
 } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import { useTranslation } from "react-i18next";
+import SegmentedControl from "../../shared/SegmentedControl";
 import FormInputWrapper from "./FormInputWrapper";
 import { Input } from "./InputStyles";
 
@@ -42,7 +45,9 @@ function OptimizeSelectInput({
   optionNames = undefined,
   externalSwitchState,
 }) {
+  const theme = useTheme();
   const { t } = useTranslation("configurableObject");
+  const { t: tCommon } = useTranslation("common");
 
   const mergedOptimize = value?.optimize ?? placeholder?.optimize ?? false;
   const mergedFixed = value?.fixed_value ?? placeholder?.fixed_value ?? null;
@@ -97,15 +102,56 @@ function OptimizeSelectInput({
     });
   };
 
-  const handleChangeFixed = (event) => {
-    onChange({ ...value, fixed_value: event.target.value });
+  const toggleChoice = (option) => {
+    const selected = mergedChoices.includes(option);
+    onChange({
+      ...value,
+      choices: options.filter((candidate) =>
+        candidate === option ? !selected : mergedChoices.includes(candidate),
+      ),
+    });
   };
 
-  const handleChangeChoices = (event) => {
-    // MUI hands back the selected values in menu order, which is the order the
-    // options were declared in, so the list stays stable as boxes are ticked.
-    onChange({ ...value, choices: event.target.value });
-  };
+  const isBoolean =
+    options.length > 0 &&
+    options.every((option) => typeof option === "boolean");
+  const fixedIndex = options.indexOf(mergedFixed);
+  const useSegments =
+    options.length === 2 &&
+    options.every((option, index) => nameOf(option, index).length <= 12);
+
+  const choiceChipSx = (selected) => ({
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 0.75,
+    minHeight: 28,
+    px: 1.75,
+    borderRadius: `${theme.layout.radius.pill}px`,
+    border: `1px solid ${
+      selected
+        ? alpha(theme.palette.primary.main, 0.55)
+        : theme.palette.ui.borderMed
+    }`,
+    bgcolor: selected
+      ? alpha(
+          theme.palette.primary.main,
+          theme.palette.mode === "dark" ? 0.16 : 0.07,
+        )
+      : "transparent",
+    color: selected ? "primary.main" : "text.secondary",
+    fontSize: 12.5,
+    fontWeight: selected ? 600 : 500,
+    lineHeight: 1.2,
+    transition: "background-color 120ms, border-color 120ms, color 120ms",
+    "&:hover": {
+      borderColor: theme.palette.primary.main,
+      color: "primary.main",
+    },
+    "&.Mui-focusVisible": {
+      outline: `2px solid ${theme.palette.primary.main}`,
+      outlineOffset: 1,
+    },
+  });
 
   const canOptimize = placeholder?.optimize !== undefined;
 
@@ -128,49 +174,83 @@ function OptimizeSelectInput({
       {canOptimize && switchState ? (
         <Box>
           <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ mb: 1, display: "block" }}
+            component="span"
+            sx={{
+              display: "block",
+              mb: 1,
+              fontSize: 12,
+              color: "text.secondary",
+            }}
           >
             {t("searchedOptions")}
           </Typography>
-          <Input
-            select
-            size="small"
-            name={`${name}-choices`}
-            value={mergedChoices}
-            onChange={handleChangeChoices}
-            error={choicesError !== null}
-            helperText={choicesError ?? t("atLeastTwoOptions")}
-            sx={{ width: "100%" }}
-            slotProps={{
-              select: {
-                multiple: true,
-                renderValue: (selected) => (
-                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-                    {selected.map((option) => (
-                      <Chip
-                        key={String(option)}
-                        size="small"
-                        label={nameOf(option, options.indexOf(option))}
-                      />
-                    ))}
-                  </Box>
-                ),
-              },
-            }}
+          <Box
+            role="group"
+            aria-label={t("searchedOptions")}
+            sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}
           >
-            {options.map((option, index) => (
-              <MenuItem key={String(option)} value={option}>
-                <Checkbox
-                  size="small"
-                  checked={mergedChoices.includes(option)}
-                  sx={{ py: 0 }}
-                />
-                <ListItemText primary={nameOf(option, index)} />
-              </MenuItem>
-            ))}
-          </Input>
+            {options.map((option, index) => {
+              const selected = mergedChoices.includes(option);
+              return (
+                <ButtonBase
+                  key={String(option)}
+                  role="checkbox"
+                  aria-checked={selected}
+                  onClick={() => toggleChoice(option)}
+                  sx={choiceChipSx(selected)}
+                >
+                  {selected && <CheckRoundedIcon sx={{ fontSize: 14 }} />}
+                  {nameOf(option, index)}
+                </ButtonBase>
+              );
+            })}
+          </Box>
+          <FormHelperText error={choicesError !== null} sx={{ mx: 0 }}>
+            {choicesError ?? t("atLeastTwoOptions")}
+          </FormHelperText>
+        </Box>
+      ) : isBoolean ? (
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: 1.5, height: 36 }}
+        >
+          <Switch
+            size="small"
+            name={`${name}-fixed`}
+            checked={mergedFixed === true}
+            onChange={(event) =>
+              onChange({ ...value, fixed_value: event.target.checked })
+            }
+            slotProps={{ input: { "aria-label": label || name } }}
+          />
+          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+            {mergedFixed === true
+              ? tCommon("common:on")
+              : tCommon("common:off")}
+          </Typography>
+          {fixedError !== null && (
+            <FormHelperText error sx={{ m: 0 }}>
+              {fixedError}
+            </FormHelperText>
+          )}
+        </Box>
+      ) : useSegments ? (
+        <Box sx={{ maxWidth: 280 }}>
+          <SegmentedControl
+            ariaLabel={label || name}
+            value={fixedIndex >= 0 ? String(fixedIndex) : null}
+            onChange={(index) =>
+              onChange({ ...value, fixed_value: options[Number(index)] })
+            }
+            options={options.map((option, index) => ({
+              value: String(index),
+              label: nameOf(option, index),
+            }))}
+          />
+          {fixedError !== null && (
+            <FormHelperText error sx={{ mx: 0 }}>
+              {fixedError}
+            </FormHelperText>
+          )}
         </Box>
       ) : (
         <Input
@@ -178,14 +258,19 @@ function OptimizeSelectInput({
           size="small"
           label={label || t("enterValue")}
           name={`${name}-fixed`}
-          value={mergedFixed !== null ? mergedFixed : ""}
-          onChange={handleChangeFixed}
+          value={fixedIndex >= 0 ? fixedIndex : ""}
+          onChange={(event) =>
+            onChange({
+              ...value,
+              fixed_value: options[Number(event.target.value)],
+            })
+          }
           error={fixedError !== null}
           helperText={fixedError}
           sx={{ width: "100%" }}
         >
           {options.map((option, index) => (
-            <MenuItem key={String(option)} value={option}>
+            <MenuItem key={String(option)} value={index}>
               <ListItemText primary={nameOf(option, index)} />
             </MenuItem>
           ))}

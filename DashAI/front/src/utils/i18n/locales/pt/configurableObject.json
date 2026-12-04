@@ -11,5 +11,7 @@
   "optionNone": "Nenhum",
   "optionTrue": "Verdadeiro",
   "searchedOptions": "Opções a explorar",
-  "upperBound": "Limite superior do espaço de busca"
+  "upperBound": "Limite superior do espaço de busca",
+  "searchRange": "Intervalo de busca",
+  "rangeTo": "a"
 }

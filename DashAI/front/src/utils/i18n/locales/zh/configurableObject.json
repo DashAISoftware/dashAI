@@ -11,5 +11,7 @@
   "optionNone": "无",
   "optionTrue": "真",
   "searchedOptions": "要搜索的选项",
-  "upperBound": "搜索空间上界"
+  "upperBound": "搜索空间上界",
+  "searchRange": "搜索范围",
+  "rangeTo": "至"
 }

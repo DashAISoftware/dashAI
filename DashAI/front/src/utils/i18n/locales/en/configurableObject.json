@@ -11,5 +11,7 @@
   "optionNone": "None",
   "optionTrue": "True",
   "searchedOptions": "Options to search",
-  "upperBound": "Upper bound of search space"
+  "upperBound": "Upper bound of search space",
+  "searchRange": "Range to search",
+  "rangeTo": "to"
 }

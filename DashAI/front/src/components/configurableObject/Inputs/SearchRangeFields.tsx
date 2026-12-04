@@ -1,0 +1,97 @@
+import type { ComponentType } from "react";
+import { Box, Typography } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import InputWithDebounceView from "../../shared/InputWithDebounce";
+
+const InputWithDebounce = InputWithDebounceView as unknown as ComponentType<
+  Record<string, unknown>
+>;
+
+type Bound = number | null;
+
+interface SearchRangeFieldsProps {
+  name: string;
+  lower: Bound;
+  upper: Bound;
+  onLowerChange: (value: string) => void;
+  onUpperChange: (value: string) => void;
+  lowerError: string | null;
+  upperError: string | null;
+  htmlInput?: Record<string, unknown>;
+}
+
+export default function SearchRangeFields({
+  name,
+  lower,
+  upper,
+  onLowerChange,
+  onUpperChange,
+  lowerError,
+  upperError,
+  htmlInput,
+}: SearchRangeFieldsProps) {
+  const { t } = useTranslation("configurableObject");
+
+  const field = (
+    suffix: string,
+    value: Bound,
+    onChange: (value: string) => void,
+    error: string | null,
+    ariaLabel: string,
+  ) => (
+    <InputWithDebounce
+      variant="outlined"
+      size="small"
+      name={`${name}-${suffix}`}
+      value={value !== null ? value : ""}
+      onChange={onChange}
+      error={error !== null}
+      helperText={error}
+      type="number"
+      fullWidth
+      slotProps={{
+        htmlInput: { ...(htmlInput ?? {}), "aria-label": ariaLabel },
+      }}
+    />
+  );
+
+  return (
+    <Box>
+      <Typography
+        component="span"
+        sx={{
+          display: "block",
+          mb: 1,
+          fontSize: 12,
+          color: "text.secondary",
+        }}
+      >
+        {t("searchRange")}
+      </Typography>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
+          alignItems: "start",
+          columnGap: 2,
+        }}
+      >
+        {field("lower", lower, onLowerChange, lowerError, t("lowerBound"))}
+        <Typography
+          component="span"
+          aria-hidden
+          sx={{
+            height: 36,
+            display: "flex",
+            alignItems: "center",
+            fontSize: 12.5,
+            color: "text.secondary",
+          }}
+        >
+          {t("rangeTo")}
+        </Typography>
+        {field("upper", upper, onUpperChange, upperError, t("upperBound"))}
+      </Box>
+    </Box>
+  );
+}
