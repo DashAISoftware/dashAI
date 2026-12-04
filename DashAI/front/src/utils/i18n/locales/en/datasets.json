@@ -52,6 +52,8 @@
     "uploadFile": "Upload a file"
   },
   "error": {
+    "datasetNotReadyForNotebook": "The dataset is not ready yet. A notebook can be created once it finishes processing.",
+    "documentNotReadyForNotebook": "The document is not ready yet. A notebook can be created once it finishes processing.",
     "fetchingConverters": "Error fetching the available converters.",
     "converterFailed": "An error occurred during processing the converter.",
     "converterFailedWithInfo": "Error processing converter: {{error}}",

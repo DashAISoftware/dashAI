@@ -54,6 +54,8 @@
     "uploadFile": "Subir un archivo"
   },
   "error": {
+    "datasetNotReadyForNotebook": "El dataset aún no está listo. Podrás crear un notebook cuando termine de procesarse.",
+    "documentNotReadyForNotebook": "El documento aún no está listo. Podrás crear un notebook cuando termine de procesarse.",
     "fetchingConverters": "Error al obtener los converters disponibles.",
     "converterFailed": "Ocurrió un error durante el procesamiento del convertidor.",
     "converterFailedWithInfo": "Error al procesar convertidor: {{error}}",

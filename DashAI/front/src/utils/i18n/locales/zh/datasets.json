@@ -51,6 +51,8 @@
     "datasetHub": "数据中心"
   },
   "error": {
+    "datasetNotReadyForNotebook": "数据集尚未就绪。处理完成后即可创建笔记本。",
+    "documentNotReadyForNotebook": "文档尚未就绪。处理完成后即可创建笔记本。",
     "cannotSaveEmptyDataset": "无法保存数据集：所有列已被删除。",
     "converterFailed": "处理转换器时发生错误。",
     "converterFailedWithInfo": "处理转换器时出错：{{error}}",

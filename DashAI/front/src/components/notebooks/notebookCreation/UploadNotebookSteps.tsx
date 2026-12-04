@@ -128,9 +128,19 @@ export default function UploadNotebookSteps({
         }
       } catch (error) {
         console.error("Error creating notebook:", error);
-        enqueueSnackbar(t("datasets:error.errorCreatingNotebook"), {
-          variant: "error",
-        });
+        const response = (
+          error as {
+            response?: { status?: number; data?: { detail?: unknown } };
+          }
+        )?.response;
+        const detail = response?.data?.detail;
+        const message =
+          response?.status === 422 && detail === "Dataset is not ready"
+            ? t("datasets:error.datasetNotReadyForNotebook")
+            : response?.status === 422 && detail === "Document is not ready"
+              ? t("datasets:error.documentNotReadyForNotebook")
+              : t("datasets:error.errorCreatingNotebook");
+        enqueueSnackbar(message, { variant: "error" });
       }
     },
   });
@@ -147,7 +157,13 @@ export default function UploadNotebookSteps({
   const nameError = formik.values.name.trim() ? null : t("common:nameRequired");
   const isDocument = sourceKind === "document";
   const selectedSource = isDocument ? selectedDocument : selectedDataset;
-  const isValid = Boolean(selectedSource) && !nameError;
+  const sourceStatus = selectedSource?.status;
+  const sourceNotReady =
+    Boolean(selectedSource) && sourceStatus != null && sourceStatus !== 3;
+  const notReadyMessage = isDocument
+    ? t("datasets:error.documentNotReadyForNotebook")
+    : t("datasets:error.datasetNotReadyForNotebook");
+  const isValid = Boolean(selectedSource) && !nameError && !sourceNotReady;
 
   const sourceOptions: {
     value: SourceKind;
@@ -286,6 +302,7 @@ export default function UploadNotebookSteps({
               ? t("datasets:documentNotebook.sourceDocument")
               : t("datasets:documentNotebook.sourceDataset")
           }
+          errorMessage={sourceNotReady ? notReadyMessage : undefined}
         >
           {isDocument ? (
             <DocumentAutocomplete

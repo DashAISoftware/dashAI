@@ -52,6 +52,8 @@
     "uploadFile": "Datei hochladen"
   },
   "error": {
+    "datasetNotReadyForNotebook": "Der Datensatz ist noch nicht bereit. Ein Notebook kann erstellt werden, sobald die Verarbeitung abgeschlossen ist.",
+    "documentNotReadyForNotebook": "Das Dokument ist noch nicht bereit. Ein Notebook kann erstellt werden, sobald die Verarbeitung abgeschlossen ist.",
     "cannotSaveEmptyDataset": "Dataset kann nicht gespeichert werden: Alle Spalten wurden entfernt.",
     "converterFailed": "Beim Verarbeiten des Konverters ist ein Fehler aufgetreten.",
     "converterFailedWithInfo": "Fehler beim Verarbeiten des Konverters: {{error}}",

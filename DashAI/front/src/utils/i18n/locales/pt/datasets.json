@@ -54,6 +54,8 @@
     "uploadFile": "Enviar um arquivo"
   },
   "error": {
+    "datasetNotReadyForNotebook": "O conjunto de dados ainda não está pronto. Um notebook pode ser criado quando o processamento terminar.",
+    "documentNotReadyForNotebook": "O documento ainda não está pronto. Um notebook pode ser criado quando o processamento terminar.",
     "cannotSaveEmptyDataset": "Não é possível salvar o dataset: todas as colunas foram removidas.",
     "converterFailed": "Ocorreu um erro durante o processamento do conversor.",
     "converterFailedWithInfo": "Erro ao processar conversor: {{error}}",

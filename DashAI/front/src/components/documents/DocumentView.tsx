@@ -4,6 +4,7 @@ import {
   Box,
   Button,
   CircularProgress,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -167,17 +168,26 @@ export default function DocumentView({
     if (deleted) goToData();
   };
 
+  const notebookBlocked = barState !== "ready";
   const newNotebookButton = (
-    <Box
-      component="button"
-      type="button"
-      disabled={barState !== "ready" || !onNewNotebook}
-      onClick={onNewNotebook}
-      sx={dashButtonSx(theme, "primary")}
+    <Tooltip
+      title={
+        notebookBlocked ? t("datasets:error.documentNotReadyForNotebook") : ""
+      }
     >
-      <AddIcon />
-      {t("datasets:button.newNotebook")}
-    </Box>
+      <Box component="span" sx={{ display: "inline-flex" }}>
+        <Box
+          component="button"
+          type="button"
+          disabled={notebookBlocked || !onNewNotebook}
+          onClick={onNewNotebook}
+          sx={dashButtonSx(theme, "primary")}
+        >
+          <AddIcon />
+          {t("datasets:button.newNotebook")}
+        </Box>
+      </Box>
+    </Tooltip>
   );
 
   const sourceActions = sourceAvailable ? (

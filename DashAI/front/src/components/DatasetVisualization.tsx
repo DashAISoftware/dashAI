@@ -13,6 +13,7 @@ import {
   Button,
   CircularProgress,
   Tab,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -355,20 +356,26 @@ export default function DatasetVisualization({
   );
 
   const newItemButton = (
-    <Box
-      component="button"
-      type="button"
-      disabled={isProcessing}
-      className="new-notebook-button"
-      {...(tourContextType === "datasets"
-        ? { "data-tour": "datasets-new-notebook-button" }
-        : {})}
-      onClick={handleNewItem}
-      sx={dashButtonSx(theme, "primary")}
+    <Tooltip
+      title={isProcessing ? t("datasets:error.datasetNotReadyForNotebook") : ""}
     >
-      <AddIcon />
-      {newItemButtonText}
-    </Box>
+      <Box component="span" sx={{ display: "inline-flex" }}>
+        <Box
+          component="button"
+          type="button"
+          disabled={isProcessing}
+          className="new-notebook-button"
+          {...(tourContextType === "datasets"
+            ? { "data-tour": "datasets-new-notebook-button" }
+            : {})}
+          onClick={handleNewItem}
+          sx={dashButtonSx(theme, "primary")}
+        >
+          <AddIcon />
+          {newItemButtonText}
+        </Box>
+      </Box>
+    </Tooltip>
   );
 
   if (failed) {
