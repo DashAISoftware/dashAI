@@ -13,6 +13,8 @@ import {
   DEFAULT_CARD_HEIGHT,
 } from "../../explainers/explainerCache";
 
+const STICKY_TOGGLE_HEIGHT = 56;
+
 /**
  * The Explainability tab: a scope toggle (global / local) over the run's
  * explainer cards. In the full-height detail view the list is virtualized
@@ -56,12 +58,10 @@ export default function ExplainerResultsTab({
       const index = list.findIndex((e) => e.id === id);
       const targetIndex = index >= 0 ? index : list.length - 1;
       if (virtuosoRef.current && targetIndex >= 0) {
-        // align end, not center: a new explainer is appended last, so pinning
-        // its bottom lands the scroller fully down; followOutput holds it as
-        // the plot loads and the card grows.
         virtuosoRef.current.scrollToIndex({
           index: targetIndex,
-          align: "end",
+          align: "start",
+          offset: -STICKY_TOGGLE_HEIGHT,
           behavior: "smooth",
         });
       }
@@ -127,7 +127,6 @@ export default function ExplainerResultsTab({
           ref={virtuosoRef}
           customScrollParent={scrollParent ?? undefined}
           data={activeExplainers}
-          followOutput="smooth"
           initialTopMostItemIndex={Math.max(0, activeExplainers.length - 1)}
           // Overscan margin. Must exceed the card preload margin so the item is
           // in the DOM before the observer shows it. defaultItemHeight seeds
