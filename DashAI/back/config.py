@@ -53,6 +53,12 @@ class DefaultSettings(BaseSettings):
     # a Docker or server deployment (e.g. ALLOWED_HOSTS=localhost,10.0.0.5).
     ALLOWED_HOSTS: str = "localhost,127.0.0.1"
 
+    # Secret every API request must carry (see DashAI/back/api/launch_secret).
+    # Empty means a new random secret per launch, handed to the browser in a
+    # cookie when it opens the app. Set API_TOKEN to a fixed value for Docker or
+    # server setups whose scripts call the API with "Authorization: Bearer".
+    API_TOKEN: str = ""
+
     # Keep generative models loaded in the job worker between chat messages.
     MODEL_CACHE_ENABLED: bool = True
     # Seconds a cached model may stay unused before it is unloaded.

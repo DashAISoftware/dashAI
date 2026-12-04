@@ -7,6 +7,8 @@ from fastapi import APIRouter, Depends
 from fastapi.responses import FileResponse, RedirectResponse
 from kink import di, inject
 
+from DashAI.back.api.launch_secret import set_launch_cookie
+
 mimetypes.add_type("text/javascript", ".js")
 
 router = APIRouter()
@@ -24,6 +26,8 @@ async def read_index(
     response = FileResponse(index_path)
     response.headers["Cache-Control"] = "no-cache"
     response.headers["Expires"] = "0"
+    # Opening the app is what hands the browser this launch's API secret.
+    set_launch_cookie(response)
     return response
 
 

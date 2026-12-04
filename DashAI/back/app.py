@@ -12,6 +12,7 @@ from kink import di
 
 from DashAI.back.api.api_v1.api import api_router_v1
 from DashAI.back.api.front_api import router as app_router
+from DashAI.back.api.launch_secret import LaunchSecretMiddleware, new_launch_secret
 from DashAI.back.container import build_container
 from DashAI.back.dependencies.config_builder import build_config_dict
 from DashAI.back.dependencies.database.backfill import (
@@ -145,6 +146,16 @@ def create_app(
     app.mount(config["API_V1_STR"], api_v1)
 
     app.include_router(app_router)
+
+    # Middleware added first runs last (innermost). The launch secret check
+    # goes innermost so CORSMiddleware still answers preflights and adds its
+    # headers to the 401, letting the dev frontend see the status.
+    di["launch_secret"] = new_launch_secret(config["API_TOKEN"])
+    app.add_middleware(
+        LaunchSecretMiddleware,
+        protected_prefix="/api/",
+        exempt_paths=[f"{config['API_V1_STR']}/auth/launch"],
+    )
 
     allowed_origins = [
         origin.strip()
