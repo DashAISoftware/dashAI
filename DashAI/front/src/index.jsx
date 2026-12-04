@@ -7,22 +7,31 @@ import App from "./App";
 import { SnackbarProvider } from "notistack";
 import { CustomThemeProvider } from "./contexts/ThemeContext";
 import "./utils/i18n";
+import { startLaunchSession } from "./api/api";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 
-root.render(
-  <React.StrictMode>
-    <CustomThemeProvider>
-      <SnackbarProvider
-        anchorOrigin={{
-          vertical: "top",
-          horizontal: "right",
-        }}
-        variant="error"
-      >
-        <CssBaseline />
-        <App />
-      </SnackbarProvider>
-    </CustomThemeProvider>
-  </React.StrictMode>,
-);
+const renderApp = () =>
+  root.render(
+    <React.StrictMode>
+      <CustomThemeProvider>
+        <SnackbarProvider
+          anchorOrigin={{
+            vertical: "top",
+            horizontal: "right",
+          }}
+          variant="error"
+        >
+          <CssBaseline />
+          <App />
+        </SnackbarProvider>
+      </CustomThemeProvider>
+    </React.StrictMode>,
+  );
+
+// Get this launch's API secret cookie before anything (including <img> tags
+// pointing at the API) calls the backend. If the backend is not reachable yet,
+// render anyway: the app already reports backend errors on its own.
+startLaunchSession()
+  .catch(() => {})
+  .then(renderApp);
