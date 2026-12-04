@@ -1,8 +1,10 @@
 import api from "./api";
+import { getCurrentProjectId } from "./projects";
 import type { ISession } from "../types/session";
 
 /**
- * Fetches generative sessions, optionally narrowed by the backend.
+ * Fetches the current project's generative sessions, optionally narrowed
+ * by the backend. Outside a project there are none.
  * @param filters.taskName - Only sessions of this generative task. A view
  *   scoped to one task uses this; the shared list asks for everything.
  * @returns The matching sessions, oldest first.
@@ -10,7 +12,11 @@ import type { ISession } from "../types/session";
 export const getSessions = async (filters?: {
   taskName?: string;
 }): Promise<ISession[]> => {
-  const params: Record<string, string> = {};
+  const projectId = getCurrentProjectId();
+  if (projectId === null) {
+    return [];
+  }
+  const params: Record<string, string | number> = { project_id: projectId };
   if (filters?.taskName) params.task_name = filters.taskName;
   const response = await api.get<ISession[]>("/v1/generative-session", {
     params,

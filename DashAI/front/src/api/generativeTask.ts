@@ -1,4 +1,5 @@
 import api from "./api";
+import { requireProjectParams } from "./projects";
 import type { IGenerativeTask } from "../types/generativeTask";
 import type { ISession, ISessionParameterHistory } from "../types/session";
 
@@ -27,9 +28,11 @@ export const createGenerativeSession = async (
   sessionData: Omit<ISession, "id" | "created" | "last_modified">,
 ): Promise<ISession> => {
   console.log("Creating new generative session with data:", sessionData);
+  // New sessions always go to the current project
   const response = await api.post<ISession>(
     "/v1/generative-session/",
     sessionData,
+    { params: requireProjectParams("crear sesiones generativas") },
   );
   return response.data;
 };

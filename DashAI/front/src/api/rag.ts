@@ -10,6 +10,7 @@ import {
   IRAGPreset,
 } from "../types/ragConfiguration";
 import { getChildComponents } from "./component";
+import { requireProjectParams } from "./projects";
 
 /** The generative task every RAG session belongs to. */
 export const RAG_TASK_NAME = "RAGTask";
@@ -47,9 +48,11 @@ export const createRAGSession = async (
       parameters: sessionData.parameters,
     };
 
+  // New sessions always go to the current project
   const response = await api.post<ISession>(
     "/v1/generative-session/",
     transformedSession,
+    { params: requireProjectParams("crear sesiones generativas") },
   );
 
   if (response.status !== 201) {
