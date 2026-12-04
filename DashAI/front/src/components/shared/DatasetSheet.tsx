@@ -2,12 +2,12 @@ import { Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import { useTranslation } from "react-i18next";
-import SpecSheet, { type SpecCellData } from "../../shared/SpecSheet";
-import { formatDate as formatDateJs } from "../../../pages/results/constants/formatDate";
+import SpecSheet, { type SpecCellData } from "./SpecSheet";
+import { formatDate as formatDateJs } from "../../pages/results/constants/formatDate";
 
 const formatDate = formatDateJs as unknown as (value: unknown) => string;
 
-export interface SessionDataset {
+export interface SheetDataset {
   id: number;
   name: string;
   task?: string | null;
@@ -16,11 +16,11 @@ export interface SessionDataset {
   total_columns?: number | null;
 }
 
-export default function SessionDatasetSheet({
+export default function DatasetSheet({
   dataset,
   missingColumns,
 }: {
-  dataset: SessionDataset;
+  dataset: SheetDataset;
   missingColumns?: number;
 }) {
   const theme = useTheme();

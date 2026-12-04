@@ -25,7 +25,7 @@ import { useModels } from "./ModelsContext";
 import StepperNavigationFooter from "../shared/StepperNavigationFooter";
 import FormSchemaFieldCard from "../shared/FormSchemaFieldCard";
 import SessionSteps from "./sessionConfig/SessionSteps";
-import SessionDatasetSheet from "./sessionConfig/SessionDatasetSheet";
+import DatasetSheet from "../shared/DatasetSheet";
 import SessionConfigBar, {
   ConfigEmpty,
 } from "./sessionConfig/SessionConfigBar";
@@ -485,7 +485,7 @@ function CreateSessionSteps({
               </FormSchemaFieldCard>
             </Box>
             {selectedDataset && (
-              <SessionDatasetSheet
+              <DatasetSheet
                 dataset={selectedDataset}
                 missingColumns={infoLoading ? undefined : missingColumns}
               />

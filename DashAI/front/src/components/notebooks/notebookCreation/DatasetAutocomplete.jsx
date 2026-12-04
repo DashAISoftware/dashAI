@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Typography, Autocomplete, TextField, Chip } from "@mui/material";
 import { formatDate } from "../../../pages/results/constants/formatDate";
+import DatasetSheet from "../../shared/DatasetSheet";
 import { useTranslation } from "react-i18next";
 
 const TASK_KEY_MAP = {
@@ -130,7 +131,10 @@ export default function DatasetAutocomplete({
           sx={{ mb: compact ? 0 : 6 }}
         />
 
-        {showDetails && selectedDataset && (
+        {showDetails && selectedDataset && compact && (
+          <DatasetSheet dataset={selectedDataset} />
+        )}
+        {showDetails && selectedDataset && !compact && (
           <Box
             sx={{
               mt: 6,
@@ -159,7 +163,6 @@ export default function DatasetAutocomplete({
                     formatDate(selectedDataset.created)}
                 </Typography>
               </Box>
-              {/* Single line for Rows | Columns */}
               <Typography variant="body2" fontWeight="medium">
                 {t("datasets:label.rowsColumnsInfo", {
                   totalRows: selectedDataset.total_rows ?? "?",

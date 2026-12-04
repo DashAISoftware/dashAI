@@ -331,7 +331,7 @@ export default function SelectDatasetStep({
             datasets={datasets}
             selectedDataset={selectedDataset}
             setSelectedDataset={setSelectedDataset}
-            showDetails={false}
+            compact
           />
 
           {datasetReady && (

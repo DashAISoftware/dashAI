@@ -49,6 +49,7 @@ const DatasetAutocomplete =
     datasets: SourceItem[];
     selectedDataset: SourceItem | null;
     setSelectedDataset: (dataset: SourceItem | null) => void;
+    compact?: boolean;
   }>;
 
 const DocumentAutocomplete =
@@ -297,6 +298,7 @@ export default function UploadNotebookSteps({
               datasets={datasets}
               selectedDataset={selectedDataset}
               setSelectedDataset={setSelectedDataset}
+              compact
             />
           )}
         </FormSchemaFieldCard>
