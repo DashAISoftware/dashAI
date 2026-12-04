@@ -292,6 +292,37 @@ runtime depends on your setup:
   NVIDIA Container Toolkit inside the WSL distro, following the
   `CUDA on WSL guide <https://docs.nvidia.com/cuda/wsl-user-guide/index.html>`_.
 
+Security
+--------
+
+The dashAI API has no login of its own. The desktop app only listens on
+``127.0.0.1``, but inside a container dashAI listens on every interface
+(``DASHAI_HOST=0.0.0.0``), so anyone who can reach the published port has full
+control of that instance: its datasets, models and stored credentials.
+
+* **Local use:** publish the port on your own machine only, so nothing else on
+  the network can reach it:
+
+  .. code:: bash
+
+      $ docker run -p 127.0.0.1:8000:8000 dashai
+
+* **Access from other machines:** dashAI only answers requests addressed to
+  ``localhost`` or ``127.0.0.1``. Add the name or IP you use to reach the
+  server with ``ALLOWED_HOSTS``, and put the container behind a reverse proxy
+  that requires authentication:
+
+  .. code:: bash
+
+      $ docker run -p 8000:8000 -e ALLOWED_HOSTS=localhost,dashai.example.org dashai
+
+  ``docker-compose.demo.yml`` reads the same list from the
+  ``DASHAI_ALLOWED_HOSTS`` variable:
+
+  .. code:: bash
+
+      $ DASHAI_ALLOWED_HOSTS=localhost,dashai.example.org docker compose -f docker-compose.demo.yml up
+
 
 Test datasets
 =============
