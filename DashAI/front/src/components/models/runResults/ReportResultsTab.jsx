@@ -141,15 +141,26 @@ export default function ReportResultsTab({ run, session, refreshTrigger }) {
   if (loading) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-        <CircularProgress />
+        <CircularProgress size={24} />
       </Box>
     );
   }
 
   if (reports.length === 0) {
     return (
-      <Box sx={{ py: 6, textAlign: "center" }}>
-        <Typography variant="body2" color="text.secondary">
+      <Box
+        sx={(theme) => ({
+          minHeight: 200,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          px: 6,
+          textAlign: "center",
+          border: `1px dashed ${theme.palette.ui.borderMed}`,
+          borderRadius: `${theme.layout.radius.surface}px`,
+        })}
+      >
+        <Typography sx={{ fontSize: 13.5, color: "text.secondary" }}>
           {t("reports:message.empty")}
         </Typography>
       </Box>

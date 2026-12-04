@@ -2,22 +2,20 @@ import React, { useState, useRef, useMemo } from "react";
 import PropTypes from "prop-types";
 import {
   Box,
+  CircularProgress,
   Typography,
-  Button,
   Dialog,
   DialogContent,
   DialogActions,
-  ToggleButton,
 } from "@mui/material";
-import { LoadingButton } from "@mui/lab";
-import {
-  AddCircleOutline,
-  PlayArrow as PlayArrowIcon,
-} from "@mui/icons-material";
-import { alpha } from "@mui/material/styles";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 
-import PillToggleButtonGroup from "../../shared/PillToggleButtonGroup";
+import SegmentedControl from "../../shared/SegmentedControl";
+import { dashButtonSx } from "../../../styles/dashButton";
+import { dialogSurfaceSx } from "../../../styles/surfaces";
 import PredictionCard from "../PredictionCard";
 import ManualPredictionsTable from "../ManualPredictionsTable";
 import DatasetPredictionPanel from "../DatasetPredictionPanel";
@@ -48,6 +46,7 @@ export default function PredictionResultsTab({
   onUpdate,
 }) {
   const { t } = useTranslation(["models", "common", "prediction"]);
+  const theme = useTheme();
   const [predictionFilter, setPredictionFilter] = useState("dataset");
   const datasetRunRef = useRef(null);
   const [datasetRunState, setDatasetRunState] = useState({
@@ -118,18 +117,18 @@ export default function PredictionResultsTab({
             gap: 2,
           }}
         >
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<AddCircleOutline />}
+          <Box
+            component="button"
+            type="button"
             onClick={() => {
               setDatasetRunState({ canRun: false, isSubmitting: false });
               setShowDatasetPanel(true);
             }}
-            sx={{ textTransform: "none", fontWeight: 500 }}
+            sx={dashButtonSx(theme, "primary")}
           >
+            <AddRoundedIcon />
             {t("models:button.addNewPrediction")}
-          </Button>
+          </Box>
         </Box>
       ) : (
         <Box
@@ -141,28 +140,31 @@ export default function PredictionResultsTab({
             gap: 2,
           }}
         >
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<AddCircleOutline />}
+          <Box
+            component="button"
+            type="button"
             onClick={() => manualActionsRef.current?.addRow()}
             disabled={!manualRunState.canAddRow}
-            sx={{ textTransform: "none", fontWeight: 500 }}
+            sx={dashButtonSx(theme, "secondary")}
           >
+            <AddRoundedIcon />
             {t("common:addRow")}
-          </Button>
-          <LoadingButton
-            variant="contained"
-            size="small"
-            color="primary"
-            startIcon={<PlayArrowIcon />}
+          </Box>
+          <Box
+            component="button"
+            type="button"
             onClick={() => manualActionsRef.current?.runPrediction()}
-            disabled={!manualRunState.canRun}
-            loading={manualRunState.isRunning}
-            sx={{ textTransform: "none", fontWeight: 500 }}
+            disabled={!manualRunState.canRun || manualRunState.isRunning}
+            aria-busy={manualRunState.isRunning}
+            sx={dashButtonSx(theme, "primary")}
           >
+            {manualRunState.isRunning ? (
+              <CircularProgress size={14} color="inherit" />
+            ) : (
+              <PlayArrowRoundedIcon />
+            )}
             {t("prediction:button.runPrediction")}
-          </LoadingButton>
+          </Box>
         </Box>
       )}
 
@@ -183,23 +185,23 @@ export default function PredictionResultsTab({
           zIndex: 10,
         }}
       >
-        <PillToggleButtonGroup
-          value={predictionFilter}
-          onChange={(e, newValue) => {
-            if (newValue !== null) setPredictionFilter(newValue);
-          }}
+        <Box
           sx={{
-            bgcolor: (theme) => alpha(theme.palette.ui.box, 0.8),
-            backdropFilter: "blur(8px)",
+            width: 320,
+            bgcolor: "background.paper",
+            borderRadius: `${theme.layout.radius.control}px`,
           }}
         >
-          <ToggleButton value="dataset" sx={{ px: 1.5 }}>
-            {t("models:label.datasetPredictions")}
-          </ToggleButton>
-          <ToggleButton value="manual" sx={{ px: 1.5 }}>
-            {t("models:label.manualPredictions")}
-          </ToggleButton>
-        </PillToggleButtonGroup>
+          <SegmentedControl
+            ariaLabel={t("models:label.predictions")}
+            value={predictionFilter}
+            onChange={setPredictionFilter}
+            options={[
+              { value: "dataset", label: t("models:label.datasetPredictions") },
+              { value: "manual", label: t("models:label.manualPredictions") },
+            ]}
+          />
+        </Box>
       </Box>
 
       <Box sx={{ gridColumn: "1 / -1", gridRow: "2", minWidth: 0 }}>
@@ -208,7 +210,9 @@ export default function PredictionResultsTab({
           onClose={() => setShowDatasetPanel(false)}
           maxWidth="md"
           fullWidth
-          PaperProps={{ sx: { minHeight: "500px" } }}
+          slotProps={{
+            paper: { sx: [dialogSurfaceSx, { minHeight: "500px" }] },
+          }}
         >
           <DialogHeader
             title={t("models:button.newDatasetPrediction")}
@@ -227,23 +231,33 @@ export default function PredictionResultsTab({
               onStateChange={setDatasetRunState}
             />
           </DialogContent>
-          <DialogActions sx={{ p: 2, bgcolor: "background.paper" }}>
-            <Button
-              variant="outlined"
+          <DialogActions
+            sx={{ px: 6, py: 3, gap: 2, bgcolor: "background.paper" }}
+          >
+            <Box
+              component="button"
+              type="button"
               onClick={() => setShowDatasetPanel(false)}
               disabled={datasetRunState.isSubmitting}
+              sx={dashButtonSx(theme, "secondary")}
             >
               {t("common:cancel")}
-            </Button>
-            <LoadingButton
-              variant="contained"
-              color="primary"
-              disabled={!datasetRunState.canRun}
-              loading={datasetRunState.isSubmitting}
+            </Box>
+            <Box
+              component="button"
+              type="button"
+              disabled={!datasetRunState.canRun || datasetRunState.isSubmitting}
+              aria-busy={datasetRunState.isSubmitting}
               onClick={() => datasetRunRef.current?.()}
+              sx={dashButtonSx(theme, "primary")}
             >
+              {datasetRunState.isSubmitting ? (
+                <CircularProgress size={14} color="inherit" />
+              ) : (
+                <PlayArrowRoundedIcon />
+              )}
               {t("prediction:button.runPrediction")}
-            </LoadingButton>
+            </Box>
           </DialogActions>
         </Dialog>
 
@@ -260,14 +274,22 @@ export default function PredictionResultsTab({
             onStateChange={setManualRunState}
           />
         ) : visiblePredictions.length === 0 ? (
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            align="center"
-            sx={{ py: 3 }}
+          <Box
+            sx={{
+              minHeight: 200,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              px: 6,
+              textAlign: "center",
+              border: `1px dashed ${theme.palette.ui.borderMed}`,
+              borderRadius: `${theme.layout.radius.surface}px`,
+            }}
           >
-            {t("models:label.noDatasetPredictionsYet")}
-          </Typography>
+            <Typography sx={{ fontSize: 13.5, color: "text.secondary" }}>
+              {t("models:label.noDatasetPredictionsYet")}
+            </Typography>
+          </Box>
         ) : (
           <Box
             sx={{
