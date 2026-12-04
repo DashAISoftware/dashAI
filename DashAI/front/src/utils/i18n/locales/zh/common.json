@@ -334,5 +334,6 @@
   "moveToFolder": "移动到文件夹",
   "moveToFolderHint": "选择 {{name}} 的存放位置。",
   "currentLocation": "当前",
-  "move": "移动"
+  "move": "移动",
+  "rowsPerPage": "每页行数"
 }

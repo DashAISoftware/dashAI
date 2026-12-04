@@ -344,5 +344,6 @@
   "moveToFolder": "Move to folder",
   "moveToFolderHint": "Choose where to keep {{name}}.",
   "currentLocation": "Current",
-  "move": "Move"
+  "move": "Move",
+  "rowsPerPage": "Rows per page"
 }

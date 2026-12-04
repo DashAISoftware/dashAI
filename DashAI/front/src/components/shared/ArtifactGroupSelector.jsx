@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Divider, TablePagination } from "@mui/material";
+import { Box } from "@mui/material";
+import TablePageButtons from "./TablePageButtons";
 import { useTheme } from "@mui/material/styles";
 
 import "./leanDatasetTable/leanDatasetTable.css";
@@ -64,25 +65,11 @@ export default function ArtifactGroupSelector({
           </tbody>
         </table>
       </div>
-      <Divider />
-      <TablePagination
-        component="div"
-        sx={{
-          backgroundColor: "var(--lean-body-bg)",
-          border: "1px solid rgba(128, 128, 128, 0.3)",
-          borderTop: "none",
-          borderBottomLeftRadius: 4,
-          borderBottomRightRadius: 4,
-        }}
+      <TablePageButtons
         count={titles.length}
         page={page}
-        rowsPerPage={ROWS_PER_PAGE}
-        showFirstButton
-        showLastButton
-        onPageChange={(_event, newPage) => setPage(newPage)}
-        rowsPerPageOptions={[ROWS_PER_PAGE]}
-        labelRowsPerPage=""
-        slotProps={{ select: { sx: { display: "none" } } }}
+        pageSize={ROWS_PER_PAGE}
+        onPageChange={setPage}
       />
     </Box>
   );

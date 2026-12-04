@@ -3,7 +3,9 @@ import PropTypes from "prop-types";
 import {
   Box,
   Checkbox,
+  MenuItem,
   Pagination,
+  Select,
   TablePagination,
   Typography,
 } from "@mui/material";
@@ -635,7 +637,10 @@ function LeanDatasetTable({
         <Box
           sx={{
             display: "flex",
+            alignItems: "center",
             justifyContent: "flex-end",
+            flexWrap: "wrap",
+            gap: 2,
             backgroundColor: "var(--lean-body-bg)",
             border: "1px solid var(--lean-border)",
             borderTop: "1px solid var(--lean-divider)",
@@ -645,6 +650,40 @@ function LeanDatasetTable({
             py: 1,
           }}
         >
+          {enableRowsPerPage && (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                mr: "auto",
+              }}
+            >
+              <Typography variant="caption" color="text.secondary">
+                {t("common:rowsPerPage")}
+              </Typography>
+              <Select
+                size="small"
+                variant="standard"
+                disableUnderline
+                value={pageSize}
+                inputProps={{ "aria-label": t("common:rowsPerPage") }}
+                onChange={(e) => {
+                  setPageSize(parseInt(e.target.value, 10));
+                  setPage(0);
+                }}
+                sx={{ fontSize: 12.5 }}
+              >
+                {[...new Set([pageSize, 5, 10, 25, 50])]
+                  .sort((a, b) => a - b)
+                  .map((size) => (
+                    <MenuItem key={size} value={size}>
+                      {size}
+                    </MenuItem>
+                  ))}
+              </Select>
+            </Box>
+          )}
           <Pagination
             size="small"
             count={Math.max(1, Math.ceil(total / pageSize))}

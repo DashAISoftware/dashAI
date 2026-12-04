@@ -209,6 +209,7 @@ export default function PredictionCard({
               baseBackgroundColor={theme.palette.background.paper}
               showBorder={false}
               targetColumn={targetColumn}
+              pageButtons
             />
           </Box>
         )}

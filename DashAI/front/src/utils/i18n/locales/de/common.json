@@ -344,5 +344,6 @@
   "moveToFolder": "In Ordner verschieben",
   "moveToFolderHint": "Wählen Sie, wo {{name}} liegen soll.",
   "currentLocation": "Aktuell",
-  "move": "Verschieben"
+  "move": "Verschieben",
+  "rowsPerPage": "Zeilen pro Seite"
 }

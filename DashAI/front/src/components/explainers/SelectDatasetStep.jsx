@@ -357,6 +357,7 @@ export default function SelectDatasetStep({
                   enableRowSelection={rowMode === "manual"}
                   selectedRowIndices={selectedRowIndices}
                   onRowSelectionChange={setSelectedRowIndices}
+                  pageButtons
                 />
               </Box>
             </Stack>

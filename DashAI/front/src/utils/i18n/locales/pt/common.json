@@ -356,5 +356,6 @@
   "moveToFolder": "Mover para pasta",
   "moveToFolderHint": "Escolha onde guardar {{name}}.",
   "currentLocation": "Atual",
-  "move": "Mover"
+  "move": "Mover",
+  "rowsPerPage": "Linhas por página"
 }

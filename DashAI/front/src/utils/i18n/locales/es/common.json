@@ -356,5 +356,6 @@
   "moveToFolder": "Mover a carpeta",
   "moveToFolderHint": "Elige dónde guardar {{name}}.",
   "currentLocation": "Actual",
-  "move": "Mover"
+  "move": "Mover",
+  "rowsPerPage": "Filas por página"
 }
