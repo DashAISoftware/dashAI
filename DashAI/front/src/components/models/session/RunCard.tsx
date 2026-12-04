@@ -1,5 +1,5 @@
-import { useState, type KeyboardEvent, type ReactNode } from "react";
-import { Box, IconButton, Tooltip, Typography } from "@mui/material";
+import { useState, type KeyboardEvent } from "react";
+import { Box, Tooltip, Typography } from "@mui/material";
 import { alpha, keyframes, useTheme } from "@mui/material/styles";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
@@ -22,6 +22,7 @@ import {
   type SessionRun,
   type SessionShape,
 } from "./runTypes";
+import RunAction from "./RunAction";
 
 const pulse = keyframes`
   0% { opacity: 1; }
@@ -40,53 +41,6 @@ interface RunCardProps {
   onOpen: () => void;
   highlighted?: boolean;
   trainTour?: boolean;
-}
-
-function CardAction({
-  label,
-  disabled = false,
-  danger = false,
-  onClick,
-  dataTour,
-  children,
-}: {
-  label: string;
-  disabled?: boolean;
-  danger?: boolean;
-  onClick: () => void;
-  dataTour?: string;
-  children: ReactNode;
-}) {
-  const theme = useTheme();
-  return (
-    <Tooltip title={label}>
-      <Box component="span" sx={{ display: "inline-flex" }}>
-        <IconButton
-          size="small"
-          aria-label={label}
-          disabled={disabled}
-          data-tour={dataTour}
-          onClick={onClick}
-          sx={{
-            width: 32,
-            height: 32,
-            color: danger
-              ? theme.palette.error.main
-              : theme.palette.text.primary,
-            "& svg": { fontSize: 20 },
-            "&:hover": {
-              bgcolor: alpha(
-                danger ? theme.palette.error.main : theme.palette.text.primary,
-                0.08,
-              ),
-            },
-          }}
-        >
-          {children}
-        </IconButton>
-      </Box>
-    </Tooltip>
-  );
 }
 
 export default function RunCard({
@@ -265,30 +219,30 @@ export default function RunCard({
           sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
         >
           {canTrain && (
-            <CardAction
+            <RunAction
               label={trainLabel}
               disabled={modelNotDownloaded || locked}
               dataTour={trainTour ? "train-button" : undefined}
               onClick={() => onTrain(run)}
             >
               <PlayArrowRoundedIcon />
-            </CardAction>
+            </RunAction>
           )}
-          <CardAction
+          <RunAction
             label={t("common:edit")}
             disabled={running}
             onClick={() => setEditOpen(true)}
           >
             <EditRoundedIcon />
-          </CardAction>
-          <CardAction
+          </RunAction>
+          <RunAction
             label={t("models:button.deleteRun")}
             danger
             disabled={running}
             onClick={() => setDeleteOpen(true)}
           >
             <DeleteRoundedIcon />
-          </CardAction>
+          </RunAction>
         </Box>
       </Box>
       <Box
