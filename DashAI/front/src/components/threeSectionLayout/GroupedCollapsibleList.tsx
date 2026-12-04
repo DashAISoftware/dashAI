@@ -319,11 +319,6 @@ export default function GroupedCollapsibleList<T extends GroupedListItem>({
           minHeight: 0,
           overflowY: "auto",
           px: 1,
-          "&::-webkit-scrollbar": { width: "6px" },
-          "&::-webkit-scrollbar-thumb": {
-            backgroundColor: theme.palette.ui.scrollbar,
-            borderRadius: "3px",
-          },
         }}
       >
         {!showGroupHeaders && renderItems(groupEntries[0]?.[1] ?? [])}

@@ -726,11 +726,6 @@ export default function DatasetFolderList<T extends FolderListItem>({
           overflowY: "auto",
           pt: 0.5,
           scrollbarGutter: "stable",
-          "&::-webkit-scrollbar": { width: "6px" },
-          "&::-webkit-scrollbar-thumb": {
-            backgroundColor: theme.palette.ui.scrollbar,
-            borderRadius: "3px",
-          },
         }}
       >
         {totalCount === 0 && folders.length === 0 && emptyText ? (

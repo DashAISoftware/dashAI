@@ -244,11 +244,6 @@ export default function CollapsibleList<T extends CollapsibleListItem>({
         sx={{
           minHeight: 0,
           overflowY: "auto",
-          "&::-webkit-scrollbar": { width: "6px" },
-          "&::-webkit-scrollbar-thumb": {
-            backgroundColor: theme.palette.ui.scrollbar,
-            borderRadius: "3px",
-          },
         }}
       >
         <Box sx={{ pt: 0.5, px: 1 }}>

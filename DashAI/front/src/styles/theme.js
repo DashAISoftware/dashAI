@@ -331,24 +331,39 @@ const getTheme = (mode) => ({
     },
     MuiCssBaseline: {
       styleOverrides: `
-        ::-webkit-scrollbar { width: 12px; }
-        ::-webkit-scrollbar-track {
-          -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
-          -webkit-border-radius: 10px;
-          border-radius: 10px;
-        }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-corner { background: transparent; }
+        ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
         ::-webkit-scrollbar-thumb {
-          -webkit-border-radius: 10px;
-          border-radius: 10px;
-          background: ${
-            mode === "dark" ? "rgba(254,254,255,0.20)" : "rgba(0,28,52,0.25)"
+          border-radius: 999px;
+          border: 2.5px solid transparent;
+          background-clip: padding-box;
+          background-color: ${
+            mode === "dark" ? "rgba(254,254,255,0.22)" : "rgba(0,28,52,0.22)"
           };
-          -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.2);
+          min-height: 32px;
+          min-width: 32px;
         }
-        ::-webkit-scrollbar-thumb:window-inactive {
-          background: ${
-            mode === "dark" ? "rgba(44,122,255,0.12)" : "rgba(0,28,52,0.15)"
+        ::-webkit-scrollbar-thumb:hover {
+          border-width: 1.5px;
+          background-color: ${
+            mode === "dark" ? "rgba(167,199,255,0.62)" : "rgba(44,122,255,0.62)"
           };
+        }
+        ::-webkit-scrollbar-thumb:active {
+          border-width: 1.5px;
+          background-color: ${mode === "dark" ? "#A7C7FF" : "#2C7AFF"};
+        }
+        @supports not selector(::-webkit-scrollbar) {
+          * {
+            scrollbar-width: thin;
+            scrollbar-color: ${
+              mode === "dark"
+                ? "rgba(254,254,255,0.28) transparent"
+                : "rgba(0,28,52,0.28) transparent"
+            };
+          }
         }
         @keyframes dashRise {
           from { opacity: 0; transform: translateY(8px); }
