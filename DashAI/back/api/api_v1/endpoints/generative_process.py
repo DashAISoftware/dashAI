@@ -336,14 +336,24 @@ async def get_generative_file(
     Raises
     ------
     HTTPException
-        404 if no file exists at the resolved path.
+        404 if no file exists at the resolved path, or if it resolves outside
+        ``IMAGES_PATH``.
     """
     import mimetypes
     import os
 
-    file_path = os.path.join(config["IMAGES_PATH"], filename)
+    images_path = os.path.realpath(config["IMAGES_PATH"])
+    # On Windows the name may carry "..\" or a whole absolute path, and
+    # os.path.join drops IMAGES_PATH for an absolute one: only files that end
+    # up inside the folder are served
+    file_path = os.path.realpath(os.path.join(images_path, filename))
+    inside = (
+        os.path.normcase(os.path.commonpath([images_path, file_path]))
+        == os.path.normcase(images_path)
+        and file_path != images_path
+    )
 
-    if not os.path.exists(file_path):
+    if not inside or not os.path.isfile(file_path):
         raise HTTPException(status_code=404, detail="File not found")
 
     media_type, _ = mimetypes.guess_type(file_path)
