@@ -571,7 +571,8 @@
     "runs": "Runs",
     "emptyHint": "Pick a model in the right bar, or drag one here, to add the first run.",
     "metricSplit": "Metric split",
-    "comparisonView": "Comparison view"
+    "comparisonView": "Comparison view",
+    "metricLevel": "Metric level"
   },
   "compare": {
     "training": "Training",

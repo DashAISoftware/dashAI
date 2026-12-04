@@ -571,7 +571,8 @@
     "runs": "Läufe",
     "emptyHint": "Wähle ein Modell in der rechten Leiste oder ziehe es hierher, um den ersten Lauf hinzuzufügen.",
     "metricSplit": "Aufteilung der Metriken",
-    "comparisonView": "Vergleichsansicht"
+    "comparisonView": "Vergleichsansicht",
+    "metricLevel": "Metrikebene"
   },
   "compare": {
     "training": "Training läuft",

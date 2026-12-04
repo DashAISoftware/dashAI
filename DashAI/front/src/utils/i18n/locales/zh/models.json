@@ -568,7 +568,8 @@
     "runs": "运行",
     "emptyHint": "在右侧栏中选择一个模型，或将其拖到这里，以添加第一个运行。",
     "metricSplit": "指标划分",
-    "comparisonView": "比较视图"
+    "comparisonView": "比较视图",
+    "metricLevel": "指标层级"
   },
   "compare": {
     "training": "训练中",

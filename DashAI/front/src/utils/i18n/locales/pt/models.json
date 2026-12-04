@@ -580,7 +580,8 @@
     "runs": "Execuções",
     "emptyHint": "Escolha um modelo na barra direita, ou arraste um para cá, para adicionar a primeira execução.",
     "metricSplit": "Partição das métricas",
-    "comparisonView": "Visão de comparação"
+    "comparisonView": "Visão de comparação",
+    "metricLevel": "Nível da métrica"
   },
   "compare": {
     "training": "Treinando",
