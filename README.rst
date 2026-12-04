@@ -323,6 +323,19 @@ control of that instance: its datasets, models and stored credentials.
 
       $ DASHAI_ALLOWED_HOSTS=localhost,dashai.example.org docker compose -f docker-compose.demo.yml up
 
+* **Calling the API from scripts:** every API request must carry a secret that
+  dashAI generates on each launch. Browsers get it automatically in a cookie
+  when they open the app, so nothing changes for people using the interface.
+  Scripts and other non-browser clients need a fixed value: set ``API_TOKEN``
+  and send it in an ``Authorization`` header:
+
+  .. code:: bash
+
+      $ docker run -p 127.0.0.1:8000:8000 -e API_TOKEN=change-me dashai
+      $ curl -H "Authorization: Bearer change-me" http://localhost:8000/api/v1/dataset/
+
+  Treat ``API_TOKEN`` like a password: anyone who has it can use the API.
+
 
 Test datasets
 =============
