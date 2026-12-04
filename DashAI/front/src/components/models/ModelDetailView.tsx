@@ -1,5 +1,5 @@
-import { useState, type ComponentType } from "react";
-import { Box, Tooltip, Typography } from "@mui/material";
+import { useEffect, useState, type ComponentType } from "react";
+import { Box, CircularProgress, Tooltip, Typography } from "@mui/material";
 import { alpha, keyframes, useTheme } from "@mui/material/styles";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
@@ -12,7 +12,7 @@ import RunResultsView from "./RunResults";
 import FactLine from "./session/FactLine";
 import HeaderAction from "./session/HeaderAction";
 import { dashButtonSx } from "../../styles/dashButton";
-import { exportRunModel } from "../../api/run";
+import { exportRunModel, getRunOperationsCount } from "../../api/run";
 import { getApiErrorMessageAsync as getApiErrorMessageAsyncJs } from "../../utils/apiError";
 import useComponentDisplayName from "../../hooks/useComponentDisplayName";
 import {
@@ -82,6 +82,24 @@ export default function ModelDetailView({
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [operations, setOperations] = useState<{
+    explainers: number;
+    predictions: number;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    getRunOperationsCount(String(run.id))
+      .then((count) => {
+        if (active) setOperations(count);
+      })
+      .catch(() => {
+        if (active) setOperations(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [run.id, run.status, explainerRefreshTrigger]);
 
   const model = models.find((item) => item.name === run.model_name);
   const modelName = model?.display_name || run.model_name;
@@ -126,11 +144,18 @@ export default function ModelDetailView({
     }
   };
 
+  const hasOperations =
+    (operations?.explainers ?? 0) > 0 || (operations?.predictions ?? 0) > 0;
   const trainTooltip = locked
     ? t("credentials:requiredTooltip", { platform: requiredPlatforms })
     : modelNotDownloaded
       ? t("common:componentDownload.mustDownload")
-      : "";
+      : run.status === 3 && hasOperations
+        ? t("models:message.retrainWillResetOperations", {
+            explainersCount: operations?.explainers ?? 0,
+            predictionsCount: operations?.predictions ?? 0,
+          })
+        : "";
 
   const facts = [
     <>
@@ -261,6 +286,18 @@ export default function ModelDetailView({
                   </Box>
                 </Box>
               </Tooltip>
+            )}
+            {running && (
+              <Box
+                component="button"
+                type="button"
+                disabled
+                aria-busy
+                sx={dashButtonSx(theme, "primary")}
+              >
+                <CircularProgress size={16} sx={{ color: "inherit" }} />
+                {t("common:running")}
+              </Box>
             )}
           </Box>
         </Box>
