@@ -7,6 +7,7 @@ from typing import Literal, Union
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from kink import di
 
 from DashAI.back.api.api_v1.api import api_router_v1
@@ -157,6 +158,12 @@ def create_app(
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    # Added last so it runs first: a request whose Host is not one of ours is
+    # refused before any other middleware or endpoint sees it.
+    allowed_hosts = [
+        host.strip() for host in config["ALLOWED_HOSTS"].split(",") if host.strip()
+    ]
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
     app.container = container
     logger.debug("Application successfully created.")
 
