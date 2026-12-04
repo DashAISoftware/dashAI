@@ -4,6 +4,10 @@ import { Box } from "@mui/material";
 
 import ArtifactViewer from "./ArtifactViewer";
 import ArtifactGroupSelector from "./ArtifactGroupSelector";
+import ArtifactRenderer from "./ArtifactRenderer";
+import ChartExpandDialog from "./ChartExpandDialog";
+
+const noop = () => {};
 
 /**
  * Build the edit props shared by every leaf.
@@ -13,8 +17,12 @@ import ArtifactGroupSelector from "./ArtifactGroupSelector";
  * undo button appears exactly on the plots that have something to undo,
  * without the caller tracking indexes of its own.
  */
-function leafProps(artifact, { onSaveOverride, onResetOverride } = {}) {
+function leafProps(
+  artifact,
+  { onSaveOverride, onResetOverride, externalExpand } = {},
+) {
   return {
+    ...(externalExpand && { expanded: false, onExpandedChange: noop }),
     canReset: Boolean(artifact.overridden),
     onSaveEdit: onSaveOverride
       ? (figure) => onSaveOverride(artifact.index, figure)
@@ -203,6 +211,32 @@ GroupedArtifactsView.propTypes = {
  * `selection` lets the caller own the per item selected group (used to keep it
  * across remounts); omitting it leaves each selector holding its own state.
  */
+function flattenArtifacts(items, fallbackGroupTitle) {
+  return items.flatMap((item) =>
+    item.type === "grouped"
+      ? (item.groups ?? []).flatMap((group, i) => {
+          const groupTitle =
+            group.title ?? (fallbackGroupTitle ? fallbackGroupTitle(i) : null);
+          return group.artifacts.map((artifact) =>
+            artifact.title || !groupTitle
+              ? artifact
+              : { ...artifact, title: groupTitle },
+          );
+        })
+      : [item],
+  );
+}
+
+function startIndexFor(items, selection) {
+  const first = items[0];
+  if (!first || first.type !== "grouped") return 0;
+  const groups = first.groups ?? [];
+  const selected = selection ? selection.selectedFor(0) : 0;
+  return groups
+    .slice(0, Math.min(selected, groups.length))
+    .reduce((n, g) => n + g.artifacts.length, 0);
+}
+
 export default function ArtifactList({
   items,
   ctx = {},
@@ -211,7 +245,33 @@ export default function ArtifactList({
   fallbackGroupTitle = null,
   renderStory = null,
   selection = null,
+  expanded = null,
+  onExpandedChange = null,
+  expandTitle = null,
 }) {
+  const externalExpand = onExpandedChange != null;
+  const fullCtx = externalExpand ? { ...ctx, externalExpand } : ctx;
+  const fallbackTitleRef = useRef(fallbackGroupTitle);
+  fallbackTitleRef.current = fallbackGroupTitle;
+  const flat = useMemo(
+    () =>
+      externalExpand ? flattenArtifacts(items, fallbackTitleRef.current) : [],
+    [externalExpand, items],
+  );
+  const [index, setIndex] = useState(0);
+  const isOpen = Boolean(expanded) && flat.length > 0;
+  const [wasOpen, setWasOpen] = useState(false);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setIndex(Math.min(startIndexFor(items, selection), flat.length - 1));
+    }
+  }
+  const current = flat[index] ?? null;
+  const expandedArtifact = useMemo(
+    () => (current ? { ...current, title: null } : null),
+    [current],
+  );
   return (
     <Box
       sx={{ display: "flex", flexDirection: "column", gap: 3, width: "100%" }}
@@ -221,7 +281,7 @@ export default function ArtifactList({
           {item.type === "grouped" ? (
             <GroupedArtifactsView
               grouped={item}
-              ctx={ctx}
+              ctx={fullCtx}
               renderGroupSelector={renderGroupSelector}
               wideSelector={wideSelector}
               fallbackGroupTitle={fallbackGroupTitle}
@@ -233,14 +293,38 @@ export default function ArtifactList({
             />
           ) : renderStory ? (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              <ArtifactViewer artifact={item} {...leafProps(item, ctx)} />
+              <ArtifactViewer artifact={item} {...leafProps(item, fullCtx)} />
               {renderStory(item)}
             </Box>
           ) : (
-            <ArtifactViewer artifact={item} {...leafProps(item, ctx)} />
+            <ArtifactViewer artifact={item} {...leafProps(item, fullCtx)} />
           )}
         </Box>
       ))}
+      {externalExpand && (
+        <ChartExpandDialog
+          open={isOpen}
+          onClose={() => onExpandedChange(false)}
+          title={current?.title || expandTitle}
+          interactive={current?.type === "plotly"}
+          position={
+            flat.length > 1
+              ? {
+                  index,
+                  total: flat.length,
+                  onStep: (delta) =>
+                    setIndex((index + delta + flat.length) % flat.length),
+                }
+              : null
+          }
+        >
+          {(height) =>
+            expandedArtifact ? (
+              <ArtifactRenderer artifact={expandedArtifact} height={height} />
+            ) : null
+          }
+        </ChartExpandDialog>
+      )}
     </Box>
   );
 }
@@ -256,4 +340,7 @@ ArtifactList.propTypes = {
     selectedFor: PropTypes.func.isRequired,
     onSelect: PropTypes.func.isRequired,
   }),
+  expanded: PropTypes.bool,
+  onExpandedChange: PropTypes.func,
+  expandTitle: PropTypes.string,
 };

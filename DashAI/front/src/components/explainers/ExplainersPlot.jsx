@@ -1,5 +1,5 @@
 import { React, useEffect, useState } from "react";
-import { CircularProgress, Box } from "@mui/material";
+import { CircularProgress, Box, Typography } from "@mui/material";
 import PropTypes from "prop-types";
 import { useSnackbar } from "notistack";
 
@@ -26,6 +26,10 @@ export default function ExplainersPlot({
   onResetOverride = null,
   cacheEntry = null,
   onCacheUpdate = null,
+  expanded = null,
+  onExpandedChange = null,
+  expandTitle = null,
+  onReadyChange = null,
 }) {
   const { enqueueSnackbar } = useSnackbar();
   const cachedItems = cacheEntry ? cacheEntry.items : null;
@@ -60,6 +64,11 @@ export default function ExplainersPlot({
     }
   };
 
+  const ready = !loading && explainer.status === 3 && items.length > 0;
+  useEffect(() => {
+    if (onReadyChange) onReadyChange(ready);
+  }, [ready, onReadyChange]);
+
   useEffect(() => {
     if (explainer.status !== 3) return;
     // Cache hit: reuse fetched artifacts, skip the network entirely so a card
@@ -74,17 +83,25 @@ export default function ExplainersPlot({
 
   if (loading || explainer.status !== 3) {
     if (explainer.status === 4) {
-      return <Box sx={{ p: 4 }}>{t("explainers:error.explainerFailed")}</Box>;
+      return (
+        <Typography sx={{ p: 2, fontSize: 13, color: "error.main" }}>
+          {t("explainers:error.explainerFailed")}
+        </Typography>
+      );
     }
     return (
-      <Box sx={{ display: "flex", justifyContent: "flex-start", p: 2 }}>
-        <CircularProgress />
+      <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
+        <CircularProgress size={24} />
       </Box>
     );
   }
 
   if (items.length === 0) {
-    return <Box sx={{ p: 2 }}>{t("explainers:error.noData")}</Box>;
+    return (
+      <Typography sx={{ p: 2, fontSize: 13, color: "text.secondary" }}>
+        {t("explainers:error.noData")}
+      </Typography>
+    );
   }
 
   // A grouped selector swaps which artifact sits in each slot, which drops the
@@ -123,6 +140,9 @@ export default function ExplainersPlot({
         <ExplainerInstanceTable datasetPath={datasetPath} {...selectorProps} />
       )}
       wideSelector={Boolean(datasetPath)}
+      expanded={expanded}
+      onExpandedChange={onExpandedChange}
+      expandTitle={expandTitle}
       renderStory={(entry) => (
         <StoryBox story={entry.story} groupTitle={entry.title} />
       )}
@@ -161,4 +181,8 @@ ExplainersPlot.propTypes = {
     selectedGroups: PropTypes.object,
   }),
   onCacheUpdate: PropTypes.func,
+  expanded: PropTypes.bool,
+  onExpandedChange: PropTypes.func,
+  expandTitle: PropTypes.string,
+  onReadyChange: PropTypes.func,
 };

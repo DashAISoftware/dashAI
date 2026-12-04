@@ -1,11 +1,11 @@
 import React, { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
-import { Box, Typography, ToggleButton } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { Box, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { Virtuoso } from "react-virtuoso";
 
-import PillToggleButtonGroup from "../../shared/PillToggleButtonGroup";
+import SegmentedControl from "../../shared/SegmentedControl";
 import ExplainersCard from "../../explainers/ExplainersCard";
 import LazyExplainerCard from "../../explainers/LazyExplainerCard";
 import {
@@ -36,6 +36,7 @@ export default function ExplainerResultsTab({
   onDelete,
 }) {
   const { t } = useTranslation(["models"]);
+  const theme = useTheme();
   const virtuosoRef = useRef(null);
 
   // Read in the deferred callback so it sees the list after the scope switch.
@@ -81,39 +82,43 @@ export default function ExplainerResultsTab({
           zIndex: 2,
           display: "flex",
           justifyContent: "flex-end",
-          mb: 2,
+          bgcolor: "background.paper",
+          pt: 1,
+          pb: 2,
         }}
       >
-        <PillToggleButtonGroup
-          value={explainerFilter}
-          onChange={(e, newValue) => {
-            if (newValue !== null) setExplainerFilter(newValue);
-          }}
-          sx={{
-            bgcolor: (theme) => alpha(theme.palette.ui.box, 0.8),
-            backdropFilter: "blur(8px)",
-          }}
-        >
-          <ToggleButton value="global" sx={{ px: 1.5 }}>
-            {t("models:label.globalExplainers")}
-          </ToggleButton>
-          <ToggleButton value="local" sx={{ px: 1.5 }}>
-            {t("models:label.localExplainers")}
-          </ToggleButton>
-        </PillToggleButtonGroup>
+        <Box sx={{ width: 260 }}>
+          <SegmentedControl
+            ariaLabel={t("models:label.explainability")}
+            value={explainerFilter}
+            onChange={setExplainerFilter}
+            options={[
+              { value: "global", label: t("models:label.globalExplainers") },
+              { value: "local", label: t("models:label.localExplainers") },
+            ]}
+          />
+        </Box>
       </Box>
 
       {activeExplainers.length === 0 ? (
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          align="center"
-          sx={{ py: 6 }}
+        <Box
+          sx={{
+            minHeight: 200,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            px: 6,
+            textAlign: "center",
+            border: `1px dashed ${theme.palette.ui.borderMed}`,
+            borderRadius: `${theme.layout.radius.surface}px`,
+          }}
         >
-          {explainerFilter === "global"
-            ? t("models:label.noGlobalExplainersYet")
-            : t("models:label.noLocalExplainersYet")}
-        </Typography>
+          <Typography sx={{ fontSize: 13.5, color: "text.secondary" }}>
+            {explainerFilter === "global"
+              ? t("models:label.noGlobalExplainersYet")
+              : t("models:label.noLocalExplainersYet")}
+          </Typography>
+        </Box>
       ) : fillHeight ? (
         // Virtualize against the scroller so many plugin cards stay cheap.
         // Keyed on scope so toggling scrolls back to the bottom.

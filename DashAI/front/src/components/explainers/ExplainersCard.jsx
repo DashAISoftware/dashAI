@@ -7,9 +7,7 @@ import {
   Box,
   CircularProgress,
 } from "@mui/material";
-import { useTheme, alpha } from "@mui/material/styles";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
-import RunStatusDot from "../shared/RunStatusDot";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import PropTypes from "prop-types";
@@ -22,6 +20,7 @@ import {
 } from "../../api/explainer";
 import { useTranslation } from "react-i18next";
 import LoadingText from "../shared/LoadingText";
+import OperationCard from "../models/runResults/OperationCard";
 
 const RUNNING_STATUSES = [1, 2]; // Delivered or Started
 
@@ -40,9 +39,10 @@ export default function ExplainersCard({
   onCacheUpdate = null,
   isHighlighted = false,
 }) {
-  const theme = useTheme();
   const [open, setOpen] = useState(false);
-  const { t } = useTranslation(["explainers"]);
+  const [expanded, setExpanded] = useState(false);
+  const [ready, setReady] = useState(false);
+  const { t } = useTranslation(["explainers", "common"]);
   const isRunning = RUNNING_STATUSES.includes(explainer.status);
 
   function plotName(name) {
@@ -78,100 +78,41 @@ export default function ExplainersCard({
   };
 
   if (compact) {
+    const title = displayName || explainer.explainer_name;
     return (
       <>
-        <Paper
-          variant="outlined"
-          sx={{
-            p: 4,
-            bgcolor: "background.paper",
-            borderColor: theme.palette.ui.border,
-            borderRadius: 1,
-            position: "relative",
-            zIndex: isHighlighted ? 1 : 0,
-            "@keyframes newItemHighlight": {
-              "0%": { boxShadow: "none" },
-              "20%": {
-                boxShadow: `0 0 0 3px ${alpha(
-                  theme.palette.primary.main,
-                  0.65,
-                )}, 0 0 24px 8px ${alpha(theme.palette.primary.main, 0.2)}`,
-              },
-              "100%": { boxShadow: "none" },
-            },
-            animation: isHighlighted
-              ? "newItemHighlight 4s ease-in-out forwards"
-              : "none",
-          }}
+        <OperationCard
+          title={title}
+          status={explainer.status}
+          highlighted={isHighlighted}
+          canExpand={ready}
+          onExpand={() => setExpanded(true)}
+          onDelete={handleDeleteExplainer}
+          deleteDisabled={isRunning}
         >
-          <Grid container direction="column" gap={3}>
-            <Grid
-              item
-              container
-              direction="row"
-              justifyContent="space-between"
-              alignItems="center"
-            >
-              <Grid
-                item
-                sx={{ flex: 1, minWidth: 0, overflow: "hidden", mr: 2 }}
-              >
-                <Typography
-                  variant="body1"
-                  fontWeight="medium"
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 2,
-                    flexWrap: "wrap",
-                    wordBreak: "break-word",
-                  }}
-                >
-                  {displayName || explainer.explainer_name}
-                  <RunStatusDot status={explainer.status} />
-                </Typography>
-              </Grid>
-              <Grid sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <IconButton
-                  size="small"
-                  aria-label="delete"
-                  color="error"
-                  onClick={handleDeleteExplainer}
-                  disabled={isRunning}
-                >
-                  <DeleteIcon fontSize="small" />
-                </IconButton>
-              </Grid>
-            </Grid>
-
-            {isRunning ? (
-              <Box sx={{ py: 2, textAlign: "center" }}>
-                <Typography variant="body2" color="text.secondary">
-                  <LoadingText>
-                    {t("explainers:label.explainerInProgress")}
-                  </LoadingText>
-                </Typography>
-              </Box>
-            ) : (
-              <Grid sx={{ width: "100%" }}>
-                <Box
-                  sx={{ display: "flex", justifyContent: "flex-end", mb: 1 }}
-                >
-                  {/* Reserved slot for the future "generate story" action button.
-                      Kept hidden until that feature lands. */}
-                </Box>
-                <ExplainersPlot
-                  explainer={explainer}
-                  scope={scope}
-                  onSaveOverride={handleSaveOverride}
-                  onResetOverride={handleResetOverride}
-                  cacheEntry={cacheEntry}
-                  onCacheUpdate={onCacheUpdate}
-                />
-              </Grid>
-            )}
-          </Grid>
-        </Paper>
+          {isRunning ? (
+            <Box sx={{ py: 3, textAlign: "center" }}>
+              <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+                <LoadingText>
+                  {t("explainers:label.explainerInProgress")}
+                </LoadingText>
+              </Typography>
+            </Box>
+          ) : (
+            <ExplainersPlot
+              explainer={explainer}
+              scope={scope}
+              onSaveOverride={handleSaveOverride}
+              onResetOverride={handleResetOverride}
+              cacheEntry={cacheEntry}
+              onCacheUpdate={onCacheUpdate}
+              expanded={expanded}
+              onExpandedChange={setExpanded}
+              expandTitle={title}
+              onReadyChange={setReady}
+            />
+          )}
+        </OperationCard>
 
         <DeleteConfirmationModal
           open={open}
