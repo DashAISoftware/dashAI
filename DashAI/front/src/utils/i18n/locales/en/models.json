@@ -515,6 +515,7 @@
     "datasetTitle": "Dataset insights"
   },
   "sessionConfig": {
+    "deleteConverterConfirmation": "Are you sure you want to delete the converter \"{{converter}}\"? Every converter added after it is removed from the chain too.",
     "noOutput": "No new columns",
     "addConverterHint": "Pick a converter in the right bar or drag it here. Each one is added at the end of the chain.",
     "convertersTitle": "Converters",

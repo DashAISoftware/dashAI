@@ -667,7 +667,7 @@ export default function AppliedConvertersView({
         content={
           <Box>
             <Typography>
-              {t("datasets:label.deleteConverterConfirmation", {
+              {t("models:sessionConfig.deleteConverterConfirmation", {
                 converter:
                   deleteIndex !== null ? stepDisplayNames[deleteIndex] : "",
               })}

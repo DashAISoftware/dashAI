@@ -513,6 +513,7 @@
     "datasetTitle": "数据集洞察"
   },
   "sessionConfig": {
+    "deleteConverterConfirmation": "确定要删除转换器“{{converter}}”吗？之后添加的所有转换器也会从链中移除。",
     "noOutput": "没有新列",
     "addConverterHint": "在右侧栏中选择转换器或将其拖到此处。每个转换器都会添加到链的末尾。",
     "convertersTitle": "转换器",

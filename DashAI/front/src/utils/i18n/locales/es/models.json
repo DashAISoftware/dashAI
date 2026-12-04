@@ -524,6 +524,7 @@
     "datasetTitle": "Información del dataset"
   },
   "sessionConfig": {
+    "deleteConverterConfirmation": "¿Seguro que quieres eliminar el conversor \"{{converter}}\"? También se quitan de la cadena todos los conversores agregados después de él.",
     "noOutput": "Sin columnas nuevas",
     "addConverterHint": "Elige un conversor en la barra derecha o arrástralo aquí. Cada uno se agrega al final de la cadena.",
     "convertersTitle": "Conversores",

@@ -515,6 +515,7 @@
     "datasetTitle": "Einblicke in den Datensatz"
   },
   "sessionConfig": {
+    "deleteConverterConfirmation": "Möchtest du den Konverter \"{{converter}}\" wirklich löschen? Alle danach hinzugefügten Konverter werden ebenfalls aus der Kette entfernt.",
     "noOutput": "Keine neuen Spalten",
     "addConverterHint": "Wähle einen Konverter in der rechten Leiste oder ziehe ihn hierher. Jeder wird am Ende der Kette angefügt.",
     "convertersTitle": "Konverter",
