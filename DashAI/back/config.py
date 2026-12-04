@@ -38,6 +38,14 @@ class DefaultSettings(BaseSettings):
     # updater be tried end to end without touching the official releases.
     UPDATE_CHECK_REPOSITORY: str = "DashAISoftware/DashAI"
 
+    # Browser origins allowed to call the API with credentials (CORS), as a
+    # comma-separated list. Defaults to the dev frontend (Vite on port 3000).
+    # Production is served from the same origin as the API, so it needs no
+    # entry here. Set CORS_ALLOWED_ORIGINS to add others (e.g. a remote host
+    # serving the frontend). Never set it to "*": that, with credentials,
+    # lets any web page the user visits call the API on their behalf.
+    CORS_ALLOWED_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
+
     # Keep generative models loaded in the job worker between chat messages.
     MODEL_CACHE_ENABLED: bool = True
     # Seconds a cached model may stay unused before it is unloaded.
