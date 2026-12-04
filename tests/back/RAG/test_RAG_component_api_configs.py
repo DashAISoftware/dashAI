@@ -16,6 +16,8 @@ pipeline runtime, not during session creation.
 
 from fastapi.testclient import TestClient
 
+from tests.back.api.member_project import member_project_id
+
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
@@ -126,7 +128,11 @@ def _post_and_get(client: TestClient, params: dict):
     present in the POST response.  This is intentional — the test verifies
     that the *stored* parameters match what was sent.
     """
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, f"Session creation failed: {response.text}"
     data = response.json()
     assert data["id"] is not None

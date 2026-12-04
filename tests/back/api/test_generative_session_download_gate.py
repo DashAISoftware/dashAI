@@ -2,6 +2,8 @@
 
 from kink import di
 
+from tests.back.api.member_project import member_project_id
+
 _SESSION_PAYLOAD_BASE = {
     "parameters": {},
     "name": "gen-gate-test-session",
@@ -52,6 +54,7 @@ def test_upload_generative_session_rejects_undownloaded_model(client):
     try:
         resp = client.post(
             "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
             json={
                 "model_name": "FakeDownloadableGenerativeModel",
                 "task_name": "TextToTextGenerationTask",
@@ -69,6 +72,7 @@ def test_upload_generative_session_unknown_model_400(client):
     """POSTing a session with an unregistered model_name must return HTTP 400."""
     resp = client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "model_name": "__totally_bogus_generative_model_xyz__",
             "task_name": "TextToTextGenerationTask",
@@ -95,6 +99,7 @@ _SD_PARAMS = {
 def _create_sd_session(client, name):
     return client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "model_name": "StableDiffusion2",
             "task_name": "TextToImageGenerationTask",

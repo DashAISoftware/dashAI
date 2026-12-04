@@ -23,6 +23,7 @@ from DashAI.back.job.RAG_job import RAGJob
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
+from tests.back.api.member_project import member_project_id
 from tests.back.RAG.conftest import RAG_E2E_DOC_TEXT, _add_document_to_session
 
 STUB_ANSWER = "stub answer"
@@ -90,6 +91,7 @@ def _create_minimal_session(
     """
     response = client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "model_name": "RAGPipeline",
             "task_name": "RAGTask",
@@ -242,6 +244,7 @@ def test_explicit_context_window_survives_the_override(
     base["params"] = {"context_window": 4096}
     response = client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "model_name": "RAGPipeline",
             "task_name": "RAGTask",

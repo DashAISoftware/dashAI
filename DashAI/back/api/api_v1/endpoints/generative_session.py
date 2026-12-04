@@ -10,6 +10,7 @@ from DashAI.back.api.api_v1.schemas.generative_session_params import (
     GenerativeSessionBulkDeleteParams,
     GenerativeSessionParams,
 )
+from DashAI.back.auth.dependencies import ProjectAccess, require_project_permission
 from DashAI.back.core.utils import localize
 from DashAI.back.dependencies.database.models import (
     GenerativeProcess,
@@ -43,10 +44,16 @@ log = logging.getLogger(__name__)
 async def upload_generative_session(
     params: GenerativeSessionParams,
     accept_language: str | None = Header(default=None),
+    access: ProjectAccess = Depends(require_project_permission("generative.write")),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
-    """Create a new generative session and log the initial parameters in the history."""
+    """Create a new generative session and log the initial parameters in the history.
+
+    The session belongs to the project given in the ``project_id`` query
+    parameter, which needs ``generative.write``. Its name is unique inside
+    that project.
+    """
 
     with session_factory() as db:
         try:
@@ -131,6 +138,7 @@ async def upload_generative_session(
 
             now = datetime.now()
             session = GenerativeSession(
+                project_id=access.project.id,
                 model_name=params.model_name,
                 task_name=params.task_name,
                 parameters=params.parameters,
@@ -231,9 +239,12 @@ async def get_generative_session(
 @router.get("/", status_code=status.HTTP_200_OK)
 async def get_all_generative_sessions(
     task_name: Union[str, None] = None,
+    access: ProjectAccess = Depends(require_project_permission("generative.read")),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
-    """Get all generative sessions ordered by creation date.
+    """Get the generative sessions of the project given in ``project_id``.
+
+    They are ordered by creation date.
 
     Parameters
     ----------
@@ -241,6 +252,9 @@ async def get_all_generative_sessions(
         If given, return only sessions of that generative task. A view scoped to
         one task (the RAG entry point, say) uses this; the shared session list
         asks for everything and groups the result by task.
+    access : ProjectAccess
+        The current user's access to the project, which needs
+        ``generative.read``.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
         The generated session can be used to access and query the database.
@@ -259,7 +273,9 @@ async def get_all_generative_sessions(
 
     with session_factory() as db:
         try:
-            query = db.query(GenerativeSession)
+            query = db.query(GenerativeSession).filter(
+                GenerativeSession.project_id == access.project.id
+            )
             if task_name is not None:
                 query = query.filter(GenerativeSession.task_name == task_name)
             sessions = query.order_by(GenerativeSession.created.asc()).all()
@@ -527,11 +543,18 @@ async def update_generative_session(
 
                 # Check if name is different from current name
                 if new_name != session.name:
-                    # Check if name already exists
+                    # Names are unique inside a project, not across the
+                    # instance
+                    same_project = (
+                        GenerativeSession.project_id.is_(None)
+                        if session.project_id is None
+                        else GenerativeSession.project_id == session.project_id
+                    )
                     exists = db.execute(
                         select(GenerativeSession.id).where(
                             GenerativeSession.name == new_name,
                             GenerativeSession.id != session_id,
+                            same_project,
                         )
                     ).scalar()
                     if exists:

@@ -7,6 +7,7 @@ from DashAI.back.dependencies.database.models import (
     GenerativeSession,
     GenerativeSessionParameterHistory,
 )
+from tests.back.api.member_project import member_project_id
 
 
 def _mark_download_required_components_present(app) -> None:
@@ -68,6 +69,7 @@ def create_session_1(client: TestClient):
 
     response = client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json=params,
     )
 
@@ -89,6 +91,7 @@ def create_session_2(client: TestClient):
 
     response = client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json=params,
     )
 
@@ -118,6 +121,7 @@ def create_session_3(client: TestClient):
 
     response = client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json=params,
     )
 
@@ -147,6 +151,7 @@ def create_session_4(client: TestClient):
 
     response = client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json=params,
     )
 
@@ -197,7 +202,9 @@ def test_get_all_sessions(
     response_3,
 ):
     """Test retrieving all sessions."""
-    response = client.get("/api/v1/generative-session/")
+    response = client.get(
+        "/api/v1/generative-session/", params={"project_id": member_project_id(client)}
+    )
 
     assert response.status_code == 200, "Failed to retrieve all sessions"
     data = response.json()
@@ -271,7 +278,11 @@ def test_update_generative_session_params_merges_and_logs_history(client: TestCl
             "prompt_id": prompt_id,
         },
     }
-    create_resp = client.post("/api/v1/generative-session/", json=create_payload)
+    create_resp = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=create_payload,
+    )
     assert create_resp.status_code == 201, f"Create failed: {create_resp.text}"
     session_id = create_resp.json()["id"]
 

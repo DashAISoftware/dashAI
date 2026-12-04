@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import RAGPrompt
 from DashAI.back.services.RAG.prompt_service import PromptService
+from tests.back.api.member_project import member_project_id
 
 # ---------------------------------------------------------------------------
 # helpers — matching test_rag_component_api_configs.py patterns
@@ -70,7 +71,11 @@ def _base_session_params() -> dict:
 
 def _post_and_get(client: TestClient, params: dict):
     """POST a session, assert 201 + metadata, then GET and return stored JSON."""
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, f"Session creation failed: {response.text}"
     data = response.json()
     assert data["id"] is not None
@@ -302,7 +307,11 @@ class TestPromptSessionIntegration:
             "component": "NonExistentPrompt",
             "params": {"language": "en"},
         }
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 400, (
             f"Unknown component should be rejected, got {response.status_code}"
         )

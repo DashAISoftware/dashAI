@@ -68,6 +68,7 @@ def test_collaborator_cannot_delete_export_or_manage(session_factory):
 
     assert "documents.index" in permissions
     assert "generative.execute" in permissions
+    assert "generative.write" in permissions
     assert "projects.manage" not in permissions
     assert not any(uid.endswith((".delete", ".export")) for uid in permissions)
 

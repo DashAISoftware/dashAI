@@ -29,6 +29,7 @@ from DashAI.back.dependencies.database.models import (
     RAGExtractor,
 )
 from DashAI.back.dependencies.job_queues.huey_job_queue import HueyJobQueue
+from tests.back.api.member_project import member_project_id
 
 # Shared constants for RAG E2E tests
 RAG_E2E_DOC_TEXT = (
@@ -144,7 +145,11 @@ def _create_rag_session(client: TestClient, payload: dict) -> int:
     """
     body = {**payload, "parameters": dict(payload.get("parameters") or {})}
     body["parameters"].pop("documents", None)
-    response = client.post("/api/v1/generative-session/", json=body)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=body,
+    )
     assert response.status_code == 201, response.text
     return response.json()["id"]
 

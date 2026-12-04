@@ -25,6 +25,8 @@ placeholders) are rejected with HTTP 400.
 
 from fastapi.testclient import TestClient
 
+from tests.back.api.member_project import member_project_id
+
 COMPLETE_BM25_VECTORIZER_PARAMS = {
     "strip_accents": None,
     "lowercase": True,
@@ -114,7 +116,11 @@ def test_create_session_with_empty_vectorizer_params_rejected(
     params = _complete_params(name="strict_incomplete_vectorizer")
     params["parameters"]["retriever_model"]["params"]["BM25Vectorizer"]["params"] = {}
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 400, (
         "An empty BM25 vectorizer params dict must be rejected, "
         f"got {response.status_code}: {response.text}"
@@ -132,7 +138,11 @@ def test_create_session_with_empty_generation_model_params_filled(
     params = _complete_params(name="strict_incomplete_llama")
     params["parameters"]["generation_model"]["params"] = {}
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, (
         "An empty generation-model params dict should be filled with the "
         f"schema defaults, got {response.status_code}: {response.text}"
@@ -149,7 +159,11 @@ def test_create_session_with_partial_generation_model_params_kept(
     params = _complete_params(name="strict_partial_llama")
     params["parameters"]["generation_model"]["params"] = {"max_tokens": 77}
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, response.text
     stored = response.json()["parameters"]["generation_model"]["params"]
     assert stored["max_tokens"] == 77
@@ -167,7 +181,11 @@ def test_create_session_with_default_prompt_accepts_language_only(
         "params": {"language": "en"},
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, (
         "A default prompt with language only should be accepted, "
         f"got {response.status_code}: {response.text}"
@@ -188,7 +206,11 @@ def test_create_session_with_custom_prompt_no_template_rejected(
         "params": {},
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 400, (
         "A custom prompt without a template must be rejected, "
         f"got {response.status_code}: {response.text}"
@@ -200,7 +222,11 @@ def test_create_session_with_invalid_subfield_rejected(client: TestClient) -> No
     params = _complete_params(name="strict_invalid_temperature")
     params["parameters"]["generation_model"]["params"]["temperature"] = "not-a-number"
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 400, (
         "An invalid temperature type should be rejected, "
         f"got {response.status_code}: {response.text}"
@@ -217,7 +243,11 @@ def test_create_session_with_empty_default_prompt_template_normalized(
         "params": {"language": "en", "template": ""},
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, (
         "An empty default prompt template should be normalised, "
         f"got {response.status_code}: {response.text}"
@@ -238,7 +268,11 @@ def test_create_session_with_whitespace_default_prompt_template_normalized(
         "params": {"language": "en", "template": "   "},
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, (
         "A whitespace-only default prompt template should be normalised, "
         f"got {response.status_code}: {response.text}"
@@ -259,7 +293,11 @@ def test_create_session_with_null_default_prompt_template_normalized(
         "params": {"language": "en", "template": None},
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, (
         "A None default prompt template should be normalised, "
         f"got {response.status_code}: {response.text}"
@@ -280,7 +318,11 @@ def test_create_session_with_custom_prompt_missing_placeholders_rejected(
         "params": {"template": "hello"},
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 400, (
         "A custom prompt missing required placeholders should be rejected, "
         f"got {response.status_code}: {response.text}"
@@ -298,7 +340,11 @@ def test_create_session_with_default_prompt_missing_language_rejected(
         "params": {},
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 400, (
         "A default prompt without language must be rejected, "
         f"got {response.status_code}: {response.text}"
@@ -317,7 +363,11 @@ class TestUpdateStrictValidation:
     def _create_session(client: TestClient, name: str) -> dict:
         """Create a fully-valid session and return its JSON response."""
         params = _complete_params(name=name)
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 201, (
             f"Session prereq failed: {response.status_code}: {response.text}"
         )

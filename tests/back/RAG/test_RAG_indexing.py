@@ -28,6 +28,7 @@ from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
 from DashAI.back.services.RAG.setup_service import SetupService
+from tests.back.api.member_project import member_project_id
 from tests.back.RAG.conftest import RAG_E2E_DOC_TEXT, _add_document_to_session
 
 
@@ -85,6 +86,7 @@ def _create_session(client: TestClient, name: str) -> int:
     """Create an empty RAG session wired to the stub generation model."""
     response = client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json={
             "model_name": "RAGPipeline",
             "task_name": "RAGTask",

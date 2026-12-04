@@ -20,6 +20,7 @@ Document existence is only enforced during POST (via
 import pytest
 from fastapi.testclient import TestClient
 
+from tests.back.api.member_project import member_project_id
 from tests.back.RAG.conftest import _create_test_document
 
 # ---------------------------------------------------------------------------
@@ -102,7 +103,11 @@ class TestCreateRAGSession:
         params = _base_session_params()
         params["name"] = "test_create_valid_rag_session"
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 201, (
             f"Expected 201, got {response.status_code}: {response.text}"
         )
@@ -135,7 +140,11 @@ class TestCreateRAGSession:
         params["name"] = "test_create_with_description"
         params["description"] = "A test session for RAG validation"
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 201, response.text
         assert response.json()["description"] == "A test session for RAG validation"
 
@@ -148,7 +157,11 @@ class TestCreateRAGSession:
         params["name"] = f"test_missing_{missing_key}"
         del params[missing_key]
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 422, (
             f"Missing '{missing_key}' should yield 422, "
             f"got {response.status_code}: {response.text}"
@@ -170,7 +183,11 @@ class TestCreateRAGSession:
         params["name"] = f"test_missing_param_{missing_param_key}"
         del params["parameters"][missing_param_key]
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 400, (
             f"Missing parameter '{missing_param_key}' should yield 400, "
             f"got {response.status_code}: {response.text}"
@@ -190,7 +207,11 @@ class TestCreateRAGSession:
         params["name"] = f"test_defaulted_param_{missing_param_key}"
         del params["parameters"][missing_param_key]
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 201, (
             f"Missing parameter '{missing_param_key}' should be defaulted, "
             f"got {response.status_code}: {response.text}"
@@ -211,7 +232,11 @@ class TestCreateRAGSession:
             },
         }
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 201, response.text
 
         stored = response.json()["parameters"]
@@ -243,7 +268,11 @@ class TestCreateRAGSession:
         params["name"] = f"test_bad_struct_{component_key}"
         params["parameters"][component_key] = bad_value
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 400, (
             f"Bad '{component_key}' structure should yield 400, "
             f"got {response.status_code}: {response.text}"
@@ -278,7 +307,11 @@ class TestCreateRAGSession:
             "params": _dummy_params_for(component_key),
         }
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 400, (
             f"Invalid component name '{invalid_name}' for '{component_key}' "
             f"should return 400, "
@@ -296,7 +329,11 @@ class TestCreateRAGSession:
         params["name"] = "test_invalid_model_name"
         params["model_name"] = "TotallyNotRealModel"
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 400, (
             f"Expected 400 for unknown model, got {response.status_code}:"
             f" {response.text}"
@@ -308,7 +345,11 @@ class TestCreateRAGSession:
         params["name"] = "test_invalid_task_name"
         params["task_name"] = "NonExistentTask"
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 400, (
             f"Expected 400 for unknown task, got {response.status_code}:"
             f" {response.text}"
@@ -323,7 +364,11 @@ class TestCreateRAGSession:
         params["name"] = "test_model_not_generative"
         params["model_name"] = "DummyClassifier"  # exists but is not generative
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 400, (
             f"Expected 400 for non-generative model, "
             f"got {response.status_code}: {response.text}"
@@ -343,7 +388,11 @@ class TestCreateRAGSession:
         params["name"] = "test_create_rejects_documents"
         params["parameters"]["documents"] = [1]
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 400, resp.text
         assert "documents" in resp.text.lower()
 
@@ -353,7 +402,11 @@ class TestCreateRAGSession:
         params["name"] = "test_create_empty_documents"
         params["parameters"]["documents"] = []
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 201, resp.text
         assert resp.json()["parameters"]["documents"] == []
 
@@ -363,7 +416,11 @@ class TestCreateRAGSession:
         params["name"] = "test_create_omits_documents"
         params["parameters"].pop("documents", None)
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 201, resp.text
         assert resp.json()["parameters"]["documents"] == []
 
@@ -376,10 +433,18 @@ class TestCreateRAGSession:
         params = _base_session_params()
         params["name"] = "test_duplicate_name"
 
-        resp1 = client.post("/api/v1/generative-session/", json=params)
+        resp1 = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp1.status_code == 201, f"First creation failed: {resp1.text}"
 
-        resp2 = client.post("/api/v1/generative-session/", json=params)
+        resp2 = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp2.status_code == 409, (
             f"Expected 409 for duplicate name, got {resp2.status_code}: {resp2.text}"
         )
@@ -390,7 +455,11 @@ class TestCreateRAGSession:
         params = _base_session_params()
         params["name"] = ""
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         # The GenerativeSessionParams schema requires name: str, so "" passes
         # Pydantic validation. The DB may or may not accept it.
         # Accept either 201 or 400/422 depending on backend validation.
@@ -409,7 +478,11 @@ class TestCreateRAGSession:
         params["name"] = "test_unknown_param_key"
         params["parameters"]["unexpected_extra_key"] = "should_be_ignored"
 
-        response = client.post("/api/v1/generative-session/", json=params)
+        response = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert response.status_code == 201, (
             f"Extra parameter key should be tolerated, "
             f"got {response.status_code}: {response.text}"
@@ -435,7 +508,11 @@ class TestUpdateRAGSessionParams:
         """Create a minimal valid session and return its JSON response."""
         params = _base_session_params()
         params["name"] = name
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 201, f"Session prereq failed: {resp.text}"
         return resp.json()
 
@@ -1004,7 +1081,11 @@ class TestRetrieverConfigRegression:
             },
         }
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 201, (
             f"Expected 201, got {resp.status_code}: {resp.text}"
         )
@@ -1065,7 +1146,11 @@ class TestRetrieverConfigRegression:
             },
         }
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 400, (
             f"Empty child component should be rejected with 400, "
             f"got {resp.status_code}: {resp.text}"
@@ -1141,7 +1226,11 @@ class TestRetrieverConfigRegression:
             },
         }
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         # Session creation succeeds because the component is registered;
         # the frontend fix prevents this scenario from occurring in the UI.
         assert resp.status_code == 201, (
@@ -1177,7 +1266,11 @@ class TestRetrieverConfigRegression:
                 # NOTE: similarity_metric and top_k missing (auto-save bug)
             },
         }
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         # Incomplete params must be rejected
         assert resp.status_code == 400, (
             f"Expected 400 for incomplete params, got {resp.status_code}: {resp.text}"

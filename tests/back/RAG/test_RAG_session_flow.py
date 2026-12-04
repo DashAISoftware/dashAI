@@ -22,6 +22,7 @@ Coverage
 
 from fastapi.testclient import TestClient
 
+from tests.back.api.member_project import member_project_id
 from tests.back.RAG.conftest import _add_document_to_session
 
 # ---------------------------------------------------------------------------
@@ -89,7 +90,11 @@ def _create_session(client: TestClient, name: str) -> dict:
     """
     params = _base_session_params()
     params["name"] = name
-    resp = client.post("/api/v1/generative-session/", json=params)
+    resp = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert resp.status_code == 201, f"Session prereq failed: {resp.text}"
     session_id = resp.json()["id"]
     _add_document_to_session(client, session_id, suffix=f"_flow_{session_id}")
@@ -330,7 +335,11 @@ class TestPromptIDLifecycle:
         params["parameters"]["prompt_id"] = prompt_id
         # prompt key is already present from _base_session_params
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 201, resp.text
         session_id = resp.json()["id"]
 
@@ -381,7 +390,11 @@ class TestPromptIDLifecycle:
         params["name"] = "flow_prompt_id_switch"
         params["parameters"]["prompt_id"] = prompt_a_id
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 201, resp.text
         session_id = resp.json()["id"]
 
@@ -420,7 +433,11 @@ class TestSessionLifecycle:
         Subsequent GET returns 404."""
         params = _base_session_params()
         params["name"] = "flow_create_delete"
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 201, resp.text
         session_id = resp.json()["id"]
 
@@ -550,7 +567,11 @@ class TestCrossComponentValidation:
             "component": "Llama32_1BInstruct",
             # missing "params"
         }
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 400, (
             f"Missing 'params' key should yield 400, "
             f"got {resp.status_code}: {resp.text}"
@@ -568,7 +589,11 @@ class TestCrossComponentValidation:
             "params": {"language": "en"},
             # missing "component"
         }
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 400, (
             f"Missing 'component' key should yield 400, "
             f"got {resp.status_code}: {resp.text}"
@@ -583,7 +608,11 @@ class TestCrossComponentValidation:
         params = _base_session_params()
         params["name"] = "flow_wrong_component_type"
         params["parameters"]["chunking_model"] = "not_a_dict"
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 400, (
             f"Non-dict component should yield 400, got {resp.status_code}: {resp.text}"
         )
@@ -607,7 +636,11 @@ class TestCrossComponentValidation:
             "not-a-number"
         )
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 400, (
             f"String temperature should be rejected (strict validation), "
             f"got {resp.status_code}: {resp.text}"
@@ -625,7 +658,11 @@ class TestCrossComponentValidation:
         params["name"] = "flow_neg_chunk_rejected"
         params["parameters"]["chunking_model"]["params"]["chunk_size"] = -1
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 400, (
             f"Negative chunk_size should be rejected (strict validation), "
             f"got {resp.status_code}: {resp.text}"
@@ -644,7 +681,11 @@ class TestCrossComponentValidation:
         params["parameters"]["chunking_model"]["params"]["chunk_size"] = 100
         params["parameters"]["chunking_model"]["params"]["chunk_overlap"] = 100
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 400, (
             f"chunk_overlap == chunk_size should be rejected "
             f"(strict validation), got {resp.status_code}: {resp.text}"
@@ -662,7 +703,11 @@ class TestCrossComponentValidation:
         params["name"] = "flow_temp_range_rejected"
         params["parameters"]["generation_model"]["params"]["temperature"] = 2.5
 
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 400, (
             f"temperature=2.5 should be rejected (strict validation), "
             f"got {resp.status_code}: {resp.text}"
@@ -729,7 +774,11 @@ class TestHistoryTracking:
         original parameters."""
         params = _base_session_params()
         params["name"] = "flow_history_initial"
-        resp = client.post("/api/v1/generative-session/", json=params)
+        resp = client.post(
+            "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
+            json=params,
+        )
         assert resp.status_code == 201, resp.text
         session_id = resp.json()["id"]
 

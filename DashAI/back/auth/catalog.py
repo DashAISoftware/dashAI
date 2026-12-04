@@ -56,6 +56,9 @@ PERMISSIONS: List[PermissionSpec] = [
     PermissionSpec("models.delete", "Eliminar sesiones, runs y pipelines", "Modelos"),
     PermissionSpec("generative.read", "Ver sesiones generativas", "Generativo"),
     PermissionSpec(
+        "generative.write", "Crear y configurar sesiones generativas", "Generativo"
+    ),
+    PermissionSpec(
         "generative.execute",
         "Usar modelos generativos, incluidas las consultas RAG",
         "Generativo",

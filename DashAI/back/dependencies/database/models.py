@@ -885,11 +885,33 @@ class ProcessData(Base):
 
 
 class GenerativeSession(Base):
-    __tablename__ = "generative_session"
     """
     Table to store all the information about a specific session of a generative model.
+
+    A session belongs to the project it was created in, and its name is
+    unique inside it. Sessions without a project predate projects; only
+    administrators reach them.
     """
+
+    __tablename__ = "generative_session"
+    __table_args__ = (
+        UniqueConstraint(
+            "project_id", "name", name="uq_generative_session_project_id_name"
+        ),
+        # SQLite treats every NULL as distinct, so the constraint above does not
+        # stop two sessions without a project from sharing a name; this index does
+        Index(
+            "uq_generative_session_no_project_name",
+            "name",
+            unique=True,
+            sqlite_where=text("project_id IS NULL"),
+        ),
+    )
+
     id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("project.id", ondelete="RESTRICT"), nullable=True
+    )
     created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
     last_modified: Mapped[DateTime] = mapped_column(
         DateTime,
@@ -902,7 +924,7 @@ class GenerativeSession(Base):
     model_name: Mapped[str] = mapped_column(String)
     parameters: Mapped[JSON] = mapped_column(JSON)
     # metadata
-    name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String, nullable=False)
     description: Mapped[str] = mapped_column(String, nullable=True)
     # Huey id of the RAG indexing job most recently started for this session.
     # A pointer, never the truth: the job queue stays authoritative for whether

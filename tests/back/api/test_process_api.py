@@ -1,6 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from tests.back.api.member_project import member_project_id
+
 
 @pytest.fixture(scope="module")
 def session(client: TestClient):
@@ -22,7 +24,11 @@ def session(client: TestClient):
         "name": "process_test_session",
         "description": None,
     }
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201
     return response.json()["id"]
 

@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 
+from tests.back.api.member_project import member_project_id
+
 SESSION_PARAMS = {
     "model_name": "StableDiffusion2",
     "task_name": "TextToImageGenerationTask",
@@ -21,6 +23,7 @@ SESSION_PARAMS = {
 def test_delete_generative_session(client: TestClient) -> None:
     response = client.post(
         "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
         json={**SESSION_PARAMS, "name": "delete_me"},
     )
     assert response.status_code == 201, response.text
@@ -38,6 +41,7 @@ def test_bulk_delete_generative_sessions(client: TestClient) -> None:
     for name in ["bulk_delete_gen_session_1", "bulk_delete_gen_session_2"]:
         response = client.post(
             "/api/v1/generative-session/",
+            params={"project_id": member_project_id(client)},
             json={**SESSION_PARAMS, "name": name},
         )
         assert response.status_code == 201, response.text

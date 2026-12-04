@@ -15,6 +15,8 @@ session creation.
 
 from fastapi.testclient import TestClient
 
+from tests.back.api.member_project import member_project_id
+
 ST_MINI_LM = "sentence-transformers/all-MiniLM-L6-v2"
 
 
@@ -76,7 +78,11 @@ def test_publication_1_medical_fitness(client: TestClient):
         "description": None,
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, f"Session creation failed: {response.text}"
     data = response.json()
     assert data["id"] is not None
@@ -165,7 +171,11 @@ def test_publication_2_ehr_summarization(client: TestClient):
         "description": None,
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, f"Session creation failed: {response.text}"
     data = response.json()
     assert data["id"] is not None
@@ -256,7 +266,11 @@ def test_publication_3_case_study(client: TestClient):
         "description": None,
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, f"Session creation failed: {response.text}"
     data = response.json()
     assert data["id"] is not None
@@ -338,7 +352,11 @@ def test_publication_4a_ragchecker_dense(client: TestClient):
         "description": None,
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, f"Session creation failed: {response.text}"
     data = response.json()
     assert data["id"] is not None
@@ -424,7 +442,11 @@ def test_publication_4b_ragchecker_sparse(client: TestClient):
         "description": None,
     }
 
-    response = client.post("/api/v1/generative-session/", json=params)
+    response = client.post(
+        "/api/v1/generative-session/",
+        params={"project_id": member_project_id(client)},
+        json=params,
+    )
     assert response.status_code == 201, f"Session creation failed: {response.text}"
     data = response.json()
     assert data["id"] is not None
