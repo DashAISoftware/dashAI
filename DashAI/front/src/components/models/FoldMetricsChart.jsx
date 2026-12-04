@@ -28,6 +28,7 @@ import PlotActions from "../shared/PlotActions";
 import { getTraceColors } from "../../utils/chartColors";
 import { useStrategyMetadata } from "../../hooks/useStrategyKind";
 import { useModels } from "./ModelsContext";
+import useMetricLabel from "./useMetricLabel";
 
 const FOLD_SPLITS = ["TRAIN", "VALIDATION"];
 
@@ -189,6 +190,7 @@ export default function FoldMetricsChart({ run }) {
 
   const strategyName =
     useModels()?.selectedSession?.evaluation_strategy ?? null;
+  const metricLabel = useMetricLabel();
   const strategyMetadata = useStrategyMetadata(strategyName);
   const awaitingStrategy = !!strategyName && strategyMetadata === null;
 
@@ -355,11 +357,18 @@ export default function FoldMetricsChart({ run }) {
       .filter((name) => selectedMetrics.includes(name))
       .map((metricName, index) => {
         const color = colors[index % colors.length];
-        const data = builder(metricName, fm[metricName], color);
+        const data = builder(metricLabel(metricName), fm[metricName], color);
         return data && { metric: metricName, data };
       })
       .filter(Boolean);
-  }, [chartType, currentFoldMetrics, qqFoldMetrics, selectedMetrics, colors]);
+  }, [
+    chartType,
+    currentFoldMetrics,
+    qqFoldMetrics,
+    selectedMetrics,
+    colors,
+    metricLabel,
+  ]);
 
   // ── Panel layout — shared by every panel of the current chart type ─────────
   const panelLayout = useMemo(() => {
@@ -472,6 +481,9 @@ export default function FoldMetricsChart({ run }) {
           handleToggleMetric={handleToggleMetric}
           handleSelectAll={handleSelectAll}
           handleClearAll={handleClearAll}
+          labels={Object.fromEntries(
+            availableMetrics.map((name) => [name, metricLabel(name)]),
+          )}
         />
 
         <PillToggleButtonGroup
@@ -660,7 +672,7 @@ export default function FoldMetricsChart({ run }) {
                     }}
                   >
                     <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                      {panel.metric}
+                      {metricLabel(panel.metric)}
                     </Typography>
                     <PlotActions
                       getContainer={() => containerEl}

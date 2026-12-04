@@ -9,6 +9,7 @@ import { getCredentials } from "../../api/credentials";
 // store: the dialog broadcasts each change and every mounted gate re-derives
 // its lock state live, without a scroll-resetting refetch.
 const cache = new Map(); // name -> boolean is_authenticated
+const displayNames = new Map();
 let loaded = false; // whether the cache has ever been populated
 let inFlight = null; // dedupes concurrent initial fetches
 const listeners = new Set(); // (statuses, loaded) => void
@@ -30,9 +31,10 @@ export const setCredentialStatus = (name, isAuthenticated) => {
 
 // Seed the whole cache from a getCredentials() payload and broadcast.
 export const setCredentialStatuses = (credentials) => {
-  (credentials || []).forEach((cred) =>
-    cache.set(cred.name, Boolean(cred.is_authenticated)),
-  );
+  (credentials || []).forEach((cred) => {
+    cache.set(cred.name, Boolean(cred.is_authenticated));
+    if (cred.display_name) displayNames.set(cred.name, cred.display_name);
+  });
   loaded = true;
   notify();
 };
@@ -76,11 +78,7 @@ export const useCredentialStatuses = () => {
   return state;
 };
 
-// Derive a human label from a credential component name, e.g.
-// "HuggingFaceCredential" -> "HuggingFace". Falls back to the raw name so it
-// works for any backend registered credential without frontend changes.
-export const credentialLabel = (name) =>
-  name.replace(/Credential$/, "") || name;
+export const credentialLabel = (name) => displayNames.get(name) || name;
 
 // Compute a component's credential gating from the live statuses. Falls back to
 // the component's server provided `credentials_satisfied` flag until the live

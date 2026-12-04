@@ -3,6 +3,8 @@ import PropTypes from "prop-types";
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import ParamInfoList from "./ParamInfoBox";
+import useMetricLabel from "./useMetricLabel";
+import useComponentDisplayName from "../../hooks/useComponentDisplayName";
 
 /**
  * Shared body for a run's "Configuración" view — the parameters it was
@@ -12,6 +14,8 @@ import ParamInfoList from "./ParamInfoBox";
  */
 function ModelConfigurationContent({ run, model }) {
   const { t } = useTranslation(["models", "common"]);
+  const metricLabel = useMetricLabel();
+  const optimizerLabel = useComponentDisplayName(run.optimizer_name);
   const paramProperties = model?.schema?.properties ?? {};
   const getParamLabel = (key) => paramProperties[key]?.title ?? key;
 
@@ -89,7 +93,7 @@ function ModelConfigurationContent({ run, model }) {
       {hasOptimizer && (
         <Box>
           <Typography variant="subtitle2" gutterBottom>
-            {t("common:optimizer")}: {run.optimizer_name}
+            {t("common:optimizer")}: {optimizerLabel}
           </Typography>
           {run.optimizer_parameters &&
             Object.keys(run.optimizer_parameters).length > 0 && (
@@ -100,7 +104,8 @@ function ModelConfigurationContent({ run, model }) {
               />
             )}
           <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-            {t("models:label.goalMetric")}: <strong>{run.goal_metric}</strong>
+            {t("models:label.goalMetric")}:{" "}
+            <strong>{metricLabel(run.goal_metric)}</strong>
           </Typography>
         </Box>
       )}

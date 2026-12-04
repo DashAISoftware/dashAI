@@ -23,6 +23,7 @@ import StepperNavigationFooter from "../shared/StepperNavigationFooter";
 import LoadingText from "../shared/LoadingText";
 import NoteBox from "../notebooks/NoteBox";
 import { dialogSurfaceSx } from "../../styles/surfaces";
+import useMetricLabel from "./useMetricLabel";
 
 /**
  * Choose the runs of a session and download them as a .dashai file.
@@ -34,6 +35,7 @@ export default function ExportSessionDialog({ open, sessionId, onClose }) {
   const [selected, setSelected] = useState([]);
   const [includeModels, setIncludeModels] = useState(true);
   const [exporting, setExporting] = useState(false);
+  const metricLabel = useMetricLabel();
 
   useEffect(() => {
     if (!open || sessionId == null) return;
@@ -163,7 +165,7 @@ export default function ExportSessionDialog({ open, sessionId, onClose }) {
                 : asRecipe
                   ? t("models:label.recipeOnly")
                   : run.goal_metric_value != null
-                    ? `${run.goal_metric} ${run.goal_metric_value.toFixed(3)}`
+                    ? `${metricLabel(run.goal_metric)} ${run.goal_metric_value.toFixed(3)}`
                     : "";
               return (
                 <FormControlLabel

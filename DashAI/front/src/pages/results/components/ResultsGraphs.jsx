@@ -26,6 +26,7 @@ function ResultsGraphs({
   const [chartData, setChartData] = useState({});
   // { MetricName: { maximize: bool } } — fetched once on mount
   const [metricsMetadata, setMetricsMetadata] = useState({});
+  const [metricLabels, setMetricLabels] = useState({});
   // Run ids the user deselected from the legend — excluded from the charts
   // but still listed (dimmed) so they can be toggled back on.
   const [hiddenRunIds, setHiddenRunIds] = useState(() => new Set());
@@ -38,10 +39,13 @@ function ResultsGraphs({
   useEffect(() => {
     const applyMetrics = (components) => {
       const meta = {};
+      const labels = {};
       components.forEach((c) => {
         meta[c.name] = c.metadata;
+        labels[c.name] = c.display_name || c.name;
       });
       setMetricsMetadata(meta);
+      setMetricLabels(labels);
     };
 
     if (metricsProp) {
@@ -128,6 +132,7 @@ function ResultsGraphs({
         metricsKey,
         theme,
         metricsMetadata,
+        metricLabels,
       );
 
       // Heatmap is a single all-runs trace, unchanged.
@@ -138,6 +143,7 @@ function ResultsGraphs({
         metricsKey,
         theme,
         metricsMetadata,
+        metricLabels,
       );
 
       const { generalLayout } = layoutMaking("heatmap", {}, theme);
@@ -155,6 +161,7 @@ function ResultsGraphs({
     selectedMetrics,
     theme,
     metricsMetadata,
+    metricLabels,
     enqueueSnackbar,
     t,
   ]);
@@ -214,6 +221,7 @@ function ResultsGraphs({
       handleToggleMetric={handleToggleMetric}
       handleSelectAll={handleSelectAll}
       handleClearAll={handleClearAll}
+      metricLabels={metricLabels}
       chartData={chartData}
       onToggleRun={handleToggleRun}
       sessionId={finishedRuns[0]?.model_session_id}

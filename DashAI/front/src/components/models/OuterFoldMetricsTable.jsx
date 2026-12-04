@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { getOuterAveragedMetrics } from "../../api/run";
+import useMetricLabel from "./useMetricLabel";
 
 const fmt = (mean, std) => {
   if (mean == null) return "—";
@@ -38,6 +39,7 @@ const valueCell = (mean, std, reason) =>
  */
 export default function OuterFoldMetricsTable({ run }) {
   const { t } = useTranslation("models");
+  const metricLabel = useMetricLabel();
   const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -121,7 +123,7 @@ export default function OuterFoldMetricsTable({ run }) {
           <TableBody>
             {metricNames.map((name) => (
               <TableRow key={name} hover>
-                <TableCell>{name}</TableCell>
+                <TableCell>{metricLabel(name)}</TableCell>
                 <TableCell align="right">
                   {valueCell(
                     train[name],

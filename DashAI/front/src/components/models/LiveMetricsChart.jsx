@@ -18,6 +18,7 @@ import { useStrategyMetadata } from "../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../utils/splitsPayload";
 import { useModels } from "./ModelsContext";
 import { metricSummary } from "../../utils/metricSummary";
+import { componentLabels } from "../../utils/componentLabel";
 
 const SPLITS = ["TRAIN", "VALIDATION", "TEST"];
 
@@ -62,8 +63,11 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const theme = useTheme();
   const [level, setLevel] = useState(null);
   const [split, setSplit] = useState("TRAIN");
+  const modelsContext = useModels();
   const strategyName =
-    useModels()?.selectedSession?.evaluation_strategy ?? null;
+    modelsContext?.selectedSession?.evaluation_strategy ?? null;
+  const allMetrics = modelsContext?.allMetrics;
+  const metricLabels = useMemo(() => componentLabels(allMetrics), [allMetrics]);
   const strategyMetadata = useStrategyMetadata(strategyName);
   // A strategy that carves nothing (clustering) records one full-dataset score
   // per metric and nothing else, so FULL is the only split there is to show.
@@ -414,6 +418,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
           handleToggleMetric={handleToggleMetric}
           handleSelectAll={handleSelectAll}
           handleClearAll={handleClearAll}
+          labels={metricLabels}
         />
       </Box>
 
@@ -484,7 +489,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                 sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}
               >
                 <Typography variant="caption" color="text.secondary">
-                  {name}
+                  {metricLabels[name] ?? name}
                 </Typography>
                 {value === null ? (
                   <Tooltip title={reason} arrow>
@@ -607,7 +612,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                     }}
                   >
                     <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                      {panel.metric}
+                      {metricLabels[panel.metric] ?? panel.metric}
                     </Typography>
                     <PlotActions
                       getContainer={() => containerEl}

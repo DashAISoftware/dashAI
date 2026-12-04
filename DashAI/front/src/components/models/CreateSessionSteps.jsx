@@ -180,10 +180,7 @@ function CreateSessionSteps({
     const taskDisplayName =
       selectedTask.display_name ||
       selectedTask.metadata?.display_name ||
-      selectedTask.name
-        .replace("Task", "")
-        .replace(/([A-Z])/g, " $1")
-        .trim();
+      selectedTask.name;
 
     return generateSequentialName({
       base: `${t("common:session")}_${taskDisplayName}`,

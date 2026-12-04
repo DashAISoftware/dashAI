@@ -176,7 +176,8 @@ function ModelComparisonTable({
     return Array.from(metricsSet).map((metricField) => {
       const metricName = metricField.replace(/^(test|train|val|full)_/, "");
       const metricInfo = metrics.find((m) => m.name === metricName);
-      const metricDescription = metricInfo?.description || metricName;
+      const metricLabel = metricInfo?.display_name || metricName;
+      const metricDescription = metricInfo?.description || metricLabel;
       const maximize = directionOf(metricInfo);
 
       const directionArrow =
@@ -198,7 +199,7 @@ function ModelComparisonTable({
       return {
         id: metricField,
         accessorFn: (row) => row[metricsKey]?.[metricName],
-        header: `${metricName} ${directionArrow}`.trim(),
+        header: `${metricLabel} ${directionArrow}`.trim(),
         size: 120,
         Header: () => (
           <Tooltip title={tooltipContent} arrow placement="top">
@@ -210,7 +211,7 @@ function ModelComparisonTable({
                 textOverflow: "ellipsis",
               }}
             >
-              {metricName}
+              {metricLabel}
               {directionArrow && (
                 <Box component="span" sx={{ ml: 1, opacity: 0.7 }}>
                   {directionArrow}

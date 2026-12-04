@@ -23,6 +23,7 @@ import {
 } from "@mui/material";
 import { Check as CheckIcon } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
+import useMetricLabel from "./useMetricLabel";
 import {
   getFoldMetrics,
   runStatisticalTest,
@@ -41,6 +42,7 @@ export default function StatisticalTestsModal({
   onClose,
 }) {
   const { t } = useTranslation(["models", "common"]);
+  const metricLabel = useMetricLabel();
 
   const [selectedMetric, setSelectedMetric] = useState("");
   const [selectedSplit, setSelectedSplit] = useState("validation");
@@ -408,7 +410,7 @@ export default function StatisticalTestsModal({
             >
               {availableMetrics.map((metric) => (
                 <MenuItem key={metric} value={metric}>
-                  {metric}
+                  {metricLabel(metric)}
                 </MenuItem>
               ))}
             </Select>

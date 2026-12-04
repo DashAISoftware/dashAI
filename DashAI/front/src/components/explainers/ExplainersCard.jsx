@@ -127,7 +127,7 @@ export default function ExplainersCard({
                     wordBreak: "break-word",
                   }}
                 >
-                  {displayName || plotName(explainer.explainer_name)}
+                  {displayName || explainer.explainer_name}
                   <RunStatusDot status={explainer.status} />
                 </Typography>
               </Grid>

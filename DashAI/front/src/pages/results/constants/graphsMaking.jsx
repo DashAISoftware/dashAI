@@ -55,6 +55,7 @@ function smallMultiplesMaking(
   metricsKey,
   theme,
   metricsMetadata = {},
+  metricLabels = {},
 ) {
   const MAX_LABEL = 16;
   const truncate = (s) =>
@@ -95,7 +96,9 @@ function smallMultiplesMaking(
 
     return {
       metric,
-      title: isInverse ? `${metric} ↓` : metric,
+      title: isInverse
+        ? `${metricLabels[metric] ?? metric} ↓`
+        : (metricLabels[metric] ?? metric),
       data: [
         {
           type: "bar",
@@ -147,6 +150,7 @@ function heatmapMaking(
   metricsKey,
   theme,
   metricsMetadata = {},
+  metricLabels = {},
 ) {
   const MAX_LABEL = 20;
   const truncate = (s) =>
@@ -209,8 +213,8 @@ function heatmapMaking(
   const xLabels = metrics.map((m) =>
     metricsMetadata[m]?.maximize === false &&
     metricsMetadata[m]?.optimizable !== false
-      ? `${m} ↓`
-      : m,
+      ? `${metricLabels[m] ?? m} ↓`
+      : (metricLabels[m] ?? m),
   );
 
   // error.main dark (#ff8383) / light (#d32f2f); primary.light is #A7C7FF in both modes

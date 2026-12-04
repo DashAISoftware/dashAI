@@ -17,13 +17,7 @@ export default function ModelsBreadcrumbs() {
 
   const rootCrumb = { label: t("common:models"), path: "/app/models" };
 
-  const taskDisplayName = (task) =>
-    task?.display_name ||
-    task?.name
-      ?.replace("Task", "")
-      .replace(/([A-Z])/g, " $1")
-      .trim() ||
-    task?.name;
+  const taskDisplayName = (task) => task?.display_name || task?.name;
 
   const getBreadcrumbs = () => {
     const path = location.pathname;

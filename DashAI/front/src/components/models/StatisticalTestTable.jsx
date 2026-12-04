@@ -21,6 +21,7 @@ import {
   deleteSavedStatisticalTest,
 } from "../../api/statisticalTests";
 import SavedStatisticalTestResults from "./SavedStatisticalTestResults";
+import useMetricLabel from "./useMetricLabel";
 
 // Group rows that share a group_id (per-run batches, e.g. Shapiro) so each
 // saved test is a single row. Single results become a group of one.
@@ -54,6 +55,7 @@ const formatDate = (row) => {
  */
 export default function StatisticalTestTable({ session }) {
   const { t } = useTranslation(["models", "common"]);
+  const metricLabel = useMetricLabel();
 
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -204,7 +206,7 @@ export default function StatisticalTestTable({ session }) {
                   >
                     <TableCell>{head.name || "—"}</TableCell>
                     <TableCell>{head.test_name}</TableCell>
-                    <TableCell>{head.metric_name}</TableCell>
+                    <TableCell>{metricLabel(head.metric_name)}</TableCell>
                     <TableCell>
                       {t("models:label." + head.metric_split)}
                     </TableCell>

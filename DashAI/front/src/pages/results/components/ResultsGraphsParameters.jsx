@@ -19,6 +19,7 @@ function ResultsGraphsParameters({
   handleToggleMetric,
   handleSelectAll,
   handleClearAll,
+  labels = {},
 }) {
   const { t } = useTranslation(["models", "common"]);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -28,9 +29,9 @@ function ResultsGraphsParameters({
   const filteredMetrics = useMemo(
     () =>
       currentMetrics.filter((metric) =>
-        metric.toLowerCase().includes(search.toLowerCase()),
+        (labels[metric] ?? metric).toLowerCase().includes(search.toLowerCase()),
       ),
-    [currentMetrics, search],
+    [currentMetrics, search, labels],
   );
 
   const handleClose = () => {
@@ -123,7 +124,11 @@ function ResultsGraphsParameters({
                       onChange={() => handleToggleMetric(metric)}
                     />
                   }
-                  label={<Typography variant="body2">{metric}</Typography>}
+                  label={
+                    <Typography variant="body2">
+                      {labels[metric] ?? metric}
+                    </Typography>
+                  }
                   sx={{ display: "flex", m: 0, width: "100%" }}
                 />
               ))
@@ -181,6 +186,7 @@ ResultsGraphsParameters.propTypes = {
   handleToggleMetric: PropTypes.func.isRequired,
   handleSelectAll: PropTypes.func.isRequired,
   handleClearAll: PropTypes.func.isRequired,
+  labels: PropTypes.objectOf(PropTypes.string),
 };
 
 export default ResultsGraphsParameters;
