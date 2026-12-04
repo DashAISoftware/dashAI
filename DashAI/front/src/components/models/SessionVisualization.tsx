@@ -1,5 +1,4 @@
 import {
-  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -8,13 +7,7 @@ import {
   type DragEvent,
   type ReactNode,
 } from "react";
-import {
-  Box,
-  CircularProgress,
-  IconButton,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
@@ -51,6 +44,8 @@ import { useTourContext } from "../tour/TourProvider";
 import useComponentDisplayName from "../../hooks/useComponentDisplayName";
 import RunCard from "./session/RunCard";
 import SessionSection from "./session/SessionSection";
+import FactLine from "./session/FactLine";
+import HeaderAction from "./session/HeaderAction";
 import {
   getComponentCredentialState,
   useCredentialStatuses,
@@ -190,35 +185,6 @@ function CenterState({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-    </Box>
-  );
-}
-
-function FactLine({ items }: { items: string[] }) {
-  const theme = useTheme();
-  return (
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        flexWrap: "wrap",
-        columnGap: 2,
-        rowGap: 0.5,
-      }}
-    >
-      {items.map((item, index) => (
-        <Fragment key={`${index}-${item}`}>
-          {index > 0 && (
-            <Box
-              aria-hidden
-              sx={{ width: "1px", height: 12, bgcolor: theme.palette.divider }}
-            />
-          )}
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
-            {item}
-          </Typography>
-        </Fragment>
-      ))}
     </Box>
   );
 }
@@ -573,35 +539,6 @@ export default function SessionVisualization() {
     label: t(`common:${split}`),
   }));
 
-  const headerAction = (
-    label: string,
-    onClick: () => void,
-    icon: ReactNode,
-  ) => (
-    <Tooltip title={label}>
-      <IconButton
-        size="small"
-        aria-label={label}
-        onClick={onClick}
-        sx={{
-          width: 34,
-          height: 34,
-          border: `1px solid ${theme.palette.ui.borderDark}`,
-          borderRadius: `${theme.layout.radius.control}px`,
-          color: "text.primary",
-          "& svg": { fontSize: 18 },
-          "&:hover": {
-            borderColor: theme.palette.primary.main,
-            color: "primary.main",
-            bgcolor: alpha(theme.palette.primary.main, 0.06),
-          },
-        }}
-      >
-        {icon}
-      </IconButton>
-    </Tooltip>
-  );
-
   return (
     <>
       <Box
@@ -728,16 +665,18 @@ export default function SessionVisualization() {
                   <FactLine items={facts} />
                 </Box>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-                  {headerAction(
-                    t("common:sessionInformation"),
-                    () => setInfoOpen(true),
-                    <InfoOutlinedIcon />,
-                  )}
-                  {headerAction(
-                    t("models:button.exportSession"),
-                    () => setExportOpen(true),
-                    <IosShareRoundedIcon />,
-                  )}
+                  <HeaderAction
+                    label={t("common:sessionInformation")}
+                    onClick={() => setInfoOpen(true)}
+                  >
+                    <InfoOutlinedIcon />
+                  </HeaderAction>
+                  <HeaderAction
+                    label={t("models:button.exportSession")}
+                    onClick={() => setExportOpen(true)}
+                  >
+                    <IosShareRoundedIcon />
+                  </HeaderAction>
                   {runs.length > 0 && (
                     <Box
                       component="button"
