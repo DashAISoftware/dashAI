@@ -40,6 +40,13 @@ class ROCAUC(ClassificationMetric):
     - [2] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="ROC AUC",
+        es="ROC AUC",
+        pt="ROC AUC",
+        de="ROC AUC",
+        zh="ROC AUC",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "The Receiver Operating Characteristic Area Under the Curve (RoC AUC) "
