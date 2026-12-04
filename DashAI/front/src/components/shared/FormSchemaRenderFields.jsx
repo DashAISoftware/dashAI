@@ -123,6 +123,7 @@ function FormSchemaRenderFields({
   errorsMessage,
   spacing = 1,
   excludeFields = [],
+  columns = 1,
 }) {
   const handleChange = useCallback(
     (name, subName) => (rawValue) => {
@@ -199,7 +200,8 @@ function FormSchemaRenderFields({
   );
 
   const renderFields = useCallback(() => {
-    const fields = [];
+    const entries = [];
+    const addField = (layout, node) => entries.push({ ...layout, node });
 
     for (const key in modelSchema) {
       // Fields the caller renders by hand: a schema field whose input needs
@@ -250,7 +252,8 @@ function FormSchemaRenderFields({
         // order: until now every such field carried `placeholder=None`, which
         // means no optimize signal at all, so none of them reached this branch
         // anyway.
-        fields.push(
+        addField(
+          { wide: Boolean(value?.optimize) },
           <FormSchemaFieldWithOptimizers
             key={objName}
             objName={objName}
@@ -260,7 +263,8 @@ function FormSchemaRenderFields({
         );
       } else if ("anyOf" in fieldSchema) {
         // FormSchemaFieldWithOptions renders its own card
-        fields.push(
+        addField(
+          { wide: false },
           <FormSchemaFieldWithOptions
             key={objName}
             title={fieldSchema.title}
@@ -278,7 +282,8 @@ function FormSchemaRenderFields({
       } else if (fieldSchema.type === "object") {
         if (Boolean(fieldSchema?.parent)) {
           // FormSchemaFieldWithParent renders its own card
-          fields.push(
+          addField(
+            { wide: true },
             <FormSchemaFieldWithParent
               key={objName}
               name={objName}
@@ -290,7 +295,8 @@ function FormSchemaRenderFields({
           );
         } else {
           // FormSchemaFieldWithCollapse renders its own card
-          fields.push(
+          addField(
+            { wide: true },
             <FormSchemaFieldWithCollapse
               key={objName}
               name={objName}
@@ -317,7 +323,8 @@ function FormSchemaRenderFields({
         }
       } else {
         // Simple scalar fields — wrap in a card here
-        fields.push(
+        addField(
+          { wide: false },
           <FormSchemaFieldCard
             key={objName}
             label={fieldSchema.title}
@@ -335,7 +342,7 @@ function FormSchemaRenderFields({
       }
     }
 
-    return fields;
+    return entries;
   }, [
     modelSchema,
     formik.values,
@@ -349,7 +356,39 @@ function FormSchemaRenderFields({
 
   if (!modelSchema) return null;
 
-  return <Stack spacing={spacing}>{renderFields()}</Stack>;
+  const entries = renderFields();
+
+  if (columns > 1) {
+    return (
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            sm: `repeat(${columns}, minmax(0, 1fr))`,
+          },
+          gap: 3,
+        }}
+      >
+        {entries.map(({ node, wide }) => (
+          <Box
+            key={node.key}
+            sx={{
+              gridColumn: wide ? "1 / -1" : "auto",
+              display: "flex",
+              flexDirection: "column",
+              minWidth: 0,
+              "& > *": { flex: 1 },
+            }}
+          >
+            {node}
+          </Box>
+        ))}
+      </Box>
+    );
+  }
+
+  return <Stack spacing={spacing}>{entries.map(({ node }) => node)}</Stack>;
 }
 
 FormSchemaRenderFields.propTypes = {
@@ -362,6 +401,7 @@ FormSchemaRenderFields.propTypes = {
   errorsMessage: PropTypes.object,
   spacing: PropTypes.number,
   excludeFields: PropTypes.arrayOf(PropTypes.string),
+  columns: PropTypes.number,
 };
 
 export default FormSchemaRenderFields;

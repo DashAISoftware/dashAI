@@ -24,6 +24,7 @@ function FormSchemaWithSelectedModel({
   hideButtons,
   onValuesChange = () => {},
   excludeFields = [],
+  columns = 1,
 }) {
   const {
     formValues,
@@ -93,6 +94,7 @@ function FormSchemaWithSelectedModel({
         saveButtonText={saveButtonText}
         hideButtons={hideButtons}
         excludeFields={excludeFields}
+        columns={columns}
         onValuesChange={() => onValuesChange(formValues)}
         onCancel={() => {
           if (properties.length > 0) {
@@ -115,6 +117,7 @@ FormSchemaWithSelectedModel.propTypes = {
   hideButtons: PropTypes.bool,
   onValuesChange: PropTypes.func,
   excludeFields: PropTypes.arrayOf(PropTypes.string),
+  columns: PropTypes.number,
 };
 
 export default FormSchemaWithSelectedModel;
