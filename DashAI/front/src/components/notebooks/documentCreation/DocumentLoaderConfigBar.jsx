@@ -30,7 +30,7 @@ export default function DocumentLoaderConfigBar({
           {t("datasets:document.loaderConfiguration")}
         </Typography>
       </Box>
-      <Box sx={{ flex: 1, overflowY: "auto", px: 4, pt: 2, pb: 4 }}>
+      <Box sx={{ flex: 1, overflowY: "auto", p: 4 }}>
         <FormSchemaContainer>
           <FormSchema
             autoSave

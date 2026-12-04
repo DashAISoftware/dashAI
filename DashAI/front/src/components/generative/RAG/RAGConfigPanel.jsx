@@ -175,6 +175,8 @@ function mergeSavedParameters(current, parameters) {
  * @param {Function} [props.onSessionRenamed] - Called with the new name.
  * @param {Function} [props.onGeneratorChange] - Called with the generator
  *   selected in the draft, saved or not, so the chat can gate on it.
+ * @param {string}   [props.sessionName] - Title shown while the
+ *   configuration loads or after it fails to load.
  * @returns {JSX.Element} The configuration panel.
  */
 export default function RAGConfigPanel({
@@ -184,6 +186,7 @@ export default function RAGConfigPanel({
   onRetryIndexing,
   onSessionRenamed,
   onGeneratorChange,
+  sessionName,
 }) {
   const { t, i18n } = useTranslation(["generative", "common"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -434,15 +437,34 @@ export default function RAGConfigPanel({
     }
   };
 
+  const fallbackTitleRow = (
+    <Box
+      sx={{
+        p: 4,
+        borderBottom: `1px solid ${theme.palette.ui.border}`,
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        height: 64,
+      }}
+    >
+      <Typography variant="h6" color="text.primary" noWrap>
+        {sessionName || t("models:label.sessionConfiguration")}
+      </Typography>
+    </Box>
+  );
+
   if (loading) {
     return (
       <SideBar>
+        {fallbackTitleRow}
         <Box
           sx={{
             flex: 1,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            p: 4,
           }}
         >
           <CircularProgress
@@ -460,7 +482,8 @@ export default function RAGConfigPanel({
   if (loadFailed || !configuration || !draft) {
     return (
       <SideBar>
-        <Box sx={{ p: 4 }}>
+        {fallbackTitleRow}
+        <Box sx={{ flex: 1, p: 4 }}>
           <Alert
             severity="error"
             action={
@@ -976,7 +999,11 @@ export default function RAGConfigPanel({
           justifyContent="space-between"
           spacing={1}
         >
-          <Typography variant="subtitle2">
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+          >
             {t("generative:rag.config.contextBudget")}
           </Typography>
           <Typography
@@ -1058,4 +1085,5 @@ RAGConfigPanel.propTypes = {
   onRetryIndexing: PropTypes.func,
   onSessionRenamed: PropTypes.func,
   onGeneratorChange: PropTypes.func,
+  sessionName: PropTypes.string,
 };

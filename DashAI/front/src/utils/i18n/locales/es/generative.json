@@ -29,6 +29,7 @@
     "noDocumentsInSession": "No hay documentos en esta sesión",
     "preview": "Vista previa",
     "searchPlaceholder": "Buscar documentos",
+    "searchDocumentsAndSessions": "Buscar documentos y sesiones",
     "selectToSeeDetails": "Selecciona un documento para ver sus detalles",
     "title": "Documentos",
     "untitledFolder": "Carpeta sin nombre",
@@ -519,7 +520,8 @@
         "noTemplate": "Este prompt no tiene plantilla.",
         "usedBy": "Usado por",
         "notUsed": "Ninguna sesión RAG usa este prompt.",
-        "selectPrompt": "Selecciona un prompt para ver su plantilla y sus sesiones."
+        "selectPrompt": "Selecciona un prompt para ver su plantilla y sus sesiones.",
+        "details": "Detalles del prompt"
       }
     },
     "retrieverConfig": {

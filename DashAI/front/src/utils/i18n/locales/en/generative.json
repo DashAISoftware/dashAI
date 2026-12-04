@@ -28,6 +28,7 @@
     "noDocumentsInSession": "No documents in this session",
     "preview": "Preview",
     "searchPlaceholder": "Search documents",
+    "searchDocumentsAndSessions": "Search documents and sessions",
     "selectToSeeDetails": "Select a document to see its details",
     "title": "Documents",
     "untitledFolder": "Untitled folder",
@@ -517,7 +518,8 @@
         "noTemplate": "This prompt has no template.",
         "usedBy": "Used by",
         "notUsed": "No RAG session uses this prompt.",
-        "selectPrompt": "Select a prompt to see its template and sessions."
+        "selectPrompt": "Select a prompt to see its template and sessions.",
+        "details": "Prompt details"
       }
     },
     "retrieverConfig": {
