@@ -570,7 +570,8 @@
     "metricSplit": "指标划分",
     "comparisonView": "比较视图",
     "metricLevel": "指标层级",
-    "formSteps": "表单步骤"
+    "formSteps": "表单步骤",
+    "editResets": "保存会重置此运行"
   },
   "compare": {
     "training": "训练中",

@@ -2,13 +2,14 @@ import React, { useMemo } from "react";
 import { useStrategyKind } from "../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../utils/splitsPayload";
 import PropTypes from "prop-types";
-import { Box, Typography, TextField } from "@mui/material";
+import { Box, TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import FormSchemaWithSelectedModel from "../shared/FormSchemaWithSelectedModel";
 import FormSchemaContainer from "../shared/FormSchemaContainer";
-import OptimizationTableSelectOptimizer from "./modelSession/OptimizationTableSelectOptimizer";
-import ModelsTableSelectMetric from "./modelSession/ModelsTableSelectMetric";
 import NestedCVSelector from "./modelSession/NestedCVSelector";
+import FormSchemaFieldCard from "../shared/FormSchemaFieldCard";
+import OptimizerStep from "./session/OptimizerStep";
+import { InfoHeading } from "./session/InfoSheet";
 import { useModels } from "./ModelsContext";
 
 /**
@@ -60,51 +61,26 @@ export default function RunEditForm({
 
   if (activeStep === 1) {
     return (
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <Typography variant="subtitle2">
-          {t("models:label.optimizerConfiguration")}
-        </Typography>
-
-        <Box>
-          <Typography variant="body2" sx={{ mb: 2 }}>
-            {t("models:label.goalMetric")} *
-          </Typography>
-          <ModelsTableSelectMetric
-            taskName={taskName}
-            metricName={editedGoalMetric}
-            handleSelectedMetric={setEditedGoalMetric}
-            required
-            autoSelectDefault
-          />
-        </Box>
-
-        <Box>
-          <Typography variant="body2" sx={{ mb: 1 }}>
-            {t("models:label.optimizer")} *
-          </Typography>
-          <OptimizationTableSelectOptimizer
-            taskName={taskName}
-            optimizerName={editedOptimizer}
-            handleSelectedOptimizer={handleOptimizerSelected}
-          />
-        </Box>
-
-        {isCrossValidation && (
-          <NestedCVSelector
-            useNestedCV={editedUseNestedCV}
-            onChange={setEditedUseNestedCV}
-            innerConfig={editedInnerConfig}
-            onInnerConfigChange={setEditedInnerConfig}
-            outerSplit={outerSplit}
-            maxInnerFolds={maxInnerFolds}
-          />
-        )}
-
-        {editedOptimizer && (
-          <Box>
-            <Typography variant="subtitle2" sx={{ mb: 4 }}>
-              {t("common:optimizerParameters")}
-            </Typography>
+      <OptimizerStep
+        taskName={taskName}
+        goalMetric={editedGoalMetric}
+        onGoalMetricChange={setEditedGoalMetric}
+        optimizer={editedOptimizer}
+        onOptimizerChange={handleOptimizerSelected}
+        nested={
+          isCrossValidation ? (
+            <NestedCVSelector
+              useNestedCV={editedUseNestedCV}
+              onChange={setEditedUseNestedCV}
+              innerConfig={editedInnerConfig}
+              onInnerConfigChange={setEditedInnerConfig}
+              outerSplit={outerSplit}
+              maxInnerFolds={maxInnerFolds}
+            />
+          ) : null
+        }
+        paramsForm={
+          editedOptimizer ? (
             <FormSchemaContainer key={editedOptimizer}>
               <FormSchemaWithSelectedModel
                 modelToConfigure={editedOptimizer}
@@ -113,30 +89,31 @@ export default function RunEditForm({
                 onValuesChange={handleOptimizerParamsChange}
                 onCancel={() => {}}
                 hideButtons
+                columns={2}
               />
             </FormSchemaContainer>
-          </Box>
-        )}
-      </Box>
+          ) : null
+        }
+      />
     );
   }
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <TextField
-        label={t("models:label.runName")}
-        value={editedName}
-        onChange={(e) => setEditedName(e.target.value)}
-        fullWidth
-        required
-        size="small"
-      />
+    <>
+      <FormSchemaFieldCard label={`${t("models:label.runName")} *`}>
+        <TextField
+          value={editedName}
+          onChange={(e) => setEditedName(e.target.value)}
+          fullWidth
+          required
+          size="small"
+          slotProps={{ htmlInput: { "aria-label": t("models:label.runName") } }}
+        />
+      </FormSchemaFieldCard>
 
       {run.model_name && (
-        <Box>
-          <Typography variant="subtitle2" sx={{ mb: 2 }}>
-            {t("common:modelParameters")}
-          </Typography>
+        <Box component="section" sx={{ mt: 2 }}>
+          <InfoHeading>{t("common:modelParameters")}</InfoHeading>
           <FormSchemaContainer>
             <FormSchemaWithSelectedModel
               modelToConfigure={run.model_name}
@@ -145,11 +122,12 @@ export default function RunEditForm({
               onValuesChange={handleParametersChange}
               onCancel={() => {}}
               hideButtons
+              columns={2}
             />
           </FormSchemaContainer>
         </Box>
       )}
-    </Box>
+    </>
   );
 }
 

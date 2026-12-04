@@ -573,7 +573,8 @@
     "metricSplit": "Aufteilung der Metriken",
     "comparisonView": "Vergleichsansicht",
     "metricLevel": "Metrikebene",
-    "formSteps": "Formularschritte"
+    "formSteps": "Formularschritte",
+    "editResets": "Speichern setzt diesen Durchlauf zurück"
   },
   "compare": {
     "training": "Training läuft",

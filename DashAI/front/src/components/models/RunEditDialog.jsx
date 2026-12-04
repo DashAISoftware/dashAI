@@ -1,22 +1,15 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogActions,
-  Stepper,
-  Step,
-  StepLabel,
-  Alert,
-} from "@mui/material";
+import { Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { useTranslation } from "react-i18next";
 import RetrainConfirmDialog from "./RetrainConfirmDialog";
 import RunEditForm from "./RunEditForm";
 import useRunEditForm from "../../hooks/useRunEditForm";
-import DialogHeader from "../shared/DialogHeader";
 import { useModels } from "./ModelsContext";
-import LoadingText from "../shared/LoadingText";
+import Callout from "../shared/Callout";
+import ModelFormDialog from "./session/ModelFormDialog";
 
 /**
  * Editable-parameters dialog for a run — the same form used to configure it
@@ -35,6 +28,7 @@ export default function RunEditDialog({
   open,
   onClose,
 }) {
+  const theme = useTheme();
   const { t } = useTranslation(["models", "common"]);
   const [activeStep, setActiveStep] = useState(0);
   const modelsContext = useModels();
@@ -93,63 +87,35 @@ export default function RunEditDialog({
 
   return (
     <>
-      <Dialog
+      <ModelFormDialog
         open={open}
         onClose={onClose}
-        maxWidth="md"
-        fullWidth
-        PaperProps={{ sx: { minHeight: "500px" } }}
-      >
-        <DialogHeader
-          title={modelTitle || t("models:label.editRun")}
-          subtitle={modelTitle ? t("models:label.editRun") : undefined}
-          onClose={onClose}
-        />
-
-        <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
-          <Alert severity="info" sx={{ mb: 6 }}>
-            {t("models:message.editingParametersWarning")}
-          </Alert>
-
-          <Stepper activeStep={activeStep} sx={{ mb: 6 }}>
-            {steps.map((label) => (
-              <Step key={label} completed={false}>
-                <StepLabel>{label}</StepLabel>
-              </Step>
-            ))}
-          </Stepper>
-
-          <RunEditForm run={run} activeStep={activeStep} {...formProps} />
-        </DialogContent>
-
-        <DialogActions sx={{ p: 2, bgcolor: "background.paper" }}>
-          <Button variant="outlined" onClick={onClose} disabled={isSaving}>
-            {t("common:cancel")}
-          </Button>
-          {activeStep > 0 && (
-            <Button variant="outlined" onClick={handleBack} disabled={isSaving}>
-              {t("common:back")}
-            </Button>
-          )}
-          <Button
-            variant="contained"
-            onClick={handlePrimaryAction}
-            disabled={
-              isSaving || (isLastStep ? !canSave : !formProps.editedName.trim())
-            }
+        busy={isSaving}
+        title={modelTitle || t("models:label.editRun")}
+        subtitle={t("models:label.editRun")}
+        context={run?.name}
+        model={modelComponent}
+        steps={steps}
+        activeStep={activeStep}
+        notice={
+          <Callout
+            tone={theme.palette.warning.main}
+            Icon={WarningAmberRoundedIcon}
+            title={t("models:session.editResets")}
           >
-            {isLastStep ? (
-              isSaving ? (
-                <LoadingText>{t("common:saving")}</LoadingText>
-              ) : (
-                t("common:save")
-              )
-            ) : (
-              t("common:next")
-            )}
-          </Button>
-        </DialogActions>
-      </Dialog>
+            <Typography sx={{ mt: 0.5, fontSize: 13, color: "text.secondary" }}>
+              {t("models:message.editingParametersWarning")}
+            </Typography>
+          </Callout>
+        }
+        onBack={activeStep > 0 ? handleBack : undefined}
+        primaryLabel={isLastStep ? t("common:save") : t("common:next")}
+        showNextArrow={!isLastStep}
+        onPrimary={handlePrimaryAction}
+        primaryDisabled={isLastStep ? !canSave : !formProps.editedName.trim()}
+      >
+        <RunEditForm run={run} activeStep={activeStep} {...formProps} />
+      </ModelFormDialog>
 
       <RetrainConfirmDialog
         mode="save"

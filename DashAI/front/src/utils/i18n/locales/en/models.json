@@ -573,7 +573,8 @@
     "metricSplit": "Metric split",
     "comparisonView": "Comparison view",
     "metricLevel": "Metric level",
-    "formSteps": "Form steps"
+    "formSteps": "Form steps",
+    "editResets": "Saving resets this run"
   },
   "compare": {
     "training": "Training",

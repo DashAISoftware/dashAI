@@ -582,7 +582,8 @@
     "metricSplit": "Partición de las métricas",
     "comparisonView": "Vista de comparación",
     "metricLevel": "Nivel de la métrica",
-    "formSteps": "Pasos del formulario"
+    "formSteps": "Pasos del formulario",
+    "editResets": "Guardar reinicia esta ejecución"
   },
   "compare": {
     "training": "Entrenando",
