@@ -49,6 +49,7 @@ interface ModelFormDialogProps {
   primaryTooltip?: string;
   primaryDataTour?: string;
   showNextArrow?: boolean;
+  maxWidth?: "md" | "lg";
 }
 
 export default function ModelFormDialog({
@@ -70,6 +71,7 @@ export default function ModelFormDialog({
   primaryTooltip = "",
   primaryDataTour,
   showNextArrow = false,
+  maxWidth = "md",
 }: ModelFormDialogProps) {
   const theme = useTheme();
   const { t } = useTranslation(["common", "models"]);
@@ -81,7 +83,7 @@ export default function ModelFormDialog({
     <Dialog
       open={open}
       onClose={busy ? undefined : onClose}
-      maxWidth="md"
+      maxWidth={maxWidth}
       fullWidth
       aria-labelledby={titleId}
       slotProps={{

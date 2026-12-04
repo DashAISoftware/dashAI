@@ -174,8 +174,18 @@ export default function ExplainersSidebar({ run, session, onCreated }) {
         <InlineExplainerCreator
           open
           scope={explainerToCreate.scope}
-          explainerConfig={{ runId: run.id, taskName, modelName }}
+          explainerConfig={{
+            runId: run.id,
+            runName: run.name,
+            taskName,
+            modelName,
+          }}
           preselectedExplainer={explainerToCreate.name}
+          explainerComponent={
+            [...globalExplainers, ...localExplainers].find(
+              (explainer) => explainer.name === explainerToCreate.name,
+            ) ?? null
+          }
           onCreated={onCreated}
           onCancel={closeExplainerCreator}
         />
@@ -187,6 +197,8 @@ export default function ExplainersSidebar({ run, session, onCreated }) {
 ExplainersSidebar.propTypes = {
   run: PropTypes.shape({
     id: PropTypes.number.isRequired,
+    name: PropTypes.string,
+    model_name: PropTypes.string,
   }).isRequired,
   session: PropTypes.shape({
     task_name: PropTypes.string,

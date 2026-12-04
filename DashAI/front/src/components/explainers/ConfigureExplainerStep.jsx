@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import PropTypes from "prop-types";
 
 import FormSchema from "../shared/FormSchema";
 import FormSchemaLayout from "../shared/FormSchemaLayout";
 import useSchema from "../../hooks/useSchema";
 import { useTranslation } from "react-i18next";
+import { InfoHeading } from "../models/session/InfoSheet";
 
 function ConfigureExplainerStep({
   newExpl,
@@ -70,10 +71,8 @@ function ConfigureExplainerStep({
   }, [error]);
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <Typography variant="subtitle2">
-        {t("explainers:label.explainerConfiguration")}
-      </Typography>
+    <Box component="section">
+      <InfoHeading>{t("explainers:label.explainerConfiguration")}</InfoHeading>
       <FormSchemaLayout>
         <FormSchema
           autoSave
@@ -81,6 +80,7 @@ function ConfigureExplainerStep({
           onFormSubmit={handleUpdateParameters}
           setError={setError}
           formSubmitRef={formSubmitRef}
+          columns={2}
         />
       </FormSchemaLayout>
     </Box>
