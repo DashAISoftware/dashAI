@@ -190,6 +190,7 @@ function SplitDatasetRows({
   // Row indexes typed by hand that do not parse. Whether the train partition
   // got any rows is the preview's to say.
   const [manualParseError, setManualParseError] = useState("");
+  const [manualTouched, setManualTouched] = useState(false);
 
   const [groupColumnError, setGroupColumnError] = useState(true);
   const [taskSplitters, setTaskSplitters] = useState([]);
@@ -276,12 +277,14 @@ function SplitDatasetRows({
       const newIndex = { train: [], test: [], validation: [] };
       setRowsPartitionsIndex(newIndex);
       setManualParseError("");
+      setManualTouched(false);
     }
   };
 
   const handleRowsChange = (event) => {
     const value = event.target.value;
     const id = event.target.id;
+    setManualTouched(true);
 
     try {
       const rowsIndex = parseRangeToIndex(value, totalRows);
@@ -372,7 +375,9 @@ function SplitDatasetRows({
 
   // Typed indexes are reported where they are typed; every other problem
   // under the splitter's form.
-  const manualMessage = manualParseError || (isManual && errorMessages[0]);
+  const manualMessage = manualTouched
+    ? manualParseError || (isManual && errorMessages[0])
+    : "";
   const splitsMessage = isManual ? "" : errorMessages.join(" ");
 
   // A strategy that takes a single splitter offers no choice: the splitter is
