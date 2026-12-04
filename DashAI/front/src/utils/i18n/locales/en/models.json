@@ -334,7 +334,9 @@
     "candidatesHelp": "The columns the model uses to predict the target, which preprocessing can use or transform. They can be of any type, even text. At the end you choose which go into the model.",
     "selectColumnsAfterPreprocessingDescription": "Choose which of the preprocessed columns go into the model. The target is already set.",
     "sessionFromDataset": "from {{name}} dataset",
-    "noDataset": "No dataset"
+    "noDataset": "No dataset",
+    "compatibleModels": "Compatible models",
+    "rightBarView": "Right bar content"
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",

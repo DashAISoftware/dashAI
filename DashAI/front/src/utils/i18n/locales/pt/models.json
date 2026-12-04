@@ -340,7 +340,9 @@
     "candidatesHelp": "As colunas que o modelo usa para prever o alvo, que o pré-processamento pode usar ou transformar. Podem ser de qualquer tipo, até texto. No final você escolhe quais entram no modelo.",
     "selectColumnsAfterPreprocessingDescription": "Escolha quais das colunas pré-processadas entram no modelo. O alvo já foi definido.",
     "sessionFromDataset": "do conjunto de dados {{name}}",
-    "noDataset": "Sem conjunto de dados"
+    "noDataset": "Sem conjunto de dados",
+    "compatibleModels": "Modelos compatíveis",
+    "rightBarView": "Conteúdo da barra direita"
   },
   "importError": {
     "invalidFile": "Este arquivo não é uma sessão válida do dashAI.",

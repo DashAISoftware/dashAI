@@ -334,7 +334,9 @@
     "candidatesHelp": "Die Spalten, mit denen das Modell die Zielgröße vorhersagt und die die Vorverarbeitung verwenden oder transformieren kann. Sie können jeden Typ haben, sogar Text. Am Ende wählen Sie, welche in das Modell eingehen.",
     "selectColumnsAfterPreprocessingDescription": "Wählen Sie, welche der vorverarbeiteten Spalten in das Modell eingehen. Die Zielgröße ist bereits festgelegt.",
     "sessionFromDataset": "aus Datensatz {{name}}",
-    "noDataset": "Kein Datensatz"
+    "noDataset": "Kein Datensatz",
+    "compatibleModels": "Kompatible Modelle",
+    "rightBarView": "Inhalt der rechten Leiste"
   },
   "importError": {
     "invalidFile": "Diese Datei ist keine gültige dashAI-Sitzung.",

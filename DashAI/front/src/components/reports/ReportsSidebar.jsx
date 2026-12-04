@@ -1,14 +1,16 @@
 import React, { useState, useEffect, useCallback } from "react";
 import PropTypes from "prop-types";
-import { Box, Typography, TextField, CircularProgress } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
-import { Search as SearchIcon } from "@mui/icons-material";
+import { Box, Typography } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import { getComponents } from "../../api/component";
 import ModelListItem from "../models/model/ModelListItem";
+import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
+import RightBarSearch from "../threeSectionLayout/panelContainers/RightBarSearch";
+import LoadingText from "../shared/LoadingText";
+import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 import InlineReportCreator from "./InlineReportCreator";
 import {
   createAndRunReport,
@@ -27,7 +29,6 @@ const matchesQuery = (component, query) =>
  * parameter dialog when the report has something to configure.
  */
 export default function ReportsSidebar({ run, session, onCreated }) {
-  const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["models", "reports"]);
 
@@ -87,61 +88,50 @@ export default function ReportsSidebar({ run, session, onCreated }) {
 
   return (
     <SideBar>
-      <Box
-        sx={{
-          p: 4,
-          borderBottom: `1px solid ${theme.palette.ui.border}`,
-          flexShrink: 0,
-          display: "flex",
-          alignItems: "center",
-          height: 64,
-        }}
-      >
-        <Typography variant="h6" color="text.primary">
-          {t("reports:label.availableReports")}
-        </Typography>
-      </Box>
+      <RightBarHeader
+        title={t("reports:label.availableReports")}
+        Icon={AssessmentOutlinedIcon}
+      />
+      <RightBarSearch
+        value={searchQuery}
+        onChange={setSearchQuery}
+        placeholder={t("reports:label.searchReports")}
+      />
 
-      <Box sx={{ p: 4, flexShrink: 0 }}>
-        <TextField
-          fullWidth
-          size="small"
-          placeholder={t("reports:label.searchReports")}
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <SearchIcon sx={{ mr: 2, color: "text.secondary" }} />
-              ),
-            },
-          }}
-        />
-      </Box>
-
-      <Box sx={{ flex: 1, overflowY: "auto", px: 4, pb: 4 }}>
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", py: 1.5 }}>
         {loading ? (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              height: "100%",
-            }}
-          >
-            <CircularProgress size={32} />
+          <Box sx={{ display: "flex", justifyContent: "center", px: 4, py: 6 }}>
+            <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+              <LoadingText>{t("common:loading")}</LoadingText>
+            </Typography>
           </Box>
         ) : filtered.length === 0 ? (
           <Typography
-            variant="body2"
-            sx={{ color: "text.secondary", textAlign: "center", py: 2 }}
+            sx={{
+              fontSize: 12.5,
+              color: "text.secondary",
+              textAlign: "center",
+              px: 4,
+              py: 3,
+            }}
           >
             {searchQuery
               ? t("reports:label.noReportsMatchSearch")
               : t("reports:label.noCompatibleReportsFound")}
           </Typography>
         ) : (
-          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+          <Box
+            component="ul"
+            sx={{
+              listStyle: "none",
+              m: 0,
+              px: 2,
+              pt: 0.5,
+              display: "flex",
+              flexDirection: "column",
+              gap: 0.5,
+            }}
+          >
             {filtered.map((report) => (
               <ModelListItem
                 key={report.name}

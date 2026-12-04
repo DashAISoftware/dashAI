@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
 import PropTypes from "prop-types";
-import { Box, Typography, TextField, CircularProgress } from "@mui/material";
-import { Search as SearchIcon } from "@mui/icons-material";
+import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import { getComponents } from "../../api/component";
 import ModelListItem from "./model/ModelListItem";
+import RightBarSearch from "../threeSectionLayout/panelContainers/RightBarSearch";
+import SectionHeader from "../threeSectionLayout/SectionHeader";
+import LoadingText from "../shared/LoadingText";
 
 export default function StatisticalTestsList({ onTestSelect }) {
   const { t } = useTranslation(["models"]);
@@ -88,21 +90,20 @@ export default function StatisticalTestsList({ onTestSelect }) {
 
   const renderSection = (titleKey, colorKey, list) =>
     list.length > 0 && (
-      <Box sx={{ mb: 3 }}>
-        <Typography
-          variant="caption"
-          color="text.secondary"
+      <Box component="section" sx={{ pb: 2 }}>
+        <SectionHeader label={t(titleKey)} count={list.length} />
+        <Box
+          component="ul"
           sx={{
-            textTransform: "uppercase",
-            letterSpacing: 0.5,
-            fontWeight: 600,
-            display: "block",
-            mb: 2,
+            listStyle: "none",
+            m: 0,
+            px: 2,
+            pt: 0.5,
+            display: "flex",
+            flexDirection: "column",
+            gap: 0.5,
           }}
         >
-          {t(titleKey)}
-        </Typography>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
           {list.map((test) => (
             <ModelListItem
               key={test.name}
@@ -132,45 +133,26 @@ export default function StatisticalTestsList({ onTestSelect }) {
         width: "100%",
       }}
     >
-      {/* Search Box */}
-      <Box sx={{ p: 4, flexShrink: 0 }}>
-        <TextField
-          fullWidth
-          size="small"
-          placeholder={t("models:label.searchTests")}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <SearchIcon sx={{ mr: 2, color: "text.secondary" }} />
-              ),
-            },
-          }}
-        />
-      </Box>
+      <RightBarSearch
+        value={searchQuery}
+        onChange={setSearchQuery}
+        placeholder={t("models:label.searchTests")}
+      />
 
-      {/* Content */}
       <Box
         sx={{
           flex: 1,
           overflow: "auto",
           display: "flex",
           flexDirection: "column",
-          p: 4,
-          pt: 0,
+          py: 1.5,
         }}
       >
         {loading ? (
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              flex: 1,
-            }}
-          >
-            <CircularProgress size={32} />
+          <Box sx={{ display: "flex", justifyContent: "center", px: 4, py: 6 }}>
+            <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+              <LoadingText>{t("common:loading")}</LoadingText>
+            </Typography>
           </Box>
         ) : (
           <>
@@ -200,8 +182,11 @@ export default function StatisticalTestsList({ onTestSelect }) {
                 }}
               >
                 <Typography
-                  variant="body2"
-                  sx={{ color: "text.secondary", textAlign: "center" }}
+                  sx={{
+                    fontSize: 12.5,
+                    color: "text.secondary",
+                    textAlign: "center",
+                  }}
                 >
                   {t("models:label.noTestsMatch")}
                 </Typography>

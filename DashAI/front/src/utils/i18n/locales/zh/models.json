@@ -332,7 +332,9 @@
     "candidatesHelp": "模型用来预测目标的列，预处理可以使用或转换它们。它们可以是任何类型，甚至是文本。最后你将选择哪些列进入模型。",
     "selectColumnsAfterPreprocessingDescription": "选择哪些预处理后的列进入模型。目标已经确定。",
     "sessionFromDataset": "来自数据集 {{name}}",
-    "noDataset": "无数据集"
+    "noDataset": "无数据集",
+    "compatibleModels": "兼容模型",
+    "rightBarView": "右侧栏内容"
   },
   "importError": {
     "invalidFile": "此文件不是有效的 dashAI 会话。",

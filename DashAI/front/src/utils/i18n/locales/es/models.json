@@ -340,7 +340,9 @@
     "candidatesHelp": "Las columnas que el modelo usa para predecir el objetivo, que el preprocesamiento puede usar o transformar. Pueden ser de cualquier tipo, incluso texto. Al final eliges cuáles entran al modelo.",
     "selectColumnsAfterPreprocessingDescription": "Elige cuáles de las columnas preprocesadas entran al modelo. El objetivo ya quedó definido.",
     "sessionFromDataset": "del dataset {{name}}",
-    "noDataset": "Sin dataset"
+    "noDataset": "Sin dataset",
+    "compatibleModels": "Modelos compatibles",
+    "rightBarView": "Contenido de la barra derecha"
   },
   "importError": {
     "invalidFile": "Este archivo no es una sesión de dashAI válida.",
