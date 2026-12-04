@@ -15,6 +15,8 @@ from DashAI.back.dependencies.database.models import (
     Converter,
     Dataset,
     Explorer,
+    GenerativeProcess,
+    GenerativeSession,
     GlobalExplainer,
     LocalExplainer,
     ModelSession,
@@ -207,6 +209,20 @@ def world(client):
         w.notebook_b, _, _ = _notebook_tools(db, w.dataset_b, project_b)
         w.notebook_u, w.explorer_u, _ = _notebook_tools(db, w.dataset_u, project_a)
         w.notebook_legacy, w.explorer_legacy, _ = _notebook_tools(db, w.dataset_u, None)
+
+        generative_session_a = _add(
+            db,
+            GenerativeSession(
+                project_id=project_a,
+                task_name="TextToTextGenerationTask",
+                model_name="Dummy",
+                parameters={},
+                name=f"jobs_generative{next(_counter)}",
+            ),
+        )
+        w.generative_process_a = _add(
+            db, GenerativeProcess(session_id=generative_session_a)
+        )
         db.commit()
 
     yield w
@@ -246,6 +262,7 @@ def _cases(w):
         "ExplorerJob": {"explorer_id": w.explorer_a},
         "ConverterJob": {"converter_id": w.converter_a},
         "DatasetJob": {"dataset_id": w.dataset_a, "url": "", "params": {}},
+        "GenerativeJob": {"generative_process_id": w.generative_process_a},
     }
 
 
@@ -257,6 +274,7 @@ JOB_TYPES = [
     "ExplorerJob",
     "ConverterJob",
     "DatasetJob",
+    "GenerativeJob",
 ]
 
 

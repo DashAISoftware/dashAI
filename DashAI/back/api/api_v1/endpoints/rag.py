@@ -11,6 +11,9 @@ from typing import TYPE_CHECKING
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from kink import di
 
+from DashAI.back.api.api_v1.endpoints.generative_session import (
+    generative_session_permission,
+)
 from DashAI.back.core.utils import localize
 from DashAI.back.dependencies.database.models import GenerativeSession
 from DashAI.back.job.RAG_index_job import RAGIndexJob
@@ -127,7 +130,10 @@ def session_defaults(
     return localize(defaults, accept_language)
 
 
-@router.get("/sessions/{session_id}/configuration")
+@router.get(
+    "/sessions/{session_id}/configuration",
+    dependencies=[Depends(generative_session_permission("generative.read"))],
+)
 def session_configuration(
     session_id: int,
     accept_language: str | None = Header(default=None),
@@ -169,7 +175,10 @@ def session_configuration(
     return localize(configuration, accept_language)
 
 
-@router.get("/sessions/{session_id}/index-status")
+@router.get(
+    "/sessions/{session_id}/index-status",
+    dependencies=[Depends(generative_session_permission("generative.read"))],
+)
 def session_index_status(
     session_id: int,
     accept_language: str | None = Header(default=None),
@@ -218,7 +227,11 @@ def session_index_status(
     return localize(state, accept_language)
 
 
-@router.post("/sessions/{session_id}/index", status_code=status.HTTP_202_ACCEPTED)
+@router.post(
+    "/sessions/{session_id}/index",
+    status_code=status.HTTP_202_ACCEPTED,
+    dependencies=[Depends(generative_session_permission("documents.index"))],
+)
 def start_session_indexing(
     session_id: int,
     accept_language: str | None = Header(default=None),

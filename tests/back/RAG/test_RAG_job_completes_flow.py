@@ -38,6 +38,7 @@ from DashAI.back.models.RAG.prompts.generation.default_RAG_generation_prompt imp
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
+from tests.back.api.member_project import member_project_id
 from tests.back.RAG.conftest import _create_test_document
 
 # ---------------------------------------------------------------------------
@@ -184,6 +185,7 @@ def test_rag_job_completes_full_flow(
         session_factory = client.app.container["session_factory"]
         with session_factory() as db:
             session = GenerativeSession(
+                project_id=member_project_id(client),
                 task_name="RAGTask",
                 model_name="RAGPipeline",
                 parameters=_frontend_session_parameters(doc_id, retriever, prompt),

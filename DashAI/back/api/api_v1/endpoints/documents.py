@@ -18,11 +18,20 @@ from fastapi import (
 from kink import di
 from sqlalchemy.orm import sessionmaker
 
+from DashAI.back.api.api_v1.endpoints.generative_session import (
+    check_generative_session_access,
+    generative_session_permission,
+)
 from DashAI.back.api.api_v1.schemas import (
     DocumentResponse,
     UpdateExtractorRequest,
 )
-from DashAI.back.dependencies.database.models import Document, GenerativeSession
+from DashAI.back.auth.dependencies import get_current_user
+from DashAI.back.dependencies.database.models import (
+    Document,
+    GenerativeSession,
+    User,
+)
 from DashAI.back.models.RAG.documents import DocumentFileType
 from DashAI.back.models.RAG.exceptions import (
     RAGDocumentExtractionError,
@@ -33,6 +42,41 @@ from DashAI.back.services.RAG.index_job_service import cancel_live_index_job
 
 router = APIRouter()
 log = logging.getLogger(__name__)
+
+
+def check_document_access(db, user: User, document_id: int, permission: str) -> None:
+    """Check ``permission`` in the project of the document's session.
+
+    Raises
+    ------
+    HTTPException
+        404 if the document does not exist or is in a project the user cannot
+        enter; 403 if the user lacks the permission, or the session has no
+        project and the user is not an administrator.
+    """
+    document = db.get(Document, document_id)
+    if document is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Document not found"
+        )
+    check_generative_session_access(
+        db, user, document.session_id, permission, "Document"
+    )
+
+
+def document_permission(permission: str):
+    """Build a dependency that checks ``permission`` on the path's document."""
+
+    def dependency(
+        document_id: int,
+        user: User = Depends(get_current_user),
+        session_factory: sessionmaker = Depends(lambda: di["session_factory"]),
+    ) -> User:
+        with session_factory() as db:
+            check_document_access(db, user, document_id, permission)
+        return user
+
+    return dependency
 
 
 def _cancel_index_for_document(db, document_id: int) -> None:
@@ -121,7 +165,11 @@ def _serve_document(
             ) from e
 
 
-@router.get("/{document_id}", response_model=DocumentResponse)
+@router.get(
+    "/{document_id}",
+    response_model=DocumentResponse,
+    dependencies=[Depends(document_permission("documents.read"))],
+)
 async def get_document(
     document_id: int,
     request: Request,
@@ -137,7 +185,10 @@ async def get_document(
             ) from e
 
 
-@router.get("/{document_id}/download")
+@router.get(
+    "/{document_id}/download",
+    dependencies=[Depends(document_permission("documents.export"))],
+)
 async def download_document(
     document_id: int,
     session_factory: sessionmaker = Depends(lambda: di["session_factory"]),
@@ -146,7 +197,10 @@ async def download_document(
     return _serve_document(document_id, DISPOSITION_ATTACHMENT, session_factory)
 
 
-@router.get("/{document_id}/view")
+@router.get(
+    "/{document_id}/view",
+    dependencies=[Depends(document_permission("documents.read"))],
+)
 async def view_document(
     document_id: int,
     session_factory: sessionmaker = Depends(lambda: di["session_factory"]),
@@ -159,6 +213,7 @@ async def view_document(
     "/session/{session_id}",
     response_model=DocumentResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(generative_session_permission("documents.write"))],
 )
 async def upload_document(
     session_id: int,
@@ -249,7 +304,11 @@ async def upload_document(
         return result.document
 
 
-@router.get("/session/{session_id}", response_model=List[DocumentResponse])
+@router.get(
+    "/session/{session_id}",
+    response_model=List[DocumentResponse],
+    dependencies=[Depends(generative_session_permission("documents.read"))],
+)
 async def get_documents_by_session(
     session_id: int,
     request: Request,
@@ -266,7 +325,11 @@ async def get_documents_by_session(
             ) from e
 
 
-@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{document_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(document_permission("documents.delete"))],
+)
 async def delete_document(
     document_id: int,
     session_factory: sessionmaker = Depends(lambda: di["session_factory"]),
@@ -284,7 +347,11 @@ async def delete_document(
             ) from e
 
 
-@router.put("/{document_id}", response_model=DocumentResponse)
+@router.put(
+    "/{document_id}",
+    response_model=DocumentResponse,
+    dependencies=[Depends(document_permission("documents.write"))],
+)
 async def update_document_metadata(
     document_id: int,
     metadata: str = Form(...),
@@ -313,7 +380,10 @@ async def update_document_metadata(
             ) from e
 
 
-@router.post("/{document_id}/extract")
+@router.post(
+    "/{document_id}/extract",
+    dependencies=[Depends(document_permission("documents.write"))],
+)
 async def extract_document_text(
     document_id: int,
     request: Request,
@@ -369,7 +439,11 @@ async def extract_document_text(
             ) from e
 
 
-@router.put("/{document_id}/extractor", response_model=DocumentResponse)
+@router.put(
+    "/{document_id}/extractor",
+    response_model=DocumentResponse,
+    dependencies=[Depends(document_permission("documents.write"))],
+)
 async def update_document_extractor(
     document_id: int,
     body: UpdateExtractorRequest,

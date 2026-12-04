@@ -31,6 +31,7 @@ from DashAI.back.models.RAG.prompts.generation.default_RAG_generation_prompt imp
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
+from tests.back.api.member_project import member_project_id
 from tests.back.RAG.conftest import (
     RAG_E2E_DOC_TEXT,
     _create_test_document,
@@ -160,6 +161,7 @@ def _create_session_and_process(
     session_factory = client.app.container["session_factory"]
     with session_factory() as db:
         session = GenerativeSession(
+            project_id=member_project_id(client),
             task_name="RAGTask",
             model_name="RAGPipeline",
             parameters=session_params,
@@ -262,6 +264,7 @@ class TestRAGJobConversationHistory:
             # Create session
             with session_factory() as db:
                 session = GenerativeSession(
+                    project_id=member_project_id(client),
                     task_name="RAGTask",
                     model_name="RAGPipeline",
                     parameters=params,

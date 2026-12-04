@@ -24,6 +24,8 @@ from DashAI.back.dependencies.database.models import (
     Converter,
     Dataset,
     Explorer,
+    GenerativeProcess,
+    GenerativeSession,
     GlobalExplainer,
     LocalExplainer,
     ModelSession,
@@ -125,6 +127,14 @@ def _converter_job(db: Session, user: User, kwargs: dict) -> None:
     check_project_permission(db, user, project_id, "notebooks.write", "Converter")
 
 
+def _generative_job(db: Session, user: User, kwargs: dict) -> None:
+    """Answering a message, RAG included, of a generative session."""
+    what = "Generative process"
+    process = _get(db, GenerativeProcess, _id(kwargs, "generative_process_id"), what)
+    session = _get(db, GenerativeSession, process.session_id, what)
+    check_project_permission(db, user, session.project_id, "generative.execute", what)
+
+
 def _dataset_job(db: Session, user: User, kwargs: dict) -> None:
     """Writing a dataset; from a notebook, also reading the notebook.
 
@@ -156,12 +166,12 @@ JOB_CHECKS: Dict[str, Optional[JobCheck]] = {
     "DatasetJob": _dataset_job,
     "ExplainerJob": _explainer_job,
     "ExplorerJob": _explorer_job,
+    "GenerativeJob": _generative_job,
     "ModelJob": _model_job,
     "PredictJob": _predict_job,
     "ReportJob": _report_job,
-    # Generative sessions, pipelines and datafiles have no project yet
+    # Pipelines and datafiles have no project yet
     "DatafileJob": None,
-    "GenerativeJob": None,
     "PipelineJob": None,
 }
 

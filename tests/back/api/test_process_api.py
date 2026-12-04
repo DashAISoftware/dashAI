@@ -63,7 +63,7 @@ def test_create_process_invalid_session(client: TestClient):
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
     assert response.status_code == 404
-    assert response.json()["detail"] == "Session with ID 4241 does not exist."
+    assert response.json()["detail"] == "Generative session not found"
 
 
 def test_get_process_by_id(client: TestClient, session):
@@ -94,9 +94,7 @@ def test_get_non_existent_process(client: TestClient):
     non_existent_id = 9999
     response = client.get(f"/api/v1/generative-process/{non_existent_id}")
     assert response.status_code == 404
-    assert (
-        response.json()["detail"] == "Generative process with ID 9999 does not exist."
-    )
+    assert response.json()["detail"] == "Generative process not found"
 
 
 def test_get_all_processes_by_session_id(client: TestClient, session):

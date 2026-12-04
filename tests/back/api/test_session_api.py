@@ -7,6 +7,7 @@ from DashAI.back.dependencies.database.models import (
     GenerativeSession,
     GenerativeSessionParameterHistory,
 )
+from tests.back.api.as_admin import as_admin
 from tests.back.api.member_project import member_project_id
 
 
@@ -193,7 +194,7 @@ def test_get_non_existent_session(client: TestClient):
     response = client.get(f"/api/v1/generative-session/{non_existent_id}")
 
     assert response.status_code == 404, "Expected 404 for non-existent session"
-    assert response.json()["detail"] == "Generative session 9999 does not exist in DB."
+    assert response.json()["detail"] == "Generative session not found"
 
 
 def test_get_all_sessions(
@@ -227,7 +228,7 @@ def test_update_generative_session_params_merges_and_logs_history(client: TestCl
             "language": "en",
         },
     }
-    prompt_resp = client.post("/api/v1/prompt/", json=prompt_payload)
+    prompt_resp = as_admin(client).post("/api/v1/prompt/", json=prompt_payload)
     assert prompt_resp.status_code == 201
     prompt_id = prompt_resp.json()["id"]
 

@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from DashAI.back.dependencies.database.models import RAGPrompt
 from DashAI.back.services.RAG.prompt_service import PromptService
+from tests.back.api.as_admin import as_admin
 from tests.back.api.member_project import member_project_id
 
 # ---------------------------------------------------------------------------
@@ -98,7 +99,7 @@ class TestPromptCRUD:
 
     def test_list_prompts_returns_defaults(self, client: TestClient):
         """GET /api/v1/prompt/ returns the lazily-seeded default prompts."""
-        response = client.get("/api/v1/prompt/")
+        response = as_admin(client).get("/api/v1/prompt/")
         assert response.status_code == 200
         data = response.json()
         assert isinstance(data, list)
@@ -121,14 +122,14 @@ class TestPromptCRUD:
             "name": "Test Custom Prompt",
             "parameters": {"template": template},
         }
-        response = client.post("/api/v1/prompt/", json=payload)
+        response = as_admin(client).post("/api/v1/prompt/", json=payload)
         assert response.status_code == 201, (
             f"Expected 201, got {response.status_code}: {response.text}"
         )
         data = response.json()
         assert data["id"] is not None, "Created prompt should have an id"
 
-        list_resp = client.get("/api/v1/prompt/")
+        list_resp = as_admin(client).get("/api/v1/prompt/")
         assert list_resp.status_code == 200
         prompts = list_resp.json()
         custom = [p for p in prompts if p["name"] == "Test Custom Prompt"]
@@ -146,7 +147,7 @@ class TestPromptCRUD:
             "parameters": {"template": template},
         }
 
-        resp1 = client.post("/api/v1/prompt/", json=payload)
+        resp1 = as_admin(client).post("/api/v1/prompt/", json=payload)
         assert resp1.status_code == 201, f"First creation should succeed: {resp1.text}"
 
         # Second creation with same class_name + parameters but different name.
@@ -156,7 +157,7 @@ class TestPromptCRUD:
             "name": "Dup Prompt 2",
             "parameters": {"template": template},
         }
-        resp2 = client.post("/api/v1/prompt/", json=payload2)
+        resp2 = as_admin(client).post("/api/v1/prompt/", json=payload2)
         assert resp2.status_code == 409, (
             f"Duplicate prompt should be rejected: {resp2.text}"
         )
@@ -164,7 +165,7 @@ class TestPromptCRUD:
     def test_create_prompt_missing_required_field(self, client: TestClient):
         """POST without class_name or without name returns 422."""
         # Without class_name
-        resp1 = client.post(
+        resp1 = as_admin(client).post(
             "/api/v1/prompt/",
             json={"name": "Missing Class", "parameters": {"template": "Q: {input}"}},
         )
@@ -173,7 +174,7 @@ class TestPromptCRUD:
         )
 
         # Without name
-        resp2 = client.post(
+        resp2 = as_admin(client).post(
             "/api/v1/prompt/",
             json={
                 "class_name": "CustomRAGGenerationPrompt",
@@ -191,7 +192,7 @@ class TestPromptCRUD:
             "name": "Bad Prompt",
             "parameters": {"template": "Q: {input} - {chunks}"},
         }
-        response = client.post("/api/v1/prompt/", json=payload)
+        response = as_admin(client).post("/api/v1/prompt/", json=payload)
         assert response.status_code == 400, (
             f"Expected 400 for invalid class_name, got"
             f" {response.status_code}: {response.text}"

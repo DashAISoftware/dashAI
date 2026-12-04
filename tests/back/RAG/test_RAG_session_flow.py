@@ -22,6 +22,7 @@ Coverage
 
 from fastapi.testclient import TestClient
 
+from tests.back.api.as_admin import as_admin
 from tests.back.api.member_project import member_project_id
 from tests.back.RAG.conftest import _add_document_to_session
 
@@ -110,7 +111,7 @@ def _create_prompt(client: TestClient, template: str, name: str) -> int:
         "name": name,
         "parameters": {"template": template},
     }
-    resp = client.post("/api/v1/prompt/", json=payload)
+    resp = as_admin(client).post("/api/v1/prompt/", json=payload)
     assert resp.status_code == 201, f"Prompt creation failed: {resp.text}"
     return resp.json()["id"]
 

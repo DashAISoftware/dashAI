@@ -4,25 +4,71 @@ from typing import TYPE_CHECKING, Any, Dict
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
 from fastapi.responses import FileResponse
 from kink import di
-from sqlalchemy import exc
+from sqlalchemy import exc, or_, select
 from starlette.datastructures import UploadFile
 from typing_extensions import Annotated
 
+from DashAI.back.api.api_v1.endpoints.generative_session import (
+    check_generative_session_access,
+    generative_session_permission,
+)
+from DashAI.back.auth.dependencies import get_current_user
 from DashAI.back.dependencies.database.models import (
     GenerativeProcess,
     GenerativeSession,
     ProcessData,
+    User,
 )
 from DashAI.back.models.RAG.RAG_constants import RAG_PARAM_DOCUMENTS
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.orm import Session, sessionmaker
 
     from DashAI.back.dependencies.registry import ComponentRegistry
     from DashAI.back.tasks.base_generative_task import BaseGenerativeTask
 
 router = APIRouter()
 log = logging.getLogger(__name__)
+
+
+def check_process_access(
+    db: "Session", user: User, process_id: int, permission: str
+) -> GenerativeProcess:
+    """Return the process if the user has ``permission`` in its session's project.
+
+    Raises
+    ------
+    HTTPException
+        404 if the process does not exist or is in a project the user cannot
+        enter; 403 if the user lacks the permission, or the session has no
+        project and the user is not an administrator.
+    """
+    process = db.get(GenerativeProcess, process_id)
+    if process is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Generative process not found",
+        )
+    check_generative_session_access(
+        db, user, process.session_id, permission, "Generative process"
+    )
+    return process
+
+
+def process_permission(permission: str):
+    """Build a dependency that checks ``permission`` on the path's process."""
+
+    def dependency(
+        process_id: int,
+        user: User = Depends(get_current_user),
+        session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    ) -> User:
+        with session_factory() as db:
+            check_process_access(db, user, process_id, permission)
+        return user
+
+    return dependency
+
 
 #: Only RAG sessions require documents before they can answer.
 _RAG_TASK_NAME = "RAGTask"
@@ -32,10 +78,13 @@ _RAG_TASK_NAME = "RAGTask"
 async def upload_generative_process(
     request: Request,
     session_id: Annotated[int, Form(...)],
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     config: Dict[str, Any] = Depends(lambda: di["config"]),
 ):
-    """Create a new generative session.
+    """Create a new generative process: a message sent to a session.
+
+    The user needs ``generative.execute`` in the session's project.
 
     Parameters
     ----------
@@ -75,12 +124,9 @@ async def upload_generative_process(
 
     with session_factory() as db:
         try:
-            session = db.query(GenerativeSession).filter_by(id=session_id).first()
-            if not session:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail=f"Session with ID {session_id} does not exist.",
-                )
+            session = check_generative_session_access(
+                db, user, session_id, "generative.execute"
+            )
 
             # A RAG session is created empty and gains documents as they are
             # uploaded. Answer synchronously here rather than letting the job
@@ -137,7 +183,12 @@ async def upload_generative_process(
             ) from e
 
 
-@router.get("/{process_id}", status_code=status.HTTP_200_OK, response_model=None)
+@router.get(
+    "/{process_id}",
+    status_code=status.HTTP_200_OK,
+    response_model=None,
+    dependencies=[Depends(process_permission("generative.read"))],
+)
 async def get_generative_process(
     process_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
@@ -199,8 +250,13 @@ async def get_generative_process(
             ) from e
 
 
+# Deleting a message needs generative.delete, which collaborators lack, so
+# the history of a chat stays as it was written
 @router.delete(
-    "/{process_id}", status_code=status.HTTP_204_NO_CONTENT, response_model=None
+    "/{process_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_model=None,
+    dependencies=[Depends(process_permission("generative.delete"))],
 )
 async def delete_generative_process(
     process_id: int,
@@ -248,7 +304,10 @@ async def delete_generative_process(
 
 
 @router.get(
-    "/session/{session_id}", status_code=status.HTTP_200_OK, response_model=None
+    "/session/{session_id}",
+    status_code=status.HTTP_200_OK,
+    response_model=None,
+    dependencies=[Depends(generative_session_permission("generative.read"))],
 )
 async def get_generative_process_by_session_id(
     session_id: int,
@@ -310,9 +369,14 @@ async def get_generative_process_by_session_id(
 @router.get("/file/{filename}", status_code=200, response_model=None)
 async def get_generative_file(
     filename: str,
+    user: User = Depends(get_current_user),
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     config: Dict[str, Any] = Depends(lambda: di["config"]),
 ):
     """Serve a generated media file with an auto-detected mime type.
+
+    Files are inputs and outputs of processes, so the user needs
+    ``generative.read`` in the project of a session that holds the file.
 
     Handles every modality produced by generative tasks (image, audio,
     video) by resolving the file under ``IMAGES_PATH`` and returning it
@@ -356,5 +420,48 @@ async def get_generative_file(
     if not inside or not os.path.isfile(file_path):
         raise HTTPException(status_code=404, detail="File not found")
 
+    with session_factory() as db:
+        _check_file_access(db, user, os.path.basename(file_path))
+
     media_type, _ = mimetypes.guess_type(file_path)
     return FileResponse(file_path, media_type=media_type or "application/octet-stream")
+
+
+def _check_file_access(db: "Session", user: User, filename: str) -> None:
+    """Check ``generative.read`` on a session whose processes hold the file.
+
+    Process data stores either the file name or its full path, so both are
+    matched. A file no process holds, or held only in projects the user
+    cannot enter, looks missing.
+
+    Raises
+    ------
+    HTTPException
+        404 if no process the user can see holds the file; 403 if the user
+        sees it but lacks the permission.
+    """
+    candidates = db.execute(
+        select(GenerativeProcess.session_id)
+        .join(ProcessData, ProcessData.process_id == GenerativeProcess.id)
+        .where(
+            or_(
+                ProcessData.data == filename,
+                ProcessData.data.endswith("/" + filename, autoescape=True),
+                ProcessData.data.endswith("\\" + filename, autoescape=True),
+            )
+        )
+        .distinct()
+    ).scalars()
+
+    denied = None
+    for session_id in candidates:
+        try:
+            check_generative_session_access(
+                db, user, session_id, "generative.read", "File"
+            )
+            return
+        except HTTPException as e:
+            # A 403 says more than a 404, so it is the one reported
+            if denied is None or e.status_code == status.HTTP_403_FORBIDDEN:
+                denied = e
+    raise denied or HTTPException(status_code=404, detail="File not found")

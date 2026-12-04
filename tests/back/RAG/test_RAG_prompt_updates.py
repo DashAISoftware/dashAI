@@ -1,13 +1,15 @@
 from DashAI.back.dependencies.database.models import GenerativeSession
+from tests.back.api.as_admin import as_admin
+from tests.back.api.member_project import member_project_id
 
 
 def _get_prompt_list(client):
-    response = client.get("/api/v1/prompt/")
+    response = as_admin(client).get("/api/v1/prompt/")
     assert response.status_code == 200
     return response.json()
 
 
-def _create_rag_session(session_factory, prompt_id: int, name: str):
+def _create_rag_session(client, prompt_id: int, name: str):
     params = {
         "documents": [],
         "chunking_model": {
@@ -55,8 +57,10 @@ def _create_rag_session(session_factory, prompt_id: int, name: str):
         "prompt_id": prompt_id,
     }
 
-    with session_factory() as db:
+    project_id = member_project_id(client)
+    with client.app.container["session_factory"]() as db:
         session = GenerativeSession(
+            project_id=project_id,
             model_name="RAGPipeline",
             task_name="RAGTask",
             parameters=params,
@@ -78,10 +82,7 @@ def test_session_prompt_is_edited_through_its_own_parameters(client):
     sessions' prompt too.
     """
     prompts = _get_prompt_list(client)
-    session_factory = client.app.container["session_factory"]
-    session_id = _create_rag_session(
-        session_factory, prompts[0]["id"], "rag-prompt-edit"
-    )
+    session_id = _create_rag_session(client, prompts[0]["id"], "rag-prompt-edit")
 
     response = client.put(
         f"/api/v1/generative-session/{session_id}/parameters",
@@ -105,9 +106,8 @@ def test_session_prompt_is_edited_through_its_own_parameters(client):
 def test_editing_one_session_prompt_leaves_another_alone(client):
     """Two sessions starting from the same template stay independent."""
     prompts = _get_prompt_list(client)
-    session_factory = client.app.container["session_factory"]
-    first = _create_rag_session(session_factory, prompts[0]["id"], "rag-prompt-a")
-    second = _create_rag_session(session_factory, prompts[0]["id"], "rag-prompt-b")
+    first = _create_rag_session(client, prompts[0]["id"], "rag-prompt-a")
+    second = _create_rag_session(client, prompts[0]["id"], "rag-prompt-b")
 
     shared = {
         "component": "CustomRAGGenerationPrompt",
@@ -144,10 +144,7 @@ def test_prompt_id_is_resolved_into_the_session(client):
     """
     prompts = _get_prompt_list(client)
     base_prompt = prompts[1]
-    session_factory = client.app.container["session_factory"]
-    session_id = _create_rag_session(
-        session_factory, base_prompt["id"], "rag-prompt-resolve"
-    )
+    session_id = _create_rag_session(client, base_prompt["id"], "rag-prompt-resolve")
 
     response = client.put(
         f"/api/v1/generative-session/{session_id}/parameters",

@@ -24,6 +24,7 @@ from DashAI.back.dependencies.database.models import (
     RAGExtractor,
 )
 from DashAI.back.models.RAG.extractors.base_extractor import BaseExtractor
+from tests.back.api.member_project import member_project_id
 
 
 class ExplodingExtractorSchema(BaseSchema):
@@ -57,6 +58,7 @@ def _upload(client: TestClient, content: bytes) -> dict:
     session_factory = client.app.container["session_factory"]
     with session_factory() as db:
         session = GenerativeSession(
+            project_id=member_project_id(client),
             task_name="RAGTask",
             model_name="RAGPipeline",
             parameters={"documents": []},
@@ -316,6 +318,7 @@ def test_chatting_without_documents_is_refused(client: TestClient):
     session_factory = client.app.container["session_factory"]
     with session_factory() as db:
         session = GenerativeSession(
+            project_id=member_project_id(client),
             task_name="RAGTask",
             model_name="RAGPipeline",
             parameters={"documents": []},
@@ -338,6 +341,7 @@ def test_index_status_reports_an_empty_session(client: TestClient):
     session_factory = client.app.container["session_factory"]
     with session_factory() as db:
         session = GenerativeSession(
+            project_id=member_project_id(client),
             task_name="RAGTask",
             model_name="RAGPipeline",
             parameters={"documents": []},
@@ -359,6 +363,7 @@ def test_uploading_into_a_non_rag_session_is_refused(client: TestClient):
     session_factory = client.app.container["session_factory"]
     with session_factory() as db:
         session = GenerativeSession(
+            project_id=member_project_id(client),
             task_name="TextToTextGenerationTask",
             model_name="SomeModel",
             parameters={},

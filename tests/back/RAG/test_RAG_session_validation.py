@@ -20,6 +20,7 @@ Document existence is only enforced during POST (via
 import pytest
 from fastapi.testclient import TestClient
 
+from tests.back.api.as_admin import as_admin
 from tests.back.api.member_project import member_project_id
 from tests.back.RAG.conftest import _create_test_document
 
@@ -804,7 +805,7 @@ class TestUpdateRAGSessionParams:
             "name": "For prompt_id test",
             "parameters": {"template": "Context: {chunks}\nUser: {input}\nAnswer:"},
         }
-        prompt_resp = client.post("/api/v1/prompt/", json=create_payload)
+        prompt_resp = as_admin(client).post("/api/v1/prompt/", json=create_payload)
         assert prompt_resp.status_code == 201, (
             f"Prompt prereq failed: {prompt_resp.text}"
         )
@@ -902,7 +903,7 @@ class TestPromptValidation:
             "name": "test_template_missing_placeholders",
             "parameters": {"template": "This template has absolutely no placeholders."},
         }
-        resp = client.post("/api/v1/prompt/", json=payload)
+        resp = as_admin(client).post("/api/v1/prompt/", json=payload)
         assert resp.status_code == 400, (
             f"Expected 400 for missing required placeholders, "
             f"got {resp.status_code}: {resp.text}"
@@ -963,7 +964,7 @@ class TestPromptValidation:
             "name": f"test_prompt_{class_name}_{expected_status}",
             "parameters": params,
         }
-        resp = client.post("/api/v1/prompt/", json=payload)
+        resp = as_admin(client).post("/api/v1/prompt/", json=payload)
         assert resp.status_code == expected_status, (
             f"Expected {expected_status} for class_name={class_name} "
             f"params={params}, got {resp.status_code}: {resp.text}"
@@ -976,7 +977,7 @@ class TestPromptValidation:
             "name": "test_invalid_class_name",
             "parameters": {"template": "Context: {chunks}\nQuestion: {input}"},
         }
-        resp = client.post("/api/v1/prompt/", json=payload)
+        resp = as_admin(client).post("/api/v1/prompt/", json=payload)
         assert resp.status_code == 400, (
             f"Expected 400 for invalid class_name, got {resp.status_code}: {resp.text}"
         )
@@ -992,7 +993,7 @@ class TestPromptValidation:
             "name": "test_class_not_prompt",
             "parameters": {"template": "Context: {chunks}\nQuestion: {input}"},
         }
-        resp = client.post("/api/v1/prompt/", json=payload)
+        resp = as_admin(client).post("/api/v1/prompt/", json=payload)
         assert resp.status_code == 400, (
             f"Expected 400 for non-Prompt class, got {resp.status_code}: {resp.text}"
         )
@@ -1001,7 +1002,7 @@ class TestPromptValidation:
     def test_prompt_validate_missing_required_fields(self, client: TestClient):
         """Missing ``class_name`` or ``name`` → 422 (Pydantic validation)."""
         # Missing class_name
-        resp1 = client.post(
+        resp1 = as_admin(client).post(
             "/api/v1/prompt/",
             json={
                 "name": "no_class_name",
@@ -1013,7 +1014,7 @@ class TestPromptValidation:
         )
 
         # Missing name
-        resp2 = client.post(
+        resp2 = as_admin(client).post(
             "/api/v1/prompt/",
             json={
                 "class_name": "CustomRAGGenerationPrompt",
@@ -1032,7 +1033,7 @@ class TestPromptValidation:
             "name": "test_no_template_key",
             "parameters": {"language": "en"},  # no 'template' or 'templates'
         }
-        resp = client.post("/api/v1/prompt/", json=payload)
+        resp = as_admin(client).post("/api/v1/prompt/", json=payload)
         assert resp.status_code == 400, (
             f"Expected 400 for missing template/templates key, "
             f"got {resp.status_code}: {resp.text}"

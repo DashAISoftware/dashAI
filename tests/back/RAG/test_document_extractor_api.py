@@ -11,11 +11,13 @@ from DashAI.back.dependencies.database.models import (
     RAGExtractor,
 )
 from DashAI.back.models.RAG.documents import DocumentFileType
+from tests.back.api.member_project import member_project_id
 
 
-def _create_session(db, name: str) -> int:
+def _create_session(db, project_id: int, name: str) -> int:
     """Create an empty RAG session to own documents."""
     session = GenerativeSession(
+        project_id=project_id,
         task_name="RAGTask",
         model_name="RAGPipeline",
         parameters={"documents": []},
@@ -27,13 +29,17 @@ def _create_session(db, name: str) -> int:
 
 
 def _create_document(
-    db, file_name: str, file_hash: str, content: str = "content"
+    db,
+    project_id: int,
+    file_name: str,
+    file_hash: str,
+    content: str = "content",
 ) -> int:
     """Create a txt test document in its own session and return its ID."""
     tmp_path = os.path.join(tempfile.gettempdir(), file_name)
     with open(tmp_path, "w", encoding="utf-8") as f:
         f.write(content)
-    session_id = _create_session(db, f"owner_of_{file_hash}")
+    session_id = _create_session(db, project_id, f"owner_of_{file_hash}")
     extractor = RAGExtractor(component_name="PlainTextExtractor", params={})
     db.add(extractor)
     db.flush()
@@ -59,10 +65,12 @@ class TestExtractEndpoint:
 
     def test_extract_with_stored_extractor(self, client):
         """Extract text using the document's stored/default extractor."""
+        project_id = member_project_id(client)
         session_factory = client.app.container["session_factory"]
         with session_factory() as db:
             doc_id = _create_document(
                 db,
+                project_id,
                 "test_extract_doc.txt",
                 "extract_test_hash_001",
                 "Test content for extraction.",
@@ -78,10 +86,12 @@ class TestExtractEndpoint:
 
     def test_extract_with_specific_extractor(self, client):
         """Extract text using a specific extractor by name."""
+        project_id = member_project_id(client)
         session_factory = client.app.container["session_factory"]
         with session_factory() as db:
             doc_id = _create_document(
                 db,
+                project_id,
                 "test_extract_specific.txt",
                 "extract_specific_hash_002",
                 "Plain text extracted.",
@@ -98,10 +108,11 @@ class TestExtractEndpoint:
 
     def test_extract_incompatible_extractor(self, client):
         """Using an extractor incompatible with the file type returns 400."""
+        project_id = member_project_id(client)
         session_factory = client.app.container["session_factory"]
         with session_factory() as db:
             doc_id = _create_document(
-                db, "test_incompat.txt", "incompat_hash_003", "text content"
+                db, project_id, "test_incompat.txt", "incompat_hash_003", "text content"
             )
 
         # PDF extractors should not work with txt files
@@ -122,9 +133,10 @@ class TestUploadWarmsExtractionCache:
 
     def _session(self, client, name: str) -> int:
         """Create an empty RAG session to upload into."""
+        project_id = member_project_id(client)
         session_factory = client.app.container["session_factory"]
         with session_factory() as db:
-            return _create_session(db, name)
+            return _create_session(db, project_id, name)
 
     def _upload(self, client, file_name: str, content: bytes, session_id=None):
         """POST a document into a session via the upload endpoint."""
@@ -221,9 +233,12 @@ class TestUpdateExtractorEndpoint:
         A document belongs to exactly one session, so changing its extractor
         cannot destroy anybody else's index.
         """
+        project_id = member_project_id(client)
         session_factory = client.app.container["session_factory"]
         with session_factory() as db:
-            doc_id = _create_document(db, "test_update_ext.txt", "update_ext_hash_010")
+            doc_id = _create_document(
+                db, project_id, "test_update_ext.txt", "update_ext_hash_010"
+            )
 
         resp = client.put(
             f"/api/v1/document/{doc_id}/extractor",
@@ -234,10 +249,11 @@ class TestUpdateExtractorEndpoint:
 
     def test_update_invalid_component(self, client):
         """Using a non-existent extractor name returns 400."""
+        project_id = member_project_id(client)
         session_factory = client.app.container["session_factory"]
         with session_factory() as db:
             doc_id = _create_document(
-                db, "test_invalid_comp.txt", "invalid_comp_hash_012"
+                db, project_id, "test_invalid_comp.txt", "invalid_comp_hash_012"
             )
 
         resp = client.put(

@@ -25,6 +25,7 @@ placeholders) are rejected with HTTP 400.
 
 from fastapi.testclient import TestClient
 
+from tests.back.api.as_admin import as_admin
 from tests.back.api.member_project import member_project_id
 
 COMPLETE_BM25_VECTORIZER_PARAMS = {
@@ -512,7 +513,7 @@ class TestUpdateStrictValidation:
                 "language": "de",
             },
         }
-        prompt_resp = client.post("/api/v1/prompt/", json=prompt_payload)
+        prompt_resp = as_admin(client).post("/api/v1/prompt/", json=prompt_payload)
         assert prompt_resp.status_code == 201, (
             f"Prompt prereq failed: {prompt_resp.status_code}: {prompt_resp.text}"
         )

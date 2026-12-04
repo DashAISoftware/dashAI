@@ -126,6 +126,7 @@ def _create_test_document(client: TestClient, suffix: str = "") -> int:
     session_factory = client.app.container["session_factory"]
     with session_factory() as db:
         holder = GenerativeSession(
+            project_id=member_project_id(client),
             name=f"doc_holder{suffix}",
             task_name="RAGTask",
             model_name="RAGPipeline",

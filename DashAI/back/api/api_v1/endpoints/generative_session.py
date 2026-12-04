@@ -10,13 +10,19 @@ from DashAI.back.api.api_v1.schemas.generative_session_params import (
     GenerativeSessionBulkDeleteParams,
     GenerativeSessionParams,
 )
-from DashAI.back.auth.dependencies import ProjectAccess, require_project_permission
+from DashAI.back.auth.dependencies import (
+    ProjectAccess,
+    check_project_permission,
+    get_current_user,
+    require_project_permission,
+)
 from DashAI.back.core.utils import localize
 from DashAI.back.dependencies.database.models import (
     GenerativeProcess,
     GenerativeSession,
     GenerativeSessionParameterHistory,
     ProcessData,
+    User,
 )
 from DashAI.back.dependencies.downloads.nested import missing_downloads
 from DashAI.back.models.base_generative_model import BaseGenerativeModel
@@ -31,13 +37,74 @@ from DashAI.back.tasks.base_generative_task import BaseGenerativeTask
 from DashAI.back.tasks.RAG_task import RAGTask
 
 if TYPE_CHECKING:
-    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.orm import Session, sessionmaker
 
     from DashAI.back.dependencies.registry import ComponentRegistry
 
 
 router = APIRouter()
 log = logging.getLogger(__name__)
+
+
+def check_generative_session_access(
+    db: "Session",
+    user: User,
+    session_id: int,
+    permission: str,
+    what: str = "Generative session",
+) -> GenerativeSession:
+    """Return the generative session if the user has ``permission`` in its project.
+
+    Processes, parameter history and RAG documents belong to a session, so
+    their routes check the permission on the session's project too, naming
+    themselves in the 404.
+
+    Parameters
+    ----------
+    db : Session
+        Open database session.
+    user : User
+        The current user.
+    session_id : int
+        Id of the generative session.
+    permission : str
+        Uid of the required project permission, such as "generative.read".
+    what : str
+        Name of the object for the 404 message.
+
+    Raises
+    ------
+    HTTPException
+        404 if the session does not exist or is in a project the user cannot
+        enter; 403 if the user lacks the permission, or the session has no
+        project and the user is not an administrator.
+    """
+    session = db.get(GenerativeSession, session_id)
+    if session is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"{what} not found"
+        )
+    check_project_permission(db, user, session.project_id, permission, what)
+    return session
+
+
+def generative_session_permission(permission: str):
+    """Build a dependency that checks ``permission`` on the path's session.
+
+    Usage:
+    ``dependencies=[Depends(generative_session_permission("generative.read"))]``.
+    """
+
+    def dependency(
+        session_id: int,
+        user: User = Depends(get_current_user),
+        session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    ) -> User:
+        with session_factory() as db:
+            check_generative_session_access(db, user, session_id, permission)
+        return user
+
+    return dependency
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
@@ -192,7 +259,11 @@ async def upload_generative_session(
             ) from e
 
 
-@router.get("/{session_id}", status_code=status.HTTP_200_OK)
+@router.get(
+    "/{session_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(generative_session_permission("generative.read"))],
+)
 async def get_generative_session(
     session_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
@@ -306,6 +377,7 @@ async def get_all_generative_sessions(
 @router.delete("/", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_generative_sessions(
     params: GenerativeSessionBulkDeleteParams,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ):
     """Delete multiple generative sessions, in a single transaction.
@@ -315,7 +387,12 @@ async def delete_generative_sessions(
     params : GenerativeSessionBulkDeleteParams
         The IDs of the generative sessions to delete. IDs that do not match
         an existing session are silently skipped rather than failing the
-        whole request.
+        whole request, and so are sessions of projects the user cannot enter,
+        which look missing. If the user cannot delete any of the others, none
+        is deleted.
+    user : User
+        The current user, who needs ``generative.delete`` in each session's
+        project.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
         The generated session can be used to access and query the database.
@@ -328,10 +405,20 @@ async def delete_generative_sessions(
 
     with session_factory() as db:
         try:
+            sessions = []
             for session_id in params.ids:
-                session = db.get(GenerativeSession, session_id)
-                if not session:
-                    continue
+                try:
+                    sessions.append(
+                        check_generative_session_access(
+                            db, user, session_id, "generative.delete"
+                        )
+                    )
+                except HTTPException as e:
+                    if e.status_code != status.HTTP_404_NOT_FOUND:
+                        raise
+
+            for session in sessions:
+                session_id = session.id
 
                 # Documents belong to the session. The ORM cascade drops the
                 # rows, but only this removes their files and fitted artifacts
@@ -372,6 +459,8 @@ async def delete_generative_sessions(
                 db.delete(session)
 
             db.commit()
+        except HTTPException:
+            raise
         except exc.SQLAlchemyError as e:
             log.exception(e)
             raise HTTPException(
@@ -389,7 +478,11 @@ async def delete_generative_sessions(
             db.close()
 
 
-@router.delete("/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{session_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(generative_session_permission("generative.delete"))],
+)
 async def delete_generative_session(
     session_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
@@ -480,7 +573,11 @@ async def delete_generative_session(
             db.close()
 
 
-@router.patch("/{session_id}", status_code=status.HTTP_200_OK)
+@router.patch(
+    "/{session_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(generative_session_permission("generative.write"))],
+)
 async def update_generative_session(
     session_id: int,
     name: Union[str, None] = None,
@@ -642,7 +739,11 @@ async def update_generative_session(
             ) from e
 
 
-@router.put("/{session_id}/parameters", status_code=status.HTTP_200_OK)
+@router.put(
+    "/{session_id}/parameters",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(generative_session_permission("generative.write"))],
+)
 async def update_generative_session_params(
     session_id: int,
     new_params: dict,
@@ -722,7 +823,11 @@ async def update_generative_session_params(
             ) from e
 
 
-@router.get("/{session_id}/parameters-history", status_code=status.HTTP_200_OK)
+@router.get(
+    "/{session_id}/parameters-history",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(generative_session_permission("generative.read"))],
+)
 async def get_generative_session_parameters_history(
     session_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
@@ -786,7 +891,11 @@ async def get_generative_session_parameters_history(
             ) from e
 
 
-@router.get("/parameters-history/{session_id}", status_code=status.HTTP_200_OK)
+@router.get(
+    "/parameters-history/{session_id}",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(generative_session_permission("generative.read"))],
+)
 async def get_parameter_history_entry(
     session_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),

@@ -5,6 +5,7 @@ from sqlalchemy.orm import sessionmaker
 from DashAI.back.api.api_v1.schemas.RAG_prompt import (
     RAGPromptSchema,
 )
+from DashAI.back.auth.dependencies import require_permission
 from DashAI.back.dependencies.registry import ComponentRegistry
 from DashAI.back.models.RAG.exceptions import (
     RAGDatabaseError,
@@ -13,7 +14,10 @@ from DashAI.back.models.RAG.exceptions import (
 )
 from DashAI.back.services.RAG.prompt_service import PromptService
 
-router = APIRouter()
+# Prompts are shared configuration without a project, and listing them
+# would show every project's templates. The UI does not use these routes, so
+# for now they are administrators' only
+router = APIRouter(dependencies=[Depends(require_permission("projects.oversee"))])
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
