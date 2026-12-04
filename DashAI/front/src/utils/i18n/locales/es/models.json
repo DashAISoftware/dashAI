@@ -581,7 +581,8 @@
     "emptyHint": "Elige un modelo en la barra derecha, o arrástralo aquí, para agregar la primera ejecución.",
     "metricSplit": "Partición de las métricas",
     "comparisonView": "Vista de comparación",
-    "metricLevel": "Nivel de la métrica"
+    "metricLevel": "Nivel de la métrica",
+    "formSteps": "Pasos del formulario"
   },
   "compare": {
     "training": "Entrenando",

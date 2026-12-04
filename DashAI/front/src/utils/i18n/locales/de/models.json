@@ -572,7 +572,8 @@
     "emptyHint": "Wähle ein Modell in der rechten Leiste oder ziehe es hierher, um den ersten Lauf hinzuzufügen.",
     "metricSplit": "Aufteilung der Metriken",
     "comparisonView": "Vergleichsansicht",
-    "metricLevel": "Metrikebene"
+    "metricLevel": "Metrikebene",
+    "formSteps": "Formularschritte"
   },
   "compare": {
     "training": "Training läuft",
