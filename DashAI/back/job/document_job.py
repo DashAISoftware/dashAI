@@ -12,6 +12,7 @@ from urllib.parse import unquote
 from kink import di, inject
 from sqlalchemy import exc
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dataloaders.classes.document_dataloader import redact_params
 from DashAI.back.dependencies.database.models import DataDocument
 from DashAI.back.job.base_job import BaseJob, JobError
@@ -57,6 +58,14 @@ class DocumentJob(BaseJob):
         ``datafile_id`` and optionally ``selected_file``, the file inside the
         download relative to its root.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Document Parsing",
+        es="Procesamiento de Documento",
+        pt="Processamento de Documento",
+        de="Dokumentverarbeitung",
+        zh="文档解析",
+    )
 
     @inject
     def set_status_as_delivered(

@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, List, Optional
 from kink import inject
 from sqlalchemy import exc
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     Dataset,
     ModelSession,
@@ -81,6 +82,14 @@ class ReportJob(BaseJob):
     never passed on: a report compares predictions against the truth and
     nothing else, which is what separates it from an explainer.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Report",
+        es="Reporte",
+        pt="Relatório",
+        de="Bericht",
+        zh="报告",
+    )
 
     @inject
     def set_status_as_delivered(

@@ -7,6 +7,7 @@ from fastapi.exceptions import HTTPException
 from kink import di, inject
 from sqlalchemy import exc
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     Dataset,
     ModelSession,
@@ -361,6 +362,14 @@ def run_manual_prediction(
 
 class PredictJob(BaseJob):
     """PredictJob class to run the prediction."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Prediction",
+        es="Predicción",
+        pt="Predição",
+        de="Vorhersage",
+        zh="预测",
+    )
 
     @inject
     def set_status_as_delivered(
