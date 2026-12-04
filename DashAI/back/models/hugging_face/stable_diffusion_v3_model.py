@@ -501,7 +501,12 @@ class StableDiffusion3GenerationModel(
     )
 
     def __init__(self, **kwargs):
-        """Initialize the model."""
+        """Initialize the model.
+
+        A downloaded checkpoint loads from the component folder without
+        touching the stored credential or the network. Only the Hub fallback
+        sends the stored HuggingFace token.
+        """
 
         import torch
         from diffusers import DiffusionPipeline
@@ -511,16 +516,14 @@ class StableDiffusion3GenerationModel(
         self.device = (
             f"cuda:{DEVICE_TO_IDX.get(kwargs.get('device'))}" if use_gpu else "cpu"
         )
-        # Log in to HuggingFace using the stored credential so the gated
-        # checkpoints can be downloaded.
-        self.get_credential("HuggingFaceCredential").apply()
-
         self.model_name = self._pretrained_source(None)
+        token = self.hf_token() if self.model_name == self.MODEL_NAME else None
 
         try:
             self.model = DiffusionPipeline.from_pretrained(
                 self.model_name,
                 torch_dtype=torch.bfloat16 if use_gpu else torch.float32,
+                token=token,
             )
         except Exception as e:
             raise ValueError(f"Failed to load model {self.model_name}. {e}") from e
