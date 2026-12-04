@@ -9,6 +9,7 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict
 
+from DashAI.back.core.stored_paths import copy_stored_entry, is_stored_path
 from DashAI.back.model_package.manifest import (
     FORMAT_VERSION,
     KIND_MODEL,
@@ -105,7 +106,7 @@ def build_package(
         run = db.get(Run, run_id)
         if run is None:
             raise RunNotFoundError(f"Run {run_id} does not exist.")
-        if run.status != RunStatus.FINISHED or not run.run_path:
+        if run.status != RunStatus.FINISHED or not is_stored_path(run.run_path):
             raise RunNotExportableError(
                 "Only a finished run with a saved model can be exported."
             )
@@ -175,11 +176,7 @@ def build_package(
 
     with tempfile.TemporaryDirectory(prefix="dashai-export-") as staging_dir:
         staging = Path(staging_dir)
-        # A model saves either one file or a folder (HuggingFace models).
-        if run_path.is_dir():
-            shutil.copytree(run_path, staging / MODEL_ENTRY)
-        else:
-            shutil.copy2(run_path, staging / MODEL_ENTRY)
+        copy_stored_entry(run_path, staging / MODEL_ENTRY)
         if preprocessor_file is not None:
             (staging / PREPROCESSOR_ENTRY).parent.mkdir(parents=True)
             shutil.copy2(preprocessor_file, staging / PREPROCESSOR_ENTRY)
