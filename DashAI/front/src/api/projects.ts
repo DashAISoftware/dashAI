@@ -10,9 +10,9 @@ import type {
 const projectEndpoint = "/v1/project";
 
 // The project the user is working in. Set by the ProjectProvider and read by
-// the calls of project-scoped resources (datasets, model and generative
-// sessions, notebooks), so the views that make those calls do not need to
-// pass it around
+// the calls of project-scoped resources (datasets and their folders, model
+// and generative sessions, notebooks), so the views that make those calls do
+// not need to pass it around
 let currentProjectId: number | null = null;
 
 export const setCurrentProjectId = (projectId: number | null): void => {
