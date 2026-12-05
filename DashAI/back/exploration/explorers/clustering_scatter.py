@@ -23,7 +23,7 @@ class ClusteringScatterSchema(BaseExplorerSchema):
             en=(
                 "Dimensionality reduction method used to project the selected "
                 "features onto two dimensions. 'pca' is fast and deterministic; "
-                "'tsne' can better reveal non-linear cluster structure but is "
+                "'tsne' can better reveal nonlinear cluster structure but is "
                 "slower and stochastic."
             ),
             es=(
@@ -41,7 +41,7 @@ class ClusteringScatterSchema(BaseExplorerSchema):
             de=(
                 "Dimensionsreduzierungsmethode zur Projektion der ausgewählten "
                 "Merkmale auf zwei Dimensionen. 'pca' ist schnell und "
-                "deterministisch; 'tsne' kann nicht-lineare Clusterstrukturen "
+                "deterministisch; 'tsne' kann nichtlineare Clusterstrukturen "
                 "besser aufdecken, ist aber langsamer."
             ),
             zh=(
@@ -264,7 +264,7 @@ class ClusteringScatterExplorer(ClusteringExplorer):
             x=x_label,
             y=y_label,
             color="Cluster",
-            title=f"Cluster Scatter ({self.reduction_method.upper()}) — {algorithm}",
+            title=f"Cluster Scatter ({self.reduction_method.upper()}, {algorithm})",
             color_discrete_sequence=px.colors.qualitative.Set1,
         )
 
