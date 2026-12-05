@@ -35,7 +35,7 @@ interface ModelFormDialogProps {
   onClose: () => void;
   busy?: boolean;
   title: string;
-  subtitle: string;
+  subtitle?: string;
   context?: string | null;
   model?: SessionModel | null;
   icon?: ReactNode;
@@ -52,7 +52,10 @@ interface ModelFormDialogProps {
   primaryTooltip?: string;
   primaryDataTour?: string;
   showNextArrow?: boolean;
-  maxWidth?: "md" | "lg";
+  maxWidth?: "sm" | "md" | "lg";
+  minHeight?: number;
+  cancelLabel?: string;
+  hideCancel?: boolean;
 }
 
 export default function ModelFormDialog({
@@ -78,12 +81,15 @@ export default function ModelFormDialog({
   primaryDataTour,
   showNextArrow = false,
   maxWidth = "md",
+  minHeight = 560,
+  cancelLabel,
+  hideCancel = false,
 }: ModelFormDialogProps) {
   const theme = useTheme();
   const { t } = useTranslation(["common", "models"]);
   const titleId = useId();
   const tone = toneOverride ?? modelTone(theme, model);
-  const facts: ReactNode[] = context ? [subtitle, context] : [subtitle];
+  const facts: ReactNode[] = [subtitle, context].filter(Boolean);
 
   return (
     <Dialog
@@ -92,6 +98,7 @@ export default function ModelFormDialog({
       maxWidth={maxWidth}
       fullWidth
       aria-labelledby={titleId}
+      onClick={(event) => event.stopPropagation()}
       slotProps={{
         paper: {
           sx: [
@@ -99,7 +106,7 @@ export default function ModelFormDialog({
             {
               display: "flex",
               flexDirection: "column",
-              minHeight: 560,
+              minHeight,
               maxHeight: "calc(100% - 48px)",
             },
           ] as SxProps<Theme>,
@@ -115,7 +122,13 @@ export default function ModelFormDialog({
           borderBottom: `1px solid ${theme.palette.divider}`,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "flex-start", gap: 3 }}>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: facts.length > 0 ? "flex-start" : "center",
+            gap: 3,
+          }}
+        >
           <Box
             sx={
               [
@@ -141,9 +154,11 @@ export default function ModelFormDialog({
             >
               {title}
             </Typography>
-            <Box sx={{ mt: 0.5 }}>
-              <FactLine items={facts} />
-            </Box>
+            {facts.length > 0 && (
+              <Box sx={{ mt: 0.5 }}>
+                <FactLine items={facts} />
+              </Box>
+            )}
           </Box>
           <Tooltip title={t("common:close")}>
             <span>
@@ -214,15 +229,17 @@ export default function ModelFormDialog({
           borderTop: `1px solid ${theme.palette.divider}`,
         }}
       >
-        <Box
-          component="button"
-          type="button"
-          onClick={onClose}
-          disabled={busy}
-          sx={dashButtonSx(theme, "secondary")}
-        >
-          {t("common:cancel")}
-        </Box>
+        {!hideCancel && (
+          <Box
+            component="button"
+            type="button"
+            onClick={onClose}
+            disabled={busy}
+            sx={dashButtonSx(theme, "secondary")}
+          >
+            {cancelLabel ?? t("common:cancel")}
+          </Box>
+        )}
         {onBack && (
           <Box
             component="button"
