@@ -79,7 +79,7 @@ class SelectKBest(FeatureSelectionConverter, SklearnWrapper, SelectKBestOperatio
         en="Select K Best",
         es="Seleccionar K Mejores",
         pt="Seleção K Melhores",
-        de="K-Beste Auswahl",
+        de="Auswahl der K besten",
         zh="K 最优特征选择",
     )
     IMAGE_PREVIEW = "select_k_best.png"
