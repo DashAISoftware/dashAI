@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 _SEED_ZIP = Path(__file__).parent / "seed_datasets.zip"
 _MANIFEST = Path(__file__).parent / "manifest.json"
-_SENTINEL = ".seeded_v2"
+_SENTINEL = ".seeded_v3"
 
 
 def seed_datasets_if_first_run() -> None:

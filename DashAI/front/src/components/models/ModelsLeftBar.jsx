@@ -156,6 +156,7 @@ export default function ModelsLeftBar({ onToggle }) {
     textClassification: () => t("datasets:task.textClassification"),
     translation: () => t("datasets:task.translation"),
     regression: () => t("datasets:task.regression"),
+    forecasting: () => t("datasets:task.forecasting"),
     eda: () => t("datasets:task.eda"),
   };
 
@@ -165,6 +166,7 @@ export default function ModelsLeftBar({ onToggle }) {
     "Text Classification": "textClassification",
     Translation: "translation",
     Regression: "regression",
+    Forecasting: "forecasting",
     EDA: "eda",
   };
 
