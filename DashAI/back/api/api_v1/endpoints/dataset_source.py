@@ -11,7 +11,13 @@ from fastapi.exceptions import HTTPException
 from kink import di
 from pydantic import BaseModel
 
+from DashAI.back.auth.dependencies import get_current_user
+from DashAI.back.auth.job_access import check_job_access
+from DashAI.back.dependencies.database.models import User
+
 if TYPE_CHECKING:
+    from sqlalchemy.orm import sessionmaker
+
     from DashAI.back.dependencies.registry import ComponentRegistry
 
 log = logging.getLogger(__name__)
@@ -315,10 +321,18 @@ async def import_dataset(
     source_name: str,
     dataset_id: str,
     body: ImportRequest,
+    user: User = Depends(get_current_user),
     registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     job_queue=Depends(lambda: di["job_queue"]),
 ) -> Dict[str, Any]:
     """Enqueue a DatasetJob to import a dataset from an external source.
+
+    The job writes the dataset given in the body, so it is checked as
+    ``/job/`` checks a ``DatasetJob``: ``datasets.write`` in the dataset's
+    project, and universal datasets only by administrators. Without this, a
+    client could overwrite another project's dataset, or delete its files by
+    cancelling the import.
 
     Parameters
     ----------
@@ -345,14 +359,16 @@ async def import_dataset(
 
     _get_source(source_name, registry)  # validates source exists, raises 404 if not
 
-    job = DatasetJob(
-        kwargs={
-            "dataset_id": body.dataset_id,
-            "source_name": source_name,
-            "dataset_source_id": unquote(dataset_id),
-            "params": body.params,
-        }
-    )
+    kwargs = {
+        "dataset_id": body.dataset_id,
+        "source_name": source_name,
+        "dataset_source_id": unquote(dataset_id),
+        "params": body.params,
+    }
+    with session_factory() as db:
+        check_job_access(db, user, "DatasetJob", kwargs)
+
+    job = DatasetJob(kwargs=kwargs)
     job.set_status_as_delivered()
     result = job_queue.put(job)
     # huey.api.Result has .id (task UUID string); plain int in other modes
