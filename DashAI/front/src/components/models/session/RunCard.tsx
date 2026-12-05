@@ -228,6 +228,11 @@ export default function RunCard({
               <PlayArrowRoundedIcon />
             </RunAction>
           )}
+          {!canTrain && running && (
+            <RunAction label={t("common:running")} busy onClick={() => {}}>
+              <PlayArrowRoundedIcon />
+            </RunAction>
+          )}
           <RunAction
             label={t("common:edit")}
             disabled={running}
