@@ -336,7 +336,10 @@
     "noDataset": "无数据集",
     "compatibleModels": "兼容模型",
     "rightBarView": "右侧栏内容",
-    "hyperparameterPlotsTraining": "训练进行中。训练完成后即可查看超参数图表。"
+    "hyperparameterPlotsTraining": "训练进行中。训练完成后即可查看超参数图表。",
+    "runsSelected_one": "已选 {{count}} 个",
+    "runsSelected_other": "已选 {{count}} 个",
+    "correctionNeedsThree": "比较三个或更多模型时适用。"
   },
   "importError": {
     "invalidFile": "此文件不是有效的 dashAI 会话。",

@@ -38,11 +38,14 @@ interface ModelFormDialogProps {
   subtitle: string;
   context?: string | null;
   model?: SessionModel | null;
-  steps: string[];
-  activeStep: number;
+  icon?: ReactNode;
+  tone?: string;
+  steps?: string[];
+  activeStep?: number;
   notice?: ReactNode;
   children: ReactNode;
   onBack?: () => void;
+  secondaryAction?: ReactNode;
   primaryLabel: ReactNode;
   onPrimary: () => void;
   primaryDisabled?: boolean;
@@ -60,11 +63,14 @@ export default function ModelFormDialog({
   subtitle,
   context,
   model,
-  steps,
-  activeStep,
+  icon,
+  tone: toneOverride,
+  steps = [],
+  activeStep = 0,
   notice,
   children,
   onBack,
+  secondaryAction,
   primaryLabel,
   onPrimary,
   primaryDisabled = false,
@@ -76,7 +82,7 @@ export default function ModelFormDialog({
   const theme = useTheme();
   const { t } = useTranslation(["common", "models"]);
   const titleId = useId();
-  const tone = modelTone(theme, model);
+  const tone = toneOverride ?? modelTone(theme, model);
   const facts: ReactNode[] = context ? [subtitle, context] : [subtitle];
 
   return (
@@ -118,7 +124,9 @@ export default function ModelFormDialog({
               ] as SxProps<Theme>
             }
           >
-            <ModelIcon iconName={model?.metadata?.icon} color={tone} />
+            {icon ?? (
+              <ModelIcon iconName={model?.metadata?.icon} color={tone} />
+            )}
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
@@ -151,29 +159,31 @@ export default function ModelFormDialog({
             </span>
           </Tooltip>
         </Box>
-        <Box
-          component="ol"
-          aria-label={t("models:session.formSteps")}
-          sx={{
-            listStyle: "none",
-            m: 0,
-            p: 0,
-            mt: 3.5,
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 1,
-          }}
-        >
-          {steps.map((label, index) => (
-            <StepChip
-              key={label}
-              index={index + 1}
-              label={label}
-              active={index === activeStep}
-              done={index < activeStep}
-            />
-          ))}
-        </Box>
+        {steps.length > 0 && (
+          <Box
+            component="ol"
+            aria-label={t("models:session.formSteps")}
+            sx={{
+              listStyle: "none",
+              m: 0,
+              p: 0,
+              mt: 3.5,
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 1,
+            }}
+          >
+            {steps.map((label, index) => (
+              <StepChip
+                key={label}
+                index={index + 1}
+                label={label}
+                active={index === activeStep}
+                done={index < activeStep}
+              />
+            ))}
+          </Box>
+        )}
       </Box>
 
       <Box
@@ -224,6 +234,7 @@ export default function ModelFormDialog({
             {t("common:back")}
           </Box>
         )}
+        {secondaryAction}
         <Tooltip title={primaryTooltip}>
           <Box component="span" sx={{ display: "inline-flex" }}>
             <Box

@@ -490,6 +490,7 @@ export default function ModelsRightBar({ onToggle }) {
       <StatisticalTestsModal
         test={selectedStatisticalTest}
         runs={existingRuns}
+        models={models}
         session={session}
         open={statisticalTestsModalOpen && comparesFolds}
         onClose={closeStatisticalTest}

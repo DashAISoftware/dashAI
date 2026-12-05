@@ -344,7 +344,10 @@
     "noDataset": "Sin dataset",
     "compatibleModels": "Modelos compatibles",
     "rightBarView": "Contenido de la barra derecha",
-    "hyperparameterPlotsTraining": "Entrenamiento en curso. Los gráficos de hiperparámetros estarán disponibles cuando termine el entrenamiento."
+    "hyperparameterPlotsTraining": "Entrenamiento en curso. Los gráficos de hiperparámetros estarán disponibles cuando termine el entrenamiento.",
+    "runsSelected_one": "{{count}} seleccionado",
+    "runsSelected_other": "{{count}} seleccionados",
+    "correctionNeedsThree": "Se aplica al comparar tres o más modelos."
   },
   "importError": {
     "invalidFile": "Este archivo no es una sesión de dashAI válida.",

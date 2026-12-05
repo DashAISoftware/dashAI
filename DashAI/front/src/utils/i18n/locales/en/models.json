@@ -338,7 +338,10 @@
     "noDataset": "No dataset",
     "compatibleModels": "Compatible models",
     "rightBarView": "Right bar content",
-    "hyperparameterPlotsTraining": "Training in progress. Hyperparameter plots will be available when training completes."
+    "hyperparameterPlotsTraining": "Training in progress. Hyperparameter plots will be available when training completes.",
+    "runsSelected_one": "{{count}} selected",
+    "runsSelected_other": "{{count}} selected",
+    "correctionNeedsThree": "Applies when you compare three or more models."
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",
