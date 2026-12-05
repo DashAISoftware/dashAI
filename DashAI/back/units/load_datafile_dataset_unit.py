@@ -174,7 +174,13 @@ def _resolve_source_file(work_dir: str, selected_file) -> str:
     from pathlib import Path
 
     if selected_file:
-        return str(Path(work_dir) / selected_file)
+        # Resolved before the check, so neither ``..`` nor an absolute path
+        # nor a link reads a file outside the download
+        base = Path(work_dir).resolve()
+        source = (base / selected_file).resolve()
+        if not source.is_relative_to(base) or not source.exists():
+            raise JobError(f"File '{selected_file}' is not in the download.")
+        return str(source)
 
     base = Path(work_dir)
     files = sorted(

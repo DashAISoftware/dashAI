@@ -1,4 +1,10 @@
-"""Datafile management endpoints."""
+"""Datafile management endpoints.
+
+A datafile is a download of a dataset source, made with the credential of the
+user who asked for it, so it may hold private or gated data. It belongs to
+that user: each user lists, reads and deletes their own datafiles, and the
+administrators all of them. Each user downloads a dataset once.
+"""
 
 import json
 import logging
@@ -12,8 +18,13 @@ from kink import di
 from pydantic import BaseModel
 from sqlalchemy import exc
 
+from DashAI.back.auth.dependencies import (
+    check_datafile_access,
+    get_current_user,
+    get_user_permissions,
+)
 from DashAI.back.core.enums.status import DatafileStatus
-from DashAI.back.dependencies.database.models import Datafile
+from DashAI.back.dependencies.database.models import Datafile, User
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
@@ -53,23 +64,28 @@ class CreateDownloadRequest(BaseModel):
 
 @router.get("/", response_model=List[Dict[str, Any]])
 async def list_downloads(
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ) -> List[Dict[str, Any]]:
-    """Return all datafile records."""
+    """Return the user's datafile records, or all of them for administrators."""
     with session_factory() as db:
-        rows = db.query(Datafile).order_by(Datafile.created.asc()).all()
+        query = db.query(Datafile)
+        if "projects.oversee" not in get_user_permissions(user):
+            query = query.filter(Datafile.created_by_id == user.id)
+        rows = query.order_by(Datafile.created.asc()).all()
         return [_row_to_dict(r) for r in rows]
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=Dict[str, Any])
 async def create_download(
     body: CreateDownloadRequest,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ) -> Dict[str, Any]:
-    """Create a Datafile record.
+    """Create a Datafile record owned by the user.
 
-    If a record for (source_name, dataset_id) already exists and its status is
+    If the user has a record for (source_name, dataset_id) and its status is
     READY or DOWNLOADING, it is returned immediately. If status is ERROR the
     record is reset to DOWNLOADING so the caller can re-enqueue the job.
     """
@@ -84,6 +100,7 @@ async def create_download(
         existing = (
             db.query(Datafile)
             .filter(
+                Datafile.created_by_id == user.id,
                 Datafile.source_name == body.source_name,
                 Datafile.dataset_id == body.dataset_id,
             )
@@ -114,6 +131,7 @@ async def create_download(
             row = existing
         else:
             row = Datafile(
+                created_by_id=user.id,
                 source_name=body.source_name,
                 dataset_id=body.dataset_id,
                 name=body.name,
@@ -139,34 +157,26 @@ async def create_download(
 @router.get("/{datafile_id}", response_model=Dict[str, Any])
 async def get_download(
     datafile_id: int,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ) -> Dict[str, Any]:
     """Return a single datafile record by id."""
     with session_factory() as db:
-        row = db.get(Datafile, datafile_id)
-        if row is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Datafile {datafile_id} not found.",
-            )
+        row = check_datafile_access(db, user, datafile_id)
         return _row_to_dict(row)
 
 
 @router.delete("/{datafile_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_download(
     datafile_id: int,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ) -> None:
     """Delete a datafile record and its cached files."""
     import shutil
 
     with session_factory() as db:
-        row = db.get(Datafile, datafile_id)
-        if row is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Datafile {datafile_id} not found.",
-            )
+        row = check_datafile_access(db, user, datafile_id)
         local_path = row.local_path
         try:
             db.delete(row)
@@ -185,16 +195,12 @@ async def delete_download(
 @router.get("/{datafile_id}/files", response_model=List[str])
 async def list_files(
     datafile_id: int,
+    user: User = Depends(get_current_user),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
 ) -> List[str]:
     """Return the list of files in a ready datafile directory."""
     with session_factory() as db:
-        row = db.get(Datafile, datafile_id)
-        if row is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Datafile {datafile_id} not found.",
-            )
+        row = check_datafile_access(db, user, datafile_id)
         if row.status != DatafileStatus.READY or not row.local_path:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,

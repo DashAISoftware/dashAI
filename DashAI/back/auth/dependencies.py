@@ -12,6 +12,7 @@ from DashAI.back.auth.catalog import PROJECT_PERMISSIONS
 from DashAI.back.auth.cookies import AUTH_COOKIE_NAME
 from DashAI.back.auth.tokens import InvalidTokenError, decode_access_token
 from DashAI.back.dependencies.database.models import (
+    Datafile,
     Dataset,
     Project,
     Role,
@@ -334,6 +335,44 @@ def check_dataset_in_project(
     if dataset.project_id is not None and "datasets.read" not in access.permissions:
         raise _forbidden()
     return dataset
+
+
+def check_datafile_access(db: Session, user: User, datafile_id: int) -> Datafile:
+    """Return a datafile if the user may see and use it.
+
+    A datafile belongs to the user who downloaded it, with that user's
+    credential, so only that user and the administrators reach it. Datafiles
+    without an owner predate users and are the administrators' only.
+
+    Parameters
+    ----------
+    db : Session
+        Open database session.
+    user : User
+        The current user.
+    datafile_id : int
+        Id of the datafile.
+
+    Returns
+    -------
+    Datafile
+        The datafile, once checked.
+
+    Raises
+    ------
+    HTTPException
+        404 if the datafile does not exist or belongs to someone else, so the
+        downloads of others look missing.
+    """
+    datafile = db.get(Datafile, datafile_id)
+    if datafile is None or (
+        datafile.created_by_id != user.id
+        and "projects.oversee" not in get_user_permissions(user)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Datafile not found"
+        )
+    return datafile
 
 
 def require_permission(permission_uid: str) -> Callable[..., User]:

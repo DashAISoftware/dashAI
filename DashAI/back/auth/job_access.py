@@ -7,8 +7,9 @@ permission. Objects in a project the user cannot enter look missing (404); a
 role without the permission answers 403.
 
 Objects without a project are administrators' only: sessions and notebooks
-that predate projects, and universal datasets when written. Jobs without a
-chain yet (``None`` below) only need a session.
+that predate projects, and universal datasets when written. Datafiles have no
+project but an owner, the user who downloaded them. Jobs without a chain yet
+(``None`` below) only need a session.
 """
 
 from typing import Callable, Dict, Optional
@@ -17,6 +18,7 @@ from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from DashAI.back.auth.dependencies import (
+    check_datafile_access,
     check_input_dataset,
     check_project_permission,
 )
@@ -135,15 +137,37 @@ def _generative_job(db: Session, user: User, kwargs: dict) -> None:
     check_project_permission(db, user, session.project_id, "generative.execute", what)
 
 
+def _datafile_job(db: Session, user: User, kwargs: dict) -> None:
+    """Downloading into a datafile of the user.
+
+    The job downloads what the kwargs name into the datafile's folder, so they
+    must name what the datafile records.
+    """
+    datafile = check_datafile_access(db, user, _id(kwargs, "datafile_id"))
+    if (kwargs.get("source_name"), kwargs.get("dataset_source_id")) != (
+        datafile.source_name,
+        datafile.dataset_id,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="source_name and dataset_source_id must match the datafile",
+        )
+
+
 def _dataset_job(db: Session, user: User, kwargs: dict) -> None:
     """Writing a dataset; from a notebook, also reading the notebook.
 
     Universal datasets are changed only by administrators. A dataset made
     from a notebook stays in the notebook's project; one from a notebook
-    without a project is up to the administrators, who alone reach it.
+    without a project is up to the administrators, who alone reach it. A
+    dataset imported from a datafile needs the datafile to be the user's.
     """
     dataset = _get(db, Dataset, _id(kwargs, "dataset_id"), "Dataset")
     check_project_permission(db, user, dataset.project_id, "datasets.write", "Dataset")
+
+    params = kwargs.get("params")
+    if isinstance(params, dict) and params.get("datafile_id") is not None:
+        check_datafile_access(db, user, _id(params, "datafile_id"))
 
     if kwargs.get("notebook_id") is None:
         return
@@ -163,6 +187,7 @@ JobCheck = Callable[[Session, User, dict], None]
 # ComponentDownloadJob, which must not be started from outside
 JOB_CHECKS: Dict[str, Optional[JobCheck]] = {
     "ConverterJob": _converter_job,
+    "DatafileJob": _datafile_job,
     "DatasetJob": _dataset_job,
     "ExplainerJob": _explainer_job,
     "ExplorerJob": _explorer_job,
@@ -170,8 +195,7 @@ JOB_CHECKS: Dict[str, Optional[JobCheck]] = {
     "ModelJob": _model_job,
     "PredictJob": _predict_job,
     "ReportJob": _report_job,
-    # Pipelines and datafiles have no project yet
-    "DatafileJob": None,
+    # Pipelines have no project yet
     "PipelineJob": None,
 }
 

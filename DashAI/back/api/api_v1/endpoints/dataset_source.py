@@ -11,7 +11,7 @@ from fastapi.exceptions import HTTPException
 from kink import di
 from pydantic import BaseModel
 
-from DashAI.back.auth.dependencies import get_current_user
+from DashAI.back.auth.dependencies import check_datafile_access, get_current_user
 from DashAI.back.auth.job_access import check_job_access
 from DashAI.back.dependencies.database.models import User
 
@@ -169,6 +169,7 @@ async def preview_dataset_with_params(
     source_name: str,
     dataset_id: str,
     body: PreviewRequest,
+    user: User = Depends(get_current_user),
     registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
     session_factory=Depends(lambda: di["session_factory"]),
 ) -> Dict[str, Any]:
@@ -209,17 +210,26 @@ async def preview_dataset_with_params(
             )
 
         from DashAI.back.core.enums.status import DatafileStatus
-        from DashAI.back.dependencies.database.models import Datafile
 
         with session_factory() as db:
-            hub_row = db.get(Datafile, body.datafile_id)
-        if hub_row is None or hub_row.status != DatafileStatus.READY:
+            # The datafile must be the user's, as everywhere else it is read
+            hub_row = check_datafile_access(db, user, body.datafile_id)
+        if hub_row.status != DatafileStatus.READY:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Hub download not ready or not found.",
             )
         if body.selected_file:
-            file_path = str(Path(hub_row.local_path) / body.selected_file)
+            # Resolved before the check, so neither ``..`` nor an absolute
+            # path nor a link reads a file outside the download
+            base_path = Path(hub_row.local_path).resolve()
+            selected = (base_path / body.selected_file).resolve()
+            if not selected.is_relative_to(base_path) or not selected.exists():
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="File not found in the download.",
+                )
+            file_path = str(selected)
         else:
             base_path = Path(hub_row.local_path)
             files = sorted(

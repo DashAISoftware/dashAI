@@ -1947,9 +1947,20 @@ class RAGEmbeddingMatrix(Base):
 
 
 class Datafile(Base):
+    """A download of a dataset source, cached for importing it as datasets.
+
+    A datafile belongs to the user who downloaded it, since the download used
+    that user's credential and may hold private or gated data: only that user
+    and the administrators see and use it. Each user downloads a dataset once.
+    Datafiles that predate users have no owner and only administrators see them.
+    """
+
     __tablename__ = "datafile"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    created_by_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("user.id", ondelete="SET NULL"), nullable=True
+    )
     source_name: Mapped[str] = mapped_column(String, nullable=False)
     dataset_id: Mapped[str] = mapped_column(String, nullable=False)
     name: Mapped[str] = mapped_column(String, nullable=False)
@@ -1973,9 +1984,10 @@ class Datafile(Base):
 
     __table_args__ = (
         UniqueConstraint(
+            "created_by_id",
             "source_name",
             "dataset_id",
-            name="uq_datafile_source_dataset",
+            name="uq_datafile_created_by_id_source_dataset",
         ),
     )
 
