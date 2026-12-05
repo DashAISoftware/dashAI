@@ -106,22 +106,22 @@ class FaissKMeansClustering(FaissLikeClusterer):
     )
     DESCRIPTION = MultilingualString(
         en=(
-            "K-Means via FAISS — C++ vectorised and faster than sklearn "
+            "K-Means via FAISS: C++ vectorised and faster than sklearn "
             "on large datasets."
         ),
         es=(
-            "K-Means vía FAISS — vectorización C++, más rápido que sklearn "
+            "K-Means vía FAISS: vectorización C++, más rápido que sklearn "
             "en datasets grandes."
         ),
         pt=(
-            "K-Means via FAISS — vetorizado em C++, mais rápido que o sklearn "
+            "K-Means via FAISS: vetorizado em C++, mais rápido que o sklearn "
             "em datasets grandes."
         ),
         de=(
-            "K-Means über FAISS — C++-vektorisiert und schneller als sklearn "
+            "K-Means über FAISS: C++-vektorisiert und schneller als sklearn "
             "bei großen Datensätzen."
         ),
-        zh="通过FAISS实现的K-Means——C++向量化，在大型数据集上比sklearn更快。",
+        zh="通过FAISS实现的K-Means：C++向量化，在大型数据集上比sklearn更快。",
     )
     COLOR = "#66BB6A"
     ICON = "FlashOn"

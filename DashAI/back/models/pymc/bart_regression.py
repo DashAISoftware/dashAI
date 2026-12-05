@@ -298,7 +298,7 @@ class BARTRegressionSchema(BaseSchema):
             en="Leaf response",
             es="Respuesta de hoja",
             pt="Resposta de folha",
-            de="Blatt-Antwort",
+            de="Blattantwort",
             zh="叶响应",
         ),
     )  # type: ignore
@@ -382,7 +382,7 @@ class BARTRegressionSchema(BaseSchema):
             en="Random seed",
             es="Semilla aleatoria",
             pt="Semente aleatória",
-            de="Zufalls-Seed",
+            de="Zufallsstartwert",
             zh="随机种子",
         ),
     )  # type: ignore
