@@ -68,14 +68,14 @@ class UnstructuredDocumentSchema(BaseSchema):
             en="Keep the page headers and footers unstructured detects.",
             es=("Conserva los encabezados y pies de página que detecta unstructured."),
             pt="Mantém os cabeçalhos e rodapés que o unstructured detecta.",
-            de="Behält die Kopf- und Fußzeilen, die unstructured erkennt.",
+            de="Behält die Kopfzeilen und Fußzeilen, die unstructured erkennt.",
             zh="保留 unstructured 识别出的页眉和页脚。",
         ),
         alias=MultilingualString(
             en="Include headers and footers",
             es="Incluir encabezados y pies de página",
             pt="Incluir cabeçalhos e rodapés",
-            de="Kopf- und Fußzeilen einbeziehen",
+            de="Kopfzeilen und Fußzeilen einbeziehen",
             zh="包含页眉和页脚",
         ),
     )  # type: ignore
