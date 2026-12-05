@@ -105,3 +105,30 @@ def test_kwargs_must_be_an_object(client, enqueued):
 
     assert response.status_code == 422
     assert enqueued == []
+
+
+def test_nested_kwargs_are_filtered_too(client, dataset_id, enqueued):
+    # BaseJob merges the kwargs nested under "kwargs" over the others
+    response = _enqueue(
+        client, {"dataset_id": dataset_id, "kwargs": {"temp_dir": "C:/elsewhere"}}
+    )
+
+    assert response.status_code == 201, response.text
+    assert "temp_dir" not in enqueued[0].kwargs
+
+
+def test_nested_kwargs_are_what_is_checked(client, dataset_id, enqueued):
+    # A nested id replaces the outer one in the job, so it is the one checked
+    response = _enqueue(
+        client, {"dataset_id": dataset_id, "kwargs": {"dataset_id": 10**9}}
+    )
+
+    assert response.status_code == 404, response.text
+    assert enqueued == []
+
+
+def test_nested_kwargs_must_be_an_object(client, dataset_id, enqueued):
+    response = _enqueue(client, {"dataset_id": dataset_id, "kwargs": [1]})
+
+    assert response.status_code == 422
+    assert enqueued == []

@@ -62,6 +62,10 @@ def _client_kwargs(kwargs_str: str) -> dict:
     Answers 422 if the kwargs are not an object or carry the image file
     marker; drops the server-only kwargs, which the server sets afterwards
     when a file is uploaded.
+
+    The kwargs nested under a ``kwargs`` key are merged over the rest here,
+    as ``BaseJob`` does, so the access check and the filter see what the job
+    will run with: otherwise a nested id or path would replace a checked one.
     """
     kwargs = json.loads(kwargs_str)
     if not isinstance(kwargs, dict):
@@ -69,6 +73,13 @@ def _client_kwargs(kwargs_str: str) -> dict:
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="kwargs must be an object",
         )
+    nested = kwargs.pop("kwargs", {})
+    if not isinstance(nested, dict):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="kwargs must be an object",
+        )
+    kwargs = {**kwargs, **nested}
     if _has_image_file_marker(kwargs):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
