@@ -87,7 +87,7 @@ class CharacterReplacer(BasicPreprocessingConverter, BaseConverter):
         ),
         de=(
             "Ersetzt oder entfernt angegebene Zeichen/Teilzeichenketten in "
-            "ausgewählten Text-Spalten."
+            "ausgewählten Textspalten."
         ),
         zh="替换或删除所选字符串列中指定的字符/子字符串。",
     )
@@ -124,7 +124,9 @@ class CharacterReplacer(BasicPreprocessingConverter, BaseConverter):
         """
         super().__init__()
         if not isinstance(char_to_replace, str) or not char_to_replace:
-            raise ValueError("'char_to_replace' must be a non-empty string.")
+            raise ValueError(
+                "'char_to_replace' must be a string with at least one character."
+            )
 
         self.char_to_replace = char_to_replace
         if replacement_char is None or not isinstance(replacement_char, str):

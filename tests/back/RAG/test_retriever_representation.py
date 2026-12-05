@@ -144,9 +144,7 @@ def test_children_endpoint_serializes_the_representation(client: TestClient):
 
     assert isinstance(declared, MultilingualString)
     assert representation == declared.en
-    assert representation == (
-        "max_iters {max_iters} · max_chunks {max_chunks} · {prompt}"
-    )
+    assert representation == "max_iters {max_iters}, max_chunks {max_chunks}, {prompt}"
     assert "operation_summary" not in metadata
 
 

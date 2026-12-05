@@ -262,8 +262,8 @@ class PCA(
             "dados complexos conservando o máximo de variabilidade possível."
         ),
         de=(
-            "Hauptkomponentenanalyse (PCA) ist eine Dimensionsreduktions-"
-            "technik, die zur Vereinfachung komplexer Datensätze verwendet wird, "
+            "Hauptkomponentenanalyse (PCA) ist eine Dimensionsreduktionstechnik, "
+            "die zur Vereinfachung komplexer Datensätze verwendet wird, "
             "während so viel Variabilität wie möglich erhalten bleibt."
         ),
         zh=(

@@ -211,7 +211,7 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
             # The inner trials of a nested search score through here too.
             if not math.isfinite(score):
                 raise RuntimeError(
-                    f"Fold {index} scored a non-finite value ({score}) for the "
+                    f"Fold {index} scored a value that is not finite ({score}) for the "
                     f"optimization metric '{metric.__name__}'. Check that the "
                     "metric is defined for the fold's data (a classification "
                     "metric on a fold with a single class, say)."

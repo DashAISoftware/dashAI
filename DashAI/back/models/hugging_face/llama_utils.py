@@ -89,8 +89,8 @@ _DOWNLOAD_ERROR_HINT = (
 _FILE_ERROR_HEADER = "Could not read GGUF model file '{model_label}' from {model_path}."
 _FILE_ERROR_ORIGINAL = "file: {original}"
 _FILE_ERROR_HINT = (
-    "The model file is missing, unreadable or incomplete. Re-download the "
-    "checkpoint and try again."
+    "The model file is missing, unreadable or incomplete. Download the "
+    "checkpoint again and retry."
 )
 
 #: Sentence used when llama.cpp reports free GPU memory.

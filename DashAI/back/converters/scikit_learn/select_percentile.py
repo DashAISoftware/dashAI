@@ -80,7 +80,7 @@ class SelectPercentile(
         en="Select Percentile",
         es="Seleccionar Percentil",
         pt="Seleção por Percentil",
-        de="Perzentil-Auswahl",
+        de="Perzentilauswahl",
         zh="百分位数特征选择",
     )
     IMAGE_PREVIEW = "select_percentile.png"

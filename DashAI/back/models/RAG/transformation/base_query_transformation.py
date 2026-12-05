@@ -103,7 +103,7 @@ class BaseQueryTransformation(ConfigObject):
         en="Query Transformation",
         es="Transformación de Consulta",
         pt="Transformação de Consulta",
-        de="Abfrage-Transformation",
+        de="Abfragetransformation",
         zh="查询转换",
     )
 
