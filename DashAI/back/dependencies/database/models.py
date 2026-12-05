@@ -57,10 +57,32 @@ Base = declarative_base(metadata=metadata)
 
 
 class Folder(Base):
+    """A folder grouping datasets in the sidebar.
+
+    A folder belongs to the project it was created in, and its name is unique
+    inside it. Folders without a project are universal, like universal
+    datasets: every project lists them and only administrators change them.
+    Folders that predate projects are universal.
+    """
+
     __tablename__ = "folder"
+    __table_args__ = (
+        UniqueConstraint("project_id", "name", name="uq_folder_project_id_name"),
+        # SQLite treats every NULL as distinct, so the constraint above does not
+        # stop two universal folders from sharing a name; this index does
+        Index(
+            "uq_folder_no_project_name",
+            "name",
+            unique=True,
+            sqlite_where=text("project_id IS NULL"),
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
+    project_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("project.id", ondelete="RESTRICT"), nullable=True
+    )
+    name: Mapped[str] = mapped_column(String, nullable=False)
     created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
     last_modified: Mapped[DateTime] = mapped_column(
         DateTime,

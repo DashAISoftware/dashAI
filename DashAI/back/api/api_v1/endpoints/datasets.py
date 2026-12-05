@@ -1422,7 +1422,12 @@ async def update_dataset(
         if "folder_id" in params.model_fields_set:
             if params.folder_id is not None:
                 folder = db.get(Folder, params.folder_id)
-                if folder is None:
+                # A dataset goes into a folder of its own project or into a
+                # universal one; a universal dataset only into a universal one
+                if folder is None or folder.project_id not in (
+                    None,
+                    dataset.project_id,
+                ):
                     raise HTTPException(
                         status_code=status.HTTP_404_NOT_FOUND,
                         detail="Folder not found",
