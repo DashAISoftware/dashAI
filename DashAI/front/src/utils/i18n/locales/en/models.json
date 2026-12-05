@@ -80,7 +80,8 @@
     "fetchingInnerSplitters": "Failed to load inner splitters for nested cross validaiton",
     "exportSession": "Could not export the session",
     "importSession": "Could not import the session",
-    "loadExportPreview": "Could not load the session runs"
+    "loadExportPreview": "Could not load the session runs",
+    "hyperparameterPlots": "Error while trying to obtain hyperparameter plots"
   },
   "label": {
     "addModelToSession": "Add Model to Session",
@@ -336,7 +337,8 @@
     "sessionFromDataset": "from {{name}} dataset",
     "noDataset": "No dataset",
     "compatibleModels": "Compatible models",
-    "rightBarView": "Right bar content"
+    "rightBarView": "Right bar content",
+    "hyperparameterPlotsTraining": "Training in progress. Hyperparameter plots will be available when training completes."
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",

@@ -80,7 +80,8 @@
     "fetchingInnerSplitters": "Não foi possível carregar os divisores internos para a validação cruzada aninhada.",
     "exportSession": "Não foi possível exportar a sessão",
     "importSession": "Não foi possível importar a sessão",
-    "loadExportPreview": "Não foi possível carregar os runs da sessão"
+    "loadExportPreview": "Não foi possível carregar os runs da sessão",
+    "hyperparameterPlots": "Erro ao obter os gráficos de hiperparâmetros"
   },
   "label": {
     "addModelToSession": "Adicionar Modelo à Sessão",
@@ -342,7 +343,8 @@
     "sessionFromDataset": "do conjunto de dados {{name}}",
     "noDataset": "Sem conjunto de dados",
     "compatibleModels": "Modelos compatíveis",
-    "rightBarView": "Conteúdo da barra direita"
+    "rightBarView": "Conteúdo da barra direita",
+    "hyperparameterPlotsTraining": "Treinamento em andamento. Os gráficos de hiperparâmetros estarão disponíveis quando o treinamento terminar."
   },
   "importError": {
     "invalidFile": "Este arquivo não é uma sessão válida do dashAI.",

@@ -80,7 +80,8 @@
     "fetchingInnerSplitters": "Die inneren Splitter für die verschachtelte Kreuzvalidierung konnten nicht geladen werden",
     "exportSession": "Die Sitzung konnte nicht exportiert werden",
     "importSession": "Die Sitzung konnte nicht importiert werden",
-    "loadExportPreview": "Die Läufe der Sitzung konnten nicht geladen werden"
+    "loadExportPreview": "Die Läufe der Sitzung konnten nicht geladen werden",
+    "hyperparameterPlots": "Fehler beim Laden der Hyperparameterdiagramme"
   },
   "label": {
     "addModelToSession": "Modell zur Sitzung hinzufügen",
@@ -336,7 +337,8 @@
     "sessionFromDataset": "aus Datensatz {{name}}",
     "noDataset": "Kein Datensatz",
     "compatibleModels": "Kompatible Modelle",
-    "rightBarView": "Inhalt der rechten Leiste"
+    "rightBarView": "Inhalt der rechten Leiste",
+    "hyperparameterPlotsTraining": "Training läuft. Die Hyperparameterdiagramme sind verfügbar, sobald das Training abgeschlossen ist."
   },
   "importError": {
     "invalidFile": "Diese Datei ist keine gültige dashAI-Sitzung.",
