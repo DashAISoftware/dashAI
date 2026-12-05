@@ -127,7 +127,11 @@ export default function ExplainerResultsTab({
           ref={virtuosoRef}
           customScrollParent={scrollParent ?? undefined}
           data={activeExplainers}
-          initialTopMostItemIndex={Math.max(0, activeExplainers.length - 1)}
+          initialTopMostItemIndex={{
+            index: Math.max(0, activeExplainers.length - 1),
+            align: "start",
+            offset: -STICKY_TOGGLE_HEIGHT,
+          }}
           // Overscan margin. Must exceed the card preload margin so the item is
           // in the DOM before the observer shows it. defaultItemHeight seeds
           // the estimate for cards not yet measured.
