@@ -8,7 +8,6 @@ import {
 } from "react";
 import {
   Box,
-  ButtonBase,
   CircularProgress,
   MenuItem,
   Select,
@@ -16,12 +15,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import {
-  alpha,
-  useTheme,
-  type SxProps,
-  type Theme,
-} from "@mui/material/styles";
+import { useTheme, type SxProps, type Theme } from "@mui/material/styles";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import FunctionsRoundedIcon from "@mui/icons-material/FunctionsRounded";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
@@ -44,7 +38,7 @@ import SegmentedControl from "../shared/SegmentedControl";
 import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
 import ModelFormDialog from "./session/ModelFormDialog";
-import FactLine from "./session/FactLine";
+import PickRow from "./session/PickRow";
 import {
   ModelIcon,
   modelTone,
@@ -160,109 +154,32 @@ function RunPickRow({
   const theme = useTheme();
   const { i18n } = useTranslation();
   const tone = modelTone(theme, model);
-  const accent = theme.palette.primary.main;
   const created = formatCreated(run.created, i18n.language);
   const facts = [model?.display_name || run.model_name, created].filter(
     Boolean,
   );
 
   return (
-    <ButtonBase
-      role="checkbox"
-      aria-checked={selected}
+    <PickRow
+      title={run.name}
+      facts={facts}
+      badge={badge}
+      selected={selected}
       disabled={disabled}
-      onClick={onToggle}
-      sx={{
-        width: "100%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "flex-start",
-        gap: 3,
-        px: 3,
-        py: 2.5,
-        textAlign: "left",
-        borderRadius: `${theme.layout.radius.surface}px`,
-        border: `1px solid ${
-          selected ? alpha(accent, 0.55) : theme.palette.ui.borderMed
-        }`,
-        bgcolor: selected ? alpha(accent, 0.06) : "background.paper",
-        transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}, background-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
-        "&:hover": {
-          borderColor: selected ? accent : theme.palette.text.disabled,
-        },
-        "&.Mui-focusVisible": {
-          boxShadow: `0 0 0 3px ${alpha(accent, 0.2)}`,
-        },
-        "&.Mui-disabled": { opacity: 0.5 },
-      }}
-    >
-      <Box
-        aria-hidden
-        sx={{
-          width: 18,
-          height: 18,
-          flexShrink: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          borderRadius: "5px",
-          border: `1.5px solid ${
-            selected ? accent : theme.palette.text.disabled
-          }`,
-          bgcolor: selected ? accent : "transparent",
-          color: theme.palette.primary.contrastText,
-        }}
-      >
-        {selected && <CheckRoundedIcon sx={{ fontSize: 14 }} />}
-      </Box>
-      <Box
-        sx={
-          [
-            iconTileSx(theme, tone, 30),
-            { "& svg": { fontSize: "16px !important" } },
-          ] as SxProps<Theme>
-        }
-      >
-        <ModelIcon iconName={model?.metadata?.icon} color={tone} />
-      </Box>
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography
-          sx={{
-            fontSize: 13.5,
-            fontWeight: 600,
-            lineHeight: 1.35,
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {run.name}
-        </Typography>
-        <Box sx={{ mt: 0.25, "& .MuiTypography-root": { fontSize: 12 } }}>
-          <FactLine items={facts} />
-        </Box>
-      </Box>
-      {badge && (
+      onToggle={onToggle}
+      leading={
         <Box
-          component="span"
-          sx={{
-            flexShrink: 0,
-            px: 1.75,
-            height: 22,
-            display: "inline-flex",
-            alignItems: "center",
-            borderRadius: "6px",
-            fontSize: 11,
-            fontWeight: 600,
-            color: "primary.main",
-            bgcolor: alpha(accent, 0.1),
-            border: `1px solid ${alpha(accent, 0.3)}`,
-          }}
+          sx={
+            [
+              iconTileSx(theme, tone, 30),
+              { "& svg": { fontSize: "16px !important" } },
+            ] as SxProps<Theme>
+          }
         >
-          {badge}
+          <ModelIcon iconName={model?.metadata?.icon} color={tone} />
         </Box>
-      )}
-    </ButtonBase>
+      }
+    />
   );
 }
 
