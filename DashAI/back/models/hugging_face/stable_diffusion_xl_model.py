@@ -134,7 +134,7 @@ class StableDiffusionXLSchema(BaseSchema):
                 "image follows the text prompt. Low values (1 to 4) allow creative "
                 "freedom; medium values (5 to 9) balance quality and adherence; "
                 "high values (10+) enforce the prompt but may produce artifacts. "
-                "SDXL works well with values between 5 and 9."
+                "SDXL works well with values from 5 to 9."
             ),
             es=(
                 "Escala de Classifier-Free Guidance (CFG). Controla qué tan "
@@ -143,7 +143,7 @@ class StableDiffusionXLSchema(BaseSchema):
                 "libertad creativa; valores medios (5 a 9) equilibran calidad y "
                 "adherencia; valores altos (10+) refuerzan el prompt pero pueden "
                 "producir artefactos. "
-                "SDXL funciona bien con valores entre 5 y 9."
+                "SDXL funciona bien con valores de 5 a 9."
             ),
             pt=(
                 "Escala de Classifier-Free Guidance (CFG). Controla quão "
@@ -151,7 +151,7 @@ class StableDiffusionXLSchema(BaseSchema):
                 "liberdade criativa; valores médios (5 a 9) equilibram qualidade e "
                 "aderência; valores altos (10+) reforçam o prompt mas podem "
                 "produzir artefatos. "
-                "SDXL funciona bem com valores entre 5 e 9."
+                "SDXL funciona bem com valores de 5 a 9."
             ),
             de=(
                 "Classifier-Free Guidance (CFG)-Skala. Steuert, wie streng das Bild "
@@ -160,7 +160,7 @@ class StableDiffusionXLSchema(BaseSchema):
                 "mittlere Werte (5 bis 9) balancieren Qualität und Treue; hohe Werte "
                 "(10+) "
                 "erzwingen den Prompt, können aber Artefakte erzeugen. "
-                "SDXL funktioniert gut mit Werten zwischen 5 und 9."
+                "SDXL funktioniert gut mit Werten von 5 bis 9."
             ),
             zh=(
                 "无分类器引导（CFG）比例。控制图像对文本提示的遵循程度。"
