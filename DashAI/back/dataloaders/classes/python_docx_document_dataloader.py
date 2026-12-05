@@ -88,7 +88,7 @@ class PythonDocxDocumentSchema(BaseSchema):
             en="Include headers and footers",
             es="Incluir encabezados y pies de página",
             pt="Incluir cabeçalhos e rodapés",
-            de="Kopfzeilen und Fußzeilen einbeziehen",
+            de="Kopf- und Fußzeilen einbeziehen",
             zh="包含页眉和页脚",
         ),
     )  # type: ignore
@@ -145,7 +145,7 @@ class PythonDocxDocumentDataLoader(DocumentDataLoader):
             "und jede Tabelle in Lesereihenfolge, benannt nach ihrer "
             "Word-Formatvorlage als Titel, Überschrift, Listenelement, Zitat, "
             "Beschriftung oder Code, und kann auch die eingebetteten Bilder "
-            "sowie die Kopfzeilen und Fußzeilen speichern."
+            "sowie die Kopf- und Fußzeilen speichern."
             " [https://github.com/python-openxml/python-docx]"
             "(https://github.com/python-openxml/python-docx)"
         ),

@@ -335,7 +335,6 @@ CLEANED = {
         "Hyperparameter-Raums",
         "Init-Methode",
         "K-Beste",
-        "Kopf- und Fußzeilen",
         "Makro-Durchschnitt",
         "Mittelwert-Prognose",
         "Mustergruppen-Spalte",
