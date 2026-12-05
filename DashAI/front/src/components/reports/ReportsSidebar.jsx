@@ -157,8 +157,10 @@ export default function ReportsSidebar({ run, session, onCreated }) {
         <InlineReportCreator
           open
           runId={run.id}
+          runName={run.name}
           reportName={reportToCreate.name}
           displayName={reportToCreate.display_name}
+          component={reportToCreate}
           onCreated={onCreated}
           onCancel={closeReportCreator}
         />
@@ -170,6 +172,7 @@ export default function ReportsSidebar({ run, session, onCreated }) {
 ReportsSidebar.propTypes = {
   run: PropTypes.shape({
     id: PropTypes.number.isRequired,
+    name: PropTypes.string,
   }).isRequired,
   session: PropTypes.shape({
     task_name: PropTypes.string,

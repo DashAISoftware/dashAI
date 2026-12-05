@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
 import FormSchema from "../shared/FormSchema";
 import FormSchemaLayout from "../shared/FormSchemaLayout";
+import { InfoHeading } from "../models/session/InfoSheet";
 
 /**
  * Parameter step of the report creator, rendered from the component's own
@@ -37,10 +38,8 @@ export default function ConfigureReportStep({
   }, [error, setNextEnabled]);
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <Typography variant="subtitle2">
-        {t("reports:label.parameters")}
-      </Typography>
+    <Box component="section">
+      <InfoHeading>{t("reports:label.parameters")}</InfoHeading>
       <FormSchemaLayout>
         <FormSchema
           autoSave
@@ -50,6 +49,7 @@ export default function ConfigureReportStep({
           }
           setError={setError}
           formSubmitRef={formSubmitRef}
+          columns={2}
         />
       </FormSchemaLayout>
     </Box>
