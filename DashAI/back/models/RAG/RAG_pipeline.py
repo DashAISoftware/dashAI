@@ -55,7 +55,7 @@ from DashAI.back.models.text_to_text_generation_model import (
 log = logging.getLogger(__name__)
 
 #: Separator between the first and last position of a covered range.
-_POSITION_RANGE_SEPARATOR: Final[str] = "–"
+_POSITION_RANGE_SEPARATOR: Final[str] = " to "
 
 if TYPE_CHECKING:
     from DashAI.back.models.RAG.chunking_models.base_chunking_model import (
@@ -190,7 +190,7 @@ def _chunk_label(chunk: Chunk) -> str:
     -------
     str
         ``"chunk nº <position>"`` for a stored chunk, or
-        ``"chunks nº <first>–<last>"`` for an expanded unit.
+        ``"chunks nº <first> to <last>"`` for an expanded unit.
     """
     covered = getattr(chunk, "source_positions", None)
     if not covered:

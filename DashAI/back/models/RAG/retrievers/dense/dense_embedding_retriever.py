@@ -126,11 +126,11 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="{embedding_model} · similarity {similarity_metric} · top-k {top_k}",
-        es="{embedding_model} · similitud {similarity_metric} · top-k {top_k}",
-        pt="{embedding_model} · similaridade {similarity_metric} · top-k {top_k}",
-        de="{embedding_model} · Ähnlichkeit {similarity_metric} · top-k {top_k}",
-        zh="{embedding_model} · 相似度 {similarity_metric} · top-k {top_k}",
+        en="{embedding_model}, similarity {similarity_metric}, top-k {top_k}",
+        es="{embedding_model}, similitud {similarity_metric}, top-k {top_k}",
+        pt="{embedding_model}, similaridade {similarity_metric}, top-k {top_k}",
+        de="{embedding_model}, Ähnlichkeit {similarity_metric}, top-k {top_k}",
+        zh="{embedding_model}，相似度 {similarity_metric}，top-k {top_k}",
     )
 
     @classmethod

@@ -3044,13 +3044,13 @@ class PromptService:
             if template is None:
                 if allow_blank_template:
                     return
-                raise RAGPromptValidationError("'template' must be a non-empty string.")
+                raise RAGPromptValidationError("'template' cannot be empty.")
             if not isinstance(template, str):
                 raise RAGPromptValidationError(
                     f"'template' must be a string, got {type(template).__name__}."
                 )
             if not template.strip() and not allow_blank_template:
-                raise RAGPromptValidationError("'template' must be a non-empty string.")
+                raise RAGPromptValidationError("'template' cannot be empty.")
             return
         if has_templates:
             self._validate_templates_map(parameters[_TEMPLATES_KEY])
@@ -3077,16 +3077,17 @@ class PromptService:
         """
         if not isinstance(templates, dict) or not templates:
             raise RAGPromptValidationError(
-                "'templates' must be a non-empty object mapping languages to templates."
+                "'templates' must be an object mapping languages to templates, "
+                "with at least one language."
             )
         for language, template in templates.items():
             if not isinstance(language, str) or not language.strip():
                 raise RAGPromptValidationError(
-                    "'templates' keys must be non-empty language codes."
+                    "Every 'templates' key must be a language code."
                 )
             if not isinstance(template, str) or not template.strip():
                 raise RAGPromptValidationError(
-                    f"'templates' entry '{language}' must be a non-empty string."
+                    f"'templates' entry '{language}' must be a string with text."
                 )
 
     @staticmethod

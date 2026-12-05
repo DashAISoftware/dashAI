@@ -112,7 +112,7 @@ class CharacterChunkModel(BaseChunkingModel):
         ),
         de=(
             "Teilt Dokumente in Stücke fester Größe, gezählt in Zeichen. "
-            "Schnell, vorhersehbar und ohne Modell-Download — ein guter "
+            "Schnell, vorhersehbar und ohne Modell-Download: ein guter "
             "Standardwert."
         ),
         zh=(
