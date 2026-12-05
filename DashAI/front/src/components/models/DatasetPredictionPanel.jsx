@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Button, CircularProgress } from "@mui/material";
-import { ArrowForward } from "@mui/icons-material";
+import { Box, CircularProgress } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import { useNavigate } from "react-router-dom";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,7 @@ import { getDatasets } from "../../api/datasets";
 import { getModelSessionById } from "../../api/modelSession";
 import { startJobPolling } from "../../utils/jobPoller";
 import { getApiDetail } from "../../utils/apiError";
+import { dashButtonSx } from "../../styles/dashButton";
 
 /**
  * DatasetPredictionPanel
@@ -38,6 +40,7 @@ export default function DatasetPredictionPanel({
 
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["prediction", "common", "models"]);
+  const theme = useTheme();
   const navigate = useNavigate();
 
   const handleUploadNewDataset = () => {
@@ -209,14 +212,15 @@ export default function DatasetPredictionPanel({
         runId={run.id}
         onSplitChange={setSelectedSplit}
         actionSlot={
-          <Button
-            variant="outlined"
-            endIcon={<ArrowForward />}
+          <Box
+            component="button"
+            type="button"
             onClick={handleUploadNewDataset}
-            sx={{ textTransform: "none", fontWeight: 500, flexShrink: 0 }}
+            sx={[dashButtonSx(theme, "secondary"), { flexShrink: 0 }]}
           >
             {t("models:button.uploadNewDataset")}
-          </Button>
+            <ArrowForwardRoundedIcon sx={{ fontSize: 17 }} />
+          </Box>
         }
       />
     </Box>

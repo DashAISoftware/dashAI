@@ -1,27 +1,20 @@
 import React, { useState, useRef, useMemo } from "react";
 import PropTypes from "prop-types";
-import {
-  Box,
-  CircularProgress,
-  Typography,
-  Dialog,
-  DialogContent,
-  DialogActions,
-} from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import InsightsRoundedIcon from "@mui/icons-material/InsightsRounded";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 
 import SegmentedControl from "../../shared/SegmentedControl";
 import { dashButtonSx } from "../../../styles/dashButton";
-import { dialogSurfaceSx } from "../../../styles/surfaces";
 import PredictionCard from "../PredictionCard";
 import ManualPredictionsTable from "../ManualPredictionsTable";
 import DatasetPredictionPanel from "../DatasetPredictionPanel";
 import HorizonPredictionPanel from "../HorizonPredictionPanel";
 import { useTaskMetadata } from "../../../hooks/useTaskMetadata";
-import DialogHeader from "../../shared/DialogHeader";
+import ModelFormDialog from "../session/ModelFormDialog";
 
 /**
  * The Predictions tab, as the session's task says it predicts
@@ -205,61 +198,35 @@ export default function PredictionResultsTab({
       </Box>
 
       <Box sx={{ gridColumn: "1 / -1", gridRow: "2", minWidth: 0 }}>
-        <Dialog
+        <ModelFormDialog
           open={showDatasetPanel}
           onClose={() => setShowDatasetPanel(false)}
-          maxWidth="md"
-          fullWidth
-          slotProps={{
-            paper: { sx: [dialogSurfaceSx, { minHeight: "500px" }] },
-          }}
-        >
-          <DialogHeader
-            title={t("models:button.newDatasetPrediction")}
-            onClose={() => setShowDatasetPanel(false)}
-          />
-          <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
-            <DatasetPredictionPanel
-              run={run}
-              session={session}
-              onSaved={(prediction) => {
-                onSaved(prediction);
-                setShowDatasetPanel(false);
-              }}
-              onClose={() => setShowDatasetPanel(false)}
-              runRef={datasetRunRef}
-              onStateChange={setDatasetRunState}
-            />
-          </DialogContent>
-          <DialogActions
-            sx={{ px: 6, py: 3, gap: 2, bgcolor: "background.paper" }}
-          >
-            <Box
-              component="button"
-              type="button"
-              onClick={() => setShowDatasetPanel(false)}
-              disabled={datasetRunState.isSubmitting}
-              sx={dashButtonSx(theme, "secondary")}
-            >
-              {t("common:cancel")}
-            </Box>
-            <Box
-              component="button"
-              type="button"
-              disabled={!datasetRunState.canRun || datasetRunState.isSubmitting}
-              aria-busy={datasetRunState.isSubmitting}
-              onClick={() => datasetRunRef.current?.()}
-              sx={dashButtonSx(theme, "primary")}
-            >
-              {datasetRunState.isSubmitting ? (
-                <CircularProgress size={14} color="inherit" />
-              ) : (
-                <PlayArrowRoundedIcon />
-              )}
+          busy={datasetRunState.isSubmitting}
+          title={t("models:button.newDatasetPrediction")}
+          subtitle={run.name}
+          icon={<InsightsRoundedIcon />}
+          tone={theme.palette.primary.main}
+          primaryLabel={
+            <>
+              <PlayArrowRoundedIcon sx={{ fontSize: 18 }} />
               {t("prediction:button.runPrediction")}
-            </Box>
-          </DialogActions>
-        </Dialog>
+            </>
+          }
+          onPrimary={() => datasetRunRef.current?.()}
+          primaryDisabled={!datasetRunState.canRun}
+        >
+          <DatasetPredictionPanel
+            run={run}
+            session={session}
+            onSaved={(prediction) => {
+              onSaved(prediction);
+              setShowDatasetPanel(false);
+            }}
+            onClose={() => setShowDatasetPanel(false)}
+            runRef={datasetRunRef}
+            onStateChange={setDatasetRunState}
+          />
+        </ModelFormDialog>
 
         {predictionFilter === "manual" ? (
           <ManualPredictionsTable
