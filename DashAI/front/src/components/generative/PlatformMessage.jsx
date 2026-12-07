@@ -1,12 +1,6 @@
 import PropTypes from "prop-types";
 import { Box, CircularProgress, Paper } from "@mui/material";
 
-/**
- * Left offset that lines a platform message up with the model's bubbles: the
- * width of the chat avatar (32px) plus its right margin (8px).
- */
-const AVATAR_OFFSET_PX = 40;
-
 /** Diameter of the spinner, in px. */
 const SPINNER_SIZE_PX = 16;
 
@@ -31,7 +25,6 @@ export default function PlatformMessage({ children, showSpinner = false }) {
         display: "flex",
         justifyContent: "flex-start",
         mb: 4,
-        pl: `${AVATAR_OFFSET_PX}px`,
         width: "100%",
       }}
     >
