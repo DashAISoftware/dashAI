@@ -458,6 +458,7 @@ def test_index_status_starts_not_indexed(client: TestClient, written_documents: 
 
     data = client.get(f"/api/v1/rag/sessions/{session_id}/index-status").json()
     assert data["status"] == "not_indexed"
+    assert data["reindexing"] is False
     assert data["total_chunks"] == 0
     assert data["retriever_ready"] is False
     assert [d["document_id"] for d in data["documents"]] == [indexed_document]
@@ -478,6 +479,7 @@ def test_index_status_becomes_indexed_then_stale(
 
     data = client.get(f"/api/v1/rag/sessions/{session_id}/index-status").json()
     assert data["status"] == "indexed", data
+    assert data["reindexing"] is False
     assert data["total_chunks"] > 0
     assert data["retriever_ready"] is True
     assert data["documents"][0]["chunks"] == data["total_chunks"]
