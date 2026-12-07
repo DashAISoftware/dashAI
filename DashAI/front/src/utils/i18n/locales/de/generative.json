@@ -396,7 +396,6 @@
       "indexFailed": "Indexierung fehlgeschlagen",
       "indexing": "Wird indexiert…",
       "indexingChatBlocked": "Die Dokumente werden indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
-      "indexingInProgress": "Dokumente werden indexiert…",
       "notIndexed": "Nicht indexiert",
       "reindexingChatBlocked": "Die Dokumente werden neu indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
       "retryIndexing": "Wiederholen"

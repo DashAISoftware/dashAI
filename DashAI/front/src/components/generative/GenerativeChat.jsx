@@ -744,7 +744,11 @@ export default function GenerativeChat({
                           indexStatus?.status === "stale") && (
                           <PlatformMessage showSpinner={true}>
                             <Typography variant="body1">
-                              {t("generative:rag.index.indexingInProgress")}
+                              {indexStatus.status === "stale"
+                                ? t(
+                                    "generative:rag.index.reindexingChatBlocked",
+                                  )
+                                : t("generative:rag.index.indexingChatBlocked")}
                             </Typography>
                           </PlatformMessage>
                         )}
