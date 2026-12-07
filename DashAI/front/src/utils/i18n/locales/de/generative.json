@@ -271,6 +271,12 @@
       "chunkCount_other": "{{count}} Chunks",
       "contextBudget": "Kontextbudget",
       "discard": "Verwerfen",
+      "presetInfo": {
+        "missing": "Diesem Preset fehlt der Text „{{field}}“.",
+        "open": "Mehr Informationen zu {{name}}",
+        "recommendedFor": "Wann es empfohlen wird",
+        "whatItDoes": "Was es macht"
+      },
       "queryTransformation": {
         "advanced": "Erweiterte Konfiguration",
         "enable": "Abfragetransformation aktivieren",

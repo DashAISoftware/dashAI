@@ -271,6 +271,12 @@
       "chunkCount_other": "{{count}} chunks",
       "contextBudget": "Context budget",
       "discard": "Discard",
+      "presetInfo": {
+        "missing": "This preset is missing its \"{{field}}\" text.",
+        "open": "More information about {{name}}",
+        "recommendedFor": "When it is recommended",
+        "whatItDoes": "What it does"
+      },
       "queryTransformation": {
         "advanced": "Advanced configuration",
         "enable": "Enable query transformation",
