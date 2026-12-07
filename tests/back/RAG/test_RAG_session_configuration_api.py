@@ -497,3 +497,42 @@ def test_index_status_becomes_indexed_then_stale(
 
 def test_index_status_404s_for_an_unknown_session(client: TestClient):
     assert client.get("/api/v1/rag/sessions/999999/index-status").status_code == 404
+
+
+def test_changing_only_top_k_does_not_reindex(
+    client: TestClient, written_documents: list[str]
+):
+    """``top_k`` acts at query time, so moving it must leave the index alone."""
+    session_id, _ = _create_minimal_session(client, "index_top_k", written_documents)
+    _run_one_chat_turn(client, session_id)
+    status_url = f"/api/v1/rag/sessions/{session_id}/index-status"
+    before = client.get(status_url).json()
+    assert before["status"] == "indexed", before
+
+    keyword = next(
+        preset
+        for preset in client.get("/api/v1/rag/retriever-presets?top_k=3").json()
+        if preset["key"] == "keyword"
+    )
+    response = client.put(
+        f"/api/v1/generative-session/{session_id}/parameters",
+        json={
+            "retriever_model": {
+                "component": keyword["component"],
+                "params": keyword["params"],
+            }
+        },
+    )
+    assert response.status_code == 200, response.text
+
+    after = client.get(status_url).json()
+    assert after["status"] == "indexed", after
+    assert after["retriever_ready"] is True
+    assert after["chunk_set_id"] == before["chunk_set_id"]
+    assert after["total_chunks"] == before["total_chunks"]
+
+    # The save is followed by a start-indexing call from the frontend; it must
+    # find nothing to do, rather than enqueue a job.
+    started = client.post(f"/api/v1/rag/sessions/{session_id}/index").json()
+    assert started["status"] == "indexed", started
+    assert started["job"] is None, started
