@@ -1,16 +1,10 @@
-import {
-  Box,
-  CircularProgress,
-  Paper,
-  Typography,
-  useTheme,
-} from "@mui/material";
+import { Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { ChatAvatar } from "./ChatAvatar";
+import PlatformMessage from "./PlatformMessage";
 import { resolveRAGProgressText } from "./utils";
 
 /**
- * Live status line for an in-flight RAG answer.
+ * Live status line for an in-flight RAG answer, shown as a platform message.
  *
  * Renders the current RAG pipeline stage reported on `process.progress` while
  * the answer is still being produced. A payload may carry an LLM-authored
@@ -28,7 +22,6 @@ import { resolveRAGProgressText } from "./utils";
  * @returns {JSX.Element|null} The status row, or null when no status applies.
  */
 export default function RAGChatProgress({ progress }) {
-  const theme = useTheme();
   const { t } = useTranslation(["generative", "common"]);
 
   const resolved = resolveRAGProgressText(progress);
@@ -37,95 +30,36 @@ export default function RAGChatProgress({ progress }) {
     resolved.text ?? (resolved.key ? t(resolved.key, resolved.values) : "");
 
   return (
-    <Box
-      sx={{
-        display: "flex",
-        flexDirection: "row",
-        alignItems: "flex-start",
-        justifyContent: "flex-start",
-        mb: 4,
-        width: "100%",
-      }}
-    >
-      <ChatAvatar isUser={false} />
-
-      <Box sx={{ maxWidth: "80%" }}>
+    <PlatformMessage showSpinner={true}>
+      <Typography
+        variant="body2"
+        title={primaryText}
+        sx={{
+          overflowWrap: "anywhere",
+          display: "-webkit-box",
+          WebkitBoxOrient: "vertical",
+          WebkitLineClamp: 3,
+          overflow: "hidden",
+        }}
+      >
+        {primaryText}
+      </Typography>
+      {resolved.detail ? (
         <Typography
-          variant="body2"
-          component="span"
+          variant="caption"
+          title={resolved.detail}
           sx={{
-            ml: 2,
-            mb: 1,
-            display: "block",
-            color: "text.secondary",
+            overflowWrap: "anywhere",
+            fontStyle: "italic",
+            display: "-webkit-box",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: 2,
+            overflow: "hidden",
           }}
         >
-          {t("common:model")}
+          {resolved.detail}
         </Typography>
-
-        {/* role="status" + aria-live: the text changes while the answer is
-            being produced, so assistive tech should announce each stage. */}
-        <Paper
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-          sx={{
-            backgroundColor: theme.palette.ui.box,
-            color: "text.primary",
-            padding: theme.spacing(1.5, 4),
-            maxWidth: "100%",
-            borderRadius: 2,
-            borderTopLeftRadius: 0,
-            border: 1,
-            borderColor: "divider",
-            display: "flex",
-            alignItems: "flex-start",
-            gap: 1.5,
-          }}
-        >
-          <CircularProgress size={16} aria-hidden={true} sx={{ mt: 0.25 }} />
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 0.5,
-              minWidth: 0,
-            }}
-          >
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              title={primaryText}
-              sx={{
-                overflowWrap: "anywhere",
-                display: "-webkit-box",
-                WebkitBoxOrient: "vertical",
-                WebkitLineClamp: 3,
-                overflow: "hidden",
-              }}
-            >
-              {primaryText}
-            </Typography>
-            {resolved.detail ? (
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                title={resolved.detail}
-                sx={{
-                  overflowWrap: "anywhere",
-                  fontStyle: "italic",
-                  display: "-webkit-box",
-                  WebkitBoxOrient: "vertical",
-                  WebkitLineClamp: 2,
-                  overflow: "hidden",
-                }}
-              >
-                {resolved.detail}
-              </Typography>
-            ) : null}
-          </Box>
-        </Paper>
-      </Box>
-    </Box>
+      ) : null}
+    </PlatformMessage>
   );
 }
