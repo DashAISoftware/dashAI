@@ -403,7 +403,6 @@
       "indexFailed": "Falha na indexação",
       "indexing": "Indexando…",
       "indexingChatBlocked": "Indexando os documentos, quando terminar o chat será habilitado.",
-      "indexingInProgress": "Indexando documentos…",
       "notIndexed": "Não indexado",
       "reindexingChatBlocked": "Reindexando os documentos, quando terminar o chat será habilitado.",
       "retryIndexing": "Tentar novamente"
