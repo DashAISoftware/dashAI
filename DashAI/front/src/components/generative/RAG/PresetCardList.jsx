@@ -1,16 +1,25 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
-import { Box, ButtonBase, IconButton, Stack, Typography } from "@mui/material";
+import { Box, ButtonBase, Stack, Typography } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useTranslation } from "react-i18next";
 import PresetInfoDialog from "./PresetInfoDialog";
 
+/** Width of the info button that closes a card on the right, in px. */
+const INFO_BUTTON_WIDTH_PX = 48;
+
 /**
- * Space kept free at the right of a card for its info button: the button's
- * size plus the gap to the card edge, in spacing units.
+ * Focus ring drawn inside each of a card's two buttons. The card clips its
+ * content, so an outer ring would be cut off at the card edge.
  */
-const INFO_BUTTON_GUTTER = 5;
+const INSET_FOCUS_RING = {
+  "&:focus-visible": {
+    outline: "2px solid",
+    outlineColor: "primary.main",
+    outlineOffset: -2,
+  },
+};
 
 /**
  * A vertical list of selectable preset cards.
@@ -21,10 +30,11 @@ const INFO_BUTTON_GUTTER = 5;
  * `Paper` with a click handler: a preset is a choice, and a choice has to be
  * reachable and operable from the keyboard.
  *
- * Each card carries a circled info button that opens a dialog explaining what
- * the preset does and when to use it. The button is a sibling of the selection
- * button, not a child: a button inside a button is invalid and would make the
- * card select itself when the user only wanted to read.
+ * Each card is two buttons side by side: the preset itself, and a narrow info
+ * button at its right that opens a dialog explaining what the preset does and
+ * when to use it. They are siblings, not parent and child: a button inside a
+ * button is invalid, and would make the card select itself when the user only
+ * wanted to read.
  *
  * @param {object}   props
  * @param {Array}    props.presets - Presets, each `{key, display_name,
@@ -49,34 +59,37 @@ export default function PresetCardList({
       {presets.map((preset) => {
         const isSelected = activeKey === preset.key;
         return (
-          <Box key={preset.key} sx={{ position: "relative" }}>
+          <Box
+            key={preset.key}
+            sx={{
+              display: "flex",
+              alignItems: "stretch",
+              border: 1,
+              borderColor: isSelected ? "primary.main" : "divider",
+              borderRadius: 1,
+              overflow: "hidden",
+              bgcolor: isSelected ? "action.selected" : "background.paper",
+              transition:
+                "background-color 150ms ease-out, border-color 150ms ease-out",
+              "@media (hover: hover)": {
+                "&:hover": {
+                  borderColor: isSelected ? "primary.main" : "secondary.main",
+                },
+              },
+            }}
+          >
             <ButtonBase
               onClick={() => onSelect(preset)}
               disabled={disabled}
               aria-pressed={isSelected}
               sx={{
                 display: "block",
-                width: "100%",
+                flex: 1,
+                minWidth: 0,
                 p: 2,
-                pr: INFO_BUTTON_GUTTER,
                 textAlign: "left",
                 cursor: "pointer",
-                border: 1,
-                borderColor: isSelected ? "primary.main" : "divider",
-                borderRadius: 1,
-                bgcolor: isSelected ? "action.selected" : "background.paper",
-                transition:
-                  "background-color 150ms ease-out, border-color 150ms ease-out",
-                "&:focus-visible": {
-                  outline: "2px solid",
-                  outlineColor: "primary.main",
-                  outlineOffset: 2,
-                },
-                "@media (hover: hover)": {
-                  "&:hover": {
-                    borderColor: isSelected ? "primary.main" : "secondary.main",
-                  },
-                },
+                ...INSET_FOCUS_RING,
               }}
             >
               <Stack direction="row" alignItems="flex-start" spacing={1}>
@@ -109,21 +122,26 @@ export default function PresetCardList({
                 )}
               </Stack>
             </ButtonBase>
-            <IconButton
-              size="small"
+            <ButtonBase
               onClick={() => setInfoPreset(preset)}
               aria-label={t("generative:rag.config.presetInfo.open", {
                 name: preset.display_name,
               })}
               sx={{
-                position: "absolute",
-                top: 8,
-                right: 8,
+                width: INFO_BUTTON_WIDTH_PX,
+                flexShrink: 0,
+                borderLeft: 1,
+                borderColor: isSelected ? "primary.main" : "divider",
                 color: isSelected ? "primary.main" : "text.secondary",
+                transition: "background-color 150ms ease-out",
+                ...INSET_FOCUS_RING,
+                "@media (hover: hover)": {
+                  "&:hover": { bgcolor: "action.hover" },
+                },
               }}
             >
               <InfoOutlinedIcon fontSize="small" />
-            </IconButton>
+            </ButtonBase>
           </Box>
         );
       })}
