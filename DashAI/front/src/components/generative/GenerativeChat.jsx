@@ -758,14 +758,17 @@ export default function GenerativeChat({
 
           {/* Says why the composer is disabled. It lives in the thread, where
               the user is looking, and unmounts when the run ends. */}
+          {/* Same top margin as each history entry, so it is spaced like them. */}
           {isIndexing && (
-            <PlatformMessage showSpinner={true}>
-              <Typography variant="body2">
-                {indexStatus.reindexing
-                  ? t("generative:rag.index.reindexingChatBlocked")
-                  : t("generative:rag.index.indexingChatBlocked")}
-              </Typography>
-            </PlatformMessage>
+            <Box width="100%" mt={1}>
+              <PlatformMessage showSpinner={true}>
+                <Typography variant="body2">
+                  {indexStatus.reindexing
+                    ? t("generative:rag.index.reindexingChatBlocked")
+                    : t("generative:rag.index.indexingChatBlocked")}
+                </Typography>
+              </PlatformMessage>
+            </Box>
           )}
         </Box>
 
