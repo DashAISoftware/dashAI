@@ -64,6 +64,13 @@ const SECTIONS = [
 ];
 
 /**
+ * Value of `expandedSection` when every accordion is collapsed. The panel
+ * starts in this state so the session opens with a compact summary of each
+ * section instead of one of them unfolded.
+ */
+const NO_EXPANDED_SECTION = null;
+
+/**
  * Parameter keys each preset-matched section ignores when comparing its draft
  * with a preset recipe. The retriever ignores `top_k`, a slider, so moving it
  * keeps the preset. Chunking ignores no keys, so every parameter must match
@@ -193,7 +200,7 @@ export default function RAGConfigPanel({
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [expandedSection, setExpandedSection] = useState(SECTIONS[0]);
+  const [expandedSection, setExpandedSection] = useState(NO_EXPANDED_SECTION);
   const [promptValid, setPromptValid] = useState(true);
 
   // Editable working copy of the parameters, seeded from the session.
@@ -865,7 +872,9 @@ export default function RAGConfigPanel({
             <Accordion
               key={key}
               expanded={expandedSection === key}
-              onChange={(_event, open) => setExpandedSection(open ? key : null)}
+              onChange={(_event, open) =>
+                setExpandedSection(open ? key : NO_EXPANDED_SECTION)
+              }
               disableGutters
               square
               elevation={0}
