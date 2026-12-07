@@ -478,3 +478,27 @@ class TestUpdateTransformation:
         stored = fetched.json()["parameters"]["query_transformation"]
         assert stored["component"] == "LLMQueryRewriter"
         assert stored["params"]["prompt"]["component"] == "DefaultQueryRewritingPrompt"
+
+
+def test_every_query_transformer_says_when_it_is_recommended(client: TestClient):
+    english = client.get(
+        "/api/v1/component/BaseQueryTransformation/children",
+        params={"recursive": True},
+    ).json()
+    spanish = client.get(
+        "/api/v1/component/BaseQueryTransformation/children",
+        params={"recursive": True},
+        headers={"Accept-Language": "es"},
+    ).json()
+    techniques = {c["name"]: c for c in english if c["metadata"].get("technique")}
+    assert {"rewriting", "expansion", "decomposition"} <= {
+        c["metadata"]["technique"] for c in techniques.values()
+    }
+    for component in english:
+        if not component["metadata"].get("technique"):
+            continue
+        text = component["metadata"]["recommended_for"]
+        assert isinstance(text, str), component["name"]
+        assert text, component["name"]
+        translated = next(c for c in spanish if c["name"] == component["name"])
+        assert translated["metadata"]["recommended_for"] != text, component["name"]
