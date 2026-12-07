@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
@@ -25,6 +25,9 @@ import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
 import PresetCardList from "./PresetCardList";
+import AdvancedAppliedCard from "./AdvancedAppliedCard";
+import TopKControl from "./TopKControl";
+import { clampTopK, effectiveTopK, hasOwnTopK } from "./retrieverTopK";
 import RAGSectionHelpDialog from "./RAGSectionHelpDialog";
 import PromptEditor from "./PromptEditor";
 import GeneratorPicker from "./GeneratorPicker";
@@ -288,14 +291,21 @@ export default function RAGConfigPanel({
       );
   }, []);
 
-  const topK = configuration?.retriever_model?.top_k;
+  // The recipes carry a Top K, so they are asked for the one the draft has:
+  // picking a preset after moving the slider must keep the user's choice. A
+  // value the slider cannot show is brought into its range, so picking a preset
+  // after setting a larger one in the advanced dialog returns to the slider.
+  const presetTopK = clampTopK(
+    effectiveTopK(draft?.retriever_model) ??
+      configuration?.retriever_model?.top_k,
+  );
   useEffect(() => {
-    getRetrieverPresets(topK || 10)
+    getRetrieverPresets(presetTopK)
       .then(setRetrieverPresets)
       .catch((error) =>
         console.error("Failed to load retriever presets:", error),
       );
-  }, [topK]);
+  }, [presetTopK]);
 
   const generatorName = draft?.generation_model?.component;
   useEffect(() => {
@@ -355,6 +365,10 @@ export default function RAGConfigPanel({
   const updateSection = useCallback((key, value) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
   }, []);
+
+  // Identifies the latest Top K change, so a slow answer for an earlier one
+  // cannot overwrite a later choice.
+  const topKRequestRef = useRef(0);
 
   const handleSave = async () => {
     if (!dirty || saving) return;
@@ -527,6 +541,67 @@ export default function RAGConfigPanel({
   };
 
   /**
+   * Whether a section holds a configuration set in its advanced dialog: one
+   * that matches none of the presets. Nothing is claimed until the presets have
+   * loaded, nor for the unfinished draft an advanced dialog leaves when its
+   * selection is cleared.
+   *
+   * @param {string} key - The configuration section key.
+   * @param {Array} presets - The preset recipes for that section.
+   * @returns {boolean} True when the card announcing it should show.
+   */
+  const hasAdvancedConfiguration = (key, presets) =>
+    presets.length > 0 &&
+    !isClearedReference(draft[key]) &&
+    activePresetKey(key, presets) === null;
+
+  /**
+   * Apply a Top K chosen on the slider to the retriever.
+   *
+   * A preset's recipe is asked of the backend for the new value, because only
+   * it knows how a composite retriever splits the total between its children.
+   * An advanced configuration that carries its own `top_k` is edited in place.
+   *
+   * @param {number} nextTopK - The Top K the user settled on.
+   */
+  const handleTopKCommit = (nextTopK) => {
+    const ref = draft.retriever_model;
+    const preset = matchedPreset("retriever_model", retrieverPresets);
+    if (!preset) {
+      if (!hasOwnTopK(ref)) {
+        throw new Error(
+          "The retriever has no top_k of its own to set; the slider must not be shown for it.",
+        );
+      }
+      updateSection("retriever_model", {
+        ...ref,
+        params: { ...ref.params, top_k: nextTopK },
+      });
+      return;
+    }
+    topKRequestRef.current += 1;
+    const requestId = topKRequestRef.current;
+    getRetrieverPresets(nextTopK)
+      .then((recipes) => {
+        if (requestId !== topKRequestRef.current) return;
+        const recipe = recipes.find((item) => item.key === preset.key);
+        if (!recipe) {
+          throw new Error(
+            `The backend returned no "${preset.key}" retriever preset.`,
+          );
+        }
+        updateSection("retriever_model", {
+          component: recipe.component,
+          params: recipe.params,
+        });
+      })
+      .catch((error) => {
+        console.error("Failed to apply the Top K:", error);
+        enqueueSnackbar(getApiErrorMessage(error), { variant: "error" });
+      });
+  };
+
+  /**
    * Translated display name of a retriever component.
    * @param {string|undefined} component - The retriever component name.
    * @returns {string|null} The display name, the raw name as fallback, or null.
@@ -576,7 +651,7 @@ export default function RAGConfigPanel({
         preset?.display_name ||
         (unchanged ? section.preset_display_name : null);
       const retrieverLabel = retrieverDisplayName(ref?.component);
-      const topK = ref?.params?.top_k ?? section.top_k;
+      const topK = effectiveTopK(ref) ?? section.top_k;
       return [
         presetLabel,
         retrieverLabel !== presetLabel ? retrieverLabel : null,
@@ -610,6 +685,9 @@ export default function RAGConfigPanel({
               })
             }
           />
+          {hasAdvancedConfiguration("chunking_model", chunkingPresets) && (
+            <AdvancedAppliedCard />
+          )}
           <Button
             variant="outlined"
             size="small"
@@ -629,6 +707,7 @@ export default function RAGConfigPanel({
     }
 
     if (key === "retriever_model") {
+      const retrieverTopK = effectiveTopK(draft.retriever_model);
       return (
         <Stack spacing={1.5}>
           <PresetCardList
@@ -641,10 +720,23 @@ export default function RAGConfigPanel({
               })
             }
           />
+          {hasAdvancedConfiguration("retriever_model", retrieverPresets) && (
+            <AdvancedAppliedCard />
+          )}
           {retrieverDownloadMessage && (
             <Alert severity="warning" sx={{ py: 0.5 }}>
               {retrieverDownloadMessage}
             </Alert>
+          )}
+          {retrieverTopK !== null && (
+            <TopKControl
+              value={retrieverTopK}
+              adjustable={
+                matchedPreset("retriever_model", retrieverPresets) !== null ||
+                hasOwnTopK(draft.retriever_model)
+              }
+              onCommit={handleTopKCommit}
+            />
           )}
           <Button
             variant="outlined"

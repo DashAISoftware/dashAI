@@ -268,7 +268,8 @@
       "selectModel": "Selecionar modelo recuperador"
     },
     "config": {
-      "advanced": "Configuração avançada",
+      "advanced": "Abrir configuração avançada",
+      "advancedApplied": "Configuração avançada aplicada",
       "chunkCount_one": "{{count}} fragmento",
       "chunkCount_other": "{{count}} fragmentos",
       "contextBudget": "Orçamento de contexto",
@@ -280,7 +281,7 @@
         "whatItDoes": "O que faz"
       },
       "queryTransformation": {
-        "advanced": "Configuração avançada",
+        "advanced": "Abrir configuração avançada",
         "enable": "Habilitar transformação de consultas",
         "historyWindow": "Janela de histórico",
         "incomplete": "Escolha um prompt e um modelo de linguagem antes de salvar.",
@@ -296,6 +297,11 @@
         "promptRequired": "Esta técnica não tem um prompt padrão, portanto não pode ser habilitada.",
         "unknownComponent": "{{component}}: este transformador não está registrado; escolha um prompt e um modelo para continuar.",
         "compositeIncomplete": "Adicione pelo menos um filho a cada componente composto antes de salvar."
+      },
+      "topK": {
+        "description": "Quantidade de fragmentos recuperados dos documentos para responder a cada pergunta.",
+        "label": "Top K",
+        "selected": "Top K selecionado: {{value}}"
       },
       "unsavedIn": "Alterações não salvas em: {{sections}}"
     },
