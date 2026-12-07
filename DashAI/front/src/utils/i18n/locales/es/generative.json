@@ -282,6 +282,7 @@
       },
       "queryTransformation": {
         "advanced": "Abrir configuración avanzada",
+        "chooseType": "Elige primero el tipo de transformación de consultas; luego podrás configurarlo.",
         "enable": "Habilitar transformación de consultas",
         "historyWindow": "Ventana de historial",
         "incomplete": "Elige un prompt y un modelo de lenguaje antes de guardar.",
@@ -295,6 +296,7 @@
         "off": "Desactivada",
         "prompt": "Prompt",
         "promptRequired": "Esta técnica no tiene un prompt por defecto, así que no puede habilitarse.",
+        "type": "Tipo de transformación",
         "unknownComponent": "{{component}}: este transformador no está registrado; elige un prompt y un modelo para continuar.",
         "compositeIncomplete": "Agrega al menos un hijo a cada componente compuesto antes de guardar."
       },

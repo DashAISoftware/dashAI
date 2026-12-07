@@ -8,12 +8,7 @@
  */
 
 import i18next from "i18next";
-import {
-  DEFAULT_PROMPT_LANGUAGE,
-  LLM_MODEL_KEY,
-  PROMPT_KEY,
-  PROMPT_VARIANT_DEFAULT,
-} from "../constants/rag";
+import { LLM_MODEL_KEY, PROMPT_KEY } from "../constants/rag";
 import { resolveLocalizedText } from "./localize";
 
 /** The params of a ref that stores none. */
@@ -74,11 +69,12 @@ export function resolveEnableGenerator(generators, defaultName) {
 /**
  * The params of a stage ref. A ref without `params` is the minimal ref
  * `{component}`, whose params are empty.
- * @param {{component: string, params: (object|undefined)}} ref - The stage ref.
+ * @param {{component: string, params: (object|undefined)}|null} ref - The stage
+ *   ref, or null when the stage is off, which has no params.
  * @returns {object} The ref's params.
  */
 export function stageParams(ref) {
-  return ref.params ?? NO_PARAMS;
+  return ref?.params ?? NO_PARAMS;
 }
 
 /**
@@ -120,74 +116,44 @@ export function canPersistQueryTransformationRef(ref, generators) {
 }
 
 /**
- * Build the `{component, params}` reference a freshly enabled stage PUTs.
+ * Build the stage a preset applies, or say why it cannot be applied.
  *
- * The backend fills omitted defaults server-side, but it validates that
- * `llm_model` and `prompt` are present, so both are seeded here: the generator
- * the caller resolved (a downloaded model, see `resolveEnableGenerator`)
- * and the technique's default prompt. Everything else, the optional reranker
- * included, is left out so the server supplies its default.
- *
- * @param {object} transformerComponent - The transformer component to enable.
- * @param {string} technique - Its `metadata.technique`, to pick the prompt.
- * @param {object|null} generator - The generator to seed, if any.
- * @param {Array} prompts - The transformation prompts to choose from.
- * @returns {object} The `{component, params}` session parameter value.
- */
-export function buildQueryTransformationRef(
-  transformerComponent,
-  technique,
-  generator,
-  prompts,
-) {
-  const params = {};
-  if (generator) {
-    params[LLM_MODEL_KEY] = { component: generator.name, params: {} };
-  }
-  const defaultPrompt = prompts.find(
-    (prompt) =>
-      prompt.metadata?.technique === technique &&
-      prompt.metadata?.variant === PROMPT_VARIANT_DEFAULT,
-  );
-  if (defaultPrompt) {
-    params[PROMPT_KEY] = {
-      component: defaultPrompt.name,
-      params: { language: DEFAULT_PROMPT_LANGUAGE },
-    };
-  }
-  return { component: transformerComponent.name, params };
-}
-
-/**
- * Decide what enabling the stage with a transformer persists, or why it cannot.
+ * A preset recipe carries the technique and its prompt but not the language
+ * model, which the user chooses separately. The stage keeps the model it
+ * already has when there is one; otherwise it is seeded with a downloaded one,
+ * and a stage that has none to seed is refused rather than sent to be rejected
+ * by the backend with a 409.
  *
  * @param {object} options
- * @param {object} options.transformer - The transformer component to enable.
+ * @param {object} options.preset - The query transformation preset recipe.
+ * @param {object|null} options.currentModel - The stage's current
+ *   `{component, params}` language model reference, or null when it has none.
  * @param {Array} options.generators - The generator components from the API.
  * @param {string|null} options.defaultGeneratorName - The backend default.
- * @param {Array} options.prompts - The transformation prompts.
- * @returns {{ref: (object|null), blockedBy: (string|null)}} The ref to persist,
- *   or the i18n key suffix of the reason it cannot be enabled.
+ * @returns {{ref: (object|null), blockedBy: (string|null)}} The stage to
+ *   persist, or the i18n key suffix of the reason it cannot be applied.
  */
-export function prepareEnableRef({
-  transformer,
+export function prepareStageFromPreset({
+  preset,
+  currentModel,
   generators,
   defaultGeneratorName,
-  prompts,
 }) {
-  const generator = resolveEnableGenerator(generators, defaultGeneratorName);
-  if (!generator) {
-    return {
-      ref: null,
-      blockedBy: QUERY_TRANSFORMATION_BLOCK.NEEDS_DOWNLOADED_MODEL,
-    };
+  let llmModel = currentModel;
+  if (!llmModel) {
+    const generator = resolveEnableGenerator(generators, defaultGeneratorName);
+    if (!generator) {
+      return {
+        ref: null,
+        blockedBy: QUERY_TRANSFORMATION_BLOCK.NEEDS_DOWNLOADED_MODEL,
+      };
+    }
+    llmModel = { component: generator.name, params: {} };
   }
-  const ref = buildQueryTransformationRef(
-    transformer,
-    transformer?.metadata?.technique,
-    generator,
-    prompts,
-  );
+  const ref = {
+    component: preset.component,
+    params: { ...preset.params, [LLM_MODEL_KEY]: llmModel },
+  };
   if (!isCompleteQueryTransformationRef(ref)) {
     return { ref: null, blockedBy: QUERY_TRANSFORMATION_BLOCK.PROMPT_REQUIRED };
   }
