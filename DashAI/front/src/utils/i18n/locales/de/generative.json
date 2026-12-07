@@ -395,10 +395,10 @@
       "indexCancelled": "Die Indexierung wurde vor dem Abschluss abgebrochen",
       "indexFailed": "Indexierung fehlgeschlagen",
       "indexing": "Wird indexiert…",
-      "indexingChatBlocked": "Die Dokumente werden indexiert. Der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
+      "indexingChatBlocked": "Die Dokumente werden indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
       "indexingInProgress": "Dokumente werden indexiert…",
       "notIndexed": "Nicht indexiert",
-      "reindexingChatBlocked": "Die Dokumente werden neu indexiert. Der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
+      "reindexingChatBlocked": "Die Dokumente werden neu indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
       "retryIndexing": "Wiederholen"
     },
     "messages": {

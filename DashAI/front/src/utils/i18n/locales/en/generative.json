@@ -395,10 +395,10 @@
       "indexCancelled": "Indexing was stopped before it finished",
       "indexFailed": "Indexing failed",
       "indexing": "Indexing…",
-      "indexingChatBlocked": "Indexing the documents. The chat will be enabled when it finishes.",
+      "indexingChatBlocked": "Indexing the documents, the chat will be enabled when it finishes.",
       "indexingInProgress": "Indexing documents…",
       "notIndexed": "Not indexed",
-      "reindexingChatBlocked": "Re-indexing the documents. The chat will be enabled when it finishes.",
+      "reindexingChatBlocked": "Re-indexing the documents, the chat will be enabled when it finishes.",
       "retryIndexing": "Retry"
     },
     "messages": {
