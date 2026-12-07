@@ -1,6 +1,5 @@
 import PropTypes from "prop-types";
 import { Box, CircularProgress, Paper } from "@mui/material";
-import { alpha } from "@mui/material/styles";
 
 /**
  * Left offset that lines a platform message up with the model's bubbles: the
@@ -8,16 +7,13 @@ import { alpha } from "@mui/material/styles";
  */
 const AVATAR_OFFSET_PX = 40;
 
-/** Opacity of the main color used as the message background. */
-const BACKGROUND_TINT = 0.08;
-
 /** Diameter of the spinner, in px. */
 const SPINNER_SIZE_PX = 16;
 
 /**
  * A transient message from the platform itself, as opposed to the LLM.
  *
- * It wears the main color (border, text and a light tint) so it cannot be taken
+ * It is filled with the main color and written in white so it cannot be taken
  * for a model answer, and it has no avatar or sender label. It is meant to be
  * mounted only while its condition holds (indexing, retrieving sources...) and
  * to disappear as soon as that condition ends, so it carries no dismiss logic.
@@ -51,11 +47,8 @@ export default function PlatformMessage({ children, showSpinner = false }) {
           px: 3,
           py: 1.5,
           borderRadius: 2,
-          border: 1,
-          borderColor: "primary.main",
-          color: "primary.main",
-          bgcolor: (theme) =>
-            alpha(theme.palette.primary.main, BACKGROUND_TINT),
+          bgcolor: "primary.main",
+          color: "common.white",
           display: "flex",
           alignItems: "flex-start",
           gap: 1.5,
