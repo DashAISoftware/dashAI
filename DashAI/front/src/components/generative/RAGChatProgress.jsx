@@ -32,7 +32,7 @@ export default function RAGChatProgress({ progress }) {
   return (
     <PlatformMessage showSpinner={true}>
       <Typography
-        variant="body2"
+        variant="body1"
         title={primaryText}
         sx={{
           overflowWrap: "anywhere",
