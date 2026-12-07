@@ -215,8 +215,8 @@ def session_index_status(
     Returns
     -------
     dict
-        ``{status, chunk_set_id, total_chunks, retriever_ready, documents,
-        message, job_id, job}``.
+        ``{status, reindexing, chunk_set_id, total_chunks, retriever_ready,
+        documents, message, job_id, job}``.
 
     Raises
     ------
