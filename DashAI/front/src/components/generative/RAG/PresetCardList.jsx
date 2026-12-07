@@ -117,7 +117,7 @@ export default function PresetCardList({
                   <CheckIcon
                     fontSize="small"
                     color="primary"
-                    sx={{ mt: 0.25, flexShrink: 0 }}
+                    sx={{ alignSelf: "center", flexShrink: 0 }}
                   />
                 )}
               </Stack>
