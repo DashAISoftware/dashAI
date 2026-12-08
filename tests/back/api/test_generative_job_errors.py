@@ -208,6 +208,20 @@ def test_retrying_a_failed_turn_runs_it_again_in_place(client: TestClient):
         assert [data.data for data in process.output] == ["an answer"]
 
 
+def test_retrying_a_cancelled_turn_runs_it_again_in_place(client: TestClient):
+    session_id = _session(client, _RecordingModel)
+    process_id = _turn(client, session_id, "the question", RunStatus.CANCELLED)
+
+    response = _retry(client, process_id)
+
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == RunStatus.NOT_STARTED.value
+
+    _run(process_id)
+    with client.app.container["session_factory"]() as db:
+        assert db.get(GenerativeProcess, process_id).status == RunStatus.FINISHED
+
+
 def test_a_retried_turn_only_sees_the_turns_before_it(client: TestClient):
     """A retried turn keeps its place in the conversation, so the turns that
     came after it are not its history."""
