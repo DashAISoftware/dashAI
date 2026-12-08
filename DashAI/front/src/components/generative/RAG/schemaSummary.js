@@ -165,7 +165,7 @@ export function buildSchemaSummary(
 
 /**
  * Render a node's own schema-summary text as
- * `"<class> · <label> <value> · ..."`. Children are not inlined: the tree
+ * `"<class>, <label> <value>, ..."`. Children are not inlined: the tree
  * renders each of them as its own card.
  *
  * @param {{class: string, params: object}|null|undefined} summary - Schema
@@ -192,7 +192,7 @@ export function renderSchemaSummaryText(
   if (!isPlainObject(params)) return null;
   if (Object.keys(params).length === 0) return null;
 
-  const parts = [className];
+  const parts = [renderComponentName?.(className) || className];
   let primitiveCount = 0;
   Object.entries(params).forEach(([label, value]) => {
     const isPrimitive =
@@ -225,7 +225,7 @@ export function renderSchemaSummaryText(
   });
 
   if (primitiveCount === 0) return null;
-  return parts.join(" · ");
+  return parts.join(", ");
 }
 
 /**

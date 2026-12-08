@@ -572,7 +572,7 @@
     "chunkRangeLabelWithPage": "Chunks {{first}}–{{last}}, Seite {{page}}",
     "chunkListLabel": "Chunks {{positions}}",
     "chunkListLabelWithPage": "Chunks {{positions}}, Seite {{page}}",
-    "unitsAndChunksLabel": "{{units}} Einheiten · {{chunks}} Chunks",
+    "unitsAndChunksLabel": "{{units}} Einheiten, {{chunks}} Chunks",
     "chunksLabel_one": "{{count}} Chunk",
     "chunksLabel_other": "{{count}} Chunks",
     "chunksTab": "Chunks",

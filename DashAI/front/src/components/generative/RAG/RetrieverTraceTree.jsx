@@ -163,8 +163,7 @@ function TreeChunkRow({ chunkRef, info, score, interactive, onClick }) {
           >
             {info.document_name ?? chunkRef}
           </Box>
-          {" · "}
-          <Box component="span" sx={{ color: "text.secondary" }}>
+          <Box component="span" sx={{ color: "text.secondary", ml: 1 }}>
             {resolveChunkLabel(info, t)}
           </Box>
         </Typography>

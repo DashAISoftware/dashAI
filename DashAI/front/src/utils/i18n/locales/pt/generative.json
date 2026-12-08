@@ -574,7 +574,7 @@
     "chunkRangeLabelWithPage": "Trechos {{first}}–{{last}}, página {{page}}",
     "chunkListLabel": "Trechos {{positions}}",
     "chunkListLabelWithPage": "Trechos {{positions}}, página {{page}}",
-    "unitsAndChunksLabel": "{{units}} unidades · {{chunks}} trechos",
+    "unitsAndChunksLabel": "{{units}} unidades, {{chunks}} trechos",
     "chunksLabel_many": "{{count}} fragmento(s)",
     "chunksLabel_one": "{{count}} fragmento(s)",
     "chunksLabel_other": "{{count}} fragmento(s)",

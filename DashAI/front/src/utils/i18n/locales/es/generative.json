@@ -574,7 +574,7 @@
     "chunkRangeLabelWithPage": "Fragmentos {{first}}–{{last}}, página {{page}}",
     "chunkListLabel": "Fragmentos {{positions}}",
     "chunkListLabelWithPage": "Fragmentos {{positions}}, página {{page}}",
-    "unitsAndChunksLabel": "{{units}} unidades · {{chunks}} fragmentos",
+    "unitsAndChunksLabel": "{{units}} unidades, {{chunks}} fragmentos",
     "chunksLabel_many": "{{count}} fragmentos",
     "chunksLabel_one": "{{count}} fragmento",
     "chunksLabel_other": "{{count}} fragmentos",
