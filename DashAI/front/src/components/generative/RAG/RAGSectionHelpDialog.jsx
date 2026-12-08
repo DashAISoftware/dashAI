@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { Alert, Box, Button, Divider, Stack, Typography } from "@mui/material";
+import DashButton from "../../shared/DashButton";
+import { Alert, Box, Divider, Stack, Typography } from "@mui/material";
 import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
 
 /**
@@ -143,9 +144,9 @@ export default function RAGSectionHelpDialog({
         maxWidth: 1100,
       }}
       actions={
-        <Button variant="contained" size="small" onClick={onClose}>
+        <DashButton tone="primary" onClick={onClose}>
           {t(`${HELP_BASE}.dismiss`)}
-        </Button>
+        </DashButton>
       }
     >
       <Stack spacing={3}>

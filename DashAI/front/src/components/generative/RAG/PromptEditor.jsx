@@ -3,7 +3,6 @@ import PropTypes from "prop-types";
 import {
   Alert,
   Box,
-  Button,
   IconButton,
   ListSubheader,
   MenuItem,
@@ -14,6 +13,7 @@ import {
 } from "@mui/material";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import { useSnackbar } from "notistack";
 import HighlightedTextarea from "./HighlightedTextarea";
 import PlaceholdersList from "./PlaceholdersList";
@@ -542,29 +542,26 @@ export default function PromptEditor({
                 value={saveName}
                 onChange={(event) => setSaveName(event.target.value)}
               />
-              <Button
-                variant="contained"
-                size="small"
+              <DashButton
+                tone="primary"
                 onClick={handleSaveToLibrary}
                 disabled={!saveName.trim() || saving}
               >
                 {t("generative:rag.prompt.editor.saveToLibrary")}
-              </Button>
-              <Button size="small" onClick={() => setSaveOpen(false)}>
+              </DashButton>
+              <DashButton tone="text" onClick={() => setSaveOpen(false)}>
                 {t("common:cancel")}
-              </Button>
+              </DashButton>
             </Stack>
           ) : (
-            <Button
-              variant="outlined"
-              size="small"
+            <DashButton
               onClick={() => {
                 setSaveName("");
                 setSaveOpen(true);
               }}
             >
               {t("generative:rag.prompt.editor.saveToLibrary")}
-            </Button>
+            </DashButton>
           )}
         </Box>
       )}
@@ -595,17 +592,16 @@ export default function PromptEditor({
         contentSx={{ minHeight: 400 }}
         actions={
           <>
-            <Button onClick={() => setExpanded(false)} variant="outlined">
+            <DashButton onClick={() => setExpanded(false)}>
               {t("generative:rag.advanced.close")}
-            </Button>
-            <Button
+            </DashButton>
+            <DashButton
+              tone="primary"
               onClick={() => setExpanded(false)}
-              variant="contained"
-              color="primary"
               disabled={missing.length > 0}
             >
               {t("generative:rag.advanced.done")}
-            </Button>
+            </DashButton>
           </>
         }
       >

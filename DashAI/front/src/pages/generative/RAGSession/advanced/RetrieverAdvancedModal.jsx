@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
-import { Button, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../../../components/shared/DashButton";
 import { FormSchemaProvider } from "../../../../contexts/schema";
 import RetrieverConfigurationStep from "./RetrieverConfigurationStep";
 import RAGAdvancedDialog from "../../../../components/shared/RAGAdvancedDialog";
@@ -59,17 +60,16 @@ export default function RetrieverAdvancedModal({
               {downloadMessage}
             </Typography>
           )}
-          <Button onClick={onClose} variant="outlined">
+          <DashButton onClick={onClose}>
             {t("generative:rag.advanced.close")}
-          </Button>
-          <Button
+          </DashButton>
+          <DashButton
+            tone="primary"
             onClick={handleSave}
-            variant="contained"
-            color="primary"
             disabled={!stepValid || Boolean(downloadMessage)}
           >
             {t("generative:rag.advanced.done")}
-          </Button>
+          </DashButton>
         </>
       }
     >

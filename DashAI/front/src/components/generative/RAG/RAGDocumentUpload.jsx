@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import { Alert, Box, Button, Typography, useMediaQuery } from "@mui/material";
 import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
 import { getComponents } from "../../../api/component";
@@ -548,18 +549,18 @@ export default function RAGDocumentUpload({ open, onClose, onReady }) {
         contentSx={{ p: 0, display: "flex", minHeight: 0, overflow: "hidden" }}
         actions={
           <>
-            <Button onClick={handleClose}>
+            <DashButton onClick={handleClose}>
               {isDone ? t("common:close") : t("common:cancel")}
-            </Button>
+            </DashButton>
             {!isDone && (
-              <Button
-                variant="contained"
+              <DashButton
+                tone="primary"
                 loading={upload.busy && !reduceMotion}
                 disabled={!canUpload}
                 onClick={handleUpload}
               >
                 {t("generative:documentsBar.upload")}
-              </Button>
+              </DashButton>
             )}
           </>
         }

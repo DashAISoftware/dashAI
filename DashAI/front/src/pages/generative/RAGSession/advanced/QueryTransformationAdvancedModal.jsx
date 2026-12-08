@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Button, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../../../components/shared/DashButton";
 import {
   QUERY_TRANSFORMATION_BLOCK,
   isCompleteQueryTransformationRef,
@@ -324,17 +325,12 @@ export default function QueryTransformationAdvancedModal({
       minHeight={400}
       actions={
         <>
-          <Button onClick={onClose} variant="outlined">
+          <DashButton onClick={onClose}>
             {t("generative:rag.advanced.close")}
-          </Button>
-          <Button
-            onClick={handleDone}
-            variant="contained"
-            color="primary"
-            disabled={!complete}
-          >
+          </DashButton>
+          <DashButton tone="primary" onClick={handleDone} disabled={!complete}>
             {t("generative:rag.advanced.done")}
-          </Button>
+          </DashButton>
         </>
       }
     >

@@ -1,16 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, CircularProgress, Typography } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import { useNavigate } from "react-router-dom";
 import DocumentRenderer from "../../documents/DocumentRenderer";
 import {
@@ -215,16 +210,15 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
       }}
       actions={
         <>
-          <Button
+          <DashButton
+            tone="text"
             startIcon={<OpenInNewIcon />}
             disabled={!document}
             onClick={openInData}
           >
             {t("generative:rag.documentPreview.openInData")}
-          </Button>
-          <Button variant="outlined" onClick={onClose}>
-            {t("common:close")}
-          </Button>
+          </DashButton>
+          <DashButton onClick={onClose}>{t("common:close")}</DashButton>
         </>
       }
     >

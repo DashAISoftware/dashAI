@@ -3,13 +3,13 @@ import {
   Alert,
   Autocomplete,
   Box,
-  Button,
   Divider,
   TextField,
   Typography,
 } from "@mui/material";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
+import DashButton from "../DashButton";
 import FormSchemaContainer from "../FormSchemaContainer";
 import RAGAdvancedDialog from "../RAGAdvancedDialog";
 import { resolveLocalizedText } from "../../../utils/localize";
@@ -114,17 +114,15 @@ export default function ComponentTreeNodeConfig({
 
   const actions = (
     <>
-      <Button onClick={onClose} variant="outlined">
-        {t("common:cancel")}
-      </Button>
-      <Button
+      <DashButton onClick={onClose}>{t("common:cancel")}</DashButton>
+      <DashButton
+        tone="primary"
         onClick={() => selected && onSave(nodeId, selected.name, params)}
-        variant="contained"
         loading={loadingDefaults}
         disabled={!selected || loadingDefaults}
       >
         {t("common:save")}
-      </Button>
+      </DashButton>
     </>
   );
 
