@@ -103,7 +103,7 @@ DashAI includes a **Retrieval-Augmented Generation (RAG)** module — a 4-stage 
 - **Backend:** `DashAI/back/models/RAG/` — pipeline orchestrator (RAGPipeline), abstract factory (RAGModelsFactory), sub-factories for prompts/chunking/retrievers/LLMs, retriever repository (all SQL), document loader, chunk-set caching.
 - **Frontend:** `DashAI/front/src/pages/generative/RAG/` (create page, prompt library), `DashAI/front/src/pages/generative/RAGSession/` (`RAGSessionPage` and the advanced configuration modals) and `DashAI/front/src/components/generative/RAG/` (configuration panel, documents, prompts, retrieval trace).
 - **Jobs:** `RAGJob` (`DashAI/back/job/RAG_job.py`) extends `BaseJob` to run the RAG pipeline as a background task.
-- **Full docs (backend + frontend):** See [`docs/rag/`](./docs/rag/) for architecture, data models, retrievers, pipeline orchestration, frontend architecture, testing guide, and known constraints.
+- **Full docs (backend + frontend):** See [`docs/RAG/`](./docs/RAG/) for the overview, backend architecture, frontend architecture, execution flow, known limitations, document processing, future work, and configuration help.
 
 ## Testing
 
