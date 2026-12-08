@@ -347,9 +347,9 @@
         "chunking_model": {
           "what": "A fragmentação divide cada documento em passagens menores antes da indexação. O recuperador procura nessas passagens e o modelo responde a partir das que recebe, então o tamanho do fragmento decide quanto texto chega com cada fonte.",
           "recommendations": [
-            "Escolha o tamanho do fragmento pelo conteúdo: fragmentos pequenos (cerca de 250 caracteres) servem para perguntas frequentes e buscas precisas; fragmentos do tamanho de um parágrafo (cerca de 500) servem para prosa geral; fragmentos de página ou seção (2000-4000) servem para relatórios longos em que cada resposta precisa de contexto amplo.",
+            "Escolha o tamanho do fragmento pelo conteúdo: fragmentos pequenos (cerca de 250 caracteres) servem para perguntas frequentes e buscas precisas; fragmentos do tamanho de um parágrafo (cerca de 500) servem para prosa geral; fragmentos de página ou seção (2000 a 4000) servem para relatórios longos em que cada resposta precisa de contexto amplo.",
             "Compromisso: fragmentos menores melhoram a precisão da recuperação e consomem menos contexto, mas podem dividir ideias; fragmentos maiores preservam o contexto, mas ocupam mais da janela do modelo e podem enterrar a frase relevante.",
-            "Mantenha a sobreposição em torno de 10-20% do tamanho do fragmento: ela protege frases que cruzam uma fronteira, mas sobreposição excessiva duplica texto, infla o índice e consome contexto.",
+            "Mantenha a sobreposição em torno de 10 a 20% do tamanho do fragmento: ela protege frases que cruzam uma fronteira, mas sobreposição excessiva duplica texto, infla o índice e consome contexto.",
             "Escolha a unidade pelo conteúdo e pelo orçamento: caracteres se comportam de forma previsível entre idiomas; tokens correspondem ao orçamento real do modelo, então prefira tokens quando a janela de contexto estiver apertada. Reindexe após qualquer alteração."
           ]
         },
@@ -367,7 +367,7 @@
           "what": "A recuperação ordena os fragmentos indexados em relação à pergunta e devolve os melhores. Esses fragmentos são a única evidência que o gerador pode usar, então esta etapa decide em que a resposta pode basear-se.",
           "recommendations": [
             "Recuperadores por palavras-chave (BM25, TF-IDF) são melhores para nomes exatos, códigos e termos raros; recuperadores densos são melhores para paráfrases e sinônimos. Métodos esparsos são mais rápidos e baratos, enquanto os densos exigem um modelo de embeddings e mais memória.",
-            "O top-k troca cobertura por precisão: 5-10 é uma boa faixa inicial para respostas focadas; aumente para perguntas amplas ou comparativas, aceitando mais ruído e consumo de contexto.",
+            "O top-k troca cobertura por precisão: 5 a 10 é uma boa faixa inicial para respostas focadas; aumente para perguntas amplas ou comparativas, aceitando mais ruído e consumo de contexto.",
             "Recuperadores compostos (paralelos, sequenciais, com reranking) combinam vantagens mas multiplicam custo e latência. Use-os quando um único recuperador claramente deixar de encontrar evidências, não como padrão.",
             "Recuperar e expandir restaura o contexto próximo e reduz respostas fragmentadas, mas consome mais orçamento de contexto. Use quando os fragmentos forem pequenos; dispense quando já contiverem seções completas."
           ]
@@ -375,8 +375,8 @@
         "generation_model": {
           "what": "O modelo gerador escreve a resposta final a partir dos fragmentos recuperados e do modelo de prompt. Sua janela de contexto e seus limites de saída determinam quanta evidência cabe e quanto a resposta pode se estender.",
           "recommendations": [
-            "Escolha pelo tipo de implantação: modelos locais pequenos (cerca de 1-3B de parâmetros) são rápidos e privados, mas mais fracos em raciocínio complexo; modelos locais maiores ou externos melhoram a qualidade, mas exigem mais memória, tempo ou custo de API.",
-            "A temperatura troca fidelidade por variedade: 0-0,3 para respostas factuais baseadas em documentos; 0,7-1,0 apenas para brainstorming ou redação criativa.",
+            "Escolha pelo tipo de implantação: modelos locais pequenos (cerca de 1 a 3B de parâmetros) são rápidos e privados, mas mais fracos em raciocínio complexo; modelos locais maiores ou externos melhoram a qualidade, mas exigem mais memória, tempo ou custo de API.",
+            "A temperatura troca fidelidade por variedade: 0 a 0,3 para respostas factuais baseadas em documentos; 0,7 a 1,0 apenas para brainstorming ou redação criativa.",
             "Os tokens máximos e a janela de contexto trocam comprimento da resposta e evidência por memória: janelas maiores acomodam mais fragmentos, mas tornam a geração mais lenta e podem exceder a RAM ou a VRAM.",
             "Modelos locais exigem download e hardware adequado; provedores externos exigem credenciais e podem receber seus documentos. Escolha a opção que corresponde às suas restrições de privacidade e latência."
           ]
@@ -570,8 +570,8 @@
     "allQueriesChip": "todas",
     "chunkLabel": "Fragmento {{position}}",
     "chunkLabelWithPage": "Fragmento {{position}}, página {{page}}",
-    "chunkRangeLabel": "Trechos {{first}}–{{last}}",
-    "chunkRangeLabelWithPage": "Trechos {{first}}–{{last}}, página {{page}}",
+    "chunkRangeLabel": "Trechos {{first}} a {{last}}",
+    "chunkRangeLabelWithPage": "Trechos {{first}} a {{last}}, página {{page}}",
     "chunkListLabel": "Trechos {{positions}}",
     "chunkListLabelWithPage": "Trechos {{positions}}, página {{page}}",
     "unitsAndChunksLabel": "{{units}} unidades, {{chunks}} trechos",

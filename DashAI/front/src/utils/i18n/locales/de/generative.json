@@ -345,9 +345,9 @@
         "chunking_model": {
           "what": "Beim Chunking wird jedes Dokument vor der Indexierung in kleinere Abschnitte aufgeteilt. Der Retriever durchsucht diese Abschnitte, und das Modell antwortet auf Basis der Abschnitte, die es erhält. Die Chunk-Größe bestimmt daher, wie viel Text mit jeder Quelle ankommt.",
           "recommendations": [
-            "Wählen Sie die Chunk-Größe nach dem Inhalt: kleine Abschnitte (etwa 250 Zeichen) eignen sich für FAQs und präzises Nachschlagen; absatzlange Abschnitte (etwa 500) für allgemeine Prosa; Seiten- oder Abschnittsabschnitte (2000-4000) für lange Berichte, in denen jede Antwort breiten Kontext braucht.",
+            "Wählen Sie die Chunk-Größe nach dem Inhalt: kleine Abschnitte (etwa 250 Zeichen) eignen sich für FAQs und präzises Nachschlagen; absatzlange Abschnitte (etwa 500) für allgemeine Prosa; Seiten- oder Abschnittsabschnitte (2000 bis 4000) für lange Berichte, in denen jede Antwort breiten Kontext braucht.",
             "Abwägung: Kleinere Abschnitte verbessern die Abrufpräzision und verbrauchen weniger Kontext, können Gedanken aber zerteilen; größere Abschnitte erhalten Kontext, belegen aber mehr vom Modellfenster und können den relevanten Satz überdecken.",
-            "Halten Sie die Überlappung bei 10-20% der Chunk-Größe: Sie schützt Sätze, die eine Grenze überschreiten, aber zu viel Überlappung dupliziert Text, bläht den Index auf und verbraucht Kontext.",
+            "Halten Sie die Überlappung bei 10 bis 20% der Chunk-Größe: Sie schützt Sätze, die eine Grenze überschreiten, aber zu viel Überlappung dupliziert Text, bläht den Index auf und verbraucht Kontext.",
             "Wählen Sie die Einheit nach Inhalt und Budget: Zeichen verhalten sich sprachübergreifend vorhersehbar; Token entsprechen dem tatsächlichen Budget des Modells, bevorzugen Sie also Token, wenn das Kontextfenster knapp ist. Indexieren Sie nach jeder Änderung neu."
           ]
         },
@@ -365,7 +365,7 @@
           "what": "Die Suche bewertet die indexierten Chunks anhand der Frage und liefert die besten zurück. Diese Chunks sind die einzige Evidenz, die der Generator nutzen kann; diese Stufe entscheidet also, worauf die Antwort beruhen kann.",
           "recommendations": [
             "Stichwort-Retriever (BM25, TF-IDF) eignen sich besser für exakte Namen, Codes und seltene Begriffe; dichte Retriever besser für Umschreibungen und Synonyme. Sparse-Verfahren sind schneller und günstiger, dichte Verfahren brauchen ein Embedding-Modell und mehr Speicher.",
-            "Top-k tauscht Abdeckung gegen Präzision: 5-10 ist ein guter Ausgangsbereich für fokussierte Antworten; erhöhen Sie den Wert bei breiten oder vergleichenden Fragen und akzeptieren Sie mehr Rauschen und Kontextverbrauch.",
+            "Top-k tauscht Abdeckung gegen Präzision: 5 bis 10 ist ein guter Ausgangsbereich für fokussierte Antworten; erhöhen Sie den Wert bei breiten oder vergleichenden Fragen und akzeptieren Sie mehr Rauschen und Kontextverbrauch.",
             "Zusammengesetzte Retriever (parallel, sequenziell, mit Reranking) kombinieren Stärken, vervielfachen aber Kosten und Latenz. Nutzen Sie sie, wenn ein einzelner Retriever klar Evidenz verfehlt, nicht als Standard.",
             "Retrieve-then-expand stellt den umgebenden Kontext wieder her und reduziert fragmentierte Antworten, verbraucht aber mehr Kontextbudget. Nutzen Sie es bei kleinen Chunks; überspringen Sie es, wenn Chunks bereits vollständige Abschnitte enthalten."
           ]
@@ -373,8 +373,8 @@
         "generation_model": {
           "what": "Das Generierungsmodell schreibt die endgültige Antwort aus den abgerufenen Chunks und der Prompt-Vorlage. Sein Kontextfenster und seine Ausgabegrenzen bestimmen, wie viel Evidenz hineinpasst und wie lang die Antwort sein kann.",
           "recommendations": [
-            "Wählen Sie nach dem Deployment: kleine lokale Modelle (etwa 1-3B Parameter) sind schnell und privat, aber schwächer bei komplexem Reasoning; größere lokale oder externe Modelle verbessern die Qualität, brauchen aber mehr Speicher, Zeit oder API-Kosten.",
-            "Temperatur tauscht Treue gegen Vielfalt: 0-0,3 für faktische, dokumentgestützte Antworten; 0,7-1,0 nur für Brainstorming oder kreative Formulierungen.",
+            "Wählen Sie nach dem Deployment: kleine lokale Modelle (etwa 1 bis 3B Parameter) sind schnell und privat, aber schwächer bei komplexem Reasoning; größere lokale oder externe Modelle verbessern die Qualität, brauchen aber mehr Speicher, Zeit oder API-Kosten.",
+            "Temperatur tauscht Treue gegen Vielfalt: 0 bis 0,3 für faktische, dokumentgestützte Antworten; 0,7 bis 1,0 nur für Brainstorming oder kreative Formulierungen.",
             "Max. Token und Kontextfenster tauschen Antwortlänge und Evidenz gegen Speicher: Größere Fenster fassen mehr Chunks, verlangsamen die Generierung und können RAM oder VRAM überschreiten.",
             "Lokale Modelle brauchen einen Download und passende Hardware; externe Anbieter brauchen Zugangsdaten und können Ihre Dokumente erhalten. Wählen Sie die Option, die zu Ihren Datenschutz- und Latenzanforderungen passt."
           ]
@@ -568,8 +568,8 @@
     "allQueriesChip": "Alle",
     "chunkLabel": "Chunk {{position}}",
     "chunkLabelWithPage": "Chunk {{position}}, Seite {{page}}",
-    "chunkRangeLabel": "Chunks {{first}}–{{last}}",
-    "chunkRangeLabelWithPage": "Chunks {{first}}–{{last}}, Seite {{page}}",
+    "chunkRangeLabel": "Chunks {{first}} bis {{last}}",
+    "chunkRangeLabelWithPage": "Chunks {{first}} bis {{last}}, Seite {{page}}",
     "chunkListLabel": "Chunks {{positions}}",
     "chunkListLabelWithPage": "Chunks {{positions}}, Seite {{page}}",
     "unitsAndChunksLabel": "{{units}} Einheiten, {{chunks}} Chunks",

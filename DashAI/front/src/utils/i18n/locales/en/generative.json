@@ -345,9 +345,9 @@
         "chunking_model": {
           "what": "Chunking splits every document into smaller passages before indexing. The retriever searches those passages and the model answers from the ones it receives, so the chunk size decides how much text arrives with each source.",
           "recommendations": [
-            "Choose the chunk size by content: small chunks (around 250 characters) suit FAQs and precise lookups; paragraph-length chunks (around 500) suit general prose; page or section chunks (2000-4000) suit long reports where each answer needs broad context.",
+            "Choose the chunk size by content: small chunks (around 250 characters) suit FAQs and precise lookups; paragraph-length chunks (around 500) suit general prose; page or section chunks (2000 to 4000) suit long reports where each answer needs broad context.",
             "Trade-off: smaller chunks improve retrieval precision and spend less context, but can split ideas; larger chunks preserve context but consume more of the model window and may bury the relevant sentence.",
-            "Keep overlap at 10-20% of the chunk size: it protects sentences that cross a boundary, but excessive overlap duplicates text, inflates the index and spends context.",
+            "Keep overlap at 10 to 20% of the chunk size: it protects sentences that cross a boundary, but excessive overlap duplicates text, inflates the index and spends context.",
             "Choose the unit by content and budget: characters behave predictably across languages; tokens match the model's real budget, so prefer tokens when the context window is tight. Re-index after any change."
           ]
         },
@@ -365,7 +365,7 @@
           "what": "Retrieval ranks the indexed chunks against the question and returns the top ones. Those chunks are the only evidence the generator can use, so this stage decides what the answer can be based on.",
           "recommendations": [
             "Keyword retrievers (BM25, TF-IDF) are better for exact names, codes and rare terms; dense retrievers are better for paraphrases and synonyms. Sparse methods are faster and cheaper, while dense methods need an embedding model and more memory.",
-            "Top-k trades coverage for precision: 5-10 is a good starting range for focused answers; raise it for broad or comparative questions, accepting more noise and context use.",
+            "Top-k trades coverage for precision: 5 to 10 is a good starting range for focused answers; raise it for broad or comparative questions, accepting more noise and context use.",
             "Composite retrievers (parallel, sequential, reranked) combine strengths but multiply cost and latency. Use them when one retriever clearly misses evidence, not as a default.",
             "Retrieve-then-expand restores surrounding context and reduces fragmented answers, but consumes more context budget. Use it when chunks are small; skip it when chunks already contain complete sections."
           ]
@@ -373,8 +373,8 @@
         "generation_model": {
           "what": "The generation model writes the final answer from the retrieved chunks and the prompt template. Its context window and output limits determine how much evidence fits and how long the answer can be.",
           "recommendations": [
-            "Choose by deployment: small local models (around 1-3B parameters) are fast and private but weaker at complex reasoning; larger local or external models improve quality but need more memory, time or API cost.",
-            "Temperature trades faithfulness for variety: 0-0.3 for factual, document-grounded answers; 0.7-1.0 only for brainstorming or creative wording.",
+            "Choose by deployment: small local models (around 1 to 3B parameters) are fast and private but weaker at complex reasoning; larger local or external models improve quality but need more memory, time or API cost.",
+            "Temperature trades faithfulness for variety: 0 to 0.3 for factual, document-grounded answers; 0.7 to 1.0 only for brainstorming or creative wording.",
             "Max tokens and context window trade answer length and evidence for memory: larger windows fit more chunks but slow generation and can exceed RAM or VRAM.",
             "Local models need a download and suitable hardware; external providers need credentials and may receive your documents. Choose the option that matches your privacy and latency constraints."
           ]
@@ -568,8 +568,8 @@
     "allQueriesChip": "All",
     "chunkLabel": "Chunk {{position}}",
     "chunkLabelWithPage": "Chunk {{position}}, page {{page}}",
-    "chunkRangeLabel": "Chunks {{first}}–{{last}}",
-    "chunkRangeLabelWithPage": "Chunks {{first}}–{{last}}, page {{page}}",
+    "chunkRangeLabel": "Chunks {{first}} to {{last}}",
+    "chunkRangeLabelWithPage": "Chunks {{first}} to {{last}}, page {{page}}",
     "chunkListLabel": "Chunks {{positions}}",
     "chunkListLabelWithPage": "Chunks {{positions}}, page {{page}}",
     "unitsAndChunksLabel": "{{units}} units, {{chunks}} chunks",
