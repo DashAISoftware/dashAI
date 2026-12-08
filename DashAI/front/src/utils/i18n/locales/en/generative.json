@@ -518,7 +518,8 @@
         "usedBy": "Used by",
         "notUsed": "No RAG session uses this prompt.",
         "selectPrompt": "Select a prompt to see its template and sessions.",
-        "untitled": "Untitled prompt"
+        "untitled": "Untitled prompt",
+        "details": "Prompt details"
       }
     },
     "retrieverConfig": {

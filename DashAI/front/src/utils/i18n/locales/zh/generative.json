@@ -511,7 +511,8 @@
         "usedBy": "使用者",
         "notUsed": "没有 RAG 会话使用此提示词。",
         "selectPrompt": "选择一个提示词以查看其模板和会话。",
-        "untitled": "未命名提示词"
+        "untitled": "未命名提示词",
+        "details": "提示词详情"
       }
     },
     "retrieverConfig": {

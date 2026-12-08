@@ -520,7 +520,8 @@
         "usedBy": "Usado por",
         "notUsed": "Nenhuma sessão RAG usa este prompt.",
         "selectPrompt": "Selecione um prompt para ver seu modelo e suas sessões.",
-        "untitled": "Prompt sem título"
+        "untitled": "Prompt sem título",
+        "details": "Detalhes do prompt"
       }
     },
     "retrieverConfig": {

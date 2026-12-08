@@ -518,7 +518,8 @@
         "usedBy": "Verwendet von",
         "notUsed": "Keine RAG-Sitzung verwendet diesen Prompt.",
         "selectPrompt": "Wählen Sie einen Prompt aus, um seine Vorlage und Sitzungen zu sehen.",
-        "untitled": "Unbenannter Prompt"
+        "untitled": "Unbenannter Prompt",
+        "details": "Details zum Prompt"
       }
     },
     "retrieverConfig": {
