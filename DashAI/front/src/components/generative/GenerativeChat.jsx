@@ -43,6 +43,7 @@ import {
 } from "./utils";
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
 import LoadingText from "../shared/LoadingText";
+import { propertyLabel } from "./generativeTypes";
 
 /**
  * Extracts the user's message text from a process's input rows.
@@ -472,7 +473,10 @@ export default function GenerativeChat({
           const isModel = change.parameter === "model";
           const label = isModel
             ? t("generative:label.sessionModel")
-            : change.parameter;
+            : propertyLabel(
+                change.parameter,
+                modelComponent?.schema?.properties?.[change.parameter],
+              );
           const oldValue = isModel
             ? modelsByName[change.oldValue] || change.oldValue
             : formatHistoryValue(change.oldValue);
@@ -501,7 +505,7 @@ export default function GenerativeChat({
       (a, b) => new Date(a.timestamp) - new Date(b.timestamp),
     );
     setMessagesWithHistory(combinedMessages);
-  }, [messages, history, isRAGSession]);
+  }, [messages, history, isRAGSession, modelComponent]);
 
   const formatHistoryValue = (value) => {
     if (value === null || value === undefined) {
