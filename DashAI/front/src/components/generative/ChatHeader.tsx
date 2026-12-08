@@ -37,6 +37,19 @@ const useTaskDisplayName = useTaskDisplayNameJs as unknown as (
 ) => string;
 
 const DEVICE_KEY = "device";
+const GPU_DEVICE =
+  /^GPU\s*\d+\s*:\s*(.+?)(?:\s+-\s+Compute Capability\s+[\d.]+)?$/i;
+
+function deviceLabel(value: unknown, property?: SchemaProperty | null): string {
+  const raw = String(value);
+  const options = Array.isArray(property?.enum) ? property.enum : [];
+  const names = Array.isArray(property?.enumNames) ? property.enumNames : [];
+  const index = options.indexOf(raw);
+  if (index >= 0 && typeof names[index] === "string" && names[index])
+    return names[index] as string;
+  const match = GPU_DEVICE.exec(raw.trim());
+  return match ? match[1].trim() : raw;
+}
 
 interface LayoutSlice {
   rightBarVisible?: boolean;
@@ -351,9 +364,12 @@ export default function ChatHeader({
                 <Pill
                   shrink
                   icon={<MemoryRoundedIcon />}
-                  title={`${t("generative:chat.device")} ${String(device)}`}
+                  title={`${
+                    schemaProperties?.[DEVICE_KEY]?.title ||
+                    t("generative:chat.device")
+                  } ${String(device)}`}
                 >
-                  {String(device)}
+                  {deviceLabel(device, schemaProperties?.[DEVICE_KEY])}
                 </Pill>
               )}
             </Box>
