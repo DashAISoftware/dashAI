@@ -40,6 +40,7 @@ export default function ModelSwitcher({
   const { enqueueSnackbar } = useSnackbar();
   const [models, setModels] = useState<SwitcherModel[]>([]);
   const [saving, setSaving] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [, setDownloadVersion] = useState(0);
 
   useEffect(() => {
@@ -112,10 +113,15 @@ export default function ModelSwitcher({
   };
 
   return (
-    <Tooltip title={t("generative:label.sessionModel")} placement="bottom">
+    <Tooltip
+      title={menuOpen ? "" : t("generative:label.sessionModel")}
+      placement="bottom"
+    >
       <Select
         size="small"
         value={currentModelName}
+        onOpen={() => setMenuOpen(true)}
+        onClose={() => setMenuOpen(false)}
         onChange={handleChange}
         disabled={saving}
         inputProps={{ "aria-label": t("generative:label.sessionModel") }}
