@@ -16,6 +16,7 @@ import {
 import Transform from "@mui/icons-material/Transform";
 import RunStatusDot from "../../shared/RunStatusDot";
 import { getConverterStatus } from "../../../utils/converterStatus";
+import { isRunSettled } from "../../../utils/runStatus";
 import { getComponentById } from "../../../api/component";
 import { getConverterById } from "../../../api/converter";
 import { useTranslation } from "react-i18next";
@@ -122,9 +123,7 @@ export default function ConverterBox({
           onStatusChange(updatedConverter.id, updatedConverter.status);
         }
 
-        const status = updatedConverter.status;
-        if (status === 3 || status === 4) {
-          // Finished or Error
+        if (isRunSettled(updatedConverter.status)) {
           clearInterval(intervalId);
         }
       } catch (error) {
@@ -135,9 +134,7 @@ export default function ConverterBox({
       }
     };
 
-    const currentStatus = converter.status;
-    if (currentStatus !== 3 && currentStatus !== 4) {
-      //  Not Finished and not Error
+    if (!isRunSettled(converter.status)) {
       intervalId = setInterval(fetchConverterStatus, 1500);
     }
 
@@ -198,15 +195,13 @@ export default function ConverterBox({
               <span>
                 <RunStatusDot
                   status={statusLabel}
-                  colorKey={
-                    statusLabel !== 3 && statusLabel !== 4 ? "info" : undefined
-                  }
+                  colorKey={isRunSettled(statusLabel) ? undefined : "info"}
                 />
               </span>
             </Tooltip>
           </Box>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            {(statusLabel === 4 || statusLabel === 3) && ( // Error or Finished
+            {isRunSettled(statusLabel) && (
               <IconButton
                 size="small"
                 aria-label="delete"
@@ -246,7 +241,7 @@ export default function ConverterBox({
               />
             )}
           </Box>
-        ) : statusLabel === 4 ? ( // Error
+        ) : statusLabel === 4 || statusLabel === 5 ? (
           <Box
             sx={{
               flexGrow: 1,
@@ -260,9 +255,14 @@ export default function ConverterBox({
           >
             <Typography
               variant="body2"
-              sx={{ color: "error.main", textAlign: "center" }}
+              sx={{
+                color: statusLabel === 4 ? "error.main" : "text.secondary",
+                textAlign: "center",
+              }}
             >
-              {t("datasets:error.converterFailed")}
+              {statusLabel === 4
+                ? t("datasets:error.converterFailed")
+                : t("datasets:message.converterCancelled")}
             </Typography>
           </Box>
         ) : (
