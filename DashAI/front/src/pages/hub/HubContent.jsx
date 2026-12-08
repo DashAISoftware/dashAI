@@ -111,7 +111,7 @@ function HubContentInner() {
             });
           } else if (isError) {
             enqueueSnackbar(
-              `${t("hub:downloadFailed")}: ${d.name} - ${t("hub:checkQueue")}`,
+              t("hub:downloadFailedCheckQueue", { name: d.name }),
               { variant: "error" },
             );
           } else {

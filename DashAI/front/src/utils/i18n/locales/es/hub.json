@@ -1,6 +1,5 @@
 {
   "addToDashAI": "Agregar a dashAI",
-  "checkQueue": "Revisa la cola de trabajos para más detalles",
   "datasetDetails": "Detalles del Datafile",
   "datasetName": "Nombre del datafile",
   "deleteError": "Error al eliminar el datafile.",
@@ -10,6 +9,7 @@
   "downloadedDatasets": "Datafiles",
   "downloadError": "Ocurrió un error al descargar.",
   "downloadFailed": "Descarga fallida",
+  "downloadFailedCheckQueue": "Descarga fallida: {{name}}. Revisa la cola de trabajos para más detalles.",
   "downloading": "Descargando",
   "downloadingWait": "El dataset se está descargando. Esta página se actualizará automáticamente cuando esté listo.",
   "downloadToDashAI": "Descargar a dashAI",

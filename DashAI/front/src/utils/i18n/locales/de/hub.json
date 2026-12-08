@@ -1,6 +1,5 @@
 {
   "addToDashAI": "Zu dashAI hinzufügen",
-  "checkQueue": "Details in der Aufgabenwarteschlange prüfen",
   "datasetDetails": "Dateidetails",
   "datasetName": "Dateiname",
   "deleteError": "Fehler beim Löschen der Datei.",
@@ -10,6 +9,7 @@
   "downloadedDatasets": "Dateien",
   "downloadError": "Beim Herunterladen ist ein Fehler aufgetreten.",
   "downloadFailed": "Download fehlgeschlagen",
+  "downloadFailedCheckQueue": "Download fehlgeschlagen: {{name}}. Details in der Aufgabenwarteschlange prüfen.",
   "downloading": "Wird heruntergeladen",
   "downloadingWait": "Der Datensatz wird heruntergeladen. Diese Seite wird automatisch aktualisiert, wenn er bereit ist.",
   "downloadToDashAI": "Zu dashAI herunterladen",

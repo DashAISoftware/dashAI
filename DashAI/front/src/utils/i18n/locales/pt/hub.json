@@ -1,6 +1,5 @@
 {
   "addToDashAI": "Adicionar ao dashAI",
-  "checkQueue": "Verifique a fila de trabalhos para mais detalhes",
   "datasetDetails": "Detalhes do Arquivo",
   "datasetName": "Nome do arquivo",
   "deleteError": "Falha ao excluir o arquivo.",
@@ -10,6 +9,7 @@
   "downloadedDatasets": "Arquivos",
   "downloadError": "Ocorreu um erro durante o download.",
   "downloadFailed": "Download falhou",
+  "downloadFailedCheckQueue": "Download falhou: {{name}}. Verifique a fila de trabalhos para mais detalhes.",
   "downloading": "Baixando",
   "downloadingWait": "O conjunto de dados está sendo baixado. Esta página será atualizada automaticamente quando estiver pronto.",
   "downloadToDashAI": "Baixar para o dashAI",

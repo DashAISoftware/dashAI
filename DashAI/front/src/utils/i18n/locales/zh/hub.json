@@ -1,6 +1,5 @@
 {
   "addToDashAI": "添加到 dashAI",
-  "checkQueue": "在任务队列中查看详情",
   "datasetDetails": "数据文件详情",
   "datasetName": "数据文件名称",
   "deleteError": "删除数据文件失败。",
@@ -10,6 +9,7 @@
   "downloadedDatasets": "数据文件",
   "downloadError": "下载时发生错误。",
   "downloadFailed": "下载失败",
+  "downloadFailedCheckQueue": "下载失败：{{name}}。请在任务队列中查看详情。",
   "downloading": "下载中",
   "downloadingWait": "数据集正在下载中，准备好后页面将自动更新。",
   "downloadToDashAI": "下载到 dashAI",

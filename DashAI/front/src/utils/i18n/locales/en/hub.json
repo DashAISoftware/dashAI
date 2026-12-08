@@ -1,6 +1,5 @@
 {
   "addToDashAI": "Add to dashAI",
-  "checkQueue": "Check the job queue for details",
   "datasetDetails": "Datafile Details",
   "datasetName": "Datafile name",
   "deleteError": "Failed to delete datafile.",
@@ -10,6 +9,7 @@
   "downloadedDatasets": "Datafiles",
   "downloadError": "An error occurred while downloading.",
   "downloadFailed": "Download failed",
+  "downloadFailedCheckQueue": "Download failed: {{name}}. Check the job queue for details.",
   "downloading": "Downloading",
   "downloadingWait": "The dataset is being downloaded. This page will update automatically when it's ready.",
   "downloadToDashAI": "Download to dashAI",
