@@ -10,7 +10,8 @@
     "tryAgain": "Reintentar",
     "done": "Listo",
     "browsePlugins": "Explorar plugins",
-    "updateTo": "Actualizar a {{version}}"
+    "updateTo": "Actualizar a {{version}}",
+    "backToPlugins": "Volver a plugins"
   },
   "error": {
     "obtainPluginDetails": "Error al obtener los detalles del plugin.",
@@ -67,7 +68,9 @@
     "latestAt": "Última {{version}}",
     "latestUnknown": "Última versión desconocida",
     "readme": "Léame",
-    "noReadme": "Este plugin no tiene descripción"
+    "noReadme": "Este plugin no tiene descripción",
+    "pluginNotFound": "Este plugin no está en el índice de plugins",
+    "pluginNotFoundHelp": "Actualice el índice desde la lista de plugins o revise el enlace."
   },
   "message": {
     "installed": "{{name}} está instalado",

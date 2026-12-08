@@ -10,7 +10,8 @@
     "tryAgain": "重试",
     "done": "完成",
     "browsePlugins": "浏览插件",
-    "updateTo": "更新到 {{version}}"
+    "updateTo": "更新到 {{version}}",
+    "backToPlugins": "返回插件"
   },
   "error": {
     "obtainPluginDetails": "获取插件详情时出错。",
@@ -67,7 +68,9 @@
     "latestAt": "最新 {{version}}",
     "latestUnknown": "最新版本未知",
     "readme": "说明文档",
-    "noReadme": "此插件没有说明"
+    "noReadme": "此插件没有说明",
+    "pluginNotFound": "此插件不在插件索引中",
+    "pluginNotFoundHelp": "请从插件列表刷新索引，或检查链接。"
   },
   "message": {
     "installed": "{{name}} 已安装",
