@@ -9,7 +9,8 @@
     "update": "更新",
     "tryAgain": "重试",
     "done": "完成",
-    "browsePlugins": "浏览插件"
+    "browsePlugins": "浏览插件",
+    "updateTo": "更新到 {{version}}"
   },
   "error": {
     "obtainPluginDetails": "获取插件详情时出错。",
@@ -61,7 +62,12 @@
     "indexEmpty": "插件索引为空",
     "indexEmptyHelp": "刷新以从 PyPI 读取插件列表。",
     "allInstalled": "索引中的所有插件均已安装",
-    "noMatches": "没有插件符合您的搜索或筛选条件"
+    "noMatches": "没有插件符合您的搜索或筛选条件",
+    "installedAt": "已安装 {{version}}",
+    "latestAt": "最新 {{version}}",
+    "latestUnknown": "最新版本未知",
+    "readme": "说明文档",
+    "noReadme": "此插件没有说明"
   },
   "message": {
     "installed": "{{name}} 已安装",

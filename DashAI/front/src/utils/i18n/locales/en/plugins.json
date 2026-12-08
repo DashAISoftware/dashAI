@@ -9,7 +9,8 @@
     "update": "Update",
     "tryAgain": "Try again",
     "done": "Done",
-    "browsePlugins": "Browse plugins"
+    "browsePlugins": "Browse plugins",
+    "updateTo": "Update to {{version}}"
   },
   "error": {
     "obtainPluginDetails": "Error while trying to obtain plugin details.",
@@ -61,7 +62,12 @@
     "indexEmpty": "The plugin index is empty",
     "indexEmptyHelp": "Refresh to read the list of plugins from PyPI.",
     "allInstalled": "Every plugin in the index is installed",
-    "noMatches": "No plugins match your search or filters"
+    "noMatches": "No plugins match your search or filters",
+    "installedAt": "Installed {{version}}",
+    "latestAt": "Latest {{version}}",
+    "latestUnknown": "Latest version unknown",
+    "readme": "Readme",
+    "noReadme": "This plugin has no description"
   },
   "message": {
     "installed": "{{name}} is installed",
