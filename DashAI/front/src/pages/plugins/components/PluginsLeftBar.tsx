@@ -158,7 +158,7 @@ export default function PluginsLeftBar({
           sx={{ px: 5, py: 3, fontSize: 13, color: "text.secondary" }}
         >
           {narrowing
-            ? t("plugins:label.noPluginsFound")
+            ? t("plugins:label.noMatches")
             : t("plugins:label.noInstalledPlugins")}
         </Typography>
       );

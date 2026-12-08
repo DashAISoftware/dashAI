@@ -143,7 +143,7 @@ export default function PluginsRightBar({
         </Box>
         <Box component="section">
           <InfoHeading>{t("plugins:label.details")}</InfoHeading>
-          <InfoGrid cells={cells} minCellWidth={108} />
+          <InfoGrid cells={cells} minCellWidth={150} />
         </Box>
         {tags.length > 0 && (
           <Box component="section">
