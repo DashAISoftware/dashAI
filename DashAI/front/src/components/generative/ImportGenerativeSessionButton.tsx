@@ -50,7 +50,7 @@ const sessionRouteFor = sessionRouteForJs as unknown as (
   sessionId: number,
 ) => string;
 
-type Phase = "closed" | "importing" | "result" | "error";
+type Phase = "closed" | "warning" | "importing" | "result" | "error";
 
 interface ImportGenerativeSessionButtonProps {
   onImported?: () => Promise<unknown> | unknown;
@@ -245,11 +245,36 @@ export default function ImportGenerativeSessionButton({
         </>
       );
     }
-    return null;
+
+    return (
+      <Callout
+        tone={theme.palette.warning.main}
+        Icon={WarningAmberRoundedIcon}
+        title={
+          <CalloutText>{t("models:label.importSessionWarning")}</CalloutText>
+        }
+      />
+    );
   };
 
   const isResult = phase === "result" && result != null;
   const isError = phase === "error";
+
+  const primaryLabel = isResult
+    ? t("models:button.gotIt")
+    : isError
+      ? importError?.pluginsLink
+        ? t("models:button.goToPlugins")
+        : t("common:close")
+      : t("models:button.chooseFile");
+
+  const onPrimary = isResult
+    ? close
+    : isError
+      ? importError?.pluginsLink
+        ? goToPlugins
+        : close
+      : () => inputRef.current?.click();
 
   return (
     <>
@@ -258,7 +283,7 @@ export default function ImportGenerativeSessionButton({
           <IconButton
             size="small"
             disabled={importing}
-            onClick={() => inputRef.current?.click()}
+            onClick={() => setPhase("warning")}
             aria-label={t("models:button.importSession")}
             sx={{ color: "text.secondary" }}
           >
@@ -294,14 +319,8 @@ export default function ImportGenerativeSessionButton({
         tone={theme.palette.primary.main}
         hideCancel={isResult || (isError && !importError?.pluginsLink)}
         cancelLabel={isError ? t("common:close") : undefined}
-        primaryLabel={
-          isResult
-            ? t("models:button.gotIt")
-            : isError && importError?.pluginsLink
-              ? t("models:button.goToPlugins")
-              : t("common:close")
-        }
-        onPrimary={isError && importError?.pluginsLink ? goToPlugins : close}
+        primaryLabel={primaryLabel}
+        onPrimary={onPrimary}
         primaryDisabled={importing}
       >
         {renderBody()}
