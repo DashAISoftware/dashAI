@@ -75,11 +75,6 @@ export default function DocumentSpecSheet({
       value: document.created ? formatDate(document.created) : null,
     },
     {
-      key: "modified",
-      label: t("datasets:spec.modified"),
-      value: document.last_modified ? formatDate(document.last_modified) : null,
-    },
-    {
       key: "sessions",
       label: t("datasets:document.usedBy"),
       value: sessions.length > 0 ? sessions.join(", ") : null,

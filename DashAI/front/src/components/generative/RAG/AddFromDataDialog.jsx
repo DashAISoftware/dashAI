@@ -71,10 +71,6 @@ function DocumentDetails({ doc, attached }) {
     [t("datasets:document.textCount"), finished ? (counts.Text ?? 0) : null],
     [t("datasets:document.imageCount"), finished ? (counts.Image ?? 0) : null],
     [t("common:created"), doc.created && formatDate(doc.created)],
-    [
-      t("common:lastModified"),
-      doc.last_modified && formatDate(doc.last_modified),
-    ],
   ].filter(
     ([, value]) => value !== null && value !== undefined && value !== "",
   );
