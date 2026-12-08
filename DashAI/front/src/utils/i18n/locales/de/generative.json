@@ -654,7 +654,9 @@
     "rename": "Sitzung umbenennen",
     "device": "Gerät",
     "history": "Änderungsverlauf",
-    "export": "Sitzung exportieren"
+    "export": "Sitzung exportieren",
+    "otherDocuments_one": "{{count}} weiteres Dokument",
+    "otherDocuments_other": "{{count}} weitere Dokumente"
   },
   "info": {
     "workflow": "Workflow"

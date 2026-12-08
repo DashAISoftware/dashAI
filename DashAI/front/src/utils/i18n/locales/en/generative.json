@@ -654,7 +654,9 @@
     "rename": "Rename session",
     "device": "Device",
     "history": "Change history",
-    "export": "Export session"
+    "export": "Export session",
+    "otherDocuments_one": "{{count}} other document",
+    "otherDocuments_other": "{{count}} other documents"
   },
   "info": {
     "workflow": "Workflow"

@@ -24,6 +24,7 @@ import {
   getQueryTransformationComponents,
   getRetrieverComponents,
 } from "../../api/rag";
+import { useDatasetsAndNotebooks } from "../custom/contexts/DatasetsAndNotebooksContext";
 import ChatHeader from "./ChatHeader";
 import ComponentDownloadControl, {
   useComponentDownloadState,
@@ -216,6 +217,13 @@ export default function GenerativeChat({
       cancelled = true;
     };
   }, [isRAGSession, i18n.language]);
+
+  const { documents: dataDocuments } = useDatasetsAndNotebooks() ?? {};
+  const documentNamesById = useMemo(
+    () =>
+      new Map((dataDocuments ?? []).map((doc) => [String(doc.id), doc.name])),
+    [dataDocuments],
+  );
 
   // Use the live download state so an in-progress download keeps the input
   // blocked even when the backend already reports the (partial) files as
@@ -508,10 +516,10 @@ export default function GenerativeChat({
               );
           const oldValue = isModel
             ? modelsByName[change.oldValue] || change.oldValue
-            : formatHistoryValue(change.oldValue);
+            : formatHistoryValue(change.oldValue, change.parameter);
           const newValue = isModel
             ? modelsByName[change.newValue] || change.newValue
-            : formatHistoryValue(change.newValue);
+            : formatHistoryValue(change.newValue, change.parameter);
           return (
             <span
               key={change.parameter}
@@ -534,14 +542,40 @@ export default function GenerativeChat({
       (a, b) => new Date(a.timestamp) - new Date(b.timestamp),
     );
     setMessagesWithHistory(combinedMessages);
-  }, [messages, history, isRAGSession, modelComponent, ragComponentsByName]);
+  }, [
+    messages,
+    history,
+    isRAGSession,
+    modelComponent,
+    ragComponentsByName,
+    documentNamesById,
+  ]);
 
   const componentLabel = (name) =>
     modelsByName[name] || ragComponentsByName[name] || name;
 
-  const formatHistoryValue = (value) => {
+  const formatDocumentList = (ids) => {
+    if (ids.length === 0) return t("common:none");
+    const names = ids
+      .map((id) => documentNamesById.get(String(id)))
+      .filter(Boolean);
+    const unknown = ids.length - names.length;
+    if (unknown > 0)
+      names.push(
+        t("generative:chat.otherDocuments", {
+          count: unknown,
+        }),
+      );
+    return names.join(", ");
+  };
+
+  const formatHistoryValue = (value, parameter) => {
     if (value === null || value === undefined) {
       return "";
+    }
+
+    if (parameter === "documents" && Array.isArray(value)) {
+      return formatDocumentList(value);
     }
 
     if (typeof value === "string") {

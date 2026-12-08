@@ -661,7 +661,10 @@
     "rename": "Renomear sessão",
     "device": "Dispositivo",
     "history": "Histórico de alterações",
-    "export": "Exportar sessão"
+    "export": "Exportar sessão",
+    "otherDocuments_one": "{{count}} outro documento",
+    "otherDocuments_many": "{{count}} outros documentos",
+    "otherDocuments_other": "{{count}} outros documentos"
   },
   "info": {
     "workflow": "Fluxo de trabalho"

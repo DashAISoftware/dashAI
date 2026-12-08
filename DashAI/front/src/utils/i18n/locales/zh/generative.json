@@ -646,7 +646,8 @@
     "rename": "重命名会话",
     "device": "设备",
     "history": "更改历史",
-    "export": "导出会话"
+    "export": "导出会话",
+    "otherDocuments_other": "另外 {{count}} 个文档"
   },
   "info": {
     "workflow": "工作流"
