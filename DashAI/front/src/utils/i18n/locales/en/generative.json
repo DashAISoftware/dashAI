@@ -656,5 +656,13 @@
     "device": "Device",
     "history": "Change history",
     "export": "Export session"
+  },
+  "info": {
+    "workflow": "Workflow"
+  },
+  "history": {
+    "empty": "No parameter changes yet",
+    "changes_one": "{{count}} change",
+    "changes_other": "{{count}} changes"
   }
 }

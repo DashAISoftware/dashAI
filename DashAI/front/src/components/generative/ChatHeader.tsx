@@ -1,13 +1,11 @@
 import {
   useState,
   useContext,
-  type ComponentType,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { Box, IconButton, InputBase, Tooltip, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
-import type { SvgIconProps } from "@mui/material/SvgIcon";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
@@ -15,12 +13,10 @@ import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
 import MemoryRoundedIcon from "@mui/icons-material/MemoryRounded";
-import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { iconTileSx } from "../../styles/surfaces";
 import { ThreePanelLayoutContext } from "../threeSectionLayout/panels/ThreePanelLayoutContext";
-import { WORKFLOW_ENTRY_POINTS as WORKFLOW_ENTRY_POINTS_JS } from "./workflowEntryPoints";
-import { INFERENCE_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
+import workflowIcon from "./workflowIcon";
 import { useTaskDisplayName as useTaskDisplayNameJs } from "../../hooks/generative/useTaskDisplayName";
 import ModelSwitcher from "./ModelSwitcher";
 import ParamStrip, { type StripParam } from "./ParamStrip";
@@ -28,6 +24,7 @@ import InfoSessionModal from "./InfoSessionModal";
 import SessionHistoryModal from "./SessionHistoryModal";
 import ExportGenerativeSessionDialog from "./ExportGenerativeSessionDialog";
 import {
+  formatParamValue,
   propertyLabel,
   useGenerativeSlice,
   type GenerativeSession,
@@ -35,10 +32,6 @@ import {
   type SchemaProperty,
 } from "./generativeTypes";
 
-const WORKFLOW_ENTRY_POINTS = WORKFLOW_ENTRY_POINTS_JS as unknown as Record<
-  string,
-  { Icon: ComponentType<SvgIconProps> }
->;
 const useTaskDisplayName = useTaskDisplayNameJs as unknown as (
   name?: string | null,
 ) => string;
@@ -57,23 +50,6 @@ interface ChatHeaderProps {
   schemaProperties?: Record<string, SchemaProperty> | null;
   onModelChanged: () => void;
   onRenamed: () => void;
-}
-
-export function formatParamValue(value: unknown, t: TFunction): string {
-  if (value === null || value === undefined || value === "")
-    return t("common:none");
-  if (typeof value === "boolean") return t(value ? "common:yes" : "common:no");
-  if (Array.isArray(value)) return value.map(String).join(", ");
-  if (typeof value === "object") {
-    const component = (value as { component?: unknown }).component;
-    if (typeof component === "string") return component;
-    try {
-      return JSON.stringify(value);
-    } catch {
-      return String(value);
-    }
-  }
-  return String(value);
 }
 
 function Pill({
@@ -176,11 +152,7 @@ export default function ChatHeader({
     null,
   );
 
-  const workflowName = session?.workflow_name ?? INFERENCE_WORKFLOW_NAME;
-  const TileIcon = (
-    WORKFLOW_ENTRY_POINTS[workflowName] ??
-    WORKFLOW_ENTRY_POINTS[INFERENCE_WORKFLOW_NAME]
-  ).Icon;
+  const TileIcon = workflowIcon(session?.workflow_name);
   const parameters = session?.parameters ?? {};
   const device = parameters[DEVICE_KEY];
 
@@ -437,6 +409,7 @@ export default function ChatHeader({
           <SessionHistoryModal
             historyChanges={history}
             taskName={session.task_name}
+            modelName={session.model_name}
             open={dialog === "history"}
             setOpen={(open: boolean) => setDialog(open ? "history" : null)}
           />

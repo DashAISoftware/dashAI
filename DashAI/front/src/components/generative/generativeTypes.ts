@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import type { TFunction } from "i18next";
 import { useGenerative as useGenerativeJs } from "./GenerativeContext";
 
 export type SessionId = number;
@@ -86,4 +87,21 @@ export function propertyLabel(
   if (title) return title;
   const spaced = key.replace(/_/g, " ").trim();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+export function formatParamValue(value: unknown, t: TFunction): string {
+  if (value === null || value === undefined || value === "")
+    return t("common:none");
+  if (typeof value === "boolean") return t(value ? "common:yes" : "common:no");
+  if (Array.isArray(value)) return value.map(String).join(", ");
+  if (typeof value === "object") {
+    const component = (value as { component?: unknown }).component;
+    if (typeof component === "string") return component;
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return String(value);
+    }
+  }
+  return String(value);
 }

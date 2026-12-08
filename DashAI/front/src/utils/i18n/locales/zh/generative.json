@@ -648,5 +648,12 @@
     "device": "设备",
     "history": "更改历史",
     "export": "导出会话"
+  },
+  "info": {
+    "workflow": "工作流"
+  },
+  "history": {
+    "empty": "暂无参数更改",
+    "changes_other": "{{count}} 项更改"
   }
 }

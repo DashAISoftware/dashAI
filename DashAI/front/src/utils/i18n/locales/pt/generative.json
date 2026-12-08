@@ -663,5 +663,13 @@
     "device": "Dispositivo",
     "history": "Histórico de alterações",
     "export": "Exportar sessão"
+  },
+  "info": {
+    "workflow": "Fluxo de trabalho"
+  },
+  "history": {
+    "empty": "Ainda não há alterações de parâmetros",
+    "changes_one": "{{count}} alteração",
+    "changes_other": "{{count}} alterações"
   }
 }

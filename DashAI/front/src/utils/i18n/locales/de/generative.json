@@ -656,5 +656,13 @@
     "device": "Gerät",
     "history": "Änderungsverlauf",
     "export": "Sitzung exportieren"
+  },
+  "info": {
+    "workflow": "Workflow"
+  },
+  "history": {
+    "empty": "Noch keine Parameteränderungen",
+    "changes_one": "{{count}} Änderung",
+    "changes_other": "{{count}} Änderungen"
   }
 }
