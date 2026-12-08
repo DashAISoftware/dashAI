@@ -68,7 +68,8 @@
     "futureFromDataset": "From a dataset",
     "futureTypedIn": "Typed in",
     "futureStepsDescription": "How many steps to type in",
-    "futureStepsMax": "Up to {{max}} rows are typed in by hand; for more, use a dataset"
+    "futureStepsMax": "Up to {{max}} rows are typed in by hand; for more, use a dataset",
+    "selectDatasetHint": "Only datasets with the columns the model was trained on are listed"
   },
   "message": {
     "unevaluatedSteps_one": "The last step goes beyond the {{evaluated}} the backtest measured: its error was never evaluated.",

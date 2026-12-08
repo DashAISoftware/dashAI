@@ -71,7 +71,8 @@
     "futureFromDataset": "Desde un dataset",
     "futureTypedIn": "Ingresadas a mano",
     "futureStepsDescription": "Cuántos pasos ingresar",
-    "futureStepsMax": "Se ingresan a mano hasta {{max}} filas; para más, usa un dataset"
+    "futureStepsMax": "Se ingresan a mano hasta {{max}} filas; para más, usa un dataset",
+    "selectDatasetHint": "Solo se listan los datasets con las columnas con que se entrenó el modelo"
   },
   "message": {
     "unevaluatedSteps_one": "El último paso va más allá de los {{evaluated}} que midió el backtest: su error nunca se evaluó.",

@@ -68,7 +68,8 @@
     "futureFromDataset": "Aus einem Datensatz",
     "futureTypedIn": "Von Hand eingegeben",
     "futureStepsDescription": "Wie viele Schritte eingegeben werden",
-    "futureStepsMax": "Bis zu {{max}} Zeilen werden von Hand eingegeben; für mehr einen Datensatz verwenden"
+    "futureStepsMax": "Bis zu {{max}} Zeilen werden von Hand eingegeben; für mehr einen Datensatz verwenden",
+    "selectDatasetHint": "Nur Datensätze mit den Spalten, auf denen das Modell trainiert wurde, werden aufgeführt"
   },
   "message": {
     "unevaluatedSteps_one": "Der letzte Schritt geht über die {{evaluated}} hinaus, die der Backtest gemessen hat: sein Fehler wurde nie bewertet.",
