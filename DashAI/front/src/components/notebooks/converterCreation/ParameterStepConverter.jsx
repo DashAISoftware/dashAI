@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Alert, Box, Typography } from "@mui/material";
+import { Alert, Box } from "@mui/material";
 import FormSchemaWithSelectedModel from "../../shared/FormSchemaWithSelectedModel";
 import FormSchemaContainer from "../../shared/FormSchemaContainer";
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
+import { InfoHeading } from "../../models/session/InfoSheet";
 
 export default function ParameterStepConverter({
   converter,
@@ -92,12 +93,7 @@ export default function ParameterStepConverter({
       }}
       data-tour="converter-parameters"
     >
-      <Typography
-        variant="h6"
-        sx={{ fontWeight: 700, color: "primary.main", mb: 2 }}
-      >
-        {t("datasets:label.configureParameters")}
-      </Typography>
+      <InfoHeading>{t("datasets:label.configureParameters")}</InfoHeading>
       {showNComponentsWarning && (
         <Alert severity="warning" sx={{ mb: 2 }}>
           {t("datasets:label.nComponentsColumnInfo", {
@@ -118,6 +114,7 @@ export default function ParameterStepConverter({
           onCancel={() => setStep(0)}
           saveButtonText={t("datasets:button.createConverter")}
           hideButtons={hideButtons}
+          columns={2}
           excludeFields={excludeFields}
           onValuesChange={(values) => {
             if (values?.n_components !== undefined) {
