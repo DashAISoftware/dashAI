@@ -8,13 +8,11 @@ import React, {
 import PropTypes from "prop-types";
 import {
   Box,
-  Button,
   Typography,
   CircularProgress,
   IconButton,
   Tooltip,
 } from "@mui/material";
-import { LoadingButton } from "@mui/lab";
 import {
   Close as CloseIcon,
   Delete as DeleteIcon,
@@ -24,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import DatasetTable from "../notebooks/dataset/DatasetTable";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
+import DashButton from "../shared/DashButton";
 import InputField from "../predictions/InputField";
 import UnseenCategoriesAlert, {
   mergeUnseen,
@@ -505,7 +504,7 @@ export default function ManualPredictionsTable({
                   <IconButton
                     size="small"
                     onClick={() => handleDeleteDraftRow(entry.key)}
-                    sx={{ color: "#fff" }}
+                    sx={{ color: "text.secondary" }}
                   >
                     <CloseIcon sx={{ fontSize: 16 }} />
                   </IconButton>
@@ -513,7 +512,7 @@ export default function ManualPredictionsTable({
               </Box>
             );
           }
-          return "—";
+          return "";
         }
         if (entry.status === "pending") {
           const value = entry.values[colKey];
@@ -603,23 +602,20 @@ export default function ManualPredictionsTable({
 
   const selectionToolbarActions = selectionMode ? (
     <>
-      <LoadingButton
-        size="small"
-        variant="contained"
-        color="error"
-        startIcon={<DeleteIcon fontSize="small" />}
+      <DashButton
+        startIcon={<DeleteIcon sx={{ fontSize: 16 }} />}
         disabled={selectedRowIndices.size === 0}
         loading={bulkDeleting}
         onClick={() => setBulkDeleteOpen(true)}
-        sx={{ textTransform: "none", fontWeight: 500 }}
+        sx={{ color: "error.main" }}
       >
         {t("prediction:button.deleteSelected", {
           count: selectedRowIndices.size,
         })}
-      </LoadingButton>
-      <Button size="small" onClick={handleExitSelectionMode}>
+      </DashButton>
+      <DashButton tone="text" onClick={handleExitSelectionMode}>
         {t("common:cancel")}
-      </Button>
+      </DashButton>
     </>
   ) : (
     <Tooltip title={t("prediction:label.selectRowsToDelete")}>
