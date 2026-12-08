@@ -22,6 +22,7 @@ import LeftBarSearch, {
   type FilterGroup,
 } from "../../../components/threeSectionLayout/LeftBarSearch";
 import SessionBar from "../../../components/generative/SessionBar";
+import RAGBackCrumb from "../../../components/generative/RAG/RAGBackCrumb";
 import GenerativeChat from "../../../components/generative/GenerativeChat";
 import DocumentsSection from "../../../components/generative/RAG/DocumentsSection";
 import RAGConfigPanel from "../../../components/generative/RAG/RAGConfigPanel";
@@ -258,11 +259,23 @@ export default function RAGSessionPage() {
 
   if (notFound) {
     return (
-      <CenteredState>
-        <Typography sx={{ fontSize: 15 }}>
-          {t("generative:rag.session.notFound")}
-        </Typography>
-      </CenteredState>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+          width: "100%",
+          px: 6,
+          pt: 5,
+        }}
+      >
+        <RAGBackCrumb page="notFound" />
+        <CenteredState>
+          <Typography sx={{ fontSize: 15 }}>
+            {t("generative:rag.session.notFound")}
+          </Typography>
+        </CenteredState>
+      </Box>
     );
   }
 

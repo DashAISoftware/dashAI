@@ -13,7 +13,7 @@ interface GenerativeSelection {
 }
 
 interface RAGBackCrumbProps {
-  page: "create" | "prompts";
+  page: "create" | "prompts" | "notFound";
 }
 
 export default function RAGBackCrumb({ page }: RAGBackCrumbProps) {
@@ -52,6 +52,8 @@ export default function RAGBackCrumb({ page }: RAGBackCrumbProps) {
   ];
   if (page === "prompts")
     items.push({ label: t("generative:rag.breadcrumbs.prompts") });
+  if (page === "notFound")
+    items.push({ label: t("generative:rag.session.notFound") });
 
   return <BackCrumb items={items} />;
 }
