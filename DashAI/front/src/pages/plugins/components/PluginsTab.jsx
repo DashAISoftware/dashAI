@@ -18,6 +18,8 @@ function PluginsTab({
   selectedId,
   onSelect,
   onOpen,
+  pending,
+  onAction,
 }) {
   const { t } = useTranslation(["plugins"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -86,6 +88,8 @@ function PluginsTab({
         selectedId={selectedId}
         onSelect={onSelect}
         onOpen={onOpen}
+        pending={pending}
+        onAction={onAction}
       />
     </Box>
   );
@@ -108,6 +112,8 @@ PluginsTab.propTypes = {
   selectedId: PropTypes.number,
   onSelect: PropTypes.func.isRequired,
   onOpen: PropTypes.func.isRequired,
+  pending: PropTypes.object.isRequired,
+  onAction: PropTypes.func.isRequired,
 };
 
 export default PluginsTab;

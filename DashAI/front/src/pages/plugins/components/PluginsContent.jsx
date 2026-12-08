@@ -25,6 +25,8 @@ function PluginsContent({
   selectedId,
   onSelect,
   onOpen,
+  pending,
+  onAction,
 }) {
   const { pluginsToShow, type, handleTypeChange, sortBy, handleSortByChange } =
     usePluginsContent({ plugins, searchQuery });
@@ -81,7 +83,8 @@ function PluginsContent({
           selectedId={selectedId}
           onSelect={onSelect}
           onOpen={onOpen}
-          onChanged={() => setRefreshPluginsFlag(true)}
+          pending={pending}
+          onAction={onAction}
         />
       )}
     </>
@@ -116,6 +119,8 @@ PluginsContent.propTypes = {
   selectedId: PropTypes.number,
   onSelect: PropTypes.func.isRequired,
   onOpen: PropTypes.func.isRequired,
+  pending: PropTypes.object.isRequired,
+  onAction: PropTypes.func.isRequired,
 };
 
 export default PluginsContent;

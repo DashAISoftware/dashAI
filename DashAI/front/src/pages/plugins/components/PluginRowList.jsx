@@ -8,19 +8,14 @@ import {
 } from "@mui/material";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import { useTranslation } from "react-i18next";
-import usePluginsUpdate from "../hooks/usePluginsUpdate";
 import { PluginStatus } from "../../../types/plugin";
 import { pluginDisplayName } from "../pluginUtils";
 
 const COLUMNS = "minmax(0, 1.2fr) minmax(0, 2fr) minmax(0, 1fr) 72px 96px";
 
-function PluginRowAction({ plugin, onChanged }) {
+function PluginRowAction({ plugin, pending, onAction }) {
   const { t } = useTranslation(["plugins"]);
-  const { updatePlugin, loading } = usePluginsUpdate({
-    pluginId: plugin.id,
-    newStatus: PluginStatus.INSTALLED,
-    onSuccess: () => onChanged?.(plugin),
-  });
+  const loading = Boolean(pending);
 
   if (plugin.status === PluginStatus.INSTALLED) {
     return (
@@ -37,7 +32,7 @@ function PluginRowAction({ plugin, onChanged }) {
       disabled={loading}
       onClick={(event) => {
         event.stopPropagation();
-        updatePlugin();
+        onAction(plugin, "install");
       }}
       onDoubleClick={(event) => event.stopPropagation()}
       sx={{ minWidth: 0, py: 0, px: 2 }}
@@ -49,10 +44,11 @@ function PluginRowAction({ plugin, onChanged }) {
 
 PluginRowAction.propTypes = {
   plugin: PropTypes.object.isRequired,
-  onChanged: PropTypes.func,
+  pending: PropTypes.string,
+  onAction: PropTypes.func.isRequired,
 };
 
-function PluginRow({ plugin, selected, onSelect, onOpen, onChanged }) {
+function PluginRow({ plugin, selected, onSelect, onOpen, pending, onAction }) {
   const { t } = useTranslation(["plugins"]);
   const version = plugin.installed_version || plugin.lastest_version;
   const tags = (plugin.tags ?? []).map((tag) => tag.name);
@@ -118,7 +114,11 @@ function PluginRow({ plugin, selected, onSelect, onOpen, onChanged }) {
         {version ? `v${version}` : ""}
       </Typography>
       <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-        <PluginRowAction plugin={plugin} onChanged={onChanged} />
+        <PluginRowAction
+          plugin={plugin}
+          pending={pending}
+          onAction={onAction}
+        />
       </Box>
     </Box>
   );
@@ -129,7 +129,8 @@ PluginRow.propTypes = {
   selected: PropTypes.bool,
   onSelect: PropTypes.func.isRequired,
   onOpen: PropTypes.func.isRequired,
-  onChanged: PropTypes.func,
+  pending: PropTypes.string,
+  onAction: PropTypes.func.isRequired,
 };
 
 export default function PluginRowList({
@@ -137,7 +138,8 @@ export default function PluginRowList({
   selectedId,
   onSelect,
   onOpen,
-  onChanged,
+  pending,
+  onAction,
 }) {
   const { t } = useTranslation(["plugins", "common"]);
 
@@ -180,7 +182,8 @@ export default function PluginRowList({
           selected={plugin.id === selectedId}
           onSelect={onSelect}
           onOpen={onOpen}
-          onChanged={onChanged}
+          pending={pending[plugin.id]}
+          onAction={onAction}
         />
       ))}
     </Box>
@@ -192,5 +195,6 @@ PluginRowList.propTypes = {
   selectedId: PropTypes.number,
   onSelect: PropTypes.func.isRequired,
   onOpen: PropTypes.func.isRequired,
-  onChanged: PropTypes.func,
+  pending: PropTypes.object.isRequired,
+  onAction: PropTypes.func.isRequired,
 };

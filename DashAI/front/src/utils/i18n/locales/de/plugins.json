@@ -6,14 +6,18 @@
     "refresh": "Aktualisieren",
     "return": "Zurück",
     "uninstall": "Deinstallieren",
-    "upgrade": "Aktualisieren"
+    "update": "Aktualisieren",
+    "tryAgain": "Erneut versuchen",
+    "done": "Fertig"
   },
   "error": {
-    "installingPlugin": "Fehler beim Installieren des Plugins.",
     "obtainPluginDetails": "Fehler beim Abrufen der Plugin-Details.",
     "obtainPlugins": "Fehler beim Abrufen der Plugins.",
     "updatePlugins": "Fehler beim Aktualisieren der Plugins.",
-    "upgradingPlugin": "Fehler beim Aktualisieren des Plugins."
+    "install": "{{name}} konnte nicht installiert werden",
+    "uninstall": "{{name}} konnte nicht deinstalliert werden",
+    "update": "{{name}} konnte nicht aktualisiert werden",
+    "noAnswer": "DashAI hat nicht geantwortet"
   },
   "label": {
     "author": "Autor",
@@ -53,8 +57,24 @@
     "updateAvailable": "Update verfügbar"
   },
   "message": {
-    "pluginInstalled": "Plugin erfolgreich installiert",
-    "pluginUninstalled": "Plugin erfolgreich deinstalliert",
-    "pluginUpgraded": "Plugin erfolgreich aktualisiert"
+    "installed": "{{name}} ist installiert",
+    "uninstalled": "{{name}} ist deinstalliert",
+    "updated": "{{name}} ist auf Version {{version}} aktualisiert"
+  },
+  "dialog": {
+    "installTitle": "{{name}} installieren",
+    "uninstallTitle": "{{name}} deinstallieren",
+    "updateTitle": "{{name}} aktualisieren",
+    "installing": "{{name}} wird installiert",
+    "uninstalling": "{{name}} wird deinstalliert",
+    "updating": "{{name}} wird aktualisiert",
+    "workingHelp": "Das kann einige Minuten dauern. Sie können dieses Fenster schließen und weiterarbeiten, DashAI meldet sich, wenn es fertig ist.",
+    "installNotice": "DashAI installiert dieses Plugin von PyPI in seinen eigenen Ordner für Plugins.",
+    "updateNotice": "DashAI ersetzt Version {{from}} durch Version {{to}} von PyPI.",
+    "noRestart": "Die Komponenten sind danach sofort nutzbar, ohne DashAI neu zu starten.",
+    "uninstallNotice": "Die Komponenten werden sofort aus DashAI entfernt.",
+    "uninstallHelp": "Sie können es jederzeit wieder über die Liste der Plugins installieren.",
+    "addedComponents": "Zu DashAI hinzugefügt",
+    "removedComponents": "Aus DashAI entfernt"
   }
 }

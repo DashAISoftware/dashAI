@@ -6,14 +6,18 @@
     "refresh": "刷新",
     "return": "返回",
     "uninstall": "卸载",
-    "upgrade": "升级"
+    "update": "更新",
+    "tryAgain": "重试",
+    "done": "完成"
   },
   "error": {
-    "installingPlugin": "安装插件时出错。",
     "obtainPluginDetails": "获取插件详情时出错。",
     "obtainPlugins": "获取插件列表时出错。",
     "updatePlugins": "更新插件时出错。",
-    "upgradingPlugin": "升级插件时出错。"
+    "install": "无法安装 {{name}}",
+    "uninstall": "无法卸载 {{name}}",
+    "update": "无法更新 {{name}}",
+    "noAnswer": "DashAI 没有响应"
   },
   "label": {
     "author": "作者",
@@ -53,8 +57,24 @@
     "updateAvailable": "有可用更新"
   },
   "message": {
-    "pluginInstalled": "插件安装成功",
-    "pluginUninstalled": "插件卸载成功",
-    "pluginUpgraded": "插件升级成功"
+    "installed": "{{name}} 已安装",
+    "uninstalled": "{{name}} 已卸载",
+    "updated": "{{name}} 已更新到版本 {{version}}"
+  },
+  "dialog": {
+    "installTitle": "安装 {{name}}",
+    "uninstallTitle": "卸载 {{name}}",
+    "updateTitle": "更新 {{name}}",
+    "installing": "正在安装 {{name}}",
+    "uninstalling": "正在卸载 {{name}}",
+    "updating": "正在更新 {{name}}",
+    "workingHelp": "这可能需要几分钟。您可以关闭此窗口继续工作，完成后 DashAI 会通知您。",
+    "installNotice": "DashAI 从 PyPI 将此插件安装到它自己的插件文件夹中。",
+    "updateNotice": "DashAI 从 PyPI 将版本 {{from}} 替换为版本 {{to}}。",
+    "noRestart": "完成后其组件即可使用，无需重启 DashAI。",
+    "uninstallNotice": "其组件会立即从 DashAI 中移除。",
+    "uninstallHelp": "您可以随时从插件列表中重新安装它。",
+    "addedComponents": "已添加到 DashAI",
+    "removedComponents": "已从 DashAI 移除"
   }
 }

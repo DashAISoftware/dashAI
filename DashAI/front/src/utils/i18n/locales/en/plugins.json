@@ -6,14 +6,18 @@
     "refresh": "Refresh",
     "return": "Return",
     "uninstall": "Uninstall",
-    "upgrade": "Upgrade"
+    "update": "Update",
+    "tryAgain": "Try again",
+    "done": "Done"
   },
   "error": {
-    "installingPlugin": "Error while installing plugin.",
     "obtainPluginDetails": "Error while trying to obtain plugin details.",
     "obtainPlugins": "Error while trying to obtain plugins.",
     "updatePlugins": "Error while trying to update plugins.",
-    "upgradingPlugin": "Error while upgrading plugin."
+    "install": "Could not install {{name}}",
+    "uninstall": "Could not uninstall {{name}}",
+    "update": "Could not update {{name}}",
+    "noAnswer": "DashAI did not answer"
   },
   "label": {
     "author": "Author",
@@ -53,8 +57,24 @@
     "updateAvailable": "Update available"
   },
   "message": {
-    "pluginInstalled": "Plugin installed successfully",
-    "pluginUninstalled": "Plugin uninstalled successfully",
-    "pluginUpgraded": "Plugin upgraded successfully"
+    "installed": "{{name}} is installed",
+    "uninstalled": "{{name}} is uninstalled",
+    "updated": "{{name}} is updated to version {{version}}"
+  },
+  "dialog": {
+    "installTitle": "Install {{name}}",
+    "uninstallTitle": "Uninstall {{name}}",
+    "updateTitle": "Update {{name}}",
+    "installing": "Installing {{name}}",
+    "uninstalling": "Uninstalling {{name}}",
+    "updating": "Updating {{name}}",
+    "workingHelp": "This can take a few minutes. You can close this window and keep working, DashAI tells you when it finishes.",
+    "installNotice": "DashAI installs this plugin from PyPI into its own plugins folder.",
+    "updateNotice": "DashAI replaces version {{from}} with version {{to}} from PyPI.",
+    "noRestart": "Its components are ready to use as soon as it finishes, without restarting DashAI.",
+    "uninstallNotice": "Its components leave DashAI right away.",
+    "uninstallHelp": "You can install it again from the plugin list at any time.",
+    "addedComponents": "Added to DashAI",
+    "removedComponents": "Removed from DashAI"
   }
 }

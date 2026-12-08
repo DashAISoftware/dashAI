@@ -13,6 +13,8 @@ import PluginsLeftBar from "./components/PluginsLeftBar";
 import PluginsRightBar from "./components/PluginsRightBar";
 import PluginsTab from "./components/PluginsTab";
 import PluginDetailView from "./components/PluginDetailView";
+import PluginActionDialog from "./components/PluginActionDialog";
+import usePluginActions from "./hooks/usePluginActions";
 import {
   TAG_FILTER,
   VERIFIED_FILTER,
@@ -109,14 +111,16 @@ function PluginsPage() {
     navigate(pathFor(plugin));
   };
   const handleBack = () => navigate(`/app/plugins/${category}`);
-  const handleChanged = (plugin, nowInstalled) => {
+  const handleChanged = (plugin, action) => {
     setRefreshPluginsFlag(true);
+    if (action === "update" || openedId !== plugin.id) return;
     navigate(
-      `/app/plugins/${nowInstalled ? "installed" : "browse"}/details/${
+      `/app/plugins/${action === "install" ? "installed" : "browse"}/details/${
         plugin.id
       }`,
     );
   };
+  const actions = usePluginActions({ onChanged: handleChanged });
 
   return (
     <ThreePanelLayoutContext.Provider value={threePanelLayout}>
@@ -141,7 +145,8 @@ function PluginsPage() {
               key={openedPlugin.id}
               plugin={openedPlugin}
               onBack={handleBack}
-              onChanged={handleChanged}
+              pending={actions.pending[openedPlugin.id]}
+              onAction={actions.ask}
             />
           ) : (
             <PluginsTab
@@ -155,6 +160,8 @@ function PluginsPage() {
               selectedId={highlightedId}
               onSelect={handleHighlight}
               onOpen={handleOpen}
+              pending={actions.pending}
+              onAction={actions.ask}
             />
           )}
         </CenterPanel>
@@ -165,6 +172,11 @@ function PluginsPage() {
           />
         </RightPanel>
       </ModuleContainer>
+      <PluginActionDialog
+        state={actions.dialog}
+        onConfirm={actions.confirm}
+        onClose={actions.close}
+      />
     </ThreePanelLayoutContext.Provider>
   );
 }

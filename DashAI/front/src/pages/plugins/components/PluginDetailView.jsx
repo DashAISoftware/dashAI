@@ -28,8 +28,6 @@ import remarkGfm from "remark-gfm";
 import { useTranslation } from "react-i18next";
 import TagChipList from "../../../components/shared/TagChip";
 import { PluginStatus } from "../../../types/plugin";
-import usePluginsUpdate from "../hooks/usePluginsUpdate";
-import usePluginsUpgrade from "../hooks/usePluginsUpgrade";
 import { pluginDisplayName } from "../pluginUtils";
 
 function isMarkdownContentType(contentType) {
@@ -55,16 +53,15 @@ const markdownTableComponents = {
   ),
 };
 
-export default function PluginDetailView({ plugin, onBack, onChanged }) {
+export default function PluginDetailView({
+  plugin,
+  onBack,
+  pending,
+  onAction,
+}) {
   const { t } = useTranslation(["plugins", "common"]);
   const isInstalled = plugin.status === PluginStatus.INSTALLED;
-
-  const { updatePlugin, loading: updating } = usePluginsUpdate({
-    pluginId: plugin.id,
-    newStatus: isInstalled ? PluginStatus.REGISTERED : PluginStatus.INSTALLED,
-    onSuccess: () => onChanged(plugin, !isInstalled),
-  });
-  const { upgradePlugin } = usePluginsUpgrade({ pluginId: plugin.id });
+  const updating = Boolean(pending);
   const canUpgrade =
     isInstalled && plugin.installed_version !== plugin.lastest_version;
 
@@ -131,9 +128,9 @@ export default function PluginDetailView({ plugin, onBack, onChanged }) {
               variant="outlined"
               startIcon={<UpgradeIcon />}
               disabled={!canUpgrade}
-              onClick={() => upgradePlugin()}
+              onClick={() => onAction(plugin, "update")}
             >
-              {t("plugins:button.upgrade")}
+              {t("plugins:button.update")}
             </Button>
           )}
           <Button
@@ -150,7 +147,9 @@ export default function PluginDetailView({ plugin, onBack, onChanged }) {
                 <DownloadIcon />
               )
             }
-            onClick={() => updatePlugin()}
+            onClick={() =>
+              onAction(plugin, isInstalled ? "uninstall" : "install")
+            }
           >
             {isInstalled
               ? t("plugins:button.uninstall")
@@ -185,5 +184,6 @@ export default function PluginDetailView({ plugin, onBack, onChanged }) {
 PluginDetailView.propTypes = {
   plugin: PropTypes.object.isRequired,
   onBack: PropTypes.func.isRequired,
-  onChanged: PropTypes.func.isRequired,
+  pending: PropTypes.string,
+  onAction: PropTypes.func.isRequired,
 };
