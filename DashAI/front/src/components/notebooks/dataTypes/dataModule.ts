@@ -41,6 +41,7 @@ export interface DataDownload {
   id: number;
   name: string;
   source_name?: string;
+  status?: string;
 }
 
 export interface DataModuleContext {

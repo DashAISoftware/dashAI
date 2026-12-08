@@ -4,6 +4,7 @@ import { Box, Divider } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { DOCUMENT_STATUS } from "../../hooks/datasets/useDocuments";
+import useDatasetSources from "../../hooks/datasets/useDatasetSources";
 import CollapsibleList from "../threeSectionLayout/CollapsibleList";
 import DatasetFolderList from "../threeSectionLayout/DatasetFolderList";
 import LeftBarSearch, {
@@ -19,6 +20,7 @@ import {
   TASK_KEYS,
   type DataDataset,
   type DataDocument,
+  type DataDownload,
   type DataModuleContext,
   type DataNotebook,
   type ItemId,
@@ -81,6 +83,7 @@ export default function DatasetsNotebooksLeftBar({
     setOpenFolderIds,
   } = ctx;
 
+  const { labelOf: sourceLabel } = useDatasetSources(isHub);
   const [searchQuery, setSearchQuery] = useState("");
   const [active, setActive] = useState<ActiveFilters>({});
   const [infoNotebook, setInfoNotebook] = useState<DataNotebook | null>(null);
@@ -94,6 +97,7 @@ export default function DatasetsNotebooksLeftBar({
     !query || (name ?? "").toLowerCase().includes(query);
   const taskFilter = active.task ?? [];
   const folderFilter = active.folder ?? [];
+  const sourceFilter = isHub ? (active.source ?? []) : [];
   const taskLabel = (task: string) =>
     TASK_KEYS[task] ? t(`datasets:task.${TASK_KEYS[task]}`) : task;
   const folderMatches = (folderId?: number | null) =>
@@ -114,6 +118,7 @@ export default function DatasetsNotebooksLeftBar({
   const visibleDatasets = datasets.filter(
     (dataset) =>
       isShown(active, "show", DATASET_KIND) &&
+      sourceFilter.length === 0 &&
       matchesQuery(dataset.name) &&
       taskMatches(dataset.task) &&
       folderMatches(dataset.folder_id),
@@ -122,6 +127,7 @@ export default function DatasetsNotebooksLeftBar({
     (document) =>
       isShown(active, "show", DOCUMENT_KIND) &&
       taskFilter.length === 0 &&
+      sourceFilter.length === 0 &&
       matchesQuery(document.name) &&
       folderMatches(document.folder_id),
   );
@@ -144,7 +150,12 @@ export default function DatasetsNotebooksLeftBar({
   });
   const visibleDownloads = downloads.filter(
     (download) =>
-      isShown(active, "show", DATAFILE_KIND) && matchesQuery(download.name),
+      isShown(active, "show", DATAFILE_KIND) &&
+      taskFilter.length === 0 &&
+      folderFilter.length === 0 &&
+      matchesQuery(download.name) &&
+      (sourceFilter.length === 0 ||
+        sourceFilter.includes(download.source_name ?? "")),
   );
 
   const narrowing = Boolean(query) || countActive(active) > 0;
@@ -177,6 +188,10 @@ export default function DatasetsNotebooksLeftBar({
   const showDataList =
     isShown(active, "show", DATASET_KIND) ||
     isShown(active, "show", DOCUMENT_KIND);
+
+  const downloadSources = Array.from(
+    new Set(downloads.map((download) => download.source_name).filter(Boolean)),
+  ) as string[];
 
   const tasks = Array.from(
     new Set(datasets.map((dataset) => dataset.task).filter(Boolean)),
@@ -219,6 +234,21 @@ export default function DatasetsNotebooksLeftBar({
         count: datasets.filter((dataset) => dataset.task === task).length,
       })),
     },
+    ...(isHub
+      ? [
+          {
+            key: "source",
+            label: t("hub:source"),
+            options: downloadSources.map((source) => ({
+              value: source,
+              label: sourceLabel(source),
+              count: downloads.filter(
+                (download) => download.source_name === source,
+              ).length,
+            })),
+          },
+        ]
+      : []),
     {
       key: "folder",
       label: t("common:filterFolder"),
@@ -270,6 +300,15 @@ export default function DatasetsNotebooksLeftBar({
       text: counts.Text ?? 0,
       image: counts.Image ?? 0,
     });
+  };
+
+  const downloadDescription = (download: DataDownload) => {
+    if (download.status === "downloading") return t("hub:downloading");
+    if (download.status === "error") return t("hub:downloadFailed");
+    if (download.status === "cancelled") return t("hub:downloadCancelled");
+    return download.source_name
+      ? t("hub:fromSource", { source: sourceLabel(download.source_name) })
+      : "";
   };
 
   const notebookDescription = (notebook: DataNotebook) => {
@@ -538,12 +577,7 @@ export default function DatasetsNotebooksLeftBar({
                 title={t("hub:downloadedDatasets")}
                 tone={accent}
                 dataTour="hub-datafiles-list"
-                getItemDescription={(download) =>
-                  t("hub:fromSource", {
-                    source: downloads.find((item) => item.id === download.id)
-                      ?.source_name,
-                  })
-                }
+                getItemDescription={downloadDescription}
               />
             </Box>
           </>
