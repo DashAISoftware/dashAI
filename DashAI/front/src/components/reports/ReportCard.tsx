@@ -1,6 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
-import PropTypes from "prop-types";
-import { Box, Typography } from "@mui/material";
+import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -8,15 +6,15 @@ import {
   getReportArtifacts,
   saveReportPlotOverride,
 } from "../../api/report";
-import ArtifactList from "../shared/ArtifactList";
+import ArtifactListView from "../shared/ArtifactList";
 import LoadingText from "../shared/LoadingText";
 import OperationCard from "../models/runResults/OperationCard";
+import OperationState from "../models/runResults/OperationState";
+import useJobError from "../models/runResults/useJobError";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
-import { patchArtifactPayload } from "../../utils/artifactOverrides";
+import { patchArtifactPayload as patchArtifactPayloadJs } from "../../utils/artifactOverrides";
 
-/** Status codes shared with the backend ReportStatus enum. */
 const STATUS = {
-  NOT_STARTED: 0,
   DELIVERED: 1,
   STARTED: 2,
   FINISHED: 3,
@@ -24,23 +22,52 @@ const STATUS = {
   CANCELLED: 5,
 };
 
-/**
- * One computed report: its name, its job status, and its artifacts. The
- * artifacts arrive as one selector entry per evaluation partition, so the
- * partition is chosen inside the card rather than at creation.
- */
+type ReportArtifact = Record<string, unknown>;
+
+const ArtifactList = ArtifactListView as unknown as ComponentType<{
+  items: ReportArtifact[];
+  ctx: {
+    onSaveOverride: (index: number, figure: unknown) => Promise<void>;
+    onResetOverride: (index: number) => Promise<void>;
+  };
+  expanded: boolean;
+  onExpandedChange: (value: boolean) => void;
+  expandTitle: string;
+}>;
+
+const patchArtifactPayload = patchArtifactPayloadJs as unknown as (
+  items: ReportArtifact[],
+  index: number,
+  payload: string,
+) => ReportArtifact[];
+
+export interface ReportRecord {
+  id: number;
+  report_name: string;
+  status: number;
+  huey_id?: string | null;
+}
+
+interface ReportCardProps {
+  report: ReportRecord;
+  displayName?: string;
+  onDelete: (report: ReportRecord) => void;
+  isHighlighted?: boolean;
+}
+
 export default function ReportCard({
   report,
   displayName,
   onDelete,
   isHighlighted = false,
-}) {
+}: ReportCardProps) {
   const { t } = useTranslation(["reports", "common"]);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [artifacts, setArtifacts] = useState([]);
+  const [artifacts, setArtifacts] = useState<ReportArtifact[]>([]);
   const [loading, setLoading] = useState(report.status === STATUS.FINISHED);
   const [status, setStatus] = useState(report.status);
+  const failure = useJobError(report.huey_id, status === STATUS.ERROR);
 
   const fetchArtifacts = useCallback(async () => {
     try {
@@ -62,17 +89,10 @@ export default function ReportCard({
   }, [status, fetchArtifacts]);
 
   const running = status === STATUS.DELIVERED || status === STATUS.STARTED;
-  // No poll here on purpose. A running report has no artifacts to fetch yet,
-  // and the parent already polls the list while any report is running, so a
-  // second timer would only double the requests during the window the user is
-  // waiting through. The status arriving from the parent is what flips this
-  // card, and that triggers the fetch above.
 
-  const handleSaveOverride = async (index, figure) => {
+  const handleSaveOverride = async (index: number, figure: unknown) => {
     try {
       await saveReportPlotOverride(report.id, index, figure);
-      // Keep the fetched list in step with what was just persisted, so a
-      // grouped selector switching entry and back still shows the edit.
       setArtifacts((prev) =>
         patchArtifactPayload(prev, index, JSON.stringify(figure)),
       );
@@ -81,7 +101,7 @@ export default function ReportCard({
     }
   };
 
-  const handleResetOverride = async (index) => {
+  const handleResetOverride = async (index: number) => {
     try {
       await deleteReportPlotOverride(report.id, index);
       await fetchArtifacts();
@@ -106,23 +126,25 @@ export default function ReportCard({
         deleteLabel={t("reports:button.delete")}
       >
         {status === STATUS.ERROR ? (
-          <Typography sx={{ fontSize: 13, color: "error.main" }}>
+          <OperationState kind="failed" detail={failure}>
             {t("reports:message.failed")}
-          </Typography>
+          </OperationState>
         ) : status === STATUS.CANCELLED ? (
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <OperationState kind="cancelled">
             {t("reports:message.cancelled")}
-          </Typography>
-        ) : running || loading ? (
-          <Box sx={{ py: 3, textAlign: "center" }}>
-            <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
-              <LoadingText>{t("reports:message.computing")}</LoadingText>
-            </Typography>
-          </Box>
+          </OperationState>
+        ) : running ? (
+          <OperationState kind="running">
+            <LoadingText>{t("reports:message.computing")}</LoadingText>
+          </OperationState>
+        ) : loading ? (
+          <OperationState kind="loading">
+            <LoadingText>{t("common:loading")}</LoadingText>
+          </OperationState>
         ) : artifacts.length === 0 ? (
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <OperationState kind="empty">
             {t("reports:message.noData")}
-          </Typography>
+          </OperationState>
         ) : (
           <ArtifactList
             items={artifacts}
@@ -149,14 +171,3 @@ export default function ReportCard({
     </>
   );
 }
-
-ReportCard.propTypes = {
-  report: PropTypes.shape({
-    id: PropTypes.number.isRequired,
-    report_name: PropTypes.string,
-    status: PropTypes.number,
-  }).isRequired,
-  displayName: PropTypes.string,
-  onDelete: PropTypes.func.isRequired,
-  isHighlighted: PropTypes.bool,
-};
