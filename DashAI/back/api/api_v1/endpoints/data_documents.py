@@ -338,7 +338,11 @@ def create_data_document_from_notebook(
             select(Converter.id).where(
                 Converter.notebook_id == notebook.id,
                 Converter.status.notin_(
-                    [ConverterStatus.FINISHED, ConverterStatus.ERROR]
+                    [
+                        ConverterStatus.FINISHED,
+                        ConverterStatus.ERROR,
+                        ConverterStatus.CANCELLED,
+                    ]
                 ),
             )
         ).first()
