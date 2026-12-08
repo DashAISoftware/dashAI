@@ -59,7 +59,9 @@ export default function FormConverterSection({
         setExplorersAndConverters((prev) => [...prev, data]);
         setLastAddedItemId({ id: data.id, type: "converter" });
         enqueueSnackbar(
-          t("datasets:message.converterCreated", { name: tool.name }),
+          t("datasets:message.converterCreated", {
+            name: tool.display_name || tool.name,
+          }),
           {
             variant: "success",
           },
@@ -95,7 +97,7 @@ export default function FormConverterSection({
                 () => {
                   enqueueSnackbar(
                     t("datasets:message.converterProcessed", {
-                      name: tool.name,
+                      name: tool.display_name || tool.name,
                     }),
                     {
                       variant: "success",

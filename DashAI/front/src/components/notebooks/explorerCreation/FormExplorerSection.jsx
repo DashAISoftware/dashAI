@@ -84,7 +84,7 @@ export default function FormExplorerSection({
           () => {
             enqueueSnackbar(
               t("datasets:message.explorerProcessedSuccessfully", {
-                name: tool.name,
+                name: tool.display_name || tool.name,
               }),
               {
                 variant: "success",
