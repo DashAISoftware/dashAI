@@ -120,7 +120,7 @@ function PluginsPage() {
 
   return (
     <ThreePanelLayoutContext.Provider value={threePanelLayout}>
-      <ModuleContainer>
+      <ModuleContainer sheets>
         <LeftPanel>
           <PluginsLeftBar
             plugins={visibleInstalled}
