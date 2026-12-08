@@ -128,4 +128,12 @@ Default path `~/.DashAI/`; change it with `--local-path` (`python -m DashAI` ove
 
 ## CI
 
-Only a `publish.yml` workflow exists (on push to `production` branch). It builds the frontend, publishes to PyPI, and builds Windows/macOS installers. No CI test workflow is defined.
+Workflows in `.github/workflows/`:
+
+- `build-test.yaml`: on pull requests and pushes to `develop`/`production`, runs `yarn lint`, `yarn typecheck` and `yarn build`, then pytest on Ubuntu, Windows and macOS (Python 3.11, 3.12 and 3.13 on pull requests; 3.12 on pushes).
+- `pre-commit.yaml`: runs every pre-commit hook on each push and pull request.
+- `db-migrations.yaml`: Alembic upgrade, downgrade and upgrade again, pending autogenerate check, and upgrade of databases created on previous releases.
+- `translations.yml`: frontend (`yarn i18next-cli status`) and backend (`scripts/check_translations.py lint`) translation coverage on pull requests.
+- `frozen-smoke.yaml`: PyInstaller multiprocessing smoke test on pull requests that touch the entry points or the job queue.
+- `docs.yaml`: builds and deploys the Docusaurus site on pushes to `develop`/`production`.
+- `publish.yml`: on push to `production`, builds the frontend, publishes to PyPI, builds the Windows, macOS and Linux AppImage installers, and creates the GitHub release.
