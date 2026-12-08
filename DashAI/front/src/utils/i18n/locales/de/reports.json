@@ -11,7 +11,8 @@
   },
   "button": {
     "create": "Erstellen",
-    "delete": "Bericht löschen"
+    "delete": "Bericht löschen",
+    "downloadPartitionsNotShown": "Nicht angezeigte Partitionen herunterladen"
   },
   "message": {
     "created": "Bericht erstellt",

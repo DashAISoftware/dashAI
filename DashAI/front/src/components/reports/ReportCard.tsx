@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -12,11 +13,14 @@ import {
 import ArtifactListView from "../shared/ArtifactList";
 import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
-import OperationCard from "../models/runResults/OperationCard";
+import OperationCard, {
+  OperationAction,
+} from "../models/runResults/OperationCard";
 import OperationState from "../models/runResults/OperationState";
 import useJobError from "../models/runResults/useJobError";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
 import { patchArtifactPayload as patchArtifactPayloadJs } from "../../utils/artifactOverrides";
+import { downloadArtifact as downloadArtifactJs } from "../../utils/downloadArtifact";
 
 const STATUS = {
   DELIVERED: 1,
@@ -44,6 +48,10 @@ const ArtifactList = ArtifactListView as unknown as ComponentType<{
   onExpandedChange: (value: boolean) => void;
   expandTitle: string;
 }>;
+
+const downloadArtifact = downloadArtifactJs as unknown as (
+  artifact: ReportArtifact,
+) => void;
 
 const patchArtifactPayload = patchArtifactPayloadJs as unknown as (
   items: ReportArtifact[],
@@ -176,6 +184,14 @@ export default function ReportCard({
                 tone={theme.palette.warning.main}
                 Icon={WarningAmberRoundedIcon}
                 title={t("reports:label.partitionsNotShown")}
+                action={
+                  <OperationAction
+                    label={t("reports:button.downloadPartitionsNotShown")}
+                    onClick={() => downloadArtifact(note)}
+                  >
+                    <DownloadRoundedIcon />
+                  </OperationAction>
+                }
               >
                 <Typography
                   sx={{

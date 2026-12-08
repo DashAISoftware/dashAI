@@ -11,7 +11,8 @@
   },
   "button": {
     "create": "创建",
-    "delete": "删除报告"
+    "delete": "删除报告",
+    "downloadPartitionsNotShown": "下载未显示的分区"
   },
   "message": {
     "created": "报告已创建",

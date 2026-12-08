@@ -11,7 +11,8 @@
   },
   "button": {
     "create": "Crear",
-    "delete": "Eliminar reporte"
+    "delete": "Eliminar reporte",
+    "downloadPartitionsNotShown": "Descargar particiones no mostradas"
   },
   "message": {
     "created": "Reporte creado",

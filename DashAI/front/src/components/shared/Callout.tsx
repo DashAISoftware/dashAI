@@ -9,6 +9,7 @@ interface CalloutProps {
   title: ReactNode;
   children?: ReactNode;
   dataTour?: string;
+  action?: ReactNode;
   sx?: SxProps<Theme>;
 }
 
@@ -18,6 +19,7 @@ export default function Callout({
   title,
   children,
   dataTour,
+  action,
   sx,
 }: CalloutProps) {
   const theme = useTheme();
@@ -44,6 +46,7 @@ export default function Callout({
         <Typography sx={{ fontSize: 14, fontWeight: 700 }}>{title}</Typography>
         {children}
       </Box>
+      {action && <Box sx={{ flexShrink: 0, mt: -1, mr: -1.5 }}>{action}</Box>}
     </Box>
   );
 }
