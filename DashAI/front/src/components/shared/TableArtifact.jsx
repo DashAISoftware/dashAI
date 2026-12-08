@@ -74,7 +74,7 @@ export default function TableArtifact({
                           : undefined
                       }
                     >
-                      {value === null ? "-" : String(value)}
+                      {value == null ? "" : String(value)}
                     </td>
                   ))}
                 </tr>
