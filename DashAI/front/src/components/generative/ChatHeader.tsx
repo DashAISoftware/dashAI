@@ -69,12 +69,14 @@ function Pill({
   children,
   icon,
   title,
-  shrink = false,
+  shrink = 0,
+  minWidth = "auto",
 }: {
   children: ReactNode;
   icon?: ReactNode;
   title?: string;
-  shrink?: boolean;
+  shrink?: number;
+  minWidth?: number | string;
 }) {
   const theme = useTheme();
   return (
@@ -88,8 +90,8 @@ function Pill({
         height: 22,
         px: 2,
         maxWidth: 220,
-        minWidth: shrink ? 0 : "auto",
-        flexShrink: shrink ? 1 : 0,
+        minWidth,
+        flexShrink: shrink,
         borderRadius: `${theme.layout.radius.pill}px`,
         border: `1px solid ${theme.palette.ui.borderMed}`,
         fontSize: 11.5,
@@ -359,10 +361,13 @@ export default function ChatHeader({
               }}
             >
               {!isRAG && <Pill title={taskLabel}>{taskLabel}</Pill>}
-              <Pill title={workflowLabel}>{workflowLabel}</Pill>
+              <Pill shrink={1000} minWidth={64} title={workflowLabel}>
+                {workflowLabel}
+              </Pill>
               {device != null && device !== "" && (
                 <Pill
-                  shrink
+                  shrink={1}
+                  minWidth={0}
                   icon={<MemoryRoundedIcon />}
                   title={`${
                     schemaProperties?.[DEVICE_KEY]?.title ||
