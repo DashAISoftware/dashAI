@@ -70,14 +70,14 @@ Long-running operations (training, data conversion, explanations) are dispatched
 | Path                                         | Purpose                                                                         |
 | -------------------------------------------- | ------------------------------------------------------------------------------- |
 | `DashAI/back/app.py`                         | FastAPI app factory (`create_app`)                                              |
-| `DashAI/back/runner.py`                      | CLI entry point (starts uvicorn + huey)                                         |
+| `DashAI/__main__.py`                         | CLI entry point (typer; starts uvicorn + the Huey consumer)                     |
 | `DashAI/back/container.py`                   | Dependency injection (`kink`) — config, DB engine, registry, job queue          |
 | `DashAI/back/dependencies/registry/`         | `ComponentRegistry`: central registry of all ML components                      |
 | `DashAI/back/initial_components.py`          | Lists the components registered on startup (`get_initial_components()`)         |
 | `DashAI/back/dependencies/config_builder.py` | Builds the config dict (paths, logging) and calls `get_initial_components()`    |
 | `DashAI/back/api/api_v1/endpoints/`          | REST endpoints                                                                  |
 | `DashAI/back/core/schema_fields/`            | Type system for component parameters (drives dynamic frontend forms)            |
-| `DashAI/back/pipeline/`                      | DAG pipeline nodes: DataSelector → Converter → Train → Prediction → Exploration |
+| `DashAI/back/units/`                         | `BaseUnit` steps that jobs are composed of                                      |
 | `DashAI/back/plugins/`                       | Plugin system (PyPI packages with `dashai.plugins` entry point)                 |
 
 ### Key patterns
@@ -88,18 +88,18 @@ Long-running operations (training, data conversion, explanations) are dispatched
 
 **Dependency injection (`kink`)** — singletons (config, DB session factory, registry, job queue) live in the `di` container. Use `@inject` to receive them; don't import globals directly.
 
-**Pipeline as DAG** — `PipelineValidator` validates the graph before execution. Each node is a `BaseJob` subclass. Results flow between nodes via a shared `context` dict.
+**Jobs as units** — many jobs (`ModelJob`, `DatasetJob`, `ConverterJob`, ...) run a sequence of `BaseUnit` steps from `DashAI/back/units/`. Each unit declares the context keys it `REQUIRES` and `PROVIDES`, and results flow between units through a shared `ExecutionContext`; the job keeps the database transactions and status updates.
 
 **Plugin system** — plugins are PyPI packages prefixed `dashai-*` that register components via `entry_points` group `dashai.plugins`. Install/uninstall via `/api/v1/plugin`.
 
 ### Frontend layout
 
-| Path                                              | Purpose                                             |
-| ------------------------------------------------- | --------------------------------------------------- |
-| `DashAI/front/src/api/`                           | Axios HTTP client for all backend calls             |
-| `DashAI/front/src/components/configurableObject/` | Auto-generates forms from backend component schemas |
-| `DashAI/front/src/components/pipelines/`          | Pipeline builder/editor                             |
-| `DashAI/front/src/i18n/`                          | i18next translations                                |
+| Path                                              | Purpose                                                              |
+| ------------------------------------------------- | -------------------------------------------------------------------- |
+| `DashAI/front/src/api/`                           | Axios HTTP client for all backend calls                              |
+| `DashAI/front/src/components/shared/`             | `FormSchema*.jsx` auto-generate forms from backend component schemas |
+| `DashAI/front/src/components/configurableObject/` | Input widgets used by those forms                                    |
+| `DashAI/front/src/utils/i18n/`                    | i18next setup and translations (`locales/<lang>/<namespace>.json`)   |
 
 ### Data stored at runtime
 

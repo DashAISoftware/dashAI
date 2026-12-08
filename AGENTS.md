@@ -75,9 +75,10 @@ The frontend polls `GET /api/v1/job/changes` every second (`DashAI/front/src/uti
 | `DashAI/back/api/api_v1/endpoints/`                        | REST endpoints — each file is a FastAPI router                                                                        |
 | `DashAI/back/api/api_v1/api.py`                            | Mounts all endpoint routers on `api_router_v1`                                                                        |
 | `DashAI/back/core/schema_fields/`                          | Type system driving dynamic frontend forms                                                                            |
-| `DashAI/back/pipeline/`                                    | DAG pipeline nodes                                                                                                    |
+| `DashAI/back/units/`                                       | `BaseUnit` steps that jobs are composed of                                                                            |
 | `DashAI/back/plugins/`                                     | Plugin system (PyPI packages with `dashai.plugins` entry point)                                                       |
-| `DashAI/front/src/components/configurableObject/`          | Auto-generates forms from backend component schemas                                                                   |
+| `DashAI/front/src/components/shared/`                      | `FormSchema*.jsx` auto-generate forms from backend component schemas                                                  |
+| `DashAI/front/src/components/configurableObject/`          | Input widgets used by those forms                                                                                     |
 | `DashAI/front/src/pages/generative/SessionRouter.jsx`      | Routes `/app/generative/sessions/:id` to RAG or non-RAG view based on session `task_name`                             |
 | `DashAI/front/src/pages/generative/RAGSession/`            | RAG session setup wizard (RAGSessionSetup) + collapsible section components per pipeline stage                        |
 | `DashAI/front/src/pages/generative/RAGSession/sections/`   | Per-stage components: ChunkingSection, RetrieverSection, GeneratorSection, PromptSection                              |
@@ -86,7 +87,7 @@ The frontend polls `GET /api/v1/job/changes` every second (`DashAI/front/src/uti
 
 ## Key patterns
 
-**ComponentRegistry** — all ML components (models, metrics, converters, dataloaders, explorers, explainers, tasks, optimizers, jobs, pipeline nodes) are registered at startup and resolved by name string. To add a new component: subclass the relevant base, define its schema, and add it to `get_initial_components()` in `DashAI/back/initial_components.py`.
+**ComponentRegistry** — all ML components (models, metrics, converters, dataloaders, explorers, explainers, tasks, optimizers, jobs, units) are registered at startup and resolved by name string. To add a new component: subclass the relevant base, define its schema, and add it to `get_initial_components()` in `DashAI/back/initial_components.py`.
 
 **Schema / type system** — every component declares parameters using `BaseSchema` + field classes (`IntField`, `FloatField`, `ComponentField`, `UnionType`, etc.) with `MultilingualString` labels. The frontend uses these schemas to auto-generate configuration forms.
 
