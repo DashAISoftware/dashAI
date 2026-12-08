@@ -33,9 +33,7 @@ export function RowSelector({ totalRows, onSelectionChange, initialRows }) {
         setRangeEnd(String(totalRows));
         setIndicesInput("all");
       } else {
-        const valid = initialRows.filter(
-          (i) => !isNaN(i) && i >= 0 && i <= totalRows,
-        );
+        const valid = initialRows.filter((i) => Number.isInteger(i) && i >= 0);
         setSelectedRows(valid);
         setIndicesInput(valid.join(","));
         if (valid.length > 0) {
