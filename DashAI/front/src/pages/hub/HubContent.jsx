@@ -202,7 +202,7 @@ function HubContentInner() {
     // straight to "Add to dashAI", one in progress to the datafiles list.
     const dl = getDownloadForDataset(ds);
     const target =
-      !dl || dl.status === "error"
+      !dl || dl.status === "error" || dl.status === "cancelled"
         ? "hub-dataset-action"
         : dl.status === "ready"
           ? "hub-dataset-add"
