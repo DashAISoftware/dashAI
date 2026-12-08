@@ -254,7 +254,7 @@ export default function StatisticalTestsModal({
 
   const runsRequirementText = useMemo(() => {
     if (maxRuns === Infinity) {
-      return t("models:label.selectAtLeastRuns", { min: minRuns });
+      return t("models:label.selectAtLeastRuns", { count: minRuns });
     }
     if (minRuns === maxRuns) {
       return t("models:label.selectExactlyRuns", { count: minRuns });
