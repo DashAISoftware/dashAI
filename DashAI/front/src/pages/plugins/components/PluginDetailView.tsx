@@ -39,11 +39,21 @@ const iconTileSx = iconTileSxJs as unknown as (
 const MONO = '"Geist Mono", monospace';
 
 const markdownComponents = {
-  a: ({ children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a {...props} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  ),
+  a: ({
+    children,
+    href,
+    node: _node,
+    ...props
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & { node?: unknown }) =>
+    href && /^https?:\/\//i.test(href) ? (
+      <a {...props} href={href} target="_blank" rel="noopener noreferrer">
+        {children}
+      </a>
+    ) : (
+      <a {...props} href={href}>
+        {children}
+      </a>
+    ),
 };
 
 function readmeSx(theme: Theme): SxProps<Theme> {
