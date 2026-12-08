@@ -98,7 +98,7 @@ export const importHubDataset = async (
 
 const datafileEndpoint = "/v1/datafile";
 
-export type DatafileStatus = "downloading" | "ready" | "error";
+export type DatafileStatus = "downloading" | "ready" | "error" | "cancelled";
 
 export interface Datafile {
   id: number;

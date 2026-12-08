@@ -1,0 +1,324 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useSnackbar } from "notistack";
+import ModuleContainer from "../../components/layout/ModuleContainer";
+import LeftPanel from "../../components/threeSectionLayout/panels/LeftPanel";
+import CenterPanel from "../../components/threeSectionLayout/panels/CenterPanel";
+import RightPanel from "../../components/threeSectionLayout/panels/RightPanel";
+import { ThreePanelLayoutContext } from "../../components/threeSectionLayout/panels/ThreePanelLayoutContext";
+import type { ThreePanelLayoutValue } from "../../components/threeSectionLayout/panels/layoutValue";
+import { useThreePanelLayout as useThreePanelLayoutJs } from "../../hooks/useThreePanelsLayout";
+import ComponentDetailsPanel from "../../components/custom/ComponentDetailsPanel";
+import type { PickableComponent } from "../../components/custom/componentTypes";
+import DatasetsNotebooksLeftBar from "../../components/notebooks/DatasetNotebookLeftBar";
+import HubSources from "../../components/hub/HubSources";
+import HubBrowser from "../../components/hub/HubBrowser";
+import HubDatasetRightBar from "../../components/hub/HubDatasetRightBar";
+import { hubImportPath, hubSourcePath } from "../../components/hub/hubUtils";
+import {
+  createDatafile,
+  getDatafile,
+  type Datafile,
+  type DatasetEntry,
+} from "../../api/hub";
+import { enqueueDatafileJob } from "../../api/job";
+import { startJobPolling } from "../../hooks/useJobPolling";
+import useDatasetSources from "../../hooks/datasets/useDatasetSources";
+import { useDatasetsAndNotebooks } from "../../components/custom/contexts/DatasetsAndNotebooksContext";
+import { getApiErrorMessage } from "../../utils/apiError";
+import {
+  TourProvider,
+  useTourContext,
+} from "../../components/tour/TourProvider";
+import {
+  goToTourTarget,
+  isTourAtTarget,
+  useTourStageSync,
+} from "../../components/tour/tourUtils";
+import { TOUR_KEYS } from "../../constants/tours";
+
+const TOUR_SOURCE = "HuggingFaceDatasetSource";
+
+const useThreePanelLayout = useThreePanelLayoutJs as unknown as (options: {
+  storageKey: string;
+}) => ThreePanelLayoutValue;
+
+const LayoutProvider =
+  ThreePanelLayoutContext.Provider as unknown as ComponentType<{
+    value: unknown;
+    children: ReactNode;
+  }>;
+
+const HubTourProvider = TourProvider as unknown as ComponentType<{
+  tourKey: string;
+  children: ReactNode;
+}>;
+
+interface HubContext {
+  addDownload: (download: Datafile) => void;
+  updateDownload: (download: Datafile) => void;
+  downloads: Datafile[];
+}
+
+interface HubTour {
+  run?: boolean;
+  nextStep: () => void;
+  markTourAsCompleted: () => void;
+  stopTour: () => void;
+}
+
+interface JobResult {
+  status?: string;
+}
+
+export default function HubContent() {
+  return (
+    <HubTourProvider tourKey={TOUR_KEYS.HUB}>
+      <HubContentInner />
+    </HubTourProvider>
+  );
+}
+
+function HubContentInner() {
+  const { t } = useTranslation(["hub", "common"]);
+  const { enqueueSnackbar } = useSnackbar();
+  const navigate = useNavigate();
+  const {
+    addDownload,
+    updateDownload,
+    downloads: contextDownloads,
+  } = useDatasetsAndNotebooks() as unknown as HubContext;
+  const { sourceName: sourceNameParam } = useParams();
+  const threePanelLayout = useThreePanelLayout({ storageKey: "datasets" });
+  const tourContext = useTourContext() as unknown as HubTour | null;
+  useTourStageSync(tourContext, sourceNameParam ? "grid" : "source");
+
+  const {
+    sources,
+    loading: sourcesLoading,
+    error: sourcesError,
+    reload: reloadSources,
+  } = useDatasetSources();
+  const [pendingSource, setPendingSource] = useState<PickableComponent | null>(
+    null,
+  );
+  const [selectedDataset, setSelectedDataset] = useState<DatasetEntry | null>(
+    null,
+  );
+  const [downloadLoading, setDownloadLoading] = useState(false);
+  const watchedJobsRef = useRef(new Set<string>());
+
+  const selectedSource =
+    sources.find((source) => source.name === sourceNameParam) ?? null;
+  const sourceLabel =
+    selectedSource?.display_name ||
+    selectedSource?.name ||
+    sourceNameParam ||
+    "";
+
+  useEffect(() => {
+    setSelectedDataset(null);
+  }, [sourceNameParam]);
+
+  useEffect(() => {
+    if (!pendingSource) return;
+    const fresh = sources.find((source) => source.name === pendingSource.name);
+    if (fresh && fresh !== pendingSource) setPendingSource(fresh);
+  }, [sources]);
+
+  const downloads = useMemo(() => {
+    const map: Record<string, Datafile> = {};
+    for (const record of contextDownloads) {
+      map[`${record.source_name}::${record.dataset_id}`] = record;
+    }
+    return map;
+  }, [contextDownloads]);
+
+  useEffect(() => {
+    const downloading = Object.values(downloads).filter(
+      (download) => download.status === "downloading" && download.job_id,
+    );
+
+    for (const download of downloading) {
+      const jobId = download.job_id as string;
+      if (watchedJobsRef.current.has(jobId)) continue;
+      watchedJobsRef.current.add(jobId);
+
+      const onDone = async (isError: boolean, job?: JobResult) => {
+        try {
+          const updated = await getDatafile(download.id);
+          updateDownload(updated);
+          if (job?.status === "cancelled") {
+            enqueueSnackbar(t("common:jobQueue.jobCancelled"), {
+              variant: "info",
+            });
+          } else if (isError) {
+            enqueueSnackbar(
+              t("hub:downloadFailedCheckQueue", { name: download.name }),
+              { variant: "error" },
+            );
+          } else {
+            enqueueSnackbar(t("hub:downloaded") + `: ${download.name}`, {
+              variant: "success",
+            });
+          }
+        } catch {
+          return;
+        } finally {
+          watchedJobsRef.current.delete(jobId);
+        }
+      };
+
+      startJobPolling(
+        jobId,
+        () => onDone(false),
+        (job: JobResult) => onDone(true, job),
+      );
+    }
+  }, [downloads]);
+
+  const downloadFor = useCallback(
+    (dataset: DatasetEntry | null) => {
+      if (!dataset || !sourceNameParam) return null;
+      return downloads[`${sourceNameParam}::${dataset.id}`] ?? null;
+    },
+    [downloads, sourceNameParam],
+  );
+
+  const handleStartDownload = async () => {
+    if (!selectedDataset || !sourceNameParam) return;
+    setDownloadLoading(true);
+    try {
+      const row = await createDatafile(
+        sourceNameParam,
+        selectedDataset.id,
+        selectedDataset.name,
+        selectedDataset.description ?? "",
+        selectedDataset.tags ?? [],
+        selectedDataset.url ?? "",
+      );
+      const job = await enqueueDatafileJob(
+        row.id,
+        sourceNameParam,
+        selectedDataset.id,
+      );
+      const next = { ...row, job_id: job.id };
+      if (contextDownloads.some((item) => item.id === row.id))
+        updateDownload(next);
+      else addDownload(next);
+      if (isTourAtTarget(tourContext, "hub-dataset-action")) {
+        tourContext?.nextStep();
+      }
+    } catch (error) {
+      enqueueSnackbar(
+        getApiErrorMessage(error, t("hub:downloadStartError")) as string,
+        { variant: "error" },
+      );
+    } finally {
+      setDownloadLoading(false);
+    }
+  };
+
+  const handleStartImport = () => {
+    const download = downloadFor(selectedDataset);
+    if (!download) return;
+    if (isTourAtTarget(tourContext, "hub-dataset-add")) {
+      tourContext?.markTourAsCompleted();
+      tourContext?.stopTour();
+    }
+    navigate(hubImportPath(download.id));
+  };
+
+  const handleSelectSource = (source: PickableComponent) => {
+    setPendingSource(source);
+    if (
+      source?.name === TOUR_SOURCE &&
+      isTourAtTarget(tourContext, "hub-source-example")
+    ) {
+      goToTourTarget(tourContext, "hub-source-details");
+    }
+  };
+
+  const handleSelectDataset = (dataset: DatasetEntry) => {
+    setSelectedDataset(dataset);
+    if (!isTourAtTarget(tourContext, "hub-iris-card")) return;
+    const download = downloadFor(dataset);
+    const target =
+      !download ||
+      download.status === "error" ||
+      download.status === "cancelled"
+        ? "hub-dataset-action"
+        : download.status === "ready"
+          ? "hub-dataset-add"
+          : "hub-datafiles-list";
+    goToTourTarget(tourContext, target);
+  };
+
+  return (
+    <LayoutProvider value={threePanelLayout}>
+      <ModuleContainer sheets>
+        <LeftPanel>
+          <DatasetsNotebooksLeftBar
+            onToggle={threePanelLayout.handleToggleLeft}
+          />
+        </LeftPanel>
+
+        <CenterPanel>
+          {sourceNameParam ? (
+            <HubBrowser
+              sourceName={sourceNameParam}
+              sourceLabel={sourceLabel}
+              selectedId={selectedDataset?.id ?? null}
+              onSelect={handleSelectDataset}
+              statusOf={(dataset) => downloadFor(dataset)?.status ?? null}
+            />
+          ) : (
+            <HubSources
+              sources={sources}
+              loading={sourcesLoading}
+              error={sourcesError}
+              onRetry={reloadSources}
+              selected={pendingSource}
+              onSelect={handleSelectSource}
+              onBack={() => navigate("/app/data")}
+              onOpen={() =>
+                pendingSource && navigate(hubSourcePath(pendingSource.name))
+              }
+              tourRunning={Boolean(tourContext?.run)}
+              tourSource={TOUR_SOURCE}
+            />
+          )}
+        </CenterPanel>
+
+        <RightPanel toggleButtonTop="50%">
+          {!sourceNameParam ? (
+            <ComponentDetailsPanel
+              component={pendingSource}
+              categoryKey="category"
+              dataTour="hub-source-details"
+            />
+          ) : (
+            <HubDatasetRightBar
+              dataset={selectedDataset}
+              sourceName={sourceNameParam}
+              sourceLabel={sourceLabel}
+              download={downloadFor(selectedDataset)}
+              downloadLoading={downloadLoading}
+              onStartDownload={handleStartDownload}
+              onStartImport={handleStartImport}
+            />
+          )}
+        </RightPanel>
+      </ModuleContainer>
+    </LayoutProvider>
+  );
+}
