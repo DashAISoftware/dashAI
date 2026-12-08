@@ -42,14 +42,13 @@ Dev dependencies live in `[dependency-groups] dev` in `pyproject.toml`; add or r
 cd DashAI/front
 
 yarn install        # requires Node LTS + Yarn 3.5.0 (enforced by packageManager)
-yarn start          # dev server on http://localhost:3000 (eslint disabled)
-yarn build          # eslint disabled
-yarn test           # eslint disabled
-yarn test FileName.test.tsx
+yarn start          # Vite dev server on http://localhost:3000
+yarn build          # production build into DashAI/front/build
 yarn lint           # runs eslint explicitly (uses eslint.config.js)
+yarn typecheck      # tsc --noEmit over the .ts/.tsx files in src/
 ```
 
-**Important:** `start`, `build`, and `test` scripts all set `DISABLE_ESLINT_PLUGIN=true`. ESLint only runs via the dedicated `yarn lint` command. Prettier is configured in `DashAI/front/.prettierrc` and runs via pre-commit.
+**Important:** there is no frontend test suite. Vite does not lint on `start` or `build`; ESLint only runs via the dedicated `yarn lint` command. Prettier is configured in `DashAI/front/.prettierrc` and runs via pre-commit.
 
 ## Architecture
 
@@ -110,7 +109,6 @@ DashAI includes a **Retrieval-Augmented Generation (RAG)** module — a 4-stage 
 - Key fixtures in `tests/back/conftest.py`: `test_path`, `test_datasets_path`, `test_job_queue`.
 - Job queue tests: `test_job_queue.set_test_mode(immediate=True)` runs tasks synchronously.
 - API tests use FastAPI `TestClient` defined in `tests/back/api/conftest.py` (module-scoped).
-- Frontend test command passes `--passWithNoTests` in CI.
 - **Never run two test processes against the same worktree.** `tests/back/conftest.py` pins `TEST_PATH` to a *relative* `tmp/`, and each client fixture deletes it, so a second suite (or a live `python -m DashAI` started from the same directory) wipes the first one's database mid-run. The symptoms are phantom failures: `WinError 32` on `tmp/db.sqlite`, `table dataset already exists`, `Online migration expected to match one row ... 0 found`, and 409 "must be downloaded first". Run suites one at a time; to run one while another process may be using `tmp/`, start it from an isolated directory with `PYTHONPATH` pointing at the repo root.
 
 ## Adding new things

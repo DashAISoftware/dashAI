@@ -34,11 +34,15 @@ pytest tests/back/api/test_components_api.py::test_name -v
 pytest --cov=DashAI --cov-report=html
 ```
 
-## Tests del Frontend
+## Verificaciones del Frontend
+
+El frontend no tiene suite de tests. CI lo verifica con lint, chequeo de tipos y un build de producción:
 
 ```bash
 cd DashAI/front
-yarn test
+yarn lint
+yarn typecheck
+yarn build
 ```
 
 ## Estructura de Tests

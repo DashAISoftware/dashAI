@@ -47,8 +47,7 @@ yarn install        # requires Node LTS + Yarn 3.5.0
 yarn start          # dev server on http://localhost:3000
 yarn build
 yarn lint
-yarn test
-yarn test FileName.test.tsx   # single test file
+yarn typecheck      # tsc --noEmit; there is no frontend test suite
 ```
 
 ## Architecture
