@@ -146,8 +146,9 @@ class DocumentJob(BaseJob):
     def on_cancel(
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
-        """Remove what a killed job left behind and mark the row as error.
+        """Remove what a killed job left behind.
 
+        The row keeps the status the queue left it in, cancelled or error.
         Failures are logged and never raised again.
         """
         temp_dir = self.kwargs.get("temp_dir")
@@ -165,7 +166,6 @@ class DocumentJob(BaseJob):
                 if document.file_path:
                     shutil.rmtree(document.file_path, ignore_errors=True)
                 document.file_path = ""
-                document.set_status_as_error()
                 db.commit()
         except Exception:
             log.exception(

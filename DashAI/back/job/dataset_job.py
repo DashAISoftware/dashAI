@@ -121,8 +121,8 @@ class DatasetJob(BaseJob):
         The dataset was never successfully saved, so:
         - Any partially-written dataset directory is removed from disk.
         - The temp upload directory is removed.
-        - The Dataset DB record is kept in error status, as the queue leaves it,
-          so it shows up as failed in the UI and can be deleted from there.
+        - The Dataset DB record keeps the status the queue left it in,
+          cancelled or error, so it can be deleted from the UI.
         """
         import shutil
 
@@ -150,9 +150,6 @@ class DatasetJob(BaseJob):
                 if file_path:
                     with suppress(Exception):
                         shutil.rmtree(file_path, ignore_errors=True)
-
-                dataset.set_status_as_error()
-                db.commit()
 
         except Exception:
             log.exception(
