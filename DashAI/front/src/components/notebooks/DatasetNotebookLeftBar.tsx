@@ -1,4 +1,4 @@
-import { useMemo, useState, type ChangeEvent, type ComponentType } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 import { useLocation, useMatch, useNavigate } from "react-router-dom";
 import { Box, Divider } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -41,14 +41,6 @@ interface DataItem {
   dataset?: DataDataset;
   document?: DataDocument;
 }
-
-const InfoModal = InfoNotebookModal as unknown as ComponentType<{
-  notebookData: DataNotebook;
-  datasets: DataDataset[];
-  documents: DataDocument[];
-  open: boolean;
-  onClose: () => void;
-}>;
 
 const toDataItemId = (kind: DataKind, id: number) => `${kind}:${id}`;
 
@@ -559,7 +551,7 @@ export default function DatasetsNotebooksLeftBar({
       </Box>
 
       {infoNotebook && (
-        <InfoModal
+        <InfoNotebookModal
           notebookData={infoNotebook}
           datasets={datasets}
           documents={documents}
