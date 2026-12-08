@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Box, Typography, Tooltip, IconButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import ConverterClassColumnModal from "./ConverterTargetColumnModal";
-import HelpIcon from "@mui/icons-material/Help";
+import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
 import ColumnSelector from "../ColumnSelector";
 import { RowSelector } from "../RowSelector";
@@ -209,8 +209,16 @@ export default function ScopeStepConverter({
             title={t("datasets:label.helpSelectClassColumn")}
             placement="top"
           >
-            <IconButton>
-              <HelpIcon />
+            <IconButton
+              size="small"
+              aria-label={t("datasets:label.helpSelectClassColumn")}
+              sx={{
+                borderRadius: `${theme.layout.radius.control}px`,
+                color: "text.secondary",
+                "&:hover": { color: "primary.main" },
+              }}
+            >
+              <HelpOutlineRoundedIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
         )}
