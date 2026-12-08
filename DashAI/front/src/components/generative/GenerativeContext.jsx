@@ -1,6 +1,15 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useSessions } from "../../hooks/generative/useSessions";
+import { getComponents } from "../../api/component";
+import { componentLabel } from "./utils";
 const GenerativeContext = createContext(null);
 
 export const useGenerative = () => useContext(GenerativeContext);
@@ -43,6 +52,7 @@ export function GenerativeProvider({ children, sessionFilter }) {
   } = useSessions({ t, sessionFilter });
   const [stepIndex, setStepIndex] = useState(0);
   const [openSections, setOpenSections] = useState({});
+  const [models, setModels] = useState([]);
 
   useEffect(() => {
     fetchSessions();
@@ -51,7 +61,26 @@ export function GenerativeProvider({ children, sessionFilter }) {
   useEffect(() => {
     fetchTasks();
     fetchWorkflows();
+    let cancelled = false;
+    getComponents({ selectTypes: ["GenerativeModel"] })
+      .then((data) => {
+        if (!cancelled) setModels(Array.isArray(data) ? data : []);
+      })
+      .catch((error) => console.error("Failed to fetch models:", error));
+    return () => {
+      cancelled = true;
+    };
   }, [i18n.language]);
+
+  const modelsByName = useMemo(
+    () => new Map(models.map((model) => [model.name, model])),
+    [models],
+  );
+
+  const modelLabel = useCallback(
+    (name) => (name ? componentLabel(modelsByName.get(name), name) : ""),
+    [modelsByName],
+  );
 
   const value = {
     selectedSessionId,
@@ -76,6 +105,8 @@ export function GenerativeProvider({ children, sessionFilter }) {
     setStepIndex,
     openSections,
     setOpenSections,
+    models,
+    modelLabel,
     deleteSessionById,
     deleteSessionsByIds,
     editSession,

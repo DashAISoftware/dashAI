@@ -13,6 +13,8 @@ import {
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useTranslation } from "react-i18next";
 import DialogHeader from "../shared/DialogHeader";
+import { useGenerative } from "./GenerativeContext";
+import { useTaskDisplayName } from "../../hooks/generative/useTaskDisplayName";
 
 export default function SessionHistoryModal({
   historyChanges,
@@ -22,6 +24,12 @@ export default function SessionHistoryModal({
 }) {
   const [expanded, setExpanded] = useState(false);
   const { t } = useTranslation(["generative", "common"]);
+  const { modelLabel } = useGenerative() ?? {};
+  const taskLabel = useTaskDisplayName(taskName);
+  const shownValue = (change, value) =>
+    change.parameter === "model" && modelLabel
+      ? modelLabel(value)
+      : String(value);
 
   const handleClose = () => setOpen(false);
 
@@ -39,7 +47,7 @@ export default function SessionHistoryModal({
     >
       <DialogHeader title="Change History" onClose={handleClose}>
         <Chip
-          label={taskName}
+          label={taskLabel}
           variant="outlined"
           size="small"
           sx={{ mt: "2px" }}
@@ -145,7 +153,7 @@ export default function SessionHistoryModal({
                             {t("common:from")}:
                           </Typography>
                           <Chip
-                            label={change.oldValue.toString()}
+                            label={shownValue(change, change.oldValue)}
                             variant="outlined"
                             size="small"
                           />
@@ -161,7 +169,7 @@ export default function SessionHistoryModal({
                             {t("common:to")}:
                           </Typography>
                           <Chip
-                            label={change.newValue.toString()}
+                            label={shownValue(change, change.newValue)}
                             color="primary"
                             size="small"
                           />

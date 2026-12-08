@@ -11,6 +11,8 @@ import { formatDate } from "../../utils";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
 import InfoModal from "../shared/InfoModal";
+import { useGenerative } from "./GenerativeContext";
+import { useTaskDisplayName } from "../../hooks/generative/useTaskDisplayName";
 
 function formatParameterValue(value) {
   if (value === null || value === undefined) return "";
@@ -22,6 +24,9 @@ function formatParameterValue(value) {
 export default function InfoSessionModal({ sessionData, open, onClose }) {
   const { t } = useTranslation(["generative", "common"]);
   const theme = useTheme();
+  const { modelLabel } = useGenerative() ?? {};
+  const taskLabel = useTaskDisplayName(sessionData?.task_name);
+  const workflowLabel = useTaskDisplayName(sessionData?.workflow_name);
 
   // If no session data is provided, don't render anything
   if (!sessionData) return null;
@@ -37,15 +42,10 @@ export default function InfoSessionModal({ sessionData, open, onClose }) {
   const extraContent = (
     <>
       <Box sx={{ mb: 6 }}>
-        <Chip
-          label={sessionData.task_name}
-          color="primary"
-          size="small"
-          sx={{ mb: 2 }}
-        />
+        <Chip label={taskLabel} color="primary" size="small" sx={{ mb: 2 }} />
         {sessionData.workflow_name && (
           <Chip
-            label={sessionData.workflow_name}
+            label={workflowLabel}
             variant="outlined"
             size="small"
             sx={{ mb: 2, ml: 1 }}
@@ -54,7 +54,7 @@ export default function InfoSessionModal({ sessionData, open, onClose }) {
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {t("common:model")}:{" "}
           <span style={{ color: theme.palette.text.primary }}>
-            {sessionData.model_name}
+            {modelLabel?.(sessionData.model_name) ?? sessionData.model_name}
           </span>
         </Typography>
       </Box>

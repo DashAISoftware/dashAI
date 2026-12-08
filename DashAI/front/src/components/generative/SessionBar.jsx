@@ -52,6 +52,7 @@ export default function SessionBar({
     fetchSessions,
     openSections,
     setOpenSections,
+    modelLabel,
   } = useGenerative();
 
   const sessions = sessionsProp ?? sessionsCtx ?? [];
@@ -248,7 +249,7 @@ export default function SessionBar({
           Icon={FolderIcon}
           openGroups={openSections}
           onOpenGroupsChange={setOpenSections}
-          getItemDescription={(session) => session.model_name}
+          getItemDescription={(session) => modelLabel(session.model_name)}
           getDeleteConfirmationContent={getSessionDeleteConfirmationContent}
           onBulkDelete={handleBulkSessionDelete}
           selectItemsTooltip={t(
