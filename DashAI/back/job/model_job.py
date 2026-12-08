@@ -656,7 +656,9 @@ class ModelJob(BaseJob):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Error instantiating optimizer {run.optimizer_name}, {e}",
+                join_error_messages(
+                    f"Error instantiating optimizer {run.optimizer_name}", e
+                ),
             ) from e
 
         return {
