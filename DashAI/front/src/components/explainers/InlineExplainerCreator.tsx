@@ -206,7 +206,11 @@ export default function InlineExplainerCreator({
           () => {
             enqueueSnackbar(
               t("explainers:message.explainerJobCompleted", {
-                name: newExpl.name,
+                name:
+                  newExpl.name ||
+                  explainerComponent?.display_name ||
+                  newExpl.explainer_name ||
+                  preselectedExplainer,
               }),
               { variant: "success", autoHideDuration: SNACKBAR_AUTO_HIDE_MS },
             );
