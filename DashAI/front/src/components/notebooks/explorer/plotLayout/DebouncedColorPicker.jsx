@@ -157,7 +157,7 @@ export default function DebouncedColorPicker({
       <Box
         sx={{
           display: "flex",
-          alignItems: "flex-start",
+          alignItems: "flex-end",
           gap: 1,
           width: "100%",
         }}

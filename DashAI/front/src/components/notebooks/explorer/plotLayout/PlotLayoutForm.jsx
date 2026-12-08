@@ -1,14 +1,8 @@
 import React, { useState, useCallback, memo, useMemo } from "react";
-import {
-  Box,
-  Typography,
-  Divider,
-  Stack,
-  Button,
-  Chip,
-  alpha,
-} from "@mui/material";
+import { Box, Divider, Stack, Chip, alpha } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import DashButton from "../../../shared/DashButton";
+import { InfoHeading } from "../../../models/session/InfoSheet";
 import GeneralForm from "./forms/GeneralForm";
 import TraceForm from "./forms/TraceForm";
 import XAxisForm from "./forms/XAxisForm";
@@ -141,23 +135,19 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
       }}
     >
       {/* Header */}
-      <Box sx={{ px: 4, pt: 4, pb: 2, flexShrink: 0 }}>
-        <Typography variant="sectionLabel" sx={{ color: "text.secondary" }}>
-          {t("datasets:label.editPlotLayout")}
-        </Typography>
+      <Box sx={{ px: 4, pt: 3, flexShrink: 0 }}>
+        <InfoHeading>{t("datasets:label.editPlotLayout")}</InfoHeading>
       </Box>
-
-      <Divider sx={{ borderColor: "ui.borderLight", flexShrink: 0 }} />
 
       {/* Pill tab bar */}
       <Box
         sx={{
           display: "flex",
           flexWrap: "wrap",
-          gap: 3,
-          p: 3,
-          borderBottom: "1px solid",
-          borderColor: "ui.borderLight",
+          gap: 1.5,
+          px: 4,
+          pb: 3,
+          borderBottom: `1px solid ${theme.palette.divider}`,
           flexShrink: 0,
         }}
       >
@@ -169,20 +159,22 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
               label={section.label}
               size="small"
               onClick={() => setActiveSection(section.key)}
+              aria-pressed={isActive}
               sx={{
-                fontFamily: '"IBM Plex Mono", monospace',
-                fontSize: "0.65rem",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                height: 24,
+                fontSize: 12,
+                fontWeight: isActive ? 650 : 500,
+                height: 26,
                 bgcolor: isActive
-                  ? alpha(theme.palette.primary.main, 0.14)
+                  ? alpha(theme.palette.primary.main, 0.12)
                   : "transparent",
                 color: isActive ? "primary.main" : "text.secondary",
                 border: "1px solid",
-                borderColor: isActive ? "primary.main" : "ui.borderLight",
-                borderRadius: "10px",
+                borderColor: isActive
+                  ? alpha(theme.palette.primary.main, 0.5)
+                  : theme.palette.ui.borderMed,
+                borderRadius: "11px",
                 cursor: "pointer",
+                "& .MuiChip-label": { px: 2.5 },
                 "&:hover": {
                   bgcolor: isActive
                     ? alpha(theme.palette.primary.main, 0.2)
@@ -201,16 +193,28 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
           flex: 1,
           overflowY: "auto",
           p: 4,
-          // Compact input boxes across every field in the form.
-          "& .MuiInputBase-root": { minHeight: 34 },
+          "& .MuiInputBase-root": {
+            minHeight: 34,
+            fontSize: 13,
+            borderRadius: `${theme.layout.radius.control}px`,
+          },
           "& .MuiInputBase-input": {
             paddingTop: "4px",
             paddingBottom: "4px",
           },
-          // Re center the resting (unshrunk) outlined label for the shorter box.
-          "& .MuiInputLabel-outlined:not(.MuiInputLabel-shrink)": {
-            transform: "translate(14px, 5px) scale(1)",
+          "& .MuiInputLabel-root": {
+            position: "static",
+            transform: "none",
+            maxWidth: "none",
+            whiteSpace: "normal",
+            mb: 1,
+            fontSize: 11.5,
+            lineHeight: 1.35,
+            color: "text.secondary",
           },
+          "& .MuiInputLabel-root.Mui-focused": { color: "primary.main" },
+          "& .MuiOutlinedInput-notchedOutline": { top: 0 },
+          "& .MuiOutlinedInput-notchedOutline legend": { display: "none" },
         }}
       >
         {validSection === "general" && (
@@ -241,26 +245,21 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
         )}
       </Box>
 
-      <Divider sx={{ borderColor: "ui.borderLight", flexShrink: 0 }} />
+      <Divider sx={{ flexShrink: 0 }} />
 
       {/* Save / Cancel footer */}
       <Stack
         direction="row"
-        spacing={4}
+        spacing={2}
         justifyContent="flex-end"
-        sx={{ p: 3, flexShrink: 0 }}
+        sx={{ p: 4, flexShrink: 0 }}
       >
-        <Button variant="outlined" onClick={handleCancel} disabled={!modified}>
+        <DashButton onClick={handleCancel} disabled={!modified}>
           {t("common:cancel")}
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={handleSave}
-          disabled={!modified}
-        >
+        </DashButton>
+        <DashButton tone="primary" onClick={handleSave} disabled={!modified}>
           {t("common:save")}
-        </Button>
+        </DashButton>
       </Stack>
     </Box>
   );

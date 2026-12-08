@@ -5,25 +5,24 @@ import {
   IconButton,
   Menu,
   MenuItem,
-  Typography,
   Tooltip,
   Dialog,
-  Divider,
 } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/Download";
 import EditIcon from "@mui/icons-material/Edit";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
-import CloseIcon from "@mui/icons-material/Close";
 import { useTheme, alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 
 import ArtifactRenderer from "./ArtifactRenderer";
 import ChartExpandDialog from "./ChartExpandDialog";
+import DialogHeader from "./DialogHeader";
 import PlotLayoutForm from "../notebooks/explorer/plotLayout/PlotLayoutForm";
 import PlotlyJsonVisualizer from "../notebooks/explorer/visualizations/PlotlyJsonVisualizer";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
 import { downloadArtifact } from "../../utils/downloadArtifact";
+import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 import { artifactTitleNode } from "./FeatureClassLabel";
 
 /**
@@ -293,36 +292,28 @@ export default function ArtifactViewer({
         maxWidth={false}
         slotProps={{
           paper: {
-            sx: {
-              width: "90vw",
-              maxWidth: "none",
-              height: "85vh",
-              bgcolor: "background.default",
-              backgroundImage: "none",
-            },
+            sx: [
+              dialogSurfaceSx,
+              {
+                width: "90vw",
+                maxWidth: "none",
+                height: "85vh",
+                display: "flex",
+                flexDirection: "column",
+              },
+            ],
           },
         }}
       >
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 2,
-            px: 4,
-            py: 2,
-            flexShrink: 0,
-            bgcolor: "background.default",
-          }}
-        >
-          <Typography variant="h6" component="div" color="text.primary">
-            {t("explainers:button.editPlot")}
-          </Typography>
-          <IconButton onClick={closeEdit} aria-label={t("common:close")}>
-            <CloseIcon />
-          </IconButton>
-        </Box>
-        <Divider sx={{ flexShrink: 0 }} />
+        <DialogHeader
+          title={t("explainers:button.editPlot")}
+          icon={
+            <Box sx={iconTileSx(theme, theme.palette.primary.main, 32)}>
+              <EditIcon sx={{ fontSize: 17 }} />
+            </Box>
+          }
+          onClose={closeEdit}
+        />
         <Box
           sx={{
             display: "flex",
@@ -340,8 +331,8 @@ export default function ArtifactViewer({
               minWidth: 0,
               minHeight: 0,
               overflow: "auto",
-              p: 3,
-              bgcolor: "background.default",
+              p: 4,
+              borderTop: `1px solid ${theme.palette.divider}`,
             }}
           >
             {editData && (
@@ -354,9 +345,10 @@ export default function ArtifactViewer({
           {/* Form layout/trace editor */}
           <Box
             sx={{
-              width: { xs: "100%", md: "15%" },
+              width: { xs: "100%", md: 340 },
               flexShrink: 0,
-              borderLeft: { md: `1px solid ${theme.palette.ui.border}` },
+              borderTop: `1px solid ${theme.palette.divider}`,
+              borderLeft: { md: `1px solid ${theme.palette.divider}` },
               minHeight: 0,
               overflow: "hidden",
             }}
@@ -368,7 +360,6 @@ export default function ArtifactViewer({
                 layout={editLayout}
                 setLayout={setEditLayout}
                 onSave={saveEdit}
-                sx={{ bgcolor: "background.default" }}
               />
             )}
           </Box>

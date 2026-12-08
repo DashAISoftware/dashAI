@@ -21,9 +21,9 @@ const FONT_LIST = [
 
 const SectionLabel = ({ children }) => (
   <Typography
-    variant="overline"
+    variant="sectionLabel"
     color="text.secondary"
-    sx={{ lineHeight: 1.5, display: "block" }}
+    sx={{ display: "block" }}
   >
     {children}
   </Typography>
