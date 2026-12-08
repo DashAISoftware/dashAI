@@ -19,6 +19,11 @@ import {
   getComponentDownloadStatus,
 } from "../../api/component";
 import { getRelatedComponents } from "../../api/generativeTask";
+import {
+  getChunkingComponents,
+  getQueryTransformationComponents,
+  getRetrieverComponents,
+} from "../../api/rag";
 import ChatHeader from "./ChatHeader";
 import ComponentDownloadControl, {
   useComponentDownloadState,
@@ -117,7 +122,7 @@ export default function GenerativeChat({
   const [modelsByName, setModelsByName] = useState({});
   const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["generative", "credentials"]);
+  const { t, i18n } = useTranslation(["generative", "credentials"]);
   const pollingProcessIdsRef = useRef(new Set());
 
   const scrollToBottom = (force = false) => {
@@ -187,6 +192,30 @@ export default function GenerativeChat({
       })
       .catch(() => setModelsByName({}));
   }, [sessionInfo?.task_name]);
+
+  const [ragComponentsByName, setRagComponentsByName] = useState({});
+  useEffect(() => {
+    if (!isRAGSession) return;
+    let cancelled = false;
+    Promise.allSettled([
+      getChunkingComponents(),
+      getRetrieverComponents("BaseRetriever"),
+      getQueryTransformationComponents(),
+    ]).then((results) => {
+      if (cancelled) return;
+      const map = {};
+      results.forEach((result) => {
+        if (result.status !== "fulfilled") return;
+        (result.value || []).forEach((c) => {
+          map[c.name] = c.display_name || c.name;
+        });
+      });
+      setRagComponentsByName(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isRAGSession, i18n.language]);
 
   // Use the live download state so an in-progress download keeps the input
   // blocked even when the backend already reports the (partial) files as
@@ -505,7 +534,10 @@ export default function GenerativeChat({
       (a, b) => new Date(a.timestamp) - new Date(b.timestamp),
     );
     setMessagesWithHistory(combinedMessages);
-  }, [messages, history, isRAGSession, modelComponent]);
+  }, [messages, history, isRAGSession, modelComponent, ragComponentsByName]);
+
+  const componentLabel = (name) =>
+    modelsByName[name] || ragComponentsByName[name] || name;
 
   const formatHistoryValue = (value) => {
     if (value === null || value === undefined) {
@@ -522,7 +554,7 @@ export default function GenerativeChat({
 
     if (typeof value === "object") {
       if (value.component) {
-        return value.component;
+        return componentLabel(value.component);
       }
 
       try {
