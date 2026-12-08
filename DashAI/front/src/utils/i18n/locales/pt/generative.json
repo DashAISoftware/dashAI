@@ -641,5 +641,9 @@
   },
   "importError": {
     "wrongKind": "Este arquivo não é uma sessão generativa. Sessões de modelos são importadas pelo módulo de Modelos."
+  },
+  "filter": {
+    "group": "Tarefa ou fluxo de trabalho",
+    "model": "Modelo"
   }
 }

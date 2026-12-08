@@ -1,0 +1,89 @@
+import type { Dispatch, SetStateAction } from "react";
+import { useGenerative as useGenerativeJs } from "./GenerativeContext";
+
+export type SessionId = number;
+
+export interface SchemaProperty {
+  type?: string | string[];
+  title?: string;
+  description?: string;
+  placeholder?: unknown;
+  [key: string]: unknown;
+}
+
+export interface GenerativeComponent {
+  name: string;
+  display_name?: string | null;
+  description?: string | null;
+  type?: string;
+  downloaded?: boolean;
+  task_name?: string;
+  task_display_name?: string;
+  metadata?: Record<string, unknown> & {
+    requires_download?: boolean;
+    icon?: string;
+    inputs?: Record<string, number>;
+  };
+  schema?: { properties?: Record<string, SchemaProperty> };
+}
+
+export interface GenerativeSession {
+  id: SessionId;
+  name: string;
+  description?: string | null;
+  task_name: string;
+  model_name?: string | null;
+  workflow_name?: string | null;
+  parameters?: Record<string, unknown>;
+  created?: string;
+  last_modified?: string;
+}
+
+export interface HistoryChange {
+  parameter: string;
+  oldValue: unknown;
+  newValue: unknown;
+}
+
+export interface HistoryEvent {
+  id: number;
+  timestamp: string;
+  description?: string;
+  changes: HistoryChange[];
+}
+
+type OpenMap = Record<string, boolean>;
+
+export interface GenerativeContextValue {
+  selectedSessionId: SessionId | null;
+  selectedTaskName: string;
+  selectedWorkflowName: string | null;
+  tasks: GenerativeComponent[];
+  workflows: GenerativeComponent[];
+  models: GenerativeComponent[];
+  modelLabel: (name?: string | null) => string;
+  sessions: GenerativeSession[];
+  setSessions: Dispatch<SetStateAction<GenerativeSession[]>>;
+  paramsVersion: number;
+  setParamsVersion: Dispatch<SetStateAction<number>>;
+  fetchSessions: () => Promise<unknown>;
+  openSections: OpenMap;
+  setOpenSections: Dispatch<SetStateAction<OpenMap>>;
+  deleteSessionById: (id: SessionId) => Promise<boolean>;
+  deleteSessionsByIds: (ids: SessionId[]) => Promise<boolean>;
+  editSession: (id: SessionId, name: string) => Promise<unknown>;
+}
+
+export const useGenerativeSlice = () =>
+  useGenerativeJs() as unknown as GenerativeContextValue;
+
+export function propertyLabel(
+  key: string,
+  property?: SchemaProperty | null,
+): string {
+  const title =
+    typeof property?.title === "string" ? property.title.trim() : "";
+  if (title) return title;
+  const spaced = key.replace(/_/g, " ").trim();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}

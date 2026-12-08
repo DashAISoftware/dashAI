@@ -634,5 +634,9 @@
   },
   "importError": {
     "wrongKind": "Diese Datei ist keine generative Sitzung. Modellsitzungen werden im Modul Modelle importiert."
+  },
+  "filter": {
+    "group": "Aufgabe oder Workflow",
+    "model": "Modell"
   }
 }

@@ -634,5 +634,9 @@
   },
   "importError": {
     "wrongKind": "This file is not a generative session. Model sessions are imported from the Models module."
+  },
+  "filter": {
+    "group": "Task or workflow",
+    "model": "Model"
   }
 }
