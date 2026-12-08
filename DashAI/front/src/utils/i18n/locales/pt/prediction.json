@@ -84,7 +84,8 @@
     "predictionsDeleted_many": "{{count}} previsões excluídas com sucesso",
     "predictionsDeleted_other": "{{count}} previsões excluídas com sucesso",
     "exogenousFuture": "Este modelo leu variáveis exógenas, então prevê com os seus valores futuros: traga {{columns}} para cada passo a prever. O horizonte é o número de linhas.",
-    "predictionCancelled": "Esta previsão foi cancelada"
+    "predictionCancelled": "Esta previsão foi cancelada",
+    "predictionFailedState": "A predição falhou"
   },
   "unseen": {
     "title": "Categorias que o modelo não viu no treinamento",

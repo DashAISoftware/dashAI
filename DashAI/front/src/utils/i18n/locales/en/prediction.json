@@ -80,7 +80,8 @@
     "predictionsDeleted_one": "{{count}} prediction deleted successfully",
     "predictionsDeleted_other": "{{count}} predictions deleted successfully",
     "exogenousFuture": "This model read exogenous variables, so it forecasts their future values: bring {{columns}} for every step to forecast. The horizon is the number of rows.",
-    "predictionCancelled": "This prediction was cancelled"
+    "predictionCancelled": "This prediction was cancelled",
+    "predictionFailedState": "The prediction failed"
   },
   "unseen": {
     "title": "Categories the model never saw in training",

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from "react";
 import PropTypes from "prop-types";
-import { Box, CircularProgress, Typography } from "@mui/material";
+import { Box, CircularProgress } from "@mui/material";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import InsightsRoundedIcon from "@mui/icons-material/InsightsRounded";
@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import SegmentedControl from "../../shared/SegmentedControl";
 import { dashButtonSx } from "../../../styles/dashButton";
 import PredictionCard from "../PredictionCard";
+import OperationState from "./OperationState";
 import ManualPredictionsTable from "../ManualPredictionsTable";
 import DatasetPredictionPanel from "../DatasetPredictionPanel";
 import HorizonPredictionPanel from "../HorizonPredictionPanel";
@@ -36,7 +37,6 @@ export default function PredictionResultsTab({
   setShowDatasetPanel,
   onSaved,
   onDelete,
-  onUpdate,
 }) {
   const { t } = useTranslation(["models", "common", "prediction"]);
   const theme = useTheme();
@@ -78,7 +78,6 @@ export default function PredictionResultsTab({
               key={prediction.id}
               prediction={prediction}
               onDelete={onDelete}
-              onUpdate={onUpdate}
               targetColumn={outputColumn}
               datasetSample={trainingDatasetSample}
               displayNumber={predictionDisplayNumbers.get(prediction.id)}
@@ -241,22 +240,9 @@ export default function PredictionResultsTab({
             onStateChange={setManualRunState}
           />
         ) : visiblePredictions.length === 0 ? (
-          <Box
-            sx={{
-              minHeight: 200,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              px: 6,
-              textAlign: "center",
-              border: `1px dashed ${theme.palette.ui.borderMed}`,
-              borderRadius: `${theme.layout.radius.surface}px`,
-            }}
-          >
-            <Typography sx={{ fontSize: 13.5, color: "text.secondary" }}>
-              {t("models:label.noDatasetPredictionsYet")}
-            </Typography>
-          </Box>
+          <OperationState kind="empty" minHeight={200}>
+            {t("models:label.noDatasetPredictionsYet")}
+          </OperationState>
         ) : (
           <Box
             sx={{
@@ -270,7 +256,6 @@ export default function PredictionResultsTab({
                 key={prediction.id}
                 prediction={prediction}
                 onDelete={onDelete}
-                onUpdate={onUpdate}
                 targetColumn={outputColumn}
                 datasetSample={trainingDatasetSample}
                 displayNumber={predictionDisplayNumbers.get(prediction.id)}
@@ -294,5 +279,4 @@ PredictionResultsTab.propTypes = {
   setShowDatasetPanel: PropTypes.func.isRequired,
   onSaved: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
-  onUpdate: PropTypes.func.isRequired,
 };
