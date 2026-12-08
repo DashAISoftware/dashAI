@@ -449,8 +449,8 @@
         "sessionOnlyHelp": "Editar aqui altera apenas esta sessão. Edite prompts compartilhados na biblioteca de prompts."
       },
       "languages": {
-        "en": "English",
-        "es": "Español",
+        "en": "Inglês",
+        "es": "Espanhol",
         "pt": "Português"
       },
       "library": {

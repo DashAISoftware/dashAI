@@ -440,9 +440,9 @@
         "sessionOnlyHelp": "在此编辑仅更改当前会话。共享提示词请在提示词库中编辑。"
       },
       "languages": {
-        "en": "English",
-        "es": "Español",
-        "pt": "Português"
+        "en": "英语",
+        "es": "西班牙语",
+        "pt": "葡萄牙语"
       },
       "library": {
         "title": "提示词库",

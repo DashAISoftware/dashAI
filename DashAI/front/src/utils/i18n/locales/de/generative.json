@@ -447,9 +447,9 @@
         "sessionOnlyHelp": "Bearbeiten hier ändert nur diese Sitzung. Bearbeiten Sie gemeinsame Prompts in der Prompt-Bibliothek."
       },
       "languages": {
-        "en": "English",
-        "es": "Español",
-        "pt": "Português"
+        "en": "Englisch",
+        "es": "Spanisch",
+        "pt": "Portugiesisch"
       },
       "library": {
         "title": "Prompt-Bibliothek",

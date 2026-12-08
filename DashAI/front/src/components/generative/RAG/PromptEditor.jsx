@@ -443,11 +443,11 @@ export default function PromptEditor({
   return (
     <Stack spacing={2}>
       {showSeeding && (
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
           <TextField
             select
             size="small"
-            fullWidth
+            sx={{ flex: "1 1 180px", minWidth: 0 }}
             label={t("generative:rag.prompt.editor.selectPrompt")}
             value={selection}
             onChange={(event) => handleSelectPrompt(event.target.value)}
@@ -480,12 +480,14 @@ export default function PromptEditor({
               label={t("generative:rag.prompt.editor.seedLanguage")}
               value={seedLanguage}
               onChange={(event) => handleLanguageChange(event.target.value)}
-              sx={{ minWidth: 96 }}
+              sx={{ flex: "1 1 120px", minWidth: 0 }}
             >
               {defaultLanguages(selection.slice("default:".length)).map(
                 (code) => (
                   <MenuItem key={code} value={code}>
-                    {code}
+                    {t(`generative:rag.prompt.languages.${code}`, {
+                      defaultValue: code,
+                    })}
                   </MenuItem>
                 ),
               )}
