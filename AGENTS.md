@@ -123,8 +123,8 @@ DashAI includes a **Retrieval-Augmented Generation (RAG)** module — a 4-stage 
 
 ## Data at runtime
 
-Default `~/.DashAI/` (overridable via `DASHAI_LOCAL_PATH` env var):
-`datasets/`, `runs/`, `explanations/`, `notebooks/`, `images/`, `documents/`, `rag/`, `sqlite.db`
+Default path `~/.DashAI/`; change it with `--local-path` (`python -m DashAI` overwrites `DASHAI_LOCAL_PATH` with that flag's value, so setting the env var has no effect):
+`db.sqlite`, `job_queue.db`, `datasets/`, `runs/`, `explanations/`, `notebook/`, `documents/`, `RAG/`, `images/`, `datafiles/`, `preprocessing/`, `components/`, `updates/`, `plugins/`, `.credentials_key`
 
 ## CI
 

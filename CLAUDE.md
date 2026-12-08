@@ -103,9 +103,9 @@ Long-running operations (training, data conversion, explanations) are dispatched
 
 ### Data stored at runtime
 
-Default path `~/.DashAI/` (overridable via `DASHAI_LOCAL_PATH`):
+Default path `~/.DashAI/`; change it with `--local-path` (`python -m DashAI` overwrites `DASHAI_LOCAL_PATH` with that flag's value, so setting the env var has no effect):
 
-- `datasets/`, `runs/`, `explanations/`, `notebooks/`, `images/`, `sqlite.db`
+- `db.sqlite`, `job_queue.db`, `datasets/`, `runs/`, `explanations/`, `notebook/`, `documents/`, `RAG/`, `images/`, `datafiles/`, `preprocessing/`, `components/`, `updates/`, `plugins/`, `.credentials_key`
 
 ### Testing notes
 
