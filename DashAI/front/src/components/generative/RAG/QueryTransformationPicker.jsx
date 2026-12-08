@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Alert,
-  Button,
   CircularProgress,
   FormControlLabel,
   Stack,
@@ -10,7 +9,8 @@ import {
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import PresetCardList from "./PresetCardList";
+import DashButton from "../../shared/DashButton";
+import PresetList from "./PresetList";
 import QueryTransformationAdvancedModal from "../../../pages/generative/RAGSession/advanced/QueryTransformationAdvancedModal";
 import useQueryTransformationOptions from "../../../hooks/useQueryTransformationOptions";
 import {
@@ -184,7 +184,7 @@ export default function QueryTransformationPicker({
         </Typography>
       )}
 
-      <PresetCardList
+      <PresetList
         presets={presets}
         activeKey={enabled ? value?.component : null}
         onSelect={handleSelect}
@@ -199,15 +199,13 @@ export default function QueryTransformationPicker({
         </Alert>
       )}
 
-      <Button
-        variant="outlined"
-        size="small"
-        sx={{ alignSelf: "flex-start" }}
+      <DashButton
+        fullWidth
         disabled={!enabled}
         onClick={() => setShowAdvanced(true)}
       >
         {t("generative:rag.config.queryTransformation.advanced")}
-      </Button>
+      </DashButton>
 
       {enabled && (
         <QueryTransformationAdvancedModal

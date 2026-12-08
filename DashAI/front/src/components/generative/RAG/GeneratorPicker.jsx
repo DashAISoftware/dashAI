@@ -4,12 +4,12 @@ import {
   Alert,
   Autocomplete,
   Box,
-  Button,
   Stack,
   TextField,
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import ComponentDownloadControl, {
   useComponentDownloadState,
 } from "../../models/model/ComponentDownloadControl";
@@ -176,15 +176,13 @@ export default function GeneratorPicker({
         </Alert>
       )}
 
-      <Button
-        variant="outlined"
-        size="small"
+      <DashButton
+        fullWidth
         disabled={!selected}
         onClick={() => setShowAdvanced(true)}
-        sx={{ alignSelf: "flex-start" }}
       >
         {t("generative:rag.generator.advancedButton")}
-      </Button>
+      </DashButton>
 
       {selected && (
         <GeneratorAdvancedModal
