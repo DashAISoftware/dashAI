@@ -1385,7 +1385,7 @@ const TraceChunksPanel = ({
     transformed,
     perQuery,
     discardedRefs,
-    provenanceMap,
+    provenanceMap: provenanceByName,
     kept,
     total,
     effectiveSelectedQuery,
@@ -1398,6 +1398,17 @@ const TraceChunksPanel = ({
     userMessage,
     selectedQuery,
     highlightedRef,
+  );
+  const provenanceMap = new Map(
+    [...provenanceByName].map(([ref, list]) => [
+      ref,
+      list.map(({ queryIndex, names }) => ({
+        queryIndex,
+        names: names.map(
+          (name) => retrieverComponents?.[name]?.display_name || name,
+        ),
+      })),
+    ]),
   );
   // The Pipeline view is only meaningful when there is a renderable trace.
   const effectiveView =

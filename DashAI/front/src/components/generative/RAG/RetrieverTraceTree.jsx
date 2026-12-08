@@ -331,7 +331,9 @@ function RetrieverTraceTree({
               maxWidth: 480,
             }}
           >
-            <Typography variant="body2">{node.name}</Typography>
+            <Typography variant="body2">
+              {component?.display_name || node.name}
+            </Typography>
             {caption && (
               <Typography
                 variant="caption"
