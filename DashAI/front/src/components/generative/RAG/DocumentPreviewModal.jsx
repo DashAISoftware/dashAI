@@ -165,6 +165,14 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
           <Alert severity="error">{t("datasets:document.errorMessage")}</Alert>
         </CenteredState>
       );
+    if (dataDocument.status === DOCUMENT_STATUS.CANCELLED)
+      return (
+        <CenteredState>
+          <Alert severity="warning">
+            {t("datasets:document.cancelledMessage")}
+          </Alert>
+        </CenteredState>
+      );
     if (dataDocument.status !== DOCUMENT_STATUS.FINISHED)
       return (
         <CenteredState>

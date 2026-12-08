@@ -201,6 +201,9 @@ export default function DatasetsNotebooksLeftBar({
     if (item.status === DOCUMENT_STATUS.ERROR) {
       return t("datasets:document.statusError");
     }
+    if (item.status === DOCUMENT_STATUS.CANCELLED) {
+      return t("datasets:document.statusCancelled");
+    }
     if (item.status !== DOCUMENT_STATUS.FINISHED) {
       return t("datasets:document.statusProcessing");
     }

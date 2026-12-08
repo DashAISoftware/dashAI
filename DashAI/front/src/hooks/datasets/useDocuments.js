@@ -21,6 +21,7 @@ export const DOCUMENT_STATUS = Object.freeze({
   STARTED: 2,
   FINISHED: 3,
   ERROR: 4,
+  CANCELLED: 5,
 });
 
 export function useDocuments({ t }) {
