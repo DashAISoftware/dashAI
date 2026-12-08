@@ -6,7 +6,8 @@
     "noCompatibleReportsFound": "未找到兼容的报告",
     "parameters": "参数",
     "newReport": "新建报告",
-    "configureParameters": "配置参数"
+    "configureParameters": "配置参数",
+    "partitionsNotShown": "未显示的分区"
   },
   "button": {
     "create": "创建",

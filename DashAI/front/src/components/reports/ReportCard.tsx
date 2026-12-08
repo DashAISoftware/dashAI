@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState, type ComponentType } from "react";
+import { Box, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -7,6 +10,7 @@ import {
   saveReportPlotOverride,
 } from "../../api/report";
 import ArtifactListView from "../shared/ArtifactList";
+import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
 import OperationCard from "../models/runResults/OperationCard";
 import OperationState from "../models/runResults/OperationState";
@@ -23,6 +27,12 @@ const STATUS = {
 };
 
 type ReportArtifact = Record<string, unknown>;
+
+const PARTITION_NOTE_TITLE = "Partitions not shown";
+
+function isPartitionNote(item: ReportArtifact) {
+  return item.type === "text" && item.title === PARTITION_NOTE_TITLE;
+}
 
 const ArtifactList = ArtifactListView as unknown as ComponentType<{
   items: ReportArtifact[];
@@ -61,6 +71,7 @@ export default function ReportCard({
   onDelete,
   isHighlighted = false,
 }: ReportCardProps) {
+  const theme = useTheme();
   const { t } = useTranslation(["reports", "common"]);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -111,7 +122,9 @@ export default function ReportCard({
   };
 
   const title = displayName || report.report_name;
-  const ready = status === STATUS.FINISHED && !loading && artifacts.length > 0;
+  const notes = artifacts.filter(isPartitionNote);
+  const shown = artifacts.filter((item) => !isPartitionNote(item));
+  const ready = status === STATUS.FINISHED && !loading && shown.length > 0;
 
   return (
     <>
@@ -141,21 +154,44 @@ export default function ReportCard({
           <OperationState kind="loading">
             <LoadingText>{t("common:loading")}</LoadingText>
           </OperationState>
-        ) : artifacts.length === 0 ? (
+        ) : shown.length === 0 ? (
           <OperationState kind="empty">
             {t("reports:message.noData")}
           </OperationState>
         ) : (
-          <ArtifactList
-            items={artifacts}
-            ctx={{
-              onSaveOverride: handleSaveOverride,
-              onResetOverride: handleResetOverride,
-            }}
-            expanded={expanded}
-            onExpandedChange={setExpanded}
-            expandTitle={title}
-          />
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+            <ArtifactList
+              items={shown}
+              ctx={{
+                onSaveOverride: handleSaveOverride,
+                onResetOverride: handleResetOverride,
+              }}
+              expanded={expanded}
+              onExpandedChange={setExpanded}
+              expandTitle={title}
+            />
+            {notes.map((note, index) => (
+              <Callout
+                key={`note-${index}`}
+                tone={theme.palette.warning.main}
+                Icon={WarningAmberRoundedIcon}
+                title={t("reports:label.partitionsNotShown")}
+              >
+                <Typography
+                  sx={{
+                    mt: 1,
+                    fontSize: 12.5,
+                    lineHeight: 1.55,
+                    color: "text.secondary",
+                    whiteSpace: "pre-line",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {String(note.payload ?? "")}
+                </Typography>
+              </Callout>
+            ))}
+          </Box>
         )}
       </OperationCard>
 

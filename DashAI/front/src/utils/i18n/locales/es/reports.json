@@ -6,7 +6,8 @@
     "noCompatibleReportsFound": "No se encontraron reportes compatibles",
     "parameters": "Parámetros",
     "newReport": "Nuevo Reporte",
-    "configureParameters": "Configurar parámetros"
+    "configureParameters": "Configurar parámetros",
+    "partitionsNotShown": "Particiones no mostradas"
   },
   "button": {
     "create": "Crear",
