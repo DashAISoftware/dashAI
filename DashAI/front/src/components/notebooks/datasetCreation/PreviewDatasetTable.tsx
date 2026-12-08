@@ -6,13 +6,7 @@ import {
   type ComponentType,
   type KeyboardEvent,
 } from "react";
-import {
-  Box,
-  InputBase,
-  TablePagination,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, InputBase, Pagination, Tooltip, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
@@ -511,17 +505,17 @@ function PreviewDatasetTable({
       </Box>
 
       {rows?.length > PAGE_SIZE && (
-        <TablePagination
-          component="div"
-          count={rows.length}
-          page={page}
-          rowsPerPage={PAGE_SIZE}
-          rowsPerPageOptions={[PAGE_SIZE]}
-          onPageChange={(_event, next) => setPage(next)}
-          slotProps={{ select: { sx: { display: "none" } } }}
-          labelRowsPerPage=""
-          sx={{ fontSize: 12.5 }}
-        />
+        <Box sx={{ display: "flex", justifyContent: "flex-end", pt: 2 }}>
+          <Pagination
+            size="small"
+            count={Math.ceil(rows.length / PAGE_SIZE)}
+            page={page + 1}
+            onChange={(_event, value) => setPage(value - 1)}
+            siblingCount={0}
+            showFirstButton
+            showLastButton
+          />
+        </Box>
       )}
 
       <TypeChangeValidator
