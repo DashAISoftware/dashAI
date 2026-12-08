@@ -67,7 +67,6 @@
     "rowModeManual": "手动选择",
     "rowModePercentage": "百分比滑块",
     "rowSelectionMode": "行选择模式",
-    "rowsSelectedManually": "手动选择的行数：{{selected}} / {{total}}",
     "storyTitle": "叙述性摘要",
     "searchExplainers": "搜索解释器",
     "selectDataset": "选择数据集",
@@ -78,10 +77,13 @@
     "shuffleRows": "打乱选中的行（随机抽样）",
     "sourceFromDataset": "来自数据集",
     "sourceManualInput": "手动输入",
-    "splitSelectionSummary": "百分比：{{percentage}}% | 已选行数：{{rowsSelected}} / {{totalRows}}",
     "targetColumn": "目标列：",
     "featureColumn": "特征",
-    "classColumn": "类别"
+    "classColumn": "类别",
+    "inputColumnsHeading": "输入列",
+    "targetColumnHeading": "目标列",
+    "rowsSelectedOf": "已选择 {{total}} 行中的 {{selected}} 行",
+    "selectDatasetToExplainHint": "仅列出包含模型训练所用列的数据集"
   },
   "message": {
     "explainerJobCompleted": "解释器 {{name}} 成功完成",

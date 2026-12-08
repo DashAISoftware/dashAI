@@ -67,7 +67,6 @@
     "rowModeManual": "Manual selection",
     "rowModePercentage": "Percentage slider",
     "rowSelectionMode": "Row selection mode",
-    "rowsSelectedManually": "Rows selected manually: {{selected}} / {{total}}",
     "storyTitle": "Narrative summary",
     "searchExplainers": "Search explainers",
     "selectDataset": "Select dataset",
@@ -78,10 +77,13 @@
     "shuffleRows": "Shuffle selected rows (random sample)",
     "sourceFromDataset": "From dataset",
     "sourceManualInput": "Enter manually",
-    "splitSelectionSummary": "Percentage: {{percentage}}% | Rows selected: {{rowsSelected}} / {{totalRows}}",
     "targetColumn": "Target Column:",
     "featureColumn": "Feature",
-    "classColumn": "Class"
+    "classColumn": "Class",
+    "inputColumnsHeading": "Input columns",
+    "targetColumnHeading": "Target column",
+    "rowsSelectedOf": "{{selected}} of {{total}} rows selected",
+    "selectDatasetToExplainHint": "Only datasets with the columns the model was trained on are listed"
   },
   "message": {
     "explainerJobCompleted": "Explainer {{name}} completed successfully",

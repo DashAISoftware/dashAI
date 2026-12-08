@@ -67,7 +67,6 @@
     "rowModeManual": "Manuelle Auswahl",
     "rowModePercentage": "Prozent-Schieberegler",
     "rowSelectionMode": "Zeilenauswahlmodus",
-    "rowsSelectedManually": "Manuell ausgewählte Zeilen: {{selected}} / {{total}}",
     "storyTitle": "Zusammenfassung als Text",
     "searchExplainers": "Erklärungsmodelle suchen",
     "selectDataset": "Datensatz auswählen",
@@ -78,10 +77,13 @@
     "shuffleRows": "Ausgewählte Zeilen mischen (Zufallsstichprobe)",
     "sourceFromDataset": "Aus Datensatz",
     "sourceManualInput": "Manuell eingeben",
-    "splitSelectionSummary": "Prozentsatz: {{percentage}}% | Ausgewählte Zeilen: {{rowsSelected}} / {{totalRows}}",
     "targetColumn": "Zielspalte:",
     "featureColumn": "Merkmal",
-    "classColumn": "Klasse"
+    "classColumn": "Klasse",
+    "inputColumnsHeading": "Eingabespalten",
+    "targetColumnHeading": "Zielspalte",
+    "rowsSelectedOf": "{{selected}} von {{total}} Zeilen ausgewählt",
+    "selectDatasetToExplainHint": "Nur Datensätze mit den Spalten, auf denen das Modell trainiert wurde, werden aufgeführt"
   },
   "message": {
     "explainerJobCompleted": "Erklärungsmodell {{name}} erfolgreich abgeschlossen",
