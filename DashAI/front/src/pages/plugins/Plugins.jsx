@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import ModuleContainer from "../../components/layout/ModuleContainer";
 import LeftPanel from "../../components/threeSectionLayout/panels/LeftPanel";
 import CenterPanel from "../../components/threeSectionLayout/panels/CenterPanel";
@@ -12,12 +13,12 @@ import PluginsLeftBar from "./components/PluginsLeftBar";
 import PluginsRightBar from "./components/PluginsRightBar";
 import PluginsTab from "./components/PluginsTab";
 import PluginDetailView from "./components/PluginDetailView";
-
-const matchesQuery = (plugin, query) =>
-  plugin.name
-    .toLowerCase()
-    .replace(/-/g, " ")
-    .includes(query.toLowerCase().replace(/-/g, " "));
+import {
+  TAG_FILTER,
+  VERIFIED_FILTER,
+  pluginMatches,
+  pluginTagNames,
+} from "./pluginUtils";
 
 function PluginsPage() {
   const threePanelLayout = useThreePanelLayout({ storageKey: "plugins" });
@@ -27,7 +28,9 @@ function PluginsPage() {
   const id = segments[1] === "details" ? segments[2] : undefined;
   const [refreshPluginsFlag, setRefreshPluginsFlag] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [filters, setFilters] = useState({});
   const [highlightedId, setHighlightedId] = useState(null);
+  const { t } = useTranslation(["plugins", "common"]);
 
   const { tabs, pluginTags, loading, tabValue } = usePluginsTab({
     refreshPluginsFlag,
@@ -40,6 +43,44 @@ function PluginsPage() {
     () => [...installed, ...available],
     [installed, available],
   );
+
+  const narrowing =
+    Boolean(searchQuery.trim()) ||
+    Object.values(filters).some((values) => values.length > 0);
+  const visibleInstalled = installed.filter((plugin) =>
+    pluginMatches(plugin, searchQuery, filters),
+  );
+
+  const filterGroups = useMemo(() => {
+    const counts = new Map();
+    allPlugins.forEach((plugin) =>
+      pluginTagNames(plugin).forEach((tag) =>
+        counts.set(tag, (counts.get(tag) ?? 0) + 1),
+      ),
+    );
+    return [
+      {
+        key: VERIFIED_FILTER,
+        label: t("common:filterShow"),
+        options: [
+          {
+            value: "verified",
+            label: t("plugins:label.verifiedOnly"),
+            count: allPlugins.filter((plugin) => plugin.verified).length,
+          },
+        ],
+      },
+      {
+        key: TAG_FILTER,
+        label: t("plugins:label.tags"),
+        options: [...counts.keys()].sort().map((tag) => ({
+          value: tag,
+          label: tag,
+          count: counts.get(tag),
+        })),
+      },
+    ];
+  }, [allPlugins, t]);
 
   const openedId = id != null ? Number(id) : null;
   const openedPlugin = useMemo(
@@ -82,10 +123,14 @@ function PluginsPage() {
       <ModuleContainer>
         <LeftPanel>
           <PluginsLeftBar
-            installed={installed.filter((p) => matchesQuery(p, searchQuery))}
+            plugins={visibleInstalled}
             loading={loading}
+            narrowing={narrowing}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
+            filterGroups={filterGroups}
+            filters={filters}
+            onFiltersChange={setFilters}
             selectedId={openedId}
             onSelect={handleOpen}
           />

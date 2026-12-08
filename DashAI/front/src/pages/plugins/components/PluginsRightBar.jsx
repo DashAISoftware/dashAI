@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import TagChipList from "../../../components/shared/TagChip";
 import SideBar from "../../../components/threeSectionLayout/panelContainers/SideBar";
 import { PluginStatus } from "../../../types/plugin";
-import { pluginDisplayName } from "./PluginListSection";
+import { pluginDisplayName } from "../pluginUtils";
 
 function InfoRow({ label, children }) {
   return (

@@ -46,7 +46,9 @@
     "verifiedShort": "已验证",
     "version": "版本：{{version}}",
     "versionColumn": "版本",
-    "versionInstalledLatestAvailable": "已安装版本：<1></1> | 最新可用版本：<3></3>"
+    "versionInstalledLatestAvailable": "已安装版本：<1></1> | 最新可用版本：<3></3>",
+    "loadingPlugins": "正在加载插件",
+    "verifiedOnly": "仅已验证"
   },
   "message": {
     "pluginInstalled": "插件安装成功",

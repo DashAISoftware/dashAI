@@ -30,7 +30,7 @@ import TagChipList from "../../../components/shared/TagChip";
 import { PluginStatus } from "../../../types/plugin";
 import usePluginsUpdate from "../hooks/usePluginsUpdate";
 import usePluginsUpgrade from "../hooks/usePluginsUpgrade";
-import { pluginDisplayName } from "./PluginListSection";
+import { pluginDisplayName } from "../pluginUtils";
 
 function isMarkdownContentType(contentType) {
   return (contentType ?? "").toLowerCase().startsWith("text/markdown");

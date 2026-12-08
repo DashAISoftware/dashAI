@@ -10,7 +10,7 @@ import VerifiedIcon from "@mui/icons-material/Verified";
 import { useTranslation } from "react-i18next";
 import usePluginsUpdate from "../hooks/usePluginsUpdate";
 import { PluginStatus } from "../../../types/plugin";
-import { pluginDisplayName } from "./PluginListSection";
+import { pluginDisplayName } from "../pluginUtils";
 
 const COLUMNS = "minmax(0, 1.2fr) minmax(0, 2fr) minmax(0, 1fr) 72px 96px";
 

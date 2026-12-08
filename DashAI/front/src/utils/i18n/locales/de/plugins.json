@@ -46,7 +46,9 @@
     "verifiedShort": "Verifiziert",
     "version": "Version: {{version}}",
     "versionColumn": "Version",
-    "versionInstalledLatestAvailable": "Installierte Version: <1></1> | Neueste verfügbare Version: <3></3>"
+    "versionInstalledLatestAvailable": "Installierte Version: <1></1> | Neueste verfügbare Version: <3></3>",
+    "loadingPlugins": "Plugins werden geladen",
+    "verifiedOnly": "Nur verifizierte"
   },
   "message": {
     "pluginInstalled": "Plugin erfolgreich installiert",
