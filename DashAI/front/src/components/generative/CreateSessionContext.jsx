@@ -18,11 +18,7 @@ import {
   generateSequentialName,
   getNextAvailableName,
 } from "../../utils/nameGenerator";
-import {
-  buildYupSchema,
-  formatTaskNameForSession,
-  preprocessSchema,
-} from "./utils";
+import { buildYupSchema, componentLabel, preprocessSchema } from "./utils";
 import { useGenerative } from "./GenerativeContext";
 import { getComponents } from "../../api/component";
 import { INFERENCE_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
@@ -191,9 +187,10 @@ export function CreateSessionProvider({ children }) {
         return acc;
       }, {});
       const { defaultName } = generateSequentialName({
-        base: `${t("common:session")}_${
-          model.task_display_name || formatTaskNameForSession(model.task_name)
-        }`,
+        base: `${t("common:session")}_${componentLabel({
+          display_name: model.task_display_name,
+          name: model.task_name,
+        })}`,
         items: existingSessions,
         getName: (session) => session.name,
         filter: (session) =>

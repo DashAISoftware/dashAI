@@ -1,13 +1,18 @@
 import * as Yup from "yup";
 import type { RAGProgressPayload } from "../../types/process";
 
-/**
- * Strips trailing "Task" and "Generation" suffixes from a task name
- * to produce a human-readable base used for auto-naming sessions.
- */
-export function formatTaskNameForSession(taskName: string): string {
-  if (!taskName) return "";
-  return taskName.replace(/Task$/, "").replace(/Generation$/, "");
+export interface NamedComponent {
+  name?: string | null;
+  display_name?: string | null;
+}
+
+export function componentLabel(
+  component?: NamedComponent | null,
+  fallback = "",
+): string {
+  const display = component?.display_name?.trim();
+  if (display) return display;
+  return component?.name?.trim() || fallback;
 }
 
 export type SchemaProperty = {
