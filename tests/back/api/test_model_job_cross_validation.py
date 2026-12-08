@@ -891,6 +891,6 @@ def test_an_unknown_inner_splitter_is_reported_as_a_training_failure(
         ModelJob(run_id=run_id).run()
 
     message = _squash(str(error.value))
-    assert message.startswith("Model training and evaluation failed ")
+    assert message.startswith("Model training and evaluation failed. ")
     assert "Error configuring inner splitter for nested CV" in message
     assert _reload(client, run_id).status == RunStatus.ERROR
