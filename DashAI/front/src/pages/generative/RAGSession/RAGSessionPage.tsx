@@ -344,6 +344,7 @@ export default function RAGSessionPage() {
                     showSearch={false}
                     searchQuery={leftQuery}
                     title={ragTitle}
+                    homeRoute="/app/generative/rag"
                   />
                 </Box>
               )}

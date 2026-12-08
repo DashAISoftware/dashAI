@@ -42,6 +42,7 @@ interface SessionBarProps {
   showSearch?: boolean;
   searchQuery?: string;
   title?: string;
+  homeRoute?: string;
 }
 
 export default function SessionBar({
@@ -52,6 +53,7 @@ export default function SessionBar({
   showSearch = true,
   searchQuery: searchQueryProp,
   title,
+  homeRoute = "/app/generative",
 }: SessionBarProps) {
   const theme = useTheme();
   const navigate = useNavigate();
@@ -219,7 +221,7 @@ export default function SessionBar({
     }
     const wasSelected = sessionId === selectedSessionId;
     const ok = await deleteSessionById(sessionId);
-    if (ok && wasSelected) navigate("/app/generative");
+    if (ok && wasSelected) navigate(homeRoute);
   };
 
   const handleBulkDelete = async (ids: ItemId[]) => {
@@ -227,7 +229,7 @@ export default function SessionBar({
     const wasSelected =
       selectedSessionId != null && sessionIds.includes(selectedSessionId);
     const ok = await deleteSessionsByIds(sessionIds);
-    if (ok && wasSelected) navigate("/app/generative");
+    if (ok && wasSelected) navigate(homeRoute);
     return ok;
   };
 

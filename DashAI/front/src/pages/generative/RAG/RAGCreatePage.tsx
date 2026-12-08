@@ -173,6 +173,7 @@ export default function RAGCreatePage() {
               handleSessionDelete={deleteSessionById}
               onToggle={threePanelLayout.handleToggleLeft}
               title={ragTitle}
+              homeRoute="/app/generative/rag"
             />
           </LeftPanel>
 
