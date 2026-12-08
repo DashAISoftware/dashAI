@@ -338,7 +338,6 @@ export default function SessionInfoContent({
       label: t("models:info.evaluation"),
       value: strategyLabel ?? "",
     },
-    mono("id", t("common:id"), session.id),
     {
       key: "created",
       label: t("common:createdAt"),

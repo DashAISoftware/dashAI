@@ -31,7 +31,7 @@ export default function ModelsBreadcrumbs() {
 
   const sessionName = () =>
     sessions.find((session) => session.id === Number(params.id))?.name ??
-    `#${params.id}`;
+    t("common:session");
 
   const items = (): CrumbItem[] => {
     if (pathname.startsWith("/app/models/datasets/") && params.id) {

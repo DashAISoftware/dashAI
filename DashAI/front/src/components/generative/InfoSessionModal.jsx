@@ -27,7 +27,6 @@ export default function InfoSessionModal({ sessionData, open, onClose }) {
   if (!sessionData) return null;
 
   const rows = [
-    { label: t("common:id"), value: sessionData.id },
     { label: t("common:created"), value: formatDate(sessionData.created) },
     {
       label: t("common:lastModified"),

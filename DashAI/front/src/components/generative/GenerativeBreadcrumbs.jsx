@@ -42,7 +42,7 @@ export default function GenerativeBreadcrumbs() {
 
     if (path.startsWith("/app/generative/sessions/") && params.id) {
       const session = sessions.find((s) => s.id === Number(params.id));
-      const name = session?.name ?? `#${params.id}`;
+      const name = session?.name ?? t("common:session");
       return [rootCrumb, { label: name, path: null, current: true }];
     }
 
