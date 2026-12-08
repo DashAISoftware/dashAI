@@ -62,6 +62,28 @@ class DatafileJob(BaseJob):
                 except exc.SQLAlchemyError as e:
                     log.exception(e)
 
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the datafile status as cancelled.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        """
+        datafile_id: int = self.kwargs["datafile_id"]
+        with session_factory() as db:
+            row: Datafile = db.get(Datafile, datafile_id)
+            if row is not None:
+                row.status = DatafileStatus.CANCELLED
+                row.error_message = None
+                try:
+                    db.commit()
+                except exc.SQLAlchemyError as e:
+                    log.exception(e)
+
     def on_cancel(self) -> None:
         """Remove the partial download of a cancelled or killed job."""
         import shutil

@@ -94,18 +94,52 @@ class DocumentJob(BaseJob):
         JobError
             If the row does not exist or cannot be updated.
         """
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the document as cancelled.
+
+        Raises
+        ------
+        JobError
+            If the row does not exist or cannot be updated.
+        """
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the document in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+
+        Raises
+        ------
+        JobError
+            If the row does not exist or cannot be updated.
+        """
+        status = "cancelled" if cancelled else "error"
         document_id = self.kwargs["document_id"]
         with session_factory() as db:
             document = db.get(DataDocument, document_id)
             if document is None:
                 raise JobError(f"Document with id {document_id} not found.")
             try:
-                document.set_status_as_error()
+                if cancelled:
+                    document.set_status_as_cancelled()
+                else:
+                    document.set_status_as_error()
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
                 raise JobError(
-                    "Error while setting the status of the document as error."
+                    f"Error while setting the status of the document as {status}."
                 ) from e
 
     @inject

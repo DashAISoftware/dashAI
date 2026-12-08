@@ -68,6 +68,31 @@ class DatasetJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the job status as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the job status as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the dataset in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+
+        Raises
+        ------
+        JobError
+            If the dataset does not exist or cannot be updated.
+        """
+        status = "cancelled" if cancelled else "error"
         dataset_id: int = self.kwargs["dataset_id"]
         with session_factory() as db:
             dataset: Dataset = db.get(Dataset, dataset_id)
@@ -76,12 +101,15 @@ class DatasetJob(BaseJob):
                 raise JobError(f"Dataset with id {dataset_id} not found.")
 
             try:
-                dataset.set_status_as_error()
+                if cancelled:
+                    dataset.set_status_as_cancelled()
+                else:
+                    dataset.set_status_as_error()
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
                 raise JobError(
-                    "Error while setting the status of the dataset as error."
+                    f"Error while setting the status of the dataset as {status}."
                 ) from e
 
     @inject

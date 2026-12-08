@@ -121,6 +121,31 @@ class ReportJob(BaseJob):
         session_factory : sessionmaker
             Factory producing a SQLAlchemy session.
         """
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Mark the report as cancelled.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        """
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the report in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         report_id: Optional[int] = self.kwargs.get("report_id")
         if report_id is None:
             return
@@ -128,7 +153,10 @@ class ReportJob(BaseJob):
             try:
                 report: Report = db.get(Report, report_id)
                 if report:
-                    report.set_status_as_error()
+                    if cancelled:
+                        report.set_status_as_cancelled()
+                    else:
+                        report.set_status_as_error()
                     db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
