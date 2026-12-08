@@ -15,7 +15,7 @@ import HeaderAction from "./session/HeaderAction";
 import Callout from "../shared/Callout";
 import { dashButtonSx } from "../../styles/dashButton";
 import { exportRunModel, getRunOperationsCount } from "../../api/run";
-import { getJobStatus } from "../../api/job";
+import useJobError from "./runResults/useJobError";
 import { getApiErrorMessageAsync as getApiErrorMessageAsyncJs } from "../../utils/apiError";
 import useComponentDisplayName from "../../hooks/useComponentDisplayName";
 import {
@@ -104,23 +104,7 @@ export default function ModelDetailView({
     };
   }, [run.id, run.status, explainerRefreshTrigger]);
 
-  const [failure, setFailure] = useState<string | null>(null);
-  const hueyId = typeof run.huey_id === "string" ? run.huey_id : null;
-  useEffect(() => {
-    setFailure(null);
-    if (run.status !== 4 || !hueyId) return undefined;
-    let active = true;
-    getJobStatus(hueyId)
-      .then((job: { error?: string | null }) => {
-        if (active) setFailure(job?.error?.trim() || null);
-      })
-      .catch(() => {
-        if (active) setFailure(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [run.status, hueyId]);
+  const failure = useJobError(run.huey_id, run.status === 4);
 
   const model = models.find((item) => item.name === run.model_name);
   const modelName = model?.display_name || run.model_name;

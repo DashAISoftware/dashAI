@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
-import { Box, Typography } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { Virtuoso } from "react-virtuoso";
 
 import SegmentedControl from "../../shared/SegmentedControl";
 import ExplainersCard from "../../explainers/ExplainersCard";
+import OperationState from "./OperationState";
 import LazyExplainerCard from "../../explainers/LazyExplainerCard";
 import {
   explainerCacheKey,
@@ -38,7 +38,6 @@ export default function ExplainerResultsTab({
   onDelete,
 }) {
   const { t } = useTranslation(["models"]);
-  const theme = useTheme();
   const virtuosoRef = useRef(null);
 
   // Read in the deferred callback so it sees the list after the scope switch.
@@ -101,24 +100,11 @@ export default function ExplainerResultsTab({
       </Box>
 
       {activeExplainers.length === 0 ? (
-        <Box
-          sx={{
-            minHeight: 200,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            px: 6,
-            textAlign: "center",
-            border: `1px dashed ${theme.palette.ui.borderMed}`,
-            borderRadius: `${theme.layout.radius.surface}px`,
-          }}
-        >
-          <Typography sx={{ fontSize: 13.5, color: "text.secondary" }}>
-            {explainerFilter === "global"
-              ? t("models:label.noGlobalExplainersYet")
-              : t("models:label.noLocalExplainersYet")}
-          </Typography>
-        </Box>
+        <OperationState kind="empty" minHeight={200}>
+          {explainerFilter === "global"
+            ? t("models:label.noGlobalExplainersYet")
+            : t("models:label.noLocalExplainersYet")}
+        </OperationState>
       ) : fillHeight ? (
         // Virtualize against the scroller so many plugin cards stay cheap.
         // Keyed on scope so toggling scrolls back to the bottom.
@@ -181,7 +167,6 @@ export default function ExplainerResultsTab({
                   highlightedExplainerKey ===
                   `${explainerFilter}-${explainer.id}`
                 }
-                compact
               />
             );
           })}
