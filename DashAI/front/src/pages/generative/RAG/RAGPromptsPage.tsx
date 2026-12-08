@@ -763,7 +763,7 @@ export default function RAGPromptsPage() {
     },
     initialState: {
       density: "compact",
-      pagination: { pageSize: 10, pageIndex: 0 },
+      pagination: { pageSize: 5, pageIndex: 0 },
     },
     enablePagination: true,
     enableBottomToolbar: true,
