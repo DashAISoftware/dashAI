@@ -51,10 +51,10 @@ yarn build
 tests/
 ├── back/
 │   ├── api/            # Tests de endpoints de la API
-│   ├── job/            # Tests de ejecución de jobs
+│   ├── job_queue/      # Tests de la cola y de ejecución de jobs
 │   ├── models/         # Tests de componentes de modelos
 │   ├── converters/     # Tests de converters
-│   ├── explorers/      # Tests de explorers
+│   ├── exploration/    # Tests de explorers
 │   └── ...
 └── docs/               # Tests del generador de documentación
 ```

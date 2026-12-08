@@ -51,10 +51,10 @@ yarn build
 tests/
 ├── back/
 │   ├── api/            # API endpoint tests
-│   ├── job/            # Job execution tests
+│   ├── job_queue/      # Job queue and job execution tests
 │   ├── models/         # Model component tests
 │   ├── converters/     # Converter tests
-│   ├── explorers/      # Explorer tests
+│   ├── exploration/    # Explorer tests
 │   └── ...
 └── docs/               # Documentation generator tests
 ```
