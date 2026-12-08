@@ -73,7 +73,8 @@ Long-running operations (training, data conversion, explanations) are dispatched
 | `DashAI/back/runner.py`                      | CLI entry point (starts uvicorn + huey)                                         |
 | `DashAI/back/container.py`                   | Dependency injection (`kink`) — config, DB engine, registry, job queue          |
 | `DashAI/back/dependencies/registry/`         | `ComponentRegistry`: central registry of all ML components                      |
-| `DashAI/back/dependencies/config_builder.py` | Registers initial components on startup                                         |
+| `DashAI/back/initial_components.py`          | Lists the components registered on startup (`get_initial_components()`)         |
+| `DashAI/back/dependencies/config_builder.py` | Builds the config dict (paths, logging) and calls `get_initial_components()`    |
 | `DashAI/back/api/api_v1/endpoints/`          | REST endpoints                                                                  |
 | `DashAI/back/core/schema_fields/`            | Type system for component parameters (drives dynamic frontend forms)            |
 | `DashAI/back/pipeline/`                      | DAG pipeline nodes: DataSelector → Converter → Train → Prediction → Exploration |
@@ -81,7 +82,7 @@ Long-running operations (training, data conversion, explanations) are dispatched
 
 ### Key patterns
 
-**ComponentRegistry** — all ML components (models, metrics, converters, dataloaders, explorers, explainers, tasks) are registered at startup and resolved by name string. To add a new component: subclass the relevant base, define its schema, and add it to `config_builder.py`.
+**ComponentRegistry** — all ML components (models, metrics, converters, dataloaders, explorers, explainers, tasks) are registered at startup and resolved by name string. To add a new component: subclass the relevant base, define its schema, and add it to `get_initial_components()` in `DashAI/back/initial_components.py`.
 
 **Schema / type system** — every component declares its parameters using `BaseSchema` + field classes (`IntField`, `FloatField`, `ComponentField`, `UnionType`, etc.) with `MultilingualString` labels. The frontend uses these schemas to auto-generate configuration forms.
 
@@ -115,7 +116,7 @@ Default path `~/.DashAI/` (overridable via `DASHAI_LOCAL_PATH`):
 
 ## Adding new things
 
-**New ML model or converter:** subclass `BaseModel` / `BaseConverter`, define schema, register in `config_builder.py`.
+**New ML model or converter:** subclass `BaseModel` / `BaseConverter`, define schema, register in `DashAI/back/initial_components.py::get_initial_components()`.
 
 **New API endpoint:** add file in `DashAI/back/api/api_v1/endpoints/`, include its router in `DashAI/back/api/api_v1/api.py`.
 
