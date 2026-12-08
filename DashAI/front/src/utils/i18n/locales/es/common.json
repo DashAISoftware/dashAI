@@ -71,7 +71,7 @@
   "editParameters": "Editar Parámetros",
   "encoder": "Codificador",
   "encoderLabel": "Etiqueta",
-  "encoderOneHot": "One hot",
+  "encoderOneHot": "One-Hot",
   "endTime": "Hora de Finalización",
   "error": "Error",
   "experimentName": "Nombre del Experimento",

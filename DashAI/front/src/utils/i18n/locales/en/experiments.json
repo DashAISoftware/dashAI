@@ -69,7 +69,7 @@
     "random": "Random",
     "recommendPreprocessMissingValues": "It's recommended to preprocess the dataset to handle these missing values before training a model.",
     "rowIndexes": "Row Indexes",
-    "rowIndexesDescription": "Specify row ranges for each split using comma separated values or ranges (e.g. 0-100, 200).",
+    "rowIndexesDescription": "Specify row ranges for each split using comma-separated values or ranges (e.g. 0-100, 200).",
     "seed": "Seed",
     "selectDatasetTitle": "Select a dataset for the selected task",
     "selectHowToDivideDataset": "Select how to divide the dataset into training, validation and test subsets.",

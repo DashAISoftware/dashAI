@@ -668,7 +668,7 @@
     "selectNone": "Nenhum",
     "scopePickKind": "Selecione pelo menos um tipo de elemento",
     "scopeNotCompatible": "Não é compatível com esta ferramenta",
-    "scopeSummary": "Vale para {{selected}} de {{total}} itens",
+    "scopeSummary": "Aplica-se a {{selected}} de {{total}} itens",
     "scopePickItems": "Escolher itens específicos",
     "scopeHideItems": "Ocultar a lista de itens",
     "scopePickHint": "Marque itens para aplicar somente a eles. Sem nenhum marcado, todos os itens dos tipos selecionados são usados.",

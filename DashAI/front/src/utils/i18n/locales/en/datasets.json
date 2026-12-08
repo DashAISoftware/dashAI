@@ -492,7 +492,7 @@
     "loadingMore": "Loading more",
     "rowsLoaded_one": "{{count}} of {{total}} row loaded",
     "rowsLoaded_other": "{{count}} of {{total}} rows loaded",
-    "doubleClickToRename": "Double click to rename",
+    "doubleClickToRename": "Double-click to rename",
     "predictedColumn": "Prediction",
     "sortedAsc": "Sorted ascending - click for descending",
     "sortedDesc": "Sorted descending - click to clear",

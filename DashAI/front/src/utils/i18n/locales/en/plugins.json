@@ -33,7 +33,7 @@
     "oldest": "Oldest",
     "pluginDetails": "Plugin details",
     "pluginsModuleSubtitle": "Browse plugins that add models, tasks, dataloaders and more to DashAI.",
-    "rowHint": "Click a plugin to see its details, double click to open it.",
+    "rowHint": "Click a plugin to see its details, double-click to open it.",
     "searchPlugins": "Search plugins",
     "selectPluginHint": "Select a plugin to see its details.",
     "status": "Status",
