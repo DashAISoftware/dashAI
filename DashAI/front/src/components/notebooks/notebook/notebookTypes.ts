@@ -1,11 +1,7 @@
 import type { ComponentType } from "react";
-import type { TFunction } from "i18next";
-import RunStatusDotView from "../../shared/RunStatusDot";
 import ArtifactViewerView from "../../shared/ArtifactViewer";
 import ExplorerInfoModalView from "../explorer/ExplorerInfoModal";
 import { useExplorerResults as useExplorerResultsJs } from "../explorer/useExplorerResults";
-import { getExplorerStatus as explorerStatusJs } from "../../../utils/explorerStatus";
-import { getConverterStatus as converterStatusJs } from "../../../utils/converterStatus";
 import { useExplorersAndConverters as useStepsContextJs } from "../context/ExplorersAndConvertersContext";
 
 export const STEP_FINISHED = 3;
@@ -83,22 +79,6 @@ export const useExplorerResults = useExplorerResultsJs as unknown as (
   error: unknown;
   fetchExplorerResults: () => Promise<void>;
 };
-
-export const getExplorerStatus = explorerStatusJs as unknown as (
-  status: number,
-  t: TFunction,
-) => string;
-
-export const getConverterStatus = converterStatusJs as unknown as (
-  status: number,
-  t: TFunction,
-) => string;
-
-export const RunStatusDot = RunStatusDotView as unknown as ComponentType<{
-  status: number;
-  colorKey?: string;
-  size?: number;
-}>;
 
 export const ArtifactViewer = ArtifactViewerView as unknown as ComponentType<{
   artifact: Artifact;

@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
+import type { SxProps, Theme } from "@mui/material/styles";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import { useTranslation } from "react-i18next";
@@ -24,6 +25,10 @@ interface OperationCardProps {
   onDelete?: () => void;
   deleteDisabled?: boolean;
   deleteLabel?: string;
+  leading?: ReactNode;
+  height?: number;
+  bodySx?: SxProps<Theme>;
+  className?: string;
   children: ReactNode;
 }
 
@@ -40,6 +45,10 @@ export default function OperationCard({
   onDelete,
   deleteDisabled = false,
   deleteLabel,
+  leading,
+  height,
+  bodySx,
+  className,
   children,
 }: OperationCardProps) {
   const theme = useTheme();
@@ -60,14 +69,21 @@ export default function OperationCard({
   const iconSx = {
     borderRadius: `${theme.layout.radius.control}px`,
   };
+  const fixed = height !== undefined;
 
   return (
     <Box
       id={id}
       component="article"
+      className={className}
       aria-label={ariaLabel ?? (typeof title === "string" ? title : undefined)}
       sx={{
         position: "relative",
+        ...(fixed && {
+          display: "flex",
+          flexDirection: "column",
+          height,
+        }),
         bgcolor: "background.paper",
         border: `1px solid ${theme.palette.ui.border}`,
         borderRadius: `${theme.layout.radius.surface}px`,
@@ -106,9 +122,11 @@ export default function OperationCard({
           pl: 4,
           pr: 2,
           py: 2.5,
+          flexShrink: 0,
           borderBottom: `1px solid ${theme.palette.divider}`,
         }}
       >
+        {leading}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
             component="h3"
@@ -186,7 +204,20 @@ export default function OperationCard({
           </Tooltip>
         )}
       </Box>
-      <Box sx={{ p: 3, minWidth: 0 }}>{children}</Box>
+      <Box
+        sx={[
+          { p: 3, minWidth: 0 },
+          fixed && {
+            flex: 1,
+            minHeight: 0,
+            display: "flex",
+            flexDirection: "column",
+          },
+          ...(Array.isArray(bodySx) ? bodySx : [bodySx]),
+        ]}
+      >
+        {children}
+      </Box>
     </Box>
   );
 }

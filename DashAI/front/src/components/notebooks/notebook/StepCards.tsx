@@ -9,27 +9,24 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import {
-  Box,
-  CircularProgress,
-  IconButton,
-  Tooltip,
-  Typography,
-} from "@mui/material";
-import { alpha, keyframes, useTheme } from "@mui/material/styles";
+import { Box, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
 import TransformIcon from "@mui/icons-material/Transform";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import OpenInFullIcon from "@mui/icons-material/OpenInFull";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
-import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import LoadingText from "../../shared/LoadingText";
 import { describeItemScope as describeItemScopeJs } from "../documentNotebook/documentItems";
 import { iconTileSx } from "../../../styles/surfaces";
+import OperationCard, {
+  OperationAction,
+} from "../../models/runResults/OperationCard";
+import OperationState from "../../models/runResults/OperationState";
+import { InfoGrid } from "../../models/session/InfoSheet";
+import type { SpecCellData } from "../../shared/SpecSheet";
+import { getJobDetails, getJobs } from "../../../api/job";
 import { getComponentById } from "../../../api/component";
 import {
   getExplorerById,
@@ -41,12 +38,9 @@ import plotlyStackedHeight from "../../../utils/plotlyStackedHeight";
 import {
   ArtifactViewer,
   ExplorerInfoModal,
-  RunStatusDot,
   STEP_CANCELLED,
   STEP_FAILED,
   STEP_FINISHED,
-  getConverterStatus,
-  getExplorerStatus,
   isActiveStatus,
   stepName,
   useExplorerResults,
@@ -60,15 +54,6 @@ const describeItemScope = describeItemScopeJs as unknown as (
 
 const MIN_PLOT_HEIGHT = 160;
 export const EXPLORER_CARD_HEIGHT = 520;
-
-const highlight = (color: string) => keyframes`
-  0% { box-shadow: none; }
-  20% { box-shadow: 0 0 0 3px ${alpha(color, 0.6)}, 0 0 24px 6px ${alpha(
-    color,
-    0.18,
-  )}; }
-  100% { box-shadow: none; }
-`;
 
 interface ComponentInfo {
   display_name?: string;
@@ -128,181 +113,100 @@ function useStepRuntime(
   return component;
 }
 
-interface StepShellProps {
-  index: number;
-  step: NotebookStep;
-  title: string;
-  statusLabel: string;
-  Icon: ComponentType<SvgIconProps>;
-  tone: string;
-  actions: ReactNode;
-  highlighted: boolean;
-  fixedHeight?: number;
-  className: string;
-  children: ReactNode;
-}
-
-function StepShell({
+function StepLeading({
   index,
-  step,
-  title,
-  statusLabel,
   Icon,
   tone,
-  actions,
-  highlighted,
-  fixedHeight,
-  className,
-  children,
-}: StepShellProps) {
+}: {
+  index: number;
+  Icon: ComponentType<SvgIconProps>;
+  tone: string;
+}) {
   const theme = useTheme();
   const { t } = useTranslation(["datasets"]);
-  const active = isActiveStatus(step.status);
   return (
-    <Box
-      component="article"
-      className={className}
-      aria-label={title}
-      sx={{
-        display: "flex",
-        flexDirection: "column",
-        height: fixedHeight,
-        bgcolor: "background.paper",
-        border: `1px solid ${theme.palette.ui.borderMed}`,
-        borderRadius: `${theme.layout.radius.surface}px`,
-        overflow: "hidden",
-        animation: highlighted
-          ? `${highlight(theme.palette.primary.main)} 4s ease-in-out forwards`
-          : "none",
-      }}
-    >
-      <Box
+    <Box sx={{ display: "flex", alignItems: "center", gap: 2.5 }}>
+      <Typography
+        component="span"
+        aria-label={t("datasets:notebook.stepNumber", { index })}
         sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 2.5,
-          px: 3.5,
-          py: 2.5,
-          borderBottom: `1px solid ${theme.palette.divider}`,
-          flexShrink: 0,
-        }}
-      >
-        <Typography
-          component="span"
-          aria-label={t("datasets:notebook.stepNumber", { index })}
-          sx={{
-            minWidth: 22,
-            fontFamily: '"Geist Mono", monospace',
-            fontSize: 11.5,
-            fontWeight: 600,
-            color: "text.secondary",
-          }}
-        >
-          {String(index).padStart(2, "0")}
-        </Typography>
-        <Box sx={iconTileSx(theme, tone, 30)}>
-          <Icon sx={{ fontSize: 17 }} />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography noWrap sx={{ fontSize: 14, fontWeight: 700 }}>
-            {title}
-          </Typography>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
-              {step.type === "explorer"
-                ? t("datasets:notebook.exploration")
-                : t("datasets:notebook.transformation")}
-            </Typography>
-            <Box
-              sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
-            >
-              <RunStatusDot
-                status={step.status}
-                colorKey={active ? "info" : undefined}
-              />
-              <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
-                {statusLabel}
-              </Typography>
-            </Box>
-          </Box>
-        </Box>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-          {actions}
-        </Box>
-      </Box>
-      {children}
-    </Box>
-  );
-}
-
-function StepMessage({
-  kind,
-  children,
-}: {
-  kind: "running" | "failed" | "cancelled";
-  children: ReactNode;
-}) {
-  const theme = useTheme();
-  const borderTone =
-    kind === "failed"
-      ? alpha(theme.palette.error.main, 0.5)
-      : kind === "cancelled"
-        ? alpha(theme.palette.cancelled.main, 0.7)
-        : theme.palette.ui.borderMed;
-  return (
-    <Box
-      role="status"
-      sx={{
-        flex: 1,
-        minHeight: 120,
-        m: 3,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 2,
-        borderRadius: `${theme.layout.radius.control}px`,
-        border: `1px dashed ${borderTone}`,
-        color: kind === "failed" ? "error.main" : "text.secondary",
-      }}
-    >
-      {kind === "running" ? (
-        <CircularProgress size={18} />
-      ) : kind === "cancelled" ? (
-        <DoNotDisturbOnOutlinedIcon
-          sx={{ fontSize: 18, color: theme.palette.cancelled.text }}
-        />
-      ) : (
-        <ErrorOutlineIcon sx={{ fontSize: 18 }} />
-      )}
-      <Typography sx={{ fontSize: 13 }}>{children}</Typography>
-    </Box>
-  );
-}
-
-function DeleteAction({
-  label,
-  onClick,
-}: {
-  label: string;
-  onClick: () => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Tooltip title={label}>
-      <IconButton
-        size="small"
-        aria-label={label}
-        onClick={onClick}
-        sx={{
-          borderRadius: `${theme.layout.radius.control}px`,
+          minWidth: 22,
+          fontFamily: '"Geist Mono", monospace',
+          fontSize: 11.5,
+          fontWeight: 600,
           color: "text.secondary",
-          "&:hover": { color: "error.main" },
         }}
       >
-        <DeleteOutlineIcon fontSize="small" />
-      </IconButton>
-    </Tooltip>
+        {String(index).padStart(2, "0")}
+      </Typography>
+      <Box sx={iconTileSx(theme, tone, 30)}>
+        <Icon sx={{ fontSize: 17 }} />
+      </Box>
+    </Box>
   );
+}
+
+function StepKind({ children }: { children: ReactNode }) {
+  return (
+    <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+      {children}
+    </Typography>
+  );
+}
+
+interface JobRecord {
+  id: string;
+  task_type?: string;
+  job_name?: string;
+  status?: string;
+}
+
+interface JobDetails {
+  entity_type?: string;
+  entity_id?: number;
+  error?: string | null;
+}
+
+function useExplorerJobError(step: NotebookStep, failed: boolean) {
+  const [error, setError] = useState<string | null>(null);
+  const explorerType = step.exploration_type;
+
+  useEffect(() => {
+    setError(null);
+    if (!failed || step.type !== "explorer" || !explorerType) return undefined;
+    let active = true;
+    (async () => {
+      try {
+        const jobs = (await getJobs()) as unknown as JobRecord[];
+        const candidates = (Array.isArray(jobs) ? jobs : []).filter(
+          (job) =>
+            job.task_type === "ExplorerJob" &&
+            job.status === "error" &&
+            job.job_name === `Explore: ${explorerType}`,
+        );
+        for (const job of candidates) {
+          if (!active) return;
+          const details = (await getJobDetails(
+            job.id,
+          )) as unknown as JobDetails;
+          if (
+            details?.entity_type === "explorer" &&
+            details.entity_id === step.id
+          ) {
+            if (active) setError(details.error?.trim() || null);
+            return;
+          }
+        }
+      } catch (lookupError) {
+        console.error("Failed to fetch explorer job error:", lookupError);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [failed, step.id, step.type, explorerType]);
+
+  return error;
 }
 
 interface CardProps {
@@ -430,74 +334,53 @@ export const ExplorerCard = memo(function ExplorerCard({
   const failed = step.status === STEP_FAILED;
   const cancelled = step.status === STEP_CANCELLED;
   const canExpand = finished && !loading && !error && Boolean(artifact);
+  const jobError = useExplorerJobError(step, failed);
 
   return (
-    <StepShell
-      index={index}
-      step={step}
+    <OperationCard
       title={title}
-      statusLabel={getExplorerStatus(step.status, t)}
-      Icon={AnalyticsOutlinedIcon}
-      tone={theme.palette.primary.main}
+      status={step.status}
+      meta={<StepKind>{t("datasets:notebook.exploration")}</StepKind>}
+      leading={
+        <StepLeading
+          index={index}
+          Icon={AnalyticsOutlinedIcon}
+          tone={theme.palette.primary.main}
+        />
+      }
       highlighted={highlighted}
-      fixedHeight={cardHeight}
       className="explorer-box"
+      height={finished ? cardHeight : undefined}
+      canExpand={canExpand}
+      onExpand={() => setExpanded(true)}
       actions={
-        <>
-          {canExpand && (
-            <Tooltip title={t("common:openFullWidth")}>
-              <IconButton
-                size="small"
-                aria-label={t("common:openFullWidth")}
-                onClick={() => setExpanded(true)}
-                sx={{ borderRadius: `${theme.layout.radius.control}px` }}
-              >
-                <OpenInFullIcon sx={{ fontSize: 17 }} />
-              </IconButton>
-            </Tooltip>
-          )}
-          {finished && (
-            <Tooltip title={t("common:info")}>
-              <IconButton
-                size="small"
-                aria-label={t("common:info")}
-                onClick={() => setInfoOpen(true)}
-                sx={{ borderRadius: `${theme.layout.radius.control}px` }}
-              >
-                <InfoOutlinedIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          )}
-          {(finished || failed || cancelled) && (
-            <DeleteAction
-              label={t("common:delete")}
-              onClick={() => onDelete(step)}
-            />
-          )}
-        </>
+        finished && (
+          <OperationAction
+            label={t("common:info")}
+            onClick={() => setInfoOpen(true)}
+          >
+            <InfoOutlinedIcon />
+          </OperationAction>
+        )
+      }
+      onDelete={
+        finished || failed || cancelled ? () => onDelete(step) : undefined
       }
     >
       {finished ? (
         <Box
           ref={bodyRef}
-          sx={{ flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden", px: 1 }}
+          sx={{ flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden" }}
         >
           {loading && (
-            <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
-              <CircularProgress size={22} />
-            </Box>
+            <OperationState kind="loading">
+              <LoadingText>{t("common:loading")}</LoadingText>
+            </OperationState>
           )}
           {!loading && Boolean(error) && (
-            <Typography
-              sx={{
-                fontSize: 13,
-                color: "text.secondary",
-                textAlign: "center",
-                p: 4,
-              }}
-            >
+            <OperationState kind="empty">
               {t("datasets:error.explorerResultsUnavailable")}
-            </Typography>
+            </OperationState>
           )}
           {!loading && !error && artifact && plotHeight != null && (
             <ArtifactViewer
@@ -513,17 +396,17 @@ export const ExplorerCard = memo(function ExplorerCard({
           )}
         </Box>
       ) : failed ? (
-        <StepMessage kind="failed">
+        <OperationState kind="failed" detail={jobError}>
           {t("datasets:error.explorerFailed")}
-        </StepMessage>
+        </OperationState>
       ) : cancelled ? (
-        <StepMessage kind="cancelled">
+        <OperationState kind="cancelled">
           {t("datasets:message.explorerCancelled")}
-        </StepMessage>
+        </OperationState>
       ) : (
-        <StepMessage kind="running">
+        <OperationState kind="running">
           <LoadingText>{t("common:processing")}</LoadingText>
-        </StepMessage>
+        </OperationState>
       )}
       {infoOpen && (
         <ExplorerInfoModal
@@ -533,30 +416,9 @@ export const ExplorerCard = memo(function ExplorerCard({
           explorerComponent={component}
         />
       )}
-    </StepShell>
+    </OperationCard>
   );
 });
-
-function ParamCell({ label, value }: { label: string; value: string }) {
-  return (
-    <Box sx={{ minWidth: 0 }}>
-      <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
-        {label}
-      </Typography>
-      <Typography
-        sx={{
-          mt: 0.25,
-          fontSize: 13,
-          fontWeight: 600,
-          overflowWrap: "anywhere",
-          whiteSpace: "pre-line",
-        }}
-      >
-        {value}
-      </Typography>
-    </Box>
-  );
-}
 
 export const ConverterCard = memo(function ConverterCard({
   step,
@@ -585,97 +447,80 @@ export const ConverterCard = memo(function ConverterCard({
   const columns = scope?.columns ?? [];
   const rows = scope?.rows ?? [];
   const target = step.parameters?.target?.columnName;
+  const cells: SpecCellData[] = documentMode
+    ? [
+        {
+          key: "items",
+          label: t("datasets:documentNotebook.items"),
+          value: (
+            <Box component="span" sx={{ whiteSpace: "pre-line" }}>
+              {columns.map((column) => describeItemScope(t, column)).join("\n")}
+            </Box>
+          ),
+          wide: true,
+        },
+      ]
+    : [
+        {
+          key: "target",
+          label: t("datasets:label.targetColumn"),
+          value: target || t("common:none"),
+        },
+        {
+          key: "columns",
+          label: t("datasets:label.scopeColumns"),
+          value:
+            columns.length === 0
+              ? t("common:all")
+              : columns.map((column) => column.columnName).join(", "),
+        },
+        {
+          key: "rows",
+          label: t("datasets:label.scopeRows"),
+          value: rows.length === 0 ? t("common:all") : rows.join(", "),
+        },
+      ];
 
   return (
-    <StepShell
-      index={index}
-      step={step}
+    <OperationCard
       title={title}
-      statusLabel={getConverterStatus(step.status, t)}
-      Icon={TransformIcon}
-      tone={theme.palette.accent.purple}
+      status={step.status}
+      meta={<StepKind>{t("datasets:notebook.transformation")}</StepKind>}
+      leading={
+        <StepLeading
+          index={index}
+          Icon={TransformIcon}
+          tone={theme.palette.accent.purple}
+        />
+      }
       highlighted={highlighted}
       className="converter-box"
-      actions={
-        (finished || failed || cancelled) && (
-          <DeleteAction
-            label={t("common:delete")}
-            onClick={() => onDelete(step)}
-          />
-        )
+      onDelete={
+        finished || failed || cancelled ? () => onDelete(step) : undefined
       }
     >
       {finished ? (
-        <Box
-          sx={{
-            px: 3.5,
-            py: 3,
-            display: "flex",
-            flexDirection: "column",
-            gap: 2.5,
-          }}
-        >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
           {component.description && (
             <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
               {component.description}
             </Typography>
           )}
-          {step.parameters && (
-            <Box
-              sx={{
-                display: "grid",
-                gap: 2.5,
-                gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-                p: 3,
-                borderRadius: `${theme.layout.radius.control}px`,
-                bgcolor: "background.box",
-              }}
-            >
-              {documentMode ? (
-                <ParamCell
-                  label={t("datasets:documentNotebook.items")}
-                  value={columns
-                    .map((column) => describeItemScope(t, column))
-                    .join("\n")}
-                />
-              ) : (
-                <>
-                  <ParamCell
-                    label={t("datasets:label.targetColumn")}
-                    value={target || t("common:none")}
-                  />
-                  <ParamCell
-                    label={t("datasets:label.scopeColumns")}
-                    value={
-                      columns.length === 0
-                        ? t("common:all")
-                        : columns.map((column) => column.columnName).join(", ")
-                    }
-                  />
-                  <ParamCell
-                    label={t("datasets:label.scopeRows")}
-                    value={
-                      rows.length === 0 ? t("common:all") : rows.join(", ")
-                    }
-                  />
-                </>
-              )}
-            </Box>
-          )}
+          {step.parameters && <InfoGrid cells={cells} minCellWidth={160} />}
         </Box>
       ) : failed ? (
-        <StepMessage kind="failed">
+        <OperationState kind="failed">
           {t("datasets:error.converterFailed")}
-        </StepMessage>
+        </OperationState>
       ) : cancelled ? (
-        <StepMessage kind="cancelled">
+        <OperationState kind="cancelled">
           {t("datasets:message.converterCancelled")}
-        </StepMessage>
+        </OperationState>
       ) : (
-        <StepMessage kind="running">
+        <OperationState kind="running">
           <LoadingText>{t("common:processing")}</LoadingText>
-        </StepMessage>
+        </OperationState>
       )}
-    </StepShell>
+    </OperationCard>
   );
 });

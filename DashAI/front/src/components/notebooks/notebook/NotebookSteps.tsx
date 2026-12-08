@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import DeleteConfirmationModalView from "../../threeSectionLayout/DeleteConfirmationModal";
 import { ConverterCard, EXPLORER_CARD_HEIGHT, ExplorerCard } from "./StepCards";
 import {
+  STEP_FINISHED,
   useStepsContext,
   type NotebookRecord,
   type NotebookStep,
@@ -587,7 +588,8 @@ export default function NotebookSteps({
                     sx={{
                       pb: 3,
                       minHeight:
-                        step.type === "explorer"
+                        step.type === "explorer" &&
+                        step.status === STEP_FINISHED
                           ? EXPLORER_CARD_HEIGHT
                           : undefined,
                     }}
