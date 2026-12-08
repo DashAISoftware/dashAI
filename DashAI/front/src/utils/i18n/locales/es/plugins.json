@@ -8,7 +8,8 @@
     "uninstall": "Desinstalar",
     "update": "Actualizar",
     "tryAgain": "Reintentar",
-    "done": "Listo"
+    "done": "Listo",
+    "browsePlugins": "Explorar plugins"
   },
   "error": {
     "obtainPluginDetails": "Error al obtener los detalles del plugin.",
@@ -32,12 +33,10 @@
     "license": "Licencia",
     "noInstalledPlugins": "Aún no hay plugins instalados.",
     "noPluginsFound": "Ningún plugin coincide con tu búsqueda.",
-    "noPluginsToShow": "No hay plugins para mostrar (intenta refrescar)",
     "notInstalled": "No instalado",
     "oldest": "Más antiguos",
     "pluginDetails": "Detalles del plugin",
     "plugins": "Plugins - {{label}}",
-    "pluginsModule": "Módulo de Plugins",
     "pluginsModuleSubtitle": "Explora plugins que agregan modelos, tareas, cargadores de datos y más a DashAI.",
     "rowHint": "Haz clic en un plugin para ver sus detalles y doble clic para abrirlo.",
     "searchPlugins": "Buscar plugins",
@@ -54,7 +53,15 @@
     "loadingPlugins": "Cargando plugins",
     "verifiedOnly": "Solo verificados",
     "source": "Origen",
-    "updateAvailable": "Actualización disponible"
+    "updateAvailable": "Actualización disponible",
+    "installing": "Instalando",
+    "uninstalling": "Desinstalando",
+    "updating": "Actualizando",
+    "refreshing": "Refrescando",
+    "indexEmpty": "El índice de plugins está vacío",
+    "indexEmptyHelp": "Actualice para leer la lista de plugins desde PyPI.",
+    "allInstalled": "Todos los plugins del índice están instalados",
+    "noMatches": "Ningún plugin coincide con su búsqueda o filtros"
   },
   "message": {
     "installed": "{{name}} está instalado",

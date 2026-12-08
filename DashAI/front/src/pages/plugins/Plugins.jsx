@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useSnackbar } from "notistack";
 import ModuleContainer from "../../components/layout/ModuleContainer";
 import LeftPanel from "../../components/threeSectionLayout/panels/LeftPanel";
 import CenterPanel from "../../components/threeSectionLayout/panels/CenterPanel";
@@ -8,10 +9,11 @@ import RightPanel from "../../components/threeSectionLayout/panels/RightPanel";
 import { ThreePanelLayoutContext } from "../../components/threeSectionLayout/panels/ThreePanelLayoutContext";
 import { useThreePanelLayout } from "../../hooks/useThreePanelsLayout";
 import { PluginStatus } from "../../types/plugin";
+import { updatePluginsDBFromPypi } from "../../api/plugins";
 import usePluginsTab from "./hooks/usePluginsTab";
 import PluginsLeftBar from "./components/PluginsLeftBar";
 import PluginsRightBar from "./components/PluginsRightBar";
-import PluginsTab from "./components/PluginsTab";
+import PluginsBrowser from "./components/PluginsBrowser";
 import PluginDetailView from "./components/PluginDetailView";
 import PluginActionDialog from "./components/PluginActionDialog";
 import usePluginActions from "./hooks/usePluginActions";
@@ -32,9 +34,11 @@ function PluginsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState({});
   const [highlightedId, setHighlightedId] = useState(null);
+  const [refreshing, setRefreshing] = useState(false);
   const { t } = useTranslation(["plugins", "common"]);
+  const { enqueueSnackbar } = useSnackbar();
 
-  const { tabs, pluginTags, loading, tabValue } = usePluginsTab({
+  const { tabs, loading } = usePluginsTab({
     refreshPluginsFlag,
     setRefreshPluginsFlag,
   });
@@ -52,6 +56,25 @@ function PluginsPage() {
   const visibleInstalled = installed.filter((plugin) =>
     pluginMatches(plugin, searchQuery, filters),
   );
+  const visibleAvailable = available.filter((plugin) =>
+    pluginMatches(plugin, searchQuery, filters),
+  );
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await updatePluginsDBFromPypi();
+    } catch (error) {
+      enqueueSnackbar(t("plugins:error.updatePlugins"), { variant: "error" });
+    } finally {
+      setRefreshing(false);
+      setRefreshPluginsFlag(true);
+    }
+  };
+  const clearFilters = () => {
+    setSearchQuery("");
+    setFilters({});
+  };
 
   const filterGroups = useMemo(() => {
     const counts = new Map();
@@ -149,14 +172,18 @@ function PluginsPage() {
               onAction={actions.ask}
             />
           ) : (
-            <PluginsTab
-              tabs={tabs}
-              pluginTags={pluginTags}
+            <PluginsBrowser
+              category={category}
+              onCategoryChange={(next) => navigate(`/app/plugins/${next}`)}
+              plugins={
+                category === "installed" ? visibleInstalled : visibleAvailable
+              }
+              indexSize={allPlugins.length}
               loading={loading}
-              tabValue={tabValue}
-              searchQuery={searchQuery}
-              refreshPluginsFlag={refreshPluginsFlag}
-              setRefreshPluginsFlag={setRefreshPluginsFlag}
+              narrowing={narrowing}
+              onClearFilters={clearFilters}
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
               selectedId={highlightedId}
               onSelect={handleHighlight}
               onOpen={handleOpen}

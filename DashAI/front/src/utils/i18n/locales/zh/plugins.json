@@ -8,7 +8,8 @@
     "uninstall": "卸载",
     "update": "更新",
     "tryAgain": "重试",
-    "done": "完成"
+    "done": "完成",
+    "browsePlugins": "浏览插件"
   },
   "error": {
     "obtainPluginDetails": "获取插件详情时出错。",
@@ -32,12 +33,10 @@
     "license": "许可证",
     "noInstalledPlugins": "尚未安装插件。",
     "noPluginsFound": "没有与搜索匹配的插件。",
-    "noPluginsToShow": "暂无插件（请尝试刷新）",
     "notInstalled": "未安装",
     "oldest": "最旧",
     "pluginDetails": "插件详情",
     "plugins": "{{label}} - 插件",
-    "pluginsModule": "插件模块",
     "pluginsModuleSubtitle": "浏览为 DashAI 添加模型、任务、数据加载器等功能的插件。",
     "rowHint": "单击插件查看详情，双击打开。",
     "searchPlugins": "搜索插件",
@@ -54,7 +53,15 @@
     "loadingPlugins": "正在加载插件",
     "verifiedOnly": "仅已验证",
     "source": "来源",
-    "updateAvailable": "有可用更新"
+    "updateAvailable": "有可用更新",
+    "installing": "正在安装",
+    "uninstalling": "正在卸载",
+    "updating": "正在更新",
+    "refreshing": "正在刷新",
+    "indexEmpty": "插件索引为空",
+    "indexEmptyHelp": "刷新以从 PyPI 读取插件列表。",
+    "allInstalled": "索引中的所有插件均已安装",
+    "noMatches": "没有插件符合您的搜索或筛选条件"
   },
   "message": {
     "installed": "{{name}} 已安装",
