@@ -806,7 +806,7 @@ def test_an_unknown_evaluation_strategy_is_reported(
     with pytest.raises(JobError) as error:
         ModelJob(run_id=run_id).run()
 
-    assert _squash(str(error.value)) == _squash(
+    assert str(error.value) == (
         f"Error preparing dataset and components for run {run_id}: "
         "Unable to find Evaluation Strategy with name "
         "ThereIsNoSuchStrategy in registry."

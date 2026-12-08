@@ -429,8 +429,8 @@ class GenerateLocalExplanationUnit(BaseUnit):
             except Exception as e:
                 log.exception(e)
                 raise JobError(
-                    f"""Can not prepare Dataset with {instance_id}
-                        to generate the local explanation.""",
+                    f"Can not prepare Dataset with {instance_id} "
+                    "to generate the local explanation.",
                 ) from e
 
         try:

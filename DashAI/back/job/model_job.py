@@ -605,9 +605,8 @@ class ModelJob(BaseJob):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                # string is too long, so it has to be split in two
-                f"""Unable to find Evaluation Strategy with name
-                {model_session.evaluation_strategy} in registry.""",
+                "Unable to find Evaluation Strategy with name "
+                f"{model_session.evaluation_strategy} in registry.",
             ) from e
 
         # The session stores its columns by role; its task says which of them
