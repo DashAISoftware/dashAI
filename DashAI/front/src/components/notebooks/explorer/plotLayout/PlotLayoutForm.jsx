@@ -49,7 +49,7 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
         ? [{ key: "dimensions", label: t("datasets:label.dimensionsLabels") }]
         : [
             { key: "xaxis", label: t("datasets:label.xAxis") },
-            { key: "yaxis", label: t("datasets:label.yAxis", "Y Axis") },
+            { key: "yaxis", label: t("datasets:label.yAxis") },
           ]),
       { key: "legend", label: t("datasets:label.legend", "Legend") },
     ],
