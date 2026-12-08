@@ -54,11 +54,20 @@ function sameParameters(left, right) {
  * A short discriminator for two saved prompts that share a name.
  *
  * @param {object} prompt - A library prompt.
- * @returns {string} The prompt's subtype, type or class, plus its id.
+ * @param {string} language - Language used to format the saved date.
+ * @returns {string} The prompt's subtype or type, plus the date it was saved.
  */
-function libraryPromptKind(prompt) {
+function libraryPromptKind(prompt, language) {
   const kind = prompt?.prompt_subtype || prompt?.prompt_type;
-  return kind ? `${kind} #${prompt.id}` : `#${prompt.id}`;
+  const created = prompt?.created ? new Date(prompt.created) : null;
+  const date =
+    created && !Number.isNaN(created.getTime())
+      ? created.toLocaleString(language, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : "";
+  return [kind, date].filter(Boolean).join(", ");
 }
 
 /**
@@ -90,7 +99,7 @@ export default function PromptFieldCard({
   disabled = false,
   promptFilter,
 }) {
-  const { t } = useTranslation(["generative", "common"]);
+  const { t, i18n } = useTranslation(["generative", "common"]);
   const theme = useTheme();
   const [dialog, setDialog] = useState(null);
 
@@ -161,11 +170,11 @@ export default function PromptFieldCard({
         (option) => option.name === prompt.class_name,
       );
       if (!base) return;
-      const label = prompt.name || base.metadata?.name || base.name;
+      const label =
+        prompt.name || base.display_name || base.metadata?.name || base.name;
       const repeated = (nameCounts.get(prompt.name) ?? 0) > 1;
-      const displayLabel = repeated
-        ? `${label} — ${libraryPromptKind(prompt)}`
-        : label;
+      const kind = repeated ? libraryPromptKind(prompt, i18n.language) : "";
+      const displayLabel = kind ? `${label} (${kind})` : label;
       options.push({
         ...base,
         // A synthetic name keeps two saved prompts of the same component
@@ -185,7 +194,7 @@ export default function PromptFieldCard({
       });
     });
     return options;
-  }, [libraryPrompts, stageOptions]);
+  }, [libraryPrompts, stageOptions, i18n.language]);
 
   const selection = readPromptSelection(field.value);
   const selectedComponent = useMemo(() => {
