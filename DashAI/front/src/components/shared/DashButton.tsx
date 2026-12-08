@@ -1,5 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { Box, type SxProps, type Theme } from "@mui/material";
+import { Box, CircularProgress, type SxProps, type Theme } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { dashButtonSx, type DashButtonTone } from "../../styles/dashButton";
 
@@ -7,6 +7,7 @@ interface DashButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: DashButtonTone;
   startIcon?: ReactNode;
   fullWidth?: boolean;
+  loading?: boolean;
   sx?: SxProps<Theme>;
 }
 
@@ -16,6 +17,8 @@ const DashButton = forwardRef<HTMLButtonElement, DashButtonProps>(
       tone = "secondary",
       startIcon,
       fullWidth = false,
+      loading = false,
+      disabled,
       type = "button",
       sx,
       children,
@@ -29,6 +32,8 @@ const DashButton = forwardRef<HTMLButtonElement, DashButtonProps>(
         ref={ref}
         component="button"
         type={type}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
         sx={[
           dashButtonSx(theme, tone),
           fullWidth ? { width: "100%" } : {},
@@ -36,8 +41,29 @@ const DashButton = forwardRef<HTMLButtonElement, DashButtonProps>(
         ]}
         {...props}
       >
-        {startIcon}
-        {children}
+        {loading && (
+          <CircularProgress
+            size={16}
+            sx={{
+              position: "absolute",
+              left: "50%",
+              ml: "-8px",
+              color: "inherit",
+            }}
+          />
+        )}
+        <Box
+          component="span"
+          sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 2,
+            visibility: loading ? "hidden" : "visible",
+          }}
+        >
+          {startIcon}
+          {children}
+        </Box>
       </Box>
     );
   },
