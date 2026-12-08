@@ -344,7 +344,8 @@
     "runsSelected_other": "{{count}} selected",
     "correctionNeedsThree": "Applies when you compare three or more models.",
     "preprocessingCancelled": "Preprocessing cancelled",
-    "runCancelledNoHyperparameterPlots": "Run cancelled. No hyperparameter plots available."
+    "runCancelledNoHyperparameterPlots": "Run cancelled. No hyperparameter plots available.",
+    "runFailedTitle": "Training failed"
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",

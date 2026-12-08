@@ -344,7 +344,8 @@
     "runsSelected_other": "{{count}} ausgewählt",
     "correctionNeedsThree": "Gilt, wenn Sie drei oder mehr Modelle vergleichen.",
     "preprocessingCancelled": "Vorverarbeitung abgebrochen",
-    "runCancelledNoHyperparameterPlots": "Durchlauf abgebrochen. Keine Hyperparameter-Plots verfügbar."
+    "runCancelledNoHyperparameterPlots": "Durchlauf abgebrochen. Keine Hyperparameter-Plots verfügbar.",
+    "runFailedTitle": "Training fehlgeschlagen"
   },
   "importError": {
     "invalidFile": "Diese Datei ist keine gültige dashAI-Sitzung.",

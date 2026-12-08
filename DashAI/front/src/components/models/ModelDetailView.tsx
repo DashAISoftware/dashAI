@@ -5,14 +5,17 @@ import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import FileUploadRoundedIcon from "@mui/icons-material/FileUploadRounded";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import ModelsBreadcrumbs from "./ModelsBreadcrumbs";
 import RunResultsView from "./RunResults";
 import FactLine from "./session/FactLine";
 import HeaderAction from "./session/HeaderAction";
+import Callout from "../shared/Callout";
 import { dashButtonSx } from "../../styles/dashButton";
 import { exportRunModel, getRunOperationsCount } from "../../api/run";
+import { getJobStatus } from "../../api/job";
 import { getApiErrorMessageAsync as getApiErrorMessageAsyncJs } from "../../utils/apiError";
 import useComponentDisplayName from "../../hooks/useComponentDisplayName";
 import {
@@ -100,6 +103,24 @@ export default function ModelDetailView({
       active = false;
     };
   }, [run.id, run.status, explainerRefreshTrigger]);
+
+  const [failure, setFailure] = useState<string | null>(null);
+  const hueyId = typeof run.huey_id === "string" ? run.huey_id : null;
+  useEffect(() => {
+    setFailure(null);
+    if (run.status !== 4 || !hueyId) return undefined;
+    let active = true;
+    getJobStatus(hueyId)
+      .then((job: { error?: string | null }) => {
+        if (active) setFailure(job?.error?.trim() || null);
+      })
+      .catch(() => {
+        if (active) setFailure(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [run.status, hueyId]);
 
   const model = models.find((item) => item.name === run.model_name);
   const modelName = model?.display_name || run.model_name;
@@ -301,6 +322,30 @@ export default function ModelDetailView({
             )}
           </Box>
         </Box>
+        {failure && (
+          <Callout
+            tone={theme.palette.error.main}
+            Icon={ErrorOutlineRoundedIcon}
+            title={t("models:label.runFailedTitle")}
+            sx={{ mt: 4 }}
+          >
+            <Typography
+              sx={{
+                mt: 1,
+                maxHeight: 132,
+                overflowY: "auto",
+                fontFamily: '"Geist Mono", monospace',
+                fontSize: 12,
+                lineHeight: 1.55,
+                color: "text.secondary",
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {failure}
+            </Typography>
+          </Callout>
+        )}
       </Box>
 
       <Box

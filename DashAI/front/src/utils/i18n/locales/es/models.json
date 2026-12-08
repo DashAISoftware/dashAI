@@ -351,7 +351,8 @@
     "runsSelected_other": "{{count}} seleccionados",
     "correctionNeedsThree": "Se aplica al comparar tres o más modelos.",
     "preprocessingCancelled": "El preprocesamiento fue cancelado",
-    "runCancelledNoHyperparameterPlots": "Ejecución cancelada. No hay gráficos de hiperparámetros disponibles."
+    "runCancelledNoHyperparameterPlots": "Ejecución cancelada. No hay gráficos de hiperparámetros disponibles.",
+    "runFailedTitle": "El entrenamiento falló"
   },
   "importError": {
     "invalidFile": "Este archivo no es una sesión de dashAI válida.",
