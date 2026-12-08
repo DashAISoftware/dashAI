@@ -6,7 +6,13 @@ import { AudioMessage } from "./AudioMessage";
 import { VideoMessage } from "./VideoMessage";
 import LoadingDots from "../shared/LoadingDots";
 
-export function MessageContent({ messages, isUser, isWaiting, isError }) {
+export function MessageContent({
+  messages,
+  isUser,
+  isWaiting,
+  isError,
+  isCancelled,
+}) {
   const theme = useTheme();
   const { t } = useTranslation(["generative"]);
 
@@ -31,6 +37,14 @@ export function MessageContent({ messages, isUser, isWaiting, isError }) {
           {isError && (
             <Typography variant="body1" sx={{ fontWeight: 600 }}>
               {t("generative:error.replyFailed")}
+            </Typography>
+          )}
+          {isCancelled && (
+            <Typography
+              variant="body1"
+              sx={{ fontWeight: 600, color: "text.secondary" }}
+            >
+              {t("generative:message.replyCancelled")}
             </Typography>
           )}
           {messages?.map((message) => {
