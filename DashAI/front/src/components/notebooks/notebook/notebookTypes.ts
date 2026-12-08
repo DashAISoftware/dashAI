@@ -1,6 +1,5 @@
 import type { ComponentType } from "react";
 import ArtifactViewerView from "../../shared/ArtifactViewer";
-import ExplorerInfoModalView from "../explorer/ExplorerInfoModal";
 import { useExplorerResults as useExplorerResultsJs } from "../explorer/useExplorerResults";
 import { useExplorersAndConverters as useStepsContextJs } from "../context/ExplorersAndConvertersContext";
 
@@ -90,14 +89,6 @@ export const ArtifactViewer = ArtifactViewerView as unknown as ComponentType<{
   expanded?: boolean;
   onExpandedChange?: (open: boolean) => void;
 }>;
-
-export const ExplorerInfoModal =
-  ExplorerInfoModalView as unknown as ComponentType<{
-    open: boolean;
-    onClose: () => void;
-    explorer: NotebookStep;
-    explorerComponent: Record<string, unknown>;
-  }>;
 
 export const isActiveStatus = (status: number) =>
   status !== STEP_FINISHED &&

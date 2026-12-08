@@ -27,6 +27,7 @@ import OperationState from "../../models/runResults/OperationState";
 import { InfoGrid } from "../../models/session/InfoSheet";
 import type { SpecCellData } from "../../shared/SpecSheet";
 import { getJobDetails, getJobs } from "../../../api/job";
+import ExplorerInfoModal from "../explorer/ExplorerInfoModal";
 import { getComponentById } from "../../../api/component";
 import {
   getExplorerById,
@@ -37,7 +38,6 @@ import { getConverterById } from "../../../api/converter";
 import plotlyStackedHeight from "../../../utils/plotlyStackedHeight";
 import {
   ArtifactViewer,
-  ExplorerInfoModal,
   STEP_CANCELLED,
   STEP_FAILED,
   STEP_FINISHED,
