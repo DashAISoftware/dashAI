@@ -79,7 +79,9 @@
     "sourceFromDataset": "From dataset",
     "sourceManualInput": "Enter manually",
     "splitSelectionSummary": "Percentage: {{percentage}}% | Rows selected: {{rowsSelected}} / {{totalRows}}",
-    "targetColumn": "Target Column:"
+    "targetColumn": "Target Column:",
+    "featureColumn": "Feature",
+    "classColumn": "Class"
   },
   "message": {
     "explainerJobCompleted": "Explainer {{name}} completed successfully",

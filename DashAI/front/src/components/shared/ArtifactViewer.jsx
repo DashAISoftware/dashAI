@@ -24,6 +24,7 @@ import PlotLayoutForm from "../notebooks/explorer/plotLayout/PlotLayoutForm";
 import PlotlyJsonVisualizer from "../notebooks/explorer/visualizations/PlotlyJsonVisualizer";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
 import { downloadArtifact } from "../../utils/downloadArtifact";
+import { artifactTitleNode } from "./FeatureClassLabel";
 
 /**
  * Renders one typed artifact as a self contained bordered block. The actions
@@ -377,7 +378,11 @@ export default function ArtifactViewer({
       <ChartExpandDialog
         open={isExpanded}
         onClose={() => setExpanded(false)}
-        title={expandTitle || fullscreenArtifact?.title || t("common:chart")}
+        title={
+          expandTitle ||
+          artifactTitleNode(fullscreenArtifact?.title) ||
+          t("common:chart")
+        }
         interactive={fullscreenArtifact?.type === "plotly"}
         position={
           hasSiblings
@@ -413,7 +418,7 @@ ArtifactViewer.propTypes = {
   siblingArtifacts: PropTypes.array,
   siblingIndex: PropTypes.number,
   height: PropTypes.number,
-  expandTitle: PropTypes.string,
+  expandTitle: PropTypes.node,
   expanded: PropTypes.bool,
   onExpandedChange: PropTypes.func,
 };

@@ -79,7 +79,9 @@
     "sourceFromDataset": "De um conjunto de dados",
     "sourceManualInput": "Inserir manualmente",
     "splitSelectionSummary": "Percentual: {{percentage}}% | Linhas selecionadas: {{rowsSelected}} / {{totalRows}}",
-    "targetColumn": "Coluna Alvo:"
+    "targetColumn": "Coluna Alvo:",
+    "featureColumn": "Característica",
+    "classColumn": "Classe"
   },
   "message": {
     "explainerJobCompleted": "Explicador {{name}} concluído com sucesso",

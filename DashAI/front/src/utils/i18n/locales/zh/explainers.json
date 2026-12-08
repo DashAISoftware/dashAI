@@ -79,7 +79,9 @@
     "sourceFromDataset": "来自数据集",
     "sourceManualInput": "手动输入",
     "splitSelectionSummary": "百分比：{{percentage}}% | 已选行数：{{rowsSelected}} / {{totalRows}}",
-    "targetColumn": "目标列："
+    "targetColumn": "目标列：",
+    "featureColumn": "特征",
+    "classColumn": "类别"
   },
   "message": {
     "explainerJobCompleted": "解释器 {{name}} 成功完成",

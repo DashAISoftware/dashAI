@@ -6,6 +6,7 @@ import ArtifactViewer from "./ArtifactViewer";
 import ArtifactGroupSelector from "./ArtifactGroupSelector";
 import ArtifactRenderer from "./ArtifactRenderer";
 import ChartExpandDialog from "./ChartExpandDialog";
+import { artifactTitleNode, parseFeatureClassTitle } from "./FeatureClassLabel";
 
 const noop = () => {};
 
@@ -156,6 +157,8 @@ function GroupedArtifactsView({
   // Rendered directly (no height cap): the selector's root is height:100%, so
   // it fills the stretched batch cell and matches the height of the first
   // artifact beside it, scrolling internally when long.
+  const featureClassList =
+    !wideSelector && titles.every((title) => parseFeatureClassTitle(title));
   const selectorProps = {
     titles,
     selectedIndex: selected,
@@ -174,8 +177,10 @@ function GroupedArtifactsView({
       siblingOffset={offset}
       ctx={ctx}
       leading={selector}
-      leadingFlex={wideSelector ? "0 0 46%" : "0 0 25%"}
-      leadingMinWidth={wideSelector ? 320 : 220}
+      leadingFlex={
+        wideSelector ? "0 0 46%" : featureClassList ? "0 0 36%" : "0 0 25%"
+      }
+      leadingMinWidth={wideSelector ? 320 : featureClassList ? 300 : 220}
     />
   );
 
@@ -305,7 +310,7 @@ export default function ArtifactList({
         <ChartExpandDialog
           open={isOpen}
           onClose={() => onExpandedChange(false)}
-          title={current?.title || expandTitle}
+          title={artifactTitleNode(current?.title) || expandTitle}
           interactive={current?.type === "plotly"}
           position={
             flat.length > 1
@@ -342,5 +347,5 @@ ArtifactList.propTypes = {
   }),
   expanded: PropTypes.bool,
   onExpandedChange: PropTypes.func,
-  expandTitle: PropTypes.string,
+  expandTitle: PropTypes.node,
 };

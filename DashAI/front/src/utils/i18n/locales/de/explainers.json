@@ -79,7 +79,9 @@
     "sourceFromDataset": "Aus Datensatz",
     "sourceManualInput": "Manuell eingeben",
     "splitSelectionSummary": "Prozentsatz: {{percentage}}% | Ausgewählte Zeilen: {{rowsSelected}} / {{totalRows}}",
-    "targetColumn": "Zielspalte:"
+    "targetColumn": "Zielspalte:",
+    "featureColumn": "Merkmal",
+    "classColumn": "Klasse"
   },
   "message": {
     "explainerJobCompleted": "Erklärungsmodell {{name}} erfolgreich abgeschlossen",
