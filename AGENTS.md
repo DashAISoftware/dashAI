@@ -11,26 +11,30 @@ DashAI is a desktop/web graphical toolbox for training, evaluating, and deployin
 ### Backend
 
 ```bash
-pip install -e . -r requirements-dev.txt
-pre-commit install
+# Install (uv creates .venv, installs the package editable + the dev dependency group)
+uv sync                  # add --extra cpu on machines without NVIDIA GPU
+uv run pre-commit install
 
-# Run dev server
-python -m DashAI --no-browser --logging-level DEBUG
+# Run dev server (if you synced with --extra cpu/cuda, pass the same
+# --extra to uv run; a plain uv run re-syncs to the default torch build)
+uv run python -m DashAI --no-browser --logging-level DEBUG
 
 # Lint / format (must pass both before committing)
-ruff check --fix
-ruff format
+uv run ruff check --fix
+uv run ruff format
 
 # Run all tests (in-memory SQLite — no setup needed)
-pytest tests/
+uv run pytest tests/
 
 # Run a single test
-pytest tests/back/api/test_components_api.py -v
-pytest tests/back/api/test_components_api.py::test_function_name -v
+uv run pytest tests/back/api/test_components_api.py -v
+uv run pytest tests/back/api/test_components_api.py::test_function_name -v
 
 # Database migrations (auto-runs on startup)
-alembic upgrade head
+uv run alembic upgrade head
 ```
+
+Dev dependencies live in `[dependency-groups] dev` in `pyproject.toml`; add or remove a dependency with `uv add <package>` / `uv remove <package>` (updates `pyproject.toml` + `uv.lock`).
 
 ### Frontend
 
