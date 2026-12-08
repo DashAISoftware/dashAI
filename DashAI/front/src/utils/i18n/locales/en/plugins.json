@@ -61,7 +61,11 @@
     "readme": "Readme",
     "noReadme": "This plugin has no description",
     "pluginNotFound": "This plugin is not in the plugin index",
-    "pluginNotFoundHelp": "Refresh the index from the plugin list or check the link."
+    "pluginNotFoundHelp": "Refresh the index from the plugin list or check the link.",
+    "license": "License",
+    "unknownLicense": "Unknown",
+    "licenseAt": "License {{license}}",
+    "licenseUnknown": "License unknown"
   },
   "message": {
     "installed": "{{name}} is installed",

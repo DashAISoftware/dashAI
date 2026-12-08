@@ -26,6 +26,18 @@ export function pluginHasUpdate(
   );
 }
 
+export interface PluginLicense {
+  name: string | null;
+}
+
+export function pluginLicense(
+  plugin: Pick<IPlugin, "license">,
+): PluginLicense | null {
+  if (typeof plugin.license !== "string") return null;
+  const name = plugin.license.trim();
+  return { name: name && name !== "Unknown" ? name : null };
+}
+
 export function pluginTagNames(plugin: Pick<IPlugin, "tags">): string[] {
   return (plugin.tags ?? []).map((tag) => tag.name);
 }

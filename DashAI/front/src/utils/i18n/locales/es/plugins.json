@@ -61,7 +61,11 @@
     "readme": "Léame",
     "noReadme": "Este plugin no tiene descripción",
     "pluginNotFound": "Este plugin no está en el índice de plugins",
-    "pluginNotFoundHelp": "Actualice el índice desde la lista de plugins o revise el enlace."
+    "pluginNotFoundHelp": "Actualice el índice desde la lista de plugins o revise el enlace.",
+    "license": "Licencia",
+    "unknownLicense": "Desconocida",
+    "licenseAt": "Licencia {{license}}",
+    "licenseUnknown": "Licencia desconocida"
   },
   "message": {
     "installed": "{{name}} está instalado",

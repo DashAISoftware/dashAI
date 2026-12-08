@@ -61,7 +61,11 @@
     "readme": "说明文档",
     "noReadme": "此插件没有说明",
     "pluginNotFound": "此插件不在插件索引中",
-    "pluginNotFoundHelp": "请从插件列表刷新索引，或检查链接。"
+    "pluginNotFoundHelp": "请从插件列表刷新索引，或检查链接。",
+    "license": "许可证",
+    "unknownLicense": "未知",
+    "licenseAt": "许可证 {{license}}",
+    "licenseUnknown": "许可证未知"
   },
   "message": {
     "installed": "{{name}} 已安装",

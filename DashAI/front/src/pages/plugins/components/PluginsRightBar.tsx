@@ -18,6 +18,7 @@ import {
   isPluginInstalled,
   pluginDisplayName,
   pluginHasUpdate,
+  pluginLicense,
   pluginTagNames,
 } from "../pluginUtils";
 
@@ -37,6 +38,7 @@ export default function PluginsRightBar({
     const installed = isPluginInstalled(current);
     const tags = pluginTagNames(current);
     const unknown = t("plugins:label.unknownVersion");
+    const license = pluginLicense(current);
     const cells = [
       {
         key: "author",
@@ -44,6 +46,16 @@ export default function PluginsRightBar({
         value: current.author || unknown,
         truncate: true,
       },
+      ...(license
+        ? [
+            {
+              key: "license",
+              label: t("plugins:label.license"),
+              value: license.name ?? t("plugins:label.unknownLicense"),
+              truncate: true,
+            },
+          ]
+        : []),
       {
         key: "source",
         label: t("plugins:label.source"),

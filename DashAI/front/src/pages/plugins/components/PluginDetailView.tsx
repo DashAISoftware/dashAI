@@ -26,6 +26,7 @@ import {
   isPluginInstalled,
   pluginDisplayName,
   pluginHasUpdate,
+  pluginLicense,
   pluginTagNames,
   type PluginAction,
 } from "../pluginUtils";
@@ -151,8 +152,13 @@ export default function PluginDetailView({
     .toLowerCase()
     .startsWith("text/markdown");
 
+  const license = pluginLicense(plugin);
   const facts = [
     plugin.author,
+    license &&
+      (license.name
+        ? t("plugins:label.licenseAt", { license: license.name })
+        : t("plugins:label.licenseUnknown")),
     installed
       ? t("plugins:label.installedAt", { version: plugin.installed_version })
       : t("plugins:label.notInstalled"),
