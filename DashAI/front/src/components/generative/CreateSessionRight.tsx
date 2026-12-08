@@ -21,7 +21,6 @@ export default function CreateSessionRight() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          "& a": { overflowWrap: "anywhere" },
         }}
       >
         <ComponentDetailsPanel

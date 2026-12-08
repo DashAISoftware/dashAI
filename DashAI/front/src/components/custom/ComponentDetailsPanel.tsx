@@ -111,7 +111,12 @@ export default function ComponentDetailsPanel({
                 {label(t("description"))}
                 <Typography
                   component="div"
-                  sx={{ mt: 1.5, fontSize: 13.5, lineHeight: 1.6 }}
+                  sx={{
+                    mt: 1.5,
+                    fontSize: 13.5,
+                    lineHeight: 1.6,
+                    "& a": { overflowWrap: "anywhere" },
+                  }}
                 >
                   {descriptionOf(component) ? (
                     <DescriptionText text={descriptionOf(component)} />
