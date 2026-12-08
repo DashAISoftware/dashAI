@@ -432,7 +432,6 @@
         "startFromHelp": "Substitui o modelo abaixo. O seu é mantido até você escolher um.",
         "template": "Modelo",
         "templatePlaceholder": "Cada mensagem do usuário chega como {input}\nOs trechos recuperados chegam como {chunks}",
-        "unnamedPrompt": "Prompt {{id}}",
         "malformedData": "Alguns prompts retornados pelo servidor estão incompletos e foram omitidos: {{names}}"
       },
       "field": {

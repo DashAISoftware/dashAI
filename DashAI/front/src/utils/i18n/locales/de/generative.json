@@ -430,7 +430,6 @@
         "startFromHelp": "Ersetzt die Vorlage unten. Ihre bleibt erhalten, bis Sie eine auswählen.",
         "template": "Vorlage",
         "templatePlaceholder": "Jede Nutzernachricht kommt als {input} an\nDie gefundenen Textabschnitte als {chunks}",
-        "unnamedPrompt": "Prompt {{id}}",
         "malformedData": "Einige vom Server gelieferte Prompts sind unvollständig und wurden ausgelassen: {{names}}"
       },
       "field": {

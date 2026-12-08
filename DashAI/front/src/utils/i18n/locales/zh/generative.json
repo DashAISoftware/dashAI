@@ -423,7 +423,6 @@
         "startFromHelp": "会替换下方的模板。在你选择之前，你的内容会保留。",
         "template": "模板",
         "templatePlaceholder": "每条用户消息以 {input} 传入\n检索到的片段以 {chunks} 传入",
-        "unnamedPrompt": "提示词 {{id}}",
         "malformedData": "服务器返回的部分提示词不完整，已被省略：{{names}}"
       },
       "field": {

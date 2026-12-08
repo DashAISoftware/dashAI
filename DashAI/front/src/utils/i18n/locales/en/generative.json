@@ -430,7 +430,6 @@
         "startFromHelp": "Replaces the template below. Yours is kept until you pick one.",
         "template": "Template",
         "templatePlaceholder": "Each user message arrives as {input}\nThe retrieved passages arrive as {chunks}",
-        "unnamedPrompt": "Prompt {{id}}",
         "malformedData": "Some prompts returned by the server are incomplete and were left out: {{names}}"
       },
       "field": {

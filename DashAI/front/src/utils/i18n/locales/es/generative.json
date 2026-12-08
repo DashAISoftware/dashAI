@@ -432,7 +432,6 @@
         "startFromHelp": "Reemplaza la plantilla de abajo. La tuya se conserva hasta que elijas una.",
         "template": "Plantilla",
         "templatePlaceholder": "Cada mensaje del usuario llega como {input}\nLos fragmentos recuperados llegan como {chunks}",
-        "unnamedPrompt": "Prompt {{id}}",
         "malformedData": "Algunos prompts devueltos por el servidor están incompletos y se omitieron: {{names}}"
       },
       "field": {

@@ -187,7 +187,7 @@ export default function PromptEditor({
           ...previous,
           ...startingPoints
             .filter((o) => !isPlainObject(o.metadata?.templates))
-            .map((o) => o.name),
+            .map((o) => o.display_name || o.name),
         ]);
         setSeedsLoaded(true);
         const base = options.find((o) => o.name === CUSTOM_PROMPT_COMPONENT);
@@ -459,7 +459,7 @@ export default function PromptEditor({
             )}
             {seeds.map((seed) => (
               <MenuItem key={seed.name} value={`default:${seed.name}`}>
-                {seed.name}
+                {seed.display_name || seed.name}
               </MenuItem>
             ))}
             {savedPrompts.length > 0 && (
@@ -469,10 +469,7 @@ export default function PromptEditor({
             )}
             {savedPrompts.map((prompt) => (
               <MenuItem key={prompt.id} value={`saved:${prompt.id}`}>
-                {prompt.name ||
-                  t("generative:rag.prompt.editor.unnamedPrompt", {
-                    id: prompt.id,
-                  })}
+                {prompt.name || t("generative:rag.prompt.library.untitled")}
               </MenuItem>
             ))}
           </TextField>
