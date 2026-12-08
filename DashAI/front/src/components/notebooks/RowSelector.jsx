@@ -23,14 +23,15 @@ export function RowSelector({ totalRows, onSelectionChange, initialRows }) {
   const [rangeEnd, setRangeEnd] = useState("");
   const [indicesInput, setIndicesInput] = useState("");
   const { t } = useTranslation(["datasets", "common"]);
+  const lastRow = totalRows > 0 ? String(totalRows - 1) : "";
 
   // Initialize selection
   useEffect(() => {
     if (initialRows) {
       if (initialRows.length === 0) {
         setSelectedRows([]); // all
-        setRangeStart("1");
-        setRangeEnd(String(totalRows));
+        setRangeStart("0");
+        setRangeEnd(lastRow);
         setIndicesInput("all");
       } else {
         const valid = initialRows.filter((i) => Number.isInteger(i) && i >= 0);
@@ -44,6 +45,13 @@ export function RowSelector({ totalRows, onSelectionChange, initialRows }) {
     }
   }, []);
 
+  useEffect(() => {
+    if (indicesInput === "all") {
+      setRangeStart("0");
+      setRangeEnd(lastRow);
+    }
+  }, [indicesInput, lastRow]);
+
   // Propagate changes
   useEffect(() => {
     onSelectionChange(selectedRows);
@@ -51,8 +59,8 @@ export function RowSelector({ totalRows, onSelectionChange, initialRows }) {
 
   const handleSelectAllRows = () => {
     setSelectedRows([]); // all
-    setRangeStart("1");
-    setRangeEnd(String(totalRows));
+    setRangeStart("0");
+    setRangeEnd(lastRow);
     setIndicesInput("all");
   };
 
@@ -83,8 +91,8 @@ export function RowSelector({ totalRows, onSelectionChange, initialRows }) {
 
     if (value.trim().toLowerCase() === "all") {
       setSelectedRows([]); // all
-      setRangeStart("1");
-      setRangeEnd(String(totalRows));
+      setRangeStart("0");
+      setRangeEnd(lastRow);
       return;
     }
 
@@ -95,8 +103,8 @@ export function RowSelector({ totalRows, onSelectionChange, initialRows }) {
 
     if (indices.length === totalRows) {
       setSelectedRows([]); // all
-      setRangeStart("1");
-      setRangeEnd(String(totalRows));
+      setRangeStart("0");
+      setRangeEnd(lastRow);
     } else {
       setSelectedRows(indices);
       if (indices.length > 0) {
