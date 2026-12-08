@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
-  Button,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
   MenuItem,
   Stack,
   TextField,
@@ -17,7 +13,9 @@ import PromptEditor from "./PromptEditor";
 import { createRAGPrompt } from "../../../api/rag";
 import { getChildComponents } from "../../../api/component";
 import { getApiErrorMessage } from "../../../utils/apiError";
-import DialogHeader from "../../shared/DialogHeader";
+import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
+import DashButton from "../../shared/DashButton";
+import LoadingText from "../../shared/LoadingText";
 
 const FALLBACK_COMPONENT = "CustomRAGGenerationPrompt";
 
@@ -216,79 +214,96 @@ export default function PromptLibraryCreateModal({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogHeader
-        title={t("generative:rag.prompt.library.createTitle")}
-        onClose={onClose}
+    <RAGAdvancedDialog
+      open={open}
+      onClose={onClose}
+      title={t("generative:rag.prompt.library.createTitle")}
+      subtitle={t("generative:rag.prompt.library.createSubtitle")}
+      minHeight={0}
+      actions={
+        <>
+          <DashButton tone="text" onClick={onClose}>
+            {t("common:cancel")}
+          </DashButton>
+          <DashButton
+            tone="primary"
+            onClick={handleSave}
+            disabled={!canSave}
+            loading={saving}
+          >
+            {t("generative:rag.prompt.library.save")}
+          </DashButton>
+        </>
+      }
+    >
+      <TextField
+        autoFocus
+        fullWidth
+        required
+        label={t("generative:rag.prompt.library.name")}
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        sx={{ mb: 2 }}
       />
-      <DialogContent dividers>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          {t("generative:rag.prompt.library.createSubtitle")}
-        </Typography>
-        <TextField
-          autoFocus
-          fullWidth
-          required
-          label={t("generative:rag.prompt.library.name")}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          sx={{ mb: 2 }}
-        />
-        {loadingComponents ? (
-          <CircularProgress size={20} sx={{ display: "block", mb: 2 }} />
-        ) : (
-          typeOptions.length > 0 && (
-            <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+      {loadingComponents ? (
+        <Stack
+          direction="row"
+          spacing={2}
+          alignItems="center"
+          role="status"
+          sx={{ mb: 2, color: "text.secondary" }}
+        >
+          <CircularProgress size={18} />
+          <Typography sx={{ fontSize: 13 }}>
+            <LoadingText>{t("common:loading")}</LoadingText>
+          </Typography>
+        </Stack>
+      ) : (
+        typeOptions.length > 0 && (
+          <Stack direction="row" spacing={2} sx={{ mb: 2 }}>
+            <TextField
+              select
+              label={t("generative:rag.prompt.library.filterType")}
+              value={selectedType}
+              onChange={(event) => handleTypeChange(event.target.value)}
+              sx={{ flex: 1, minWidth: 0 }}
+            >
+              {typeOptions.map((type) => (
+                <MenuItem key={type} value={type}>
+                  {t(`generative:rag.prompt.library.types.${type}`, {
+                    defaultValue: type,
+                  })}
+                </MenuItem>
+              ))}
+            </TextField>
+            {subtypeOptions.length > 0 && (
               <TextField
                 select
-                label={t("generative:rag.prompt.library.filterType")}
-                value={selectedType}
-                onChange={(event) => handleTypeChange(event.target.value)}
+                label={t("generative:rag.prompt.library.filterSubtype")}
+                value={selectedSubtype}
+                onChange={(event) => handleSubtypeChange(event.target.value)}
                 sx={{ flex: 1, minWidth: 0 }}
               >
-                {typeOptions.map((type) => (
-                  <MenuItem key={type} value={type}>
-                    {t(`generative:rag.prompt.library.types.${type}`, {
-                      defaultValue: type,
+                {subtypeOptions.map((subtype) => (
+                  <MenuItem key={subtype} value={subtype}>
+                    {t(`generative:rag.prompt.library.subtypes.${subtype}`, {
+                      defaultValue: subtype,
                     })}
                   </MenuItem>
                 ))}
               </TextField>
-              {subtypeOptions.length > 0 && (
-                <TextField
-                  select
-                  label={t("generative:rag.prompt.library.filterSubtype")}
-                  value={selectedSubtype}
-                  onChange={(event) => handleSubtypeChange(event.target.value)}
-                  sx={{ flex: 1, minWidth: 0 }}
-                >
-                  {subtypeOptions.map((subtype) => (
-                    <MenuItem key={subtype} value={subtype}>
-                      {t(`generative:rag.prompt.library.subtypes.${subtype}`, {
-                        defaultValue: subtype,
-                      })}
-                    </MenuItem>
-                  ))}
-                </TextField>
-              )}
-            </Stack>
-          )
-        )}
-        <PromptEditor
-          componentName={activeComponentName}
-          promptModel={promptModel}
-          setPromptModel={setPromptModel}
-          onValidityChange={setValid}
-          showSeeding={false}
-        />
-      </DialogContent>
-      <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose}>{t("common:cancel")}</Button>
-        <Button variant="contained" onClick={handleSave} disabled={!canSave}>
-          {t("generative:rag.prompt.library.save")}
-        </Button>
-      </DialogActions>
-    </Dialog>
+            )}
+          </Stack>
+        )
+      )}
+      <PromptEditor
+        componentName={activeComponentName}
+        promptModel={promptModel}
+        setPromptModel={setPromptModel}
+        onValidityChange={setValid}
+        showSeeding={false}
+      />
+    </RAGAdvancedDialog>
   );
 }
 

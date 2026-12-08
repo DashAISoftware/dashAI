@@ -1,19 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
-  Alert,
   Box,
-  Button,
-  Chip,
   CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
   Stack,
   TextField,
   Typography,
   useTheme,
 } from "@mui/material";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import PromptEditor from "./PromptEditor";
@@ -26,7 +21,11 @@ import {
   storedPromptShape,
   storedPromptTemplates,
 } from "./promptSchema";
-import DialogHeader from "../../shared/DialogHeader";
+import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
+import DashButton from "../../shared/DashButton";
+import Callout from "../../shared/Callout";
+import LoadingText from "../../shared/LoadingText";
+import { TagChip } from "../../shared/TagChip";
 
 /**
  * The template the editor starts from.
@@ -62,6 +61,7 @@ export default function PromptLibraryEditModal({
   onClose,
   promptId,
   onSaved,
+  componentLabels = {},
 }) {
   const { t } = useTranslation(["generative", "common"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -131,11 +131,21 @@ export default function PromptLibraryEditModal({
 
   const componentName = prompt?.class_name ?? "";
 
+  const componentLabel = componentLabels[componentName] || componentName;
+
   const typeChip = useMemo(() => {
     if (!prompt?.prompt_type) return null;
     return t(`generative:rag.prompt.library.types.${prompt.prompt_type}`, {
       defaultValue: prompt.prompt_type,
     });
+  }, [prompt, t]);
+
+  const subtypeChip = useMemo(() => {
+    if (!prompt?.prompt_subtype) return null;
+    return t(
+      `generative:rag.prompt.library.subtypes.${prompt.prompt_subtype}`,
+      { defaultValue: prompt.prompt_subtype },
+    );
   }, [prompt, t]);
 
   const languageLabel = useMemo(() => {
@@ -203,100 +213,104 @@ export default function PromptLibraryEditModal({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogHeader
-        title={t("generative:rag.prompt.library.editTitle")}
-        onClose={onClose}
-      />
-      <DialogContent dividers>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          {t("generative:rag.prompt.library.editSubtitle")}
-        </Typography>
-
-        {loading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-            <CircularProgress />
-          </Box>
-        ) : loadFailed ? (
-          <Alert
-            severity="error"
-            action={
-              <Button
-                color="inherit"
-                size="small"
-                onClick={() => setLoadVersion((version) => version + 1)}
-              >
-                {t("generative:rag.prompt.library.retry")}
-              </Button>
-            }
+    <RAGAdvancedDialog
+      open={open}
+      onClose={onClose}
+      title={t("generative:rag.prompt.library.editTitle")}
+      subtitle={t("generative:rag.prompt.library.editSubtitle")}
+      minHeight={0}
+      actions={
+        <>
+          <DashButton tone="text" onClick={onClose}>
+            {t("common:cancel")}
+          </DashButton>
+          <DashButton
+            tone="primary"
+            onClick={handleSave}
+            disabled={!canSave}
+            loading={saving}
           >
-            {t("generative:rag.prompt.library.loadError")}
-          </Alert>
-        ) : (
-          <>
-            <TextField
-              autoFocus
-              fullWidth
-              required
-              label={t("generative:rag.prompt.library.name")}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              sx={{ mb: 2 }}
-            />
-            <Stack
-              direction="row"
-              spacing={1}
-              alignItems="center"
-              useFlexGap
-              sx={{ mb: 2, flexWrap: "wrap" }}
+            {t("generative:rag.prompt.library.save")}
+          </DashButton>
+        </>
+      }
+    >
+      {loading ? (
+        <Stack
+          role="status"
+          spacing={2}
+          alignItems="center"
+          sx={{ py: 6, color: "text.secondary" }}
+        >
+          <CircularProgress size={22} />
+          <Typography sx={{ fontSize: 13 }}>
+            <LoadingText>{t("common:loading")}</LoadingText>
+          </Typography>
+        </Stack>
+      ) : loadFailed ? (
+        <Callout
+          tone={theme.palette.error.main}
+          Icon={ErrorOutlineIcon}
+          title={t("generative:rag.prompt.library.loadError")}
+        >
+          <DashButton
+            tone="text"
+            onClick={() => setLoadVersion((version) => version + 1)}
+            sx={{ mt: 1.5 }}
+          >
+            {t("generative:rag.prompt.library.retry")}
+          </DashButton>
+        </Callout>
+      ) : (
+        <>
+          <TextField
+            autoFocus
+            fullWidth
+            required
+            label={t("generative:rag.prompt.library.name")}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            sx={{ mb: 2 }}
+          />
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 1.5,
+              mb: 2,
+            }}
+          >
+            {typeChip && <TagChip label={typeChip} />}
+            {subtypeChip && <TagChip label={subtypeChip} />}
+            {componentLabel && (
+              <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+                {componentLabel}
+              </Typography>
+            )}
+          </Box>
+          {languageLabel && (
+            <Typography
+              display="block"
+              sx={{ fontSize: 12.5, color: "text.secondary", mb: 2 }}
             >
-              {typeChip && (
-                <Chip
-                  size="small"
-                  color="info"
-                  variant="outlined"
-                  label={typeChip}
-                />
-              )}
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ fontFamily: theme.typography.code.fontFamily }}
-              >
-                {componentName}
-              </Typography>
-            </Stack>
-            {languageLabel && (
-              <Typography
-                variant="caption"
-                display="block"
-                color="text.secondary"
-                sx={{ mb: 2 }}
-              >
-                {t("generative:rag.prompt.library.editLanguage", {
-                  language: languageLabel,
-                })}
-              </Typography>
-            )}
-            {promptModel && (
-              <PromptEditor
-                componentName={componentName}
-                promptModel={promptModel}
-                setPromptModel={setPromptModel}
-                onValidityChange={setValid}
-                showSeeding={false}
-              />
-            )}
-          </>
-        )}
-      </DialogContent>
-      <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose}>{t("common:cancel")}</Button>
-        <Button variant="contained" onClick={handleSave} disabled={!canSave}>
-          {t("generative:rag.prompt.library.save")}
-        </Button>
-      </DialogActions>
-    </Dialog>
+              {t("generative:rag.prompt.library.editLanguage", {
+                language: languageLabel,
+              })}
+            </Typography>
+          )}
+          {promptModel && (
+            <PromptEditor
+              componentName={componentName}
+              promptModel={promptModel}
+              setPromptModel={setPromptModel}
+              onValidityChange={setValid}
+              showSeeding={false}
+            />
+          )}
+        </>
+      )}
+    </RAGAdvancedDialog>
   );
 }
 
@@ -305,4 +319,5 @@ PromptLibraryEditModal.propTypes = {
   onClose: PropTypes.func.isRequired,
   promptId: PropTypes.number,
   onSaved: PropTypes.func,
+  componentLabels: PropTypes.objectOf(PropTypes.string),
 };
