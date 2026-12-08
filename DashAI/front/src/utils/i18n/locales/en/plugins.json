@@ -48,7 +48,9 @@
     "versionColumn": "Version",
     "versionInstalledLatestAvailable": "Version installed: <1></1> | Latest version available: <3></3>",
     "loadingPlugins": "Loading plugins",
-    "verifiedOnly": "Verified only"
+    "verifiedOnly": "Verified only",
+    "source": "Source",
+    "updateAvailable": "Update available"
   },
   "message": {
     "pluginInstalled": "Plugin installed successfully",
