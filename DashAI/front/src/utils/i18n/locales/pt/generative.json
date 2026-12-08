@@ -645,5 +645,12 @@
   "filter": {
     "group": "Tarefa ou fluxo de trabalho",
     "model": "Modelo"
+  },
+  "create": {
+    "crumb": "Nova sessão",
+    "stepModel": "Modelo",
+    "stepSession": "Sessão",
+    "nameHint": "Exibido na lista de sessões",
+    "descriptionHint": "Opcional, exibida nas informações da sessão"
   }
 }

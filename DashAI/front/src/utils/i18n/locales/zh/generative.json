@@ -631,5 +631,12 @@
   "filter": {
     "group": "任务或工作流",
     "model": "模型"
+  },
+  "create": {
+    "crumb": "新建会话",
+    "stepModel": "模型",
+    "stepSession": "会话",
+    "nameHint": "显示在会话列表中",
+    "descriptionHint": "可选，显示在会话信息中"
   }
 }

@@ -638,5 +638,12 @@
   "filter": {
     "group": "Task or workflow",
     "model": "Model"
+  },
+  "create": {
+    "crumb": "New session",
+    "stepModel": "Model",
+    "stepSession": "Session",
+    "nameHint": "Shown in the sessions list",
+    "descriptionHint": "Optional, shown in the session information"
   }
 }

@@ -638,5 +638,12 @@
   "filter": {
     "group": "Aufgabe oder Workflow",
     "model": "Modell"
+  },
+  "create": {
+    "crumb": "Neue Sitzung",
+    "stepModel": "Modell",
+    "stepSession": "Sitzung",
+    "nameHint": "Wird in der Sitzungsliste angezeigt",
+    "descriptionHint": "Optional, wird in den Sitzungsinformationen angezeigt"
   }
 }

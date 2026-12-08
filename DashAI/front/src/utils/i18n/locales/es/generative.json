@@ -645,5 +645,12 @@
   "filter": {
     "group": "Tarea o flujo de trabajo",
     "model": "Modelo"
+  },
+  "create": {
+    "crumb": "Nueva sesión",
+    "stepModel": "Modelo",
+    "stepSession": "Sesión",
+    "nameHint": "Se muestra en la lista de sesiones",
+    "descriptionHint": "Opcional, se muestra en la información de la sesión"
   }
 }
