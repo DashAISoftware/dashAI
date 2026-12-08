@@ -3,7 +3,6 @@ import {
   Dialog,
   DialogContent,
   DialogActions,
-  Button,
   Box,
   Typography,
 } from "@mui/material";
@@ -18,6 +17,7 @@ import {
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useTranslation } from "react-i18next";
 import DialogHeader from "../../shared/DialogHeader";
+import DashButton from "../../shared/DashButton";
 import { dialogSurfaceSx } from "../../../styles/surfaces";
 import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 
@@ -155,8 +155,8 @@ export function NotebookHistoryModal({
             )}
           </Box>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={onClose}>{t("common:close")}</Button>
+        <DialogActions sx={{ px: 6, pb: 5 }}>
+          <DashButton onClick={onClose}>{t("common:close")}</DashButton>
         </DialogActions>
       </Dialog>
 
