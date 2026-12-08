@@ -113,7 +113,7 @@ export default function GenerativeContent() {
   return (
     <CreateSessionProvider>
       <ThreePanelLayoutContext.Provider value={threePanelLayout}>
-        <ModuleContainer>
+        <ModuleContainer sheets>
           <LeftPanel data-tour="sessions-left-panel">
             <SessionBar onToggle={threePanelLayout.handleToggleLeft} />
           </LeftPanel>
