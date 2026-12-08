@@ -60,7 +60,7 @@ Browser / PyWebView
   → Huey job queue (async: training, conversion, exploration)
 ```
 
-The frontend polls `/api/v1/jobs/{job_id}` for long-running task status.
+The frontend polls `GET /api/v1/job/changes` every second (`DashAI/front/src/utils/jobPoller.js`) for long-running task status; a single job's status is at `GET /api/v1/job/status/{task_id}`.
 
 ## Key files
 

@@ -63,7 +63,7 @@ Browser / PyWebView
   → Huey job queue (async tasks: training, conversion, exploration)
 ```
 
-Long-running operations (training, data conversion, explanations) are dispatched as Huey tasks and tracked in the DB. The frontend polls `/api/v1/jobs/{job_id}` for status.
+Long-running operations (training, data conversion, explanations) are dispatched as Huey tasks and tracked in the DB. The frontend polls `GET /api/v1/job/changes` every second (`DashAI/front/src/utils/jobPoller.js`); a single job's status is at `GET /api/v1/job/status/{task_id}`.
 
 ### Backend layout
 
@@ -89,7 +89,7 @@ Long-running operations (training, data conversion, explanations) are dispatched
 
 **Pipeline as DAG** — `PipelineValidator` validates the graph before execution. Each node is a `BaseJob` subclass. Results flow between nodes via a shared `context` dict.
 
-**Plugin system** — plugins are PyPI packages prefixed `dashai-*` that register components via `entry_points` group `dashai.plugins`. Install/uninstall via `/api/v1/plugins`.
+**Plugin system** — plugins are PyPI packages prefixed `dashai-*` that register components via `entry_points` group `dashai.plugins`. Install/uninstall via `/api/v1/plugin`.
 
 ### Frontend layout
 
