@@ -611,14 +611,18 @@ export default function RAGConfigPanel({
         key="indexing"
         tone={theme.palette.primary.main}
         Icon={SyncRoundedIcon}
-        title={<LoadingText>{indexStatus.message}</LoadingText>}
+        title={
+          <LoadingText>
+            {t("generative:rag.index.indexingInProgress")}
+          </LoadingText>
+        }
       >
         <LinearProgress
           variant={
             typeof progress === "number" ? "determinate" : "indeterminate"
           }
           value={progress ?? 0}
-          aria-label={indexStatus.message}
+          aria-label={t("generative:rag.index.indexingInProgress")}
           sx={{ mt: 1.5, height: 4, borderRadius: 2 }}
         />
       </Callout>,

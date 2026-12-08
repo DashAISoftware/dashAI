@@ -867,15 +867,15 @@ export default function GenerativeChat({
             isLoading={isLoadingMessage || isIndexing}
             inputsCardinality={inputsCardinality}
           />
-          {/* Says why the composer is disabled, rather than leaving it looking
-              broken. The message is localized by the backend. */}
           {isIndexing && (
             <Typography
               variant="caption"
               color="text.secondary"
               sx={{ display: "block", mt: 0.5, textAlign: "center" }}
             >
-              {indexStatus.message}
+              <LoadingText>
+                {t("generative:rag.index.indexingInProgress")}
+              </LoadingText>
             </Typography>
           )}
         </>
