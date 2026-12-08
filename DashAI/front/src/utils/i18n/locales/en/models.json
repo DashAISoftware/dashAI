@@ -259,6 +259,7 @@
     "preprocessingOptionalDescription": "Add converters that transform the candidate features. They are computed from the training data only and applied to the rest.",
     "preprocessingInProgress": "Preprocessing in progress...",
     "preprocessingFailed": "Preprocessing failed",
+    "preprocessingCancelled": "Preprocessing cancelled",
     "selectColumnsTitle": "Select Columns",
     "selectColumnsDescription": "Choose the columns each role of the task takes in this session.",
     "retrainConfirmDetails": "Are you sure you want to re-train run \"<1>{{runName}}</1>\"?",

@@ -218,6 +218,7 @@
     "predictionsCount_other": "• <1>{{count}}</1> 个预测",
     "prepareDataset": "准备数据集",
     "preprocessingFailed": "预处理失败",
+    "preprocessingCancelled": "预处理已取消",
     "preprocessingInProgress": "正在处理…",
     "preprocessingOptional": "预处理（可选）",
     "preprocessingOptionalDescription": "添加用于转换候选特征的转换器。它们仅基于训练数据计算，然后应用于其余数据。",

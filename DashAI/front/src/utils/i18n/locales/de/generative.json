@@ -217,7 +217,8 @@
   "message": {
     "sessionCreatedSuccess": "Sitzung erfolgreich erstellt.",
     "sessionDeleted": "Sitzung erfolgreich gelöscht",
-    "sessionUpdated": "Sitzung erfolgreich aktualisiert"
+    "sessionUpdated": "Sitzung erfolgreich aktualisiert",
+    "replyCancelled": "Die Antwort wurde abgebrochen"
   },
   "rag": {
     "advanced": {
