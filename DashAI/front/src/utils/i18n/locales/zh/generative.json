@@ -638,5 +638,15 @@
     "stepSession": "会话",
     "nameHint": "显示在会话列表中",
     "descriptionHint": "可选，显示在会话信息中"
+  },
+  "chat": {
+    "parameters": "会话参数",
+    "moreParameters_other": "另有 {{count}} 个",
+    "allParameters": "全部参数",
+    "editParameters": "编辑参数",
+    "rename": "重命名会话",
+    "device": "设备",
+    "history": "更改历史",
+    "export": "导出会话"
   }
 }

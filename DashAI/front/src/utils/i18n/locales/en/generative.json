@@ -161,7 +161,7 @@
     "createNewSession": "Create a new session",
     "createNewSessionDescription": "Pick a model, configure its parameters, and start chatting.",
     "deleteSessionConfirmation": "Are you sure you want to delete this session? This action cannot be undone.",
-    "downloadRequired": "download required",
+    "downloadRequired": "Download required",
     "exportIncludes": "The file includes:",
     "exportItemConfiguration": "Configuration: task, model and parameters",
     "exportItemDocuments_one": "{{count}} document",
@@ -645,5 +645,16 @@
     "stepSession": "Session",
     "nameHint": "Shown in the sessions list",
     "descriptionHint": "Optional, shown in the session information"
+  },
+  "chat": {
+    "parameters": "Session parameters",
+    "moreParameters_one": "+{{count}} more",
+    "moreParameters_other": "+{{count}} more",
+    "allParameters": "All parameters",
+    "editParameters": "Edit parameters",
+    "rename": "Rename session",
+    "device": "Device",
+    "history": "Change history",
+    "export": "Export session"
   }
 }

@@ -1,4 +1,4 @@
-import { Box, Button, Divider, IconButton, Typography } from "@mui/material";
+import { Box, Button, IconButton, Typography } from "@mui/material";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { ChatBubble } from "./ChatBubble";
@@ -19,8 +19,7 @@ import {
   getComponentDownloadStatus,
 } from "../../api/component";
 import { getRelatedComponents } from "../../api/generativeTask";
-import InfoSessionModal from "./InfoSessionModal";
-import ModelSwitcher from "./ModelSwitcher";
+import ChatHeader from "./ChatHeader";
 import ComponentDownloadControl, {
   useComponentDownloadState,
 } from "../models/model/ComponentDownloadControl";
@@ -113,7 +112,6 @@ export default function GenerativeChat({
   const isAtBottomRef = useRef(true);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [sessionInfo, setSessionInfo] = useState(null);
-  const [sessionInfoVisible, setSessionInfoVisible] = useState(false);
   const [modelComponent, setModelComponent] = useState(null);
   const [modelsByName, setModelsByName] = useState({});
   const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
@@ -543,42 +541,18 @@ export default function GenerativeChat({
       height={"100%"}
       sx={{ overflow: "hidden", minHeight: 0 }}
     >
-      {/* Model display */}
-      <Box
-        sx={{
-          width: "100%",
-          display: "flex",
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          borderRadius: 1,
-          minHeight: 40,
-          my: 2,
-          px: 1,
+      <ChatHeader
+        session={sessionInfo}
+        isRAG={isRAGSession}
+        history={history}
+        schemaProperties={modelComponent?.schema?.properties}
+        onModelChanged={() => {
+          getSessionInfo();
+          fetchSessions();
+          setParamsVersion((v) => v + 1);
         }}
-      >
-        <Typography>
-          {sessionInfo?.name || t("generative:label.untitledSession")}{" "}
-          {sessionInfo?.description ? ":" : null} {sessionInfo?.description}
-        </Typography>
-
-        {!isRAGSession && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <ModelSwitcher
-              sessionId={sessionId}
-              taskName={sessionInfo?.task_name}
-              currentModelName={sessionInfo?.model_name}
-              onChanged={() => {
-                getSessionInfo();
-                fetchSessions();
-                setParamsVersion((v) => v + 1);
-              }}
-            />
-          </Box>
-        )}
-      </Box>
-
-      <Divider sx={{ width: "100%", bgcolor: "divider" }} />
+        onRenamed={getSessionInfo}
+      />
 
       {/* Chat display */}
       <Box
@@ -835,15 +809,6 @@ export default function GenerativeChat({
             </Typography>
           )}
         </>
-      )}
-
-      {/* Session Info Modal */}
-      {sessionInfo && (
-        <InfoSessionModal
-          sessionData={sessionInfo}
-          open={sessionInfoVisible}
-          onClose={() => setSessionInfoVisible(false)}
-        />
       )}
 
       <CredentialsDialog

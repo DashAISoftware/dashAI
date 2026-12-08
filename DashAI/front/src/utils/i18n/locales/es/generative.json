@@ -163,7 +163,7 @@
     "createNewSession": "Crear una nueva sesión",
     "createNewSessionDescription": "Elige un modelo, configura sus parámetros y empieza a conversar.",
     "deleteSessionConfirmation": "¿Seguro que quieres eliminar esta sesión? Esta acción no se puede deshacer.",
-    "downloadRequired": "descarga requerida",
+    "downloadRequired": "Descarga requerida",
     "exportIncludes": "El archivo incluye:",
     "exportItemConfiguration": "Configuración: tarea, modelo y parámetros",
     "exportItemDocuments_one": "{{count}} documento",
@@ -652,5 +652,16 @@
     "stepSession": "Sesión",
     "nameHint": "Se muestra en la lista de sesiones",
     "descriptionHint": "Opcional, se muestra en la información de la sesión"
+  },
+  "chat": {
+    "parameters": "Parámetros de la sesión",
+    "moreParameters_one": "+{{count}} más",
+    "moreParameters_other": "+{{count}} más",
+    "allParameters": "Todos los parámetros",
+    "editParameters": "Editar parámetros",
+    "rename": "Renombrar sesión",
+    "device": "Dispositivo",
+    "history": "Historial de cambios",
+    "export": "Exportar sesión"
   }
 }

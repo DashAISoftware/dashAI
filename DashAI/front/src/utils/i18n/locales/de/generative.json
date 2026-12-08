@@ -645,5 +645,16 @@
     "stepSession": "Sitzung",
     "nameHint": "Wird in der Sitzungsliste angezeigt",
     "descriptionHint": "Optional, wird in den Sitzungsinformationen angezeigt"
+  },
+  "chat": {
+    "parameters": "Sitzungsparameter",
+    "moreParameters_one": "+{{count}} weiterer",
+    "moreParameters_other": "+{{count}} weitere",
+    "allParameters": "Alle Parameter",
+    "editParameters": "Parameter bearbeiten",
+    "rename": "Sitzung umbenennen",
+    "device": "Gerät",
+    "history": "Änderungsverlauf",
+    "export": "Sitzung exportieren"
   }
 }
