@@ -79,11 +79,12 @@ The frontend polls `GET /api/v1/job/changes` every second (`DashAI/front/src/uti
 | `DashAI/back/plugins/`                                     | Plugin system (PyPI packages with `dashai.plugins` entry point)                                                       |
 | `DashAI/front/src/components/shared/`                      | `FormSchema*.jsx` auto-generate forms from backend component schemas                                                  |
 | `DashAI/front/src/components/configurableObject/`          | Input widgets used by those forms                                                                                     |
-| `DashAI/front/src/pages/generative/SessionRouter.jsx`      | Routes `/app/generative/sessions/:id` to RAG or non-RAG view based on session `task_name`                             |
-| `DashAI/front/src/pages/generative/RAGSession/`            | RAG session setup wizard (RAGSessionSetup) + collapsible section components per pipeline stage                        |
-| `DashAI/front/src/pages/generative/RAGSession/sections/`   | Per-stage components: ChunkingSection, RetrieverSection, GeneratorSection, PromptSection                              |
-| `DashAI/front/src/pages/generative/RAGSession/advanced/`   | Advanced configuration modals: CompositeRetrieverBuilder, ChunkingConfigurationStep, RetrieverConfigurationStep, etc. |
-| `DashAI/front/src/pages/generative/RAGSession/components/` | Reusable bodies: GeneratorBody, PromptBody, PresetCard, AdvancedConfigCard                                            |
+| `DashAI/front/src/pages/generative/SessionRouter.jsx`      | Redirects RAG sessions reached at `/app/generative/sessions/:id` to `/app/generative/rag/sessions/:id`                |
+| `DashAI/front/src/pages/generative/RAG/`                   | `RAGCreatePage` (`/app/generative/rag`, starts a session) and `RAGPromptsPage` (`/app/generative/rag/prompts`)        |
+| `DashAI/front/src/pages/generative/RAGSession/`            | `RAGSessionPage.jsx` (the RAG session view at `/app/generative/rag/sessions/:id`) and `retrieverKinds.js`             |
+| `DashAI/front/src/pages/generative/RAGSession/advanced/`   | Advanced configuration: `*AdvancedModal` modals, `*ConfigurationStep` steps, `CompositeRetrieverBuilder`              |
+| `DashAI/front/src/pages/generative/RAGSession/components/` | `sectionUtils.jsx`: localized description and prompt template highlighting helpers                                    |
+| `DashAI/front/src/components/generative/RAG/`              | RAG UI pieces: `RAGConfigPanel`, documents bar and pickers, prompt editor and library modals, retrieval trace         |
 
 ## Key patterns
 
@@ -100,7 +101,7 @@ The frontend polls `GET /api/v1/job/changes` every second (`DashAI/front/src/uti
 DashAI includes a **Retrieval-Augmented Generation (RAG)** module — a 4-stage pipeline (Document Loading → Chunking → Retrieval → Generation) for chatting with your documents.
 
 - **Backend:** `DashAI/back/models/RAG/` — pipeline orchestrator (RAGPipeline), abstract factory (RAGModelsFactory), sub-factories for prompts/chunking/retrievers/LLMs, retriever repository (all SQL), document loader, chunk-set caching.
-- **Frontend:** `DashAI/front/src/pages/generative/RAGSession/` — session setup wizard (RAGSessionSetup, RAGSessionPage) with stage sections (ChunkingSection, RetrieverSection, GeneratorSection, PromptSection) and advanced config modals.
+- **Frontend:** `DashAI/front/src/pages/generative/RAG/` (create page, prompt library), `DashAI/front/src/pages/generative/RAGSession/` (`RAGSessionPage` and the advanced configuration modals) and `DashAI/front/src/components/generative/RAG/` (configuration panel, documents, prompts, retrieval trace).
 - **Jobs:** `RAGJob` extends `GenerativeJob` to run the RAG pipeline as a background task.
 - **Full docs (backend + frontend):** See [`docs/rag/`](./docs/rag/) for architecture, data models, retrievers, pipeline orchestration, frontend architecture, testing guide, and known constraints.
 
