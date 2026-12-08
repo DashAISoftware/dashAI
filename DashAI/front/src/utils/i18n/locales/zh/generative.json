@@ -194,7 +194,6 @@
     "selectGenerativeTask": "选择生成式任务以开始新会话",
     "selectModel": "选择模型",
     "selectModelAndConfigureParameters": "选择模型并配置其参数。",
-    "selectModelCrumb": "选择模型",
     "selectSessionToViewParameters": "选择会话以查看和编辑其参数。",
     "selectSessionsToDelete": "选择要删除的会话",
     "sessionDescription": "会话描述",

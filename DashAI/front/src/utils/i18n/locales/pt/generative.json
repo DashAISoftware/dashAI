@@ -200,7 +200,6 @@
     "selectGenerativeTask": "Selecione uma tarefa generativa para começar uma nova sessão",
     "selectModel": "Selecione um modelo",
     "selectModelAndConfigureParameters": "Selecione um modelo e configure seus parâmetros.",
-    "selectModelCrumb": "Selecionar Modelo",
     "selectSessionToViewParameters": "Selecione uma sessão para ver e editar seus parâmetros.",
     "selectSessionsToDelete": "Selecionar sessões para excluir",
     "sessionDescription": "Descrição da Sessão",

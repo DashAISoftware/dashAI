@@ -198,7 +198,6 @@
     "selectGenerativeTask": "Generative Aufgabe für neue Sitzung auswählen",
     "selectModel": "Modell auswählen",
     "selectModelAndConfigureParameters": "Modell auswählen und Parameter konfigurieren.",
-    "selectModelCrumb": "Modell auswählen",
     "selectSessionToViewParameters": "Sitzung auswählen, um Parameter anzuzeigen und zu bearbeiten.",
     "selectSessionsToDelete": "Sitzungen zum Löschen auswählen",
     "sessionDescription": "Sitzungsbeschreibung",
