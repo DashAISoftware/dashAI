@@ -335,5 +335,6 @@
   "moveToFolderHint": "选择 {{name}} 的存放位置。",
   "currentLocation": "当前",
   "move": "移动",
-  "rowsPerPage": "每页行数"
+  "rowsPerPage": "每页行数",
+  "cancelled": "已取消"
 }

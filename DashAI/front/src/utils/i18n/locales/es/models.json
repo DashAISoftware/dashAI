@@ -349,7 +349,9 @@
     "hyperparameterPlotsTraining": "Entrenamiento en curso. Los gráficos de hiperparámetros estarán disponibles cuando termine el entrenamiento.",
     "runsSelected_one": "{{count}} seleccionado",
     "runsSelected_other": "{{count}} seleccionados",
-    "correctionNeedsThree": "Se aplica al comparar tres o más modelos."
+    "correctionNeedsThree": "Se aplica al comparar tres o más modelos.",
+    "preprocessingCancelled": "El preprocesamiento fue cancelado",
+    "runCancelledNoHyperparameterPlots": "Ejecución cancelada. No hay gráficos de hiperparámetros disponibles."
   },
   "importError": {
     "invalidFile": "Este archivo no es una sesión de dashAI válida.",
@@ -421,7 +423,8 @@
     "finalFoldFetch": "Métricas obtenidas de la evaluación final del modelo después de la validación cruzada anidada.",
     "skippedUndownloadedRuns": "Se omitieron las ejecuciones cuyo modelo no está descargado. Descarga el modelo primero.",
     "skippedUnavailableRuns": "Se omitieron las ejecuciones cuyo modelo aún requiere descarga o credenciales. Resuélvelo primero.",
-    "tabAvailableAfterFinish": "Estará disponible cuando el run termine de entrenar."
+    "tabAvailableAfterFinish": "Estará disponible cuando el run termine de entrenar.",
+    "preprocessingCancelledHint": "Esta sesión no puede entrenar modelos. Crea una sesión nueva para preparar los datos otra vez."
   },
   "structure": {
     "currentState": "Dataset después del preprocesamiento",

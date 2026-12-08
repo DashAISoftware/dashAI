@@ -269,6 +269,8 @@ export default function DatasetsNotebooksLeftBar({
   const documentDescription = (document: DataDocument) => {
     if (document.status === DOCUMENT_STATUS.ERROR)
       return t("datasets:document.statusError");
+    if (document.status === DOCUMENT_STATUS.CANCELLED)
+      return t("datasets:document.statusCancelled");
     if (document.status !== DOCUMENT_STATUS.FINISHED)
       return t("datasets:document.statusProcessing");
     const counts = document.content_counts || {};

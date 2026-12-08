@@ -19,6 +19,7 @@ import {
 import { useTheme } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
+import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PillTabs from "./shared/PillTabs";
@@ -45,6 +46,7 @@ import { SpecStatus } from "./shared/SpecSheet";
 import { useDatasetsAndNotebooks } from "./custom/contexts/DatasetsAndNotebooksContext";
 import { useModels } from "./models/ModelsContext";
 import { dashButtonSx } from "../styles/dashButton";
+import { cancelledAlertSx } from "../styles/cancelledTone";
 import type { DataDataset, DataFolder } from "./notebooks/dataTypes/dataModule";
 import LoadingText from "./shared/LoadingText";
 
@@ -153,8 +155,10 @@ export default function DatasetVisualization({
   const status = dataset?.status;
   const finished = status === 3;
   const failed = status === 4;
-  const isProcessing = Boolean(dataset) && !(finished || failed);
-  const datasetReady = (finished || failed) && Boolean(datasetInfo);
+  const cancelled = status === 5;
+  const isProcessing = Boolean(dataset) && !(finished || failed || cancelled);
+  const datasetReady =
+    (finished || failed || cancelled) && Boolean(datasetInfo);
 
   useEffect(() => {
     if (!datasetReady) return;
@@ -175,7 +179,7 @@ export default function DatasetVisualization({
 
   const loadInfo = useCallback(async () => {
     if (!dataset) return;
-    if (!(dataset.status === 3 || dataset.status === 4)) {
+    if (![3, 4, 5].includes(dataset.status)) {
       if (fetchDatasets) setTimeout(() => fetchDatasets(), 1000);
       return;
     }
@@ -378,17 +382,25 @@ export default function DatasetVisualization({
     </Tooltip>
   );
 
-  if (failed) {
+  if (failed || cancelled) {
     return frame(
       <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
         <DatasetSpecSheet
           dataset={dataset}
           folders={contextFolders}
-          status={statusLine(t("common:error"), theme.palette.error.main)}
+          status={
+            cancelled
+              ? statusLine(t("common:cancelled"), theme.palette.cancelled.main)
+              : statusLine(t("common:error"), theme.palette.error.main)
+          }
         />
         <Alert
-          severity="error"
-          sx={{ borderRadius: `${theme.layout.radius.surface}px` }}
+          severity={cancelled ? "info" : "error"}
+          icon={cancelled ? <DoNotDisturbOnOutlinedIcon /> : undefined}
+          sx={[
+            { borderRadius: `${theme.layout.radius.surface}px` },
+            cancelled ? cancelledAlertSx(theme) : {},
+          ]}
           action={
             <Button
               color="inherit"
@@ -401,7 +413,9 @@ export default function DatasetVisualization({
             </Button>
           }
         >
-          {t("datasets:error.datasetNotCreated")}
+          {cancelled
+            ? t("datasets:message.datasetCancelled")
+            : t("datasets:error.datasetNotCreated")}
         </Alert>
         <DeleteConfirmationModal
           open={deleteDialogOpen}

@@ -114,7 +114,7 @@ function statusLook(
     case "killed":
       return { tone: theme.palette.error.main, Icon: ErrorOutlineIcon };
     case "cancelled":
-      return { tone: theme.palette.warning.main, Icon: CancelOutlinedIcon };
+      return { tone: theme.palette.cancelled.text, Icon: CancelOutlinedIcon };
     case "deleted":
       return { tone: theme.palette.text.disabled, Icon: DeleteOutlineIcon };
     default:

@@ -508,7 +508,10 @@
     "explorerResultsRestoredSuccessfully": "已恢复原始图表",
     "noChangesMade": "未做任何更改",
     "notebookCreated": "笔记本创建成功",
-    "notebookUpdateSuccess": "笔记本更新成功"
+    "notebookUpdateSuccess": "笔记本更新成功",
+    "converterCancelled": "转换器已取消。",
+    "explorerCancelled": "探索器已取消。",
+    "datasetCancelled": "此数据集未创建，因为其任务已被取消。请删除它后重试。"
   },
   "searchDataloaders": "搜索数据加载器",
   "task": {
@@ -603,7 +606,10 @@
     "barProcessing": "解析完成后将显示大纲和组成。",
     "barFailed": "解析失败，没有可显示的大纲。",
     "barMissing": "在左侧栏中选择一个文档以查看其详情。",
-    "openOriginal": "打开原始文件"
+    "openOriginal": "打开原始文件",
+    "statusCancelled": "解析已取消",
+    "cancelledMessage": "解析已取消。请删除此文档，然后重新上传文件。",
+    "barCancelled": "解析已取消，没有可显示的大纲。"
   },
   "documentNotebook": {
     "sourceKind": "笔记本来源",

@@ -102,6 +102,13 @@ const getTheme = (mode) => ({
     warning: {
       main: mode === "dark" ? "#fbc02d" : "#f9a825",
     },
+    cancelled: {
+      main: "#FFA578",
+      light: "#FFA578",
+      dark: "#79310C",
+      contrastText: "#79310C",
+      text: mode === "dark" ? "#FFA578" : "#79310C",
+    },
     success: {
       main: "#43A047",
       light: "#4caf50",
@@ -178,6 +185,7 @@ const getTheme = (mode) => ({
       finished: "#43A047",
       delivered: "#2C7AFF",
       error: mode === "dark" ? "#A70909" : "#c62828",
+      cancelled: "#FFA578",
     },
 
     dataType: {

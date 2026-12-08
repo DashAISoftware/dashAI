@@ -20,7 +20,8 @@
     "empty": "Aún no hay reportes. Agregue uno desde el panel de la derecha.",
     "noParameters": "Este reporte no tiene parámetros para configurar.",
     "confirmDelete": "¿Seguro que desea eliminar este reporte? Esta acción no se puede deshacer.",
-    "coversEveryPartition": "Este reporte cubre todas las particiones de evaluación de la ejecución."
+    "coversEveryPartition": "Este reporte cubre todas las particiones de evaluación de la ejecución.",
+    "cancelled": "Este reporte fue cancelado"
   },
   "error": {
     "fetch": "No se pudieron cargar los reportes",

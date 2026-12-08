@@ -45,5 +45,6 @@
   "tagFilterPlaceholder": "按标签过滤，按 Enter 添加",
   "tags": "标签",
   "title": "数据文件中心",
-  "viewOnSource": "在来源查看"
+  "viewOnSource": "在来源查看",
+  "downloadCancelled": "下载已取消"
 }

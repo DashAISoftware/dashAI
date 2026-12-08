@@ -357,5 +357,6 @@
   "moveToFolderHint": "Elige dónde guardar {{name}}.",
   "currentLocation": "Actual",
   "move": "Mover",
-  "rowsPerPage": "Filas por página"
+  "rowsPerPage": "Filas por página",
+  "cancelled": "Cancelado"
 }

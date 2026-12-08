@@ -459,7 +459,10 @@
     "explorerResultsRestoredSuccessfully": "Original plot restored",
     "noChangesMade": "No changes were made",
     "notebookCreated": "Notebook created successfully",
-    "notebookUpdateSuccess": "Notebook updated successfully"
+    "notebookUpdateSuccess": "Notebook updated successfully",
+    "converterCancelled": "The converter was cancelled.",
+    "explorerCancelled": "The explorer was cancelled.",
+    "datasetCancelled": "This dataset was not created because its job was cancelled. Delete it and try again."
   },
   "computeMetadata": {
     "label": "Compute extended metadata (EDA)",
@@ -607,7 +610,10 @@
     "barProcessing": "The outline and composition appear when parsing finishes.",
     "barFailed": "Parsing failed, so there is no outline to show.",
     "barMissing": "Select a document in the left bar to see its details.",
-    "openOriginal": "Open original"
+    "openOriginal": "Open original",
+    "statusCancelled": "Parsing cancelled",
+    "cancelledMessage": "Parsing was cancelled. Delete this document and upload the file again.",
+    "barCancelled": "Parsing was cancelled, so there is no outline to show."
   },
   "documentNotebook": {
     "sourceKind": "Notebook source",

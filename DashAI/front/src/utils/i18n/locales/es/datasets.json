@@ -471,7 +471,10 @@
     "explorerResultsRestoredSuccessfully": "Gráfico original restaurado",
     "noChangesMade": "No se realizaron cambios",
     "notebookCreated": "Cuaderno creado exitosamente",
-    "notebookUpdateSuccess": "Cuaderno actualizado exitosamente"
+    "notebookUpdateSuccess": "Cuaderno actualizado exitosamente",
+    "converterCancelled": "El convertidor fue cancelado.",
+    "explorerCancelled": "El explorador fue cancelado.",
+    "datasetCancelled": "Este dataset no se creó porque su trabajo fue cancelado. Elimínalo e inténtalo de nuevo."
   },
   "computeMetadata": {
     "label": "Calcular metadatos extendidos (EDA)",
@@ -621,7 +624,10 @@
     "barProcessing": "El esquema y la composición aparecen cuando termina el procesamiento.",
     "barFailed": "El procesamiento falló, así que no hay esquema que mostrar.",
     "barMissing": "Selecciona un documento en la barra izquierda para ver sus detalles.",
-    "openOriginal": "Abrir original"
+    "openOriginal": "Abrir original",
+    "statusCancelled": "Procesamiento cancelado",
+    "cancelledMessage": "El procesamiento fue cancelado. Elimina este documento y sube el archivo de nuevo.",
+    "barCancelled": "El procesamiento fue cancelado, así que no hay esquema que mostrar."
   },
   "documentNotebook": {
     "sourceKind": "Origen del cuaderno",

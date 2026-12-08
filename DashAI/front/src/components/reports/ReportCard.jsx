@@ -21,6 +21,7 @@ const STATUS = {
   STARTED: 2,
   FINISHED: 3,
   ERROR: 4,
+  CANCELLED: 5,
 };
 
 /**
@@ -107,6 +108,10 @@ export default function ReportCard({
         {status === STATUS.ERROR ? (
           <Typography sx={{ fontSize: 13, color: "error.main" }}>
             {t("reports:message.failed")}
+          </Typography>
+        ) : status === STATUS.CANCELLED ? (
+          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+            {t("reports:message.cancelled")}
           </Typography>
         ) : running || loading ? (
           <Box sx={{ py: 3, textAlign: "center" }}>

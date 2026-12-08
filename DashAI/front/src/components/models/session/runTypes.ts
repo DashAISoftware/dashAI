@@ -131,7 +131,7 @@ export const getRunStatus = getRunStatusJs as unknown as (
 ) => string;
 export const getRunStatusColor = getRunStatusColorJs as unknown as (
   status: number,
-) => "default" | "info" | "success" | "error";
+) => "default" | "info" | "success" | "error" | "cancelled";
 
 export const runStatusTone = (theme: Theme, status: number) => {
   const key = getRunStatusColor(status);

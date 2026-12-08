@@ -32,6 +32,7 @@ import {
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 import { useSnackbar } from "notistack";
 import { getApiErrorMessage } from "../../utils/apiError";
+import { isRunSettled } from "../../utils/runStatus";
 import { MediaInput } from "./MediaInput";
 import SourcesDisplay from "./SourcesDisplay";
 import { Trans, useTranslation } from "react-i18next";
@@ -319,7 +320,7 @@ export default function GenerativeChat({
     const intervalId = setInterval(() => {
       // Finished (3) and failed (4) turns are done: a failed turn stays in
       // the conversation with its error, and is not polled again (#969).
-      const isDone = (m) => m.status === 3 || m.status === 4;
+      const isDone = (m) => isRunSettled(m.status);
       const unfinished = messages.filter(
         (m) => !isDone(m) && !pollingProcessIdsRef.current.has(m.id),
       );
@@ -337,7 +338,7 @@ export default function GenerativeChat({
         getProcessById(msg.id)
           .then((process) => {
             // A settled turn may have reindexed the session (RAG).
-            if (process.status === 3 || process.status === 4) {
+            if (isRunSettled(process.status)) {
               onProcessSettled?.();
             }
             // Update progress, the final result or the error: a failed turn
@@ -692,11 +693,12 @@ export default function GenerativeChat({
                           />
                         )}
                       </>
-                    ) : message.status === 4 ? (
+                    ) : message.status === 4 || message.status === 5 ? (
                       <ChatBubble
-                        messages={message.output}
+                        messages={message.status === 4 ? message.output : null}
                         sender={"Model"}
-                        isError={true}
+                        isError={message.status === 4}
+                        isCancelled={message.status === 5}
                         actions={
                           <Box sx={{ display: "flex", gap: 1, mt: 1, ml: 2 }}>
                             <Button

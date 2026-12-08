@@ -99,6 +99,7 @@ function DocumentDetails({ doc, attached }) {
             variant="outlined"
             color={chip.color}
             label={chip.label}
+            sx={chip.sx}
           />
         )}
       </Box>

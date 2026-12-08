@@ -45,5 +45,6 @@
   "tagFilterPlaceholder": "Filter by tag, press Enter to add",
   "tags": "Tags",
   "title": "Datafile Hub",
-  "viewOnSource": "View on source"
+  "viewOnSource": "View on source",
+  "downloadCancelled": "Download cancelled"
 }

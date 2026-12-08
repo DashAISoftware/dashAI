@@ -45,5 +45,6 @@
   "tagFilterPlaceholder": "Filtrar por etiqueta, presiona Enter para agregar",
   "tags": "Etiquetas",
   "title": "Datafile Hub",
-  "viewOnSource": "Ver en la fuente"
+  "viewOnSource": "Ver en la fuente",
+  "downloadCancelled": "Descarga cancelada"
 }

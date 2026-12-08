@@ -10,6 +10,8 @@ export function getRunStatus(statusNumber, t) {
       return t("common:finished");
     case 4:
       return t("common:error");
+    case 5:
+      return t("common:cancelled");
     default:
       throw new Error(`Error ${statusNumber} is not a valid status`);
   }
@@ -26,14 +28,19 @@ export function getRunStatusColor(statusNumber) {
       return "success";
     case 4:
       return "error";
+    case 5:
+      return "cancelled";
     default:
       return "default";
   }
 }
 
-// Not Started, Finished, or Error — anything eligible for a (re)train action.
+export function isRunSettled(statusNumber) {
+  return statusNumber === 3 || statusNumber === 4 || statusNumber === 5;
+}
+
 export function canTrainRun(statusNumber) {
-  return statusNumber === 0 || statusNumber === 3 || statusNumber === 4;
+  return statusNumber === 0 || isRunSettled(statusNumber);
 }
 
 // Delivered or Started — currently executing, nothing new can be triggered.

@@ -11,6 +11,7 @@ function ChatBubbleComponent({
   isUser = false,
   isWaiting = false,
   isError = false,
+  isCancelled = false,
   actions = null,
 }) {
   return (
@@ -47,6 +48,7 @@ function ChatBubbleComponent({
           isUser={isUser}
           isWaiting={isWaiting}
           isError={isError}
+          isCancelled={isCancelled}
         />
 
         {actions}

@@ -265,6 +265,8 @@ function ModelComparisonTable({
 
           if (isRunning)
             return <EmptyMetric label={t("models:compare.training")} />;
+          if (status === 5)
+            return <EmptyMetric label={t("common:cancelled")} />;
           const val = cell.getValue();
           if (val === null || val === undefined) {
             const reason =

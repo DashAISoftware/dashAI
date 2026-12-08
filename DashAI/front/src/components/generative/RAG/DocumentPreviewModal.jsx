@@ -7,6 +7,7 @@ import {
   Typography,
 } from "@mui/material";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import { createPortal } from "react-dom";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
@@ -20,6 +21,7 @@ import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
 import { getDocument, getDocumentContent } from "../../../api/documents";
 import { DOCUMENT_STATUS } from "../../../hooks/datasets/useDocuments";
 import LoadingText from "../../shared/LoadingText";
+import { cancelledAlertSx } from "../../../styles/cancelledTone";
 
 function CenteredState({ children }) {
   return (
@@ -164,6 +166,18 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
       return (
         <CenteredState>
           <Alert severity="error">{t("datasets:document.errorMessage")}</Alert>
+        </CenteredState>
+      );
+    if (dataDocument.status === DOCUMENT_STATUS.CANCELLED)
+      return (
+        <CenteredState>
+          <Alert
+            severity="info"
+            icon={<DoNotDisturbOnOutlinedIcon />}
+            sx={(theme) => cancelledAlertSx(theme)}
+          >
+            {t("datasets:document.cancelledMessage")}
+          </Alert>
         </CenteredState>
       );
     if (dataDocument.status !== DOCUMENT_STATUS.FINISHED)

@@ -24,6 +24,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import LoadingText from "../../shared/LoadingText";
@@ -41,6 +42,7 @@ import {
   ArtifactViewer,
   ExplorerInfoModal,
   RunStatusDot,
+  STEP_CANCELLED,
   STEP_FAILED,
   STEP_FINISHED,
   getConverterStatus,
@@ -237,10 +239,16 @@ function StepMessage({
   kind,
   children,
 }: {
-  kind: "running" | "failed";
+  kind: "running" | "failed" | "cancelled";
   children: ReactNode;
 }) {
   const theme = useTheme();
+  const borderTone =
+    kind === "failed"
+      ? alpha(theme.palette.error.main, 0.5)
+      : kind === "cancelled"
+        ? alpha(theme.palette.cancelled.main, 0.7)
+        : theme.palette.ui.borderMed;
   return (
     <Box
       role="status"
@@ -253,16 +261,16 @@ function StepMessage({
         justifyContent: "center",
         gap: 2,
         borderRadius: `${theme.layout.radius.control}px`,
-        border: `1px dashed ${
-          kind === "failed"
-            ? alpha(theme.palette.error.main, 0.5)
-            : theme.palette.ui.borderMed
-        }`,
+        border: `1px dashed ${borderTone}`,
         color: kind === "failed" ? "error.main" : "text.secondary",
       }}
     >
       {kind === "running" ? (
         <CircularProgress size={18} />
+      ) : kind === "cancelled" ? (
+        <DoNotDisturbOnOutlinedIcon
+          sx={{ fontSize: 18, color: theme.palette.cancelled.text }}
+        />
       ) : (
         <ErrorOutlineIcon sx={{ fontSize: 18 }} />
       )}
@@ -420,6 +428,7 @@ export const ExplorerCard = memo(function ExplorerCard({
   );
   const finished = step.status === STEP_FINISHED;
   const failed = step.status === STEP_FAILED;
+  const cancelled = step.status === STEP_CANCELLED;
   const canExpand = finished && !loading && !error && Boolean(artifact);
 
   return (
@@ -459,7 +468,7 @@ export const ExplorerCard = memo(function ExplorerCard({
               </IconButton>
             </Tooltip>
           )}
-          {(finished || failed) && (
+          {(finished || failed || cancelled) && (
             <DeleteAction
               label={t("common:delete")}
               onClick={() => onDelete(step)}
@@ -506,6 +515,10 @@ export const ExplorerCard = memo(function ExplorerCard({
       ) : failed ? (
         <StepMessage kind="failed">
           {t("datasets:error.explorerFailed")}
+        </StepMessage>
+      ) : cancelled ? (
+        <StepMessage kind="cancelled">
+          {t("datasets:message.explorerCancelled")}
         </StepMessage>
       ) : (
         <StepMessage kind="running">
@@ -567,6 +580,7 @@ export const ConverterCard = memo(function ConverterCard({
   );
   const finished = step.status === STEP_FINISHED;
   const failed = step.status === STEP_FAILED;
+  const cancelled = step.status === STEP_CANCELLED;
   const scope = step.parameters?.scope;
   const columns = scope?.columns ?? [];
   const rows = scope?.rows ?? [];
@@ -583,7 +597,7 @@ export const ConverterCard = memo(function ConverterCard({
       highlighted={highlighted}
       className="converter-box"
       actions={
-        (finished || failed) && (
+        (finished || failed || cancelled) && (
           <DeleteAction
             label={t("common:delete")}
             onClick={() => onDelete(step)}
@@ -652,6 +666,10 @@ export const ConverterCard = memo(function ConverterCard({
       ) : failed ? (
         <StepMessage kind="failed">
           {t("datasets:error.converterFailed")}
+        </StepMessage>
+      ) : cancelled ? (
+        <StepMessage kind="cancelled">
+          {t("datasets:message.converterCancelled")}
         </StepMessage>
       ) : (
         <StepMessage kind="running">

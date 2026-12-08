@@ -89,6 +89,13 @@ export default function ExplainersPlot({
         </Typography>
       );
     }
+    if (explainer.status === 5) {
+      return (
+        <Typography sx={{ p: 2, fontSize: 13, color: "text.secondary" }}>
+          {t("explainers:message.explainerCancelled")}
+        </Typography>
+      );
+    }
     return (
       <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
         <CircularProgress size={24} />

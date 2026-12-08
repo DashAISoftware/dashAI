@@ -65,13 +65,19 @@ const JobDetailsDialog = ({ job, open, onClose }) => {
                 ? "error"
                 : displayJob.status === "started"
                   ? "primary"
-                  : displayJob.status === "deleted" ||
-                      displayJob.status === "cancelled"
+                  : displayJob.status === "deleted"
                     ? "warning"
                     : "default"
           }
           size="small"
-          sx={{ mt: "2px" }}
+          sx={[
+            { mt: "2px" },
+            displayJob.status === "cancelled" &&
+              ((theme) => ({
+                bgcolor: theme.palette.cancelled.main,
+                color: theme.palette.cancelled.dark,
+              })),
+          ]}
         />
       </DialogHeader>
 

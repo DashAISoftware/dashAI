@@ -45,5 +45,6 @@
   "tagFilterPlaceholder": "Filtrar por tag, pressione Enter para adicionar",
   "tags": "Tags",
   "title": "Central de Arquivos",
-  "viewOnSource": "Ver na fonte"
+  "viewOnSource": "Ver na fonte",
+  "downloadCancelled": "Download cancelado"
 }

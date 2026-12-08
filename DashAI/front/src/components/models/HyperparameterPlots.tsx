@@ -103,6 +103,8 @@ export default function HyperparameterPlots({ run }: HyperparameterPlotsProps) {
     }
     if (run.status === 4)
       return t("models:label.runFailedNoHyperparameterPlots");
+    if (run.status === 5)
+      return t("models:label.runCancelledNoHyperparameterPlots");
     if (run.status === 0) {
       return t("models:label.runNotStartedNoHyperparameterPlots");
     }

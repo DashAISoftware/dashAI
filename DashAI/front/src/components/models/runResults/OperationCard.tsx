@@ -44,9 +44,11 @@ export default function OperationCard({
       ? theme.palette.success.main
       : status === 4
         ? theme.palette.error.main
-        : running
-          ? theme.palette.info.main
-          : theme.palette.text.disabled;
+        : status === 5
+          ? theme.palette.cancelled.main
+          : running
+            ? theme.palette.info.main
+            : theme.palette.text.disabled;
   const iconSx = {
     borderRadius: `${theme.layout.radius.control}px`,
   };

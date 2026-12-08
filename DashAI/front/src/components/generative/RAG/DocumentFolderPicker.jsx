@@ -98,11 +98,14 @@ function DocumentRow({ doc, selection, focused, onFocus }) {
           variant="outlined"
           color={chip.color}
           label={chip.label}
-          sx={{
-            height: 18,
-            flexShrink: 0,
-            "& .MuiChip-label": { px: 0.75, fontSize: 10 },
-          }}
+          sx={[
+            {
+              height: 18,
+              flexShrink: 0,
+              "& .MuiChip-label": { px: 0.75, fontSize: 10 },
+            },
+            chip.sx ?? {},
+          ]}
         />
       )}
     </Box>

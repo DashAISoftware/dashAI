@@ -84,6 +84,7 @@
   "message": {
     "explainerJobCompleted": "解释器 {{name}} 成功完成",
     "globalExplainerJobCreated": "全局解释器任务创建成功。",
-    "localExplainerJobCreated": "局部解释器任务创建成功。"
+    "localExplainerJobCreated": "局部解释器任务创建成功。",
+    "explainerCancelled": "解释器已取消。"
   }
 }

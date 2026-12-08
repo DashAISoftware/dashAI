@@ -12,6 +12,7 @@ import AddIcon from "@mui/icons-material/Add";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import DeleteIcon from "@mui/icons-material/Delete";
+import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DocumentReader from "./DocumentReader";
@@ -32,6 +33,7 @@ import {
 } from "../../api/documents";
 import { DOCUMENT_STATUS } from "../../hooks/datasets/useDocuments";
 import { dashButtonSx } from "../../styles/dashButton";
+import { cancelledAlertSx } from "../../styles/cancelledTone";
 import type { DataFolder } from "../notebooks/dataTypes/dataModule";
 import LoadingText from "../shared/LoadingText";
 
@@ -55,6 +57,7 @@ const barStateOf = (
   if (!dataDocument) return missing ? "missing" : "loading";
   if (dataDocument.status === DOCUMENT_STATUS.FINISHED) return "ready";
   if (dataDocument.status === DOCUMENT_STATUS.ERROR) return "failed";
+  if (dataDocument.status === DOCUMENT_STATUS.CANCELLED) return "cancelled";
   return "processing";
 };
 
@@ -214,7 +217,8 @@ export default function DocumentView({
     </>
   ) : null;
 
-  if (barState === "failed") {
+  if (barState === "failed" || barState === "cancelled") {
+    const cancelled = barState === "cancelled";
     const sessions = (dataDocument.sessions ?? []).map(
       (session) => session.name,
     );
@@ -225,14 +229,26 @@ export default function DocumentView({
           folders={folders}
           status={
             <SpecStatus
-              label={t("datasets:document.statusError")}
-              tone={theme.palette.error.main}
+              label={
+                cancelled
+                  ? t("datasets:document.statusCancelled")
+                  : t("datasets:document.statusError")
+              }
+              tone={
+                cancelled
+                  ? theme.palette.cancelled.main
+                  : theme.palette.error.main
+              }
             />
           }
         />
         <Alert
-          severity="error"
-          sx={{ borderRadius: `${theme.layout.radius.surface}px` }}
+          severity={cancelled ? "info" : "error"}
+          icon={cancelled ? <DoNotDisturbOnOutlinedIcon /> : undefined}
+          sx={[
+            { borderRadius: `${theme.layout.radius.surface}px` },
+            cancelled ? cancelledAlertSx(theme) : {},
+          ]}
           action={
             <Button
               color="inherit"
@@ -245,7 +261,9 @@ export default function DocumentView({
             </Button>
           }
         >
-          {t("datasets:document.errorMessage")}
+          {cancelled
+            ? t("datasets:document.cancelledMessage")
+            : t("datasets:document.errorMessage")}
         </Alert>
         <DeleteConfirmationModal
           open={deleteOpen}

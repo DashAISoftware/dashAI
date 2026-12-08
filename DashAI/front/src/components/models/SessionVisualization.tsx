@@ -14,6 +14,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
 import ScienceOutlinedIcon from "@mui/icons-material/ScienceOutlined";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
@@ -428,6 +429,22 @@ export default function SessionVisualization() {
           title={t("models:label.preprocessingFailed")}
         >
           {session.preprocessing_error}
+        </Callout>
+      </Box>
+    );
+  }
+  if (hasPreprocessing && session.preprocessing_status === "cancelled") {
+    return (
+      <Box sx={{ px: 4, pt: 4 }}>
+        <ModelsBreadcrumbs />
+        <Callout
+          tone={theme.palette.cancelled.text}
+          Icon={DoNotDisturbOnOutlinedIcon}
+          title={t("models:label.preprocessingCancelled")}
+        >
+          <Typography sx={{ mt: 1, fontSize: 13, color: "text.secondary" }}>
+            {t("models:message.preprocessingCancelledHint")}
+          </Typography>
         </Callout>
       </Box>
     );

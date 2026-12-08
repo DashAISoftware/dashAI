@@ -339,7 +339,9 @@
     "hyperparameterPlotsTraining": "训练进行中。训练完成后即可查看超参数图表。",
     "runsSelected_one": "已选 {{count}} 个",
     "runsSelected_other": "已选 {{count}} 个",
-    "correctionNeedsThree": "比较三个或更多模型时适用。"
+    "correctionNeedsThree": "比较三个或更多模型时适用。",
+    "preprocessingCancelled": "预处理已取消",
+    "runCancelledNoHyperparameterPlots": "运行已取消。无超参数图表可用。"
   },
   "importError": {
     "invalidFile": "此文件不是有效的 dashAI 会话。",
@@ -408,7 +410,8 @@
     "finalFoldFetch": "已获取嵌套交叉验证后模型最终评估的指标。",
     "skippedUndownloadedRuns": "已跳过模型未下载的运行。请先下载模型。",
     "skippedUnavailableRuns": "已跳过模型仍需下载或验证的运行。请先解决这些问题。",
-    "tabAvailableAfterFinish": "运行训练完成后即可使用。"
+    "tabAvailableAfterFinish": "运行训练完成后即可使用。",
+    "preprocessingCancelledHint": "此会话无法训练模型。请创建新会话以重新准备数据。"
   },
   "structure": {
     "currentState": "预处理后的数据集",

@@ -21,6 +21,7 @@ export const getColorByStatus = (status, theme) => {
       2: "#3e68ffff", // Started
       3: "#43A047", // Finished
       4: "#A70909", // Error
+      5: "#FFA578",
     };
     return fallbackColors[status] || "#000000";
   }
@@ -31,6 +32,7 @@ export const getColorByStatus = (status, theme) => {
     2: theme.palette.status.started,
     3: theme.palette.status.finished,
     4: theme.palette.status.error,
+    5: theme.palette.status.cancelled,
   };
 
   return statusMap[status] || "#000000";

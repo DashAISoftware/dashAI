@@ -342,7 +342,9 @@
     "hyperparameterPlotsTraining": "Training in progress. Hyperparameter plots will be available when training completes.",
     "runsSelected_one": "{{count}} selected",
     "runsSelected_other": "{{count}} selected",
-    "correctionNeedsThree": "Applies when you compare three or more models."
+    "correctionNeedsThree": "Applies when you compare three or more models.",
+    "preprocessingCancelled": "Preprocessing cancelled",
+    "runCancelledNoHyperparameterPlots": "Run cancelled. No hyperparameter plots available."
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",
@@ -411,7 +413,8 @@
     "finalFoldFetch": "Metrics obtained from the final model evaluation after nested cross validation.",
     "skippedUndownloadedRuns": "Skipped runs whose model is not downloaded. Download the model first.",
     "skippedUnavailableRuns": "Skipped runs whose model still needs a download or credentials. Resolve those first.",
-    "tabAvailableAfterFinish": "Available once the run finishes training."
+    "tabAvailableAfterFinish": "Available once the run finishes training.",
+    "preprocessingCancelledHint": "This session cannot train models. Create a new session to prepare the data again."
   },
   "structure": {
     "currentState": "Dataset after preprocessing",

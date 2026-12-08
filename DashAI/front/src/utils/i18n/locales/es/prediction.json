@@ -83,7 +83,8 @@
     "predictionsDeleted_one": "{{count}} predicción eliminada correctamente",
     "predictionsDeleted_many": "{{count}} predicciones eliminadas correctamente",
     "predictionsDeleted_other": "{{count}} predicciones eliminadas correctamente",
-    "exogenousFuture": "Este modelo leyó variables exógenas, así que pronostica con sus valores futuros: trae {{columns}} para cada paso a pronosticar. El horizonte es el número de filas."
+    "exogenousFuture": "Este modelo leyó variables exógenas, así que pronostica con sus valores futuros: trae {{columns}} para cada paso a pronosticar. El horizonte es el número de filas.",
+    "predictionCancelled": "Esta predicción fue cancelada"
   },
   "unseen": {
     "title": "Categorías que el modelo no vio al entrenar",

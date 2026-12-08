@@ -45,5 +45,6 @@
   "tagFilterPlaceholder": "Nach Tag filtern, Enter drücken zum Hinzufügen",
   "tags": "Tags",
   "title": "Datei-Hub",
-  "viewOnSource": "In Quelle ansehen"
+  "viewOnSource": "In Quelle ansehen",
+  "downloadCancelled": "Download abgebrochen"
 }

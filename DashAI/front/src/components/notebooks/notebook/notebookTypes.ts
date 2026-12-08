@@ -10,6 +10,7 @@ import { useExplorersAndConverters as useStepsContextJs } from "../context/Explo
 
 export const STEP_FINISHED = 3;
 export const STEP_FAILED = 4;
+export const STEP_CANCELLED = 5;
 
 export interface ScopeColumn {
   columnName: string;
@@ -119,7 +120,9 @@ export const ExplorerInfoModal =
   }>;
 
 export const isActiveStatus = (status: number) =>
-  status !== STEP_FINISHED && status !== STEP_FAILED;
+  status !== STEP_FINISHED &&
+  status !== STEP_FAILED &&
+  status !== STEP_CANCELLED;
 
 export const stepName = (
   step: NotebookStep,

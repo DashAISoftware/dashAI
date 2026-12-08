@@ -20,7 +20,8 @@
     "empty": "Ainda não há relatórios. Adicione um pelo painel à direita.",
     "noParameters": "Este relatório não tem parâmetros para configurar.",
     "confirmDelete": "Tem certeza de que deseja excluir este relatório? Esta ação não pode ser desfeita.",
-    "coversEveryPartition": "Este relatório cobre todas as partições de avaliação da execução."
+    "coversEveryPartition": "Este relatório cobre todas as partições de avaliação da execução.",
+    "cancelled": "Este relatório foi cancelado"
   },
   "error": {
     "fetch": "Não foi possível carregar os relatórios",

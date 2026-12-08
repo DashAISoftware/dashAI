@@ -345,5 +345,6 @@
   "moveToFolderHint": "Wählen Sie, wo {{name}} liegen soll.",
   "currentLocation": "Aktuell",
   "move": "Verschieben",
-  "rowsPerPage": "Zeilen pro Seite"
+  "rowsPerPage": "Zeilen pro Seite",
+  "cancelled": "Abgebrochen"
 }

@@ -84,6 +84,7 @@
   "message": {
     "explainerJobCompleted": "Explainer {{name}} completed successfully",
     "globalExplainerJobCreated": "Global explainer job successfully created.",
-    "localExplainerJobCreated": "Local explainer job successfully created."
+    "localExplainerJobCreated": "Local explainer job successfully created.",
+    "explainerCancelled": "The explainer was cancelled."
   }
 }

@@ -4,9 +4,16 @@ import { TextMessage } from "./TextMessage";
 import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { VideoMessage } from "./VideoMessage";
+import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import LoadingDots from "../shared/LoadingDots";
 
-export function MessageContent({ messages, isUser, isWaiting, isError }) {
+export function MessageContent({
+  messages,
+  isUser,
+  isWaiting,
+  isError,
+  isCancelled,
+}) {
   const theme = useTheme();
   const { t } = useTranslation(["generative"]);
 
@@ -32,6 +39,19 @@ export function MessageContent({ messages, isUser, isWaiting, isError }) {
             <Typography variant="body1" sx={{ fontWeight: 600 }}>
               {t("generative:error.replyFailed")}
             </Typography>
+          )}
+          {isCancelled && (
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+              <DoNotDisturbOnOutlinedIcon
+                sx={{ fontSize: 18, color: theme.palette.cancelled.text }}
+              />
+              <Typography
+                variant="body1"
+                sx={{ fontWeight: 600, color: "text.secondary" }}
+              >
+                {t("generative:message.replyCancelled")}
+              </Typography>
+            </Box>
           )}
           {messages?.map((message) => {
             const type = message["data_type"];

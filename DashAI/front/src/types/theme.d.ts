@@ -31,11 +31,13 @@ declare module "@mui/material/styles" {
     layout?: Partial<DashLayout>;
   }
   interface Palette {
+    cancelled: PaletteColor & { text: string };
     ui: Record<string, string>;
     accent: Record<string, string>;
     accentInverse: Record<string, string>;
   }
   interface PaletteOptions {
+    cancelled?: PaletteColorOptions & { text?: string };
     ui?: Record<string, string>;
     accent?: Record<string, string>;
     accentInverse?: Record<string, string>;

@@ -35,7 +35,14 @@ RunStatusDot.propTypes = {
   status: PropTypes.number.isRequired,
   size: PropTypes.number,
   sx: PropTypes.object,
-  colorKey: PropTypes.oneOf(["default", "info", "success", "error", "warning"]),
+  colorKey: PropTypes.oneOf([
+    "default",
+    "info",
+    "success",
+    "error",
+    "warning",
+    "cancelled",
+  ]),
 };
 
 RunStatusDot.defaultProps = {

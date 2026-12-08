@@ -214,6 +214,15 @@ export default function PredictionCard({
           </Box>
         )}
 
+        {statusText === 5 && (
+          <Typography
+            variant="body2"
+            sx={{ py: 2, color: "text.secondary", textAlign: "center" }}
+          >
+            {t("prediction:message.predictionCancelled")}
+          </Typography>
+        )}
+
         {/* Show loading indicator if prediction is running */}
         {isRunning && (
           <Box

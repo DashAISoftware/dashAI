@@ -20,7 +20,8 @@
     "empty": "Noch keine Berichte. Fügen Sie einen über das rechte Panel hinzu.",
     "noParameters": "Dieser Bericht hat keine konfigurierbaren Parameter.",
     "confirmDelete": "Möchten Sie diesen Bericht wirklich löschen? Dies kann nicht rückgängig gemacht werden.",
-    "coversEveryPartition": "Dieser Bericht deckt alle Auswertungspartitionen des Laufs ab."
+    "coversEveryPartition": "Dieser Bericht deckt alle Auswertungspartitionen des Laufs ab.",
+    "cancelled": "Dieser Bericht wurde abgebrochen"
   },
   "error": {
     "fetch": "Die Berichte konnten nicht geladen werden",

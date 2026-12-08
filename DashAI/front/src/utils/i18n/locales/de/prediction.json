@@ -79,7 +79,8 @@
     "predictionJobSubmitted": "Vorhersage-Job erfolgreich eingereicht",
     "predictionsDeleted_one": "{{count}} Vorhersage erfolgreich gelöscht",
     "predictionsDeleted_other": "{{count}} Vorhersagen erfolgreich gelöscht",
-    "exogenousFuture": "Dieses Modell las exogene Variablen und prognostiziert daher mit ihren zukünftigen Werten: Geben Sie {{columns}} für jeden zu prognostizierenden Schritt an. Der Horizont ist die Anzahl der Zeilen."
+    "exogenousFuture": "Dieses Modell las exogene Variablen und prognostiziert daher mit ihren zukünftigen Werten: Geben Sie {{columns}} für jeden zu prognostizierenden Schritt an. Der Horizont ist die Anzahl der Zeilen.",
+    "predictionCancelled": "Diese Vorhersage wurde abgebrochen"
   },
   "unseen": {
     "title": "Kategorien, die das Modell im Training nie gesehen hat",

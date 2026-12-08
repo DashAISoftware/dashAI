@@ -84,6 +84,7 @@
   "message": {
     "explainerJobCompleted": "Erklärungsmodell {{name}} erfolgreich abgeschlossen",
     "globalExplainerJobCreated": "Globaler Erklärungsmodell-Job erfolgreich erstellt.",
-    "localExplainerJobCreated": "Lokaler Erklärungsmodell-Job erfolgreich erstellt."
+    "localExplainerJobCreated": "Lokaler Erklärungsmodell-Job erfolgreich erstellt.",
+    "explainerCancelled": "Das Erklärungsmodell wurde abgebrochen."
   }
 }

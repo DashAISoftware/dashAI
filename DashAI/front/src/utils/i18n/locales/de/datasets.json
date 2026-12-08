@@ -459,7 +459,10 @@
     "explorerResultsRestoredSuccessfully": "Ursprüngliches Diagramm wiederhergestellt",
     "noChangesMade": "Es wurden keine Änderungen vorgenommen",
     "notebookCreated": "Notizbuch erfolgreich erstellt",
-    "notebookUpdateSuccess": "Notizbuch erfolgreich aktualisiert"
+    "notebookUpdateSuccess": "Notizbuch erfolgreich aktualisiert",
+    "converterCancelled": "Der Konverter wurde abgebrochen.",
+    "explorerCancelled": "Der Explorer wurde abgebrochen.",
+    "datasetCancelled": "Dieser Datensatz wurde nicht erstellt, weil seine Aufgabe abgebrochen wurde. Löschen Sie ihn und versuchen Sie es erneut."
   },
   "computeMetadata": {
     "label": "Erweiterte Metadaten berechnen (EDA)",
@@ -607,7 +610,10 @@
     "barProcessing": "Gliederung und Zusammensetzung erscheinen, sobald die Verarbeitung abgeschlossen ist.",
     "barFailed": "Die Verarbeitung ist fehlgeschlagen, daher gibt es keine Gliederung.",
     "barMissing": "Wählen Sie links ein Dokument aus, um seine Details zu sehen.",
-    "openOriginal": "Original öffnen"
+    "openOriginal": "Original öffnen",
+    "statusCancelled": "Verarbeitung abgebrochen",
+    "cancelledMessage": "Die Verarbeitung wurde abgebrochen. Löschen Sie dieses Dokument und laden Sie die Datei erneut hoch.",
+    "barCancelled": "Die Verarbeitung wurde abgebrochen, daher gibt es keine Gliederung."
   },
   "documentNotebook": {
     "sourceKind": "Quelle des Notizbuchs",

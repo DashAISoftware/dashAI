@@ -28,7 +28,7 @@ const MAX_BANDS = 320;
 const STRIP_MIN_ITEMS = 20;
 
 export type DocumentBarState =
-  "loading" | "processing" | "failed" | "missing" | "ready";
+  "loading" | "processing" | "failed" | "cancelled" | "missing" | "ready";
 
 interface Band {
   first: OutlineItem;
@@ -389,6 +389,7 @@ const MESSAGE_KEYS: Record<Exclude<DocumentBarState, "ready">, string> = {
   loading: "common:loading",
   processing: "datasets:document.barProcessing",
   failed: "datasets:document.barFailed",
+  cancelled: "datasets:document.barCancelled",
   missing: "datasets:document.barMissing",
 };
 
