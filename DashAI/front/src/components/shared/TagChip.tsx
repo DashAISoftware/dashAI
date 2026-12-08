@@ -6,11 +6,18 @@ interface TagChipProps {
   label: string;
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   selected?: boolean;
+  tone?: string;
 }
 
-export function TagChip({ label, onClick, selected = false }: TagChipProps) {
+export function TagChip({
+  label,
+  onClick,
+  selected = false,
+  tone,
+}: TagChipProps) {
   const theme = useTheme();
-  const accent = theme.palette.primary.main;
+  const accent = tone ?? theme.palette.primary.main;
+  const highlighted = selected || Boolean(tone);
   const sx: SxProps<Theme> = {
     display: "inline-flex",
     alignItems: "center",
@@ -21,10 +28,10 @@ export function TagChip({ label, onClick, selected = false }: TagChipProps) {
     pr: 2.25,
     borderRadius: "6px",
     border: `1px solid ${
-      selected ? alpha(accent, 0.5) : theme.palette.ui.borderMed
+      highlighted ? alpha(accent, 0.5) : theme.palette.ui.borderMed
     }`,
-    bgcolor: selected ? alpha(accent, 0.08) : "background.box",
-    color: selected ? "primary.main" : "text.secondary",
+    bgcolor: highlighted ? alpha(accent, 0.08) : "background.box",
+    color: highlighted ? accent : "text.secondary",
     fontFamily: '"Geist Mono", monospace',
     fontSize: 11,
     fontWeight: 500,
@@ -41,7 +48,7 @@ export function TagChip({ label, onClick, selected = false }: TagChipProps) {
           height: 2,
           flexShrink: 0,
           borderRadius: "1px",
-          bgcolor: selected ? accent : alpha(accent, 0.55),
+          bgcolor: highlighted ? accent : alpha(accent, 0.55),
           transform: `skewY(${theme.layout.dash.slope})`,
         }}
       />

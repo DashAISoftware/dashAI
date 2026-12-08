@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { Box, Chip, Divider, Typography } from "@mui/material";
+import { Box, Divider, Typography } from "@mui/material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import DocumentIcon from "@mui/icons-material/Description";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
@@ -11,6 +11,7 @@ import useDocumentFolderSelection from "./useDocumentFolderSelection";
 import DocumentFolderPicker from "./DocumentFolderPicker";
 import DocumentPickerDialog from "./DocumentPickerDialog";
 import { documentStatusChip } from "./documentStatusChip";
+import DocumentStatusTag from "./DocumentStatusTag";
 
 function DetailRow({ label, value }) {
   return (
@@ -93,15 +94,7 @@ function DocumentDetails({ doc, attached }) {
         >
           {doc.name}
         </Typography>
-        {chip && (
-          <Chip
-            size="small"
-            variant="outlined"
-            color={chip.color}
-            label={chip.label}
-            sx={chip.sx}
-          />
-        )}
+        <DocumentStatusTag status={chip} />
       </Box>
       <Divider />
       <Box>
@@ -202,7 +195,7 @@ export default function AddFromDataDialog({
           minHeight: 0,
           display: "flex",
           flexDirection: "column",
-          p: 2,
+          p: 4,
         }}
       >
         <DocumentFolderPicker
@@ -211,17 +204,22 @@ export default function AddFromDataDialog({
         />
       </Box>
       <Box
-        sx={{
+        sx={(theme) => ({
           flex: { xs: "0 0 38%", md: 1 },
           minWidth: 0,
           minHeight: 0,
-          borderTop: { xs: 1, md: 0 },
-          borderLeft: { xs: 0, md: 1 },
-          borderColor: "divider",
+          borderTop: {
+            xs: `1px solid ${theme.palette.divider}`,
+            md: "none",
+          },
+          borderLeft: {
+            xs: "none",
+            md: `1px solid ${theme.palette.divider}`,
+          },
           overflowY: "auto",
           overscrollBehavior: "contain",
-          p: 2,
-        }}
+          p: 4,
+        })}
       >
         <DocumentDetails
           doc={focusedDoc}

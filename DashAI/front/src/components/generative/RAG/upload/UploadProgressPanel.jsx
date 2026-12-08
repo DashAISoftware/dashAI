@@ -197,7 +197,7 @@ export default function UploadProgressPanel({
               }
               aria-label={
                 previewable
-                  ? `${item.name} — ${t("documentsBar.preview")}`
+                  ? `${item.name}, ${t("documentsBar.preview")}`
                   : undefined
               }
               sx={{

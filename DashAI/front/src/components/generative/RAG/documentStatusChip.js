@@ -17,15 +17,21 @@ export function documentStatusChip(doc, attached, t) {
     return {
       label: t("generative:documentPicker.alreadyAttached"),
       color: "success",
+      palette: "success",
     };
   }
   if (doc.status === DOCUMENT_STATUS.ERROR) {
-    return { label: t("generative:documentPicker.error"), color: "error" };
+    return {
+      label: t("generative:documentPicker.error"),
+      color: "error",
+      palette: "error",
+    };
   }
   if (doc.status === DOCUMENT_STATUS.CANCELLED) {
     return {
       label: t("common:cancelled"),
       color: "default",
+      palette: "cancelled",
       sx: (theme) => ({
         color: theme.palette.cancelled.text,
         borderColor: theme.palette.cancelled.main,
@@ -33,7 +39,11 @@ export function documentStatusChip(doc, attached, t) {
     };
   }
   if (doc.status !== DOCUMENT_STATUS.FINISHED) {
-    return { label: t("generative:documentPicker.processing"), color: "info" };
+    return {
+      label: t("generative:documentPicker.processing"),
+      color: "info",
+      palette: "info",
+    };
   }
   return null;
 }

@@ -5,7 +5,6 @@ import {
   Box,
   ButtonBase,
   Checkbox,
-  Chip,
   Collapse,
   InputAdornment,
   TextField,
@@ -19,6 +18,7 @@ import FolderOffIcon from "@mui/icons-material/FolderOff";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { documentStatusChip } from "./documentStatusChip";
+import DocumentStatusTag from "./DocumentStatusTag";
 
 /**
  * One selectable document row.
@@ -36,7 +36,7 @@ function DocumentRow({ doc, selection, focused, onFocus }) {
   const selectable = selection.isSelectable(doc);
   const checked = selectable && selection.selectedIds.has(doc.id);
   const chip = documentStatusChip(doc, attached, t);
-  const checkboxLabel = chip ? `${doc.name} — ${chip.label}` : doc.name;
+  const checkboxLabel = chip ? `${doc.name}, ${chip.label}` : doc.name;
 
   /**
    * Focuses the document and toggles it, if it can be attached.
@@ -92,22 +92,7 @@ function DocumentRow({ doc, selection, focused, onFocus }) {
       >
         {doc.name}
       </Typography>
-      {chip && (
-        <Chip
-          size="small"
-          variant="outlined"
-          color={chip.color}
-          label={chip.label}
-          sx={[
-            {
-              height: 18,
-              flexShrink: 0,
-              "& .MuiChip-label": { px: 0.75, fontSize: 10 },
-            },
-            chip.sx ?? {},
-          ]}
-        />
-      )}
+      <DocumentStatusTag status={chip} />
     </Box>
   );
 }
