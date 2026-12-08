@@ -518,7 +518,8 @@
         "noTemplate": "Dieser Prompt hat keine Vorlage.",
         "usedBy": "Verwendet von",
         "notUsed": "Keine RAG-Sitzung verwendet diesen Prompt.",
-        "selectPrompt": "Wählen Sie einen Prompt aus, um seine Vorlage und Sitzungen zu sehen."
+        "selectPrompt": "Wählen Sie einen Prompt aus, um seine Vorlage und Sitzungen zu sehen.",
+        "untitled": "Unbenannter Prompt"
       }
     },
     "retrieverConfig": {

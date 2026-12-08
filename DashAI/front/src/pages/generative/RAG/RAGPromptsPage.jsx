@@ -224,7 +224,8 @@ export default function RAGPromptsPage() {
       // content hash), so the action would either fail with a 409 or report a
       // copy that was never created. Library rows use "Use as base" instead.
       if (!prompt?.is_default) return;
-      const sourceName = prompt.name || `Prompt ${prompt.id}`;
+      const sourceName =
+        prompt.name || t("generative:rag.prompt.library.untitled");
       // Ids already on screen tell us whether the fork created a row or the API
       // handed back an existing one; the two must not be reported the same way.
       const knownIds = new Set(prompts.map((item) => item.id));
@@ -346,7 +347,8 @@ export default function RAGPromptsPage() {
         accessorKey: "name",
         header: t("common:name"),
         minSize: 150,
-        accessorFn: (prompt) => prompt.name || `Prompt ${prompt.id}`,
+        accessorFn: (prompt) =>
+          prompt.name || t("generative:rag.prompt.library.untitled"),
       },
       {
         accessorKey: "prompt_type",
@@ -419,7 +421,8 @@ export default function RAGPromptsPage() {
         minSize: 140,
         Cell: ({ row }) => {
           const prompt = row.original;
-          const displayName = prompt.name || `Prompt ${prompt.id}`;
+          const displayName =
+            prompt.name || t("generative:rag.prompt.library.untitled");
           return (
             <Stack direction="row" spacing={0.5} alignItems="center">
               <Tooltip title={t("generative:rag.prompt.library.view")}>
@@ -724,7 +727,8 @@ export default function RAGPromptsPage() {
                 <Stack spacing={2}>
                   <Box>
                     <Typography variant="h6">
-                      {selected.name || `Prompt ${selected.id}`}
+                      {selected.name ||
+                        t("generative:rag.prompt.library.untitled")}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {selected.class_name}
