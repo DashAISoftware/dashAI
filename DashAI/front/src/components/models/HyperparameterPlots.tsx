@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type ComponentType } from "react";
-import { Box, Typography } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { Box } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,6 +10,8 @@ import {
 import { patchArtifactPayload as patchArtifactPayloadJs } from "../../utils/artifactOverrides";
 import ArtifactListView from "../shared/ArtifactList";
 import LoadingText from "../shared/LoadingText";
+import OperationCard from "./runResults/OperationCard";
+import OperationState from "./runResults/OperationState";
 
 type Artifact = Record<string, unknown>;
 
@@ -39,6 +40,9 @@ const patchArtifactPayload = patchArtifactPayloadJs as unknown as (
 const ArtifactList = ArtifactListView as unknown as ComponentType<{
   items: Artifact[];
   ctx?: Record<string, unknown>;
+  expanded?: boolean;
+  onExpandedChange?: (value: boolean) => void;
+  expandTitle?: string;
 }>;
 
 interface HyperparameterPlotsProps {
@@ -46,10 +50,10 @@ interface HyperparameterPlotsProps {
 }
 
 export default function HyperparameterPlots({ run }: HyperparameterPlotsProps) {
-  const theme = useTheme();
   const { t } = useTranslation(["models", "common"]);
   const [plots, setPlots] = useState<Artifact[]>([]);
   const [loading, setLoading] = useState(true);
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
 
   const fetchPlots = useCallback(async () => {
     try {
@@ -113,43 +117,71 @@ export default function HyperparameterPlots({ run }: HyperparameterPlotsProps) {
     return null;
   })();
 
-  if (loading || message) {
+  if (loading) {
     return (
-      <Box
-        sx={{
-          mt: 2,
-          minHeight: 200,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          px: 6,
-          textAlign: "center",
-          border: `1px dashed ${theme.palette.ui.borderMed}`,
-          borderRadius: `${theme.layout.radius.surface}px`,
-        }}
-      >
-        <Typography
-          sx={{
-            fontSize: 13.5,
-            color:
-              run.status === 4 && !loading ? "error.main" : "text.secondary",
-          }}
-        >
-          {loading ? <LoadingText>{t("common:loading")}</LoadingText> : message}
-        </Typography>
+      <Box sx={{ mt: 2 }}>
+        <OperationState kind="loading" minHeight={200}>
+          <LoadingText>{t("common:loading")}</LoadingText>
+        </OperationState>
+      </Box>
+    );
+  }
+
+  if (message) {
+    const kind =
+      run.status === 4
+        ? "failed"
+        : run.status === 5
+          ? "cancelled"
+          : run.status === 1 || run.status === 2
+            ? "running"
+            : "empty";
+    return (
+      <Box sx={{ mt: 2 }}>
+        <OperationState kind={kind} minHeight={200}>
+          {message}
+        </OperationState>
       </Box>
     );
   }
 
   return (
-    <Box sx={{ pt: 2, pb: 4 }}>
-      <ArtifactList
-        items={plots}
-        ctx={{
-          onSaveOverride: handleSaveOverride,
-          onResetOverride: handleResetOverride,
-        }}
-      />
+    <Box
+      sx={{
+        pt: 2,
+        pb: 4,
+        display: "flex",
+        flexDirection: "column",
+        gap: 3,
+      }}
+    >
+      {plots.map((item, index) => {
+        const title =
+          typeof item.title === "string" && item.title
+            ? item.title
+            : t("common:chart");
+        return (
+          <OperationCard
+            key={`${index}-${title}`}
+            title={title}
+            canExpand
+            onExpand={() => setExpandedIndex(index)}
+          >
+            <ArtifactList
+              items={[item]}
+              ctx={{
+                onSaveOverride: handleSaveOverride,
+                onResetOverride: handleResetOverride,
+              }}
+              expanded={expandedIndex === index}
+              onExpandedChange={(value) =>
+                setExpandedIndex(value ? index : null)
+              }
+              expandTitle={title}
+            />
+          </OperationCard>
+        );
+      })}
     </Box>
   );
 }

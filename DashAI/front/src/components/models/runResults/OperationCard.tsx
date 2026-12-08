@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
@@ -13,12 +13,15 @@ const getRunStatus = getRunStatusJs as unknown as (
 
 interface OperationCardProps {
   id?: string;
-  title: string;
-  status: number;
+  title: ReactNode;
+  ariaLabel?: string;
+  status?: number;
+  meta?: ReactNode;
   highlighted?: boolean;
   canExpand?: boolean;
   onExpand?: () => void;
-  onDelete: () => void;
+  actions?: ReactNode;
+  onDelete?: () => void;
   deleteDisabled?: boolean;
   deleteLabel?: string;
   children: ReactNode;
@@ -27,10 +30,13 @@ interface OperationCardProps {
 export default function OperationCard({
   id,
   title,
+  ariaLabel,
   status,
+  meta,
   highlighted = false,
   canExpand = false,
   onExpand,
+  actions,
   onDelete,
   deleteDisabled = false,
   deleteLabel,
@@ -40,15 +46,17 @@ export default function OperationCard({
   const { t } = useTranslation(["common"]);
   const running = status === 1 || status === 2;
   const tone =
-    status === 3
-      ? theme.palette.success.main
-      : status === 4
-        ? theme.palette.error.main
-        : status === 5
-          ? theme.palette.cancelled.main
-          : running
-            ? theme.palette.info.main
-            : theme.palette.text.disabled;
+    status === undefined
+      ? theme.palette.primary.main
+      : status === 3
+        ? theme.palette.success.main
+        : status === 4
+          ? theme.palette.error.main
+          : status === 5
+            ? theme.palette.cancelled.main
+            : running
+              ? theme.palette.info.main
+              : theme.palette.text.disabled;
   const iconSx = {
     borderRadius: `${theme.layout.radius.control}px`,
   };
@@ -57,7 +65,7 @@ export default function OperationCard({
     <Box
       id={id}
       component="article"
-      aria-label={title}
+      aria-label={ariaLabel ?? (typeof title === "string" ? title : undefined)}
       sx={{
         position: "relative",
         bgcolor: "background.paper",
@@ -113,19 +121,39 @@ export default function OperationCard({
           >
             {title}
           </Typography>
-          <Box
-            sx={{ display: "flex", alignItems: "center", gap: 1.25, mt: 0.5 }}
-          >
+          {(status !== undefined || meta) && (
             <Box
-              component="span"
-              aria-hidden
-              sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: tone }}
-            />
-            <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
-              {getRunStatus(status, t)}
-            </Typography>
-          </Box>
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                flexWrap: "wrap",
+                columnGap: 3,
+                rowGap: 0.5,
+                mt: 0.5,
+              }}
+            >
+              {status !== undefined && (
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+                  <Box
+                    component="span"
+                    aria-hidden
+                    sx={{
+                      width: 7,
+                      height: 7,
+                      borderRadius: "50%",
+                      bgcolor: tone,
+                    }}
+                  />
+                  <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                    {getRunStatus(status, t)}
+                  </Typography>
+                </Box>
+              )}
+              {meta}
+            </Box>
+          )}
         </Box>
+        {actions}
         {canExpand && onExpand && (
           <Tooltip title={t("common:openFullWidth")}>
             <IconButton
@@ -142,21 +170,59 @@ export default function OperationCard({
             </IconButton>
           </Tooltip>
         )}
-        <Tooltip title={deleteLabel ?? t("common:delete")}>
-          <span>
-            <IconButton
-              size="small"
-              aria-label={deleteLabel ?? t("common:delete")}
-              onClick={onDelete}
-              disabled={deleteDisabled}
-              sx={{ ...iconSx, color: "error.main" }}
-            >
-              <DeleteRoundedIcon sx={{ fontSize: 18 }} />
-            </IconButton>
-          </span>
-        </Tooltip>
+        {onDelete && (
+          <Tooltip title={deleteLabel ?? t("common:delete")}>
+            <span>
+              <IconButton
+                size="small"
+                aria-label={deleteLabel ?? t("common:delete")}
+                onClick={onDelete}
+                disabled={deleteDisabled}
+                sx={{ ...iconSx, color: "error.main" }}
+              >
+                <DeleteRoundedIcon sx={{ fontSize: 18 }} />
+              </IconButton>
+            </span>
+          </Tooltip>
+        )}
       </Box>
-      <Box sx={{ p: 3 }}>{children}</Box>
+      <Box sx={{ p: 3, minWidth: 0 }}>{children}</Box>
     </Box>
+  );
+}
+
+interface OperationActionProps {
+  label: string;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  disabled?: boolean;
+  children: ReactNode;
+}
+
+export function OperationAction({
+  label,
+  onClick,
+  disabled = false,
+  children,
+}: OperationActionProps) {
+  const theme = useTheme();
+  return (
+    <Tooltip title={label}>
+      <span>
+        <IconButton
+          size="small"
+          aria-label={label}
+          onClick={onClick}
+          disabled={disabled}
+          sx={{
+            borderRadius: `${theme.layout.radius.control}px`,
+            color: "text.secondary",
+            "&:hover": { color: "primary.main" },
+            "& svg": { fontSize: 18 },
+          }}
+        >
+          {children}
+        </IconButton>
+      </span>
+    </Tooltip>
   );
 }
