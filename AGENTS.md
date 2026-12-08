@@ -102,7 +102,7 @@ DashAI includes a **Retrieval-Augmented Generation (RAG)** module — a 4-stage 
 
 - **Backend:** `DashAI/back/models/RAG/` — pipeline orchestrator (RAGPipeline), abstract factory (RAGModelsFactory), sub-factories for prompts/chunking/retrievers/LLMs, retriever repository (all SQL), document loader, chunk-set caching.
 - **Frontend:** `DashAI/front/src/pages/generative/RAG/` (create page, prompt library), `DashAI/front/src/pages/generative/RAGSession/` (`RAGSessionPage` and the advanced configuration modals) and `DashAI/front/src/components/generative/RAG/` (configuration panel, documents, prompts, retrieval trace).
-- **Jobs:** `RAGJob` extends `GenerativeJob` to run the RAG pipeline as a background task.
+- **Jobs:** `RAGJob` (`DashAI/back/job/RAG_job.py`) extends `BaseJob` to run the RAG pipeline as a background task.
 - **Full docs (backend + frontend):** See [`docs/rag/`](./docs/rag/) for architecture, data models, retrievers, pipeline orchestration, frontend architecture, testing guide, and known constraints.
 
 ## Testing
@@ -119,7 +119,7 @@ DashAI includes a **Retrieval-Augmented Generation (RAG)** module — a 4-stage 
 
 **New API endpoint:** add file in `DashAI/back/api/api_v1/endpoints/`, include its router in `DashAI/back/api/api_v1/api.py`.
 
-**New async job:** subclass `BaseJob`, dispatch via `job_queue.enqueue(...)`, track status through jobs API.
+**New async job:** subclass `BaseJob`, dispatch via `job_queue.put(job)` (or `POST /api/v1/job/` with `job_type` and `kwargs`), track status through the `/api/v1/job` API.
 
 ## Data at runtime
 

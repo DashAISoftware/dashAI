@@ -120,4 +120,4 @@ Default path `~/.DashAI/` (overridable via `DASHAI_LOCAL_PATH`):
 
 **New API endpoint:** add file in `DashAI/back/api/api_v1/endpoints/`, include its router in `DashAI/back/api/api_v1/api.py`.
 
-**New async job:** subclass `BaseJob`, dispatch via `job_queue.enqueue(...)`, track status through the jobs API.
+**New async job:** subclass `BaseJob`, dispatch via `job_queue.put(job)` (or `POST /api/v1/job/` with `job_type` and `kwargs`), track status through the `/api/v1/job` API.
