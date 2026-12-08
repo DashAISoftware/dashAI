@@ -90,4 +90,4 @@ def test_create_dataset(client, tmp_path):
     assert response.json()["name"] == "test"
 ```
 
-A `client` fixture is provided that creates a test FastAPI app with an in-memory SQLite database.
+A `client` fixture (`tests/back/api/conftest.py`) creates a test FastAPI app per test module. Its data directory is a relative `tmp/` folder, and its SQLite database `tmp/db.sqlite` is copied from a template migrated once per test session.

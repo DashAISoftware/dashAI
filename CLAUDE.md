@@ -109,7 +109,7 @@ Default path `~/.DashAI/`; change it with `--local-path` (`python -m DashAI` ove
 
 ### Testing notes
 
-- Backend tests use in-memory SQLite — no setup needed.
+- Backend tests need no setup: API test modules build the app on a SQLite file at the relative `tmp/db.sqlite`, copied from a template migrated once per session (`tests/back/conftest.py`).
 - `conftest.py` fixtures: `test_path`, `test_datasets_path`, `test_job_queue`.
 - Job queue tests use `test_job_queue.set_test_mode(immediate=True)` to run tasks synchronously.
 - API tests use FastAPI `TestClient` defined in `tests/back/api/conftest.py`.

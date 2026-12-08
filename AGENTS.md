@@ -23,7 +23,7 @@ uv run python -m DashAI --no-browser --logging-level DEBUG
 uv run ruff check --fix
 uv run ruff format
 
-# Run all tests (in-memory SQLite — no setup needed)
+# Run all tests (no setup needed; run one suite at a time, see Testing)
 uv run pytest tests/
 
 # Run a single test
@@ -107,7 +107,7 @@ DashAI includes a **Retrieval-Augmented Generation (RAG)** module — a 4-stage 
 
 ## Testing
 
-- Backend tests use in-memory SQLite — no setup needed.
+- Backend tests need no setup: API test modules build the app on a SQLite file at the relative `tmp/db.sqlite`, copied from a template migrated once per session (`tests/back/conftest.py`).
 - Key fixtures in `tests/back/conftest.py`: `test_path`, `test_datasets_path`, `test_job_queue`.
 - Job queue tests: `test_job_queue.set_test_mode(immediate=True)` runs tasks synchronously.
 - API tests use FastAPI `TestClient` defined in `tests/back/api/conftest.py` (module-scoped).
