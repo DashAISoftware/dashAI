@@ -243,11 +243,7 @@ export default function ExtensionParserConfig({
         minWidth: 0,
       }}
     >
-      <Typography
-        variant="overline"
-        color="text.secondary"
-        sx={{ display: "block", lineHeight: 2 }}
-      >
+      <Typography variant="sectionLabel" color="text.secondary">
         {t("generative:documentUpload.parserPerExtension")}
       </Typography>
 

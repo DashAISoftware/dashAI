@@ -614,9 +614,14 @@ export default function RAGDocumentUpload({ open, onClose, onReady }) {
                 gap: 2,
                 overflowY: "auto",
                 overscrollBehavior: "contain",
-                borderLeft: { xs: 0, md: 1 },
-                borderTop: { xs: 1, md: 0 },
-                borderColor: "divider",
+                borderLeft: {
+                  xs: 0,
+                  md: `1px solid ${theme.palette.divider}`,
+                },
+                borderTop: {
+                  xs: `1px solid ${theme.palette.divider}`,
+                  md: 0,
+                },
                 p: 2,
               }}
             >
