@@ -26,7 +26,7 @@ import UpdatesDialog from "../updates/UpdatesDialog";
 import { useHardwareMonitor } from "../../hooks/useHardwareMonitor";
 import { useTourRegistry } from "../../contexts/TourRegistryContext";
 import { ColorModeContext } from "../../contexts/ThemeContext";
-import { getUpdateCheck } from "../../api/system";
+import { getUpdateCheck, type UpdateInfo } from "../../api/system";
 import { floatingPanelSx as floatingPanelSxJs } from "../../styles/surfaces";
 
 const floatingPanelSx = floatingPanelSxJs as unknown as (
@@ -43,11 +43,6 @@ interface ActiveTour {
 interface TourRegistry {
   getActive: () => ActiveTour | null;
   subscribe: (listener: () => void) => () => void;
-}
-
-interface UpdateInfo {
-  update_available?: boolean;
-  latest_version?: string;
 }
 
 const NOOP_REGISTRY: TourRegistry = {
@@ -110,7 +105,7 @@ export function UpdatesTool() {
 
   useEffect(() => {
     getUpdateCheck()
-      .then((result) => setInfo(result as UpdateInfo))
+      .then((result) => setInfo(result))
       .catch(() => setInfo(null));
   }, []);
 
