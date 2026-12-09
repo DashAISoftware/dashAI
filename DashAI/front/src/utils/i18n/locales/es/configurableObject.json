@@ -3,6 +3,7 @@
   "atLeastTwoOptions": "Elige al menos dos opciones",
   "enterValue": "Ingrese un valor",
   "error": {
+    "requiredField": "{{field}} es un campo obligatorio",
     "splitsParams": "La suma de los tamaños de las divisiones debe ser 1"
   },
   "lowerBound": "Límite inferior del espacio de búsqueda",

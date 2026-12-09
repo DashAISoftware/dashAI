@@ -3,6 +3,7 @@
   "atLeastTwoOptions": "请至少选择两个选项",
   "enterValue": "输入值",
   "error": {
+    "requiredField": "“{{field}}”为必填项",
     "splitsParams": "各划分比例之和必须等于 1"
   },
   "lowerBound": "搜索空间下界",
