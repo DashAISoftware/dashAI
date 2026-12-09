@@ -146,6 +146,7 @@ export default function ScopeStepConverter({
               excludedColumnIds={excludedColumnIds}
               inputCardinality={inputCardinality}
               columnTypes={columnTypes}
+              initialSelection={columns.map((col) => col.idx - 1)}
               onSelectionChange={(columnsInfo) => {
                 const processedColumns = columnsInfo.map((col) => ({
                   idx: col.id + 1,
