@@ -41,6 +41,7 @@ import DialogHeaderView from "../shared/DialogHeader";
 import { deleteAllJobs, deleteJob } from "../../api/job";
 import { forceRefreshNow, useJobManager } from "../../hooks/useJobPolling";
 import { getStatusText } from "../../utils/jobStatusText";
+import useJobLabel from "../../hooks/useJobLabel";
 import {
   dialogSurfaceSx,
   floatingPanelSx,
@@ -231,6 +232,7 @@ export default function JobQueueTool() {
   const { t } = useTranslation(["common"]);
   const panelId = useId();
   const { jobs, loading, error, refresh } = useJobs();
+  const jobName = useJobLabel(jobs);
   const anchorRef = useRef<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const [showFinished, setShowFinished] = useState(false);
@@ -352,11 +354,6 @@ export default function JobQueueTool() {
     close();
     anchorRef.current?.focus();
   };
-
-  const jobName = (job: Job) =>
-    job.job_name ||
-    (job.task_type ? job.task_type.split(".").pop() : null) ||
-    t("common:unknown");
 
   const headerAction = (
     label: string,

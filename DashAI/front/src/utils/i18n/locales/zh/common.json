@@ -348,5 +348,27 @@
     },
     "closesIn_other": "{{count}} 秒后关闭",
     "staysOpen": "关闭前会一直显示"
+  },
+  "jobLabel": {
+    "withSubject": "{{kind}}：{{subject}}",
+    "runOnDataset": "{{run}}（{{dataset}}）",
+    "kind": {
+      "train": "训练",
+      "predict": "预测",
+      "report": "报告",
+      "explain": "解释",
+      "explore": "探索",
+      "convert": "转换",
+      "dataset": "数据集上传",
+      "document": "文档上传",
+      "download": "下载",
+      "hubDownload": "Hub 下载",
+      "generate": "生成",
+      "rag": "RAG",
+      "indexing": "索引",
+      "preprocessing": "预处理",
+      "plugins": "插件更新",
+      "update": "更新下载"
+    }
   }
 }

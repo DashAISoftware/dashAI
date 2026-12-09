@@ -372,5 +372,27 @@
     "closesIn_many": "Se cierra en {{count}} s",
     "closesIn_other": "Se cierra en {{count}} s",
     "staysOpen": "Permanece hasta que la cierres"
+  },
+  "jobLabel": {
+    "withSubject": "{{kind}}: {{subject}}",
+    "runOnDataset": "{{run}} sobre {{dataset}}",
+    "kind": {
+      "train": "Entrenamiento",
+      "predict": "Predicción",
+      "report": "Reporte",
+      "explain": "Explicación",
+      "explore": "Exploración",
+      "convert": "Conversión",
+      "dataset": "Carga de dataset",
+      "document": "Carga de documento",
+      "download": "Descarga",
+      "hubDownload": "Descarga del Hub",
+      "generate": "Generación",
+      "rag": "RAG",
+      "indexing": "Indexación",
+      "preprocessing": "Preprocesamiento",
+      "plugins": "Actualización de plugins",
+      "update": "Descarga de actualización"
+    }
   }
 }

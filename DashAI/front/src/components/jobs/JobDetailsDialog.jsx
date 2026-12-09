@@ -18,11 +18,13 @@ import { getJobDetails } from "../../api/job";
 import { formatDate } from "../../utils";
 import { getStatusText } from "../../utils/jobStatusText";
 import DialogHeader from "../shared/DialogHeader";
+import useJobLabel from "../../hooks/useJobLabel";
 
 const JobDetailsDialog = ({ job, open, onClose }) => {
   const { t } = useTranslation(["common"]);
   const [jobDetails, setJobDetails] = useState(null);
   const [loading, setLoading] = useState(false);
+  const jobLabel = useJobLabel([job]);
 
   useEffect(() => {
     if (job && job.id && open) {
@@ -120,7 +122,7 @@ const JobDetailsDialog = ({ job, open, onClose }) => {
                   wordBreak: "break-word",
                 }}
               >
-                {displayJob.job_name || t("common:jobQueue.details.unnamedJob")}
+                {jobLabel(displayJob)}
               </Typography>
             </Grid>
 
