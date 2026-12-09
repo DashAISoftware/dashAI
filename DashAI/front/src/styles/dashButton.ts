@@ -1,7 +1,7 @@
 import { alpha, type Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 
-export type DashButtonTone = "primary" | "secondary" | "text";
+export type DashButtonTone = "primary" | "secondary" | "text" | "danger";
 
 export const DASH_HOVER_PARENT = "dash-hover-parent";
 
@@ -39,20 +39,31 @@ export function dashButtonSx(
     },
   };
 
-  if (tone === "primary") {
+  if (tone === "primary" || tone === "danger") {
+    const danger = tone === "danger";
     return {
       ...base,
       pr: "24px",
       clipPath: "polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%)",
-      backgroundColor: theme.palette.primary.main,
-      color: theme.palette.primary.contrastText,
+      backgroundColor: danger
+        ? theme.palette.error.main
+        : theme.palette.primary.main,
+      color: danger
+        ? theme.palette.error.contrastText
+        : theme.palette.primary.contrastText,
       [hover]: {
-        backgroundColor: theme.palette.secondary.main,
+        backgroundColor: danger
+          ? theme.palette.error.dark
+          : theme.palette.secondary.main,
         pr: "28px",
       },
       "&:focus-visible": {
         outline: "none",
-        boxShadow: `inset 0 0 0 2px ${theme.palette.primary.light}`,
+        boxShadow: `inset 0 0 0 2px ${
+          danger
+            ? alpha(theme.palette.error.contrastText, 0.8)
+            : theme.palette.primary.light
+        }`,
       },
     };
   }
