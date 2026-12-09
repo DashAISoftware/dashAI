@@ -439,7 +439,7 @@
     "upperBound": "Limite Superior",
     "useNativeTypes": "Usar Tipos Nativos",
     "useNativeTypesDescription": "Usa os tipos de coluna declarados dentro do arquivo em vez de executar inferência estatística. Mais rápido e exato para formatos autodescritivos.",
-    "validateTypeChanges": "Validar Alterações de Tipo",
+    "validateTypeChanges": "Validar alterações de tipo",
     "validatingTypeChanges": "Validando alterações de tipo",
     "valueDistribution": "Distribuição de Valores",
     "valueType": "Tipo de Valor",
@@ -453,7 +453,8 @@
     "columnTypeOf": "Tipo de {{column}}",
     "previewImageAlt": "Imagem em {{column}}",
     "listView": "Visualização em lista",
-    "gridView": "Visualização em grade"
+    "gridView": "Visualização em grade",
+    "validationRequestFailed": "A solicitação de validação falhou: {{error}}"
   },
   "message": {
     "columnTypesUpdated": "Tipos de colunas atualizados com sucesso",

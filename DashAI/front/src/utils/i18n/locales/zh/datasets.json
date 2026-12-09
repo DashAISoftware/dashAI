@@ -439,7 +439,8 @@
     "columnTypeOf": "{{column}} 的类型",
     "previewImageAlt": "{{column}} 中的图像",
     "listView": "列表视图",
-    "gridView": "网格视图"
+    "gridView": "网格视图",
+    "validationRequestFailed": "验证请求失败：{{error}}"
   },
   "computeMetadata": {
     "label": "计算扩展元数据（EDA）",

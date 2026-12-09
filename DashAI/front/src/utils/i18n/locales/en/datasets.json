@@ -427,7 +427,7 @@
     "upperBound": "Upper Bound",
     "useNativeTypes": "Use Native Types",
     "useNativeTypesDescription": "Use column types declared inside the file instead of running statistical inference. Faster and exact for self-describing formats.",
-    "validateTypeChanges": "Validate Type Changes",
+    "validateTypeChanges": "Validate type changes",
     "validatingTypeChanges": "Validating type changes",
     "valueDistribution": "Value Distribution",
     "valueType": "Value Type",
@@ -441,7 +441,8 @@
     "columnTypeOf": "Type of {{column}}",
     "previewImageAlt": "Image in {{column}}",
     "listView": "List view",
-    "gridView": "Grid view"
+    "gridView": "Grid view",
+    "validationRequestFailed": "Validation request failed: {{error}}"
   },
   "message": {
     "columnTypesUpdated": "Column types updated successfully",
