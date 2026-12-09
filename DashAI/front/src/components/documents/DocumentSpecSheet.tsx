@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import SpecSheet, { type SpecCellData } from "../shared/SpecSheet";
 import { formatDate } from "../../pages/results/constants/formatDate";
 import { DOCUMENT_STATUS } from "../../hooks/datasets/useDocuments";
+import useComponentDisplayName from "../../hooks/useComponentDisplayName";
 import type { IDataDocument } from "../../api/documents";
 import type { DataFolder } from "../notebooks/dataTypes/dataModule";
 
@@ -24,6 +25,7 @@ export default function DocumentSpecSheet({
   const theme = useTheme();
   const { t, i18n } = useTranslation(["datasets"]);
   const numberFormat = new Intl.NumberFormat(i18n.language);
+  const loaderName = useComponentDisplayName(document.dataloader);
   const finished = document.status === DOCUMENT_STATUS.FINISHED;
   const counts = document.content_counts ?? {};
   const count = (value: number | null | undefined) =>
@@ -61,7 +63,7 @@ export default function DocumentSpecSheet({
     {
       key: "loader",
       label: t("datasets:document.loader"),
-      value: document.dataloader,
+      value: loaderName,
       truncate: true,
     },
     {

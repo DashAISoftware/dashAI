@@ -7,6 +7,7 @@ import DocumentIcon from "@mui/icons-material/Description";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
 import { DOCUMENT_STATUS } from "../../../hooks/datasets/useDocuments";
 import { formatDate } from "../../../pages/results/constants/formatDate";
+import useComponentDisplayName from "../../../hooks/useComponentDisplayName";
 import useDocumentFolderSelection from "./useDocumentFolderSelection";
 import DocumentFolderPicker from "./DocumentFolderPicker";
 import DocumentPickerDialog from "./DocumentPickerDialog";
@@ -38,6 +39,7 @@ function DetailRow({ label, value }) {
 
 function DocumentDetails({ doc, attached }) {
   const { t } = useTranslation(["generative", "datasets", "common"]);
+  const loaderName = useComponentDisplayName(doc?.dataloader);
 
   if (!doc) {
     return (
@@ -67,7 +69,7 @@ function DocumentDetails({ doc, attached }) {
   const chip = documentStatusChip(doc, attached, t);
   const rows = [
     [t("datasets:document.fileName"), doc.file_name],
-    [t("datasets:document.loader"), doc.dataloader],
+    [t("datasets:document.loader"), loaderName],
     [t("datasets:document.pages"), finished ? doc.total_pages : null],
     [t("datasets:document.textCount"), finished ? (counts.Text ?? 0) : null],
     [t("datasets:document.imageCount"), finished ? (counts.Image ?? 0) : null],
