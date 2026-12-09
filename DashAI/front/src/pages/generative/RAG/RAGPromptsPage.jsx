@@ -39,6 +39,8 @@ import PromptLibraryEditModal from "../../../components/generative/RAG/PromptLib
 import { useGenerative } from "../../../components/generative/GenerativeContext";
 import { ThreePanelLayoutContext } from "../../../components/threeSectionLayout/panels/ThreePanelLayoutContext";
 import { FormSchemaProvider } from "../../../contexts/schema";
+import { TourProvider } from "../../../components/tour/TourProvider";
+import { TOUR_KEYS } from "../../../constants/tours";
 import { useTaskDisplayName } from "../../../hooks/generative/useTaskDisplayName";
 import { useThreePanelLayout } from "../../../hooks/useThreePanelsLayout";
 import { RAG_WORKFLOW_NAME } from "../../../constants/generativeWorkflows";
@@ -571,323 +573,332 @@ export default function RAGPromptsPage() {
   });
 
   return (
-    <FormSchemaProvider>
-      <ThreePanelLayoutContext.Provider value={threePanelLayout}>
-        <ModuleContainer>
-          <LeftPanel data-tour="sessions-left-panel">
-            <SessionBar
-              sessions={sessions}
-              handleSessionClick={(sessionId) =>
-                navigate(`/app/generative/rag/sessions/${sessionId}`)
-              }
-              handleNewSessionButton={() => navigate("/app/generative/rag")}
-              handleSessionDelete={deleteSessionById}
-              onToggle={threePanelLayout.handleToggleLeft}
-              showSearch={false}
-              title={ragTitle}
-            />
-          </LeftPanel>
+    <TourProvider tourKey={TOUR_KEYS.RAG_PROMPTS}>
+      <FormSchemaProvider>
+        <ThreePanelLayoutContext.Provider value={threePanelLayout}>
+          <ModuleContainer>
+            <LeftPanel data-tour="sessions-left-panel">
+              <SessionBar
+                sessions={sessions}
+                handleSessionClick={(sessionId) =>
+                  navigate(`/app/generative/rag/sessions/${sessionId}`)
+                }
+                handleNewSessionButton={() => navigate("/app/generative/rag")}
+                handleSessionDelete={deleteSessionById}
+                onToggle={threePanelLayout.handleToggleLeft}
+                showSearch={false}
+                title={ragTitle}
+              />
+            </LeftPanel>
 
-          <CenterPanel data-tour="prompts-center-panel">
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-                minHeight: 0,
-                p: 4,
-              }}
-            >
-              <RAGBreadcrumbs />
-              <Stack spacing={2} sx={{ mb: 3 }}>
-                <Stack
-                  direction="row"
-                  alignItems="flex-start"
-                  justifyContent="space-between"
-                  spacing={2}
-                  useFlexGap
-                  sx={{ flexWrap: "wrap" }}
-                >
-                  <Box sx={{ flex: "1 1 260px", minWidth: 0 }}>
-                    <Typography variant="h5" component="h2">
-                      {t("generative:rag.prompt.library.title")}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {t("generative:rag.prompt.library.subtitle")}
-                    </Typography>
-                  </Box>
-                  <Button
-                    variant="contained"
-                    startIcon={<AddIcon />}
-                    onClick={handleNewPrompt}
+            <CenterPanel data-tour="prompts-center-panel">
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  height: "100%",
+                  minHeight: 0,
+                  p: 4,
+                }}
+              >
+                <RAGBreadcrumbs />
+                <Stack spacing={2} sx={{ mb: 3 }}>
+                  <Stack
+                    direction="row"
+                    alignItems="flex-start"
+                    justifyContent="space-between"
+                    spacing={2}
+                    useFlexGap
+                    sx={{ flexWrap: "wrap" }}
                   >
-                    {t("generative:rag.prompt.library.new")}
-                  </Button>
-                </Stack>
+                    <Box sx={{ flex: "1 1 260px", minWidth: 0 }}>
+                      <Typography variant="h5" component="h2">
+                        {t("generative:rag.prompt.library.title")}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {t("generative:rag.prompt.library.subtitle")}
+                      </Typography>
+                    </Box>
+                    <Button
+                      data-tour="rag-prompts-new"
+                      variant="contained"
+                      startIcon={<AddIcon />}
+                      onClick={handleNewPrompt}
+                    >
+                      {t("generative:rag.prompt.library.new")}
+                    </Button>
+                  </Stack>
 
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  alignItems="center"
-                  useFlexGap
-                  sx={{ flexWrap: "wrap" }}
-                >
-                  <TextField
-                    select
-                    size="small"
-                    label={t("generative:rag.prompt.library.filterType")}
-                    value={typeFilter}
-                    onChange={(event) =>
-                      handleTypeFilterChange(event.target.value)
-                    }
-                    sx={{ minWidth: 160 }}
+                  <Stack
+                    data-tour="rag-prompts-filters"
+                    direction="row"
+                    spacing={1}
+                    alignItems="center"
+                    useFlexGap
+                    sx={{ flexWrap: "wrap" }}
                   >
-                    <MenuItem value="">
-                      {t("generative:rag.prompt.library.allTypes")}
-                    </MenuItem>
-                    {typeOptions.map((type) => (
-                      <MenuItem key={type} value={type}>
-                        {t(`generative:rag.prompt.library.types.${type}`, {
-                          defaultValue: type,
-                        })}
-                      </MenuItem>
-                    ))}
-                  </TextField>
-                  {subtypeOptions.length > 0 && (
                     <TextField
                       select
                       size="small"
-                      label={t("generative:rag.prompt.library.filterSubtype")}
-                      value={subtypeFilter}
-                      onChange={(event) => setSubtypeFilter(event.target.value)}
+                      label={t("generative:rag.prompt.library.filterType")}
+                      value={typeFilter}
+                      onChange={(event) =>
+                        handleTypeFilterChange(event.target.value)
+                      }
                       sx={{ minWidth: 160 }}
                     >
                       <MenuItem value="">
-                        {t("generative:rag.prompt.library.allSubtypes")}
+                        {t("generative:rag.prompt.library.allTypes")}
                       </MenuItem>
-                      {subtypeOptions.map((subtype) => (
-                        <MenuItem key={subtype} value={subtype}>
-                          {t(
-                            `generative:rag.prompt.library.subtypes.${subtype}`,
-                            { defaultValue: subtype },
-                          )}
+                      {typeOptions.map((type) => (
+                        <MenuItem key={type} value={type}>
+                          {t(`generative:rag.prompt.library.types.${type}`, {
+                            defaultValue: type,
+                          })}
                         </MenuItem>
                       ))}
                     </TextField>
-                  )}
-                </Stack>
-              </Stack>
-
-              <Box
-                sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-              >
-                {loading ? (
-                  <Box
-                    sx={{ display: "flex", justifyContent: "center", py: 6 }}
-                  >
-                    <CircularProgress />
-                  </Box>
-                ) : loadFailed ? (
-                  <Stack
-                    spacing={2}
-                    alignItems="center"
-                    sx={{ textAlign: "center", py: 6 }}
-                  >
-                    <Typography color="text.secondary">
-                      {t("generative:rag.prompt.library.loadError")}
-                    </Typography>
-                    <Button variant="outlined" onClick={load}>
-                      {t("generative:rag.prompt.library.retry")}
-                    </Button>
-                  </Stack>
-                ) : (
-                  <MaterialReactTable table={table} />
-                )}
-              </Box>
-            </Box>
-          </CenterPanel>
-
-          <RightPanel toggleButtonTop="50%">
-            <Box
-              sx={{
-                height: "100%",
-                overflowY: "auto",
-                bgcolor: "background.box",
-                p: 2,
-              }}
-            >
-              {selected ? (
-                <Stack spacing={2}>
-                  <Box>
-                    <Typography variant="h6">
-                      {selected.name || `Prompt ${selected.id}`}
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {selected.class_name}
-                    </Typography>
-                    <Stack direction="row" spacing={0.5} sx={{ mt: 1 }}>
-                      <Tooltip
-                        title={t("generative:rag.prompt.library.copyTemplate")}
-                      >
-                        <IconButton
-                          size="small"
-                          aria-label={t(
-                            "generative:rag.prompt.library.copyTemplate",
-                          )}
-                          onClick={handleCopyTemplate}
-                        >
-                          <ContentCopyIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip
-                        title={t("generative:rag.prompt.library.useAsBase")}
-                      >
-                        <IconButton
-                          size="small"
-                          aria-label={t(
-                            "generative:rag.prompt.library.useAsBase",
-                          )}
-                          onClick={handleUseAsBase}
-                        >
-                          <PlaylistAddIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    </Stack>
-                  </Box>
-                  <Divider />
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                      {t("generative:rag.prompt.library.template")}
-                    </Typography>
-                    {templateLanguages.length > 1 && (
+                    {subtypeOptions.length > 0 && (
                       <TextField
                         select
                         size="small"
-                        label={t(
-                          "generative:rag.prompt.library.templateLanguage",
-                        )}
-                        value={visibleLanguage ?? ""}
+                        label={t("generative:rag.prompt.library.filterSubtype")}
+                        value={subtypeFilter}
                         onChange={(event) =>
-                          setLanguageChoice({
-                            promptId: selected.id,
-                            language: event.target.value,
-                          })
+                          setSubtypeFilter(event.target.value)
                         }
-                        helperText={t(
-                          "generative:rag.prompt.library.templatePreviewHelp",
-                        )}
-                        sx={{ mb: 1, minWidth: 180 }}
+                        sx={{ minWidth: 160 }}
                       >
-                        {templateLanguages.map((code) => (
-                          <MenuItem key={code} value={code}>
-                            {t(`generative:rag.prompt.languages.${code}`, {
-                              defaultValue: code,
-                            })}
+                        <MenuItem value="">
+                          {t("generative:rag.prompt.library.allSubtypes")}
+                        </MenuItem>
+                        {subtypeOptions.map((subtype) => (
+                          <MenuItem key={subtype} value={subtype}>
+                            {t(
+                              `generative:rag.prompt.library.subtypes.${subtype}`,
+                              { defaultValue: subtype },
+                            )}
                           </MenuItem>
                         ))}
                       </TextField>
                     )}
+                  </Stack>
+                </Stack>
+
+                <Box
+                  data-tour="rag-prompts-table"
+                  sx={{
+                    flex: 1,
+                    minHeight: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                >
+                  {loading ? (
                     <Box
-                      aria-live="polite"
-                      sx={{
-                        p: 2,
-                        border: 1,
-                        borderColor: "divider",
-                        borderRadius: 1,
-                        bgcolor: "background.paper",
-                        fontFamily: theme.typography.code.fontFamily,
-                        whiteSpace: "pre-wrap",
-                        wordBreak: "break-word",
-                        lineHeight: 1.6,
-                      }}
+                      sx={{ display: "flex", justifyContent: "center", py: 6 }}
                     >
-                      {renderTemplateWithHighlights(
-                        visibleTemplate,
-                        placeholderColors,
-                        theme.typography.code.fontFamily,
-                      ) ?? (
+                      <CircularProgress />
+                    </Box>
+                  ) : loadFailed ? (
+                    <Stack
+                      spacing={2}
+                      alignItems="center"
+                      sx={{ textAlign: "center", py: 6 }}
+                    >
+                      <Typography color="text.secondary">
+                        {t("generative:rag.prompt.library.loadError")}
+                      </Typography>
+                      <Button variant="outlined" onClick={load}>
+                        {t("generative:rag.prompt.library.retry")}
+                      </Button>
+                    </Stack>
+                  ) : (
+                    <MaterialReactTable table={table} />
+                  )}
+                </Box>
+              </Box>
+            </CenterPanel>
+
+            <RightPanel toggleButtonTop="50%" data-tour="rag-prompts-details">
+              <Box
+                sx={{
+                  height: "100%",
+                  overflowY: "auto",
+                  bgcolor: "background.box",
+                  p: 2,
+                }}
+              >
+                {selected ? (
+                  <Stack spacing={2}>
+                    <Box>
+                      <Typography variant="h6">
+                        {selected.name || `Prompt ${selected.id}`}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {selected.class_name}
+                      </Typography>
+                      <Stack direction="row" spacing={0.5} sx={{ mt: 1 }}>
+                        <Tooltip
+                          title={t(
+                            "generative:rag.prompt.library.copyTemplate",
+                          )}
+                        >
+                          <IconButton
+                            size="small"
+                            aria-label={t(
+                              "generative:rag.prompt.library.copyTemplate",
+                            )}
+                            onClick={handleCopyTemplate}
+                          >
+                            <ContentCopyIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip
+                          title={t("generative:rag.prompt.library.useAsBase")}
+                        >
+                          <IconButton
+                            size="small"
+                            aria-label={t(
+                              "generative:rag.prompt.library.useAsBase",
+                            )}
+                            onClick={handleUseAsBase}
+                          >
+                            <PlaylistAddIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </Stack>
+                    </Box>
+                    <Divider />
+                    <Box>
+                      <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                        {t("generative:rag.prompt.library.template")}
+                      </Typography>
+                      {templateLanguages.length > 1 && (
+                        <TextField
+                          select
+                          size="small"
+                          label={t(
+                            "generative:rag.prompt.library.templateLanguage",
+                          )}
+                          value={visibleLanguage ?? ""}
+                          onChange={(event) =>
+                            setLanguageChoice({
+                              promptId: selected.id,
+                              language: event.target.value,
+                            })
+                          }
+                          helperText={t(
+                            "generative:rag.prompt.library.templatePreviewHelp",
+                          )}
+                          sx={{ mb: 1, minWidth: 180 }}
+                        >
+                          {templateLanguages.map((code) => (
+                            <MenuItem key={code} value={code}>
+                              {t(`generative:rag.prompt.languages.${code}`, {
+                                defaultValue: code,
+                              })}
+                            </MenuItem>
+                          ))}
+                        </TextField>
+                      )}
+                      <Box
+                        aria-live="polite"
+                        sx={{
+                          p: 2,
+                          border: 1,
+                          borderColor: "divider",
+                          borderRadius: 1,
+                          bgcolor: "background.paper",
+                          fontFamily: theme.typography.code.fontFamily,
+                          whiteSpace: "pre-wrap",
+                          wordBreak: "break-word",
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        {renderTemplateWithHighlights(
+                          visibleTemplate,
+                          placeholderColors,
+                          theme.typography.code.fontFamily,
+                        ) ?? (
+                          <Typography variant="body2" color="text.secondary">
+                            {t("generative:rag.prompt.library.noTemplate")}
+                          </Typography>
+                        )}
+                      </Box>
+                    </Box>
+                    <Box>
+                      <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                        {t("generative:rag.prompt.library.usedBy")}
+                      </Typography>
+                      {(selected.sessions ?? []).length === 0 ? (
                         <Typography variant="body2" color="text.secondary">
-                          {t("generative:rag.prompt.library.noTemplate")}
+                          {t("generative:rag.prompt.library.notUsed")}
                         </Typography>
+                      ) : (
+                        <Stack spacing={0.5}>
+                          {(selected.sessions ?? []).map((session) => (
+                            <Typography key={session.id} variant="body2">
+                              {session.name}
+                            </Typography>
+                          ))}
+                        </Stack>
                       )}
                     </Box>
-                  </Box>
-                  <Box>
-                    <Typography variant="subtitle2" sx={{ mb: 1 }}>
-                      {t("generative:rag.prompt.library.usedBy")}
-                    </Typography>
-                    {(selected.sessions ?? []).length === 0 ? (
-                      <Typography variant="body2" color="text.secondary">
-                        {t("generative:rag.prompt.library.notUsed")}
-                      </Typography>
-                    ) : (
-                      <Stack spacing={0.5}>
-                        {(selected.sessions ?? []).map((session) => (
-                          <Typography key={session.id} variant="body2">
-                            {session.name}
-                          </Typography>
-                        ))}
-                      </Stack>
-                    )}
-                  </Box>
-                </Stack>
-              ) : (
-                <Typography variant="body2" color="text.secondary">
-                  {t("generative:rag.prompt.library.selectPrompt")}
-                </Typography>
-              )}
-            </Box>
-          </RightPanel>
-        </ModuleContainer>
+                  </Stack>
+                ) : (
+                  <Typography variant="body2" color="text.secondary">
+                    {t("generative:rag.prompt.library.selectPrompt")}
+                  </Typography>
+                )}
+              </Box>
+            </RightPanel>
+          </ModuleContainer>
 
-        <PromptLibraryCreateModal
-          open={createOpen}
-          onClose={() => setCreateOpen(false)}
-          onCreated={handleCreated}
-          initialTemplate={createTemplate}
-          initialType={createType}
-          initialSubtype={createSubtype}
-        />
+          <PromptLibraryCreateModal
+            open={createOpen}
+            onClose={() => setCreateOpen(false)}
+            onCreated={handleCreated}
+            initialTemplate={createTemplate}
+            initialType={createType}
+            initialSubtype={createSubtype}
+          />
 
-        <PromptLibraryEditModal
-          open={editOpen}
-          onClose={() => setEditOpen(false)}
-          promptId={editPromptId}
-          onSaved={handleEditSaved}
-        />
+          <PromptLibraryEditModal
+            open={editOpen}
+            onClose={() => setEditOpen(false)}
+            promptId={editPromptId}
+            onSaved={handleEditSaved}
+          />
 
-        <DeleteConfirmationModal
-          open={pendingDelete !== null}
-          onClose={() => setPendingDelete(null)}
-          onConfirm={() => handleDelete(hasSessions ? "cascade" : undefined)}
-          confirmLabel={
-            hasSessions
-              ? t("generative:rag.prompt.library.deleteCascadeSessions")
-              : undefined
-          }
-          // Deleting the sessions is the irreversible choice, so it is never
-          // the emphasised one: "Keep sessions" is the safe default.
-          confirmVariant={hasSessions ? "outlined" : "text"}
-          onSecondary={hasSessions ? () => handleDelete("detach") : undefined}
-          secondaryLabel={
-            hasSessions
-              ? t("generative:rag.prompt.library.deleteKeepSessions")
-              : undefined
-          }
-          secondaryVariant={hasSessions ? "contained" : "outlined"}
-          deleting={deleting}
-          content={t("generative:rag.prompt.library.deleteConfirm", {
-            name: pendingDelete?.name ?? "",
-          })}
-          warning={deleteWarning}
-          warningSeverity={hasSessions ? "warning" : "error"}
-        />
-      </ThreePanelLayoutContext.Provider>
-    </FormSchemaProvider>
+          <DeleteConfirmationModal
+            open={pendingDelete !== null}
+            onClose={() => setPendingDelete(null)}
+            onConfirm={() => handleDelete(hasSessions ? "cascade" : undefined)}
+            confirmLabel={
+              hasSessions
+                ? t("generative:rag.prompt.library.deleteCascadeSessions")
+                : undefined
+            }
+            // Deleting the sessions is the irreversible choice, so it is never
+            // the emphasised one: "Keep sessions" is the safe default.
+            confirmVariant={hasSessions ? "outlined" : "text"}
+            onSecondary={hasSessions ? () => handleDelete("detach") : undefined}
+            secondaryLabel={
+              hasSessions
+                ? t("generative:rag.prompt.library.deleteKeepSessions")
+                : undefined
+            }
+            secondaryVariant={hasSessions ? "contained" : "outlined"}
+            deleting={deleting}
+            content={t("generative:rag.prompt.library.deleteConfirm", {
+              name: pendingDelete?.name ?? "",
+            })}
+            warning={deleteWarning}
+            warningSeverity={hasSessions ? "warning" : "error"}
+          />
+        </ThreePanelLayoutContext.Provider>
+      </FormSchemaProvider>
+    </TourProvider>
   );
 }

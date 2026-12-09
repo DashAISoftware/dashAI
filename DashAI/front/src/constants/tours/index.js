@@ -12,6 +12,7 @@ import { hubTourSteps, hubTourConfig } from "./hubTour";
 import { hubImportTourSteps, hubImportTourConfig } from "./hubImportTour";
 import { ragCreateTourSteps, ragCreateTourConfig } from "./ragCreateTour";
 import { ragSessionTourSteps, ragSessionTourConfig } from "./ragSessionTour";
+import { ragPromptsTourSteps, ragPromptsTourConfig } from "./ragPromptsTour";
 
 export const tours = {
   home: {
@@ -58,6 +59,10 @@ export const tours = {
     steps: ragSessionTourSteps,
     config: ragSessionTourConfig,
   },
+  ragPrompts: {
+    steps: ragPromptsTourSteps,
+    config: ragPromptsTourConfig,
+  },
 };
 
 export const TOUR_KEYS = {
@@ -72,4 +77,5 @@ export const TOUR_KEYS = {
   HUB_IMPORT: "hubImport",
   RAG_CREATE: "ragCreate",
   RAG_SESSION: "ragSession",
+  RAG_PROMPTS: "ragPrompts",
 };

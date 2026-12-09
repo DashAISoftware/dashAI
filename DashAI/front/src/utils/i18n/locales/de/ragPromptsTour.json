@@ -1,0 +1,7 @@
+{
+  "details": "<0><0>Prompt-Details</0><1>Die Vorlage des ausgewählten Prompts erscheint hier mit hervorgehobenen Platzhaltern, zusammen mit den Sitzungen, die ihn verwenden. Sie können die Vorlage kopieren oder als Grundlage für einen neuen Prompt verwenden.</1></0>",
+  "filters": "<0><0>Filter</0><1>Grenzen Sie die Liste nach Prompt-Typ und -Untertyp ein.</1></0>",
+  "intro": "<0><0>Prompt-Bibliothek</0><1>Prompts sind die Anweisungen, die eine RAG-Sitzung dem Modell zusammen mit den abgerufenen Passagen und Ihrer Frage übergibt. Hier verwalten Sie sie an einem Ort und verwenden sie sitzungsübergreifend wieder.</1></0>",
+  "new": "<0><0>Neuer Prompt</0><1>Schreiben oder fügen Sie eine Vorlage ein, um der Bibliothek einen eigenen Prompt hinzuzufügen.</1></0>",
+  "table": "<0><0>Prompt-Liste</0><1>Integrierte Prompts werden mit DashAI geliefert. Jede Zeile hat eigene Aktionen: Integrierte Prompts lassen sich duplizieren, eigene Prompts zusätzlich bearbeiten oder löschen. Klicken Sie auf eine Zeile, um sie anzuzeigen.</1></0>"
+}
