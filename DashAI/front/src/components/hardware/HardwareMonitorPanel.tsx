@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { Box, Typography } from "@mui/material";
-import { alpha, keyframes, useTheme, type Theme } from "@mui/material/styles";
+import { alpha, useTheme, type Theme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { formatBytes as formatBytesJs } from "./formatBytes";
 import LoadedModelsSection from "./LoadedModelsSection";
 import PanelSection from "./PanelSection";
+import StatusDot from "../shared/StatusDot";
 import LoadingText from "../shared/LoadingText";
 import { TagChip } from "../shared/TagChip";
 
@@ -48,10 +49,6 @@ interface HardwareMonitorPanelProps {
 
 const PANEL_WIDTH = 380;
 
-const pulseKeyframes = keyframes`
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-`;
 const MONO = '"Geist Mono", monospace';
 
 export const loadTone = (theme: Theme, value: number | null | undefined) => {
@@ -60,32 +57,6 @@ export const loadTone = (theme: Theme, value: number | null | undefined) => {
   if (value >= 75) return theme.palette.warning.main;
   return theme.palette.success.main;
 };
-
-function StatusDot({
-  color,
-  pulse = false,
-}: {
-  color: string;
-  pulse?: boolean;
-}) {
-  return (
-    <Box
-      component="span"
-      aria-hidden
-      sx={{
-        width: 7,
-        height: 7,
-        flexShrink: 0,
-        borderRadius: "50%",
-        bgcolor: color,
-        boxShadow: `0 0 0 3px ${alpha(color, 0.18)}`,
-        ...(pulse && {
-          animation: `${pulseKeyframes} 1.4s ease-in-out infinite`,
-        }),
-      }}
-    />
-  );
-}
 
 function Readout({
   label,

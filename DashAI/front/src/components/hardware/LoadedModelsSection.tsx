@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Box, Typography } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import { useTranslation } from "react-i18next";
 import {
@@ -13,6 +13,7 @@ import PanelSection from "./PanelSection";
 import LoadingText from "../shared/LoadingText";
 import DashButton from "../shared/DashButton";
 import { TagChip } from "../shared/TagChip";
+import StatusDot from "../shared/StatusDot";
 
 const formatBytes = formatBytesJs as unknown as (
   bytes: number | null | undefined,
@@ -147,20 +148,7 @@ export default function LoadedModelsSection({
                       color: "primary.main",
                     }}
                   >
-                    <Box
-                      component="span"
-                      aria-hidden
-                      sx={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: "50%",
-                        bgcolor: "primary.main",
-                        boxShadow: `0 0 0 3px ${alpha(
-                          theme.palette.primary.main,
-                          0.18,
-                        )}`,
-                      }}
-                    />
+                    <StatusDot color={theme.palette.primary.main} />
                     {t("common:hardwareMonitor.loadedModels.inUse")}
                   </Box>
                 )}
