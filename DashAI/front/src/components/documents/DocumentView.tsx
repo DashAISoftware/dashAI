@@ -81,6 +81,7 @@ export default function DocumentView({
   const jobError = useDocumentJobError(
     dataDocument?.id,
     dataDocument?.name,
+    dataDocument?.created,
     barState === "failed",
   );
 

@@ -138,6 +138,7 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
   const jobError = useDocumentJobError(
     dataDocument?.id,
     dataDocument?.name,
+    dataDocument?.created,
     dataDocument?.status === DOCUMENT_STATUS.ERROR,
   );
 

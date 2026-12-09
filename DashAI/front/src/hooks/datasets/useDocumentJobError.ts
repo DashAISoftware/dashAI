@@ -17,7 +17,7 @@ interface JobDetails {
   error?: string | null;
 }
 
-const cache = new Map<number, string | null>();
+const cache = new Map<string, string | null>();
 
 async function findDocumentJobError(
   documentId: number,
@@ -48,26 +48,28 @@ async function findDocumentJobError(
 export default function useDocumentJobError(
   documentId: number | null | undefined,
   name: string | null | undefined,
+  created: string | null | undefined,
   failed: boolean,
 ): string | null {
+  const cacheKey = documentId != null ? `${documentId}:${created ?? ""}` : null;
   const [error, setError] = useState<string | null>(() =>
-    documentId != null ? (cache.get(documentId) ?? null) : null,
+    failed && cacheKey != null ? (cache.get(cacheKey) ?? null) : null,
   );
 
   useEffect(() => {
-    if (!failed || documentId == null) {
+    if (!failed || documentId == null || cacheKey == null) {
       setError(null);
       return undefined;
     }
-    if (cache.has(documentId)) {
-      setError(cache.get(documentId) ?? null);
+    if (cache.has(cacheKey)) {
+      setError(cache.get(cacheKey) ?? null);
       return undefined;
     }
     let active = true;
     setError(null);
     findDocumentJobError(documentId, name ?? null)
       .then((found) => {
-        cache.set(documentId, found);
+        cache.set(cacheKey, found);
         if (active) setError(found);
       })
       .catch((lookupError) => {
@@ -76,7 +78,7 @@ export default function useDocumentJobError(
     return () => {
       active = false;
     };
-  }, [documentId, name, failed]);
+  }, [cacheKey, documentId, name, failed]);
 
   return error;
 }
