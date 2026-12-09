@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import { FormCardProvider } from "../../contexts/FormCardContext";
+import { toMarkdownText } from "../../utils/markdownText";
 
 const CHAR_LIMIT = 120;
 
@@ -88,12 +89,15 @@ const mdComponents = (color) => ({
 export function DescriptionBlock({ text, isError }) {
   const [expanded, setExpanded] = useState(false);
   const { t } = useTranslation(["common"]);
+  const content = toMarkdownText(text);
 
-  if (!text) return null;
+  if (!content) return null;
 
-  const needsTruncation = text.length > CHAR_LIMIT;
+  const needsTruncation = content.length > CHAR_LIMIT;
   const displayed =
-    expanded || !needsTruncation ? text : `${text.slice(0, CHAR_LIMIT)}\u2026`;
+    expanded || !needsTruncation
+      ? content
+      : `${content.slice(0, CHAR_LIMIT)}\u2026`;
   const color = isError ? "error.main" : "text.disabled";
 
   return (
