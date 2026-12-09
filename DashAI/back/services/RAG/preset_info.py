@@ -33,7 +33,7 @@ CHUNKING_PRESET_INFO: Final[Dict[str, PresetInfo]] = {
         MultilingualString(
             en="Splits the documents into short chunks of a few sentences, so "
             "each retrieved piece is very focused.",
-            es="Divide los documentos en fragmentos cortos de pocas oraciones, "
+            es="Divide los documentos en segmentos cortos de pocas oraciones, "
             "de modo que cada pieza recuperada sea muy específica.",
             pt="Divide os documentos em fragmentos curtos de poucas frases, de "
             "modo que cada trecho recuperado seja bem focado.",
@@ -60,7 +60,7 @@ CHUNKING_PRESET_INFO: Final[Dict[str, PresetInfo]] = {
         MultilingualString(
             en="Splits the documents into paragraph-sized chunks, balancing "
             "precision and context.",
-            es="Divide los documentos en fragmentos del largo de un párrafo, "
+            es="Divide los documentos en segmentos del largo de un párrafo, "
             "equilibrando precisión y contexto.",
             pt="Divide os documentos em fragmentos do tamanho de um parágrafo, "
             "equilibrando precisão e contexto.",
@@ -84,7 +84,7 @@ CHUNKING_PRESET_INFO: Final[Dict[str, PresetInfo]] = {
         MultilingualString(
             en="Splits the documents into page-sized chunks that keep a lot of "
             "surrounding context together.",
-            es="Divide los documentos en fragmentos del largo de una página, que "
+            es="Divide los documentos en segmentos del largo de una página, que "
             "mantienen unido mucho contexto circundante.",
             pt="Divide os documentos em fragmentos do tamanho de uma página, que "
             "mantêm muito contexto ao redor reunido.",
@@ -121,7 +121,7 @@ CHUNKING_PRESET_INFO: Final[Dict[str, PresetInfo]] = {
             "summaries or comparisons. Each chunk takes more of the model's "
             "context, so fewer of them fit in the prompt.",
             es="Se recomienda para preguntas que necesitan mucho contexto, como "
-            "resúmenes o comparaciones. Cada fragmento ocupa más del contexto "
+            "resúmenes o comparaciones. Cada segmento ocupa más del contexto "
             "del modelo, por lo que caben menos en el prompt.",
             pt="Recomendado para perguntas que precisam de muito contexto, como "
             "resumos ou comparações. Cada fragmento ocupa mais do contexto do "
@@ -141,7 +141,7 @@ RETRIEVER_PRESET_INFO: Final[Dict[str, PresetInfo]] = {
         MultilingualString(
             en="Finds the chunks that share the exact words of the question "
             "(BM25). It needs no model download.",
-            es="Encuentra los fragmentos que comparten las palabras exactas de la "
+            es="Encuentra los segmentos que comparten las palabras exactas de la "
             "pregunta (BM25). No requiere descargar ningún modelo.",
             pt="Encontra os fragmentos que compartilham as palavras exatas da "
             "pergunta (BM25). Não exige baixar nenhum modelo.",
@@ -170,7 +170,7 @@ RETRIEVER_PRESET_INFO: Final[Dict[str, PresetInfo]] = {
         MultilingualString(
             en="Finds the chunks whose meaning is closest to the question using "
             "text embeddings, even when the words differ.",
-            es="Encuentra los fragmentos cuyo significado es más cercano a la "
+            es="Encuentra los segmentos cuyo significado es más cercano a la "
             "pregunta usando embeddings de texto, incluso si las palabras "
             "difieren.",
             pt="Encontra os fragmentos cujo significado é mais próximo da "

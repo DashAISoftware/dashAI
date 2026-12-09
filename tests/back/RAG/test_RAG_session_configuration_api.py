@@ -187,7 +187,7 @@ def test_configuration_is_localized(client: TestClient, written_documents: list)
         headers={"Accept-Language": "es"},
     ).json()
 
-    assert data["chunking_model"]["section_name"] == "Fragmentación"
+    assert data["chunking_model"]["section_name"] == "Segmentación"
     assert data["chunking_model"]["preset_display_name"] == "Largo de un párrafo"
     label = data["chunking_model"]["params"][0]["label"]
     assert isinstance(label, str), "labels must arrive as plain strings"
@@ -379,7 +379,7 @@ def test_transformation_section_name_is_localized(
     ).json()
 
     assert data["query_transformation"]["section_name"] == "Transformación de consultas"
-    assert data["chunking_model"]["section_name"] == "Fragmentación"
+    assert data["chunking_model"]["section_name"] == "Segmentación"
 
 
 def test_configuration_describes_an_enabled_transformation(

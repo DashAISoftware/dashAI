@@ -46,7 +46,7 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
         placeholder={"component": "TFIDFConverter", "params": {"max_features": None}},
         description=MultilingualString(
             en="TF-IDF vectorizer fitted on the chunks.",
-            es="Vectorizador TF-IDF ajustado sobre los fragmentos.",
+            es="Vectorizador TF-IDF ajustado sobre los segmentos.",
             pt="Vetorizador TF-IDF ajustado sobre os fragmentos.",
             de="TF-IDF-Vektorisierer, der auf die Chunks angepasst wird.",
             zh="在文本块上拟合的 TF-IDF 向量化器。",
@@ -70,7 +70,7 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Number of chunks to select.",
-            es="Número de fragmentos a seleccionar.",
+            es="Número de segmentos a seleccionar.",
             pt="Número de fragmentos a selecionar.",
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",

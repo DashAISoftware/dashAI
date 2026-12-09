@@ -114,7 +114,7 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Number of chunks to select.",
-            es="Número de fragmentos a seleccionar.",
+            es="Número de segmentos a seleccionar.",
             pt="Número de fragmentos a selecionar.",
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",

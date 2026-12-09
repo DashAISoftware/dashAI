@@ -31,7 +31,7 @@ class BaseSimilarityMetric(ConfigObject, ABC):
     )
     DESCRIPTION: MultilingualString = MultilingualString(
         en="Distance metric used to rank chunks.",
-        es="Métrica de distancia usada para ordenar los fragmentos.",
+        es="Métrica de distancia usada para ordenar los segmentos.",
         pt="Métrica de distância usada para ordenar os fragmentos.",
         de="Distanzmetrik zum Sortieren der Chunks.",
         zh="用于对文本块排序的距离度量。",

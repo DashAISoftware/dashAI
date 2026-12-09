@@ -122,7 +122,7 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
         placeholder=DEFAULT_MAX_CHUNKS,
         description=MultilingualString(
             en="Maximum number of chunks the accumulated pool may hold.",
-            es="Número máximo de fragmentos que puede contener el conjunto acumulado.",
+            es="Número máximo de segmentos que puede contener el conjunto acumulado.",
             pt="Número máximo de trechos que o conjunto acumulado pode conter.",
             de="Maximale Anzahl von Fragmenten im gesammelten Pool.",
             zh="累积池可容纳的最大片段数量。",
@@ -241,7 +241,7 @@ class AgenticEnsembleRetriever(AgenticRetriever):
         " retriever, using the explicit per-child number of additional chunks"
         " supplied for each call until the pool suffices.",
         es="Consulta dos o más recuperadores hijos elegidos por el recuperador"
-        " agéntico, usando la cantidad explícita de fragmentos adicionales por"
+        " agéntico, usando la cantidad explícita de segmentos adicionales por"
         " hijo indicada en cada llamada hasta que el conjunto sea suficiente.",
         pt="Consulta dois ou mais recuperadores filhos escolhidos pelo retriever"
         " agêntico, usando o número explícito de trechos adicionais por filho"

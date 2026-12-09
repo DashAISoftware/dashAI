@@ -24,7 +24,7 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
         placeholder=1000,
         description=MultilingualString(
             en="Size of each chunk in characters.",
-            es="Tamaño de cada fragmento en caracteres.",
+            es="Tamaño de cada segmento en caracteres.",
             pt="Tamanho de cada fragmento em caracteres.",
             de="Größe jedes Chunks in Zeichen.",
             zh="每个块的大小（以字符为单位）。",
@@ -40,7 +40,7 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
                 "Must be less than chunk_size."
             ),
             es=(
-                "Número de caracteres a solapar entre fragmentos. "
+                "Número de caracteres a solapar entre segmentos. "
                 "Debe ser menor que chunk_size."
             ),
             pt=(
@@ -103,7 +103,7 @@ class RecursiveCharacterChunkModel(BaseChunkingModel):
 
     DISPLAY_NAME: str = MultilingualString(
         en="Recursive Character Chunk Model",
-        es="Modelo de Fragmentación Recursiva por Caracteres",
+        es="Modelo de Segmentación Recursiva por Caracteres",
         pt="Modelo de Fragmentação Recursiva por Caracteres",
         de="Rekursives Zeichen-Chunking-Modell",
         zh="递归字符分块模型",

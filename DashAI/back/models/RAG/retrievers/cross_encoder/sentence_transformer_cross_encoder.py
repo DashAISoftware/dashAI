@@ -191,7 +191,7 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
             en="Final number of chunks to return after re-ranking. The "
             "candidate set size is determined by the child retriever's "
             "own top_k.",
-            es="Número final de fragmentos a devolver tras el reordenamiento. "
+            es="Número final de segmentos a devolver tras el reordenamiento. "
             "El tamaño del conjunto candidato lo define el top_k propio "
             "del recuperador hijo.",
             pt="Número final de fragmentos a devolver após o reordenamento. "

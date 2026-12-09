@@ -93,7 +93,7 @@ def _stage_params(transformation: Dict[str, Any]) -> Dict[str, Any]:
 _SECTION_NAMES = {
     RAG_PARAM_CHUNKING_MODEL: MultilingualString(
         en="Chunking",
-        es="Fragmentación",
+        es="Segmentación",
         pt="Fragmentação",
         de="Chunking",
         zh="切分",

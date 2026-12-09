@@ -322,7 +322,7 @@ class AgenticRetriever(CompositeRetriever, ABC):
 
     REPRESENTATION = MultilingualString(
         en="max_iters {max_iters} · max_chunks {max_chunks} · {prompt}",
-        es="máx. iteraciones {max_iters} · máx. fragmentos {max_chunks} · {prompt}",
+        es="máx. iteraciones {max_iters} · máx. segmentos {max_chunks} · {prompt}",
         pt="máx. iterações {max_iters} · máx. trechos {max_chunks} · {prompt}",
         de="max. Iterationen {max_iters} · max. Chunks {max_chunks} · {prompt}",
         zh="最大迭代 {max_iters} · 最大片段 {max_chunks} · {prompt}",

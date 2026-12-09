@@ -114,7 +114,7 @@ def test_llm_representation_labels_are_translated(client: TestClient):
 
     expected_labels = {
         "en": ("max_iters", "max_chunks"),
-        "es": ("máx. iteraciones", "máx. fragmentos"),
+        "es": ("máx. iteraciones", "máx. segmentos"),
         "pt": ("máx. iterações", "máx. trechos"),
         "de": ("max. Iterationen", "max. Chunks"),
         "zh": ("最大迭代", "最大片段"),

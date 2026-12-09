@@ -50,14 +50,14 @@ class TokenChunkModelSchema(BaseSchema):
         placeholder=400,
         alias=MultilingualString(
             en="Chunk size",
-            es="Tamaño de fragmento",
+            es="Tamaño de segmento",
             pt="Tamanho do fragmento",
             de="Chunk-Größe",
             zh="块大小",
         ),
         description=MultilingualString(
             en="Size of each chunk in tokens.",
-            es="Tamaño de cada fragmento en tokens.",
+            es="Tamaño de cada segmento en tokens.",
             pt="Tamanho de cada fragmento em tokens.",
             de="Größe jedes Chunks in Tokens.",
             zh="每个块的标记数。",
@@ -69,7 +69,7 @@ class TokenChunkModelSchema(BaseSchema):
         placeholder=40,
         alias=MultilingualString(
             en="Chunk overlap",
-            es="Superposición entre fragmentos",
+            es="Superposición entre segmentos",
             pt="Sobreposição entre fragmentos",
             de="Chunk-Überlappung",
             zh="块重叠",
@@ -80,8 +80,8 @@ class TokenChunkModelSchema(BaseSchema):
                 "Must be less than the chunk size."
             ),
             es=(
-                "Cantidad de tokens que se repiten entre fragmentos "
-                "consecutivos. Debe ser menor que el tamaño de fragmento."
+                "Cantidad de tokens que se repiten entre segmentos "
+                "consecutivos. Debe ser menor que el tamaño de segmento."
             ),
             pt=(
                 "Quantidade de tokens repetidos entre fragmentos consecutivos. "
@@ -124,7 +124,7 @@ class TokenChunkModel(BaseChunkingModel):
     CHUNK_UNIT = "tokens"
     DISPLAY_NAME = MultilingualString(
         en="Token chunking",
-        es="Fragmentación por tokens",
+        es="Segmentación por tokens",
         pt="Fragmentação por tokens",
         de="Token-basiertes Chunking",
         zh="按标记切分",
@@ -137,8 +137,8 @@ class TokenChunkModel(BaseChunkingModel):
         ),
         es=(
             "Divide los documentos en límites de tokens usando un tokenizador, "
-            "de modo que el tamaño de los fragmentos coincide con la ventana "
-            "de contexto del modelo. Es más lento que la fragmentación por "
+            "de modo que el tamaño de los segmentos coincide con la ventana "
+            "de contexto del modelo. Es más lento que la segmentación por "
             "caracteres y descarga un tokenizador."
         ),
         pt=(
