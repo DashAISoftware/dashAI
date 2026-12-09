@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import DashButton from "../../shared/DashButton";
-import { Alert, Box, Button, Typography, useMediaQuery } from "@mui/material";
+import { Alert, Box, Typography, useMediaQuery } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
+import Callout from "../../shared/Callout";
 import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
 import { getComponents } from "../../../api/component";
 import { loadsDataKind } from "../../../utils/dataKinds";
@@ -71,6 +75,7 @@ function supportsDocumentContent(converter) {
  */
 export default function RAGDocumentUpload({ open, onClose, onReady }) {
   const { t } = useTranslation(["generative", "common"]);
+  const theme = useTheme();
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   const [mode, setMode] = useState(UPLOAD_MODE.FILE);
@@ -619,16 +624,19 @@ export default function RAGDocumentUpload({ open, onClose, onReady }) {
                 <Alert severity="error">{pipelineGuardError}</Alert>
               )}
               {loadersStatus === LOADERS_STATUS.ERROR ? (
-                <Alert
-                  severity="error"
+                <Callout
+                  tone={theme.palette.error.main}
+                  Icon={ErrorOutlineRoundedIcon}
+                  title={t("generative:documentUpload.loadersFailed")}
                   action={
-                    <Button color="inherit" size="small" onClick={loadLoaders}>
+                    <DashButton
+                      startIcon={<ReplayRoundedIcon />}
+                      onClick={loadLoaders}
+                    >
                       {t("generative:documentUpload.retryLoaders")}
-                    </Button>
+                    </DashButton>
                   }
-                >
-                  {t("generative:documentUpload.loadersFailed")}
-                </Alert>
+                />
               ) : loadersStatus === LOADERS_STATUS.LOADING ? (
                 <Box
                   sx={{
