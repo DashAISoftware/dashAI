@@ -69,7 +69,7 @@ export default function DocumentSpecSheet({
     {
       key: "folder",
       label: t("datasets:spec.folder"),
-      value: folderName ?? t("datasets:label.noFolder"),
+      value: folders ? (folderName ?? t("datasets:label.noFolder")) : null,
     },
     {
       key: "created",
