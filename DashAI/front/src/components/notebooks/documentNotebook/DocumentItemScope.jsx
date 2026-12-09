@@ -1,13 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import {
-  Box,
-  ButtonBase,
-  Checkbox,
-  Link,
-  Radio,
-  Typography,
-} from "@mui/material";
+import { Box, Checkbox, Link, Radio, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { evaluateColumnEligibility } from "../../../utils/columnEligibility";
@@ -18,6 +11,7 @@ import {
 } from "../../documents/documentKinds";
 import { CONTENT_TYPE_ICONS, contentTypeLabel } from "./documentItems";
 import DocumentItemPicker from "./DocumentItemPicker";
+import KindPill from "../../documents/KindPill";
 
 function sortedKinds(kinds) {
   const rank = (kind) => {
@@ -35,57 +29,6 @@ function cardinalityHolds(cardinality, count) {
   if (cardinality.max !== undefined && count > cardinality.max) return false;
   return count > 0;
 }
-
-function KindChip({ kind, count, selected, onToggle }) {
-  const { t } = useTranslation(["datasets"]);
-  const theme = useTheme();
-  const color = kindColor(theme, kind);
-  return (
-    <ButtonBase
-      onClick={onToggle}
-      aria-pressed={selected}
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 1.25,
-        height: 26,
-        px: 2.5,
-        borderRadius: `${theme.layout.radius.pill}px`,
-        border: `1px solid ${selected ? color : theme.palette.ui.borderMed}`,
-        bgcolor: selected ? alpha(color, 0.12) : "background.paper",
-        color: selected ? "text.primary" : "text.secondary",
-        fontSize: 12.5,
-        fontWeight: 600,
-        transition: `background-color ${theme.layout.motion.fast}, border-color ${theme.layout.motion.fast}`,
-        "&:hover": { borderColor: color },
-        "&.Mui-focusVisible": {
-          outline: `2px solid ${theme.palette.primary.main}`,
-          outlineOffset: "2px",
-        },
-      }}
-    >
-      <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: color }} />
-      {kindLabel(t, kind)}
-      <Box
-        component="span"
-        sx={{
-          fontFamily: '"Geist Mono", monospace',
-          fontSize: 11,
-          opacity: 0.8,
-        }}
-      >
-        {count}
-      </Box>
-    </ButtonBase>
-  );
-}
-
-KindChip.propTypes = {
-  kind: PropTypes.string.isRequired,
-  count: PropTypes.number.isRequired,
-  selected: PropTypes.bool.isRequired,
-  onToggle: PropTypes.func.isRequired,
-};
 
 function TypeCard({
   notebookId,
@@ -186,12 +129,13 @@ function TypeCard({
           </Box>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {allKinds.map((kind) => (
-              <KindChip
+              <KindPill
                 key={kind}
-                kind={kind}
+                label={kindLabel(t, kind)}
                 count={info.kinds[kind]}
+                color={kindColor(theme, kind)}
                 selected={kinds.includes(kind)}
-                onToggle={() => onToggleKind(kind)}
+                onClick={() => onToggleKind(kind)}
               />
             ))}
           </Box>

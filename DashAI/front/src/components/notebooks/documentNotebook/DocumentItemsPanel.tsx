@@ -24,6 +24,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import SectionHeader from "../../threeSectionLayout/SectionHeader";
 import LoadingText from "../../shared/LoadingText";
+import KindPill from "../../documents/KindPill";
 import { normalizeUrl } from "../../../utils/urlUtils";
 import {
   HIDDEN_KINDS as HIDDEN_KINDS_JS,
@@ -98,64 +99,6 @@ const orderedKinds = (kinds: Record<string, number>) => {
   };
   return Object.keys(kinds).sort((a, b) => rank(a) - rank(b));
 };
-
-function FilterPill({
-  label,
-  count,
-  selected,
-  color,
-  onClick,
-}: {
-  label: string;
-  count?: number;
-  selected: boolean;
-  color?: string;
-  onClick: () => void;
-}) {
-  const theme = useTheme();
-  const accent = color || theme.palette.primary.main;
-  return (
-    <ButtonBase
-      onClick={onClick}
-      aria-pressed={selected}
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 1.25,
-        height: 26,
-        px: 2.5,
-        borderRadius: `${theme.layout.radius.pill}px`,
-        border: `1px solid ${selected ? accent : theme.palette.ui.borderMed}`,
-        bgcolor: selected ? alpha(accent, 0.12) : "background.paper",
-        color: selected ? "text.primary" : "text.secondary",
-        fontSize: 12.5,
-        fontWeight: 600,
-        "&:hover": { borderColor: accent },
-        "&.Mui-focusVisible": {
-          outline: `2px solid ${theme.palette.primary.main}`,
-          outlineOffset: 2,
-        },
-      }}
-    >
-      {color && (
-        <Box
-          sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: color }}
-        />
-      )}
-      {label}
-      <Box
-        component="span"
-        sx={{
-          fontFamily: '"Geist Mono", monospace',
-          fontSize: 11,
-          opacity: 0.8,
-        }}
-      >
-        {count}
-      </Box>
-    </ButtonBase>
-  );
-}
 
 function ListFooter({ context }: { context?: { loading: boolean } }) {
   if (!context?.loading) return null;
@@ -478,14 +421,14 @@ export default function DocumentItemsPanel({
           }}
         >
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-            <FilterPill
+            <KindPill
               label={t("datasets:documentNotebook.allTypes")}
               count={totalItems}
               selected={contentType === "all"}
               onClick={() => selectType("all")}
             />
             {typeNames.map((name) => (
-              <FilterPill
+              <KindPill
                 key={name}
                 label={contentTypeLabel(t, name)}
                 count={columnTypes[name].count}
@@ -502,7 +445,7 @@ export default function DocumentItemsPanel({
               }}
             />
             {orderedKinds(kindCounts).map((kind) => (
-              <FilterPill
+              <KindPill
                 key={kind}
                 label={kindLabel(t, kind)}
                 count={kindCounts[kind]}
