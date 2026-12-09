@@ -46,6 +46,7 @@ import { updateGenerativeSession } from "../../../api/session";
 import { getRequiredDownloads } from "../../../api/component";
 import { subscribeAnyDownloadState } from "../../models/model/ComponentDownloadControl";
 import { getApiErrorMessage } from "../../../utils/apiError";
+import { useTourContext } from "../../tour/TourProvider";
 import { NO_IGNORED_KEYS, deepEqual } from "./configEquality";
 import {
   RETRIEVER_MATCH_IGNORED_KEYS,
@@ -65,6 +66,12 @@ const SECTIONS = [
   "generation_model",
   "prompt",
 ];
+
+/**
+ * How long a section takes to open (MUI's collapse transition), after which
+ * the tour re-measures its target.
+ */
+const TOUR_SECTION_SETTLE_MS = 400;
 
 /**
  * Parameter keys each preset-matched section ignores when comparing its draft
@@ -198,6 +205,22 @@ export default function RAGConfigPanel({
   const [saving, setSaving] = useState(false);
   const [expandedSection, setExpandedSection] = useState(SECTIONS[0]);
   const [promptValid, setPromptValid] = useState(true);
+
+  // While the tour explains a section, that section is the open one, so its
+  // contents are on screen when the tooltip points at them. The sections
+  // animate open and the tour measures its target once, so the layout is
+  // re-measured when the move has settled.
+  const tour = useTourContext();
+  const tourSection = tour?.run ? tour.steps[tour.stepIndex]?.section : null;
+  useEffect(() => {
+    if (!tourSection) return undefined;
+    setExpandedSection(tourSection);
+    const timer = setTimeout(
+      () => window.dispatchEvent(new Event("resize")),
+      TOUR_SECTION_SETTLE_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [tourSection]);
 
   // Editable working copy of the parameters, seeded from the session.
   const [draft, setDraft] = useState(null);
@@ -710,16 +733,18 @@ export default function RAGConfigPanel({
       const retrieverTopK = effectiveTopK(draft.retriever_model);
       return (
         <Stack spacing={1.5}>
-          <PresetCardList
-            presets={retrieverPresets}
-            activeKey={activePresetKey("retriever_model", retrieverPresets)}
-            onSelect={(preset) =>
-              updateSection("retriever_model", {
-                component: preset.component,
-                params: preset.params,
-              })
-            }
-          />
+          <Box data-tour="rag-retrieval-presets">
+            <PresetCardList
+              presets={retrieverPresets}
+              activeKey={activePresetKey("retriever_model", retrieverPresets)}
+              onSelect={(preset) =>
+                updateSection("retriever_model", {
+                  component: preset.component,
+                  params: preset.params,
+                })
+              }
+            />
+          </Box>
           {hasAdvancedConfiguration("retriever_model", retrieverPresets) && (
             <AdvancedAppliedCard />
           )}
@@ -729,16 +754,19 @@ export default function RAGConfigPanel({
             </Alert>
           )}
           {retrieverTopK !== null && (
-            <TopKControl
-              value={retrieverTopK}
-              adjustable={
-                matchedPreset("retriever_model", retrieverPresets) !== null ||
-                hasOwnTopK(draft.retriever_model)
-              }
-              onCommit={handleTopKCommit}
-            />
+            <Box data-tour="rag-top-k">
+              <TopKControl
+                value={retrieverTopK}
+                adjustable={
+                  matchedPreset("retriever_model", retrieverPresets) !== null ||
+                  hasOwnTopK(draft.retriever_model)
+                }
+                onCommit={handleTopKCommit}
+              />
+            </Box>
           )}
           <Button
+            data-tour="rag-retrieval-advanced"
             variant="outlined"
             size="small"
             fullWidth
@@ -969,6 +997,7 @@ export default function RAGConfigPanel({
             >
               <Box sx={{ display: "flex", alignItems: "center" }}>
                 <AccordionSummary
+                  data-tour={`rag-section-${key}`}
                   expandIcon={
                     <ExpandMoreIcon sx={{ color: "text.secondary" }} />
                   }

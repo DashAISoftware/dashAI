@@ -1,0 +1,14 @@
+{
+  "advanced": "<0><0>Configuración avanzada</0><1>Ábrela para armar el recuperador a mano, incluido un Top K fuera del rango del slider.</1></0>",
+  "chat": "<0><0>Haz una pregunta</0><1>Escribe aquí tu pregunta. Si los documentos aún se están indexando, el chat se habilita cuando termine.</1></0>",
+  "chunking": "<0><0>Segmentación</0><1>Los documentos se dividen en fragmentos antes de indexarse. Un preset define su tamaño; el botón de información de cada tarjeta dice cuándo usarlo.</1></0>",
+  "configPanel": "<0><0>Panel de configuración</0><1>Cada sección controla una etapa del pipeline, en el orden en que se ejecuta. Los cambios se aplican al guardarlos.</1></0>",
+  "documents": "<0><0>Documentos</0><1>Agrega los archivos desde los que responde la sesión. Al agregar o quitar uno, la sesión indexa el cambio; el chat se habilita de nuevo cuando termina.</1></0>",
+  "generation": "<0><0>Modelo de generación</0><1>El modelo que redacta la respuesta final a partir de los fragmentos recuperados.</1></0>",
+  "intro": "<0><0>Tu sesión RAG</0><1>Aquí conversas con tus documentos. A la izquierda administras los documentos, a la derecha ajustas cómo se construyen las respuestas y el chat está al centro.</1></0>",
+  "presets": "<0><0>Presets de recuperación</0><1>Parte con un preset. Si cambias la configuración en el diálogo avanzado, una tarjeta te avisa de que hay una configuración avanzada aplicada.</1></0>",
+  "prompt": "<0><0>Prompt</0><1>Las instrucciones que recibe el modelo junto con los fragmentos y tu pregunta.</1></0>",
+  "queryTransformation": "<0><0>Transformación de consulta</0><1>Opcionalmente reescribe, expande o descompone la pregunta antes de buscar. Elige un preset, o abre la configuración avanzada para escoger el tipo.</1></0>",
+  "retrieval": "<0><0>Recuperación</0><1>Define cómo se buscan fragmentos en tus documentos. Cada tarjeta de preset tiene un botón de información que explica qué hace y cuándo usarla.</1></0>",
+  "topK": "<0><0>Top K</0><1>Cuántos fragmentos se recuperan para cada pregunta. Más fragmentos dan más contexto al modelo, pero pueden agregar ruido. Cambiarlo nunca dispara una reindexación.</1></0>"
+}

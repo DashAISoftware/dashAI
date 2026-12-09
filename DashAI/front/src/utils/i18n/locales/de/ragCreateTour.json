@@ -1,0 +1,9 @@
+{
+  "create": "<0><0>Sitzung erstellen</0><1>Erstellen Sie die Sitzung, sobald ein Modell ausgewählt ist. Segmentierung, Abruf und Prompt starten mit sinnvollen Standardwerten, die Sie später ändern können.</1></0>",
+  "details": "<0><0>Modelldetails</0><1>Wählen Sie ein Modell aus, um hier zu lesen, was es tut und wofür es empfohlen wird.</1></0>",
+  "intro": "<0><0>RAG-Sitzung erstellen</0><1>Eine RAG-Sitzung beantwortet Fragen anhand Ihrer eigenen Dokumente. Dafür brauchen Sie nur einen Namen und ein Modell; die Dokumente fügen Sie danach in der Sitzung hinzu.</1></0>",
+  "model": "<0><0>Generierungsmodell wählen</0><1>Dieses Modell formuliert die Antworten aus den Passagen, die in Ihren Dokumenten gefunden werden. Zeigt eine Karte eine Download-Schaltfläche, laden Sie das Modell zuerst herunter.</1></0>",
+  "name": "<0><0>Name der Sitzung</0><1>Wählen Sie einen Namen, den Sie in der Liste wiedererkennen. Er ist vorausgefüllt, kann aber geändert werden.</1></0>",
+  "prompts": "<0><0>Prompt-Bibliothek</0><1>Hier liegen die Prompts, die bestimmen, wie das Modell antwortet. Sie können sie ansehen und bearbeiten, ohne RAG zu verlassen.</1></0>",
+  "sessions": "<0><0>Ihre RAG-Sitzungen</0><1>Bereits erstellte Sitzungen erscheinen hier, damit Sie jederzeit zu ihnen zurückkehren können.</1></0>"
+}

@@ -1,0 +1,9 @@
+{
+  "create": "<0><0>Crear la sesión</0><1>Con un modelo seleccionado, crea la sesión. La segmentación, la recuperación y el prompt parten con valores por defecto razonables que puedes cambiar después.</1></0>",
+  "details": "<0><0>Detalles del modelo</0><1>Selecciona un modelo para leer aquí qué hace y para qué se recomienda.</1></0>",
+  "intro": "<0><0>Crear una sesión RAG</0><1>Una sesión RAG responde preguntas usando tus propios documentos. Crearla solo requiere un nombre y un modelo; los documentos los agregas después, desde la sesión.</1></0>",
+  "model": "<0><0>Elige el modelo de generación</0><1>Es el modelo que redacta las respuestas a partir de los fragmentos encontrados en tus documentos. Si una tarjeta muestra un botón de descarga, descarga primero el modelo.</1></0>",
+  "name": "<0><0>Nombre de la sesión</0><1>Elige un nombre que reconozcas en la lista. Viene prellenado, pero puedes cambiarlo.</1></0>",
+  "prompts": "<0><0>Biblioteca de prompts</0><1>Aquí viven los prompts que definen cómo responde el modelo. Puedes revisarlos y editarlos sin salir de RAG.</1></0>",
+  "sessions": "<0><0>Tus sesiones RAG</0><1>Las sesiones que ya creaste aparecen aquí, para que puedas volver a ellas cuando quieras.</1></0>"
+}

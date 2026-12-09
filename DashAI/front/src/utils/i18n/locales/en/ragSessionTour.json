@@ -1,0 +1,14 @@
+{
+  "advanced": "<0><0>Advanced configuration</0><1>Open this to build the retriever by hand, including a Top K outside the slider's range.</1></0>",
+  "chat": "<0><0>Ask a question</0><1>Type your question here. If the documents are still being indexed, the chat is enabled when that finishes.</1></0>",
+  "chunking": "<0><0>Chunking</0><1>Documents are split into passages before they are indexed. A preset sets how large they are; the info button on each card says when to use it.</1></0>",
+  "configPanel": "<0><0>Configuration panel</0><1>Each section controls one stage of the pipeline, in the order it runs. Changes apply when you save them.</1></0>",
+  "documents": "<0><0>Documents</0><1>Add the files the session answers from. When you add or remove one, the session indexes the change; the chat is enabled again once it finishes.</1></0>",
+  "generation": "<0><0>Generation model</0><1>The model that writes the final answer from the retrieved passages.</1></0>",
+  "intro": "<0><0>Your RAG session</0><1>Here you chat with your documents. On the left you manage the documents, on the right you tune how answers are built, and the chat sits in the middle.</1></0>",
+  "presets": "<0><0>Retrieval presets</0><1>Start with a preset. If you change the configuration in the advanced dialog, a card tells you that an advanced configuration is applied.</1></0>",
+  "prompt": "<0><0>Prompt</0><1>The instructions the model receives together with the passages and your question.</1></0>",
+  "queryTransformation": "<0><0>Query transformation</0><1>Optionally rewrites, expands or decomposes the question before searching. Pick a preset, or open the advanced configuration to choose the type.</1></0>",
+  "retrieval": "<0><0>Retrieval</0><1>Decides how passages are searched for in your documents. Each preset card has an info button explaining what it does and when to use it.</1></0>",
+  "topK": "<0><0>Top K</0><1>How many passages are retrieved for each question. More passages give the model more context but can add noise. Changing it never triggers a re-index.</1></0>"
+}

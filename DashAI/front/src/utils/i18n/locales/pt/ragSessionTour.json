@@ -1,0 +1,14 @@
+{
+  "advanced": "<0><0>Configuração avançada</0><1>Abra-a para montar o recuperador manualmente, inclusive com um Top K fora do intervalo do controle deslizante.</1></0>",
+  "chat": "<0><0>Faça uma pergunta</0><1>Digite aqui a sua pergunta. Se os documentos ainda estiverem sendo indexados, o chat é habilitado quando terminar.</1></0>",
+  "chunking": "<0><0>Segmentação</0><1>Os documentos são divididos em trechos antes de serem indexados. Um preset define o tamanho deles; o botão de informação de cada cartão diz quando usá-lo.</1></0>",
+  "configPanel": "<0><0>Painel de configuração</0><1>Cada seção controla uma etapa do pipeline, na ordem em que ela é executada. As alterações são aplicadas ao salvá-las.</1></0>",
+  "documents": "<0><0>Documentos</0><1>Adicione os arquivos a partir dos quais a sessão responde. Ao adicionar ou remover um, a sessão indexa a mudança; o chat é habilitado de novo quando terminar.</1></0>",
+  "generation": "<0><0>Modelo de geração</0><1>O modelo que redige a resposta final a partir dos trechos recuperados.</1></0>",
+  "intro": "<0><0>Sua sessão RAG</0><1>Aqui você conversa com seus documentos. À esquerda você gerencia os documentos, à direita ajusta como as respostas são construídas, e o chat fica no centro.</1></0>",
+  "presets": "<0><0>Presets de recuperação</0><1>Comece por um preset. Se você mudar a configuração no diálogo avançado, um cartão avisa que há uma configuração avançada aplicada.</1></0>",
+  "prompt": "<0><0>Prompt</0><1>As instruções que o modelo recebe junto com os trechos e a sua pergunta.</1></0>",
+  "queryTransformation": "<0><0>Transformação de consulta</0><1>Opcionalmente reescreve, expande ou decompõe a pergunta antes de buscar. Escolha um preset ou abra a configuração avançada para escolher o tipo.</1></0>",
+  "retrieval": "<0><0>Recuperação</0><1>Define como os trechos são buscados nos seus documentos. Cada cartão de preset tem um botão de informação que explica o que ele faz e quando usá-lo.</1></0>",
+  "topK": "<0><0>Top K</0><1>Quantos trechos são recuperados para cada pergunta. Mais trechos dão mais contexto ao modelo, mas podem adicionar ruído. Alterá-lo nunca dispara uma reindexação.</1></0>"
+}

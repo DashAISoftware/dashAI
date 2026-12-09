@@ -19,6 +19,8 @@ import { useTaskDisplayName } from "../../../hooks/generative/useTaskDisplayName
 import { useThreePanelLayout } from "../../../hooks/useThreePanelsLayout";
 import { ThreePanelLayoutContext } from "../../../components/threeSectionLayout/panels/ThreePanelLayoutContext";
 import { FormSchemaProvider } from "../../../contexts/schema";
+import { TourProvider } from "../../../components/tour/TourProvider";
+import { TOUR_KEYS } from "../../../constants/tours";
 
 /**
  * A RAG session: documents on the left, the chat in the centre, configuration
@@ -194,73 +196,83 @@ export default function RAGSessionPage() {
   }
 
   return (
-    <FormSchemaProvider>
-      <ThreePanelLayoutContext.Provider value={threePanelLayout}>
-        <ModuleContainer>
-          <LeftPanel data-tour="sessions-left-panel">
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-                minHeight: 0,
-                bgcolor: "background.box",
-              }}
-            >
-              {/* Above the split, so the way out of a session sits where it
+    <TourProvider tourKey={TOUR_KEYS.RAG_SESSION}>
+      <FormSchemaProvider>
+        <ThreePanelLayoutContext.Provider value={threePanelLayout}>
+          <ModuleContainer>
+            <LeftPanel data-tour="sessions-left-panel">
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  height: "100%",
+                  minHeight: 0,
+                  bgcolor: "background.box",
+                }}
+              >
+                {/* Above the split, so the way out of a session sits where it
                   does on every other screen in the module. */}
-              <GenerativeHubHeader
-                showHubButton
-                onHubClick={() => navigate("/app/generative")}
-              />
-              <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
-              {/* Both halves may shrink, and each scrolls its own content:
+                <GenerativeHubHeader
+                  showHubButton
+                  onHubClick={() => navigate("/app/generative")}
+                />
+                <Divider
+                  sx={{ width: "90%", bgcolor: "divider", mx: "auto" }}
+                />
+                {/* Both halves may shrink, and each scrolls its own content:
                   a fixed basis with an outer scroll pushed the header out of
                   view as the lists grew. */}
-              <Box sx={{ flex: "1 1 55%", minHeight: 0, display: "flex" }}>
-                <DocumentsBar
-                  sessionId={sessionId}
-                  indexStatus={indexStatus}
-                  onDocumentChange={startIndexing}
-                  showSearch
-                />
+                <Box
+                  data-tour="rag-documents"
+                  sx={{ flex: "1 1 55%", minHeight: 0, display: "flex" }}
+                >
+                  <DocumentsBar
+                    sessionId={sessionId}
+                    indexStatus={indexStatus}
+                    onDocumentChange={startIndexing}
+                    showSearch
+                  />
+                </Box>
+                <Box sx={{ flex: "1 1 45%", minHeight: 0, display: "flex" }}>
+                  <SessionBar
+                    sessions={sessions}
+                    selectedSessionId={sessionId}
+                    handleSessionClick={handleSessionClick}
+                    handleSessionDelete={handleSessionDelete}
+                    onToggle={threePanelLayout.handleToggleLeft}
+                    showSearch={false}
+                    showHeader={false}
+                    title={ragTitle}
+                  />
+                </Box>
               </Box>
-              <Box sx={{ flex: "1 1 45%", minHeight: 0, display: "flex" }}>
-                <SessionBar
-                  sessions={sessions}
-                  selectedSessionId={sessionId}
-                  handleSessionClick={handleSessionClick}
-                  handleSessionDelete={handleSessionDelete}
-                  onToggle={threePanelLayout.handleToggleLeft}
-                  showSearch={false}
-                  showHeader={false}
-                  title={ragTitle}
-                />
-              </Box>
-            </Box>
-          </LeftPanel>
+            </LeftPanel>
 
-          <CenterPanel>
-            <GenerativeChat
-              key={sessionId}
-              indexStatus={indexStatus}
-              generatorName={generatorName}
-              onProcessSettled={refreshIndexStatus}
-            />
-          </CenterPanel>
+            <CenterPanel>
+              <GenerativeChat
+                key={sessionId}
+                indexStatus={indexStatus}
+                generatorName={generatorName}
+                onProcessSettled={refreshIndexStatus}
+              />
+            </CenterPanel>
 
-          <RightPanel toggleButtonTop="50%" data-tour="parameters-right-panel">
-            <RAGConfigPanel
-              sessionId={sessionId}
-              indexStatus={indexStatus}
-              onSaved={handleConfigurationSaved}
-              onRetryIndexing={startIndexing}
-              onSessionRenamed={handleSessionRenamed}
-              onGeneratorChange={setGeneratorName}
-            />
-          </RightPanel>
-        </ModuleContainer>
-      </ThreePanelLayoutContext.Provider>
-    </FormSchemaProvider>
+            <RightPanel
+              toggleButtonTop="50%"
+              data-tour="parameters-right-panel"
+            >
+              <RAGConfigPanel
+                sessionId={sessionId}
+                indexStatus={indexStatus}
+                onSaved={handleConfigurationSaved}
+                onRetryIndexing={startIndexing}
+                onSessionRenamed={handleSessionRenamed}
+                onGeneratorChange={setGeneratorName}
+              />
+            </RightPanel>
+          </ModuleContainer>
+        </ThreePanelLayoutContext.Provider>
+      </FormSchemaProvider>
+    </TourProvider>
   );
 }
