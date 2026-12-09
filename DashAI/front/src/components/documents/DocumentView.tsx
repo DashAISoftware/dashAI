@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   Alert,
   Box,
-  Button,
   CircularProgress,
   Tooltip,
   Typography,
@@ -13,12 +12,15 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import DeleteIcon from "@mui/icons-material/Delete";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DocumentReader from "./DocumentReader";
 import DocumentRightBar, { type DocumentBarState } from "./DocumentRightBar";
 import DocumentSpecSheet from "./DocumentSpecSheet";
 import BackCrumb from "../shared/BackCrumb";
+import Callout from "../shared/Callout";
+import DashButton from "../shared/DashButton";
 import { SpecStatus } from "../shared/SpecSheet";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
 import { useDatasetsAndNotebooks } from "../custom/contexts/DatasetsAndNotebooksContext";
@@ -33,9 +35,9 @@ import {
 } from "../../api/documents";
 import { DOCUMENT_STATUS } from "../../hooks/datasets/useDocuments";
 import { dashButtonSx } from "../../styles/dashButton";
-import { cancelledAlertSx } from "../../styles/cancelledTone";
 import type { DataFolder } from "../notebooks/dataTypes/dataModule";
 import LoadingText from "../shared/LoadingText";
+import useDocumentJobError from "../../hooks/datasets/useDocumentJobError";
 
 interface DocumentViewContext {
   folders?: DataFolder[];
@@ -76,6 +78,11 @@ export default function DocumentView({
   const [sourceAvailable, setSourceAvailable] = useState(false);
   const id = dataDocument?.id ?? documentId ?? null;
   const barState = barStateOf(dataDocument, missing);
+  const jobError = useDocumentJobError(
+    dataDocument?.id,
+    dataDocument?.name,
+    barState === "failed",
+  );
 
   const fetchPage = useCallback(
     (contentType: string, offset: number, limit: number) =>
@@ -242,29 +249,56 @@ export default function DocumentView({
             />
           }
         />
-        <Alert
-          severity={cancelled ? "info" : "error"}
-          icon={cancelled ? <DoNotDisturbOnOutlinedIcon /> : undefined}
-          sx={[
-            { borderRadius: `${theme.layout.radius.surface}px` },
-            cancelled ? cancelledAlertSx(theme) : {},
-          ]}
+        <Callout
+          tone={
+            cancelled ? theme.palette.cancelled.text : theme.palette.error.main
+          }
+          Icon={
+            cancelled ? DoNotDisturbOnOutlinedIcon : ErrorOutlineRoundedIcon
+          }
+          title={
+            cancelled
+              ? t("datasets:document.statusCancelled")
+              : t("datasets:document.statusError")
+          }
           action={
-            <Button
-              color="inherit"
-              size="small"
+            <DashButton
               startIcon={<DeleteIcon />}
               disabled={!deleteDocumentById}
               onClick={() => setDeleteOpen(true)}
             >
               {t("common:delete")}
-            </Button>
+            </DashButton>
           }
         >
-          {cancelled
-            ? t("datasets:document.cancelledMessage")
-            : t("datasets:document.errorMessage")}
-        </Alert>
+          <Typography
+            sx={{
+              mt: 0.5,
+              fontSize: 13,
+              lineHeight: 1.5,
+              color: "text.secondary",
+            }}
+          >
+            {cancelled
+              ? t("datasets:document.cancelledHint")
+              : t("datasets:document.errorHint")}
+          </Typography>
+          {!cancelled && jobError && (
+            <Typography
+              sx={{
+                mt: 1.5,
+                fontFamily: '"Geist Mono", monospace',
+                fontSize: 12,
+                lineHeight: 1.5,
+                color: "text.secondary",
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {jobError}
+            </Typography>
+          )}
+        </Callout>
         <DeleteConfirmationModal
           open={deleteOpen}
           onClose={() => setDeleteOpen(false)}

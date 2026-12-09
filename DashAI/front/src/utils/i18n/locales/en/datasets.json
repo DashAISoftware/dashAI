@@ -613,6 +613,8 @@
     "openOriginal": "Open original",
     "statusCancelled": "Parsing cancelled",
     "cancelledMessage": "Parsing was cancelled. Delete this document and upload the file again.",
+    "errorHint": "Delete this document and upload the file again, possibly with another loader.",
+    "cancelledHint": "Delete this document and upload the file again.",
     "barCancelled": "Parsing was cancelled, so there is no outline to show."
   },
   "documentNotebook": {

@@ -609,6 +609,8 @@
     "openOriginal": "打开原始文件",
     "statusCancelled": "解析已取消",
     "cancelledMessage": "解析已取消。请删除此文档，然后重新上传文件。",
+    "errorHint": "请删除此文档，然后重新上传文件，可以尝试其他加载器。",
+    "cancelledHint": "请删除此文档，然后重新上传文件。",
     "barCancelled": "解析已取消，没有可显示的大纲。"
   },
   "documentNotebook": {

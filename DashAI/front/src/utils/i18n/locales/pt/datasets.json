@@ -627,6 +627,8 @@
     "openOriginal": "Abrir original",
     "statusCancelled": "Processamento cancelado",
     "cancelledMessage": "O processamento foi cancelado. Exclua este documento e envie o arquivo novamente.",
+    "errorHint": "Exclua este documento e envie o arquivo novamente, talvez com outro carregador.",
+    "cancelledHint": "Exclua este documento e envie o arquivo novamente.",
     "barCancelled": "O processamento foi cancelado, então não há sumário para mostrar."
   },
   "documentNotebook": {

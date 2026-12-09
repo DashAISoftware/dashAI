@@ -613,6 +613,8 @@
     "openOriginal": "Original öffnen",
     "statusCancelled": "Verarbeitung abgebrochen",
     "cancelledMessage": "Die Verarbeitung wurde abgebrochen. Löschen Sie dieses Dokument und laden Sie die Datei erneut hoch.",
+    "errorHint": "Löschen Sie dieses Dokument und laden Sie die Datei erneut hoch, eventuell mit einem anderen Lader.",
+    "cancelledHint": "Löschen Sie dieses Dokument und laden Sie die Datei erneut hoch.",
     "barCancelled": "Die Verarbeitung wurde abgebrochen, daher gibt es keine Gliederung."
   },
   "documentNotebook": {
