@@ -72,6 +72,7 @@ function AddModelDialog({
   const [name, setName] = useState("");
   const [selectedModel, setSelectedModel] = useState(preselectedModel || "");
   const [modelParameters, setModelParameters] = useState({});
+  const [formInitialParameters, setFormInitialParameters] = useState({});
   const [selectedOptimizer, setSelectedOptimizer] = useState("");
   const [optimizerParameters, setOptimizerParameters] = useState({});
   const [loading, setLoading] = useState(false);
@@ -142,6 +143,7 @@ function AddModelDialog({
     if (preselectedModel && preselectedModel !== selectedModel) {
       setSelectedModel(preselectedModel);
       setModelParameters({});
+      setFormInitialParameters({});
       setHasUserTouchedName(false);
       setHasLoadedInitialParams(false);
     }
@@ -203,6 +205,7 @@ function AddModelDialog({
       setName("");
       setSelectedModel("");
       setModelParameters({});
+      setFormInitialParameters({});
       setSelectedOptimizer("");
       setOptimizerParameters({});
       setGoalMetric("");
@@ -255,6 +258,7 @@ function AddModelDialog({
   const handleBack = () => {
     if (activeStep > 0) {
       setActiveStep(activeStep - 1);
+      setFormInitialParameters(modelParameters);
       setSelectedOptimizer("");
       setOptimizerParameters({});
       setGoalMetric("");
@@ -438,7 +442,7 @@ function AddModelDialog({
                 <FormSchemaContainer key={selectedModel}>
                   <FormSchemaWithSelectedModel
                     modelToConfigure={selectedModel}
-                    initialValues={modelParameters}
+                    initialValues={formInitialParameters}
                     onFormSubmit={() => {}}
                     onValuesChange={setModelParameters}
                     onCancel={() => {}}
