@@ -6,11 +6,10 @@ import {
   Dialog,
   DialogContent,
   DialogActions,
-  Button,
 } from "@mui/material";
 import PropTypes from "prop-types";
 import { Input } from "../configurableObject/Inputs/InputStyles";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useId } from "react";
 import { FormSchemaProvider } from "../../contexts/schema";
 import {
   formattedModel,
@@ -28,6 +27,9 @@ import FormSchemaLayout from "./FormSchemaLayout";
 import useSchema from "../../hooks/useSchema";
 import ComponentDownloadControl from "../models/model/ComponentDownloadControl";
 import DialogHeader from "./DialogHeader";
+import DashButton from "./DashButton";
+import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
+import { useTheme } from "@mui/material/styles";
 
 /**
  * Renders a parent-model selector field as a card. The "configure sub-model"
@@ -62,6 +64,8 @@ function FormSchemaFieldWithParent({
     parent: parentComponent,
   });
   const { t } = useTranslation(["common"]);
+  const theme = useTheme();
+  const subformTitleId = useId();
 
   // State for handling the sub-modal
   const [openSubModal, setOpenSubModal] = useState(false);
@@ -148,7 +152,11 @@ function FormSchemaFieldWithParent({
 
   const configureButton = (
     <Tooltip title={t("common:configureSubmodel")}>
-      <IconButton size="small" onClick={handleClick}>
+      <IconButton
+        size="small"
+        onClick={handleClick}
+        aria-label={t("common:configureSubmodel")}
+      >
         <Settings fontSize="small" />
       </IconButton>
     </Tooltip>
@@ -193,24 +201,26 @@ function FormSchemaFieldWithParent({
         onClose={() => setOpenSubModal(false)}
         maxWidth="sm"
         fullWidth
-        PaperProps={{
-          sx: {
-            maxHeight: "80vh",
-            zIndex: 1400,
+        aria-labelledby={subformTitleId}
+        slotProps={{
+          paper: {
+            sx: [dialogSurfaceSx(theme), { maxHeight: "80vh", zIndex: 1400 }],
           },
-        }}
-        BackdropProps={{
-          sx: {
-            zIndex: 1399,
-          },
+          backdrop: { sx: { zIndex: 1399 } },
         }}
       >
         <DialogHeader
+          id={subformTitleId}
           title={selectedComponent?.display_name || selectedModelName}
+          icon={
+            <Box sx={iconTileSx(theme, theme.palette.primary.main, 36)}>
+              <Settings sx={{ fontSize: 20 }} />
+            </Box>
+          }
           onClose={() => setOpenSubModal(false)}
         />
         <FormSchemaProvider key={`subform-provider-${selectedModelName}`}>
-          <DialogContent dividers sx={{ minHeight: 200 }}>
+          <DialogContent sx={{ minHeight: 200, px: 6, pb: 5 }}>
             {selectedModelName && (
               <FormSchemaLayout>
                 <FormSchema
@@ -226,11 +236,21 @@ function FormSchemaFieldWithParent({
             )}
           </DialogContent>
         </FormSchemaProvider>
-        <DialogActions>
-          <Button onClick={() => setOpenSubModal(false)} color="inherit">
+        <DialogActions
+          sx={{
+            gap: 2,
+            px: 6,
+            py: 3.5,
+            bgcolor: "background.box",
+            borderTop: `1px solid ${theme.palette.ui.border}`,
+            "& > :not(style) ~ :not(style)": { ml: 0 },
+          }}
+        >
+          <DashButton tone="secondary" onClick={() => setOpenSubModal(false)}>
             {t("common:cancel")}
-          </Button>
-          <Button
+          </DashButton>
+          <DashButton
+            tone="primary"
             onClick={() => {
               if (formikRef.current && formikRef.current.values) {
                 handleSubModelSave(formikRef.current.values);
@@ -238,11 +258,9 @@ function FormSchemaFieldWithParent({
                 handleSubModelSave(getSubModelInitialValues());
               }
             }}
-            variant="contained"
-            color="primary"
           >
             {t("common:save")}
-          </Button>
+          </DashButton>
         </DialogActions>
       </Dialog>
     </>
