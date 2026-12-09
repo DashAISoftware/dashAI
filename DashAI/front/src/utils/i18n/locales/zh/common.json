@@ -108,7 +108,8 @@
     "overall": "整体",
     "ram": "内存",
     "title": "硬件监控",
-    "utilization": "使用率"
+    "utilization": "使用率",
+    "live": "实时"
   },
   "horizontal": "水平",
   "hoverToolForDescription": "悬停在工具上查看其描述",

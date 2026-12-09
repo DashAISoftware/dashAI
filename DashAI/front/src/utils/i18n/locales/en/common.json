@@ -109,8 +109,9 @@
     },
     "overall": "Overall",
     "ram": "RAM",
-    "title": "Hardware Monitor",
-    "utilization": "Utilization"
+    "title": "Hardware monitor",
+    "utilization": "Utilization",
+    "live": "Live"
   },
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Hover over a tool to see its description",

@@ -110,7 +110,8 @@
     "overall": "Gesamt",
     "ram": "RAM",
     "title": "Hardware-Monitor",
-    "utilization": "Auslastung"
+    "utilization": "Auslastung",
+    "live": "Live"
   },
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Fahren Sie über ein Werkzeug, um seine Beschreibung zu sehen",

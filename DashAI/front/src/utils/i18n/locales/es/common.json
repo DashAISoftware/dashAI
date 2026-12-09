@@ -111,8 +111,9 @@
     },
     "overall": "General",
     "ram": "RAM",
-    "title": "Monitor de Hardware",
-    "utilization": "Utilización"
+    "title": "Monitor de hardware",
+    "utilization": "Utilización",
+    "live": "En vivo"
   },
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Pasa el cursor sobre una herramienta para ver su descripción",
