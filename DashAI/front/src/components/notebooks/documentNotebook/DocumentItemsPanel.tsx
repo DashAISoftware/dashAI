@@ -7,24 +7,25 @@ import {
 } from "react";
 import { Virtuoso } from "react-virtuoso";
 import {
-  Alert,
   Box,
   ButtonBase,
   CircularProgress,
   Collapse,
   IconButton,
-  Link,
   Tooltip,
   Typography,
 } from "@mui/material";
 import { alpha, useTheme, type Theme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import SectionHeader from "../../threeSectionLayout/SectionHeader";
 import LoadingText from "../../shared/LoadingText";
 import KindPill from "../../documents/KindPill";
+import DashButton from "../../shared/DashButton";
 import { normalizeUrl } from "../../../utils/urlUtils";
 import {
   HIDDEN_KINDS as HIDDEN_KINDS_JS,
@@ -90,6 +91,7 @@ const useNotebookItems = useNotebookItemsJs as unknown as (
   loading: boolean;
   failed: boolean;
   loadMore: () => void;
+  retry: () => void;
 };
 
 const orderedKinds = (kinds: Record<string, number>) => {
@@ -100,11 +102,47 @@ const orderedKinds = (kinds: Record<string, number>) => {
   return Object.keys(kinds).sort((a, b) => rank(a) - rank(b));
 };
 
-function ListFooter({ context }: { context?: { loading: boolean } }) {
-  if (!context?.loading) return null;
+interface ListContext {
+  loading: boolean;
+  failed: boolean;
+  retry: () => void;
+}
+
+function ListFooter({ context }: { context?: ListContext }) {
+  const { t } = useTranslation(["datasets", "common"]);
+  if (!context?.loading && !context?.failed) return null;
   return (
-    <Box sx={{ display: "flex", justifyContent: "center", py: 1.5 }}>
-      <CircularProgress size={18} />
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 2,
+        py: 1.5,
+      }}
+    >
+      {context.loading ? (
+        <>
+          <CircularProgress size={14} />
+          <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+            <LoadingText>{t("common:loading")}</LoadingText>
+          </Typography>
+        </>
+      ) : (
+        <>
+          <Typography sx={{ fontSize: 12.5, color: "error.main" }}>
+            {t("datasets:document.loadingFailed")}
+          </Typography>
+          <DashButton
+            tone="text"
+            startIcon={<ReplayRoundedIcon />}
+            onClick={context.retry}
+            sx={{ height: 28 }}
+          >
+            {t("common:retry")}
+          </DashButton>
+        </>
+      )}
     </Box>
   );
 }
@@ -343,6 +381,31 @@ export default function DocumentItemsPanel({
               <LoadingText>{t("common:loading")}</LoadingText>
             </Typography>
           </>
+        ) : content.failed ? (
+          <Box
+            role="alert"
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+            }}
+          >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+              <ErrorOutlineRoundedIcon
+                sx={{ fontSize: 18, color: "error.main" }}
+              />
+              <Typography sx={{ fontSize: 13, color: "error.main" }}>
+                {t("datasets:document.loadingFailed")}
+              </Typography>
+            </Box>
+            <DashButton
+              startIcon={<ReplayRoundedIcon />}
+              onClick={content.retry}
+            >
+              {t("common:retry")}
+            </DashButton>
+          </Box>
         ) : (
           <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
             {t("datasets:documentNotebook.noItems")}
@@ -364,7 +427,11 @@ export default function DocumentItemsPanel({
             onToggle={() => toggleExpanded(item.position)}
           />
         )}
-        context={{ loading: content.loading }}
+        context={{
+          loading: content.loading,
+          failed: content.failed,
+          retry: content.retry,
+        }}
         components={LIST_COMPONENTS}
       />
     );
@@ -455,15 +522,13 @@ export default function DocumentItemsPanel({
               />
             ))}
             {filtered && (
-              <Link
-                component="button"
-                type="button"
-                underline="hover"
+              <DashButton
+                tone="text"
                 onClick={() => selectType("all")}
-                sx={{ ml: 1, fontSize: 12.5 }}
+                sx={{ height: 26, ml: 0.5, fontSize: 12.5 }}
               >
                 {t("datasets:documentNotebook.clearFilter")}
-              </Link>
+              </DashButton>
             )}
           </Box>
           <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
@@ -471,14 +536,6 @@ export default function DocumentItemsPanel({
               ? t("datasets:documentNotebook.filterHint")
               : t("datasets:documentNotebook.filterSeedsTools")}
           </Typography>
-          {content.failed && (
-            <Alert
-              severity="error"
-              sx={{ borderRadius: `${theme.layout.radius.surface}px` }}
-            >
-              {t("datasets:document.loadingFailed")}
-            </Alert>
-          )}
           <Box
             sx={{
               position: "relative",
