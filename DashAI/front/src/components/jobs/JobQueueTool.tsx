@@ -10,9 +10,7 @@ import {
 } from "react";
 import {
   Box,
-  Button,
   ButtonBase,
-  CircularProgress,
   ClickAwayListener,
   Dialog,
   DialogActions,
@@ -21,19 +19,13 @@ import {
   LinearProgress,
   Paper,
   Popper,
+  type SxProps,
   Tooltip,
   Typography,
 } from "@mui/material";
 import { alpha, useTheme, type Theme } from "@mui/material/styles";
-import type { SvgIconProps } from "@mui/material/SvgIcon";
 import TaskAltIcon from "@mui/icons-material/TaskAlt";
-import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
-import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
-import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import CloseIcon from "@mui/icons-material/Close";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import DeleteSweepOutlinedIcon from "@mui/icons-material/DeleteSweepOutlined";
@@ -41,6 +33,9 @@ import RemoveIcon from "@mui/icons-material/Remove";
 import { useTranslation } from "react-i18next";
 import RailButton from "../shell/RailButton";
 import LoadingText from "../shared/LoadingText";
+import DashButton from "../shared/DashButton";
+import StatusDot from "../shared/StatusDot";
+import redactPaths from "../../utils/redactPaths";
 import JobDetailsDialogView from "./JobDetailsDialog";
 import DialogHeaderView from "../shared/DialogHeader";
 import { deleteAllJobs, deleteJob } from "../../api/job";
@@ -86,6 +81,8 @@ const DialogHeader = DialogHeaderView as unknown as ComponentType<{
 
 const useJobs = useJobManager as unknown as () => JobManager;
 
+const MONO = '"Geist Mono", monospace';
+
 const ACTIVE_STATUSES = ["started", "not_started"];
 const FAILED_STATUSES = ["error", "killed"];
 
@@ -103,26 +100,21 @@ const byLastUpdate = (a: Job, b: Job) =>
   parseTimestamp(b.last_update).getTime() -
   parseTimestamp(a.last_update).getTime();
 
-function statusLook(
-  theme: Theme,
-  status: string,
-): { tone: string; Icon: ComponentType<SvgIconProps> } {
+function statusTone(theme: Theme, status: string): string {
   switch (status) {
-    case "not_started":
-      return { tone: theme.palette.text.secondary, Icon: HourglassEmptyIcon };
     case "started":
-      return { tone: theme.palette.primary.main, Icon: PlayArrowIcon };
+      return theme.palette.primary.main;
     case "finished":
-      return { tone: theme.palette.success.main, Icon: CheckCircleOutlineIcon };
+      return theme.palette.success.main;
     case "error":
     case "killed":
-      return { tone: theme.palette.error.main, Icon: ErrorOutlineIcon };
+      return theme.palette.error.main;
     case "cancelled":
-      return { tone: theme.palette.cancelled.text, Icon: CancelOutlinedIcon };
+      return theme.palette.cancelled.text;
     case "deleted":
-      return { tone: theme.palette.text.disabled, Icon: DeleteOutlineIcon };
+      return theme.palette.text.disabled;
     default:
-      return { tone: theme.palette.text.secondary, Icon: MoreHorizIcon };
+      return theme.palette.text.secondary;
   }
 }
 
@@ -158,7 +150,14 @@ function ConfirmDialog({
       maxWidth="xs"
       fullWidth
       aria-labelledby={titleId}
-      slotProps={{ paper: { sx: dialogSurfaceSx } }}
+      slotProps={{
+        paper: {
+          sx: [
+            dialogSurfaceSx(theme),
+            { "&::before": { backgroundColor: theme.palette.error.main } },
+          ] as SxProps<Theme>,
+        },
+      }}
     >
       <DialogHeader
         id={titleId}
@@ -189,22 +188,17 @@ function ConfirmDialog({
           "& > :not(style) ~ :not(style)": { ml: 0 },
         }}
       >
-        <Button
+        <DashButton
+          tone="secondary"
           onClick={onCancel}
           disabled={busy}
           autoFocus
-          sx={{ color: "text.secondary" }}
         >
           {cancelLabel}
-        </Button>
-        <Button
-          onClick={onConfirm}
-          color="error"
-          disabled={busy}
-          startIcon={busy ? <CircularProgress size={16} /> : undefined}
-        >
+        </DashButton>
+        <DashButton tone="danger" onClick={onConfirm} loading={busy}>
           {confirmLabel}
-        </Button>
+        </DashButton>
       </DialogActions>
     </Dialog>
   );
@@ -511,16 +505,25 @@ export default function JobQueueTool() {
                   }}
                 >
                   {jobsToShow.map((job) => {
-                    const { tone, Icon } = statusLook(theme, job.status);
+                    const tone = statusTone(theme, job.status);
                     const running = job.status === "started";
                     const failed = FAILED_STATUSES.includes(job.status);
+                    const errorText = failed
+                      ? job.error_msg
+                        ? redactPaths(job.error_msg)
+                        : t("common:unknownError")
+                      : null;
+                    const percent =
+                      running && job.progress != null
+                        ? Math.round(job.progress)
+                        : null;
                     return (
                       <Box
                         component="li"
                         key={job.id}
                         sx={{
                           display: "flex",
-                          alignItems: "center",
+                          alignItems: "flex-start",
                           gap: 1,
                           borderRadius: `${theme.layout.radius.surface}px`,
                           bgcolor: running
@@ -546,73 +549,155 @@ export default function JobQueueTool() {
                             },
                           }}
                         >
-                          <Box sx={iconTileSx(theme, tone, 28)}>
-                            <Icon sx={{ fontSize: 16 }} />
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              height: 19,
+                            }}
+                          >
+                            <StatusDot color={tone} pulse={running} />
                           </Box>
                           <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <Typography
-                              noWrap
-                              title={job.job_name ?? undefined}
-                              sx={{ fontSize: 13, fontWeight: 600 }}
-                            >
-                              {jobName(job)}
-                            </Typography>
                             <Box
                               sx={{
                                 display: "flex",
-                                alignItems: "center",
-                                gap: 1,
-                                mt: 0.25,
+                                alignItems: "baseline",
+                                gap: 2,
                               }}
                             >
                               <Typography
                                 noWrap
+                                title={jobName(job)}
                                 sx={{
                                   flex: 1,
                                   minWidth: 0,
-                                  fontSize: 12,
-                                  color: failed
-                                    ? "error.main"
-                                    : "text.secondary",
+                                  fontSize: 13,
+                                  fontWeight: 600,
+                                  lineHeight: "19px",
                                 }}
                               >
-                                {running && job.progress_message
-                                  ? job.progress_message
-                                  : getStatusText(job.status, t)}
+                                {jobName(job)}
                               </Typography>
-                              {failed && (
-                                <Tooltip
-                                  title={
-                                    job.error_msg || t("common:unknownError")
-                                  }
-                                >
-                                  <ErrorOutlineIcon
-                                    sx={{ fontSize: 15, color: "error.main" }}
-                                  />
-                                </Tooltip>
-                              )}
                               <Typography
                                 component="span"
                                 sx={{
                                   flexShrink: 0,
                                   fontSize: 11,
                                   color: "text.secondary",
-                                  fontFamily: '"Geist Mono", monospace',
+                                  fontFamily: MONO,
                                 }}
                               >
                                 {relativeTime(job.last_update)}
                               </Typography>
                             </Box>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "baseline",
+                                gap: 2,
+                                mt: 0.25,
+                                minWidth: 0,
+                                fontSize: 12,
+                              }}
+                            >
+                              {running ? (
+                                <LoadingText
+                                  tone={tone}
+                                  sx={{ flexShrink: 0, fontWeight: 600 }}
+                                >
+                                  {getStatusText(job.status, t)}
+                                </LoadingText>
+                              ) : (
+                                <Box
+                                  component="span"
+                                  sx={{
+                                    flexShrink: 0,
+                                    fontWeight: 600,
+                                    color: tone,
+                                  }}
+                                >
+                                  {getStatusText(job.status, t)}
+                                </Box>
+                              )}
+                              {running && job.progress_message && (
+                                <Box
+                                  component="span"
+                                  title={job.progress_message}
+                                  sx={{
+                                    flex: 1,
+                                    minWidth: 0,
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    whiteSpace: "nowrap",
+                                    color: "text.secondary",
+                                  }}
+                                >
+                                  {job.progress_message}
+                                </Box>
+                              )}
+                            </Box>
                             {running && (
-                              <LinearProgress
-                                variant={
-                                  job.progress != null
-                                    ? "determinate"
-                                    : "indeterminate"
-                                }
-                                value={job.progress ?? undefined}
-                                sx={{ mt: 1.5, height: 4, borderRadius: 2 }}
-                              />
+                              <Box
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  gap: 2,
+                                  mt: 1.5,
+                                }}
+                              >
+                                <LinearProgress
+                                  variant={
+                                    percent != null
+                                      ? "determinate"
+                                      : "indeterminate"
+                                  }
+                                  value={percent ?? undefined}
+                                  aria-label={getStatusText(job.status, t)}
+                                  sx={{ flex: 1, height: 4, borderRadius: 2 }}
+                                />
+                                {percent != null && (
+                                  <Typography
+                                    component="span"
+                                    sx={{
+                                      fontSize: 11,
+                                      fontFamily: MONO,
+                                      color: "text.secondary",
+                                      minWidth: 30,
+                                      textAlign: "right",
+                                    }}
+                                  >
+                                    {percent}%
+                                  </Typography>
+                                )}
+                              </Box>
+                            )}
+                            {errorText && (
+                              <Typography
+                                title={errorText}
+                                sx={{
+                                  mt: 1,
+                                  px: 2,
+                                  py: 1,
+                                  fontSize: 11.5,
+                                  fontFamily: MONO,
+                                  lineHeight: 1.45,
+                                  color: "text.primary",
+                                  bgcolor: alpha(
+                                    theme.palette.error.main,
+                                    0.08,
+                                  ),
+                                  borderLeft: `2px solid ${theme.palette.error.main}`,
+                                  borderRadius: `0 ${theme.layout.radius.control}px ${theme.layout.radius.control}px 0`,
+                                  overflowWrap: "anywhere",
+                                  display: "-webkit-box",
+                                  WebkitLineClamp: 2,
+                                  WebkitBoxOrient: "vertical",
+                                  overflow: "hidden",
+                                }}
+                              >
+                                {errorText}
+                              </Typography>
                             )}
                           </Box>
                         </ButtonBase>
@@ -634,6 +719,7 @@ export default function JobQueueTool() {
                               onClick={() => setJobToDelete(job)}
                               sx={{
                                 mr: 1,
+                                mt: 1.75,
                                 color: "text.secondary",
                                 borderRadius: `${theme.layout.radius.control}px`,
                               }}
@@ -673,16 +759,16 @@ export default function JobQueueTool() {
                   })}
                   tone={theme.palette.error.main}
                 />
-                <Button
-                  size="small"
+                <DashButton
+                  tone="text"
                   onClick={() => setShowFinished((value) => !value)}
                   aria-pressed={showFinished}
-                  sx={{ ml: "auto", fontSize: 12.5 }}
+                  sx={{ ml: "auto", height: 30, px: "10px" }}
                 >
                   {showFinished
                     ? t("common:jobQueue.hideCompleted")
                     : t("common:jobQueue.showCompleted")}
-                </Button>
+                </DashButton>
               </Box>
             )}
           </Paper>

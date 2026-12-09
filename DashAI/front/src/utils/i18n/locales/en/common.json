@@ -126,7 +126,7 @@
     "activeCount_other": "{{count}} active",
     "cancelJob": "Cancel job",
     "clearAll": "Clear all",
-    "clearAllJobs": "Clear All Jobs",
+    "clearAllJobs": "Clear all jobs",
     "clearing": "Clearing",
     "confirmCancelJob": "Are you sure you want to cancel this job?",
     "confirmClearAll": "Are you sure you want to delete ALL registered jobs?",
@@ -145,7 +145,7 @@
     },
     "failedCount_one": "{{count}} failed",
     "failedCount_other": "{{count}} failed",
-    "hideCompleted": "Hide Completed",
+    "hideCompleted": "Hide completed",
     "jobCancelled": "The job was cancelled.",
     "noActiveJobs": "No active jobs",
     "noCompletedJobs": "No completed jobs",
@@ -179,7 +179,7 @@
       "secondsAgo_other": "{{count}}s ago",
       "unknown": "time unknown"
     },
-    "showCompleted": "Show Completed",
+    "showCompleted": "Show completed",
     "status": {
       "queued": "Queued",
       "running": "Running",
@@ -189,7 +189,7 @@
       "cancelled": "Cancelled",
       "killed": "Interrupted"
     },
-    "title": "Job Queue",
+    "title": "Job queue",
     "minimize": "Minimize",
     "loadError": "Could not load the jobs"
   },
