@@ -381,5 +381,9 @@
       "plugins": "Plugin update",
       "update": "Update download"
     }
+  },
+  "tour": {
+    "stepCount": "Step {{current}} of {{total}}",
+    "done": "Done"
   }
 }

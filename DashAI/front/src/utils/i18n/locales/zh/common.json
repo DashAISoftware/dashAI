@@ -370,5 +370,9 @@
       "plugins": "插件更新",
       "update": "更新下载"
     }
+  },
+  "tour": {
+    "stepCount": "第 {{current}} 步，共 {{total}} 步",
+    "done": "完成"
   }
 }

@@ -394,5 +394,9 @@
       "plugins": "Actualización de plugins",
       "update": "Descarga de actualización"
     }
+  },
+  "tour": {
+    "stepCount": "Paso {{current}} de {{total}}",
+    "done": "Listo"
   }
 }
