@@ -287,7 +287,7 @@ def find_entity_by_huey_id(huey_id: str) -> dict:
             return {
                 "entity_type": "converter",
                 "entity_id": converter.id,
-                "entity_name": converter.name,
+                "entity_name": converter.converter,
                 "created_at": converter.created,
                 "last_modified": converter.last_modified,
             }
