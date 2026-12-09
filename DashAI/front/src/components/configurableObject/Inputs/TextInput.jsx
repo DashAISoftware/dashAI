@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import InputWithDebounce from "../../shared/InputWithDebounce";
 import FormInputWrapper from "./FormInputWrapper";
 /**
@@ -25,9 +26,12 @@ function TextInput({
   // Only a field that must hold text is flagged when empty. A nullable one
   // (a negative prompt, say) is complete as it is, and a disabled one cannot
   // be filled in anyway.
+  const { t } = useTranslation("configurableObject");
   const isEmpty = value === undefined || value === "";
   const flagEmpty = isEmpty && !nullable && !props.disabled;
-  const showError = error || (flagEmpty ? `${name} is a required field` : "");
+  const showError =
+    error ||
+    (flagEmpty ? t("error.requiredField", { field: label || name }) : "");
 
   return (
     <FormInputWrapper name={name} description={description}>
