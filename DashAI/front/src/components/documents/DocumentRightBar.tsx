@@ -283,7 +283,16 @@ const Composition = memo(function Composition({
   const kinds = orderedKinds(counts);
   const max = Math.max(...kinds.map((kind) => counts[kind]), 1);
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25, mx: -1.5 }}>
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns:
+          "minmax(0, max-content) minmax(24px, 1fr) max-content",
+        columnGap: 2,
+        rowGap: 0.25,
+        mx: -1.5,
+      }}
+    >
       {kinds.map((kind) => (
         <ButtonBase
           key={kind}
@@ -292,10 +301,10 @@ const Composition = memo(function Composition({
             kind: kindLabel(t, kind),
           })}
           sx={{
+            gridColumn: "1 / -1",
             display: "grid",
-            gridTemplateColumns: "minmax(0, 1fr) 72px 36px",
+            gridTemplateColumns: "subgrid",
             alignItems: "center",
-            gap: 2,
             py: 1,
             px: 1.5,
             borderRadius: `${theme.layout.radius.control}px`,
