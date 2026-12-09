@@ -128,21 +128,41 @@ export default function SpecSheet({
           py: 3.5,
         }}
       >
-        <Box sx={iconTileSx(theme, iconColor, 40)}>
-          <Icon sx={{ fontSize: 21 }} />
-        </Box>
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            component="h1"
-            noWrap
-            sx={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}
-          >
-            {title}
-          </Typography>
-          {status && <Box sx={{ mt: 0.5 }}>{status}</Box>}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 3,
+            flex: "1 1 auto",
+            minWidth: 0,
+            maxWidth: "100%",
+          }}
+        >
+          <Box sx={iconTileSx(theme, iconColor, 40)}>
+            <Icon sx={{ fontSize: 21 }} />
+          </Box>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              component="h1"
+              noWrap
+              sx={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}
+            >
+              {title}
+            </Typography>
+            {status && <Box sx={{ mt: 0.5 }}>{status}</Box>}
+          </Box>
         </Box>
         {actions && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              justifyContent: "flex-end",
+              gap: 2,
+              ml: "auto",
+            }}
+          >
             {actions}
           </Box>
         )}
