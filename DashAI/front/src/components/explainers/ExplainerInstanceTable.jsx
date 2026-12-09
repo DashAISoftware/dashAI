@@ -39,7 +39,6 @@ export default function ExplainerInstanceTable({
       enableSearch={false}
       enableColumnVisibility={false}
       enableRowsPerPage={false}
-      pageButtons
       showExportButton={false}
       selectedRowIndex={selectedIndex}
       onRowClick={(row, globalIndex) => onSelect(globalIndex)}

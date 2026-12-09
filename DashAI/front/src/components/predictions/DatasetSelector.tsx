@@ -57,7 +57,6 @@ const DatasetTable = DatasetTableView as unknown as ComponentType<{
   datasetPath: string;
   columnTypes: object;
   showExportButton: boolean;
-  pageButtons: boolean;
 }>;
 
 const DatasetAutocomplete =
@@ -246,7 +245,6 @@ export default function DatasetSelector({
             datasetPath={selectedDataset.file_path}
             columnTypes={columnTypes}
             showExportButton={false}
-            pageButtons
           />
         </Box>
       )}

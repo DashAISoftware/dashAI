@@ -6,7 +6,6 @@ import {
   MenuItem,
   Pagination,
   Select,
-  TablePagination,
   Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -54,7 +53,6 @@ function LeanDatasetTable({
   enableRowSelection = false,
   selectedRowIndices = null,
   onRowSelectionChange = null,
-  pageButtons = false,
   rowActions,
   targetColumn,
   editableRows = [],
@@ -633,7 +631,7 @@ function LeanDatasetTable({
             {t("datasets:table.rowsLoaded", { count: rows.length, total })}
           </Typography>
         </Box>
-      ) : pageButtons ? (
+      ) : (
         <Box
           sx={{
             display: "flex",
@@ -694,38 +692,6 @@ function LeanDatasetTable({
             showLastButton
           />
         </Box>
-      ) : (
-        <TablePagination
-          component="div"
-          sx={{
-            backgroundColor: "var(--lean-body-bg)",
-            border: "1px solid var(--lean-border)",
-            borderTop: "1px solid var(--lean-divider)",
-            borderBottomLeftRadius: "var(--lean-radius)",
-            borderBottomRightRadius: "var(--lean-radius)",
-          }}
-          count={total}
-          page={page}
-          rowsPerPage={pageSize}
-          showFirstButton
-          showLastButton
-          onPageChange={(_e, p) => setPage(p)}
-          onRowsPerPageChange={(e) => {
-            setPageSize(parseInt(e.target.value, 10));
-            setPage(0);
-          }}
-          rowsPerPageOptions={
-            enableRowsPerPage
-              ? [...new Set([pageSize, 10, 25, 50])].sort((a, b) => a - b)
-              : [pageSize]
-          }
-          labelRowsPerPage={enableRowsPerPage ? undefined : ""}
-          slotProps={
-            enableRowsPerPage
-              ? undefined
-              : { select: { sx: { display: "none" } } }
-          }
-        />
       )}
     </Box>
   );
@@ -750,7 +716,6 @@ LeanDatasetTable.propTypes = {
   enableRowSelection: PropTypes.bool,
   selectedRowIndices: PropTypes.instanceOf(Set),
   onRowSelectionChange: PropTypes.func,
-  pageButtons: PropTypes.bool,
   rowActions: PropTypes.func,
   targetColumn: PropTypes.string,
   editableRows: PropTypes.arrayOf(

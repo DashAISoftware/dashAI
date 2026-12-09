@@ -47,7 +47,6 @@ const DatasetTable = DatasetTableView as unknown as ComponentType<{
   baseBackgroundColor: string;
   showBorder: boolean;
   targetColumn: string | null;
-  pageButtons: boolean;
 }>;
 
 const UnseenCategoriesAlert =
@@ -229,7 +228,6 @@ export default function PredictionCard({
               baseBackgroundColor={theme.palette.background.paper}
               showBorder={false}
               targetColumn={targetColumn}
-              pageButtons
             />
           </Box>
         )}

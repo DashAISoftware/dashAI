@@ -98,7 +98,6 @@ const LeanDatasetTable = LeanDatasetTableView as unknown as ComponentType<{
   enableRowSelection: boolean;
   selectedRowIndices: Set<number>;
   onRowSelectionChange: (indices: Set<number>) => void;
-  pageButtons: boolean;
 }>;
 
 const ManualInput = ManualInputView as unknown as ComponentType<{
@@ -558,7 +557,6 @@ export default function SelectDatasetStep({
                   enableRowSelection={rowMode === "manual"}
                   selectedRowIndices={selectedRowIndices}
                   onRowSelectionChange={setSelectedRowIndices}
-                  pageButtons
                 />
               </Box>
 
