@@ -36,7 +36,8 @@ import LoadingText from "../shared/LoadingText";
 import DashButton from "../shared/DashButton";
 import StatusDot from "../shared/StatusDot";
 import redactPaths from "../../utils/redactPaths";
-import JobDetailsDialogView from "./JobDetailsDialog";
+import JobDetailsDialog from "./JobDetailsDialog";
+import jobStatusTone from "../../utils/jobStatusTone";
 import DialogHeaderView from "../shared/DialogHeader";
 import { deleteAllJobs, deleteJob } from "../../api/job";
 import { forceRefreshNow, useJobManager } from "../../hooks/useJobPolling";
@@ -66,12 +67,6 @@ interface JobManager {
   refresh: () => void;
 }
 
-const JobDetailsDialog = JobDetailsDialogView as unknown as ComponentType<{
-  job: Job | null;
-  open: boolean;
-  onClose: () => void;
-}>;
-
 const DialogHeader = DialogHeaderView as unknown as ComponentType<{
   id?: string;
   title: string;
@@ -100,24 +95,6 @@ const parseTimestamp = (value?: string | null) =>
 const byLastUpdate = (a: Job, b: Job) =>
   parseTimestamp(b.last_update).getTime() -
   parseTimestamp(a.last_update).getTime();
-
-function statusTone(theme: Theme, status: string): string {
-  switch (status) {
-    case "started":
-      return theme.palette.primary.main;
-    case "finished":
-      return theme.palette.success.main;
-    case "error":
-    case "killed":
-      return theme.palette.error.main;
-    case "cancelled":
-      return theme.palette.cancelled.text;
-    case "deleted":
-      return theme.palette.text.disabled;
-    default:
-      return theme.palette.text.secondary;
-  }
-}
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -502,7 +479,7 @@ export default function JobQueueTool() {
                   }}
                 >
                   {jobsToShow.map((job) => {
-                    const tone = statusTone(theme, job.status);
+                    const tone = jobStatusTone(theme, job.status);
                     const running = job.status === "started";
                     const failed = FAILED_STATUSES.includes(job.status);
                     const errorText = failed

@@ -7,15 +7,9 @@ import {
   type JobNameSource,
 } from "../utils/jobLabel";
 
-export default function useJobLabel(
-  jobs: (JobNameSource | null | undefined)[],
-) {
+export function useJobKindLabels() {
   const { t } = useTranslation(["common"]);
-  const displayName = useComponentDisplayNames(
-    jobs.map((job) => (job ? parseJobName(job).component : null)),
-  );
-
-  const kinds = useMemo<Record<JobKind, string>>(
+  return useMemo<Record<JobKind, string>>(
     () => ({
       train: t("common:jobLabel.kind.train"),
       predict: t("common:jobLabel.kind.predict"),
@@ -36,6 +30,17 @@ export default function useJobLabel(
     }),
     [t],
   );
+}
+
+export default function useJobLabel(
+  jobs: (JobNameSource | null | undefined)[],
+) {
+  const { t } = useTranslation(["common"]);
+  const displayName = useComponentDisplayNames(
+    jobs.map((job) => (job ? parseJobName(job).component : null)),
+  );
+
+  const kinds = useJobKindLabels();
 
   return useCallback(
     (job: JobNameSource | null | undefined) => {
