@@ -47,7 +47,7 @@
   "confirmBulkDeleteItems_one": "Tem certeza de que deseja excluir o item selecionado? Esta ação não pode ser desfeita.",
   "confirmBulkDeleteItems_many": "Tem certeza de que deseja excluir os {{count}} itens selecionados? Esta ação não pode ser desfeita.",
   "confirmBulkDeleteItems_other": "Tem certeza de que deseja excluir os {{count}} itens selecionados? Esta ação não pode ser desfeita.",
-  "confirmDeletion": "Confirmar Exclusão",
+  "confirmDeletion": "Confirmar exclusão",
   "confirmDeletionMessage": "Tem certeza de que deseja excluir este elemento? Esta ação não pode ser desfeita.",
   "count": "Contagem",
   "created": "Criado",

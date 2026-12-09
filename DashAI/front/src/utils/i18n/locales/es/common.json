@@ -47,7 +47,7 @@
   "confirmBulkDeleteItems_one": "¿Seguro que quieres eliminar el elemento seleccionado? Esta acción no se puede deshacer.",
   "confirmBulkDeleteItems_many": "¿Seguro que quieres eliminar los {{count}} elementos seleccionados? Esta acción no se puede deshacer.",
   "confirmBulkDeleteItems_other": "¿Seguro que quieres eliminar los {{count}} elementos seleccionados? Esta acción no se puede deshacer.",
-  "confirmDeletion": "Confirmar Eliminación",
+  "confirmDeletion": "Confirmar eliminación",
   "confirmDeletionMessage": "¿Estás seguro de que deseas eliminar este elemento? Esta acción no se puede deshacer.",
   "count": "Conteo",
   "created": "Creado",
