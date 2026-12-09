@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Checkbox, Link, Radio, Typography } from "@mui/material";
+import { Box, Checkbox, Radio, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { evaluateColumnEligibility } from "../../../utils/columnEligibility";
@@ -12,6 +12,9 @@ import {
 import { CONTENT_TYPE_ICONS, contentTypeLabel } from "./documentItems";
 import DocumentItemPicker from "./DocumentItemPicker";
 import KindPill from "../../documents/KindPill";
+import DashButton from "../../shared/DashButton";
+
+const SMALL_TEXT_BUTTON_SX = { height: 28, fontSize: 12, ml: "-6px" };
 
 function sortedKinds(kinds) {
   const rank = (kind) => {
@@ -100,32 +103,28 @@ function TypeCard({
           <Box
             sx={{
               display: "flex",
-              alignItems: "baseline",
-              gap: 2,
+              alignItems: "center",
+              gap: 1,
               mb: 1,
             }}
           >
             <Typography variant="sectionLabel" color="text.secondary">
               {t("datasets:documentNotebook.scopeKinds")}
             </Typography>
-            <Link
-              component="button"
-              type="button"
-              variant="caption"
-              underline="hover"
+            <DashButton
+              tone="text"
               onClick={() => onSetKinds(allKinds)}
+              sx={SMALL_TEXT_BUTTON_SX}
             >
               {t("datasets:documentNotebook.selectAll")}
-            </Link>
-            <Link
-              component="button"
-              type="button"
-              variant="caption"
-              underline="hover"
+            </DashButton>
+            <DashButton
+              tone="text"
               onClick={() => onSetKinds([])}
+              sx={SMALL_TEXT_BUTTON_SX}
             >
               {t("datasets:documentNotebook.selectNone")}
-            </Link>
+            </DashButton>
           </Box>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
             {allKinds.map((kind) => (
@@ -149,19 +148,16 @@ function TypeCard({
             </Typography>
           ) : (
             <>
-              <Link
-                component="button"
-                type="button"
-                variant="caption"
-                underline="hover"
+              <DashButton
+                tone="text"
                 onClick={onTogglePicker}
                 aria-expanded={pickerOpen}
-                sx={{ display: "block", mt: 1.5 }}
+                sx={[SMALL_TEXT_BUTTON_SX, { display: "flex", mt: 1 }]}
               >
                 {pickerOpen
                   ? t("datasets:documentNotebook.scopeHideItems")
                   : t("datasets:documentNotebook.scopePickItems")}
-              </Link>
+              </DashButton>
               {pickerOpen && (
                 <DocumentItemPicker
                   notebookId={notebookId}

@@ -1,13 +1,8 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { Virtuoso } from "react-virtuoso";
-import {
-  Box,
-  Checkbox,
-  CircularProgress,
-  Link,
-  Typography,
-} from "@mui/material";
+import { Box, Checkbox, CircularProgress, Typography } from "@mui/material";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { getNotebookDocumentOutline } from "../../../api/notebook";
@@ -15,6 +10,7 @@ import { normalizeUrl } from "../../../utils/urlUtils";
 import { kindColor, kindLabel } from "../../documents/documentKinds";
 import useNotebookItems from "./useNotebookItems";
 import LoadingText from "../../shared/LoadingText";
+import DashButton from "../../shared/DashButton";
 
 const ROW_HEIGHT = 44;
 const LIST_HEIGHT = 264;
@@ -145,22 +141,20 @@ export default function DocumentItemPicker({
 
   return (
     <Box sx={{ mt: 1.5 }}>
-      <Box sx={{ display: "flex", alignItems: "baseline", gap: 2, mb: 1 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
         <Typography variant="caption" color="text.secondary" sx={{ flex: 1 }}>
           {pickedCount > 0
             ? t("datasets:documentNotebook.scopePicked", { count: pickedCount })
             : t("datasets:documentNotebook.scopePickHint")}
         </Typography>
         {pickedCount > 0 && (
-          <Link
-            component="button"
-            type="button"
-            variant="caption"
-            underline="hover"
+          <DashButton
+            tone="text"
             onClick={onClear}
+            sx={{ height: 28, fontSize: 12, mr: "-6px" }}
           >
             {t("datasets:documentNotebook.scopeClearPicked")}
-          </Link>
+          </DashButton>
         )}
       </Box>
       <Box
@@ -184,6 +178,22 @@ export default function DocumentItemPicker({
               <LoadingText live sx={{ fontSize: 13, color: "text.secondary" }}>
                 {t("common:loading")}
               </LoadingText>
+            ) : content.failed ? (
+              <Box
+                role="alert"
+                sx={{ display: "flex", alignItems: "center", gap: 2 }}
+              >
+                <Typography sx={{ fontSize: 13, color: "error.main" }}>
+                  {t("datasets:document.loadingFailed")}
+                </Typography>
+                <DashButton
+                  tone="text"
+                  startIcon={<ReplayRoundedIcon />}
+                  onClick={content.retry}
+                >
+                  {t("common:retry")}
+                </DashButton>
+              </Box>
             ) : (
               <Typography variant="body2" color="text.secondary">
                 {t("datasets:documentNotebook.noItems")}
