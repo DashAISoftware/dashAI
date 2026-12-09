@@ -3,11 +3,13 @@ import {
   Box,
   ListItemIcon,
   ListItemText,
+  ListSubheader,
   Menu,
   MenuItem,
   Popover,
+  Typography,
 } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { useTheme, type SxProps, type Theme } from "@mui/material/styles";
 import MonitorHeartOutlinedIcon from "@mui/icons-material/MonitorHeartOutlined";
 import SystemUpdateAltOutlinedIcon from "@mui/icons-material/SystemUpdateAltOutlined";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
@@ -25,6 +27,11 @@ import { useHardwareMonitor } from "../../hooks/useHardwareMonitor";
 import { useTourRegistry } from "../../contexts/TourRegistryContext";
 import { ColorModeContext } from "../../contexts/ThemeContext";
 import { getUpdateCheck } from "../../api/system";
+import { floatingPanelSx as floatingPanelSxJs } from "../../styles/surfaces";
+
+const floatingPanelSx = floatingPanelSxJs as unknown as (
+  theme: Theme,
+) => SxProps<Theme>;
 
 interface ActiveTour {
   disabled?: boolean;
@@ -59,10 +66,14 @@ export const LANGUAGES = [
 const besideRail = {
   anchorOrigin: { vertical: "bottom", horizontal: "right" },
   transformOrigin: { vertical: "bottom", horizontal: "left" },
-  slotProps: { paper: { sx: { ml: 2 } } },
 } as const;
 
+const besideRailPaper = (theme: Theme, extra: SxProps<Theme> = {}) => ({
+  paper: { sx: [floatingPanelSx(theme), { ml: 2 }, extra] as SxProps<Theme> },
+});
+
 export function HardwareTool() {
+  const theme = useTheme();
   const { t } = useTranslation(["common"]);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const open = Boolean(anchorEl);
@@ -84,6 +95,7 @@ export function HardwareTool() {
         anchorEl={anchorEl}
         onClose={() => setAnchorEl(null)}
         {...besideRail}
+        slotProps={besideRailPaper(theme)}
       >
         <HardwareMonitorPanel stats={stats} connected={connected} />
       </Popover>
@@ -179,6 +191,7 @@ export function TourTool() {
 }
 
 export function LanguageTool() {
+  const theme = useTheme();
   const { t, i18n } = useTranslation(["common"]);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const open = Boolean(anchorEl);
@@ -201,8 +214,20 @@ export function LanguageTool() {
         open={open}
         onClose={() => setAnchorEl(null)}
         {...besideRail}
-        slotProps={{ paper: { sx: { ml: 2, minWidth: 200 } } }}
+        slotProps={besideRailPaper(theme, { minWidth: 200 })}
       >
+        <ListSubheader
+          disableSticky
+          sx={{ lineHeight: "28px", bgcolor: "transparent", pt: 1 }}
+        >
+          <Typography
+            variant="sectionLabel"
+            component="span"
+            color="text.secondary"
+          >
+            {t("common:language")}
+          </Typography>
+        </ListSubheader>
         {LANGUAGES.map((language) => {
           const selected = language.code === current;
           return (
@@ -213,6 +238,11 @@ export function LanguageTool() {
               onClick={() => {
                 i18n.changeLanguage(language.code);
                 setAnchorEl(null);
+              }}
+              sx={{
+                mx: 1.5,
+                borderRadius: `${theme.layout.radius.control}px`,
+                "&.Mui-selected": { color: "primary.main", fontWeight: 600 },
               }}
             >
               <ListItemIcon sx={{ minWidth: 28 }}>

@@ -46,7 +46,11 @@ import DialogHeaderView from "../shared/DialogHeader";
 import { deleteAllJobs, deleteJob } from "../../api/job";
 import { forceRefreshNow, useJobManager } from "../../hooks/useJobPolling";
 import { getStatusText } from "../../utils/jobStatusText";
-import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
+import {
+  dialogSurfaceSx,
+  floatingPanelSx,
+  iconTileSx,
+} from "../../styles/surfaces";
 
 interface Job {
   id: string;
@@ -437,14 +441,7 @@ export default function JobQueueTool() {
               display: "flex",
               flexDirection: "column",
               overflow: "hidden",
-              bgcolor: "background.paper",
-              backgroundImage: "none",
-              border: `1px solid ${theme.palette.ui.borderMed}`,
-              borderRadius: `${theme.layout.radius.sheet}px`,
-              boxShadow: `0 24px 56px -24px ${alpha(
-                theme.palette.primary.dark,
-                theme.palette.mode === "dark" ? 0.9 : 0.45,
-              )}`,
+              ...floatingPanelSx(theme),
             }}
           >
             <Box
