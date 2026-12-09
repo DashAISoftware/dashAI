@@ -60,7 +60,11 @@ export function useDownloads() {
   }, []);
 
   const addDownload = useCallback((dl) => {
-    setDownloads((prev) => [...prev, dl]);
+    setDownloads((prev) =>
+      prev.some((d) => d.id === dl.id)
+        ? prev.map((d) => (d.id === dl.id ? dl : d))
+        : [...prev, dl],
+    );
   }, []);
 
   return {
