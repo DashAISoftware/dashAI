@@ -207,6 +207,7 @@ def find_entity_by_huey_id(huey_id: str) -> dict:
         Explorer,
         GlobalExplainer,
         LocalExplainer,
+        ModelSession,
         Run,
     )
 
@@ -290,6 +291,20 @@ def find_entity_by_huey_id(huey_id: str) -> dict:
                 "entity_name": converter.converter,
                 "created_at": converter.created,
                 "last_modified": converter.last_modified,
+            }
+
+        model_session = (
+            db.query(ModelSession)
+            .filter(ModelSession.preprocessing_job_id == huey_id)
+            .first()
+        )
+        if model_session:
+            return {
+                "entity_type": "model_session",
+                "entity_id": model_session.id,
+                "entity_name": model_session.name,
+                "created_at": model_session.created,
+                "last_modified": model_session.last_modified,
             }
 
         return None
