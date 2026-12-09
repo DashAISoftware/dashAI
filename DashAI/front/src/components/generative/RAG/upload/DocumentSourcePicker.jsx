@@ -6,9 +6,6 @@ import {
   Box,
   Button,
   ButtonBase,
-  Dialog,
-  DialogActions,
-  DialogContent,
   Stack,
   TextField,
   ToggleButton,
@@ -31,7 +28,7 @@ import {
   SKIP_REASON,
   UPLOAD_MODE,
 } from "./uploadConstants";
-import DialogHeader from "../../../shared/DialogHeader";
+import FilePreviewDialog from "../../../documents/FilePreviewDialog";
 
 const SKIPPED_LIST_MAX_HEIGHT = 120;
 
@@ -487,37 +484,12 @@ export default function DocumentSourcePicker({
           )}
         </Box>
       </Stack>
-      <Dialog
+      <FilePreviewDialog
         open={Boolean(previewFile)}
         onClose={() => setPreviewFile(null)}
-        maxWidth="lg"
-        fullWidth
-      >
-        <DialogHeader
-          title={previewFile?.name ?? t("documentsBar.preview")}
-          onClose={() => setPreviewFile(null)}
-        />
-        <DialogContent sx={{ p: 0, height: "75vh", overflow: "hidden" }}>
-          {previewUrl && (
-            <Box
-              component="iframe"
-              title={previewFile.name}
-              src={previewUrl}
-              sx={{
-                display: "block",
-                width: "100%",
-                height: "100%",
-                border: 0,
-              }}
-            />
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setPreviewFile(null)}>
-            {t("common:close")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        title={previewFile?.name ?? t("documentsBar.preview")}
+        src={previewUrl || null}
+      />
     </>
   );
 }

@@ -1,14 +1,7 @@
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-} from "@mui/material";
 import { getDocumentSourceViewAbsoluteUrl } from "../../../api/documents";
-import DialogHeader from "../../shared/DialogHeader";
+import FilePreviewDialog from "../../documents/FilePreviewDialog";
 
 /**
  * Shows the original uploaded file (the PDF source) of a Data document.
@@ -27,28 +20,15 @@ export default function DocumentSourcePreviewDialog({
   onClose,
   document,
 }) {
-  const { t } = useTranslation(["generative", "common"]);
+  const { t } = useTranslation(["generative"]);
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
-      <DialogHeader
-        title={document?.name ?? t("generative:documentsBar.preview")}
-        onClose={onClose}
-      />
-      <DialogContent sx={{ p: 0, height: "75vh", overflow: "hidden" }}>
-        {document && (
-          <Box
-            component="iframe"
-            title={document.name}
-            src={getDocumentSourceViewAbsoluteUrl(document.id)}
-            sx={{ display: "block", width: "100%", height: "100%", border: 0 }}
-          />
-        )}
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>{t("common:close")}</Button>
-      </DialogActions>
-    </Dialog>
+    <FilePreviewDialog
+      open={open}
+      onClose={onClose}
+      title={document?.name ?? t("generative:documentsBar.preview")}
+      src={document ? getDocumentSourceViewAbsoluteUrl(document.id) : null}
+    />
   );
 }
 
