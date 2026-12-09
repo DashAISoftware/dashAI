@@ -1,4 +1,11 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useRef,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from "react";
 import { Box, CircularProgress, type SxProps, type Theme } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { dashButtonSx, type DashButtonTone } from "../../styles/dashButton";
@@ -22,14 +29,31 @@ const DashButton = forwardRef<HTMLButtonElement, DashButtonProps>(
       type = "button",
       sx,
       children,
+      autoFocus,
       ...props
     },
     ref,
   ) {
     const theme = useTheme();
+    const nodeRef = useRef<HTMLButtonElement | null>(null);
+    const setRef = useCallback(
+      (node: HTMLButtonElement | null) => {
+        nodeRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
+
+    useEffect(() => {
+      if (!autoFocus) return undefined;
+      const frame = requestAnimationFrame(() => nodeRef.current?.focus());
+      return () => cancelAnimationFrame(frame);
+    }, [autoFocus]);
+
     return (
       <Box
-        ref={ref}
+        ref={setRef}
         component="button"
         type={type}
         disabled={disabled || loading}
