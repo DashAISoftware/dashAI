@@ -347,5 +347,16 @@
   "currentLocation": "Current",
   "move": "Move",
   "rowsPerPage": "Rows per page",
-  "cancelled": "Cancelled"
+  "cancelled": "Cancelled",
+  "notification": {
+    "label": {
+      "success": "Done",
+      "info": "Info",
+      "warning": "Heads up",
+      "error": "Needs attention"
+    },
+    "closesIn_one": "Closes in {{count}} s",
+    "closesIn_other": "Closes in {{count}} s",
+    "staysOpen": "Stays until you close it"
+  }
 }

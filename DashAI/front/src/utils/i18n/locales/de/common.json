@@ -347,5 +347,16 @@
   "currentLocation": "Aktuell",
   "move": "Verschieben",
   "rowsPerPage": "Zeilen pro Seite",
-  "cancelled": "Abgebrochen"
+  "cancelled": "Abgebrochen",
+  "notification": {
+    "label": {
+      "success": "Erledigt",
+      "info": "Info",
+      "warning": "Hinweis",
+      "error": "Erfordert Aufmerksamkeit"
+    },
+    "closesIn_one": "Schließt in {{count}} s",
+    "closesIn_other": "Schließt in {{count}} s",
+    "staysOpen": "Bleibt, bis Sie sie schließen"
+  }
 }

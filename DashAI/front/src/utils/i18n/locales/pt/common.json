@@ -359,5 +359,17 @@
   "currentLocation": "Atual",
   "move": "Mover",
   "rowsPerPage": "Linhas por página",
-  "cancelled": "Cancelado"
+  "cancelled": "Cancelado",
+  "notification": {
+    "label": {
+      "success": "Concluído",
+      "info": "Informação",
+      "warning": "Atenção",
+      "error": "Requer atenção"
+    },
+    "closesIn_one": "Fecha em {{count}} s",
+    "closesIn_many": "Fecha em {{count}} s",
+    "closesIn_other": "Fecha em {{count}} s",
+    "staysOpen": "Fica até você fechar"
+  }
 }

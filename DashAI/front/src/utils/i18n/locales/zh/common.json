@@ -337,5 +337,15 @@
   "currentLocation": "当前",
   "move": "移动",
   "rowsPerPage": "每页行数",
-  "cancelled": "已取消"
+  "cancelled": "已取消",
+  "notification": {
+    "label": {
+      "success": "完成",
+      "info": "信息",
+      "warning": "注意",
+      "error": "需要处理"
+    },
+    "closesIn_other": "{{count}} 秒后关闭",
+    "staysOpen": "关闭前会一直显示"
+  }
 }
