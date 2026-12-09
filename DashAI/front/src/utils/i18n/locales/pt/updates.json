@@ -37,5 +37,7 @@
     "windows": "Aceite o aviso do Windows para continuar. O dashAI será fechado e aberto novamente ao terminar a instalação.",
     "appimage": "O dashAI está reiniciando com a nova versão.",
     "macos": "O instalador está aberto. Arraste o dashAI para Aplicativos, substitua a versão anterior e abra-o novamente."
-  }
+  },
+  "checking": "Verificando atualizações",
+  "checkAgain": "Verificar novamente"
 }

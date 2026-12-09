@@ -21,6 +21,8 @@ import {
 } from "./UpdateInstallControls";
 import DialogHeaderView from "../shared/DialogHeader";
 import Callout from "../shared/Callout";
+import DashButton from "../shared/DashButton";
+import LoadingText from "../shared/LoadingText";
 import StatusDot from "../shared/StatusDot";
 import { SpecCell } from "../shared/SpecSheet";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
@@ -56,12 +58,16 @@ interface UpdatesDialogProps {
   open: boolean;
   onClose: () => void;
   info: UpdateInfo | null;
+  checking?: boolean;
+  onCheck?: () => void;
 }
 
 export default function UpdatesDialog({
   open,
   onClose,
   info,
+  checking = false,
+  onCheck,
 }: UpdatesDialogProps) {
   const theme = useTheme();
   const { t } = useTranslation(["updates"]);
@@ -119,42 +125,67 @@ export default function UpdatesDialog({
       />
       <DialogContent sx={{ px: 6, pb: 6 }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3.5 }}>
-          <Box
-            sx={{
-              border: `1px solid ${theme.palette.ui.borderMed}`,
-              borderRadius: `${theme.layout.radius.sheet - 2}px`,
-              overflow: "hidden",
-            }}
-          >
+          {(info || !checking) && (
             <Box
               sx={{
-                mt: "-1px",
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+                border: `1px solid ${theme.palette.ui.borderMed}`,
+                borderRadius: `${theme.layout.radius.sheet - 2}px`,
+                overflow: "hidden",
               }}
             >
-              <SpecCell
-                label={t("updates:installedVersion")}
-                value={info?.current_version ?? t("updates:unknownVersion")}
-                mono
-              />
-              {updateAvailable && info?.latest_version && (
+              <Box
+                sx={{
+                  mt: "-1px",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+                }}
+              >
                 <SpecCell
-                  label={t("updates:latestVersion")}
-                  value={info.latest_version}
+                  label={t("updates:installedVersion")}
+                  value={info?.current_version ?? t("updates:unknownVersion")}
                   mono
-                  color={theme.palette.primary.main}
                 />
-              )}
+                {updateAvailable && info?.latest_version && (
+                  <SpecCell
+                    label={t("updates:latestVersion")}
+                    value={info.latest_version}
+                    mono
+                    color={theme.palette.primary.main}
+                  />
+                )}
+              </Box>
             </Box>
-          </Box>
+          )}
 
-          {checkFailed ? (
+          {checking ? (
+            <Box
+              role="status"
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                fontSize: 13.5,
+                fontWeight: 500,
+                color: "text.primary",
+              }}
+            >
+              <StatusDot color={theme.palette.primary.main} pulse />
+              <LoadingText>{t("updates:checking")}</LoadingText>
+            </Box>
+          ) : checkFailed ? (
             <Callout
               tone={theme.palette.error.main}
               Icon={ErrorOutlineRoundedIcon}
               title={t("updates:checkFailed")}
-            />
+            >
+              {onCheck && (
+                <Box sx={{ mt: 2 }}>
+                  <DashButton tone="secondary" onClick={onCheck}>
+                    {t("updates:checkAgain")}
+                  </DashButton>
+                </Box>
+              )}
+            </Callout>
           ) : (
             <Box
               role="status"

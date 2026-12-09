@@ -1,4 +1,10 @@
-import { useContext, useEffect, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type MouseEvent,
+} from "react";
 import {
   Box,
   ListItemIcon,
@@ -102,12 +108,19 @@ export function UpdatesTool() {
   const { t } = useTranslation(["updates"]);
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState<UpdateInfo | null>(null);
+  const [checking, setChecking] = useState(true);
 
-  useEffect(() => {
+  const check = useCallback(() => {
+    setChecking(true);
     getUpdateCheck()
       .then((result) => setInfo(result))
-      .catch(() => setInfo(null));
+      .catch(() => setInfo(null))
+      .finally(() => setChecking(false));
   }, []);
+
+  useEffect(() => {
+    check();
+  }, [check]);
 
   const updateAvailable = Boolean(info?.update_available);
 
@@ -127,7 +140,13 @@ export function UpdatesTool() {
         badge={updateAvailable}
         active={open}
       />
-      <UpdatesDialog open={open} onClose={() => setOpen(false)} info={info} />
+      <UpdatesDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        info={info}
+        checking={checking}
+        onCheck={check}
+      />
     </>
   );
 }

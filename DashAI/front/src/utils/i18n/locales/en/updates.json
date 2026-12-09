@@ -37,5 +37,7 @@
     "windows": "Accept the Windows prompt to continue. dashAI will close and open again when the install finishes.",
     "appimage": "dashAI is restarting with the new version.",
     "macos": "The installer is open. Drag dashAI to Applications, replace the old version and open it again."
-  }
+  },
+  "checking": "Checking for updates",
+  "checkAgain": "Check again"
 }

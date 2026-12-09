@@ -37,5 +37,7 @@
     "windows": "请接受 Windows 提示以继续。dashAI 将关闭，并在安装完成后重新打开。",
     "appimage": "dashAI 正在以新版本重新启动。",
     "macos": "安装程序已打开。请将 dashAI 拖到“应用程序”文件夹，替换旧版本后重新打开。"
-  }
+  },
+  "checking": "正在检查更新",
+  "checkAgain": "重新检查"
 }

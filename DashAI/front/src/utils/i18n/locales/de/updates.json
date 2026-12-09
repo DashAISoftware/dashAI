@@ -37,5 +37,7 @@
     "windows": "Bestätigen Sie die Windows-Abfrage, um fortzufahren. dashAI wird geschlossen und nach der Installation wieder geöffnet.",
     "appimage": "dashAI wird mit der neuen Version neu gestartet.",
     "macos": "Das Installationsprogramm ist geöffnet. Ziehen Sie dashAI in den Ordner Programme, ersetzen Sie die alte Version und öffnen Sie es erneut."
-  }
+  },
+  "checking": "Suche nach Updates",
+  "checkAgain": "Erneut suchen"
 }
