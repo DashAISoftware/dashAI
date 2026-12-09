@@ -6,18 +6,17 @@ import {
   useState,
   type RefObject,
 } from "react";
-import {
-  Alert,
-  Box,
-  Button,
-  CircularProgress,
-  Typography,
-} from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useTranslation } from "react-i18next";
 import DocumentRightBar from "./DocumentRightBar";
 import DocumentToolbar from "./DocumentToolbar";
 import DocumentImageGrid from "./DocumentImageGrid";
+import Callout from "../shared/Callout";
+import DashButton from "../shared/DashButton";
+import LoadingText from "../shared/LoadingText";
 import {
   DocumentKindFilter,
   DocumentRenderer,
@@ -198,15 +197,31 @@ function useVisiblePosition(
 }
 
 export function LoadMoreFooter({ content }: { content: PagedContent }) {
-  const { t } = useTranslation(["datasets"]);
+  const { t } = useTranslation(["datasets", "common"]);
+  if (content.loading) {
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 2,
+          mt: 3,
+        }}
+      >
+        <CircularProgress size={16} />
+        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <LoadingText>{t("common:loading")}</LoadingText>
+        </Typography>
+      </Box>
+    );
+  }
+  if (content.failed || content.items.length >= content.total) return null;
   return (
     <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
-      {content.loading && <CircularProgress size={24} />}
-      {!content.loading && content.items.length < content.total && (
-        <Button variant="outlined" onClick={() => void content.loadMore()}>
-          {t("datasets:document.loadMore")}
-        </Button>
-      )}
+      <DashButton onClick={() => void content.loadMore()}>
+        {t("datasets:document.loadMore")}
+      </DashButton>
     </Box>
   );
 }
@@ -224,7 +239,7 @@ export default function DocumentReader({
   imageCount = 0,
   totalPages = null,
 }: DocumentReaderProps) {
-  const { t } = useTranslation(["datasets"]);
+  const { t } = useTranslation(["datasets", "common"]);
   const theme = useTheme();
   const { setRightBarContent } =
     useDatasetsAndNotebooks() as unknown as ReaderContext;
@@ -379,12 +394,20 @@ export default function DocumentReader({
 
       <Box ref={bodyRef} sx={{ mt: 4 }}>
         {active.failed && (
-          <Alert
-            severity="error"
-            sx={{ mb: 3, borderRadius: `${theme.layout.radius.surface}px` }}
-          >
-            {t("datasets:document.loadingFailed")}
-          </Alert>
+          <Callout
+            tone={theme.palette.error.main}
+            Icon={ErrorOutlineRoundedIcon}
+            title={t("datasets:document.loadingFailed")}
+            action={
+              <DashButton
+                startIcon={<ReplayRoundedIcon />}
+                onClick={() => void active.loadMore()}
+              >
+                {t("common:retry")}
+              </DashButton>
+            }
+            sx={{ mb: 3 }}
+          />
         )}
 
         {view === "structure" && outline && outline.length > 0 && (
