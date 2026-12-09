@@ -38,28 +38,28 @@ class TukeyHSDTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Parametric post-hoc test for pairwise comparisons between groups. ",
-            "Requires normality and homoscedasticity. Usually applied after a ",
-            "significant ANOVA.",
+            "Parametric post-hoc test for pairwise comparisons between groups. "
+            "Requires normality and homoscedasticity. Usually applied after a "
+            "significant ANOVA."
         ),
         es=(
-            "Prueba post-hoc paramétrica para comparaciones por pares entre grupos. ",
-            "Requiere normalidad y homocedasticidad. Suele aplicarse después de un ",
-            "ANOVA significativo.",
+            "Prueba post-hoc paramétrica para comparaciones por pares entre grupos. "
+            "Requiere normalidad y homocedasticidad. Suele aplicarse después de un "
+            "ANOVA significativo."
         ),
         de=(
-            "Parametrischer Post-hoc-Test für paarweise Vergleiche zwischen Gruppen. ",
-            "Erfordert Normalverteilung und Varianzhomogenität. Wird üblicherweise ",
-            "nach einer signifikanten ANOVA angewendet.",
+            "Parametrischer Post-hoc-Test für paarweise Vergleiche zwischen Gruppen. "
+            "Erfordert Normalverteilung und Varianzhomogenität. Wird üblicherweise "
+            "nach einer signifikanten ANOVA angewendet."
         ),
         zh=(
-            "用于组间两两比较的参数事后检验。",
-            "要求正态性和方差齐性。通常在显著的 ANOVA 之后使用。",
+            "用于组间两两比较的参数事后检验。"
+            "要求正态性和方差齐性。通常在显著的 ANOVA 之后使用。"
         ),
         pt=(
-            "Teste post-hoc paramétrico para comparações pareadas de modelos. ",
-            "Requer normalidade e homocedasticidade. Geralmente aplicado após um ",
-            "ANOVA significativo.",
+            "Teste post-hoc paramétrico para comparações pareadas de modelos. "
+            "Requer normalidade e homocedasticidade. Geralmente aplicado após um "
+            "ANOVA significativo."
         ),
     )
     ICON: str = "CompareArrows"

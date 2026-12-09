@@ -36,25 +36,22 @@ class FriedmanTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Non-parametric test for comparing multiple models on the same folds. ",
-            "Does not assume normality.",
+            "Non-parametric test for comparing multiple models on the same folds. "
+            "Does not assume normality."
         ),
         es=(
-            "Prueba no paramétrica para comparar múltiples modelos sobre ",
-            "los mismos folds. No asume normalidad.",
+            "Prueba no paramétrica para comparar múltiples modelos sobre "
+            "los mismos folds. No asume normalidad."
         ),
         pt=(
-            "Teste não-paramétrico para comparar múltiplos modelos sobre ",
-            "as mesmas folds. Não assume normalidade.",
+            "Teste não-paramétrico para comparar múltiplos modelos sobre "
+            "as mesmas folds. Não assume normalidade."
         ),
         de=(
-            "Nichtparametrischer Test zum Vergleich mehrerer Modelle auf denselben",
-            " Folds. Setzt keine Normalverteilung voraus.",
+            "Nichtparametrischer Test zum Vergleich mehrerer Modelle auf denselben"
+            " Folds. Setzt keine Normalverteilung voraus."
         ),
-        zh=(
-            "用于比较多个模型在相同折上的非参数检验。",
-            "不要求正态性。",
-        ),
+        zh=("用于比较多个模型在相同折上的非参数检验。不要求正态性。"),
     )
     ICON: str = "Leaderboard"
     COLOR: str = "#FFD54F"

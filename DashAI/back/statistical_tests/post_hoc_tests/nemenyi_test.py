@@ -31,25 +31,25 @@ class NemenyiTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Non-parametric post-hoc test for pairwise comparisons between groups. ",
-            "Does not assume normality and is usually applied after Friedman test.",
+            "Non-parametric post-hoc test for pairwise comparisons between groups. "
+            "Does not assume normality and is usually applied after Friedman test."
         ),
         es=(
-            "Prueba post-hoc no paramétrica para comparaciones por pares entre ",
-            "grupos. No asume normalidad y suele aplicarse tras el test de Friedman.",
+            "Prueba post-hoc no paramétrica para comparaciones por pares entre "
+            "grupos. No asume normalidad y suele aplicarse tras el test de Friedman."
         ),
         pt=(
-            "Teste post-hoc não-paramétrico para comparações por pares entre grupos. ",
-            "Não assume normalidade e geralmente é aplicado após o teste de Friedman.",
+            "Teste post-hoc não-paramétrico para comparações por pares entre grupos. "
+            "Não assume normalidade e geralmente é aplicado após o teste de Friedman."
         ),
         de=(
-            "Nichtparametrischer Post-hoc-Test für paarweise Vergleiche zwischen ",
-            "Gruppen. Setzt keine Normalverteilung voraus und wird üblicherweise ",
-            "nach dem Friedman-Test angewendet.",
+            "Nichtparametrischer Post-hoc-Test für paarweise Vergleiche zwischen "
+            "Gruppen. Setzt keine Normalverteilung voraus und wird üblicherweise "
+            "nach dem Friedman-Test angewendet."
         ),
         zh=(
-            "用于组间两两比较的非参数事后检验。",
-            "不要求正态性，通常在 Friedman 检验之后使用。",
+            "用于组间两两比较的非参数事后检验。"
+            "不要求正态性，通常在 Friedman 检验之后使用。"
         ),
     )
     ICON: str = "CompareArrows"
