@@ -10,5 +10,5 @@
   "prompt": "<0><0>Prompt</0><1>Las instrucciones que recibe el modelo junto con los fragmentos y tu pregunta.</1></0>",
   "queryTransformation": "<0><0>Transformación de consulta</0><1>Opcionalmente reescribe, expande o descompone la pregunta antes de buscar. Elige un preset, o abre la configuración avanzada para escoger el tipo.</1></0>",
   "retrieval": "<0><0>Recuperación</0><1>Define cómo se buscan fragmentos en tus documentos. Cada tarjeta de preset tiene un botón de información que explica qué hace y cuándo usarla.</1></0>",
-  "topK": "<0><0>Top K</0><1>Cuántos fragmentos se recuperan para cada pregunta. Más fragmentos dan más contexto al modelo, pero pueden agregar ruido. Cambiarlo nunca dispara una reindexación.</1></0>"
+  "topK": "<0><0>Top K</0><1>Cuántos fragmentos se recuperan para cada pregunta. Más fragmentos dan más contexto al modelo, pero pueden agregar ruido.</1></0>"
 }

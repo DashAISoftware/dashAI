@@ -10,5 +10,5 @@
   "prompt": "<0><0>Prompt</0><1>The instructions the model receives together with the passages and your question.</1></0>",
   "queryTransformation": "<0><0>Query transformation</0><1>Optionally rewrites, expands or decomposes the question before searching. Pick a preset, or open the advanced configuration to choose the type.</1></0>",
   "retrieval": "<0><0>Retrieval</0><1>Decides how passages are searched for in your documents. Each preset card has an info button explaining what it does and when to use it.</1></0>",
-  "topK": "<0><0>Top K</0><1>How many passages are retrieved for each question. More passages give the model more context but can add noise. Changing it never triggers a re-index.</1></0>"
+  "topK": "<0><0>Top K</0><1>How many passages are retrieved for each question. More passages give the model more context but can add noise.</1></0>"
 }

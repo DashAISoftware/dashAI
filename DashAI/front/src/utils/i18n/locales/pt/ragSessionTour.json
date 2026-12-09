@@ -10,5 +10,5 @@
   "prompt": "<0><0>Prompt</0><1>As instruções que o modelo recebe junto com os trechos e a sua pergunta.</1></0>",
   "queryTransformation": "<0><0>Transformação de consulta</0><1>Opcionalmente reescreve, expande ou decompõe a pergunta antes de buscar. Escolha um preset ou abra a configuração avançada para escolher o tipo.</1></0>",
   "retrieval": "<0><0>Recuperação</0><1>Define como os trechos são buscados nos seus documentos. Cada cartão de preset tem um botão de informação que explica o que ele faz e quando usá-lo.</1></0>",
-  "topK": "<0><0>Top K</0><1>Quantos trechos são recuperados para cada pergunta. Mais trechos dão mais contexto ao modelo, mas podem adicionar ruído. Alterá-lo nunca dispara uma reindexação.</1></0>"
+  "topK": "<0><0>Top K</0><1>Quantos trechos são recuperados para cada pergunta. Mais trechos dão mais contexto ao modelo, mas podem adicionar ruído.</1></0>"
 }

@@ -10,5 +10,5 @@
   "prompt": "<0><0>Prompt</0><1>Die Anweisungen, die das Modell zusammen mit den Passagen und Ihrer Frage erhält.</1></0>",
   "queryTransformation": "<0><0>Anfragetransformation</0><1>Formuliert die Frage vor der Suche optional um, erweitert oder zerlegt sie. Wählen Sie ein Preset oder öffnen Sie die erweiterte Konfiguration, um den Typ zu wählen.</1></0>",
   "retrieval": "<0><0>Abruf</0><1>Legt fest, wie in Ihren Dokumenten nach Passagen gesucht wird. Jede Preset-Karte hat eine Info-Schaltfläche, die erklärt, was sie tut und wann sie passt.</1></0>",
-  "topK": "<0><0>Top K</0><1>Wie viele Passagen pro Frage abgerufen werden. Mehr Passagen geben dem Modell mehr Kontext, können aber Rauschen hinzufügen. Eine Änderung löst nie eine Neuindexierung aus.</1></0>"
+  "topK": "<0><0>Top K</0><1>Wie viele Passagen pro Frage abgerufen werden. Mehr Passagen geben dem Modell mehr Kontext, können aber Rauschen hinzufügen.</1></0>"
 }
