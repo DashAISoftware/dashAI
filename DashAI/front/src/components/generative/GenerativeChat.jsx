@@ -49,6 +49,7 @@ import {
 } from "./utils";
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
 import LoadingText from "../shared/LoadingText";
+import DashButton from "../shared/DashButton";
 import { propertyLabel } from "./generativeTypes";
 
 /**
@@ -828,12 +829,11 @@ export default function GenerativeChat({
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 1,
+            gap: 2,
             p: 3,
-            borderRadius: 1,
-            border: 1,
-            borderColor: "divider",
-            bgcolor: "action.hover",
+            borderRadius: (theme) => `${theme.layout.radius.surface}px`,
+            border: (theme) => `1px solid ${theme.palette.ui.borderMed}`,
+            bgcolor: "background.box",
           }}
         >
           <Typography variant="body2" color="text.secondary">
@@ -844,14 +844,13 @@ export default function GenerativeChat({
               : t("generative:label.modelNotDownloaded")}
           </Typography>
           {credentialsLocked ? (
-            <Button
-              size="small"
-              variant="outlined"
+            <DashButton
+              tone="secondary"
               startIcon={<VpnKeyOutlinedIcon />}
               onClick={() => setCredentialsDialogOpen(true)}
             >
               {t("credentials:manage")}
-            </Button>
+            </DashButton>
           ) : (
             <ComponentDownloadControl
               component={modelComponent}
