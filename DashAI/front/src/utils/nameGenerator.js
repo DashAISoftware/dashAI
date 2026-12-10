@@ -18,6 +18,14 @@ export function toNameBase(text) {
     .replace(/\s+/g, "_");
 }
 
+export function toDisplayNameBase(text) {
+  const base = text
+    .replace(/\s*[(\uff08][^()\uff08\uff09]*[)\uff09]\s*$/u, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return base || text.trim();
+}
+
 export function generateSequentialName({
   base,
   items = [],
@@ -25,11 +33,13 @@ export function generateSequentialName({
   filter = () => true,
   allowExtension = false, // Whether to allow file extensions (e.g., .json) in the name
   startAt = 1,
+  spaced = false,
 }) {
-  const nameBase = toNameBase(base);
+  const nameBase = spaced ? toDisplayNameBase(base) : toNameBase(base);
+  const separator = spaced ? " " : "_";
   const escapedBase = nameBase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const extPart = allowExtension ? "(?:\\.[^.]+)?" : "";
-  const regex = new RegExp(`^${escapedBase}_(\\d+)${extPart}$`, "i");
+  const regex = new RegExp(`^${escapedBase}${separator}(\\d+)${extPart}$`, "i");
 
   const numbers = items
     .filter(filter)
@@ -43,7 +53,7 @@ export function generateSequentialName({
   const max = numbers.length ? Math.max(...numbers) : startAt - 1;
   const next = max + 1;
 
-  const generatedName = `${nameBase}_${next}`;
+  const generatedName = `${nameBase}${separator}${next}`;
 
   return {
     defaultName: generatedName,

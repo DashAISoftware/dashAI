@@ -102,8 +102,6 @@ function AddModelDialog({
     return session?.splits ? JSON.parse(session.splits) : null;
   }, [session?.splits]);
 
-  // Translated name (e.g. "Arbol_de_Decision_1"); the class name is only the
-  // fallback. Numbering still counts runs of this model only.
   const modelDisplayName = preselectedModelObject?.display_name;
 
   useEffect(() => {
@@ -113,6 +111,7 @@ function AddModelDialog({
         items: existingRuns,
         getName: (run) => run.name,
         filter: (run) => run.model_name === selectedModel,
+        spaced: true,
       });
       if (!hasUserTouchedName) {
         setName(generated.defaultName);
