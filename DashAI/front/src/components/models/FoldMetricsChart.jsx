@@ -26,11 +26,14 @@ import ResultsGraphsParameters from "../../pages/results/components/ResultsGraph
 import PillToggleButtonGroup from "../shared/PillToggleButtonGroup";
 import PlotActions from "../shared/PlotActions";
 import { getTraceColors } from "../../utils/chartColors";
+import { getApiDetail } from "../../utils/apiError";
+import redactPaths from "../../utils/redactPaths";
 import { useStrategyMetadata } from "../../hooks/useStrategyKind";
 import { useModels } from "./ModelsContext";
 import useMetricLabel from "./useMetricLabel";
 
 const FOLD_SPLITS = ["TRAIN", "VALIDATION"];
+const NO_FOLD_METRICS_DETAIL = "No fold metrics found for this run";
 
 // ─── Pure helpers (defined outside component — stable references) ─────────────
 
@@ -256,7 +259,15 @@ export default function FoldMetricsChart({ run }) {
         setSelectedRepetition(nextRepetition);
       } catch (err) {
         if (err.name === "CanceledError" || err.name === "AbortError") return;
-        setError({ detail: err.response?.data?.detail });
+        if (
+          err.response?.status === 404 &&
+          getApiDetail(err) === NO_FOLD_METRICS_DETAIL
+        ) {
+          setAllRepetitionsData(null);
+          setSelectedRepetition(null);
+          return;
+        }
+        setError({ detail: redactPaths(getApiDetail(err)) });
         console.error("Error fetching fold metrics:", err);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
