@@ -13,7 +13,7 @@ from DashAI.back.dependencies.database.models import (
     Run,
     RunPlot,
 )
-from DashAI.back.job.base_job import BaseJob, JobError
+from DashAI.back.job.base_job import BaseJob, JobError, join_error_messages
 from DashAI.back.metrics.base_metric import BaseMetric
 from DashAI.back.optimizers.base_optimizer import BaseOptimizer
 from DashAI.back.splitters.splits_payload import META_KEYS, normalize_splits_payload
@@ -375,7 +375,7 @@ class ModelJob(BaseJob):
                 except Exception as e:
                     log.exception(e)
                     raise JobError(
-                        f"Model training and evaluation failed {e}",
+                        join_error_messages("Model training and evaluation failed", e),
                     ) from e
 
                 self.report_progress(0.95, "Saving model")
@@ -401,7 +401,9 @@ class ModelJob(BaseJob):
                     db.commit()
                 except Exception as e:
                     log.exception(e)
-                    raise JobError(f"Saving the run's plots failed {e}") from e
+                    raise JobError(
+                        join_error_messages("Saving the run's plots failed", e)
+                    ) from e
                 from DashAI.back.api.utils import remove_run_files
 
                 remove_run_files(stale_plots)
@@ -603,9 +605,8 @@ class ModelJob(BaseJob):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                # string is too long, so it has to be split in two
-                f"""Unable to find Evaluation Strategy with name
-                {model_session.evaluation_strategy} in registry.""",
+                "Unable to find Evaluation Strategy with name "
+                f"{model_session.evaluation_strategy} in registry.",
             ) from e
 
         # The session stores its columns by role; its task says which of them
@@ -655,7 +656,9 @@ class ModelJob(BaseJob):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Error instantiating optimizer {run.optimizer_name}, {e}",
+                join_error_messages(
+                    f"Error instantiating optimizer {run.optimizer_name}", e
+                ),
             ) from e
 
         return {
@@ -958,4 +961,4 @@ class ModelJob(BaseJob):
             db.commit()
         except Exception as e:
             log.exception(e)
-            raise JobError(f"Metric saving failed {e}") from e
+            raise JobError(join_error_messages("Metric saving failed", e)) from e
