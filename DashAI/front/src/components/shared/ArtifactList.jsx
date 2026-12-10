@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Box } from "@mui/material";
+import { useTranslation } from "react-i18next";
 
 import ArtifactViewer from "./ArtifactViewer";
 import ArtifactGroupSelector from "./ArtifactGroupSelector";
@@ -119,6 +120,7 @@ function GroupedArtifactsView({
   selected: selectedProp = null,
   onSelect = null,
 }) {
+  const { t } = useTranslation("common");
   const [localSelected, setLocalSelected] = useState(0);
   const selected = selectedProp ?? localSelected;
   const setSelected = onSelect ?? setLocalSelected;
@@ -144,7 +146,9 @@ function GroupedArtifactsView({
   const titles = groups.map(
     (g, i) =>
       g.title ??
-      (fallbackGroupTitle ? fallbackGroupTitle(i) : `Group ${i + 1}`),
+      (fallbackGroupTitle
+        ? fallbackGroupTitle(i)
+        : t("common:groupNumber", { number: i + 1 })),
   );
 
   // Fullscreen navigation spans every group's artifacts (flattened), so the

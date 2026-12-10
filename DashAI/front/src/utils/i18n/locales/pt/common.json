@@ -398,5 +398,6 @@
   "tour": {
     "stepCount": "Passo {{current}} de {{total}}",
     "done": "Concluir"
-  }
+  },
+  "groupNumber": "Grupo {{number}}"
 }

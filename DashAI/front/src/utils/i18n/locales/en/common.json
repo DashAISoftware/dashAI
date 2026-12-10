@@ -385,5 +385,6 @@
   "tour": {
     "stepCount": "Step {{current}} of {{total}}",
     "done": "Done"
-  }
+  },
+  "groupNumber": "Group {{number}}"
 }
