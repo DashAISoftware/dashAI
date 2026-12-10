@@ -51,7 +51,7 @@ function FormSchemaBreadScrumbs({ rootLabel }) {
     ));
 
   return (
-    <Breadcrumbs maxItems={3} aria-label="breadcrumb">
+    <Breadcrumbs maxItems={3} aria-label={t("common:breadcrumb")}>
       {rootCrumb}
       {linkedProperties}
       <Typography sx={{ color: theme.palette.text.primary }}>

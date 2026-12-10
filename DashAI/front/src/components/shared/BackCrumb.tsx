@@ -37,7 +37,10 @@ export default function BackCrumb({ items, onBack }: BackCrumbProps) {
           <ArrowBackIcon fontSize="small" />
         </IconButton>
       )}
-      <Breadcrumbs sx={{ fontSize: 13, minWidth: 0 }}>
+      <Breadcrumbs
+        aria-label={t("common:breadcrumb")}
+        sx={{ fontSize: 13, minWidth: 0 }}
+      >
         {items.map((item, index) =>
           index === last || !item.onClick ? (
             <Typography

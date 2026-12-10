@@ -16,6 +16,7 @@
   "associatedDataset": "关联数据集",
   "availableItems": "可用项目",
   "back": "返回",
+  "breadcrumb": "面包屑导航",
   "cancel": "取消",
   "changeEncoder": "更改编码器",
   "chart": "图表",
