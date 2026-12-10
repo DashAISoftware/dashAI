@@ -113,7 +113,9 @@
     "ram": "RAM",
     "title": "Monitor de hardware",
     "utilization": "Utilização",
-    "live": "Ao vivo"
+    "live": "Ao vivo",
+    "perCore": "Por núcleo",
+    "coreNumber": "Núcleo {{number}}"
   },
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Passe o cursor sobre uma ferramenta para ver sua descrição",

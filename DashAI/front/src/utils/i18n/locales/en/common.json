@@ -111,7 +111,9 @@
     "ram": "RAM",
     "title": "Hardware monitor",
     "utilization": "Utilization",
-    "live": "Live"
+    "live": "Live",
+    "perCore": "Per core",
+    "coreNumber": "Core {{number}}"
   },
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Hover over a tool to see its description",

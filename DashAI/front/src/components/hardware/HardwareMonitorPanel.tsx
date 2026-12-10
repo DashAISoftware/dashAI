@@ -18,6 +18,7 @@ interface CpuStats {
   frequency_mhz?: number | null;
   cores_physical?: number | null;
   cores_logical?: number | null;
+  per_cpu?: number[] | null;
 }
 
 interface RamStats {
@@ -131,6 +132,66 @@ function Readout({
   );
 }
 
+function CoreBars({ loads }: { loads: number[] }) {
+  const theme = useTheme();
+  const { t } = useTranslation(["common"]);
+  return (
+    <Box sx={{ mt: 2 }}>
+      <Typography sx={{ fontSize: 11.5, color: "text.secondary", mb: 1 }}>
+        {t("common:hardwareMonitor.perCore")}
+      </Typography>
+      <Box
+        role="group"
+        aria-label={t("common:hardwareMonitor.perCore")}
+        sx={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${Math.min(
+            loads.length,
+            16,
+          )}, minmax(0, 1fr))`,
+          gap: "3px",
+        }}
+      >
+        {loads.map((load, index) => {
+          const label = t("common:hardwareMonitor.coreNumber", {
+            number: index + 1,
+          });
+          return (
+            <Box
+              key={index}
+              role="progressbar"
+              aria-label={label}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(load)}
+              title={`${label}: ${load.toFixed(0)}%`}
+              sx={{
+                position: "relative",
+                height: 22,
+                borderRadius: "3px",
+                overflow: "hidden",
+                bgcolor: alpha(theme.palette.primary.main, 0.12),
+              }}
+            >
+              <Box
+                sx={{
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: `${Math.min(Math.max(load, 0), 100)}%`,
+                  bgcolor: loadTone(theme, load),
+                  transition: `height ${theme.layout.motion.slow} ${theme.layout.motion.easing}`,
+                }}
+              />
+            </Box>
+          );
+        })}
+      </Box>
+    </Box>
+  );
+}
+
 export default function HardwareMonitorPanel({
   stats,
   connected,
@@ -201,6 +262,9 @@ export default function HardwareMonitorPanel({
           label={t("common:hardwareMonitor.overall")}
           value={cpu.percent}
         />
+        {Array.isArray(cpu.per_cpu) && cpu.per_cpu.length > 1 && (
+          <CoreBars loads={cpu.per_cpu} />
+        )}
       </PanelSection>
 
       <PanelSection title={t("common:hardwareMonitor.ram")}>

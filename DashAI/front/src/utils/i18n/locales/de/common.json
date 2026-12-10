@@ -111,7 +111,9 @@
     "ram": "RAM",
     "title": "Hardware-Monitor",
     "utilization": "Auslastung",
-    "live": "Live"
+    "live": "Live",
+    "perCore": "Pro Kern",
+    "coreNumber": "Kern {{number}}"
   },
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Fahren Sie über ein Werkzeug, um seine Beschreibung zu sehen",

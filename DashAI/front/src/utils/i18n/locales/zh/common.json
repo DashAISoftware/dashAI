@@ -109,7 +109,9 @@
     "ram": "内存",
     "title": "硬件监控",
     "utilization": "使用率",
-    "live": "实时"
+    "live": "实时",
+    "perCore": "每个核心",
+    "coreNumber": "核心 {{number}}"
   },
   "horizontal": "水平",
   "hoverToolForDescription": "悬停在工具上查看其描述",
