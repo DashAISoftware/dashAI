@@ -244,7 +244,7 @@ export default function DatasetNotebook({
 }: DatasetNotebookProps) {
   const theme = useTheme();
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation(["datasets", "common"]);
+  const { t } = useTranslation(["datasets", "common"]);
   const { enqueueSnackbar } = useSnackbar();
   const tourContext = useTourContext() as unknown as TourHandle | null;
   const {
@@ -259,7 +259,6 @@ export default function DatasetNotebook({
   const [saveOpen, setSaveOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [totalRows, setTotalRows] = useState<number | null>(null);
-  const numbers = new Intl.NumberFormat(i18n.language);
 
   const converters = useMemo(
     () => explorersAndConverters.filter((item) => item.type === "converter"),
@@ -268,11 +267,6 @@ export default function DatasetNotebook({
   const applied = useMemo(
     () => converters.filter((item) => item.status === 3),
     [converters],
-  );
-  const explorations = useMemo(
-    () =>
-      explorersAndConverters.filter((item) => item.type === "explorer").length,
-    [explorersAndConverters],
   );
   const busy = converters.some((item) => isActiveStatus(item.status));
   const converterKey = useMemo(
@@ -470,33 +464,6 @@ export default function DatasetNotebook({
           iconColor={theme.palette.accent.amber}
           status={status}
           actions={actions}
-          minCellWidth={140}
-          cells={[
-            {
-              key: "rows",
-              label: t("datasets:spec.rows"),
-              value: totalRows != null ? numbers.format(totalRows) : null,
-              mono: true,
-            },
-            {
-              key: "columns",
-              label: t("datasets:spec.columns"),
-              value: convertersLoaded ? numbers.format(columnCount) : null,
-              mono: true,
-            },
-            {
-              key: "explorations",
-              label: t("datasets:notebook.explorations"),
-              value: numbers.format(explorations),
-              mono: true,
-            },
-            {
-              key: "transformations",
-              label: t("datasets:notebook.appliedTransformations"),
-              value: numbers.format(applied.length),
-              mono: true,
-            },
-          ]}
         />
       </Box>
       <DataPanel

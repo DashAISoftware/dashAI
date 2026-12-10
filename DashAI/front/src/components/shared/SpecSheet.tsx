@@ -19,7 +19,7 @@ interface SpecSheetProps {
   title: string;
   Icon: ComponentType<SvgIconProps>;
   iconColor: string;
-  cells: SpecCellData[];
+  cells?: SpecCellData[];
   status?: ReactNode;
   actions?: ReactNode;
   minCellWidth?: number;
@@ -98,7 +98,7 @@ export default function SpecSheet({
   title,
   Icon,
   iconColor,
-  cells,
+  cells = [],
   status,
   actions,
   minCellWidth = 150,
