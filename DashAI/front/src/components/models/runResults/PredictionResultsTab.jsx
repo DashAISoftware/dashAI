@@ -89,101 +89,67 @@ export default function PredictionResultsTab({
   }
 
   return (
-    <Box
-      sx={{
-        pb: 4,
-        width: "100%",
-        display: "grid",
-        gridTemplateColumns: "1fr auto",
-        columnGap: 2,
-        rowGap: 4,
-      }}
-    >
-      {predictionFilter === "dataset" ? (
-        <Box
-          sx={{
-            gridColumn: "1",
-            gridRow: "1",
-            display: "flex",
-            alignItems: "flex-end",
-            gap: 2,
-          }}
-        >
-          <Box
-            component="button"
-            type="button"
-            onClick={() => {
-              setDatasetRunState({ canRun: false, isSubmitting: false });
-              setShowDatasetPanel(true);
-            }}
-            sx={dashButtonSx(theme, "primary")}
-          >
-            <AddRoundedIcon />
-            {t("models:button.addNewPrediction")}
-          </Box>
-        </Box>
-      ) : (
-        <Box
-          sx={{
-            gridColumn: "1",
-            gridRow: "1",
-            display: "flex",
-            alignItems: "flex-end",
-            gap: 2,
-          }}
-        >
-          <Box
-            component="button"
-            type="button"
-            onClick={() => manualActionsRef.current?.addRow()}
-            disabled={!manualRunState.canAddRow}
-            sx={dashButtonSx(theme, "secondary")}
-          >
-            <AddRoundedIcon />
-            {t("common:addRow")}
-          </Box>
-          <Box
-            component="button"
-            type="button"
-            onClick={() => manualActionsRef.current?.runPrediction()}
-            disabled={!manualRunState.canRun || manualRunState.isRunning}
-            aria-busy={manualRunState.isRunning}
-            sx={dashButtonSx(theme, "primary")}
-          >
-            {manualRunState.isRunning ? (
-              <CircularProgress size={14} color="inherit" />
-            ) : (
-              <PlayArrowRoundedIcon />
-            )}
-            {t("prediction:button.runPrediction")}
-          </Box>
-        </Box>
-      )}
-
-      {/* Spans every row below it so its containing block covers the whole
-          scrollable list, not just this header row - otherwise it would stop
-          sticking as soon as the header row itself scrolls out of view.
-          zIndex above the Manual table's own sticky header (max z-index 2, see
-          leanDatasetTable.css) so it always paints on top instead of being
-          covered once both reach top:0. */}
+    <Box sx={{ pb: 4, width: "100%" }}>
       <Box
         sx={{
-          gridColumn: "2",
-          gridRow: "1 / -1",
-          justifySelf: "end",
-          alignSelf: "start",
           position: "sticky",
           top: 0,
           zIndex: 10,
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          gap: 2,
+          pt: 1,
+          pb: 3,
+          mb: 1,
+          bgcolor: "background.paper",
         }}
       >
-        <Box
-          sx={{
-            width: 320,
-            bgcolor: "background.paper",
-            borderRadius: `${theme.layout.radius.control}px`,
-          }}
-        >
+        <Box sx={{ display: "flex", alignItems: "flex-end", gap: 2 }}>
+          {predictionFilter === "dataset" ? (
+            <Box
+              component="button"
+              type="button"
+              onClick={() => {
+                setDatasetRunState({ canRun: false, isSubmitting: false });
+                setShowDatasetPanel(true);
+              }}
+              sx={dashButtonSx(theme, "primary")}
+            >
+              <AddRoundedIcon />
+              {t("models:button.addNewPrediction")}
+            </Box>
+          ) : (
+            <>
+              <Box
+                component="button"
+                type="button"
+                onClick={() => manualActionsRef.current?.addRow()}
+                disabled={!manualRunState.canAddRow}
+                sx={dashButtonSx(theme, "secondary")}
+              >
+                <AddRoundedIcon />
+                {t("common:addRow")}
+              </Box>
+              <Box
+                component="button"
+                type="button"
+                onClick={() => manualActionsRef.current?.runPrediction()}
+                disabled={!manualRunState.canRun || manualRunState.isRunning}
+                aria-busy={manualRunState.isRunning}
+                sx={dashButtonSx(theme, "primary")}
+              >
+                {manualRunState.isRunning ? (
+                  <CircularProgress size={14} color="inherit" />
+                ) : (
+                  <PlayArrowRoundedIcon />
+                )}
+                {t("prediction:button.runPrediction")}
+              </Box>
+            </>
+          )}
+        </Box>
+        <Box sx={{ width: 320, flexShrink: 0 }}>
           <SegmentedControl
             ariaLabel={t("models:label.predictions")}
             value={predictionFilter}
@@ -196,7 +162,7 @@ export default function PredictionResultsTab({
         </Box>
       </Box>
 
-      <Box sx={{ gridColumn: "1 / -1", gridRow: "2", minWidth: 0 }}>
+      <Box sx={{ minWidth: 0 }}>
         <ModelFormDialog
           open={showDatasetPanel}
           onClose={() => setShowDatasetPanel(false)}
