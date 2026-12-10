@@ -188,6 +188,7 @@ const generateField = (subSchema) => {
         options === undefined
           ? Yup.mixed().nullable()
           : Yup.mixed()
+              .label(subSchema.title)
               .nullable()
               .oneOf([...options, null], oneOfMessage);
 
@@ -197,7 +198,7 @@ const generateField = (subSchema) => {
           .of(
             options === undefined
               ? Yup.mixed()
-              : Yup.mixed().oneOf(options, oneOfMessage),
+              : Yup.mixed().label(subSchema.title).oneOf(options, oneOfMessage),
           )
           .nullable(),
         optimize: Yup.boolean(),
@@ -216,7 +217,7 @@ const generateField = (subSchema) => {
       );
 
       return subSchema.required
-        ? categorical.required(requiredMessage)
+        ? categorical.label(subSchema.title).required(requiredMessage)
         : categorical;
     }
 
@@ -238,7 +239,7 @@ const generateField = (subSchema) => {
 
     const withBounds = (validator) =>
       applyMinMax(
-        validator,
+        validator.label(subSchema.title),
         bounded.minimum,
         bounded.maximum,
         bounded.exclusiveMinimum,
@@ -280,7 +281,7 @@ const generateField = (subSchema) => {
 
     // Apply required validation if necessary
     if (subSchema.required) {
-      field = field.required(requiredMessage);
+      field = field.label(subSchema.title).required(requiredMessage);
     }
 
     return field;
