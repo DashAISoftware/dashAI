@@ -346,6 +346,7 @@ export default function SessionConvertersBar({
             aria-pressed={viewMode === mode}
             onClick={() => setViewMode(mode)}
             sx={{
+              p: 1,
               borderRadius: `${theme.layout.radius.control}px`,
               color: viewMode === mode ? "primary.main" : "text.secondary",
               bgcolor:
