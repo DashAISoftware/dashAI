@@ -85,6 +85,16 @@ export const iconTileSx = (theme, tone, size = 40) => ({
   boxShadow: `inset 0 0 0 1px ${alpha(tone, 0.16)}`,
 });
 
+export const dialogElevation = (theme) =>
+  theme.palette.mode === "dark"
+    ? "0 2px 6px rgba(0, 0, 0, 0.45), 0 12px 28px -12px rgba(0, 0, 0, 0.6)"
+    : "0 2px 6px rgba(0, 0, 0, 0.06), 0 12px 28px -12px rgba(0, 0, 0, 0.18)";
+
+export const modalBackdropSx = (theme) => ({
+  backgroundColor:
+    theme.palette.mode === "dark" ? "rgba(10,10,9,0.62)" : "rgba(0,28,52,0.32)",
+});
+
 export const dialogSurfaceSx = (theme) => ({
   position: "relative",
   overflow: "hidden",
@@ -92,10 +102,7 @@ export const dialogSurfaceSx = (theme) => ({
   backgroundColor: theme.palette.background.paper,
   border: `1px solid ${theme.palette.ui.borderMed}`,
   borderRadius: `${theme.layout.radius.dialog}px`,
-  boxShadow: `0 28px 64px -24px ${alpha(
-    theme.palette.primary.dark,
-    theme.palette.mode === "dark" ? 0.95 : 0.5,
-  )}`,
+  boxShadow: dialogElevation(theme),
   animation: `dashRise ${theme.layout.motion.slow} ${theme.layout.motion.easing}`,
   "&::before": {
     content: '""',

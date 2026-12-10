@@ -15,13 +15,17 @@ import {
   RadioGroup,
   Typography,
 } from "@mui/material";
-import { alpha, useTheme, type Theme } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import DriveFileMoveOutlinedIcon from "@mui/icons-material/DriveFileMoveOutlined";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import FolderOffOutlinedIcon from "@mui/icons-material/FolderOffOutlined";
 import { useTranslation } from "react-i18next";
 import DialogHeaderView from "../shared/DialogHeader";
-import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
+import {
+  dialogSurfaceSx,
+  iconTileSx,
+  modalBackdropSx,
+} from "../../styles/surfaces";
 
 const DialogHeader = DialogHeaderView as unknown as ComponentType<{
   id?: string;
@@ -88,15 +92,7 @@ export default function MoveToFolderDialog({
       aria-labelledby={titleId}
       slotProps={{
         paper: { sx: dialogSurfaceSx },
-        backdrop: {
-          sx: (backdropTheme: Theme) => ({
-            backgroundColor:
-              backdropTheme.palette.mode === "dark"
-                ? "rgba(10,10,9,0.62)"
-                : "rgba(0,28,52,0.32)",
-            backdropFilter: "blur(3px)",
-          }),
-        },
+        backdrop: { sx: modalBackdropSx },
       }}
     >
       <DialogHeader

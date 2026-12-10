@@ -1,5 +1,5 @@
 import i18n from "i18next";
-import { floatingPanelSx } from "./surfaces";
+import { dialogElevation, floatingPanelSx } from "./surfaces";
 
 const getTheme = (mode) => ({
   spacing: 4,
@@ -301,6 +301,14 @@ const getTheme = (mode) => ({
   },
 
   components: {
+    MuiDialog: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          backgroundImage: "none",
+          boxShadow: dialogElevation(theme),
+        }),
+      },
+    },
     MuiMenu: {
       styleOverrides: {
         paper: ({ theme }) => floatingPanelSx(theme),

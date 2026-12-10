@@ -20,7 +20,11 @@ import api from "../../../api/api";
 import { getDatasetFile, getDatasetFileFiltered } from "../../../api/datasets";
 import { isDocumentNotebook as isDocumentNotebookJs } from "../notebookColumns";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
-import { dialogSurfaceSx, iconTileSx } from "../../../styles/surfaces";
+import {
+  dialogSurfaceSx,
+  iconTileSx,
+  modalBackdropSx,
+} from "../../../styles/surfaces";
 
 interface ToolShape {
   name: string;
@@ -207,13 +211,7 @@ export default function ConfigureToolModal({
       aria-labelledby={titleId}
       slotProps={{
         backdrop: {
-          sx: {
-            backgroundColor:
-              theme.palette.mode === "dark"
-                ? "rgba(10,10,9,0.62)"
-                : "rgba(0,28,52,0.32)",
-            backdropFilter: "blur(3px)",
-          },
+          sx: modalBackdropSx(theme),
         },
         paper: {
           sx: [

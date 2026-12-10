@@ -17,6 +17,7 @@ import Callout from "../shared/Callout";
 import {
   dialogSurfaceSx as dialogSurfaceSxJs,
   iconTileSx as iconTileSxJs,
+  modalBackdropSx as modalBackdropSxJs,
 } from "../../styles/surfaces";
 
 const DialogHeader = DialogHeaderView as unknown as ComponentType<{
@@ -28,6 +29,9 @@ const DialogHeader = DialogHeaderView as unknown as ComponentType<{
 }>;
 
 const dialogSurfaceSx = dialogSurfaceSxJs as unknown as (
+  theme: Theme,
+) => SxProps<Theme>;
+const modalBackdropSx = modalBackdropSxJs as unknown as (
   theme: Theme,
 ) => SxProps<Theme>;
 
@@ -97,13 +101,7 @@ export default function DeleteConfirmationModal({
           ] as SxProps<Theme>,
         },
         backdrop: {
-          sx: {
-            backgroundColor:
-              theme.palette.mode === "dark"
-                ? "rgba(10,10,9,0.62)"
-                : "rgba(0,28,52,0.32)",
-            backdropFilter: "blur(3px)",
-          },
+          sx: modalBackdropSx(theme),
         },
       }}
     >
