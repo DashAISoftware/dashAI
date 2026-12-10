@@ -176,7 +176,7 @@ export default function FoldMetricsChart({ run }) {
 
   const [allRepetitionsData, setAllRepetitionsData] = useState(null);
   const [selectedRepetition, setSelectedRepetition] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [chartType, setChartType] = useState("boxplot");
   const [foldScope, setFoldScope] = useState("default");
@@ -243,9 +243,12 @@ export default function FoldMetricsChart({ run }) {
           const isValidRep =
             currentRep === "averaged" || repKeys.includes(currentRep);
           nextRepetition = isValidRep ? currentRep : "averaged";
-        } else {
+        } else if (Object.keys(data).length > 0) {
           nextData = { rep_0: data };
           nextRepetition = "rep_0";
+        } else {
+          nextData = null;
+          nextRepetition = null;
         }
 
         setAllRepetitionsData(nextData);
@@ -255,7 +258,7 @@ export default function FoldMetricsChart({ run }) {
         setError({ detail: err.response?.data?.detail });
         console.error("Error fetching fold metrics:", err);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
