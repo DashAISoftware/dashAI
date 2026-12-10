@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState, type ComponentType } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentType,
+} from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
@@ -21,6 +27,7 @@ import useJobError from "../models/runResults/useJobError";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
 import { patchArtifactPayload as patchArtifactPayloadJs } from "../../utils/artifactOverrides";
 import { downloadArtifact as downloadArtifactJs } from "../../utils/downloadArtifact";
+import { localizePartitionLines, localizePartitions } from "./partitionLabels";
 
 const STATUS = {
   DELIVERED: 1,
@@ -131,7 +138,14 @@ export default function ReportCard({
 
   const title = displayName || report.report_name;
   const notes = artifacts.filter(isPartitionNote);
-  const shown = artifacts.filter((item) => !isPartitionNote(item));
+  const shown = useMemo(
+    () =>
+      localizePartitions(
+        artifacts.filter((item) => !isPartitionNote(item)),
+        t,
+      ),
+    [artifacts, t],
+  );
   const ready = status === STATUS.FINISHED && !loading && shown.length > 0;
 
   return (
@@ -203,7 +217,7 @@ export default function ReportCard({
                     overflowWrap: "anywhere",
                   }}
                 >
-                  {String(note.payload ?? "")}
+                  {localizePartitionLines(String(note.payload ?? ""), t)}
                 </Typography>
               </Callout>
             ))}

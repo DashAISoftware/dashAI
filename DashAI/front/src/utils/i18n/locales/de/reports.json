@@ -29,5 +29,11 @@
     "fetch": "Die Berichte konnten nicht geladen werden",
     "create": "Der Bericht konnte nicht erstellt werden",
     "delete": "Der Bericht konnte nicht gelöscht werden"
+  },
+  "partition": {
+    "train": "Training",
+    "test": "Test",
+    "validation": "Validierung",
+    "wholeDataset": "Gesamter Datensatz"
   }
 }

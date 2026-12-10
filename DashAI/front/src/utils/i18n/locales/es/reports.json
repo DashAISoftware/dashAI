@@ -29,5 +29,11 @@
     "fetch": "No se pudieron cargar los reportes",
     "create": "No se pudo crear el reporte",
     "delete": "No se pudo eliminar el reporte"
+  },
+  "partition": {
+    "train": "Entrenamiento",
+    "test": "Prueba",
+    "validation": "Validación",
+    "wholeDataset": "Dataset completo"
   }
 }

@@ -29,5 +29,11 @@
     "fetch": "无法加载报告",
     "create": "无法创建报告",
     "delete": "无法删除报告"
+  },
+  "partition": {
+    "train": "训练",
+    "test": "测试",
+    "validation": "验证",
+    "wholeDataset": "完整数据集"
   }
 }
