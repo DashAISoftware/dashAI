@@ -29,7 +29,7 @@ export default function NavbarTourButton() {
   const title = noTour
     ? t("common:noTourAvailable")
     : active.disabled
-      ? active.disabledMessage
+      ? active.disabledMessage || t("common:tourNotAvailable")
       : t("common:startTour");
 
   const handleClick = () => {
@@ -43,7 +43,6 @@ export default function NavbarTourButton() {
     <Tooltip title={title} placement="bottom">
       <IconButton
         onClick={isDisabled ? undefined : handleClick}
-        aria-label="start tour"
         sx={{
           width: 32,
           height: 32,

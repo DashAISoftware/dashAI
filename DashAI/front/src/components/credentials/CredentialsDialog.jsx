@@ -142,7 +142,7 @@ function CredentialRow({ credential, onChanged }) {
               <InputAdornment position="end">
                 <IconButton
                   size="small"
-                  aria-label="toggle key visibility"
+                  aria-label={showKey ? t("hideKey") : t("showKey")}
                   onClick={() => setShowKey((prev) => !prev)}
                   edge="end"
                 >
