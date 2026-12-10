@@ -430,7 +430,11 @@
     "viewMode": "视图模式",
     "xAxis": "X 轴",
     "yAxis": "Y 轴",
-    "reverseColorscale": "反转色阶"
+    "reverseColorscale": "反转色阶",
+    "dropFileHere": "将文件拖放到此处",
+    "dropFilesHere": "将文件拖放到此处",
+    "dragAndDropFile": "将文件拖放到此处，或",
+    "dragAndDropFiles": "将文件拖放到此处，或"
   },
   "computeMetadata": {
     "label": "计算扩展元数据（EDA）",

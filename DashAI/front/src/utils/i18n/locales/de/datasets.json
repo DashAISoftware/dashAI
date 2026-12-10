@@ -432,7 +432,11 @@
     "valueType": "Wertetyp",
     "viewMode": "Ansichtsmodus",
     "xAxis": "X-Achse",
-    "yAxis": "Y-Achse"
+    "yAxis": "Y-Achse",
+    "dropFileHere": "Datei hier ablegen",
+    "dropFilesHere": "Dateien hier ablegen",
+    "dragAndDropFile": "Ziehen Sie eine Datei hierher oder",
+    "dragAndDropFiles": "Ziehen Sie Ihre Dateien hierher oder"
   },
   "message": {
     "columnTypesUpdated": "Spaltentypen erfolgreich aktualisiert",

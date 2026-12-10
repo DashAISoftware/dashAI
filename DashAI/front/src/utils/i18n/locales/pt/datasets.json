@@ -444,7 +444,11 @@
     "viewMode": "Modo de Visualização",
     "xAxis": "Eixo X",
     "yAxis": "Eixo Y",
-    "reverseColorscale": "Inverter escala de cores"
+    "reverseColorscale": "Inverter escala de cores",
+    "dropFileHere": "Solte o arquivo aqui",
+    "dropFilesHere": "Solte os arquivos aqui",
+    "dragAndDropFile": "Arraste e solte um arquivo aqui, ou",
+    "dragAndDropFiles": "Arraste e solte seus arquivos aqui, ou"
   },
   "message": {
     "columnTypesUpdated": "Tipos de colunas atualizados com sucesso",

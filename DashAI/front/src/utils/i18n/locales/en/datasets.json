@@ -432,7 +432,11 @@
     "viewMode": "View mode",
     "xAxis": "X Axis",
     "yAxis": "Y Axis",
-    "reverseColorscale": "Reverse colorscale"
+    "reverseColorscale": "Reverse colorscale",
+    "dropFileHere": "Drop the file here",
+    "dropFilesHere": "Drop the files here",
+    "dragAndDropFile": "Drag and drop a file here, or",
+    "dragAndDropFiles": "Drag and drop your files here, or"
   },
   "message": {
     "columnTypesUpdated": "Column types updated successfully",
