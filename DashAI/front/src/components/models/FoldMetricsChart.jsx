@@ -438,8 +438,9 @@ export default function FoldMetricsChart({ run }) {
     );
   }
 
+  let message = null;
   if (error) {
-    return (
+    message = (
       <Alert severity="warning">
         <AlertTitle>No Fold Data Available</AlertTitle>
         {error}
@@ -447,8 +448,8 @@ export default function FoldMetricsChart({ run }) {
     );
   }
 
-  if (!allRepetitionsData || !selectedRepetition) {
-    return (
+  if (!error && (!allRepetitionsData || !selectedRepetition)) {
+    message = (
       <Alert severity="info">
         <AlertTitle>No Fold Metrics</AlertTitle>
         No fold-level metrics available for this run.
@@ -470,20 +471,22 @@ export default function FoldMetricsChart({ run }) {
       <Box
         sx={{
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: message ? "flex-end" : "space-between",
           alignItems: "center",
           gap: 1.5,
           px: 1.5,
           py: 1,
         }}
       >
-        <ResultsGraphsParameters
-          currentMetrics={availableMetrics}
-          selectedMetrics={selectedMetrics}
-          handleToggleMetric={handleToggleMetric}
-          handleSelectAll={handleSelectAll}
-          handleClearAll={handleClearAll}
-        />
+        {!message && (
+          <ResultsGraphsParameters
+            currentMetrics={availableMetrics}
+            selectedMetrics={selectedMetrics}
+            handleToggleMetric={handleToggleMetric}
+            handleSelectAll={handleSelectAll}
+            handleClearAll={handleClearAll}
+          />
+        )}
 
         <PillToggleButtonGroup
           value={split}
@@ -509,8 +512,8 @@ export default function FoldMetricsChart({ run }) {
       {/* Header row 2 — chart type (left) / fold scope: default vs outer (right) */}
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
+          display: message && !isNestedCV ? "none" : "flex",
+          justifyContent: message ? "flex-end" : "space-between",
           alignItems: "center",
           flexWrap: "wrap",
           gap: 1.5,
@@ -518,7 +521,13 @@ export default function FoldMetricsChart({ run }) {
           py: 1,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <Box
+          sx={{
+            display: message ? "none" : "flex",
+            alignItems: "center",
+            gap: 1.5,
+          }}
+        >
           <PillToggleButtonGroup
             value={chartType}
             onChange={(_, v) => {
@@ -616,7 +625,9 @@ export default function FoldMetricsChart({ run }) {
           p: 0.5,
         }}
       >
-        {panels.length === 0 ? (
+        {message ? (
+          message
+        ) : panels.length === 0 ? (
           <Box
             height={350}
             display="flex"
