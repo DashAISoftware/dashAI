@@ -1,15 +1,14 @@
 import { useMemo, useState, type ComponentType, type ReactNode } from "react";
-import { Box, ButtonBase, Skeleton, Typography } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { Box, Skeleton, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
-import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { useTranslation } from "react-i18next";
 import BackCrumb from "../shared/BackCrumb";
 import Callout from "../shared/Callout";
+import EntryCard from "../shared/EntryCard";
 import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
-import { iconTileSx } from "../../styles/surfaces";
 import { dashButtonSx } from "../../styles/dashButton";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
 import {
@@ -63,8 +62,7 @@ export default function ModelsTaskSelection({
 }: ModelsTaskSelectionProps) {
   const theme = useTheme();
   const { t } = useTranslation(["models", "datasets", "common"]);
-  const { radius, motion } = theme.layout;
-  const tone = theme.palette.primary.main;
+  const { radius } = theme.layout;
   const [query, setQuery] = useState("");
   const shownTasks = useMemo(() => {
     const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -190,78 +188,18 @@ export default function ModelsTaskSelection({
             const description =
               task.description || task.metadata?.short_description || "";
             return (
-              <ButtonBase
+              <EntryCard
                 key={task.name}
-                data-tour="task-selection"
+                dataTour="task-selection"
                 onClick={() => onStart(task.name)}
                 onMouseEnter={() => onFocusTask(task.name)}
                 onFocus={() => onFocusTask(task.name)}
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: "auto minmax(0, 1fr) auto",
-                  alignItems: "start",
-                  columnGap: 3.5,
-                  textAlign: "left",
-                  p: 4.5,
-                  borderRadius: `${radius.sheet - 2}px`,
-                  border: `1px solid ${
-                    active
-                      ? alpha(theme.palette.primary.main, 0.55)
-                      : theme.palette.ui.borderMed
-                  }`,
-                  bgcolor: active
-                    ? alpha(
-                        theme.palette.primary.main,
-                        theme.palette.mode === "dark" ? 0.08 : 0.035,
-                      )
-                    : "background.paper",
-                  transition: `border-color ${motion.base} ${motion.easing}, transform ${motion.base} ${motion.easing}, box-shadow ${motion.base} ${motion.easing}`,
-                  "&:hover": {
-                    transform: "translateY(-2px)",
-                    boxShadow: `0 12px 26px -16px ${alpha(
-                      theme.palette.primary.dark,
-                      theme.palette.mode === "dark" ? 0.9 : 0.45,
-                    )}`,
-                  },
-                  "&:hover .task-chevron": { color: "primary.main" },
-                  "&:focus-visible": {
-                    outline: `2px solid ${theme.palette.primary.main}`,
-                    outlineOffset: 2,
-                  },
-                }}
-              >
-                <Box sx={iconTileSx(theme, tone, 40)}>
-                  <Icon sx={{ fontSize: 21 }} />
-                </Box>
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 15.5, fontWeight: 700 }}>
-                    {taskDisplayName(task)}
-                  </Typography>
-                  <Typography
-                    sx={{
-                      fontSize: 13,
-                      color: "text.secondary",
-                      mt: 0.75,
-                      display: "-webkit-box",
-                      WebkitLineClamp: 2,
-                      WebkitBoxOrient: "vertical",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {description}
-                  </Typography>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      alignItems: "center",
-                      columnGap: 3,
-                      rowGap: 1,
-                      mt: 2.5,
-                      fontSize: 12,
-                      color: "text.secondary",
-                    }}
-                  >
+                active={active}
+                Icon={Icon}
+                title={taskDisplayName(task)}
+                description={description}
+                meta={
+                  <>
                     <Box component="span" sx={{ fontWeight: 600 }}>
                       {isUnsupervised(task)
                         ? t("models:label.unsupervisedBadge")
@@ -299,13 +237,9 @@ export default function ModelsTaskSelection({
                           : t("models:taskSelect.doesNotFit")}
                       </Box>
                     )}
-                  </Box>
-                </Box>
-                <ChevronRightIcon
-                  className="task-chevron"
-                  sx={{ color: "text.disabled", alignSelf: "center" }}
-                />
-              </ButtonBase>
+                  </>
+                }
+              />
             );
           })}
       </Box>
