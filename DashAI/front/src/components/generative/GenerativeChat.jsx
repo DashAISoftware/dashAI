@@ -45,6 +45,10 @@ import {
 } from "./utils";
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
 
+const POLL_INTERVAL_MS = 1500;
+const STOP_POLL_INTERVAL_MS = 300;
+const STOP_POLL_CAP_MS = 35000;
+
 /**
  * Extracts the user's message text from a process's input rows.
  *
@@ -110,7 +114,7 @@ export default function GenerativeChat({
   const [messages, setMessages] = useState([]);
   const [messagesWithHistory, setMessagesWithHistory] = useState([]);
   const [isLoadingMessage, setIsLoadingMessage] = useState(false);
-  const [stoppingIds, setStoppingIds] = useState(() => new Set());
+  const [stoppingSince, setStoppingSince] = useState(() => new Map());
   // A question asked mid-index would retrieve over chunks that are still being
   // written, so the composer waits for the run to finish.
   const isIndexing = indexStatus?.status === "indexing";
@@ -281,9 +285,9 @@ export default function GenerativeChat({
   };
 
   const setStopping = (processId, stopping) =>
-    setStoppingIds((prev) => {
-      const next = new Set(prev);
-      if (stopping) next.add(processId);
+    setStoppingSince((prev) => {
+      const next = new Map(prev);
+      if (stopping) next.set(processId, Date.now());
       else next.delete(processId);
       return next;
     });
@@ -348,12 +352,18 @@ export default function GenerativeChat({
   useEffect(() => {
     if (messages.length === 0) return;
 
-    const POLL_INTERVAL = 1500;
+    // Finished (3), failed (4) and cancelled (5) turns are done: a failed
+    // or cancelled turn stays in the conversation and is not polled again.
+    const isDone = (m) => m.status === 3 || m.status === 4 || m.status === 5;
+    const stopDeadline = Math.max(
+      0,
+      ...messages
+        .filter((m) => !isDone(m) && stoppingSince.has(m.id))
+        .map((m) => stoppingSince.get(m.id) + STOP_POLL_CAP_MS),
+    );
+    const stopInFlight = stopDeadline > Date.now();
 
-    const intervalId = setInterval(() => {
-      // Finished (3), failed (4) and cancelled (5) turns are done: a failed
-      // or cancelled turn stays in the conversation and is not polled again.
-      const isDone = (m) => m.status === 3 || m.status === 4 || m.status === 5;
+    const poll = () => {
       const unfinished = messages.filter(
         (m) => !isDone(m) && !pollingProcessIdsRef.current.has(m.id),
       );
@@ -395,10 +405,24 @@ export default function GenerativeChat({
             pollingProcessIdsRef.current.delete(msg.id);
           });
       });
-    }, POLL_INTERVAL);
+    };
 
-    return () => clearInterval(intervalId); // cleanup
-  }, [messages]);
+    let intervalId = setInterval(
+      poll,
+      stopInFlight ? STOP_POLL_INTERVAL_MS : POLL_INTERVAL_MS,
+    );
+    const capId = stopInFlight
+      ? setTimeout(() => {
+          clearInterval(intervalId);
+          intervalId = setInterval(poll, POLL_INTERVAL_MS);
+        }, stopDeadline - Date.now())
+      : null;
+
+    return () => {
+      clearInterval(intervalId);
+      clearTimeout(capId);
+    };
+  }, [messages, stoppingSince]);
 
   useEffect(() => {
     let messagesObject = messages.map((process) => {
@@ -778,7 +802,7 @@ export default function GenerativeChat({
                                     size="small"
                                     variant="outlined"
                                     startIcon={<StopIcon />}
-                                    disabled={stoppingIds.has(message.id)}
+                                    disabled={stoppingSince.has(message.id)}
                                     onClick={() => handleStopReply(message.id)}
                                   >
                                     {t("generative:button.stopReply")}
