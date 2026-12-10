@@ -5,6 +5,10 @@ Python backend. It scans every ``MultilingualString(...)`` literal under
 ``DashAI/back`` and reports, per locale, how many instances provide a
 translation versus how many fall back to English.
 
+It also looks for a ``?`` between two letters, or a run of ``?``, in every non
+English backend literal and frontend locale string: what an editor leaves when
+it saves accented letters or CJK characters in a legacy encoding.
+
 Two modes:
 
 - ``status`` (default): print a coverage table, always exit 0.
@@ -20,10 +24,12 @@ Usage
 
 import argparse
 import ast
+import json
 import os
+import re
 import sys
 from collections import Counter
-from typing import List, Optional, Tuple
+from typing import Any, Iterator, List, Optional, Tuple
 
 # en is the required source language; these are the translation targets.
 TARGET_LANGS = ["es", "pt", "de", "zh"]
@@ -32,6 +38,9 @@ TARGET_LANGS = ["es", "pt", "de", "zh"]
 # user-facing and therefore should be flagged. Empty-string base-class defaults
 # are ignored (they are overridden by concrete components).
 LABEL_ATTRS = {"DISPLAY_NAME", "DESCRIPTION", "SHORT_DESCRIPTION"}
+
+BROKEN_CHARACTER = re.compile(r"[^\W\d_]\?[^\W\d_]|\?{2,}")
+URL = re.compile(r"https?://\S+")
 
 
 def _func_name(call: ast.Call) -> Optional[str]:
@@ -98,6 +107,148 @@ def _is_real_multilingual(call: ast.Call) -> bool:
     return en is not None and _is_str_literal(en)
 
 
+def _literal_text(node: ast.AST) -> Optional[str]:
+    """Return the text of a string literal or concat of string literals.
+
+    Parameters
+    ----------
+    node : ast.AST
+        Expression node to read.
+
+    Returns
+    -------
+    Optional[str]
+        The joined text, or None when the node is not a string literal.
+    """
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left = _literal_text(node.left)
+        right = _literal_text(node.right)
+        if left is not None and right is not None:
+            return left + right
+    return None
+
+
+def has_broken_character(text: str) -> bool:
+    """Return True when a question mark stands in for a letter.
+
+    Parameters
+    ----------
+    text : str
+        Translated text to inspect.
+
+    Returns
+    -------
+    bool
+        True for a ``?`` between two letters or a run of ``?`` outside URLs.
+    """
+    return BROKEN_CHARACTER.search(URL.sub("", text)) is not None
+
+
+def _backend_trees(back_dir: str) -> Iterator[Tuple[str, ast.AST]]:
+    """Yield the path and syntax tree of every backend Python file.
+
+    Parameters
+    ----------
+    back_dir : str
+        Path to the ``DashAI/back`` directory.
+
+    Yields
+    ------
+    tuple of (str, ast.AST)
+        The file path and its parsed module. Files that do not parse are
+        skipped.
+    """
+    for root, _, files in os.walk(back_dir):
+        for fn in files:
+            if not fn.endswith(".py"):
+                continue
+            path = os.path.join(root, fn)
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    tree = ast.parse(fh.read(), filename=path)
+            except (SyntaxError, UnicodeDecodeError):
+                continue
+            yield path, tree
+
+
+def _json_strings(node: Any, key: str = "") -> Iterator[Tuple[str, str]]:
+    """Yield every string of a parsed locale file with its dotted key.
+
+    Parameters
+    ----------
+    node : Any
+        Parsed JSON value.
+    key : str
+        Dotted key of ``node`` inside the file.
+
+    Yields
+    ------
+    tuple of (str, str)
+        The dotted key and the string value.
+    """
+    if isinstance(node, dict):
+        for name, value in node.items():
+            yield from _json_strings(value, f"{key}.{name}" if key else name)
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from _json_strings(value, f"{key}[{index}]")
+    elif isinstance(node, str):
+        yield key, node
+
+
+def scan_broken_characters(
+    back_dir: str, locales_dir: str, langs: List[str]
+) -> List[Tuple[str, str]]:
+    """Find non English text where a question mark stands in for a letter.
+
+    Parameters
+    ----------
+    back_dir : str
+        Path to the ``DashAI/back`` directory.
+    locales_dir : str
+        Path to the frontend locales directory, one folder per language.
+    langs : list of str
+        Target locales to check.
+
+    Returns
+    -------
+    list of tuple of (str, str)
+        ``(location, lang)`` pairs, where ``location`` is ``file:line`` for a
+        backend literal and ``file:key`` for a frontend locale string.
+    """
+    broken: List[Tuple[str, str]] = []
+    for path, tree in _backend_trees(back_dir):
+        for node in ast.walk(tree):
+            if not (
+                isinstance(node, ast.Call) and _func_name(node) == "MultilingualString"
+            ):
+                continue
+            for kw in node.keywords:
+                if kw.arg not in langs:
+                    continue
+                text = _literal_text(kw.value)
+                if text is not None and has_broken_character(text):
+                    broken.append((f"{path}:{kw.value.lineno}", kw.arg))
+
+    for lang in langs:
+        lang_dir = os.path.join(locales_dir, lang)
+        if not os.path.isdir(lang_dir):
+            continue
+        for fn in sorted(os.listdir(lang_dir)):
+            if not fn.endswith(".json"):
+                continue
+            path = os.path.join(lang_dir, fn)
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+            for key, text in _json_strings(data):
+                if has_broken_character(text):
+                    broken.append((f"{path}:{key}", lang))
+
+    return broken
+
+
 def scan(back_dir: str) -> Tuple[List, List, List]:
     """Scan the backend tree for coverage and plain-string labels.
 
@@ -118,48 +269,33 @@ def scan(back_dir: str) -> Tuple[List, List, List]:
     plain_labels: List[Tuple[str, int, str]] = []
     no_en: List[Tuple[str, int]] = []
 
-    for root, _, files in os.walk(back_dir):
-        for fn in files:
-            if not fn.endswith(".py"):
-                continue
-            path = os.path.join(root, fn)
-            try:
-                with open(path, encoding="utf-8") as fh:
-                    tree = ast.parse(fh.read(), filename=path)
-            except (SyntaxError, UnicodeDecodeError):
-                continue
+    for path, tree in _backend_trees(back_dir):
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and _func_name(node) == "MultilingualString":
+                kws = {kw.arg for kw in node.keywords if kw.arg}
+                has_unpack = any(kw.arg is None for kw in node.keywords)
+                if "en" not in kws and not has_unpack:
+                    no_en.append((path, node.lineno))
+                if _is_real_multilingual(node):
+                    present = {lang for lang in TARGET_LANGS if lang in kws}
+                    instances.append((path, node.lineno, present))
 
-            for node in ast.walk(tree):
-                if (
-                    isinstance(node, ast.Call)
-                    and _func_name(node) == "MultilingualString"
-                ):
-                    kws = {kw.arg for kw in node.keywords if kw.arg}
-                    has_unpack = any(kw.arg is None for kw in node.keywords)
-                    if "en" not in kws and not has_unpack:
-                        no_en.append((path, node.lineno))
-                    if _is_real_multilingual(node):
-                        present = {lang for lang in TARGET_LANGS if lang in kws}
-                        instances.append((path, node.lineno, present))
-
-                # Plain (en-only) user-facing labels, excluding "" defaults.
-                if isinstance(node, (ast.Assign, ast.AnnAssign)):
-                    if isinstance(node, ast.Assign):
-                        targets = node.targets
-                    else:
-                        targets = [node.target]
-                    value = node.value
-                    for tgt in targets:
-                        if (
-                            isinstance(tgt, ast.Name)
-                            and tgt.id in LABEL_ATTRS
-                            and value is not None
-                            and _is_str_literal(value)
-                            and not (
-                                isinstance(value, ast.Constant) and value.value == ""
-                            )
-                        ):
-                            plain_labels.append((path, node.lineno, tgt.id))
+            # Plain (en-only) user-facing labels, excluding "" defaults.
+            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                if isinstance(node, ast.Assign):
+                    targets = node.targets
+                else:
+                    targets = [node.target]
+                value = node.value
+                for tgt in targets:
+                    if (
+                        isinstance(tgt, ast.Name)
+                        and tgt.id in LABEL_ATTRS
+                        and value is not None
+                        and _is_str_literal(value)
+                        and not (isinstance(value, ast.Constant) and value.value == "")
+                    ):
+                        plain_labels.append((path, node.lineno, tgt.id))
 
     return instances, plain_labels, no_en
 
@@ -211,6 +347,12 @@ def main() -> int:
         help="Path to the backend package (default: DashAI/back).",
     )
     parser.add_argument(
+        "--locales-dir",
+        default=os.path.join("DashAI", "front", "src", "utils", "i18n", "locales"),
+        help="Path to the frontend locale files "
+        "(default: DashAI/front/src/utils/i18n/locales).",
+    )
+    parser.add_argument(
         "--limit",
         type=int,
         default=40,
@@ -253,14 +395,27 @@ def main() -> int:
         for path, lineno in no_en:
             print(f"  {path.replace(os.sep, '/')}:{lineno}")
 
+    broken = scan_broken_characters(args.back_dir, args.locales_dir, langs)
+    if broken:
+        print()
+        print(f"Question marks standing in for letters: {len(broken)}")
+        for location, lang in broken:
+            print(f"  {location.replace(os.sep, '/')} ({lang})")
+
     if args.mode == "status":
         return 0
 
     # lint mode
-    if total_missing == 0 and not no_en:
+    if total_missing == 0 and not no_en and not broken:
         print()
         print("OK: no missing translations.")
         return 0
+
+    if broken:
+        print()
+        print(f"FAIL: {len(broken)} translation(s) show a question mark for a letter.")
+    if total_missing == 0 and not no_en:
+        return 1
 
     print()
     print("Missing translations by file:")
