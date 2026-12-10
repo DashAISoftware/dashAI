@@ -223,6 +223,7 @@
     "predictionsCount_other": "• <1>{{count}}</1> previsões",
     "prepareDataset": "Preparar Conjunto de Dados",
     "preprocessingFailed": "O pré-processamento falhou",
+    "preprocessingCancelled": "O pré-processamento foi cancelado",
     "preprocessingInProgress": "Processando...",
     "preprocessingOptional": "Pré-processamento (opcional)",
     "preprocessingOptionalDescription": "Adicione conversores que transformem as características candidatas. Eles são calculados apenas com os dados de treinamento e aplicados ao restante.",

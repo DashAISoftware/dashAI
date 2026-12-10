@@ -10,6 +10,7 @@
   "downloadedDatasets": "Arquivos",
   "downloadError": "Ocorreu um erro durante o download.",
   "downloadFailed": "Download falhou",
+  "downloadCancelled": "Download cancelado",
   "downloading": "Baixando...",
   "downloadingWait": "O conjunto de dados está sendo baixado. Esta página será atualizada automaticamente quando estiver pronto.",
   "downloadToDashAI": "Baixar para o dashAI",

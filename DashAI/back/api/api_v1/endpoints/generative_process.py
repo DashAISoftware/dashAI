@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from typing import TYPE_CHECKING, Any, Dict
 
@@ -19,11 +20,15 @@ from DashAI.back.services.workflows import WorkflowSessionError, session_service
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
 
+    from DashAI.back.dependencies.job_queues.base_job_queue import BaseJobQueue
     from DashAI.back.dependencies.registry import ComponentRegistry
     from DashAI.back.tasks.base_generative_task import BaseGenerativeTask
 
 router = APIRouter()
 log = logging.getLogger(__name__)
+
+_TURN_JOB_TYPES = ("GenerativeJob", "RAGJob")
+_ENDED_STATUSES = (RunStatus.FINISHED, RunStatus.ERROR, RunStatus.CANCELLED)
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
@@ -250,7 +255,7 @@ async def retry_generative_process(
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
-    """Reset a failed turn so it can run again with the same input.
+    """Reset a failed or cancelled turn so it can run again with the same input.
 
     The turn keeps its id, its place in the conversation and its input, so a
     turn with files does not need them uploaded again. Its error detail is
@@ -260,7 +265,7 @@ async def retry_generative_process(
     Parameters
     ----------
     process_id : int
-        The ID of the failed generative process.
+        The ID of the failed or cancelled generative process.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
     component_registry : ComponentRegistry
@@ -274,8 +279,8 @@ async def retry_generative_process(
     Raises
     ------
     HTTPException
-        404 if the process does not exist, 409 if it has not failed, 500 on
-        an internal database error.
+        404 if the process does not exist, 409 if it has neither failed nor
+        been cancelled, 500 on an internal database error.
     """
     with session_factory() as db:
         try:
@@ -285,10 +290,12 @@ async def retry_generative_process(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail=f"Generative process with ID {process_id} does not exist.",
                 )
-            if process.status != RunStatus.ERROR:
+            if process.status not in (RunStatus.ERROR, RunStatus.CANCELLED):
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
-                    detail="Only a failed generative process can be retried.",
+                    detail=(
+                        "Only a failed or cancelled generative process can be retried."
+                    ),
                 )
             db.query(ProcessData).filter_by(
                 process_id=process.id, is_input=False
@@ -306,6 +313,88 @@ async def retry_generative_process(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Internal database error",
             ) from e
+
+    return await get_generative_process(process_id, session_factory, component_registry)
+
+
+@router.post(
+    "/{process_id}/cancel", status_code=status.HTTP_202_ACCEPTED, response_model=None
+)
+async def cancel_generative_process(
+    process_id: int,
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
+    job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+):
+    """Stop a turn that is waiting or generating.
+
+    The turn's job is cancelled through the job queue. A text reply of an
+    inference session stops at its next token, and its worker and loaded
+    model are kept; any other turn has its worker killed. A turn whose job is
+    gone is marked cancelled at once. The turn ends cancelled: it keeps its
+    input, drops its reply and can be retried. The stop may finish after this
+    returns, so the caller polls the turn until it is cancelled.
+
+    Parameters
+    ----------
+    process_id : int
+        The ID of the generative process to stop.
+    session_factory : Callable[..., ContextManager[Session]]
+        A factory that creates a context manager that handles a SQLAlchemy session.
+    component_registry : ComponentRegistry
+        Resolves the session's task, to answer as the GET endpoint does.
+    job_queue : BaseJobQueue
+        The queue that runs the turn's job.
+
+    Returns
+    -------
+    dict
+        The generative process, as ``GET /{process_id}`` returns it.
+
+    Raises
+    ------
+    HTTPException
+        404 if the process does not exist, 409 if it already ended, 500 on an
+        internal database error.
+    """
+    with session_factory() as db:
+        try:
+            process = db.get(GenerativeProcess, process_id)
+        except exc.SQLAlchemyError as e:
+            log.exception(e)
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Internal database error",
+            ) from e
+        if not process:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Generative process with ID {process_id} does not exist.",
+            )
+        if process.status in _ENDED_STATUSES:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Only a generative process that has not ended can be stopped.",
+            )
+
+    job_id = await asyncio.to_thread(
+        job_queue.find_live_job, _TURN_JOB_TYPES, generative_process_id=process_id
+    )
+    cancelled = job_id is not None and await asyncio.to_thread(job_queue.cancel, job_id)
+    if not cancelled:
+        with session_factory() as db:
+            try:
+                process = db.get(GenerativeProcess, process_id)
+                if process is not None and process.status not in _ENDED_STATUSES:
+                    process.set_status_as_cancelled()
+                    process.set_progress(None)
+                    db.commit()
+            except exc.SQLAlchemyError as e:
+                log.exception(e)
+                raise HTTPException(
+                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    detail="Internal database error",
+                ) from e
 
     return await get_generative_process(process_id, session_factory, component_registry)
 

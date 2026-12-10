@@ -351,6 +351,25 @@ export default function SessionVisualization() {
       </Box>
     );
   }
+  if (hasPreprocessing && session.preprocessing_status === "cancelled") {
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+          justifyContent: "center",
+          alignItems: "center",
+          p: 8,
+          gap: 2,
+        }}
+      >
+        <Typography variant="h6" color="text.secondary">
+          {t("models:label.preprocessingCancelled")}
+        </Typography>
+      </Box>
+    );
+  }
   if (hasPreprocessing && session.preprocessing_status === "pending") {
     return (
       <Box

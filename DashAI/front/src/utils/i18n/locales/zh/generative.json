@@ -7,7 +7,8 @@
     "createSession": "创建会话",
     "dismissReply": "忽略",
     "generativeHub": "生成式中心",
-    "retryReply": "重试"
+    "retryReply": "重试",
+    "stopReply": "停止生成"
   },
   "citation": {
     "chipLabel": "查看引用 {{number}} 的来源",
@@ -150,7 +151,8 @@
     "replyFailed": "模型无法回答",
     "retryFailed": "无法重试该回复",
     "sessionNameEmpty": "会话名称不能为空",
-    "sessionNameExists": "已存在同名会话"
+    "sessionNameExists": "已存在同名会话",
+    "stopFailed": "无法停止回复"
   },
   "label": {
     "attachAudio": "附加音频",
@@ -216,7 +218,8 @@
   "message": {
     "sessionCreatedSuccess": "会话创建成功。",
     "sessionDeleted": "会话删除成功",
-    "sessionUpdated": "会话更新成功"
+    "sessionUpdated": "会话更新成功",
+    "replyCancelled": "回复已取消"
   },
   "rag": {
     "advanced": {

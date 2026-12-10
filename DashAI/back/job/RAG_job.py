@@ -577,10 +577,37 @@ class RAGJob(BaseJob):
         Args:
             session_factory: Injected SQLAlchemy session factory.
         """
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the job as cancelled.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Injected SQLAlchemy session factory.
+        """
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the process in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
+        status = "cancelled" if cancelled else "error"
         generative_process_id: int = self.kwargs.get("generative_process_id")
         if generative_process_id is None:
             log.warning(
-                "Cannot set error status: generative_process_id is missing from kwargs"
+                "Cannot set %s status: generative_process_id is missing from kwargs",
+                status,
             )
             return
 
@@ -591,7 +618,10 @@ class RAGJob(BaseJob):
             if not process:
                 return
             try:
-                process.set_status_as_error()
+                if cancelled:
+                    process.set_status_as_cancelled()
+                else:
+                    process.set_status_as_error()
                 process.set_progress(None)
                 db.commit()
             except exc.SQLAlchemyError as e:

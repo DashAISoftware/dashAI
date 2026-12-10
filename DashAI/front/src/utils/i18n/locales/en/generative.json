@@ -7,7 +7,8 @@
     "createSession": "Create a session",
     "dismissReply": "Dismiss",
     "generativeHub": "Generative Hub",
-    "retryReply": "Retry"
+    "retryReply": "Retry",
+    "stopReply": "Stop generating"
   },
   "citation": {
     "chipLabel": "View source for citation {{number}}",
@@ -150,7 +151,8 @@
     "replyFailed": "The model could not answer",
     "retryFailed": "Could not retry the reply",
     "sessionNameEmpty": "Session name cannot be empty",
-    "sessionNameExists": "A session with this name already exists"
+    "sessionNameExists": "A session with this name already exists",
+    "stopFailed": "Could not stop the reply"
   },
   "label": {
     "attachAudio": "Attach audio",
@@ -221,7 +223,8 @@
   "message": {
     "sessionCreatedSuccess": "Session successfully created.",
     "sessionDeleted": "Session deleted successfully",
-    "sessionUpdated": "Session updated successfully"
+    "sessionUpdated": "Session updated successfully",
+    "replyCancelled": "The reply was cancelled"
   },
   "rag": {
     "advanced": {

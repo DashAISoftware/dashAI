@@ -77,7 +77,7 @@ export interface IStructureResult {
   valid: boolean;
 }
 
-export type IPreprocessingStatus = "ready" | "pending" | "failed";
+export type IPreprocessingStatus = "ready" | "pending" | "failed" | "cancelled";
 
 export interface IModelSession {
   id: string;

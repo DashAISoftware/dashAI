@@ -7,7 +7,8 @@
     "createSession": "Sitzung erstellen",
     "dismissReply": "Verwerfen",
     "generativeHub": "Generative Zentrale",
-    "retryReply": "Erneut versuchen"
+    "retryReply": "Erneut versuchen",
+    "stopReply": "Generierung stoppen"
   },
   "citation": {
     "chipLabel": "Quelle für Zitat {{number}} anzeigen",
@@ -150,7 +151,8 @@
     "replyFailed": "Das Modell konnte nicht antworten",
     "retryFailed": "Die Antwort konnte nicht erneut versucht werden",
     "sessionNameEmpty": "Sitzungsname darf nicht leer sein",
-    "sessionNameExists": "Eine Sitzung mit diesem Namen existiert bereits"
+    "sessionNameExists": "Eine Sitzung mit diesem Namen existiert bereits",
+    "stopFailed": "Die Antwort konnte nicht gestoppt werden"
   },
   "label": {
     "attachAudio": "Audio anhängen",
@@ -221,7 +223,8 @@
   "message": {
     "sessionCreatedSuccess": "Sitzung erfolgreich erstellt.",
     "sessionDeleted": "Sitzung erfolgreich gelöscht",
-    "sessionUpdated": "Sitzung erfolgreich aktualisiert"
+    "sessionUpdated": "Sitzung erfolgreich aktualisiert",
+    "replyCancelled": "Die Antwort wurde abgebrochen"
   },
   "rag": {
     "advanced": {

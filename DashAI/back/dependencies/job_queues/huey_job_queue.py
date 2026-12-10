@@ -32,6 +32,10 @@ silence_startup_warnings()
 
 log = logging.getLogger(__name__)
 
+#: How long a job that stops on its own may take to end after a cancel before
+#: its worker is killed anyway.
+STOP_GRACE_SECONDS = 30.0
+
 
 class _JobCancelledError(Exception):
     """Raised in the consumer when a job was intentionally cancelled/killed."""
@@ -293,6 +297,8 @@ class HueyJobQueue(BaseJobQueue):
                         self._terminate_worker(self._worker_proc, self._worker_pid)
                 self._clear_model_rows()
             if self._cancel_requested(huey_id):
+                if self._stop_requested(huey_id):
+                    self._finish_stopped(job, huey_id, succeeded=True)
                 self._finalize_interrupted(job, huey_id)
                 raise _JobCancelledError(f"Job {huey_id} was cancelled while running")
             return result
@@ -325,26 +331,131 @@ class HueyJobQueue(BaseJobQueue):
         bool
             True when its ``task_copy`` status is 'cancelled' or 'killed'.
         """
+        return self._task_status(huey_id) in ("cancelled", "killed")
+
+    def cancel_requested(self, job_id: str) -> bool:
+        """Tell whether the job with *job_id* was cancelled while it runs.
+
+        Jobs that stop on their own after a cancel read it from the worker.
+
+        Parameters
+        ----------
+        job_id : str
+            The Huey task id of the job.
+
+        Returns
+        -------
+        bool
+            True when its ``task_copy`` status is 'cancelled' or 'killed'.
+        """
+        return self._cancel_requested(job_id)
+
+    def _stop_requested(self, huey_id: str) -> bool:
+        """Tell whether a cancel asked the job with *huey_id* to stop on its own.
+
+        Parameters
+        ----------
+        huey_id : str
+            The Huey task id of the job.
+
+        Returns
+        -------
+        bool
+            True when ``task_copy.stop_requested`` is set for the job.
+        """
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                row = conn.execute(
+                    "SELECT stop_requested FROM task_copy WHERE id = ?", (huey_id,)
+                ).fetchone()
+        except Exception:
+            return False
+        return bool(row and row[0])
+
+    def _finish_stopped(self, job: BaseJob, huey_id: str, succeeded: bool) -> None:
+        """Close a job that ended on its own after a cancel asked it to stop.
+
+        A job that returned left its entity cancelled itself, so the entity is
+        not marked again. A job that raised is finalized like any interrupted
+        job, which leaves its entity cancelled. The job's ``on_cancel`` hook
+        runs and ``last_update`` is refreshed, so the cancel surfaces once the
+        entity already shows it.
+
+        Parameters
+        ----------
+        job : BaseJob
+            The job that stopped.
+        huey_id : str
+            The Huey task id of the job.
+        succeeded : bool
+            True when the job returned, False when it raised.
+
+        Raises
+        ------
+        _JobCancelledError
+            Always, so the job keeps its 'cancelled' status.
+        """
+        if succeeded:
+            with suppress(Exception):
+                job.on_cancel()
+            self._touch(huey_id)
+        else:
+            self._finalize_interrupted(job, huey_id)
+        raise _JobCancelledError(f"Job {huey_id} stopped after a cancel")
+
+    def _task_status(self, huey_id: str) -> str | None:
+        """Read the ``task_copy`` status of the job with *huey_id*.
+
+        Parameters
+        ----------
+        huey_id : str
+            The Huey task id of the job.
+
+        Returns
+        -------
+        str or None
+            The status, or None when the row is gone or cannot be read.
+        """
         try:
             with sqlite3.connect(self.db_path) as conn:
                 row = conn.execute(
                     "SELECT status FROM task_copy WHERE id = ?", (huey_id,)
                 ).fetchone()
         except Exception:
-            return False
-        return row is not None and row[0] in ("cancelled", "killed")
+            return None
+        return row[0] if row else None
+
+    @staticmethod
+    def _mark_job(job: BaseJob, cancelled: bool) -> None:
+        """Leave the entity of *job* cancelled or in error, never raising.
+
+        Parameters
+        ----------
+        job : BaseJob
+            The job whose entity is marked.
+        cancelled : bool
+            True when the user cancelled the job, False when it failed or
+            was killed.
+        """
+        with suppress(Exception):
+            if cancelled:
+                job.set_status_as_cancelled()
+            else:
+                job.set_status_as_error()
 
     def _finalize_interrupted(self, job: BaseJob, huey_id: str) -> None:
-        """Leave the entity of a cancelled, killed or crashed job in error.
+        """Leave the entity of an interrupted job cancelled or in error.
 
-        The job's own ``set_status_as_error`` resolves its entity from its
-        kwargs, so it works for every job type, unlike the ``huey_id`` lookup
-        of ``_mark_entity_error``, which is kept as a fallback. Both are
-        skipped when the cancel request already marked the entity, because by
-        now the user may have retried it and a late mark would clobber the
-        retry. The job's ``on_cancel`` hook then removes partially written
-        artifacts. Last, ``last_update`` is refreshed so the frontend polling
-        channel reports the job again once its entity already shows the error.
+        A job the user cancelled leaves its entity cancelled. A killed or
+        crashed job leaves it in error. The job's own status setters resolve
+        its entity from its kwargs, so they work for every job type, unlike
+        the ``huey_id`` lookup of ``_mark_entity``, which is kept as a
+        fallback. Both are skipped when the cancel request already marked the
+        entity, because by now the user may have retried it and a late mark
+        would clobber the retry. The job's ``on_cancel`` hook then removes
+        partially written artifacts. Last, ``last_update`` is refreshed so the
+        frontend polling channel reports the job again once its entity already
+        shows the new status.
 
         Parameters
         ----------
@@ -354,15 +465,15 @@ class HueyJobQueue(BaseJobQueue):
             The Huey task id of the job.
         """
         if not self._entity_marked(huey_id):
-            with suppress(Exception):
-                job.set_status_as_error()
-            self._mark_entity_error(huey_id)
+            cancelled = self._task_status(huey_id) == "cancelled"
+            self._mark_job(job, cancelled)
+            self._mark_entity(huey_id, cancelled=cancelled)
         with suppress(Exception):
             job.on_cancel()
         self._touch(huey_id)
 
     def _entity_marked(self, huey_id: str) -> bool:
-        """Tell whether a cancel request already left the job's entity in error.
+        """Tell whether a cancel request already marked the job's entity.
 
         Parameters
         ----------
@@ -528,10 +639,11 @@ class HueyJobQueue(BaseJobQueue):
         cancelled, and a cancel reads the PID only after marking the job, so a
         cancel that lands while the worker is still spawning either stops the
         job here, before it is sent, or finds the PID and kills the worker.
-        Whenever the worker dies, the job's entity is left in error before any
-        exception is raised. When a cancel arrives while the result comes back,
-        the cancel still wins, and the worker is terminated here, because the
-        cancel request is about to kill it and it must not take the next job.
+        Whenever the worker dies, the job's entity is left cancelled, when the
+        user cancelled the job, or in error before any exception is raised.
+        When a cancel arrives while the result comes back, the cancel still
+        wins, and the worker is terminated here, because the cancel request is
+        about to kill it and it must not take the next job.
 
         Parameters
         ----------
@@ -588,6 +700,7 @@ class HueyJobQueue(BaseJobQueue):
 
         result_bytes = None
         killed_externally = False
+        stop_deadline = None
         try:
             # Send the job to the worker
             in_q.put(job_bytes)
@@ -607,6 +720,9 @@ class HueyJobQueue(BaseJobQueue):
                         except _q.Empty:
                             killed_externally = True
                         break
+                    stop_deadline = self._enforce_stop_deadline(
+                        proc, worker_pid, huey_id, stop_deadline
+                    )
         finally:
             # Clear PID now that the job is done (or killed)
             try:
@@ -630,6 +746,8 @@ class HueyJobQueue(BaseJobQueue):
             raise JobQueueError(f"Failed to deserialise worker result: {e}") from e
 
         if self._cancel_requested(huey_id):
+            if self._stop_requested(huey_id):
+                self._finish_stopped(job, huey_id, bool(outcome.get("ok")))
             with suppress(Exception):
                 self._terminate_worker(proc, worker_pid)
                 proc.join(timeout=5)
@@ -641,9 +759,52 @@ class HueyJobQueue(BaseJobQueue):
             return outcome.get("result")
         raise outcome.get("exc", JobQueueError("Unknown worker error"))
 
+    def _enforce_stop_deadline(
+        self, proc, worker_pid: int, huey_id: str, stop_deadline: float | None
+    ) -> float | None:
+        """Kill the worker of a job that did not stop on its own in time.
+
+        A cancel asks a job that stops on its own to end, and leaves its
+        worker running. The grace period starts when the consumer first sees
+        that request. Once it is over, the worker is killed as for any other
+        cancel, and the consumer then finds it dead and finishes the job as
+        cancelled.
+
+        Parameters
+        ----------
+        proc : multiprocessing.Process
+            The worker running the job.
+        worker_pid : int
+            The PID of the interpreter that runs the job.
+        huey_id : str
+            The Huey task id of the job.
+        stop_deadline : float or None
+            When the grace period ends, on the ``time.monotonic`` clock, or
+            None while no stop was requested.
+
+        Returns
+        -------
+        float or None
+            The deadline to keep checking against.
+        """
+        if stop_deadline is None:
+            if self._stop_requested(huey_id):
+                return time.monotonic() + STOP_GRACE_SECONDS
+            return None
+        if time.monotonic() >= stop_deadline:
+            log.warning(
+                "Job %s did not stop within %.0f s of its cancel; killing its worker",
+                huey_id,
+                STOP_GRACE_SECONDS,
+            )
+            with suppress(Exception):
+                self._terminate_worker(proc, worker_pid)
+                proc.join(timeout=5)
+        return stop_deadline
+
     @staticmethod
-    def _mark_entity_error(huey_id: str) -> None:
-        """Set the DB entity associated with *huey_id* to error status.
+    def _mark_entity(huey_id: str, cancelled: bool = False) -> None:
+        """Set the DB entity associated with *huey_id* to error or cancelled.
 
         Fallback for ``_finalize_interrupted`` and the watchdog, which covers
         only the entities that record the id of the job that produces them.
@@ -654,6 +815,9 @@ class HueyJobQueue(BaseJobQueue):
         ----------
         huey_id : str
             The Huey task id of the job.
+        cancelled : bool, optional
+            True to leave the entity cancelled instead of in error, by default
+            False.
         """
         try:
             from kink import di
@@ -687,11 +851,14 @@ class HueyJobQueue(BaseJobQueue):
                         db.query(model_cls).filter(model_cls.huey_id == huey_id).first()
                     )
                     if entity is not None:
-                        entity.set_status_as_error()
+                        if cancelled:
+                            entity.set_status_as_cancelled()
+                        else:
+                            entity.set_status_as_error()
                         db.commit()
                         return
         except Exception:
-            log.exception(f"Could not mark entity error for huey_id={huey_id}")
+            log.exception(f"Could not mark entity status for huey_id={huey_id}")
 
     def set_test_mode(self, immediate: bool) -> None:
         """
@@ -754,7 +921,7 @@ class HueyJobQueue(BaseJobQueue):
           cancelled or killed
         - SIGNAL_ERROR: update the row to status `error` and store the exception,
           unless it was cancelled or killed. The row is stamped either way,
-          because the job's entity was just marked as error.
+          because the job's entity was just marked as error or cancelled.
         All writes stamp last_update with microsecond precision to avoid same-second
         conflicts.
         """
@@ -855,6 +1022,8 @@ class HueyJobQueue(BaseJobQueue):
           consumer dequeued it can still mark its entity as error
         - entity_marked (INTEGER): 1 once a cancel request marked the job's
           entity as error, so the consumer does not mark it a second time
+        - stop_requested (INTEGER): 1 when a cancel asked the job to stop on
+          its own instead of killing its worker
         """
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
@@ -870,7 +1039,8 @@ class HueyJobQueue(BaseJobQueue):
                     progress REAL,
                     progress_message TEXT,
                     job_blob BLOB,
-                    entity_marked INTEGER NOT NULL DEFAULT 0
+                    entity_marked INTEGER NOT NULL DEFAULT 0,
+                    stop_requested INTEGER NOT NULL DEFAULT 0
                 )
                 """)
             # Idempotent migration: add pid column to pre-existing databases
@@ -886,6 +1056,11 @@ class HueyJobQueue(BaseJobQueue):
                 conn.execute(
                     "ALTER TABLE task_copy ADD COLUMN "
                     "entity_marked INTEGER NOT NULL DEFAULT 0"
+                )
+            if "stop_requested" not in existing:
+                conn.execute(
+                    "ALTER TABLE task_copy ADD COLUMN "
+                    "stop_requested INTEGER NOT NULL DEFAULT 0"
                 )
             conn.execute(
                 (
@@ -955,7 +1130,7 @@ class HueyJobQueue(BaseJobQueue):
         'changes_since' and the frontend polling channel. A cancelled or killed
         job is left alone: its worker may still report progress until it is
         killed, and that must not surface the cancel before the job's entity
-        is marked as error.
+        is marked as cancelled or in error.
         """
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
@@ -1104,15 +1279,17 @@ class HueyJobQueue(BaseJobQueue):
         """Cancel the job with *job_id*, regardless of whether it has started.
 
         - Jobs that have not started: removed from the Huey task table and
-          marked cancelled in task_copy (entity marked as error via the job's
-          own method).
+          marked cancelled in task_copy (entity marked as cancelled via the
+          job's own method).
         - Running jobs: task_copy status is set to *reason* first (so that
           SIGNAL_ERROR cannot overwrite it), then the worker subprocess is killed
-          and the entity is marked as error.
+          and the entity is marked as cancelled, or as error for 'killed'. A
+          job that stops on its own keeps its worker and marks its entity
+          cancelled itself.
         - Jobs in a terminal status are dismissed, removing them from the list.
 
         In both cancel cases the change only surfaces through ``changes_since``
-        once the entity is already in error, so a listener that reloads the
+        once the entity already shows it, so a listener that reloads the
         entity on that change never reads a stale status.
 
         Parameters
@@ -1221,15 +1398,23 @@ class HueyJobQueue(BaseJobQueue):
         return True
 
     def _cancel_running(self, job_id: str, reason: str) -> bool:
-        """Kill the worker subprocess for a running job.
+        """Stop a running job, killing its worker unless it stops on its own.
 
-        The PID is read after the status is marked. The consumer only records
-        a PID while the job is not cancelled, so either it sees the mark and
-        never sends the job, or this read sees its PID and kills the worker.
+        A user cancel of a job whose ``stops_on_cancel`` answers True only
+        marks the job 'cancelled' with ``stop_requested`` set. Its worker keeps
+        running: the job sees the cancel, stops its work and leaves its entity
+        cancelled, and the consumer kills the worker only when the job is
+        still running ``STOP_GRACE_SECONDS`` later.
+
+        Any other job has its worker killed. The PID is read after the status
+        is marked. The consumer only records a PID while the job is not
+        cancelled, so either it sees the mark and never sends the job, or this
+        read sees its PID and kills the worker.
 
         The worker is signalled first, so it can no longer write to the
-        entity, and the entity is then marked as error from the job stored at
-        enqueue. It is therefore already in error when the cancel shows up in
+        entity, and the entity is then marked from the job stored at enqueue,
+        as cancelled for 'cancelled' and as error for 'killed'. It therefore
+        already shows that status when the cancel shows up in
         ``changes_since`` and when this returns. The consumer only cleans up
         once it sees the worker die. On POSIX the wait for the worker to exit
         comes last.
@@ -1246,6 +1431,8 @@ class HueyJobQueue(BaseJobQueue):
         bool
             True if the job was marked, False when it already ended.
         """
+        job = self._load_job(job_id)
+        stops = reason == "cancelled" and self._stops_on_cancel(job)
         # Mark status BEFORE killing so SIGNAL_ERROR guard preserves it.
         # Only kill if the UPDATE matched. If the job already finished, the
         # stale PID belongs to the next job's worker.
@@ -1255,12 +1442,12 @@ class HueyJobQueue(BaseJobQueue):
         try:
             with sqlite3.connect(self.db_path) as conn:
                 cur = conn.execute(
-                    "UPDATE task_copy SET status=?"
+                    "UPDATE task_copy SET status=?, stop_requested=?"
                     f" WHERE id=? AND status NOT IN {_terminal}",
-                    (reason, job_id),
+                    (reason, int(stops), job_id),
                 )
                 marked = cur.rowcount > 0
-            if marked:
+            if marked and not stops:
                 with sqlite3.connect(self.db_path) as conn:
                     row = conn.execute(
                         "SELECT pid FROM task_copy WHERE id=?", (job_id,)
@@ -1272,6 +1459,8 @@ class HueyJobQueue(BaseJobQueue):
 
         if not marked:
             return False
+        if stops:
+            return True
 
         signalled = False
         if pid is not None:
@@ -1280,10 +1469,8 @@ class HueyJobQueue(BaseJobQueue):
             except Exception as e:
                 log.warning(f"Could not terminate PID {pid} for job {job_id}: {e}")
 
-        job = self._load_job(job_id)
         if job is not None:
-            with suppress(Exception):
-                job.set_status_as_error()
+            self._mark_job(job, cancelled=reason == "cancelled")
             with suppress(Exception), sqlite3.connect(self.db_path) as conn:
                 conn.execute(
                     "UPDATE task_copy SET entity_marked = 1, "
@@ -1298,6 +1485,70 @@ class HueyJobQueue(BaseJobQueue):
                 log.warning(f"PID {pid} of job {job_id} did not exit: {e}")
 
         return True
+
+    @staticmethod
+    def _stops_on_cancel(job: BaseJob | None) -> bool:
+        """Tell whether *job* stops on its own after a cancel, never raising.
+
+        Parameters
+        ----------
+        job : BaseJob or None
+            The job stored at enqueue, or None when it could not be loaded.
+
+        Returns
+        -------
+        bool
+            True when the job answers that it stops on its own.
+        """
+        if job is None:
+            return False
+        try:
+            return bool(job.stops_on_cancel())
+        except Exception:
+            log.exception("Could not tell whether the job stops on its own")
+            return False
+
+    def find_live_job(self, task_types: tuple[str, ...], **kwargs) -> str | None:
+        """Find a job that has not ended yet by its type and arguments.
+
+        Parameters
+        ----------
+        task_types : tuple of str
+            Class names of the jobs to look at.
+        **kwargs
+            Arguments the job must have been built with.
+
+        Returns
+        -------
+        str or None
+            The id of the most recently enqueued match, or None.
+        """
+        if not task_types:
+            return None
+        placeholders = ", ".join("?" for _ in task_types)
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                rows = conn.execute(
+                    "SELECT id, job_blob FROM task_copy"
+                    f" WHERE task_type IN ({placeholders})"
+                    " AND status IN ('not_started', 'started')"
+                    " ORDER BY enqueued_at DESC, last_update DESC",
+                    tuple(task_types),
+                ).fetchall()
+        except Exception:
+            log.exception("Could not look up live jobs")
+            return None
+        for job_id, job_blob in rows:
+            if job_blob is None:
+                continue
+            try:
+                job = self.serializer._deserialize(job_blob)
+            except Exception:
+                continue
+            job_kwargs = getattr(job, "kwargs", {})
+            if all(job_kwargs.get(key) == value for key, value in kwargs.items()):
+                return job_id
+        return None
 
     def _dismiss(self, job_id: str) -> bool:
         """Remove a terminal job from task_copy so it disappears from the UI."""
@@ -1348,9 +1599,9 @@ class HueyJobQueue(BaseJobQueue):
                 if numeric_id is not None:
                     cur.execute("DELETE FROM task WHERE id = ?", (numeric_id,))
                     try:
-                        row_data[6][0].set_status_as_error()
+                        row_data[6][0].set_status_as_cancelled()
                     except Exception as e:
-                        log.exception(f"Error setting job status to error: {e}")
+                        log.exception(f"Error setting job status to cancelled: {e}")
                     deleted_from_any = True
 
                 cur.execute("DELETE FROM task_copy WHERE id = ?", (job_id,))
@@ -1370,7 +1621,9 @@ class HueyJobQueue(BaseJobQueue):
         belongs to a job that died with the previous consumer, for example
         because the application was closed. Left alone, its entity would stay
         in progress forever and the queue would never look empty. Each such
-        row is marked 'killed' and its entity is left in error.
+        row is marked 'killed' and its entity is left in error. A job that was
+        still stopping on its own after a cancel keeps its 'cancelled' status
+        and its entity is left cancelled.
 
         Returns
         -------
@@ -1391,6 +1644,17 @@ class HueyJobQueue(BaseJobQueue):
                     "WHERE id = ? AND status = 'started'",
                     [(huey_id,) for huey_id in ids],
                 )
+                stopping_ids = [
+                    row[0]
+                    for row in conn.execute(
+                        "SELECT id FROM task_copy WHERE status = 'cancelled' "
+                        "AND stop_requested = 1 AND pid IS NOT NULL"
+                    ).fetchall()
+                ]
+                conn.executemany(
+                    "UPDATE task_copy SET pid = NULL WHERE id = ?",
+                    [(huey_id,) for huey_id in stopping_ids],
+                )
         except Exception:
             log.exception("Could not reconcile interrupted jobs")
             return 0
@@ -1398,13 +1662,19 @@ class HueyJobQueue(BaseJobQueue):
         for huey_id in ids:
             job = self._load_job(huey_id)
             if job is not None:
-                with suppress(Exception):
-                    job.set_status_as_error()
-            self._mark_entity_error(huey_id)
+                self._mark_job(job, cancelled=False)
+            self._mark_entity(huey_id)
             self._touch(huey_id)
-        if ids:
-            log.warning("Closed %d jobs interrupted by a previous run", len(ids))
-        return len(ids)
+        for huey_id in stopping_ids:
+            job = self._load_job(huey_id)
+            if job is not None:
+                self._mark_job(job, cancelled=True)
+            self._mark_entity(huey_id, cancelled=True)
+            self._touch(huey_id)
+        closed = len(ids) + len(stopping_ids)
+        if closed:
+            log.warning("Closed %d jobs interrupted by a previous run", closed)
+        return closed
 
     def start_watchdog(self, interval: float = 10.0) -> None:
         """Start a daemon thread that detects crashed worker subprocesses.
@@ -1445,7 +1715,7 @@ class HueyJobQueue(BaseJobQueue):
                                         "WHERE id=? AND status='started'",
                                         (huey_id,),
                                     )
-                                self._mark_entity_error(huey_id)
+                                self._mark_entity(huey_id)
                                 log.warning(
                                     f"Watchdog detected dead worker for job {huey_id} "
                                     f"(PID {pid}); marked as killed"
@@ -1487,7 +1757,7 @@ class HueyJobQueue(BaseJobQueue):
                     try:
                         job_data = self.serializer._deserialize(row["data"])
                         with suppress(Exception):
-                            job_data[6][0].set_status_as_error()
+                            job_data[6][0].set_status_as_cancelled()
                         jobs_to_delete.append(row["id"])
                     except Exception:
                         jobs_to_delete.append(row["id"])

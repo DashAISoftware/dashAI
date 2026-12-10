@@ -11,9 +11,9 @@ import SaveDocumentModal from "./SaveDocumentModal";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
 import { createDocumentFromNotebook } from "../../../api/documents";
+import { isRunSettled } from "../../../utils/runStatus";
 
 const FINISHED = 3;
-const ERROR = 4;
 
 export default function DocumentNotebookView({ notebook }) {
   const { t } = useTranslation(["datasets", "common"]);
@@ -30,7 +30,7 @@ export default function DocumentNotebookView({ notebook }) {
     [explorersAndConverters],
   );
   const converterRunning = converters.some(
-    (item) => item.status !== FINISHED && item.status !== ERROR,
+    (item) => !isRunSettled(item.status),
   );
 
   const documentColumns = useMemo(

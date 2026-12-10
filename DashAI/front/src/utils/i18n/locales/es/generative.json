@@ -7,7 +7,8 @@
     "createSession": "Crear una sesión",
     "dismissReply": "Descartar",
     "generativeHub": "Centro Generativo",
-    "retryReply": "Reintentar"
+    "retryReply": "Reintentar",
+    "stopReply": "Detener la generación"
   },
   "citation": {
     "chipLabel": "Ver fuente de la cita {{number}}",
@@ -151,7 +152,8 @@
     "replyFailed": "El modelo no pudo responder",
     "retryFailed": "No se pudo reintentar la respuesta",
     "sessionNameEmpty": "El nombre de la sesión no puede estar vacío",
-    "sessionNameExists": "Ya existe una sesión con este nombre"
+    "sessionNameExists": "Ya existe una sesión con este nombre",
+    "stopFailed": "No se pudo detener la respuesta"
   },
   "label": {
     "attachAudio": "Adjuntar audio",
@@ -223,7 +225,8 @@
   "message": {
     "sessionCreatedSuccess": "Sesión creada exitosamente.",
     "sessionDeleted": "Sesión eliminada exitosamente",
-    "sessionUpdated": "Sesión actualizada exitosamente"
+    "sessionUpdated": "Sesión actualizada exitosamente",
+    "replyCancelled": "La respuesta fue cancelada"
   },
   "rag": {
     "advanced": {

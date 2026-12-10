@@ -10,6 +10,7 @@
   "downloadedDatasets": "数据文件",
   "downloadError": "下载时发生错误。",
   "downloadFailed": "下载失败",
+  "downloadCancelled": "下载已取消",
   "downloading": "下载中...",
   "downloadingWait": "数据集正在下载中，准备好后页面将自动更新。",
   "downloadToDashAI": "下载到 dashAI",

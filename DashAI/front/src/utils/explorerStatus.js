@@ -10,6 +10,8 @@ export function getExplorerStatus(statusNumber, t) {
       return t("common:finished");
     case 4:
       return t("common:error");
+    case 5:
+      return t("common:cancelled");
     default:
       throw new Error(`Error ${statusNumber} is not a valid status`);
   }

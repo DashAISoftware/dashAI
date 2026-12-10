@@ -424,7 +424,9 @@ export default function ManualPredictionsTable({
             );
             const shouldDiscard =
               updatedPrediction?.status !== 3 &&
-              (wasCancelled || updatedPrediction?.status === 4);
+              (wasCancelled ||
+                updatedPrediction?.status === 4 ||
+                updatedPrediction?.status === 5);
             if (shouldDiscard) {
               try {
                 await deletePrediction(prediction.id);

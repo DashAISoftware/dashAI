@@ -1,4 +1,5 @@
 import logging
+from contextlib import nullcontext
 from typing import TYPE_CHECKING, Any
 
 from kink import inject
@@ -17,11 +18,19 @@ from DashAI.back.dependencies.model_cache import (
     validated_generation_params,
 )
 from DashAI.back.job.base_job import BaseJob, JobError, _release_frames
-from DashAI.back.job.generative_failure import fail_process
+from DashAI.back.job.generative_failure import cancel_process, fail_process
 from DashAI.back.models.base_generative_model import BaseGenerativeModel
+from DashAI.back.models.generation_cancel import (
+    GenerationCancelledError,
+    cancel_scope,
+    raise_if_cancelled,
+)
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_PROGRESS_STAGE_KEY,
     RAG_PROGRESS_STAGE_LOADING_MODEL,
+)
+from DashAI.back.models.text_to_text_generation_model import (
+    TextToTextGenerationTaskModel,
 )
 from DashAI.back.services.workflows import job_name_for
 from DashAI.back.tasks.base_generative_task import BaseGenerativeTask
@@ -67,6 +76,25 @@ class GenerativeJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the status of the job as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the job as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the process in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         generative_process_id: int = self.kwargs.get("generative_process_id")
         if generative_process_id is None:
             return
@@ -79,11 +107,49 @@ class GenerativeJob(BaseJob):
                 return
 
             try:
-                process.set_status_as_error()
+                if cancelled:
+                    process.set_status_as_cancelled()
+                else:
+                    process.set_status_as_error()
                 process.set_progress(None)
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
+
+    def stops_on_cancel(self) -> bool:
+        """Tell whether a cancel lets this turn stop on its own.
+
+        A text reply of a session this job runs itself stops at its next
+        token, so its worker and the loaded model are kept. Other turns, such
+        as RAG replies and images, have their worker killed.
+
+        Returns
+        -------
+        bool
+            True when the turn is a text reply this job generates itself.
+        """
+        from kink import di
+
+        generative_process_id = self.kwargs.get("generative_process_id")
+        if generative_process_id is None:
+            return False
+        component_registry = di["component_registry"]
+        with di["session_factory"]() as db:
+            process = db.get(GenerativeProcess, generative_process_id)
+            if process is None:
+                return False
+            session = db.get(GenerativeSession, process.session_id)
+            if session is None:
+                return False
+            workflow_name = session.workflow_name
+            model_name = session.model_name
+        if job_name_for(workflow_name) != type(self).__name__:
+            return False
+        if model_name not in component_registry:
+            return False
+        return issubclass(
+            component_registry[model_name]["class"], TextToTextGenerationTaskModel
+        )
 
     @inject
     def get_job_name(self) -> str:
@@ -154,7 +220,12 @@ class GenerativeJob(BaseJob):
                             raise JobError(f"Job '{job_name}' is not registered.")
                         job_class = component_registry[job_name]["class"]
                         workflow_job = job_class(**self.kwargs)
-        with get_model_cache().job_scope():
+        stop_scope = (
+            cancel_scope(self.cancel_requested)
+            if workflow_job is None
+            else nullcontext()
+        )
+        with get_model_cache().job_scope(), stop_scope:
             if workflow_job is not None:
                 workflow_job.run()
                 return
@@ -307,6 +378,8 @@ class GenerativeJob(BaseJob):
                         fail_process(db, generative_process, message, e)
                         raise JobError(message) from e
 
+                    raise_if_cancelled()
+
                     try:
                         generative_process.set_status_as_started()
                         db.commit()
@@ -324,6 +397,8 @@ class GenerativeJob(BaseJob):
                         message = "Error during model generation."
                         fail_process(db, generative_process, message, e)
                         raise JobError(message) from e
+
+                    raise_if_cancelled()
 
                     try:
                         output: Any = task.process_output(
@@ -361,6 +436,13 @@ class GenerativeJob(BaseJob):
                         fail_process(db, generative_process, message, e)
                         raise JobError(message) from e
 
+                except GenerationCancelledError:
+                    log.info("Generative process %s cancelled", generative_process_id)
+                    try:
+                        cancel_process(db, generative_process)
+                    except Exception as error:
+                        log.exception(error)
+                        failure = JobError("Could not save the cancelled turn.")
                 except BaseException as error:
                     failure = error
 

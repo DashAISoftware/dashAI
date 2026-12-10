@@ -1,9 +1,11 @@
 import { Box, Button, Divider, IconButton, Typography } from "@mui/material";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import StopIcon from "@mui/icons-material/Stop";
 import { ChatBubble } from "./ChatBubble";
 import RAGChatProgress from "./RAGChatProgress";
 import {
+  cancelProcessById,
   deleteProcessById,
   getProcessById,
   getProcessesBySessionId,
@@ -42,6 +44,10 @@ import {
   splitRAGOutputRows,
 } from "./utils";
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
+
+const POLL_INTERVAL_MS = 1500;
+const STOP_POLL_INTERVAL_MS = 300;
+const STOP_POLL_CAP_MS = 35000;
 
 /**
  * Extracts the user's message text from a process's input rows.
@@ -95,15 +101,20 @@ export default function GenerativeChat({
     fetchSessions,
   } = useGenerative();
 
-  const inputsCardinality = useMemo(() => {
-    const task = tasks?.find((t) => t.name === taskName);
-    return task?.metadata?.inputs ?? { str: 1 };
-  }, [tasks, taskName]);
+  const taskMetadata = useMemo(
+    () => tasks?.find((t) => t.name === taskName)?.metadata,
+    [tasks, taskName],
+  );
+  const inputsCardinality = useMemo(
+    () => taskMetadata?.inputs ?? { str: 1 },
+    [taskMetadata],
+  );
 
   const [history, setHistory] = useState([]);
   const [messages, setMessages] = useState([]);
   const [messagesWithHistory, setMessagesWithHistory] = useState([]);
   const [isLoadingMessage, setIsLoadingMessage] = useState(false);
+  const [stoppingSince, setStoppingSince] = useState(() => new Map());
   // A question asked mid-index would retrieve over chunks that are still being
   // written, so the composer waits for the run to finish.
   const isIndexing = indexStatus?.status === "indexing";
@@ -151,6 +162,7 @@ export default function GenerativeChat({
   // the chat can block input and offer a download when the weights are missing
   // (e.g. after switching to a not downloaded model or deleting its download).
   const isRAGSession = workflowName === RAG_WORKFLOW_NAME;
+  const canStopReplies = !isRAGSession && Boolean(taskMetadata?.outputs?.str);
   const modelName = generatorName || sessionInfo?.model_name;
   const refreshModelStatus = () => {
     if (!modelName) {
@@ -272,9 +284,36 @@ export default function GenerativeChat({
       );
   };
 
+  const setStopping = (processId, stopping) =>
+    setStoppingSince((prev) => {
+      const next = new Map(prev);
+      if (stopping) next.set(processId, Date.now());
+      else next.delete(processId);
+      return next;
+    });
+
+  const handleStopReply = (processId) => {
+    setStopping(processId, true);
+    cancelProcessById(processId)
+      .then((process) =>
+        setMessages((prev) =>
+          prev.map((m) => (m.id === processId ? process : m)),
+        ),
+      )
+      .catch((error) => {
+        setStopping(processId, false);
+        if (error?.response?.status === 409) return;
+        enqueueSnackbar(
+          getApiErrorMessage(error, t("generative:error.stopFailed")),
+          { variant: "error" },
+        );
+      });
+  };
+
   const handleRetryFailed = (processId) => {
     retryProcessById(processId)
       .then((process) => {
+        setStopping(processId, false);
         setMessages((prev) =>
           prev.map((m) => (m.id === processId ? process : m)),
         );
@@ -313,12 +352,18 @@ export default function GenerativeChat({
   useEffect(() => {
     if (messages.length === 0) return;
 
-    const POLL_INTERVAL = 1500;
+    // Finished (3), failed (4) and cancelled (5) turns are done: a failed
+    // or cancelled turn stays in the conversation and is not polled again.
+    const isDone = (m) => m.status === 3 || m.status === 4 || m.status === 5;
+    const stopDeadline = Math.max(
+      0,
+      ...messages
+        .filter((m) => !isDone(m) && stoppingSince.has(m.id))
+        .map((m) => stoppingSince.get(m.id) + STOP_POLL_CAP_MS),
+    );
+    const stopInFlight = stopDeadline > Date.now();
 
-    const intervalId = setInterval(() => {
-      // Finished (3) and failed (4) turns are done: a failed turn stays in
-      // the conversation with its error, and is not polled again (#969).
-      const isDone = (m) => m.status === 3 || m.status === 4;
+    const poll = () => {
       const unfinished = messages.filter(
         (m) => !isDone(m) && !pollingProcessIdsRef.current.has(m.id),
       );
@@ -336,7 +381,11 @@ export default function GenerativeChat({
         getProcessById(msg.id)
           .then((process) => {
             // A settled turn may have reindexed the session (RAG).
-            if (process.status === 3 || process.status === 4) {
+            if (
+              process.status === 3 ||
+              process.status === 4 ||
+              process.status === 5
+            ) {
               onProcessSettled?.();
             }
             // Update progress, the final result or the error: a failed turn
@@ -356,10 +405,24 @@ export default function GenerativeChat({
             pollingProcessIdsRef.current.delete(msg.id);
           });
       });
-    }, POLL_INTERVAL);
+    };
 
-    return () => clearInterval(intervalId); // cleanup
-  }, [messages]);
+    let intervalId = setInterval(
+      poll,
+      stopInFlight ? STOP_POLL_INTERVAL_MS : POLL_INTERVAL_MS,
+    );
+    const capId = stopInFlight
+      ? setTimeout(() => {
+          clearInterval(intervalId);
+          intervalId = setInterval(poll, POLL_INTERVAL_MS);
+        }, stopDeadline - Date.now())
+      : null;
+
+    return () => {
+      clearInterval(intervalId);
+      clearTimeout(capId);
+    };
+  }, [messages, stoppingSince]);
 
   useEffect(() => {
     let messagesObject = messages.map((process) => {
@@ -692,11 +755,12 @@ export default function GenerativeChat({
                           />
                         )}
                       </>
-                    ) : message.status === 4 ? (
+                    ) : message.status === 4 || message.status === 5 ? (
                       <ChatBubble
-                        messages={message.output}
+                        messages={message.status === 4 ? message.output : null}
                         sender={"Model"}
-                        isError={true}
+                        isError={message.status === 4}
+                        isCancelled={message.status === 5}
                         actions={
                           <Box sx={{ display: "flex", gap: 1, mt: 1, ml: 2 }}>
                             <Button
@@ -729,7 +793,25 @@ export default function GenerativeChat({
                         {resolveRAGProgressText(message.progress) ? (
                           <RAGChatProgress progress={message.progress} />
                         ) : (
-                          <ChatBubble isWaiting={true} sender="Model" />
+                          <ChatBubble
+                            isWaiting={true}
+                            sender="Model"
+                            actions={
+                              canStopReplies && (
+                                <Box sx={{ mt: 1, ml: 2 }}>
+                                  <Button
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<StopIcon />}
+                                    disabled={stoppingSince.has(message.id)}
+                                    onClick={() => handleStopReply(message.id)}
+                                  >
+                                    {t("generative:button.stopReply")}
+                                  </Button>
+                                </Box>
+                              )
+                            }
+                          />
                         )}
                         {/* Only where the chat job still has to index: with
                             eager indexing this is the fallback path, and
