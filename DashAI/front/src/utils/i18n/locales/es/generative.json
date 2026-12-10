@@ -214,7 +214,9 @@
     "typeYourMessage": "Escribe un mensaje",
     "unfinishedNotExported_one": "{{count}} mensaje en curso o con error no se exporta.",
     "unfinishedNotExported_other": "{{count}} mensajes en curso o con error no se exportan.",
-    "untitledSession": "Sesión sin título"
+    "untitledSession": "Sesión sin título",
+    "importSessionWarning": "Una sesión generativa trae su configuración, prompts y documentos, y los modelos que usa ejecutan código en este equipo. Importa solo sesiones de personas en las que confíes.",
+    "importingSessionHelp": "Puede tardar un poco si la sesión trae documentos."
   },
   "message": {
     "sessionCreatedSuccess": "Sesión creada exitosamente.",

@@ -212,7 +212,9 @@
     "typeYourMessage": "Nachricht eingeben",
     "unfinishedNotExported_one": "{{count}} laufende oder fehlgeschlagene Nachricht wird nicht exportiert.",
     "unfinishedNotExported_other": "{{count}} laufende oder fehlgeschlagene Nachrichten werden nicht exportiert.",
-    "untitledSession": "Unbenannte Sitzung"
+    "untitledSession": "Unbenannte Sitzung",
+    "importSessionWarning": "Eine generative Sitzung bringt ihre Einstellungen, Prompts und Dokumente mit, und die Modelle, die sie verwendet, führen Code auf diesem Computer aus. Importiere nur Sitzungen von Personen, denen du vertraust.",
+    "importingSessionHelp": "Das kann etwas dauern, wenn die Sitzung Dokumente enthält."
   },
   "message": {
     "sessionCreatedSuccess": "Sitzung erfolgreich erstellt.",

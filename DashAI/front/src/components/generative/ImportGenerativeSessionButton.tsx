@@ -147,9 +147,16 @@ export default function ImportGenerativeSessionButton({
       return (
         <Box sx={{ display: "flex", alignItems: "center", gap: 3, py: 1 }}>
           <CircularProgress size={24} />
-          <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
-            <LoadingText>{t("models:label.importingSession")}</LoadingText>
-          </Typography>
+          <Box>
+            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+              <LoadingText>{t("models:label.importingSession")}</LoadingText>
+            </Typography>
+            <Typography
+              sx={{ mt: 0.25, fontSize: 12.5, color: "text.secondary" }}
+            >
+              {t("generative:label.importingSessionHelp")}
+            </Typography>
+          </Box>
         </Box>
       );
     }
@@ -251,7 +258,9 @@ export default function ImportGenerativeSessionButton({
         tone={theme.palette.warning.main}
         Icon={WarningAmberRoundedIcon}
         title={
-          <CalloutText>{t("models:label.importSessionWarning")}</CalloutText>
+          <CalloutText>
+            {t("generative:label.importSessionWarning")}
+          </CalloutText>
         }
       />
     );

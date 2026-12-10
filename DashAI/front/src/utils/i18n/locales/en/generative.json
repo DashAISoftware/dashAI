@@ -212,7 +212,9 @@
     "typeYourMessage": "Type a message",
     "unfinishedNotExported_one": "{{count}} message still running or that failed is not exported.",
     "unfinishedNotExported_other": "{{count}} messages still running or that failed are not exported.",
-    "untitledSession": "Untitled Session"
+    "untitledSession": "Untitled Session",
+    "importSessionWarning": "A generative session brings its settings, prompts and documents, and the models it uses run code on this computer. Import only sessions from people you trust.",
+    "importingSessionHelp": "This can take a while if the session includes documents."
   },
   "message": {
     "sessionCreatedSuccess": "Session successfully created.",

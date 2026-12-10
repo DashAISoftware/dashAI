@@ -207,7 +207,9 @@
     "tourDisabledMessage": "返回首页以开始引导",
     "typeYourMessage": "输入消息",
     "unfinishedNotExported_other": "{{count}} 条进行中或出错的消息不会被导出。",
-    "untitledSession": "未命名会话"
+    "untitledSession": "未命名会话",
+    "importSessionWarning": "生成式会话会带入其设置、提示词和文档，其使用的模型会在这台电脑上执行代码。请只导入你信任的人的会话。",
+    "importingSessionHelp": "如果会话包含文档，可能需要一些时间。"
   },
   "message": {
     "sessionCreatedSuccess": "会话创建成功。",
