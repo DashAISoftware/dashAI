@@ -51,7 +51,6 @@ export default function RunInfoSidebar({
 
   const unknown = t("common:unknown");
   const metadata = [
-    { key: "id", label: t("common:id"), value: String(run.id), mono: true },
     {
       key: "model",
       label: t("common:model"),
