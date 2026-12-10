@@ -4,6 +4,7 @@ import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { FormCardProvider } from "../../contexts/FormCardContext";
+import { toMarkdownText } from "../../utils/markdownText";
 import { fieldTitle } from "../../utils/schema";
 
 const CHAR_LIMIT = 120;
@@ -89,7 +90,7 @@ const markdownComponents = (color: string): Components => ({
 });
 
 interface DescriptionBlockProps {
-  text?: string;
+  text?: unknown;
   isError?: boolean;
 }
 
@@ -101,11 +102,12 @@ export function DescriptionBlock({
   const [expanded, setExpanded] = useState(false);
   const { t } = useTranslation(["common"]);
 
-  if (!text) return null;
+  const content = toMarkdownText(text);
+  if (!content) return null;
 
-  const needsTruncation = text.length > CHAR_LIMIT;
+  const needsTruncation = content.length > CHAR_LIMIT;
   const shown =
-    expanded || !needsTruncation ? text : `${text.slice(0, CHAR_LIMIT)}…`;
+    expanded || !needsTruncation ? content : `${content.slice(0, CHAR_LIMIT)}…`;
   const color = isError
     ? theme.palette.error.main
     : theme.palette.text.secondary;
@@ -134,7 +136,7 @@ export function DescriptionBlock({
 interface FormSchemaFieldCardProps {
   label?: string;
   paramKey?: string;
-  description?: string;
+  description?: unknown;
   errorMessage?: string;
   headerRight?: ReactNode;
   children: ReactNode;
