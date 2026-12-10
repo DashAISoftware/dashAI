@@ -68,6 +68,7 @@ export default function useRunEditForm({
     run.optimizer_parameters || {},
   );
   const [modelParametersError, setModelParametersError] = useState(false);
+  const [formKey, setFormKey] = useState(0);
   const [optimizerParametersError, setOptimizerParametersError] =
     useState(false);
   const [editedGoalMetric, setEditedGoalMetric] = useState(
@@ -118,6 +119,7 @@ export default function useRunEditForm({
     setEditedGoalMetric(run.goal_metric || "");
     setEditedUseNestedCV(!!run.nested);
     setEditedInnerConfig(normalizeNestedConfig(run.nested));
+    setFormKey((key) => key + 1);
   }, [runId, enabled, run.nested, normalizeNestedConfig]);
 
   useEffect(() => {
@@ -322,6 +324,7 @@ export default function useRunEditForm({
     setEditedName,
     editedParameters,
     formInitialParameters,
+    formKey,
     seedModelForm,
     modelParametersError,
     setModelParametersError,

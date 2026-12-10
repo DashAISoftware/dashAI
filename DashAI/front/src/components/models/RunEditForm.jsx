@@ -27,6 +27,7 @@ export default function RunEditForm({
   editedName,
   setEditedName,
   formInitialParameters,
+  formKey,
   setModelParametersError,
   handleParametersChange,
   editedOptimizer,
@@ -83,7 +84,7 @@ export default function RunEditForm({
         }
         paramsForm={
           editedOptimizer ? (
-            <FormSchemaContainer key={editedOptimizer}>
+            <FormSchemaContainer key={`${editedOptimizer}-${formKey}`}>
               <FormSchemaWithSelectedModel
                 modelToConfigure={editedOptimizer}
                 initialValues={formInitialOptimizerParams}
@@ -117,7 +118,7 @@ export default function RunEditForm({
       {run.model_name && (
         <Box component="section" sx={{ mt: 2 }}>
           <InfoHeading>{t("common:modelParameters")}</InfoHeading>
-          <FormSchemaContainer>
+          <FormSchemaContainer key={formKey}>
             <FormSchemaWithSelectedModel
               modelToConfigure={run.model_name}
               initialValues={formInitialParameters}
@@ -144,6 +145,7 @@ RunEditForm.propTypes = {
   editedName: PropTypes.string.isRequired,
   setEditedName: PropTypes.func.isRequired,
   formInitialParameters: PropTypes.object.isRequired,
+  formKey: PropTypes.number.isRequired,
   setModelParametersError: PropTypes.func.isRequired,
   handleParametersChange: PropTypes.func.isRequired,
   editedOptimizer: PropTypes.string.isRequired,
