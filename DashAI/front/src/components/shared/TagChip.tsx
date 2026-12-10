@@ -7,6 +7,7 @@ interface TagChipProps {
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   selected?: boolean;
   tone?: string;
+  marker?: string;
 }
 
 export function TagChip({
@@ -14,10 +15,11 @@ export function TagChip({
   onClick,
   selected = false,
   tone,
+  marker,
 }: TagChipProps) {
   const theme = useTheme();
-  const accent = tone ?? theme.palette.primary.main;
-  const highlighted = selected || Boolean(tone);
+  const accent = marker ?? tone ?? theme.palette.primary.main;
+  const highlighted = selected || Boolean(tone) || Boolean(marker);
   const sx: SxProps<Theme> = {
     display: "inline-flex",
     alignItems: "center",
@@ -28,10 +30,14 @@ export function TagChip({
     pr: 2.25,
     borderRadius: "6px",
     border: `1px solid ${
-      highlighted ? alpha(accent, 0.5) : theme.palette.ui.borderMed
+      highlighted
+        ? alpha(accent, marker ? 0.35 : 0.5)
+        : theme.palette.ui.borderMed
     }`,
-    bgcolor: highlighted ? alpha(accent, 0.08) : "background.box",
-    color: highlighted ? accent : "text.secondary",
+    bgcolor: highlighted
+      ? alpha(accent, marker ? 0.1 : 0.08)
+      : "background.box",
+    color: marker ? "text.primary" : highlighted ? accent : "text.secondary",
     fontFamily: '"Geist Mono", monospace',
     fontSize: 11,
     fontWeight: 500,
