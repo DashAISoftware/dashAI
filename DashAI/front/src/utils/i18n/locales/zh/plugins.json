@@ -20,6 +20,7 @@
     "latest": "最新",
     "noPluginsToShow": "暂无插件（请尝试刷新）",
     "oldest": "最旧",
+    "pluginInformation": "插件信息",
     "plugins": "{{label}} - 插件",
     "tags": "标签",
     "verified": "来自 dashAI 的已验证插件",

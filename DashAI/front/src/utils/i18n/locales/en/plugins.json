@@ -20,6 +20,7 @@
     "latest": "Latest",
     "noPluginsToShow": "No plugins to show (try refreshing)",
     "oldest": "Oldest",
+    "pluginInformation": "Plugin information",
     "plugins": "{{label}} - Plugins",
     "tags": "Tags",
     "verified": "Verified plugin from dashAI",
