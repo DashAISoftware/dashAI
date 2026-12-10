@@ -40,6 +40,8 @@ interface HubDatasetRightBarProps {
   onStartDownload: () => void;
   onCancelDownload: () => void;
   cancelling: boolean;
+  activeTags: string[];
+  onTagClick: (tag: string) => void;
   onStartImport: () => void;
 }
 
@@ -167,6 +169,8 @@ export default function HubDatasetRightBar({
   onStartDownload,
   onCancelDownload,
   cancelling,
+  activeTags,
+  onTagClick,
   onStartImport,
 }: HubDatasetRightBarProps) {
   const theme = useTheme();
@@ -359,7 +363,11 @@ export default function HubDatasetRightBar({
       {tags.length > 0 && (
         <Box component="section">
           <InfoHeading>{t("hub:tags")}</InfoHeading>
-          <TagChipList tags={tags} />
+          <TagChipList
+            tags={tags}
+            selected={activeTags}
+            onTagClick={onTagClick}
+          />
         </Box>
       )}
     </HubRightBarShell>

@@ -100,6 +100,11 @@ function HubContentInner() {
     downloads: contextDownloads,
   } = useDatasetsAndNotebooks() as unknown as HubContext;
   const [cancelling, setCancelling] = useState(false);
+  const [tagRequest, setTagRequest] = useState<{
+    tag: string;
+    id: number;
+  } | null>(null);
+  const [browseTags, setBrowseTags] = useState<string[]>([]);
   const { sourceName: sourceNameParam } = useParams();
   const threePanelLayout = useThreePanelLayout({ storageKey: "datasets" });
   const tourContext = useTourContext() as unknown as HubTour | null;
@@ -291,6 +296,8 @@ function HubContentInner() {
               selectedId={selectedDataset?.id ?? null}
               onSelect={handleSelectDataset}
               statusOf={(dataset) => downloadFor(dataset)?.status ?? null}
+              tagRequest={tagRequest}
+              onTagsChange={setBrowseTags}
             />
           ) : (
             <HubSources
@@ -327,6 +334,8 @@ function HubContentInner() {
               onStartDownload={handleStartDownload}
               onCancelDownload={handleCancelDownload}
               cancelling={cancelling}
+              activeTags={browseTags}
+              onTagClick={(tag) => setTagRequest({ tag, id: Date.now() })}
               onStartImport={handleStartImport}
             />
           )}

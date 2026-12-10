@@ -42,6 +42,8 @@ interface HubBrowserProps {
   selectedId: string | null;
   onSelect: (dataset: DatasetEntry) => void;
   statusOf: (dataset: DatasetEntry) => DatafileStatus | null;
+  tagRequest?: { tag: string; id: number } | null;
+  onTagsChange?: (tags: string[]) => void;
 }
 
 interface FieldProps {
@@ -130,6 +132,8 @@ export default function HubBrowser({
   selectedId,
   onSelect,
   statusOf,
+  tagRequest = null,
+  onTagsChange,
 }: HubBrowserProps) {
   const theme = useTheme();
   const { t } = useTranslation(["hub", "common"]);
@@ -255,6 +259,22 @@ export default function HubBrowser({
     setTags(next);
     restart(query, next);
   };
+
+  useEffect(() => {
+    onTagsChange?.(tags);
+  }, [tags]);
+
+  const handledTagRequestRef = useRef(tagRequest?.id ?? null);
+
+  useEffect(() => {
+    if (!tagRequest || handledTagRequestRef.current === tagRequest.id) return;
+    handledTagRequestRef.current = tagRequest.id;
+    const next = tags.includes(tagRequest.tag)
+      ? tags.filter((item) => item !== tagRequest.tag)
+      : [...tags, tagRequest.tag];
+    setTags(next);
+    restart(query, next);
+  }, [tagRequest]);
 
   const clearFilters = () => {
     setQuery("");
