@@ -130,6 +130,7 @@
     "confirmDeleteJob": "Are you sure you want to delete this job?",
     "confirmCancelJob": "Are you sure you want to cancel this job?",
     "deleteJob": "Delete job",
+    "dragToMove": "Drag to move, double-click to reset",
     "details": {
       "errorMessage": "Error Message",
       "jobId": "Job ID",

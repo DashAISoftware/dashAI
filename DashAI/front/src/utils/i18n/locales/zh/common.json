@@ -128,6 +128,7 @@
     "confirmDeleteJob": "确定要删除此任务吗？",
     "confirmCancelJob": "确定要取消此任务吗？",
     "deleteJob": "删除任务",
+    "dragToMove": "拖动以移动，双击以重置",
     "details": {
       "errorMessage": "错误信息",
       "jobId": "任务 ID",

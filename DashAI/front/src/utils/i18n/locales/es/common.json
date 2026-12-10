@@ -133,6 +133,7 @@
     "confirmDeleteJob": "¿Estás seguro de que deseas eliminar este trabajo?",
     "confirmCancelJob": "¿Estás seguro de que deseas cancelar este trabajo?",
     "deleteJob": "Eliminar trabajo",
+    "dragToMove": "Arrastra para mover, haz doble clic para restablecer",
     "details": {
       "errorMessage": "Mensaje de error",
       "jobId": "ID del trabajo",

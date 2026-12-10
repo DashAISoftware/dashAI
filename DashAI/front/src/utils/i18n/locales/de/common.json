@@ -130,6 +130,7 @@
     "confirmDeleteJob": "Sind Sie sicher, dass Sie diese Aufgabe löschen möchten?",
     "confirmCancelJob": "Sind Sie sicher, dass Sie diese Aufgabe abbrechen möchten?",
     "deleteJob": "Aufgabe löschen",
+    "dragToMove": "Zum Verschieben ziehen, zum Zurücksetzen doppelklicken",
     "details": {
       "errorMessage": "Fehlermeldung",
       "jobId": "Aufgaben-ID",
