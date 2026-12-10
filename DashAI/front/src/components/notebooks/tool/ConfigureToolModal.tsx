@@ -303,7 +303,9 @@ export default function ConfigureToolModal({
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
-            p: 5,
+            px: 5,
+            pt: 5,
+            pb: 3,
             minWidth: 0,
             minHeight: 0,
           }}

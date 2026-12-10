@@ -191,7 +191,7 @@ export default function ScopeStepConverter({
           alignItems: "center",
           gap: 1,
           mt: "auto",
-          pt: 2,
+          pt: 3,
           borderTop: 1,
           borderColor: "divider",
         }}

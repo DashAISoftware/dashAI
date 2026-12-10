@@ -89,7 +89,16 @@ export default function ScopeStepSessionConverter({
           onValidationChange={setIsColumnSelectionValid}
         />
       </Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+          pt: 3,
+          borderTop: 1,
+          borderColor: "divider",
+        }}
+      >
         <Box sx={{ flexGrow: 1 }}>
           <FormSchemaButtonGroup
             onFormSubmit={nextStep}
