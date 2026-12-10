@@ -22,7 +22,6 @@
     "unknown": "Download the new version from GitHub."
   },
   "downloadUpdate": "Download update ({{size}})",
-  "downloading": "Downloading update {{percent}}%",
   "downloadingShort": "Downloading",
   "downloadFailed": "Could not download the update.",
   "installRestart": "Install and restart",

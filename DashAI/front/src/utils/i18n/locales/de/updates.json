@@ -22,7 +22,6 @@
     "unknown": "Laden Sie die neue Version von GitHub herunter."
   },
   "downloadUpdate": "Update herunterladen ({{size}})",
-  "downloading": "Update wird heruntergeladen {{percent}}%",
   "downloadingShort": "Wird heruntergeladen",
   "downloadFailed": "Das Update konnte nicht heruntergeladen werden.",
   "installRestart": "Installieren und neu starten",

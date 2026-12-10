@@ -22,7 +22,6 @@
     "unknown": "从 GitHub 下载新版本。"
   },
   "downloadUpdate": "下载更新（{{size}}）",
-  "downloading": "正在下载更新 {{percent}}%",
   "downloadingShort": "正在下载",
   "downloadFailed": "无法下载更新。",
   "installRestart": "安装并重新启动",
