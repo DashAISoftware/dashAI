@@ -374,7 +374,6 @@
     "selectedDataloaderConfiguration": "{{dataloader}}-Konfiguration",
     "selectedDataset": "Ausgewählter Datensatz",
     "selectedOrder": "Ausgewählte Reihenfolge",
-    "selectedRows": "Ausgewählte Zeilen: {{value}}",
     "selectionMode": "Auswahlmodus",
     "shapeIndicators": "Formindikatoren",
     "showGrid": "{{axis}}-Achse Gitter anzeigen",
@@ -443,7 +442,10 @@
     "gridView": "Rasteransicht",
     "validationRequestFailed": "Die Validierungsanfrage ist fehlgeschlagen: {{error}}",
     "configureConverterTitle": "Konverter konfigurieren: {{toolName}}",
-    "configureExplorerTitle": "Explorer konfigurieren: {{toolName}}"
+    "configureExplorerTitle": "Explorer konfigurieren: {{toolName}}",
+    "selectedRows_one": "Ausgewählte Zeile: {{value}}",
+    "selectedRows_other": "Ausgewählte Zeilen: {{value}}",
+    "selectedRowsAll": "Ausgewählte Zeilen: alle"
   },
   "message": {
     "columnTypesUpdated": "Spaltentypen erfolgreich aktualisiert",

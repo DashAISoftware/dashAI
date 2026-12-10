@@ -383,7 +383,6 @@
     "selectedDataloaderConfiguration": "Configuração de {{dataloader}}",
     "selectedDataset": "Conjunto de dados selecionado",
     "selectedOrder": "Ordem Selecionada",
-    "selectedRows": "Linhas selecionadas: {{value}}",
     "selectionMode": "Modo de seleção",
     "shapeIndicators": "Indicadores de Forma",
     "showGrid": "Mostrar grade do eixo {{axis}}",
@@ -455,7 +454,11 @@
     "gridView": "Visualização em grade",
     "validationRequestFailed": "A solicitação de validação falhou: {{error}}",
     "configureConverterTitle": "Configurar conversor: {{toolName}}",
-    "configureExplorerTitle": "Configurar explorador: {{toolName}}"
+    "configureExplorerTitle": "Configurar explorador: {{toolName}}",
+    "selectedRows_one": "Linha selecionada: {{value}}",
+    "selectedRows_many": "Linhas selecionadas: {{value}}",
+    "selectedRows_other": "Linhas selecionadas: {{value}}",
+    "selectedRowsAll": "Linhas selecionadas: todas"
   },
   "message": {
     "columnTypesUpdated": "Tipos de colunas atualizados com sucesso",

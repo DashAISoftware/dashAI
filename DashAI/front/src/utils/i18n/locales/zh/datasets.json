@@ -372,7 +372,6 @@
     "selectedDataloaderConfiguration": "{{dataloader}} 配置",
     "selectedDataset": "已选数据集",
     "selectedOrder": "选择顺序",
-    "selectedRows": "已选行：{{value}}",
     "selectionMode": "选择模式",
     "shapeIndicators": "形状指示器",
     "showGrid": "{{axis}} 轴显示网格",
@@ -441,7 +440,9 @@
     "gridView": "网格视图",
     "validationRequestFailed": "验证请求失败：{{error}}",
     "configureConverterTitle": "配置转换器：{{toolName}}",
-    "configureExplorerTitle": "配置探索器：{{toolName}}"
+    "configureExplorerTitle": "配置探索器：{{toolName}}",
+    "selectedRows_other": "已选行：{{value}}",
+    "selectedRowsAll": "已选行：全部"
   },
   "computeMetadata": {
     "label": "计算扩展元数据（EDA）",

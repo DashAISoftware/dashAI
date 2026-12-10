@@ -368,7 +368,6 @@
     "selectedDataloaderConfiguration": "{{dataloader}} Configuration",
     "selectedDataset": "Selected dataset",
     "selectedOrder": "Selected Order",
-    "selectedRows": "Selected rows: {{value}}",
     "selectionMode": "Selection mode",
     "selectNotebookToAccessAnalysisTools": "Select a notebook to access analysis tools.",
     "selectScopeDescriptionColumns": "Here you will configure which columns to apply the converter to.",
@@ -443,7 +442,10 @@
     "gridView": "Grid view",
     "validationRequestFailed": "Validation request failed: {{error}}",
     "configureConverterTitle": "Configure converter: {{toolName}}",
-    "configureExplorerTitle": "Configure explorer: {{toolName}}"
+    "configureExplorerTitle": "Configure explorer: {{toolName}}",
+    "selectedRows_one": "Selected row: {{value}}",
+    "selectedRows_other": "Selected rows: {{value}}",
+    "selectedRowsAll": "Selected rows: all"
   },
   "message": {
     "columnTypesUpdated": "Column types updated successfully",

@@ -222,12 +222,12 @@ export function RowSelector({
             overflowWrap: "anywhere",
           }}
         >
-          {t("datasets:label.selectedRows", {
-            value:
-              selectedRows.length === 0
-                ? t("datasets:label.all")
-                : selectedRows.join(", "),
-          })}
+          {selectedRows.length === 0
+            ? t("datasets:label.selectedRowsAll")
+            : t("datasets:label.selectedRows", {
+                count: selectedRows.length,
+                value: selectedRows.join(", "),
+              })}
         </Typography>
         <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
           {t("datasets:label.totalRowsCount", { total: totalRows })}

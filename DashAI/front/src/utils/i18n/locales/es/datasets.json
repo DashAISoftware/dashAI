@@ -378,7 +378,6 @@
     "selectedDataloaderConfiguration": "Configuración de {{dataloader}}",
     "selectedDataset": "Dataset seleccionado",
     "selectedOrder": "Orden Seleccionado",
-    "selectedRows": "Filas seleccionadas: {{value}}",
     "selectionMode": "Modo de selección",
     "selectNotebookToAccessAnalysisTools": "Selecciona un cuaderno para acceder a las herramientas de análisis.",
     "selectScopeDescriptionColumns": "Aquí configurarás a qué columnas aplicar el convertidor.",
@@ -455,7 +454,11 @@
     "gridView": "Vista de cuadrícula",
     "validationRequestFailed": "La solicitud de validación falló: {{error}}",
     "configureConverterTitle": "Configurar convertidor: {{toolName}}",
-    "configureExplorerTitle": "Configurar explorador: {{toolName}}"
+    "configureExplorerTitle": "Configurar explorador: {{toolName}}",
+    "selectedRows_one": "Fila seleccionada: {{value}}",
+    "selectedRows_many": "Filas seleccionadas: {{value}}",
+    "selectedRows_other": "Filas seleccionadas: {{value}}",
+    "selectedRowsAll": "Filas seleccionadas: todas"
   },
   "message": {
     "columnTypesUpdated": "Tipos de columnas actualizados exitosamente",
