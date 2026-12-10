@@ -182,7 +182,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
         ),
     },
     ("count", "sum", "avg", "min", "max"): {
-        "count": _m("Count", "Recuento", "Contagem", "Anzahl", "计数"),
+        "count": _m("Count", "Conteo", "Contagem", "Anzahl", "计数"),
         "sum": _m("Sum", "Suma", "Soma", "Summe", "求和"),
         "avg": _m("Average", "Promedio", "Média", "Durchschnitt", "平均值"),
         "min": _m("Minimum", "Mínimo", "Mínimo", "Minimum", "最小值"),

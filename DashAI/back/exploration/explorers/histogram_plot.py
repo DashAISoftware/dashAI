@@ -101,7 +101,7 @@ class HistogramPlotSchema(BaseExplorerSchema):
             [e.value for e in HistNorm],
             labels={
                 HistNorm.NONE.value: MultilingualString(
-                    en="Count", es="Cuenta", pt="Contagem", de="Anzahl", zh="计数"
+                    en="Count", es="Conteo", pt="Contagem", de="Anzahl", zh="计数"
                 ),
                 HistNorm.PERCENT.value: MultilingualString(
                     en="Percent",
