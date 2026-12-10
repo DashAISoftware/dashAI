@@ -129,10 +129,11 @@ export default function UploadProgressPanel({
   const isDone = phase === UPLOAD_PHASE.DONE;
   const readyPercent = total > 0 ? Math.round((readyCount / total) * 100) : 0;
   const percent = isDone
-    ? readyPercent
+    ? 100
     : total > 0
       ? Math.round((completed / total) * 100)
       : 0;
+  const endedWithFailures = isDone && (errorCount > 0 || failures.length > 0);
   const attachFailed = attach.status === ATTACH_STATUS.FAILED;
   const attachPending =
     attach.status === ATTACH_STATUS.PENDING && attach.ids.length > 0;
@@ -175,6 +176,7 @@ export default function UploadProgressPanel({
           isProcessing && !reduceMotion ? "indeterminate" : "determinate"
         }
         value={isProcessing && reduceMotion ? readyPercent : percent}
+        color={endedWithFailures ? "warning" : "primary"}
       />
 
       {folderRenamed && (
