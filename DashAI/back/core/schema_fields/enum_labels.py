@@ -189,7 +189,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
         "max": _m("Maximum", "Máximo", "Máximo", "Maximum", "最大值"),
     },
     ("none", "percent", "probability"): {
-        "none": _m("Raw counts", "Recuentos", "Contagens", "Rohe Anzahl", "原始计数"),
+        "none": _m("Raw counts", "Conteos", "Contagens", "Rohe Anzahl", "原始计数"),
         "percent": _m("Percent", "Porcentaje", "Porcentagem", "Prozent", "百分比"),
         "probability": _m(
             "Probability", "Probabilidad", "Probabilidade", "Wahrscheinlichkeit", "概率"
