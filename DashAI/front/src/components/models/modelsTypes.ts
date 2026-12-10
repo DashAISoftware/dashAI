@@ -128,6 +128,8 @@ type TypesResponse = Record<string, { type?: string } | string>;
 
 const typesCache = new Map<string, Promise<Record<string, string> | null>>();
 
+const TYPE_REQUEST_LIMIT = 4;
+
 const loadTypes = (dataset: ModelsDataset) => {
   const key = `${dataset.id}:${dataset.last_modified ?? ""}`;
   let entry = typesCache.get(key);
@@ -169,15 +171,23 @@ export function useDatasetColumnTypes(datasets: ModelsDataset[]) {
       return undefined;
     }
     let cancelled = false;
+    let next = 0;
+    const found: Record<number, Record<string, string>> = {};
+    const worker = async () => {
+      while (!cancelled && next < ready.length) {
+        const dataset = ready[next];
+        next += 1;
+        const types = await loadTypes(dataset);
+        if (types) found[dataset.id] = types;
+      }
+    };
     Promise.all(
-      ready.map(async (dataset) => [dataset.id, await loadTypes(dataset)]),
-    ).then((entries) => {
-      if (cancelled) return;
-      const found: Record<number, Record<string, string>> = {};
-      entries.forEach(([id, types]) => {
-        if (types) found[id as number] = types as Record<string, string>;
-      });
-      setLoaded({ key, typesById: found });
+      Array.from(
+        { length: Math.min(TYPE_REQUEST_LIMIT, ready.length) },
+        worker,
+      ),
+    ).then(() => {
+      if (!cancelled) setLoaded({ key, typesById: found });
     });
     return () => {
       cancelled = true;
