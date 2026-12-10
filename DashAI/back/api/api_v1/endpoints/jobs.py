@@ -12,7 +12,7 @@ from streaming_form_data.targets import FileTarget, ValueTarget
 from streaming_form_data.validators import MaxSizeValidator
 
 from DashAI.back.dependencies.job_queues.base_job_queue import JobQueueError
-from DashAI.back.job.base_job import JobError
+from DashAI.back.job.base_job import BaseJob, JobError
 
 if TYPE_CHECKING:
     from DashAI.back.dependencies.job_queues import BaseJobQueue
@@ -22,6 +22,48 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+# The jobs the app creates through ``POST /job/``. Every other job (RAG turns,
+# preprocessing, downloads, component sync) is created by the backend itself,
+# and the registry also holds models, converters and other classes that must
+# never be built from a request.
+CLIENT_JOB_TYPES = frozenset(
+    {
+        "ConverterJob",
+        "DatafileJob",
+        "DatasetJob",
+        "DocumentJob",
+        "ExplainerJob",
+        "ExplorerJob",
+        "GenerativeJob",
+        "ModelJob",
+        "PredictJob",
+        "ReportJob",
+    }
+)
+
+
+def _client_job_class(job_type: str, component_registry: "ComponentRegistry") -> type:
+    """The job class a request may create, refused before it is built.
+
+    Raises
+    ------
+    HTTPException
+        400 if ``job_type`` is not one of ``CLIENT_JOB_TYPES`` or does not
+        name a registered job.
+    """
+    if job_type not in CLIENT_JOB_TYPES or job_type not in component_registry:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This job type cannot be created through the API.",
+        )
+    job_class = component_registry[job_type]["class"]
+    if not (isinstance(job_class, type) and issubclass(job_class, BaseJob)):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This job type cannot be created through the API.",
+        )
+    return job_class
 
 
 @router.get("/is_empty")
@@ -183,6 +225,7 @@ async def enqueue_job(
     """Create a runner job and put it in the job queue."""
     import json
     import os
+    import shutil
     import tempfile
 
     try:
@@ -234,10 +277,16 @@ async def enqueue_job(
             )
 
             if not job_type or not kwargs_str:
+                shutil.rmtree(temp_dir, ignore_errors=True)
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail="Missing job_type or kwargs",
                 )
+            try:
+                JobClass = _client_job_class(job_type, component_registry)
+            except HTTPException:
+                shutil.rmtree(temp_dir, ignore_errors=True)
+                raise
 
             kwargs = json.loads(kwargs_str)
             kwargs.update(
@@ -258,6 +307,7 @@ async def enqueue_job(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail="Missing job_type or kwargs",
                 )
+            JobClass = _client_job_class(job_type, component_registry)
 
             kwargs = json.loads(kwargs_str)
 
@@ -288,7 +338,6 @@ async def enqueue_job(
                     manual_input[row_idx][col_name] = {"__image_file__": file_path}
 
         # instantiate job with only primitive args
-        JobClass = component_registry[job_type]["class"]
         job = JobClass(**kwargs)
 
         # mark delivered
