@@ -1,7 +1,8 @@
-"""How a failed chat turn is stored, shared by the plain and the RAG chat jobs.
+"""How a failed or cancelled chat turn is stored, shared by the chat jobs.
 
 The chat keeps a failed turn on screen with its error (#969), so the turn
-stores a short, readable detail as its output.
+stores a short, readable detail as its output. A turn the user cancelled keeps
+its input and drops its reply.
 """
 
 from DashAI.back.dependencies.database.models import GenerativeProcess, ProcessData
@@ -49,4 +50,27 @@ def fail_process(
             is_input=False,
         )
     )
+    db.commit()
+
+
+def cancel_process(db, process: "GenerativeProcess | None") -> None:
+    """Mark a turn as cancelled and drop the reply it had not finished.
+
+    The turn keeps its input, so the user can retry it. Its output rows are
+    removed, and later turns leave it out of their history, which only holds
+    finished turns.
+
+    Parameters
+    ----------
+    db : Session
+        The open database session.
+    process : GenerativeProcess or None
+        The cancelled turn; nothing is stored when it could not be loaded.
+    """
+    if process is None:
+        return
+    db.rollback()
+    db.query(ProcessData).filter_by(process_id=process.id, is_input=False).delete()
+    process.set_status_as_cancelled()
+    process.set_progress(None)
     db.commit()
