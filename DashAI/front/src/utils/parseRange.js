@@ -1,3 +1,5 @@
+import { t } from "i18next";
+
 const rangeRegex = /^(\d+)(-(\d+))*(,(\d+)(-(\d+))*)*$/;
 
 /**
@@ -10,7 +12,7 @@ const rangeRegex = /^(\d+)(-(\d+))*(,(\d+)(-(\d+))*)*$/;
 export function parseRangeToIndex(range, maxValue) {
   const indexArray = [];
   if (!rangeRegex.test(range)) {
-    throw new Error("The entered text doesn't fit the example format");
+    throw new Error(t("experiments:error.rangeFormat"));
   }
   const ranges = range.split(",");
   ranges.forEach((range) => {
@@ -21,13 +23,9 @@ export function parseRangeToIndex(range, maxValue) {
       (!range.includes("-") && parseInt(range) > maxValue) ||
       parseInt(max) > maxValue
     ) {
-      throw new Error(
-        "The indexes should be minor than the total of columns or rows",
-      );
+      throw new Error(t("experiments:error.rangeIndexTooHigh"));
     } else if (parseInt(min) > parseInt(max)) {
-      throw new Error(
-        "The second number of a range must be greater than the first",
-      );
+      throw new Error(t("experiments:error.rangeOrder"));
     } else {
       for (let i = parseInt(min); i <= parseInt(max); i++) {
         indexArray.push(i);
