@@ -89,6 +89,45 @@ class BaseJob(metaclass=ABCMeta):
         except Exception as e:  # pragma: no cover - progress must never break a job
             logger.debug(f"Could not report job progress: {e}")
 
+    def stops_on_cancel(self) -> bool:
+        """Tell whether a cancel lets this job stop on its own.
+
+        The queue asks this when the user cancels the job while it runs. A job
+        that answers True keeps its worker: the queue only marks the cancel,
+        and the job checks ``cancel_requested`` as it runs, stops its work and
+        leaves its entity cancelled. Any other job has its worker killed. The
+        default answers False.
+
+        Returns
+        -------
+        bool
+            True when the job stops on its own after a cancel.
+        """
+        return False
+
+    def cancel_requested(self) -> bool:
+        """Tell whether the user cancelled this job while it runs.
+
+        It reads the job queue, so a job should not call it in a tight loop.
+        It never raises, and answers False when the job has no Huey id (a
+        direct ``run`` outside the queue) or the queue cannot be read.
+
+        Returns
+        -------
+        bool
+            True once the job was cancelled.
+        """
+        try:
+            from kink import di
+
+            huey_id = self.kwargs.get("huey_id")
+            if not huey_id:
+                return False
+            return di["job_queue"].cancel_requested(huey_id)
+        except Exception as e:
+            logger.debug(f"Could not read the job cancel state: {e}")
+            return False
+
     @abstractmethod
     def set_status_as_delivered(self) -> None:
         """Set the status of the job as delivered."""

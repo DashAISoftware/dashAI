@@ -1,7 +1,7 @@
 """Base Job Queue abstract class."""
 
 from abc import ABCMeta, abstractmethod
-from typing import Any, Coroutine, List, Optional
+from typing import Any, Coroutine, List, Optional, Tuple
 
 from DashAI.back.job.base_job import BaseJob  # noqa
 
@@ -147,6 +147,45 @@ class BaseJobQueue(metaclass=ABCMeta):
             Completion percentage in the range 0-100, or None when unknown.
         message: Optional str
             Short description of the current phase.
+        """
+        return None
+
+    def cancel_requested(self, job_id: str) -> bool:
+        """Tell whether the job with *job_id* was cancelled while it runs.
+
+        The default answers False, so queues that cannot cancel a running job
+        remain valid. Concrete queues may override it.
+
+        Parameters
+        ----------
+        job_id : str
+            Identifier of the job.
+
+        Returns
+        -------
+        bool
+            True once the job was cancelled.
+        """
+        return False
+
+    def find_live_job(
+        self, task_types: Tuple[str, ...], **kwargs: Any
+    ) -> Optional[str]:
+        """Find a job that has not ended yet by its type and arguments.
+
+        The default finds nothing. Concrete queues may override it.
+
+        Parameters
+        ----------
+        task_types : tuple of str
+            Class names of the jobs to look at.
+        **kwargs : Any
+            Arguments the job must have been built with.
+
+        Returns
+        -------
+        str or None
+            The id of the most recently enqueued match, or None.
         """
         return None
 
