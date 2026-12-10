@@ -449,7 +449,9 @@ export const getValidator = (option) => {
     option.exclusiveMaximum,
   );
   validator = applyMultipleOf(validator, option.multipleOf);
-  validator = applyRequired(validator, option.required);
+  if (!option.enum?.includes("")) {
+    validator = applyRequired(validator, option.required);
+  }
 
   return validator;
 };
