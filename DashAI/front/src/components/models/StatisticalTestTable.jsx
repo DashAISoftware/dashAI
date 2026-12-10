@@ -21,6 +21,7 @@ import {
   deleteSavedStatisticalTest,
 } from "../../api/statisticalTests";
 import SavedStatisticalTestResults from "./SavedStatisticalTestResults";
+import { getDateLocale } from "../../utils/localize";
 
 // Group rows that share a group_id (per-run batches, e.g. Shapiro) so each
 // saved test is a single row. Single results become a group of one.
@@ -39,10 +40,10 @@ function groupSavedTests(tests) {
   );
 }
 
-const formatDate = (row) => {
+const formatDate = (row, locale) => {
   const iso = row.created;
   try {
-    return new Date(iso).toLocaleString();
+    return new Date(iso).toLocaleString(locale);
   } catch {
     return iso;
   }
@@ -53,7 +54,8 @@ const formatDate = (row) => {
  * Each saved test is one summary row; clicking it opens a detail modal.
  */
 export default function StatisticalTestTable({ session }) {
-  const { t } = useTranslation(["models", "common"]);
+  const { t, i18n } = useTranslation(["models", "common"]);
+  const dateLocale = getDateLocale(i18n.language);
 
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -211,7 +213,7 @@ export default function StatisticalTestTable({ session }) {
                     <TableCell align="center">{resultCell(items)}</TableCell>
                     <TableCell align="right">
                       <Typography variant="caption" color="text.secondary">
-                        {formatDate(head)}
+                        {formatDate(head, dateLocale)}
                       </Typography>
                     </TableCell>
                     <TableCell align="right">
