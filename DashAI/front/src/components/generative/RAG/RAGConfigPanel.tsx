@@ -59,6 +59,7 @@ import type {
 } from "../../../types/ragConfiguration";
 import type { RetrieverPresetRecipe } from "../../../types/retrieverPreset";
 import type { IComponent } from "../../../types/component";
+import redactPaths from "../../../utils/redactPaths";
 
 const SECTIONS = [
   "chunking_model",
@@ -646,7 +647,10 @@ export default function RAGConfigPanel({
         key="failed"
         tone={theme.palette.error.main}
         Icon={ErrorOutlineIcon}
-        title={indexStatus?.job?.error || t("generative:rag.index.indexFailed")}
+        title={
+          redactPaths(indexStatus?.job?.error || "") ||
+          t("generative:rag.index.indexFailed")
+        }
       >
         {retryAction}
       </Callout>,

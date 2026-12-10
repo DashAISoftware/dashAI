@@ -6,6 +6,7 @@ import { AudioMessage } from "./AudioMessage";
 import { VideoMessage } from "./VideoMessage";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import LoadingDots from "../shared/LoadingDots";
+import redactPaths from "../../utils/redactPaths";
 
 export function MessageContent({
   messages,
@@ -59,7 +60,7 @@ export function MessageContent({
               <Box key={message.id}>
                 {type === "str" && (
                   <TextMessage
-                    message={message.data}
+                    message={isError ? redactPaths(message.data) : message.data}
                     isUser={isUser}
                     isError={isError}
                   />
