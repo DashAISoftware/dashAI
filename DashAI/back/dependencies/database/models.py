@@ -667,8 +667,9 @@ class GenerativeProcess(Base):
         self.end_time = datetime.now()
 
     def set_status_as_error(self) -> None:
-        """Update the status of the process to error."""
+        """Update the status of the process to error and set end_time to now."""
         self.status = RunStatus.ERROR
+        self.end_time = datetime.now()
 
     def set_progress(self, progress: Optional[Dict[str, Any]]) -> None:
         """Set the live pipeline stage payload on the process.
