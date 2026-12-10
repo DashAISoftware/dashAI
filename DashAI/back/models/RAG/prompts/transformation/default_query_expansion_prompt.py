@@ -144,7 +144,7 @@ class DefaultQueryExpansionPrompt(QueryExpansionPrompt):
         en="Default Query Expansion Prompt",
         es="Prompt de Expansión de Consulta Predeterminado",
         pt="Prompt de Expansão de Consulta Padrão",
-        de="Standard-Abfrage-Erweiterungs-Prompt",
+        de="Standardprompt für Abfrageerweiterung",
         zh="默认查询扩展提示词",
     )
 

@@ -34,13 +34,14 @@ jobs:
           cache-dependency-path: DashAI/front/yarn.lock
 
       - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn typecheck
       - run: yarn build
       - uses: actions/upload-artifact@v4
         with:
           name: react-build
           path: DashAI/front/build
           retention-days: 7
-      - run: yarn test --passWithNoTests
 
   pytest:
     needs: react-build-test

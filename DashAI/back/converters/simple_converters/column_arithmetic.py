@@ -177,32 +177,32 @@ class ColumnArithmetic(FeatureEngineeringConverter, BaseConverter):
     DESCRIPTION = MultilingualString(
         en=(
             "Applies an arithmetic operation (add, subtract, multiply, divide) "
-            "to the selected columns — two columns to operate between them, or "
-            "one column with a fixed constant (e.g. column * 2) — and appends "
-            "the result as a new column."
+            "to the selected columns: two columns to operate between them, or "
+            "one column with a fixed constant (e.g. column * 2). The result is "
+            "appended as a new column."
         ),
         es=(
             "Aplica una operación aritmética (sumar, restar, multiplicar, "
-            "dividir) a las columnas seleccionadas — dos columnas para operar "
+            "dividir) a las columnas seleccionadas: dos columnas para operar "
             "entre ellas, o una columna con una constante fija (por ejemplo, "
-            "columna * 2) — y agrega el resultado como una nueva columna."
+            "columna * 2). El resultado se agrega como una nueva columna."
         ),
         pt=(
             "Aplica uma operação aritmética (somar, subtrair, multiplicar, "
-            "dividir) às colunas selecionadas — duas colunas para operar "
+            "dividir) às colunas selecionadas: duas colunas para operar "
             "entre elas, ou uma coluna com uma constante fixa (por exemplo, "
-            "coluna * 2) — e adiciona o resultado como uma nova coluna."
+            "coluna * 2). O resultado é adicionado como uma nova coluna."
         ),
         de=(
             "Wendet eine arithmetische Operation (Addieren, Subtrahieren, "
-            "Multiplizieren, Dividieren) auf die ausgewählten Spalten an — "
+            "Multiplizieren, Dividieren) auf die ausgewählten Spalten an: "
             "zwei Spalten, um zwischen ihnen zu rechnen, oder eine Spalte mit "
-            "einer festen Konstante (z. B. Spalte * 2) — und fügt das "
-            "Ergebnis als neue Spalte hinzu."
+            "einer festen Konstante (z. B. Spalte * 2). Das Ergebnis wird als "
+            "neue Spalte hinzugefügt."
         ),
         zh=(
-            "对所选列应用算术运算（加、减、乘、除）——选择两列在其之间运算，"
-            "或选择一列与固定常量运算（例如 列 * 2）——并将结果作为新列追加。"
+            "对所选列应用算术运算（加、减、乘、除）：选择两列在其之间运算，"
+            "或选择一列与固定常量运算（例如 列 * 2），并将结果作为新列追加。"
         ),
     )
     SHORT_DESCRIPTION = MultilingualString(
@@ -220,7 +220,7 @@ class ColumnArithmetic(FeatureEngineeringConverter, BaseConverter):
         en="Column Arithmetic",
         es="Aritmética de Columnas",
         pt="Aritmética de Colunas",
-        de="Spalten-Arithmetik",
+        de="Spaltenarithmetik",
         zh="列算术运算",
     )
     IMAGE_PREVIEW = "column_arithmetic.png"

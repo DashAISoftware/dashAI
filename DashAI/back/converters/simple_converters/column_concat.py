@@ -159,28 +159,28 @@ class ColumnConcat(FeatureEngineeringConverter, BaseConverter):
     LEARNS_FROM_DATA = False
     DESCRIPTION = MultilingualString(
         en=(
-            "Concatenates the selected string columns — two columns to join "
-            "them, or one column with a fixed string — with an optional "
+            "Concatenates the selected string columns (two columns to join "
+            "them, or one column with a fixed string) with an optional "
             "separator, and appends the result as a new column."
         ),
         es=(
-            "Concatena las columnas de texto seleccionadas — dos columnas "
-            "para unirlas, o una columna con un string fijo — con un "
+            "Concatena las columnas de texto seleccionadas (dos columnas "
+            "para unirlas, o una columna con un string fijo) con un "
             "separador opcional, y agrega el resultado como una nueva "
             "columna."
         ),
         pt=(
-            "Concatena as colunas de texto selecionadas — duas colunas para "
-            "uni-las, ou uma coluna com uma string fixa — com um separador "
+            "Concatena as colunas de texto selecionadas (duas colunas para "
+            "uni-las, ou uma coluna com uma string fixa) com um separador "
             "opcional, e adiciona o resultado como uma nova coluna."
         ),
         de=(
-            "Verkettet die ausgewählten Textspalten — zwei Spalten, um sie "
-            "zu verbinden, oder eine Spalte mit einer festen Zeichenkette — "
+            "Verkettet die ausgewählten Textspalten (zwei Spalten, um sie "
+            "zu verbinden, oder eine Spalte mit einer festen Zeichenkette) "
             "mit einem optionalen Trennzeichen und fügt das Ergebnis als "
             "neue Spalte hinzu."
         ),
-        zh="连接所选的文本列——两列将其合并，或一列与固定字符串——带可选分隔符，"
+        zh="连接所选的文本列（两列将其合并，或一列与固定字符串），带可选分隔符，"
         "并将结果作为新列追加。",
     )
     SHORT_DESCRIPTION = MultilingualString(
@@ -197,7 +197,7 @@ class ColumnConcat(FeatureEngineeringConverter, BaseConverter):
         en="Column Concat",
         es="Concatenación de Columnas",
         pt="Concatenação de Colunas",
-        de="Spalten-Verkettung",
+        de="Spaltenverkettung",
         zh="列拼接",
     )
     IMAGE_PREVIEW = "column_concat.png"

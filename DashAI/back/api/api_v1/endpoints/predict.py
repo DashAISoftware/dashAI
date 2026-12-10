@@ -28,7 +28,6 @@ if TYPE_CHECKING:
 
     from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 
-logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 #: How many future rows a run that read exogenous variables takes typed in.
@@ -671,8 +670,8 @@ async def preview_manual_prediction(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=(
-                "manual_input_data must be a non-empty JSON array "
-                "of objects (list[dict])."
+                "manual_input_data must be a JSON array with at least "
+                "one object (list[dict])."
             ),
         )
 

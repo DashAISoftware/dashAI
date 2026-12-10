@@ -323,8 +323,8 @@ def intra_extra_nn_ratio(x: "ndarray", y: "ndarray") -> float:
 
     if measured == 0:
         raise ValueError(
-            "No point has both a same-class and a different-class neighbour, "
-            "so N2 cannot be computed."
+            "No point has both a neighbour of its own class and a neighbour of "
+            "another class, so N2 cannot be computed."
         )
     if extra_total == 0:
         return 1.0

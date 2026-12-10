@@ -95,7 +95,7 @@ The frontend lives in ``DashAI/front`` and requires Node LTS and Yarn 3.5.0::
     yarn install
     yarn start        # dev server on http://localhost:3000
     yarn lint
-    yarn test
+    yarn build        # the frontend has no test suite; the build is the check
 
 Pull Request Guidelines
 -----------------------
@@ -122,7 +122,8 @@ To run the tests with a coverage report::
 
     uv run pytest tests/ --cov=DashAI
 
-Backend tests use an in-memory SQLite database, so no database setup is needed.
+Backend tests use a SQLite file under a relative ``tmp/`` folder, copied from a
+template migrated once per session, so no database setup is needed.
 
 To add or remove a dependency (this updates both ``pyproject.toml`` and
 ``uv.lock``)::

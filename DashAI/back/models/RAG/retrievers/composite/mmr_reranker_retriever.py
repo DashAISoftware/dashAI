@@ -45,7 +45,7 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
         top_k: Final number of chunks to select. The candidate set size is
             determined by the child retriever's own ``top_k``; the reranker
             only selects ``top_k`` of them.
-        children: Exactly one child retriever whose results are re-ranked.
+        children: Exactly one child retriever whose results are reranked.
     """
 
     mmr_lambda: schema_field(
@@ -81,7 +81,7 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
         list_field(component_field(parent="BaseRetriever"), min_items=1, max_items=1),
         placeholder=[],
         description=MultilingualString(
-            en="The child retriever whose results will be re-ranked.",
+            en="The child retriever whose results will be reranked.",
             es="El recuperador hijo cuyos resultados serán reordenados.",
             pt="O recuperador filho cujos resultados serão reordenados.",
             de="Der Kind-Retriever, dessen Ergebnisse neu bewertet werden.",
@@ -108,7 +108,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         zh="MMR 重排序器",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Re-ranks retrieval results using Maximum Marginal Relevance for diversity.",
+        en="Reranks retrieval results using Maximum Marginal Relevance for diversity.",
         es="Reordena resultados de recuperación usando Maximum Marginal Relevance "
         "para diversidad.",
         pt="Reordena resultados de recuperação usando Maximum Marginal Relevance "
@@ -119,11 +119,11 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="MMR λ {mmr_lambda} · top-k {top_k}",
-        es="MMR λ {mmr_lambda} · top-k {top_k}",
-        pt="MMR λ {mmr_lambda} · top-k {top_k}",
-        de="MMR λ {mmr_lambda} · top-k {top_k}",
-        zh="MMR λ {mmr_lambda} · top-k {top_k}",
+        en="MMR λ {mmr_lambda}, top-k {top_k}",
+        es="MMR λ {mmr_lambda}, top-k {top_k}",
+        pt="MMR λ {mmr_lambda}, top-k {top_k}",
+        de="MMR λ {mmr_lambda}, top-k {top_k}",
+        zh="MMR λ {mmr_lambda}，top-k {top_k}",
     )
 
     #: The final selection size and the MMR trade-off act on the candidates the
