@@ -336,7 +336,7 @@ class DefaultAgenticRetrieverPrompt(AgenticRetrieverPrompt):
         en="Default Agentic Retriever Prompt",
         es="Prompt Agéntico de Recuperación Predeterminado",
         pt="Prompt Agêntico de Recuperação Padrão",
-        de="Standard-Prompt für den agentischen Retriever",
+        de="Standardprompt für den agentischen Retriever",
         zh="默认智能体检索提示词",
     )
 

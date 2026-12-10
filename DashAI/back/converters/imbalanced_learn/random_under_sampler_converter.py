@@ -99,7 +99,7 @@ class RandomUnderSamplerConverter(
     DISPLAY_NAME = MultilingualString(
         en="Random Under-Sampler",
         es="Submuestreador Aleatorio",
-        pt="Sub-amostrador Aleatório",
+        pt="Subamostrador Aleatório",
         de="Zufälliger Unterabtaster",
         zh="随机欠采样器",
     )

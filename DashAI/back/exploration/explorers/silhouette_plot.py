@@ -57,14 +57,14 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         en="Silhouette Plot",
         es="Gráfico de Silueta",
         pt="Gráfico de Silhueta",
-        de="Silhouette-Diagramm",
+        de="Silhouettendiagramm",
         zh="轮廓图",
     )
     DESCRIPTION = MultilingualString(
         en=(
             "Shows per-sample silhouette coefficients grouped by cluster. "
             "Each bar represents one sample; bars to the right indicate good "
-            "cluster assignment, bars to the left indicate possible mis-assignment."
+            "cluster assignment, bars to the left indicate possible misassignment."
             " The dashed line marks the dataset mean silhouette score."
         ),
         es=(
@@ -274,7 +274,7 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         title = (
             explorer_info.name
             if explorer_info.name
-            else f"Silhouette Plot — {algorithm}"
+            else f"Silhouette Plot ({algorithm})"
         )
         fig.update_layout(
             title=title,

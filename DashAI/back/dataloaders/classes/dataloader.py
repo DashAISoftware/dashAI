@@ -33,7 +33,7 @@ class BaseDataLoader(ConfigObject):
         en="Dataset Loader",
         es="Cargador de Datasets",
         pt="Carregador de Datasets",
-        de="Datensatz-Lader",
+        de="Datensatzlader",
         zh="数据集加载器",
     )
     SUPPORTED_EXTENSIONS: frozenset[str] = frozenset()

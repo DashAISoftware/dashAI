@@ -184,7 +184,7 @@ class DefaultAgenticRerankerPrompt(AgenticRerankerPrompt):
         en="Default Agentic Reranker Prompt",
         es="Prompt Agéntico de Reranking Predeterminado",
         pt="Prompt Agêntico de Reranking Padrão",
-        de="Standard-Prompt für den agentischen Reranker",
+        de="Standardprompt für den agentischen Reranker",
         zh="默认智能体重排提示词",
     )
 

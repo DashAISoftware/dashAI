@@ -69,7 +69,7 @@ class NearestCounterfactualSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Distance used to rank candidate counterfactuals. Numeric "
-                "features are normalized by their range; non-numeric features "
+                "features are normalized by their range; nonnumeric features "
                 "add a constant penalty when they differ."
             ),
             es=(

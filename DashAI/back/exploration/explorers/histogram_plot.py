@@ -45,7 +45,7 @@ class HistogramPlotSchema(BaseExplorerSchema):
     Controls the bin count, the aggregation function applied within each bin,
     the normalisation of bar heights, and optional grouping columns.
 
-    ``nbins`` sets the number of equally-spaced bins; leaving it as ``None``
+    ``nbins`` sets the number of equally spaced bins; leaving it as ``None``
     lets Plotly choose automatically.  ``histfunc`` determines what is plotted
     per bin: ``"count"`` (default) counts observations, while ``"sum"``,
     ``"avg"``, ``"min"``, and ``"max"`` aggregate a numeric value within each
@@ -159,7 +159,7 @@ class HistogramPlotSchema(BaseExplorerSchema):
             en="Color group column",
             es="Columna para grupo de color",
             pt="Coluna para grupo de cor",
-            de="Farbgruppen-Spalte",
+            de="Farbgruppenspalte",
             zh="颜色分组列",
         ),
     )  # type: ignore
@@ -177,7 +177,7 @@ class HistogramPlotSchema(BaseExplorerSchema):
             en="Pattern group column",
             es="Columna para grupo de patrón",
             pt="Coluna para grupo de padrão",
-            de="Mustergruppen-Spalte",
+            de="Mustergruppenspalte",
             zh="图案分组列",
         ),
     )  # type: ignore

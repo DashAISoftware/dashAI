@@ -27,7 +27,7 @@ class CustomQueryDecompositionPrompt(QueryDecompositionPrompt):
                 "previous messages."
             ),
             "{n_max}": (
-                "Optional upper bound on the number of sub-queries; the whole "
+                "Optional upper bound on the number of subqueries; the whole "
                 "cap sentence disappears when it is not provided."
             ),
         },

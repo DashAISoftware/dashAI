@@ -37,7 +37,7 @@ class OpusMtRoaEnTransformer(OpusMtTransformerMixin):
         es="Transformer Opus MT Roa-En",
         pt="Transformer Opus MT Roa-En",
         de="Opus MT Roa-En Transformer",
-        zh="Opus MT 罗曼语-英语翻译 Transformer",
+        zh="Opus MT 罗曼语到英语翻译 Transformer",
     )
     DESCRIPTION: str = MultilingualString(
         en=(

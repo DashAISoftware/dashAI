@@ -169,7 +169,7 @@ class E5MistralGGUFEmbedding(TextEmbeddingConverter):
                 f"{cls.__name__} could not find a downloaded GGUF file for repo "
                 f"{cls.MODEL_NAME!r} in '{repo_dir}' matching GGUF_PATTERN "
                 f"{cls.GGUF_PATTERN!r}. The download is missing or incomplete; "
-                "re-download the component before using it."
+                "download the component again before using it."
             )
         return matches[0]
 

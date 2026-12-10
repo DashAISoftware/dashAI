@@ -39,7 +39,7 @@ class GenerateLocalExplanationSchema(BaseSchema):
         placeholder=1,
         description=MultilingualString(
             en="Identifier of the local explanation being produced. It names "
-            "the files on disk, so a re-run overwrites its own artifacts.",
+            "the files on disk, so a rerun overwrites its own artifacts.",
             es="Identificador de la explicación local que se produce. Da nombre "
             "a los archivos en disco, de modo que volver a ejecutarla "
             "sobrescribe sus propios artefactos.",

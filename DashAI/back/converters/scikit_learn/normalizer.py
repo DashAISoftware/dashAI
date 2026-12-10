@@ -23,11 +23,12 @@ class NormalizerSchema(BaseSchema):
         enum_field(["l1", "l2", "max"]),
         "l2",
         description=MultilingualString(
-            en="The norm to use to normalize each non-zero sample.",
+            en="The norm to use to normalize each nonzero sample.",
             es="La norma a usar para normalizar cada muestra no nula.",
             pt="A norma a usar para normalizar cada amostra não nula.",
             de=(
-                "Die Norm, die zur Normalisierung jeder nicht-null Stichprobe verwendet"
+                "Die Norm, die zur Normalisierung jeder von null verschiedenen "
+                "Stichprobe verwendet"
                 "wird."
             ),
             zh="用于归一化每个非零样本的范数。",

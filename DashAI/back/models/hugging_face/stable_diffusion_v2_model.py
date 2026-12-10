@@ -83,31 +83,35 @@ class StableDiffusionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of denoising steps to run. More steps refine the image but "
-                "increase generation time. Typical range: 15-30 for fast results, "
-                "40-50 for higher quality. Values above 100 rarely improve output."
+                "increase generation time. Typical range: 15 to 30 for fast results, "
+                "40 to 50 for higher quality. Values above 100 rarely improve output."
             ),
             es=(
                 "Número de pasos de eliminación de ruido a ejecutar. Más pasos refinan "
-                "la imagen pero aumentan el tiempo de generación. Rango típico: 15-30 "
-                "para resultados rápidos, 40-50 para mayor calidad. Valores superiores "
+                "la imagen pero aumentan el tiempo de generación. Rango típico: 15 a "
+                "30 "
+                "para resultados rápidos, 40 a 50 para mayor calidad. Valores "
+                "superiores "
                 "a 100 raramente mejoran el resultado."
             ),
             pt=(
                 "Número de passos de remoção de ruído a executar. Mais passos refinam "
-                "a imagem mas aumentam o tempo de geração. Intervalo típico: 15-30 "
-                "para resultados rápidos, 40-50 para maior qualidade. Valores acima "
+                "a imagem mas aumentam o tempo de geração. Intervalo típico: 15 a 30 "
+                "para resultados rápidos, 40 a 50 para maior qualidade. Valores acima "
                 "de 100 raramente melhoram o resultado."
             ),
             de=(
                 "Anzahl der auszuführenden Entrauschungsschritte. Mehr Schritte "
                 "verfeinern "
-                "das Bild, erhöhen aber die Generierungszeit. Typischer Bereich: 15-30 "
-                "für schnelle Ergebnisse, 40-50 für höhere Qualität. Werte über 100 "
+                "das Bild, erhöhen aber die Generierungszeit. Typischer Bereich: 15 "
+                "bis 30 "
+                "für schnelle Ergebnisse, 40 bis 50 für höhere Qualität. Werte über "
+                "100 "
                 "verbessern das Ergebnis selten."
             ),
             zh=(
                 "去噪步骤数。步骤越多图像越精细，但生成时间越长。"
-                "典型范围：15-30 步可快速出图，40-50 步质量更高。"
+                "典型范围：15至30 步可快速出图，40至50 步质量更高。"
                 "超过 100 步时效果提升通常不明显。"
             ),
         ),
@@ -127,33 +131,36 @@ class StableDiffusionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Classifier-Free Guidance (CFG) scale. Controls how strictly the "
-                "image follows the text prompt. Low values (1-4) allow creative "
-                "freedom; medium values (5-9) balance quality and adherence; "
+                "image follows the text prompt. Low values (1 to 4) allow creative "
+                "freedom; medium values (5 to 9) balance quality and adherence; "
                 "high values (10+) enforce the prompt but may produce artifacts."
             ),
             es=(
                 "Escala de Classifier-Free Guidance (CFG). Controla qué tan "
                 "estrictamente la imagen sigue el prompt de texto. Valores bajos "
-                "(1-4) permiten libertad creativa; valores medios (5-9) equilibran "
+                "(1 a 4) permiten libertad creativa; valores medios (5 a 9) equilibran "
                 "calidad y adherencia; valores altos (10+) refuerzan el prompt pero "
                 "pueden producir artefactos."
             ),
             pt=(
                 "Escala de Classifier-Free Guidance (CFG). Controla quão "
                 "estritamente a imagem segue o prompt de texto. Valores baixos "
-                "(1-4) permitem liberdade criativa; valores médios (5-9) equilibram "
+                "(1 a 4) permitem liberdade criativa; valores médios (5 a 9) "
+                "equilibram "
                 "qualidade e aderência; valores altos (10+) reforçam o prompt mas "
                 "podem produzir artefatos."
             ),
             de=(
                 "Classifier-Free Guidance (CFG)-Skala. Steuert, wie streng das Bild "
-                "dem Textprompt folgt. Niedrige Werte (1-4) erlauben kreative Freiheit;"
-                "mittlere Werte (5-9) balancieren Qualität und Treue; hohe Werte (10+) "
+                "dem Textprompt folgt. Niedrige Werte (1 bis 4) erlauben kreative "
+                "Freiheit;"
+                "mittlere Werte (5 bis 9) balancieren Qualität und Treue; hohe Werte "
+                "(10+) "
                 "erzwingen den Prompt, können aber Artefakte erzeugen."
             ),
             zh=(
                 "无分类器引导（CFG）比例。控制图像遵循文本提示的严格程度。"
-                "低值（1-4）允许创意自由；中值（5-9）平衡质量与贴合度；"
+                "低值（1至4）允许创意自由；中值（5至9）平衡质量与贴合度；"
                 "高值（10+）严格执行提示，但可能产生伪影。"
             ),
         ),
@@ -228,7 +235,8 @@ class StableDiffusionSchema(BaseSchema):
                 "execução."
             ),
             de=(
-                "Zufalls-Seed für reproduzierbare Generierung. Ein fester positiver "
+                "Zufallsstartwert für reproduzierbare Generierung. Ein fester "
+                "positiver "
                 "Integer erzeugt stets dasselbe Bild bei identischen Einstellungen. "
                 "Verwenden Sie einen negativen Wert (z.B. -1) für einen zufälligen "
                 "Seed bei jedem Durchlauf."

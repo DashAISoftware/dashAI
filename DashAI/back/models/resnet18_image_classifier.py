@@ -29,7 +29,7 @@ class ResNet18ImageClassifier(TorchvisionDownloadMixin, TorchvisionImageClassifi
         en=(
             "ResNet-18 (He et al., 2015). An 18-layer residual network with "
             "skip connections that enable training very deep networks. "
-            "The most-cited CNN in academic literature."
+            "The most cited CNN in academic literature."
         ),
         es=(
             "ResNet-18 (He et al., 2015). Red residual de 18 capas con "
