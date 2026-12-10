@@ -140,15 +140,12 @@ function ModelComparisonTable({
   const runTypeStyles = {
     withoutHpo: {
       bg: "transparent",
-      label: "Sin HPO",
     },
     withHpo: {
       bg: theme.palette.accentInverse.purpleDim,
-      label: "HPO",
     },
     nestedCv: {
       bg: theme.palette.accentInverse.amberDim,
-      label: "CV anidado",
     },
   };
 
