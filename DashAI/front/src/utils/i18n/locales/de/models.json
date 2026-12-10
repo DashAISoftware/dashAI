@@ -82,7 +82,9 @@
     "importSession": "Die Sitzung konnte nicht importiert werden",
     "loadExportPreview": "Die Läufe der Sitzung konnten nicht geladen werden",
     "loadingFoldMetrics": "Die Fold-Metriken konnten nicht geladen werden",
-    "fetchingHyperparameterPlots": "Fehler beim Abrufen der Hyperparameter-Plots"
+    "fetchingHyperparameterPlots": "Fehler beim Abrufen der Hyperparameter-Plots",
+    "fetchingCompatibleMetrics": "Fehler beim Abrufen der kompatiblen Metriken",
+    "fetchingCompatibleOptimizers": "Fehler beim Abrufen der kompatiblen Optimierer"
   },
   "label": {
     "addModelToSession": "Modell zur Sitzung hinzufügen",
