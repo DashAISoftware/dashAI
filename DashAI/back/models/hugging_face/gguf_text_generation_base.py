@@ -246,7 +246,7 @@ def _require_gguf_chat_template(model: Any, label: str) -> str:
     if not isinstance(template, str) or not template.strip():
         raise RuntimeError(
             f"{label} has no chat template in its GGUF metadata, so template "
-            "variables cannot be applied. Re-download the checkpoint."
+            "variables cannot be applied. Download the checkpoint again."
         )
     return template
 
@@ -337,35 +337,35 @@ class GGUFTextGenerationSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Maximum number of new tokens the model will generate per response. "
-                "Roughly 1 token ≈ 0.75 English words. Set to 100-200 for short "
-                "answers, 500-1000 for detailed explanations or code. Must not "
+                "Roughly 1 token ≈ 0.75 English words. Set to 100 to 200 for short "
+                "answers, 500 to 1000 for detailed explanations or code. Must not "
                 "exceed the context window minus the prompt length."
             ),
             es=(
                 "Número máximo de tokens nuevos que el modelo generará por respuesta. "
-                "Aproximadamente 1 token ≈ 0.75 palabras en español. Use 100-200 "
-                "para respuestas cortas, 500-1000 para explicaciones detalladas o "
+                "Aproximadamente 1 token ≈ 0.75 palabras en español. Use 100 a 200 "
+                "para respuestas cortas, 500 a 1000 para explicaciones detalladas o "
                 "código. No debe superar la ventana de contexto menos la longitud "
                 "del prompt."
             ),
             pt=(
                 "Número máximo de tokens novos que o modelo gerará por resposta. "
-                "Aproximadamente 1 token ≈ 0.75 palavras em português. Use 100-200 "
-                "para respostas curtas, 500-1000 para explicações detalhadas ou "
+                "Aproximadamente 1 token ≈ 0.75 palavras em português. Use 100 a 200 "
+                "para respostas curtas, 500 a 1000 para explicações detalhadas ou "
                 "código. Não deve exceder a janela de contexto menos o comprimento "
                 "do prompt."
             ),
             de=(
                 "Maximale Anzahl neuer Token, die das Modell pro Antwort erzeugt. "
-                "Ungefähr 1 Token ≈ 0,75 englische Wörter. 100-200 für kurze "
-                "Antworten, 500-1000 für ausführliche Erklärungen oder Code. "
+                "Ungefähr 1 Token ≈ 0,75 englische Wörter. 100 bis 200 für kurze "
+                "Antworten, 500 bis 1000 für ausführliche Erklärungen oder Code. "
                 "Darf die Kontextfenstergröße abzüglich der Prompt-Länge nicht "
                 "überschreiten."
             ),
             zh=(
                 "模型每次响应生成的最大新 token 数量。"
-                "大约 1 token 约等于 0.75 个英文单词。短答案设为 100-200，"
-                "详细说明或代码设为 500-1000。不得超过上下文窗口减去提示词长度的值。"
+                "大约 1 token 约等于 0.75 个英文单词。短答案设为 100至200，"
+                "详细说明或代码设为 500至1000。不得超过上下文窗口减去提示词长度的值。"
             ),
         ),
         alias=MultilingualString(
@@ -382,34 +382,36 @@ class GGUFTextGenerationSchema(BaseSchema):
         placeholder=0.7,
         description=MultilingualString(
             en=(
-                "Sampling temperature controlling output randomness (range 0.0-1.0). "
+                "Sampling temperature controlling output randomness (range 0.0 to "
+                "1.0). "
                 "At 0.0 the model always picks the most likely token (greedy, fully "
                 "deterministic). Around 0.7 is a good balance for conversational "
                 "tasks. At 1.0 outputs are maximally varied and unpredictable."
             ),
             es=(
                 "Temperatura de muestreo que controla la aleatoriedad de la salida "
-                "(rango 0.0-1.0). En 0.0 el modelo siempre elige el token más "
+                "(rango 0.0 a 1.0). En 0.0 el modelo siempre elige el token más "
                 "probable (greedy, totalmente determinista). Alrededor de 0.7 es "
                 "un buen equilibrio para tareas conversacionales. En 1.0 las "
                 "salidas son máximamente variadas e impredecibles."
             ),
             pt=(
                 "Temperatura de amostragem que controla a aleatoriedade da saída "
-                "(intervalo 0.0-1.0). Em 0.0 o modelo sempre escolhe o token mais "
+                "(intervalo 0.0 a 1.0). Em 0.0 o modelo sempre escolhe o token mais "
                 "provável (greedy, totalmente determinístico). Em torno de 0.7 é "
                 "um bom equilíbrio para tarefas conversacionais. Em 1.0 as "
                 "saídas são maximamente variadas e imprevisíveis."
             ),
             de=(
-                "Stichprobentemperatur zur Steuerung der Ausgabezufälligkeit (0.0-1.0)."
+                "Stichprobentemperatur zur Steuerung der Ausgabezufälligkeit (0.0 bis "
+                "1.0)."
                 "Bei 0.0 wählt das Modell stets den wahrscheinlichsten Token (greedy, "
                 "vollständig deterministisch). Um 0.7 ist ein gutes Gleichgewicht für "
                 "Konversationsaufgaben. Bei 1.0 sind Ausgaben maximal variiert und "
                 "unvorhersehbar."
             ),
             zh=(
-                "控制输出随机性的采样温度（范围 0.0-1.0）。"
+                "控制输出随机性的采样温度（范围 0.0至1.0）。"
                 "0.0 时模型始终选择最可能的 token（贪心，完全确定性）。"
                 "0.7 左右是对话任务的良好平衡点。1.0 时输出变化最大，不可预测。"
             ),
@@ -429,37 +431,37 @@ class GGUFTextGenerationSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Penalizes tokens that have already appeared in the output based on "
-                "how often they occur (range 0.0-2.0). At 0.0 there is no penalty "
-                "and the model may repeat itself. Values around 0.1-0.3 gently "
+                "how often they occur (range 0.0 to 2.0). At 0.0 there is no penalty "
+                "and the model may repeat itself. Values around 0.1 to 0.3 gently "
                 "discourage repetition. High values (1.5+) strongly prevent reuse "
                 "of any word, which may produce less coherent text."
             ),
             es=(
                 "Penaliza los tokens que ya aparecieron en la salida según su "
-                "frecuencia (rango 0.0-2.0). En 0.0 no hay penalización y el modelo "
-                "puede repetirse. Valores en torno a 0.1-0.3 desincentivan "
+                "frecuencia (rango 0.0 a 2.0). En 0.0 no hay penalización y el modelo "
+                "puede repetirse. Valores entre 0.1 y 0.3 desincentivan "
                 "suavemente la repetición. Valores altos (1.5+) previenen "
                 "fuertemente la reutilización de palabras, lo que puede producir "
                 "texto menos coherente."
             ),
             pt=(
                 "Penaliza os tokens que já apareceram na saída com base em "
-                "sua frequência (intervalo 0.0-2.0). Em 0.0 não há penalização e o "
-                "modelo pode se repetir. Valores em torno de 0.1-0.3 desestimulam "
+                "sua frequência (intervalo 0.0 a 2.0). Em 0.0 não há penalização e o "
+                "modelo pode se repetir. Valores entre 0.1 e 0.3 desestimulam "
                 "suavemente a repetição. Valores altos (1.5+) impedem fortemente a "
                 "reutilização de palavras, o que pode produzir texto menos coerente."
             ),
             de=(
                 "Bestraft Token, die bereits in der Ausgabe erschienen sind, "
-                "basierend auf ihrer Häufigkeit (0.0-2.0). Bei 0.0 gibt es keine "
-                "Strafe und das Modell kann sich wiederholen. Werte um 0.1-0.3 "
+                "basierend auf ihrer Häufigkeit (0.0 bis 2.0). Bei 0.0 gibt es keine "
+                "Strafe und das Modell kann sich wiederholen. Werte um 0.1 bis 0.3 "
                 "hemmen Wiederholungen sanft. Hohe Werte (1.5+) verhindern die "
                 "Wiederverwendung von Wörtern stark, was zu weniger kohärentem Text "
                 "führen kann."
             ),
             zh=(
-                "根据 token 在输出中出现的频率对其进行惩罚（范围 0.0-2.0）。"
-                "0.0 时无惩罚，模型可能重复输出。0.1-0.3 左右可轻微抑制重复。"
+                "根据 token 在输出中出现的频率对其进行惩罚（范围 0.0至2.0）。"
+                "0.0 时无惩罚，模型可能重复输出。0.1至0.3 左右可轻微抑制重复。"
                 "高值（1.5+）会强烈阻止任何词的复用，可能导致文本连贯性下降。"
             ),
         ),
@@ -640,7 +642,7 @@ class GGUFTextGenerationModel(HFDownloadableMixin, TextToTextGenerationTaskModel
                 f"{cls.__name__} could not find a downloaded GGUF file for repo "
                 f"{cls.REPO_ID!r} in '{repo_dir}' matching GGUF_PATTERN "
                 f"{pattern!r}. The download is missing or incomplete; "
-                "re-download the component before using it."
+                "download the component again before using it."
             )
         return matches[0]
 

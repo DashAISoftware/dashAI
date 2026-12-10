@@ -22,7 +22,7 @@ class SaveExplorationSchema(BaseSchema):
         placeholder=1,
         description=MultilingualString(
             en="Identifier of the exploration being saved. It decides the "
-            "destination folder and the file name, so a re-run overwrites its "
+            "destination folder and the file name, so a rerun overwrites its "
             "own artifact and never another exploration's.",
             es="Identificador de la exploración que se guarda. Determina la "
             "carpeta de destino y el nombre del archivo, de modo que volver a "

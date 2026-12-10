@@ -157,7 +157,7 @@ class RegressionPermutationFeatureImportance(BaseGlobalExplainer):
         es="Importancia por Permutación (regresión)",
         pt="Importância por Permutação (regressão)",
         zh="排列特征重要性（回归）",
-        de="Permutations-Merkmalswichtigkeit (Regression)",
+        de="Merkmalswichtigkeit durch Permutation (Regression)",
     )
     DESCRIPTION = MultilingualString(
         en=(
@@ -397,30 +397,30 @@ class RegressionPermutationFeatureImportance(BaseGlobalExplainer):
                 {
                     "en": (
                         "None of the top 3 features ({feature_list}) showed "
-                        "measurable importance when shuffled — that did "
+                        "measurable importance when shuffled: shuffling them did "
                         "not decrease {scoring}, or even improved it."
                     ),
                     "es": (
                         "Ninguna de las 3 características principales "
                         "({feature_list}) mostró una importancia medible al "
-                        "barajarlas — no redujo {scoring}, o incluso lo "
+                        "barajarlas: no redujo {scoring}, o incluso lo "
                         "mejoró."
                     ),
                     "pt": (
                         "Nenhuma das 3 características principais "
                         "({feature_list}) mostrou importância mensurável ao "
-                        "serem embaralhadas — não reduziu {scoring}, ou até "
+                        "serem embaralhadas: não reduziu {scoring}, ou até "
                         "o melhorou."
                     ),
                     "de": (
                         "Keines der 3 wichtigsten Merkmale ({feature_list}) "
-                        "zeigte beim Permutieren eine messbare Wichtigkeit "
-                        "— {scoring} sank dadurch nicht oder verbesserte "
+                        "zeigte beim Permutieren eine messbare Wichtigkeit, "
+                        "denn {scoring} sank dadurch nicht oder verbesserte "
                         "sich sogar."
                     ),
                     "zh": (
                         "打乱后，排名前3的特征（{feature_list}）均未表现出"
-                        "可测量的重要性——并未降低{scoring}，甚至有所提升。"
+                        "可测量的重要性，并未降低{scoring}，甚至有所提升。"
                     ),
                 },
                 scoring=self.scoring_name,

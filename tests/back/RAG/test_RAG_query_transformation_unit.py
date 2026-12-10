@@ -527,7 +527,7 @@ class TestParseFunctionCallOutputPriority:
 
     def test_expander_bare_empty_list_yields_precision_error(self):
         with pytest.raises(
-            RAGTransformationOutputError, match="does not contain a non-empty 'queries'"
+            RAGTransformationOutputError, match="does not contain a 'queries' list"
         ):
             _expander(['{"queries": []}']).transform("hi", [])
 

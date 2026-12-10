@@ -22,7 +22,7 @@ class GenerateGlobalExplanationSchema(BaseSchema):
         placeholder=1,
         description=MultilingualString(
             en="Identifier of the global explanation being produced. It names "
-            "the files on disk, so a re-run overwrites its own artifacts and "
+            "the files on disk, so a rerun overwrites its own artifacts and "
             "never another explanation's.",
             es="Identificador de la explicación global que se produce. Da "
             "nombre a los archivos en disco, de modo que volver a ejecutarla "

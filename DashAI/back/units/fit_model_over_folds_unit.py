@@ -8,7 +8,7 @@ import numpy as np
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.job.base_job import JobError
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.fit_scope import (
@@ -149,7 +149,7 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Model training failed {e}",
+                join_error_messages("Model training failed", e),
             ) from e
 
         ctx.put("model", model)
@@ -220,7 +220,7 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
             # The inner trials of a nested search score through here too.
             if not math.isfinite(score):
                 raise RuntimeError(
-                    f"Fold {index} scored a non-finite value ({score}) for the "
+                    f"Fold {index} scored a value that is not finite ({score}) for the "
                     f"optimization metric '{metric.__name__}'. Check that the "
                     "metric is defined for the fold's data (a classification "
                     "metric on a fold with a single class, say)."
