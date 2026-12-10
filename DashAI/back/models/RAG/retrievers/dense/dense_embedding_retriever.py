@@ -124,11 +124,11 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             zh="存储并搜索文本块向量的向量数据库，以及其排序所用的距离度量。",
         ),
         alias=MultilingualString(
-            en="Similarity metric",
-            es="Métrica de similitud",
-            pt="Métrica de similaridade",
-            de="Ähnlichkeitsmetrik",
-            zh="相似度度量",
+            en="Vector database",
+            es="Base de datos vectorial",
+            pt="Banco de dados vetorial",
+            de="Vektordatenbank",
+            zh="向量数据库",
         ),
     )  # type: ignore
 
