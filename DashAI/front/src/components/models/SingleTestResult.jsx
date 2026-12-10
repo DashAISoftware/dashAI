@@ -19,6 +19,7 @@ import {
 } from "../../utils/statisticalTests";
 import NotEvaluableCell from "./NotEvaluableCell";
 import TechnicalDetails from "./TechnicalDetails";
+import useStatisticalTestDetails from "./useStatisticalTestDetails";
 
 const POSTHOC_TEST_LABELS = {
   FriedmanTest: "models:label.nemenyiPairwiseComparisons",
@@ -39,6 +40,7 @@ const SingleTestResult = forwardRef(function SingleTestResult(
   ref,
 ) {
   const { t } = useTranslation(["models", "common"]);
+  const { singleTestSections } = useStatisticalTestDetails();
 
   if (!result) return null;
 
@@ -147,8 +149,16 @@ const SingleTestResult = forwardRef(function SingleTestResult(
             <TableBody>
               {result.posthoc.map((pair, i) => (
                 <TableRow key={i}>
-                  <TableCell>{pair.run_1_name || pair.run_1}</TableCell>
-                  <TableCell>{pair.run_2_name || pair.run_2}</TableCell>
+                  <TableCell>
+                    {pair.run_1_name ||
+                      result.run_names?.[pair.run_1] ||
+                      t("models:untitledRun")}
+                  </TableCell>
+                  <TableCell>
+                    {pair.run_2_name ||
+                      result.run_names?.[pair.run_2] ||
+                      t("models:untitledRun")}
+                  </TableCell>
                   {pair.error ? (
                     <NotEvaluableCell error={pair.error} colSpan={2} />
                   ) : (
@@ -177,7 +187,7 @@ const SingleTestResult = forwardRef(function SingleTestResult(
         </Box>
       )}
 
-      <TechnicalDetails data={result} />
+      <TechnicalDetails sections={singleTestSections(result)} />
     </Box>
   );
 });

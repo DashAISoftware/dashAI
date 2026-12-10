@@ -345,7 +345,16 @@
     "correctionNeedsThree": "Gilt, wenn Sie drei oder mehr Modelle vergleichen.",
     "preprocessingCancelled": "Vorverarbeitung abgebrochen",
     "runCancelledNoHyperparameterPlots": "Durchlauf abgebrochen. Keine Hyperparameter-Plots verfügbar.",
-    "runFailedTitle": "Training fehlgeschlagen"
+    "runFailedTitle": "Training fehlgeschlagen",
+    "comparedRuns": "Verglichene Durchläufe",
+    "pValue": "p-Wert",
+    "degreesOfFreedom": "Freiheitsgrade",
+    "meanDifference": "Mittlere Differenz",
+    "correctionFactor": "Korrekturfaktor",
+    "correctedVariance": "Korrigierte Varianz",
+    "scoreDifferences": "Differenzen je Fold",
+    "foldScores": "Werte je Fold",
+    "savedOn": "Gespeichert am"
   },
   "importError": {
     "invalidFile": "Diese Datei ist keine gültige dashAI-Sitzung.",

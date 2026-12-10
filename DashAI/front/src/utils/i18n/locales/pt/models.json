@@ -297,7 +297,7 @@
     "statistic": "Estatística",
     "statisticalTests": "Testes Estatísticos",
     "step": "Etapa",
-    "technicalDetails": "Detalhes Técnicos",
+    "technicalDetails": "Detalhes técnicos",
     "test": "Teste",
     "testDescription": "Descrição (opcional)",
     "testMetrics": "Métricas de Teste",
@@ -352,7 +352,16 @@
     "correctionNeedsThree": "Aplica-se ao comparar três ou mais modelos.",
     "preprocessingCancelled": "O pré-processamento foi cancelado",
     "runCancelledNoHyperparameterPlots": "Execução cancelada. Não há gráficos de hiperparâmetros disponíveis.",
-    "runFailedTitle": "O treinamento falhou"
+    "runFailedTitle": "O treinamento falhou",
+    "comparedRuns": "Execuções comparadas",
+    "pValue": "Valor p",
+    "degreesOfFreedom": "Graus de liberdade",
+    "meanDifference": "Diferença média",
+    "correctionFactor": "Fator de correção",
+    "correctedVariance": "Variância corrigida",
+    "scoreDifferences": "Diferenças de pontuação por fold",
+    "foldScores": "Pontuações por fold",
+    "savedOn": "Salvo em"
   },
   "importError": {
     "invalidFile": "Este arquivo não é uma sessão válida do dashAI.",

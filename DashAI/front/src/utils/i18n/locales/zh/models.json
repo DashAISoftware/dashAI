@@ -342,7 +342,16 @@
     "correctionNeedsThree": "比较三个或更多模型时适用。",
     "preprocessingCancelled": "预处理已取消",
     "runCancelledNoHyperparameterPlots": "运行已取消。无超参数图表可用。",
-    "runFailedTitle": "训练失败"
+    "runFailedTitle": "训练失败",
+    "comparedRuns": "比较的运行",
+    "pValue": "p 值",
+    "degreesOfFreedom": "自由度",
+    "meanDifference": "平均差",
+    "correctionFactor": "校正因子",
+    "correctedVariance": "校正方差",
+    "scoreDifferences": "各折得分差",
+    "foldScores": "各折得分",
+    "savedOn": "保存时间"
   },
   "importError": {
     "invalidFile": "此文件不是有效的 dashAI 会话。",

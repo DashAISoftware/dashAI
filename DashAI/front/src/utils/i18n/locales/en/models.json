@@ -124,7 +124,7 @@
     "statistic": "Statistic",
     "significant": "Significant",
     "notSignificant": "Not Significant",
-    "technicalDetails": "Technical Details",
+    "technicalDetails": "Technical details",
     "model1": "Model 1",
     "model2": "Model 2",
     "nemenyiPairwiseComparisons": "Nemenyi post-hoc after Friedman test",
@@ -345,7 +345,16 @@
     "correctionNeedsThree": "Applies when you compare three or more models.",
     "preprocessingCancelled": "Preprocessing cancelled",
     "runCancelledNoHyperparameterPlots": "Run cancelled. No hyperparameter plots available.",
-    "runFailedTitle": "Training failed"
+    "runFailedTitle": "Training failed",
+    "comparedRuns": "Compared runs",
+    "pValue": "p-value",
+    "degreesOfFreedom": "Degrees of freedom",
+    "meanDifference": "Mean difference",
+    "correctionFactor": "Correction factor",
+    "correctedVariance": "Corrected variance",
+    "scoreDifferences": "Score differences by fold",
+    "foldScores": "Scores by fold",
+    "savedOn": "Saved on"
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",
