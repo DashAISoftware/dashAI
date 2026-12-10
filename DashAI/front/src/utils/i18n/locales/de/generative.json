@@ -667,5 +667,14 @@
     "modelChanged": "Modell geändert",
     "parametersUpdated": "Parameter aktualisiert",
     "changedTo": "geändert zu"
+  },
+  "attach": {
+    "notSupported": "Von diesem Modell nicht unterstützt",
+    "exactly": "Genau {{n}}",
+    "upTo": "Bis zu {{max}}",
+    "between": "{{min}} bis {{max}}",
+    "atLeast": "Mindestens {{min}}",
+    "any": "Beliebig viele",
+    "remove": "{{name}} entfernen"
   }
 }

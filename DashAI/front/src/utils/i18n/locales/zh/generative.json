@@ -657,5 +657,14 @@
     "modelChanged": "模型已更改",
     "parametersUpdated": "参数已更新",
     "changedTo": "改为"
+  },
+  "attach": {
+    "notSupported": "此模型不支持",
+    "exactly": "恰好 {{n}} 个",
+    "upTo": "最多 {{max}} 个",
+    "between": "{{min}} 至 {{max}} 个",
+    "atLeast": "至少 {{min}} 个",
+    "any": "数量不限",
+    "remove": "移除 {{name}}"
   }
 }
