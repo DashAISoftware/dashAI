@@ -323,7 +323,7 @@
     "train": "Entrenamiento",
     "trainingMetrics": "Métricas de entrenamiento",
     "trainSet": "conjunto de entrenamiento",
-    "trial": "Ensayo",
+    "trial": "Prueba",
     "validation": "Validación",
     "validationMetrics": "Métricas de validación",
     "validationSet": "conjunto de validación",
