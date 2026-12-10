@@ -55,7 +55,7 @@ export default function PickRow({
         },
         "&.Mui-focusVisible": {
           outline: `2px solid ${accent}`,
-          outlineOffset: 2,
+          outlineOffset: -2,
         },
         "&.Mui-disabled": { opacity: 0.5 },
       }}
