@@ -12,6 +12,7 @@ import { getComponents as getComponentsRequest } from "../../../api/component";
 import { validateColumns as validateColumnsRequest } from "../../../api/modelSession";
 import { useSnackbar } from "notistack";
 import { getColumnTypeLabel } from "../../../utils/typesLists";
+import { getColorByColumnType } from "../../../utils";
 import { useTranslation, Trans } from "react-i18next";
 import {
   refToKey,
@@ -289,7 +290,10 @@ function SelectColumnsStep({
       >
         {typesList.map((type, index) => (
           <React.Fragment key={type}>
-            <TagChip label={getColumnTypeLabel(type, t)} />
+            <TagChip
+              label={getColumnTypeLabel(type, t)}
+              marker={getColorByColumnType(type, theme)}
+            />
             {index < typesList.length - 1 && (
               <Box component="span" sx={{ color: "text.secondary" }}>
                 {t("common:or")}

@@ -7,9 +7,11 @@ import {
   Typography,
   type AutocompleteRenderValueGetItemProps,
 } from "@mui/material";
+import { useTheme, type Theme } from "@mui/material/styles";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../../utils/typesLists";
+import { getColorByColumnType as getColorByColumnTypeJs } from "../../../utils";
 import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import { TagChip } from "../../shared/TagChip";
 
@@ -42,6 +44,11 @@ const getColumnTypeLabel = getColumnTypeLabelJs as unknown as (
   t: TFunction,
 ) => string;
 
+const getColorByColumnType = getColorByColumnTypeJs as unknown as (
+  type: string,
+  theme: Theme,
+) => string;
+
 export default function RoleColumnSelectors({
   roles,
   selection,
@@ -56,12 +63,18 @@ export default function RoleColumnSelectors({
   disabled = false,
 }: RoleColumnSelectorsProps) {
   const { t } = useTranslation(["experiments", "common"]);
+  const theme = useTheme();
 
   const getOptionLabel = (option: string) => optionLabels[option] || option;
 
   const typeLabel = (option: string) => {
     const type = columnTypes[option]?.type;
     return type ? getColumnTypeLabel(type, t) : null;
+  };
+
+  const typeTone = (option: string) => {
+    const type = columnTypes[option]?.type;
+    return type ? getColorByColumnType(type, theme) : undefined;
   };
 
   const renderColumnOption = (
@@ -88,7 +101,7 @@ export default function RoleColumnSelectors({
         >
           {getOptionLabel(option)}
         </Box>
-        {type && <TagChip label={type} />}
+        {type && <TagChip label={type} marker={typeTone(option)} />}
       </Box>
     );
   };
@@ -116,11 +129,26 @@ export default function RoleColumnSelectors({
               <Box
                 component="span"
                 sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  alignSelf: "center",
+                  gap: 1,
                   fontFamily: '"Geist Mono", monospace',
                   fontSize: 10.5,
                   color: "text.secondary",
                 }}
               >
+                <Box
+                  component="span"
+                  aria-hidden
+                  sx={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: "50%",
+                    flexShrink: 0,
+                    bgcolor: typeTone(option),
+                  }}
+                />
                 {type}
               </Box>
             )}
