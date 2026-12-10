@@ -347,13 +347,16 @@ const applyMinMax = (
     validator = validator.max(maximum);
   }
   if (exclusiveMinimum !== undefined) {
-    validator = validator.moreThan(exclusiveMinimum, ({ more }) =>
-      i18n.t("configurableObject:mustBeGreaterThan", { limit: more }),
+    validator = validator.moreThan(exclusiveMinimum, ({ path, more }) =>
+      i18n.t("configurableObject:mustBeGreaterThan", {
+        field: path,
+        limit: more,
+      }),
     );
   }
   if (exclusiveMaximum !== undefined) {
-    validator = validator.lessThan(exclusiveMaximum, ({ less }) =>
-      i18n.t("configurableObject:mustBeLessThan", { limit: less }),
+    validator = validator.lessThan(exclusiveMaximum, ({ path, less }) =>
+      i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less }),
     );
   }
   return validator;
