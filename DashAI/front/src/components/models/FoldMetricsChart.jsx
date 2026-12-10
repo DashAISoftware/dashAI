@@ -175,7 +175,7 @@ export default function FoldMetricsChart({ run }) {
 
   const [allRepetitionsData, setAllRepetitionsData] = useState(null);
   const [selectedRepetition, setSelectedRepetition] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [chartType, setChartType] = useState("boxplot");
   const [foldScope, setFoldScope] = useState("default");
@@ -253,7 +253,7 @@ export default function FoldMetricsChart({ run }) {
         setError(err.response?.data?.detail || "Failed to load fold metrics");
         console.error("Error fetching fold metrics:", err);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
