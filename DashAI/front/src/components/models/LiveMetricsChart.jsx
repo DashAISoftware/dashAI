@@ -147,7 +147,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     };
 
     ws.onclose = () => {
-      setLoadedRunId(run.id);
+      if (!receivedSnapshot) setLoadedRunId(run.id);
     };
 
     socketRef.current = ws;
