@@ -65,6 +65,21 @@ export function usePlotReady(enabled = true) {
   return ready;
 }
 
+export function hasPlotlyArtifact(items: unknown): boolean {
+  if (Array.isArray(items)) return items.some(hasPlotlyArtifact);
+  if (!items || typeof items !== "object") return false;
+  const item = items as {
+    type?: unknown;
+    groups?: unknown;
+    artifacts?: unknown;
+  };
+  return (
+    item.type === "plotly" ||
+    hasPlotlyArtifact(item.groups) ||
+    hasPlotlyArtifact(item.artifacts)
+  );
+}
+
 const LazyPlot = forwardRef(function LazyPlot(
   props: LazyPlotProps,
   ref: Ref<InstanceType<PlotModule["default"]>>,

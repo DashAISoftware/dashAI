@@ -9,6 +9,7 @@ import {
 } from "../../api/run";
 import { patchArtifactPayload as patchArtifactPayloadJs } from "../../utils/artifactOverrides";
 import ArtifactListView from "../shared/ArtifactList";
+import { hasPlotlyArtifact, usePlotReady } from "../shared/LazyPlot";
 import LoadingText from "../shared/LoadingText";
 import OperationCard from "./runResults/OperationCard";
 import OperationState from "./runResults/OperationState";
@@ -54,6 +55,7 @@ export default function HyperparameterPlots({ run }: HyperparameterPlotsProps) {
   const [plots, setPlots] = useState<Artifact[]>([]);
   const [loading, setLoading] = useState(true);
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
+  const plotReady = usePlotReady(run.status === 3);
 
   const fetchPlots = useCallback(async () => {
     try {
@@ -117,7 +119,7 @@ export default function HyperparameterPlots({ run }: HyperparameterPlotsProps) {
     return null;
   })();
 
-  if (loading) {
+  if (loading || (!plotReady && hasPlotlyArtifact(plots))) {
     return (
       <Box sx={{ mt: 2 }}>
         <OperationState kind="loading" minHeight={200}>

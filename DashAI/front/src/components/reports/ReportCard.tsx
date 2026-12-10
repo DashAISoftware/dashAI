@@ -17,6 +17,7 @@ import {
   saveReportPlotOverride,
 } from "../../api/report";
 import ArtifactListView from "../shared/ArtifactList";
+import { hasPlotlyArtifact, usePlotReady } from "../shared/LazyPlot";
 import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
 import OperationCard, {
@@ -146,7 +147,9 @@ export default function ReportCard({
       ),
     [artifacts, t],
   );
-  const ready = status === STATUS.FINISHED && !loading && shown.length > 0;
+  const plotReady = usePlotReady(status === STATUS.FINISHED);
+  const pending = loading || (!plotReady && hasPlotlyArtifact(shown));
+  const ready = status === STATUS.FINISHED && !pending && shown.length > 0;
 
   return (
     <>
@@ -172,7 +175,7 @@ export default function ReportCard({
           <OperationState kind="running">
             <LoadingText>{t("reports:message.computing")}</LoadingText>
           </OperationState>
-        ) : loading ? (
+        ) : pending ? (
           <OperationState kind="loading">
             <LoadingText>{t("common:loading")}</LoadingText>
           </OperationState>

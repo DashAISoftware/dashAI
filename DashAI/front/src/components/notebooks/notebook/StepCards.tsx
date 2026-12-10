@@ -44,6 +44,7 @@ import {
 import { getConverterById } from "../../../api/converter";
 import redactPaths from "../../../utils/redactPaths";
 import plotlyStackedHeight from "../../../utils/plotlyStackedHeight";
+import { usePlotReady } from "../../shared/LazyPlot";
 import {
   ArtifactViewer,
   STEP_CANCELLED,
@@ -314,8 +315,16 @@ export const ExplorerCard = memo(function ExplorerCard({
     [onStatusChange],
   );
   const component = useStepRuntime(step, statusChange);
-  const { loading, artifact, error, fetchExplorerResults } =
-    useExplorerResults(step);
+  const {
+    loading: resultsLoading,
+    artifact,
+    error,
+    fetchExplorerResults,
+  } = useExplorerResults(step);
+  const isPlot = artifact?.type === "plotly";
+  const plotReady = usePlotReady(isPlot);
+  const loading =
+    resultsLoading || (!artifact && !error) || (isPlot && !plotReady);
   const [infoOpen, setInfoOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -450,7 +459,7 @@ export const ExplorerCard = memo(function ExplorerCard({
           ref={bodyRef}
           sx={{ flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden" }}
         >
-          {loading && (
+          {(loading || (isPlot && !seen && !expanded)) && (
             <OperationState kind="loading">
               <LoadingText>{t("common:loading")}</LoadingText>
             </OperationState>

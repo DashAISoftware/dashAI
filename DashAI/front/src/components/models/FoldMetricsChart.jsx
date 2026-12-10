@@ -6,7 +6,7 @@ import React, {
   useCallback,
 } from "react";
 import PropTypes from "prop-types";
-import Plot from "../shared/LazyPlot";
+import Plot, { usePlotReady } from "../shared/LazyPlot";
 import {
   Box,
   CircularProgress,
@@ -180,6 +180,7 @@ export default function FoldMetricsChart({ run }) {
   const theme = useTheme();
   const { t } = useTranslation("models");
   const colors = useMemo(() => getTraceColors(theme), [theme]);
+  const plotReady = usePlotReady();
 
   const [allRepetitionsData, setAllRepetitionsData] = useState(null);
   const [selectedRepetition, setSelectedRepetition] = useState(null);
@@ -444,7 +445,9 @@ export default function FoldMetricsChart({ run }) {
   }, [theme, chartType, t]);
 
   // ── Early returns ──────────────────────────────────────────────────────────
-  if (loading || awaitingStrategy || !split) {
+  const awaitingPlot =
+    !plotReady && !error && Boolean(allRepetitionsData) && panels.length > 0;
+  if (loading || awaitingStrategy || !split || awaitingPlot) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
         <CircularProgress />

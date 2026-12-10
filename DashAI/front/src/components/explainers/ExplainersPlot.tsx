@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { getExplainerPlot as getExplainerPlotRequest } from "../../api/explainer";
 import ArtifactListView from "../shared/ArtifactList";
+import { hasPlotlyArtifact, usePlotReady } from "../shared/LazyPlot";
 import { patchArtifactPayload } from "../../utils/artifactOverrides";
 import ExplainerInstanceTableView from "./ExplainerInstanceTable";
 import StoryBox from "./StoryBox";
@@ -129,7 +130,9 @@ export default function ExplainersPlot({
     }
   };
 
-  const ready = !loading && explainer.status === 3 && items.length > 0;
+  const plotReady = usePlotReady(explainer.status === 3);
+  const pending = loading || (!plotReady && hasPlotlyArtifact(items));
+  const ready = !pending && explainer.status === 3 && items.length > 0;
   useEffect(() => {
     if (onReadyChange) onReadyChange(ready);
   }, [ready, onReadyChange]);
@@ -144,7 +147,7 @@ export default function ExplainersPlot({
     getExplainerPlot();
   }, [explainer.id, explainer.status, scope]);
 
-  if (loading || explainer.status !== 3) {
+  if (pending || explainer.status !== 3) {
     if (explainer.status === 4) {
       return (
         <OperationState kind="failed" detail={failure}>

@@ -10,6 +10,7 @@ import {
 import { getApiErrorMessage } from "../../utils/apiError";
 import { patchArtifactPayload } from "../../utils/artifactOverrides";
 import ArtifactList from "../shared/ArtifactList";
+import { hasPlotlyArtifact, usePlotReady } from "../shared/LazyPlot";
 
 const VIEW = "forecasts";
 
@@ -25,6 +26,7 @@ export default function ForecastsChart({ run }) {
   const { t } = useTranslation(["models", "common"]);
   const [items, setItems] = useState(null);
   const [error, setError] = useState(null);
+  const plotReady = usePlotReady();
 
   const fetchPlots = useCallback(
     () => getRunPlots(run.id, VIEW).then(setItems),
@@ -72,7 +74,7 @@ export default function ForecastsChart({ run }) {
   if (error) {
     return <Alert severity="info">{error}</Alert>;
   }
-  if (!items) {
+  if (!items || (!plotReady && hasPlotlyArtifact(items))) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
         <CircularProgress />
