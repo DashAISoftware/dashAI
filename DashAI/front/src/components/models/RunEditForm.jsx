@@ -25,10 +25,10 @@ export default function RunEditForm({
   taskName,
   editedName,
   setEditedName,
-  editedParameters,
+  formInitialParameters,
   handleParametersChange,
   editedOptimizer,
-  editedOptimizerParams,
+  formInitialOptimizerParams,
   setEditedOptimizerParams,
   handleOptimizerParamsChange,
   handleOptimizerSelected,
@@ -108,7 +108,7 @@ export default function RunEditForm({
             <FormSchemaContainer key={editedOptimizer}>
               <FormSchemaWithSelectedModel
                 modelToConfigure={editedOptimizer}
-                initialValues={editedOptimizerParams}
+                initialValues={formInitialOptimizerParams}
                 onFormSubmit={(values) => setEditedOptimizerParams(values)}
                 onValuesChange={handleOptimizerParamsChange}
                 onCancel={() => {}}
@@ -140,7 +140,7 @@ export default function RunEditForm({
           <FormSchemaContainer>
             <FormSchemaWithSelectedModel
               modelToConfigure={run.model_name}
-              initialValues={editedParameters}
+              initialValues={formInitialParameters}
               onFormSubmit={handleParametersChange}
               onValuesChange={handleParametersChange}
               onCancel={() => {}}
@@ -161,10 +161,10 @@ RunEditForm.propTypes = {
   taskName: PropTypes.string,
   editedName: PropTypes.string.isRequired,
   setEditedName: PropTypes.func.isRequired,
-  editedParameters: PropTypes.object.isRequired,
+  formInitialParameters: PropTypes.object.isRequired,
   handleParametersChange: PropTypes.func.isRequired,
   editedOptimizer: PropTypes.string.isRequired,
-  editedOptimizerParams: PropTypes.object.isRequired,
+  formInitialOptimizerParams: PropTypes.object.isRequired,
   setEditedOptimizerParams: PropTypes.func.isRequired,
   handleOptimizerParamsChange: PropTypes.func.isRequired,
   handleOptimizerSelected: PropTypes.func.isRequired,
