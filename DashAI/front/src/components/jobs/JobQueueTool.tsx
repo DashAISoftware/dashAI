@@ -736,12 +736,12 @@ export default function JobQueueTool() {
                 <DashButton
                   tone="text"
                   onClick={() => setShowFinished((value) => !value)}
-                  aria-pressed={showFinished}
+                  aria-expanded={showFinished}
                   sx={{ ml: "auto", height: 30, px: "10px" }}
                 >
                   {showFinished
-                    ? t("common:jobQueue.hideCompleted")
-                    : t("common:jobQueue.showCompleted")}
+                    ? t("common:jobQueue.showLess")
+                    : t("common:jobQueue.showAll")}
                 </DashButton>
               </Box>
             )}

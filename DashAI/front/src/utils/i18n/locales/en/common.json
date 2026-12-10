@@ -147,7 +147,6 @@
     },
     "failedCount_one": "{{count}} failed",
     "failedCount_other": "{{count}} failed",
-    "hideCompleted": "Hide completed",
     "jobCancelled": "The job was cancelled.",
     "noActiveJobs": "No active jobs",
     "noCompletedJobs": "No completed jobs",
@@ -181,7 +180,6 @@
       "secondsAgo_other": "{{count}}s ago",
       "unknown": "time unknown"
     },
-    "showCompleted": "Show completed",
     "status": {
       "queued": "Queued",
       "running": "Running",
@@ -193,7 +191,9 @@
     },
     "title": "Job queue",
     "minimize": "Minimize",
-    "loadError": "Could not load the jobs"
+    "loadError": "Could not load the jobs",
+    "showAll": "Show all",
+    "showLess": "Show less"
   },
   "json": "JSON",
   "lastModified": "Last Modified",

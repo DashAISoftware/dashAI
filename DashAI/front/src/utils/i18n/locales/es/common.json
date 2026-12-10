@@ -151,7 +151,6 @@
     "failedCount_many": "{{count}} fallidos",
     "failedCount_one": "{{count}} fallido",
     "failedCount_other": "{{count}} fallidos",
-    "hideCompleted": "Ocultar completados",
     "jobCancelled": "El trabajo fue cancelado.",
     "noActiveJobs": "No hay trabajos activos",
     "noCompletedJobs": "No hay trabajos completados",
@@ -193,7 +192,6 @@
       "minutesAgo": "hace {{count}}m",
       "unknown": "hora desconocida"
     },
-    "showCompleted": "Mostrar completados",
     "status": {
       "queued": "En cola",
       "running": "En ejecución",
@@ -205,7 +203,9 @@
     },
     "title": "Cola de trabajos",
     "minimize": "Minimizar",
-    "loadError": "No se pudieron cargar los trabajos"
+    "loadError": "No se pudieron cargar los trabajos",
+    "showAll": "Mostrar todos",
+    "showLess": "Mostrar menos"
   },
   "json": "JSON",
   "lastModified": "Última Modificación",

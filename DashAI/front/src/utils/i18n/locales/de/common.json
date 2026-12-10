@@ -147,7 +147,6 @@
     },
     "failedCount_one": "{{count}} fehlgeschlagen",
     "failedCount_other": "{{count}} fehlgeschlagen",
-    "hideCompleted": "Abgeschlossene ausblenden",
     "jobCancelled": "Die Aufgabe wurde abgebrochen.",
     "noActiveJobs": "Keine aktiven Aufgaben",
     "noCompletedJobs": "Keine abgeschlossenen Aufgaben",
@@ -181,7 +180,6 @@
       "minutesAgo": "vor {{count}}m",
       "unknown": "Zeitpunkt unbekannt"
     },
-    "showCompleted": "Abgeschlossene anzeigen",
     "status": {
       "queued": "In der Warteschlange",
       "running": "Wird ausgeführt",
@@ -193,7 +191,9 @@
     },
     "title": "Aufgabenwarteschlange",
     "minimize": "Minimieren",
-    "loadError": "Die Aufgaben konnten nicht geladen werden"
+    "loadError": "Die Aufgaben konnten nicht geladen werden",
+    "showAll": "Alle anzeigen",
+    "showLess": "Weniger anzeigen"
   },
   "json": "JSON",
   "lastModified": "Zuletzt geändert",

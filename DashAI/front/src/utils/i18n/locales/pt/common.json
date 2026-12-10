@@ -151,7 +151,6 @@
     "failedCount_many": "{{count}} com falha",
     "failedCount_one": "{{count}} com falha",
     "failedCount_other": "{{count}} com falha",
-    "hideCompleted": "Ocultar concluídos",
     "jobCancelled": "O trabalho foi cancelado.",
     "noActiveJobs": "Não há trabalhos ativos",
     "noCompletedJobs": "Não há trabalhos concluídos",
@@ -193,7 +192,6 @@
       "minutesAgo": "há {{count}}m",
       "unknown": "hora desconhecida"
     },
-    "showCompleted": "Mostrar concluídos",
     "status": {
       "queued": "Na fila",
       "running": "Em execução",
@@ -205,7 +203,9 @@
     },
     "title": "Fila de trabalhos",
     "minimize": "Minimizar",
-    "loadError": "Não foi possível carregar os trabalhos"
+    "loadError": "Não foi possível carregar os trabalhos",
+    "showAll": "Mostrar todos",
+    "showLess": "Mostrar menos"
   },
   "json": "JSON",
   "lastModified": "Última Modificação",

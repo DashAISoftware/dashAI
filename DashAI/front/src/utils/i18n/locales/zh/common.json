@@ -145,7 +145,6 @@
     },
     "failedCount_one": "{{count}} 个失败",
     "failedCount_other": "{{count}} 个失败",
-    "hideCompleted": "隐藏已完成",
     "jobCancelled": "任务已取消。",
     "noActiveJobs": "无活动任务",
     "noCompletedJobs": "无已完成任务",
@@ -171,7 +170,6 @@
       "minutesAgo": "{{count}}分钟前",
       "unknown": "时间未知"
     },
-    "showCompleted": "显示已完成",
     "status": {
       "queued": "排队中",
       "running": "运行中",
@@ -183,7 +181,9 @@
     },
     "title": "任务队列",
     "minimize": "最小化",
-    "loadError": "无法加载任务"
+    "loadError": "无法加载任务",
+    "showAll": "显示全部",
+    "showLess": "收起"
   },
   "json": "JSON",
   "lastModified": "最后修改",
