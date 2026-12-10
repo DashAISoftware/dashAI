@@ -1,5 +1,5 @@
 import { Stack } from "@mui/material";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback } from "react";
 import { useFormSchemaStore } from "../../contexts/schema";
 import FormSchema from "./FormSchema";
 import PropTypes from "prop-types";
@@ -34,12 +34,6 @@ function FormSchemaWithSelectedModel({
     [onErrorChange],
   );
 
-  const [selectedModel, setSelectedModel] = useState(modelToConfigure);
-
-  useEffect(() => {
-    setSelectedModel(modelToConfigure);
-  }, [modelToConfigure]);
-
   return (
     <Stack
       spacing={4}
@@ -52,7 +46,7 @@ function FormSchemaWithSelectedModel({
       }}
     >
       <FormSchema
-        model={selectedModel}
+        model={modelToConfigure}
         initialValues={initialValues ?? formValues}
         onFormSubmit={() => onFormSubmit(formValues)}
         setError={handleError}
