@@ -59,7 +59,7 @@ export const createExplorer = async (
     parameters,
     name,
   };
-  const response = await api.post<IExplorer>(explorerEndpoint, data);
+  const response = await api.post<IExplorer>(`${explorerEndpoint}/`, data);
   return response.data;
 };
 
@@ -78,7 +78,7 @@ export const createNotebookExplorer = async (
     parameters,
   };
   if (name) data.name = name;
-  const response = await api.post<IExplorer>(`${explorerEndpoint}`, data);
+  const response = await api.post<IExplorer>(`${explorerEndpoint}/`, data);
   return response.data;
 };
 
