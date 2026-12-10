@@ -3,8 +3,17 @@
   "atLeastTwoOptions": "Elige al menos dos opciones",
   "enterValue": "Ingrese un valor",
   "error": {
+    "invalidValue": "{{field}} tiene un valor no válido",
+    "maxValue": "{{field}} debe ser menor o igual a {{limit}}",
+    "minValue": "{{field}} debe ser mayor o igual a {{limit}}",
+    "multipleOf": "{{field}} debe ser múltiplo de {{factor}}",
+    "mustBeInteger": "{{field}} debe ser un número entero",
+    "mustBeNumber": "{{field}} debe ser un número",
+    "oneOf": "{{field}} debe ser uno de estos valores: {{values}}",
     "requiredField": "{{field}} es un campo obligatorio",
-    "splitsParams": "La suma de los tamaños de las divisiones debe ser 1"
+    "splitsParams": "La suma de los tamaños de las divisiones debe ser 1",
+    "tooFewValues": "{{field}} tiene muy pocos valores, el mínimo es {{limit}}",
+    "tooManyValues": "{{field}} tiene demasiados valores, el máximo es {{limit}}"
   },
   "lowerBound": "Límite inferior del espacio de búsqueda",
   "optimize": "Optimizar hiperparámetro {{name}}",

@@ -3,8 +3,17 @@
   "atLeastTwoOptions": "Pick at least two options",
   "enterValue": "Enter a value",
   "error": {
+    "invalidValue": "{{field}} has an invalid value",
+    "maxValue": "{{field}} must be at most {{limit}}",
+    "minValue": "{{field}} must be at least {{limit}}",
+    "multipleOf": "{{field}} must be a multiple of {{factor}}",
+    "mustBeInteger": "{{field}} must be a whole number",
+    "mustBeNumber": "{{field}} must be a number",
+    "oneOf": "{{field}} must be one of these values: {{values}}",
     "requiredField": "{{field}} is a required field",
-    "splitsParams": "The sum of the split sizes must be 1"
+    "splitsParams": "The sum of the split sizes must be 1",
+    "tooFewValues": "{{field}} has too few values, the minimum is {{limit}}",
+    "tooManyValues": "{{field}} has too many values, the maximum is {{limit}}"
   },
   "lowerBound": "Lower bound of search space",
   "optimize": "Optimize hyperparameter {{name}}",
