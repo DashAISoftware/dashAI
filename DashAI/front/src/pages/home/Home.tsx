@@ -88,7 +88,7 @@ const PATHS: HomePath[] = [
     tagKey: "home:tag.advanced",
     chipKeys: [
       "home:chip.inference",
-      "home:chip.parameterConfig",
+      "home:chip.rag",
       "home:chip.generativeTasks",
     ],
     accent: "purple",

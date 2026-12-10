@@ -9,7 +9,7 @@
     "inference": "Inference",
     "installation": "Installation",
     "modelComparison": "Model comparison",
-    "parameterConfig": "Parameter configuration",
+    "rag": "RAG with your documents",
     "tabularClassification": "Tabular classification",
     "textClassification": "Text classification"
   },

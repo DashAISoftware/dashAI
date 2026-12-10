@@ -9,7 +9,7 @@
     "inference": "推理",
     "installation": "安装",
     "modelComparison": "模型比较",
-    "parameterConfig": "参数配置",
+    "rag": "基于文档的 RAG",
     "tabularClassification": "表格分类",
     "textClassification": "文本分类"
   },
