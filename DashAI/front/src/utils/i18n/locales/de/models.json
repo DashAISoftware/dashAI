@@ -81,7 +81,7 @@
     "exportSession": "Die Sitzung konnte nicht exportiert werden",
     "importSession": "Die Sitzung konnte nicht importiert werden",
     "loadExportPreview": "Die Läufe der Sitzung konnten nicht geladen werden",
-    "hyperparameterPlots": "Fehler beim Laden der Hyperparameterdiagramme"
+    "hyperparameterPlots": "Fehler beim Laden der Hyperparameter-Plots"
   },
   "label": {
     "addModelToSession": "Modell zur Sitzung hinzufügen",
@@ -339,7 +339,7 @@
     "noDataset": "Kein Datensatz",
     "compatibleModels": "Kompatible Modelle",
     "rightBarView": "Inhalt der rechten Leiste",
-    "hyperparameterPlotsTraining": "Training läuft. Die Hyperparameterdiagramme sind verfügbar, sobald das Training abgeschlossen ist.",
+    "hyperparameterPlotsTraining": "Training läuft. Hyperparameter-Plots sind verfügbar, sobald das Training abgeschlossen ist.",
     "runsSelected_one": "{{count}} ausgewählt",
     "runsSelected_other": "{{count}} ausgewählt",
     "correctionNeedsThree": "Gilt, wenn Sie drei oder mehr Modelle vergleichen.",
