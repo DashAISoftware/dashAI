@@ -1,7 +1,7 @@
 """add license to plugin
 
 Revision ID: 0aa5ec15b699
-Revises: b1e5c3a7d9f2
+Revises: a3c5e7f9b1d2
 Create Date: 2026-12-01 10:56:15.333492
 
 The plugin catalog keeps the license each plugin declares on PyPI. Plugins
@@ -18,7 +18,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "0aa5ec15b699"
-down_revision: Union[str, None] = "b1e5c3a7d9f2"
+down_revision: Union[str, None] = "a3c5e7f9b1d2"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
