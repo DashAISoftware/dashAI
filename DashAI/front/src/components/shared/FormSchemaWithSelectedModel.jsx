@@ -1,5 +1,5 @@
 import { Stack } from "@mui/material";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useFormSchemaStore } from "../../contexts/schema";
 import FormSchemaBreadScrumbs from "./FormSchemaBreadScrumbs";
 import FormSchema from "./FormSchema";
@@ -23,6 +23,7 @@ function FormSchemaWithSelectedModel({
   saveButtonText,
   hideButtons,
   onValuesChange = () => {},
+  onErrorChange,
   excludeFields = [],
   columns = 1,
 }) {
@@ -34,6 +35,14 @@ function FormSchemaWithSelectedModel({
     removeLastProperty,
     setErrorForm,
   } = useFormSchemaStore();
+
+  const handleError = useCallback(
+    (isError) => {
+      setErrorForm(isError);
+      onErrorChange?.(isError);
+    },
+    [setErrorForm, onErrorChange],
+  );
 
   const [selectedModel, setSelectedModel] = useState(
     modelToConfigure || propertyData?.model,
@@ -90,7 +99,7 @@ function FormSchemaWithSelectedModel({
         model={selectedModel}
         initialValues={defaultValues}
         onFormSubmit={() => onFormSubmit(formValues)}
-        setError={setErrorForm}
+        setError={handleError}
         saveButtonText={saveButtonText}
         hideButtons={hideButtons}
         excludeFields={excludeFields}
@@ -116,6 +125,7 @@ FormSchemaWithSelectedModel.propTypes = {
   saveButtonText: PropTypes.string,
   hideButtons: PropTypes.bool,
   onValuesChange: PropTypes.func,
+  onErrorChange: PropTypes.func,
   excludeFields: PropTypes.arrayOf(PropTypes.string),
   columns: PropTypes.number,
 };
