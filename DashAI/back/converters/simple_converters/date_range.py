@@ -276,7 +276,7 @@ class DateRangeConverter(BasicPreprocessingConverter, BaseConverter):
             "hinzu: Die erste Zeile erhält das Startdatum, jede folgende "
             "Zeile den nächsten Zeitraum der Frequenz. Nur verwenden, wenn "
             "die Zeilen schon zeitlich geordnet sind, eine pro Zeitraum und "
-            "ohne fehlende Zeiträume: Der Converter kann das nicht prüfen "
+            "ohne fehlende Zeiträume: Der Konverter kann das nicht prüfen "
             "und datiert die Zeilen so, wie sie kommen. Liest keine Spalte "
             "und läuft nur in einem Notizbuch."
         ),

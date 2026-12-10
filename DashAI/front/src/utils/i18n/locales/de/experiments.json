@@ -61,7 +61,7 @@
     "missingValuesDetected": "Der Datensatz enthält fehlende Werte (NaN) in den Spalten:",
     "modelName": "Modellname",
     "modelsInExperiment": "Aktuelle Modelle im Experiment",
-    "noConverterAdded": "Es wurde kein Converter hinzugefügt.",
+    "noConverterAdded": "Es wurde kein Konverter hinzugefügt.",
     "noDatasetsAvailable": "Keine Datensätze verfügbar",
     "noDatasetsAvailableGoToDataTab": "Gehen Sie zum <1>Daten-Tab</1>, um zuerst einen hochzuladen.",
     "noModelsAvailable": "Keine Modelle verfügbar",
