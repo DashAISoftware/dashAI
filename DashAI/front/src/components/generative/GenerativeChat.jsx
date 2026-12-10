@@ -42,6 +42,7 @@ import {
   splitRAGOutputRows,
 } from "./utils";
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
+import { getDateLocale } from "../../utils/localize";
 
 /**
  * Extracts the user's message text from a process's input rows.
@@ -116,7 +117,8 @@ export default function GenerativeChat({
   const [modelsByName, setModelsByName] = useState({});
   const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["generative", "credentials"]);
+  const { t, i18n } = useTranslation(["generative", "credentials"]);
+  const dateLocale = getDateLocale(i18n.language);
   const pollingProcessIdsRef = useRef(new Set());
 
   const scrollToBottom = (force = false) => {
@@ -636,9 +638,9 @@ export default function GenerativeChat({
                     <ChatBubble
                       messages={message.input}
                       sender={"User"}
-                      timestamp={new Date(
-                        message.timestamp,
-                      ).toLocaleTimeString()}
+                      timestamp={new Date(message.timestamp).toLocaleTimeString(
+                        dateLocale,
+                      )}
                       isUser={true}
                     />
                     {message.status === 3 ? (
@@ -675,9 +677,9 @@ export default function GenerativeChat({
                                   opacity: 0.7,
                                 }}
                               >
-                                {new Date(
-                                  message.end_time,
-                                ).toLocaleTimeString()}
+                                {new Date(message.end_time).toLocaleTimeString(
+                                  dateLocale,
+                                )}
                               </Box>
                             </Box>
                           </>
@@ -688,7 +690,7 @@ export default function GenerativeChat({
                             sender={"Model"}
                             timestamp={new Date(
                               message.end_time,
-                            ).toLocaleTimeString()}
+                            ).toLocaleTimeString(dateLocale)}
                           />
                         )}
                       </>
@@ -716,7 +718,9 @@ export default function GenerativeChat({
                         }
                         timestamp={
                           message.end_time
-                            ? new Date(message.end_time).toLocaleTimeString()
+                            ? new Date(message.end_time).toLocaleTimeString(
+                                dateLocale,
+                              )
                             : null
                         }
                       />
