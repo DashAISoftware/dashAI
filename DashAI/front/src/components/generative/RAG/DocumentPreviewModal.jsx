@@ -129,6 +129,8 @@ function DocumentPreviewBody({ dataDocument }) {
   );
 }
 
+const PROCESSING_POLL_MS = 3000;
+
 export default function DocumentPreviewModal({ open, onClose, document }) {
   const { t } = useTranslation(["generative", "datasets", "common"]);
   const navigate = useNavigate();
@@ -166,6 +168,32 @@ export default function DocumentPreviewModal({ open, onClose, document }) {
       cancelled = true;
     };
   }, [open, document, attempt]);
+
+  const processing =
+    status === "ready" &&
+    dataDocument != null &&
+    ![
+      DOCUMENT_STATUS.FINISHED,
+      DOCUMENT_STATUS.ERROR,
+      DOCUMENT_STATUS.CANCELLED,
+    ].includes(dataDocument.status);
+
+  useEffect(() => {
+    if (!open || !document || !processing) return undefined;
+    let cancelled = false;
+    const timer = setInterval(() => {
+      getDocument(document.id)
+        .then((loaded) => {
+          if (!cancelled && loaded?.status !== dataDocument.status)
+            setDataDocument(loaded);
+        })
+        .catch(() => undefined);
+    }, PROCESSING_POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [open, document, processing, dataDocument?.status]);
 
   const openInData = () => {
     onClose();
