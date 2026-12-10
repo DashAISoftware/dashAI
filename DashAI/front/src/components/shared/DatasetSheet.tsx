@@ -3,9 +3,18 @@ import { useTheme } from "@mui/material/styles";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import { useTranslation } from "react-i18next";
 import SpecSheet, { type SpecCellData } from "./SpecSheet";
-import { formatDate as formatDateJs } from "../../pages/results/constants/formatDate";
 
-const formatDate = formatDateJs as unknown as (value: unknown) => string;
+const formatCreated = (value: string, locale: string) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
 export interface SheetDataset {
   id: number;
@@ -49,7 +58,9 @@ export default function DatasetSheet({
     {
       key: "created",
       label: t("common:created"),
-      value: dataset.created ? formatDate(dataset.created) : "",
+      value: dataset.created
+        ? formatCreated(dataset.created, i18n.language)
+        : "",
       truncate: true,
     },
   ];
