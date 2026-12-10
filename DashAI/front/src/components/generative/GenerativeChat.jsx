@@ -1,4 +1,4 @@
-import { Box, Button, IconButton, Typography } from "@mui/material";
+import { Box, Button, IconButton, Tooltip, Typography } from "@mui/material";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { ChatBubble } from "./ChatBubble";
 import RAGChatProgress from "./RAGChatProgress";
@@ -824,22 +824,24 @@ export default function GenerativeChat({
         </Box>
 
         {showScrollButton && (
-          <IconButton
-            onClick={() => scrollToBottom(true)}
-            aria-label={t("generative:label.scrollToBottom")}
-            sx={{
-              position: "absolute",
-              bottom: 16,
-              right: 16,
-              bgcolor: "background.paper",
-              border: 1,
-              borderColor: "divider",
-              boxShadow: 2,
-              "&:hover": { bgcolor: "background.paper" },
-            }}
-          >
-            <KeyboardArrowDownIcon />
-          </IconButton>
+          <Tooltip title={t("generative:label.scrollToBottom")}>
+            <IconButton
+              onClick={() => scrollToBottom(true)}
+              aria-label={t("generative:label.scrollToBottom")}
+              sx={{
+                position: "absolute",
+                bottom: 16,
+                right: 16,
+                bgcolor: "background.paper",
+                border: 1,
+                borderColor: "divider",
+                boxShadow: 2,
+                "&:hover": { bgcolor: "background.paper" },
+              }}
+            >
+              <KeyboardArrowDownIcon />
+            </IconButton>
+          </Tooltip>
         )}
       </Box>
 
