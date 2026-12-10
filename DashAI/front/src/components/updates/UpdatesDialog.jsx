@@ -99,7 +99,7 @@ export default function UpdatesDialog({ open, onClose, info }) {
           </Box>
           <IconButton
             onClick={onClose}
-            aria-label="close"
+            aria-label={t("common:close")}
             size="small"
             sx={{ mt: -0.5, mr: -0.5 }}
           >

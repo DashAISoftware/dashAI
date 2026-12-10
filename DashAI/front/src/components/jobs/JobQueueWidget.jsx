@@ -653,7 +653,6 @@ const JobQueueWidget = () => {
                               >
                                 <IconButton
                                   edge="end"
-                                  aria-label="delete"
                                   size="small"
                                   onClick={(e) => {
                                     e.stopPropagation();

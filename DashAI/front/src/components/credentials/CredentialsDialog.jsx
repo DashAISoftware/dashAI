@@ -226,7 +226,7 @@ export default function CredentialsDialog({ open, onClose }) {
           </Box>
           <IconButton
             onClick={onClose}
-            aria-label="close"
+            aria-label={t("common:close")}
             size="small"
             sx={{ mt: -0.5, mr: -0.5 }}
           >
