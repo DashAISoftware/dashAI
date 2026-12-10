@@ -112,13 +112,16 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       wsUrl.protocol = "wss:";
     }
     const ws = new WebSocket(wsUrl.toString());
+    let receivedSnapshot = false;
 
     ws.onmessage = (event) => {
       const incoming = JSON.parse(event.data);
+      const isSnapshot = !receivedSnapshot;
+      receivedSnapshot = true;
 
       setLoadedRunId(run.id);
       setData((prev) => {
-        const next = structuredClone(prev);
+        const next = isSnapshot ? {} : structuredClone(prev);
 
         for (const splitKey in incoming) {
           if (splitKey === "run_status") continue;
