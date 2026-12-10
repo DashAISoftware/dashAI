@@ -24,7 +24,13 @@ import OperationCard, {
   OperationAction,
 } from "../../models/runResults/OperationCard";
 import OperationState from "../../models/runResults/OperationState";
-import { InfoGrid } from "../../models/session/InfoSheet";
+import {
+  InfoGrid,
+  InfoHeading,
+  ParamGrid,
+  formatParamValue,
+} from "../../models/session/InfoSheet";
+import { fieldTitle as fieldTitleJs } from "../../../utils/schema";
 import type { SpecCellData } from "../../shared/SpecSheet";
 import { getJobDetails, getJobs } from "../../../api/job";
 import ExplorerInfoModal from "../explorer/ExplorerInfoModal";
@@ -52,12 +58,18 @@ const describeItemScope = describeItemScopeJs as unknown as (
   column: unknown,
 ) => string;
 
+const fieldTitle = fieldTitleJs as unknown as (
+  title: string | undefined,
+  key: string,
+) => string;
+
 const MIN_PLOT_HEIGHT = 160;
 export const EXPLORER_CARD_HEIGHT = 520;
 
 interface ComponentInfo {
   display_name?: string;
   description?: string;
+  schema?: { properties?: Record<string, { title?: string }> };
   [key: string]: unknown;
 }
 
@@ -447,6 +459,12 @@ export const ConverterCard = memo(function ConverterCard({
   const columns = scope?.columns ?? [];
   const rows = scope?.rows ?? [];
   const target = step.parameters?.target?.columnName;
+  const rawParams = step.parameters?.params;
+  const params =
+    rawParams && typeof rawParams === "object"
+      ? (rawParams as Record<string, unknown>)
+      : {};
+  const properties = component.schema?.properties ?? {};
   const cells: SpecCellData[] = documentMode
     ? [
         {
@@ -507,6 +525,21 @@ export const ConverterCard = memo(function ConverterCard({
             </Typography>
           )}
           {step.parameters && <InfoGrid cells={cells} minCellWidth={160} />}
+          {Object.keys(params).length > 0 && (
+            <Box>
+              <InfoHeading>{t("common:parameters")}</InfoHeading>
+              <ParamGrid
+                params={params}
+                minCellWidth={160}
+                label={(key) => fieldTitle(properties[key]?.title, key)}
+                shown={(_, value) =>
+                  value === null || value === undefined
+                    ? t("common:none")
+                    : formatParamValue(value)
+                }
+              />
+            </Box>
+          )}
         </Box>
       ) : failed ? (
         <OperationState kind="failed">
