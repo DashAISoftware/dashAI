@@ -245,6 +245,15 @@
   "optimizerParameters": "Parâmetros do otimizador",
   "or": "ou",
   "other": "Outro",
+  "pagination": {
+    "first": "Ir para a primeira página",
+    "goToPage": "Ir para a página {{page}}",
+    "last": "Ir para a última página",
+    "navigation": "Paginação",
+    "next": "Ir para a próxima página",
+    "page": "Página {{page}}",
+    "previous": "Ir para a página anterior"
+  },
   "parameter": "Parâmetro",
   "parameters": "Parâmetros",
   "pipelines": "Pipelines",
