@@ -649,7 +649,7 @@ export default function GenerativeChat({
                           <>
                             <ChatBubble
                               messages={message.output}
-                              sender={"Model"}
+                              sender={t("common:model")}
                               timestamp={null} // We'll handle timestamp separately
                             />
                             <SourcesDisplay
@@ -684,7 +684,7 @@ export default function GenerativeChat({
                           // For non-RAG messages, use normal ChatBubble with timestamp
                           <ChatBubble
                             messages={message.output}
-                            sender={"Model"}
+                            sender={t("common:model")}
                             timestamp={new Date(
                               message.end_time,
                             ).toLocaleTimeString()}
@@ -694,7 +694,7 @@ export default function GenerativeChat({
                     ) : message.status === 4 ? (
                       <ChatBubble
                         messages={message.output}
-                        sender={"Model"}
+                        sender={t("common:model")}
                         isError={true}
                         actions={
                           <Box sx={{ display: "flex", gap: 1, mt: 1, ml: 2 }}>
@@ -728,7 +728,10 @@ export default function GenerativeChat({
                         {resolveRAGProgressText(message.progress) ? (
                           <RAGChatProgress progress={message.progress} />
                         ) : (
-                          <ChatBubble isWaiting={true} sender="Model" />
+                          <ChatBubble
+                            isWaiting={true}
+                            sender={t("common:model")}
+                          />
                         )}
                         {/* Only where the chat job still has to index: with
                             eager indexing this is the fallback path, and
