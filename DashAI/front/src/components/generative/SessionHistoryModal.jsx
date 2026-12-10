@@ -60,7 +60,9 @@ export default function SessionHistoryModal({
           }}
         >
           <Box display="flex" alignItems="center" gap={2}>
-            <Typography variant="h6">Change History</Typography>
+            <Typography variant="h6">
+              {t("generative:label.changeHistory")}
+            </Typography>
             <Chip
               label={taskName}
               variant="outlined"

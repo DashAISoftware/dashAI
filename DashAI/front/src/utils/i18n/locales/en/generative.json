@@ -154,6 +154,7 @@
     "attachMedia": "Attach media",
     "attachMediaToContinue": "Attach media to continue",
     "attachVideo": "Attach video",
+    "changeHistory": "Change history",
     "configureSession": "Configure session",
     "confirmBulkDeleteSessions_one": "Are you sure you want to delete the {{count}} selected session? This action cannot be undone.",
     "confirmBulkDeleteSessions_other": "Are you sure you want to delete the {{count}} selected sessions? This action cannot be undone.",

@@ -155,6 +155,7 @@
     "attachMedia": "Adjuntar medio",
     "attachMediaToContinue": "Adjunta medios para continuar",
     "attachVideo": "Adjuntar video",
+    "changeHistory": "Historial de cambios",
     "configureSession": "Configurar sesión",
     "confirmBulkDeleteSessions_many": "¿Seguro que quieres eliminar las {{count}} sesiones seleccionadas? Esta acción no se puede deshacer.",
     "confirmBulkDeleteSessions_one": "¿Seguro que quieres eliminar la sesión seleccionada? Esta acción no se puede deshacer.",

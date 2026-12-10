@@ -154,6 +154,7 @@
     "attachMedia": "Medien anhängen",
     "attachMediaToContinue": "Medien anhängen, um fortzufahren",
     "attachVideo": "Video anhängen",
+    "changeHistory": "Änderungsverlauf",
     "configureSession": "Sitzung konfigurieren",
     "confirmBulkDeleteSessions_one": "Sind Sie sicher, dass Sie die ausgewählte Sitzung löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "confirmBulkDeleteSessions_other": "Sind Sie sicher, dass Sie die {{count}} ausgewählten Sitzungen löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
