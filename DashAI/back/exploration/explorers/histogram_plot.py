@@ -354,6 +354,9 @@ class HistogramPlotExplorer(DistributionExplorer):
             title=f"Histogram of {columns[0]}",
         )
 
+        if self.histfunc != HistFunc.COUNT:
+            fig.update_yaxes(title_text=self.histnorm.value)
+
         if explorer_info.name is not None and explorer_info.name != "":
             fig.update_layout(title=f"{explorer_info.name}")
 
