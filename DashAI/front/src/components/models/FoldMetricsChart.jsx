@@ -225,6 +225,12 @@ export default function FoldMetricsChart({ run }) {
           signal: controller.signal,
         });
 
+        if (!data || Object.keys(data).length === 0) {
+          setAllRepetitionsData(null);
+          setSelectedRepetition(null);
+          return;
+        }
+
         let nextData;
         let nextRepetition;
 
