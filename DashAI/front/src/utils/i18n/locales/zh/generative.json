@@ -289,7 +289,7 @@
     "create": {
       "newSession": "新建 RAG 会话",
       "selectModel": "语言模型",
-      "subtitle": "一个名称和一个模型。会话创建后即可添加文档；其他设置都有合理的默认值，之后可以随时更改。",
+      "subtitle": "一个名称和一个模型。会话创建后再添加文档；其余设置都有合理的默认值，之后可以更改。",
       "title": "新建 RAG 会话"
     },
     "documentPreview": {
