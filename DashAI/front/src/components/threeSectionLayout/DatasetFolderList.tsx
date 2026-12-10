@@ -7,7 +7,6 @@ import {
 } from "react";
 import {
   Box,
-  Button,
   Checkbox,
   Collapse,
   Divider,
@@ -24,10 +23,9 @@ import { LoadingButton } from "@mui/lab";
 import { alpha, useTheme } from "@mui/material/styles";
 import FolderIcon from "@mui/icons-material/FolderOutlined";
 import FolderOpenIcon from "@mui/icons-material/FolderOpenOutlined";
-import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import CreateNewFolderIcon from "@mui/icons-material/CreateNewFolderOutlined";
 import DeleteIcon from "@mui/icons-material/Delete";
+import CloseIcon from "@mui/icons-material/Close";
 import EditIcon from "@mui/icons-material/Edit";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import ChecklistIcon from "@mui/icons-material/Checklist";
@@ -277,7 +275,6 @@ function FolderSection<T extends FolderListItem>({
   };
 
   const FolderGlyph = open ? FolderOpenIcon : FolderIcon;
-  const Chevron = open ? KeyboardArrowDownIcon : KeyboardArrowRightIcon;
 
   return (
     <DropZone id={String(folder.id)} isOver={isOver}>
@@ -318,7 +315,6 @@ function FolderSection<T extends FolderListItem>({
             },
           }}
         >
-          <Chevron sx={{ fontSize: 18, color: "text.secondary" }} />
           <FolderGlyph sx={{ fontSize: 18, color: "primary.main" }} />
           {isRenaming ? (
             <TextField
@@ -352,7 +348,7 @@ function FolderSection<T extends FolderListItem>({
               fontFamily: '"Geist Mono", monospace',
               fontSize: 11,
               color: "text.secondary",
-              px: 1,
+              px: 0.5,
             }}
           >
             {items.length}
@@ -599,7 +595,7 @@ export default function DatasetFolderList<T extends FolderListItem>({
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1,
+            gap: 0.5,
             minHeight: 36,
             pl: 3,
             pr: 2,
@@ -619,7 +615,12 @@ export default function DatasetFolderList<T extends FolderListItem>({
             inputProps={{ "aria-label": t("common:selectAll") }}
             sx={{ p: 0.5 }}
           />
-          <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            noWrap
+            sx={{ flex: 1, minWidth: 0 }}
+          >
             {t("common:selected")} ({selectedIds.size})
           </Typography>
           <Tooltip
@@ -645,9 +646,16 @@ export default function DatasetFolderList<T extends FolderListItem>({
               </LoadingButton>
             </span>
           </Tooltip>
-          <Button size="small" onClick={exitSelection}>
-            {t("common:cancel")}
-          </Button>
+          <Tooltip title={t("common:cancel")}>
+            <IconButton
+              size="small"
+              aria-label={t("common:cancel")}
+              onClick={exitSelection}
+              sx={{ color: "text.secondary" }}
+            >
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
         </Box>
       ) : (
         <SectionHeader

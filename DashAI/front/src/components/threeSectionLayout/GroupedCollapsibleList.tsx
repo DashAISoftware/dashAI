@@ -7,7 +7,6 @@ import {
 } from "react";
 import {
   Box,
-  Button,
   ButtonBase,
   Checkbox,
   Collapse,
@@ -19,6 +18,7 @@ import { LoadingButton } from "@mui/lab";
 import { useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import DeleteIcon from "@mui/icons-material/Delete";
+import CloseIcon from "@mui/icons-material/Close";
 import ChecklistIcon from "@mui/icons-material/Checklist";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
@@ -228,7 +228,7 @@ export default function GroupedCollapsibleList<T extends GroupedListItem>({
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 1,
+            gap: 0.5,
             minHeight: 36,
             pl: 3,
             pr: 2,
@@ -248,7 +248,12 @@ export default function GroupedCollapsibleList<T extends GroupedListItem>({
             slotProps={{ input: { "aria-label": t("common:selectAll") } }}
             sx={{ p: 0.5 }}
           />
-          <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            noWrap
+            sx={{ flex: 1, minWidth: 0 }}
+          >
             {t("common:selected")} ({selectedIds.size})
           </Typography>
           <Tooltip
@@ -272,9 +277,16 @@ export default function GroupedCollapsibleList<T extends GroupedListItem>({
               </LoadingButton>
             </span>
           </Tooltip>
-          <Button size="small" onClick={exitSelection}>
-            {t("common:cancel")}
-          </Button>
+          <Tooltip title={t("common:cancel")}>
+            <IconButton
+              size="small"
+              aria-label={t("common:cancel")}
+              onClick={exitSelection}
+              sx={{ color: "text.secondary" }}
+            >
+              <CloseIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
         </Box>
       ) : (
         <SectionHeader
