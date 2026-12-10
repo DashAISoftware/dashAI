@@ -11,7 +11,9 @@ import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import { TypeChangeValidator as TypeChangeValidatorView } from "./TypeChangeValidator";
-import InferenceReasonPopoverView from "../dataset/InferenceReasonPopover";
+import InferenceReasonPopover, {
+  type InferenceReason,
+} from "../dataset/InferenceReasonPopover";
 import EncoderChipBase from "../../shared/leanDatasetTable/EncoderChipBase";
 import { getColumnTypeLabel } from "../../../utils/typesLists";
 import { getColorByColumnType } from "../../../utils";
@@ -20,7 +22,7 @@ export interface ColumnTypeInfo {
   type?: string;
   dtype?: string | null;
   encoder?: string;
-  inference_reason?: unknown;
+  inference_reason?: InferenceReason | null;
 }
 
 export interface TypeChange {
@@ -47,12 +49,6 @@ const TypeChangeValidator =
     file: File | null;
     typeChanges: Record<string, TypeChange>;
     params: Record<string, unknown>;
-  }>;
-
-const InferenceReasonPopover =
-  InferenceReasonPopoverView as unknown as ComponentType<{
-    columnName: string;
-    reason?: unknown;
   }>;
 
 const typeColor = getColorByColumnType as unknown as (
