@@ -6,7 +6,6 @@ import {
 } from "../utils/schema";
 import PropTypes from "prop-types";
 import { useSnackbar } from "notistack";
-import { useTranslation } from "react-i18next";
 
 /**
  * This context provides the form schema state and functions,
@@ -80,7 +79,6 @@ export const useFormSchemaStore = () => {
   } = context;
 
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["common"]);
 
   const valuesByProperties = useMemo(() => {
     if (!properties.length) return formValues;
@@ -161,7 +159,7 @@ export const useFormSchemaStore = () => {
 
   const removeLastProperty = (removedProperties = 1) => {
     if (errorForm) {
-      enqueueSnackbar(t("common:formHasErrors"), { variant: "warning" });
+      enqueueSnackbar("Form with errors", { variant: "warning" });
       return;
     }
 
