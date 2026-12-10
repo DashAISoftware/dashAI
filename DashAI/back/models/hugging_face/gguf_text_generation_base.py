@@ -854,7 +854,7 @@ _SEED_DESCRIPTION = MultilingualString(
         "uma semente aleatória nova a cada chamada."
     ),
     de=(
-        "Zufalls-Seed für das Sampling. Eine feste ganze Zahl ab 0 liefert bei "
+        "Zufallsstartwert für das Sampling. Eine feste ganze Zahl ab 0 liefert bei "
         "gleichen Einstellungen dieselbe Antwort auf denselben Prompt. -1 "
         "verwendet bei jedem Aufruf einen neuen zufälligen Seed."
     ),

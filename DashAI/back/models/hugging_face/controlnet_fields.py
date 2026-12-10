@@ -97,7 +97,7 @@ ControlNetSeedField = schema_field(
             "semente aleatória nova a cada execução."
         ),
         de=(
-            "Zufalls-Seed der Generierung. Eine feste ganze Zahl ab 0 liefert "
+            "Zufallsstartwert der Generierung. Eine feste ganze Zahl ab 0 liefert "
             "bei gleicher Eingabe und gleichen Einstellungen dasselbe Bild. -1 "
             "verwendet bei jedem Durchlauf einen neuen zufälligen Seed."
         ),
