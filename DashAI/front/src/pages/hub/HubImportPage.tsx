@@ -403,7 +403,7 @@ export default function HubImportPage() {
             >
               {t("hub:backToHub")}
             </DashButton>
-            {Number.isFinite(datafileId) && (
+            {datafileError === "failed" && Number.isFinite(datafileId) && (
               <DashButton
                 startIcon={<ReplayRoundedIcon />}
                 onClick={() => setDatafileAttempt((value) => value + 1)}
