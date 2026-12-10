@@ -255,10 +255,16 @@ export function MediaInput({
                 color: "primary.contrastText",
                 "& svg": { fontSize: 18 },
                 "&:hover": { bgcolor: "secondary.main" },
-                "&.Mui-disabled": {
-                  bgcolor: alpha(primary, 0.35),
-                  color: "primary.contrastText",
-                },
+                "&.Mui-disabled":
+                  theme.palette.mode === "dark"
+                    ? {
+                        bgcolor: "action.disabledBackground",
+                        color: "action.disabled",
+                      }
+                    : {
+                        bgcolor: alpha(primary, 0.35),
+                        color: "primary.contrastText",
+                      },
                 "&.Mui-focusVisible": {
                   outline: `2px solid ${primary}`,
                   outlineOffset: 2,
