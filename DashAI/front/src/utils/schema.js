@@ -366,13 +366,6 @@ const tooFewValuesMessage = ({ path, min }) =>
 const tooManyValuesMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.tooManyValues", { field: path, limit: max });
 
-const applyLabel = (validator, title) => {
-  if (title) {
-    return validator.label(title);
-  }
-  return validator;
-};
-
 const applyRequired = (validator, required) => {
   if (required) {
     return validator.required(requiredMessage);
@@ -457,7 +450,7 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
 export const getValidator = (option) => {
   let validator;
 
-  validator = applyLabel(getTypeValidator(option.type), option.title);
+  validator = getTypeValidator(option.type).label(option.title);
   if (option.type === "array" && option.items) {
     const itemValidator = getValidator(option.items);
     validator = applyArrayConstraints(
