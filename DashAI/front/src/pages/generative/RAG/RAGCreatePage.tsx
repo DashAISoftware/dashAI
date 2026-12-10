@@ -298,7 +298,7 @@ export default function RAGCreatePage() {
               </Box>
 
               <StepperNavigationFooter
-                sx={{ pb: 3 }}
+                bottomGap
                 onBack={() => navigate("/app/generative")}
                 onNext={handleCreate}
                 backDisabled={submitting}

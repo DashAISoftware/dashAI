@@ -555,7 +555,7 @@ function CreateSessionSteps({
       </Box>
 
       <StepperNavigationFooter
-        sx={{ pb: 3 }}
+        bottomGap
         onBack={handleFooterBack}
         onNext={handleFooterNext}
         nextDisabled={!isNextEnabled}

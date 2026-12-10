@@ -4,6 +4,8 @@ import { useTheme, type SxProps, type Theme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { dashButtonSx } from "../../styles/dashButton";
 
+const FOOTER_GAP = 3;
+
 interface StepperNavigationFooterProps {
   onBack?: () => void;
   onNext?: () => void;
@@ -18,6 +20,7 @@ interface StepperNavigationFooterProps {
   sx?: SxProps<Theme>;
   nextDataTour?: string | null;
   leftContent?: ReactNode;
+  bottomGap?: boolean;
 }
 
 export default function StepperNavigationFooter({
@@ -34,6 +37,7 @@ export default function StepperNavigationFooter({
   sx,
   nextDataTour = null,
   leftContent = null,
+  bottomGap = false,
 }: StepperNavigationFooterProps) {
   const theme = useTheme();
   const { t } = useTranslation(["common"]);
@@ -52,7 +56,8 @@ export default function StepperNavigationFooter({
           alignItems: "center",
           justifyContent: leftContent ? "space-between" : "flex-end",
           gap: 2,
-          pt: 3,
+          pt: FOOTER_GAP,
+          pb: bottomGap ? FOOTER_GAP : 0,
         },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}

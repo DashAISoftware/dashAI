@@ -299,7 +299,7 @@ export default function CreateSessionCenter() {
       </Box>
 
       <StepperNavigationFooter
-        sx={{ pb: 3 }}
+        bottomGap
         onBack={handleBack}
         onNext={step === 0 ? onNext : handleCreate}
         backDisabled={submitting}
