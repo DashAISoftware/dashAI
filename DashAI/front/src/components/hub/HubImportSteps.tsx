@@ -512,11 +512,16 @@ export default function HubImportSteps({
     const colCount = Object.keys(
       previewData.inferred_types || previewData.schema || {},
     ).length;
-    const estRows = estimateTotalRows({
-      previewRowCount: previewData.preview_row_count ?? 0,
-      previewedBytes: previewData.previewed_bytes ?? 0,
-      fileSize: files.length === 1 ? (datafile.size_bytes ?? 0) : 0,
-    });
+    const previewedBytes = previewData.previewed_bytes ?? 0;
+    const fileSize = files.length === 1 ? (datafile.size_bytes ?? 0) : 0;
+    const estRows =
+      previewedBytes && fileSize
+        ? estimateTotalRows({
+            previewRowCount: previewData.preview_row_count ?? 0,
+            previewedBytes,
+            fileSize,
+          })
+        : 0;
     return { colCount, estRows };
   }, [previewData, files.length, datafile.size_bytes]);
 

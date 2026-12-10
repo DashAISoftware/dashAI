@@ -482,7 +482,8 @@
     "confirmBody": "This dataset has {{colCount}} columns and {{estRows}} rows. Computing metadata could take several minutes and use significant memory.",
     "skipButton": "Skip metadata",
     "computeButton": "Compute anyway",
-    "missingNotice": "Extended metadata was not computed for this dataset. Re-upload it with metadata enabled to see this section."
+    "missingNotice": "Extended metadata was not computed for this dataset. Re-upload it with metadata enabled to see this section.",
+    "confirmBodyColumns": "This dataset has {{colCount}} columns. Computing metadata could take several minutes and use significant memory."
   },
   "table": {
     "showHideColumns": "Show / hide columns",

@@ -20,8 +20,7 @@ const DialogHeader = DialogHeaderView as unknown as ComponentType<{
   onClose?: () => void;
 }>;
 
-function formatRows(n?: number | null) {
-  if (!n) return "?";
+function formatRows(n: number) {
   if (n >= 1_000_000) return `~${(n / 1_000_000).toFixed(1)}M`;
   if (n >= 1_000) return `~${Math.round(n / 1_000)}k`;
   return `${n}`;
@@ -69,10 +68,12 @@ export default function ComputeMetadataConfirmDialog({
       />
       <DialogContent sx={{ px: 6, pb: 5 }}>
         <Typography sx={{ fontSize: 14, color: "text.secondary" }}>
-          {t("datasets:computeMetadata.confirmBody", {
-            colCount,
-            estRows: formatRows(estRows),
-          })}
+          {estRows
+            ? t("datasets:computeMetadata.confirmBody", {
+                colCount,
+                estRows: formatRows(estRows),
+              })
+            : t("datasets:computeMetadata.confirmBodyColumns", { colCount })}
         </Typography>
       </DialogContent>
       <DialogActions

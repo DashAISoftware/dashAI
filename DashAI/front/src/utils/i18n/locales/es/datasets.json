@@ -495,7 +495,8 @@
     "confirmBody": "Este conjunto tiene {{colCount}} columnas y {{estRows}} filas. Calcular los metadatos podría tardar varios minutos y consumir mucha memoria.",
     "skipButton": "Omitir metadatos",
     "computeButton": "Calcular de todas formas",
-    "missingNotice": "No se calcularon los metadatos extendidos para este conjunto de datos. Vuélvelo a subir con los metadatos habilitados para ver esta sección."
+    "missingNotice": "No se calcularon los metadatos extendidos para este conjunto de datos. Vuélvelo a subir con los metadatos habilitados para ver esta sección.",
+    "confirmBodyColumns": "Este conjunto tiene {{colCount}} columnas. Calcular los metadatos podría tardar varios minutos y consumir mucha memoria."
   },
   "table": {
     "showHideColumns": "Mostrar / ocultar columnas",

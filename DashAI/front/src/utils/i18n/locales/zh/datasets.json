@@ -458,7 +458,8 @@
     "confirmBody": "此数据集有 {{colCount}} 列和 {{estRows}} 行。计算元数据可能需要几分钟并占用大量内存。",
     "skipButton": "跳过元数据",
     "computeButton": "仍要计算",
-    "missingNotice": "此数据集未计算扩展元数据。请在启用元数据的情况下重新上传以查看此部分。"
+    "missingNotice": "此数据集未计算扩展元数据。请在启用元数据的情况下重新上传以查看此部分。",
+    "confirmBodyColumns": "此数据集有 {{colCount}} 列。计算元数据可能需要几分钟并占用大量内存。"
   },
   "table": {
     "showHideColumns": "显示/隐藏列",

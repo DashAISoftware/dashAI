@@ -482,7 +482,8 @@
     "confirmBody": "Dieser Datensatz hat {{colCount}} Spalten und {{estRows}} Zeilen. Das Berechnen der Metadaten kann mehrere Minuten dauern und viel Speicher verbrauchen.",
     "skipButton": "Metadaten überspringen",
     "computeButton": "Trotzdem berechnen",
-    "missingNotice": "Für diesen Datensatz wurden keine erweiterten Metadaten berechnet. Lade ihn erneut mit aktivierten Metadaten hoch, um diesen Bereich zu sehen."
+    "missingNotice": "Für diesen Datensatz wurden keine erweiterten Metadaten berechnet. Lade ihn erneut mit aktivierten Metadaten hoch, um diesen Bereich zu sehen.",
+    "confirmBodyColumns": "Dieser Datensatz hat {{colCount}} Spalten. Das Berechnen der Metadaten kann mehrere Minuten dauern und viel Speicher verbrauchen."
   },
   "table": {
     "showHideColumns": "Spalten ein-/ausblenden",
