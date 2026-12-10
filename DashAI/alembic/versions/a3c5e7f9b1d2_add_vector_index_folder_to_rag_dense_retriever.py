@@ -6,7 +6,7 @@ row. It stays NULL for retrievers whose vector database keeps no index, such as
 every dense retriever saved before vector databases existed.
 
 Revision ID: a3c5e7f9b1d2
-Revises: 83bd5b526fac
+Revises: b1e5c3a7d9f2
 Create Date: 2026-11-29 12:00:00.000000
 
 """
@@ -18,7 +18,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "a3c5e7f9b1d2"
-down_revision: Union[str, Sequence[str], None] = "83bd5b526fac"
+down_revision: Union[str, Sequence[str], None] = "b1e5c3a7d9f2"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
