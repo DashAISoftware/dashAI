@@ -21,7 +21,7 @@
   "chart": "Diagramm",
   "chartPosition": "{{current}} von {{total}}",
   "chartZoomHint": "Zum Zoomen ziehen, zum Zurücksetzen doppelklicken",
-  "clear": "Löschen",
+  "clear": "Leeren",
   "close": "Schließen",
   "collapse": "Einklappen",
   "columnNameAlreadyExists": "Eine Spalte mit diesem Namen existiert bereits",
