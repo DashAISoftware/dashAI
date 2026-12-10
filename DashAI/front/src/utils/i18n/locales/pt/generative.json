@@ -537,7 +537,8 @@
         "model_name": "modelo",
         "similarity_function": "similaridade",
         "similarity_metric": "similaridade",
-        "top_k": "top-k"
+        "top_k": "top-k",
+        "vector_database": "banco de dados vetorial"
       }
     },
     "session": {

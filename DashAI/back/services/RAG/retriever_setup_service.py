@@ -35,6 +35,7 @@ from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
+    VECTOR_DATABASE_FIELD,
     DenseEmbeddingRetriever,
 )
 from DashAI.back.models.RAG.retrievers.persistence import (
@@ -45,7 +46,11 @@ from DashAI.back.models.RAG.retrievers.persistence_signature import (
     persistence_signature,
     reference_signature,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import CHILDREN_KEY, PARAMS_KEY
+from DashAI.back.models.RAG.retrievers.ref_utils import (
+    CHILDREN_KEY,
+    COMPONENT_KEY,
+    PARAMS_KEY,
+)
 from DashAI.back.models.RAG.retrievers.retriever_factory import (
     RetrieverFactory,
     resolve_component_params,
@@ -61,10 +66,14 @@ from DashAI.back.services.RAG.retriever_db_service import RetrieverDBService
 from DashAI.back.services.RAG.storage_layout import (
     EMBEDDINGS_DIRNAME,
     SPARSE_RETRIEVERS_DIRNAME,
+    VECTOR_INDEXES_DIRNAME,
 )
 from DashAI.back.services.RAG.utils import build_corpus_content_hash
 
 log = logging.getLogger(__name__)
+
+#: Prefix of the folder that holds one dense retriever's saved vector index.
+VECTOR_INDEX_DIR_PREFIX = "vector_index-"
 
 
 @dataclass(frozen=True)
@@ -390,7 +399,9 @@ class RetrieverSetupService:
             raise
         if record is None:
             return None
-        persistence = self._build_dense_persistence(record.embedding_model_id)
+        persistence = self._build_dense_persistence(
+            record.embedding_model_id, model_params
+        )
         factory = RetrieverFactory(
             self._registry, self._env_RAG_path, self._chunks, self._documents
         )
@@ -506,7 +517,7 @@ class RetrieverSetupService:
         except SQLAlchemyError:
             log.exception("Failed to find or create embedding model record.")
             raise
-        return self._build_dense_persistence(emb_record.id)
+        return self._build_dense_persistence(emb_record.id, params)
 
     def _build_sparse_persistence_for(
         self, model_class: type, params: dict
@@ -551,7 +562,9 @@ class RetrieverSetupService:
         )
         return SparsePersistence(model_dir=storage_folder)
 
-    def _build_dense_persistence(self, embedding_model_id: int) -> DensePersistence:
+    def _build_dense_persistence(
+        self, embedding_model_id: int, params: dict[str, Any]
+    ) -> DensePersistence:
         """Build a DensePersistence with matrix directories for every document.
 
         Each folder is addressed by the document's own content, so the same
@@ -565,9 +578,12 @@ class RetrieverSetupService:
 
         Args:
             embedding_model_id: FK to the embedding model record.
+            params: The retriever's configuration, whose ``vector_database``
+                reference decides where the vector index is saved.
 
         Returns:
-            A DensePersistence instance with per-document matrix dirs.
+            A DensePersistence instance with per-document matrix dirs and the
+            folder of the vector index, when the vector database keeps one.
         """
         matrix_dirs: dict[int, str] = {}
         for doc_id, document_chunks in self._chunks.items():
@@ -593,6 +609,53 @@ class RetrieverSetupService:
         return DensePersistence(
             matrix_dirs=matrix_dirs,
             embedding_model_id=embedding_model_id,
+            vector_index_dir=self._vector_index_dir(embedding_model_id, params),
+        )
+
+    def _vector_index_dir(
+        self, embedding_model_id: int, params: dict[str, Any]
+    ) -> str | None:
+        """Return the folder that holds a dense retriever's saved vector index.
+
+        The index belongs to one retriever over one chunk set, so the folder is
+        named after the chunk set, the embedding model and the vector database's
+        persistence signature (its query-time knobs are left out, so tuning them
+        reuses the index). It is not shared between sessions: the rows of an
+        index are addressed by the chunk set's ordinals, and the folder goes with
+        the dense retriever row that records it.
+
+        Args:
+            embedding_model_id: FK to the embedding model record.
+            params: The retriever's configuration.
+
+        Returns:
+            The absolute folder path, or ``None`` when the vector database does
+            not persist its index.
+
+        Raises:
+            KeyError: If ``params`` has no ``vector_database`` reference.
+            RAGComponentNotFoundError: If the vector database is not registered.
+        """
+        reference = params[VECTOR_DATABASE_FIELD]
+        database_class = self._registry[reference[COMPONENT_KEY]]["class"]
+        if not database_class.PERSISTS_INDEX:
+            return None
+        identity = hash_function(
+            json.dumps(
+                {
+                    "chunk_set_id": self._chunk_set_id,
+                    "corpus": build_corpus_content_hash(self._chunks),
+                    "chunking": self._chunking_key,
+                    "embedding_model_id": embedding_model_id,
+                    "vector_database": reference_signature(reference, self._registry),
+                },
+                sort_keys=True,
+            )
+        )[:16]
+        return os.path.join(
+            self._env_RAG_path,
+            VECTOR_INDEXES_DIRNAME,
+            f"{VECTOR_INDEX_DIR_PREFIX}{identity}",
         )
 
     def _existing_matrix_dir(
@@ -710,6 +773,7 @@ class RetrieverSetupService:
                 bridge.id,
                 self._chunk_set_id,
                 model.persistence.embedding_model_id,
+                vector_index_folder=model.persistence.vector_index_dir,
                 commit=False,
             )
 
@@ -717,6 +781,11 @@ class RetrieverSetupService:
         except Exception:
             self._db.rollback()
             log.exception("Failed to persist dense retriever.")
+            # No row records the index folder, so nothing would ever remove it.
+            if model.persistence.vector_index_dir is not None:
+                EmbeddingStorageService.delete_storage(
+                    model.persistence.vector_index_dir
+                )
             raise
 
         return bridge.id
