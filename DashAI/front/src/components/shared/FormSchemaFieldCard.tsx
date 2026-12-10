@@ -167,17 +167,11 @@ export default function FormSchemaFieldCard({
         px: 3.5,
         pt: 3,
         pb: 3,
-        transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}, box-shadow ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
+        transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
         "&:focus-within": {
           borderColor: errorMessage
             ? theme.palette.error.main
             : theme.palette.primary.main,
-          boxShadow: `0 0 0 3px ${alpha(
-            errorMessage
-              ? theme.palette.error.main
-              : theme.palette.primary.main,
-            0.1,
-          )}`,
         },
       }}
     >

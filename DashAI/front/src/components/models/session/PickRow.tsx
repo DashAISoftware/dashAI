@@ -54,7 +54,8 @@ export default function PickRow({
           borderColor: selected ? accent : theme.palette.text.disabled,
         },
         "&.Mui-focusVisible": {
-          boxShadow: `0 0 0 3px ${alpha(accent, 0.2)}`,
+          outline: `2px solid ${accent}`,
+          outlineOffset: 2,
         },
         "&.Mui-disabled": { opacity: 0.5 },
       }}

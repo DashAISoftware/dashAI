@@ -124,10 +124,7 @@ export const floatingPanelSx = (theme) => ({
   backgroundImage: "none",
   border: `1px solid ${theme.palette.ui.borderMed}`,
   borderRadius: `${theme.layout.radius.sheet}px`,
-  boxShadow: `0 24px 56px -24px ${alpha(
-    theme.palette.primary.dark,
-    theme.palette.mode === "dark" ? 0.9 : 0.45,
-  )}`,
+  boxShadow: dialogElevation(theme),
 });
 
 export const richTooltipSlotProps = (theme) => ({

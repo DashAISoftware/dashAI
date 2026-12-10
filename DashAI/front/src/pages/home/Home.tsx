@@ -156,14 +156,10 @@ const sheetLinkSx = (theme: Theme) => ({
   backgroundColor: theme.palette.background.paper,
   border: `1px solid ${theme.palette.ui.borderMed}`,
   borderRadius: `${theme.layout.radius.sheet}px`,
-  transition: `border-color ${theme.layout.motion.base} ${theme.layout.motion.easing}, transform ${theme.layout.motion.base} ${theme.layout.motion.easing}, box-shadow ${theme.layout.motion.base} ${theme.layout.motion.easing}`,
+  transition: `border-color ${theme.layout.motion.base} ${theme.layout.motion.easing}, transform ${theme.layout.motion.base} ${theme.layout.motion.easing}`,
   "&:hover": {
     borderColor: alpha(theme.palette.primary.main, 0.5),
     transform: "translateY(-2px)",
-    boxShadow: `0 12px 26px -16px ${alpha(
-      theme.palette.primary.dark,
-      theme.palette.mode === "dark" ? 0.9 : 0.45,
-    )}`,
   },
   "&:focus-visible": {
     outline: `2px solid ${theme.palette.primary.main}`,

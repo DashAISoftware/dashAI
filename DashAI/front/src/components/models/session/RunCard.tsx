@@ -129,10 +129,6 @@ export default function RunCard({
         "&:hover": {
           borderColor: alpha(theme.palette.primary.main, 0.6),
           transform: "translateY(-2px)",
-          boxShadow: `0 10px 24px -12px ${alpha(
-            theme.palette.primary.dark,
-            theme.palette.mode === "dark" ? 0.9 : 0.35,
-          )}`,
         },
         "&:hover::before": { width: 44 },
         "&:hover .run-card-name": { color: "primary.main" },

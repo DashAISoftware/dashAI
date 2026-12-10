@@ -137,7 +137,6 @@ const ColumnTypeSelect = memo(function ColumnTypeSelect({
           "&:hover": { borderColor: theme.palette.primary.main },
           "&:focus-visible": {
             borderColor: theme.palette.primary.main,
-            boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.18)}`,
           },
         }}
       >

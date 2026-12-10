@@ -235,10 +235,6 @@ export default function ChatHeader({
                     fontWeight: 600,
                     borderRadius: `${theme.layout.radius.control}px`,
                     border: `1px solid ${theme.palette.primary.main}`,
-                    boxShadow: `0 0 0 3px ${alpha(
-                      theme.palette.primary.main,
-                      0.14,
-                    )}`,
                   }}
                 />
                 <Tooltip title={t("common:save")}>

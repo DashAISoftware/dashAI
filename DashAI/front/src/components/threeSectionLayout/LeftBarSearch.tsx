@@ -124,10 +124,7 @@ export default function LeftBarSearch({
               focused ? theme.palette.primary.main : theme.palette.ui.border
             }`,
             bgcolor: focused ? "background.paper" : "background.box",
-            boxShadow: focused
-              ? `0 0 0 3px ${alpha(theme.palette.primary.main, 0.14)}`
-              : "none",
-            transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}, box-shadow ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
+            transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
           }}
         >
           <SearchIcon sx={{ fontSize: 18, color: "text.secondary" }} />

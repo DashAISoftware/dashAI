@@ -165,10 +165,9 @@ export function MediaInput({
         borderRadius: `${radius.surface}px`,
         border: `1px solid ${theme.palette.ui.borderMed}`,
         bgcolor: isLoading ? "background.box" : "background.paper",
-        transition: `border-color ${motion.base} ${motion.easing}, box-shadow ${motion.base} ${motion.easing}`,
+        transition: `border-color ${motion.base} ${motion.easing}`,
         "&:focus-within": {
           borderColor: alpha(primary, 0.7),
-          boxShadow: `0 0 0 3px ${alpha(primary, 0.14)}`,
         },
       }}
     >

@@ -82,10 +82,7 @@ function ToolbarField({
           focused ? theme.palette.primary.main : theme.palette.ui.border
         }`,
         bgcolor: focused ? "background.paper" : "background.box",
-        boxShadow: focused
-          ? `0 0 0 3px ${alpha(theme.palette.primary.main, 0.14)}`
-          : "none",
-        transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}, box-shadow ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
+        transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
       }}
     >
       {icon}

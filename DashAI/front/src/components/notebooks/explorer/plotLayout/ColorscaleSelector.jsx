@@ -272,10 +272,6 @@ export default function ColorscaleSelector({
                     transition: "all 0.2s ease",
                     "&:hover": {
                       border: `1px solid ${theme.palette.primary.main}`,
-                      boxShadow: `0 2px 8px ${alpha(
-                        theme.palette.primary.main,
-                        0.15,
-                      )}`,
                     },
                   }}
                 >

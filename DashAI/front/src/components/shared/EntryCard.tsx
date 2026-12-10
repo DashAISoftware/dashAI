@@ -53,13 +53,9 @@ export default function EntryCard({
         bgcolor: active
           ? alpha(tone, theme.palette.mode === "dark" ? 0.08 : 0.035)
           : "background.paper",
-        transition: `border-color ${motion.base} ${motion.easing}, transform ${motion.base} ${motion.easing}, box-shadow ${motion.base} ${motion.easing}`,
+        transition: `border-color ${motion.base} ${motion.easing}, transform ${motion.base} ${motion.easing}`,
         "&:hover": {
           transform: "translateY(-2px)",
-          boxShadow: `0 12px 26px -16px ${alpha(
-            theme.palette.primary.dark,
-            theme.palette.mode === "dark" ? 0.9 : 0.45,
-          )}`,
         },
         "&:hover .entry-chevron": { color: "primary.main" },
         "&:focus-visible": {

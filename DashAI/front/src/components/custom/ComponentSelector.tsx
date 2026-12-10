@@ -358,7 +358,6 @@ export default function ComponentSelector({
             "&:focus-within": {
               bgcolor: "background.paper",
               borderColor: theme.palette.primary.main,
-              boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.14)}`,
             },
           }}
         >

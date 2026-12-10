@@ -66,14 +66,10 @@ export default function DataModuleRoot({
               borderRadius: `${radius.sheet - 2}px`,
               border: `1px solid ${theme.palette.ui.borderMed}`,
               bgcolor: "background.paper",
-              transition: `border-color ${motion.base} ${motion.easing}, transform ${motion.base} ${motion.easing}, box-shadow ${motion.base} ${motion.easing}`,
+              transition: `border-color ${motion.base} ${motion.easing}, transform ${motion.base} ${motion.easing}`,
               "&:hover": {
                 borderColor: alpha(theme.palette.primary.main, 0.5),
                 transform: "translateY(-2px)",
-                boxShadow: `0 12px 26px -16px ${alpha(
-                  theme.palette.primary.dark,
-                  theme.palette.mode === "dark" ? 0.9 : 0.45,
-                )}`,
               },
               "&:hover .root-chevron": { color: "primary.main" },
               "&:focus-visible": {
