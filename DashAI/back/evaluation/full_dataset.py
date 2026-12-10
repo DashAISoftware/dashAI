@@ -28,9 +28,9 @@ class FullDatasetEvaluationStrategy(BaseEvaluationStrategy):
     SCORED_SPLITS: tuple = (SplitEnum.FULL,)
 
     DISPLAY_NAME = MultilingualString(
-        en="Full dataset",
-        es="Conjunto completo",
-        pt="Conjunto completo",
+        en="Full Dataset",
+        es="Conjunto Completo",
+        pt="Conjunto Completo",
         de="Gesamter Datensatz",
         zh="全量数据",
     )

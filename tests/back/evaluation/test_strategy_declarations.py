@@ -112,7 +112,7 @@ def test_a_default_splitter_is_one_its_strategy_takes(
         (ForecastingHoldoutEvaluationStrategy, "Holdout"),
         (CrossValidationEvaluationStrategy, "Cross-Validation"),
         (ForecastingCrossValidationEvaluationStrategy, "Cross-Validation"),
-        (FullDatasetEvaluationStrategy, "Full dataset"),
+        (FullDatasetEvaluationStrategy, "Full Dataset"),
     ],
 )
 def test_a_strategy_names_itself_for_the_wizard_toggle(strategy, label):
