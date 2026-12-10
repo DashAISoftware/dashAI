@@ -161,7 +161,6 @@
     "configureParameters": "配置参数",
     "configureParametersStep": "步骤 {{step}}：配置参数",
     "configureScope": "配置范围",
-    "configureToolTitle": "配置 {{toolType}}：{{toolName}}",
     "confirmBulkDeleteDatasets_one": "确定要删除所选的数据集吗？此操作无法撤销。",
     "confirmBulkDeleteDatasets_other": "确定要删除所选的 {{count}} 个数据集吗？此操作无法撤销。",
     "confirmBulkDeleteData_one": "确定要删除选中的 {{count}} 项吗？此操作无法撤销。",
@@ -440,7 +439,9 @@
     "previewImageAlt": "{{column}} 中的图像",
     "listView": "列表视图",
     "gridView": "网格视图",
-    "validationRequestFailed": "验证请求失败：{{error}}"
+    "validationRequestFailed": "验证请求失败：{{error}}",
+    "configureConverterTitle": "配置转换器：{{toolName}}",
+    "configureExplorerTitle": "配置探索器：{{toolName}}"
   },
   "computeMetadata": {
     "label": "计算扩展元数据（EDA）",

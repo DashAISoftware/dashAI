@@ -162,7 +162,6 @@
     "configureParameters": "Parameter konfigurieren",
     "configureParametersStep": "Schritt {{step}}: Parameter konfigurieren",
     "configureScope": "Bereich konfigurieren",
-    "configureToolTitle": "{{toolType}} konfigurieren: {{toolName}}",
     "confirmBulkDeleteDatasets_one": "Sind Sie sicher, dass Sie den ausgewählten Datensatz löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "confirmBulkDeleteDatasets_other": "Sind Sie sicher, dass Sie die {{count}} ausgewählten Datensätze löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "confirmBulkDeleteData_one": "Möchten Sie das ausgewählte Element wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -442,7 +441,9 @@
     "previewImageAlt": "Bild in {{column}}",
     "listView": "Listenansicht",
     "gridView": "Rasteransicht",
-    "validationRequestFailed": "Die Validierungsanfrage ist fehlgeschlagen: {{error}}"
+    "validationRequestFailed": "Die Validierungsanfrage ist fehlgeschlagen: {{error}}",
+    "configureConverterTitle": "Konverter konfigurieren: {{toolName}}",
+    "configureExplorerTitle": "Explorer konfigurieren: {{toolName}}"
   },
   "message": {
     "columnTypesUpdated": "Spaltentypen erfolgreich aktualisiert",

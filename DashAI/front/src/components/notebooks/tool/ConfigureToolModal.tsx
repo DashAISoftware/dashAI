@@ -262,10 +262,12 @@ export default function ConfigureToolModal({
           noWrap
           sx={{ fontSize: 17, fontWeight: 700, minWidth: 0, flexShrink: 1 }}
         >
-          {t("datasets:label.configureToolTitle", {
-            toolType: tool.type,
-            toolName,
-          })}
+          {t(
+            isConverter
+              ? "datasets:label.configureConverterTitle"
+              : "datasets:label.configureExplorerTitle",
+            { toolName },
+          )}
         </Typography>
         <Box
           component="ol"
