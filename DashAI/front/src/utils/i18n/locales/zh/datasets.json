@@ -66,7 +66,7 @@
     "errorProcessingExplorer": "处理探索器时出错：{{error}}",
     "explorerFailed": "处理探索器时发生错误。",
     "explorerResultsUnavailable": "该探索器的结果已不可用。",
-    "failedToCreateDataset": "创建数据集时出错：{{error}}",
+    "failedToCreateDataset": "无法创建数据集。请检查您的文件和配置，然后重试。",
     "failedToCreateDatasetFromNotebook": "从笔记本创建数据集失败",
     "failedToCreateExplorer": "创建探索器失败",
     "failedToCreateFolder": "创建文件夹失败",
