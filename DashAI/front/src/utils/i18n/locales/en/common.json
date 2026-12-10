@@ -22,6 +22,7 @@
   "clear": "Clear",
   "close": "Close",
   "collapse": "Collapse",
+  "columnImage": "Image in column {{column}}",
   "columnNameAlreadyExists": "A column with this name already exists",
   "columnNameCannotBeEmpty": "Column name cannot be empty",
   "columnNameEmpty": "Column name cannot be empty",

@@ -357,7 +357,9 @@ function PreviewDatasetTable({
                       {isImage ? (
                         <img
                           src={val}
-                          alt="img"
+                          alt={t("common:columnImage", {
+                            column: columnNames[field] || field,
+                          })}
                           style={{
                             maxHeight: 48,
                             maxWidth: 48,

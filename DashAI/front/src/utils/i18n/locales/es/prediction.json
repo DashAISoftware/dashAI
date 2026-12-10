@@ -26,6 +26,7 @@
     "horizonDescription": "Cuántos pasos pronosticar después del final de la serie.",
     "basedOnDataset": "Basado en el dataset: {{datasetName}}",
     "changeImage": "Cambiar imagen",
+    "imagePreview": "Vista previa de {{name}}",
     "chooseInputMethod": "Elegir Método de Entrada",
     "clickToViewOrDelete": "Haga clic en una predicción para ver los detalles o eliminarla usando el icono de eliminar.",
     "confirmBulkDeletion_one": "¿Está seguro de que desea eliminar la predicción seleccionada? Esta acción no se puede deshacer.",

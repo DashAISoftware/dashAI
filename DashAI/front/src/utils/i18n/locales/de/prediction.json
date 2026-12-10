@@ -25,6 +25,7 @@
     "horizonDescription": "Wie viele Schritte nach dem Ende der Reihe prognostiziert werden.",
     "basedOnDataset": "Basierend auf Datensatz: {{datasetName}}",
     "changeImage": "Bild ändern",
+    "imagePreview": "Vorschau von {{name}}",
     "chooseInputMethod": "Eingabemethode wählen",
     "clickToViewOrDelete": "Klicken Sie auf eine Vorhersage, um Details anzuzeigen oder sie mit dem Lösch-Symbol zu löschen.",
     "confirmBulkDeletion_one": "Möchten Sie die ausgewählte Vorhersage wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",

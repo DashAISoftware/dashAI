@@ -26,6 +26,7 @@
     "horizonDescription": "Quantos passos prever depois do fim da série.",
     "basedOnDataset": "Baseado no conjunto de dados: {{datasetName}}",
     "changeImage": "Alterar imagem",
+    "imagePreview": "Pré-visualização de {{name}}",
     "chooseInputMethod": "Escolher Método de Entrada",
     "clickToViewOrDelete": "Clique em uma previsão para ver os detalhes ou excluí-la usando o ícone de excluir.",
     "confirmBulkDeletion_one": "Tem certeza de que deseja excluir a previsão selecionada? Esta ação não pode ser desfeita.",

@@ -22,6 +22,7 @@
   "clear": "Limpiar",
   "close": "Cerrar",
   "collapse": "Contraer",
+  "columnImage": "Imagen de la columna {{column}}",
   "columnNameAlreadyExists": "Ya existe una columna con este nombre",
   "columnNameCannotBeEmpty": "El nombre de la columna no puede estar vacío",
   "columnNameEmpty": "El nombre de la columna no puede estar vacío",
