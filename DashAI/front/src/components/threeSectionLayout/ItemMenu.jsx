@@ -70,7 +70,7 @@ export default function ItemMenu({
   return (
     <>
       <IconButton
-        aria-label="more options"
+        aria-label={t("common:moreOptions")}
         aria-controls={open ? "dataset-menu" : undefined}
         aria-haspopup="true"
         aria-expanded={open ? "true" : undefined}
