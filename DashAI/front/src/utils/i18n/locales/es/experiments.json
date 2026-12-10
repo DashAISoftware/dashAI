@@ -33,8 +33,8 @@
     "groupColumnMustBeSelected": "Debe seleccionarse una columna para agrupar"
   },
   "label": {
-    "addModelsToExperiment": "Agregar Modelos a tu Experimento",
-    "addOptimizersToExperiment": "Agregar Optimizadores a tu Experimento",
+    "addModelsToExperiment": "Agregar modelos a tu experimento",
+    "addOptimizersToExperiment": "Agregar optimizadores a tu experimento",
     "columnsInvalidRequirements": "Las columnas elegidas no cumplen los requisitos de {{taskName}}",
     "columnsValidRequirements": "Las columnas elegidas cumplen los requisitos de {{taskName}}",
     "configureExperimentsSubtitle": "Configura experimentos para entrenar modelos.",
@@ -84,8 +84,8 @@
     "numRepeatsDescription": "Número de veces que se repetirá el proceso de validación cruzada. Un valor más alto obtiene valores más precisos, pero requiere más tiempo de entrenamiento. Debe ser un entero mayor que 1.",
     "groupColumn": "Columna para Agrupar",
     "selectMetrics": "Seleccionar métricas",
-    "selectModelFirst": "Selecciona un Modelo Primero",
-    "selectModelToAdd": "Selecciona un Modelo para Agregar",
+    "selectModelFirst": "Selecciona un modelo primero",
+    "selectModelToAdd": "Selecciona un modelo para agregar",
     "setNameAndTask": "Establecer nombre y tarea",
     "shuffle": "Barajar",
     "shuffleDescription": "Determina si los datos se mezclarán al definir los conjuntos o no. Debe ser verdadero para mezclar los datos, de lo contrario falso.",

@@ -309,7 +309,7 @@
     "missingValuesDetected": "Valores faltantes detectados en las columnas: {{columns}}",
     "missingValuesOverview": "Resumen de Valores Faltantes",
     "mostFrequent": "Más Frecuente",
-    "nameYourNotebook": "Nombra tu Cuaderno",
+    "nameYourNotebook": "Nombra tu cuaderno",
     "nComponentsColumnInfo": "Seleccionaste {{n}} columna(s). n_components debe ser menor o igual a {{n}}. Reduce n_components o agrega más columnas para evitar errores.",
     "newDatasetCreatedWithTransformations": "Se creará un nuevo dataset con estas transformaciones. Puede usarse con otros módulos sin afectar el original.",
     "noDataQualityIssuesDetected": "No se detectaron problemas de calidad de datos",

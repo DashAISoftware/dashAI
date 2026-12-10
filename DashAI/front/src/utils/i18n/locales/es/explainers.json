@@ -33,7 +33,7 @@
     "taskNotAvailable": "La tarea {{task}} de esta sesión no está disponible, así que no se pueden leer las columnas a explicar. Puede pertenecer a un plugin que ya no está instalado."
   },
   "label": {
-    "configureExplainer": "Configura tu Explicador",
+    "configureExplainer": "Configura tu explicador",
     "configureExplainerParameters": "Configura los parámetros del explicador",
     "datasetId": "ID del Dataset",
     "datasetSelection": "El dataset seleccionado aquí se utilizará para calcular las explicaciones. Si elegiste el mismo dataset que se utilizó para entrenar el modelo, es posible que desees usar una muestra de tu conjunto de prueba en su lugar. Ten en cuenta que algunos explicadores pueden tardar mucho tiempo en generar explicaciones, dependiendo del número de instancias seleccionadas.",
