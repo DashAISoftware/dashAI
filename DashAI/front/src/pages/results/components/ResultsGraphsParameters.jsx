@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import {
   Box,
   Button,
+  ButtonBase,
   Checkbox,
   FormControlLabel,
   InputAdornment,
@@ -11,7 +12,9 @@ import {
   Typography,
 } from "@mui/material";
 import { BarChart, ExpandLess, ExpandMore, Search } from "@mui/icons-material";
+import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import { floatingPanelSx } from "../../../styles/surfaces";
 
 function ResultsGraphsParameters({
   currentMetrics,
@@ -22,6 +25,7 @@ function ResultsGraphsParameters({
   labels = {},
 }) {
   const { t } = useTranslation(["models", "common"]);
+  const theme = useTheme();
   const [anchorEl, setAnchorEl] = useState(null);
   const [search, setSearch] = useState("");
   const open = Boolean(anchorEl);
@@ -33,6 +37,19 @@ function ResultsGraphsParameters({
       ),
     [currentMetrics, search, labels],
   );
+
+  const footerButtonSx = {
+    px: 2,
+    py: 1,
+    fontSize: 13,
+    borderRadius: `${theme.layout.radius.control}px`,
+    "&.Mui-disabled": { opacity: 0.5 },
+    "&.Mui-focusVisible": {
+      outline: `2px solid ${theme.palette.primary.main}`,
+      outlineOffset: 1,
+    },
+    "@media (hover: hover)": { "&:hover": { bgcolor: "action.hover" } },
+  };
 
   const handleClose = () => {
     setAnchorEl(null);
@@ -73,21 +90,28 @@ function ResultsGraphsParameters({
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
         slotProps={{
           paper: {
             sx: {
+              ...floatingPanelSx(theme),
               mt: 1,
-              width: 280,
-              border: 1,
-              borderColor: "divider",
-              borderRadius: 1,
+              width: 300,
+              maxWidth: "calc(100vw - 32px)",
+              overflow: "hidden",
             },
           },
         }}
       >
-        <Box sx={{ p: 1.5 }}>
+        <Box sx={{ px: 3, pt: 3 }}>
+          <Typography
+            variant="sectionLabel"
+            component="h2"
+            sx={{ display: "block", px: 1, pb: 2, color: "text.secondary" }}
+          >
+            {t("common:metrics")}
+          </Typography>
           <TextField
             fullWidth
             size="small"
@@ -104,7 +128,7 @@ function ResultsGraphsParameters({
             }}
           />
 
-          <Box sx={{ maxHeight: 260, overflowY: "auto", mt: 1 }}>
+          <Box sx={{ maxHeight: 260, overflowY: "auto", mt: 1.5, pb: 2 }}>
             {filteredMetrics.length === 0 ? (
               <Typography
                 variant="body2"
@@ -129,51 +153,47 @@ function ResultsGraphsParameters({
                       {labels[metric] ?? metric}
                     </Typography>
                   }
-                  sx={{ display: "flex", m: 0, width: "100%" }}
+                  sx={{
+                    display: "flex",
+                    m: 0,
+                    pr: 1,
+                    width: "100%",
+                    borderRadius: `${theme.layout.radius.control}px`,
+                    "@media (hover: hover)": {
+                      "&:hover": { bgcolor: "action.hover" },
+                    },
+                  }}
                 />
               ))
             )}
           </Box>
+        </Box>
 
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              pt: 1.5,
-              mt: 1,
-              borderTop: "1px solid",
-              borderColor: "divider",
-            }}
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            px: 2,
+            py: 1.5,
+            bgcolor: "background.box",
+            borderTop: `1px solid ${theme.palette.divider}`,
+          }}
+        >
+          <ButtonBase
+            onClick={handleSelectAll}
+            disabled={currentMetrics.length === 0}
+            sx={{ ...footerButtonSx, color: "primary.main", fontWeight: 600 }}
           >
-            <Typography
-              variant="body2"
-              color="primary"
-              onClick={
-                currentMetrics.length === 0 ? undefined : handleSelectAll
-              }
-              sx={{
-                cursor: currentMetrics.length === 0 ? "default" : "pointer",
-                opacity: currentMetrics.length === 0 ? 0.5 : 1,
-                fontWeight: 600,
-              }}
-            >
-              {t("common:selectAll")}
-            </Typography>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              onClick={
-                selectedMetrics.length === 0 ? undefined : handleClearAll
-              }
-              sx={{
-                cursor: selectedMetrics.length === 0 ? "default" : "pointer",
-                opacity: selectedMetrics.length === 0 ? 0.5 : 1,
-              }}
-            >
-              {t("common:clear")}
-            </Typography>
-          </Box>
+            {t("common:selectAll")}
+          </ButtonBase>
+          <ButtonBase
+            onClick={handleClearAll}
+            disabled={selectedMetrics.length === 0}
+            sx={{ ...footerButtonSx, color: "text.secondary" }}
+          >
+            {t("common:clear")}
+          </ButtonBase>
         </Box>
       </Popover>
     </>
