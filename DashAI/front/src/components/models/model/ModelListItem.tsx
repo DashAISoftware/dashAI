@@ -2,6 +2,7 @@ import {
   useState,
   type ComponentType,
   type DragEvent,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -97,6 +98,15 @@ export default function ModelListItem({
           setAnchorEl(event.currentTarget)
         }
         onMouseLeave={() => setAnchorEl(null)}
+        onFocus={(event: FocusEvent<HTMLLIElement>) => {
+          if (
+            event.target === event.currentTarget &&
+            event.currentTarget.matches(":focus-visible")
+          ) {
+            setAnchorEl(event.currentTarget);
+          }
+        }}
+        onBlur={() => setAnchorEl(null)}
         onClick={activate}
         onKeyDown={(event: KeyboardEvent<HTMLLIElement>) => {
           if (event.target !== event.currentTarget) return;
