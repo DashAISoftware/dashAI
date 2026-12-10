@@ -80,7 +80,8 @@
     "fetchingInnerSplitters": "无法加载用于嵌套交叉验证的内部划分器",
     "exportSession": "无法导出会话",
     "importSession": "无法导入会话",
-    "loadExportPreview": "无法加载会话的运行"
+    "loadExportPreview": "无法加载会话的运行",
+    "loadingFoldMetrics": "无法加载各折指标"
   },
   "label": {
     "addModelToSession": "将模型添加到会话",
@@ -332,7 +333,13 @@
     "candidatesHelp": "模型用来预测目标的列，预处理可以使用或转换它们。它们可以是任何类型，甚至是文本。最后你将选择哪些列进入模型。",
     "selectColumnsAfterPreprocessingDescription": "选择哪些预处理后的列进入模型。目标已经确定。",
     "sessionFromDataset": "来自数据集 {{name}}",
-    "noDataset": "无数据集"
+    "noDataset": "无数据集",
+    "noRunSelected": "未选择运行",
+    "selectRunForFoldMetrics": "选择一个运行以查看其各折指标。",
+    "noFoldData": "没有可用的折数据",
+    "noFoldMetrics": "无各折指标",
+    "noFoldMetricsForRun": "此运行没有各折指标。",
+    "boxplot": "箱线图"
   },
   "importError": {
     "invalidFile": "此文件不是有效的 dashAI 会话。",

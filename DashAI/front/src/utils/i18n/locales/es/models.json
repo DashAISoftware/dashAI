@@ -80,7 +80,8 @@
     "fetchingInnerSplitters": "No se pudieron cargar los splitters internos para validación cruzada anidada",
     "exportSession": "No se pudo exportar la sesión",
     "importSession": "No se pudo importar la sesión",
-    "loadExportPreview": "No se pudieron cargar los runs de la sesión"
+    "loadExportPreview": "No se pudieron cargar los runs de la sesión",
+    "loadingFoldMetrics": "No se pudieron cargar las métricas por fold"
   },
   "label": {
     "addModelToSession": "Agregar Modelo a la Sesión",
@@ -340,7 +341,13 @@
     "candidatesHelp": "Las columnas que el modelo usa para predecir el objetivo, que el preprocesamiento puede usar o transformar. Pueden ser de cualquier tipo, incluso texto. Al final eliges cuáles entran al modelo.",
     "selectColumnsAfterPreprocessingDescription": "Elige cuáles de las columnas preprocesadas entran al modelo. El objetivo ya quedó definido.",
     "sessionFromDataset": "del dataset {{name}}",
-    "noDataset": "Sin dataset"
+    "noDataset": "Sin dataset",
+    "noRunSelected": "Ninguna ejecución seleccionada",
+    "selectRunForFoldMetrics": "Selecciona una ejecución para ver sus métricas por fold.",
+    "noFoldData": "No hay datos de folds disponibles",
+    "noFoldMetrics": "Sin métricas por fold",
+    "noFoldMetricsForRun": "Esta ejecución no tiene métricas por fold.",
+    "boxplot": "Diagrama de caja"
   },
   "importError": {
     "invalidFile": "Este archivo no es una sesión de dashAI válida.",

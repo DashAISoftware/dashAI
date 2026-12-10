@@ -80,7 +80,8 @@
     "fetchingInnerSplitters": "Failed to load inner splitters for nested cross validaiton",
     "exportSession": "Could not export the session",
     "importSession": "Could not import the session",
-    "loadExportPreview": "Could not load the session runs"
+    "loadExportPreview": "Could not load the session runs",
+    "loadingFoldMetrics": "Could not load the fold metrics"
   },
   "label": {
     "addModelToSession": "Add Model to Session",
@@ -334,7 +335,13 @@
     "candidatesHelp": "The columns the model uses to predict the target, which preprocessing can use or transform. They can be of any type, even text. At the end you choose which go into the model.",
     "selectColumnsAfterPreprocessingDescription": "Choose which of the preprocessed columns go into the model. The target is already set.",
     "sessionFromDataset": "from {{name}} dataset",
-    "noDataset": "No dataset"
+    "noDataset": "No dataset",
+    "noRunSelected": "No run selected",
+    "selectRunForFoldMetrics": "Select a run to view its metrics per fold.",
+    "noFoldData": "No fold data available",
+    "noFoldMetrics": "No fold metrics",
+    "noFoldMetricsForRun": "This run has no metrics per fold.",
+    "boxplot": "Boxplot"
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",

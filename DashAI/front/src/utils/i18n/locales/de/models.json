@@ -80,7 +80,8 @@
     "fetchingInnerSplitters": "Die inneren Splitter für die verschachtelte Kreuzvalidierung konnten nicht geladen werden",
     "exportSession": "Die Sitzung konnte nicht exportiert werden",
     "importSession": "Die Sitzung konnte nicht importiert werden",
-    "loadExportPreview": "Die Läufe der Sitzung konnten nicht geladen werden"
+    "loadExportPreview": "Die Läufe der Sitzung konnten nicht geladen werden",
+    "loadingFoldMetrics": "Die Fold-Metriken konnten nicht geladen werden"
   },
   "label": {
     "addModelToSession": "Modell zur Sitzung hinzufügen",
@@ -334,7 +335,13 @@
     "candidatesHelp": "Die Spalten, mit denen das Modell die Zielgröße vorhersagt und die die Vorverarbeitung verwenden oder transformieren kann. Sie können jeden Typ haben, sogar Text. Am Ende wählen Sie, welche in das Modell eingehen.",
     "selectColumnsAfterPreprocessingDescription": "Wählen Sie, welche der vorverarbeiteten Spalten in das Modell eingehen. Die Zielgröße ist bereits festgelegt.",
     "sessionFromDataset": "aus Datensatz {{name}}",
-    "noDataset": "Kein Datensatz"
+    "noDataset": "Kein Datensatz",
+    "noRunSelected": "Kein Durchlauf ausgewählt",
+    "selectRunForFoldMetrics": "Wählen Sie einen Durchlauf aus, um seine Metriken pro Fold zu sehen.",
+    "noFoldData": "Keine Fold-Daten verfügbar",
+    "noFoldMetrics": "Keine Fold-Metriken",
+    "noFoldMetricsForRun": "Dieser Durchlauf hat keine Metriken pro Fold.",
+    "boxplot": "Boxplot"
   },
   "importError": {
     "invalidFile": "Diese Datei ist keine gültige dashAI-Sitzung.",
