@@ -29,6 +29,13 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
             de="Größe jedes Chunks in Zeichen.",
             zh="每个块的大小（以字符为单位）。",
         ),
+        alias=MultilingualString(
+            en="Chunk size",
+            es="Tamaño de fragmento",
+            pt="Tamanho do fragmento",
+            de="Chunk-Größe",
+            zh="块大小",
+        ),
     )  # type: ignore
 
     chunk_overlap: schema_field(
@@ -53,6 +60,13 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
             ),
             zh=("块之间重叠的字符数。必须小于 chunk_size。"),
         ),
+        alias=MultilingualString(
+            en="Chunk overlap",
+            es="Superposición entre fragmentos",
+            pt="Sobreposição entre fragmentos",
+            de="Chunk-Überlappung",
+            zh="块重叠",
+        ),
     )  # type: ignore
 
     separators: schema_field(
@@ -64,6 +78,13 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
             pt="Lista ordenada de separadores a usar para dividir.",
             de="Geordnete Liste der Trennzeichen, die zum Aufteilen verwendet werden.",
             zh="用于拆分的分隔符的有序列表。",
+        ),
+        alias=MultilingualString(
+            en="Separators",
+            es="Separadores",
+            pt="Separadores",
+            de="Trennzeichen",
+            zh="分隔符",
         ),
     )  # type: ignore
 
