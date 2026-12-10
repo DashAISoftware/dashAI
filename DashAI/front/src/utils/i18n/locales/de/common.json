@@ -16,6 +16,7 @@
   "associatedDataset": "Verknüpfter Datensatz",
   "availableItems": "Verfügbare Elemente",
   "back": "Zurück",
+  "breadcrumb": "Brotkrümelnavigation",
   "cancel": "Abbrechen",
   "changeEncoder": "Kodierer ändern",
   "clear": "Löschen",
