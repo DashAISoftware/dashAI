@@ -1,10 +1,32 @@
 import React, { createContext, useState, useMemo, useEffect } from "react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
+import { deDE, enUS, esES, ptBR, zhCN } from "@mui/material/locale";
+import { useTranslation } from "react-i18next";
 import getTheme from "../styles/theme";
 
 export const ColorModeContext = createContext({ toggleColorMode: () => {} });
 
+const MUI_LOCALES = {
+  en: enUS,
+  es: {
+    components: {
+      ...esES.components,
+      MuiAutocomplete: {
+        defaultProps: {
+          ...esES.components.MuiAutocomplete.defaultProps,
+          openText: "Abrir",
+        },
+      },
+    },
+  },
+  pt: ptBR,
+  de: deDE,
+  zh: zhCN,
+};
+
 export function CustomThemeProvider({ children }) {
+  const { i18n } = useTranslation();
+  const language = (i18n.language || "en").split("-")[0];
   const [mode, setMode] = useState(() => {
     // Load saved theme from localStorage or default to dark
     const savedMode = localStorage.getItem("themeMode");
@@ -25,7 +47,10 @@ export function CustomThemeProvider({ children }) {
     [],
   );
 
-  const theme = useMemo(() => createTheme(getTheme(mode)), [mode]);
+  const theme = useMemo(
+    () => createTheme(getTheme(mode), MUI_LOCALES[language] ?? enUS),
+    [mode, language],
+  );
 
   // Plotly.js hardcodes its updatemenus (dropdown selector) hover/active item
   // background to a near-white color with no layout option to override it -
