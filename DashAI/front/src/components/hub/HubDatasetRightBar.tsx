@@ -16,6 +16,7 @@ import TagChipList from "../shared/TagChip";
 import Callout from "../shared/Callout";
 import DashButton from "../shared/DashButton";
 import LoadingText from "../shared/LoadingText";
+import ExpandableDetail from "../shared/ExpandableDetail";
 import { InfoGrid, InfoHeading } from "../models/session/InfoSheet";
 import {
   getDatasetInfo,
@@ -44,8 +45,6 @@ interface HubDatasetRightBarProps {
   onTagClick: (tag: string) => void;
   onStartImport: () => void;
 }
-
-const MONO = '"Geist Mono", monospace';
 
 export function HubDetailText({ text }: { text: string }) {
   return (
@@ -267,21 +266,25 @@ export default function HubDatasetRightBar({
             }
           >
             {!cancelled && (
-              <Typography
+              <Box
                 sx={{
                   mt: 1,
-                  fontSize: 12,
-                  lineHeight: 1.5,
-                  fontFamily: download.error_message ? MONO : undefined,
-                  color: "text.secondary",
-                  whiteSpace: "pre-wrap",
-                  overflowWrap: "anywhere",
-                  maxHeight: 180,
-                  overflowY: "auto",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 1,
                 }}
               >
-                {download.error_message || t("hub:downloadError")}
-              </Typography>
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    lineHeight: 1.5,
+                    color: "text.secondary",
+                  }}
+                >
+                  {t("hub:downloadError")}
+                </Typography>
+                <ExpandableDetail text={download.error_message} />
+              </Box>
             )}
           </Callout>
           <Box>

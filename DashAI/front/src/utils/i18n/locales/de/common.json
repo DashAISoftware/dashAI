@@ -386,5 +386,7 @@
     "stepCount": "Schritt {{current}} von {{total}}",
     "done": "Fertig"
   },
-  "groupNumber": "Gruppe {{number}}"
+  "groupNumber": "Gruppe {{number}}",
+  "showDetails": "Details anzeigen",
+  "hideDetails": "Details ausblenden"
 }

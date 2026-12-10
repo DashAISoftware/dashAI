@@ -399,5 +399,7 @@
     "stepCount": "Paso {{current}} de {{total}}",
     "done": "Listo"
   },
-  "groupNumber": "Grupo {{number}}"
+  "groupNumber": "Grupo {{number}}",
+  "showDetails": "Mostrar detalles",
+  "hideDetails": "Ocultar detalles"
 }

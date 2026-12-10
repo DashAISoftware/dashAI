@@ -21,6 +21,7 @@ import {
 import { getApiDetail } from "../../utils/apiError";
 import OperationState from "../models/runResults/OperationState";
 import LoadingText from "../shared/LoadingText";
+import ExpandableDetail from "../shared/ExpandableDetail";
 import DashButton from "../shared/DashButton";
 import { useTourContext } from "../tour/TourProvider";
 import { isTourAtTarget } from "../tour/tourUtils";
@@ -307,7 +308,15 @@ export default function HubBrowser({
     if (failed) {
       return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <OperationState kind="failed" minHeight={220} detail={error}>
+          <OperationState
+            kind="failed"
+            minHeight={220}
+            detail={
+              error ? (
+                <ExpandableDetail text={error} align="center" />
+              ) : undefined
+            }
+          >
             {t("hub:searchError")}
           </OperationState>
           <Box sx={{ display: "flex", justifyContent: "center" }}>

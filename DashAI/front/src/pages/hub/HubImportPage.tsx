@@ -45,6 +45,7 @@ import { TOUR_KEYS } from "../../constants/tours";
 import LoadingText from "../../components/shared/LoadingText";
 import DashButton from "../../components/shared/DashButton";
 import OperationState from "../../components/models/runResults/OperationState";
+import ExpandableDetail from "../../components/shared/ExpandableDetail";
 
 const useThreePanelLayout = useThreePanelLayoutJs as unknown as (options: {
   storageKey: string;
@@ -434,7 +435,14 @@ export default function HubImportPage() {
           <OperationState
             kind="failed"
             minHeight={220}
-            detail={datafile.error_message || undefined}
+            detail={
+              datafile.error_message ? (
+                <ExpandableDetail
+                  text={datafile.error_message}
+                  align="center"
+                />
+              ) : undefined
+            }
           >
             {t("hub:downloadError")}
           </OperationState>

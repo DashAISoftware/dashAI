@@ -375,5 +375,7 @@
     "stepCount": "第 {{current}} 步，共 {{total}} 步",
     "done": "完成"
   },
-  "groupNumber": "第 {{number}} 组"
+  "groupNumber": "第 {{number}} 组",
+  "showDetails": "显示详情",
+  "hideDetails": "隐藏详情"
 }

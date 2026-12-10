@@ -47,6 +47,7 @@ import { loadsDataKind } from "../../utils/dataKinds";
 import { useTourContext } from "../tour/TourProvider";
 import { isTourAtTarget, useTourStageSync } from "../tour/tourUtils";
 import LoadingText from "../shared/LoadingText";
+import ExpandableDetail from "../shared/ExpandableDetail";
 import Callout from "../shared/Callout";
 import DashButton from "../shared/DashButton";
 import FormSchemaFieldCard from "../shared/FormSchemaFieldCard";
@@ -823,18 +824,9 @@ export default function HubImportSteps({
             }
           >
             {previewError && (
-              <Typography
-                sx={{
-                  mt: 1,
-                  fontSize: 12,
-                  fontFamily: MONO,
-                  color: "text.secondary",
-                  whiteSpace: "pre-wrap",
-                  overflowWrap: "anywhere",
-                }}
-              >
-                {previewError}
-              </Typography>
+              <Box sx={{ mt: 1 }}>
+                <ExpandableDetail text={previewError} />
+              </Box>
             )}
           </Callout>
         </Box>
