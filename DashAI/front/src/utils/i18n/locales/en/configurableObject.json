@@ -3,7 +3,8 @@
   "atLeastTwoOptions": "Pick at least two options",
   "enterValue": "Enter a value",
   "error": {
-    "splitsParams": "The sum of the split sizes must be 1"
+    "splitsParams": "The sum of the split sizes must be 1",
+    "requiredField": "{{field}} is a required field"
   },
   "lowerBound": "Lower bound of search space",
   "optimize": "Optimize hyperparameter {{name}}",

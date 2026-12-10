@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { getComponents } from "../api/component";
+import i18n from "./i18n";
 import { withRules } from "./ruleEngine";
 
 /**
@@ -327,9 +328,19 @@ const getTypeValidator = (type) => {
   }
 };
 
+const requiredMessage = ({ path }) =>
+  i18n.t("configurableObject:error.requiredField", { field: path });
+
+const applyLabel = (validator, title) => {
+  if (title) {
+    return validator.label(title);
+  }
+  return validator;
+};
+
 const applyRequired = (validator, required) => {
   if (required) {
-    return validator.required();
+    return validator.typeError(requiredMessage).required(requiredMessage);
   }
   return validator;
 };
@@ -407,7 +418,7 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
 export const getValidator = (option) => {
   let validator;
 
-  validator = getTypeValidator(option.type);
+  validator = applyLabel(getTypeValidator(option.type), option.title);
   if (option.type === "array" && option.items) {
     const itemValidator = getValidator(option.items);
     validator = applyArrayConstraints(
