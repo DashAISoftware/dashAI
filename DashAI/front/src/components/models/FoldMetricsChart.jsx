@@ -55,7 +55,6 @@ const computeAveraged = (allRepetitionsData) => {
   const reps = Object.keys(allRepetitionsData).filter((k) =>
     k.startsWith("rep_"),
   );
-  if (reps.length === 0) return null;
   const metricNames = Object.keys(allRepetitionsData[reps[0]]);
   return Object.fromEntries(
     metricNames.map((metric) => {
@@ -77,7 +76,6 @@ const computeConcatenated = (allRepetitionsData) => {
   const reps = Object.keys(allRepetitionsData).filter((k) =>
     k.startsWith("rep_"),
   );
-  if (reps.length === 0) return null;
   const metricNames = Object.keys(allRepetitionsData[reps[0]]);
   return Object.fromEntries(
     metricNames.map((metric) => [
@@ -439,7 +437,7 @@ export default function FoldMetricsChart({ run }) {
     );
   }
 
-  if (!allRepetitionsData || !selectedRepetition) {
+  if (!allRepetitionsData) {
     return (
       <Alert severity="info">
         <AlertTitle>{t("models:label.noFoldMetrics")}</AlertTitle>
@@ -537,13 +535,8 @@ export default function FoldMetricsChart({ run }) {
                 value: "histogram",
                 label: t("models:label.histogramPlot"),
               },
-            ].map(({ value, label, title }) => (
-              <ToggleButton
-                key={value}
-                value={value}
-                title={title}
-                sx={{ px: 1.5 }}
-              >
+            ].map(({ value, label }) => (
+              <ToggleButton key={value} value={value} sx={{ px: 1.5 }}>
                 {label}
               </ToggleButton>
             ))}
