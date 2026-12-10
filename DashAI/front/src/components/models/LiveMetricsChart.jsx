@@ -69,20 +69,14 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const theme = useTheme();
   const [pickedLevel, setPickedLevel] = useState(null);
   const [split, setSplit] = useState("TRAIN");
-  const strategyName =
-    useModels()?.selectedSession?.evaluation_strategy ?? null;
+  const selectedSession = useModels()?.selectedSession ?? null;
+  const strategyName = selectedSession?.evaluation_strategy ?? null;
   const strategyMetadata = useStrategyMetadata(strategyName);
   // A strategy that carves nothing (clustering) records one full-dataset score
   // per metric and nothing else, so FULL is the only split there is to show.
   const usesFullMetrics = strategyMetadata?.kind === STRATEGY_KINDS.FULL;
   const [data, setData] = useState({});
   const [savedSelections, setSavedSelections] = useState(NO_SAVED_SELECTIONS);
-  const [availableMetrics, setAvailableMetrics] = useState({
-    TRAIN: [],
-    VALIDATION: [],
-    TEST: [],
-    FULL: [],
-  });
 
   const socketRef = useRef(null);
 
@@ -173,19 +167,6 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     if (usesFullMetrics) setSplit("FULL");
   }, [usesFullMetrics]);
 
-  useEffect(() => {
-    if (!modelSessionDetail) return;
-
-    // Merged into the previous value rather than replacing it: the FULL entry
-    // is written by its own effect below and must survive this one.
-    setAvailableMetrics((prev) => ({
-      ...prev,
-      TRAIN: modelSessionDetail.train_metrics ?? [],
-      VALIDATION: modelSessionDetail.validation_metrics ?? [],
-      TEST: modelSessionDetail.test_metrics ?? [],
-    }));
-  }, [modelSessionDetail]);
-
   // Fallback bucket per split, built from the run's final metrics rather
   // than the websocket. Only ever read when the split has zero real
   // TRIAL/STEP/EPOCH data (see `splitHasRealData` below), so it never
@@ -248,15 +229,19 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     pickedLevel,
   ]);
 
-  // Unlike TRAIN/VALIDATION/TEST, FULL has no session-level config to fetch —
-  // its metric names come straight from the computed run.full_metrics, so
-  // this updates independently without re-fetching the session.
-  useEffect(() => {
-    setAvailableMetrics((prev) => ({
-      ...prev,
+  const sessionDetail =
+    modelSessionDetail ??
+    (selectedSession?.id === run.model_session_id ? selectedSession : null);
+
+  const availableMetrics = useMemo(
+    () => ({
+      TRAIN: sessionDetail?.train_metrics ?? [],
+      VALIDATION: sessionDetail?.validation_metrics ?? [],
+      TEST: sessionDetail?.test_metrics ?? [],
       FULL: run.full_metrics ? Object.keys(run.full_metrics) : [],
-    }));
-  }, [run.full_metrics]);
+    }),
+    [sessionDetail, run.full_metrics],
+  );
 
   const filteredMetrics = useMemo(() => {
     const metrics = splitHasRealData
@@ -341,9 +326,9 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   // metrics when it reserved rows the training never saw, and its configured
   // metric lists are what say so.
   const hasTestSplit = useMemo(() => {
-    if (!modelSessionDetail) return true;
-    return (modelSessionDetail.test_metrics ?? []).length > 0;
-  }, [modelSessionDetail]);
+    if (!sessionDetail) return true;
+    return (sessionDetail.test_metrics ?? []).length > 0;
+  }, [sessionDetail]);
 
   const availableSplits = useMemo(() => {
     const scored = strategyMetadata?.scored_splits;
