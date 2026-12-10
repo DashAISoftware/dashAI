@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Alert, Box, CircularProgress, Typography } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import BackCrumb from "../../shared/BackCrumb";
 import LoadingText from "../../shared/LoadingText";
+import DataNotFoundState from "../../shared/DataNotFoundState";
 import DatasetNotebook from "./DatasetNotebook";
 import DocumentNotebook from "../documentNotebook/DocumentNotebook";
 import { getNotebook } from "../../../api/notebook";
@@ -21,7 +21,6 @@ export default function NotebookVisualization({
   notebookId,
   existingDatasets = [],
 }: NotebookVisualizationProps) {
-  const theme = useTheme();
   const navigate = useNavigate();
   const { t } = useTranslation(["datasets", "common"]);
   const [missing, setMissing] = useState(false);
@@ -49,12 +48,7 @@ export default function NotebookVisualization({
               { label: t("common:data"), onClick: () => navigate("/app/data") },
             ]}
           />
-          <Alert
-            severity="warning"
-            sx={{ borderRadius: `${theme.layout.radius.surface}px` }}
-          >
-            {t("datasets:notebook.notFound")}
-          </Alert>
+          <DataNotFoundState message={t("datasets:notebook.notFound")} />
         </Box>
       );
     }

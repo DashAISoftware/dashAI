@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import {
-  Alert,
-  Box,
-  CircularProgress,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, CircularProgress, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
@@ -37,6 +31,7 @@ import { DOCUMENT_STATUS } from "../../hooks/datasets/useDocuments";
 import { dashButtonSx } from "../../styles/dashButton";
 import type { DataFolder } from "../notebooks/dataTypes/dataModule";
 import LoadingText from "../shared/LoadingText";
+import DataNotFoundState from "../shared/DataNotFoundState";
 import useDocumentJobError from "../../hooks/datasets/useDocumentJobError";
 
 interface DocumentViewContext {
@@ -144,12 +139,7 @@ export default function DocumentView({
   if (!dataDocument) {
     if (missing) {
       return frame(
-        <Alert
-          severity="warning"
-          sx={{ borderRadius: `${theme.layout.radius.surface}px` }}
-        >
-          {t("datasets:document.notFound")}
-        </Alert>,
+        <DataNotFoundState message={t("datasets:document.notFound")} />,
       );
     }
     return (

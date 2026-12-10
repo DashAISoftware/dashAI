@@ -49,6 +49,7 @@ import { dashButtonSx } from "../styles/dashButton";
 import { cancelledAlertSx } from "../styles/cancelledTone";
 import type { DataDataset, DataFolder } from "./notebooks/dataTypes/dataModule";
 import LoadingText from "./shared/LoadingText";
+import DataNotFoundState from "./shared/DataNotFoundState";
 
 type Stats = Record<string, unknown>;
 
@@ -326,14 +327,7 @@ export default function DatasetVisualization({
 
   if (!dataset) {
     if (contextDatasets.length > 0) {
-      return frame(
-        <Alert
-          severity="warning"
-          sx={{ borderRadius: `${theme.layout.radius.surface}px` }}
-        >
-          {t("common:datasetNotFound")}
-        </Alert>,
-      );
+      return frame(<DataNotFoundState message={t("common:datasetNotFound")} />);
     }
     return (
       <Box

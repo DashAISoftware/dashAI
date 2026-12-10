@@ -401,5 +401,6 @@
   },
   "groupNumber": "Grupo {{number}}",
   "showDetails": "Mostrar detalhes",
-  "hideDetails": "Ocultar detalhes"
+  "hideDetails": "Ocultar detalhes",
+  "backToData": "Voltar para Dados"
 }

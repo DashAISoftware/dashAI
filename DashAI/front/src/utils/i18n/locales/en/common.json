@@ -388,5 +388,6 @@
   },
   "groupNumber": "Group {{number}}",
   "showDetails": "Show details",
-  "hideDetails": "Hide details"
+  "hideDetails": "Hide details",
+  "backToData": "Back to Data"
 }
