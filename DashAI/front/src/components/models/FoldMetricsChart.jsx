@@ -211,7 +211,7 @@ export default function FoldMetricsChart({ run }) {
 
   // ── Fetch ──────────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (!run || !split || awaitingStrategy) return;
+    if (!split || awaitingStrategy) return;
 
     setLoading(true);
     setError(null);
@@ -419,15 +419,6 @@ export default function FoldMetricsChart({ run }) {
   }, [theme, chartType, t]);
 
   // ── Early returns ──────────────────────────────────────────────────────────
-  if (!run) {
-    return (
-      <Alert severity="info">
-        <AlertTitle>{t("models:label.noRunSelected")}</AlertTitle>
-        {t("models:label.selectRunForFoldMetrics")}
-      </Alert>
-    );
-  }
-
   if (loading || awaitingStrategy || !split) {
     return (
       <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>

@@ -366,8 +366,6 @@
     "scoreDifferences": "Diferenças de pontuação por fold",
     "foldScores": "Pontuações por fold",
     "savedOn": "Salvo em",
-    "noRunSelected": "Nenhuma execução selecionada",
-    "selectRunForFoldMetrics": "Selecione uma execução para ver suas métricas por fold.",
     "noFoldData": "Não há dados de folds disponíveis",
     "noFoldMetrics": "Sem métricas por fold",
     "noFoldMetricsForRun": "Esta execução não tem métricas por fold.",

@@ -359,8 +359,6 @@
     "scoreDifferences": "Differenzen je Fold",
     "foldScores": "Werte je Fold",
     "savedOn": "Gespeichert am",
-    "noRunSelected": "Kein Durchlauf ausgewählt",
-    "selectRunForFoldMetrics": "Wählen Sie einen Durchlauf aus, um seine Metriken pro Fold zu sehen.",
     "noFoldData": "Keine Fold-Daten verfügbar",
     "noFoldMetrics": "Keine Fold-Metriken",
     "noFoldMetricsForRun": "Dieser Durchlauf hat keine Metriken pro Fold.",

@@ -359,8 +359,6 @@
     "scoreDifferences": "Score differences by fold",
     "foldScores": "Scores by fold",
     "savedOn": "Saved on",
-    "noRunSelected": "No run selected",
-    "selectRunForFoldMetrics": "Select a run to view its metrics per fold.",
     "noFoldData": "No fold data available",
     "noFoldMetrics": "No fold metrics",
     "noFoldMetricsForRun": "This run has no metrics per fold.",

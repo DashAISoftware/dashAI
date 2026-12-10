@@ -356,8 +356,6 @@
     "scoreDifferences": "各折得分差",
     "foldScores": "各折得分",
     "savedOn": "保存时间",
-    "noRunSelected": "未选择运行",
-    "selectRunForFoldMetrics": "选择一个运行以查看其各折指标。",
     "noFoldData": "没有可用的折数据",
     "noFoldMetrics": "无各折指标",
     "noFoldMetricsForRun": "此运行没有各折指标。",

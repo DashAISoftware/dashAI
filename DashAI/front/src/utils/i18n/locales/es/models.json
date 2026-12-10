@@ -366,8 +366,6 @@
     "scoreDifferences": "Diferencias de puntuación por pliegue",
     "foldScores": "Puntuaciones por pliegue",
     "savedOn": "Guardado el",
-    "noRunSelected": "Ninguna ejecución seleccionada",
-    "selectRunForFoldMetrics": "Selecciona una ejecución para ver sus métricas por fold.",
     "noFoldData": "No hay datos de folds disponibles",
     "noFoldMetrics": "Sin métricas por fold",
     "noFoldMetricsForRun": "Esta ejecución no tiene métricas por fold.",
