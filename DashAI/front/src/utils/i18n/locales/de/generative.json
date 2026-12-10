@@ -246,7 +246,8 @@
     "chunkingConfig": {
       "configureTitle": "Chunking-Modell konfigurieren",
       "modelLabel": "Chunking-Modell",
-      "overlapError": "Die Überlappung ({{overlap}}) muss kleiner als die Chunk-Größe ({{size}}) sein."
+      "overlapError": "Die Überlappung ({{overlap}}) muss kleiner als die Chunk-Größe ({{size}}) sein.",
+      "validationError": "Validierungsfehler"
     },
     "common": {
       "loading": "Wird geladen..."

@@ -183,7 +183,10 @@ export default function ChunkingConfigurationStep({
             setError={(err) => {
               if (err) {
                 console.error("FormSchema error:", err);
-                setError(err?.message || "Validation error");
+                setError(
+                  err?.message ||
+                    t("generative:rag.chunkingConfig.validationError"),
+                );
                 setNextEnabled(false);
               }
             }}
