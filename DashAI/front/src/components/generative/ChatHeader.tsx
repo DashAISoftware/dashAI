@@ -1,9 +1,4 @@
-import {
-  useState,
-  useContext,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Box, IconButton, InputBase, Tooltip, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -15,7 +10,6 @@ import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
 import MemoryRoundedIcon from "@mui/icons-material/MemoryRounded";
 import { useTranslation } from "react-i18next";
 import { iconTileSx } from "../../styles/surfaces";
-import { ThreePanelLayoutContext } from "../threeSectionLayout/panels/ThreePanelLayoutContext";
 import workflowIcon from "./workflowIcon";
 import { useTaskDisplayName as useTaskDisplayNameJs } from "../../hooks/generative/useTaskDisplayName";
 import ModelSwitcher from "./ModelSwitcher";
@@ -49,11 +43,6 @@ function deviceLabel(value: unknown, property?: SchemaProperty | null): string {
     return names[index] as string;
   const match = GPU_DEVICE.exec(raw.trim());
   return match ? match[1].trim() : raw;
-}
-
-interface LayoutSlice {
-  rightBarVisible?: boolean;
-  handleToggleRight?: () => void;
 }
 
 interface ChatHeaderProps {
@@ -157,7 +146,6 @@ export default function ChatHeader({
   const theme = useTheme();
   const { t } = useTranslation(["generative", "common", "models"]);
   const { editSession } = useGenerativeSlice();
-  const layout = useContext(ThreePanelLayoutContext) as LayoutSlice | null;
   const taskLabel = useTaskDisplayName(session?.task_name);
   const workflowLabel = useTaskDisplayName(session?.workflow_name);
   const [editing, setEditing] = useState(false);
@@ -213,21 +201,6 @@ export default function ChatHeader({
     } else if (event.key === "Escape") {
       event.preventDefault();
       setEditing(false);
-    }
-  };
-
-  const editParameters = () => {
-    const focusFirst = () =>
-      document
-        .querySelector<HTMLElement>(
-          '[data-tour="parameters-right-panel"] input, [data-tour="parameters-right-panel"] [role="combobox"]',
-        )
-        ?.focus();
-    if (layout && layout.rightBarVisible === false) {
-      layout.handleToggleRight?.();
-      setTimeout(focusFirst, 340);
-    } else {
-      focusFirst();
     }
   };
 
@@ -415,7 +388,7 @@ export default function ChatHeader({
       </Box>
 
       {!isRAG && session ? (
-        <ParamStrip params={stripParams} onEdit={editParameters} />
+        <ParamStrip params={stripParams} />
       ) : (
         <Box sx={{ borderBottom: `1px solid ${theme.palette.divider}` }} />
       )}

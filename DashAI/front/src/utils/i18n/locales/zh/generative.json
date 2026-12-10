@@ -645,7 +645,6 @@
     "parameters": "会话参数",
     "moreParameters_other": "另有 {{count}} 个",
     "allParameters": "全部参数",
-    "editParameters": "编辑参数",
     "rename": "重命名会话",
     "device": "设备",
     "history": "更改历史",

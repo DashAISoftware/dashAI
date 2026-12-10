@@ -17,12 +17,11 @@ export interface StripParam {
 
 interface ParamStripProps {
   params: StripParam[];
-  onEdit?: () => void;
 }
 
 const MONO = '"Geist Mono", monospace';
 
-export default function ParamStrip({ params, onEdit }: ParamStripProps) {
+export default function ParamStrip({ params }: ParamStripProps) {
   const theme = useTheme();
   const { t } = useTranslation(["generative"]);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -151,11 +150,6 @@ export default function ParamStrip({ params, onEdit }: ParamStripProps) {
           {t("generative:chat.moreParameters", { count: hidden })}
         </ButtonBase>
       )}
-      {onEdit && (
-        <ButtonBase onClick={onEdit} sx={linkSx}>
-          {t("generative:chat.editParameters")}
-        </ButtonBase>
-      )}
       <Popover
         open={Boolean(anchor)}
         anchorEl={anchor}
@@ -220,27 +214,6 @@ export default function ParamStrip({ params, onEdit }: ParamStripProps) {
             </Box>
           ))}
         </Box>
-        {onEdit && (
-          <Box
-            sx={{
-              px: 3,
-              py: 2,
-              borderTop: `1px solid ${theme.palette.divider}`,
-              display: "flex",
-              justifyContent: "flex-end",
-            }}
-          >
-            <ButtonBase
-              onClick={() => {
-                setAnchor(null);
-                onEdit();
-              }}
-              sx={linkSx}
-            >
-              {t("generative:chat.editParameters")}
-            </ButtonBase>
-          </Box>
-        )}
       </Popover>
     </Box>
   );
