@@ -232,7 +232,7 @@ const generateField = (subSchema) => {
 
     const withBounds = (validator) =>
       applyMinMax(
-        validator,
+        validator.label(subSchema.title),
         bounded.minimum,
         bounded.maximum,
         bounded.exclusiveMinimum,
@@ -403,7 +403,7 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
 export const getValidator = (option) => {
   let validator;
 
-  validator = getTypeValidator(option.type);
+  validator = getTypeValidator(option.type).label(option.title);
   if (option.type === "array" && option.items) {
     const itemValidator = getValidator(option.items);
     validator = applyArrayConstraints(
