@@ -21,6 +21,7 @@ import { dashButtonSx } from "../../styles/dashButton";
 import OperationState from "./runResults/OperationState";
 import LoadingText from "../shared/LoadingText";
 import DashButton from "../shared/DashButton";
+import ExpandableDetail from "../shared/ExpandableDetail";
 
 /**
  * DatasetPredictionPanel
@@ -88,9 +89,7 @@ export default function DatasetPredictionPanel({
         setModelSession(sessionData);
       } catch (error) {
         console.error("Error loading dataset prediction data:", error);
-        setLoadError(
-          getApiDetail(error, t("prediction:error.loadingPredictionData")),
-        );
+        setLoadError({ detail: getApiDetail(error) });
       } finally {
         setLoading(false);
       }
@@ -209,15 +208,26 @@ export default function DatasetPredictionPanel({
         kind="failed"
         minHeight={220}
         detail={
-          <DashButton
-            tone="secondary"
-            onClick={() => setReloadKey((key) => key + 1)}
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+              width: "100%",
+            }}
           >
-            {t("common:retry")}
-          </DashButton>
+            <ExpandableDetail text={loadError.detail} align="center" />
+            <DashButton
+              tone="secondary"
+              onClick={() => setReloadKey((key) => key + 1)}
+            >
+              {t("common:retry")}
+            </DashButton>
+          </Box>
         }
       >
-        {loadError}
+        {t("prediction:error.loadingPredictionData")}
       </OperationState>
     );
   }
