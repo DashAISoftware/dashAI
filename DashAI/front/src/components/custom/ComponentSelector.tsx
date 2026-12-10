@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import {
   ComponentDownloadControl,
   CredentialsDialog,
+  credentialToFocus,
   getComponentCredentialState,
   useCredentialStatuses,
   type PickableComponent,
@@ -81,6 +82,7 @@ export default function ComponentSelector({
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORY);
   const [credentialsOpen, setCredentialsOpen] = useState(false);
+  const [credentialFocus, setCredentialFocus] = useState<string | null>(null);
 
   const categoryOf = (component: PickableComponent) => {
     const value = component[categoryKey];
@@ -293,6 +295,7 @@ export default function ComponentSelector({
                 aria-label={t("credentials:manage")}
                 onClick={(event) => {
                   event.stopPropagation();
+                  setCredentialFocus(credentialToFocus(component));
                   setCredentialsOpen(true);
                 }}
               >
@@ -587,6 +590,7 @@ export default function ComponentSelector({
       <CredentialsDialog
         open={credentialsOpen}
         onClose={() => setCredentialsOpen(false)}
+        focusName={credentialFocus}
       />
     </Stack>
   );

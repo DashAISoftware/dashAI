@@ -33,6 +33,7 @@ import CredentialsDialog from "../credentials/CredentialsDialog";
 import {
   useCredentialStatuses,
   getComponentCredentialState,
+  credentialToFocus,
 } from "../credentials/credentialStatus";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 import { useSnackbar } from "notistack";
@@ -883,6 +884,7 @@ export default function GenerativeChat({
       <CredentialsDialog
         open={credentialsDialogOpen}
         onClose={() => setCredentialsDialogOpen(false)}
+        focusName={credentialToFocus(modelComponent)}
       />
     </Box>
   );

@@ -66,15 +66,21 @@ type RowError = "verify" | "remove" | null;
 interface CredentialRowProps {
   credential: ICredential;
   onChanged: () => void;
+  focused?: boolean;
 }
 
-function CredentialRow({ credential, onChanged }: CredentialRowProps) {
+function CredentialRow({
+  credential,
+  onChanged,
+  focused = false,
+}: CredentialRowProps) {
   const theme = useTheme();
   const { t } = useTranslation(["credentials"]);
   const { enqueueSnackbar } = useSnackbar();
   const inputId = useId();
   const errorId = useId();
   const errorRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [key, setKey] = useState(credential.key ?? "");
   const [showKey, setShowKey] = useState(false);
   const [action, setAction] = useState<"verify" | "remove" | null>(null);
@@ -83,6 +89,15 @@ function CredentialRow({ credential, onChanged }: CredentialRowProps) {
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView({ block: "nearest" });
   }, [error]);
+
+  useEffect(() => {
+    if (!focused) return undefined;
+    const frame = requestAnimationFrame(() => {
+      inputRef.current?.scrollIntoView({ block: "center" });
+      inputRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focused]);
 
   const authed = credential.is_authenticated;
   const busy = action !== null;
@@ -162,6 +177,7 @@ function CredentialRow({ credential, onChanged }: CredentialRowProps) {
       >
         <TextField
           id={inputId}
+          inputRef={inputRef}
           size="small"
           fullWidth
           type={showKey ? "text" : "password"}
@@ -252,11 +268,13 @@ function CredentialRow({ credential, onChanged }: CredentialRowProps) {
 interface CredentialsDialogProps {
   open: boolean;
   onClose: () => void;
+  focusName?: string | null;
 }
 
 export default function CredentialsDialog({
   open,
   onClose,
+  focusName = null,
 }: CredentialsDialogProps) {
   const theme = useTheme();
   const { t } = useTranslation(["credentials", "common"]);
@@ -335,6 +353,7 @@ export default function CredentialsDialog({
                 key={credential.name}
                 credential={credential}
                 onChanged={refresh}
+                focused={open && credential.name === focusName}
               />
             ))}
           </Box>

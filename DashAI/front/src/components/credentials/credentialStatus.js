@@ -80,6 +80,17 @@ export const useCredentialStatuses = () => {
 
 export const credentialLabel = (name) => displayNames.get(name) || name;
 
+export const credentialToFocus = (component) => {
+  const required = component?.required_credentials ?? [];
+  const optional = component?.optional_credentials ?? [];
+  return (
+    required.find((name) => cache.get(name) !== true) ??
+    required[0] ??
+    optional[0] ??
+    null
+  );
+};
+
 // Compute a component's credential gating from the live statuses. Falls back to
 // the component's server provided `credentials_satisfied` flag until the live
 // cache has loaded, so the gate is correct on first paint.

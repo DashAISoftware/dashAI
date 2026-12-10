@@ -5,6 +5,7 @@ import CredentialsDialogView from "../credentials/CredentialsDialog";
 import {
   getComponentCredentialState as credentialState,
   useCredentialStatuses as credentialStatuses,
+  credentialToFocus as focusCredential,
 } from "../credentials/credentialStatus";
 
 export interface PickableComponent {
@@ -44,7 +45,12 @@ export const CredentialsDialog =
   CredentialsDialogView as unknown as ComponentType<{
     open: boolean;
     onClose: () => void;
+    focusName?: string | null;
   }>;
+
+export const credentialToFocus = focusCredential as unknown as (
+  component: PickableComponent | null | undefined,
+) => string | null;
 
 export const getComponentCredentialState = credentialState as unknown as (
   component: PickableComponent,
