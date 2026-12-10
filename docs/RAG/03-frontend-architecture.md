@@ -308,19 +308,5 @@ the richer prompt editor without per-schema prompt code.
 
 ## Tests
 
-`yarn test`, using `src/test-utils/renderWithProviders.jsx` — which supplies the
-real theme, needed because `PillTabs` reads `theme.palette.ui.box` and a bare
-`createTheme()` does not have it.
-
-- `SourcesDisplay.test.jsx` — the document count, the Chunks/Pipeline toggles,
-  the inline panel props, switching views, closing, and the disabled Pipeline
-  state.
-- `utils.test.ts` — the transforming, retrieving (queries joined by `"; "`) and
-  generating fallbacks, and that a null payload resolves to nothing.
-- `GenerativeChat.test.jsx` — an in-flight RAG message shows the live stage
-  line when the payload resolves and falls back to the waiting bubble when it
-  does not.
-
-`PromptFieldCard`, `PromptTemplateDialog`, `FormSchemaWithPrompts` and
-`usePromptOptions` have no automated coverage; the behaviour described above was
-verified with `yarn build` and Prettier rather than tests.
+The frontend has no test suite, so nothing on this page has automated
+coverage. CI only runs `yarn lint`, `yarn typecheck` and `yarn build` on it.

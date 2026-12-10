@@ -34,7 +34,7 @@
   },
   "label": {
     "configureExplainer": "Erklärungsmodell konfigurieren",
-    "configureExplainerParameters": "Parameter des Erklärungsmodells konfigurieren",
+    "configureExplainerParameters": "Hyperparameter des Erklärungsmodells konfigurieren",
     "datasetId": "Datensatz-ID",
     "datasetSelection": "Der hier ausgewählte Datensatz wird zur Berechnung der Erklärungen verwendet. Wenn Sie denselben Datensatz verwenden, der zum Training des Modells verwendet wurde, möchten Sie möglicherweise eine Stichprobe Ihrer Testmenge verwenden. Beachten Sie, dass einige Erklärungsmodelle je nach Anzahl der ausgewählten Instanzen viel Zeit benötigen können.",
     "datasetSplit": "Datensatzaufteilung",

@@ -34,7 +34,7 @@
   },
   "label": {
     "configureExplainer": "Configure seu explicador",
-    "configureExplainerParameters": "Configure os parâmetros do explicador",
+    "configureExplainerParameters": "Configure os hiperparâmetros do explicador",
     "datasetId": "ID do Conjunto de Dados",
     "datasetSelection": "O conjunto de dados selecionado aqui será utilizado para calcular as explicações. Se escolheu o mesmo conjunto de dados usado para treinar o modelo, pode ser interessante usar uma amostra do seu conjunto de teste. Observe que alguns explicadores podem demorar muito para gerar explicações, dependendo do número de instâncias selecionadas.",
     "datasetSplit": "Divisão do Conjunto de Dados",

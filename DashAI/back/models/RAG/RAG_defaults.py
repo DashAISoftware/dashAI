@@ -97,6 +97,8 @@ PARAPHRASE_MULTILINGUAL_EMBEDDING_COMPONENT = (
 )
 #: Distance metric component the default retrievers rank chunks with.
 COSINE_SIMILARITY_COMPONENT = "CosineSimilarity"
+#: Vector database component the default semantic retriever stores vectors in.
+IN_MEMORY_VECTOR_DATABASE_COMPONENT = "InMemoryVectorDatabase"
 
 #: Complete bag-of-words parameters (the schema fills no missing values).
 #: ``max_features`` stays unset so BM25 weights the whole vocabulary.
@@ -143,7 +145,15 @@ _SEMANTIC_PARAMS: Dict[str, Any] = {
         "component": PARAPHRASE_MULTILINGUAL_EMBEDDING_COMPONENT,
         "params": _SEMANTIC_EMBEDDING_PARAMS,
     },
-    "similarity_metric": {"component": COSINE_SIMILARITY_COMPONENT, "params": {}},
+    "vector_database": {
+        "component": IN_MEMORY_VECTOR_DATABASE_COMPONENT,
+        "params": {
+            "similarity_metric": {
+                "component": COSINE_SIMILARITY_COMPONENT,
+                "params": {},
+            }
+        },
+    },
     "top_k": DEFAULT_TOP_K,
 }
 
