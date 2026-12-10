@@ -40,8 +40,8 @@
     "beginner": "Erste Schritte"
   },
   "hero": {
-    "subtitle": "Wähle einen Weg. Jeder führt dich durch seine Schritte, und du kannst jederzeit hierher zurückkehren.",
-    "title": "Was möchtest du heute tun?"
+    "subtitle": "Wählen Sie einen Weg. Jeder führt Sie durch seine Schritte, und Sie können jederzeit hierher zurückkehren.",
+    "title": "Was möchten Sie heute tun?"
   },
   "path": {
     "data": "Einen Datensatz vorbereiten",
@@ -53,6 +53,6 @@
     "start": "Starten"
   },
   "plugins": {
-    "title": "Brauchst du etwas, das DashAI noch nicht hat?"
+    "title": "Brauchen Sie etwas, das DashAI noch nicht hat?"
   }
 }

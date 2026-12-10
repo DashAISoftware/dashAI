@@ -29,7 +29,7 @@
     "trainSplitMustBeGreaterThanZero": "Trainingsaufteilung muss größer als null sein",
     "trainSplitMustHaveAtLeastOneRow": "Trainingsaufteilung muss mindestens eine Zeile haben",
     "foldsMustBeLessThanDatasetSize": "Die Anzahl der Folds muss kleiner oder gleich der Anzahl der Stichproben im Datensatz sein ({{datasetSize}})",
-    "seriesTooShort": "Ein Horizont von {{horizon}} mit {{origins}} Validierungsursprung/-ursprüngen braucht mindestens {{needed}} Zeilen; der Datensatz hat {{rows}}. Verkürze den Horizont, nutze weniger Ursprünge oder bringe mehr Historie.",
+    "seriesTooShort": "Ein Horizont von {{horizon}} mit {{origins}} Validierungsursprung/-ursprüngen braucht mindestens {{needed}} Zeilen; der Datensatz hat {{rows}}. Verkürzen Sie den Horizont, nutzen Sie weniger Ursprünge oder bringen Sie mehr Historie.",
     "groupColumnMustBeSelected": "Es muss eine Spalte zum Gruppieren ausgewählt werden"
   },
   "label": {
@@ -137,7 +137,7 @@
     "loading": "Aufteilung wird gezeichnet",
     "failed": "Die Vorschau konnte nicht berechnet werden ({{reason}}). Sie können fortfahren: Die Sitzung prüft diese Parameter beim Erstellen.",
     "retry": "Erneut versuchen",
-    "invalid": "Der Aufteiler kann diese Parameter nicht verwenden; prüfe die markierten Felder seines Formulars.",
+    "invalid": "Der Aufteiler kann diese Parameter nicht verwenden; prüfen Sie die markierten Felder seines Formulars.",
     "wholeDataset": "Datensatz",
     "reservedTest": "Zurückgelegt",
     "finalFit": "Finales Training",
