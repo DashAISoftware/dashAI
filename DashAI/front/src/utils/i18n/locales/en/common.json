@@ -109,6 +109,7 @@
     "title": "Hardware Monitor",
     "utilization": "Utilization"
   },
+  "home": "Home",
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Hover over a tool to see its description",
   "id": "ID",
@@ -215,6 +216,7 @@
   "note": "Note: ",
   "noTourAvailable": "No tour available for this page",
   "notStarted": "Not Started",
+  "openNavigationMenu": "Open navigation menu",
   "optimize": "Optimize",
   "optimizer": "Optimizer",
   "optimizerParameters": "Optimizer Parameters",
@@ -224,6 +226,7 @@
   "parameters": "Parameters",
   "pipelines": "Pipelines",
   "plugins": "Plugins",
+  "previous": "Previous",
   "processing": "Processing...",
   "remove": "Remove",
   "refresh": "Refresh",

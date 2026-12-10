@@ -109,6 +109,7 @@
     "title": "Hardware-Monitor",
     "utilization": "Auslastung"
   },
+  "home": "Startseite",
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Fahren Sie über ein Werkzeug, um seine Beschreibung zu sehen",
   "id": "ID",
@@ -215,6 +216,7 @@
   "note": "Hinweis: ",
   "noTourAvailable": "Für diese Seite ist keine Tour verfügbar",
   "notStarted": "Nicht gestartet",
+  "openNavigationMenu": "Navigationsmenü öffnen",
   "optimize": "Optimieren",
   "optimizer": "Optimierer",
   "optimizerParameters": "Optimiererparameter",
@@ -224,6 +226,7 @@
   "parameters": "Parameter",
   "pipelines": "Pipelines",
   "plugins": "Plugins",
+  "previous": "Zurück",
   "processing": "Wird verarbeitet...",
   "remove": "Entfernen",
   "refresh": "Aktualisieren",

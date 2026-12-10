@@ -111,6 +111,7 @@
     "title": "Monitor de Hardware",
     "utilization": "Utilização"
   },
+  "home": "Início",
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Passe o cursor sobre uma ferramenta para ver sua descrição",
   "id": "ID",
@@ -227,6 +228,7 @@
   "note": "Nota: ",
   "noTourAvailable": "Nenhum tutorial disponível para esta página",
   "notStarted": "Não Iniciado",
+  "openNavigationMenu": "Abrir menu de navegação",
   "optimize": "Otimizar",
   "optimizer": "Otimizador",
   "optimizerParameters": "Parâmetros do Otimizador",
@@ -236,6 +238,7 @@
   "parameters": "Parâmetros",
   "pipelines": "Pipelines",
   "plugins": "Plugins",
+  "previous": "Anterior",
   "processing": "Processando...",
   "remove": "Excluir",
   "refresh": "Atualizar",

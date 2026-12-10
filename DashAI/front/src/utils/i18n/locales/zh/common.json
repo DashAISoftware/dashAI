@@ -107,6 +107,7 @@
     "title": "硬件监控",
     "utilization": "使用率"
   },
+  "home": "首页",
   "horizontal": "水平",
   "hoverToolForDescription": "悬停在工具上查看其描述",
   "id": "ID",
@@ -205,6 +206,7 @@
   "note": "注意：",
   "noTourAvailable": "此页面暂无引导",
   "notStarted": "未开始",
+  "openNavigationMenu": "打开导航菜单",
   "optimize": "优化",
   "optimizer": "优化器",
   "optimizerParameters": "优化器参数",
@@ -214,6 +216,7 @@
   "parameters": "参数",
   "pipelines": "流水线",
   "plugins": "插件",
+  "previous": "上一步",
   "processing": "处理中...",
   "remove": "移除",
   "refresh": "刷新",
