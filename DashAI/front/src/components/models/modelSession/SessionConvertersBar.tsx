@@ -21,7 +21,7 @@ import ToolRow, {
   type NotebookTool,
   type ToolHandlers,
 } from "../../notebooks/tool/ToolRow";
-import HoverToolInfoView from "../../notebooks/tool/HoverToolInfo";
+import HoverToolInfo from "../../notebooks/tool/HoverToolInfo";
 import ConfigureToolModalView from "../../notebooks/tool/ConfigureToolModal";
 import CredentialsDialogView from "../../credentials/CredentialsDialog";
 import {
@@ -85,12 +85,6 @@ const stateToOptions = stateToOptionsJs as unknown as (
   names: string[],
   t: TFunction,
 ) => { columnTypes: Record<string, { type?: string; dtype?: string }> };
-
-const HoverToolInfo = HoverToolInfoView as unknown as ComponentType<{
-  anchorEl: HTMLElement | null;
-  hoveredTool: NotebookTool | null;
-  handleMouseLeave: () => void;
-}>;
 
 const ConfigureToolModal = ConfigureToolModalView as unknown as ComponentType<{
   open: boolean;

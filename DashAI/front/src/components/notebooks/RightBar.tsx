@@ -30,7 +30,7 @@ import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
 import SectionHeader from "../threeSectionLayout/SectionHeader";
 import ToolRow, { type NotebookTool, type ToolHandlers } from "./tool/ToolRow";
-import HoverToolInfoView from "./tool/HoverToolInfo";
+import HoverToolInfo from "./tool/HoverToolInfo";
 import ConfigureToolModalView from "./tool/ConfigureToolModal";
 import FormExplorerSection from "./explorerCreation/FormExplorerSection";
 import FormConverterSection from "./converterCreation/FormConverterSection";
@@ -94,12 +94,6 @@ const evaluateColumnEligibility = evaluateJs as unknown as (
   columns: DatasetColumn[],
   options: { unknownLabel: string },
 ) => Eligibility;
-
-const HoverToolInfo = HoverToolInfoView as unknown as ComponentType<{
-  anchorEl: HTMLElement | null;
-  hoveredTool: NotebookTool | null;
-  handleMouseLeave: () => void;
-}>;
 
 const ConfigureToolModal = ConfigureToolModalView as unknown as ComponentType<{
   open: boolean;
