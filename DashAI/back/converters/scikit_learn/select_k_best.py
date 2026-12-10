@@ -33,6 +33,13 @@ class SelectKBestSchema(BaseSchema):
             de="Anzahl der besten auszuwählenden Merkmale.",
             zh="要选择的最高得分特征数量。",
         ),
+        alias=MultilingualString(
+            en="Number of features",
+            es="Número de características",
+            pt="Número de características",
+            de="Anzahl der Merkmale",
+            zh="特征数量",
+        ),
     )  # type: ignore
 
 
