@@ -532,7 +532,8 @@
         "model_name": "模型",
         "similarity_function": "相似度",
         "similarity_metric": "相似度",
-        "top_k": "top-k"
+        "top_k": "top-k",
+        "vector_database": "向量数据库"
       }
     },
     "session": {

@@ -49,6 +49,7 @@ from DashAI.back.services.RAG.storage_layout import (
     CHUNK_SETS_DIRNAME,
     EMBEDDINGS_DIRNAME,
     SPARSE_RETRIEVERS_DIRNAME,
+    VECTOR_INDEXES_DIRNAME,
 )
 
 log = logging.getLogger(__name__)
@@ -425,13 +426,14 @@ def _storage_roots(rag_path: str | Path) -> list[Path]:
     Returns
     -------
     list[Path]
-        ``<rag_path>/sparse_retrievers``, ``<rag_path>/embeddings`` and
-        ``<rag_path>/chunk_sets``.
+        ``<rag_path>/sparse_retrievers``, ``<rag_path>/embeddings``,
+        ``<rag_path>/vector_indexes`` and ``<rag_path>/chunk_sets``.
     """
     root = Path(rag_path)
     return [
         root / SPARSE_RETRIEVERS_DIRNAME,
         root / EMBEDDINGS_DIRNAME,
+        root / VECTOR_INDEXES_DIRNAME,
         root / CHUNK_SETS_DIRNAME,
     ]
 
@@ -1796,7 +1798,7 @@ class CleanupService:
             dense_pairs.add(
                 (dense_detail.chunk_set_id, dense_detail.embedding_model_id)
             )
-            self.db.delete(dense_detail)
+            self._drop_dense_detail(dense_detail)
         for bridge in leaves:
             self._delete_bridge_row(bridge)
         return dense_pairs
@@ -2284,6 +2286,22 @@ class CleanupService:
             detail.storage_folder, exclude_ids=stale_sparse_ids
         ):
             self._queue_removal(detail.storage_folder)
+        self.db.delete(detail)
+
+    def _drop_dense_detail(self, detail: RAGDenseRetriever) -> None:
+        """Delete a dense detail together with the vector index folder it owns.
+
+        Unlike a sparse folder or an embedding matrix, a vector index is named
+        after one chunk set and one retriever configuration, so no other row can
+        reach it and it goes with its row.
+
+        Parameters
+        ----------
+        detail : RAGDenseRetriever
+            The dense detail being deleted.
+        """
+        if detail.vector_index_folder is not None:
+            self._queue_removal(detail.vector_index_folder)
         self.db.delete(detail)
 
     def _release_unused_matrices(

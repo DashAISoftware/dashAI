@@ -539,7 +539,8 @@
         "model_name": "Modell",
         "similarity_function": "Ähnlichkeit",
         "similarity_metric": "Ähnlichkeit",
-        "top_k": "top-k"
+        "top_k": "top-k",
+        "vector_database": "Vektordatenbank"
       }
     },
     "session": {
