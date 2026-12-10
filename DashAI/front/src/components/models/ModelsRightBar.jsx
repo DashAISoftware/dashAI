@@ -302,8 +302,9 @@ export default function ModelsRightBar({ onToggle }) {
   }
 
   const onModelsRoot = !session && !selectedSessionId && !sessionRightContent;
+  const routeOpensItem = Boolean(params.id || params.taskName);
 
-  if (onModelsRoot && step === 0) {
+  if (onModelsRoot && step === 0 && !routeOpensItem) {
     return <ModelsTaskGuide />;
   }
 
