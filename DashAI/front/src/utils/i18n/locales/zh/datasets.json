@@ -619,7 +619,7 @@
     },
     "clearFilter": "清除筛选",
     "filterHint": "按内容类型和元素类型筛选元素。选择一种内容类型后，该筛选将作为下一个工具的初始范围。",
-    "filterSeedsTools": "你添加的下一个工具将以此元素选择作为起点。",
+    "filterSeedsTools": "您添加的下一个工具将以此元素选择作为起点。",
     "noItems": "没有元素符合此选择",
     "columnPosition": "#",
     "columnPage": "页",
