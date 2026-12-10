@@ -5,6 +5,8 @@ export type DashButtonTone = "primary" | "secondary" | "text" | "danger";
 
 export const DASH_HOVER_PARENT = "dash-hover-parent";
 
+const DISABLED = "&:disabled, &[aria-disabled='true']";
+
 export function dashButtonSx(
   theme: Theme,
   tone: DashButtonTone,
@@ -12,6 +14,11 @@ export function dashButtonSx(
   const { radius, motion, dash } = theme.layout;
   const ease = `${motion.base} ${motion.easing}`;
   const hover = `&:hover, .${DASH_HOVER_PARENT}:hover &`;
+  const disabledSx: SystemStyleObject<Theme> = {
+    cursor: "default",
+    opacity: 0.45,
+    pointerEvents: "none",
+  };
   const base: SystemStyleObject<Theme> = {
     position: "relative",
     display: "inline-flex",
@@ -32,17 +39,22 @@ export function dashButtonSx(
     flexShrink: 0,
     transition: `background-color ${ease}, border-color ${ease}, padding ${ease}, color ${ease}`,
     "& svg": { fontSize: 18 },
-    "&:disabled, &[aria-disabled='true']": {
-      cursor: "default",
-      opacity: 0.45,
-      pointerEvents: "none",
-    },
+    [DISABLED]: disabledSx,
   };
 
   if (tone === "primary" || tone === "danger") {
     const danger = tone === "danger";
+    const themeDisabledFill = !danger && theme.palette.mode === "dark";
     return {
       ...base,
+      ...(themeDisabledFill && {
+        [DISABLED]: {
+          ...disabledSx,
+          opacity: 1,
+          backgroundColor: theme.palette.action.disabledBackground,
+          color: theme.palette.action.disabled,
+        },
+      }),
       pr: "24px",
       clipPath: "polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%)",
       backgroundColor: danger
