@@ -60,6 +60,7 @@ export default function RunEditDialog({
     doSave,
     handleSaveEdit,
     keepFormEdits,
+    formError,
   } = formProps;
 
   // Always start on the first step when the dialog (re)opens.
@@ -152,7 +153,9 @@ export default function RunEditDialog({
             variant="contained"
             onClick={handlePrimaryAction}
             disabled={
-              isSaving || (isLastStep ? !canSave : !formProps.editedName.trim())
+              isSaving ||
+              formError ||
+              (isLastStep ? !canSave : !formProps.editedName.trim())
             }
           >
             {isLastStep

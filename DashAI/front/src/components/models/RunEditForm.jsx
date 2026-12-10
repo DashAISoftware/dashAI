@@ -39,6 +39,7 @@ export default function RunEditForm({
   editedInnerConfig,
   setEditedInnerConfig,
   formKey,
+  setFormError,
 }) {
   const { t } = useTranslation(["models", "common"]);
   const { selectedSession: session, datasetRowCount } = useModels();
@@ -112,6 +113,7 @@ export default function RunEditForm({
                 initialValues={formInitialOptimizerParams}
                 onFormSubmit={(values) => setEditedOptimizerParams(values)}
                 onValuesChange={handleOptimizerParamsChange}
+                onErrorChange={setFormError}
                 onCancel={() => {}}
                 hideButtons
               />
@@ -144,6 +146,7 @@ export default function RunEditForm({
               initialValues={formInitialParameters}
               onFormSubmit={handleParametersChange}
               onValuesChange={handleParametersChange}
+              onErrorChange={setFormError}
               onCancel={() => {}}
               hideButtons
             />
@@ -172,4 +175,5 @@ RunEditForm.propTypes = {
   editedGoalMetric: PropTypes.string.isRequired,
   setEditedGoalMetric: PropTypes.func.isRequired,
   formKey: PropTypes.number.isRequired,
+  setFormError: PropTypes.func.isRequired,
 };
