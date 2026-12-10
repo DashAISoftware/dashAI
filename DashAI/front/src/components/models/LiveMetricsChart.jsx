@@ -1,6 +1,6 @@
 import { Box, CircularProgress, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import Plot from "../shared/LazyPlot";
+import Plot, { usePlotReady } from "../shared/LazyPlot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ResultsGraphsParameters from "../../pages/results/components/ResultsGraphsParameters";
@@ -61,6 +61,7 @@ function hasAnyRealMetrics(splitData) {
 export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const { t } = useTranslation("models");
   const theme = useTheme();
+  const plotReady = usePlotReady();
   const [pickedLevel, setPickedLevel] = useState(null);
   const [split, setSplit] = useState("TRAIN");
   const modelsContext = useModels();
@@ -469,7 +470,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
           </Box>
         )}
 
-        {loadedRunId !== run.id ? (
+        {loadedRunId !== run.id || (panels.length > 0 && !plotReady) ? (
           <Box
             sx={{
               height: 320,

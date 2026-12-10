@@ -2,6 +2,7 @@ import {
   forwardRef,
   lazy,
   Suspense,
+  useEffect,
   useState,
   type CSSProperties,
   type Ref,
@@ -46,6 +47,22 @@ export function schedulePlotPreload() {
     if (idle) window.cancelIdleCallback(idle);
     if (timer) window.clearTimeout(timer);
   };
+}
+
+export function usePlotReady(enabled = true) {
+  const [ready, setReady] = useState(() => plotModule !== null);
+  useEffect(() => {
+    if (ready || !enabled) return undefined;
+    let active = true;
+    const done = () => {
+      if (active) setReady(true);
+    };
+    loadPlot().then(done, done);
+    return () => {
+      active = false;
+    };
+  }, [ready, enabled]);
+  return ready;
 }
 
 const LazyPlot = forwardRef(function LazyPlot(
