@@ -352,7 +352,7 @@ export default function ModelsLeftBar() {
             onCreateFolder={ctx.createFolder}
             onRenameFolder={ctx.renameFolder}
             onDeleteFolder={ctx.deleteFolderById}
-            title={t("common:datasets")}
+            title={t("datasets:label.availableData")}
             tone={datasetTone}
             emptyText={narrowing ? t("datasets:label.noMatches") : undefined}
             getItemDescription={datasetDescription}
