@@ -6,6 +6,7 @@ import ColumnSelector from "../ColumnSelector";
 import DocumentItemScope from "../documentNotebook/DocumentItemScope";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { isDocumentNotebook } from "../notebookColumns";
+import { notebookTable } from "../../../utils/tableSource";
 import { useTranslation } from "react-i18next";
 
 export default function ScopeStepExplorer({
@@ -86,7 +87,7 @@ export default function ScopeStepExplorer({
           />
         ) : (
           <ColumnSelector
-            file_path={notebook.file_path}
+            tableSource={notebookTable(notebook)}
             inputCardinality={inputCardinality}
             allowedTypes={allowedTypes}
             allowedDtypes={allowedDtypes}

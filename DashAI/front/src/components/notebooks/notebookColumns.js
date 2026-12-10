@@ -1,4 +1,5 @@
-import { getDatasetTypesByFilePath } from "../../api/datasets";
+import { getTableTypes } from "../../api/datasets";
+import { notebookTable } from "../../utils/tableSource";
 import { getNotebookColumns } from "../../api/notebook";
 
 export const isDocumentNotebook = (notebook) =>
@@ -7,5 +8,5 @@ export const isDocumentNotebook = (notebook) =>
 export function fetchNotebookColumnTypes(notebook) {
   return isDocumentNotebook(notebook)
     ? getNotebookColumns(notebook.id)
-    : getDatasetTypesByFilePath(notebook.file_path);
+    : getTableTypes(notebookTable(notebook));
 }

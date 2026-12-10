@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Box,
   Typography,
@@ -14,14 +14,15 @@ import {
 } from "@mui/material";
 import DatasetTable from "../notebooks/dataset/DatasetTable";
 import {
-  getDatasetFile,
-  getDatasetFileFiltered,
-  getDatasetTypesByFilePath,
+  getTableRows,
+  getTableRowsFiltered,
+  getTableTypes,
 } from "../../api/datasets";
 import { getPredictionSplits } from "../../api/predict";
 import { formatDate } from "../../pages/results/constants/formatDate";
 import { useTranslation } from "react-i18next";
 import { useSessionRoleColumns } from "../../hooks/useTaskMetadata";
+import { tableOf } from "../../utils/tableSource";
 
 function DatasetSelector({
   experiment,
@@ -41,12 +42,17 @@ function DatasetSelector({
   const [trainingDatasetId, setTrainingDatasetId] = useState(null);
   const [split, setSplit] = useState("all");
 
+  const selectedTable = useMemo(
+    () => tableOf("dataset", selectedDataset?.id),
+    [selectedDataset?.id],
+  );
+
   useEffect(() => {
-    if (!selectedDataset?.file_path) return;
-    getDatasetTypesByFilePath(selectedDataset.file_path)
+    if (!selectedTable) return;
+    getTableTypes(selectedTable)
       .then(setColumnTypes)
       .catch(() => {});
-  }, [selectedDataset?.file_path]);
+  }, [selectedTable]);
 
   useEffect(() => {
     if (!runId) return undefined;
@@ -86,17 +92,17 @@ function DatasetSelector({
       const hasFilters =
         filterModel?.items?.length > 0 || (sortModel && sortModel.length > 0);
       const data = hasFilters
-        ? await getDatasetFileFiltered(
-            selectedDataset.file_path,
+        ? await getTableRowsFiltered(
+            selectedTable,
             page,
             pageSize,
             filterModel,
             sortModel,
           )
-        : await getDatasetFile(selectedDataset.file_path, page, pageSize);
+        : await getTableRows(selectedTable, page, pageSize);
       return { rows: data.rows ?? [], total: data.total ?? 0 };
     },
-    [selectedDataset],
+    [selectedTable],
   );
 
   return (
@@ -211,7 +217,7 @@ function DatasetSelector({
             <DatasetTable
               fetchPage={fetchDatasetPage}
               initialPageSize={5}
-              datasetPath={selectedDataset.file_path}
+              tableSource={selectedTable}
               columnTypes={columnTypes}
               showExportButton={false}
             />

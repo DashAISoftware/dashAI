@@ -17,6 +17,7 @@ import { getComponents } from "../../../api/component";
 import { evaluateColumnEligibility } from "../../../utils/columnEligibility";
 import FormSessionConverterSection from "./FormSessionConverterSection";
 import { buildStepDisplayNames, stateToOptions } from "./sessionColumnRefs";
+import { tableOf } from "../../../utils/tableSource";
 
 /**
  * Converters-only sidebar for the session wizard's preprocessing step,
@@ -164,12 +165,19 @@ export default function SessionConvertersRightBar({
           setNewExp={setNewExp}
           finalState={finalState || []}
           stepDisplayNames={stepDisplayNames}
-          filePath={dataset?.file_path}
+          tableSource={tableOf("dataset", dataset?.id)}
         />
       );
     }
     return Wrapped;
   }, [newExp, setNewExp, finalState, stepDisplayNames, dataset]);
+
+  // The notebook tool screens read the session's dataset through this
+  // stand-in for a notebook.
+  const sessionNotebook = useMemo(
+    () => ({ tableSource: tableOf("dataset", dataset?.id) }),
+    [dataset?.id],
+  );
 
   return (
     <Box
@@ -239,7 +247,7 @@ export default function SessionConvertersRightBar({
           <Box sx={containerSx}>
             <ListComponent
               tools={filteredConverters}
-              notebook={{ file_path: dataset?.file_path }}
+              notebook={sessionNotebook}
               FormComponent={SessionFormSection}
             />
           </Box>

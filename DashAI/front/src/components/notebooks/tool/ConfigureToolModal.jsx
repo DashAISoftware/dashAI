@@ -15,7 +15,8 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 
 import DatasetTable from "../dataset/DatasetTable";
 import api from "../../../api/api";
-import { getDatasetFile, getDatasetFileFiltered } from "../../../api/datasets";
+import { getTableRows, getTableRowsFiltered } from "../../../api/datasets";
+import { notebookTable, tableOf } from "../../../utils/tableSource";
 import { useTranslation } from "react-i18next";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import DocumentComposition from "../documentNotebook/DocumentComposition";
@@ -33,23 +34,27 @@ export default function ConfigureToolModal({
   const [step, setStep] = useState(0);
   const [imageOpen, setImageOpen] = useState(false);
   const { columnTypes } = useExplorersAndConverters();
+  const table = notebookTable(notebook);
+  const tableKind = table?.source;
+  const tableId = table?.id;
 
   const fetchDatasetPage = useCallback(
     async (page, pageSize, filterModel, sortModel) => {
       const hasFilters =
         filterModel?.items?.length > 0 || (sortModel && sortModel.length > 0);
+      const source = tableOf(tableKind, tableId);
       const data = hasFilters
-        ? await getDatasetFileFiltered(
-            notebook.file_path,
+        ? await getTableRowsFiltered(
+            source,
             page,
             pageSize,
             filterModel,
             sortModel,
           )
-        : await getDatasetFile(notebook.file_path, page, pageSize);
+        : await getTableRows(source, page, pageSize);
       return { rows: data.rows ?? [], total: data.total ?? 0 };
     },
-    [notebook?.file_path],
+    [tableKind, tableId],
   );
 
   if (!tool) return null;
@@ -338,9 +343,9 @@ export default function ConfigureToolModal({
               <Box sx={{ flex: 1, overflow: "auto", minHeight: 0 }}>
                 <DatasetTable
                   fetchPage={fetchDatasetPage}
-                  deps={[notebook?.file_path]}
+                  deps={[tableKind, tableId]}
                   initialPageSize={3}
-                  datasetPath={notebook?.file_path}
+                  tableSource={table}
                   columnTypes={columnTypes}
                   enableTopToolbar={false}
                   enableRowsPerPageSelector={false}
