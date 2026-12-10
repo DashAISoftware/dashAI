@@ -7,7 +7,6 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
-import MemoryRoundedIcon from "@mui/icons-material/MemoryRounded";
 import { useTranslation } from "react-i18next";
 import { iconTileSx } from "../../styles/surfaces";
 import workflowIcon from "./workflowIcon";
@@ -18,6 +17,8 @@ import InfoSessionModal from "./InfoSessionModal";
 import SessionHistoryModal from "./SessionHistoryModal";
 import ExportGenerativeSessionDialog from "./ExportGenerativeSessionDialog";
 import {
+  DEVICE_KEY,
+  deviceLabel,
   formatParamValue,
   propertyLabel,
   useGenerativeSlice,
@@ -30,21 +31,6 @@ const useTaskDisplayName = useTaskDisplayNameJs as unknown as (
   name?: string | null,
 ) => string;
 
-const DEVICE_KEY = "device";
-const GPU_DEVICE =
-  /^GPU\s*\d+\s*:\s*(.+?)(?:\s+-\s+Compute Capability\s+[\d.]+)?$/i;
-
-function deviceLabel(value: unknown, property?: SchemaProperty | null): string {
-  const raw = String(value);
-  const options = Array.isArray(property?.enum) ? property.enum : [];
-  const names = Array.isArray(property?.enumNames) ? property.enumNames : [];
-  const index = options.indexOf(raw);
-  if (index >= 0 && typeof names[index] === "string" && names[index])
-    return names[index] as string;
-  const match = GPU_DEVICE.exec(raw.trim());
-  return match ? match[1].trim() : raw;
-}
-
 interface ChatHeaderProps {
   session: GenerativeSession | null;
   isRAG: boolean;
@@ -56,13 +42,11 @@ interface ChatHeaderProps {
 
 function Pill({
   children,
-  icon,
   title,
   shrink = 0,
   minWidth = "auto",
 }: {
   children: ReactNode;
-  icon?: ReactNode;
   title?: string;
   shrink?: number;
   minWidth?: number | string;
@@ -86,10 +70,8 @@ function Pill({
         fontSize: 11.5,
         color: "text.secondary",
         whiteSpace: "nowrap",
-        "& svg": { fontSize: 13 },
       }}
     >
-      {icon}
       <Box
         component="span"
         sx={{ overflow: "hidden", textOverflow: "ellipsis" }}
@@ -157,18 +139,20 @@ export default function ChatHeader({
 
   const TileIcon = workflowIcon(session?.workflow_name);
   const parameters = session?.parameters ?? {};
-  const device = parameters[DEVICE_KEY];
 
   const orderedKeys = [
     ...Object.keys(schemaProperties ?? {}).filter((key) => key in parameters),
     ...Object.keys(parameters).filter(
       (key) => !(key in (schemaProperties ?? {})),
     ),
-  ].filter((key) => key !== DEVICE_KEY);
+  ];
   const stripParams: StripParam[] = orderedKeys.map((key) => ({
     key,
     label: propertyLabel(key, schemaProperties?.[key]),
-    value: formatParamValue(parameters[key], t),
+    value:
+      key === DEVICE_KEY && parameters[key] != null && parameters[key] !== ""
+        ? deviceLabel(parameters[key], schemaProperties?.[key])
+        : formatParamValue(parameters[key], t),
   }));
 
   const startEditing = () => {
@@ -251,7 +235,10 @@ export default function ChatHeader({
                     fontWeight: 600,
                     borderRadius: `${theme.layout.radius.control}px`,
                     border: `1px solid ${theme.palette.primary.main}`,
-                    boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.14)}`,
+                    boxShadow: `0 0 0 3px ${alpha(
+                      theme.palette.primary.main,
+                      0.14,
+                    )}`,
                   }}
                 />
                 <Tooltip title={t("common:save")}>
@@ -337,19 +324,6 @@ export default function ChatHeader({
               <Pill shrink={1000} minWidth={64} title={workflowLabel}>
                 {workflowLabel}
               </Pill>
-              {device != null && device !== "" && (
-                <Pill
-                  shrink={1}
-                  minWidth={0}
-                  icon={<MemoryRoundedIcon />}
-                  title={`${
-                    schemaProperties?.[DEVICE_KEY]?.title ||
-                    t("generative:chat.device")
-                  } ${String(device)}`}
-                >
-                  {deviceLabel(device, schemaProperties?.[DEVICE_KEY])}
-                </Pill>
-              )}
             </Box>
           )}
         </Box>
