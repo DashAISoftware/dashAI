@@ -33,6 +33,7 @@ interface ComputeMetadataConfirmDialogProps {
   estRows?: number | null;
   onConfirm: () => void;
   onCancel: () => void;
+  confirmLabel?: string;
 }
 
 export default function ComputeMetadataConfirmDialog({
@@ -41,6 +42,7 @@ export default function ComputeMetadataConfirmDialog({
   estRows,
   onConfirm,
   onCancel,
+  confirmLabel,
 }: ComputeMetadataConfirmDialogProps) {
   const theme = useTheme();
   const { t } = useTranslation(["datasets", "common"]);
@@ -87,7 +89,7 @@ export default function ComputeMetadataConfirmDialog({
           {t("common:cancel")}
         </DashButton>
         <DashButton tone="primary" onClick={onConfirm}>
-          {t("common:upload")}
+          {confirmLabel ?? t("common:upload")}
         </DashButton>
       </DialogActions>
     </Dialog>

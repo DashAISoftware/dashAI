@@ -38,6 +38,11 @@ import { getNextAvailableName } from "../../utils/nameGenerator";
 import ComponentSelector from "../custom/ComponentSelector";
 import type { PickableComponent } from "../custom/componentTypes";
 import PreviewDataset from "../notebooks/datasetCreation/PreviewDataset";
+import ComputeMetadataConfirmDialog from "../datasets/ComputeMetadataConfirmDialog";
+import {
+  estimateTotalRows,
+  shouldRecommendDisableMetadata,
+} from "../../utils/metadataRecommendation";
 import { loadsDataKind } from "../../utils/dataKinds";
 import { useTourContext } from "../tour/TourProvider";
 import { isTourAtTarget, useTourStageSync } from "../tour/tourUtils";
@@ -340,6 +345,7 @@ export default function HubImportSteps({
     {},
   );
   const [importing, setImporting] = useState(false);
+  const [confirmMetadataOpen, setConfirmMetadataOpen] = useState(false);
 
   const datafileId = datafile.id;
   const needFiles = step === FILE_STEP || selectedFile === null;
@@ -500,11 +506,33 @@ export default function HubImportSteps({
     }
   };
 
+  const previewMetrics = useMemo(() => {
+    if (!previewData) return { colCount: 0, estRows: 0 };
+    const colCount = Object.keys(
+      previewData.inferred_types || previewData.schema || {},
+    ).length;
+    const estRows = estimateTotalRows({
+      previewRowCount: previewData.preview_row_count ?? 0,
+      previewedBytes: previewData.previewed_bytes ?? 0,
+      fileSize: files.length === 1 ? (datafile.size_bytes ?? 0) : 0,
+    });
+    return { colCount, estRows };
+  }, [previewData, files.length, datafile.size_bytes]);
+
   const handleImport = async () => {
     if (isDocument) {
       await handleDocumentImport();
       return;
     }
+    if (!name.trim() || !selectedLoader || formHasErrors) return;
+    if (computeMetadata && shouldRecommendDisableMetadata(previewMetrics)) {
+      setConfirmMetadataOpen(true);
+      return;
+    }
+    await handleDatasetImport();
+  };
+
+  const handleDatasetImport = async () => {
     if (!name.trim() || !selectedLoader || formHasErrors) return;
     setImporting(true);
     try {
@@ -930,6 +958,17 @@ export default function HubImportSteps({
         nextDataTour={
           onLastStep ? "hub-import-button" : "hub-import-next-button"
         }
+      />
+      <ComputeMetadataConfirmDialog
+        open={confirmMetadataOpen}
+        colCount={previewMetrics.colCount}
+        estRows={previewMetrics.estRows}
+        confirmLabel={t("hub:importDataset")}
+        onConfirm={async () => {
+          setConfirmMetadataOpen(false);
+          await handleDatasetImport();
+        }}
+        onCancel={() => setConfirmMetadataOpen(false)}
       />
     </Box>
   );
