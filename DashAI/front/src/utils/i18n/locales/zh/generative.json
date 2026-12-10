@@ -243,7 +243,8 @@
     "chunkingConfig": {
       "configureTitle": "配置分块模型",
       "modelLabel": "分块模型",
-      "overlapError": "分块重叠 ({{overlap}}) 必须小于分块大小 ({{size}})。"
+      "overlapError": "分块重叠 ({{overlap}}) 必须小于分块大小 ({{size}})。",
+      "validationError": "验证错误"
     },
     "common": {
       "loading": "加载中"

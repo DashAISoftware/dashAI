@@ -250,7 +250,8 @@
     "chunkingConfig": {
       "configureTitle": "Configurar modelo de chunking",
       "modelLabel": "Modelo de chunking",
-      "overlapError": "A sobreposição ({{overlap}}) deve ser menor que o tamanho do chunk ({{size}})."
+      "overlapError": "A sobreposição ({{overlap}}) deve ser menor que o tamanho do chunk ({{size}}).",
+      "validationError": "Erro de validação"
     },
     "common": {
       "loading": "Carregando"
