@@ -1,9 +1,11 @@
 import { Box, Button, Divider, IconButton, Typography } from "@mui/material";
 import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import StopIcon from "@mui/icons-material/Stop";
 import { ChatBubble } from "./ChatBubble";
 import RAGChatProgress from "./RAGChatProgress";
 import {
+  cancelProcessById,
   deleteProcessById,
   getProcessById,
   getProcessesBySessionId,
@@ -95,15 +97,20 @@ export default function GenerativeChat({
     fetchSessions,
   } = useGenerative();
 
-  const inputsCardinality = useMemo(() => {
-    const task = tasks?.find((t) => t.name === taskName);
-    return task?.metadata?.inputs ?? { str: 1 };
-  }, [tasks, taskName]);
+  const taskMetadata = useMemo(
+    () => tasks?.find((t) => t.name === taskName)?.metadata,
+    [tasks, taskName],
+  );
+  const inputsCardinality = useMemo(
+    () => taskMetadata?.inputs ?? { str: 1 },
+    [taskMetadata],
+  );
 
   const [history, setHistory] = useState([]);
   const [messages, setMessages] = useState([]);
   const [messagesWithHistory, setMessagesWithHistory] = useState([]);
   const [isLoadingMessage, setIsLoadingMessage] = useState(false);
+  const [stoppingIds, setStoppingIds] = useState(() => new Set());
   // A question asked mid-index would retrieve over chunks that are still being
   // written, so the composer waits for the run to finish.
   const isIndexing = indexStatus?.status === "indexing";
@@ -151,6 +158,7 @@ export default function GenerativeChat({
   // the chat can block input and offer a download when the weights are missing
   // (e.g. after switching to a not downloaded model or deleting its download).
   const isRAGSession = workflowName === RAG_WORKFLOW_NAME;
+  const canStopReplies = !isRAGSession && Boolean(taskMetadata?.outputs?.str);
   const modelName = generatorName || sessionInfo?.model_name;
   const refreshModelStatus = () => {
     if (!modelName) {
@@ -272,9 +280,36 @@ export default function GenerativeChat({
       );
   };
 
+  const setStopping = (processId, stopping) =>
+    setStoppingIds((prev) => {
+      const next = new Set(prev);
+      if (stopping) next.add(processId);
+      else next.delete(processId);
+      return next;
+    });
+
+  const handleStopReply = (processId) => {
+    setStopping(processId, true);
+    cancelProcessById(processId)
+      .then((process) =>
+        setMessages((prev) =>
+          prev.map((m) => (m.id === processId ? process : m)),
+        ),
+      )
+      .catch((error) => {
+        setStopping(processId, false);
+        if (error?.response?.status === 409) return;
+        enqueueSnackbar(
+          getApiErrorMessage(error, t("generative:error.stopFailed")),
+          { variant: "error" },
+        );
+      });
+  };
+
   const handleRetryFailed = (processId) => {
     retryProcessById(processId)
       .then((process) => {
+        setStopping(processId, false);
         setMessages((prev) =>
           prev.map((m) => (m.id === processId ? process : m)),
         );
@@ -733,7 +768,25 @@ export default function GenerativeChat({
                         {resolveRAGProgressText(message.progress) ? (
                           <RAGChatProgress progress={message.progress} />
                         ) : (
-                          <ChatBubble isWaiting={true} sender="Model" />
+                          <ChatBubble
+                            isWaiting={true}
+                            sender="Model"
+                            actions={
+                              canStopReplies && (
+                                <Box sx={{ mt: 1, ml: 2 }}>
+                                  <Button
+                                    size="small"
+                                    variant="outlined"
+                                    startIcon={<StopIcon />}
+                                    disabled={stoppingIds.has(message.id)}
+                                    onClick={() => handleStopReply(message.id)}
+                                  >
+                                    {t("generative:button.stopReply")}
+                                  </Button>
+                                </Box>
+                              )
+                            }
+                          />
                         )}
                         {/* Only where the chat job still has to index: with
                             eager indexing this is the fallback path, and

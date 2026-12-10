@@ -34,6 +34,19 @@ export const retryProcessById = async (
   return response.data;
 };
 
+/**
+ * Stop a turn that is waiting or generating. The stop may end after this
+ * returns, so the caller keeps polling the turn until it is cancelled.
+ */
+export const cancelProcessById = async (
+  processId: string,
+): Promise<IProcess> => {
+  const response = await api.post<IProcess>(
+    `/v1/generative-process/${processId}/cancel`,
+  );
+  return response.data;
+};
+
 export const postProcess = async (
   sessionId: number,
   input: Array<File | string>,
