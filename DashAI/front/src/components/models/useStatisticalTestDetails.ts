@@ -51,9 +51,32 @@ const DETAIL_LABELS: Record<string, string> = {
   differences: "models:label.scoreDifferences",
   score_differences: "models:label.scoreDifferences",
   data: "models:label.foldScores",
+  scores: "models:label.foldScores",
 };
 
-const HANDLED_DETAILS = new Set(["run", "alternative", "correction_method"]);
+const HANDLED_DETAILS = new Set([
+  "run",
+  "run_names",
+  "alternative",
+  "correction_method",
+]);
+
+const runNameLookup = (record: StatisticalTestRecord | null | undefined) => ({
+  ...((record?.details?.run_names ?? {}) as Record<string, string>),
+  ...(record?.run_names ?? {}),
+});
+
+const runKeyedEntries = (
+  value: unknown,
+  names: Record<string, string>,
+): [string, unknown][] | null => {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return null;
+  }
+  const entries = Object.entries(value as Record<string, unknown>);
+  if (!entries.length || !entries.every(([key]) => key in names)) return null;
+  return entries;
+};
 
 const humanize = (key: string) => {
   const words = key.replace(/_/g, " ").trim();
@@ -168,17 +191,49 @@ export default function useStatisticalTestDetails() {
           mono: true,
         },
       ];
+      const names = runNameLookup(record);
       Object.entries(record.details ?? {})
         .filter(([key]) => !HANDLED_DETAILS.has(key))
         .forEach(([key, value]) => {
+          const label = DETAIL_LABELS[key]
+            ? t(DETAIL_LABELS[key])
+            : humanize(key);
+          const perRun = runKeyedEntries(value, names);
+          if (perRun && perRun.length > 1) return;
+          const shown = perRun ? perRun[0][1] : value;
           rows.push({
             key: `detail-${key}`,
-            label: DETAIL_LABELS[key] ? t(DETAIL_LABELS[key]) : humanize(key),
-            value: formatValue(value),
-            mono: typeof value === "number" || Array.isArray(value),
+            label,
+            value: formatValue(shown),
+            mono: typeof shown === "number" || Array.isArray(shown),
           });
         });
       return rows;
+    },
+    [formatValue, t],
+  );
+
+  const runKeyedSections = useCallback(
+    (record: StatisticalTestRecord): TechnicalDetailSection[] => {
+      const names = runNameLookup(record);
+      return Object.entries(record.details ?? {})
+        .filter(([key]) => !HANDLED_DETAILS.has(key))
+        .flatMap(([key, value]) => {
+          const perRun = runKeyedEntries(value, names);
+          if (!perRun || perRun.length < 2) return [];
+          return [
+            {
+              key: `detail-${key}`,
+              title: DETAIL_LABELS[key] ? t(DETAIL_LABELS[key]) : humanize(key),
+              rows: perRun.map(([id, item]) => ({
+                key: id,
+                label: names[id] || t("models:untitledRun"),
+                value: formatValue(item),
+                mono: true,
+              })),
+            },
+          ];
+        });
     },
     [formatValue, t],
   );
@@ -195,7 +250,7 @@ export default function useStatisticalTestDetails() {
   const singleTestSections = useCallback(
     (record: StatisticalTestRecord): TechnicalDetailSection[] => {
       const ids = record.run_ids ?? [];
-      const names = record.run_names ?? {};
+      const names = runNameLookup(record);
       const runNames = ids.length
         ? ids.map((id) => names[String(id)] || t("models:untitledRun"))
         : Object.values(names);
@@ -213,9 +268,10 @@ export default function useStatisticalTestDetails() {
             savedRow(record),
           ],
         },
+        ...runKeyedSections(record),
       ];
     },
-    [contextRows, resultRows, savedRow, t],
+    [contextRows, resultRows, runKeyedSections, savedRow, t],
   );
 
   const perRunSections = useCallback(
