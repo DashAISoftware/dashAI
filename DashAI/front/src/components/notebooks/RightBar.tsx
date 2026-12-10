@@ -44,6 +44,7 @@ import { evaluateColumnEligibility as evaluateJs } from "../../utils/columnEligi
 import { getComponents } from "../../api/component";
 import { useTourContext } from "../tour/TourProvider";
 import { useExplorersAndConverters } from "./context/ExplorersAndConvertersContext";
+import useRovingTabIndex from "../shared/useRovingTabIndex";
 import { useDatasetsAndNotebooks } from "../custom/contexts/DatasetsAndNotebooksContext";
 
 interface NotebookRef {
@@ -227,6 +228,11 @@ function ModeSwitch({
   const listRef = useRef<HTMLDivElement | null>(null);
   const [showIcons, setShowIcons] = useState(true);
   const labels = options.map((option) => option.label).join("|");
+  const itemProps = useRovingTabIndex({
+    count: options.length,
+    activeIndex: value,
+    onSelect: onChange,
+  });
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -273,6 +279,7 @@ function ModeSwitch({
         return (
           <ButtonBase
             key={tour}
+            {...itemProps(index)}
             role="tab"
             aria-selected={active}
             data-tour={tour}

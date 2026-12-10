@@ -32,6 +32,7 @@ import { startJobPolling } from "../../../utils/jobPoller";
 import { useTourContext } from "../../tour/TourProvider";
 import { iconTileSx } from "../../../styles/surfaces";
 import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
+import useRovingTabIndex from "../../shared/useRovingTabIndex";
 
 type Filter = "all" | "explorer" | "converter";
 
@@ -387,6 +388,11 @@ export default function NotebookSteps({
     { key: "explorer", label: t("datasets:notebook.explorations") },
     { key: "converter", label: t("datasets:notebook.transformations") },
   ];
+  const filterTabProps = useRovingTabIndex({
+    count: filters.length,
+    activeIndex: filters.findIndex(({ key }) => key === filter),
+    onSelect: (index) => setFilter(filters[index].key),
+  });
 
   return (
     <Box
@@ -458,11 +464,12 @@ export default function NotebookSteps({
             border: `1px solid ${theme.palette.ui.borderMed}`,
           }}
         >
-          {filters.map(({ key, label }) => {
+          {filters.map(({ key, label }, index) => {
             const active = filter === key;
             return (
               <ButtonBase
                 key={key}
+                {...filterTabProps(index)}
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(key)}
