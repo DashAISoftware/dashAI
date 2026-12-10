@@ -56,6 +56,7 @@ export default function EntryCard({
         transition: `border-color ${motion.base} ${motion.easing}, transform ${motion.base} ${motion.easing}`,
         "&:hover": {
           transform: "translateY(-2px)",
+          ...(!active && { borderColor: alpha(tone, 0.5) }),
         },
         "&:hover .entry-chevron": { color: "primary.main" },
         "&:focus-visible": {
