@@ -58,6 +58,10 @@ import {
 } from "./utils";
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
 import LoadingText from "../shared/LoadingText";
+
+const POLL_INTERVAL_MS = 1500;
+const STOP_POLL_INTERVAL_MS = 300;
+const STOP_POLL_CAP_MS = 35000;
 import DashButton from "../shared/DashButton";
 import { DEVICE_KEY, deviceLabel, propertyLabel } from "./generativeTypes";
 import ChatHistoryEvent from "./ChatHistoryEvent";
@@ -129,7 +133,7 @@ export default function GenerativeChat({
   const [messages, setMessages] = useState([]);
   const [messagesWithHistory, setMessagesWithHistory] = useState([]);
   const [isLoadingMessage, setIsLoadingMessage] = useState(false);
-  const [stoppingIds, setStoppingIds] = useState(() => new Set());
+  const [stoppingSince, setStoppingSince] = useState(() => new Map());
   // A question asked mid-index would retrieve over chunks that are still being
   // written, so the composer waits for the run to finish.
   const isIndexing = indexStatus?.status === "indexing";
@@ -345,12 +349,13 @@ export default function GenerativeChat({
     [messages],
   );
   const stopping =
-    liveReplyIds.length > 0 && liveReplyIds.every((id) => stoppingIds.has(id));
+    liveReplyIds.length > 0 &&
+    liveReplyIds.every((id) => stoppingSince.has(id));
 
   const setStopping = (processId, value) =>
-    setStoppingIds((prev) => {
-      const next = new Set(prev);
-      if (value) next.add(processId);
+    setStoppingSince((prev) => {
+      const next = new Map(prev);
+      if (value) next.set(processId, Date.now());
       else next.delete(processId);
       return next;
     });
@@ -375,7 +380,7 @@ export default function GenerativeChat({
   };
 
   const handleStopReplies = () =>
-    liveReplyIds.filter((id) => !stoppingIds.has(id)).forEach(stopReply);
+    liveReplyIds.filter((id) => !stoppingSince.has(id)).forEach(stopReply);
 
   const handleRetryFailed = (processId) => {
     retryProcessById(processId)
@@ -419,12 +424,18 @@ export default function GenerativeChat({
   useEffect(() => {
     if (messages.length === 0) return;
 
-    const POLL_INTERVAL = 1500;
+    // Finished (3) and failed (4) turns are done: a failed turn stays in
+    // the conversation with its error, and is not polled again (#969).
+    const isDone = (m) => isRunSettled(m.status);
+    const stopDeadline = Math.max(
+      0,
+      ...messages
+        .filter((m) => !isDone(m) && stoppingSince.has(m.id))
+        .map((m) => stoppingSince.get(m.id) + STOP_POLL_CAP_MS),
+    );
+    const stopInFlight = stopDeadline > Date.now();
 
-    const intervalId = setInterval(() => {
-      // Finished (3) and failed (4) turns are done: a failed turn stays in
-      // the conversation with its error, and is not polled again (#969).
-      const isDone = (m) => isRunSettled(m.status);
+    const poll = () => {
       const unfinished = messages.filter(
         (m) => !isDone(m) && !pollingProcessIdsRef.current.has(m.id),
       );
@@ -462,10 +473,24 @@ export default function GenerativeChat({
             pollingProcessIdsRef.current.delete(msg.id);
           });
       });
-    }, POLL_INTERVAL);
+    };
 
-    return () => clearInterval(intervalId); // cleanup
-  }, [messages]);
+    let intervalId = setInterval(
+      poll,
+      stopInFlight ? STOP_POLL_INTERVAL_MS : POLL_INTERVAL_MS,
+    );
+    const capId = stopInFlight
+      ? setTimeout(() => {
+          clearInterval(intervalId);
+          intervalId = setInterval(poll, POLL_INTERVAL_MS);
+        }, stopDeadline - Date.now())
+      : null;
+
+    return () => {
+      clearInterval(intervalId);
+      clearTimeout(capId);
+    };
+  }, [messages, stoppingSince]);
 
   useEffect(() => {
     let messagesObject = messages.map((process) => {
