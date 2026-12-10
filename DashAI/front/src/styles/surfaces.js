@@ -129,3 +129,24 @@ export const floatingPanelSx = (theme) => ({
     theme.palette.mode === "dark" ? 0.9 : 0.45,
   )}`,
 });
+
+export const richTooltipSlotProps = (theme) => ({
+  tooltip: {
+    sx: {
+      ...floatingPanelSx(theme),
+      color: theme.palette.text.primary,
+      maxWidth: 300,
+      px: 3.5,
+      py: 3,
+      fontSize: 12.5,
+      fontWeight: 400,
+      lineHeight: 1.5,
+    },
+  },
+  arrow: {
+    sx: {
+      color: theme.palette.background.paper,
+      "&::before": { border: `1px solid ${theme.palette.ui.borderMed}` },
+    },
+  },
+});

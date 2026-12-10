@@ -25,6 +25,7 @@ import {
   getComponentCredentialState,
 } from "../credentials/credentialStatus";
 import { canTrainRun, isRunActive } from "../../utils/runStatus";
+import { richTooltipSlotProps } from "../../styles/surfaces";
 import { useModels } from "./ModelsContext";
 
 const MONO = '"Geist Mono", monospace';
@@ -223,13 +224,20 @@ function ModelComparisonTable({
             ? t("models:label.lowerIsBetter")
             : "";
 
-      const tooltipContent = directionLabel ? (
+      const tooltipContent = (
         <Box>
-          <Box>{metricDescription}</Box>
-          <Box sx={{ mt: 0.5, fontWeight: 600 }}>{directionLabel}</Box>
+          <Box sx={{ fontSize: 13, fontWeight: 700 }}>{metricLabel}</Box>
+          {metricDescription !== metricLabel && (
+            <Box sx={{ mt: 1, color: "text.secondary" }}>
+              {metricDescription}
+            </Box>
+          )}
+          {directionLabel && (
+            <Box sx={{ mt: 2, fontWeight: 600, color: "primary.main" }}>
+              {`${directionArrow} ${directionLabel}`}
+            </Box>
+          )}
         </Box>
-      ) : (
-        metricDescription
       );
 
       const bestVal = bestValues[metricField];
@@ -241,7 +249,12 @@ function ModelComparisonTable({
         header: `${metricLabel} ${directionArrow}`.trim(),
         size: 120,
         Header: () => (
-          <Tooltip title={tooltipContent} arrow placement="top">
+          <Tooltip
+            title={tooltipContent}
+            arrow
+            placement="top"
+            slotProps={richTooltipSlotProps(theme)}
+          >
             <Box
               sx={{
                 cursor: "help",
@@ -461,6 +474,7 @@ function ModelComparisonTable({
     onDelete,
     credentialStatuses,
     credentialsLoaded,
+    theme,
   ]);
 
   const columnOrder = useMemo(
