@@ -16,15 +16,18 @@
   "label": {
     "browse": "Browse",
     "details": "Details",
+    "gridView": "Grid view",
     "installed": "Installed",
     "latest": "Latest",
+    "listView": "List view",
     "noPluginsToShow": "No plugins to show (try refreshing)",
     "oldest": "Oldest",
     "plugins": "{{label}} - Plugins",
     "tags": "Tags",
     "verified": "Verified plugin from dashAI",
     "version": "Version: {{version}}",
-    "versionInstalledLatestAvailable": "Version installed: <1></1> | Latest version available: <3></3>"
+    "versionInstalledLatestAvailable": "Version installed: <1></1> | Latest version available: <3></3>",
+    "viewMode": "View mode"
   },
   "message": {
     "pluginInstalled": "Plugin installed successfully",

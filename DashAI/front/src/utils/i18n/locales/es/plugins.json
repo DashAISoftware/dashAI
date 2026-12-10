@@ -16,15 +16,18 @@
   "label": {
     "browse": "Explorar",
     "details": "Detalles",
+    "gridView": "Vista de cuadrícula",
     "installed": "Instalados",
     "latest": "Más recientes",
+    "listView": "Vista de lista",
     "noPluginsToShow": "No hay plugins para mostrar (intenta refrescar)",
     "oldest": "Más antiguos",
     "plugins": "Plugins - {{label}}",
     "tags": "Etiquetas",
     "verified": "Plugin verificado de dashAI",
     "version": "Versión: {{version}}",
-    "versionInstalledLatestAvailable": "Versión instalada: <1></1> | Última versión disponible: <3></3>"
+    "versionInstalledLatestAvailable": "Versión instalada: <1></1> | Última versión disponible: <3></3>",
+    "viewMode": "Modo de vista"
   },
   "message": {
     "pluginInstalled": "Plugin instalado correctamente",
