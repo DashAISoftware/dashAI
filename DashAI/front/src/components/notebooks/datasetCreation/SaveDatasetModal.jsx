@@ -202,7 +202,9 @@ export function SaveDatasetModal({
     <>
       <Dialog
         open={open}
-        onClose={() => {}}
+        onClose={(_event, reason) => {
+          if (reason === "escapeKeyDown") handleClose();
+        }}
         fullWidth
         maxWidth="sm"
         slotProps={{ paper: { sx: [dialogSurfaceSx, { maxWidth: 560 }] } }}
