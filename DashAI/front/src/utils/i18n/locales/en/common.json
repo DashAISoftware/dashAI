@@ -391,5 +391,13 @@
   "groupNumber": "Group {{number}}",
   "showDetails": "Show details",
   "hideDetails": "Hide details",
-  "backToData": "Back to Data"
+  "backToData": "Back to Data",
+  "plot": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetAxes": "Reset axes",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "fullSizeImage": "Image at full size"
+  }
 }

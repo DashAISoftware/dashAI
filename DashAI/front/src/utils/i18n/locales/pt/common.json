@@ -404,5 +404,13 @@
   "groupNumber": "Grupo {{number}}",
   "showDetails": "Mostrar detalhes",
   "hideDetails": "Ocultar detalhes",
-  "backToData": "Voltar para Dados"
+  "backToData": "Voltar para Dados",
+  "plot": {
+    "zoomIn": "Aproximar",
+    "zoomOut": "Afastar",
+    "resetAxes": "Redefinir eixos",
+    "fullscreen": "Tela cheia",
+    "exitFullscreen": "Sair da tela cheia",
+    "fullSizeImage": "Imagem em tamanho completo"
+  }
 }
