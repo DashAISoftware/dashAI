@@ -826,6 +826,7 @@ export default function GenerativeChat({
         {showScrollButton && (
           <IconButton
             onClick={() => scrollToBottom(true)}
+            aria-label={t("generative:chat.scrollToLatest")}
             sx={{
               position: "absolute",
               bottom: 16,

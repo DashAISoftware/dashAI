@@ -655,7 +655,8 @@
     "history": "Change history",
     "export": "Export session",
     "otherDocuments_one": "{{count}} other document",
-    "otherDocuments_other": "{{count}} other documents"
+    "otherDocuments_other": "{{count}} other documents",
+    "scrollToLatest": "Scroll to the latest message"
   },
   "info": {
     "workflow": "Workflow"

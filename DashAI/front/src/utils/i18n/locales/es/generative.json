@@ -663,7 +663,8 @@
     "export": "Exportar sesión",
     "otherDocuments_one": "{{count}} documento más",
     "otherDocuments_many": "{{count}} documentos más",
-    "otherDocuments_other": "{{count}} documentos más"
+    "otherDocuments_other": "{{count}} documentos más",
+    "scrollToLatest": "Ir al último mensaje"
   },
   "info": {
     "workflow": "Flujo de trabajo"
