@@ -183,6 +183,13 @@ export default function FoldMetricsChart({ run }) {
   const [foldScope, setFoldScope] = useState("default");
   const [split, setSplit] = useState(null);
   const [selectedMetrics, setSelectedMetrics] = useState([]);
+  const fetchKey = `${run.id}:${split}:${foldScope}`;
+  const [prevFetchKey, setPrevFetchKey] = useState(fetchKey);
+
+  if (fetchKey !== prevFetchKey) {
+    setPrevFetchKey(fetchKey);
+    setLoading(true);
+  }
 
   const selectedMetricsRef = useRef([]);
 
