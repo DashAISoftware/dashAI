@@ -188,6 +188,7 @@
     "parameterChangeHistory": "当前会话的参数变更历史",
     "pickAModelGroupedByTask": "选择模型。模型按任务分组。",
     "readMore": "阅读更多",
+    "scrollToBottom": "滚动到底部",
     "searchModels": "搜索模型...",
     "searchSessions": "搜索会话",
     "selectGenerativeTask": "选择生成式任务以开始新会话",

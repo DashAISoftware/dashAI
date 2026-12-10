@@ -194,6 +194,7 @@
     "parameterChangeHistory": "Historial de cambios de parámetros para la sesión actual",
     "pickAModelGroupedByTask": "Elige un modelo. Los modelos están agrupados por tarea.",
     "readMore": "Leer más",
+    "scrollToBottom": "Ir al final",
     "searchModels": "Buscar modelos...",
     "searchSessions": "Buscar sesiones",
     "selectGenerativeTask": "Seleccione una tarea generativa para comenzar una nueva sesión",

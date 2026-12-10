@@ -192,6 +192,7 @@
     "parameterChangeHistory": "Parameter change history for the current session",
     "pickAModelGroupedByTask": "Pick a model. Models are grouped by task.",
     "readMore": "Read more",
+    "scrollToBottom": "Scroll to bottom",
     "searchModels": "Search models...",
     "searchSessions": "Search sessions",
     "selectGenerativeTask": "Select a generative task to start a new session",
