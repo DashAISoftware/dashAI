@@ -301,6 +301,13 @@ const getTheme = (mode) => ({
   },
 
   components: {
+    MuiButtonBase: {
+      styleOverrides: {
+        root: {
+          fontFamily: "inherit",
+        },
+      },
+    },
     MuiDialog: {
       styleOverrides: {
         paper: ({ theme }) => ({
