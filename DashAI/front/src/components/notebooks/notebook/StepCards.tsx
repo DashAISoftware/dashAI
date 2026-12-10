@@ -8,6 +8,7 @@ import {
   useState,
   type ComponentType,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -66,6 +67,29 @@ const fieldTitle = fieldTitleJs as unknown as (
 
 const MIN_PLOT_HEIGHT = 160;
 export const EXPLORER_CARD_HEIGHT = 520;
+const PLOT_MOUNT_MARGIN = "100px 0px";
+
+function useSeenOnce(
+  ref: RefObject<HTMLElement | null>,
+  active: boolean,
+): boolean {
+  const [seen, setSeen] = useState(
+    () => typeof IntersectionObserver === "undefined",
+  );
+  useEffect(() => {
+    const node = ref.current;
+    if (!active || seen || !node) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setSeen(true);
+      },
+      { rootMargin: PLOT_MOUNT_MARGIN },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [ref, active, seen]);
+  return seen;
+}
 
 interface ComponentInfo {
   display_name?: string;
@@ -388,6 +412,7 @@ export const ExplorerCard = memo(function ExplorerCard({
   const cancelled = step.status === STEP_CANCELLED;
   const canExpand = finished && !loading && !error && Boolean(artifact);
   const jobError = useExplorerJobError(step, failed);
+  const seen = useSeenOnce(bodyRef, finished);
 
   return (
     <OperationCard
@@ -435,18 +460,22 @@ export const ExplorerCard = memo(function ExplorerCard({
               {t("datasets:error.explorerResultsUnavailable")}
             </OperationState>
           )}
-          {!loading && !error && artifact && plotHeight != null && (
-            <ArtifactViewer
-              artifact={artifact}
-              onSaveEdit={handleSaveEdit}
-              onResetEdit={handleResetEdit}
-              canReset={Boolean(artifact.overridden)}
-              height={plotHeight}
-              expandTitle={title}
-              expanded={expanded}
-              onExpandedChange={setExpanded}
-            />
-          )}
+          {!loading &&
+            !error &&
+            artifact &&
+            plotHeight != null &&
+            (seen || expanded) && (
+              <ArtifactViewer
+                artifact={artifact}
+                onSaveEdit={handleSaveEdit}
+                onResetEdit={handleResetEdit}
+                canReset={Boolean(artifact.overridden)}
+                height={plotHeight}
+                expandTitle={title}
+                expanded={expanded}
+                onExpandedChange={setExpanded}
+              />
+            )}
         </Box>
       ) : failed ? (
         <OperationState kind="failed" detail={jobError}>
