@@ -114,6 +114,9 @@ export function RowSelector({
           setRangeStart(String(valid[0]));
           setRangeEnd(String(valid[valid.length - 1]));
         }
+        if (valid.some((row, i) => row !== valid[0] + i)) {
+          setSelectionMode("indices");
+        }
       }
     }
   }, []);
