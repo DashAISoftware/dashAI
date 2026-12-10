@@ -64,3 +64,122 @@ def test_an_upload_for_an_internal_job_is_refused(client: TestClient, built):
 
     assert response.status_code == 400
     assert built == []
+
+
+# --------------------------------------------------------------------------- #
+# Paths are set by the server, never taken from the request
+# --------------------------------------------------------------------------- #
+
+
+@pytest.fixture
+def dataset_job_kwargs(monkeypatch):
+    """Record what ``DatasetJob`` is built with, and stop it there.
+
+    Delivery fails on purpose, so the job is never queued or run.
+    """
+    from DashAI.back.job.base_job import JobError
+    from DashAI.back.job.dataset_job import DatasetJob
+
+    calls = []
+    original = DatasetJob.__init__
+
+    def record(self, *args, **kwargs):
+        calls.append(kwargs)
+        original(self, *args, **kwargs)
+
+    def refuse(self):
+        raise JobError("stopped by the test")
+
+    monkeypatch.setattr(DatasetJob, "__init__", record)
+    monkeypatch.setattr(DatasetJob, "set_status_as_delivered", refuse)
+    return calls
+
+
+def _flatten(kwargs):
+    return {**kwargs, **kwargs.get("kwargs", {})}
+
+
+def test_client_paths_are_dropped(client: TestClient, dataset_job_kwargs, tmp_path):
+    keep = tmp_path / "keep"
+    keep.mkdir()
+    kwargs = {
+        "dataset_id": 1,
+        "file_path": "/etc/hosts",
+        "temp_dir": str(keep),
+        "filename": "hosts",
+        "kwargs": {"file_path": "/etc/hosts", "temp_dir": str(keep)},
+    }
+
+    _post(client, "DatasetJob", kwargs)
+
+    [received] = dataset_job_kwargs
+    seen = _flatten(received)
+    assert not {"file_path", "temp_dir", "filename"} & set(seen)
+    assert keep.exists()
+
+
+def test_an_upload_uses_the_server_path_not_the_client_one(
+    client: TestClient, dataset_job_kwargs
+):
+    client.post(
+        "/api/v1/job/",
+        files={"file": ("data.csv", b"a,b\n1,2\n")},
+        data={
+            "job_type": "DatasetJob",
+            "kwargs": json.dumps({"dataset_id": 1, "file_path": "/etc/hosts"}),
+        },
+        headers={"filename": "data.csv"},
+    )
+
+    [received] = dataset_job_kwargs
+    assert received["file_path"] != "/etc/hosts"
+    assert received["file_path"].startswith(received["temp_dir"])
+
+
+@pytest.mark.parametrize("url", ["/etc/hosts", "file:///etc/hosts", "C:\\secret.csv"])
+def test_a_url_that_is_not_http_is_refused(client: TestClient, dataset_job_kwargs, url):
+    response = _post(client, "DatasetJob", {"dataset_id": 1, "url": url})
+
+    assert response.status_code == 400
+    assert dataset_job_kwargs == []
+
+
+def test_an_http_url_is_accepted(client: TestClient, dataset_job_kwargs):
+    _post(client, "DatasetJob", {"dataset_id": 1, "url": "https://example.com/d.csv"})
+
+    [received] = dataset_job_kwargs
+    assert received["url"] == "https://example.com/d.csv"
+
+
+def test_manual_input_cannot_name_a_file(client: TestClient):
+    kwargs = {
+        "prediction_id": 1,
+        "manual_input_data": [{"image": {"__image_file__": "/etc/hosts"}}],
+    }
+
+    response = _post(client, "PredictJob", kwargs)
+
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize("selected", ["../outside.txt", "/etc/hosts"])
+def test_a_selected_file_outside_the_download_is_refused(tmp_path, selected):
+    from DashAI.back.job.base_job import JobError
+    from DashAI.back.units.datafile_source import resolve_source_file
+
+    download = tmp_path / "download"
+    download.mkdir()
+
+    with pytest.raises(JobError):
+        resolve_source_file(str(download), selected)
+
+
+def test_a_selected_file_inside_the_download_is_kept(tmp_path):
+    from DashAI.back.units.datafile_source import resolve_source_file
+
+    download = tmp_path / "download"
+    (download / "docs").mkdir(parents=True)
+
+    chosen = resolve_source_file(str(download), "docs/notes.txt")
+
+    assert chosen == str(download / "docs" / "notes.txt")
