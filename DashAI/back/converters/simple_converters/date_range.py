@@ -259,7 +259,7 @@ class DateRangeConverter(BasicPreprocessingConverter, BaseConverter):
             "la primera fila recibe la fecha de inicio y cada fila siguiente "
             "el período siguiente de la frecuencia. Úsalo solo si las filas "
             "ya están en orden temporal, una por período y sin períodos "
-            "faltantes: el conversor no puede comprobarlo y fecha las filas "
+            "faltantes: el convertidor no puede comprobarlo y fecha las filas "
             "tal como vienen. No lee ninguna columna y solo funciona en un "
             "cuaderno."
         ),
