@@ -1,5 +1,6 @@
 import {
   Box,
+  CircularProgress,
   ToggleButton,
   Tooltip,
   Typography,
@@ -76,6 +77,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   // per metric and nothing else, so FULL is the only split there is to show.
   const usesFullMetrics = strategyMetadata?.kind === STRATEGY_KINDS.FULL;
   const [data, setData] = useState({});
+  const [loadedRunId, setLoadedRunId] = useState(null);
   const [savedSelections, setSavedSelections] = useState(NO_SAVED_SELECTIONS);
 
   const socketRef = useRef(null);
@@ -114,6 +116,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     ws.onmessage = (event) => {
       const incoming = JSON.parse(event.data);
 
+      setLoadedRunId(run.id);
       setData((prev) => {
         const next = structuredClone(prev);
 
@@ -144,9 +147,14 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       console.error("WebSocket error:", error);
     };
 
+    ws.onclose = () => {
+      setLoadedRunId(run.id);
+    };
+
     socketRef.current = ws;
 
     return () => {
+      ws.onclose = null;
       try {
         if (ws.readyState === WebSocket.CONNECTING) {
           ws.onerror = null;
@@ -461,7 +469,16 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
           </Box>
         )}
 
-        {panels.length === 0 ? (
+        {loadedRunId !== run.id ? (
+          <Box
+            height={350}
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+          >
+            <CircularProgress />
+          </Box>
+        ) : panels.length === 0 ? (
           <Box
             height={350}
             display="flex"
