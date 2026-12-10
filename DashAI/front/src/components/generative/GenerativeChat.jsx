@@ -824,7 +824,10 @@ export default function GenerativeChat({
         </Box>
 
         {showScrollButton && (
-          <Tooltip title={t("generative:label.scrollToBottom")}>
+          <Tooltip
+            title={t("generative:label.scrollToBottom")}
+            placement="left"
+          >
             <IconButton
               onClick={() => scrollToBottom(true)}
               aria-label={t("generative:label.scrollToBottom")}
