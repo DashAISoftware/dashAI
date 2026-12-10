@@ -26,6 +26,20 @@ export function toDisplayNameBase(text) {
   return base || text.trim();
 }
 
+export function toSentenceCase(text, language = "") {
+  const locale = language || undefined;
+  const keepCase = /^de\b/i.test(language);
+  const sentence = text
+    .split(" ")
+    .map((word, index) =>
+      index > 0 && !keepCase && /^\p{Lu}\p{Ll}+$/u.test(word)
+        ? word.toLocaleLowerCase(locale)
+        : word,
+    )
+    .join(" ");
+  return sentence.charAt(0).toLocaleUpperCase(locale) + sentence.slice(1);
+}
+
 export function generateSequentialName({
   base,
   items = [],

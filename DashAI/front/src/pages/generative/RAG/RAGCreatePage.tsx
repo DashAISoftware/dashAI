@@ -32,6 +32,7 @@ import { useThreePanelLayout } from "../../../hooks/useThreePanelsLayout";
 import { ThreePanelLayoutContext } from "../../../components/threeSectionLayout/panels/ThreePanelLayoutContext";
 import { FormSchemaProvider } from "../../../contexts/schema";
 import { generateSequentialName } from "../../../utils/nameGenerator";
+import { toSentenceCase } from "../../../utils/naming";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { dashButtonSx } from "../../../styles/dashButton";
 
@@ -39,6 +40,7 @@ const sequentialName = generateSequentialName as unknown as (options: {
   base: string;
   items: GenerativeSession[];
   getName: (session: GenerativeSession) => string;
+  spaced?: boolean;
 }) => { defaultName: string };
 
 const LayoutContext = ThreePanelLayoutContext as unknown as Context<
@@ -48,7 +50,7 @@ const LayoutContext = ThreePanelLayoutContext as unknown as Context<
 export default function RAGCreatePage() {
   const navigate = useNavigate();
   const theme = useTheme();
-  const { t } = useTranslation(["generative", "common"]);
+  const { t, i18n } = useTranslation(["generative", "common"]);
   const { enqueueSnackbar } = useSnackbar();
   const threePanelLayout = useThreePanelLayout({ storageKey: "rag" });
   const { sessions, setSessions, deleteSessionById } = useGenerativeSlice();
@@ -68,12 +70,16 @@ export default function RAGCreatePage() {
   useEffect(() => {
     if (isNameTouched) return;
     const { defaultName } = sequentialName({
-      base: `${t("common:session")}_RAG`,
+      base: toSentenceCase(
+        t("common:defaultName.session", { task: "RAG" }),
+        i18n.language,
+      ),
       items: sessions ?? [],
       getName: (session: GenerativeSession) => session?.name,
+      spaced: true,
     });
     setName(defaultName);
-  }, [sessions, isNameTouched, t]);
+  }, [sessions, isNameTouched, t, i18n.language]);
 
   useEffect(() => {
     let cancelled = false;

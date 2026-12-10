@@ -54,7 +54,7 @@
   "createdAt": "Criado em",
   "date": "Data",
   "dashboard": "Painel de controle",
-  "dataset": "Conjunto de dados",
+  "dataset": "Conjunto_de_dados",
   "datasetNotFound": "Conjunto de dados não encontrado",
   "datasets": "Conjuntos de dados",
   "delete": "Excluir",
@@ -320,10 +320,11 @@
   "yes": "Sim",
   "data": "Dados",
   "defaultName": {
-    "dataset": "Conjunto_de_dados",
+    "dataset": "Conjunto de dados",
     "notebook": "Caderno",
     "pipeline": "Pipeline",
     "document": "Documento",
+    "session": "Sessão {{task}}",
     "localExplainer": "Explicador_local",
     "globalExplainer": "Explicador_global"
   },

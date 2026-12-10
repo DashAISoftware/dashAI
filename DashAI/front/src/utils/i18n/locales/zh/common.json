@@ -302,6 +302,7 @@
     "notebook": "笔记本",
     "pipeline": "流水线",
     "document": "文档",
+    "session": "{{task}}会话",
     "localExplainer": "局部解释器",
     "globalExplainer": "全局解释器"
   },

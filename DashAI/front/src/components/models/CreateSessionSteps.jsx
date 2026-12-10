@@ -19,6 +19,7 @@ import {
 import {
   generateSequentialName,
   getNextAvailableName,
+  toSentenceCase,
 } from "../../utils/nameGenerator";
 import { useTranslation } from "react-i18next";
 import { useModels } from "./ModelsContext";
@@ -47,7 +48,7 @@ function CreateSessionSteps({
   preselectedDatasetId = null,
 }) {
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["models", "common"]);
+  const { t, i18n } = useTranslation(["models", "common"]);
   const tourContext = useTourContext();
   const hasAdvancedTourRef = useRef(false);
   const { setSessionRightContent } = useModels();
@@ -183,11 +184,15 @@ function CreateSessionSteps({
       selectedTask.name;
 
     return generateSequentialName({
-      base: `${t("common:session")}_${taskDisplayName}`,
+      base: toSentenceCase(
+        t("common:defaultName.session", { task: taskDisplayName }),
+        i18n.language,
+      ),
       items: existingSessions,
       filter: (session) => session.task_name === selectedTask.name,
+      spaced: true,
     });
-  }, [selectedTask, existingSessions, t]);
+  }, [selectedTask, existingSessions, t, i18n.language]);
 
   const formik = useFormik({
     initialValues: {

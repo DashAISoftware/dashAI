@@ -324,6 +324,7 @@
     "notebook": "Cuaderno",
     "pipeline": "Pipeline",
     "document": "Documento",
+    "session": "Sesión {{task}}",
     "localExplainer": "Explicador_local",
     "globalExplainer": "Explicador_global"
   },

@@ -17,6 +17,7 @@ import {
 import {
   generateSequentialName,
   getNextAvailableName,
+  toSentenceCase,
 } from "../../utils/nameGenerator";
 import { buildYupSchema, componentLabel, preprocessSchema } from "./utils";
 import { useGenerative } from "./GenerativeContext";
@@ -32,7 +33,7 @@ export function CreateSessionProvider({ children }) {
   const navigate = useNavigate();
   const { modelName } = useParams();
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["generative", "common"]);
+  const { t, i18n } = useTranslation(["generative", "common"]);
   const { tasks, sessions: existingSessions, setSessions } = useGenerative();
   const tourContext = useTourContext();
 
@@ -187,15 +188,21 @@ export function CreateSessionProvider({ children }) {
         return acc;
       }, {});
       const { defaultName } = generateSequentialName({
-        base: `${t("common:session")}_${componentLabel({
-          display_name: model.task_display_name,
-          name: model.task_name,
-        })}`,
+        base: toSentenceCase(
+          t("common:defaultName.session", {
+            task: componentLabel({
+              display_name: model.task_display_name,
+              name: model.task_name,
+            }),
+          }),
+          i18n.language,
+        ),
         items: existingSessions,
         getName: (session) => session.name,
         filter: (session) =>
           session.task_name === model.task_name &&
           session.workflow_name === INFERENCE_WORKFLOW_NAME,
+        spaced: true,
       });
       formik.resetForm({
         values: {
@@ -205,7 +212,7 @@ export function CreateSessionProvider({ children }) {
         },
       });
     },
-    [existingSessions, t],
+    [existingSessions, t, i18n.language],
   );
 
   // A model whose download was removed can no longer be used to create a

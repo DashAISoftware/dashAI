@@ -312,6 +312,7 @@
     "notebook": "Notizbuch",
     "pipeline": "Pipeline",
     "document": "Dokument",
+    "session": "Sitzung {{task}}",
     "localExplainer": "Erklaerung_lokal",
     "globalExplainer": "Erklaerung_global"
   },

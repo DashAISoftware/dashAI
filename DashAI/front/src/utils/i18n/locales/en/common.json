@@ -312,6 +312,7 @@
     "notebook": "Notebook",
     "pipeline": "Pipeline",
     "document": "Document",
+    "session": "{{task}} session",
     "localExplainer": "Explainer_local",
     "globalExplainer": "Explainer_global"
   },
