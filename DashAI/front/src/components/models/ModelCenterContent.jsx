@@ -1,11 +1,14 @@
+import { lazy, Suspense } from "react";
 import { useModels } from "./ModelsContext";
 import { useTranslation } from "react-i18next";
 import { Box } from "@mui/material";
 import CreateSessionSteps from "./CreateSessionSteps";
-import DatasetVisualization from "../DatasetVisualization";
 import ModelsRoot from "./ModelsRoot";
 import ModelsBreadcrumbs from "./ModelsBreadcrumbs";
+import RouteFallback from "../shell/RouteFallback";
 import { useNavigate } from "react-router-dom";
+
+const DatasetVisualization = lazy(() => import("../DatasetVisualization"));
 
 export default function ModelsCenterContent() {
   const { t } = useTranslation(["models", "datasets", "common"]);
@@ -59,13 +62,15 @@ export default function ModelsCenterContent() {
           />
         </Box>
       ) : step === 2 && selectedDatasetId ? (
-        <DatasetVisualization
-          dataset={datasets.find((d) => d.id === selectedDatasetId)}
-          onItemCreated={handleSessionCreated}
-          onNewItem={handleNewSessionFromDataset}
-          existingItems={sessions}
-          newItemButtonText={t("models:button.createSession")}
-        />
+        <Suspense fallback={<RouteFallback />}>
+          <DatasetVisualization
+            dataset={datasets.find((d) => d.id === selectedDatasetId)}
+            onItemCreated={handleSessionCreated}
+            onNewItem={handleNewSessionFromDataset}
+            existingItems={sessions}
+            newItemButtonText={t("models:button.createSession")}
+          />
+        </Suspense>
       ) : step === 0 ? (
         <ModelsRoot />
       ) : null}

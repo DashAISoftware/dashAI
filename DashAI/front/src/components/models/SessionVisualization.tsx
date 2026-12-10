@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -23,7 +25,6 @@ import {
   useStrategyMetadata as useStrategyMetadataJs,
 } from "../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../utils/splitsPayload";
-import ModelComparisonTableView from "./ModelComparisonTable";
 import StatisticalTestTableView from "./StatisticalTestTable";
 import ModelDetailViewView from "./ModelDetailView";
 import RetrainConfirmDialogView from "./RetrainConfirmDialog";
@@ -37,6 +38,7 @@ import redactPaths from "../../utils/redactPaths";
 import SegmentedControl from "../shared/SegmentedControl";
 import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
+import RouteFallback from "../shell/RouteFallback";
 import { dashButtonSx } from "../../styles/dashButton";
 import {
   createAndRunReport as createAndRunReportJs,
@@ -114,15 +116,19 @@ const hasConfigurableParameters = hasConfigurableParametersJs as unknown as (
   report: NamedItem,
 ) => boolean;
 
-const ModelComparisonTable =
-  ModelComparisonTableView as unknown as ComponentType<{
-    runs: SessionRun[];
-    onTrain: (run: SessionRun) => void;
-    onViewDetails: (run: SessionRun) => void;
-    onDelete: (run: SessionRun) => void;
-    onRowClick: (runId: number) => void;
-    metricSplit: Split;
-  }>;
+const ModelComparisonTable = lazy(
+  () =>
+    import("./ModelComparisonTable") as unknown as Promise<{
+      default: ComponentType<{
+        runs: SessionRun[];
+        onTrain: (run: SessionRun) => void;
+        onViewDetails: (run: SessionRun) => void;
+        onDelete: (run: SessionRun) => void;
+        onRowClick: (runId: number) => void;
+        metricSplit: Split;
+      }>;
+    }>,
+);
 const StatisticalTestTable =
   StatisticalTestTableView as unknown as ComponentType<{
     session: SessionShape;
@@ -816,14 +822,16 @@ export default function SessionVisualization() {
                   ) : null
                 }
               >
-                <ModelComparisonTable
-                  runs={runs}
-                  onTrain={onTrain}
-                  onViewDetails={openRun}
-                  onDelete={onDeleteRun}
-                  onRowClick={handleRowClick}
-                  metricSplit={effectiveSplit}
-                />
+                <Suspense fallback={<RouteFallback />}>
+                  <ModelComparisonTable
+                    runs={runs}
+                    onTrain={onTrain}
+                    onViewDetails={openRun}
+                    onDelete={onDeleteRun}
+                    onRowClick={handleRowClick}
+                    metricSplit={effectiveSplit}
+                  />
+                </Suspense>
               </SessionSection>
             )}
 
