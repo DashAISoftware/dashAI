@@ -21,6 +21,13 @@ import { metricSummary } from "../../utils/metricSummary";
 
 const SPLITS = ["TRAIN", "VALIDATION", "TEST"];
 
+const NO_SAVED_SELECTIONS = {
+  TRAIN: null,
+  VALIDATION: null,
+  TEST: null,
+  FULL: null,
+};
+
 // Non-iterative models (e.g. plain scikit-learn ones) never call
 // calculate_metrics during training, so the only row the backend ever writes
 // for TRAIN/VALIDATION is a single final "LAST" value - the same story TEST
@@ -69,7 +76,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   // per metric and nothing else, so FULL is the only split there is to show.
   const usesFullMetrics = strategyMetadata?.kind === STRATEGY_KINDS.FULL;
   const [data, setData] = useState({});
-  const [selectedMetrics, setSelectedMetrics] = useState([]);
+  const [savedSelections, setSavedSelections] = useState(NO_SAVED_SELECTIONS);
   const [availableMetrics, setAvailableMetrics] = useState({
     TRAIN: [],
     VALIDATION: [],
@@ -77,12 +84,6 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     FULL: [],
   });
 
-  const selectedMetricsPerSplit = useRef({
-    TRAIN: null,
-    VALIDATION: null,
-    TEST: null,
-    FULL: null,
-  });
   const socketRef = useRef(null);
 
   // When a new training starts, clear all previous metrics. Kept separate
@@ -93,13 +94,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     const isStarting = run.status === 1 || run.status === 2;
     if (isStarting) {
       setData({});
-      setSelectedMetrics([]);
-      selectedMetricsPerSplit.current = {
-        TRAIN: null,
-        VALIDATION: null,
-        TEST: null,
-        FULL: null,
-      };
+      setSavedSelections(NO_SAVED_SELECTIONS);
     }
   }, [run.status]);
 
@@ -233,6 +228,17 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     );
   }, [data, split, level, availableMetrics, splitHasRealData, splitFallback]);
 
+  const metricNames = useMemo(
+    () => Object.keys(filteredMetrics).sort(),
+    [filteredMetrics],
+  );
+
+  const selectedMetrics = useMemo(() => {
+    const savedSelection = savedSelections[split];
+    if (savedSelection === null) return metricNames;
+    return savedSelection.filter((m) => metricNames.includes(m));
+  }, [savedSelections, split, metricNames]);
+
   // Compact final-value summary for whichever split is selected — same
   // numbers shown in the session's comparison table, scoped to the split
   // currently picked here instead of a fixed one. A metric the run could not
@@ -316,30 +322,9 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     level,
   ]);
 
-  const filteredMetricKeys = useMemo(
-    () => Object.keys(filteredMetrics).sort().join(","),
-    [filteredMetrics],
-  );
-
-  useEffect(() => {
-    const metricNames = filteredMetricKeys ? filteredMetricKeys.split(",") : [];
-
-    if (metricNames.length === 0) {
-      setSelectedMetrics([]);
-      return;
-    }
-
-    const savedSelection = selectedMetricsPerSplit.current[split];
-
-    if (savedSelection !== null) {
-      const validSavedMetrics = savedSelection.filter((m) =>
-        metricNames.includes(m),
-      );
-      setSelectedMetrics(validSavedMetrics);
-    } else {
-      setSelectedMetrics(metricNames);
-    }
-  }, [split, level, filteredMetricKeys]);
+  const saveSelection = (selection) => {
+    setSavedSelections((prev) => ({ ...prev, [split]: selection }));
+  };
 
   const handleToggleMetric = (metric) => {
     const canonicalOrder = Object.keys(filteredMetrics);
@@ -348,19 +333,15 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       : canonicalOrder.filter(
           (m) => m === metric || selectedMetrics.includes(m),
         );
-    setSelectedMetrics(newSelection);
-    selectedMetricsPerSplit.current[split] = newSelection;
+    saveSelection(newSelection);
   };
 
   const handleSelectAll = () => {
-    const newSelection = Object.keys(filteredMetrics);
-    setSelectedMetrics(newSelection);
-    selectedMetricsPerSplit.current[split] = newSelection;
+    saveSelection(Object.keys(filteredMetrics));
   };
 
   const handleClearAll = () => {
-    setSelectedMetrics([]);
-    selectedMetricsPerSplit.current[split] = [];
+    saveSelection([]);
   };
 
   const handleLevelChange = (newLevel) => {
