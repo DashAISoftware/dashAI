@@ -806,4 +806,4 @@ class TestRAGPipelineCitations:
         result = pipeline.generate(({"role": "user", "content": "q"},))
         assert result.chunks["1_3"].citation_number == 1
         chunks_text = prompt_model.format.call_args.kwargs["chunks"]
-        assert chunks_text.startswith("[1] Document doc1.txt, chunks nº 3–5, text:")
+        assert chunks_text.startswith("[1] Document doc1.txt, chunks nº 3 to 5, text:")
