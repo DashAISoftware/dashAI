@@ -8,7 +8,15 @@ import {
   getProcessesBySessionId,
   retryProcessById,
 } from "../../api/process";
-import { useState, useEffect, useRef, useMemo } from "react";
+import {
+  Fragment,
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
+import { Virtuoso } from "react-virtuoso";
 import { postProcess } from "../../api/process";
 import { enqueueGenerativeProcessJob } from "../../api/job";
 import { startJobQueue } from "../../api/job";
@@ -52,6 +60,8 @@ import LoadingText from "../shared/LoadingText";
 import DashButton from "../shared/DashButton";
 import { DEVICE_KEY, deviceLabel, propertyLabel } from "./generativeTypes";
 import ChatHistoryEvent from "./ChatHistoryEvent";
+
+const VIRTUALIZE_AFTER = 60;
 
 /**
  * Extracts the user's message text from a process's input rows.
@@ -127,6 +137,13 @@ export default function GenerativeChat({
   const { enqueueSnackbar } = useSnackbar();
   const { t, i18n } = useTranslation(["generative", "credentials"]);
   const pollingProcessIdsRef = useRef(new Set());
+  const virtuosoRef = useRef(null);
+  const [scrollParent, setScrollParent] = useState(null);
+  const setChatContainer = useCallback((element) => {
+    chatContainerRef.current = element;
+    setScrollParent(element);
+  }, []);
+  const virtualized = messagesWithHistory.length > VIRTUALIZE_AFTER;
 
   const scrollToBottom = (force = false) => {
     const el = chatContainerRef.current;
@@ -136,7 +153,11 @@ export default function GenerativeChat({
     // the bottom, so polling updates don't yank the view down mid read.
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
     if (force || distanceFromBottom <= 100) {
-      el.scrollTop = el.scrollHeight;
+      if (virtualized && virtuosoRef.current) {
+        virtuosoRef.current.scrollToIndex({ index: "LAST", align: "end" });
+      } else {
+        el.scrollTop = el.scrollHeight;
+      }
     }
   };
 
@@ -600,6 +621,140 @@ export default function GenerativeChat({
     return String(value);
   };
 
+  const renderEntry = (message) => (
+    <Box
+      display="flex"
+      flexDirection="column"
+      justifyContent="flex-start"
+      flexGrow={0}
+      gap={1}
+      width={"100%"}
+      //height={"100%"}
+      mt={virtualized ? 0 : 1}
+      pt={virtualized ? 2 : 0}
+    >
+      {message.type === "history" ? (
+        <ChatHistoryEvent
+          isModelChange={message.isModelChange}
+          changes={message.changes}
+          time={new Date(message.timestamp).toLocaleTimeString()}
+        />
+      ) : (
+        <>
+          <ChatBubble
+            messages={message.input}
+            sender={"User"}
+            timestamp={new Date(message.timestamp).toLocaleTimeString()}
+            isUser={true}
+          />
+          {message.status === 3 ? (
+            <>
+              {isRAGSession &&
+              (message.referenceOutput || message.traceOutput) ? (
+                // For RAG messages, we need custom layout to insert sources before timestamp
+                <>
+                  <ChatBubble
+                    messages={message.output}
+                    sender={"Model"}
+                    timestamp={null} // We'll handle timestamp separately
+                  />
+                  <SourcesDisplay
+                    references={message.referenceOutput}
+                    trace={message.traceOutput}
+                    userMessage={message.userMessage}
+                    sessionId={sessionId}
+                  />
+                  {/* Add timestamp after sources with proper alignment */}
+                  <Box
+                    sx={{
+                      ml: "40px", // Same alignment as sources and message content
+                      mt: 1,
+                      display: "flex",
+                      justifyContent: "flex-start",
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        fontSize: "0.75rem",
+                        color: "text.secondary",
+                        opacity: 0.7,
+                      }}
+                    >
+                      {new Date(message.end_time).toLocaleTimeString()}
+                    </Box>
+                  </Box>
+                </>
+              ) : (
+                // For non-RAG messages, use normal ChatBubble with timestamp
+                <ChatBubble
+                  messages={message.output}
+                  sender={"Model"}
+                  timestamp={new Date(message.end_time).toLocaleTimeString()}
+                />
+              )}
+            </>
+          ) : message.status === 4 || message.status === 5 ? (
+            <ChatBubble
+              messages={message.status === 4 ? message.output : null}
+              sender={"Model"}
+              isError={message.status === 4}
+              isCancelled={message.status === 5}
+              actions={
+                <Box sx={{ display: "flex", gap: 1, mt: 1, ml: 2 }}>
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    onClick={() => handleRetryFailed(message.id)}
+                  >
+                    {t("generative:button.retryReply")}
+                  </Button>
+                  <Button
+                    size="small"
+                    onClick={() => handleDismissFailed(message.id)}
+                  >
+                    {t("generative:button.dismissReply")}
+                  </Button>
+                </Box>
+              }
+              timestamp={
+                message.end_time
+                  ? new Date(message.end_time).toLocaleTimeString()
+                  : null
+              }
+            />
+          ) : (
+            <>
+              {/* Resolve here too: a truthy payload the helper
+                            cannot render (unknown stage, missing queries)
+                            must still fall back to the waiting bubble instead
+                            of leaving the in-flight row blank. */}
+              {resolveRAGProgressText(message.progress) ? (
+                <RAGChatProgress progress={message.progress} />
+              ) : (
+                <ChatBubble isWaiting={true} sender="Model" />
+              )}
+              {/* Only where the chat job still has to index: with
+                            eager indexing this is the fallback path, and
+                            "no_documents" never indexes at all. */}
+              {(indexStatus?.status === "not_indexed" ||
+                indexStatus?.status === "stale") && (
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{ ml: "40px" }}
+                >
+                  <LoadingText>
+                    {t("generative:rag.index.indexingInProgress")}
+                  </LoadingText>
+                </Typography>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </Box>
+  );
+
   return (
     <Box
       display="flex"
@@ -645,150 +800,27 @@ export default function GenerativeChat({
           overflow={"auto"}
           mt={1}
           p={2}
-          ref={chatContainerRef}
+          ref={setChatContainer}
           onScroll={handleScroll}
         >
-          {messagesWithHistory?.map((message) => {
-            return (
-              <Box
-                key={`${message.type}_${message.id}`}
-                display="flex"
-                flexDirection="column"
-                justifyContent="flex-start"
-                flexGrow={0}
-                gap={1}
-                width={"100%"}
-                //height={"100%"}
-                mt={1}
-              >
-                {message.type === "history" ? (
-                  <ChatHistoryEvent
-                    isModelChange={message.isModelChange}
-                    changes={message.changes}
-                    time={new Date(message.timestamp).toLocaleTimeString()}
-                  />
-                ) : (
-                  <>
-                    <ChatBubble
-                      messages={message.input}
-                      sender={"User"}
-                      timestamp={new Date(
-                        message.timestamp,
-                      ).toLocaleTimeString()}
-                      isUser={true}
-                    />
-                    {message.status === 3 ? (
-                      <>
-                        {isRAGSession &&
-                        (message.referenceOutput || message.traceOutput) ? (
-                          // For RAG messages, we need custom layout to insert sources before timestamp
-                          <>
-                            <ChatBubble
-                              messages={message.output}
-                              sender={"Model"}
-                              timestamp={null} // We'll handle timestamp separately
-                            />
-                            <SourcesDisplay
-                              references={message.referenceOutput}
-                              trace={message.traceOutput}
-                              userMessage={message.userMessage}
-                              sessionId={sessionId}
-                            />
-                            {/* Add timestamp after sources with proper alignment */}
-                            <Box
-                              sx={{
-                                ml: "40px", // Same alignment as sources and message content
-                                mt: 1,
-                                display: "flex",
-                                justifyContent: "flex-start",
-                              }}
-                            >
-                              <Box
-                                sx={{
-                                  fontSize: "0.75rem",
-                                  color: "text.secondary",
-                                  opacity: 0.7,
-                                }}
-                              >
-                                {new Date(
-                                  message.end_time,
-                                ).toLocaleTimeString()}
-                              </Box>
-                            </Box>
-                          </>
-                        ) : (
-                          // For non-RAG messages, use normal ChatBubble with timestamp
-                          <ChatBubble
-                            messages={message.output}
-                            sender={"Model"}
-                            timestamp={new Date(
-                              message.end_time,
-                            ).toLocaleTimeString()}
-                          />
-                        )}
-                      </>
-                    ) : message.status === 4 || message.status === 5 ? (
-                      <ChatBubble
-                        messages={message.status === 4 ? message.output : null}
-                        sender={"Model"}
-                        isError={message.status === 4}
-                        isCancelled={message.status === 5}
-                        actions={
-                          <Box sx={{ display: "flex", gap: 1, mt: 1, ml: 2 }}>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              onClick={() => handleRetryFailed(message.id)}
-                            >
-                              {t("generative:button.retryReply")}
-                            </Button>
-                            <Button
-                              size="small"
-                              onClick={() => handleDismissFailed(message.id)}
-                            >
-                              {t("generative:button.dismissReply")}
-                            </Button>
-                          </Box>
-                        }
-                        timestamp={
-                          message.end_time
-                            ? new Date(message.end_time).toLocaleTimeString()
-                            : null
-                        }
-                      />
-                    ) : (
-                      <>
-                        {/* Resolve here too: a truthy payload the helper
-                            cannot render (unknown stage, missing queries)
-                            must still fall back to the waiting bubble instead
-                            of leaving the in-flight row blank. */}
-                        {resolveRAGProgressText(message.progress) ? (
-                          <RAGChatProgress progress={message.progress} />
-                        ) : (
-                          <ChatBubble isWaiting={true} sender="Model" />
-                        )}
-                        {/* Only where the chat job still has to index: with
-                            eager indexing this is the fallback path, and
-                            "no_documents" never indexes at all. */}
-                        {(indexStatus?.status === "not_indexed" ||
-                          indexStatus?.status === "stale") && (
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ ml: "40px" }}
-                          >
-                            <LoadingText>
-                              {t("generative:rag.index.indexingInProgress")}
-                            </LoadingText>
-                          </Typography>
-                        )}
-                      </>
-                    )}
-                  </>
-                )}
-              </Box>
-            );
-          })}
+          {virtualized && scrollParent ? (
+            <Virtuoso
+              ref={virtuosoRef}
+              customScrollParent={scrollParent}
+              data={messagesWithHistory}
+              increaseViewportBy={800}
+              initialTopMostItemIndex={{ index: "LAST", align: "end" }}
+              computeItemKey={(_, message) => `${message.type}_${message.id}`}
+              style={{ width: "100%" }}
+              itemContent={(_, message) => renderEntry(message)}
+            />
+          ) : (
+            messagesWithHistory?.map((message) => (
+              <Fragment key={`${message.type}_${message.id}`}>
+                {renderEntry(message)}
+              </Fragment>
+            ))
+          )}
         </Box>
 
         {showScrollButton && (
