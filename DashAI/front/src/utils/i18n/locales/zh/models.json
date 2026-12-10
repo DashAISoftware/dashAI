@@ -81,7 +81,8 @@
     "exportSession": "无法导出会话",
     "importSession": "无法导入会话",
     "loadExportPreview": "无法加载会话的运行",
-    "hyperparameterPlots": "获取超参数图表时出错"
+    "hyperparameterPlots": "获取超参数图表时出错",
+    "loadingFoldMetrics": "无法加载各折指标"
   },
   "label": {
     "addModelToSession": "将模型添加到会话",
@@ -351,7 +352,12 @@
     "correctedVariance": "校正方差",
     "scoreDifferences": "各折得分差",
     "foldScores": "各折得分",
-    "savedOn": "保存时间"
+    "savedOn": "保存时间",
+    "noRunSelected": "未选择运行",
+    "selectRunForFoldMetrics": "选择一个运行以查看其各折指标。",
+    "noFoldData": "没有可用的折数据",
+    "noFoldMetrics": "无各折指标",
+    "noFoldMetricsForRun": "此运行没有各折指标。"
   },
   "importError": {
     "invalidFile": "此文件不是有效的 dashAI 会话。",

@@ -81,7 +81,8 @@
     "exportSession": "No se pudo exportar la sesión",
     "importSession": "No se pudo importar la sesión",
     "loadExportPreview": "No se pudieron cargar los runs de la sesión",
-    "hyperparameterPlots": "Error al obtener los gráficos de hiperparámetros"
+    "hyperparameterPlots": "Error al obtener los gráficos de hiperparámetros",
+    "loadingFoldMetrics": "No se pudieron cargar las métricas por fold"
   },
   "label": {
     "addModelToSession": "Agregar modelo a la sesión",
@@ -361,7 +362,12 @@
     "correctedVariance": "Varianza corregida",
     "scoreDifferences": "Diferencias de puntuación por pliegue",
     "foldScores": "Puntuaciones por pliegue",
-    "savedOn": "Guardado el"
+    "savedOn": "Guardado el",
+    "noRunSelected": "Ninguna ejecución seleccionada",
+    "selectRunForFoldMetrics": "Selecciona una ejecución para ver sus métricas por fold.",
+    "noFoldData": "No hay datos de folds disponibles",
+    "noFoldMetrics": "Sin métricas por fold",
+    "noFoldMetricsForRun": "Esta ejecución no tiene métricas por fold."
   },
   "importError": {
     "invalidFile": "Este archivo no es una sesión de dashAI válida.",

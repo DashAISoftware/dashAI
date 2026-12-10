@@ -81,7 +81,8 @@
     "exportSession": "Die Sitzung konnte nicht exportiert werden",
     "importSession": "Die Sitzung konnte nicht importiert werden",
     "loadExportPreview": "Die Läufe der Sitzung konnten nicht geladen werden",
-    "hyperparameterPlots": "Fehler beim Laden der Hyperparameter-Plots"
+    "hyperparameterPlots": "Fehler beim Laden der Hyperparameter-Plots",
+    "loadingFoldMetrics": "Die Fold-Metriken konnten nicht geladen werden"
   },
   "label": {
     "addModelToSession": "Modell zur Sitzung hinzufügen",
@@ -354,7 +355,12 @@
     "correctedVariance": "Korrigierte Varianz",
     "scoreDifferences": "Differenzen je Fold",
     "foldScores": "Werte je Fold",
-    "savedOn": "Gespeichert am"
+    "savedOn": "Gespeichert am",
+    "noRunSelected": "Kein Durchlauf ausgewählt",
+    "selectRunForFoldMetrics": "Wählen Sie einen Durchlauf aus, um seine Metriken pro Fold zu sehen.",
+    "noFoldData": "Keine Fold-Daten verfügbar",
+    "noFoldMetrics": "Keine Fold-Metriken",
+    "noFoldMetricsForRun": "Dieser Durchlauf hat keine Metriken pro Fold."
   },
   "importError": {
     "invalidFile": "Diese Datei ist keine gültige dashAI-Sitzung.",

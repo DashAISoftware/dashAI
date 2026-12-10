@@ -81,7 +81,8 @@
     "exportSession": "Could not export the session",
     "importSession": "Could not import the session",
     "loadExportPreview": "Could not load the session runs",
-    "hyperparameterPlots": "Error while trying to obtain hyperparameter plots"
+    "hyperparameterPlots": "Error while trying to obtain hyperparameter plots",
+    "loadingFoldMetrics": "Could not load the fold metrics"
   },
   "label": {
     "addModelToSession": "Add model to session",
@@ -354,7 +355,12 @@
     "correctedVariance": "Corrected variance",
     "scoreDifferences": "Score differences by fold",
     "foldScores": "Scores by fold",
-    "savedOn": "Saved on"
+    "savedOn": "Saved on",
+    "noRunSelected": "No run selected",
+    "selectRunForFoldMetrics": "Select a run to view its metrics per fold.",
+    "noFoldData": "No fold data available",
+    "noFoldMetrics": "No fold metrics",
+    "noFoldMetricsForRun": "This run has no metrics per fold."
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",
