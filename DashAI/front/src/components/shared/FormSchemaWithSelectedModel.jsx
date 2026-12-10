@@ -1,9 +1,7 @@
 import { Stack } from "@mui/material";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useFormSchemaStore } from "../../contexts/schema";
-import FormSchemaBreadScrumbs from "./FormSchemaBreadScrumbs";
 import FormSchema from "./FormSchema";
-import FormSchemaModelSelect from "./FormSchemaModelSelect";
 import PropTypes from "prop-types";
 
 /**
@@ -84,17 +82,6 @@ function FormSchemaWithSelectedModel({
         flexDirection: "column",
       }}
     >
-      {Boolean(propertyData?.parent) && (
-        <>
-          <FormSchemaBreadScrumbs rootLabel={modelToConfigure} />
-          <FormSchemaModelSelect
-            parent={propertyData.parent}
-            selectedModel={selectedModel}
-            onChange={setSelectedModel}
-          />
-        </>
-      )}
-
       <FormSchema
         model={selectedModel}
         initialValues={defaultValues}
