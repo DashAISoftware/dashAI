@@ -1,4 +1,5 @@
 import i18n from "i18next";
+import { floatingPanelSx } from "./surfaces";
 
 const getTheme = (mode) => ({
   spacing: 4,
@@ -300,6 +301,11 @@ const getTheme = (mode) => ({
   },
 
   components: {
+    MuiMenu: {
+      styleOverrides: {
+        paper: ({ theme }) => floatingPanelSx(theme),
+      },
+    },
     MuiTablePagination: {
       defaultProps: {
         labelDisplayedRows: ({ from, to, count }) =>
