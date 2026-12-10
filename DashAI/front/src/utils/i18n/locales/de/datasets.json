@@ -18,7 +18,7 @@
       "dateMappedToText": "Werte wurden als Datumsangaben erkannt ({{baseType}} Format), aber dashAI hat noch keinen Datumstyp — die Spalte wird als Text gespeichert und nicht als kategorisch klassifiziert.",
       "stringLooksLikeDate": "Werte sehen wie Datumsangaben aus, daher wurde die Spalte als Text/Datum statt kategorisch behalten.",
       "tooManyUnique": "Zu viele unterschiedliche Werte für kategorisch (über dem Schwellenwert).",
-      "uniqueRatioAbove": "Eindeutige Werte stellen einen zu großen Anteil der Zeilen dar — als numerisch/text statt kategorisch behandelt.",
+      "uniqueRatioAbove": "Eindeutige Werte stellen einen zu großen Anteil der Zeilen dar, daher wird die Spalte nicht als kategorisch, sondern als numerisch oder als Text behandelt.",
       "stringTooLong": "Durchschnittliche Textlänge ist zu lang für ein Kategorieetikett.",
       "stringHighVariance": "Textlänge variiert zu stark über die Werte für eine kategorische Interpretation.",
       "integerAllUnique": "Jeder ganzzahlige Wert ist eindeutig — sieht nach einem Bezeichner aus, nicht nach einer Kategorie.",
