@@ -64,5 +64,6 @@
   "tags": "Tags",
   "title": "Datei-Hub",
   "viewOnSource": "In Quelle ansehen",
-  "downloadCancelled": "Download abgebrochen"
+  "downloadCancelled": "Download abgebrochen",
+  "datafileNotFound": "Diese Datendatei wurde nicht gefunden"
 }

@@ -64,5 +64,6 @@
   "tags": "Etiquetas",
   "title": "Datafile Hub",
   "viewOnSource": "Ver en la fuente",
-  "downloadCancelled": "Descarga cancelada"
+  "downloadCancelled": "Descarga cancelada",
+  "datafileNotFound": "No se encontró este archivo de datos"
 }

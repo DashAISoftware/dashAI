@@ -64,5 +64,6 @@
   "tags": "Tags",
   "title": "Datafile Hub",
   "viewOnSource": "View on source",
-  "downloadCancelled": "Download cancelled"
+  "downloadCancelled": "Download cancelled",
+  "datafileNotFound": "This datafile was not found"
 }

@@ -109,7 +109,9 @@ export default function HubImportPage() {
 
   const [datafile, setDatafile] = useState<Datafile | null>(null);
   const [datafileLoading, setDatafileLoading] = useState(true);
-  const [datafileError, setDatafileError] = useState<string | null>(null);
+  const [datafileError, setDatafileError] = useState<
+    "notFound" | "failed" | null
+  >(null);
   const [datafileAttempt, setDatafileAttempt] = useState(0);
   const [dataloaders, setDataloaders] = useState<PickableComponent[]>([]);
   const [dataloadersLoading, setDataloadersLoading] = useState(false);
@@ -123,7 +125,7 @@ export default function HubImportPage() {
   useEffect(() => {
     if (!Number.isFinite(datafileId)) {
       setDatafileLoading(false);
-      setDatafileError("");
+      setDatafileError("notFound");
       return undefined;
     }
     let active = true;
@@ -134,7 +136,10 @@ export default function HubImportPage() {
         if (active) setDatafile(data);
       })
       .catch((err: unknown) => {
-        if (active) setDatafileError(getApiDetail(err, "") as string);
+        if (!active) return;
+        const status = (err as { response?: { status?: number } })?.response
+          ?.status;
+        setDatafileError(status === 404 ? "notFound" : "failed");
       })
       .finally(() => {
         if (active) setDatafileLoading(false);
@@ -329,12 +334,10 @@ export default function HubImportPage() {
     if (datafileError !== null || !datafile) {
       return stateFrame(
         <>
-          <OperationState
-            kind="failed"
-            minHeight={220}
-            detail={datafileError || undefined}
-          >
-            {t("hub:datafileLoadError")}
+          <OperationState kind="failed" minHeight={220}>
+            {datafileError === "failed"
+              ? t("hub:datafileLoadError")
+              : t("hub:datafileNotFound")}
           </OperationState>
           <Box sx={{ display: "flex", justifyContent: "center", gap: 2 }}>
             <DashButton
