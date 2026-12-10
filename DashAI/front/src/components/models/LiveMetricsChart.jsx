@@ -67,7 +67,7 @@ function hasAnyRealMetrics(splitData) {
 export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const { t } = useTranslation("models");
   const theme = useTheme();
-  const [level, setLevel] = useState(null);
+  const [pickedLevel, setPickedLevel] = useState(null);
   const [split, setSplit] = useState("TRAIN");
   const strategyName =
     useModels()?.selectedSession?.evaluation_strategy ?? null;
@@ -208,6 +208,46 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const splitHasRealData = hasAnyRealMetrics(data[split]);
   const splitFallback = fallbackBySplit[split];
 
+  // A split with no real curve at all (e.g. a non-iterative model with no
+  // hyperparameter optimization) only ever has a single final value - the
+  // fallback exposes it as if every level had that one point, same as the
+  // three toggle buttons below already do for a real curve.
+  const splitHasFallbackData =
+    !splitHasRealData && Object.keys(splitFallback?.TRIAL ?? {}).length > 0;
+
+  const hasTrialData = splitHasRealData
+    ? Boolean(data[split]?.TRIAL && Object.keys(data[split].TRIAL).length > 0)
+    : splitHasFallbackData;
+  const hasStepData = splitHasRealData
+    ? Boolean(data[split]?.STEP && Object.keys(data[split].STEP).length > 0)
+    : splitHasFallbackData;
+  const hasEpochData = splitHasRealData
+    ? Boolean(data[split]?.EPOCH && Object.keys(data[split].EPOCH).length > 0)
+    : splitHasFallbackData;
+  // FULL only ever carries a single final value, which the backend writes at
+  // LAST level, so this one reads its own fallback bucket.
+  const hasLastData = splitHasRealData
+    ? Boolean(data[split]?.LAST && Object.keys(data[split].LAST).length > 0)
+    : Object.keys(splitFallback?.LAST ?? {}).length > 0;
+
+  const level = useMemo(() => {
+    if (usesFullMetrics) return hasLastData ? "LAST" : null;
+    const levelsWithData = [
+      hasEpochData && "EPOCH",
+      hasStepData && "STEP",
+      hasTrialData && "TRIAL",
+    ].filter(Boolean);
+    if (levelsWithData.includes(pickedLevel)) return pickedLevel;
+    return levelsWithData[0] ?? null;
+  }, [
+    usesFullMetrics,
+    hasLastData,
+    hasEpochData,
+    hasStepData,
+    hasTrialData,
+    pickedLevel,
+  ]);
+
   // Unlike TRAIN/VALIDATION/TEST, FULL has no session-level config to fetch —
   // its metric names come straight from the computed run.full_metrics, so
   // this updates independently without re-fetching the session.
@@ -266,61 +306,10 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     });
   }, [selectedMetrics, filteredMetrics, theme]);
 
-  // A split with no real curve at all (e.g. a non-iterative model with no
-  // hyperparameter optimization) only ever has a single final value - the
-  // fallback exposes it as if every level had that one point, same as the
-  // three toggle buttons below already do for a real curve.
-  const splitHasFallbackData =
-    !splitHasRealData && Object.keys(splitFallback?.TRIAL ?? {}).length > 0;
-
-  const hasTrialData = splitHasRealData
-    ? Boolean(data[split]?.TRIAL && Object.keys(data[split].TRIAL).length > 0)
-    : splitHasFallbackData;
-  const hasStepData = splitHasRealData
-    ? Boolean(data[split]?.STEP && Object.keys(data[split].STEP).length > 0)
-    : splitHasFallbackData;
-  const hasEpochData = splitHasRealData
-    ? Boolean(data[split]?.EPOCH && Object.keys(data[split].EPOCH).length > 0)
-    : splitHasFallbackData;
-  // FULL only ever carries a single final value, which the backend writes at
-  // LAST level, so this one reads its own fallback bucket.
-  const hasLastData = splitHasRealData
-    ? Boolean(data[split]?.LAST && Object.keys(data[split].LAST).length > 0)
-    : Object.keys(splitFallback?.LAST ?? {}).length > 0;
-
   const levelLabel = useMemo(() => {
     if (!level) return "";
     return t(`models:label.${level.toLowerCase()}`);
   }, [level, t]);
-
-  useEffect(() => {
-    if (usesFullMetrics) {
-      setLevel(hasLastData ? "LAST" : null);
-      return;
-    }
-
-    const currentLevelHasData =
-      (level === "TRIAL" && hasTrialData) ||
-      (level === "STEP" && hasStepData) ||
-      (level === "EPOCH" && hasEpochData);
-
-    if (currentLevelHasData) {
-      return;
-    }
-
-    if (hasEpochData) setLevel("EPOCH");
-    else if (hasStepData) setLevel("STEP");
-    else if (hasTrialData) setLevel("TRIAL");
-    else setLevel(null);
-  }, [
-    split,
-    usesFullMetrics,
-    hasEpochData,
-    hasStepData,
-    hasTrialData,
-    hasLastData,
-    level,
-  ]);
 
   const saveSelection = (selection) => {
     setSavedSelections((prev) => ({ ...prev, [split]: selection }));
@@ -345,7 +334,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   };
 
   const handleLevelChange = (newLevel) => {
-    setLevel(newLevel);
+    setPickedLevel(newLevel);
   };
 
   // Both strategies score a validation split. A session only produces test
