@@ -640,7 +640,13 @@
     "cancelledMessage": "O processamento foi cancelado. Exclua este documento e envie o arquivo novamente.",
     "errorHint": "Exclua este documento e envie o arquivo novamente, talvez com outro carregador.",
     "cancelledHint": "Exclua este documento e envie o arquivo novamente.",
-    "barCancelled": "O processamento foi cancelado, então não há sumário para mostrar."
+    "barCancelled": "O processamento foi cancelado, então não há sumário para mostrar.",
+    "progress": {
+      "storing": "Salvando o arquivo de origem",
+      "parsing": "Analisando o documento",
+      "converting": "Aplicando os conversores",
+      "saving": "Salvando o documento"
+    }
   },
   "documentNotebook": {
     "sourceKind": "Origem do caderno",

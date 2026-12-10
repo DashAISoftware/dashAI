@@ -620,7 +620,13 @@
     "cancelledMessage": "解析已取消。请删除此文档，然后重新上传文件。",
     "errorHint": "请删除此文档，然后重新上传文件，可以尝试其他加载器。",
     "cancelledHint": "请删除此文档，然后重新上传文件。",
-    "barCancelled": "解析已取消，没有可显示的大纲。"
+    "barCancelled": "解析已取消，没有可显示的大纲。",
+    "progress": {
+      "storing": "正在存储源文件",
+      "parsing": "正在解析文档",
+      "converting": "正在应用转换器",
+      "saving": "正在保存文档"
+    }
   },
   "documentNotebook": {
     "sourceKind": "笔记本来源",

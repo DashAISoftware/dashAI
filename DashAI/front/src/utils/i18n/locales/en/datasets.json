@@ -625,7 +625,13 @@
     "cancelledMessage": "Parsing was cancelled. Delete this document and upload the file again.",
     "errorHint": "Delete this document and upload the file again, possibly with another loader.",
     "cancelledHint": "Delete this document and upload the file again.",
-    "barCancelled": "Parsing was cancelled, so there is no outline to show."
+    "barCancelled": "Parsing was cancelled, so there is no outline to show.",
+    "progress": {
+      "storing": "Storing the source file",
+      "parsing": "Parsing the document",
+      "converting": "Applying the converters",
+      "saving": "Saving the document"
+    }
   },
   "documentNotebook": {
     "sourceKind": "Notebook source",

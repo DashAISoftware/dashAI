@@ -640,7 +640,13 @@
     "cancelledMessage": "El procesamiento fue cancelado. Elimina este documento y sube el archivo de nuevo.",
     "errorHint": "Elimina este documento y sube el archivo de nuevo, quizás con otro cargador.",
     "cancelledHint": "Elimina este documento y sube el archivo de nuevo.",
-    "barCancelled": "El procesamiento fue cancelado, así que no hay esquema que mostrar."
+    "barCancelled": "El procesamiento fue cancelado, así que no hay esquema que mostrar.",
+    "progress": {
+      "storing": "Guardando el archivo de origen",
+      "parsing": "Analizando el documento",
+      "converting": "Aplicando los convertidores",
+      "saving": "Guardando el documento"
+    }
   },
   "documentNotebook": {
     "sourceKind": "Origen del cuaderno",

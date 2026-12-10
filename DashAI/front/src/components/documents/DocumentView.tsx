@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Box, CircularProgress, Tooltip, Typography } from "@mui/material";
+import {
+  Box,
+  CircularProgress,
+  LinearProgress,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import AddIcon from "@mui/icons-material/Add";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
@@ -33,6 +39,7 @@ import type { DataFolder } from "../notebooks/dataTypes/dataModule";
 import LoadingText from "../shared/LoadingText";
 import DataNotFoundState from "../shared/DataNotFoundState";
 import useDocumentJobError from "../../hooks/datasets/useDocumentJobError";
+import useDocumentJobProgress from "../../hooks/datasets/useDocumentJobProgress";
 
 interface DocumentViewContext {
   folders?: DataFolder[];
@@ -79,6 +86,20 @@ export default function DocumentView({
     dataDocument?.created,
     barState === "failed",
   );
+  const jobProgress = useDocumentJobProgress(
+    dataDocument?.id,
+    dataDocument?.name,
+    barState === "processing",
+  );
+  const progressLabels: Record<string, string> = {
+    "Storing source file": t("datasets:document.progress.storing"),
+    "Parsing document": t("datasets:document.progress.parsing"),
+    "Applying converter pipeline": t("datasets:document.progress.converting"),
+    "Saving document": t("datasets:document.progress.saving"),
+  };
+  const progressLabel = jobProgress?.message
+    ? progressLabels[jobProgress.message]
+    : undefined;
 
   const fetchPage = useCallback(
     (contentType: string, offset: number, limit: number) =>
@@ -341,8 +362,16 @@ export default function DocumentView({
           <Typography sx={{ fontWeight: 600 }}>
             <LoadingText>{t("datasets:document.processingTitle")}</LoadingText>
           </Typography>
+          {jobProgress?.progress != null && (
+            <LinearProgress
+              variant="determinate"
+              value={jobProgress.progress}
+              aria-label={t("datasets:document.processingTitle")}
+              sx={{ width: "100%", maxWidth: 280, borderRadius: 999 }}
+            />
+          )}
           <Typography variant="body2" color="text.secondary" textAlign="center">
-            {t("datasets:document.processingMessage")}
+            {progressLabel ?? t("datasets:document.processingMessage")}
           </Typography>
         </Box>
       </Box>,

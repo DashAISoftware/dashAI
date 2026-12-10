@@ -625,7 +625,13 @@
     "cancelledMessage": "Die Verarbeitung wurde abgebrochen. Löschen Sie dieses Dokument und laden Sie die Datei erneut hoch.",
     "errorHint": "Löschen Sie dieses Dokument und laden Sie die Datei erneut hoch, eventuell mit einem anderen Lader.",
     "cancelledHint": "Löschen Sie dieses Dokument und laden Sie die Datei erneut hoch.",
-    "barCancelled": "Die Verarbeitung wurde abgebrochen, daher gibt es keine Gliederung."
+    "barCancelled": "Die Verarbeitung wurde abgebrochen, daher gibt es keine Gliederung.",
+    "progress": {
+      "storing": "Quelldatei wird gespeichert",
+      "parsing": "Dokument wird analysiert",
+      "converting": "Konverter werden angewendet",
+      "saving": "Dokument wird gespeichert"
+    }
   },
   "documentNotebook": {
     "sourceKind": "Quelle des Notizbuchs",
