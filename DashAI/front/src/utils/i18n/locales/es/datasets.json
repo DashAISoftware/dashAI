@@ -54,7 +54,7 @@
     "uploadFile": "Subir un archivo"
   },
   "error": {
-    "fetchingConverters": "Error al obtener los converters disponibles.",
+    "fetchingConverters": "Error al obtener los convertidores disponibles.",
     "converterFailed": "Ocurrió un error durante el procesamiento del convertidor.",
     "converterFailedWithInfo": "Error al procesar convertidor: {{error}}",
     "createConverterError": "Fallo al crear convertidor",
@@ -284,7 +284,7 @@
     "lengthMetrics": "Métricas de Longitud",
     "lowerBound": "Límite Inferior",
     "lowUniquenessWarning": "Advertencia: Esta columna de texto tiene una proporción de unicidad muy baja. Esta puede ser una variable categórica mal clasificada como texto, lo que podría causar problemas de análisis.",
-    "leakageWarning": "Este converter ajusta sus parámetros usando todo el dataset del notebook, sin separación train/test. Si usas el dataset resultante para entrenar un modelo, esto puede introducir data leakage. Para evitarlo, considera agregar este converter como paso de preprocesamiento al crear la sesión del modelo: ahí se ajusta solo sobre el split de entrenamiento.",
+    "leakageWarning": "Este convertidor ajusta sus parámetros usando todo el dataset del notebook, sin separación train/test. Si usas el dataset resultante para entrenar un modelo, esto puede introducir data leakage. Para evitarlo, considera agregar este convertidor como paso de preprocesamiento al crear la sesión del modelo: ahí se ajusta solo sobre el split de entrenamiento.",
     "marginBottom": "Margen Inferior",
     "marginLeft": "Margen Izquierdo",
     "marginRight": "Margen Derecho",
@@ -363,7 +363,7 @@
     "scopeRows": "Alcance - Filas",
     "searchDatasetsNotebooks": "Buscar Datasets y Cuadernos",
     "searchExplorersConverters": "Buscar exploradores/convertidores",
-    "searchConverters": "Buscar converters",
+    "searchConverters": "Buscar convertidores",
     "selectColorscale": "Seleccionar Escala de Colores",
     "selectColumnsForExplorerScope": "Selecciona las columnas a ser utilizadas por el explorador.",
     "selectDataloader": "Seleccionar Dataloader",
@@ -640,7 +640,7 @@
     "columnPage": "Página",
     "columnKind": "Tipo",
     "columnContent": "Contenido",
-    "scopeConverterDescription": "Elige los elementos que este conversor reescribe. Los elementos de otros tipos conservan su contenido.",
+    "scopeConverterDescription": "Elige los elementos que este convertidor reescribe. Los elementos de otros tipos conservan su contenido.",
     "scopeExplorerDescription": "Elige los elementos que este explorador analiza.",
     "scopeKinds": "Tipos de elemento",
     "selectAll": "Todos",
@@ -659,10 +659,10 @@
     "scopeSelectAllItems": "Seleccionar todos ({{total}})",
     "saveAsNewDocument": "Guardar como nuevo documento",
     "saveDocumentTitle": "Guardar documento procesado",
-    "saveDocumentNote": "Se crea un nuevo documento a partir de este notebook, con los conversores aplicados. El documento original no cambia.",
+    "saveDocumentNote": "Se crea un nuevo documento a partir de este notebook, con los convertidores aplicados. El documento original no cambia.",
     "saveDocumentSuccess": "Documento {{name}} guardado",
     "saveDocumentError": "No se pudo guardar el documento",
-    "saveDocumentWait": "Espera a que terminen los conversores en ejecución antes de guardar"
+    "saveDocumentWait": "Espera a que terminen los convertidores en ejecución antes de guardar"
   },
   "columnType": {
     "Integer": "Entero",
