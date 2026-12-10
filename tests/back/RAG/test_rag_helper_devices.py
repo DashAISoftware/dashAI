@@ -8,6 +8,7 @@ from DashAI.back.initial_components import get_initial_components
 from DashAI.back.models import utils as device_enums
 from DashAI.back.models.hugging_face import gguf_text_generation_base
 from DashAI.back.models.RAG.RAG_defaults import (
+    DEFAULT_TOP_K,
     default_function_calling_llm,
     default_hybrid_retriever,
     default_query_reranker,
@@ -21,7 +22,9 @@ from DashAI.back.services.RAG.retriever_evaluation_validation import (
     RetrieverEvaluationValidationService,
 )
 from DashAI.back.services.RAG.retriever_presets import (
+    HYBRID_PRESET_KEY,
     SEMANTIC_PRESET_KEY,
+    get_retriever_presets,
     match_preset_key,
 )
 
@@ -108,12 +111,20 @@ def test_embedding_recipes_use_the_torch_enum_default(monkeypatch, factory):
     assert _embedding_device(factory()) == "GPU 0: Fake Torch GPU"
 
 
-def test_semantic_preset_matches_on_any_device():
+@pytest.mark.parametrize("machine_default", FAKE_TORCH_GPUS)
+@pytest.mark.parametrize("preset_key", [SEMANTIC_PRESET_KEY, HYBRID_PRESET_KEY])
+def test_fresh_preset_matches_on_the_machine_default(
+    monkeypatch, machine_default, preset_key
+):
+    monkeypatch.setattr(device_enums, "DEVICE_PLACEHOLDER", machine_default)
     registry = ComponentRegistry(get_initial_components())
-    for device in ("CPU", "GPU 0: Fake Torch GPU"):
-        ref = default_semantic_retriever()
-        ref["params"]["embedding_model"]["params"]["device"] = device
+    preset = next(
+        preset
+        for preset in get_retriever_presets(DEFAULT_TOP_K, registry)
+        if preset["key"] == preset_key
+    )
 
-        key = match_preset_key(ref["component"], ref["params"], registry)
-
-        assert key == SEMANTIC_PRESET_KEY, device
+    assert _embedding_device(preset) == machine_default
+    assert (
+        match_preset_key(preset["component"], preset["params"], registry) == preset_key
+    )

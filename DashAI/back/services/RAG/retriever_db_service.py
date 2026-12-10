@@ -179,26 +179,6 @@ class RetrieverDBService:
             raise
         return record
 
-    def find_sparse_by_bridge_id(
-        self, bridge_id: int
-    ) -> Optional[SparseRetrieverDBModel]:
-        """Look up a sparse retriever sub-table record by its bridge_id.
-
-        Args:
-            bridge_id: FK to the bridge record.
-
-        Returns:
-            The sparse detail record, or ``None`` if not found.
-        """
-        try:
-            return (
-                self.db.query(SparseRetrieverDBModel)
-                .filter_by(bridge_id=bridge_id)
-                .first()
-            )
-        except SQLAlchemyError:
-            raise
-
     # ── Dense retriever ────────────────────────────────────────────────
 
     def find_dense(
@@ -273,60 +253,7 @@ class RetrieverDBService:
             raise
         return record
 
-    def find_dense_by_bridge_id(
-        self, bridge_id: int
-    ) -> Optional[DenseRetrieverDBModel]:
-        """Look up a dense retriever sub-table record by its bridge_id.
-
-        Args:
-            bridge_id: FK to the bridge record.
-
-        Returns:
-            The dense detail record, or ``None`` if not found.
-        """
-        try:
-            return (
-                self.db.query(DenseRetrieverDBModel)
-                .filter_by(bridge_id=bridge_id)
-                .first()
-            )
-        except SQLAlchemyError:
-            raise
-
     # ── Composite retriever ────────────────────────────────────────────
-
-    def find_composite(
-        self,
-        class_name: str,
-        pipeline_id: int,
-        child_bridge_ids: List[int],
-    ) -> Optional[RetrieverDBModel]:
-        """Look up a composite bridge by class, pipeline and ordered children.
-
-        Parameters
-        ----------
-        class_name : str
-            Composite retriever class name.
-        pipeline_id : int
-            Owning pipeline.
-        child_bridge_ids : list[int]
-            Ordered child bridge ids (``RAG_retriever.id``).
-
-        Returns
-        -------
-        RetrieverDBModel or None
-            The matching bridge record, or ``None`` when there is none.
-        """
-        candidates = (
-            self.db.query(RetrieverDBModel)
-            .filter_by(class_name=class_name, pipeline_id=pipeline_id)
-            .all()
-        )
-        for candidate in candidates:
-            links = sorted(candidate.children, key=lambda link: link.child_order)
-            if [link.child_id for link in links] == list(child_bridge_ids):
-                return candidate
-        return None
 
     def save_composite(
         self,
@@ -381,6 +308,82 @@ class RetrieverDBService:
             raise
         return bridge_record
 
+    def find_composite(
+        self,
+        class_name: str,
+        pipeline_id: int,
+        child_bridge_ids: List[int],
+    ) -> Optional[RetrieverDBModel]:
+        """Find the composite bridge of a pipeline over these children, in order.
+
+        A composite matches when its class and pipeline are the same and its
+        child links, read in ``child_order``, name exactly ``child_bridge_ids``.
+        The oldest such bridge is returned.
+
+        Parameters
+        ----------
+        class_name : str
+            "SequentialRetriever" or "ParallelRetriever".
+        pipeline_id : int
+            Owning pipeline.
+        child_bridge_ids : list[int]
+            Ordered list of child bridge ids (RAG_retriever.id). Must not be
+            empty: a composite always has at least one child, and an empty list
+            would otherwise match a childless bridge.
+
+        Returns
+        -------
+        RetrieverDBModel or None
+            The matching bridge record, or ``None`` when none exists.
+
+        Raises
+        ------
+        ValueError
+            If *child_bridge_ids* is empty.
+        """
+        wanted = list(child_bridge_ids)
+        if not wanted:
+            raise ValueError(
+                "find_composite needs at least one child bridge id to match."
+            )
+        candidates = (
+            self.db.query(RetrieverDBModel)
+            .filter_by(class_name=class_name, pipeline_id=pipeline_id)
+            .order_by(RetrieverDBModel.id)
+            .all()
+        )
+        for candidate in candidates:
+            if self.child_ids_in_order(candidate.id) == wanted:
+                return candidate
+        return None
+
+    def child_ids_in_order(self, parent_id: int) -> List[int]:
+        """List the child bridge ids of a composite, in ``child_order``.
+
+        A link may name a bridge that no longer exists, so callers must not
+        assume that every returned id is still a bridge.
+
+        Parameters
+        ----------
+        parent_id : int
+            The composite bridge id.
+
+        Returns
+        -------
+        list[int]
+            Child bridge ids in their stored order.
+        """
+        links = (
+            self.db.query(RAGRetrieverChild)
+            .filter_by(parent_id=parent_id)
+            .order_by(RAGRetrieverChild.child_order)
+            .all()
+        )
+        child_ids: List[int] = []
+        for link in links:
+            child_ids.append(link.child_id)
+        return child_ids
+
     # ── Embedding model / matrix ───────────────────────────────────────
 
     def find_or_create_embedding_model(
@@ -433,41 +436,6 @@ class RetrieverDBService:
 
     # NOTE: All embedding matrices are loaded into memory via np.load()
     # for simplicity -- not suitable for very large document collections.
-    def find_embedding_matrices(
-        self,
-        doc_ids: List[int],
-        chunk_set_id: int,
-        embedding_model_id: int,
-    ) -> Dict[int, EmbeddingMatrixDBModel]:
-        """Return existing embedding matrices keyed by document_id.
-
-        Only matrices that actually exist in the database are returned.
-
-        Args:
-            doc_ids: List of document ids to look up.
-            chunk_set_id: FK to the chunk set.
-            embedding_model_id: FK to the embedding model.
-
-        Returns:
-            Dict mapping document_id to existing matrix records.
-        """
-        result: Dict[int, EmbeddingMatrixDBModel] = {}
-        for doc_id in doc_ids:
-            try:
-                matrix = (
-                    self.db.query(EmbeddingMatrixDBModel)
-                    .filter_by(
-                        document_id=doc_id,
-                        chunk_set_id=chunk_set_id,
-                        embedding_model_id=embedding_model_id,
-                    )
-                    .first()
-                )
-            except SQLAlchemyError:
-                raise
-            if matrix is not None:
-                result[doc_id] = matrix
-        return result
 
     def find_embedding_matrix(
         self,
@@ -540,88 +508,3 @@ class RetrieverDBService:
         return record
 
     # ── Deletion helpers ───────────────────────────────────────────────
-
-    def delete_embedding_matrices_by_ids(self, matrix_ids: List[int]) -> None:
-        """Bulk-delete embedding matrices by their primary keys.
-
-        Args:
-            matrix_ids: List of primary keys to delete.
-        """
-        try:
-            self.db.query(EmbeddingMatrixDBModel).filter(
-                EmbeddingMatrixDBModel.id.in_(matrix_ids)
-            ).delete(synchronize_session="fetch")
-            self.db.commit()
-        except SQLAlchemyError:
-            self.db.rollback()
-            raise
-
-    def delete_embedding_model(self, embedding_model_id: int) -> None:
-        """Delete a single embedding model record by its primary key.
-
-        Args:
-            embedding_model_id: Primary key of the embedding model to delete.
-        """
-        try:
-            model = (
-                self.db.query(EmbeddingDBModel).filter_by(id=embedding_model_id).first()
-            )
-            if model is not None:
-                self.db.delete(model)
-                self.db.commit()
-        except SQLAlchemyError:
-            self.db.rollback()
-            raise
-
-    def delete_dense_detail(self, bridge_id: int) -> None:
-        """Delete the dense retriever sub-table row linked by bridge_id.
-
-        Args:
-            bridge_id: FK to the bridge record whose detail should be deleted.
-        """
-        try:
-            detail = (
-                self.db.query(DenseRetrieverDBModel)
-                .filter_by(bridge_id=bridge_id)
-                .first()
-            )
-            if detail is not None:
-                self.db.delete(detail)
-                self.db.commit()
-        except SQLAlchemyError:
-            self.db.rollback()
-            raise
-
-    def delete_sparse_detail(self, bridge_id: int) -> None:
-        """Delete the sparse retriever sub-table row linked by bridge_id.
-
-        Args:
-            bridge_id: FK to the bridge record whose detail should be deleted.
-        """
-        try:
-            detail = (
-                self.db.query(SparseRetrieverDBModel)
-                .filter_by(bridge_id=bridge_id)
-                .first()
-            )
-            if detail is not None:
-                self.db.delete(detail)
-                self.db.commit()
-        except SQLAlchemyError:
-            self.db.rollback()
-            raise
-
-    def delete_bridge(self, bridge_id: int) -> None:
-        """Delete a bridge record (RAG_retriever row) by its primary key.
-
-        Args:
-            bridge_id: Primary key of the bridge record to delete.
-        """
-        try:
-            bridge = self.db.query(RetrieverDBModel).get(bridge_id)
-            if bridge is not None:
-                self.db.delete(bridge)
-                self.db.commit()
-        except SQLAlchemyError:
-            self.db.rollback()
-            raise

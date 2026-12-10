@@ -651,7 +651,7 @@ def test_chunk_label_renders_a_contiguous_range():
         source_positions=(3, 4, 5),
     )
 
-    assert _chunk_label(chunk) == "chunks nº 3–5"
+    assert _chunk_label(chunk) == "chunks nº 3 to 5"
 
 
 def test_chunk_label_lists_non_contiguous_positions():

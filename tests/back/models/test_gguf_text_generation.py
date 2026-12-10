@@ -370,7 +370,7 @@ def test_partial_download_is_not_downloaded_and_error_is_actionable(component_ro
     assert cls.REPO_ID in message
     assert cls.GGUF_PATTERN in message
     assert "missing or incomplete" in message
-    assert "re-download" in message
+    assert "download the component again" in message
 
 
 def test_matching_gguf_is_downloaded_and_path_resolves(component_root):

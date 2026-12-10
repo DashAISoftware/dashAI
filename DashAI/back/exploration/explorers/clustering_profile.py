@@ -26,7 +26,7 @@ _METRIC_BETTER = {
 
 
 class ClusteringProfileSchema(BaseExplorerSchema):
-    """Schema for ClusteringProfileExplorer — no parameters needed."""
+    """Schema for ClusteringProfileExplorer, which needs no parameters."""
 
 
 class ClusteringProfileExplorer(ClusteringExplorer):

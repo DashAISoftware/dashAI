@@ -43,22 +43,23 @@ class SD15OpenPoseControlNetSchema(BaseSchema):
         placeholder=20,
         description=MultilingualString(
             en=(
-                "Number of denoising steps. Typical range: 20-30 for fast results, "
-                "40-50 for higher quality."
+                "Number of denoising steps. Typical range: 20 to 30 for fast results, "
+                "40 to 50 for higher quality."
             ),
             es=(
-                "Número de pasos de eliminación de ruido. Rango típico: 20-30 para "
-                "resultados rápidos, 40-50 para mayor calidad."
+                "Número de pasos de eliminación de ruido. Rango típico: 20 a 30 para "
+                "resultados rápidos, 40 a 50 para mayor calidad."
             ),
             pt=(
-                "Número de passos de eliminação de ruído. Intervalo típico: 20-30 para "
-                "resultados rápidos, 40-50 para maior qualidade."
+                "Número de passos de eliminação de ruído. Intervalo típico: 20 a 30 "
+                "para "
+                "resultados rápidos, 40 a 50 para maior qualidade."
             ),
             de=(
-                "Anzahl der Entrauschungsschritte. Typischer Bereich: 20-30 für "
-                "schnelle Ergebnisse, 40-50 für höhere Qualität."
+                "Anzahl der Entrauschungsschritte. Typischer Bereich: 20 bis 30 für "
+                "schnelle Ergebnisse, 40 bis 50 für höhere Qualität."
             ),
-            zh=("去噪步数。典型范围：20-30 步获得快速结果，40-50 步获得更高质量。"),
+            zh=("去噪步数。典型范围：20至30 步获得快速结果，40至50 步获得更高质量。"),
         ),
         alias=MultilingualString(
             en="Num inference steps",
@@ -74,27 +75,27 @@ class SD15OpenPoseControlNetSchema(BaseSchema):
         placeholder=1.0,
         description=MultilingualString(
             en=(
-                "Weight of the ControlNet pose conditioning (range 0.0-2.0). "
+                "Weight of the ControlNet pose conditioning (range 0.0 to 2.0). "
                 "At 1.0 the output closely follows the input pose. Lower values "
                 "allow more creative freedom while preserving the general pose."
             ),
             es=(
-                "Peso del condicionamiento de pose ControlNet (rango 0.0-2.0). "
+                "Peso del condicionamiento de pose ControlNet (rango 0.0 a 2.0). "
                 "En 1.0 la salida sigue de cerca la pose de entrada. Valores menores "
                 "permiten más libertad creativa manteniendo la pose general."
             ),
             pt=(
-                "Peso do condicionamento de pose do ControlNet (intervalo 0.0-2.0). "
+                "Peso do condicionamento de pose do ControlNet (intervalo 0.0 a 2.0). "
                 "Em 1.0 a saída segue de perto a pose de entrada. Valores menores "
                 "permitem mais liberdade criativa mantendo a pose geral."
             ),
             de=(
-                "Gewicht der ControlNet-Posenkonditionierung (Bereich 0.0-2.0). "
+                "Gewicht der ControlNet-Posenkonditionierung (Bereich 0.0 bis 2.0). "
                 "Bei 1.0 folgt die Ausgabe der Eingabepose eng. Niedrigere Werte "
                 "erlauben mehr kreative Freiheit bei Beibehaltung der allgemeinen Pose."
             ),
             zh=(
-                "ControlNet 姿态条件权重（范围 0.0-2.0）。"
+                "ControlNet 姿态条件权重（范围 0.0至2.0）。"
                 "1.0 时输出紧随输入姿态；较低值在保持整体姿态的同时允许更多创意自由度。"
             ),
         ),
@@ -114,22 +115,23 @@ class SD15OpenPoseControlNetSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Classifier-Free Guidance (CFG) scale. Controls prompt adherence. "
-                "Values 7-9 are typical for SD 1.5."
+                "Values 7 to 9 are typical for SD 1.5."
             ),
             es=(
                 "Escala CFG. Controla la adherencia al prompt. "
-                "Valores 7-9 son típicos para SD 1.5."
+                "Valores 7 a 9 son típicos para SD 1.5."
             ),
             pt=(
                 "Escala CFG. Controla a aderência ao prompt. "
-                "Valores 7-9 são típicos para SD 1.5."
+                "Valores 7 a 9 são típicos para SD 1.5."
             ),
             de=(
                 "CFG-Skala. Steuert die Prompt-Treue. "
-                "Werte 7-9 sind typisch für SD 1.5."
+                "Werte 7 bis 9 sind typisch für SD 1.5."
             ),
             zh=(
-                "无分类器引导（CFG）缩放。控制提示词的遵循程度。SD 1.5 的典型值为 7-9。"
+                "无分类器引导（CFG）缩放。控制提示词的遵循程度。SD 1.5 的典型值为 "
+                "7至9。"
             ),
         ),
         alias=MultilingualString(

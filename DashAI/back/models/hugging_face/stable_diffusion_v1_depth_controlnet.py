@@ -43,25 +43,25 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of denoising steps to run. More steps refine the image but "
-                "increase generation time. Typical range: 20-30 for fast results, "
-                "40-50 for higher quality. Values above 100 rarely improve output."
+                "increase generation time. Typical range: 20 to 30 for fast results, "
+                "40 to 50 for higher quality. Values above 100 rarely improve output."
             ),
             es=(
                 "Número de pasos de eliminación de ruido a ejecutar. Más pasos "
                 "refinan la imagen pero aumentan el tiempo de generación. Rango "
-                "típico: 20-30 para resultados rápidos, 40-50 para mayor calidad. "
+                "típico: 20 a 30 para resultados rápidos, 40 a 50 para mayor calidad. "
                 "Valores superiores a 100 raramente mejoran el resultado."
             ),
             pt=(
                 "Número de passos de eliminação de ruído a executar. Mais passos "
                 "refinam a imagem mas aumentam o tempo de geração. Intervalo típico: "
-                "20-30 para resultados rápidos, 40-50 para maior qualidade. "
+                "20 a 30 para resultados rápidos, 40 a 50 para maior qualidade. "
                 "Valores acima de 100 raramente melhoram o resultado."
             ),
             de=(
                 "Anzahl der Entrauschungsschritte. Mehr Schritte verfeinern das Bild, "
-                "erhöhen aber die Generierungszeit. Typischer Bereich: 20-30 für "
-                "schnelle Ergebnisse, 40-50 für höhere Qualität. Werte über 100 "
+                "erhöhen aber die Generierungszeit. Typischer Bereich: 20 bis 30 für "
+                "schnelle Ergebnisse, 40 bis 50 für höhere Qualität. Werte über 100 "
                 "verbessern das Ergebnis kaum."
             ),
             zh=(
@@ -85,7 +85,7 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Weight of the ControlNet depth conditioning relative to the base "
-                "diffusion pipeline. Valid range is 0.0-2.0. At 0.0 the depth map "
+                "diffusion pipeline. Valid range is 0.0 to 2.0. At 0.0 the depth map "
                 "has no effect; 0.5 (default) is the value the model card "
                 "recommends for good generalization; at 1.0 the output closely "
                 "follows the input image structure; above 1.5 the depth "
@@ -93,7 +93,7 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
             ),
             es=(
                 "Peso del condicionamiento de profundidad ControlNet relativo al "
-                "pipeline de difusión base. Rango válido: 0.0-2.0. En 0.0 el mapa "
+                "pipeline de difusión base. Rango válido: 0.0 a 2.0. En 0.0 el mapa "
                 "de profundidad no tiene efecto; 0.5 (por defecto) es el valor que "
                 "la ficha del modelo recomienda para generalizar bien; en 1.0 la "
                 "salida sigue de cerca la estructura de la imagen de entrada; por "
@@ -102,7 +102,7 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
             ),
             pt=(
                 "Peso do condicionamento de profundidade do ControlNet relativo ao "
-                "pipeline de difusão base. Intervalo válido: 0.0-2.0. Em 0.0 o mapa "
+                "pipeline de difusão base. Intervalo válido: 0.0 a 2.0. Em 0.0 o mapa "
                 "de profundidade não tem efeito; 0.5 (padrão) é o valor que a "
                 "ficha do modelo recomenda para generalizar bem; em 1.0 a saída "
                 "segue de perto a estrutura da imagem de entrada; acima de 1.5 a "
@@ -110,7 +110,8 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
                 "excessivamente rígidos."
             ),
             de=(
-                "Gewichtung des ControlNet-Tiefenkonditionierens (Bereich 0.0-2.0). "
+                "Gewichtung des ControlNet-Tiefenkonditionierens (Bereich 0.0 bis "
+                "2.0). "
                 "Bei 0.0 hat die Tiefenkarte keinen Effekt; 0.5 (Standard) ist der "
                 "Wert, den die Modellkarte für gute Generalisierung empfiehlt; bei "
                 "1.0 folgt die Ausgabe eng der Eingangsbildstruktur; über 1.5 "

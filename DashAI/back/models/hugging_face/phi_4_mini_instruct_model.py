@@ -37,7 +37,7 @@ _PHI4_MINI_FIELDS = gguf_text_generation_schema(
             description=MultilingualString(
                 en=(
                     "Phi-4-mini-instruct is a lightweight open model built upon"
-                    " synthetic data and filtered publicly available websites -"
+                    " synthetic data and filtered publicly available websites,"
                     " with a focus on high-quality, reasoning dense data. The"
                     " model belongs to the Phi-4 model family and supports"
                     " 128K token context length. The model underwent an"
@@ -188,7 +188,7 @@ class Phi4MiniInstructModel(TextToTextGenerationTaskModel):
     DESCRIPTION: str = MultilingualString(
         en=(
             "Phi-4-mini-instruct is a lightweight open model built upon"
-            " synthetic data and filtered publicly available websites -"
+            " synthetic data and filtered publicly available websites,"
             " with a focus on high-quality, reasoning dense data. The"
             " model belongs to the Phi-4 model family and supports"
             " 128K token context length. The model underwent an"

@@ -39,7 +39,7 @@ class LLMQueryDecomposerSchema(MultiQueryTransformationSchema):
     Attributes:
         prompt: The transformation prompt, defaulting to the decomposition
             prompt.
-        max_subqueries: Optional upper bound on the number of sub-queries.
+        max_subqueries: Optional upper bound on the number of subqueries.
             A new session suggests :data:`DEFAULT_MAX_SUBQUERIES`; ``None``
             removes the cap.
     """
@@ -59,7 +59,7 @@ class LLMQueryDecomposerSchema(MultiQueryTransformationSchema):
         none_type(int_field(ge=1)),
         DEFAULT_MAX_SUBQUERIES,
         description=MultilingualString(
-            en="Optional upper bound on the number of sub-queries. Defaults to"
+            en="Optional upper bound on the number of subqueries. Defaults to"
             " three; set it to null for no limit.",
             es="Límite superior opcional del número de subconsultas. Por defecto"
             " son tres; establécelo en null para no poner límite.",
@@ -70,7 +70,7 @@ class LLMQueryDecomposerSchema(MultiQueryTransformationSchema):
             zh="子查询数量的可选上限。默认为三个；设为 null 表示不限制。",
         ),
         alias=MultilingualString(
-            en="Max sub-queries",
+            en="Max subqueries",
             es="Subconsultas máximas",
             pt="Subconsultas máximas",
             de="Maximale Teilfragen",
@@ -96,7 +96,7 @@ class LLMQueryDecomposer(LLMQueryTransformation):
         zh="LLM 查询分解器",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Decomposes a complex question into independently retrievable sub-queries.",
+        en="Decomposes a complex question into independently retrievable subqueries.",
         es="Descompone una pregunta compleja en subconsultas recuperables de"
         " forma independiente.",
         pt="Decompõe uma pergunta complexa em subconsultas recuperáveis de"

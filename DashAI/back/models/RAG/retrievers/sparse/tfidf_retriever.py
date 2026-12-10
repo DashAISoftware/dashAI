@@ -15,6 +15,7 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
+    TOP_K_FIELD,
     RetrievalExpansionSchema,
 )
 from DashAI.back.models.RAG.retrievers.similarity import (
@@ -22,7 +23,10 @@ from DashAI.back.models.RAG.retrievers.similarity import (
     CosineSimilarity,
     require_similarity_metric,
 )
-from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
+from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import (
+    SIMILARITY_FUNCTION_FIELD,
+    SparseRetriever,
+)
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 log = logging.getLogger(__name__)
@@ -81,6 +85,13 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
     the injected chunks and retrieves via pairwise distance.
     """
 
+    #: The distance metric and ``top_k`` are applied at query time; only the
+    #: vectorizer shapes the fitted matrix.
+    NON_PERSISTENT_PARAMS = SparseRetriever.NON_PERSISTENT_PARAMS + (
+        SIMILARITY_FUNCTION_FIELD,
+        TOP_K_FIELD,
+    )
+
     DISPLAY_NAME: str = MultilingualString(
         en="TF-IDF Retriever",
         es="Recuperador TF-IDF",
@@ -99,11 +110,11 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="similarity {similarity_function} · top-k {top_k}",
-        es="similitud {similarity_function} · top-k {top_k}",
-        pt="similaridade {similarity_function} · top-k {top_k}",
-        de="Ähnlichkeit {similarity_function} · top-k {top_k}",
-        zh="相似度 {similarity_function} · top-k {top_k}",
+        en="similarity {similarity_function}, top-k {top_k}",
+        es="similitud {similarity_function}, top-k {top_k}",
+        pt="similaridade {similarity_function}, top-k {top_k}",
+        de="Ähnlichkeit {similarity_function}, top-k {top_k}",
+        zh="相似度 {similarity_function}，top-k {top_k}",
     )
 
     SCHEMA = TFIDFRetrieverSchema

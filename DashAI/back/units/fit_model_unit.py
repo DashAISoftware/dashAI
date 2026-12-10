@@ -4,7 +4,7 @@ import logging
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
-from DashAI.back.job.base_job import JobError
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.fit_scope import (
@@ -116,7 +116,7 @@ class FitModelUnit(BaseUnit, ModelFitScopeMixin):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Model training failed {e}",
+                join_error_messages("Model training failed", e),
             ) from e
 
         ctx.put("model", model)

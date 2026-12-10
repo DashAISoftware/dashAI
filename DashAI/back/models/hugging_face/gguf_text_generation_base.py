@@ -317,7 +317,7 @@ def _require_gguf_chat_template(model: Any, label: str) -> str:
     if not isinstance(template, str) or not template.strip():
         raise RuntimeError(
             f"{label} has no chat template in its GGUF metadata, so template "
-            "variables cannot be applied. Re-download the checkpoint."
+            "variables cannot be applied. Download the checkpoint again."
         )
     return template
 
@@ -409,35 +409,35 @@ MAX_CONTEXT_WINDOW = 131_072
 _MAX_TOKENS_DESCRIPTION = MultilingualString(
     en=(
         "Maximum number of new tokens the model will generate per response. "
-        "Roughly 1 token ≈ 0.75 English words. Set to 256-512 for short "
-        "answers, 1024-2048 for detailed explanations, tables or code. Must not "
+        "Roughly 1 token ≈ 0.75 English words. Set to 256 to 512 for short "
+        "answers, 1024 to 2048 for detailed explanations, tables or code. Must not "
         "exceed the context window minus the prompt length."
     ),
     es=(
         "Número máximo de tokens nuevos que el modelo generará por respuesta. "
-        "Aproximadamente 1 token ≈ 0.75 palabras en español. Use 256-512 "
-        "para respuestas cortas, 1024-2048 para explicaciones detalladas, "
+        "Aproximadamente 1 token ≈ 0.75 palabras en español. Use 256 a 512 "
+        "para respuestas cortas, 1024 a 2048 para explicaciones detalladas, "
         "tablas o código. No debe superar la ventana de contexto menos la "
         "longitud del prompt."
     ),
     pt=(
         "Número máximo de tokens novos que o modelo gerará por resposta. "
-        "Aproximadamente 1 token ≈ 0.75 palavras em português. Use 256-512 "
-        "para respostas curtas, 1024-2048 para explicações detalhadas, tabelas "
+        "Aproximadamente 1 token ≈ 0.75 palavras em português. Use 256 a 512 "
+        "para respostas curtas, 1024 a 2048 para explicações detalhadas, tabelas "
         "ou código. Não deve exceder a janela de contexto menos o comprimento "
         "do prompt."
     ),
     de=(
         "Maximale Anzahl neuer Token, die das Modell pro Antwort erzeugt. "
-        "Ungefähr 1 Token ≈ 0,75 englische Wörter. 256-512 für kurze "
-        "Antworten, 1024-2048 für ausführliche Erklärungen, Tabellen oder Code. "
+        "Ungefähr 1 Token ≈ 0,75 englische Wörter. 256 bis 512 für kurze "
+        "Antworten, 1024 bis 2048 für ausführliche Erklärungen, Tabellen oder Code. "
         "Darf die Kontextfenstergröße abzüglich der Prompt-Länge nicht "
         "überschreiten."
     ),
     zh=(
         "模型每次响应生成的最大新 token 数量。"
-        "大约 1 token 约等于 0.75 个英文单词。短答案设为 256-512，"
-        "详细说明、表格或代码设为 1024-2048。不得超过上下文窗口减去提示词长度的值。"
+        "大约 1 token 约等于 0.75 个英文单词。短答案设为 256至512，"
+        "详细说明、表格或代码设为 1024至2048。不得超过上下文窗口减去提示词长度的值。"
     ),
 )
 
@@ -451,17 +451,17 @@ _MAX_TOKENS_ALIAS = MultilingualString(
 
 _TEMPERATURE_DESCRIPTION = MultilingualString(
     en=(
-        "Sampling temperature controlling output randomness (range 0.0-1.0). "
+        "Sampling temperature controlling output randomness (range 0.0 to 1.0). "
         "At 0.0 the model always picks the most likely token (greedy, fully "
-        "deterministic). Use 0.1-0.3 for factual answers about documents and "
+        "deterministic). Use 0.1 to 0.3 for factual answers about documents and "
         "around 0.7 for conversational tasks. At 1.0 outputs are maximally "
         "varied and unpredictable. The default follows the model vendor's "
         "recommendation when there is one."
     ),
     es=(
         "Temperatura de muestreo que controla la aleatoriedad de la salida "
-        "(rango 0.0-1.0). En 0.0 el modelo siempre elige el token más "
-        "probable (greedy, totalmente determinista). Use 0.1-0.3 para "
+        "(rango 0.0 a 1.0). En 0.0 el modelo siempre elige el token más "
+        "probable (greedy, totalmente determinista). Use 0.1 a 0.3 para "
         "respuestas factuales sobre documentos y alrededor de 0.7 para tareas "
         "conversacionales. En 1.0 las salidas son máximamente variadas e "
         "impredecibles. El valor por defecto sigue la recomendación del "
@@ -469,25 +469,25 @@ _TEMPERATURE_DESCRIPTION = MultilingualString(
     ),
     pt=(
         "Temperatura de amostragem que controla a aleatoriedade da saída "
-        "(intervalo 0.0-1.0). Em 0.0 o modelo sempre escolhe o token mais "
-        "provável (greedy, totalmente determinístico). Use 0.1-0.3 para "
+        "(intervalo 0.0 a 1.0). Em 0.0 o modelo sempre escolhe o token mais "
+        "provável (greedy, totalmente determinístico). Use 0.1 a 0.3 para "
         "respostas factuais sobre documentos e em torno de 0.7 para tarefas "
         "conversacionais. Em 1.0 as saídas são maximamente variadas e "
         "imprevisíveis. O valor padrão segue a recomendação do fabricante do "
         "modelo quando existe."
     ),
     de=(
-        "Stichprobentemperatur zur Steuerung der Ausgabezufälligkeit (0.0-1.0). "
+        "Stichprobentemperatur zur Steuerung der Ausgabezufälligkeit (0.0 bis 1.0). "
         "Bei 0.0 wählt das Modell stets den wahrscheinlichsten Token (greedy, "
-        "vollständig deterministisch). 0.1-0.3 für sachliche Antworten zu "
+        "vollständig deterministisch). 0.1 bis 0.3 für sachliche Antworten zu "
         "Dokumenten, um 0.7 für Konversationsaufgaben. Bei 1.0 sind Ausgaben "
         "maximal variiert und unvorhersehbar. Der Standardwert folgt der "
         "Empfehlung des Modellherstellers, sofern es eine gibt."
     ),
     zh=(
-        "控制输出随机性的采样温度（范围 0.0-1.0）。"
+        "控制输出随机性的采样温度（范围 0.0至1.0）。"
         "0.0 时模型始终选择最可能的 token（贪心，完全确定性）。"
-        "针对文档的事实性回答建议 0.1-0.3，对话任务建议 0.7 左右。"
+        "针对文档的事实性回答建议 0.1至0.3，对话任务建议 0.7 左右。"
         "1.0 时输出变化最大，不可预测。默认值采用模型厂商的推荐值（如有）。"
     ),
 )
@@ -503,42 +503,42 @@ _TEMPERATURE_ALIAS = MultilingualString(
 _FREQUENCY_PENALTY_DESCRIPTION = MultilingualString(
     en=(
         "Penalizes tokens that have already appeared in the output based on "
-        "how often they occur (range 0.0-2.0). At 0.0 there is no penalty, "
+        "how often they occur (range 0.0 to 2.0). At 0.0 there is no penalty, "
         "which keeps names, figures and citations exact when answering about "
-        "documents. Values around 0.1-0.3 gently discourage repetition if a "
+        "documents. Values around 0.1 to 0.3 gently discourage repetition if a "
         "small model starts looping. High values (1.5+) strongly prevent reuse "
         "of any word, which may produce less coherent text."
     ),
     es=(
         "Penaliza los tokens que ya aparecieron en la salida según su "
-        "frecuencia (rango 0.0-2.0). En 0.0 no hay penalización, lo que "
+        "frecuencia (rango 0.0 a 2.0). En 0.0 no hay penalización, lo que "
         "mantiene exactos los nombres, cifras y citas al responder sobre "
-        "documentos. Valores en torno a 0.1-0.3 desincentivan suavemente la "
+        "documentos. Valores entre 0.1 y 0.3 desincentivan suavemente la "
         "repetición si un modelo pequeño empieza a repetirse. Valores altos "
         "(1.5+) previenen fuertemente la reutilización de palabras, lo que "
         "puede producir texto menos coherente."
     ),
     pt=(
         "Penaliza os tokens que já apareceram na saída com base em sua "
-        "frequência (intervalo 0.0-2.0). Em 0.0 não há penalização, o que "
+        "frequência (intervalo 0.0 a 2.0). Em 0.0 não há penalização, o que "
         "mantém exatos os nomes, números e citações ao responder sobre "
-        "documentos. Valores em torno de 0.1-0.3 desestimulam suavemente a "
+        "documentos. Valores entre 0.1 e 0.3 desestimulam suavemente a "
         "repetição se um modelo pequeno começar a se repetir. Valores altos "
         "(1.5+) impedem fortemente a reutilização de palavras, o que pode "
         "produzir texto menos coerente."
     ),
     de=(
         "Bestraft Token, die bereits in der Ausgabe erschienen sind, basierend "
-        "auf ihrer Häufigkeit (0.0-2.0). Bei 0.0 gibt es keine Strafe, sodass "
+        "auf ihrer Häufigkeit (0.0 bis 2.0). Bei 0.0 gibt es keine Strafe, sodass "
         "Namen, Zahlen und Zitate bei Antworten zu Dokumenten exakt bleiben. "
-        "Werte um 0.1-0.3 hemmen Wiederholungen sanft, falls ein kleines Modell "
+        "Werte um 0.1 bis 0.3 hemmen Wiederholungen sanft, falls ein kleines Modell "
         "in Schleifen gerät. Hohe Werte (1.5+) verhindern die Wiederverwendung "
         "von Wörtern stark, was zu weniger kohärentem Text führen kann."
     ),
     zh=(
-        "根据 token 在输出中出现的频率对其进行惩罚（范围 0.0-2.0）。"
+        "根据 token 在输出中出现的频率对其进行惩罚（范围 0.0至2.0）。"
         "0.0 时无惩罚，回答文档问题时可保持名称、数字和引用准确。"
-        "如果小模型开始重复，0.1-0.3 左右可轻微抑制重复。"
+        "如果小模型开始重复，0.1至0.3 左右可轻微抑制重复。"
         "高值（1.5+）会强烈阻止任何词的复用，可能导致文本连贯性下降。"
     ),
 )
@@ -646,30 +646,30 @@ _TOP_P_DESCRIPTION = _with_vendor_note(
     {
         "en": (
             "Nucleus sampling: each token is chosen only among the most likely "
-            "tokens whose probabilities add up to this value (range 0.0-1.0). "
+            "tokens whose probabilities add up to this value (range 0.0至1.0). "
             "Lower values give more focused answers; 1.0 disables the filter."
         ),
         "es": (
             "Muestreo de núcleo: cada token se elige solo entre los tokens más "
-            "probables cuyas probabilidades suman este valor (rango 0.0-1.0). "
+            "probables cuyas probabilidades suman este valor (rango 0.0至1.0). "
             "Valores más bajos dan respuestas más enfocadas; 1.0 desactiva el "
             "filtro."
         ),
         "pt": (
             "Amostragem de núcleo: cada token é escolhido apenas entre os tokens "
             "mais prováveis cujas probabilidades somam este valor (intervalo "
-            "0.0-1.0). Valores menores dão respostas mais focadas; 1.0 desativa o "
+            "0.0至1.0). Valores menores dão respostas mais focadas; 1.0 desativa o "
             "filtro."
         ),
         "de": (
             "Nucleus Sampling: Jeder Token wird nur aus den wahrscheinlichsten "
             "Token gewählt, deren Wahrscheinlichkeiten zusammen diesen Wert "
-            "ergeben (0.0-1.0). Niedrigere Werte geben fokussiertere Antworten; "
+            "ergeben (0.0至1.0). Niedrigere Werte geben fokussiertere Antworten; "
             "1.0 deaktiviert den Filter."
         ),
         "zh": (
             "核采样：每个 token 只从累计概率达到该值的最可能 token 中选择"
-            "（范围 0.0-1.0）。值越低回答越集中；1.0 表示不过滤。"
+            "（范围 0.0至1.0）。值越低回答越集中；1.0 表示不过滤。"
         ),
     },
     DEFAULT_TOP_P,
@@ -712,29 +712,29 @@ _MIN_P_DESCRIPTION = _with_vendor_note(
     {
         "en": (
             "Drops every token whose probability is below this fraction of the "
-            "most likely token's probability (range 0.0-1.0). It removes unlikely "
+            "most likely token's probability (range 0.0 to 1.0). It removes unlikely "
             "words without fixing how many candidates remain; 0.0 disables it."
         ),
         "es": (
             "Descarta todo token cuya probabilidad sea menor que esta fracción de "
-            "la probabilidad del token más probable (rango 0.0-1.0). Elimina "
+            "la probabilidad del token más probable (rango 0.0 to 1.0). Elimina "
             "palabras improbables sin fijar cuántos candidatos quedan; 0.0 lo "
             "desactiva."
         ),
         "pt": (
             "Descarta todo token cuja probabilidade seja menor que esta fração da "
-            "probabilidade do token mais provável (intervalo 0.0-1.0). Remove "
+            "probabilidade do token mais provável (intervalo 0.0 to 1.0). Remove "
             "palavras improváveis sem fixar quantos candidatos restam; 0.0 o "
             "desativa."
         ),
         "de": (
             "Verwirft jeden Token, dessen Wahrscheinlichkeit unter diesem Anteil "
             "der Wahrscheinlichkeit des wahrscheinlichsten Tokens liegt "
-            "(0.0-1.0). Entfernt unwahrscheinliche Wörter, ohne die Zahl der "
+            "(0.0 to 1.0). Entfernt unwahrscheinliche Wörter, ohne die Zahl der "
             "Kandidaten festzulegen; 0.0 deaktiviert es."
         ),
         "zh": (
-            "丢弃概率低于最可能 token 概率乘以该比例的所有 token（范围 0.0-1.0）。"
+            "丢弃概率低于最可能 token 概率乘以该比例的所有 token（范围 0.0 to 1.0）。"
             "它去掉不太可能的词，而不固定候选数量；0.0 表示关闭。"
         ),
     },
@@ -749,34 +749,34 @@ _REPEAT_PENALTY_DESCRIPTION = _with_vendor_note(
     {
         "en": (
             "Lowers the score of tokens that appeared among the most recent "
-            "tokens by this factor (range 1.0-2.0). 1.0 disables it. Values around "
-            "1.05-1.1 help small models that start looping; higher values can "
+            "tokens by this factor (range 1.0 to 2.0). 1.0 disables it. Values around "
+            "1.05 to 1.1 help small models that start looping; higher values can "
             "make them avoid names and figures they should repeat."
         ),
         "es": (
             "Reduce por este factor la puntuación de los tokens que aparecieron "
-            "entre los más recientes (rango 1.0-2.0). 1.0 lo desactiva. Valores "
-            "en torno a 1.05-1.1 ayudan a los modelos pequeños que empiezan a "
+            "entre los más recientes (rango 1.0 to 2.0). 1.0 lo desactiva. Valores "
+            "en torno a 1.05 to 1.1 ayudan a los modelos pequeños que empiezan a "
             "repetirse; valores más altos pueden hacer que eviten nombres y "
             "cifras que deberían repetir."
         ),
         "pt": (
             "Reduz por este fator a pontuação dos tokens que apareceram entre os "
-            "mais recentes (intervalo 1.0-2.0). 1.0 o desativa. Valores em torno "
-            "de 1.05-1.1 ajudam modelos pequenos que começam a se repetir; "
+            "mais recentes (intervalo 1.0 to 2.0). 1.0 o desativa. Valores em torno "
+            "de 1.05 to 1.1 ajudam modelos pequenos que começam a se repetir; "
             "valores maiores podem fazê-los evitar nomes e números que deveriam "
             "repetir."
         ),
         "de": (
             "Senkt die Bewertung von Token, die unter den letzten Token "
-            "vorkamen, um diesen Faktor (1.0-2.0). 1.0 deaktiviert es. Werte um "
-            "1.05-1.1 helfen kleinen Modellen, die in Schleifen geraten; höhere "
+            "vorkamen, um diesen Faktor (1.0 to 2.0). 1.0 deaktiviert es. Werte um "
+            "1.05 to 1.1 helfen kleinen Modellen, die in Schleifen geraten; höhere "
             "Werte können dazu führen, dass sie Namen und Zahlen meiden, die sie "
             "wiederholen sollten."
         ),
         "zh": (
-            "按该系数降低最近出现过的 token 的得分（范围 1.0-2.0）。1.0 表示关闭。"
-            "1.05-1.1 左右可帮助开始重复的小模型；"
+            "按该系数降低最近出现过的 token 的得分（范围 1.0 to 2.0）。1.0 表示关闭。"
+            "1.05 to 1.1 左右可帮助开始重复的小模型；"
             "更高的值可能使模型回避本应重复的名称和数字。"
         ),
     },
@@ -795,34 +795,34 @@ _PRESENCE_PENALTY_DESCRIPTION = _with_vendor_note(
     {
         "en": (
             "Penalizes every token that already appeared in the output by the same "
-            "amount, however often it appeared (range 0.0-2.0). At 0.0 there is "
+            "amount, however often it appeared (range 0.0至2.0). At 0.0 there is "
             "no penalty. Qwen suggests raising it up to 1.5 when a model repeats "
             "itself endlessly; high values can mix languages or make the model "
             "avoid exact names and figures."
         ),
         "es": (
             "Penaliza por igual todo token que ya apareció en la salida, sin "
-            "importar cuántas veces (rango 0.0-2.0). En 0.0 no hay penalización. "
+            "importar cuántas veces (rango 0.0至2.0). En 0.0 no hay penalización. "
             "Qwen sugiere subirla hasta 1.5 cuando un modelo se repite sin fin; "
             "valores altos pueden mezclar idiomas o hacer que el modelo evite "
             "nombres y cifras exactos."
         ),
         "pt": (
             "Penaliza igualmente todo token que já apareceu na saída, não importa "
-            "quantas vezes (intervalo 0.0-2.0). Em 0.0 não há penalização. A Qwen "
+            "quantas vezes (intervalo 0.0至2.0). Em 0.0 não há penalização. A Qwen "
             "sugere aumentá-la até 1.5 quando um modelo se repete sem parar; "
             "valores altos podem misturar idiomas ou fazer o modelo evitar nomes "
             "e números exatos."
         ),
         "de": (
             "Bestraft jeden Token, der bereits in der Ausgabe vorkam, gleich "
-            "stark, egal wie oft (0.0-2.0). Bei 0.0 gibt es keine Strafe. Qwen "
+            "stark, egal wie oft (0.0至2.0). Bei 0.0 gibt es keine Strafe. Qwen "
             "empfiehlt bis zu 1.5, wenn sich ein Modell endlos wiederholt; hohe "
             "Werte können Sprachen mischen oder exakte Namen und Zahlen meiden."
         ),
         "zh": (
             "对输出中已出现过的每个 token 施加相同的惩罚，与出现次数无关"
-            "（范围 0.0-2.0）。0.0 表示无惩罚。模型无休止重复时，Qwen 建议提高到 1.5；"
+            "（范围 0.0至2.0）。0.0 表示无惩罚。模型无休止重复时，Qwen 建议提高到 1.5；"
             "过高的值可能导致语言混杂或回避准确的名称和数字。"
         ),
     },
@@ -1168,7 +1168,7 @@ class GGUFTextGenerationModel(HFDownloadableMixin, TextToTextGenerationTaskModel
                 f"{cls.__name__} could not find a downloaded GGUF file for repo "
                 f"{cls.REPO_ID!r} in '{repo_dir}' matching GGUF_PATTERN "
                 f"{pattern!r}. The download is missing or incomplete; "
-                "re-download the component before using it."
+                "download the component again before using it."
             )
         return matches[0]
 

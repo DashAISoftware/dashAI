@@ -19,7 +19,7 @@ class AdaBoostClassifierSchema(BaseSchema):
     """Schema that configures the AdaBoost Classifier.
 
     AdaBoost (Adaptive Boosting) fits a sequence of weak learners on repeatedly
-    re-weighted versions of the training data. Misclassified samples receive
+    reweighted versions of the training data. Misclassified samples receive
     increased weight so that subsequent learners focus on harder examples. The
     underlying implementation is ``sklearn.ensemble.AdaBoostClassifier``.
     """
@@ -101,7 +101,7 @@ class AdaBoostClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator. Pass an int for "
+                "The seed of the pseudorandom number generator. Pass an int for "
                 "reproducible output, or None to not set a specific seed."
             ),
             es=(

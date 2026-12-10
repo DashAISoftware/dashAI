@@ -38,12 +38,12 @@ class TukeyHSDTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Parametric post-hoc test for pairwise comparisons between groups. ",
+            "Parametric post hoc test for pairwise comparisons between groups. ",
             "Requires normality and homoscedasticity. Usually applied after a ",
             "significant ANOVA.",
         ),
         es=(
-            "Prueba post-hoc paramétrica para comparaciones por pares entre grupos. ",
+            "Prueba post hoc paramétrica para comparaciones por pares entre grupos. ",
             "Requiere normalidad y homocedasticidad. Suele aplicarse después de un ",
             "ANOVA significativo.",
         ),
@@ -57,7 +57,7 @@ class TukeyHSDTest(BaseStatisticalTest):
             "要求正态性和方差齐性。通常在显著的 ANOVA 之后使用。",
         ),
         pt=(
-            "Teste post-hoc paramétrico para comparações pareadas de modelos. ",
+            "Teste post hoc paramétrico para comparações pareadas de modelos. ",
             "Requer normalidade e homocedasticidade. Geralmente aplicado após um ",
             "ANOVA significativo.",
         ),
@@ -82,7 +82,7 @@ class TukeyHSDTest(BaseStatisticalTest):
                         "p < α indicate significant differences."
                     ),
                     "not_significant": (
-                        "This is a post-hoc test automatically run after ANOVA. "
+                        "This is a post hoc test automatically run after ANOVA. "
                         "Results appear only when ANOVA is significant."
                     ),
                 },
@@ -92,7 +92,7 @@ class TukeyHSDTest(BaseStatisticalTest):
                         "pares con p < α indican diferencias significativas."
                     ),
                     "not_significant": (
-                        "Esta es una prueba post-hoc ejecutada automáticamente "
+                        "Esta es una prueba post hoc ejecutada automáticamente "
                         "después de ANOVA. Los resultados aparecen solo cuando "
                         "ANOVA es significativo."
                     ),
@@ -103,7 +103,7 @@ class TukeyHSDTest(BaseStatisticalTest):
                         "com p < α indicam diferenças significativas."
                     ),
                     "not_significant": (
-                        "Este é um teste post-hoc executado automaticamente "
+                        "Este é um teste post hoc executado automaticamente "
                         "após ANOVA. Os resultados aparecem apenas quando ANOVA "
                         "é significativo."
                     ),
