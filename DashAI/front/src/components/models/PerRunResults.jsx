@@ -84,7 +84,7 @@ const PerRunResults = forwardRef(function PerRunResults(
       <Table size="small">
         <TableHead>
           <TableRow>
-            <TableCell>Run</TableCell>
+            <TableCell>{t("models:label.run")}</TableCell>
             <TableCell align="right">{t("models:label.statistic")}</TableCell>
             <TableCell align="right">p-value</TableCell>
             <TableCell align="center">{t("models:label.result")}</TableCell>

@@ -367,7 +367,8 @@
     "selectRunForFoldMetrics": "Selecione uma execução para ver suas métricas por fold.",
     "noFoldData": "Não há dados de folds disponíveis",
     "noFoldMetrics": "Sem métricas por fold",
-    "noFoldMetricsForRun": "Esta execução não tem métricas por fold."
+    "noFoldMetricsForRun": "Esta execução não tem métricas por fold.",
+    "run": "Execução"
   },
   "importError": {
     "invalidFile": "Este arquivo não é uma sessão válida do dashAI.",

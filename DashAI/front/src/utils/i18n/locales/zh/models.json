@@ -357,7 +357,8 @@
     "selectRunForFoldMetrics": "选择一个运行以查看其各折指标。",
     "noFoldData": "没有可用的折数据",
     "noFoldMetrics": "无各折指标",
-    "noFoldMetricsForRun": "此运行没有各折指标。"
+    "noFoldMetricsForRun": "此运行没有各折指标。",
+    "run": "运行"
   },
   "importError": {
     "invalidFile": "此文件不是有效的 dashAI 会话。",

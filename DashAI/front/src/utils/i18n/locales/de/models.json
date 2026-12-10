@@ -360,7 +360,8 @@
     "selectRunForFoldMetrics": "Wählen Sie einen Durchlauf aus, um seine Metriken pro Fold zu sehen.",
     "noFoldData": "Keine Fold-Daten verfügbar",
     "noFoldMetrics": "Keine Fold-Metriken",
-    "noFoldMetricsForRun": "Dieser Durchlauf hat keine Metriken pro Fold."
+    "noFoldMetricsForRun": "Dieser Durchlauf hat keine Metriken pro Fold.",
+    "run": "Durchlauf"
   },
   "importError": {
     "invalidFile": "Diese Datei ist keine gültige dashAI-Sitzung.",
