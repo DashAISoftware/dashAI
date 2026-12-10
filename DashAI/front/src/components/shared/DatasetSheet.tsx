@@ -19,7 +19,6 @@ const formatCreated = (value: string, locale: string) => {
 export interface SheetDataset {
   id: number;
   name: string;
-  task?: string | null;
   created?: string;
   total_rows?: number | null;
   total_columns?: number | null;
@@ -33,7 +32,7 @@ export default function DatasetSheet({
   missingColumns?: number;
 }) {
   const theme = useTheme();
-  const { t, i18n } = useTranslation(["models", "datasets", "common"]);
+  const { t, i18n } = useTranslation(["models", "common"]);
   const number = (value?: number | null) =>
     value == null ? "?" : value.toLocaleString(i18n.language);
   const cells: SpecCellData[] = [
@@ -48,12 +47,6 @@ export default function DatasetSheet({
       label: t("models:sessionConfig.columns"),
       value: number(dataset.total_columns),
       mono: true,
-    },
-    {
-      key: "task",
-      label: t("datasets:label.task"),
-      value: dataset.task || t("models:sessionConfig.noTask"),
-      truncate: true,
     },
     {
       key: "created",

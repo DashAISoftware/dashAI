@@ -562,7 +562,6 @@
     "stepSelectColumns": "模型列",
     "rows": "行",
     "columns": "列",
-    "noTask": "无任务",
     "columnsWithMissing": "含缺失值的列",
     "nameHint": "显示在会话列表中",
     "nameTooShort": "至少使用 4 个字符",

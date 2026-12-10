@@ -565,7 +565,6 @@
     "stepSelectColumns": "Modellspalten",
     "rows": "Zeilen",
     "columns": "Spalten",
-    "noTask": "Keine Aufgabe",
     "columnsWithMissing": "Spalten mit fehlenden Werten",
     "nameHint": "Wird in der Sitzungsliste angezeigt",
     "nameTooShort": "Mindestens 4 Zeichen verwenden",

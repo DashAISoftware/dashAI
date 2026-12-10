@@ -565,7 +565,6 @@
     "stepSelectColumns": "Model columns",
     "rows": "Rows",
     "columns": "Columns",
-    "noTask": "No task",
     "columnsWithMissing": "Columns with missing values",
     "nameHint": "Shown in the sessions list",
     "nameTooShort": "Use at least 4 characters",

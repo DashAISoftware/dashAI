@@ -575,7 +575,6 @@
     "stepSelectColumns": "Columnas del modelo",
     "rows": "Filas",
     "columns": "Columnas",
-    "noTask": "Sin tarea",
     "columnsWithMissing": "Columnas con valores faltantes",
     "nameHint": "Se muestra en la lista de sesiones",
     "nameTooShort": "Usa al menos 4 caracteres",

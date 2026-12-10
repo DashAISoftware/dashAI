@@ -709,7 +709,6 @@
     "memory": "Memory",
     "quality": "Quality score",
     "rows": "Rows",
-    "task": "Task",
     "fileType": "File type"
   },
   "upload": {

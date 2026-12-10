@@ -4,11 +4,7 @@ import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../../../../pages/results/constants/formatDate";
 import SpecSheet, { type SpecCellData } from "../../../shared/SpecSheet";
-import {
-  TASK_KEYS,
-  type DataDataset,
-  type DataFolder,
-} from "../../dataTypes/dataModule";
+import type { DataDataset, DataFolder } from "../../dataTypes/dataModule";
 
 export interface DatasetInfoSummary {
   total_rows?: number;
@@ -40,7 +36,6 @@ export default function DatasetSpecSheet({
   const folderName = (folders ?? []).find(
     (folder) => folder.id === dataset.folder_id,
   )?.name;
-  const taskKey = dataset.task ? TASK_KEYS[dataset.task] : null;
   const qualityColor =
     score == null
       ? "text.primary"
@@ -82,15 +77,6 @@ export default function DatasetSpecSheet({
       mono: true,
       color: qualityColor,
       tooltip: t("datasets:label.dataQualityScoreTooltip"),
-    },
-    {
-      key: "task",
-      label: t("datasets:spec.task"),
-      value: dataset.task
-        ? taskKey
-          ? t(`datasets:task.${taskKey}`)
-          : dataset.task
-        : null,
     },
     {
       key: "folder",
