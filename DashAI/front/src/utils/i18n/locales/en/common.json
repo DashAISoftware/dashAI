@@ -222,6 +222,15 @@
   "optimizerParameters": "Optimizer Parameters",
   "or": "or",
   "other": "Other",
+  "pagination": {
+    "first": "Go to first page",
+    "goToPage": "Go to page {{page}}",
+    "last": "Go to last page",
+    "navigation": "Pagination",
+    "next": "Go to next page",
+    "page": "Page {{page}}",
+    "previous": "Go to previous page"
+  },
   "parameter": "Parameter",
   "parameters": "Parameters",
   "pipelines": "Pipelines",
