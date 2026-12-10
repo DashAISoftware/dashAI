@@ -65,5 +65,7 @@
   "title": "Central de Arquivos",
   "viewOnSource": "Ver na fonte",
   "downloadCancelled": "Download cancelado",
-  "datafileNotFound": "Este arquivo de dados não foi encontrado"
+  "datafileNotFound": "Este arquivo de dados não foi encontrado",
+  "cancelDownload": "Cancelar download",
+  "cancelDownloadError": "Não foi possível cancelar o download"
 }

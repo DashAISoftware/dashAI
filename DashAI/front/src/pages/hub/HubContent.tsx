@@ -66,6 +66,7 @@ const HubTourProvider = TourProvider as unknown as ComponentType<{
 interface HubContext {
   addDownload: (download: Datafile) => void;
   updateDownload: (download: Datafile) => void;
+  cancelDownload: (download: Datafile) => Promise<boolean>;
   downloads: Datafile[];
 }
 
@@ -95,8 +96,10 @@ function HubContentInner() {
   const {
     addDownload,
     updateDownload,
+    cancelDownload,
     downloads: contextDownloads,
   } = useDatasetsAndNotebooks() as unknown as HubContext;
+  const [cancelling, setCancelling] = useState(false);
   const { sourceName: sourceNameParam } = useParams();
   const threePanelLayout = useThreePanelLayout({ storageKey: "datasets" });
   const tourContext = useTourContext() as unknown as HubTour | null;
@@ -228,6 +231,14 @@ function HubContentInner() {
     }
   };
 
+  const handleCancelDownload = async () => {
+    const download = downloadFor(selectedDataset);
+    if (!download) return;
+    setCancelling(true);
+    await cancelDownload(download);
+    setCancelling(false);
+  };
+
   const handleStartImport = () => {
     const download = downloadFor(selectedDataset);
     if (!download) return;
@@ -314,6 +325,8 @@ function HubContentInner() {
               download={downloadFor(selectedDataset)}
               downloadLoading={downloadLoading}
               onStartDownload={handleStartDownload}
+              onCancelDownload={handleCancelDownload}
+              cancelling={cancelling}
               onStartImport={handleStartImport}
             />
           )}

@@ -5,6 +5,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CloudDownloadOutlinedIcon from "@mui/icons-material/CloudDownloadOutlined";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
@@ -37,6 +38,8 @@ interface HubDatasetRightBarProps {
   download: Datafile | null;
   downloadLoading: boolean;
   onStartDownload: () => void;
+  onCancelDownload: () => void;
+  cancelling: boolean;
   onStartImport: () => void;
 }
 
@@ -162,6 +165,8 @@ export default function HubDatasetRightBar({
   download,
   downloadLoading,
   onStartDownload,
+  onCancelDownload,
+  cancelling,
   onStartImport,
 }: HubDatasetRightBarProps) {
   const theme = useTheme();
@@ -222,10 +227,22 @@ export default function HubDatasetRightBar({
     }
     if (status === "downloading") {
       return (
-        <DashButton tone="primary" disabled>
-          <CircularProgress size={14} color="inherit" />
-          <LoadingText>{t("hub:downloading")}</LoadingText>
-        </DashButton>
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+          <DashButton tone="primary" disabled>
+            <CircularProgress size={14} color="inherit" />
+            <LoadingText>{t("hub:downloading")}</LoadingText>
+          </DashButton>
+          {download.job_id && (
+            <DashButton
+              tone="secondary"
+              startIcon={<CloseRoundedIcon />}
+              onClick={onCancelDownload}
+              disabled={cancelling}
+            >
+              {t("hub:cancelDownload")}
+            </DashButton>
+          )}
+        </Box>
       );
     }
     if (status === "error" || status === "cancelled") {

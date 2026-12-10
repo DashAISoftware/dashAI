@@ -65,5 +65,7 @@
   "title": "Datafile Hub",
   "viewOnSource": "View on source",
   "downloadCancelled": "Download cancelled",
-  "datafileNotFound": "This datafile was not found"
+  "datafileNotFound": "This datafile was not found",
+  "cancelDownload": "Cancel download",
+  "cancelDownloadError": "Could not cancel the download"
 }

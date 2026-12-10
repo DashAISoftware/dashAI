@@ -65,5 +65,7 @@
   "title": "Datei-Hub",
   "viewOnSource": "In Quelle ansehen",
   "downloadCancelled": "Download abgebrochen",
-  "datafileNotFound": "Diese Datendatei wurde nicht gefunden"
+  "datafileNotFound": "Diese Datendatei wurde nicht gefunden",
+  "cancelDownload": "Download abbrechen",
+  "cancelDownloadError": "Der Download konnte nicht abgebrochen werden"
 }
