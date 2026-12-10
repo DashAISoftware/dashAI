@@ -269,7 +269,7 @@
     "retrainWillDeleteOperationsDetails": "Retraining run \"<1>{{runName}}</1>\" will delete:",
     "runDetails": "Run details",
     "runExperimentToSeeMetrics": "Go to<1>experiments tab</1>to run your experiment.",
-    "runFailedNoHyperparameterPlots": "Run Failed. No hyperparameter plots available.",
+    "runFailedNoHyperparameterPlots": "Run failed. No hyperparameter plots available.",
     "runInProgressCannotEdit": "Run is currently in progress and cannot be edited.",
     "runName": "Run name",
     "confirmParameterUpdate": "Confirm parameter update",

@@ -276,7 +276,7 @@
     "retrainWillDeleteOperationsDetails": "Reentrenar la ejecución \"<1>{{runName}}</1>\" eliminará:",
     "runDetails": "Detalles de la ejecución",
     "runExperimentToSeeMetrics": "Ve a la <1>pestaña de experimentos</1> para ejecutar tu experimento.",
-    "runFailedNoHyperparameterPlots": "Ejecución Fallida. No hay gráficos de hiperparámetros disponibles.",
+    "runFailedNoHyperparameterPlots": "Ejecución fallida. No hay gráficos de hiperparámetros disponibles.",
     "runInProgressCannotEdit": "La ejecución está actualmente en progreso y no puede ser editada.",
     "runName": "Nombre de la ejecución",
     "confirmParameterUpdate": "Confirmar actualización de parámetros",
