@@ -67,5 +67,6 @@
   "downloadCancelled": "Download abgebrochen",
   "datafileNotFound": "Diese Datendatei wurde nicht gefunden",
   "cancelDownload": "Download abbrechen",
-  "cancelDownloadError": "Der Download konnte nicht abgebrochen werden"
+  "cancelDownloadError": "Der Download konnte nicht abgebrochen werden",
+  "folderError": "Der Import läuft weiter, konnte aber nicht in den gewählten Ordner gelegt werden."
 }

@@ -67,5 +67,6 @@
   "downloadCancelled": "Download cancelado",
   "datafileNotFound": "Este arquivo de dados não foi encontrado",
   "cancelDownload": "Cancelar download",
-  "cancelDownloadError": "Não foi possível cancelar o download"
+  "cancelDownloadError": "Não foi possível cancelar o download",
+  "folderError": "A importação continua, mas não foi possível colocá-la na pasta escolhida."
 }

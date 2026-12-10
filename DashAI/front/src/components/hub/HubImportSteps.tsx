@@ -18,7 +18,7 @@ import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { createDataset } from "../../api/datasets";
+import { createDataset, updateDataset } from "../../api/datasets";
 import {
   createDocument,
   deleteDocument,
@@ -45,6 +45,7 @@ import LoadingText from "../shared/LoadingText";
 import Callout from "../shared/Callout";
 import DashButton from "../shared/DashButton";
 import FormSchemaFieldCard from "../shared/FormSchemaFieldCard";
+import FolderSelect from "../shared/FolderSelect";
 import StepperNavigationFooter from "../shared/StepperNavigationFooter";
 import OperationState from "../models/runResults/OperationState";
 import type { FormikHandle } from "../notebooks/datasetCreation/formParts";
@@ -79,6 +80,7 @@ interface TourHandle {
 interface ImportContext {
   datasets: { name: string }[];
   documents: { name: string }[];
+  folders?: { id: number; name: string }[];
 }
 
 interface HubImportStepsProps {
@@ -318,7 +320,7 @@ export default function HubImportSteps({
   const { t } = useTranslation(["hub", "common", "datasets"]);
   const { enqueueSnackbar } = useSnackbar();
   const navigate = useNavigate();
-  const { datasets, documents } =
+  const { datasets, documents, folders } =
     useDatasetsAndNotebooks() as unknown as ImportContext;
   const tourContext = useTourContext() as unknown as TourHandle | null;
   useTourStageSync(tourContext, step);
@@ -328,6 +330,7 @@ export default function HubImportSteps({
   const [loadingFiles, setLoadingFiles] = useState(false);
   const [selectedFile, setSelectedFile] = useState<string | null>(null);
   const [name, setName] = useState(datafile.name || "");
+  const [folderId, setFolderId] = useState<number | null>(null);
   const [previewData, setPreviewData] = useState<PreviewData>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
@@ -471,6 +474,7 @@ export default function HubImportSteps({
         file_name: fileBaseName(selectedFile),
         dataloader: selectedLoader.name,
         dataloader_params: formSubmitRef?.current?.values || {},
+        folder_id: folderId,
       })) as unknown as CreatedItem;
       let job: { id: string };
       try {
@@ -519,6 +523,18 @@ export default function HubImportSteps({
         created = (await createDataset(
           effectiveName,
         )) as unknown as CreatedItem;
+      }
+      if (folderId != null) {
+        try {
+          created = {
+            ...created,
+            ...((await updateDataset(created.id, {
+              folder_id: folderId,
+            })) as unknown as CreatedItem),
+          };
+        } catch {
+          enqueueSnackbar(t("hub:folderError"), { variant: "warning" });
+        }
       }
 
       const importParams: Record<string, unknown> = {
@@ -686,16 +702,36 @@ export default function HubImportSteps({
   };
 
   const nameCard = (label: string, tour?: string) => (
-    <FormSchemaFieldCard label={label}>
-      <TextField
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        fullWidth
-        size="small"
-        data-tour={tour}
-        slotProps={{ htmlInput: { "aria-label": label } }}
-      />
-    </FormSchemaFieldCard>
+    <Box
+      sx={{
+        display: "grid",
+        gap: 3,
+        gridTemplateColumns: {
+          xs: "minmax(0, 1fr)",
+          md: "minmax(0, 2fr) minmax(0, 1fr)",
+        },
+      }}
+    >
+      <FormSchemaFieldCard label={label}>
+        <TextField
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          fullWidth
+          size="small"
+          data-tour={tour}
+          slotProps={{ htmlInput: { "aria-label": label } }}
+        />
+      </FormSchemaFieldCard>
+      <FormSchemaFieldCard label={t("datasets:spec.folder")}>
+        <FolderSelect
+          value={folderId}
+          onChange={setFolderId}
+          folders={folders ?? []}
+          label={t("datasets:spec.folder")}
+          disabled={importing}
+        />
+      </FormSchemaFieldCard>
+    </Box>
   );
 
   const previewCard = () => (
