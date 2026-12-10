@@ -1,7 +1,8 @@
-import { useRef, type ComponentType, type KeyboardEvent } from "react";
+import type { ComponentType } from "react";
 import { Box, ButtonBase } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
+import useRovingTabIndex from "./useRovingTabIndex";
 
 export interface SegmentOption {
   value: string;
@@ -24,34 +25,14 @@ export default function SegmentedControl({
   ariaLabel,
 }: SegmentedControlProps) {
   const theme = useTheme();
-  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([]);
-  const enabled = options
-    .map((option, index) => ({ option, index }))
-    .filter(({ option }) => !option.disabled);
   const activeIndex = options.findIndex((option) => option.value === value);
-  const tabStop =
-    activeIndex >= 0 && !options[activeIndex].disabled
-      ? activeIndex
-      : (enabled[0]?.index ?? -1);
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (enabled.length === 0) return;
-    const current = enabled.findIndex(
-      ({ index }) => index === (activeIndex >= 0 ? activeIndex : tabStop),
-    );
-    let next: number;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown")
-      next = (current + 1) % enabled.length;
-    else if (event.key === "ArrowLeft" || event.key === "ArrowUp")
-      next = (current - 1 + enabled.length) % enabled.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = enabled.length - 1;
-    else return;
-    event.preventDefault();
-    const target = enabled[next];
-    buttonsRef.current[target.index]?.focus();
-    if (target.option.value !== value) onChange(target.option.value);
-  };
+  const itemProps = useRovingTabIndex({
+    count: options.length,
+    activeIndex,
+    onSelect: (index) => onChange(options[index].value),
+    isDisabled: (index) => Boolean(options[index].disabled),
+    verticalArrows: true,
+  });
 
   return (
     <Box
@@ -72,15 +53,11 @@ export default function SegmentedControl({
         return (
           <ButtonBase
             key={optionValue}
-            ref={(node: HTMLButtonElement | null) => {
-              buttonsRef.current[index] = node;
-            }}
+            {...itemProps(index)}
             role="radio"
             aria-checked={active}
-            tabIndex={index === tabStop ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(optionValue)}
-            onKeyDown={handleKeyDown}
             sx={{
               minHeight: 30,
               px: 1.5,
