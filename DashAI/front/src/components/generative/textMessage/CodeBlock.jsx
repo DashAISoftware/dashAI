@@ -1,10 +1,8 @@
+import { lazy, Suspense } from "react";
 import { Box, Typography, useTheme } from "@mui/material";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import {
-  oneDark,
-  oneLight,
-} from "react-syntax-highlighter/dist/esm/styles/prism";
 import { CopyButton } from "./CopyButton";
+
+const CodeHighlighter = lazy(() => import("./CodeHighlighter"));
 
 export function CodeBlock({ language, children }) {
   const theme = useTheme();
@@ -36,14 +34,29 @@ export function CodeBlock({ language, children }) {
         </Typography>
         <CopyButton text={code} />
       </Box>
-      <SyntaxHighlighter
-        language={language || "text"}
-        style={isDark ? oneDark : oneLight}
-        customStyle={{ margin: 0, borderRadius: 0, fontSize: "0.85em" }}
-        PreTag="div"
+      <Suspense
+        fallback={
+          <Box
+            component="pre"
+            sx={{
+              m: 0,
+              p: "1em",
+              overflowX: "auto",
+              fontSize: "0.85em",
+              fontFamily: "monospace",
+              whiteSpace: "pre",
+            }}
+          >
+            {code}
+          </Box>
+        }
       >
-        {code}
-      </SyntaxHighlighter>
+        <CodeHighlighter
+          code={code}
+          language={language || "text"}
+          isDark={isDark}
+        />
+      </Suspense>
     </Box>
   );
 }
