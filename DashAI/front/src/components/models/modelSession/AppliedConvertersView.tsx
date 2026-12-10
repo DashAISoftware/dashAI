@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { alpha, useTheme, type Theme } from "@mui/material/styles";
 import TransformIcon from "@mui/icons-material/Transform";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -15,6 +15,7 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../../utils/typesLists";
+import { getColorByColumnType as getColorByColumnTypeJs } from "../../../utils";
 import { getComponents } from "../../../api/component";
 import DeleteConfirmationModalView from "../../threeSectionLayout/DeleteConfirmationModal";
 import ItemsToDeleteListView from "../../notebooks/converter/ItemsToDeleteList";
@@ -67,6 +68,11 @@ interface SessionDraft {
 const getColumnTypeLabel = getColumnTypeLabelJs as unknown as (
   type: string,
   t: TFunction,
+) => string;
+
+const getColorByColumnType = getColorByColumnTypeJs as unknown as (
+  type: string,
+  theme: Theme,
 ) => string;
 
 const buildStepDisplayNames = buildStepDisplayNamesJs as unknown as (
@@ -143,11 +149,26 @@ function ColumnChip({ label, type }: { label: string; type?: string | null }) {
         <Box
           component="span"
           sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            alignSelf: "center",
+            gap: 1,
             fontFamily: '"Geist Mono", monospace',
             fontSize: 10.5,
             color: "text.secondary",
           }}
         >
+          <Box
+            component="span"
+            aria-hidden
+            sx={{
+              width: 6,
+              height: 6,
+              borderRadius: "50%",
+              flexShrink: 0,
+              bgcolor: getColorByColumnType(type, theme),
+            }}
+          />
           {getColumnTypeLabel(type, t)}
         </Box>
       )}

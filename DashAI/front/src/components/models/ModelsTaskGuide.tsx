@@ -12,7 +12,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { useTheme, type Theme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import CloseIcon from "@mui/icons-material/Close";
@@ -29,6 +29,7 @@ import LoadingText from "../shared/LoadingText";
 import { iconTileSx } from "../../styles/surfaces";
 import { dashButtonSx } from "../../styles/dashButton";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../utils/typesLists";
+import { getColorByColumnType as getColorByColumnTypeJs } from "../../utils";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
 import ModelDownloadStatusIconView from "./model/ModelDownloadStatusIcon";
 import {
@@ -55,6 +56,11 @@ const iconByName = iconByNameJs as unknown as (
 const getColumnTypeLabel = getColumnTypeLabelJs as unknown as (
   type: string,
   t: TFunction,
+) => string;
+
+const getColorByColumnType = getColorByColumnTypeJs as unknown as (
+  type: string,
+  theme: Theme,
 ) => string;
 
 const ModelDownloadStatusIcon =
@@ -487,13 +493,22 @@ export default function ModelsTaskGuide() {
                     {roleRequirement(role)}
                   </Typography>
                 </Box>
-                <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
-                  {(role.types ?? [])
-                    .map((type) =>
-                      getColumnTypeLabel(type, t as unknown as TFunction),
-                    )
-                    .join(", ")}
-                </Typography>
+                {(role.types ?? []).length > 0 && (
+                  <Box
+                    sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}
+                  >
+                    {(role.types ?? []).map((type) => (
+                      <TagChip
+                        key={type}
+                        label={getColumnTypeLabel(
+                          type,
+                          t as unknown as TFunction,
+                        )}
+                        marker={getColorByColumnType(type, theme)}
+                      />
+                    ))}
+                  </Box>
+                )}
               </Box>
             ))}
           </Section>
