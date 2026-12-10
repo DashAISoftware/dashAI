@@ -28,7 +28,7 @@
   "columnNameInvalidCharacters": "Spaltenname darf nur Buchstaben, Zahlen und Unterstriche enthalten",
   "columns": "Spalten",
   "componentDownload": {
-    "confirmDelete": "Die heruntergeladenen Dateien für {{name}} löschen? Du kannst es später erneut herunterladen.",
+    "confirmDelete": "Die heruntergeladenen Dateien für {{name}} löschen? Sie können es später erneut herunterladen.",
     "delete": "Download löschen",
     "deleted": "Download gelöscht",
     "done": "Komponente heruntergeladen",
@@ -321,10 +321,10 @@
     "containerNote": "Diese Komponente enthält andere Komponenten. Ihre Kindkomponenten werden im Baum außerhalb dieses Dialogs konfiguriert.",
     "loadFailed": "Die Komponenten konnten nicht geladen werden: {{reason}}",
     "unknownComponent": "Die Komponente {{component}} ist nicht verfügbar, daher kann ihr Baum nicht angezeigt werden.",
-    "unknownChild": "Die Komponente {{component}} ist nicht verfügbar. Ersetze oder entferne sie vor dem Speichern.",
+    "unknownChild": "Die Komponente {{component}} ist nicht verfügbar. Ersetzen oder entfernen Sie sie vor dem Speichern.",
     "configureNodeNamed": "Komponente {{name}} konfigurieren",
     "noSchema": "Die Komponente {{component}} hat kein Konfigurationsschema und kann nicht ausgewählt werden.",
-    "formUnavailable": "Das Einstellungsformular ist noch nicht bereit. Versuche es gleich noch einmal."
+    "formUnavailable": "Das Einstellungsformular ist noch nicht bereit. Versuchen Sie es gleich noch einmal."
   },
   "component": "Komponente",
   "null": "Null"

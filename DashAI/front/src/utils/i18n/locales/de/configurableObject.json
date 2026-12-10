@@ -1,6 +1,6 @@
 {
   "advancedConfiguration": "Erweiterte Konfiguration",
-  "atLeastTwoOptions": "Wähle mindestens zwei Optionen",
+  "atLeastTwoOptions": "Wählen Sie mindestens zwei Optionen",
   "enterValue": "Wert eingeben",
   "error": {
     "splitsParams": "Die Summe der Aufteilungsgrößen muss 1 ergeben"
