@@ -126,6 +126,25 @@ class UnsafePackageError(ModelPackageError):
     code = "unsafe_file"
 
 
+class UntrustedPackageError(ModelPackageError):
+    """The file carries trained models and the user did not say they trust it."""
+
+    code = "untrusted_package"
+
+
+def carries_code(recipe: Dict[str, Any], workdir: Path) -> bool:
+    """Whether importing the file brings in pickled objects that run code.
+
+    Trained models and fitted preprocessing are saved as pickles (joblib,
+    torch), which run code when they are loaded. A file that only carries the
+    recipe, the dataset and plots brings in plain data only.
+    """
+    if any(entry.get("model_entry") for entry in recipe["runs"]):
+        return True
+    preprocessing = workdir / PREPROCESSING_ENTRY
+    return preprocessing.is_dir() and any(preprocessing.iterdir())
+
+
 def unique_name(base: str, taken: Set[str]) -> str:
     """``base`` when free, else ``base (n)`` with the smallest free n >= 2."""
     if base not in taken:
@@ -324,8 +343,16 @@ def import_session_package(
     config: Dict[str, Any],
     job_queue: Any,
     language: str = "en",
+    trusted: bool = False,
 ) -> Dict[str, Any]:
     """Create a new session, its dataset and runs from a ``.dashai`` file.
+
+    Parameters
+    ----------
+    trusted : bool
+        Whether the user said they trust the file. A file that carries
+        trained models or fitted preprocessing (see ``carries_code``) is
+        refused without it, since those run code when they are used.
 
     Returns
     -------
@@ -342,6 +369,8 @@ def import_session_package(
     ModelPackageError
         If the file is not a DashAI session, is unsafe, is newer than this
         DashAI reads, or needs a plugin or component that is missing.
+    UntrustedPackageError
+        If the file carries code and ``trusted`` is not set.
     """
     from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
     from DashAI.back.core.enums.status import RunStatus
@@ -361,6 +390,12 @@ def import_session_package(
     try:
         recipe, notes = _read_package(path, workdir)
         _check_components(recipe, component_registry)
+        if not trusted and carries_code(recipe, workdir):
+            raise UntrustedPackageError(
+                "This file carries trained models, which run code when they are "
+                "used. Import it only if you trust where it comes from, and "
+                "confirm that you do."
+            )
         recipe_session = recipe["session"]
         # A file always says how its encoders treat an unseen category, so
         # one that does not was written before they treated it by default,

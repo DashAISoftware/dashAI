@@ -31,7 +31,7 @@
     "importSession": "Importar sessão",
     "selectAll": "Selecionar todos",
     "selectNone": "Nenhum",
-    "chooseFile": "Escolher arquivo",
+    "trustAndChooseFile": "Confio, escolher arquivo",
     "gotIt": "Entendi",
     "goToPlugins": "Ir para Plugins"
   },
@@ -353,7 +353,8 @@
     "missingPluginUnchecked": "Esta sessão precisa do plugin {{plugin}}. O dashAI não conseguiu verificar o catálogo de Plugins. Se o plugin for público, instale-o por lá; se não, peça-o a quem compartilhou a sessão.",
     "missingPluginUncheckedVersion": "Esta sessão precisa do plugin {{plugin}} (versão {{version}}). O dashAI não conseguiu verificar o catálogo de Plugins. Se o plugin for público, instale-o por lá; se não, peça-o a quem compartilhou a sessão.",
     "missingComponent": "Esta sessão usa \"{{component}}\", que não está disponível neste dashAI. Provavelmente vem de um plugin: instale-o pelo módulo de Plugins e importe a sessão novamente.",
-    "unsafeFile": "Este arquivo tem conteúdo que seria gravado fora da sua pasta, por isso não foi importado."
+    "unsafeFile": "Este arquivo tem conteúdo que seria gravado fora da sua pasta, por isso não foi importado.",
+    "untrustedPackage": "Este arquivo traz modelos treinados, que executam código quando são usados. Não foi importado porque não foi confirmado que você confia nele."
   },
   "message": {
     "allRunsCompleted": "{{experiment}} concluiu todas as suas execuções.",

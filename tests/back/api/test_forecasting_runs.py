@@ -111,6 +111,7 @@ def test_a_session_package_carries_the_cuts_and_the_metrics(client, run_id, tmp_
         container["component_registry"],
         container["config"],
         container["job_queue"],
+        trusted=True,
     )
 
     def metric_rows(db, of_run):
@@ -152,6 +153,7 @@ def test_a_session_package_carries_the_forecasts_under_the_new_run(
         container["component_registry"],
         container["config"],
         container["job_queue"],
+        trusted=True,
     )
 
     with container["session_factory"]() as db:
@@ -656,6 +658,7 @@ def test_a_session_package_carries_what_a_trained_run_recorded(
         container["component_registry"],
         container["config"],
         container["job_queue"],
+        trusted=True,
     )
 
     with container["session_factory"]() as db:
@@ -975,6 +978,7 @@ def test_a_session_package_carries_what_the_parameters_resolved_to(
         container["component_registry"],
         container["config"],
         container["job_queue"],
+        trusted=True,
     )
 
     with container["session_factory"]() as db:

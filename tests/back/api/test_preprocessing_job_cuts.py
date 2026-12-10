@@ -162,6 +162,7 @@ def test_a_session_package_carries_every_cut(client, tmp_path):
         container["component_registry"],
         container["config"],
         container["job_queue"],
+        trusted=True,
     )
 
     imported = _get(client, ModelSession, result["session_id"])
