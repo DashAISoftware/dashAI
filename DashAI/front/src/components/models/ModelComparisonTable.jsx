@@ -490,6 +490,7 @@ function ModelComparisonTable({
     color: "text.secondary",
     bgcolor: "background.paper",
     borderBottom: `1px solid ${theme.palette.divider}`,
+    "& .Mui-TableHeadCell-Content-Labels": { pl: 0 },
     "& .Mui-TableHeadCell-Content-Wrapper": { minWidth: 0 },
   };
 
