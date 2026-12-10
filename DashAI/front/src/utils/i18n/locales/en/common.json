@@ -86,6 +86,7 @@
   "expand": "Expand",
   "finish": "Finish",
   "finished": "Finished",
+  "formHasErrors": "The form has errors",
   "from": "From",
   "full": "Full",
   "generative": "Generative",
