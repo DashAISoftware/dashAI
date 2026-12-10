@@ -897,7 +897,6 @@ export default function HubImportSteps({
         minHeight: 0,
         px: 5,
         pt: 3,
-        pb: 4,
       }}
     >
       <HubCrumb
@@ -934,6 +933,7 @@ export default function HubImportSteps({
       </Box>
 
       <StepperNavigationFooter
+        bottomGap
         onBack={step === FILE_STEP ? onCancel : () => onStepChange(step - 1)}
         backLabel={step === FILE_STEP ? t("common:cancel") : undefined}
         onNext={onLastStep ? handleImport : () => onStepChange(step + 1)}

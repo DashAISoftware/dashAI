@@ -210,6 +210,7 @@ export default function ConfigureAndUploadDocumentStep({
         <Upload onFileUpload={handleFileUpload} extensions={extensions} />
       </Box>
       <StepperNavigationFooter
+        bottomGap
         onBack={goToPrevStep}
         onNext={handleSubmit}
         nextDisabled={!file || formHasErrors || uploading || modelNotDownloaded}

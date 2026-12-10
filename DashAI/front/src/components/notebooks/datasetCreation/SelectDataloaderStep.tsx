@@ -102,6 +102,7 @@ export default function SelectDataloaderStep({
         )}
       </Box>
       <StepperNavigationFooter
+        bottomGap
         onBack={goToPrevStep}
         onNext={handleNext}
         nextDisabled={!selectedDataloader?.name || modelNotDownloaded}

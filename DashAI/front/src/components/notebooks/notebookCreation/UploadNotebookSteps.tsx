@@ -339,6 +339,7 @@ export default function UploadNotebookSteps({
       </Box>
 
       <StepperNavigationFooter
+        bottomGap
         onBack={backHome}
         onNext={() => formik.handleSubmit()}
         nextDisabled={!isValid}

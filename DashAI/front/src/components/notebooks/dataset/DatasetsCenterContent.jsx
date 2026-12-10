@@ -140,7 +140,6 @@ export default function DatasetsCenterContent() {
           overflow: "auto",
           px: 5,
           pt: 3,
-          pb: 4,
         }}
       >
         <DataBreadcrumbs />
@@ -165,7 +164,6 @@ export default function DatasetsCenterContent() {
           overflow: "auto",
           px: 5,
           pt: 3,
-          pb: 4,
         }}
       >
         <DataBreadcrumbs />

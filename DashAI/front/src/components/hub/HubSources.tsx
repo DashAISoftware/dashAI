@@ -51,7 +51,6 @@ export default function HubSources({
         minHeight: 0,
         px: 5,
         pt: 3,
-        pb: 4,
       }}
     >
       <HubCrumb />
@@ -121,6 +120,7 @@ export default function HubSources({
         )}
       </Box>
       <StepperNavigationFooter
+        bottomGap
         onBack={onBack}
         onNext={onOpen}
         nextDisabled={!selected}

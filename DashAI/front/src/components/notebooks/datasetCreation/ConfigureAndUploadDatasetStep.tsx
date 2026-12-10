@@ -332,6 +332,7 @@ export default function ConfigureAndUploadDatasetStep({
         />
       </Box>
       <StepperNavigationFooter
+        bottomGap
         onBack={goToPrevStep}
         onNext={submitNewDataset}
         nextDisabled={!uploadEnabled}
