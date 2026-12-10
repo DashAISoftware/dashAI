@@ -74,7 +74,8 @@ export default function SavedStatisticalTestResults({
   const perRunData: PerRunEntry[] = isBatch
     ? group.map((row) => {
         const runId = row.run_ids?.[0] ?? row.id;
-        const runName = Object.values(row.run_names || {})[0] || String(runId);
+        const runName =
+          Object.values(row.run_names || {})[0] || t("models:untitledRun");
         return { id: runId, name: runName, resp: row };
       })
     : [];
