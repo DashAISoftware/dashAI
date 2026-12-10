@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useMatch, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useSnackbar } from "notistack";
 import { Box, Typography } from "@mui/material";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
@@ -33,7 +34,8 @@ import DataloaderConfigBar from "../../components/notebooks/datasetCreation/Data
 import DocumentLoaderConfigBar from "../../components/notebooks/documentCreation/DocumentLoaderConfigBar";
 import type { FormikHandle } from "../../components/notebooks/datasetCreation/formParts";
 import { getComponents } from "../../api/component";
-import { getDatafile, type Datafile } from "../../api/hub";
+import { createDatafile, getDatafile, type Datafile } from "../../api/hub";
+import { enqueueDatafileJob } from "../../api/job";
 import { useDatasetsAndNotebooks } from "../../components/custom/contexts/DatasetsAndNotebooksContext";
 import useDatasetSources from "../../hooks/datasets/useDatasetSources";
 import { loadsDataKind } from "../../utils/dataKinds";
@@ -70,6 +72,8 @@ interface ImportContext {
   addDocumentOptimistically: (document: CreatedItem) => void;
   startDocumentPolling: (document: CreatedItem, job: { id: string }) => void;
   downloads: Datafile[];
+  updateDownload: (download: Datafile) => void;
+  addDownload: (download: Datafile) => void;
 }
 
 const BASE_PATH = `${HUB_ROOT}/import`;
@@ -86,7 +90,10 @@ export default function HubImportPage() {
     addDocumentOptimistically,
     startDocumentPolling,
     downloads,
+    updateDownload,
+    addDownload,
   } = useDatasetsAndNotebooks() as unknown as ImportContext;
+  const { enqueueSnackbar } = useSnackbar();
   const { labelOf } = useDatasetSources();
 
   const previewMatch = useMatch(
@@ -120,6 +127,7 @@ export default function HubImportPage() {
   const [formValues, setFormValues] = useState<Record<string, unknown>>({});
   const [formHasErrors, setFormHasErrors] = useState(false);
   const [computeMetadata, setComputeMetadata] = useState(true);
+  const [retrying, setRetrying] = useState(false);
   const formSubmitRef = useRef<FormikHandle | null>(null);
 
   useEffect(() => {
@@ -217,6 +225,39 @@ export default function HubImportPage() {
   const backToSource = () =>
     navigate(sourceName ? hubSourcePath(sourceName) : HUB_ROOT);
 
+  const handleRetryDownload = async () => {
+    if (!datafile) return;
+    setRetrying(true);
+    try {
+      const row = await createDatafile(
+        datafile.source_name,
+        datafile.dataset_id,
+        datafile.name,
+        datafile.description ?? "",
+        datafile.tags ?? [],
+        datafile.source_url ?? "",
+      );
+      const job = await enqueueDatafileJob(
+        row.id,
+        row.source_name,
+        row.dataset_id,
+      );
+      const next = { ...row, job_id: job.id };
+      if (downloads.some((item) => item.id === row.id)) updateDownload(next);
+      else addDownload(next);
+      setDatafile(next);
+      if (row.id !== datafileId)
+        navigate(`${BASE_PATH}/${row.id}`, { replace: true });
+    } catch (error) {
+      enqueueSnackbar(
+        getApiDetail(error, t("hub:downloadStartError")) as string,
+        { variant: "error" },
+      );
+    } finally {
+      setRetrying(false);
+    }
+  };
+
   const handleImported = (
     dataset: CreatedItem,
     result: { job_id?: string },
@@ -309,8 +350,15 @@ export default function HubImportPage() {
     </Box>
   );
 
-  const backButton = (
-    <Box sx={{ display: "flex", justifyContent: "center", gap: 2 }}>
+  const retryActions = (
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "center",
+        flexWrap: "wrap",
+        gap: 2,
+      }}
+    >
       <DashButton
         tone="secondary"
         startIcon={<ArrowBackRoundedIcon />}
@@ -319,6 +367,13 @@ export default function HubImportPage() {
         {sourceName
           ? t("hub:backToSource", { source: sourceLabel })
           : t("hub:backToHub")}
+      </DashButton>
+      <DashButton
+        startIcon={<ReplayRoundedIcon />}
+        onClick={handleRetryDownload}
+        disabled={retrying}
+      >
+        {t("hub:retry")}
       </DashButton>
     </Box>
   );
@@ -383,7 +438,7 @@ export default function HubImportPage() {
           >
             {t("hub:downloadError")}
           </OperationState>
-          {backButton}
+          {retryActions}
         </>,
       );
     }
@@ -393,7 +448,7 @@ export default function HubImportPage() {
           <OperationState kind="cancelled" minHeight={220}>
             {t("hub:downloadCancelled")}
           </OperationState>
-          {backButton}
+          {retryActions}
         </>,
       );
     }
