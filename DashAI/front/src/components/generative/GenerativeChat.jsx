@@ -3,6 +3,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { ChatBubble } from "./ChatBubble";
 import RAGChatProgress from "./RAGChatProgress";
 import {
+  cancelProcessById,
   deleteProcessById,
   getProcessById,
   getProcessesBySessionId,
@@ -115,15 +116,20 @@ export default function GenerativeChat({
     fetchSessions,
   } = useGenerative();
 
-  const inputsCardinality = useMemo(() => {
-    const task = tasks?.find((t) => t.name === taskName);
-    return task?.metadata?.inputs ?? { str: 1 };
-  }, [tasks, taskName]);
+  const taskMetadata = useMemo(
+    () => tasks?.find((t) => t.name === taskName)?.metadata,
+    [tasks, taskName],
+  );
+  const inputsCardinality = useMemo(
+    () => taskMetadata?.inputs ?? { str: 1 },
+    [taskMetadata],
+  );
 
   const [history, setHistory] = useState([]);
   const [messages, setMessages] = useState([]);
   const [messagesWithHistory, setMessagesWithHistory] = useState([]);
   const [isLoadingMessage, setIsLoadingMessage] = useState(false);
+  const [stoppingIds, setStoppingIds] = useState(() => new Set());
   // A question asked mid-index would retrieve over chunks that are still being
   // written, so the composer waits for the run to finish.
   const isIndexing = indexStatus?.status === "indexing";
@@ -181,6 +187,7 @@ export default function GenerativeChat({
   // the chat can block input and offer a download when the weights are missing
   // (e.g. after switching to a not downloaded model or deleting its download).
   const isRAGSession = workflowName === RAG_WORKFLOW_NAME;
+  const canStopReplies = !isRAGSession && Boolean(taskMetadata?.outputs?.str);
   const modelName = generatorName || sessionInfo?.model_name;
   const refreshModelStatus = () => {
     if (!modelName) {
@@ -333,9 +340,47 @@ export default function GenerativeChat({
       );
   };
 
+  const liveReplyIds = useMemo(
+    () => messages.filter((m) => !isRunSettled(m.status)).map((m) => m.id),
+    [messages],
+  );
+  const stopping =
+    liveReplyIds.length > 0 && liveReplyIds.every((id) => stoppingIds.has(id));
+
+  const setStopping = (processId, value) =>
+    setStoppingIds((prev) => {
+      const next = new Set(prev);
+      if (value) next.add(processId);
+      else next.delete(processId);
+      return next;
+    });
+
+  const replaceMessage = (process) =>
+    setMessages((prev) => prev.map((m) => (m.id === process.id ? process : m)));
+
+  const stopReply = (processId) => {
+    setStopping(processId, true);
+    cancelProcessById(processId)
+      .then(replaceMessage)
+      .catch((error) => {
+        setStopping(processId, false);
+        if (error?.response?.status === 409) {
+          getProcessById(processId)
+            .then(replaceMessage)
+            .catch(() => {});
+          return;
+        }
+        enqueueSnackbar(t("generative:error.stopFailed"), { variant: "error" });
+      });
+  };
+
+  const handleStopReplies = () =>
+    liveReplyIds.filter((id) => !stoppingIds.has(id)).forEach(stopReply);
+
   const handleRetryFailed = (processId) => {
     retryProcessById(processId)
       .then((process) => {
+        setStopping(processId, false);
         setMessages((prev) =>
           prev.map((m) => (m.id === processId ? process : m)),
         );
@@ -893,6 +938,9 @@ export default function GenerativeChat({
               onSendMessage={handleSendMessage}
               isLoading={isLoadingMessage || isIndexing}
               inputsCardinality={inputsCardinality}
+              canStop={canStopReplies && liveReplyIds.length > 0}
+              stopping={stopping}
+              onStop={handleStopReplies}
             />
             {isIndexing && (
               <Typography

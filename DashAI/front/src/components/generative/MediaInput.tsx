@@ -4,10 +4,19 @@ import {
   type KeyboardEvent,
   type MutableRefObject,
 } from "react";
-import { Box, IconButton, InputBase, Tooltip, Typography } from "@mui/material";
+import {
+  Box,
+  CircularProgress,
+  IconButton,
+  InputBase,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import SendRoundedIcon from "@mui/icons-material/SendRounded";
+import StopRoundedIcon from "@mui/icons-material/StopRounded";
 import { useTranslation } from "react-i18next";
+import DashButton from "../shared/DashButton";
 import {
   MEDIA_KINDS as MEDIA_KINDS_JS,
   MEDIA_ORDER as MEDIA_ORDER_JS,
@@ -72,12 +81,18 @@ interface MediaInputProps {
   onSendMessage: (payload: Payload) => Promise<unknown> | unknown;
   isLoading?: boolean;
   inputsCardinality?: InputsCardinality;
+  canStop?: boolean;
+  stopping?: boolean;
+  onStop?: () => void;
 }
 
 export function MediaInput({
   onSendMessage,
   isLoading = false,
   inputsCardinality = { str: 1 },
+  canStop = false,
+  stopping = false,
+  onStop,
 }: MediaInputProps) {
   const theme = useTheme();
   const { t } = useTranslation(["generative", "common"]);
@@ -210,6 +225,22 @@ export function MediaInput({
           onPick={pickKind}
         />
         <Box sx={{ flex: 1 }} />
+        {canStop && onStop && (
+          <DashButton
+            startIcon={
+              stopping ? (
+                <CircularProgress size={14} color="inherit" />
+              ) : (
+                <StopRoundedIcon />
+              )
+            }
+            disabled={stopping}
+            aria-busy={stopping || undefined}
+            onClick={onStop}
+          >
+            {t("generative:button.stopReply")}
+          </DashButton>
+        )}
         <Tooltip title={t("common:send")}>
           <span>
             <IconButton
