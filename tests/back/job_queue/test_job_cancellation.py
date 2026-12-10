@@ -26,6 +26,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from DashAI.back.dependencies.database.models import Base
+from DashAI.back.dependencies.job_queues import huey_job_queue
 from DashAI.back.dependencies.job_queues.base_job_queue import JobQueueError
 from DashAI.back.dependencies.job_queues.huey_job_queue import (
     HueyJobQueue,
@@ -132,6 +133,38 @@ class CrashingJob(MarkingJob):
         os._exit(3)
 
 
+class StubbornJob(MarkingJob):
+    """Marking job that says it stops on its own after a cancel, but never does."""
+
+    def stops_on_cancel(self) -> bool:
+        return True
+
+
+class StoppingJob(StubbornJob):
+    """Marking job that stops on its own once it sees its cancel, as a chat reply.
+
+    The worker's own container points at another queue, so the job reads its
+    status from the test queue's database.
+    """
+
+    def cancel_requested(self) -> bool:
+        with sqlite3.connect(self.kwargs["queue_db"]) as conn:
+            row = conn.execute(
+                "SELECT status FROM task_copy WHERE id = ?", (self.kwargs["huey_id"],)
+            ).fetchone()
+        return row is not None and row[0] == "cancelled"
+
+    def run(self):
+        self._mark("ran")
+        deadline = time.monotonic() + self.SLEEP_SECONDS
+        while time.monotonic() < deadline:
+            if self.cancel_requested():
+                self._mark("stopped")
+                return "stopped"
+            time.sleep(0.05)
+        return "completed"
+
+
 @pytest.fixture(name="di_session_factory")
 def fixture_di_session_factory():
     """Register a throwaway session factory in the container.
@@ -172,13 +205,14 @@ def fixture_queue(tmp_path, di_session_factory):
         proc.join(timeout=30)
 
 
-def _register_started(queue: HueyJobQueue, huey_id: str) -> None:
+def _register_started(queue: HueyJobQueue, huey_id: str, job=None) -> None:
     """Insert the task_copy row the consumer writes before running a job."""
+    job_blob = queue.serializer._serialize(job) if job is not None else None
     with sqlite3.connect(queue.db_path) as conn:
         conn.execute(
-            "INSERT INTO task_copy (id, task_type, job_name, status)"
-            " VALUES (?, ?, ?, ?)",
-            (huey_id, "CancellableJob", "Cancellable Job", "started"),
+            "INSERT INTO task_copy (id, task_type, job_name, status, job_blob)"
+            " VALUES (?, ?, ?, ?, ?)",
+            (huey_id, "CancellableJob", "Cancellable Job", "started", job_blob),
         )
 
 
@@ -572,3 +606,76 @@ def test_restart_closes_jobs_left_started(queue: HueyJobQueue, tmp_path: Path):
     assert (tmp_path / "error").exists()
     assert not (tmp_path / "cancelled").exists()
     assert queue.is_empty()
+
+
+def test_a_job_that_stops_on_its_own_keeps_its_worker_after_a_cancel(
+    queue: HueyJobQueue, tmp_path: Path
+):
+    """The job ends itself and marks its entity; the next job takes its worker."""
+    huey_id = "job-stopping"
+    job = StoppingJob(
+        marker_dir=str(tmp_path), queue_db=str(queue.db_path), huey_id=huey_id
+    )
+    _register_started(queue, huey_id, job)
+
+    consumer = _ConsumerThread(queue, job, huey_id)
+    consumer.start()
+    pid = _wait_for_worker_pid(queue, huey_id)
+
+    assert queue.cancel(huey_id) is True
+    consumer.join(timeout=CANCEL_TIMEOUT)
+
+    assert isinstance(consumer.error, _JobCancelledError)
+    assert _column(queue, huey_id, "status") == "cancelled"
+    assert _column(queue, huey_id, "pid") is None
+    assert (tmp_path / "stopped").exists()
+    assert not (tmp_path / "cancelled").exists(), "the queue marked it a second time"
+    assert not (tmp_path / "error").exists()
+    assert (tmp_path / "cancel").exists()
+
+    next_id = "job-after-stop"
+    _register_started(queue, next_id)
+    assert queue._run_in_subprocess(QuickJob(), next_id) == "completed"
+    assert queue._worker_proc.pid == pid, "the worker was killed"
+
+
+def test_a_job_that_does_not_stop_in_time_has_its_worker_killed(
+    queue: HueyJobQueue, tmp_path: Path, monkeypatch
+):
+    monkeypatch.setattr(huey_job_queue, "STOP_GRACE_SECONDS", 1)
+    huey_id = "job-stubborn"
+    job = StubbornJob(marker_dir=str(tmp_path))
+    _register_started(queue, huey_id, job)
+
+    consumer = _ConsumerThread(queue, job, huey_id)
+    consumer.start()
+    _wait_for_worker_pid(queue, huey_id)
+
+    assert queue.cancel(huey_id) is True
+    consumer.join(timeout=CANCEL_TIMEOUT)
+
+    assert isinstance(consumer.error, _JobCancelledError)
+    assert not queue._worker_proc.is_alive()
+    assert (tmp_path / "cancelled").exists()
+    assert not (tmp_path / "error").exists()
+
+
+def test_restart_closes_jobs_left_stopping_as_cancelled(
+    queue: HueyJobQueue, tmp_path: Path
+):
+    """A job still stopping when the application stopped ends cancelled."""
+    huey_id = "job-left-stopping"
+    _register_started(queue, huey_id, MarkingJob(marker_dir=str(tmp_path)))
+    with sqlite3.connect(queue.db_path) as conn:
+        conn.execute(
+            "UPDATE task_copy SET status = 'cancelled', stop_requested = 1, pid = 1"
+            " WHERE id = ?",
+            (huey_id,),
+        )
+
+    assert queue.reconcile_interrupted_jobs() == 1
+
+    assert _column(queue, huey_id, "status") == "cancelled"
+    assert _column(queue, huey_id, "pid") is None
+    assert (tmp_path / "cancelled").exists()
+    assert not (tmp_path / "error").exists()
