@@ -9,6 +9,10 @@
     "generativeHub": "Centro Generativo",
     "retryReply": "Reintentar"
   },
+  "citation": {
+    "chipLabel": "Ver fuente de la cita {{number}}",
+    "page": "Página {{page}}"
+  },
   "documentsBar": {
     "addFromData": "Agregar desde Datos",
     "addFromDataTitle": "Agregar documentos desde Datos",
@@ -538,7 +542,8 @@
         "model_name": "modelo",
         "similarity_function": "similitud",
         "similarity_metric": "similitud",
-        "top_k": "top-k"
+        "top_k": "top-k",
+        "vector_database": "base de datos vectorial"
       }
     },
     "session": {

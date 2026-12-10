@@ -110,11 +110,11 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="similarity {similarity_function} · top-k {top_k}",
-        es="similitud {similarity_function} · top-k {top_k}",
-        pt="similaridade {similarity_function} · top-k {top_k}",
-        de="Ähnlichkeit {similarity_function} · top-k {top_k}",
-        zh="相似度 {similarity_function} · top-k {top_k}",
+        en="similarity {similarity_function}, top-k {top_k}",
+        es="similitud {similarity_function}, top-k {top_k}",
+        pt="similaridade {similarity_function}, top-k {top_k}",
+        de="Ähnlichkeit {similarity_function}, top-k {top_k}",
+        zh="相似度 {similarity_function}，top-k {top_k}",
     )
 
     SCHEMA = TFIDFRetrieverSchema

@@ -81,7 +81,7 @@ class ResidualsOverTime(ForecastingReport):
         figure.update_layout(
             title="Residuals over time",
             xaxis_title="Date",
-            yaxis_title="Actual - forecast",
+            yaxis_title="Actual minus forecast",
             margin={"l": 20, "r": 20, "t": 50, "b": 40},
         )
         return [PlotlyArtifact(payload=figure, title="Residuals over time")]

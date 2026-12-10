@@ -47,7 +47,7 @@ class ColumnRemover(BasicPreprocessingConverter, BaseConverter):
         en="Column Remover",
         es="Removedor de Columnas",
         pt="Removedor de Colunas",
-        de="Spalten-Entferner",
+        de="Spaltenentferner",
         zh="列移除器",
     )
     IMAGE_PREVIEW = "column_remover.png"

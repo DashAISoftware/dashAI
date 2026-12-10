@@ -9,6 +9,10 @@
     "generativeHub": "生成式中心",
     "retryReply": "重试"
   },
+  "citation": {
+    "chipLabel": "查看引用 {{number}} 的来源",
+    "page": "第 {{page}} 页"
+  },
   "documentsBar": {
     "addFromData": "从数据中添加",
     "addFromDataTitle": "从数据中添加文档",
@@ -529,7 +533,8 @@
         "model_name": "模型",
         "similarity_function": "相似度",
         "similarity_metric": "相似度",
-        "top_k": "top-k"
+        "top_k": "top-k",
+        "vector_database": "向量数据库"
       }
     },
     "session": {

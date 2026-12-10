@@ -85,7 +85,7 @@ _MESSAGES = {
         zh="这些文档尚未建立索引。",
     ),
     STATUS_STALE: MultilingualString(
-        en="The configuration changed, so the documents need to be re-indexed.",
+        en="The configuration changed, so the documents need to be indexed again.",
         es=("La configuración cambió, así que los documentos se deben reindexar."),
         pt=("A configuração mudou, então os documentos precisam ser reindexados."),
         de=(

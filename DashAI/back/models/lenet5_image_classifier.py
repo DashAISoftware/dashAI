@@ -140,7 +140,7 @@ class LeNet5ImageClassifierSchema(BaseSchema):
         placeholder=0.0,
         description=MultilingualString(
             en=(
-                "Dropout rate applied between fully-connected layers. "
+                "Dropout rate applied between fully connected layers. "
                 "Values between 0.2 and 0.5 help prevent overfitting. "
                 "Use 0.0 to reproduce the original LeNet-5."
             ),
@@ -341,7 +341,7 @@ class LeNet5ImageClassifier(SupervisedModel, GradCamCompatibleModel):
     DESCRIPTION: str = MultilingualString(
         en=(
             "The original CNN architecture (LeCun et al., 1998). Two "
-            "conv→tanh→pool blocks followed by three fully-connected layers. "
+            "conv→tanh→pool blocks followed by three fully connected layers. "
             "Ideal for small images and educational use."
         ),
         es=(

@@ -39,34 +39,35 @@ class SDXLCannyControlNetSchema(BaseSchema):
         placeholder=100,
         description=MultilingualString(
             en=(
-                "Lower threshold for Canny edge detection (range 0-255). "
+                "Lower threshold for Canny edge detection (range 0 to 255). "
                 "Edges with gradient below this value are discarded. "
                 "Lower values detect more edges, including weaker ones. "
-                "Typical range: 50-150."
+                "Typical range: 50 to 150."
             ),
             es=(
-                "Umbral inferior para la detección de bordes Canny (rango 0-255). "
+                "Umbral inferior para la detección de bordes Canny (rango 0 a 255). "
                 "Los bordes con gradiente inferior a este valor se descartan. "
                 "Valores menores detectan más bordes, incluyendo los más débiles. "
-                "Rango típico: 50-150."
+                "Rango típico: 50 a 150."
             ),
             pt=(
-                "Limiar inferior para detecção de bordas Canny (intervalo 0-255). "
+                "Limiar inferior para detecção de bordas Canny (intervalo 0 a 255). "
                 "Bordas com gradiente abaixo deste valor são descartadas. "
                 "Valores menores detectam mais bordas, incluindo as mais fracas. "
-                "Intervalo típico: 50-150."
+                "Intervalo típico: 50 a 150."
             ),
             de=(
-                "Unterer Schwellenwert für die Canny-Kantenerkennung (Bereich 0-255). "
+                "Unterer Schwellenwert für die Canny-Kantenerkennung (Bereich 0 bis "
+                "255). "
                 "Kanten mit Gradientwert unterhalb dieses Werts werden verworfen. "
                 "Niedrigere Werte erkennen mehr Kanten, einschließlich schwächerer. "
-                "Typischer Bereich: 50-150."
+                "Typischer Bereich: 50 bis 150."
             ),
             zh=(
-                "Canny 边缘检测的下限阈值（范围 0-255）。"
+                "Canny 边缘检测的下限阈值（范围 0至255）。"
                 "梯度低于此值的边缘将被丢弃。"
                 "较低的值会检测到更多边缘，包括较弱的边缘。"
-                "典型范围：50-150。"
+                "典型范围：50至150。"
             ),
         ),
         alias=MultilingualString(
@@ -83,34 +84,35 @@ class SDXLCannyControlNetSchema(BaseSchema):
         placeholder=200,
         description=MultilingualString(
             en=(
-                "Upper threshold for Canny edge detection (range 0-255). "
+                "Upper threshold for Canny edge detection (range 0 to 255). "
                 "Edges with gradient above this value are detected. "
                 "Higher values produce fewer but stronger edges. "
-                "Typical range: 150-250. Must be greater than low_threshold."
+                "Typical range: 150 to 250. Must be greater than low_threshold."
             ),
             es=(
-                "Umbral superior para la detección de bordes Canny (rango 0-255). "
+                "Umbral superior para la detección de bordes Canny (rango 0 a 255). "
                 "Los bordes con gradiente superior a este valor se detectan. "
                 "Valores mayores producen menos bordes pero más fuertes. "
-                "Rango típico: 150-250. Debe ser mayor que low_threshold."
+                "Rango típico: 150 a 250. Debe ser mayor que low_threshold."
             ),
             pt=(
-                "Limiar superior para detecção de bordas Canny (intervalo 0-255). "
+                "Limiar superior para detecção de bordas Canny (intervalo 0 a 255). "
                 "Bordas com gradiente acima deste valor são detectadas. "
                 "Valores maiores produzem menos bordas, porém mais fortes. "
-                "Intervalo típico: 150-250. Deve ser maior que low_threshold."
+                "Intervalo típico: 150 a 250. Deve ser maior que low_threshold."
             ),
             de=(
-                "Oberer Schwellenwert für die Canny-Kantenerkennung (Bereich 0-255). "
+                "Oberer Schwellenwert für die Canny-Kantenerkennung (Bereich 0 bis "
+                "255). "
                 "Kanten mit Gradientwert oberhalb dieses Werts werden erkannt. "
                 "Höhere Werte erzeugen weniger, aber stärkere Kanten. "
-                "Typischer Bereich: 150-250. Muss größer als low_threshold sein."
+                "Typischer Bereich: 150 bis 250. Muss größer als low_threshold sein."
             ),
             zh=(
-                "Canny 边缘检测的上限阈值（范围 0-255）。"
+                "Canny 边缘检测的上限阈值（范围 0至255）。"
                 "梯度高于此值的边缘将被检测。"
                 "较高的值产生更少但更强的边缘。"
-                "典型范围：150-250。必须大于 low_threshold。"
+                "典型范围：150至250。必须大于 low_threshold。"
             ),
         ),
         alias=MultilingualString(
@@ -128,26 +130,26 @@ class SDXLCannyControlNetSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of denoising steps. SDXL Canny achieves good quality with "
-                "20-30 steps. More steps improve quality at the cost of "
+                "20 to 30 steps. More steps improve quality at the cost of "
                 "generation time."
             ),
             es=(
                 "Número de pasos de eliminación de ruido. SDXL Canny logra buena "
-                "calidad con 20-30 pasos. Más pasos mejoran la calidad a costa de "
+                "calidad con 20 a 30 pasos. Más pasos mejoran la calidad a costa de "
                 "tiempo de generación."
             ),
             pt=(
                 "Número de passos de eliminação de ruído. SDXL Canny alcança boa "
-                "qualidade com 20-30 passos. Mais passos melhoram a qualidade ao "
+                "qualidade com 20 a 30 passos. Mais passos melhoram a qualidade ao "
                 "custo do tempo de geração."
             ),
             de=(
                 "Anzahl der Entrauschungsschritte. SDXL Canny erreicht gute "
-                "Qualität mit 20-30 Schritten. Mehr Schritte verbessern die "
+                "Qualität mit 20 bis 30 Schritten. Mehr Schritte verbessern die "
                 "Qualität auf Kosten der Generierungszeit."
             ),
             zh=(
-                "去噪步数。SDXL Canny 在 20-30 步时可达到良好质量。"
+                "去噪步数。SDXL Canny 在 20至30 步时可达到良好质量。"
                 "更多步数可提升质量，但会增加生成时间。"
             ),
         ),
@@ -165,31 +167,31 @@ class SDXLCannyControlNetSchema(BaseSchema):
         placeholder=0.5,
         description=MultilingualString(
             en=(
-                "Weight of the Canny edge conditioning (range 0.0-2.0). "
+                "Weight of the Canny edge conditioning (range 0.0 to 2.0). "
                 "At 0.5 the edges guide the composition loosely. "
                 "At 1.0 the output closely follows the input edges. "
                 "Higher values produce more rigid edge adherence."
             ),
             es=(
-                "Peso del condicionamiento de bordes Canny (rango 0.0-2.0). "
+                "Peso del condicionamiento de bordes Canny (rango 0.0 a 2.0). "
                 "En 0.5 los bordes guían la composición ligeramente. "
                 "En 1.0 la salida sigue de cerca los bordes de entrada. "
                 "Valores más altos producen mayor adherencia a los bordes."
             ),
             pt=(
-                "Peso do condicionamento de bordas Canny (intervalo 0.0-2.0). "
+                "Peso do condicionamento de bordas Canny (intervalo 0.0 a 2.0). "
                 "Em 0.5 as bordas guiam a composição levemente. "
                 "Em 1.0 a saída segue de perto as bordas de entrada. "
                 "Valores mais altos produzem maior aderência às bordas."
             ),
             de=(
-                "Gewicht der Canny-Kantenkonditionierung (Bereich 0.0-2.0). "
+                "Gewicht der Canny-Kantenkonditionierung (Bereich 0.0 bis 2.0). "
                 "Bei 0.5 führen die Kanten die Komposition lose. "
                 "Bei 1.0 folgt die Ausgabe den Eingabekanten genau. "
                 "Höhere Werte erzeugen stärkere Kantentreue."
             ),
             zh=(
-                "Canny 边缘条件权重（范围 0.0-2.0）。"
+                "Canny 边缘条件权重（范围 0.0至2.0）。"
                 "0.5 时边缘对构图的引导较为宽松；"
                 "1.0 时输出与输入边缘高度吻合。"
                 "更高的值产生更严格的边缘约束。"

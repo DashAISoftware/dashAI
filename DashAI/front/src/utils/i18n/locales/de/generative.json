@@ -9,6 +9,10 @@
     "generativeHub": "Generative Zentrale",
     "retryReply": "Erneut versuchen"
   },
+  "citation": {
+    "chipLabel": "Quelle für Zitat {{number}} anzeigen",
+    "page": "Seite {{page}}"
+  },
   "documentsBar": {
     "addFromData": "Aus Daten hinzufügen",
     "addFromDataTitle": "Dokumente aus Daten hinzufügen",
@@ -536,7 +540,8 @@
         "model_name": "Modell",
         "similarity_function": "Ähnlichkeit",
         "similarity_metric": "Ähnlichkeit",
-        "top_k": "top-k"
+        "top_k": "top-k",
+        "vector_database": "Vektordatenbank"
       }
     },
     "session": {

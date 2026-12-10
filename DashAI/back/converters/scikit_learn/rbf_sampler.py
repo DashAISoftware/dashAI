@@ -54,7 +54,7 @@ class RBFSamplerSchema(BaseSchema):
         0,
         description=MultilingualString(
             en=(
-                "Pseudo-random number generator to control the generation of the "
+                "Pseudorandom number generator to control the generation of the "
                 "random weights and random offset when fitting the training data. "
                 "Pass an int for reproducible output across multiple function calls."
             ),

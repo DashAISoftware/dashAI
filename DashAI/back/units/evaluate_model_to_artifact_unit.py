@@ -10,7 +10,7 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.job.base_job import JobError
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 
@@ -82,7 +82,7 @@ class EvaluateModelToArtifactUnit(BaseUnit):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Metric calculation failed {e}",
+                join_error_messages("Metric calculation failed", e),
             ) from e
 
         # A ref, not a cached object: plain numbers are exactly what survives

@@ -34,11 +34,15 @@ pytest tests/back/api/test_components_api.py::test_name -v
 pytest --cov=DashAI --cov-report=html
 ```
 
-## Tests del Frontend
+## Verificaciones del Frontend
+
+El frontend no tiene suite de tests. CI lo verifica con lint, chequeo de tipos y un build de producción:
 
 ```bash
 cd DashAI/front
-yarn test
+yarn lint
+yarn typecheck
+yarn build
 ```
 
 ## Estructura de Tests
@@ -47,10 +51,10 @@ yarn test
 tests/
 ├── back/
 │   ├── api/            # Tests de endpoints de la API
-│   ├── job/            # Tests de ejecución de jobs
+│   ├── job_queue/      # Tests de la cola y de ejecución de jobs
 │   ├── models/         # Tests de componentes de modelos
 │   ├── converters/     # Tests de converters
-│   ├── explorers/      # Tests de explorers
+│   ├── exploration/    # Tests de explorers
 │   └── ...
 └── docs/               # Tests del generador de documentación
 ```
@@ -86,4 +90,4 @@ def test_create_dataset(client, tmp_path):
     assert response.json()["name"] == "test"
 ```
 
-Se provee un fixture `client` que crea una aplicación FastAPI de prueba con una base de datos SQLite en memoria.
+Un fixture `client` (`tests/back/api/conftest.py`) crea una aplicación FastAPI de prueba por cada módulo de tests. Su directorio de datos es una carpeta relativa `tmp/`, y su base de datos SQLite `tmp/db.sqlite` se copia desde una plantilla migrada una sola vez por sesión de tests.

@@ -71,8 +71,8 @@ def _build_explorer_context(
         raise JobError(
             f"This explorer requires a report from the most recently finished "
             f"converter in the notebook, but the last converter was "
-            f"'{latest_converter.converter}', not '{required_class}'. Re-run "
-            f"the '{required_class}' converter before creating this explorer "
+            f"'{latest_converter.converter}', not '{required_class}'. Run "
+            f"the '{required_class}' converter again before creating this explorer "
             f"so its report reflects the current dataset."
         )
 
@@ -99,7 +99,7 @@ def _build_explorer_context(
             raise JobError(
                 f"This explorer requires the '{required_algorithm}' clustering "
                 f"algorithm, but the last Clustering converter ran '{used_algorithm}'"
-                f". Re-run the Clustering converter selecting the "
+                f". Run the Clustering converter again selecting the "
                 f"'{required_algorithm}' algorithm."
             )
 

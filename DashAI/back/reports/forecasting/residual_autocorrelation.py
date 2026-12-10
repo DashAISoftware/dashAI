@@ -56,7 +56,7 @@ class ResidualAutocorrelation(ForecastingReport):
         en="Residual Autocorrelation",
         es="Autocorrelación de Residuos",
         pt="Autocorrelação dos Resíduos",
-        de="Residuen-Autokorrelation",
+        de="Autokorrelation der Residuen",
         zh="残差自相关",
     )
     DESCRIPTION: str = MultilingualString(

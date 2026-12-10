@@ -54,7 +54,7 @@ function datasetScopeRows(converter, t) {
       value:
         converter.parameters.scope.rows.length === 0
           ? "All"
-          : converter.parameters.scope.rows.join(", "),
+          : converter.parameters.scope.rows.map((row) => row - 1).join(", "),
     },
   ];
 }

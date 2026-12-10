@@ -806,11 +806,35 @@ def test_an_unknown_evaluation_strategy_is_reported(
     with pytest.raises(JobError) as error:
         ModelJob(run_id=run_id).run()
 
-    assert _squash(str(error.value)) == _squash(
+    assert str(error.value) == (
         f"Error preparing dataset and components for run {run_id}: "
         "Unable to find Evaluation Strategy with name "
         "ThereIsNoSuchStrategy in registry."
     )
+    assert _reload(client, run_id).status == RunStatus.ERROR
+
+
+def test_an_optimizer_that_cannot_be_built_is_reported_with_its_reason(
+    client: TestClient, dataset_1: Dataset
+):
+    run_id = _failing_run(
+        client,
+        dataset_1,
+        "UnbuildableOptimizer",
+        splits=_kfold_splits(),
+        optimizer_name="OptunaOptimizer",
+        optimizer_parameters={"no_such_option": 1},
+    )
+
+    with pytest.raises(JobError) as error:
+        ModelJob(run_id=run_id).run()
+
+    message = str(error.value)
+    assert message.startswith(
+        f"Error preparing dataset and components for run {run_id}: "
+        "Error instantiating optimizer OptunaOptimizer. "
+    )
+    assert message.endswith("'no_such_option'.")
     assert _reload(client, run_id).status == RunStatus.ERROR
 
 
@@ -891,6 +915,6 @@ def test_an_unknown_inner_splitter_is_reported_as_a_training_failure(
         ModelJob(run_id=run_id).run()
 
     message = _squash(str(error.value))
-    assert message.startswith("Model training and evaluation failed ")
+    assert message.startswith("Model training and evaluation failed. ")
     assert "Error configuring inner splitter for nested CV" in message
     assert _reload(client, run_id).status == RunStatus.ERROR
