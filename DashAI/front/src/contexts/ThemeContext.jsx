@@ -25,7 +25,7 @@ const MUI_LOCALES = {
 };
 
 export function CustomThemeProvider({ children }) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation(["common"]);
   const language = (i18n.language || "en").split("-")[0];
   const [mode, setMode] = useState(() => {
     // Load saved theme from localStorage or default to dark
@@ -48,8 +48,15 @@ export function CustomThemeProvider({ children }) {
   );
 
   const theme = useMemo(
-    () => createTheme(getTheme(mode), MUI_LOCALES[language] ?? enUS),
-    [mode, language],
+    () =>
+      createTheme(getTheme(mode), MUI_LOCALES[language] ?? enUS, {
+        components: {
+          MuiAutocomplete: {
+            defaultProps: { loadingText: t("common:loading") },
+          },
+        },
+      }),
+    [mode, language, t],
   );
 
   // Plotly.js hardcodes its updatemenus (dropdown selector) hover/active item
