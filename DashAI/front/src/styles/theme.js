@@ -1,7 +1,5 @@
-import { createElement } from "react";
 import i18n from "i18next";
 import { dialogElevation, floatingPanelSx } from "./surfaces";
-import NoOptionsText from "../components/shared/NoOptionsText";
 
 const getTheme = (mode) => ({
   spacing: 4,
@@ -329,11 +327,6 @@ const getTheme = (mode) => ({
           count === -1
             ? i18n.t("common:paginationRangeMore", { from, to })
             : i18n.t("common:paginationRange", { from, to, total: count }),
-      },
-    },
-    MuiAutocomplete: {
-      defaultProps: {
-        noOptionsText: createElement(NoOptionsText),
       },
     },
     MuiIconButton: {
