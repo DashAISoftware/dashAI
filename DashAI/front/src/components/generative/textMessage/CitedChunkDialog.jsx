@@ -1,0 +1,71 @@
+import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from "@mui/material";
+import { getDocumentTitle, resolveChunkLabel } from "../RAG/traceUtils";
+
+const DOCUMENT_ROUTE_PREFIX = "/app/data/documents/";
+
+/**
+ * Shows the single chunk a citation points to, with its document and page.
+ *
+ * @param {object} props
+ * @param {boolean} props.open - Whether the dialog is visible.
+ * @param {Function} props.onClose - Closes the dialog.
+ * @param {object|null} props.chunk - The cited chunk, or null when closed.
+ * @returns {JSX.Element|null} The dialog, or nothing without a chunk.
+ */
+export function CitedChunkDialog({ open, onClose, chunk }) {
+  const { t } = useTranslation(["generative", "common"]);
+  const navigate = useNavigate();
+  if (!chunk) return null;
+
+  const hasDocument = chunk.document_id != null;
+  const openDocument = () => {
+    onClose();
+    navigate(`${DOCUMENT_ROUTE_PREFIX}${chunk.document_id}`);
+  };
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+      <DialogTitle sx={{ overflowWrap: "anywhere" }}>
+        {getDocumentTitle(chunk, chunk.document_id, t)}
+      </DialogTitle>
+      <DialogContent dividers>
+        <Typography variant="subtitle2" sx={{ mb: 1 }}>
+          {resolveChunkLabel(chunk, t)}
+        </Typography>
+        <Typography
+          variant="body2"
+          sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+        >
+          {chunk.text.replace(/\\n/g, "\n")}
+        </Typography>
+      </DialogContent>
+      <DialogActions>
+        {hasDocument && (
+          <Button onClick={openDocument}>
+            {t("generative:traceChunks.openDocument")}
+          </Button>
+        )}
+        <Button onClick={onClose}>{t("common:close")}</Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+CitedChunkDialog.propTypes = {
+  open: PropTypes.bool.isRequired,
+  onClose: PropTypes.func.isRequired,
+  chunk: PropTypes.shape({
+    document_id: PropTypes.number,
+    text: PropTypes.string.isRequired,
+  }),
+};

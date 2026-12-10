@@ -82,6 +82,7 @@ from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import (
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from tests.back.converters.text_embedding_stub import with_fake_model
 from tests.back.RAG.conftest import BOW_PARAMS
+from tests.back.RAG.vector_database_refs import in_memory_database
 
 DOCUMENT_ID = 1
 OTHER_DOCUMENT_ID = 2
@@ -903,7 +904,7 @@ def _dense_retriever(
     )
     retriever = DenseEmbeddingRetriever(
         embedding_model=embedding,
-        similarity_metric=CosineSimilarity(),
+        vector_database=in_memory_database(),
         top_k=1,
         enable_retrieve_then_expand=enabled,
         expand_window=window,

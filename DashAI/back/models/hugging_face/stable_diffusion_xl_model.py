@@ -83,32 +83,36 @@ class StableDiffusionXLSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of denoising steps to run. More steps refine the image but "
-                "increase generation time. Typical range: 20-30 for fast results, "
-                "40-50 for higher quality. SDXL achieves good results with 25-40 steps."
+                "increase generation time. Typical range: 20 to 30 for fast results, "
+                "40 to 50 for higher quality. SDXL achieves good results with 25 to 40 "
+                "steps."
             ),
             es=(
                 "Número de pasos de eliminación de ruido a ejecutar. Más pasos refinan "
-                "la imagen pero aumentan el tiempo de generación. Rango típico: 20-30 "
-                "para resultados rápidos, 40-50 para mayor calidad. SDXL logra buenos "
-                "resultados con 25-40 pasos."
+                "la imagen pero aumentan el tiempo de generación. Rango típico: 20 a "
+                "30 "
+                "para resultados rápidos, 40 a 50 para mayor calidad. SDXL logra "
+                "buenos "
+                "resultados con 25 a 40 pasos."
             ),
             pt=(
                 "Número de passos de remoção de ruído a executar. Mais passos refinam "
-                "a imagem mas aumentam o tempo de geração. Intervalo típico: 20-30 "
-                "para resultados rápidos, 40-50 para maior qualidade. SDXL alcança "
-                "bons resultados com 25-40 passos."
+                "a imagem mas aumentam o tempo de geração. Intervalo típico: 20 a 30 "
+                "para resultados rápidos, 40 a 50 para maior qualidade. SDXL alcança "
+                "bons resultados com 25 a 40 passos."
             ),
             de=(
                 "Anzahl der auszuführenden Entrauschungsschritte. Mehr Schritte "
                 "refinieren "
-                "das Bild, erhöhen aber die Generierungszeit. Typischer Bereich: 20-30 "
-                "für schnelle Ergebnisse, 40-50 für höhere Qualität. SDXL erzielt "
-                "gute Ergebnisse mit 25-40 Schritten."
+                "das Bild, erhöhen aber die Generierungszeit. Typischer Bereich: 20 "
+                "bis 30 "
+                "für schnelle Ergebnisse, 40 bis 50 für höhere Qualität. SDXL erzielt "
+                "gute Ergebnisse mit 25 bis 40 Schritten."
             ),
             zh=(
                 "去噪步数。步数越多图像越精细，但生成时间越长。"
-                "典型范围：20-30 步快速生成，40-50 步更高质量。"
-                "SDXL 在 25-40 步时效果良好。"
+                "典型范围：20至30 步快速生成，40至50 步更高质量。"
+                "SDXL 在 25至40 步时效果良好。"
             ),
         ),
         alias=MultilingualString(
@@ -127,38 +131,41 @@ class StableDiffusionXLSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Classifier-Free Guidance (CFG) scale. Controls how strictly the "
-                "image follows the text prompt. Low values (1-4) allow creative "
-                "freedom; medium values (5-9) balance quality and adherence; "
+                "image follows the text prompt. Low values (1 to 4) allow creative "
+                "freedom; medium values (5 to 9) balance quality and adherence; "
                 "high values (10+) enforce the prompt but may produce artifacts. "
-                "SDXL works well with values between 5-9."
+                "SDXL works well with values from 5 to 9."
             ),
             es=(
                 "Escala de Classifier-Free Guidance (CFG). Controla qué tan "
-                "estrictamente la imagen sigue el prompt. Valores bajos (1-4) permiten "
-                "libertad creativa; valores medios (5-9) equilibran calidad y "
+                "estrictamente la imagen sigue el prompt. Valores bajos (1 a 4) "
+                "permiten "
+                "libertad creativa; valores medios (5 a 9) equilibran calidad y "
                 "adherencia; valores altos (10+) refuerzan el prompt pero pueden "
                 "producir artefactos. "
-                "SDXL funciona bien con valores entre 5-9."
+                "SDXL funciona bien con valores de 5 a 9."
             ),
             pt=(
                 "Escala de Classifier-Free Guidance (CFG). Controla quão "
-                "estritamente a imagem segue o prompt. Valores baixos (1-4) permitem "
-                "liberdade criativa; valores médios (5-9) equilibram qualidade e "
+                "estritamente a imagem segue o prompt. Valores baixos (1 a 4) permitem "
+                "liberdade criativa; valores médios (5 a 9) equilibram qualidade e "
                 "aderência; valores altos (10+) reforçam o prompt mas podem "
                 "produzir artefatos. "
-                "SDXL funciona bem com valores entre 5-9."
+                "SDXL funciona bem com valores de 5 a 9."
             ),
             de=(
                 "Classifier-Free Guidance (CFG)-Skala. Steuert, wie streng das Bild "
-                "dem Prompt folgt. Niedrige Werte (1-4) erlauben kreative Freiheit; "
-                "mittlere Werte (5-9) balancieren Qualität und Treue; hohe Werte (10+) "
+                "dem Prompt folgt. Niedrige Werte (1 bis 4) erlauben kreative "
+                "Freiheit; "
+                "mittlere Werte (5 bis 9) balancieren Qualität und Treue; hohe Werte "
+                "(10+) "
                 "erzwingen den Prompt, können aber Artefakte erzeugen. "
-                "SDXL funktioniert gut mit Werten zwischen 5-9."
+                "SDXL funktioniert gut mit Werten von 5 bis 9."
             ),
             zh=(
                 "无分类器引导（CFG）比例。控制图像对文本提示的遵循程度。"
-                "低值（1-4）允许创意自由；中值（5-9）平衡质量与忠实度；"
-                "高值（10+）强制执行提示但可能产生伪影。SDXL 在 5-9 之间效果最佳。"
+                "低值（1至4）允许创意自由；中值（5至9）平衡质量与忠实度；"
+                "高值（10+）强制执行提示但可能产生伪影。SDXL 在 5 到 9 之间效果最佳。"
             ),
         ),
         alias=MultilingualString(
@@ -177,29 +184,29 @@ class StableDiffusionXLSchema(BaseSchema):
             en=(
                 "Hardware device for inference. Select a GPU option for hardware "
                 "acceleration, strongly recommended for SDXL. CPU inference is very "
-                "slow for this large model; expect 10-30 minutes per image on CPU."
+                "slow for this large model; expect 10 to 30 minutes per image on CPU."
             ),
             es=(
                 "Dispositivo de hardware para la inferencia. Seleccione GPU para "
                 "aceleración por hardware, muy recomendado para SDXL. La inferencia "
-                "en CPU es muy lenta para este modelo grande; espere 10-30 minutos "
+                "en CPU es muy lenta para este modelo grande; espere 10 a 30 minutos "
                 "por imagen en CPU."
             ),
             pt=(
                 "Dispositivo de hardware para inferência. Selecione GPU para "
                 "aceleração por hardware, altamente recomendado para SDXL. A "
                 "inferência em CPU é muito lenta para este modelo grande; espere "
-                "10-30 minutos por imagem em CPU."
+                "10 a 30 minutos por imagem em CPU."
             ),
             de=(
                 "Hardware-Gerät für die Inferenz. Wählen Sie GPU für "
                 "Hardwarebeschleunigung, "
                 "für SDXL dringend empfohlen. CPU-Inferenz ist für dieses große Modell "
-                "sehr langsam; rechnen Sie mit 10-30 Minuten pro Bild auf CPU."
+                "sehr langsam; rechnen Sie mit 10 bis 30 Minuten pro Bild auf CPU."
             ),
             zh=(
                 "推理硬件设备。强烈建议 SDXL 使用 GPU 加速。"
-                "CPU 推理对此大模型非常缓慢，每张图像预计需要 10-30 分钟。"
+                "CPU 推理对此大模型非常缓慢，每张图像预计需要 10至30 分钟。"
             ),
         ),
         alias=MultilingualString(
@@ -231,7 +238,8 @@ class StableDiffusionXLSchema(BaseSchema):
                 "cada execução."
             ),
             de=(
-                "Zufalls-Seed für reproduzierbare Generierung. Ein fester positiver "
+                "Zufallsstartwert für reproduzierbare Generierung. Ein fester "
+                "positiver "
                 "Integer erzeugt stets dasselbe Bild bei identischen Einstellungen. "
                 "Verwenden Sie einen negativen Wert (z.B. -1) für einen zufälligen "
                 "Seed bei jedem Durchlauf."
@@ -268,7 +276,7 @@ class StableDiffusionXLSchema(BaseSchema):
             de=(
                 "Breite des Ausgabebildes in Pixeln. Muss ein Vielfaches von 8 sein. "
                 "Die native Auflösung von SDXL ist 1024x1024 px. Die Verwendung "
-                "nicht-nativer Auflösungen kann die Qualität verringern."
+                "nicht nativer Auflösungen kann die Qualität verringern."
             ),
             zh=(
                 "输出图像的宽度（像素），必须是 8 的倍数。"

@@ -670,8 +670,8 @@ async def preview_manual_prediction(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=(
-                "manual_input_data must be a non-empty JSON array "
-                "of objects (list[dict])."
+                "manual_input_data must be a JSON array with at least "
+                "one object (list[dict])."
             ),
         )
 

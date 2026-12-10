@@ -148,11 +148,11 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="k1 {k1} · b {b} · top-k {top_k}",
-        es="k1 {k1} · b {b} · top-k {top_k}",
-        pt="k1 {k1} · b {b} · top-k {top_k}",
-        de="k1 {k1} · b {b} · top-k {top_k}",
-        zh="k1 {k1} · b {b} · top-k {top_k}",
+        en="k1 {k1}, b {b}, top-k {top_k}",
+        es="k1 {k1}, b {b}, top-k {top_k}",
+        pt="k1 {k1}, b {b}, top-k {top_k}",
+        de="k1 {k1}, b {b}, top-k {top_k}",
+        zh="k1 {k1}，b {b}，top-k {top_k}",
     )
 
     SCHEMA = BM25RetrieverSchema

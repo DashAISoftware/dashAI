@@ -12,6 +12,7 @@ export function MessageContent({
   isWaiting,
   isError,
   isCancelled,
+  references = null,
 }) {
   const theme = useTheme();
   const { t } = useTranslation(["generative"]);
@@ -56,6 +57,7 @@ export function MessageContent({
                     message={message.data}
                     isUser={isUser}
                     isError={isError}
+                    references={references}
                   />
                 )}
                 {type === "Image" && <ImageMessage image={message.data} />}
