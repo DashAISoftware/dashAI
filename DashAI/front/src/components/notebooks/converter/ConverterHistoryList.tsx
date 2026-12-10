@@ -61,7 +61,7 @@ export default function ConverterHistoryList({
           ? scope.columns.map((column) => column.columnName).join(", ")
           : t("common:all");
         const rows = scope?.rows?.length
-          ? scope.rows.join(", ")
+          ? scope.rows.map((row) => Number(row) - 1).join(", ")
           : t("common:all");
         return (
           <Box

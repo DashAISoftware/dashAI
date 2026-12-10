@@ -41,18 +41,17 @@ export function RowSelector({
   const [rangeStart, setRangeStart] = useState("");
   const [rangeEnd, setRangeEnd] = useState("");
   const [indicesInput, setIndicesInput] = useState("");
+  const lastRow = totalRows > 0 ? String(totalRows - 1) : "";
 
   useEffect(() => {
     if (initialRows) {
       if (initialRows.length === 0) {
         setSelectedRows([]);
-        setRangeStart("1");
-        setRangeEnd(String(totalRows));
+        setRangeStart("0");
+        setRangeEnd(lastRow);
         setIndicesInput("all");
       } else {
-        const valid = initialRows.filter(
-          (i) => !isNaN(i) && i >= 0 && i <= totalRows,
-        );
+        const valid = initialRows.filter((i) => Number.isInteger(i) && i >= 0);
         setSelectedRows(valid);
         setIndicesInput(valid.join(","));
         if (valid.length > 0) {
@@ -64,13 +63,20 @@ export function RowSelector({
   }, []);
 
   useEffect(() => {
+    if (indicesInput === "all") {
+      setRangeStart("0");
+      setRangeEnd(lastRow);
+    }
+  }, [indicesInput, lastRow]);
+
+  useEffect(() => {
     onSelectionChange(selectedRows);
   }, [selectedRows]);
 
   const handleSelectAllRows = () => {
     setSelectedRows([]);
-    setRangeStart("1");
-    setRangeEnd(String(totalRows));
+    setRangeStart("0");
+    setRangeEnd(lastRow);
     setIndicesInput("all");
   };
 
@@ -101,8 +107,8 @@ export function RowSelector({
 
     if (value.trim().toLowerCase() === "all") {
       setSelectedRows([]);
-      setRangeStart("1");
-      setRangeEnd(String(totalRows));
+      setRangeStart("0");
+      setRangeEnd(lastRow);
       return;
     }
 
@@ -113,8 +119,8 @@ export function RowSelector({
 
     if (indices.length === totalRows) {
       setSelectedRows([]);
-      setRangeStart("1");
-      setRangeEnd(String(totalRows));
+      setRangeStart("0");
+      setRangeEnd(lastRow);
     } else {
       setSelectedRows(indices);
       if (indices.length > 0) {

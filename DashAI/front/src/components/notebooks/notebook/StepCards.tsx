@@ -495,7 +495,10 @@ export const ConverterCard = memo(function ConverterCard({
         {
           key: "rows",
           label: t("datasets:label.scopeRows"),
-          value: rows.length === 0 ? t("common:all") : rows.join(", "),
+          value:
+            rows.length === 0
+              ? t("common:all")
+              : rows.map((row) => Number(row) - 1).join(", "),
         },
       ];
 
