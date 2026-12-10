@@ -82,7 +82,9 @@
     "importSession": "无法导入会话",
     "loadExportPreview": "无法加载会话的运行",
     "hyperparameterPlots": "获取超参数图表时出错",
-    "loadingFoldMetrics": "无法加载各折指标"
+    "loadingFoldMetrics": "无法加载各折指标",
+    "fetchingCompatibleMetrics": "获取兼容指标时出错",
+    "fetchingCompatibleOptimizers": "获取兼容优化器时出错"
   },
   "label": {
     "addModelToSession": "将模型添加到会话",

@@ -82,7 +82,9 @@
     "importSession": "Não foi possível importar a sessão",
     "loadExportPreview": "Não foi possível carregar os runs da sessão",
     "hyperparameterPlots": "Erro ao obter os gráficos de hiperparâmetros",
-    "loadingFoldMetrics": "Não foi possível carregar as métricas por fold"
+    "loadingFoldMetrics": "Não foi possível carregar as métricas por fold",
+    "fetchingCompatibleMetrics": "Erro ao tentar obter as métricas compatíveis",
+    "fetchingCompatibleOptimizers": "Erro ao tentar obter os otimizadores compatíveis"
   },
   "label": {
     "addModelToSession": "Adicionar modelo à sessão",

@@ -82,7 +82,9 @@
     "importSession": "Could not import the session",
     "loadExportPreview": "Could not load the session runs",
     "hyperparameterPlots": "Error while trying to obtain hyperparameter plots",
-    "loadingFoldMetrics": "Could not load the fold metrics"
+    "loadingFoldMetrics": "Could not load the fold metrics",
+    "fetchingCompatibleMetrics": "Error while trying to obtain the compatible metrics",
+    "fetchingCompatibleOptimizers": "Error while trying to obtain the compatible optimizers"
   },
   "label": {
     "addModelToSession": "Add model to session",
