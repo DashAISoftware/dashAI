@@ -70,6 +70,7 @@ export interface SessionShape {
   preprocessing?: { steps?: unknown[] } | null;
   preprocessing_status?: string | null;
   preprocessing_error?: string | null;
+  preprocessing_job_id?: string | null;
   column_roles?: Record<string, unknown>;
   [key: string]: unknown;
 }

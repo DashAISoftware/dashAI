@@ -32,6 +32,8 @@ import ExportSessionDialogView from "./ExportSessionDialog";
 import ResultsGraphsView from "../../pages/results/components/ResultsGraphs";
 import { getComponentDownloadState as getDownloadStateJs } from "./model/ComponentDownloadControl";
 import ModelsBreadcrumbs from "./ModelsBreadcrumbs";
+import usePreprocessingJobError from "./session/usePreprocessingJobError";
+import redactPaths from "../../utils/redactPaths";
 import SegmentedControl from "../shared/SegmentedControl";
 import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
@@ -384,6 +386,11 @@ export default function SessionVisualization() {
   );
 
   const { statuses, loaded } = useCredentialStatuses();
+  const preprocessingJobError = usePreprocessingJobError(
+    session?.id,
+    session?.preprocessing_job_id,
+    session?.preprocessing_status === "failed" && !session?.preprocessing_error,
+  );
   const isRunModelLocked = useCallback(
     (run: SessionRun) => {
       const model = models.find((item) => item.name === run.model_name);
@@ -428,7 +435,9 @@ export default function SessionVisualization() {
           Icon={ErrorOutlineRoundedIcon}
           title={t("models:label.preprocessingFailed")}
         >
-          {session.preprocessing_error}
+          {redactPaths(
+            session.preprocessing_error || preprocessingJobError || "",
+          )}
         </Callout>
       </Box>
     );
