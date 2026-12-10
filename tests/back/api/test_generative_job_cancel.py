@@ -151,6 +151,11 @@ def _state(client: TestClient, process_id: int):
         )
 
 
+def _end_time(client: TestClient, process_id: int):
+    with client.app.container["session_factory"]() as db:
+        return db.get(GenerativeProcess, process_id).end_time
+
+
 def _cancel(client: TestClient, process_id: int):
     return client.post(f"/api/v1/generative-process/{process_id}/cancel")
 
@@ -171,6 +176,7 @@ def test_a_stop_while_generating_ends_at_the_next_token_and_drops_the_reply(
 
     assert _SAMPLED == [[3, 3, 3]], "generation went on after the stop"
     assert _state(client, process_id) == (RunStatus.CANCELLED, ["hi"], [])
+    assert _end_time(client, process_id) is not None
 
 
 def test_a_stop_before_generation_skips_it(client: TestClient):
@@ -240,6 +246,7 @@ def test_stopping_a_queued_turn_cancels_it_at_once(client: TestClient, queue):
 
     assert response.status_code == 202, response.text
     assert response.json()["status"] == RunStatus.CANCELLED.value
+    assert response.json()["end_time"] is not None
     assert _task_copy(queue, job_id, "status") == "cancelled"
 
 
@@ -250,6 +257,30 @@ def test_stopping_a_turn_whose_job_is_gone_cancels_it(client: TestClient):
 
     assert response.status_code == 202, response.text
     assert response.json()["status"] == RunStatus.CANCELLED.value
+    assert response.json()["end_time"] is not None
+
+
+@pytest.mark.parametrize("running", [False, True])
+def test_a_turn_cancelled_from_the_job_queue_gets_an_end_time(
+    client: TestClient, queue, monkeypatch, running
+):
+    monkeypatch.setattr(GenerativeJob, "cancel_requested", BaseJob.cancel_requested)
+    status = RunStatus.STARTED if running else RunStatus.DELIVERED
+    process_id = _turn(client, _StoppableModel, status)
+    job_id = queue.put(GenerativeJob(generative_process_id=process_id)).id
+    if running:
+        with sqlite3.connect(queue.db_path) as conn:
+            conn.execute("DELETE FROM task")
+            conn.execute(
+                "UPDATE task_copy SET status = 'started' WHERE id = ?", (job_id,)
+            )
+
+    assert client.delete(f"/api/v1/job/{job_id}").status_code == 204
+    if running:
+        GenerativeJob(generative_process_id=process_id, huey_id=job_id).run()
+
+    assert _state(client, process_id) == (RunStatus.CANCELLED, ["hi"], [])
+    assert _end_time(client, process_id) is not None
 
 
 def test_an_ended_turn_cannot_be_stopped(client: TestClient):

@@ -702,8 +702,9 @@ class GenerativeProcess(Base):
         self.status = RunStatus.ERROR
 
     def set_status_as_cancelled(self) -> None:
-        """Update the status of the process to cancelled."""
+        """Update the status of the process to cancelled and set end_time to now."""
         self.status = RunStatus.CANCELLED
+        self.end_time = datetime.now()
 
     def set_progress(self, progress: Optional[Dict[str, Any]]) -> None:
         """Set the live pipeline stage payload on the process.
