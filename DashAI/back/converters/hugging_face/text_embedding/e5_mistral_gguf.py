@@ -59,6 +59,13 @@ class E5MistralGGUFSchema(TextEmbeddingSchema):
             de="Gerät, auf dem llama.cpp läuft. Eine GPU lädt alle Schichten aus.",
             zh="llama.cpp 运行的设备。GPU 会卸载所有层。",
         ),
+        alias=MultilingualString(
+            en="Device",
+            es="Dispositivo",
+            pt="Dispositivo",
+            de="Gerät",
+            zh="设备",
+        ),
     )  # type: ignore
 
 
