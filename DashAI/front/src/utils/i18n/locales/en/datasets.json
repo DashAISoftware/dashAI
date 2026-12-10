@@ -524,8 +524,8 @@
       "empty": "Empty",
       "notEmpty": "Not empty",
       "contains": "Contains",
-      "startsWith": "Starts With",
-      "endsWith": "Ends With"
+      "startsWith": "Starts with",
+      "endsWith": "Ends with"
     }
   },
   "searchDataloaders": "Search data loaders",
