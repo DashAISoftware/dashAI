@@ -2,7 +2,7 @@ import React, { useState, useRef } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
-import Plot from "react-plotly.js";
+import Plot from "../../../shared/LazyPlot";
 import { Box, IconButton, Tooltip, Menu, MenuItem } from "@mui/material";
 import Dialog from "@mui/material/Dialog";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";

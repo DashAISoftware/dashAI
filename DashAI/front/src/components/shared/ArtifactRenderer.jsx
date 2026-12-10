@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import Plot from "react-plotly.js";
+import Plot from "./LazyPlot";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 

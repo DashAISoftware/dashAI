@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Box, Typography, CardContent } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import Plot from "react-plotly.js";
+import Plot from "../../../shared/LazyPlot";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
 

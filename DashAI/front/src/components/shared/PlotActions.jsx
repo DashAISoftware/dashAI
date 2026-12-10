@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PropTypes from "prop-types";
 import { Box, IconButton, Tooltip, Menu, MenuItem } from "@mui/material";
-import Plot from "react-plotly.js";
+import Plot from "./LazyPlot";
 import DownloadIcon from "@mui/icons-material/Download";
 import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import { alpha } from "@mui/material/styles";

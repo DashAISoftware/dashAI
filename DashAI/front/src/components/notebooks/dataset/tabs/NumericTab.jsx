@@ -3,7 +3,7 @@ import { Box, Typography, CardContent, Alert, Button } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import InfoIcon from "@mui/icons-material/Info";
-import Plot from "react-plotly.js";
+import Plot from "../../../shared/LazyPlot";
 import { StatBox } from "../StatBox";
 import { MetricRow } from "../MetricRow";
 import ExportableCard from "../ExportableCard";
