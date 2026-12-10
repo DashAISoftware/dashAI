@@ -121,3 +121,29 @@ class BaseJob(metaclass=ABCMeta):
 
 class JobError(Exception):
     """Exception raised when the job proccess fails."""
+
+
+def join_error_messages(*messages: object) -> str:
+    """Join error messages so that each one reads as its own sentence.
+
+    Parameters
+    ----------
+    *messages : object
+        The messages to join, the outermost context first and the underlying
+        cause last. Exceptions are read through ``str``.
+
+    Returns
+    -------
+    str
+        The non empty messages, stripped and separated by a space, each ending
+        with a full stop unless it already ends with ``.``, ``!`` or ``?``.
+    """
+    sentences = []
+    for message in messages:
+        text = str(message).strip()
+        if not text:
+            continue
+        if not text.endswith((".", "!", "?")):
+            text = f"{text}."
+        sentences.append(text)
+    return " ".join(sentences)

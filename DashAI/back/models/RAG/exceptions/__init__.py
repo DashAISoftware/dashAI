@@ -35,6 +35,8 @@ Exception tree (simplified)::
     ├── RAGEmbeddingError
     │   ├── RAGEmbeddingLoadError
     │   └── RAGEmbeddingEmptyInputError
+    ├── RAGVectorDatabaseError
+    │   └── RAGVectorIndexLoadError
     ├── RAGFactoryError
     │   └── RAGComponentNotFoundError
     └── RAGQueryTransformationError
@@ -90,6 +92,10 @@ from DashAI.back.models.RAG.exceptions.retriever import (
     RAGRetrieverRerankError,
     RAGRetrieverMissingParameterError,
 )
+from DashAI.back.models.RAG.exceptions.vector_database import (
+    RAGVectorDatabaseError,
+    RAGVectorIndexLoadError,
+)
 from DashAI.back.models.RAG.exceptions.transformation import (
     RAGQueryTransformationError,
     RAGTransformationConfigError,
@@ -135,6 +141,9 @@ __all__ = [
     "RAGEmbeddingError",
     "RAGEmbeddingLoadError",
     "RAGEmbeddingEmptyInputError",
+    # Vector database
+    "RAGVectorDatabaseError",
+    "RAGVectorIndexLoadError",
     # Factory
     "RAGFactoryError",
     "RAGComponentNotFoundError",
