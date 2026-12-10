@@ -1,11 +1,9 @@
 import type { ComponentType } from "react";
-import { Box, Popover, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { useTheme, type Theme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import {
-  floatingPanelSx as floatingPanelSxJs,
-  iconTileSx as iconTileSxJs,
-} from "../../../styles/surfaces";
+import { iconTileSx as iconTileSxJs } from "../../../styles/surfaces";
+import HoverCard from "../../shared/HoverCard";
 import { ModelIcon as ModelIconView } from "./ModelIcon";
 
 export interface HoveredModel {
@@ -30,9 +28,6 @@ interface HoverModelInfoProps {
   handleMouseLeave: () => void;
 }
 
-const floatingPanelSx = floatingPanelSxJs as unknown as (
-  theme: Theme,
-) => Record<string, unknown>;
 const iconTileSx = iconTileSxJs as unknown as (
   theme: Theme,
   tone: string,
@@ -67,26 +62,7 @@ export default function HoverModelInfo({
   );
 
   return (
-    <Popover
-      open={Boolean(anchorEl)}
-      anchorEl={anchorEl}
-      onClose={handleMouseLeave}
-      anchorOrigin={{ vertical: "center", horizontal: "left" }}
-      transformOrigin={{ vertical: "center", horizontal: "right" }}
-      disableRestoreFocus
-      sx={{ pointerEvents: "none" }}
-      slotProps={{
-        paper: {
-          sx: {
-            ...floatingPanelSx(theme),
-            ml: -2,
-            width: 320,
-            maxWidth: "calc(100vw - 32px)",
-            overflow: "hidden",
-          },
-        },
-      }}
-    >
+    <HoverCard anchorEl={anchorEl} onClose={handleMouseLeave}>
       {hoveredModel && (
         <>
           <Box sx={{ px: 4, pt: 3.5, pb: 3.5 }}>
@@ -138,6 +114,6 @@ export default function HoverModelInfo({
           )}
         </>
       )}
-    </Popover>
+    </HoverCard>
   );
 }

@@ -1,9 +1,9 @@
-import { Box, Popover, Typography } from "@mui/material";
-import { useTheme, type Theme } from "@mui/material/styles";
+import { Box, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import api from "../../../api/api";
-import { floatingPanelSx as floatingPanelSxJs } from "../../../styles/surfaces";
 import KindPill from "../../documents/KindPill";
+import HoverCard from "../../shared/HoverCard";
 import type { NotebookTool } from "./ToolRow";
 
 interface HoverToolInfoProps {
@@ -11,10 +11,6 @@ interface HoverToolInfoProps {
   hoveredTool: NotebookTool | null;
   handleMouseLeave: () => void;
 }
-
-const floatingPanelSx = floatingPanelSxJs as unknown as (
-  theme: Theme,
-) => Record<string, unknown>;
 
 export default function HoverToolInfo({
   anchorEl,
@@ -25,26 +21,7 @@ export default function HoverToolInfo({
   const theme = useTheme();
 
   return (
-    <Popover
-      open={Boolean(anchorEl)}
-      anchorEl={anchorEl}
-      onClose={handleMouseLeave}
-      anchorOrigin={{ vertical: "center", horizontal: "left" }}
-      transformOrigin={{ vertical: "center", horizontal: "right" }}
-      disableRestoreFocus
-      sx={{ pointerEvents: "none" }}
-      slotProps={{
-        paper: {
-          sx: {
-            ...floatingPanelSx(theme),
-            ml: -2,
-            width: 320,
-            maxWidth: "calc(100vw - 32px)",
-            overflow: "hidden",
-          },
-        },
-      }}
-    >
+    <HoverCard anchorEl={anchorEl} onClose={handleMouseLeave}>
       {hoveredTool && (
         <>
           <Box
@@ -93,6 +70,6 @@ export default function HoverToolInfo({
           </Box>
         </>
       )}
-    </Popover>
+    </HoverCard>
   );
 }
