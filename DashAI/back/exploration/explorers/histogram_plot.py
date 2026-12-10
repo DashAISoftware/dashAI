@@ -355,7 +355,16 @@ class HistogramPlotExplorer(DistributionExplorer):
         )
 
         if self.histfunc != HistFunc.COUNT:
-            fig.update_yaxes(title_text=self.histnorm.value)
+            count_label = self.histnorm.value
+            plotly_label = fig.layout.yaxis.title.text
+            fig.update_yaxes(title_text=count_label)
+            fig.for_each_trace(
+                lambda trace: trace.update(
+                    hovertemplate=trace.hovertemplate.replace(
+                        f"{plotly_label}=%{{y}}", f"{count_label}=%{{y}}"
+                    )
+                )
+            )
 
         if explorer_info.name is not None and explorer_info.name != "":
             fig.update_layout(title=f"{explorer_info.name}")
