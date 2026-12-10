@@ -52,6 +52,13 @@ class PCASchema(BaseSchema):
             ),
             zh="要保留的成分数量。如果为 None，则保留所有成分。",
         ),
+        alias=MultilingualString(
+            en="Number of components",
+            es="Número de componentes",
+            pt="Número de componentes",
+            de="Anzahl der Komponenten",
+            zh="成分数",
+        ),
     )  # type: ignore
     whiten: schema_field(
         bool_field(),
@@ -78,6 +85,13 @@ class PCASchema(BaseSchema):
             ),
             zh="为 True 时，缩放成分以确保输出不相关且方差为 1，可提升后续估计器性能。",
         ),
+        alias=MultilingualString(
+            en="Whiten",
+            es="Blanquear",
+            pt="Branquear",
+            de="Whitening anwenden",
+            zh="白化",
+        ),
     )  # type: ignore
     svd_solver: schema_field(
         enum_field(["auto", "full", "covariance_eigh", "arpack", "randomized"]),
@@ -101,6 +115,13 @@ class PCASchema(BaseSchema):
             ),
             zh="用于特征分解的求解器。'auto' 根据数据自动选择最合适的求解器。",
         ),
+        alias=MultilingualString(
+            en="SVD solver",
+            es="Solucionador SVD",
+            pt="Solucionador SVD",
+            de="Löser für die SVD",
+            zh="SVD 求解器",
+        ),
     )  # type: ignore
     tol: schema_field(
         float_field(ge=0.0),
@@ -111,6 +132,13 @@ class PCASchema(BaseSchema):
             pt="Tolerância para valores singulares quando svd_solver == 'arpack'.",
             de="Toleranz für Singulärwerte wenn svd_solver == 'arpack'.",
             zh="svd_solver == 'arpack' 时奇异值的容差。",
+        ),
+        alias=MultilingualString(
+            en="Tolerance",
+            es="Tolerancia",
+            pt="Tolerância",
+            de="Toleranz",
+            zh="容差",
         ),
     )  # type: ignore
     iterated_power: schema_field(
@@ -135,6 +163,13 @@ class PCASchema(BaseSchema):
             ),
             zh="svd_solver == 'randomized' 时幂方法的迭代次数。",
         ),
+        alias=MultilingualString(
+            en="Power iterations",
+            es="Iteraciones de potencia",
+            pt="Iterações de potência",
+            de="Potenziterationen",
+            zh="幂迭代次数",
+        ),
     )  # type: ignore
     n_oversamples: schema_field(
         int_field(ge=1),
@@ -148,6 +183,13 @@ class PCASchema(BaseSchema):
             ),
             de="Anzahl der Potenziterationen wenn svd_solver == 'randomized'.",
             zh="svd_solver == 'randomized' 时使用的过采样数量。",
+        ),
+        alias=MultilingualString(
+            en="Number of oversamples",
+            es="Número de sobremuestras",
+            pt="Número de sobreamostras",
+            de="Anzahl zusätzlicher Stichproben",
+            zh="过采样数量",
         ),
     )  # type: ignore
     power_iteration_normalizer: schema_field(
@@ -171,6 +213,13 @@ class PCASchema(BaseSchema):
                 "QR oder LU. Nicht verwendet von ARPACK."
             ),
             zh="幂迭代归一化器的计算方式：'auto'、QR 或 LU。ARPACK 不使用此参数。",
+        ),
+        alias=MultilingualString(
+            en="Power iteration normalizer",
+            es="Normalizador de la iteración de potencia",
+            pt="Normalizador da iteração de potência",
+            de="Normalisierung der Potenziteration",
+            zh="幂迭代归一化方式",
         ),
     )  # type: ignore
     random_state: schema_field(
@@ -197,6 +246,13 @@ class PCASchema(BaseSchema):
                 "使用 'arpack' 或 'randomized' 求解器时使用。"
                 "传入整数以获得可重现的结果。"
             ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 
