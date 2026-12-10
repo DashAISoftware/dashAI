@@ -163,7 +163,7 @@
     "axisTitleColor": "Color del título del eje {{axis}}",
     "axisTitleStandoff": "Separación del título del eje {{axis}}",
     "backgroundColor": "Color de fondo",
-    "boxplot": "Diagrama de caja",
+    "boxplot": "Diagrama de Caja",
     "byIndices": "Por índices",
     "byRange": "Por rango",
     "categorical": "Categoría",
@@ -521,9 +521,9 @@
   },
   "searchDataloaders": "Buscar cargadores de datos...",
   "task": {
-    "tabularClassification": "Clasificación tabular",
-    "imageClassification": "Clasificación de imágenes",
-    "textClassification": "Clasificación de texto",
+    "tabularClassification": "Clasificación Tabular",
+    "imageClassification": "Clasificación de Imágenes",
+    "textClassification": "Clasificación de Texto",
     "translation": "Traducción",
     "regression": "Regresión",
     "eda": "EDA"
