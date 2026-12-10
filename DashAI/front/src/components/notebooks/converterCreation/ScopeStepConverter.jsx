@@ -53,6 +53,7 @@ export default function ScopeStepConverter({
     }
   };
   const [isColumnSelectionValid, setIsColumnSelectionValid] = useState(false);
+  const [isRowSelectionValid, setIsRowSelectionValid] = useState(true);
 
   useEffect(() => {
     if (isDocument) return undefined;
@@ -171,6 +172,7 @@ export default function ScopeStepConverter({
               onSelectionChange={(selectedRows) => {
                 setRows(selectedRows.map((row) => row + 1));
               }}
+              onValidationChange={setIsRowSelectionValid}
             />
           </>
         )}
@@ -228,6 +230,7 @@ export default function ScopeStepConverter({
             onFormSubmit={handleSubmit}
             error={
               !isColumnSelectionValid ||
+              (!isDocument && !isRowSelectionValid) ||
               (supervised && !isDocument ? !targetColumn : false)
             }
             saveButtonText={

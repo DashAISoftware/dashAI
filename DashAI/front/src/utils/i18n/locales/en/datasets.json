@@ -107,7 +107,12 @@
     "requiresMinColumns_other": "Requires at least {{required}} valid columns, but only {{available}} available.",
     "zipContentsNotCompatible": "ZIP does not contain files compatible with the selected dataloader",
     "cannotSaveEmptyDataset": "Cannot save dataset: all columns have been removed.",
-    "documentInUse": "This document is used by these RAG sessions: {{sessions}}. Remove it from them first."
+    "documentInUse": "This document is used by these RAG sessions: {{sessions}}. Remove it from them first.",
+    "rowIndexRequired": "Enter an index",
+    "rowIndexOutOfRange": "Use a whole number from 0 to {{max}}",
+    "rowRangeEndBeforeStart": "End index cannot be smaller than the start index",
+    "rowIndicesInvalid": "Use whole numbers from 0 to {{max}} separated by commas, or 'all'",
+    "rowIndicesRequired": "Enter at least one index, or 'all'"
   },
   "label": {
     "task": "Task",
@@ -445,7 +450,8 @@
     "configureExplorerTitle": "Configure explorer: {{toolName}}",
     "selectedRows_one": "Selected row: {{value}}",
     "selectedRows_other": "Selected rows: {{value}}",
-    "selectedRowsAll": "Selected rows: all"
+    "selectedRowsAll": "Selected rows: all",
+    "selectedRowsNone": "Selected rows: none"
   },
   "message": {
     "columnTypesUpdated": "Column types updated successfully",

@@ -107,7 +107,12 @@
     "requiresMinColumns_one": "Erfordert mindestens {{required}} gültige Spalte, aber nur {{available}} verfügbar.",
     "requiresMinColumns_other": "Erfordert mindestens {{required}} gültige Spalten, aber nur {{available}} verfügbar.",
     "zipContentsNotCompatible": "ZIP enthält keine mit dem ausgewählten Datenlader kompatiblen Dateien",
-    "documentInUse": "Dieses Dokument wird von diesen RAG-Sitzungen verwendet: {{sessions}}. Entfernen Sie es zuerst daraus."
+    "documentInUse": "Dieses Dokument wird von diesen RAG-Sitzungen verwendet: {{sessions}}. Entfernen Sie es zuerst daraus.",
+    "rowIndexRequired": "Gib einen Index ein",
+    "rowIndexOutOfRange": "Verwende eine ganze Zahl von 0 bis {{max}}",
+    "rowRangeEndBeforeStart": "Der Endindex darf nicht kleiner als der Startindex sein",
+    "rowIndicesInvalid": "Verwende ganze Zahlen von 0 bis {{max}}, durch Kommas getrennt, oder 'all'",
+    "rowIndicesRequired": "Gib mindestens einen Index oder 'all' ein"
   },
   "label": {
     "aboutTool": "Über {{toolName}}",
@@ -445,7 +450,8 @@
     "configureExplorerTitle": "Explorer konfigurieren: {{toolName}}",
     "selectedRows_one": "Ausgewählte Zeile: {{value}}",
     "selectedRows_other": "Ausgewählte Zeilen: {{value}}",
-    "selectedRowsAll": "Ausgewählte Zeilen: alle"
+    "selectedRowsAll": "Ausgewählte Zeilen: alle",
+    "selectedRowsNone": "Ausgewählte Zeilen: keine"
   },
   "message": {
     "columnTypesUpdated": "Spaltentypen erfolgreich aktualisiert",

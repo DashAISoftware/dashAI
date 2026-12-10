@@ -8,7 +8,60 @@ import SegmentedControl from "../shared/SegmentedControl";
 interface RowSelectorProps {
   totalRows: number;
   onSelectionChange: (rows: number[]) => void;
+  onValidationChange?: (valid: boolean) => void;
   initialRows?: number[] | null;
+}
+
+type RowError =
+  | "rowIndexRequired"
+  | "rowIndexOutOfRange"
+  | "rowRangeEndBeforeStart"
+  | "rowIndicesInvalid"
+  | "rowIndicesRequired";
+
+interface RangeErrors {
+  start: RowError | null;
+  end: RowError | null;
+}
+
+const noRangeErrors: RangeErrors = { start: null, end: null };
+
+const noop = () => {};
+
+function getIndexError(value: string, totalRows: number): RowError | null {
+  const text = value.trim();
+  if (text === "") return "rowIndexRequired";
+  if (!/^\d+$/.test(text) || Number(text) >= totalRows) {
+    return "rowIndexOutOfRange";
+  }
+  return null;
+}
+
+function getRangeErrors(
+  start: string,
+  end: string,
+  totalRows: number,
+): RangeErrors {
+  const errors: RangeErrors = {
+    start: getIndexError(start, totalRows),
+    end: getIndexError(end, totalRows),
+  };
+  if (!errors.start && !errors.end && Number(end) < Number(start)) {
+    errors.end = "rowRangeEndBeforeStart";
+  }
+  return errors;
+}
+
+function getIndicesError(value: string, totalRows: number): RowError | null {
+  if (value.trim().toLowerCase() === "all") return null;
+  const tokens = value
+    .split(",")
+    .map((token) => token.trim())
+    .filter((token) => token !== "");
+  if (tokens.length === 0) return "rowIndicesRequired";
+  return tokens.every((token) => !getIndexError(token, totalRows))
+    ? null
+    : "rowIndicesInvalid";
 }
 
 function FieldLabel({
@@ -32,6 +85,7 @@ function FieldLabel({
 export function RowSelector({
   totalRows,
   onSelectionChange,
+  onValidationChange = noop,
   initialRows,
 }: RowSelectorProps) {
   const { t } = useTranslation(["datasets", "common"]);
@@ -41,6 +95,8 @@ export function RowSelector({
   const [rangeStart, setRangeStart] = useState("");
   const [rangeEnd, setRangeEnd] = useState("");
   const [indicesInput, setIndicesInput] = useState("");
+  const [rangeErrors, setRangeErrors] = useState<RangeErrors>(noRangeErrors);
+  const [indicesError, setIndicesError] = useState<RowError | null>(null);
   const lastRow = totalRows > 0 ? String(totalRows - 1) : "";
 
   useEffect(() => {
@@ -73,7 +129,22 @@ export function RowSelector({
     onSelectionChange(selectedRows);
   }, [selectedRows]);
 
+  const isSelectionValid =
+    selectionMode === "range"
+      ? !rangeErrors.start && !rangeErrors.end
+      : !indicesError;
+
+  useEffect(() => {
+    onValidationChange(isSelectionValid);
+  }, [isSelectionValid, onValidationChange]);
+
+  const maxIndex = Math.max(totalRows - 1, 0);
+  const errorMessage = (error: RowError | null) =>
+    error ? t(`datasets:error.${error}`, { max: maxIndex }) : undefined;
+
   const handleSelectAllRows = () => {
+    setRangeErrors(noRangeErrors);
+    setIndicesError(null);
     setSelectedRows([]);
     setRangeStart("0");
     setRangeEnd(lastRow);
@@ -84,26 +155,30 @@ export function RowSelector({
     setRangeStart(start);
     setRangeEnd(end);
 
+    const errors = getRangeErrors(start, end, totalRows);
+    setRangeErrors(errors);
+    if (errors.start || errors.end) return;
+    setIndicesError(null);
+
     const s = parseInt(start, 10);
     const e = parseInt(end, 10);
-
-    if (!isNaN(s) && !isNaN(e) && s >= 0 && e >= s && e < totalRows) {
-      const rows = Array.from({ length: e - s + 1 }, (_, i) => s + i);
-      if (rows.length === totalRows) {
-        setSelectedRows([]);
-        setIndicesInput("all");
-      } else {
-        setSelectedRows(rows);
-        setIndicesInput(rows.join(","));
-      }
-    } else {
+    const rows = Array.from({ length: e - s + 1 }, (_, i) => s + i);
+    if (rows.length === totalRows) {
       setSelectedRows([]);
-      setIndicesInput("");
+      setIndicesInput("all");
+    } else {
+      setSelectedRows(rows);
+      setIndicesInput(rows.join(","));
     }
   };
 
   const handleIndicesChange = (value: string) => {
     setIndicesInput(value);
+
+    const error = getIndicesError(value, totalRows);
+    setIndicesError(error);
+    if (error) return;
+    setRangeErrors(noRangeErrors);
 
     if (value.trim().toLowerCase() === "all") {
       setSelectedRows([]);
@@ -112,10 +187,14 @@ export function RowSelector({
       return;
     }
 
-    const indices = value
-      .split(",")
-      .map((v) => parseInt(v.trim(), 10))
-      .filter((n) => !isNaN(n) && n >= 0 && n < totalRows);
+    const indices = [
+      ...new Set(
+        value
+          .split(",")
+          .map((v) => parseInt(v.trim(), 10))
+          .filter((n) => !isNaN(n) && n >= 0 && n < totalRows),
+      ),
+    ];
 
     if (indices.length === totalRows) {
       setSelectedRows([]);
@@ -170,6 +249,8 @@ export function RowSelector({
                 size="small"
                 value={rangeStart}
                 onChange={(e) => handleRangeChange(e.target.value, rangeEnd)}
+                error={Boolean(rangeErrors.start)}
+                helperText={errorMessage(rangeErrors.start)}
                 fullWidth
                 slotProps={{
                   htmlInput: { min: 0, max: totalRows - 1 },
@@ -186,6 +267,8 @@ export function RowSelector({
                 size="small"
                 value={rangeEnd}
                 onChange={(e) => handleRangeChange(rangeStart, e.target.value)}
+                error={Boolean(rangeErrors.end)}
+                helperText={errorMessage(rangeErrors.end)}
                 fullWidth
                 slotProps={{
                   htmlInput: { min: 0, max: totalRows - 1 },
@@ -203,6 +286,8 @@ export function RowSelector({
               placeholder={t("datasets:label.rowIndicesPlaceholder")}
               value={indicesInput}
               onChange={(e) => handleIndicesChange(e.target.value)}
+              error={Boolean(indicesError)}
+              helperText={errorMessage(indicesError)}
               fullWidth
               size="small"
             />
@@ -228,12 +313,14 @@ export function RowSelector({
             overflowWrap: "anywhere",
           }}
         >
-          {selectedRows.length === 0
-            ? t("datasets:label.selectedRowsAll")
-            : t("datasets:label.selectedRows", {
-                count: selectedRows.length,
-                value: selectedRows.join(", "),
-              })}
+          {!isSelectionValid
+            ? t("datasets:label.selectedRowsNone")
+            : selectedRows.length === 0
+              ? t("datasets:label.selectedRowsAll")
+              : t("datasets:label.selectedRows", {
+                  count: selectedRows.length,
+                  value: selectedRows.join(", "),
+                })}
         </Typography>
         <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
           {t("datasets:label.totalRowsCount", { total: totalRows })}

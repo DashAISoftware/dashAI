@@ -111,7 +111,12 @@
     "requiresMinColumns_other": "Requiere al menos {{required}} columnas válidas, pero solo {{available}} disponibles.",
     "zipContentsNotCompatible": "El ZIP no contiene archivos compatibles con el dataloader seleccionado",
     "cannotSaveEmptyDataset": "No se puede guardar el dataset: se eliminaron todas las columnas.",
-    "documentInUse": "Este documento lo usan estas sesiones RAG: {{sessions}}. Quítalo de ellas primero."
+    "documentInUse": "Este documento lo usan estas sesiones RAG: {{sessions}}. Quítalo de ellas primero.",
+    "rowIndexRequired": "Ingresa un índice",
+    "rowIndexOutOfRange": "Usa un número entero entre 0 y {{max}}",
+    "rowRangeEndBeforeStart": "El índice final no puede ser menor que el índice inicial",
+    "rowIndicesInvalid": "Usa números enteros entre 0 y {{max}} separados por comas, o 'all'",
+    "rowIndicesRequired": "Ingresa al menos un índice, o 'all'"
   },
   "label": {
     "task": "Tarea",
@@ -458,7 +463,8 @@
     "selectedRows_one": "Fila seleccionada: {{value}}",
     "selectedRows_many": "Filas seleccionadas: {{value}}",
     "selectedRows_other": "Filas seleccionadas: {{value}}",
-    "selectedRowsAll": "Filas seleccionadas: todas"
+    "selectedRowsAll": "Filas seleccionadas: todas",
+    "selectedRowsNone": "Filas seleccionadas: ninguna"
   },
   "message": {
     "columnTypesUpdated": "Tipos de columnas actualizados exitosamente",
