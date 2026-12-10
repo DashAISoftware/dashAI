@@ -1,8 +1,11 @@
 import {
   forwardRef,
+  memo,
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -65,13 +68,31 @@ export interface FolderInfo {
 
 type OpenFolders = Record<number, boolean>;
 
+interface RowActions {
+  click: (id: ItemId) => void;
+  remove: (id: ItemId) => void;
+  edit: (id: ItemId, name: string) => Promise<unknown> | unknown;
+  info: (id: ItemId) => void;
+  move: (id: ItemId) => void;
+}
+
+interface RowContext<T extends FolderListItem> {
+  selectedItemId?: ItemId | null;
+  actions: RowActions;
+  canEdit: boolean;
+  canInfo: boolean;
+  canMove: boolean;
+  getItemDescription?: (item: T) => string;
+  getDeleteConfirmationContent?: (item: T) => string;
+  getDeleteConfirmationWarning?: (item: T) => string | undefined;
+}
+
 interface RowHandlers<T extends FolderListItem> {
   selectedItemId?: ItemId | null;
   onItemClick: (id: ItemId) => void;
   onItemDelete: (id: ItemId) => void;
   onItemEdit?: (id: ItemId, name: string) => Promise<unknown> | unknown;
   onItemInfo?: (id: ItemId) => void;
-  onItemMove?: (id: ItemId) => void;
   getItemDescription?: (item: T) => string;
   getDeleteConfirmationContent?: (item: T) => string;
   getDeleteConfirmationWarning?: (item: T) => string | undefined;
@@ -138,16 +159,10 @@ const MoveDialogHost = forwardRef<
   );
 });
 
-function DraggableRow({
-  item,
-  children,
-}: {
-  item: FolderListItem;
-  children: ReactNode;
-}) {
+function DraggableRow({ id, children }: { id: ItemId; children: ReactNode }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: String(item.id),
-    data: { type: "dataset", datasetId: item.id },
+    id: String(id),
+    data: { type: "dataset", datasetId: id },
   });
   return (
     <Box
@@ -193,6 +208,62 @@ function DropZone({
   );
 }
 
+interface ItemRowProps {
+  id: ItemId;
+  name: string;
+  description: string;
+  deleteConfirmationContent?: string;
+  deleteConfirmationWarning?: string;
+  isSelected: boolean;
+  selectionMode: boolean;
+  checked: boolean;
+  canEdit: boolean;
+  canInfo: boolean;
+  canMove: boolean;
+  actions: RowActions;
+  onToggleSelect: (id: ItemId) => void;
+}
+
+const ItemRow = memo(function ItemRow({
+  id,
+  name,
+  description,
+  deleteConfirmationContent,
+  deleteConfirmationWarning,
+  isSelected,
+  selectionMode,
+  checked,
+  canEdit,
+  canInfo,
+  canMove,
+  actions,
+  onToggleSelect,
+}: ItemRowProps) {
+  const row = (
+    <ItemBox
+      isSelected={isSelected}
+      name={name}
+      description={description}
+      id={id}
+      onClick={() => actions.click(id)}
+      onDelete={() => actions.remove(id)}
+      onEdit={canEdit ? (next: string) => actions.edit(id, next) : undefined}
+      onInfo={canInfo ? () => actions.info(id) : undefined}
+      onMove={canMove ? () => actions.move(id) : undefined}
+      deleteConfirmationContent={deleteConfirmationContent}
+      deleteConfirmationWarning={deleteConfirmationWarning}
+      selectable={selectionMode}
+      checked={checked}
+      onToggleSelect={onToggleSelect}
+    />
+  );
+  return selectionMode ? (
+    <Box>{row}</Box>
+  ) : (
+    <DraggableRow id={id}>{row}</DraggableRow>
+  );
+});
+
 function Rows<T extends FolderListItem>({
   items,
   selectionMode,
@@ -204,15 +275,14 @@ function Rows<T extends FolderListItem>({
   selectionMode: boolean;
   selectedIds: Set<ItemId>;
   onToggleSelect: (id: ItemId) => void;
-  handlers: RowHandlers<T>;
+  handlers: RowContext<T>;
 }) {
   const {
     selectedItemId,
-    onItemClick,
-    onItemDelete,
-    onItemEdit,
-    onItemInfo,
-    onItemMove,
+    actions,
+    canEdit,
+    canInfo,
+    canMove,
     getItemDescription,
     getDeleteConfirmationContent,
     getDeleteConfirmationWarning,
@@ -220,37 +290,24 @@ function Rows<T extends FolderListItem>({
 
   return (
     <>
-      {items.map((item) => {
-        const row = (
-          <ItemBox
-            isSelected={item.id === selectedItemId}
-            name={item.name}
-            description={getItemDescription ? getItemDescription(item) : ""}
-            id={item.id}
-            onClick={() => onItemClick(item.id)}
-            onDelete={() => onItemDelete(item.id)}
-            onEdit={
-              onItemEdit
-                ? (name: string) => onItemEdit(item.id, name)
-                : undefined
-            }
-            onInfo={onItemInfo ? () => onItemInfo(item.id) : undefined}
-            onMove={onItemMove ? () => onItemMove(item.id) : undefined}
-            deleteConfirmationContent={getDeleteConfirmationContent?.(item)}
-            deleteConfirmationWarning={getDeleteConfirmationWarning?.(item)}
-            selectable={selectionMode}
-            checked={selectedIds.has(item.id)}
-            onToggleSelect={onToggleSelect}
-          />
-        );
-        return selectionMode ? (
-          <Box key={item.id}>{row}</Box>
-        ) : (
-          <DraggableRow key={item.id} item={item}>
-            {row}
-          </DraggableRow>
-        );
-      })}
+      {items.map((item) => (
+        <ItemRow
+          key={item.id}
+          id={item.id}
+          name={item.name}
+          description={getItemDescription ? getItemDescription(item) : ""}
+          deleteConfirmationContent={getDeleteConfirmationContent?.(item)}
+          deleteConfirmationWarning={getDeleteConfirmationWarning?.(item)}
+          isSelected={item.id === selectedItemId}
+          selectionMode={selectionMode}
+          checked={selectedIds.has(item.id)}
+          canEdit={Boolean(canEdit)}
+          canInfo={Boolean(canInfo)}
+          canMove={Boolean(canMove)}
+          actions={actions}
+          onToggleSelect={onToggleSelect}
+        />
+      ))}
     </>
   );
 }
@@ -266,7 +323,7 @@ interface FolderSectionProps<T extends FolderListItem> {
   selectionMode: boolean;
   selectedIds: Set<ItemId>;
   onToggleSelect: (id: ItemId) => void;
-  handlers: RowHandlers<T>;
+  handlers: RowContext<T>;
 }
 
 function FolderSection<T extends FolderListItem>({
@@ -578,13 +635,16 @@ export default function DatasetFolderList<T extends FolderListItem>({
   const looseItems = datasets.filter((item) => !item.folder_id);
   const totalCount = datasets.length;
 
-  const toggleSelect = (id: ItemId) =>
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const toggleSelect = useCallback(
+    (id: ItemId) =>
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      }),
+    [],
+  );
 
   const allSelected =
     totalCount > 0 && datasets.every((item) => selectedIds.has(item.id));
@@ -610,13 +670,26 @@ export default function DatasetFolderList<T extends FolderListItem>({
     }
   };
 
-  const handlers: RowHandlers<T> = {
+  const latest = useRef({ onItemClick, onItemDelete, onItemEdit, onItemInfo });
+  useLayoutEffect(() => {
+    latest.current = { onItemClick, onItemDelete, onItemEdit, onItemInfo };
+  });
+  const actions = useMemo<RowActions>(
+    () => ({
+      click: (id) => latest.current.onItemClick(id),
+      remove: (id) => latest.current.onItemDelete(id),
+      edit: (id, name) => latest.current.onItemEdit?.(id, name),
+      info: (id) => latest.current.onItemInfo?.(id),
+      move: (id) => openMoveDialog(id),
+    }),
+    [openMoveDialog],
+  );
+  const handlers: RowContext<T> = {
     selectedItemId,
-    onItemClick,
-    onItemDelete,
-    onItemEdit,
-    onItemInfo,
-    onItemMove: folders.length > 0 ? openMoveDialog : undefined,
+    actions,
+    canEdit: Boolean(onItemEdit),
+    canInfo: Boolean(onItemInfo),
+    canMove: folders.length > 0,
     getItemDescription,
     getDeleteConfirmationContent,
     getDeleteConfirmationWarning,
