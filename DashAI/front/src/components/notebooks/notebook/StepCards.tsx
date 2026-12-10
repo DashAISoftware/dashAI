@@ -206,7 +206,8 @@ function useExplorerJobError(step: NotebookStep, failed: boolean) {
             details?.entity_type === "explorer" &&
             details.entity_id === step.id
           ) {
-            if (active) setError(details.error?.trim() || null);
+            const text = details.error?.trim();
+            if (active) setError(text ? redactPaths(text) : null);
             return;
           }
         }
