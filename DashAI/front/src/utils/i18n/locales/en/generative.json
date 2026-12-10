@@ -177,7 +177,6 @@
     "includeConversationImages": "Images from the chat are included too.",
     "includeConversation_one": "Conversation ({{count}} message)",
     "includeConversation_other": "Conversation ({{count}} messages)",
-    "modelChangeEvent": "Model changed: <1></1>",
     "modelHasNoParameters": "This model has no configurable parameters.",
     "modelNotDownloaded": "This session's model is not downloaded yet. Download it to continue.",
     "modelRequiresCredentials": "This model requires authenticating {{platform}} before you can use it.",
@@ -188,7 +187,6 @@
     "noDescriptionAvailable": "No description available",
     "noInputAvailable": "No input available for this task",
     "noSessionsFound": "No sessions found",
-    "parameterChangeEvent": "Parameters updated: <1></1>",
     "parameterChangeHistory": "Parameter change history for the current session",
     "pickAModelGroupedByTask": "Pick a model. Models are grouped by task.",
     "readMore": "Read more",
@@ -665,6 +663,9 @@
   "history": {
     "empty": "No parameter changes yet",
     "changes_one": "{{count}} change",
-    "changes_other": "{{count}} changes"
+    "changes_other": "{{count}} changes",
+    "modelChanged": "Model changed",
+    "parametersUpdated": "Parameters updated",
+    "changedTo": "changed to"
   }
 }

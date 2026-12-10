@@ -1,5 +1,4 @@
 import { Box, Button, IconButton, Typography } from "@mui/material";
-import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { ChatBubble } from "./ChatBubble";
 import RAGChatProgress from "./RAGChatProgress";
@@ -41,7 +40,7 @@ import { getApiErrorMessage } from "../../utils/apiError";
 import { isRunSettled } from "../../utils/runStatus";
 import { MediaInput } from "./MediaInput";
 import SourcesDisplay from "./SourcesDisplay";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useGenerative } from "./GenerativeContext";
 import {
   parseRAGTraceRow,
@@ -51,7 +50,8 @@ import {
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
 import LoadingText from "../shared/LoadingText";
 import DashButton from "../shared/DashButton";
-import { propertyLabel } from "./generativeTypes";
+import { DEVICE_KEY, deviceLabel, propertyLabel } from "./generativeTypes";
+import ChatHistoryEvent from "./ChatHistoryEvent";
 
 /**
  * Extracts the user's message text from a process's input rows.
@@ -508,33 +508,30 @@ export default function GenerativeChat({
         timestamp: entry.timestamp,
         id: entry.id,
         isModelChange,
-        changedMessage: entry.changes.map((change) => {
+        changes: entry.changes.map((change) => {
           const isModel = change.parameter === "model";
+          const property =
+            modelComponent?.schema?.properties?.[change.parameter];
           const label = isModel
             ? t("generative:label.sessionModel")
-            : propertyLabel(
-                change.parameter,
-                modelComponent?.schema?.properties?.[change.parameter],
-              );
-          const oldValue = isModel
-            ? modelsByName[change.oldValue] || change.oldValue
-            : formatHistoryValue(change.oldValue, change.parameter);
-          const newValue = isModel
-            ? modelsByName[change.newValue] || change.newValue
-            : formatHistoryValue(change.newValue, change.parameter);
-          return (
-            <span
-              key={change.parameter}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                whiteSpace: "pre-wrap",
-              }}
-            >
-              {label}: {oldValue} <ArrowRightAltIcon fontSize="small" />{" "}
-              {newValue}{" "}
-            </span>
-          );
+            : propertyLabel(change.parameter, property);
+          const format = (value) => {
+            if (isModel) return modelsByName[value] || value;
+            if (
+              change.parameter === DEVICE_KEY &&
+              value !== null &&
+              value !== undefined &&
+              value !== ""
+            )
+              return deviceLabel(value, property);
+            return formatHistoryValue(value, change.parameter);
+          };
+          return {
+            key: change.parameter,
+            label,
+            from: format(change.oldValue) || t("common:none"),
+            to: format(change.newValue) || t("common:none"),
+          };
         }),
       };
     });
@@ -665,20 +662,11 @@ export default function GenerativeChat({
                 mt={1}
               >
                 {message.type === "history" ? (
-                  <Typography variant="body1" sx={{ opacity: 0.8 }}>
-                    <Trans
-                      i18nKey={
-                        message.isModelChange
-                          ? "generative:label.modelChangeEvent"
-                          : "generative:label.parameterChangeEvent"
-                      }
-                    >
-                      {message.isModelChange
-                        ? "Model changed: "
-                        : "Parameters updated: "}
-                      <span>{message.changedMessage}</span>
-                    </Trans>
-                  </Typography>
+                  <ChatHistoryEvent
+                    isModelChange={message.isModelChange}
+                    changes={message.changes}
+                    time={new Date(message.timestamp).toLocaleTimeString()}
+                  />
                 ) : (
                   <>
                     <ChatBubble

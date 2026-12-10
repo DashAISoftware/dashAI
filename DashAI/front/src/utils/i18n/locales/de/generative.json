@@ -177,7 +177,6 @@
     "includeConversationImages": "Bilder aus dem Chat werden ebenfalls eingeschlossen.",
     "includeConversation_one": "Unterhaltung ({{count}} Nachricht)",
     "includeConversation_other": "Unterhaltung ({{count}} Nachrichten)",
-    "modelChangeEvent": "Modell geändert: <1></1>",
     "modelHasNoParameters": "Dieses Modell hat keine konfigurierbaren Parameter.",
     "modelNotDownloaded": "Das Modell dieser Sitzung ist noch nicht heruntergeladen. Laden Sie es herunter, um fortzufahren.",
     "modelRequiresCredentials": "Dieses Modell erfordert die Authentifizierung von {{platform}}, bevor Sie es verwenden können.",
@@ -188,7 +187,6 @@
     "noDescriptionAvailable": "Keine Beschreibung verfügbar",
     "noInputAvailable": "Keine Eingabe für diese Aufgabe verfügbar",
     "noSessionsFound": "Keine Sitzungen gefunden",
-    "parameterChangeEvent": "Parameter aktualisiert: <1></1>",
     "parameterChangeHistory": "Parameteränderungsverlauf für die aktuelle Sitzung",
     "pickAModelGroupedByTask": "Wählen Sie ein Modell. Modelle sind nach Aufgabe gruppiert.",
     "readMore": "Mehr lesen",
@@ -665,6 +663,9 @@
   "history": {
     "empty": "Noch keine Parameteränderungen",
     "changes_one": "{{count}} Änderung",
-    "changes_other": "{{count}} Änderungen"
+    "changes_other": "{{count}} Änderungen",
+    "modelChanged": "Modell geändert",
+    "parametersUpdated": "Parameter aktualisiert",
+    "changedTo": "geändert zu"
   }
 }
