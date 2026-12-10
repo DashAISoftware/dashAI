@@ -1,4 +1,4 @@
-import { Box, ButtonBase } from "@mui/material";
+import { Box, ButtonBase, type SxProps, type Theme } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 
 interface KindPillProps {
@@ -6,7 +6,7 @@ interface KindPillProps {
   count?: number;
   selected: boolean;
   color?: string;
-  onClick: () => void;
+  onClick?: () => void;
 }
 
 export default function KindPill({
@@ -18,30 +18,22 @@ export default function KindPill({
 }: KindPillProps) {
   const theme = useTheme();
   const accent = color || theme.palette.primary.main;
-  return (
-    <ButtonBase
-      onClick={onClick}
-      aria-pressed={selected}
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 1.25,
-        height: 26,
-        px: 2.5,
-        borderRadius: `${theme.layout.radius.pill}px`,
-        border: `1px solid ${selected ? accent : theme.palette.ui.borderMed}`,
-        bgcolor: selected ? alpha(accent, 0.12) : "background.paper",
-        color: selected ? "text.primary" : "text.secondary",
-        fontSize: 12.5,
-        fontWeight: 600,
-        transition: `background-color ${theme.layout.motion.fast}, border-color ${theme.layout.motion.fast}`,
-        "&:hover": { borderColor: accent },
-        "&.Mui-focusVisible": {
-          outline: `2px solid ${theme.palette.primary.main}`,
-          outlineOffset: 2,
-        },
-      }}
-    >
+  const sx: SxProps<Theme> = {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 1.25,
+    height: 26,
+    px: 2.5,
+    borderRadius: `${theme.layout.radius.pill}px`,
+    border: `1px solid ${selected ? accent : theme.palette.ui.borderMed}`,
+    bgcolor: selected ? alpha(accent, 0.12) : "background.paper",
+    color: selected ? "text.primary" : "text.secondary",
+    fontSize: 12.5,
+    fontWeight: 600,
+    transition: `background-color ${theme.layout.motion.fast}, border-color ${theme.layout.motion.fast}`,
+  };
+  const content = (
+    <>
       {color && (
         <Box
           component="span"
@@ -68,6 +60,31 @@ export default function KindPill({
           {count}
         </Box>
       )}
+    </>
+  );
+  if (!onClick) {
+    return (
+      <Box component="span" sx={sx}>
+        {content}
+      </Box>
+    );
+  }
+  return (
+    <ButtonBase
+      onClick={onClick}
+      aria-pressed={selected}
+      sx={[
+        sx,
+        {
+          "&:hover": { borderColor: accent },
+          "&.Mui-focusVisible": {
+            outline: `2px solid ${theme.palette.primary.main}`,
+            outlineOffset: 2,
+          },
+        },
+      ]}
+    >
+      {content}
     </ButtonBase>
   );
 }
