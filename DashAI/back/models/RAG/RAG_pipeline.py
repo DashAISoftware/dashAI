@@ -20,8 +20,9 @@ from DashAI.back.models.base_generative_model import BaseGenerativeModel
 from DashAI.back.models.RAG.citations import (
     CITATION_MARKER_TEMPLATE,
     FIRST_CITATION_NUMBER,
+    describe_invalid_citations,
     extract_citation_numbers,
-    validate_citations,
+    find_invalid_citations,
 )
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import (
@@ -1064,9 +1065,17 @@ class RAGPipeline(BaseGenerativeModel):
                     valid_numbers = {
                         reference.citation_number for reference in chunk_dict.values()
                     }
-                    validate_citations(
+                    invalid_numbers = find_invalid_citations(
                         extract_citation_numbers(raw_message), valid_numbers
                     )
+                    if invalid_numbers:
+                        # Not fatal: the answer may quote a document's own
+                        # bracketed footnotes, and the frontend shows an
+                        # unmatched marker as plain text.
+                        log.warning(
+                            "%s The markers are kept as plain text.",
+                            describe_invalid_citations(invalid_numbers, valid_numbers),
+                        )
                 finally:
                     generation_ms = (
                         time.perf_counter() - generation_started_at

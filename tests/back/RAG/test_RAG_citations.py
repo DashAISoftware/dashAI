@@ -1,20 +1,15 @@
 """Unit tests for the inline citation helpers of RAG answers.
 
 Covers extraction of bracketed citation numbers from a generated message and
-validation of those numbers against the numbers of the retrieved chunks.
+detection of the numbers that match no retrieved chunk.
 """
 
 from __future__ import annotations
 
-import pytest
-
 from DashAI.back.models.RAG.citations import (
+    describe_invalid_citations,
     extract_citation_numbers,
-    validate_citations,
-)
-from DashAI.back.models.RAG.exceptions import (
-    RAGCitationError,
-    RAGPipelineRuntimeError,
+    find_invalid_citations,
 )
 
 
@@ -51,45 +46,48 @@ class TestExtractCitationNumbers:
         assert extract_citation_numbers("") == []
 
 
-class TestValidateCitations:
+class TestFindInvalidCitations:
     """Verify that cited numbers are checked against retrieved numbers."""
 
     def test_all_numbers_valid(self):
-        """Every cited number is among the valid numbers → no error."""
-        validate_citations([1, 2], range(1, 3))
+        """Every cited number is among the valid numbers → nothing invalid."""
+        assert find_invalid_citations([1, 2], range(1, 3)) == []
 
     def test_no_citations_is_valid(self):
-        """No cited numbers → no error, even with no retrieved chunks."""
-        validate_citations([], range(1, 1))
+        """No cited numbers → nothing invalid, even with no retrieved chunks."""
+        assert find_invalid_citations([], range(1, 1)) == []
 
-    def test_number_above_range_raises(self):
-        """A cited number above the retrieved range → RAGCitationError."""
-        with pytest.raises(RAGCitationError, match=r"\[5\]"):
-            validate_citations([5], range(1, 3))
+    def test_number_above_range_is_invalid(self):
+        """A cited number above the retrieved range is reported."""
+        assert find_invalid_citations([5], range(1, 3)) == [5]
 
-    def test_zero_raises(self):
-        """[0] is never a valid citation number → RAGCitationError."""
-        with pytest.raises(RAGCitationError, match=r"\[0\]"):
-            validate_citations([0], range(1, 3))
+    def test_zero_is_invalid(self):
+        """[0] is never a valid citation number."""
+        assert find_invalid_citations([0], range(1, 3)) == [0]
 
-    def test_citation_without_retrieved_chunks_raises(self):
-        """Any citation when nothing was retrieved → RAGCitationError."""
-        with pytest.raises(RAGCitationError, match="no chunks"):
-            validate_citations([1], range(1, 1))
+    def test_citation_without_retrieved_chunks_is_invalid(self):
+        """Any citation when nothing was retrieved is reported."""
+        assert find_invalid_citations([1], range(1, 1)) == [1]
 
-    def test_error_lists_offending_numbers_and_valid_range(self):
-        """The message names every invalid number and the valid range."""
-        with pytest.raises(RAGCitationError) as excinfo:
-            validate_citations([4, 1, 7], range(1, 4))
-        message = str(excinfo.value)
+    def test_only_offending_numbers_are_returned_in_order(self):
+        """Valid numbers are dropped and the invalid ones keep their order."""
+        assert find_invalid_citations([4, 1, 7], range(1, 4)) == [4, 7]
+
+
+class TestDescribeInvalidCitations:
+    """Verify the description logged for unmatched citations."""
+
+    def test_names_offending_numbers_and_valid_range(self):
+        """The description names every invalid number and the valid range."""
+        message = describe_invalid_citations([4, 7], range(1, 4))
         assert "[4]" in message
         assert "[7]" in message
         assert "[1]" not in message
         assert "1 to 3" in message
 
-    def test_citation_error_is_a_runtime_pipeline_error(self):
-        """RAGCitationError is a RAGPipelineRuntimeError subclass."""
-        assert issubclass(RAGCitationError, RAGPipelineRuntimeError)
+    def test_says_when_no_chunks_were_retrieved(self):
+        """With no retrieved chunks the description says so."""
+        assert "no chunks" in describe_invalid_citations([1], range(1, 1))
 
 
 class TestCodeIsNotCited:

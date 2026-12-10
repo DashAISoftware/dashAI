@@ -2,15 +2,14 @@
 
 Retrieved chunks are numbered from ``FIRST_CITATION_NUMBER`` in retrieval
 order and shown to the LLM as ``[n]`` markers. The generated answer cites
-them with the same bracketed numbers, which are extracted and validated here.
+them with the same bracketed numbers, which are extracted here. A cited
+number that matches no retrieved chunk is reported, never treated as an error.
 """
 
 from __future__ import annotations
 
 import re
 from typing import Collection, Iterator, List, Sequence
-
-from DashAI.back.models.RAG.exceptions import RAGCitationError
 
 FIRST_CITATION_NUMBER = 1
 CITATION_MARKER_TEMPLATE = "[{number}]"
@@ -57,11 +56,33 @@ def extract_citation_numbers(message: str) -> List[int]:
     return numbers
 
 
-def _describe_invalid_citations(
+def find_invalid_citations(
+    numbers: Sequence[int],
+    valid_numbers: Collection[int],
+) -> List[int]:
+    """Return the cited numbers that match no retrieved chunk.
+
+    An unmatched number is not an error: documents often carry their own
+    bracketed references, such as a footnote "[14]", that the answer may
+    quote, and the frontend shows a marker with no matching chunk as plain
+    text.
+
+    Args:
+        numbers: The cited numbers, as returned by extract_citation_numbers.
+        valid_numbers: The citation numbers of the retrieved chunks.
+
+    Returns:
+        The numbers of ``numbers`` that are not in ``valid_numbers``, in the
+        same order. Empty when every number is valid.
+    """
+    return [number for number in numbers if number not in valid_numbers]
+
+
+def describe_invalid_citations(
     invalid: Sequence[int],
     valid_numbers: Collection[int],
 ) -> str:
-    """Build the error message for citations that match no retrieved chunk.
+    """Describe the citations that match no retrieved chunk.
 
     Args:
         invalid: The cited numbers that are not valid.
@@ -78,21 +99,3 @@ def _describe_invalid_citations(
         f"Answer cites {cited}, which do not match any retrieved chunk. "
         f"Valid citation numbers are {min(valid_numbers)} to {max(valid_numbers)}."
     )
-
-
-def validate_citations(
-    numbers: Sequence[int],
-    valid_numbers: Collection[int],
-) -> None:
-    """Check that every cited number matches a retrieved chunk.
-
-    Args:
-        numbers: The cited numbers, as returned by extract_citation_numbers.
-        valid_numbers: The citation numbers of the retrieved chunks.
-
-    Raises:
-        RAGCitationError: If any cited number is not in ``valid_numbers``.
-    """
-    invalid = [number for number in numbers if number not in valid_numbers]
-    if invalid:
-        raise RAGCitationError(_describe_invalid_citations(invalid, valid_numbers))

@@ -9,6 +9,7 @@ The generate() tests use MagicMock for all dependencies.
 
 from __future__ import annotations
 
+import logging
 import time
 from unittest.mock import MagicMock
 
@@ -16,7 +17,6 @@ import pytest
 
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.exceptions import (
-    RAGCitationError,
     RAGPipelineConfigError,
     RAGPipelineInputError,
     RAGPipelineRuntimeError,
@@ -686,8 +686,23 @@ def test_chunk_label_lists_non_contiguous_positions():
 # ===================================================================
 
 
+PIPELINE_LOGGER = "DashAI.back.models.RAG.RAG_pipeline"
+
+
+@pytest.fixture
+def pipeline_warnings(caplog, monkeypatch):
+    """Capture the pipeline's warnings, even if an earlier test disabled its logger.
+
+    The Alembic migration tests run ``fileConfig``, which disables every
+    logger that already exists, so the pipeline logger is re-enabled here.
+    """
+    monkeypatch.setattr(logging.getLogger(PIPELINE_LOGGER), "disabled", False)
+    with caplog.at_level(logging.WARNING, logger=PIPELINE_LOGGER):
+        yield caplog
+
+
 class TestRAGPipelineCitations:
-    """Verify citation numbering, prompt numbering and citation validation."""
+    """Verify citation numbering, prompt numbering and unmatched citations."""
 
     @staticmethod
     def _two_chunk_pipeline(answer: str, prompt_model=None) -> RAGPipeline:
@@ -727,28 +742,33 @@ class TestRAGPipelineCitations:
         result = pipeline.generate(({"role": "user", "content": "q"},))
         assert result.message == "Fact one [1] and fact two [2][1]."
 
-    def test_out_of_range_citation_raises(self):
-        """Citing [5] when only 2 chunks were retrieved → RAGCitationError."""
-        pipeline = self._two_chunk_pipeline("Unsupported claim [5].")
-        with pytest.raises(RAGCitationError, match=r"\[5\]"):
-            pipeline.generate(({"role": "user", "content": "q"},))
+    def test_out_of_range_citation_keeps_the_answer(self, pipeline_warnings):
+        """Citing [5] with 2 chunks retrieved returns the answer and warns."""
+        answer = "The footnote [5] says so."
+        pipeline = self._two_chunk_pipeline(answer)
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == answer
+        assert "[5]" in pipeline_warnings.text
+        assert "1 to 2" in pipeline_warnings.text
 
-    def test_citation_error_is_not_wrapped_as_llm_failure(self):
-        """RAGCitationError propagates unchanged, not as 'LLM generation' failure."""
-        pipeline = self._two_chunk_pipeline("Unsupported claim [5].")
-        with pytest.raises(RAGCitationError) as excinfo:
-            pipeline.generate(({"role": "user", "content": "q"},))
-        assert "LLM generation" not in str(excinfo.value)
-
-    def test_citation_without_retrieved_chunks_raises(self):
-        """A citation when retrieval returned nothing → RAGCitationError."""
+    def test_citation_without_retrieved_chunks_keeps_the_answer(
+        self, pipeline_warnings
+    ):
+        """A citation when retrieval returned nothing returns the answer."""
         retriever = MagicMock()
         retriever.retrieve.return_value = _retriever_stub([])
         llm = MagicMock()
         llm.generate.return_value = ["claim [1]"]
         pipeline = _make_pipeline(retriever=retriever, llm_model=llm)
-        with pytest.raises(RAGCitationError):
-            pipeline.generate(({"role": "user", "content": "q"},))
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == "claim [1]"
+        assert "no chunks" in pipeline_warnings.text
+
+    def test_valid_citations_log_no_warning(self, pipeline_warnings):
+        """Citations that all match a retrieved chunk log nothing."""
+        pipeline = self._two_chunk_pipeline("Fact [1] and fact [2].")
+        pipeline.generate(({"role": "user", "content": "q"},))
+        assert "Answer cites" not in pipeline_warnings.text
 
     def test_answer_without_markers_succeeds(self):
         """An answer with no citation markers is returned as-is."""
@@ -756,7 +776,7 @@ class TestRAGPipelineCitations:
         result = pipeline.generate(({"role": "user", "content": "q"},))
         assert result.message == "Plain answer without sources."
 
-    def test_duplicate_retrieved_chunk_is_numbered_once(self):
+    def test_duplicate_retrieved_chunk_is_numbered_once(self, pipeline_warnings):
         """A chunk returned twice gets one number and cannot be mis-cited."""
         chunk = Chunk(id=1, document_id=1, document_position=0, text="chunk A")
         other = Chunk(id=2, document_id=2, document_position=1, text="chunk B")
@@ -775,8 +795,8 @@ class TestRAGPipelineCitations:
         assert "[3]" not in prompt_model.format.call_args.kwargs["chunks"]
 
         llm.generate.return_value = ["phantom third chunk [3]"]
-        with pytest.raises(RAGCitationError):
-            pipeline.generate(({"role": "user", "content": "q"},))
+        pipeline.generate(({"role": "user", "content": "q"},))
+        assert "[3]" in pipeline_warnings.text
 
     def test_bracketed_number_in_code_is_not_a_citation(self):
         """A code sample such as ``x = [9]`` does not fail the answer."""
