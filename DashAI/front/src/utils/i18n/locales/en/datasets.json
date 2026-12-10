@@ -24,7 +24,7 @@
       "integerAllUnique": "Every integer value is unique; looks like an identifier, not a category.",
       "integerSequentialRange": "Integers form a sequential range (for example 1, 2, 3 and so on); treated as numeric, not categorical.",
       "integerDenseSmallRange": "Integers form a dense small range; treated as numeric.",
-      "integerWideRangeFewValues": "Integers span a wide range with few distinct values, which suggests codes; the categorical classifier made the final call.",
+      "integerWideRangeFewValues": "Integers span a wide range but take few distinct values, which looks like codes, so the categorical classifier model chose between Categorical and Integer.",
       "floatHasDecimals": "Float values have real decimals; treated as numeric, never categorical.",
       "lowCardinality": "Few distinct values relative to row count; classified as Categorical.",
       "mlClassifierCategorical": "The categorical classifier model scored this column above the categorical threshold.",
