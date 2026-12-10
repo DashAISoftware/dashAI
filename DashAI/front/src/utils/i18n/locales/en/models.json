@@ -81,7 +81,8 @@
     "exportSession": "Could not export the session",
     "importSession": "Could not import the session",
     "loadExportPreview": "Could not load the session runs",
-    "loadingFoldMetrics": "Could not load the fold metrics"
+    "loadingFoldMetrics": "Could not load the fold metrics",
+    "fetchingHyperparameterPlots": "Error while trying to obtain the hyperparameter plots"
   },
   "label": {
     "addModelToSession": "Add Model to Session",
@@ -268,12 +269,12 @@
     "retrainWillDeleteOperationsDetails": "Re-training run \"<1>{{runName}}</1>\" will delete:",
     "runDetails": "Run Details",
     "runExperimentToSeeMetrics": "Go to<1>experiments tab</1>to run your experiment.",
-    "runFailedNoHyperparameterPlots": "Run Failed. No hyperparameter plots available.",
+    "runFailedNoHyperparameterPlots": "Run failed. No hyperparameter plots available.",
     "runInProgressCannotEdit": "Run is currently in progress and cannot be edited.",
     "runName": "Run Name",
     "confirmParameterUpdate": "Confirm Parameter Update",
     "runNotFound": "Run not found",
-    "runNotStartedNoHyperparameterPlots": "Run Not Started. No hyperparameter plots available.",
+    "runNotStartedNoHyperparameterPlots": "Run not started. No hyperparameter plots available.",
     "saveConfirmDetails": "Saving \"<1>{{runName}}</1>\" will reset its status to 'Not Started' and clear its current metrics and results. Are you sure you want to continue?",
     "saveParameterChanges": "Save Parameter Changes?",
     "saveWillDeleteOperationsDetails": "Saving \"<1>{{runName}}</1>\" will reset the run. The following will be deleted when you train again:",
@@ -341,7 +342,8 @@
     "noFoldData": "No fold data available",
     "noFoldMetrics": "No fold metrics",
     "noFoldMetricsForRun": "This run has no metrics per fold.",
-    "boxplot": "Boxplot"
+    "boxplot": "Boxplot",
+    "hyperparameterPlotsInProgress": "Training in progress. Hyperparameter plots will be available when training completes."
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",

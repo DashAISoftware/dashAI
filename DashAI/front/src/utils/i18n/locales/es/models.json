@@ -81,7 +81,8 @@
     "exportSession": "No se pudo exportar la sesión",
     "importSession": "No se pudo importar la sesión",
     "loadExportPreview": "No se pudieron cargar los runs de la sesión",
-    "loadingFoldMetrics": "No se pudieron cargar las métricas por fold"
+    "loadingFoldMetrics": "No se pudieron cargar las métricas por fold",
+    "fetchingHyperparameterPlots": "Error al intentar obtener los gráficos de hiperparámetros"
   },
   "label": {
     "addModelToSession": "Agregar Modelo a la Sesión",
@@ -274,12 +275,12 @@
     "retrainWillDeleteOperationsDetails": "Re-entrenar la ejecución \"<1>{{runName}}</1>\" eliminará:",
     "runDetails": "Detalles de la Ejecución",
     "runExperimentToSeeMetrics": "Ve a la <1>pestaña de experimentos</1> para ejecutar tu experimento.",
-    "runFailedNoHyperparameterPlots": "Ejecución Fallida. No hay gráficos de hiperparámetros disponibles.",
+    "runFailedNoHyperparameterPlots": "Ejecución fallida. No hay gráficos de hiperparámetros disponibles.",
     "runInProgressCannotEdit": "La ejecución está actualmente en progreso y no puede ser editada.",
     "runName": "Nombre de la Ejecución",
     "confirmParameterUpdate": "Confirmar Actualización de Parámetros",
     "runNotFound": "Ejecución no encontrada",
-    "runNotStartedNoHyperparameterPlots": "Ejecución No Iniciada. No hay gráficos de hiperparámetros disponibles.",
+    "runNotStartedNoHyperparameterPlots": "Ejecución no iniciada. No hay gráficos de hiperparámetros disponibles.",
     "saveConfirmDetails": "Guardar \"<1>{{runName}}</1>\" reiniciará su estado a 'No Iniciado' y borrará sus métricas y resultados actuales. ¿Está seguro de que desea continuar?",
     "saveParameterChanges": "¿Guardar Cambios de Parámetros?",
     "saveWillDeleteOperationsDetails": "Guardar \"<1>{{runName}}</1>\" restablecerá la ejecución. Lo siguiente se eliminará cuando vuelva a entrenar:",
@@ -347,7 +348,8 @@
     "noFoldData": "No hay datos de folds disponibles",
     "noFoldMetrics": "Sin métricas por fold",
     "noFoldMetricsForRun": "Esta ejecución no tiene métricas por fold.",
-    "boxplot": "Diagrama de caja"
+    "boxplot": "Diagrama de caja",
+    "hyperparameterPlotsInProgress": "Entrenamiento en curso. Los gráficos de hiperparámetros estarán disponibles cuando termine el entrenamiento."
   },
   "importError": {
     "invalidFile": "Este archivo no es una sesión de dashAI válida.",

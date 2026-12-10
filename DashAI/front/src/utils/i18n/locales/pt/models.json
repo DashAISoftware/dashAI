@@ -81,7 +81,8 @@
     "exportSession": "Não foi possível exportar a sessão",
     "importSession": "Não foi possível importar a sessão",
     "loadExportPreview": "Não foi possível carregar os runs da sessão",
-    "loadingFoldMetrics": "Não foi possível carregar as métricas por fold"
+    "loadingFoldMetrics": "Não foi possível carregar as métricas por fold",
+    "fetchingHyperparameterPlots": "Erro ao tentar obter os gráficos de hiperparâmetros"
   },
   "label": {
     "addModelToSession": "Adicionar Modelo à Sessão",
@@ -249,11 +250,11 @@
     "retrainWillDeleteOperationsDetails": "Retreinar a execução \"<1>{{runName}}</1>\" excluirá:",
     "runDetails": "Detalhes da Execução",
     "runExperimentToSeeMetrics": "Vá para a <1>aba de experimentos</1> para executar seu experimento.",
-    "runFailedNoHyperparameterPlots": "Execução Falhou. Não há gráficos de hiperparâmetros disponíveis.",
+    "runFailedNoHyperparameterPlots": "A execução falhou. Não há gráficos de hiperparâmetros disponíveis.",
     "runInProgressCannotEdit": "A execução está em andamento e não pode ser editada.",
     "runName": "Nome da Execução",
     "runNotFound": "Execução não encontrada",
-    "runNotStartedNoHyperparameterPlots": "Execução Não Iniciada. Não há gráficos de hiperparâmetros disponíveis.",
+    "runNotStartedNoHyperparameterPlots": "Execução não iniciada. Não há gráficos de hiperparâmetros disponíveis.",
     "runsSelected": "execuções selecionadas",
     "sampleQuantiles": "Quantis da Amostra",
     "saveConfirmDetails": "Salvar \"<1>{{runName}}</1>\" redefinirá seu status para 'Não Iniciado' e apagará suas métricas e resultados atuais. Tem certeza de que deseja continuar?",
@@ -347,7 +348,8 @@
     "noFoldData": "Não há dados de folds disponíveis",
     "noFoldMetrics": "Sem métricas por fold",
     "noFoldMetricsForRun": "Esta execução não tem métricas por fold.",
-    "boxplot": "Diagrama de caixa"
+    "boxplot": "Diagrama de caixa",
+    "hyperparameterPlotsInProgress": "Treinamento em andamento. Os gráficos de hiperparâmetros estarão disponíveis quando o treinamento terminar."
   },
   "importError": {
     "invalidFile": "Este arquivo não é uma sessão válida do dashAI.",

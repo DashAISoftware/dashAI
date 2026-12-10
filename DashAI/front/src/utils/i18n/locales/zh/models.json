@@ -81,7 +81,8 @@
     "exportSession": "无法导出会话",
     "importSession": "无法导入会话",
     "loadExportPreview": "无法加载会话的运行",
-    "loadingFoldMetrics": "无法加载各折指标"
+    "loadingFoldMetrics": "无法加载各折指标",
+    "fetchingHyperparameterPlots": "获取超参数图表时出错"
   },
   "label": {
     "addModelToSession": "将模型添加到会话",
@@ -339,7 +340,8 @@
     "noFoldData": "没有可用的折数据",
     "noFoldMetrics": "无各折指标",
     "noFoldMetricsForRun": "此运行没有各折指标。",
-    "boxplot": "箱线图"
+    "boxplot": "箱线图",
+    "hyperparameterPlotsInProgress": "训练进行中。训练完成后即可查看超参数图表。"
   },
   "importError": {
     "invalidFile": "此文件不是有效的 dashAI 会话。",
