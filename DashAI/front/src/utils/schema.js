@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { getComponents } from "../api/component";
+import i18n from "./i18n";
 import { withRules } from "./ruleEngine";
 
 /**
@@ -346,10 +347,14 @@ const applyMinMax = (
     validator = validator.max(maximum);
   }
   if (exclusiveMinimum !== undefined) {
-    validator = validator.min(exclusiveMinimum);
+    validator = validator.moreThan(exclusiveMinimum, ({ more }) =>
+      i18n.t("configurableObject:mustBeGreaterThan", { limit: more }),
+    );
   }
   if (exclusiveMaximum !== undefined) {
-    validator = validator.max(exclusiveMaximum);
+    validator = validator.lessThan(exclusiveMaximum, ({ less }) =>
+      i18n.t("configurableObject:mustBeLessThan", { limit: less }),
+    );
   }
   return validator;
 };
