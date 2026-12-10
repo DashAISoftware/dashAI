@@ -230,7 +230,12 @@ export default function ModelsTaskGuide() {
   const task = tasks.find((item) => item.name === focusedTaskName) ?? null;
   const preselected =
     datasets.find((dataset) => dataset.id === selectedDatasetId) ?? null;
-  const { typesById, loading: checkingTypes } = useDatasetColumnTypes(datasets);
+  const checkedDatasets = useMemo(
+    () => (task ? datasets : preselected ? [preselected] : []),
+    [task, datasets, preselected],
+  );
+  const { typesById, loading: checkingTypes } =
+    useDatasetColumnTypes(checkedDatasets);
   const [models, setModels] = useState<ModelComponent[] | null>(null);
 
   useEffect(() => {

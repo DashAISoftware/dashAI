@@ -158,18 +158,17 @@ export function useDatasetColumnTypes(datasets: ModelsDataset[]) {
   const key = ready
     .map((dataset) => `${dataset.id}:${dataset.last_modified ?? ""}`)
     .join("|");
-  const [typesById, setTypesById] = useState<
-    Record<number, Record<string, string>>
-  >({});
-  const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState<{
+    key: string;
+    typesById: Record<number, Record<string, string>>;
+  }>({ key: "", typesById: {} });
 
   useEffect(() => {
     if (ready.length === 0) {
-      setTypesById({});
+      setLoaded({ key, typesById: {} });
       return undefined;
     }
     let cancelled = false;
-    setLoading(true);
     Promise.all(
       ready.map(async (dataset) => [dataset.id, await loadTypes(dataset)]),
     ).then((entries) => {
@@ -178,13 +177,12 @@ export function useDatasetColumnTypes(datasets: ModelsDataset[]) {
       entries.forEach(([id, types]) => {
         if (types) found[id as number] = types as Record<string, string>;
       });
-      setTypesById(found);
-      setLoading(false);
+      setLoaded({ key, typesById: found });
     });
     return () => {
       cancelled = true;
     };
   }, [key]);
 
-  return { typesById, loading };
+  return { typesById: loaded.typesById, loading: loaded.key !== key };
 }
