@@ -9,7 +9,7 @@
     "maxValue": "Darf höchstens {{max}} sein",
     "greaterThanValue": "Muss größer als {{min}} sein",
     "lessThanValue": "Muss kleiner als {{max}} sein",
-    "boundsOrder": "Die Untergrenze darf nicht über der Obergrenze liegen"
+    "lowerAboveUpper": "Die untere Grenze muss kleiner oder gleich der oberen Grenze sein"
   },
   "lowerBound": "Untere Grenze des Suchraums",
   "optimize": "Hyperparameter {{name}} optimieren",

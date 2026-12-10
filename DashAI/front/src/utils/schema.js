@@ -210,7 +210,7 @@ const generateField = (subSchema) => {
 
       categorical = categorical.test(
         "choices-validation",
-        "A categorical search needs at least two distinct options",
+        () => i18n.t("configurableObject:atLeastTwoOptions"),
         function (value) {
           if (!value?.optimize) return true;
           const choices = value.choices ?? [];
@@ -262,7 +262,7 @@ const generateField = (subSchema) => {
       })
       .test(
         "bounds-validation",
-        () => i18n.t("configurableObject:error.boundsOrder"),
+        () => i18n.t("configurableObject:error.lowerAboveUpper"),
         function (value) {
           if (!value) return true;
           const { lower_bound, upper_bound } = value;

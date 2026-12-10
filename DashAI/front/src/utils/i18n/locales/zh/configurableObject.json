@@ -9,7 +9,7 @@
     "maxValue": "不能大于 {{max}}",
     "greaterThanValue": "必须大于 {{min}}",
     "lessThanValue": "必须小于 {{max}}",
-    "boundsOrder": "下限不能大于上限"
+    "lowerAboveUpper": "下界必须小于或等于上界"
   },
   "lowerBound": "搜索空间下界",
   "optimize": "优化超参数 {{name}}",

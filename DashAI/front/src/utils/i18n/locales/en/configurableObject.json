@@ -9,7 +9,7 @@
     "maxValue": "Must be at most {{max}}",
     "greaterThanValue": "Must be greater than {{min}}",
     "lessThanValue": "Must be less than {{max}}",
-    "boundsOrder": "Lower bound must not be above the upper bound"
+    "lowerAboveUpper": "Lower bound must be less than or equal to upper bound"
   },
   "lowerBound": "Lower bound of search space",
   "optimize": "Optimize hyperparameter {{name}}",
