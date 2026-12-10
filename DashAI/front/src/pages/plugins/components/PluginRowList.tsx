@@ -187,6 +187,7 @@ export default function PluginRowList({
             role="columnheader"
             variant="sectionLabel"
             color="text.secondary"
+            align="center"
             noWrap
           >
             {label}

@@ -345,7 +345,7 @@ function PreviewDatasetTable({
                       px: 3,
                       py: 2.5,
                       minWidth: 160,
-                      textAlign: "left",
+                      textAlign: "center",
                       verticalAlign: "top",
                       whiteSpace: "nowrap",
                       bgcolor: "background.box",
@@ -356,7 +356,7 @@ function PreviewDatasetTable({
                       sx={{
                         display: "flex",
                         flexDirection: "column",
-                        alignItems: "flex-start",
+                        alignItems: "center",
                         gap: 1.5,
                       }}
                     >

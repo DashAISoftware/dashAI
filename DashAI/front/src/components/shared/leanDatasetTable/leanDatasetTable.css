@@ -45,7 +45,7 @@
   z-index: 1;
   background: var(--lean-header-bg, #1f1f1f);
   color: var(--lean-header-fg, inherit);
-  text-align: left;
+  text-align: center;
   vertical-align: top;
   padding: 8px 12px;
   border-bottom: 1px solid var(--lean-border, rgba(128, 128, 128, 0.4));

@@ -715,7 +715,7 @@ export default function RAGPromptsPage() {
     muiTableContainerProps: {
       sx: { flex: 1, minHeight: 0, overflowX: "auto", overflowY: "auto" },
     },
-    muiTableHeadCellProps: { sx: headSx },
+    muiTableHeadCellProps: { align: "center", sx: headSx },
     muiTableBodyCellProps: {
       sx: {
         py: 1,

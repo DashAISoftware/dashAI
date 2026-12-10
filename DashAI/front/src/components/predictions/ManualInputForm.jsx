@@ -126,7 +126,7 @@ export default function ManualInputForm({
     background: headerBg,
     borderBottom: `1px solid ${headerBorder}`,
     verticalAlign: "middle",
-    textAlign: "left",
+    textAlign: "center",
     position: "sticky",
     top: 0,
     zIndex: 1,
@@ -261,7 +261,6 @@ export default function ManualInputForm({
                       ...thStyle,
                       color: accent,
                       minWidth: 120,
-                      textAlign: "left",
                       background: targetHeaderBg,
                     }}
                   >

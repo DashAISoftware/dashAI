@@ -110,6 +110,7 @@ export default function HubDatasetRows({
               role="columnheader"
               variant="sectionLabel"
               color="text.secondary"
+              align="center"
               noWrap
             >
               {label}

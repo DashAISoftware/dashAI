@@ -243,7 +243,7 @@ const markdownComponents = {
   tbody: ({ children }) => <TableBody>{children}</TableBody>,
   tr: ({ children }) => <TableRow>{children}</TableRow>,
   th: ({ children, style }) => (
-    <TableCell sx={{ fontWeight: 600 }} align={style?.textAlign}>
+    <TableCell sx={{ fontWeight: 600, textAlign: style?.textAlign }}>
       {children}
     </TableCell>
   ),

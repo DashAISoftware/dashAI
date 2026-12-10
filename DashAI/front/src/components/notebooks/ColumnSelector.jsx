@@ -358,6 +358,7 @@ function ColumnSelector({
   const columnSelectorTable = useMaterialReactTable({
     columns,
     data: rows,
+    muiTableHeadCellProps: { align: "center" },
     muiTableBodyCellProps: ({ row }) => ({
       sx: {
         whiteSpace: "pre",

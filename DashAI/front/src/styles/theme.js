@@ -338,6 +338,13 @@ const getTheme = (mode) => ({
         }),
       },
     },
+    MuiTableCell: {
+      styleOverrides: {
+        head: {
+          textAlign: "center",
+        },
+      },
+    },
     MuiAlert: {
       styleOverrides: {
         standardWarning: ({ theme }) =>

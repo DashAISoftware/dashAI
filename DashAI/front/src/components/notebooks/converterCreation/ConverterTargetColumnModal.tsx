@@ -139,6 +139,7 @@ export default function ConverterTargetColumnModal({
     columns,
     paginationDisplayMode: "pages",
     data: datasetColumns,
+    muiTableHeadCellProps: { align: "center" },
     muiTableBodyCellProps: { sx: { whiteSpace: "pre" } },
     localization,
     initialState: {
