@@ -64,6 +64,7 @@ export function SaveDatasetModal({
     return generateSequentialName({
       base: t("common:defaultName.dataset"),
       items: existingDatasets,
+      spaced: true,
     });
   }, [existingDatasets, open, t]);
 

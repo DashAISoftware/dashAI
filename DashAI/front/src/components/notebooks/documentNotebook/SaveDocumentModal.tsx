@@ -37,6 +37,7 @@ const DialogHeader = DialogHeaderView as unknown as ComponentType<{
 const generateSequentialName = generateNameJs as unknown as (options: {
   base: string;
   items: { name: string }[];
+  spaced?: boolean;
 }) => { defaultName: string };
 
 const describeItemScope = describeJs as unknown as (
@@ -63,6 +64,7 @@ export default function SaveDocumentModal({
       generateSequentialName({
         base: t("common:defaultName.document"),
         items: existingDocuments,
+        spaced: true,
       }),
     [existingDocuments, open, t],
   );

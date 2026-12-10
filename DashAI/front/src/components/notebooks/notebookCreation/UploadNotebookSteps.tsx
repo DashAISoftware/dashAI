@@ -62,6 +62,7 @@ const DocumentAutocomplete =
 const generateSequentialName = generateNameJs as unknown as (options: {
   base: string;
   items: { name: string }[];
+  spaced?: boolean;
 }) => { defaultName: string };
 
 export default function UploadNotebookSteps({
@@ -97,6 +98,7 @@ export default function UploadNotebookSteps({
       generateSequentialName({
         base: t("common:defaultName.notebook"),
         items: existingNotebooks,
+        spaced: true,
       }),
     [existingNotebooks, t],
   );

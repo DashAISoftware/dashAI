@@ -66,6 +66,7 @@ export default function ConfigureAndUploadDocumentStep({
       generateSequentialName({
         base: t("common:defaultName.document"),
         items: existingDocuments,
+        spaced: true,
       }),
     [existingDocuments, t],
   );

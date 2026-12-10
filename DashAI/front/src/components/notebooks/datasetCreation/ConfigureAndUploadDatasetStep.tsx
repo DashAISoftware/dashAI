@@ -90,6 +90,7 @@ export default function ConfigureAndUploadDatasetStep({
       generateSequentialName({
         base: t("common:defaultName.dataset"),
         items: existingDatasets,
+        spaced: true,
       }),
     [existingDatasets, t],
   );
