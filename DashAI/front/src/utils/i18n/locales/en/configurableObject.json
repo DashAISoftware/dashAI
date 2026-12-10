@@ -6,6 +6,8 @@
     "splitsParams": "The sum of the split sizes must be 1"
   },
   "lowerBound": "Lower bound of search space",
+  "mustBeGreaterThan": "Must be greater than {{limit}}",
+  "mustBeLessThan": "Must be less than {{limit}}",
   "optimize": "Optimize hyperparameter {{name}}",
   "optionFalse": "False",
   "optionNone": "None",

@@ -6,6 +6,8 @@
     "splitsParams": "La suma de los tamaños de las divisiones debe ser 1"
   },
   "lowerBound": "Límite inferior del espacio de búsqueda",
+  "mustBeGreaterThan": "Debe ser mayor que {{limit}}",
+  "mustBeLessThan": "Debe ser menor que {{limit}}",
   "optimize": "Optimizar hiperparámetro {{name}}",
   "optionFalse": "Falso",
   "optionNone": "Ninguno",

@@ -6,6 +6,8 @@
     "splitsParams": "Die Summe der Aufteilungsgrößen muss 1 ergeben"
   },
   "lowerBound": "Untere Grenze des Suchraums",
+  "mustBeGreaterThan": "Muss größer als {{limit}} sein",
+  "mustBeLessThan": "Muss kleiner als {{limit}} sein",
   "optimize": "Hyperparameter {{name}} optimieren",
   "optionFalse": "Falsch",
   "optionNone": "Keine",
