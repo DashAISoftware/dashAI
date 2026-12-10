@@ -262,7 +262,10 @@ export default function FoldMetricsChart({ run }) {
         setAllRepetitionsData(nextData);
         setSelectedRepetition(nextRepetition);
       } catch (err) {
-        if (err.response?.status === 404) {
+        if (
+          err.response?.status === 404 &&
+          err.response?.data?.detail === "No fold metrics found for this run"
+        ) {
           setAllRepetitionsData(null);
           setSelectedRepetition(null);
           return;
