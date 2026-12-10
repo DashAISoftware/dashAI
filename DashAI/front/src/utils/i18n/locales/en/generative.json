@@ -190,6 +190,7 @@
     "parameterChangeHistory": "Parameter change history for the current session",
     "pickAModelGroupedByTask": "Pick a model. Models are grouped by task.",
     "readMore": "Read more",
+    "scrollToBottom": "Scroll to bottom",
     "searchDocumentsSessions": "Search documents and sessions",
     "searchModels": "Search models",
     "searchSessions": "Search sessions",
@@ -655,8 +656,7 @@
     "history": "Change history",
     "export": "Export session",
     "otherDocuments_one": "{{count}} other document",
-    "otherDocuments_other": "{{count}} other documents",
-    "scrollToLatest": "Scroll to the latest message"
+    "otherDocuments_other": "{{count}} other documents"
   },
   "info": {
     "workflow": "Workflow"

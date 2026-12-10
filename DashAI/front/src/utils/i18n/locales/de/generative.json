@@ -190,6 +190,7 @@
     "parameterChangeHistory": "Parameteränderungsverlauf für die aktuelle Sitzung",
     "pickAModelGroupedByTask": "Wählen Sie ein Modell. Modelle sind nach Aufgabe gruppiert.",
     "readMore": "Mehr lesen",
+    "scrollToBottom": "Zum Ende scrollen",
     "searchDocumentsSessions": "Dokumente und Sitzungen durchsuchen",
     "searchModels": "Modelle suchen",
     "searchSessions": "Sitzungen suchen",
@@ -655,8 +656,7 @@
     "history": "Änderungsverlauf",
     "export": "Sitzung exportieren",
     "otherDocuments_one": "{{count}} weiteres Dokument",
-    "otherDocuments_other": "{{count}} weitere Dokumente",
-    "scrollToLatest": "Zur neuesten Nachricht"
+    "otherDocuments_other": "{{count}} weitere Dokumente"
   },
   "info": {
     "workflow": "Workflow"

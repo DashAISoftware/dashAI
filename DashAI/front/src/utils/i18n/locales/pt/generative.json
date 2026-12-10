@@ -192,6 +192,7 @@
     "parameterChangeHistory": "Histórico de alterações de parâmetros para a sessão atual",
     "pickAModelGroupedByTask": "Escolha um modelo. Os modelos estão agrupados por tarefa.",
     "readMore": "Ler mais",
+    "scrollToBottom": "Ir para o final",
     "searchDocumentsSessions": "Pesquisar documentos e sessões",
     "searchModels": "Buscar modelos",
     "searchSessions": "Buscar sessões",
@@ -663,8 +664,7 @@
     "export": "Exportar sessão",
     "otherDocuments_one": "{{count}} outro documento",
     "otherDocuments_many": "{{count}} outros documentos",
-    "otherDocuments_other": "{{count}} outros documentos",
-    "scrollToLatest": "Ir para a última mensagem"
+    "otherDocuments_other": "{{count}} outros documentos"
   },
   "info": {
     "workflow": "Fluxo de trabalho"

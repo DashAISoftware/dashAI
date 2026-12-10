@@ -186,6 +186,7 @@
     "parameterChangeHistory": "当前会话的参数变更历史",
     "pickAModelGroupedByTask": "选择模型。模型按任务分组。",
     "readMore": "阅读更多",
+    "scrollToBottom": "滚动到底部",
     "searchDocumentsSessions": "搜索文档和会话",
     "searchModels": "搜索模型",
     "searchSessions": "搜索会话",
@@ -646,8 +647,7 @@
     "rename": "重命名会话",
     "history": "变更历史",
     "export": "导出会话",
-    "otherDocuments_other": "另外 {{count}} 个文档",
-    "scrollToLatest": "滚动到最新消息"
+    "otherDocuments_other": "另外 {{count}} 个文档"
   },
   "info": {
     "workflow": "工作流"
