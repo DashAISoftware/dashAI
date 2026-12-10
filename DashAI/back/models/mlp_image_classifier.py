@@ -371,8 +371,8 @@ class MLPImageClassifier(SupervisedModel, OcclusionSaliencyCompatibleModel):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "A Multi-Layer Perceptron (MLP) image classifier that flattens "
-            "image pixels and passes them through configurable fully-connected "
+            "A Multilayer Perceptron (MLP) image classifier that flattens "
+            "image pixels and passes them through configurable fully connected "
             "hidden layers with ReLU activation for classification."
         ),
         es=(

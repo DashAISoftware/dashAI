@@ -49,7 +49,7 @@ class StableDiffusionSchema(BaseSchema):
                 "2B-parameter model. 'sd-3.5-medium' improves quality at similar "
                 "speed. 'sd-3.5-large' (8B) delivers the highest quality but needs "
                 "more VRAM. 'sd-3.5-large-turbo' is a distilled large model that "
-                "requires far fewer steps (4-8) for fast high-quality generation. "
+                "requires far fewer steps (4 to 8) for fast high-quality generation. "
                 "All variants target 1024x1024 px natively."
             ),
             es=(
@@ -57,7 +57,7 @@ class StableDiffusionSchema(BaseSchema):
                 "de 2B parámetros. 'sd-3.5-medium' mejora la calidad a velocidad "
                 "similar. 'sd-3.5-large' (8B) ofrece la mayor calidad pero necesita "
                 "más VRAM. 'sd-3.5-large-turbo' es un modelo large destilado que "
-                "requiere muchos menos pasos (4-8) para generación rápida de alta "
+                "requiere muchos menos pasos (4 a 8) para generación rápida de alta "
                 "calidad. Todas las variantes apuntan a 1024x1024 px de forma nativa."
             ),
             pt=(
@@ -65,7 +65,7 @@ class StableDiffusionSchema(BaseSchema):
                 "de 2B parâmetros. 'sd-3.5-medium' melhora a qualidade a velocidade "
                 "similar. 'sd-3.5-large' (8B) oferece a maior qualidade mas precisa "
                 "de mais VRAM. 'sd-3.5-large-turbo' é um modelo large destilado que "
-                "requer muito menos passos (4-8) para geração rápida de alta "
+                "requer muito menos passos (4 a 8) para geração rápida de alta "
                 "qualidade. "
                 "Todas as variantes visam 1024x1024 px nativamente."
             ),
@@ -74,14 +74,15 @@ class StableDiffusionSchema(BaseSchema):
                 "2B-Parameter-Basismodell. 'sd-3.5-medium' verbessert die Qualität "
                 "bei ähnlicher Geschwindigkeit. 'sd-3.5-large' (8B) liefert die höchste"
                 "Qualität, benötigt aber mehr VRAM. 'sd-3.5-large-turbo' ist ein "
-                "destilliertes Large-Modell, das deutlich weniger Schritte (4-8) für "
+                "destilliertes Large-Modell, das deutlich weniger Schritte (4 bis 8) "
+                "für "
                 "schnelle hochwertige Generierung benötigt. "
                 "Alle Varianten zielen nativ auf 1024x1024 px ab."
             ),
             zh=(
                 "要加载的 SD3/SD3.5 检查点。'sd-3-medium' 是 2B 参数基准模型。"
                 "'sd-3.5-medium' 以相近速度提升质量。'sd-3.5-large'（8B）质量最高但"
-                "需要更多显存。'sd-3.5-large-turbo' 是蒸馏版大模型，仅需 4-8 步即可"
+                "需要更多显存。'sd-3.5-large-turbo' 是蒸馏版大模型，仅需 4至8 步即可"
                 "快速生成高质量图像。所有变体原生目标分辨率为 1024x1024 像素。"
             ),
         ),
@@ -144,34 +145,36 @@ class StableDiffusionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of denoising steps to run. More steps refine the image but "
-                "increase generation time. Typical range: 20-40 for standard models; "
-                "use only 4-8 steps with 'large-turbo'. Values above 50 rarely "
+                "increase generation time. Typical range: 20 to 40 for standard "
+                "models; "
+                "use only 4 to 8 steps with 'large-turbo'. Values above 50 rarely "
                 "improve output for SD3/SD3.5."
             ),
             es=(
                 "Número de pasos de eliminación de ruido a ejecutar. Más pasos "
                 "refinan la imagen pero aumentan el tiempo de generación. Rango "
-                "típico: 20-40 para modelos estándar; use solo 4-8 pasos con "
+                "típico: 20 a 40 para modelos estándar; use solo 4 a 8 pasos con "
                 "'large-turbo'. Valores superiores a 50 raramente mejoran el "
                 "resultado en SD3/SD3.5."
             ),
             pt=(
                 "Número de passos de remoção de ruído a executar. Mais passos "
                 "refinam a imagem mas aumentam o tempo de geração. Intervalo "
-                "típico: 20-40 para modelos padrão; use apenas 4-8 passos com "
+                "típico: 20 a 40 para modelos padrão; use apenas 4 a 8 passos com "
                 "'large-turbo'. Valores acima de 50 raramente melhoram o "
                 "resultado para SD3/SD3.5."
             ),
             de=(
                 "Anzahl der auszuführenden Entrauschungsschritte. Mehr Schritte "
                 "verfeinern das Bild, erhöhen aber die Generierungszeit. Typischer "
-                "Bereich: 20-40 für Standardmodelle; verwenden Sie nur 4-8 Schritte "
+                "Bereich: 20 bis 40 für Standardmodelle; verwenden Sie nur 4 bis 8 "
+                "Schritte "
                 "mit 'large-turbo'. Werte über 50 verbessern das Ergebnis für "
                 "SD3/SD3.5 selten."
             ),
             zh=(
-                "去噪步数。更多步数可细化图像但会增加生成时间。标准模型典型范围：20-40；"
-                "'large-turbo' 变体仅需 4-8 步。SD3/SD3.5 超过 50 步很少改善输出质量。"
+                "去噪步数。更多步数可细化图像但会增加生成时间。标准模型典型范围：20至40；"
+                "'large-turbo' 变体仅需 4至8 步。SD3/SD3.5 超过 50 步很少改善输出质量。"
             ),
         ),
         alias=MultilingualString(
@@ -190,7 +193,7 @@ class StableDiffusionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Classifier-Free Guidance (CFG) scale. Controls how strictly the "
-                "image follows the text prompt. SD3.5 works well at 3.5-4.5. "
+                "image follows the text prompt. SD3.5 works well at 3.5 to 4.5. "
                 "The 'large-turbo' variant is designed for guidance_scale=1 "
                 "(no CFG). Higher values enforce the prompt but may introduce "
                 "oversaturation or artifacts."
@@ -198,20 +201,20 @@ class StableDiffusionSchema(BaseSchema):
             es=(
                 "Escala de Classifier-Free Guidance (CFG). Controla qué tan "
                 "estrictamente la imagen sigue el prompt. SD3.5 funciona bien con "
-                "3.5-4.5. La variante 'large-turbo' está diseñada para "
+                "3.5 a 4.5. La variante 'large-turbo' está diseñada para "
                 "guidance_scale=1 (sin CFG). Valores más altos refuerzan el prompt "
                 "pero pueden introducir sobresaturación o artefactos."
             ),
             pt=(
                 "Escala de Classifier-Free Guidance (CFG). Controla quão "
                 "estritamente a imagem segue o prompt. SD3.5 funciona bem com "
-                "3.5-4.5. A variante 'large-turbo' é projetada para "
+                "3.5 a 4.5. A variante 'large-turbo' é projetada para "
                 "guidance_scale=1 (sem CFG). Valores mais altos reforçam o prompt "
                 "mas podem introduzir supersaturação ou artefatos."
             ),
             de=(
                 "Classifier-Free Guidance (CFG)-Skala. Steuert, wie streng das Bild "
-                "dem Prompt folgt. SD3.5 funktioniert gut bei 3,5-4,5. Die "
+                "dem Prompt folgt. SD3.5 funktioniert gut bei 3,5 bis 4,5. Die "
                 "'large-turbo'-"
                 "Variante ist für guidance_scale=1 (kein CFG) ausgelegt. Höhere Werte "
                 "erzwingen den Prompt, können aber Übersättigung oder Artefakte "
@@ -219,7 +222,7 @@ class StableDiffusionSchema(BaseSchema):
             ),
             zh=(
                 "无分类器引导（CFG）比例。控制图像对文本提示的遵循程度。"
-                "SD3.5 在 3.5-4.5 效果良好。'large-turbo' 变体设计用于 "
+                "SD3.5 在 3.5至4.5 效果良好。'large-turbo' 变体设计用于 "
                 "guidance_scale=1（无 CFG）。较高值强化提示但可能引入过饱和或伪影。"
             ),
         ),
@@ -294,7 +297,8 @@ class StableDiffusionSchema(BaseSchema):
                 "execução."
             ),
             de=(
-                "Zufalls-Seed für reproduzierbare Generierung. Ein fester positiver "
+                "Zufallsstartwert für reproduzierbare Generierung. Ein fester "
+                "positiver "
                 "Integer erzeugt stets dasselbe Bild bei identischen Einstellungen. "
                 "Verwenden Sie einen negativen Wert (z.B. -1) für einen zufälligen "
                 "Seed bei jedem Durchlauf."

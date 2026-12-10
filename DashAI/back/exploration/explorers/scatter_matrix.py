@@ -46,7 +46,7 @@ class ScatterMatrixSchema(BaseExplorerSchema):
             en="Color group column",
             es="Columna para grupo de color",
             pt="Coluna para grupo de cor",
-            de="Farbgruppen-Spalte",
+            de="Farbgruppenspalte",
             zh="颜色分组列",
         ),
     )  # type: ignore
@@ -64,7 +64,7 @@ class ScatterMatrixSchema(BaseExplorerSchema):
             en="Symbol group column",
             es="Columna para grupo de símbolo",
             pt="Coluna para grupo de símbolo",
-            de="Symbolgruppen-Spalte",
+            de="Symbolgruppenspalte",
             zh="符号分组列",
         ),
     )  # type: ignore

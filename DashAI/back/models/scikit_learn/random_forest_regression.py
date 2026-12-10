@@ -313,7 +313,7 @@ class RandomForestRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator to use "
+                "The seed of the pseudorandom number generator to use "
                 "when shuffling the data."
             ),
             es=(
@@ -325,7 +325,7 @@ class RandomForestRegressionSchema(BaseSchema):
                 "ao embaralhar os dados."
             ),
             de=(
-                "Der Startwert des Pseudo-Zufallszahlengenerators beim Mischen der "
+                "Der Startwert des Pseudozufallszahlengenerators beim Mischen der "
                 "Daten."
             ),
             zh="打乱数据时使用的伪随机数生成器种子。",
@@ -410,7 +410,7 @@ class RandomForestRegressionSchema(BaseSchema):
             ),
             de=(
                 "Wenn Bootstrap True ist, die Anzahl der aus X zu ziehenden Proben "
-                "zum Trainieren jedes Basis-Schätzers."
+                "zum Trainieren jedes Basisschätzers."
             ),
             zh="若bootstrap为True，从X中抽取用于训练每个基估计器的样本数。",
         ),

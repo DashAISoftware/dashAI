@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 class MultiColumnBoxPlotSchema(BaseExplorerSchema):
     """Schema for MultiColumnBoxPlotExplorer configuration.
 
-    Configures the layout and optional grouping axis for the multi-column box
+    Configures the layout and optional grouping axis for the multicolumn box
     plot.  ``horizontal`` flips all boxes so that the value axis runs
     left to right, which is convenient when column names are long.  ``points``
     controls whether individual data points are overlaid on each box (``"all"``

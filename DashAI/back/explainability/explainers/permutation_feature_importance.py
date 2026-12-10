@@ -173,7 +173,7 @@ class PermutationFeatureImportance(BaseGlobalExplainer):
         en="Permutation Feature Importance",
         es="Importancia por Permutación",
         pt="Importância por Permutação",
-        de="Permutations-Merkmalswichtigkeit",
+        de="Merkmalswichtigkeit durch Permutation",
         zh="排列特征重要性",
     )
     DESCRIPTION = MultilingualString(
@@ -685,30 +685,30 @@ class PermutationFeatureImportance(BaseGlobalExplainer):
                 {
                     "en": (
                         "None of the top {count} features ({feature_list}) "
-                        "showed measurable importance when shuffled — that "
+                        "showed measurable importance when shuffled: shuffling them "
                         "did not decrease {scoring}, or even improved it."
                     ),
                     "es": (
                         "Ninguna de las {count} características principales "
                         "({feature_list}) mostró una importancia medible al "
-                        "barajarlas — no redujo {scoring}, o incluso lo "
+                        "barajarlas: no redujo {scoring}, o incluso lo "
                         "mejoró."
                     ),
                     "pt": (
                         "Nenhuma das {count} características principais "
                         "({feature_list}) mostrou importância mensurável ao "
-                        "serem embaralhadas — não reduziu {scoring}, ou até "
+                        "serem embaralhadas: não reduziu {scoring}, ou até "
                         "o melhorou."
                     ),
                     "de": (
                         "Keines der {count} wichtigsten Merkmale "
                         "({feature_list}) zeigte beim Permutieren eine "
-                        "messbare Wichtigkeit — {scoring} sank dadurch "
+                        "messbare Wichtigkeit, denn {scoring} sank dadurch "
                         "nicht oder verbesserte sich sogar."
                     ),
                     "zh": (
                         "打乱后，排名前{count}的特征（{feature_list}）均未"
-                        "表现出可测量的重要性——并未降低{scoring}，甚至有所"
+                        "表现出可测量的重要性，并未降低{scoring}，甚至有所"
                         "提升。"
                     ),
                 },

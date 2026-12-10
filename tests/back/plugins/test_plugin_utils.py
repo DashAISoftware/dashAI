@@ -216,6 +216,38 @@ def test_is_verified_author(author, author_email, expected):
     assert _is_verified_author(author, author_email) is expected
 
 
+@pytest.mark.parametrize(
+    ("author", "author_email", "owner", "expected"),
+    [
+        ("nicolasnast-png", None, "SirNasti", True),
+        ("Third party", "other@example.com", "emdiaz", True),
+        ("Third party", "other@example.com", "erickfmm", False),
+    ],
+)
+def test_plugin_is_verified_when_a_verified_pypi_account_owns_it(
+    author, author_email, owner, expected
+):
+    response_mock = Mock()
+    response_mock.json.return_value = {
+        "info": {
+            "author": author,
+            "author_email": author_email,
+            "version": "0.1.0",
+            "keywords": "",
+            "name": "dashai-some-plugin",
+        },
+        "ownership": {
+            "organization": None,
+            "roles": [{"role": "Owner", "user": owner}],
+        },
+    }
+
+    with patch("requests.get", return_value=response_mock):
+        plugin = get_plugin_by_name_from_pypi("dashai-some-plugin")
+
+    assert plugin["verified"] is expected
+
+
 def test_uninstall_plugin():
     entry_points_mock = Mock()
     entry_points_mock.side_effect = [

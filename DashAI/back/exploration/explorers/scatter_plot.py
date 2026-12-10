@@ -29,7 +29,7 @@ class ScatterPlotSchema(BaseExplorerSchema):
 
     Configures the two axis columns plus optional visual channels: ``color_group``
     for categorical colour encoding, ``simbol_group`` for marker-shape encoding,
-    and ``point_size`` for size-encoding by a third numeric variable.
+    and ``point_size`` for size encoding by a third numeric variable.
     """
 
     color_group: schema_field(
@@ -46,7 +46,7 @@ class ScatterPlotSchema(BaseExplorerSchema):
             en="Color group column",
             es="Columna para grupo de color",
             pt="Coluna para grupo de cor",
-            de="Farbgruppen-Spalte",
+            de="Farbgruppenspalte",
             zh="颜色分组列",
         ),
     )  # type: ignore
@@ -64,7 +64,7 @@ class ScatterPlotSchema(BaseExplorerSchema):
             en="Symbol group column",
             es="Columna para grupo de símbolo",
             pt="Coluna para grupo de símbolo",
-            de="Symbolgruppen-Spalte",
+            de="Symbolgruppenspalte",
             zh="符号分组列",
         ),
     )  # type: ignore
@@ -82,7 +82,7 @@ class ScatterPlotSchema(BaseExplorerSchema):
             en="Point size column",
             es="Columna tamaño punto",
             pt="Coluna tamanho ponto",
-            de="Punktgröße-Spalte",
+            de="Punktgrößenspalte",
             zh="点大小列",
         ),
     )  # type: ignore

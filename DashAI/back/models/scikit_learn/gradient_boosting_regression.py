@@ -262,7 +262,7 @@ class GradientBoostingRSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator to use "
+                "The seed of the pseudorandom number generator to use "
                 "when shuffling the data."
             ),
             es=(
@@ -328,7 +328,7 @@ class GradientBoostingRSchema(BaseSchema):
                 "quantile loss function."
             ),
             es=(
-                "El alfa-cuantil de la función de pérdida de Huber y "
+                "El cuantil alfa de la función de pérdida de Huber y "
                 "la función de pérdida cuantil."
             ),
             pt=(
