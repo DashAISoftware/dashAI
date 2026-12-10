@@ -262,7 +262,7 @@ const generateField = (subSchema) => {
       })
       .test(
         "bounds-validation",
-        "Lower bound must be less than or equal to upper bound",
+        () => i18n.t("configurableObject:error.boundsOrder"),
         function (value) {
           if (!value) return true;
           const { lower_bound, upper_bound } = value;
@@ -331,6 +331,12 @@ const getTypeValidator = (type) => {
 const requiredMessage = ({ path }) =>
   i18n.t("configurableObject:error.requiredField", { field: path });
 
+const minMessage = ({ min }) =>
+  i18n.t("configurableObject:error.minValue", { min });
+
+const maxMessage = ({ max }) =>
+  i18n.t("configurableObject:error.maxValue", { max });
+
 const applyLabel = (validator, title) => {
   if (title) {
     return validator.label(title);
@@ -360,16 +366,16 @@ const applyMinMax = (
   exclusiveMaximum,
 ) => {
   if (minimum !== undefined) {
-    validator = validator.min(minimum);
+    validator = validator.min(minimum, minMessage);
   }
   if (maximum !== undefined) {
-    validator = validator.max(maximum);
+    validator = validator.max(maximum, maxMessage);
   }
   if (exclusiveMinimum !== undefined) {
-    validator = validator.min(exclusiveMinimum);
+    validator = validator.min(exclusiveMinimum, minMessage);
   }
   if (exclusiveMaximum !== undefined) {
-    validator = validator.max(exclusiveMaximum);
+    validator = validator.max(exclusiveMaximum, maxMessage);
   }
   return validator;
 };

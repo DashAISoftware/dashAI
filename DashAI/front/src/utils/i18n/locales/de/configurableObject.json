@@ -4,7 +4,10 @@
   "enterValue": "Wert eingeben",
   "error": {
     "splitsParams": "Die Summe der Aufteilungsgrößen muss 1 ergeben",
-    "requiredField": "{{field}} ist ein Pflichtfeld"
+    "requiredField": "{{field}} ist ein Pflichtfeld",
+    "minValue": "Muss mindestens {{min}} sein",
+    "maxValue": "Darf höchstens {{max}} sein",
+    "boundsOrder": "Die Untergrenze darf nicht über der Obergrenze liegen"
   },
   "lowerBound": "Untere Grenze des Suchraums",
   "optimize": "Hyperparameter {{name}} optimieren",

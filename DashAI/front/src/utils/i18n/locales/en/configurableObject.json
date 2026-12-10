@@ -4,7 +4,10 @@
   "enterValue": "Enter a value",
   "error": {
     "splitsParams": "The sum of the split sizes must be 1",
-    "requiredField": "{{field}} is a required field"
+    "requiredField": "{{field}} is a required field",
+    "minValue": "Must be at least {{min}}",
+    "maxValue": "Must be at most {{max}}",
+    "boundsOrder": "Lower bound must not be above the upper bound"
   },
   "lowerBound": "Lower bound of search space",
   "optimize": "Optimize hyperparameter {{name}}",

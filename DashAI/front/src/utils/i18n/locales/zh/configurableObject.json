@@ -4,7 +4,10 @@
   "enterValue": "输入值",
   "error": {
     "splitsParams": "各划分比例之和必须等于 1",
-    "requiredField": "“{{field}}”为必填项"
+    "requiredField": "“{{field}}”为必填项",
+    "minValue": "不能小于 {{min}}",
+    "maxValue": "不能大于 {{max}}",
+    "boundsOrder": "下限不能大于上限"
   },
   "lowerBound": "搜索空间下界",
   "optimize": "优化超参数 {{name}}",

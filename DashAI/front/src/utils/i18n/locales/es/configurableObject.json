@@ -4,7 +4,10 @@
   "enterValue": "Ingrese un valor",
   "error": {
     "splitsParams": "La suma de los tamaños de las divisiones debe ser 1",
-    "requiredField": "{{field}} es un campo obligatorio"
+    "requiredField": "{{field}} es un campo obligatorio",
+    "minValue": "Debe ser al menos {{min}}",
+    "maxValue": "Debe ser como máximo {{max}}",
+    "boundsOrder": "El límite inferior no puede superar al límite superior"
   },
   "lowerBound": "Límite inferior del espacio de búsqueda",
   "optimize": "Optimizar hiperparámetro {{name}}",
