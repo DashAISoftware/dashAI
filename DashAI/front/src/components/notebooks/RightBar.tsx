@@ -1,7 +1,9 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
@@ -187,6 +189,9 @@ function ResolveDrop({
   return null;
 }
 
+const SWITCH_ICON_SIZE = 16;
+const SWITCH_GAP = 5;
+
 function ModeSwitch({
   value,
   onChange,
@@ -219,8 +224,39 @@ function ModeSwitch({
       tour: "converters-tab",
     },
   ];
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const [showIcons, setShowIcons] = useState(true);
+  const labels = options.map((option) => option.label).join("|");
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return undefined;
+    const measure = () => {
+      const tabs = Array.from(
+        list.querySelectorAll<HTMLElement>('[role="tab"]'),
+      );
+      const fits = tabs.every((tab) => {
+        const label = tab.querySelector<HTMLElement>("[data-switch-label]");
+        const count = tab.querySelector<HTMLElement>("[data-switch-count]");
+        if (!label || !count) return true;
+        const needed =
+          SWITCH_ICON_SIZE +
+          SWITCH_GAP * 2 +
+          label.scrollWidth +
+          count.offsetWidth;
+        return needed <= tab.clientWidth;
+      });
+      setShowIcons(fits);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [labels, explorers, converters]);
+
   return (
     <Box
+      ref={listRef}
       role="tablist"
       sx={{
         display: "grid",
@@ -246,7 +282,7 @@ function ModeSwitch({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              gap: 1.25,
+              gap: `${SWITCH_GAP}px`,
               minWidth: 0,
               borderRadius: `${theme.layout.radius.control - 2}px`,
               fontSize: 12.5,
@@ -261,9 +297,10 @@ function ModeSwitch({
               },
             }}
           >
-            <Icon sx={{ fontSize: 16 }} />
+            {showIcons && <Icon sx={{ fontSize: SWITCH_ICON_SIZE }} />}
             <Box
               component="span"
+              data-switch-label
               sx={{
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -274,7 +311,9 @@ function ModeSwitch({
             </Box>
             <Box
               component="span"
+              data-switch-count
               sx={{
+                flexShrink: 0,
                 fontFamily: '"Geist Mono", monospace',
                 fontSize: 11,
                 opacity: 0.75,
