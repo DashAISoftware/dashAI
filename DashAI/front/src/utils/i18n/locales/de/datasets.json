@@ -24,6 +24,7 @@
       "integerAllUnique": "Jeder ganzzahlige Wert ist eindeutig; sieht nach einem Bezeichner aus, nicht nach einer Kategorie.",
       "integerSequentialRange": "Ganzzahlen bilden einen sequentiellen Bereich (zum Beispiel 1, 2, 3 und so weiter); numerisch behandelt, nicht kategorisch.",
       "integerDenseSmallRange": "Ganzzahlen bilden einen dichten kleinen Bereich; numerisch behandelt.",
+      "integerWideRangeFewValues": "Ganzzahlen decken einen weiten Bereich mit wenigen unterschiedlichen Werten ab, was auf Codes hindeutet; der kategorische Klassifikator hat endgültig entschieden.",
       "floatHasDecimals": "Float-Werte haben echte Dezimalstellen; numerisch behandelt, niemals kategorisch.",
       "lowCardinality": "Wenige unterschiedliche Werte relativ zur Zeilenzahl; als kategorisch klassifiziert.",
       "mlClassifierCategorical": "Das kategorische Klassifikatormodell hat diese Spalte über dem kategorischen Schwellenwert bewertet.",

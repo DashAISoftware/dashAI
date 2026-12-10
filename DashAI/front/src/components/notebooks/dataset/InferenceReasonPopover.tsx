@@ -58,6 +58,8 @@ const RULE_DESCRIPTIONS: Record<string, string> = {
     "datasets:inferenceReason.rule.integerSequentialRange",
   integer_dense_small_range:
     "datasets:inferenceReason.rule.integerDenseSmallRange",
+  integer_wide_range_few_values:
+    "datasets:inferenceReason.rule.integerWideRangeFewValues",
   float_has_decimals: "datasets:inferenceReason.rule.floatHasDecimals",
   low_cardinality: "datasets:inferenceReason.rule.lowCardinality",
   ml_classifier_categorical:
