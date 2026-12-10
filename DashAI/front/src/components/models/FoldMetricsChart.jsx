@@ -225,6 +225,12 @@ export default function FoldMetricsChart({ run }) {
           signal: controller.signal,
         });
 
+        if (!data || Object.keys(data).length === 0) {
+          setAllRepetitionsData(null);
+          setSelectedRepetition(null);
+          return;
+        }
+
         let nextData;
         let nextRepetition;
 
@@ -241,12 +247,9 @@ export default function FoldMetricsChart({ run }) {
           const isValidRep =
             currentRep === "averaged" || repKeys.includes(currentRep);
           nextRepetition = isValidRep ? currentRep : "averaged";
-        } else if (Object.keys(data).length > 0) {
+        } else {
           nextData = { rep_0: data };
           nextRepetition = "rep_0";
-        } else {
-          nextData = null;
-          nextRepetition = null;
         }
 
         setAllRepetitionsData(nextData);
