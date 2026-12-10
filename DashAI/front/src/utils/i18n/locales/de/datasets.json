@@ -403,8 +403,6 @@
     "title": "Titel",
     "titleColor": "Titelfarbe",
     "titleFontSize": "Titel-Schriftgröße",
-    "toolsCount_one": "{{count}} Werkzeug",
-    "toolsCount_other": "{{count}} Werkzeuge",
     "topValueCount": "Anzahl der häufigsten Werte",
     "totalColumns": "Gesamtspalten",
     "totalPercentage": "{{percentage}}% des Gesamten",

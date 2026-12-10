@@ -402,8 +402,6 @@
     "title": "Title",
     "titleColor": "Title color",
     "titleFontSize": "Title font size",
-    "toolsCount_one": "{{count}} tool",
-    "toolsCount_other": "{{count}} tools",
     "topValueCount": "Top value count",
     "totalColumns": "Total columns",
     "totalPercentage": "{{percentage}}% of total",

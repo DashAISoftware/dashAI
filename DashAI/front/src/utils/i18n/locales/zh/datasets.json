@@ -401,8 +401,6 @@
     "title": "标题",
     "titleColor": "标题颜色",
     "titleFontSize": "标题字体大小",
-    "toolsCount_one": "{{count}} 个工具",
-    "toolsCount_other": "{{count}} 个工具",
     "topValueCount": "头部值数量",
     "totalColumns": "总列数",
     "totalPercentage": "占总量的 {{percentage}}%",
