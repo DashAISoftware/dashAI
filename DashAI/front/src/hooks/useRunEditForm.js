@@ -70,6 +70,7 @@ export default function useRunEditForm({
   const [formInitialOptimizerParams, setFormInitialOptimizerParams] = useState(
     run.optimizer_parameters || {},
   );
+  const [formKey, setFormKey] = useState(0);
 
   const normalizeNestedConfig = useCallback((nested) => {
     if (!nested) return { splitterType: null, nSplits: 2 };
@@ -113,6 +114,7 @@ export default function useRunEditForm({
     setEditedInnerConfig(normalizeNestedConfig(run.nested));
     setFormInitialParameters(run.parameters || {});
     setFormInitialOptimizerParams(run.optimizer_parameters || {});
+    setFormKey((key) => key + 1);
   }, [runId, enabled, run.nested, normalizeNestedConfig]);
 
   useEffect(() => {
@@ -338,6 +340,7 @@ export default function useRunEditForm({
     setEditedInnerConfig,
     formInitialParameters,
     formInitialOptimizerParams,
+    formKey,
     keepFormEdits,
   };
 }

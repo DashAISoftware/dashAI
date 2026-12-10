@@ -38,6 +38,7 @@ export default function RunEditForm({
   setEditedUseNestedCV,
   editedInnerConfig,
   setEditedInnerConfig,
+  formKey,
 }) {
   const { t } = useTranslation(["models", "common"]);
   const { selectedSession: session, datasetRowCount } = useModels();
@@ -137,7 +138,7 @@ export default function RunEditForm({
           <Typography variant="subtitle2" sx={{ mb: 2 }}>
             {t("common:modelParameters")}
           </Typography>
-          <FormSchemaContainer>
+          <FormSchemaContainer key={formKey}>
             <FormSchemaWithSelectedModel
               modelToConfigure={run.model_name}
               initialValues={formInitialParameters}
@@ -170,4 +171,5 @@ RunEditForm.propTypes = {
   handleOptimizerSelected: PropTypes.func.isRequired,
   editedGoalMetric: PropTypes.string.isRequired,
   setEditedGoalMetric: PropTypes.func.isRequired,
+  formKey: PropTypes.number.isRequired,
 };
