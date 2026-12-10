@@ -69,7 +69,7 @@
     "errorCreatingNotebook": "Fehler beim Erstellen des Notizbuchs",
     "errorProcessingExplorer": "Fehler beim Verarbeiten des Explorers: {{error}}",
     "explorerFailed": "Beim Verarbeiten des Explorers ist ein Fehler aufgetreten.",
-    "explorerResultsUnavailable": "Die Ergebnisse dieses Explorers sind nicht mehr verfuegbar.",
+    "explorerResultsUnavailable": "Die Ergebnisse dieses Explorers sind nicht mehr verfügbar.",
     "failedToCreateDataset": "Der Datensatz konnte nicht erstellt werden. Bitte prüfen Sie Ihre Datei und Konfiguration und versuchen Sie es erneut.",
     "failedToCreateDatasetFromNotebook": "Datensatz konnte nicht aus Notizbuch erstellt werden",
     "failedToCreateExplorer": "Explorer konnte nicht erstellt werden",

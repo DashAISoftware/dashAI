@@ -32,8 +32,8 @@
   "columns": "Spalten",
   "componentDownload": {
     "confirmDelete": "Die heruntergeladenen Dateien für {{name}} löschen? Sie können es später erneut herunterladen.",
-    "delete": "Download loeschen",
-    "deleted": "Download geloescht",
+    "delete": "Download löschen",
+    "deleted": "Download gelöscht",
     "done": "Komponente heruntergeladen",
     "download": "Herunterladen",
     "downloading": "Wird heruntergeladen",
