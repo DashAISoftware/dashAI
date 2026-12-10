@@ -7,10 +7,12 @@ import {
   type CSSProperties,
   type Ref,
 } from "react";
+import { Box, CircularProgress } from "@mui/material";
 
 interface LazyPlotProps {
   style?: CSSProperties;
   className?: string;
+  layout?: { height?: number | string };
   [key: string]: unknown;
 }
 
@@ -80,6 +82,23 @@ export function hasPlotlyArtifact(items: unknown): boolean {
   );
 }
 
+function PlotPending({ style, className, layout }: LazyPlotProps) {
+  return (
+    <Box
+      style={style}
+      className={className}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        minHeight: layout?.height ?? style?.height,
+      }}
+    >
+      <CircularProgress />
+    </Box>
+  );
+}
+
 const LazyPlot = forwardRef(function LazyPlot(
   props: LazyPlotProps,
   ref: Ref<InstanceType<PlotModule["default"]>>,
@@ -88,7 +107,13 @@ const LazyPlot = forwardRef(function LazyPlot(
   if (LoadedPlot) return <LoadedPlot ref={ref} {...props} />;
   return (
     <Suspense
-      fallback={<div style={props.style} className={props.className} />}
+      fallback={
+        <PlotPending
+          style={props.style}
+          className={props.className}
+          layout={props.layout}
+        />
+      }
     >
       <Plot ref={ref} {...props} />
     </Suspense>
