@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useRef,
   useState,
   type ComponentType,
   type FormEvent,
@@ -72,10 +73,16 @@ function CredentialRow({ credential, onChanged }: CredentialRowProps) {
   const { t } = useTranslation(["credentials"]);
   const { enqueueSnackbar } = useSnackbar();
   const inputId = useId();
+  const errorId = useId();
+  const errorRef = useRef<HTMLDivElement | null>(null);
   const [key, setKey] = useState(credential.key ?? "");
   const [showKey, setShowKey] = useState(false);
   const [action, setAction] = useState<"verify" | "remove" | null>(null);
   const [error, setError] = useState<RowError>(null);
+
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
 
   const authed = credential.is_authenticated;
   const busy = action !== null;
@@ -169,6 +176,7 @@ function CredentialRow({ credential, onChanged }: CredentialRowProps) {
           slotProps={{
             htmlInput: {
               "aria-label": t("credentials:keyLabel", { platform: label }),
+              "aria-describedby": error === "verify" ? errorId : undefined,
               spellCheck: false,
             },
             input: {
@@ -219,16 +227,23 @@ function CredentialRow({ credential, onChanged }: CredentialRowProps) {
         )}
       </Box>
       {error && (
-        <Callout
-          tone={theme.palette.error.main}
-          Icon={ErrorOutlineRoundedIcon}
-          title={
-            error === "verify"
-              ? t("credentials:verifyError")
-              : t("credentials:removeError")
-          }
-          sx={{ mt: 2.5, py: 2.5 }}
-        />
+        <Box
+          ref={errorRef}
+          id={errorId}
+          role="alert"
+          sx={{ mt: 2.5, scrollMarginBlock: "16px" }}
+        >
+          <Callout
+            tone={theme.palette.error.main}
+            Icon={ErrorOutlineRoundedIcon}
+            title={
+              error === "verify"
+                ? t("credentials:verifyError")
+                : t("credentials:removeError")
+            }
+            sx={{ py: 2.5 }}
+          />
+        </Box>
       )}
     </FormSchemaFieldCard>
   );
