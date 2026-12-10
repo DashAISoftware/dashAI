@@ -255,6 +255,11 @@ export default function FoldMetricsChart({ run }) {
         setAllRepetitionsData(nextData);
         setSelectedRepetition(nextRepetition);
       } catch (err) {
+        if (err.response?.status === 404) {
+          setAllRepetitionsData(null);
+          setSelectedRepetition(null);
+          return;
+        }
         if (err.name === "CanceledError" || err.name === "AbortError") return;
         setError(err.response?.data?.detail || "Failed to load fold metrics");
         console.error("Error fetching fold metrics:", err);
