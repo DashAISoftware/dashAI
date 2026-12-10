@@ -72,6 +72,12 @@ const computeAveraged = (allRepetitionsData) => {
   );
 };
 
+const getRepetitionMetrics = (allRepetitionsData, repetition) => {
+  if (!allRepetitionsData || !repetition) return null;
+  if (repetition === "averaged") return computeAveraged(allRepetitionsData);
+  return allRepetitionsData[repetition] ?? null;
+};
+
 const computeConcatenated = (allRepetitionsData) => {
   const reps = Object.keys(allRepetitionsData).filter((k) =>
     k.startsWith("rep_"),
@@ -191,6 +197,15 @@ export default function FoldMetricsChart({ run }) {
 
   const selectedMetricsRef = useRef([]);
 
+  const reconcileSelectedMetrics = (foldMetrics) => {
+    const metrics = foldMetrics ? Object.keys(foldMetrics).sort() : [];
+    if (metrics.length === 0) return;
+    const valid = selectedMetricsRef.current.filter((m) => metrics.includes(m));
+    const next = valid.length > 0 ? valid : metrics;
+    selectedMetricsRef.current = next;
+    setSelectedMetrics(next);
+  };
+
   const metricSplit = split?.toLowerCase() ?? null;
   const isNestedCV = !!run.nested;
 
@@ -261,6 +276,9 @@ export default function FoldMetricsChart({ run }) {
 
         setAllRepetitionsData(nextData);
         setSelectedRepetition(nextRepetition);
+        reconcileSelectedMetrics(
+          getRepetitionMetrics(nextData, nextRepetition),
+        );
       } catch (err) {
         if (
           err.response?.status === 404 &&
@@ -288,12 +306,10 @@ export default function FoldMetricsChart({ run }) {
   // ── Derived data ───────────────────────────────────────────────────────────
 
   // Single source of truth for current fold data (covers all chart types)
-  const currentFoldMetrics = useMemo(() => {
-    if (!allRepetitionsData || !selectedRepetition) return null;
-    if (selectedRepetition === "averaged")
-      return computeAveraged(allRepetitionsData);
-    return allRepetitionsData[selectedRepetition] ?? null;
-  }, [allRepetitionsData, selectedRepetition]);
+  const currentFoldMetrics = useMemo(
+    () => getRepetitionMetrics(allRepetitionsData, selectedRepetition),
+    [allRepetitionsData, selectedRepetition],
+  );
 
   // For QQ: concatenate all reps when "averaged", otherwise same as current
   const qqFoldMetrics = useMemo(() => {
@@ -319,19 +335,6 @@ export default function FoldMetricsChart({ run }) {
         : [],
     [allRepetitionsData],
   );
-
-  // ── Selection reconciliation ───────────────────────────────────────────────
-  // Fires when availableMetrics changes (new fetch or rep change).
-  // Keeps user selection if any of the chosen metrics still exist; otherwise selects all.
-  useEffect(() => {
-    if (availableMetrics.length === 0) return;
-    const valid = selectedMetricsRef.current.filter((m) =>
-      availableMetrics.includes(m),
-    );
-    const next = valid.length > 0 ? valid : availableMetrics;
-    selectedMetricsRef.current = next;
-    setSelectedMetrics(next);
-  }, [availableMetrics]);
 
   // ── Metric handlers ────────────────────────────────────────────────────────
   const handleToggleMetric = useCallback(
@@ -581,7 +584,12 @@ export default function FoldMetricsChart({ run }) {
               <Select
                 value={selectedRepetition ?? ""}
                 label={t("models:label.repetition")}
-                onChange={(e) => setSelectedRepetition(e.target.value)}
+                onChange={(e) => {
+                  setSelectedRepetition(e.target.value);
+                  reconcileSelectedMetrics(
+                    getRepetitionMetrics(allRepetitionsData, e.target.value),
+                  );
+                }}
                 sx={{ fontSize: "0.85rem" }}
               >
                 <MenuItem value="averaged">
