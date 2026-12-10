@@ -1,6 +1,6 @@
 import { t } from "i18next";
 
-const rangeRegex = /^(\d+)(-(\d+))*(,(\d+)(-(\d+))*)*$/;
+const rangeRegex = /^\s*\d+(\s*-\s*\d+)?(\s*,\s*\d+(\s*-\s*\d+)?)*\s*$/;
 
 /**
  * Parses a range string to an array of indexes
@@ -14,7 +14,7 @@ export function parseRangeToIndex(range, maxValue) {
   if (!rangeRegex.test(range)) {
     throw new Error(t("experiments:error.rangeFormat"));
   }
-  const ranges = range.split(",");
+  const ranges = range.replace(/\s+/g, "").split(",");
   ranges.forEach((range) => {
     const [min, max] = range.split("-");
     if (!range.includes("-") && parseInt(range) <= maxValue) {
