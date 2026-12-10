@@ -322,11 +322,8 @@
   "defaultName": {
     "dataset": "Dataset",
     "notebook": "Cuaderno",
-    "pipeline": "Pipeline",
     "document": "Documento",
-    "session": "Sesión {{task}}",
-    "localExplainer": "Explicador_local",
-    "globalExplainer": "Explicador_global"
+    "session": "Sesión {{task}}"
   },
   "componentTree": {
     "configureNode": "Configurar componente",

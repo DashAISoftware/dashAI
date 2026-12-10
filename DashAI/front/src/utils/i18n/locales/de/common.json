@@ -310,11 +310,8 @@
   "defaultName": {
     "dataset": "Datensatz",
     "notebook": "Notizbuch",
-    "pipeline": "Pipeline",
     "document": "Dokument",
-    "session": "Sitzung {{task}}",
-    "localExplainer": "Erklaerung_lokal",
-    "globalExplainer": "Erklaerung_global"
+    "session": "Sitzung {{task}}"
   },
   "componentTree": {
     "configureNode": "Komponente konfigurieren",
