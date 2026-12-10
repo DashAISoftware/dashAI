@@ -11,5 +11,20 @@
   "optionNone": "Ninguno",
   "optionTrue": "Verdadero",
   "searchedOptions": "Opciones a explorar",
-  "upperBound": "Límite superior del espacio de búsqueda"
+  "upperBound": "Límite superior del espacio de búsqueda",
+  "validation": {
+    "boundsOrder": "El límite inferior debe ser menor o igual al límite superior",
+    "distinctOptions": "Una búsqueda categórica necesita al menos dos opciones distintas",
+    "integer": "{{field}} debe ser un número entero",
+    "max": "{{field}} debe ser menor o igual a {{max}}",
+    "min": "{{field}} debe ser mayor o igual a {{min}}",
+    "multipleOf": "{{field}} debe ser múltiplo de {{factor}}",
+    "mustBeNumber": "{{field}} debe ser un número",
+    "oneOf": "{{field}} debe ser uno de estos valores: {{values}}",
+    "required": "{{field}} necesita un valor",
+    "thisField": "Este campo",
+    "tooFewValues": "{{field}} tiene muy pocos valores, el mínimo es {{min}}",
+    "tooManyValues": "{{field}} tiene demasiados valores, el máximo es {{max}}",
+    "wrongType": "{{field}} tiene un valor no válido"
+  }
 }
