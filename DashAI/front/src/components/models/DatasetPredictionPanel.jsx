@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, CircularProgress } from "@mui/material";
+import { Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import { useNavigate } from "react-router-dom";
@@ -18,6 +18,9 @@ import { getModelSessionById } from "../../api/modelSession";
 import { startJobPolling } from "../../utils/jobPoller";
 import { getApiDetail } from "../../utils/apiError";
 import { dashButtonSx } from "../../styles/dashButton";
+import OperationState from "./runResults/OperationState";
+import LoadingText from "../shared/LoadingText";
+import DashButton from "../shared/DashButton";
 
 /**
  * DatasetPredictionPanel
@@ -36,6 +39,8 @@ export default function DatasetPredictionPanel({
   const [selectedSplit, setSelectedSplit] = useState("all");
   const [modelSession, setModelSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { enqueueSnackbar } = useSnackbar();
@@ -65,6 +70,7 @@ export default function DatasetPredictionPanel({
     const fetchData = async () => {
       if (!run?.id) return;
       setLoading(true);
+      setLoadError(null);
       try {
         // Only datasets compatible with the run's model (matching input
         // columns) can be used. A single endpoint validates them all
@@ -82,9 +88,8 @@ export default function DatasetPredictionPanel({
         setModelSession(sessionData);
       } catch (error) {
         console.error("Error loading dataset prediction data:", error);
-        enqueueSnackbar(
+        setLoadError(
           getApiDetail(error, t("prediction:error.loadingPredictionData")),
-          { variant: "error" },
         );
       } finally {
         setLoading(false);
@@ -92,7 +97,7 @@ export default function DatasetPredictionPanel({
     };
 
     fetchData();
-  }, [run, session, enqueueSnackbar, t]);
+  }, [run, session, t, reloadKey]);
 
   const handleRunDatasetPrediction = async () => {
     if (!selectedDataset) return;
@@ -192,9 +197,28 @@ export default function DatasetPredictionPanel({
 
   if (loading) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
-        <CircularProgress size={28} />
-      </Box>
+      <OperationState kind="loading" minHeight={220}>
+        <LoadingText>{t("common:loading")}</LoadingText>
+      </OperationState>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <OperationState
+        kind="failed"
+        minHeight={220}
+        detail={
+          <DashButton
+            tone="secondary"
+            onClick={() => setReloadKey((key) => key + 1)}
+          >
+            {t("common:retry")}
+          </DashButton>
+        }
+      >
+        {loadError}
+      </OperationState>
     );
   }
 
