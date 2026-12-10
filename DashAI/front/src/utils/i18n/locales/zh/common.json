@@ -329,6 +329,7 @@
   "clearFilters": "清除筛选",
   "clearSearch": "清除搜索",
   "removeFilter": "移除筛选",
+  "tableFilteringByColumn": "按 {{column}} 筛选：{{filterType}} {{filterValue}}",
   "on": "开",
   "off": "关",
   "paginationRange": "第 {{from}} 至 {{to}} 条，共 {{total}} 条",

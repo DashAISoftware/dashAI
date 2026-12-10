@@ -54,6 +54,14 @@ export function CustomThemeProvider({ children }) {
           MuiAutocomplete: {
             defaultProps: { loadingText: t("common:loading") },
           },
+          MuiTablePagination: {
+            defaultProps: {
+              labelDisplayedRows: ({ from, to, count }) =>
+                count === -1
+                  ? t("common:paginationRangeMore", { from, to })
+                  : t("common:paginationRange", { from, to, total: count }),
+            },
+          },
         },
       }),
     [mode, language, t],

@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { MRT_Localization_DE } from "material-react-table/locales/de";
 import { MRT_Localization_EN } from "material-react-table/locales/en";
@@ -14,7 +15,17 @@ const LOCALIZATIONS = {
 };
 
 export function useTableLocalization() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation(["common"]);
   const lang = (i18n.language || "en").split("-")[0].toLowerCase();
-  return LOCALIZATIONS[lang] || MRT_Localization_EN;
+  return useMemo(
+    () => ({
+      ...(LOCALIZATIONS[lang] || MRT_Localization_EN),
+      filteringByColumn: t("common:tableFilteringByColumn", {
+        column: "{column}",
+        filterType: "{filterType}",
+        filterValue: "{filterValue}",
+      }),
+    }),
+    [lang, t],
+  );
 }

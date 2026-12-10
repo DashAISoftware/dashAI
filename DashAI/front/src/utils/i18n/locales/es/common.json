@@ -351,6 +351,7 @@
   "clearFilters": "Quitar filtros",
   "clearSearch": "Borrar búsqueda",
   "removeFilter": "Quitar filtro",
+  "tableFilteringByColumn": "Filtrando por {{column}}: {{filterType}} {{filterValue}}",
   "on": "Activado",
   "off": "Desactivado",
   "paginationRange": "{{from}} a {{to}} de {{total}}",

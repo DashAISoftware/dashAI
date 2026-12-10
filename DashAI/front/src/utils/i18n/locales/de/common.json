@@ -339,6 +339,7 @@
   "clearFilters": "Filter zurücksetzen",
   "clearSearch": "Suche löschen",
   "removeFilter": "Filter entfernen",
+  "tableFilteringByColumn": "Filtern nach {{column}}: {{filterType}} {{filterValue}}",
   "on": "An",
   "off": "Aus",
   "paginationRange": "{{from}} bis {{to}} von {{total}}",
