@@ -644,7 +644,7 @@
     "moreParameters_other": "另有 {{count}} 个",
     "allParameters": "全部参数",
     "rename": "重命名会话",
-    "history": "更改历史",
+    "history": "变更历史",
     "export": "导出会话",
     "otherDocuments_other": "另外 {{count}} 个文档",
     "scrollToLatest": "滚动到最新消息"
