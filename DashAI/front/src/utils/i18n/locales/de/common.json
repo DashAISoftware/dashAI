@@ -133,7 +133,7 @@
     "confirmCancelJob": "Möchtest du diese Aufgabe wirklich abbrechen?",
     "confirmClearAll": "Möchtest du wirklich alle registrierten Aufgaben löschen?",
     "confirmClearAllDetail": "Dadurch werden alle Aufgaben in der Warteschlange abgebrochen.",
-    "confirmDeleteJob": "Sind Sie sicher, dass Sie diese Aufgabe löschen möchten?",
+    "confirmDeleteJob": "Möchtest du diese Aufgabe wirklich löschen?",
     "deleteJob": "Aufgabe löschen",
     "details": {
       "errorMessage": "Fehlermeldung",
