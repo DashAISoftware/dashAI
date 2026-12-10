@@ -41,6 +41,7 @@ import {
   updateExplorerResults,
 } from "../../../api/explorer";
 import { getConverterById } from "../../../api/converter";
+import redactPaths from "../../../utils/redactPaths";
 import plotlyStackedHeight from "../../../utils/plotlyStackedHeight";
 import {
   ArtifactViewer,
@@ -217,6 +218,45 @@ function useExplorerJobError(step: NotebookStep, failed: boolean) {
       active = false;
     };
   }, [failed, step.id, step.type, explorerType]);
+
+  return error;
+}
+
+function useConverterJobError(step: NotebookStep, failed: boolean) {
+  const [error, setError] = useState<string | null>(null);
+  const knownHueyId = typeof step.huey_id === "string" ? step.huey_id : null;
+
+  useEffect(() => {
+    setError(null);
+    if (!failed || step.type !== "converter") return undefined;
+    let active = true;
+    (async () => {
+      try {
+        let hueyId = knownHueyId;
+        if (!hueyId) {
+          const converter = (await getConverterById(
+            step.id as never,
+          )) as unknown as { huey_id?: string | null };
+          hueyId = converter?.huey_id ?? null;
+        }
+        if (!hueyId || !active) return;
+        const details = (await getJobDetails(hueyId)) as unknown as JobDetails;
+        if (
+          active &&
+          details?.entity_type === "converter" &&
+          details.entity_id === step.id
+        ) {
+          const text = details.error?.trim();
+          setError(text ? redactPaths(text) : null);
+        }
+      } catch (lookupError) {
+        console.error("Failed to fetch converter job error:", lookupError);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [failed, step.id, step.type, knownHueyId]);
 
   return error;
 }
@@ -455,6 +495,7 @@ export const ConverterCard = memo(function ConverterCard({
   const finished = step.status === STEP_FINISHED;
   const failed = step.status === STEP_FAILED;
   const cancelled = step.status === STEP_CANCELLED;
+  const jobError = useConverterJobError(step, failed);
   const scope = step.parameters?.scope;
   const columns = scope?.columns ?? [];
   const rows = scope?.rows ?? [];
@@ -545,7 +586,7 @@ export const ConverterCard = memo(function ConverterCard({
           )}
         </Box>
       ) : failed ? (
-        <OperationState kind="failed">
+        <OperationState kind="failed" detail={jobError}>
           {t("datasets:error.converterFailed")}
         </OperationState>
       ) : cancelled ? (
