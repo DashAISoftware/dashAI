@@ -51,6 +51,13 @@ class SequentialRetrieverSchema(RetrievalExpansionSchema):
             zh="子检索器的有序列表。第一个检索器广泛检索；"
             "每个后续子检索器重新排序并收窄结果。",
         ),
+        alias=MultilingualString(
+            en="Child retrievers",
+            es="Recuperadores hijos",
+            pt="Recuperadores filhos",
+            de="Untergeordnete Retriever",
+            zh="子检索器",
+        ),
     )  # type: ignore
 
 

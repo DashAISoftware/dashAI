@@ -45,6 +45,13 @@ class LLMQueryExpanderSchema(MultiQueryTransformationSchema):
             de="Der Prompt, der das Transformationsmodell anweist.",
             zh="用于指示转换模型的提示词。",
         ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
+        ),
     )
     n_queries: schema_field(
         int_field(ge=1),

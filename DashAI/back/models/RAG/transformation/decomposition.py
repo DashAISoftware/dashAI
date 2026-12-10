@@ -54,6 +54,13 @@ class LLMQueryDecomposerSchema(MultiQueryTransformationSchema):
             de="Der Prompt, der das Transformationsmodell anweist.",
             zh="用于指示转换模型的提示词。",
         ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
+        ),
     )
     max_subqueries: schema_field(
         none_type(int_field(ge=1)),

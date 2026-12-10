@@ -54,6 +54,13 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             de="Embedding-Modell zum Kodieren von Chunks.",
             zh="用于对块进行编码的嵌入模型。",
         ),
+        alias=MultilingualString(
+            en="Embedding model",
+            es="Modelo de embedding",
+            pt="Modelo de embedding",
+            de="Einbettungsmodell",
+            zh="嵌入模型",
+        ),
     )  # type: ignore
 
     similarity_metric: schema_field(
@@ -66,6 +73,13 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             de="Distanzmetrik zum Vergleichen dichter Vektoren.",
             zh="用于比较稠密向量的距离度量。",
         ),
+        alias=MultilingualString(
+            en="Similarity metric",
+            es="Métrica de similitud",
+            pt="Métrica de similaridade",
+            de="Ähnlichkeitsmetrik",
+            zh="相似度度量",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -77,6 +91,13 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             pt="Número de fragmentos a selecionar.",
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
+        ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
         ),
     )  # type: ignore
 
