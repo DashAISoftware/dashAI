@@ -6,8 +6,9 @@ import {
   type MouseEvent,
 } from "react";
 import { Box, ButtonBase, Popover, Typography } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { alpha, useTheme, type Theme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import { floatingPanelSx as floatingPanelSxJs } from "../../styles/surfaces";
 
 export interface StripParam {
   key: string;
@@ -20,6 +21,10 @@ interface ParamStripProps {
 }
 
 const MONO = '"Geist Mono", monospace';
+
+const floatingPanelSx = floatingPanelSxJs as unknown as (
+  theme: Theme,
+) => Record<string, unknown>;
 
 export default function ParamStrip({ params }: ParamStripProps) {
   const theme = useTheme();
@@ -159,14 +164,13 @@ export default function ParamStrip({ params }: ParamStripProps) {
         slotProps={{
           paper: {
             sx: {
+              ...floatingPanelSx(theme),
               mt: 1,
               width: 380,
               maxWidth: "calc(100vw - 32px)",
               maxHeight: 440,
               display: "flex",
               flexDirection: "column",
-              borderRadius: `${theme.layout.radius.surface + 2}px`,
-              border: `1px solid ${theme.palette.ui.borderMed}`,
             },
           },
         }}
