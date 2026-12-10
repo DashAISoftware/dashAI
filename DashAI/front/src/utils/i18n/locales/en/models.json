@@ -343,7 +343,8 @@
     "noFoldMetrics": "No fold metrics",
     "noFoldMetricsForRun": "This run has no metrics per fold.",
     "boxplot": "Boxplot",
-    "hyperparameterPlotsInProgress": "Training in progress. Hyperparameter plots will be available when training completes."
+    "hyperparameterPlotsInProgress": "Training in progress. Hyperparameter plots will be available when training completes.",
+    "run": "Run"
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",

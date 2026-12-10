@@ -341,7 +341,8 @@
     "noFoldMetrics": "无各折指标",
     "noFoldMetricsForRun": "此运行没有各折指标。",
     "boxplot": "箱线图",
-    "hyperparameterPlotsInProgress": "训练进行中。训练完成后即可查看超参数图表。"
+    "hyperparameterPlotsInProgress": "训练进行中。训练完成后即可查看超参数图表。",
+    "run": "运行"
   },
   "importError": {
     "invalidFile": "此文件不是有效的 dashAI 会话。",

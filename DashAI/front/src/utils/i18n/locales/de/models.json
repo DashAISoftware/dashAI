@@ -343,7 +343,8 @@
     "noFoldMetrics": "Keine Fold-Metriken",
     "noFoldMetricsForRun": "Dieser Durchlauf hat keine Metriken pro Fold.",
     "boxplot": "Boxplot",
-    "hyperparameterPlotsInProgress": "Training läuft. Hyperparameter-Plots sind verfügbar, sobald das Training abgeschlossen ist."
+    "hyperparameterPlotsInProgress": "Training läuft. Hyperparameter-Plots sind verfügbar, sobald das Training abgeschlossen ist.",
+    "run": "Durchlauf"
   },
   "importError": {
     "invalidFile": "Diese Datei ist keine gültige dashAI-Sitzung.",

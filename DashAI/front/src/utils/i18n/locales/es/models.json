@@ -349,7 +349,8 @@
     "noFoldMetrics": "Sin métricas por fold",
     "noFoldMetricsForRun": "Esta ejecución no tiene métricas por fold.",
     "boxplot": "Diagrama de caja",
-    "hyperparameterPlotsInProgress": "Entrenamiento en curso. Los gráficos de hiperparámetros estarán disponibles cuando termine el entrenamiento."
+    "hyperparameterPlotsInProgress": "Entrenamiento en curso. Los gráficos de hiperparámetros estarán disponibles cuando termine el entrenamiento.",
+    "run": "Ejecución"
   },
   "importError": {
     "invalidFile": "Este archivo no es una sesión de dashAI válida.",
