@@ -12,5 +12,17 @@
   "selectAnItemToShowInfo": "Selecione um elemento para ver a descrição.",
   "selectInferenceMethods": "Selecione os métodos de inferência que deseja aplicar",
   "tags": "Etiquetas",
-  "tryAdjustingSearch": "Tente ajustar sua busca ou filtros"
+  "tryAdjustingSearch": "Tente ajustar sua busca ou filtros",
+  "sourcesAvailable_one": "{{count}} fonte disponível",
+  "sourcesAvailable_many": "{{count}} fontes disponíveis",
+  "sourcesAvailable_other": "{{count}} fontes disponíveis",
+  "loadersAvailable_one": "{{count}} carregador de dados disponível",
+  "loadersAvailable_many": "{{count}} carregadores de dados disponíveis",
+  "loadersAvailable_other": "{{count}} carregadores de dados disponíveis",
+  "explainersAvailable_one": "{{count}} explicador disponível",
+  "explainersAvailable_many": "{{count}} explicadores disponíveis",
+  "explainersAvailable_other": "{{count}} explicadores disponíveis",
+  "modelsAvailable_one": "{{count}} modelo disponível",
+  "modelsAvailable_many": "{{count}} modelos disponíveis",
+  "modelsAvailable_other": "{{count}} modelos disponíveis"
 }

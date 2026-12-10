@@ -234,6 +234,7 @@ export default function CreateSessionCenter() {
               markModelDownloaded(model.name, isDownloaded)
             }
             categoryKey="task_display_name"
+            countKey="modelsAvailable"
             searchPlaceholder={t("generative:label.searchModels")}
             tourDataFor={tourContext?.run ? "model-card-qwen" : null}
             tourDataMatchFn={(component) =>

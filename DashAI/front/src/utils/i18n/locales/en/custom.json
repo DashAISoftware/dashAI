@@ -11,5 +11,13 @@
   "selectAnItemToShowInfo": "Select an item to see the description.",
   "selectInferenceMethods": "Select the inference methods you want to apply",
   "tags": "Tags",
-  "tryAdjustingSearch": "Try adjusting your search or filters"
+  "tryAdjustingSearch": "Try adjusting your search or filters",
+  "sourcesAvailable_one": "{{count}} source available",
+  "sourcesAvailable_other": "{{count}} sources available",
+  "loadersAvailable_one": "{{count}} data loader available",
+  "loadersAvailable_other": "{{count}} data loaders available",
+  "explainersAvailable_one": "{{count}} explainer available",
+  "explainersAvailable_other": "{{count}} explainers available",
+  "modelsAvailable_one": "{{count}} model available",
+  "modelsAvailable_other": "{{count}} models available"
 }

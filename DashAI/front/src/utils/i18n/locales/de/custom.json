@@ -11,5 +11,13 @@
   "selectAnItemToShowInfo": "Element auswählen, um die Beschreibung zu sehen.",
   "selectInferenceMethods": "Wählen Sie die anzuwendenden Inferenzmethoden",
   "tags": "Schlagwörter",
-  "tryAdjustingSearch": "Versuchen Sie, Ihre Suche oder Filter anzupassen"
+  "tryAdjustingSearch": "Versuchen Sie, Ihre Suche oder Filter anzupassen",
+  "sourcesAvailable_one": "{{count}} Quelle verfügbar",
+  "sourcesAvailable_other": "{{count}} Quellen verfügbar",
+  "loadersAvailable_one": "{{count}} Datenlader verfügbar",
+  "loadersAvailable_other": "{{count}} Datenlader verfügbar",
+  "explainersAvailable_one": "{{count}} Erklärungsmodell verfügbar",
+  "explainersAvailable_other": "{{count}} Erklärungsmodelle verfügbar",
+  "modelsAvailable_one": "{{count}} Modell verfügbar",
+  "modelsAvailable_other": "{{count}} Modelle verfügbar"
 }

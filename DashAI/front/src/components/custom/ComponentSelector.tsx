@@ -47,6 +47,12 @@ interface ComponentSelectorProps {
   getIcon?: (component: PickableComponent) => ReactNode;
   flat?: boolean;
   showFooter?: boolean;
+  countKey?:
+    | "componentsAvailable"
+    | "sourcesAvailable"
+    | "loadersAvailable"
+    | "explainersAvailable"
+    | "modelsAvailable";
   tourDataFor?: string | null;
   tourDataMatchFn?: ((component: PickableComponent) => boolean) | null;
   onDownloadChange?:
@@ -63,6 +69,7 @@ export default function ComponentSelector({
   getIcon,
   flat = false,
   showFooter = true,
+  countKey = "componentsAvailable",
   tourDataFor = null,
   tourDataMatchFn = null,
   onDownloadChange = null,
@@ -535,7 +542,25 @@ export default function ComponentSelector({
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            {t("custom:componentsAvailable", { count: filtered.length })}
+            {
+              {
+                componentsAvailable: t("custom:componentsAvailable", {
+                  count: filtered.length,
+                }),
+                sourcesAvailable: t("custom:sourcesAvailable", {
+                  count: filtered.length,
+                }),
+                loadersAvailable: t("custom:loadersAvailable", {
+                  count: filtered.length,
+                }),
+                explainersAvailable: t("custom:explainersAvailable", {
+                  count: filtered.length,
+                }),
+                modelsAvailable: t("custom:modelsAvailable", {
+                  count: filtered.length,
+                }),
+              }[countKey]
+            }
           </Typography>
           {selected && (
             <Box

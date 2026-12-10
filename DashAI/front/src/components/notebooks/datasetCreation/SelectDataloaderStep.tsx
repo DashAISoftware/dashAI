@@ -81,6 +81,7 @@ export default function SelectDataloaderStep({
               category: loader.metadata?.category,
             }))}
             categoryKey="category"
+            countKey="loadersAvailable"
             selected={selectedDataloader || null}
             onDownloadChange={onDownloadChange}
             onSelect={(item) => {

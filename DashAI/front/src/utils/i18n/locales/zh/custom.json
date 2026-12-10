@@ -11,5 +11,13 @@
   "selectAnItemToShowInfo": "选择一个项目以查看描述。",
   "selectInferenceMethods": "选择您想要应用的推理方法",
   "tags": "标签",
-  "tryAdjustingSearch": "尝试调整搜索条件或筛选器"
+  "tryAdjustingSearch": "尝试调整搜索条件或筛选器",
+  "sourcesAvailable_one": "{{count}} 个可用数据源",
+  "sourcesAvailable_other": "{{count}} 个可用数据源",
+  "loadersAvailable_one": "{{count}} 个可用数据加载器",
+  "loadersAvailable_other": "{{count}} 个可用数据加载器",
+  "explainersAvailable_one": "{{count}} 个可用解释器",
+  "explainersAvailable_other": "{{count}} 个可用解释器",
+  "modelsAvailable_one": "{{count}} 个可用模型",
+  "modelsAvailable_other": "{{count}} 个可用模型"
 }
