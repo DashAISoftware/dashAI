@@ -811,63 +811,65 @@ export default function GenerativeChat({
       </Box>
 
       {/* Chat input, or a download prompt when the model is not available */}
-      {modelBlocked ? (
-        <Box
-          sx={{
-            width: "100%",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 2,
-            p: 3,
-            borderRadius: (theme) => `${theme.layout.radius.surface}px`,
-            border: (theme) => `1px solid ${theme.palette.ui.borderMed}`,
-            bgcolor: "background.box",
-          }}
-        >
-          <Typography variant="body2" color="text.secondary">
-            {credentialsLocked
-              ? t("generative:label.modelRequiresCredentials", {
-                  platform: requiredPlatforms,
-                })
-              : t("generative:label.modelNotDownloaded")}
-          </Typography>
-          {credentialsLocked ? (
-            <DashButton
-              tone="secondary"
-              startIcon={<VpnKeyOutlinedIcon />}
-              onClick={() => setCredentialsDialogOpen(true)}
-            >
-              {t("credentials:manage")}
-            </DashButton>
-          ) : (
-            <ComponentDownloadControl
-              component={modelComponent}
-              onStatusChange={() => refreshModelStatus()}
-            />
-          )}
-        </Box>
-      ) : (
-        <>
-          <MediaInput
-            key={sessionId}
-            onSendMessage={handleSendMessage}
-            isLoading={isLoadingMessage || isIndexing}
-            inputsCardinality={inputsCardinality}
-          />
-          {isIndexing && (
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ display: "block", mt: 0.5, textAlign: "center" }}
-            >
-              <LoadingText>
-                {t("generative:rag.index.indexingInProgress")}
-              </LoadingText>
+      <Box sx={{ width: "100%", flexShrink: 0, px: 4, pt: 2, pb: 4 }}>
+        {modelBlocked ? (
+          <Box
+            sx={{
+              width: "100%",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+              p: 3,
+              borderRadius: (theme) => `${theme.layout.radius.surface}px`,
+              border: (theme) => `1px solid ${theme.palette.ui.borderMed}`,
+              bgcolor: "background.box",
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              {credentialsLocked
+                ? t("generative:label.modelRequiresCredentials", {
+                    platform: requiredPlatforms,
+                  })
+                : t("generative:label.modelNotDownloaded")}
             </Typography>
-          )}
-        </>
-      )}
+            {credentialsLocked ? (
+              <DashButton
+                tone="secondary"
+                startIcon={<VpnKeyOutlinedIcon />}
+                onClick={() => setCredentialsDialogOpen(true)}
+              >
+                {t("credentials:manage")}
+              </DashButton>
+            ) : (
+              <ComponentDownloadControl
+                component={modelComponent}
+                onStatusChange={() => refreshModelStatus()}
+              />
+            )}
+          </Box>
+        ) : (
+          <>
+            <MediaInput
+              key={sessionId}
+              onSendMessage={handleSendMessage}
+              isLoading={isLoadingMessage || isIndexing}
+              inputsCardinality={inputsCardinality}
+            />
+            {isIndexing && (
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: "block", mt: 0.5, textAlign: "center" }}
+              >
+                <LoadingText>
+                  {t("generative:rag.index.indexingInProgress")}
+                </LoadingText>
+              </Typography>
+            )}
+          </>
+        )}
+      </Box>
 
       <CredentialsDialog
         open={credentialsDialogOpen}
