@@ -10,7 +10,7 @@
     "mustBeInteger": "{{field}} debe ser un número entero",
     "mustBeNumber": "{{field}} debe ser un número",
     "oneOf": "{{field}} debe ser uno de estos valores: {{values}}",
-    "requiredField": "{{field}} es un campo obligatorio",
+    "requiredField": "{{field}} necesita un valor",
     "splitsParams": "La suma de los tamaños de las divisiones debe ser 1",
     "tooFewValues": "{{field}} tiene muy pocos valores, el mínimo es {{limit}}",
     "tooManyValues": "{{field}} tiene demasiados valores, el máximo es {{limit}}"
