@@ -252,6 +252,7 @@
     "noRunsYet": "Aún no hay ejecuciones. Agrega modelos desde el panel derecho.",
     "noSessionSelected": "No se seleccionó ninguna sesión",
     "operations": "Operaciones",
+    "resultTabsOperations": "Operaciones de la ejecución",
     "operationsWillBeDeletedWarning": "Estas operaciones se eliminarán permanentemente y no se pueden recuperar. ¿Estás seguro de que deseas continuar?",
     "optimizerConfiguration": "Configura los ajustes del optimizador de hiperparámetros",
     "optimizerParameters": "Parámetros del optimizador",

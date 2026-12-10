@@ -256,7 +256,7 @@ export default function ResultsTabsHeader({
           scrollButtons="auto"
           value={operationsValue}
           onChange={(e, newValue) => onTabChange(newValue)}
-          aria-label={t("models:label.operations")}
+          aria-label={t("models:label.resultTabsOperations")}
           sx={pillSx}
         >
           <Tab

@@ -210,6 +210,7 @@
     "runsNotEvaluated_other": "{{count}} de {{total}} execuções não puderam ser avaliadas.",
     "notSignificant": "Não significativo",
     "operations": "Operações",
+    "resultTabsOperations": "Operações da execução",
     "operationsWillBeDeletedWarning": "Estas operações serão excluídas permanentemente e não podem ser recuperadas. Tem certeza de que deseja continuar?",
     "optimizer": "Otimizador",
     "optimizerConfiguration": "Configure as definições do otimizador de hiperparâmetros",
