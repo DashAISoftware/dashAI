@@ -8,6 +8,7 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.generation_cancel import cancel_logits_processor
 from DashAI.back.models.generation_result import (
     GenerationResult,
     result_from_chat_completion,
@@ -530,6 +531,7 @@ class Phi4MiniInstructModel(TextToTextGenerationTaskModel):
         """Run the chat completion and build the typed result."""
         response = self.model.create_chat_completion(
             messages=prompt,
+            logits_processor=cancel_logits_processor(self.model),
             max_tokens=self.max_tokens,
             temperature=self.temperature,
             frequency_penalty=self.frequency_penalty,
