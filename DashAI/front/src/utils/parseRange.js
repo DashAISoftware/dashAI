@@ -1,4 +1,6 @@
-const rangeRegex = /^(\d+)(-(\d+))*(,(\d+)(-(\d+))*)*$/;
+import i18n from "./i18n";
+
+const rangeRegex = /^\s*\d+(\s*-\s*\d+)?(\s*,\s*\d+(\s*-\s*\d+)?)*\s*$/;
 
 /**
  * Parses a range string to an array of indexes
@@ -10,9 +12,9 @@ const rangeRegex = /^(\d+)(-(\d+))*(,(\d+)(-(\d+))*)*$/;
 export function parseRangeToIndex(range, maxValue) {
   const indexArray = [];
   if (!rangeRegex.test(range)) {
-    throw new Error("The entered text doesn't fit the example format");
+    throw new Error(i18n.t("experiments:error.rangeFormat"));
   }
-  const ranges = range.split(",");
+  const ranges = range.replace(/\s+/g, "").split(",");
   ranges.forEach((range) => {
     const [min, max] = range.split("-");
     if (!range.includes("-") && parseInt(range) <= maxValue) {
@@ -21,13 +23,9 @@ export function parseRangeToIndex(range, maxValue) {
       (!range.includes("-") && parseInt(range) > maxValue) ||
       parseInt(max) > maxValue
     ) {
-      throw new Error(
-        "The indexes should be minor than the total of columns or rows",
-      );
+      throw new Error(i18n.t("experiments:error.rangeIndexTooHigh"));
     } else if (parseInt(min) > parseInt(max)) {
-      throw new Error(
-        "The second number of a range must be greater than the first",
-      );
+      throw new Error(i18n.t("experiments:error.rangeOrder"));
     } else {
       for (let i = parseInt(min); i <= parseInt(max); i++) {
         indexArray.push(i);
