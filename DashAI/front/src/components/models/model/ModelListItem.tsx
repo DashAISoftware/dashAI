@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Box, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
-import HoverModelInfoView from "./HoverModelInfo";
+import HoverModelInfo from "./HoverModelInfo";
 import { ModelIcon as ModelIconView } from "./ModelIcon";
 import { setCustomDragImage } from "../../../utils/dragImage";
 
@@ -23,12 +23,6 @@ export interface ListedComponent {
   } | null;
   [key: string]: unknown;
 }
-
-const HoverModelInfo = HoverModelInfoView as unknown as ComponentType<{
-  anchorEl: HTMLElement | null;
-  hoveredModel: ListedComponent | null;
-  handleMouseLeave: () => void;
-}>;
 
 const ModelIcon = ModelIconView as unknown as ComponentType<{
   iconName?: string;
