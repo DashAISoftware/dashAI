@@ -26,7 +26,7 @@ _CLUSTER_COLORS = [
 
 
 class ClusterStabilitySchema(BaseExplorerSchema):
-    """Schema for ClusterStabilityExplorer — no parameters needed."""
+    """Schema for ClusterStabilityExplorer, which needs no parameters."""
 
 
 class ClusterStabilityExplorer(ClusteringExplorer):
@@ -52,7 +52,7 @@ class ClusterStabilityExplorer(ClusteringExplorer):
         en="Cluster Stability (HDBSCAN)",
         es="Estabilidad de Clústeres (HDBSCAN)",
         pt="Estabilidade de Clusters (HDBSCAN)",
-        de="Cluster-Stabilität (HDBSCAN)",
+        de="Clusterstabilität (HDBSCAN)",
         zh="聚类稳定性（HDBSCAN）",
     )
     DESCRIPTION = MultilingualString(
@@ -164,7 +164,7 @@ class ClusterStabilityExplorer(ClusteringExplorer):
             raise ValueError(
                 f"Cluster Stability requires HDBSCAN clustering, but the last "
                 f"converter ran '{algorithm}' and did not produce cluster persistence "
-                f"data. Re-run the Clustering converter with the HDBSCAN algorithm."
+                f"data. Run the Clustering converter again with the HDBSCAN algorithm."
             )
 
         persistence = np.array(fit_attributes["cluster_persistence"])
@@ -193,7 +193,7 @@ class ClusterStabilityExplorer(ClusteringExplorer):
         )
 
         title = (
-            explorer_info.name if explorer_info.name else "Cluster Stability — HDBSCAN"
+            explorer_info.name if explorer_info.name else "Cluster Stability (HDBSCAN)"
         )
         fig.update_layout(
             title=title,

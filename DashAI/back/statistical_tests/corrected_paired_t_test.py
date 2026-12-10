@@ -173,7 +173,7 @@ class CorrectedPairedTTest(BaseStatisticalTest):
 
         if len(scores) < 2:
             raise ValueError(
-                "Corrected Paired t-test requires at least two sets of scores."
+                "Corrected paired t-test requires at least two sets of scores."
             )
 
         run_names = list(scores.keys())

@@ -70,7 +70,7 @@ class MissingIndicator(
         en="Missing Indicator",
         es="Indicador de Faltantes",
         pt="Indicador de Valores Ausentes",
-        de="Fehlender-Wert-Indikator",
+        de="Indikator für fehlende Werte",
         zh="缺失值指示器",
     )
     IMAGE_PREVIEW = "missing_indicator.png"

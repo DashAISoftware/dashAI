@@ -103,6 +103,6 @@ class LLMQueryRewriter(LLMQueryTransformation):
         query = arguments.get(self.ARGUMENT_KEY)
         if not isinstance(query, str) or not query.strip():
             raise RAGTransformationOutputError(
-                "The rewriting model did not return a non-empty 'query' string."
+                "The rewriting model did not return a 'query' string with text."
             )
         return [query]

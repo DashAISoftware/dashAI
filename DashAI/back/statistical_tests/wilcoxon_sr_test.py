@@ -35,7 +35,7 @@ class WilcoxonSRTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Non-parametric test for comparing two related groups. "
+            "Nonparametric test for comparing two related groups. "
             "Requires paired observations and does not assume normality."
         ),
         es=(
@@ -43,7 +43,7 @@ class WilcoxonSRTest(BaseStatisticalTest):
             "Requiere observaciones emparejadas y no asume normalidad."
         ),
         pt=(
-            "Alternativa não-paramétrica ao teste t pareado para dois modelos. "
+            "Alternativa não paramétrica ao teste t pareado para dois modelos. "
             "Requer observações emparejadas e não assume normalidade."
         ),
         de=(

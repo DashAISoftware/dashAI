@@ -39,7 +39,7 @@ class Phi4MiniInstructSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Phi-4-mini-instruct is a lightweight open model built upon"
-                " synthetic data and filtered publicly available websites -"
+                " synthetic data and filtered publicly available websites,"
                 " with a focus on high-quality, reasoning dense data. The"
                 " model belongs to the Phi-4 model family and supports"
                 " 128K token context length. The model underwent an"
@@ -169,30 +169,30 @@ class Phi4MiniInstructSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Maximum number of new tokens the model will generate per response. "
-                "Roughly 1 token ≈ 0.75 English words. Set to 100-200 for short "
-                "answers, 500-1000 for detailed explanations or code."
+                "Roughly 1 token ≈ 0.75 English words. Set to 100 to 200 for short "
+                "answers, 500 to 1000 for detailed explanations or code."
             ),
             es=(
                 "Número máximo de tokens nuevos que el modelo generará por respuesta. "
-                "Aproximadamente 1 token ≈ 0.75 palabras en español. Use 100-200 "
-                "para respuestas cortas, 500-1000 para explicaciones detalladas "
+                "Aproximadamente 1 token ≈ 0.75 palabras en español. Use 100 a 200 "
+                "para respuestas cortas, 500 a 1000 para explicaciones detalladas "
                 "o código."
             ),
             pt=(
                 "Número máximo de tokens novos que o modelo gerará por resposta. "
-                "Aproximadamente 1 token ≈ 0.75 palavras em português. Use 100-200 "
-                "para respostas curtas, 500-1000 para explicações detalhadas ou "
+                "Aproximadamente 1 token ≈ 0.75 palavras em português. Use 100 a 200 "
+                "para respostas curtas, 500 a 1000 para explicações detalhadas ou "
                 "código."
             ),
             de=(
                 "Maximale Anzahl neuer Token, die das Modell pro Antwort erzeugt. "
-                "Ungefähr 1 Token ≈ 0,75 englische Wörter. 100-200 für kurze "
-                "Antworten, 500-1000 für ausführliche Erklärungen oder Code."
+                "Ungefähr 1 Token ≈ 0,75 englische Wörter. 100 bis 200 für kurze "
+                "Antworten, 500 bis 1000 für ausführliche Erklärungen oder Code."
             ),
             zh=(
                 "模型每次响应生成的最大新 token 数量。"
-                "大约 1 token 约等于 0.75 个英文单词。短答案设为 100-200，"
-                "详细说明或代码设为 500-1000。"
+                "大约 1 token 约等于 0.75 个英文单词。短答案设为 100至200，"
+                "详细说明或代码设为 500至1000。"
             ),
         ),
         alias=MultilingualString(
@@ -209,31 +209,34 @@ class Phi4MiniInstructSchema(BaseSchema):
         placeholder=0.7,
         description=MultilingualString(
             en=(
-                "Sampling temperature controlling output randomness (range 0.0-1.0). "
+                "Sampling temperature controlling output randomness (range 0.0 to "
+                "1.0). "
                 "At 0.0 the model picks the most likely token (deterministic). "
                 "Around 0.7 balances quality and creativity. At 1.0 outputs are "
                 "maximally varied."
             ),
             es=(
-                "Temperatura de muestreo que controla la aleatoriedad (rango 0.0-1.0). "
+                "Temperatura de muestreo que controla la aleatoriedad (rango 0.0 a "
+                "1.0). "
                 "En 0.0 el modelo elige el token más probable (determinista). "
                 "Alrededor de 0.7 equilibra calidad y creatividad. En 1.0 las salidas "
                 "son máximamente variadas."
             ),
             pt=(
                 "Temperatura de amostragem que controla a aleatoriedade da saída "
-                "(intervalo 0.0-1.0). Em 0.0 o modelo escolhe o token mais "
+                "(intervalo 0.0 a 1.0). Em 0.0 o modelo escolhe o token mais "
                 "provável (determinístico). Em torno de 0.7 equilibra qualidade "
                 "e criatividade. Em 1.0 as saídas são maximamente variadas."
             ),
             de=(
                 "Stichprobentemperatur zur Steuerung der Ausgabezufälligkeit "
-                "(Bereich 0.0-1.0). Bei 0.0 wählt das Modell den wahrscheinlichsten "
+                "(Bereich 0.0 bis 1.0). Bei 0.0 wählt das Modell den "
+                "wahrscheinlichsten "
                 "Token (deterministisch). Um 0.7 werden Qualität und Kreativität "
                 "ausbalanciert. Bei 1.0 sind die Ausgaben maximal variiert."
             ),
             zh=(
-                "控制输出随机性的采样温度（范围 0.0-1.0）。"
+                "控制输出随机性的采样温度（范围 0.0至1.0）。"
                 "0.0 时模型选择最可能的 token（确定性）。"
                 "0.7 左右可平衡质量与创造力。1.0 时输出变化最大。"
             ),
@@ -253,25 +256,25 @@ class Phi4MiniInstructSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Penalizes tokens that have already appeared in the output based on "
-                "frequency (range 0.0-2.0). Higher values discourage repetition."
+                "frequency (range 0.0 to 2.0). Higher values discourage repetition."
             ),
             es=(
                 "Penaliza los tokens que ya aparecieron en la salida según su "
-                "frecuencia (rango 0.0-2.0). Valores más altos desincentivan "
+                "frecuencia (rango 0.0 a 2.0). Valores más altos desincentivan "
                 "la repetición."
             ),
             pt=(
                 "Penaliza os tokens que já apareceram na saída com base em sua "
-                "frequência (intervalo 0.0-2.0). Valores mais altos desestimulam "
+                "frequência (intervalo 0.0 a 2.0). Valores mais altos desestimulam "
                 "a repetição."
             ),
             de=(
                 "Bestraft Token, die bereits in der Ausgabe erschienen sind, "
-                "basierend auf ihrer Häufigkeit (Bereich 0.0-2.0). Höhere Werte "
+                "basierend auf ihrer Häufigkeit (Bereich 0.0 bis 2.0). Höhere Werte "
                 "verhindern Wiederholungen."
             ),
             zh=(
-                "根据 token 在输出中出现的频率对其进行惩罚（范围 0.0-2.0）。"
+                "根据 token 在输出中出现的频率对其进行惩罚（范围 0.0至2.0）。"
                 "更高的值可抑制重复。"
             ),
         ),
@@ -375,7 +378,7 @@ class Phi4MiniInstructModel(TextToTextGenerationTaskModel):
     DESCRIPTION: str = MultilingualString(
         en=(
             "Phi-4-mini-instruct is a lightweight open model built upon"
-            " synthetic data and filtered publicly available websites -"
+            " synthetic data and filtered publicly available websites,"
             " with a focus on high-quality, reasoning dense data. The"
             " model belongs to the Phi-4 model family and supports"
             " 128K token context length. The model underwent an"
