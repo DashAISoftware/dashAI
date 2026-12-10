@@ -3,6 +3,7 @@
   "atLeastTwoOptions": "Pick at least two options",
   "enterValue": "Enter a value",
   "error": {
+    "lowerAboveUpper": "Lower bound must be less than or equal to upper bound",
     "splitsParams": "The sum of the split sizes must be 1"
   },
   "lowerBound": "Lower bound of search space",

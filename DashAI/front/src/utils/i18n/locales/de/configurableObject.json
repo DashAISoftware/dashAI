@@ -3,6 +3,7 @@
   "atLeastTwoOptions": "Wähle mindestens zwei Optionen",
   "enterValue": "Wert eingeben",
   "error": {
+    "lowerAboveUpper": "Die untere Grenze muss kleiner oder gleich der oberen Grenze sein",
     "splitsParams": "Die Summe der Aufteilungsgrößen muss 1 ergeben"
   },
   "lowerBound": "Untere Grenze des Suchraums",

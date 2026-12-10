@@ -3,6 +3,7 @@
   "atLeastTwoOptions": "请至少选择两个选项",
   "enterValue": "输入值",
   "error": {
+    "lowerAboveUpper": "下界必须小于或等于上界",
     "splitsParams": "各划分比例之和必须等于 1"
   },
   "lowerBound": "搜索空间下界",
