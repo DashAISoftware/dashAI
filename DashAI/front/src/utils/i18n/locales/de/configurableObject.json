@@ -11,20 +11,5 @@
   "optionNone": "Keine",
   "optionTrue": "Wahr",
   "searchedOptions": "Zu durchsuchende Optionen",
-  "upperBound": "Obere Grenze des Suchraums",
-  "validation": {
-    "boundsOrder": "Die untere Grenze darf nicht größer als die obere Grenze sein",
-    "distinctOptions": "Eine kategoriale Suche benötigt mindestens zwei verschiedene Optionen",
-    "integer": "{{field}} muss eine ganze Zahl sein",
-    "max": "{{field}} darf höchstens {{max}} sein",
-    "min": "{{field}} muss mindestens {{min}} sein",
-    "multipleOf": "{{field}} muss ein Vielfaches von {{factor}} sein",
-    "mustBeNumber": "{{field}} muss eine Zahl sein",
-    "oneOf": "{{field}} muss einer dieser Werte sein: {{values}}",
-    "required": "{{field}} ist erforderlich",
-    "thisField": "Dieses Feld",
-    "tooFewValues": "{{field}} hat zu wenige Werte, das Minimum ist {{min}}",
-    "tooManyValues": "{{field}} hat zu viele Werte, das Maximum ist {{max}}",
-    "wrongType": "{{field}} hat einen ungültigen Wert"
-  }
+  "upperBound": "Obere Grenze des Suchraums"
 }

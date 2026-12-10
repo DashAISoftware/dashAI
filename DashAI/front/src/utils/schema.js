@@ -1,8 +1,6 @@
 import * as Yup from "yup";
 import { getComponents } from "../api/component";
 import { withRules } from "./ruleEngine";
-import i18n from "i18next";
-import { fieldName, withTitle } from "./validationMessages";
 
 /**
  * Where a schema's cross-field rules travel once `formattedModel` has flattened
@@ -185,14 +183,12 @@ const generateField = (subSchema) => {
         subSchema.placeholder?.choices ??
         subSchema.enum ??
         subSchema.anyOf?.find((branch) => branch.enum !== undefined)?.enum;
-      const option = withTitle(
+      const option =
         options === undefined
           ? Yup.mixed().nullable()
           : Yup.mixed()
               .nullable()
-              .oneOf([...options, null]),
-        subSchema.title,
-      );
+              .oneOf([...options, null]);
 
       let categorical = Yup.object().shape({
         fixed_value: option,
@@ -204,7 +200,7 @@ const generateField = (subSchema) => {
 
       categorical = categorical.test(
         "choices-validation",
-        () => i18n.t("configurableObject:validation.distinctOptions"),
+        "A categorical search needs at least two distinct options",
         function (value) {
           if (!value?.optimize) return true;
           const choices = value.choices ?? [];
@@ -214,7 +210,6 @@ const generateField = (subSchema) => {
         },
       );
 
-      categorical = withTitle(categorical, subSchema.title);
       return subSchema.required ? categorical.required() : categorical;
     }
 
@@ -236,7 +231,7 @@ const generateField = (subSchema) => {
 
     const withBounds = (validator) =>
       applyMinMax(
-        withTitle(validator, subSchema.title),
+        validator,
         bounded.minimum,
         bounded.maximum,
         bounded.exclusiveMinimum,
@@ -257,7 +252,7 @@ const generateField = (subSchema) => {
       })
       .test(
         "bounds-validation",
-        () => i18n.t("configurableObject:validation.boundsOrder"),
+        "Lower bound must be less than or equal to upper bound",
         function (value) {
           if (!value) return true;
           const { lower_bound, upper_bound } = value;
@@ -269,8 +264,6 @@ const generateField = (subSchema) => {
           return true;
         },
       );
-
-    field = withTitle(field, subSchema.title);
 
     // Apply required validation if necessary
     if (subSchema.required) {
@@ -301,7 +294,7 @@ const generateField = (subSchema) => {
     field = getValidator(subSchema);
   }
 
-  return withTitle(field, subSchema.title);
+  return field;
 };
 
 const getTypeValidator = (type) => {
@@ -377,11 +370,7 @@ const applyMultipleOf = (validator, multipleOf) => {
   if (multipleOf === undefined || multipleOf === null) return validator;
   return validator.test(
     "multiple-of",
-    (params) =>
-      i18n.t("configurableObject:validation.multipleOf", {
-        field: fieldName(params),
-        factor: multipleOf,
-      }),
+    `Must be a multiple of ${multipleOf}`,
     // An absent value is the required check's business, not this one's, and a
     // non-number is the type check's.
     (value) =>
@@ -409,9 +398,9 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
 export const getValidator = (option) => {
   let validator;
 
-  validator = withTitle(getTypeValidator(option.type), option.title);
+  validator = getTypeValidator(option.type);
   if (option.type === "array" && option.items) {
-    const itemValidator = withTitle(getValidator(option.items), option.title);
+    const itemValidator = getValidator(option.items);
     validator = applyArrayConstraints(
       validator,
       itemValidator,

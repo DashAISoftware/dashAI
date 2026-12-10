@@ -11,20 +11,5 @@
   "optionNone": "无",
   "optionTrue": "真",
   "searchedOptions": "要搜索的选项",
-  "upperBound": "搜索空间上界",
-  "validation": {
-    "boundsOrder": "下界必须小于或等于上界",
-    "distinctOptions": "类别搜索至少需要两个不同的选项",
-    "integer": "{{field}}必须是整数",
-    "max": "{{field}}必须小于或等于 {{max}}",
-    "min": "{{field}}必须大于或等于 {{min}}",
-    "multipleOf": "{{field}}必须是 {{factor}} 的倍数",
-    "mustBeNumber": "{{field}}必须是数字",
-    "oneOf": "{{field}}必须是以下值之一：{{values}}",
-    "required": "{{field}}为必填项",
-    "thisField": "此字段",
-    "tooFewValues": "{{field}}的值太少，最少为 {{min}}",
-    "tooManyValues": "{{field}}的值太多，最多为 {{max}}",
-    "wrongType": "{{field}}的值无效"
-  }
+  "upperBound": "搜索空间上界"
 }

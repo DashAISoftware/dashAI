@@ -11,20 +11,5 @@
   "optionNone": "None",
   "optionTrue": "True",
   "searchedOptions": "Options to search",
-  "upperBound": "Upper bound of search space",
-  "validation": {
-    "boundsOrder": "The lower bound must be less than or equal to the upper bound",
-    "distinctOptions": "A categorical search needs at least two distinct options",
-    "integer": "{{field}} must be a whole number",
-    "max": "{{field}} must be at most {{max}}",
-    "min": "{{field}} must be at least {{min}}",
-    "multipleOf": "{{field}} must be a multiple of {{factor}}",
-    "mustBeNumber": "{{field}} must be a number",
-    "oneOf": "{{field}} must be one of these values: {{values}}",
-    "required": "{{field}} is required",
-    "thisField": "This field",
-    "tooFewValues": "{{field}} has too few values, the minimum is {{min}}",
-    "tooManyValues": "{{field}} has too many values, the maximum is {{max}}",
-    "wrongType": "{{field}} has an invalid value"
-  }
+  "upperBound": "Upper bound of search space"
 }
