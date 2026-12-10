@@ -121,7 +121,10 @@ class TestRetrieverFactories:
         assert ref["component"] == "DenseEmbeddingRetriever"
         params = ref["params"]
         assert params["top_k"] == DEFAULT_TOP_K
-        assert params["similarity_metric"]["component"] == "CosineSimilarity"
+        database = params["vector_database"]
+        assert database["component"] == "InMemoryVectorDatabase"
+        metric = database["params"]["similarity_metric"]
+        assert metric["component"] == "CosineSimilarity"
 
         embedding = params["embedding_model"]
         assert embedding["component"] == "ParaphraseMultilingualMiniLML12V2Embedding"

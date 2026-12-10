@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from DashAI.back.converters.hugging_face.text_embedding import TextEmbeddingConverter
 from tests.back.RAG.conftest import _create_holder_session
+from tests.back.RAG.vector_database_refs import vector_database_ref
 
 DENSE_RETRIEVER = {
     "component": "DenseEmbeddingRetriever",
@@ -18,7 +19,7 @@ DENSE_RETRIEVER = {
                 "overflow_strategy": "truncate",
             },
         },
-        "similarity_metric": {"component": "CosineSimilarity", "params": {}},
+        "vector_database": vector_database_ref(),
         "top_k": 5,
     },
 }
