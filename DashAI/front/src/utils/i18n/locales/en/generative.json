@@ -166,7 +166,7 @@
     "exportItemConfiguration": "Configuration: task, model and parameters",
     "exportItemDocuments_one": "{{count}} document",
     "exportItemDocuments_other": "{{count}} documents",
-    "generativeModule": "Generative Module",
+    "generativeModule": "Generative module",
     "importedDocuments_one": "{{count}} document was added to the Data module.",
     "importedDocuments_other": "{{count}} documents were added to the Data module.",
     "importedIndexOnOpen": "The index will be built when the session opens.",
@@ -183,7 +183,7 @@
     "modelRequiresCredentials": "This model requires authenticating {{platform}} before you can use it.",
     "nameAndDescribeYourSession": "Name your session. Tweak parameters on the right. You can change them at any time during the session.",
     "nameYourSession": "Name your session",
-    "newSession": "New Session",
+    "newSession": "New session",
     "noConversation": "This session has no finished messages yet.",
     "noDescriptionAvailable": "No description available",
     "noInputAvailable": "No input available for this task",
@@ -200,11 +200,11 @@
     "selectModelAndConfigureParameters": "Select a model and configure its parameters.",
     "selectSessionToViewParameters": "Select a session to view and edit its parameters.",
     "selectSessionsToDelete": "Select sessions to delete",
-    "sessionDescription": "Session Description",
+    "sessionDescription": "Session description",
     "sessionImported": "Session imported as \"{{session}}\"",
-    "sessionInformation": "Session Information",
+    "sessionInformation": "Session information",
     "sessionModel": "Model",
-    "sessionName": "Session Name",
+    "sessionName": "Session name",
     "sessions": "Sessions",
     "showLess": "Show less",
     "startBySelectingATask": "Start by selecting a generative task.",
@@ -212,7 +212,7 @@
     "typeYourMessage": "Type a message",
     "unfinishedNotExported_one": "{{count}} message still running or that failed is not exported.",
     "unfinishedNotExported_other": "{{count}} messages still running or that failed are not exported.",
-    "untitledSession": "Untitled Session",
+    "untitledSession": "Untitled session",
     "importSessionWarning": "A generative session brings its settings, prompts and documents, and the models it uses run code on this computer. Import only sessions from people you trust.",
     "importingSessionHelp": "This can take a while if the session includes documents."
   },
@@ -247,8 +247,8 @@
       "advancedButton": "Open advanced configuration"
     },
     "chunkingConfig": {
-      "configureTitle": "Configure Chunking Model",
-      "modelLabel": "Chunking Model",
+      "configureTitle": "Configure chunking model",
+      "modelLabel": "Chunking model",
       "overlapError": "Chunk overlap ({{overlap}}) must be smaller than the chunk size ({{size}})."
     },
     "common": {
@@ -302,7 +302,7 @@
     },
     "documentPreview": {
       "openInData": "Open in Data",
-      "title": "Preview Document",
+      "title": "Preview document",
       "loadFailed": "Could not load this document."
     },
     "generator": {
@@ -311,8 +311,8 @@
       "selectModel": "Select language model"
     },
     "generatorConfig": {
-      "configureTitle": "Configure Generator Model (LLM)",
-      "modelLabel": "Generator Model"
+      "configureTitle": "Configure generator model (LLM)",
+      "modelLabel": "Generator model"
     },
     "help": {
       "button": "About this section",
@@ -413,8 +413,8 @@
     },
     "placeholders": {
       "insert": "Insert {{placeholder}}",
-      "optionalTitle": "Optional Placeholders",
-      "title": "Required Placeholders"
+      "optionalTitle": "Optional placeholders",
+      "title": "Required placeholders"
     },
     "prompt": {
       "editor": {
@@ -546,15 +546,15 @@
       "notFound": "Session not found"
     },
     "setup": {
-      "sessionName": "Session Name *"
+      "sessionName": "Session name *"
     },
     "summary": {
       "cancel": "Cancel",
       "edit": "Edit",
       "failedToUpdateSession": "Failed to update session",
       "save": "Save",
-      "sessionDescription": "Session Description",
-      "sessionName": "Session Name",
+      "sessionDescription": "Session description",
+      "sessionName": "Session name",
       "sessionUpdated": "Session updated successfully"
     },
     "validation": {

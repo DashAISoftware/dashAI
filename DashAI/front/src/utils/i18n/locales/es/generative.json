@@ -185,7 +185,7 @@
     "modelRequiresCredentials": "Este modelo requiere autenticar {{platform}} antes de poder usarlo.",
     "nameAndDescribeYourSession": "Nombra tu sesión. Ajusta los parámetros a la derecha. Puedes cambiarlos en cualquier momento durante la sesión.",
     "nameYourSession": "Nombre su sesión",
-    "newSession": "Nueva Sesión",
+    "newSession": "Nueva sesión",
     "noConversation": "Esta sesión aún no tiene mensajes terminados.",
     "noDescriptionAvailable": "No hay descripción disponible",
     "noInputAvailable": "No hay entrada disponible para esta tarea",

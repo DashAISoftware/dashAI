@@ -1,11 +1,11 @@
 {
   "label": {
-    "availableReports": "Available Reports",
+    "availableReports": "Available reports",
     "searchReports": "Search reports",
     "noReportsMatchSearch": "No reports match your search",
     "noCompatibleReportsFound": "No compatible reports found",
     "parameters": "Parameters",
-    "newReport": "New Report",
+    "newReport": "New report",
     "configureParameters": "Configure parameters",
     "partitionsNotShown": "Partitions not shown"
   },

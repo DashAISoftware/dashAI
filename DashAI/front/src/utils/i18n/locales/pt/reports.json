@@ -1,11 +1,11 @@
 {
   "label": {
-    "availableReports": "Relatórios Disponíveis",
+    "availableReports": "Relatórios disponíveis",
     "searchReports": "Buscar relatórios",
     "noReportsMatchSearch": "Nenhum relatório corresponde à busca",
     "noCompatibleReportsFound": "Nenhum relatório compatível encontrado",
     "parameters": "Parâmetros",
-    "newReport": "Novo Relatório",
+    "newReport": "Novo relatório",
     "configureParameters": "Configurar parâmetros",
     "partitionsNotShown": "Partições não mostradas"
   },
