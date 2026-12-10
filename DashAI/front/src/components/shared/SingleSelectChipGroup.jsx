@@ -1,6 +1,7 @@
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import React from "react";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 
 /**
  * This component is a single select toggle group — the options are rendered
@@ -21,6 +22,7 @@ const SingleSelectChipGroup = ({
   selected,
   disabled = false,
 }) => {
+  const { t } = useTranslation(["common"]);
   const handleChange = (event, value) => {
     if (value !== null) onChange(value);
   };
@@ -32,7 +34,7 @@ const SingleSelectChipGroup = ({
       onChange={handleChange}
       size="small"
       disabled={disabled}
-      aria-label="type selector"
+      aria-label={t("common:type")}
       sx={{ borderRadius: 1 }}
     >
       {options.map((option, index) => (
