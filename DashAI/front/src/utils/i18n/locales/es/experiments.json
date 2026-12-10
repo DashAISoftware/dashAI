@@ -56,7 +56,7 @@
     "modelName": "Nombre del modelo",
     "modelsInExperiment": "Modelos actuales en el experimento",
     "noDatasetsAvailable": "No hay datasets disponibles",
-    "noConverterAdded": "No se agregó ningún converter.",
+    "noConverterAdded": "No se agregó ningún convertidor.",
     "noDatasetsAvailableGoToDataTab": "Vaya a <1>pestaña de datos</1> para subir uno primero.",
     "noModelsAvailable": "No hay modelos disponibles",
     "noOptimizersNoMetric": "Sin optimización de hiperparámetros",

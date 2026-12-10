@@ -56,7 +56,7 @@
   "error": {
     "datasetNotReadyForNotebook": "El dataset aún no está listo. Podrás crear un notebook cuando termine de procesarse.",
     "documentNotReadyForNotebook": "El documento aún no está listo. Podrás crear un notebook cuando termine de procesarse.",
-    "fetchingConverters": "Error al obtener los converters disponibles.",
+    "fetchingConverters": "Error al obtener los convertidores disponibles.",
     "converterFailed": "Ocurrió un error durante el procesamiento del convertidor.",
     "converterFailedWithInfo": "Error al procesar convertidor: {{error}}",
     "createConverterError": "Fallo al crear convertidor",
@@ -369,7 +369,7 @@
     "scopeRows": "Filas del alcance",
     "searchDatasetsNotebooks": "Buscar datasets y cuadernos",
     "searchExplorersConverters": "Buscar exploradores/convertidores",
-    "searchConverters": "Buscar converters",
+    "searchConverters": "Buscar convertidores",
     "selectColorscale": "Seleccionar escala de colores",
     "selectColumnsForExplorerScope": "Selecciona las columnas a ser utilizadas por el explorador.",
     "selectDataloader": "Seleccionar cargador de datos",
