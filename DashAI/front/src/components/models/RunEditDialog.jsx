@@ -70,11 +70,15 @@ export default function RunEditDialog({
 
   const handleNext = () => {
     if (!validateBasics()) return;
+    formProps.seedOptimizerForm();
     setActiveStep(1);
   };
 
   const handleBack = () => {
-    if (activeStep > 0) setActiveStep(activeStep - 1);
+    if (activeStep > 0) {
+      formProps.seedModelForm();
+      setActiveStep(activeStep - 1);
+    }
   };
 
   const handlePrimaryAction = () => {
@@ -112,7 +116,11 @@ export default function RunEditDialog({
         primaryLabel={isLastStep ? t("common:save") : t("common:next")}
         showNextArrow={!isLastStep}
         onPrimary={handlePrimaryAction}
-        primaryDisabled={isLastStep ? !canSave : !formProps.editedName.trim()}
+        primaryDisabled={
+          (activeStep === 0 && formProps.modelParametersError) ||
+          (activeStep === 1 && formProps.optimizerParametersError) ||
+          (isLastStep ? !canSave : !formProps.editedName.trim())
+        }
       >
         <RunEditForm run={run} activeStep={activeStep} {...formProps} />
       </ModelFormDialog>

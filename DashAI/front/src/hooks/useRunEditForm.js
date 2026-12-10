@@ -61,6 +61,15 @@ export default function useRunEditForm({
   const [editedOptimizerParams, setEditedOptimizerParams] = useState(
     run.optimizer_parameters || {},
   );
+  const [formInitialParameters, setFormInitialParameters] = useState(
+    run.parameters || {},
+  );
+  const [formInitialOptimizerParams, setFormInitialOptimizerParams] = useState(
+    run.optimizer_parameters || {},
+  );
+  const [modelParametersError, setModelParametersError] = useState(false);
+  const [optimizerParametersError, setOptimizerParametersError] =
+    useState(false);
   const [editedGoalMetric, setEditedGoalMetric] = useState(
     run.goal_metric || "",
   );
@@ -100,8 +109,12 @@ export default function useRunEditForm({
     if (!enabled) return;
     setEditedName(run.name || "");
     setEditedParameters(run.parameters || {});
+    setFormInitialParameters(run.parameters || {});
     setEditedOptimizer(run.optimizer_name || "");
     setEditedOptimizerParams(run.optimizer_parameters || {});
+    setFormInitialOptimizerParams(run.optimizer_parameters || {});
+    setModelParametersError(false);
+    setOptimizerParametersError(false);
     setEditedGoalMetric(run.goal_metric || "");
     setEditedUseNestedCV(!!run.nested);
     setEditedInnerConfig(normalizeNestedConfig(run.nested));
@@ -293,15 +306,32 @@ export default function useRunEditForm({
   const handleOptimizerSelected = (optimizerName) => {
     setEditedOptimizer(optimizerName);
     setEditedOptimizerParams({});
+    setFormInitialOptimizerParams({});
+  };
+
+  const seedModelForm = () => {
+    setFormInitialParameters(editedParameters);
+  };
+
+  const seedOptimizerForm = () => {
+    setFormInitialOptimizerParams(editedOptimizerParams);
   };
 
   return {
     editedName,
     setEditedName,
     editedParameters,
+    formInitialParameters,
+    seedModelForm,
+    modelParametersError,
+    setModelParametersError,
     handleParametersChange,
     editedOptimizer,
     editedOptimizerParams,
+    formInitialOptimizerParams,
+    seedOptimizerForm,
+    optimizerParametersError,
+    setOptimizerParametersError,
     setEditedOptimizerParams,
     handleOptimizerParamsChange,
     handleOptimizerSelected,
