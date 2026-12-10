@@ -19,9 +19,9 @@
     "computing": "Calculando",
     "failed": "Este reporte no se pudo calcular",
     "noData": "Este reporte no produjo resultados",
-    "empty": "Aún no hay reportes. Agregue uno desde el panel de la derecha.",
+    "empty": "Aún no hay reportes. Agrega uno desde el panel de la derecha.",
     "noParameters": "Este reporte no tiene parámetros para configurar.",
-    "confirmDelete": "¿Seguro que desea eliminar este reporte? Esta acción no se puede deshacer.",
+    "confirmDelete": "¿Seguro que deseas eliminar este reporte? Esta acción no se puede deshacer.",
     "coversEveryPartition": "Este reporte cubre todas las particiones de evaluación de la ejecución.",
     "cancelled": "Este reporte fue cancelado"
   },
