@@ -22,6 +22,7 @@ import OperationState from "./runResults/OperationState";
 import LoadingText from "../shared/LoadingText";
 import DashButton from "../shared/DashButton";
 import ExpandableDetail from "../shared/ExpandableDetail";
+import redactPaths from "../../utils/redactPaths";
 
 /**
  * DatasetPredictionPanel
@@ -163,7 +164,8 @@ export default function DatasetPredictionPanel({
             wasCancelled
               ? t("common:jobQueue.jobCancelled")
               : t("prediction:error.predictionFailed", {
-                  error: result.error || t("common:unknownError"),
+                  error:
+                    redactPaths(result.error || "") || t("common:unknownError"),
                 }),
             { variant: wasCancelled ? "info" : "error" },
           );

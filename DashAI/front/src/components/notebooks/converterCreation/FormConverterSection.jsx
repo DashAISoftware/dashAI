@@ -12,6 +12,7 @@ import {
   isDocumentNotebook,
 } from "../notebookColumns";
 import { useTranslation } from "react-i18next";
+import redactPaths from "../../../utils/redactPaths";
 
 export default function FormConverterSection({
   step,
@@ -117,7 +118,9 @@ export default function FormConverterSection({
                     console.error("Converter job failed:", result);
                     enqueueSnackbar(
                       t("datasets:error.converterFailedWithInfo", {
-                        error: result?.error_msg || t("common:unknownError"),
+                        error:
+                          redactPaths(result?.error_msg || "") ||
+                          t("common:unknownError"),
                       }),
                       { variant: "error" },
                     );

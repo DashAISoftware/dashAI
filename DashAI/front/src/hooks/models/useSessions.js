@@ -18,6 +18,7 @@ import {
 
 import { enqueueRunnerJob as enqueueRunnerJobRequest } from "../../api/job";
 import { startJobPolling } from "../../utils/jobPoller";
+import redactPaths from "../../utils/redactPaths";
 
 export function useSessions({ t }) {
   const { enqueueSnackbar } = useSnackbar();
@@ -200,7 +201,8 @@ export function useSessions({ t }) {
               ? t("common:jobQueue.jobCancelled")
               : t("models:error.runFailed", {
                   runName: run.name,
-                  error: result.error || t("common:unknownError"),
+                  error:
+                    redactPaths(result.error || "") || t("common:unknownError"),
                 }),
             { variant: wasCancelled ? "info" : "error" },
           );

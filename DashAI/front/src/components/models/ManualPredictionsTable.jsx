@@ -47,6 +47,7 @@ import {
 } from "../../utils/predictionFormat";
 import "../shared/leanDatasetTable/leanDatasetTable.css";
 import { useSessionColumns } from "../../hooks/useTaskMetadata";
+import redactPaths from "../../utils/redactPaths";
 
 // Manual predictions are entered by hand, so each one only ever produces a
 // handful of rows — fetching the full result in one call (instead of the
@@ -402,7 +403,9 @@ export default function ManualPredictionsTable({
               wasCancelled
                 ? t("common:jobQueue.jobCancelled")
                 : t("prediction:error.predictionFailed", {
-                    error: result.error || t("common:unknownError"),
+                    error:
+                      redactPaths(result.error || "") ||
+                      t("common:unknownError"),
                   }),
               { variant: wasCancelled ? "info" : "error" },
             );

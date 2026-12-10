@@ -22,6 +22,7 @@ import SelectDatasetStepView from "./SelectDatasetStep";
 import SetNameAndExplainerStepView from "./SetNameAndExplainerStep";
 import ModelFormDialog from "../models/session/ModelFormDialog";
 import type { SessionModel } from "../models/session/runTypes";
+import redactPaths from "../../utils/redactPaths";
 
 type Scope = "global" | "local";
 
@@ -231,8 +232,7 @@ export default function InlineExplainerCreator({
                     : "explainers:error.globalExplainerJobFailed",
                   {
                     error:
-                      result?.error_msg ||
-                      result?.error ||
+                      redactPaths(result?.error_msg || result?.error || "") ||
                       t("common:unknownError"),
                   },
                 ),

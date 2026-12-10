@@ -42,6 +42,7 @@ import {
   type NotebookRecord,
   type NotebookStep,
 } from "./notebookTypes";
+import redactPaths from "../../../utils/redactPaths";
 
 interface DatasetRef {
   id: number;
@@ -354,7 +355,8 @@ export default function DatasetNotebook({
         }
         enqueueSnackbar(
           t("datasets:error.failedToCreateDataset", {
-            error: result?.error_msg || t("common:unknownError"),
+            error:
+              redactPaths(result?.error_msg || "") || t("common:unknownError"),
           }),
           { variant: "error" },
         );

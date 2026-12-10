@@ -23,6 +23,7 @@ import DatasetPredictionPanel from "./DatasetPredictionPanel";
 import { enqueuePredictionJob } from "../../api/job";
 import { startJobPolling } from "../../utils/jobPoller";
 import { getApiErrorMessage } from "../../utils/apiError";
+import redactPaths from "../../utils/redactPaths";
 
 /**
  * Ask a run whose task predicts by horizon (`prediction_mode: "horizon"`) for
@@ -180,7 +181,9 @@ export default function HorizonPredictionPanel({ run, onSaved }) {
             wasCancelled
               ? t("common:jobQueue.jobCancelled")
               : t("prediction:error.predictionFailed", {
-                  error: result?.error || t("common:unknownError"),
+                  error:
+                    redactPaths(result?.error || "") ||
+                    t("common:unknownError"),
                 }),
             { variant: wasCancelled ? "info" : "error" },
           );
