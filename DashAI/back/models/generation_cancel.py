@@ -128,6 +128,33 @@ def raise_if_cancelled() -> None:
         raise GenerationCancelledError("The generation was cancelled.")
 
 
+class LogitsProcessors(list):
+    """Logits processors applied in order, as llama.cpp expects them.
+
+    Mirrors ``llama_cpp.LogitsProcessorList`` so this module does not need the
+    optional llama.cpp package.
+    """
+
+    def __call__(self, input_ids: np.ndarray, scores: np.ndarray) -> np.ndarray:
+        """Apply every processor to the scores of the next token.
+
+        Parameters
+        ----------
+        input_ids : np.ndarray
+            Tokens of the call so far.
+        scores : np.ndarray
+            Logits of the next token.
+
+        Returns
+        -------
+        np.ndarray
+            The scores after every processor.
+        """
+        for processor in self:
+            scores = processor(input_ids, scores)
+        return scores
+
+
 def cancel_logits_processor(llama: Any) -> Optional[Any]:
     """Build the logits processor that ends a llama.cpp call on a cancel.
 
@@ -140,7 +167,7 @@ def cancel_logits_processor(llama: Any) -> Optional[Any]:
 
     Returns
     -------
-    llama_cpp.LogitsProcessorList or None
+    LogitsProcessors or None
         The processor, or None outside a ``cancel_scope`` block or when the
         model has no end of sequence token, so the call stays unchanged.
     """
@@ -151,12 +178,10 @@ def cancel_logits_processor(llama: Any) -> Optional[Any]:
     if eos_token_id is None or eos_token_id < 0:
         return None
 
-    from llama_cpp import LogitsProcessorList
-
     def end_on_cancel(input_ids: np.ndarray, scores: np.ndarray) -> np.ndarray:
         if scope.requested():
             scores[:] = -np.inf
             scores[eos_token_id] = 0.0
         return scores
 
-    return LogitsProcessorList([end_on_cancel])
+    return LogitsProcessors([end_on_cancel])
