@@ -189,6 +189,7 @@ export default function RoleColumnSelectors({
           getOptionLabel,
           renderOption: renderColumnOption,
           filterSelectedOptions: true,
+          noOptionsText: t("common:noOptions"),
           fullWidth: true,
           disabled: disabled || disabledFor(role) || options.length === 0,
           renderInput: (params: object) => (
