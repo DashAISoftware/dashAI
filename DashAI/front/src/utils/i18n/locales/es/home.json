@@ -40,8 +40,8 @@
     "beginner": "Comenzar"
   },
   "hero": {
-    "subtitle": "Elige un camino. Cada uno te guía por sus pasos y puedes volver aquí cuando quieras.",
-    "title": "¿Qué quieres hacer hoy?"
+    "subtitle": "DashAI integra herramientas para preparar datos, entrenar modelos y trabajar con modelos generativos en una misma plataforma. Comienza con el flujo que necesites y amplía sus capacidades mediante plugins.",
+    "title": "Bienvenido a DashAI"
   },
   "path": {
     "data": "Prepara un conjunto de datos",

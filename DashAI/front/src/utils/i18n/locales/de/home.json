@@ -40,8 +40,8 @@
     "beginner": "Erste Schritte"
   },
   "hero": {
-    "subtitle": "Wählen Sie einen Weg. Jeder führt Sie durch seine Schritte, und Sie können jederzeit hierher zurückkehren.",
-    "title": "Was möchten Sie heute tun?"
+    "subtitle": "DashAI vereint auf einer einzigen Plattform Werkzeuge, um Daten vorzubereiten, Modelle zu trainieren und mit generativen Modellen zu arbeiten. Beginnen Sie mit dem Ablauf, den Sie brauchen, und erweitern Sie die Funktionen mit Plugins.",
+    "title": "Willkommen bei DashAI"
   },
   "path": {
     "data": "Einen Datensatz vorbereiten",
