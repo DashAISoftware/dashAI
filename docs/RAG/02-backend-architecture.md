@@ -832,7 +832,18 @@ identity so they *are* shared:
   The second session finds `embeddings.npy` already there and
   `compute_missing_embeddings` skips it.
 
-Neither path contains a `chunk_set_id` or a `session_id`. Each session still owns
+- **Vector indexes** (`vector_indexes/vector_index-<hash>`) are saved by the
+  vector databases that persist their index (the FAISS ones). Unlike the two
+  above they are not shared: the folder hashes the chunk set id, the corpus,
+  the chunking configuration, the embedding model and the vector database's
+  persistence signature (index type, metric and index-shaping parameters;
+  `ef_search` and `nprobe` are query-time only). The index addresses vectors by
+  chunk ordinal, which is session-local, so the folder also stores a `keys.npy`
+  with the `(document id, position)` of every row; a load that finds other keys
+  fails instead of answering with the wrong text. The folder is recorded in
+  `rag_dense_retriever.vector_index_folder` and removed with that row.
+
+The two shared paths above contain neither a `chunk_set_id` nor a `session_id`. Each session still owns
 its own `rag_sparse_retriever` / `rag_embedding_matrix` row pointing at the shared
 folder, and cleanup only deletes a folder when no other row references it. A
 sparse retriever loading another session's state rebinds the persisted row→chunk

@@ -7,6 +7,11 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.retrievers.similarity.base_similarity_metric import (
     BaseSimilarityMetric,
 )
+from DashAI.back.models.RAG.retrievers.similarity.compatibility import (
+    FAISSCompatibleMetric,
+    FAISSMetricKind,
+    InMemoryVectorDBCompatibleMetric,
+)
 
 
 # Takes no parameters. A docstring here would become the schema description
@@ -15,11 +20,14 @@ class ManhattanSimilaritySchema(BaseSchema):
     pass
 
 
-class ManhattanSimilarity(BaseSimilarityMetric):
+class ManhattanSimilarity(
+    BaseSimilarityMetric, InMemoryVectorDBCompatibleMetric, FAISSCompatibleMetric
+):
     """Manhattan distance: the sum of the absolute differences of the vectors."""
 
     SCHEMA = ManhattanSimilaritySchema
     SKLEARN_METRIC: ClassVar[str] = "manhattan"
+    FAISS_METRIC: ClassVar[FAISSMetricKind] = FAISSMetricKind.L1
     DISPLAY_NAME: MultilingualString = MultilingualString(
         en="Manhattan distance",
         es="Distancia Manhattan",
