@@ -134,7 +134,7 @@
     "clearAllJobs": "Borrar todos los trabajos",
     "clearing": "Borrando",
     "confirmCancelJob": "¿Estás seguro de que deseas cancelar este trabajo?",
-    "confirmClearAll": "¿Estás seguro de que deseas eliminar TODOS los trabajos registrados?",
+    "confirmClearAll": "¿Estás seguro de que deseas eliminar todos los trabajos registrados?",
     "confirmClearAllDetail": "Esto cancelará todos los trabajos de la cola.",
     "confirmDeleteJob": "¿Estás seguro de que deseas eliminar este trabajo?",
     "deleteJob": "Eliminar trabajo",

@@ -131,7 +131,7 @@
     "clearAllJobs": "Clear all jobs",
     "clearing": "Clearing",
     "confirmCancelJob": "Are you sure you want to cancel this job?",
-    "confirmClearAll": "Are you sure you want to delete ALL registered jobs?",
+    "confirmClearAll": "Are you sure you want to delete all registered jobs?",
     "confirmClearAllDetail": "This will cancel all jobs in the queue.",
     "confirmDeleteJob": "Are you sure you want to delete this job?",
     "deleteJob": "Delete job",

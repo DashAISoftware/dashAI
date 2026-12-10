@@ -134,7 +134,7 @@
     "clearAllJobs": "Limpar todos os trabalhos",
     "clearing": "Limpando",
     "confirmCancelJob": "Tem certeza de que deseja cancelar este trabalho?",
-    "confirmClearAll": "Tem certeza de que deseja excluir TODOS os trabalhos registrados?",
+    "confirmClearAll": "Tem certeza de que deseja excluir todos os trabalhos registrados?",
     "confirmClearAllDetail": "Isso cancelará todos os trabalhos da fila.",
     "confirmDeleteJob": "Tem certeza de que deseja excluir este trabalho?",
     "deleteJob": "Excluir trabalho",
