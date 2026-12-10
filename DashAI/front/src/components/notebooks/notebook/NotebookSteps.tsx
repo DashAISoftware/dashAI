@@ -33,6 +33,7 @@ import { useTourContext } from "../../tour/TourProvider";
 import { iconTileSx } from "../../../styles/surfaces";
 import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 import useRovingTabIndex from "../../shared/useRovingTabIndex";
+import { schedulePlotPreload } from "../../shared/LazyPlot";
 
 type Filter = "all" | "explorer" | "converter";
 
@@ -257,6 +258,15 @@ export default function NotebookSteps({
   useEffect(() => {
     void fetchSteps();
   }, [fetchSteps]);
+
+  const hasFinishedExplorer = explorersAndConverters.some(
+    (step) => step.type === "explorer" && step.status === STEP_FINISHED,
+  );
+
+  useEffect(() => {
+    if (!hasFinishedExplorer) return undefined;
+    return schedulePlotPreload();
+  }, [hasFinishedExplorer]);
 
   const handleStatusChange = useCallback(
     (id: number, status: number, type: NotebookStep["type"]) => {
