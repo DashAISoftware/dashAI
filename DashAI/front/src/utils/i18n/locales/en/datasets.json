@@ -441,7 +441,6 @@
     "noMatches": "Nothing matches the search or filters.",
     "previewLoading": "Loading the preview",
     "columnTypeOf": "Type of {{column}}",
-    "previewImageAlt": "Image in {{column}}",
     "listView": "List view",
     "gridView": "Grid view",
     "validationRequestFailed": "Validation request failed: {{error}}",

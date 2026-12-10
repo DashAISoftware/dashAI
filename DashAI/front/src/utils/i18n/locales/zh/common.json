@@ -25,6 +25,7 @@
   "clear": "清除",
   "close": "关闭",
   "collapse": "折叠",
+  "columnImage": "{{column}} 列中的图像",
   "columnNameAlreadyExists": "已存在同名列",
   "columnNameCannotBeEmpty": "列名不能为空",
   "columnNameEmpty": "列名不能为空",

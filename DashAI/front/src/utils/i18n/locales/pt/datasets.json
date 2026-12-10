@@ -451,7 +451,6 @@
     "noMatches": "Nada corresponde à pesquisa ou aos filtros.",
     "previewLoading": "Carregando a prévia",
     "columnTypeOf": "Tipo de {{column}}",
-    "previewImageAlt": "Imagem em {{column}}",
     "listView": "Visualização em lista",
     "gridView": "Visualização em grade",
     "validationRequestFailed": "A solicitação de validação falhou: {{error}}",

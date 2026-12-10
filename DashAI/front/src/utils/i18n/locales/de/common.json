@@ -25,6 +25,7 @@
   "clear": "Leeren",
   "close": "Schließen",
   "collapse": "Einklappen",
+  "columnImage": "Bild in Spalte {{column}}",
   "columnNameAlreadyExists": "Eine Spalte mit diesem Namen existiert bereits",
   "columnNameCannotBeEmpty": "Spaltenname darf nicht leer sein",
   "columnNameEmpty": "Spaltenname darf nicht leer sein",

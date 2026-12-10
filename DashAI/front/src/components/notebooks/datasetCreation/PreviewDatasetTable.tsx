@@ -478,7 +478,7 @@ function PreviewDatasetTable({
                         <Box
                           component="img"
                           src={value as string}
-                          alt={t("datasets:label.previewImageAlt", {
+                          alt={t("common:columnImage", {
                             column: columnNames[field] || field,
                           })}
                           sx={{

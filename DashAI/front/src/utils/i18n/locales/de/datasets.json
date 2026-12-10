@@ -441,7 +441,6 @@
     "noMatches": "Nichts passt zur Suche oder zu den Filtern.",
     "previewLoading": "Vorschau wird geladen",
     "columnTypeOf": "Typ von {{column}}",
-    "previewImageAlt": "Bild in {{column}}",
     "listView": "Listenansicht",
     "gridView": "Rasteransicht",
     "validationRequestFailed": "Die Validierungsanfrage ist fehlgeschlagen: {{error}}",
