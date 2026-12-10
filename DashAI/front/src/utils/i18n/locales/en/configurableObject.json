@@ -7,6 +7,8 @@
     "requiredField": "{{field}} is a required field",
     "minValue": "Must be at least {{min}}",
     "maxValue": "Must be at most {{max}}",
+    "greaterThanValue": "Must be greater than {{min}}",
+    "lessThanValue": "Must be less than {{max}}",
     "boundsOrder": "Lower bound must not be above the upper bound"
   },
   "lowerBound": "Lower bound of search space",

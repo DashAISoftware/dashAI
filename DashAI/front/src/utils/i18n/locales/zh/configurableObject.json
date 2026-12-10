@@ -7,6 +7,8 @@
     "requiredField": "“{{field}}”为必填项",
     "minValue": "不能小于 {{min}}",
     "maxValue": "不能大于 {{max}}",
+    "greaterThanValue": "必须大于 {{min}}",
+    "lessThanValue": "必须小于 {{max}}",
     "boundsOrder": "下限不能大于上限"
   },
   "lowerBound": "搜索空间下界",

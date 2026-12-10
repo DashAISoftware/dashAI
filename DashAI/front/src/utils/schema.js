@@ -337,6 +337,12 @@ const minMessage = ({ min }) =>
 const maxMessage = ({ max }) =>
   i18n.t("configurableObject:error.maxValue", { max });
 
+const moreThanMessage = ({ more }) =>
+  i18n.t("configurableObject:error.greaterThanValue", { min: more });
+
+const lessThanMessage = ({ less }) =>
+  i18n.t("configurableObject:error.lessThanValue", { max: less });
+
 const applyLabel = (validator, title) => {
   if (title) {
     return validator.label(title);
@@ -372,10 +378,10 @@ const applyMinMax = (
     validator = validator.max(maximum, maxMessage);
   }
   if (exclusiveMinimum !== undefined) {
-    validator = validator.min(exclusiveMinimum, minMessage);
+    validator = validator.moreThan(exclusiveMinimum, moreThanMessage);
   }
   if (exclusiveMaximum !== undefined) {
-    validator = validator.max(exclusiveMaximum, maxMessage);
+    validator = validator.lessThan(exclusiveMaximum, lessThanMessage);
   }
   return validator;
 };

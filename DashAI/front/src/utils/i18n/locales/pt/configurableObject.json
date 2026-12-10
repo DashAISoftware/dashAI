@@ -7,6 +7,8 @@
     "requiredField": "{{field}} é um campo obrigatório",
     "minValue": "Deve ser pelo menos {{min}}",
     "maxValue": "Deve ser no máximo {{max}}",
+    "greaterThanValue": "Deve ser maior que {{min}}",
+    "lessThanValue": "Deve ser menor que {{max}}",
     "boundsOrder": "O limite inferior não pode ser maior que o limite superior"
   },
   "lowerBound": "Limite inferior do espaço de busca",
