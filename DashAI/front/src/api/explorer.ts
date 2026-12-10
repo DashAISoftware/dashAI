@@ -45,24 +45,6 @@ export const getExplorersByExplorationId = async (
   return response.data;
 };
 
-export const createExplorer = async (
-  explorationId: number,
-  columns: object,
-  explorationType: string,
-  parameters: object,
-  name: string,
-): Promise<IExplorer> => {
-  const data = {
-    exploration_id: explorationId,
-    columns,
-    exploration_type: explorationType,
-    parameters,
-    name,
-  };
-  const response = await api.post<IExplorer>(`${explorerEndpoint}/`, data);
-  return response.data;
-};
-
 // New: Create an explorer for a notebook (not exploration)
 export const createNotebookExplorer = async (
   notebookId: number,
