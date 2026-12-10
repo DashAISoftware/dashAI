@@ -326,5 +326,10 @@
     "formUnavailable": "The settings form is not ready yet. Try again in a moment."
   },
   "component": "Component",
-  "null": "Null"
+  "null": "Null",
+  "fieldType": {
+    "string": "String",
+    "integer": "Int",
+    "number": "Float"
+  }
 }

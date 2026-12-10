@@ -338,5 +338,10 @@
     "formUnavailable": "El formulario de ajustes aún no está listo. Inténtalo de nuevo en un momento."
   },
   "component": "Componente",
-  "null": "Nulo"
+  "null": "Nulo",
+  "fieldType": {
+    "string": "Texto",
+    "integer": "Entero",
+    "number": "Flotante"
+  }
 }

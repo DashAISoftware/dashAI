@@ -326,5 +326,10 @@
     "formUnavailable": "Das Einstellungsformular ist noch nicht bereit. Versuchen Sie es gleich noch einmal."
   },
   "component": "Komponente",
-  "null": "Null"
+  "null": "Null",
+  "fieldType": {
+    "string": "Text",
+    "integer": "Ganzzahl",
+    "number": "Gleitkommazahl"
+  }
 }
