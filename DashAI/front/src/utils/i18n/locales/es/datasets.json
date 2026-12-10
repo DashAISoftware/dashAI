@@ -69,7 +69,7 @@
     "errorProcessingExplorer": "Error al procesar explorador: {{error}}",
     "explorerFailed": "Ocurrió un error durante el procesamiento del explorador.",
     "explorerResultsUnavailable": "Los resultados de este explorador ya no están disponibles.",
-    "failedToCreateDataset": "No se pudo crear el dataset. Revisa tu archivo y la configuracion, y vuelve a intentarlo.",
+    "failedToCreateDataset": "No se pudo crear el dataset. Revisa tu archivo y la configuración, y vuelve a intentarlo.",
     "failedToCreateDatasetFromNotebook": "Fallo al crear dataset desde cuaderno",
     "failedToCreateExplorer": "Fallo al crear explorador",
     "failedToDeleteDataset": "Fallo al eliminar dataset",

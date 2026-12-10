@@ -34,7 +34,7 @@
     "confirmDeletion": "Tem certeza de que deseja excluir esta previsão? Esta ação não pode ser desfeita.",
     "datasetSplit": "Divisão do Conjunto de Dados",
     "datasetSplitDescription": "Este é o conjunto de dados com que o modelo foi treinado, então é possível prever apenas uma de suas partições em vez de todas as linhas.",
-    "datasetSplitForwardOnly": "Este modelo so preve para a frente, entao so pode ser consultado sobre as linhas posteriores aos dados com que foi ajustado.",
+    "datasetSplitForwardOnly": "Este modelo só prevê para a frente, então só pode ser consultado sobre as linhas posteriores aos dados com que foi ajustado.",
     "enterValuesManually": "Inserir Valores Manualmente",
     "inputColumns": "Colunas de Entrada",
     "manualInput": "Entrada Manual",
