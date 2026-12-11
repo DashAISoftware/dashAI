@@ -22,6 +22,7 @@ import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import { useTranslation } from "react-i18next";
 import useMetricLabel from "./useMetricLabel";
+import { getDateLocale } from "../../utils/localize";
 import {
   getFoldMetrics,
   runStatisticalTest,
@@ -154,7 +155,7 @@ function RunPickRow({
   const theme = useTheme();
   const { i18n } = useTranslation();
   const tone = modelTone(theme, model);
-  const created = formatCreated(run.created, i18n.language);
+  const created = formatCreated(run.created, getDateLocale(i18n.language));
   const facts = [model?.display_name || run.model_name, created].filter(
     Boolean,
   );
