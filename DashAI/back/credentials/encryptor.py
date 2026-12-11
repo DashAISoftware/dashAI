@@ -1,8 +1,11 @@
 """Symmetric encryption for stored credential keys."""
 
+import getpass
 import logging
 import os
 import stat
+import subprocess
+import sys
 from pathlib import Path
 from typing import Union
 
@@ -60,10 +63,36 @@ def write_key_file(key_path: Path, key: bytes) -> None:
     """
     key_path.parent.mkdir(parents=True, exist_ok=True)
     key_path.write_bytes(key)
+    if sys.platform == "win32":
+        _restrict_to_current_user_windows(key_path)
+        return
     try:
         os.chmod(key_path, stat.S_IRUSR | stat.S_IWUSR)
     except OSError:
         logger.warning("Could not restrict permissions on %s", key_path)
+
+
+def _restrict_to_current_user_windows(key_path: Path) -> None:
+    """Give only the current user access to a file on Windows.
+
+    ``chmod`` cannot do it there: the file would keep the permissions it
+    inherits from its folder. ``icacls`` drops the inherited entries and
+    grants full control to the current user alone.
+    """
+    try:
+        subprocess.run(
+            [
+                "icacls",
+                str(key_path),
+                "/inheritance:r",
+                "/grant:r",
+                f"{getpass.getuser()}:F",
+            ],
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        logger.warning("Could not restrict permissions on %s: %s", key_path, error)
 
 
 class CredentialEncryptor:
