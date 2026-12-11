@@ -14,14 +14,18 @@
     "upgradingPlugin": "Error while upgrading plugin."
   },
   "label": {
+    "authorValue": "Author: {{value}}",
     "browse": "Browse",
     "details": "Details",
     "installed": "Installed",
     "latest": "Latest",
+    "licenseValue": "License: {{value}}",
     "noPluginsToShow": "No plugins to show (try refreshing)",
     "oldest": "Oldest",
     "plugins": "{{label}} - Plugins",
     "tags": "Tags",
+    "unknownAuthor": "Unknown author",
+    "unknownLicense": "Unknown license",
     "verified": "Verified plugin from dashAI",
     "version": "Version: {{version}}",
     "versionInstalledLatestAvailable": "Version installed: <1></1> | Latest version available: <3></3>"
