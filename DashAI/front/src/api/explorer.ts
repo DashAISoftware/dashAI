@@ -1,6 +1,6 @@
 import api from "./api";
 import type { IArtifact } from "../types/artifact";
-import type { IExplorer } from "../types/explorer";
+import type { IExplorer, IExplorerTarget } from "../types/explorer";
 
 const explorerEndpoint = "/v1/explorer";
 
@@ -69,7 +69,7 @@ export const createNotebookExplorer = async (
   columns: object[],
   explorationType: string,
   parameters: object,
-  name?: string,
+  { name, target }: { name?: string; target?: IExplorerTarget | null } = {},
 ): Promise<IExplorer> => {
   const data: Record<string, any> = {
     notebook_id: notebookId,
@@ -78,6 +78,8 @@ export const createNotebookExplorer = async (
     parameters,
   };
   if (name) data.name = name;
+  // Set apart from the scope, for an explorer that declares a target column.
+  if (target) data.target = target;
   const response = await api.post<IExplorer>(`${explorerEndpoint}`, data);
   return response.data;
 };

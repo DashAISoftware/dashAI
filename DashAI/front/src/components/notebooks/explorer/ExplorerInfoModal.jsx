@@ -91,6 +91,29 @@ export default function ExplorerInfoModal({
           </Box>
         )}
 
+        {/* The column set apart from the scope, named by the explorer */}
+        {explorer.target && (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              mb: 4,
+              pb: 3,
+              borderBottom: "1px solid",
+              borderColor: "ui.borderLight",
+            }}
+          >
+            <Typography variant="sectionLabel" color="text.secondary">
+              {explorerComponent?.metadata?.target_column?.label ||
+                t("datasets:label.targetColumn")}
+            </Typography>
+            <Typography variant="code" color="text.primary">
+              {explorer.target.columnName}
+            </Typography>
+          </Box>
+        )}
+
         {/* Columns + Parameters side by side */}
         <Box
           sx={{
