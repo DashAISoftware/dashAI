@@ -14,7 +14,7 @@ session fit on their training rows. This pins what neither does:
 - a clustering session exported and imported back.
 
 The first two are edited on purpose by slices 1 and 5 of the PR; the third
-must keep passing.
+must keep passing (slices 2 and 4 extended what it compares).
 """
 
 import os
@@ -29,7 +29,6 @@ from DashAI.back.models.scikit_learn.kmeans_clustering import KMeansClustering
 from DashAI.back.session_package.export import SESSION_FIELDS, build_session_package
 from DashAI.back.session_package.load import import_session_package
 from tests.back.api.test_model_job_clustering_net import (
-    BLOBS,
     NUMERIC_SCHEMA,
     _blobs_frame,
     _create_dataset,
@@ -84,31 +83,58 @@ def test_only_the_full_dataset_strategy_declares_options(client: TestClient):
 # --------------------------------------------------------------------------- #
 
 
-def test_a_session_stored_before_the_change_trains_on_standardised_features(
+def test_a_session_stored_before_the_change_trains_on_the_raw_columns(
     client: TestClient, dataset_id: int
 ):
-    """No column names a scaler, and the run still standardises inside."""
+    """Inverted on purpose in slice 5 (CLUSTERING_CHANGES §4).
+
+    Before, no column named a scaler and the run still standardised inside
+    ``PrepareWithoutTargetUnit``. Now scaling is the session's preprocessing,
+    and a session stored before options existed has none: its run trains and
+    is scored on the raw columns, and records that it used no scaling.
+    """
     session_id = _store_session(
         client, dataset_id, "scaling net stored session", ["hours", "score"]
     )
     session = _get(client, ModelSession, session_id)
     assert session.preprocessing is None
     assert session.preprocessing_artifacts_path is None
+    assert session.strategy_params is None
 
     run_id = _train(client, session_id, "KMeansClustering", KMEANS)
     run = _get(client, Run, run_id)
     assert run.status == RunStatus.FINISHED
+    assert run.strategy_params == {"scaling": None}
 
     labels = KMeansClustering.load(run.run_path).get_cluster_labels()
-    assert _partition(labels) == BLOBS
     stored = {row.name: row.value for row in _metric_rows(client, run_id)}
-    scaled = _scaled_blobs()
+    raw = _blobs_frame()[["hours", "score"]].to_numpy()
     assert stored["Silhouette"] == pytest.approx(
-        silhouette_score(scaled, labels), rel=1e-9
+        silhouette_score(raw, labels), rel=1e-9
     )
     assert stored["CalinskiHarabasz"] == pytest.approx(
-        calinski_harabasz_score(scaled, labels), rel=1e-9
+        calinski_harabasz_score(raw, labels), rel=1e-9
     )
+    assert stored["Silhouette"] != pytest.approx(
+        silhouette_score(_scaled_blobs(), labels), rel=1e-6
+    )
+
+
+def test_a_run_records_the_options_of_its_session(client: TestClient, dataset_id: int):
+    """Slice 5: what the run trained with, for the prediction stage to read."""
+    session_id = _create_session(
+        client, dataset_id, "scaling net run options", ["hours", "score"]
+    )
+
+    run = _get(client, Run, _train(client, session_id, "KMeansClustering", KMEANS))
+
+    assert run.strategy_params == _get(client, ModelSession, session_id).strategy_params
+    assert run.strategy_params == {
+        "scaling": {
+            "component": "StandardScaler",
+            "params": {"with_mean": True, "with_std": True},
+        }
+    }
 
 
 # --------------------------------------------------------------------------- #

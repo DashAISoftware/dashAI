@@ -393,7 +393,9 @@ def test_the_metrics_are_scored_on_the_standardised_features(client, session_id)
 
     The reference is computed here from scratch: centre and scale every column
     with variance, then score the labels the saved model holds. A run that
-    scored the raw columns would give different numbers.
+    scored the raw columns would give different numbers. Since slice 5 of
+    CLUSTERING_CHANGES the scaling is the session's default StandardScaler,
+    applied from its final.pkl rather than inside the unit: same values.
     """
     run_id = _train(
         client, session_id, "KMeansClustering", {"n_clusters": 3, "random_state": 0}
