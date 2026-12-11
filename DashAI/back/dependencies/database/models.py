@@ -325,12 +325,14 @@ class Run(Base):
         self.end_time = datetime.now()
 
     def set_status_as_error(self) -> None:
-        """Update the status of the run to error."""
+        """Update the status of the run to error and set end_time to now."""
         self.status = RunStatus.ERROR
+        self.end_time = datetime.now()
 
     def set_status_as_cancelled(self) -> None:
-        """Update the status of the run to cancelled."""
+        """Update the status of the run to cancelled and set end_time to now."""
         self.status = RunStatus.CANCELLED
+        self.end_time = datetime.now()
 
 
 class RunPlot(Base):
