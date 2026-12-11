@@ -36,7 +36,7 @@ class NemenyiTest(BaseStatisticalTest):
         ),
         es=(
             "Prueba post hoc no paramétrica para comparaciones por pares entre ",
-            "grupos. No asume normalidad y suele aplicarse tras el test de Friedman.",
+            "grupos. No asume normalidad y suele aplicarse tras la prueba de Friedman.",
         ),
         pt=(
             "Teste post hoc não paramétrico para comparações por pares entre grupos. ",
