@@ -90,15 +90,10 @@ export default function StatisticalTestsList({ onTestSelect }) {
     list.length > 0 && (
       <Box sx={{ mb: 3 }}>
         <Typography
-          variant="caption"
+          variant="sectionLabel"
+          component="div"
           color="text.secondary"
-          sx={{
-            textTransform: "uppercase",
-            letterSpacing: 0.5,
-            fontWeight: 600,
-            display: "block",
-            mb: 2,
-          }}
+          sx={{ mb: 2 }}
         >
           {t(titleKey)}
         </Typography>

@@ -1,5 +1,5 @@
 {
-  "configureParametersAndCreate": "<0><0>Parameter konfigurieren und Explorer erstellen</0><1>Hier können Sie die Parameter des Explorers anpassen.</1><2>Wir verwenden die Standardeinstellungen.</2><3>Wenn Sie bereit sind, klicken Sie auf <0>Explorer erstellen</0>.</3></0>",
+  "configureParametersAndCreate": "<0><0>Hyperparameter konfigurieren und Explorer erstellen</0><1>Hier können Sie die Hyperparameter des Explorers anpassen.</1><2>Wir verwenden die Standardeinstellungen.</2><3>Wenn Sie bereit sind, klicken Sie auf <0>Explorer erstellen</0>.</3></0>",
   "converterApplied": "<0><0>Konverter angewendet!</0><1>Ausgezeichnet! Ihr Label-Kodierer verarbeitet jetzt die ausgewählten Spalten.</1><2>Nach Abschluss sehen Sie hier die Transformationsdetails.</2></0>",
   "convertersTab": "<0><0>Tab Konvertieren</0><1>Klicken Sie auf den Tab \"Konvertieren\", um verfügbare Transformationswerkzeuge zu sehen.</1><2>Wir verwenden einen Zielgrößen-Kodierer, um kategoriale Daten in numerische Werte umzuwandeln.</2></0>",
   "datasetPreview": "<0><0>Datensatzvorschau</0><1>Dieser Bereich zeigt eine Vorschau Ihres Datensatzes mit Beispieldaten und grundlegenden Informationen.</1><2>Sie arbeiten mit einer Kopie des Originaldatensatzes, daher beeinflussen Änderungen hier nicht die Quelldaten.</2></0>",

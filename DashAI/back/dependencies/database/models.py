@@ -436,6 +436,9 @@ class Plugin(Base):
     verified: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="0"
     )
+    license: Mapped[str] = mapped_column(
+        String, nullable=False, default="Unknown", server_default="Unknown"
+    )
     installed_version: Mapped[str] = mapped_column(String, nullable=False)
     lastest_version: Mapped[str] = mapped_column(String, nullable=False)
     tags: Mapped[List["Tag"]] = relationship(
@@ -1433,6 +1436,10 @@ class RAGDenseRetriever(Base):
     embedding_model_id: Mapped[int] = mapped_column(
         ForeignKey("rag_embedding_model.id", ondelete="CASCADE"), nullable=False
     )
+    # Folder of the saved vector index. Unlike an embedding matrix it belongs to
+    # this row alone, so it goes when the row does. NULL when the vector database
+    # keeps no index on disk (the in-memory one).
+    vector_index_folder: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     bridge: Mapped["RAGRetriever"] = relationship(
         "RAGRetriever",
         back_populates="dense_detail",

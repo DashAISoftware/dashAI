@@ -64,7 +64,13 @@ async def serve_files(
     try:
         if file == "":
             return RedirectResponse(url="/app/")
-        path = Path(f"{front_build_path}/{file}").absolute()
+        base = Path(front_build_path).resolve()
+        # resolve() collapses any ".." so we see the real target; absolute()
+        # would leave them in the string and let the OS walk out of base when
+        # the file is opened (path traversal). Refuse anything outside base.
+        path = (base / file).resolve()
+        if not path.is_relative_to(base):
+            return RedirectResponse(url="/app/")
         stat = os.stat(path)
         if not file.startswith("assets/"):
             return FileResponse(path)

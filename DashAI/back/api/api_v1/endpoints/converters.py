@@ -304,7 +304,10 @@ async def delete_converter(
 
     The notebook's working copy, dataset or document, is restored from its
     source and the earlier converters are enqueued again in creation order.
+    A source without stored files answers 409 ``Notebook source data is
+    missing`` and changes nothing.
     """
+    from DashAI.back.core.stored_paths import StoredPathError
     from DashAI.back.dataloaders.classes.notebook_data import restore_notebook_data
     from DashAI.back.dependencies.database.models import Converter, Explorer
     from DashAI.back.job.converter_job import ConverterJob
@@ -369,6 +372,12 @@ async def delete_converter(
             last_job_id = job_ids[-1] if job_ids else None
             return {"jobId": last_job_id}
 
+        except StoredPathError as e:
+            logger.warning("Notebook %s has no source to restore: %s", notebook.id, e)
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Notebook source data is missing",
+            ) from e
         except exc.SQLAlchemyError as e:
             logger.exception(e)
             raise HTTPException(

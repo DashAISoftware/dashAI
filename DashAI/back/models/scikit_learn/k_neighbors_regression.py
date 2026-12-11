@@ -166,13 +166,13 @@ class KNeighborsRegression(RegressionModel, SklearnLikeRegressor, _KNeighborsReg
     SCHEMA = KNeighborsRegressionSchema
     DISPLAY_NAME: str = MultilingualString(
         en="K-Nearest Neighbours Regression",
-        es="Regresión K-Vecinos Más Cercanos",
+        es="Regresión K Vecinos Más Cercanos",
         pt="Regressor K-Vizinhos",
         de="K-Nächste-Nachbarn-Regression",
         zh="K 近邻回归",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Non-parametric regression that predicts by averaging nearest neighbours.",
+        en="Nonparametric regression that predicts by averaging nearest neighbours.",
         es=(
             "Regresión no paramétrica que predice promediando los vecinos más cercanos."
         ),
@@ -181,7 +181,7 @@ class KNeighborsRegression(RegressionModel, SklearnLikeRegressor, _KNeighborsReg
             "mais próximos."
         ),
         de=(
-            "Nicht-parametrische Regression, die durch Mittelung der nächsten "
+            "Nichtparametrische Regression, die durch Mittelung der nächsten "
             "Nachbarn vorhersagt."
         ),
         zh="通过对最近邻样本取平均进行预测的非参数回归方法。",

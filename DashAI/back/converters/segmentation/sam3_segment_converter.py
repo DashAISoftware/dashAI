@@ -1,9 +1,7 @@
 """Promptable instance segmentation converter that appends ranked columns."""
 
 import io
-from typing import TYPE_CHECKING, Dict, List, Optional
-
-from kink import di
+from typing import TYPE_CHECKING, Dict, List
 
 from DashAI.back.converters.category.advanced_preprocessing import (
     AdvancedPreprocessingConverter,
@@ -18,10 +16,7 @@ from DashAI.back.core.schema_fields import (
     string_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.dependencies.downloads.downloadable import (
-    HFPretrainedDownloadMixin,
-    ProgressReporter,
-)
+from DashAI.back.dependencies.downloads.downloadable import HFPretrainedDownloadMixin
 from DashAI.back.models.utils import (
     DEVICE_ENUM,
     DEVICE_PLACEHOLDER,
@@ -489,34 +484,6 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         self.device = f"cuda:{device_index}" if device_index >= 0 else "cpu"
         self.column_types: Dict[str, DashAIDataType] = {}
 
-    @classmethod
-    def download(cls, report: Optional[ProgressReporter] = None) -> None:
-        """Log in to HuggingFace before downloading these gated weights.
-
-        ``ComponentDownloadJob.run`` calls ``component_class.download(...)``
-        directly, without applying any credential first, so downloading a
-        gated repo through the download job only works today if a token
-        happens to already be persisted on disk by some other path.
-        ``HuggingFaceCredential.apply()`` is what performs the actual Hub
-        login, and it is otherwise only invoked by ``_get_segmenter``, at
-        inference time. This override closes that gap for this converter by
-        applying the credential first and then delegating to
-        ``HFPretrainedDownloadMixin.download`` for the actual
-        ``snapshot_download``. ``get_credential`` is an instance method, but
-        its body only resolves the credential class from the registry and
-        never touches ``self``, so the same lookup is repeated here directly
-        against the registry to keep this a classmethod.
-
-        Parameters
-        ----------
-        report : ProgressReporter, optional
-            Progress callback forwarded to
-            ``HFPretrainedDownloadMixin.download``.
-        """
-        credential_class = di["component_registry"]["HuggingFaceCredential"]["class"]
-        credential_class().apply()
-        super().download(report)
-
     def fit(
         self, x: "DashAIDataset", y: "DashAIDataset" = None
     ) -> "SAM3SegmentConverter":
@@ -545,9 +512,10 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         existing converter test relies on), it is returned unchanged and
         neither the HuggingFace credential nor the network are touched.
         Otherwise a real :class:`SAM3Segmenter` is built lazily, pointed at
-        this component's own downloaded weights (or the Hub repo id as a
-        fallback), after applying the stored HuggingFace credential so a
-        gated download can authenticate.
+        this component's own downloaded weights, or at the Hub repo id as a
+        fallback. Only the fallback applies the stored HuggingFace credential
+        so a gated download can authenticate; downloaded weights load without
+        a login, which needs the network.
 
         Returns
         -------
@@ -562,7 +530,8 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         # from_pretrained failure is turned into an actionable message by
         # SAM3Segmenter._ensure_loaded, naming the model page and the
         # required credential instead of a raw HTTP 401/403.
-        self.get_credential("HuggingFaceCredential").apply()
+        if not self.is_downloaded():
+            self.get_credential("HuggingFaceCredential").apply()
 
         self._segmenter = SAM3Segmenter(
             model_source=self._pretrained_source(None),

@@ -145,9 +145,14 @@ def create_app(
 
     app.include_router(app_router)
 
+    allowed_origins = [
+        origin.strip()
+        for origin in config["CORS_ALLOWED_ORIGINS"].split(",")
+        if origin.strip()
+    ]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=allowed_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
