@@ -38,10 +38,10 @@ class BaggingClassifierSchema(BaseSchema):
             zh="集成中基础估计器的数量。",
         ),
         alias=MultilingualString(
-            en="N estimators",
-            es="N estimadores",
-            pt="N estimadores",
-            de="Anzahl Schätzer",
+            en="Number of estimators",
+            es="Número de estimadores",
+            pt="Número de estimadores",
+            de="Anzahl der Schätzer",
             zh="估计器数量",
         ),
     )  # type: ignore
@@ -53,22 +53,22 @@ class BaggingClassifierSchema(BaseSchema):
         high=1.0,
         description=MultilingualString(
             en=(
-                "Fraction of training samples drawn for each base estimator "
-                "(0 < max_samples ≤ 1.0)."
+                "Fraction of training samples drawn for each base estimator, "
+                "greater than 0 and at most 1.0."
             ),
             es=(
-                "Fracción de muestras de entrenamiento para cada estimador base "
-                "(0 < max_samples ≤ 1.0)."
+                "Fracción de muestras de entrenamiento extraídas para cada estimador "
+                "base, mayor que 0 y como máximo 1.0."
             ),
             pt=(
-                "Fração de amostras de treinamento para cada estimador base "
-                "(0 < max_samples ≤ 1.0)."
+                "Fração de amostras de treinamento extraídas para cada estimador "
+                "base, maior que 0 e no máximo 1.0."
             ),
             de=(
-                "Anteil der Trainingsstichproben für jeden Basisschätzer "
-                "(0 < max_samples ≤ 1.0)."
+                "Anteil der für jeden Basisschätzer gezogenen Trainingsstichproben, "
+                "größer als 0 und höchstens 1.0."
             ),
-            zh="每个基础估计器抽取的训练样本比例（0 < max_samples ≤ 1.0）。",
+            zh="每个基础估计器抽取的训练样本比例，大于 0 且不超过 1.0。",
         ),
         alias=MultilingualString(
             en="Max samples",
@@ -86,21 +86,22 @@ class BaggingClassifierSchema(BaseSchema):
         high=1.0,
         description=MultilingualString(
             en=(
-                "Fraction of features drawn for each base estimator "
-                "(0 < max_features ≤ 1.0)."
+                "Fraction of features drawn for each base estimator, greater than 0 "
+                "and at most 1.0."
             ),
             es=(
-                "Fracción de características para cada estimador base "
-                "(0 < max_features ≤ 1.0)."
+                "Fracción de características extraídas para cada estimador base, "
+                "mayor que 0 y como máximo 1.0."
             ),
             pt=(
-                "Fração de características para cada estimador base "
-                "(0 < max_features ≤ 1.0)."
+                "Fração de características extraídas para cada estimador base, "
+                "maior que 0 e no máximo 1.0."
             ),
             de=(
-                "Anteil der Merkmale für jeden Basisschätzer (0 < max_features ≤ 1.0)."
+                "Anteil der für jeden Basisschätzer gezogenen Merkmale, größer als 0 "
+                "und höchstens 1.0."
             ),
-            zh="每个基础估计器抽取的特征比例（0 < max_features ≤ 1.0）。",
+            zh="每个基础估计器抽取的特征比例，大于 0 且不超过 1.0。",
         ),
         alias=MultilingualString(
             en="Max features",

@@ -32,10 +32,10 @@ class DistilBertTransformerSchema(BaseSchema):
             zh="执行训练的总轮数。",
         ),
         alias=MultilingualString(
-            en="Num train epochs",
-            es="Número de épocas",
-            pt="Número de épocas",
-            de="Anzahl Trainingsepochen",
+            en="Number of training epochs",
+            es="Número de épocas de entrenamiento",
+            pt="Número de épocas de treinamento",
+            de="Anzahl der Trainingsepochen",
             zh="训练轮数",
         ),
     )  # type: ignore
@@ -108,34 +108,34 @@ class DistilBertTransformerSchema(BaseSchema):
             en=(
                 "Weight decay is a regularization technique used in training "
                 "neural networks to prevent overfitting. In the context of the AdamW "
-                "optimizer, the 'weight_decay' parameter is the rate at which the "
+                "optimizer, the weight decay is the rate at which the "
                 "weights of all layers are reduced during training, provided that "
                 "this rate is not zero."
             ),
             es=(
-                "Weight decay es una técnica de regularización usada en el "
+                "El decaimiento de pesos es una técnica de regularización usada en el "
                 "entrenamiento de redes neuronales para prevenir sobreajuste. En el "
-                "contexto del optimizador AdamW, el parámetro 'weight_decay' es la "
+                "contexto del optimizador AdamW, el decaimiento de pesos es la "
                 "tasa a la cual los pesos de todas las capas se reducen durante el "
                 "entrenamiento, siempre que esta tasa no sea cero."
             ),
             pt=(
                 "O decaimento de peso é uma técnica de regularização usada no "
                 "treinamento de redes neurais para prevenir sobreajuste. No contexto "
-                "do otimizador AdamW, o parâmetro 'weight_decay' é a taxa na qual os "
+                "do otimizador AdamW, o decaimento de peso é a taxa na qual os "
                 "pesos de todas as camadas são reduzidos durante o treinamento, desde "
                 "que esta taxa não seja zero."
             ),
             de=(
                 "Gewichtsabnahme ist eine Regularisierungstechnik im Training "
                 "neuronaler Netze zur Vermeidung von Überanpassung. Im Kontext des "
-                "AdamW-Optimierers ist 'weight_decay' die Rate, mit der die Gewichte "
-                "aller Schichten während des Trainings reduziert werden, sofern diese "
-                "Rate nicht null ist."
+                "AdamW-Optimierers ist die Gewichtsabnahme die Rate, mit der die "
+                "Gewichte aller Schichten während des Trainings reduziert werden, "
+                "sofern diese Rate nicht null ist."
             ),
             zh=(
                 "权重衰减是神经网络训练中用于防止过拟合的正则化技术。"
-                "在 AdamW 优化器中，'weight_decay' 参数表示训练过程中各层权重的"
+                "在 AdamW 优化器中，权重衰减表示训练过程中各层权重的"
                 "衰减速率，当该速率不为零时生效。"
             ),
         ),

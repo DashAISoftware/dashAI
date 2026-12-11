@@ -37,21 +37,21 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of characters to overlap between chunks. "
-                "Must be less than chunk_size."
+                "Must be less than the chunk size."
             ),
             es=(
                 "Número de caracteres a solapar entre fragmentos. "
-                "Debe ser menor que chunk_size."
+                "Debe ser menor que el tamaño de fragmento."
             ),
             pt=(
                 "Número de caracteres a sobrepor entre fragmentos. "
-                "Deve ser menor que chunk_size."
+                "Deve ser menor que o tamanho do fragmento."
             ),
             de=(
                 "Anzahl der Zeichen, die sich zwischen den Chunks überlappen. "
-                "Muss kleiner als chunk_size sein."
+                "Muss kleiner als die Chunk-Größe sein."
             ),
-            zh=("块之间重叠的字符数。必须小于 chunk_size。"),
+            zh=("块之间重叠的字符数。必须小于块大小。"),
         ),
     )  # type: ignore
 

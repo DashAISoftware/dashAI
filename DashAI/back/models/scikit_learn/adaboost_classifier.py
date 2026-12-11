@@ -51,10 +51,10 @@ class AdaBoostClassifierSchema(BaseSchema):
             zh=("终止提升的最大估计器数量。若出现完美拟合，学习过程将提前停止。"),
         ),
         alias=MultilingualString(
-            en="N estimators",
-            es="N estimadores",
-            pt="N estimadores",
-            de="Anzahl Schätzer",
+            en="Number of estimators",
+            es="Número de estimadores",
+            pt="Número de estimadores",
+            de="Anzahl der Schätzer",
             zh="估计器数量",
         ),
     )  # type: ignore

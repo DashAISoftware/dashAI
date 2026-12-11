@@ -47,10 +47,10 @@ class AdaBoostRegressionSchema(BaseSchema):
             zh=("Boosting 终止时的最大估计器数量。若完美拟合，学习过程将提前停止。"),
         ),
         alias=MultilingualString(
-            en="N estimators",
-            es="N estimadores",
-            pt="N estimadores",
-            de="Anzahl Schätzer",
+            en="Number of estimators",
+            es="Número de estimadores",
+            pt="Número de estimadores",
+            de="Anzahl der Schätzer",
             zh="估计器数量",
         ),
     )  # type: ignore
@@ -63,24 +63,28 @@ class AdaBoostRegressionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Weight applied to each regressor at each boosting iteration. "
-                "There is a trade-off between learning_rate and n_estimators."
+                "There is a trade-off between the learning rate and the number "
+                "of estimators."
             ),
             es=(
                 "Peso aplicado a cada regresor en cada iteración de boosting. "
-                "Existe un trade-off entre learning_rate y n_estimators."
+                "Existe un compromiso entre la tasa de aprendizaje y el número de "
+                "estimadores."
             ),
             pt=(
                 "Peso aplicado a cada regressor em cada iteração de boosting. "
-                "Existe um trade-off entre learning_rate e n_estimators."
+                "Existe um compromisso entre a taxa de aprendizado e o número de "
+                "estimadores."
             ),
             de=(
                 "Gewicht, das bei jeder Boosting-Iteration auf jeden Regressor "
                 "angewendet wird. "
-                "Es gibt einen Trade-off zwischen Lernrate und Anzahl Schätzer."
+                "Es gibt einen Zielkonflikt zwischen der Lernrate und der Anzahl "
+                "der Schätzer."
             ),
             zh=(
                 "每次 Boosting 迭代中应用于每个回归器的权重。"
-                "learning_rate 与 n_estimators 之间存在权衡。"
+                "学习率与估计器数量之间存在权衡。"
             ),
         ),
         alias=MultilingualString(
