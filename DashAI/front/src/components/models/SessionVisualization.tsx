@@ -59,6 +59,7 @@ import {
   type SessionShape,
 } from "./session/runTypes";
 import type { ModelTask, ModelsDataset } from "./modelsTypes";
+import { safeSessionStorage } from "../../utils/storage";
 
 type Split = "train" | "validation" | "test" | "full";
 type NamedItem = { name: string; [key: string]: unknown };
@@ -271,9 +272,9 @@ export default function SessionVisualization() {
   }, []);
 
   useEffect(() => {
-    const shouldStart = sessionStorage.getItem("startModelsSessionTour");
+    const shouldStart = safeSessionStorage.getItem("startModelsSessionTour");
     if (shouldStart === "true" && tour) {
-      sessionStorage.removeItem("startModelsSessionTour");
+      safeSessionStorage.removeItem("startModelsSessionTour");
       setTimeout(() => tour.startTour(), 1000);
     }
   }, [tour]);

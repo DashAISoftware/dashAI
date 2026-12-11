@@ -49,6 +49,7 @@ import { cancelledAlertSx } from "../styles/cancelledTone";
 import type { DataDataset, DataFolder } from "./notebooks/dataTypes/dataModule";
 import LoadingText from "./shared/LoadingText";
 import DataNotFoundState from "./shared/DataNotFoundState";
+import { safeSessionStorage } from "../utils/storage";
 
 type Stats = Record<string, unknown>;
 
@@ -155,8 +156,8 @@ export default function DatasetVisualization({
 
   useEffect(() => {
     if (!datasetReady) return;
-    if (sessionStorage.getItem("startDatasetViewTour") === "true") {
-      sessionStorage.removeItem("startDatasetViewTour");
+    if (safeSessionStorage.getItem("startDatasetViewTour") === "true") {
+      safeSessionStorage.removeItem("startDatasetViewTour");
       setTimeout(() => {
         const context = tourContextRef.current;
         if (

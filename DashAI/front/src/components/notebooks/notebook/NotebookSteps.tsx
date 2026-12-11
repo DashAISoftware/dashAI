@@ -34,6 +34,7 @@ import { iconTileSx } from "../../../styles/surfaces";
 import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 import useRovingTabIndex from "../../shared/useRovingTabIndex";
 import { schedulePlotPreload } from "../../shared/LazyPlot";
+import { safeSessionStorage } from "../../../utils/storage";
 
 type Filter = "all" | "explorer" | "converter";
 
@@ -197,8 +198,8 @@ export default function NotebookSteps({
   stepsRef.current = explorersAndConverters;
 
   useEffect(() => {
-    if (sessionStorage.getItem("startNotebookTour") !== "true") return;
-    sessionStorage.removeItem("startNotebookTour");
+    if (safeSessionStorage.getItem("startNotebookTour") !== "true") return;
+    safeSessionStorage.removeItem("startNotebookTour");
     const timer = setTimeout(() => tourContext?.startTour?.(), 1000);
     return () => clearTimeout(timer);
   }, [tourContext]);

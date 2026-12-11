@@ -15,6 +15,7 @@ import { getComponents } from "../../../api/component";
 import { loadsDataKind } from "../../../utils/dataKinds";
 import type { PickableComponent } from "../../custom/componentTypes";
 import type { FormikHandle } from "../datasetCreation/formParts";
+import { safeSessionStorage } from "../../../utils/storage";
 
 const UPLOAD_BASE_PATH = "/app/data/new";
 
@@ -190,7 +191,7 @@ export default function UploadDataSteps({ backHome }: UploadDataStepsProps) {
     navigate(`/app/data/datasets/${newDataset.id}`);
     if (tourContext?.run) {
       tourContext.completeTour?.();
-      sessionStorage.setItem("startDatasetViewTour", "true");
+      safeSessionStorage.setItem("startDatasetViewTour", "true");
     }
   };
 

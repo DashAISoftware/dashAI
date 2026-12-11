@@ -20,6 +20,7 @@ import StepperNavigationFooter from "../../shared/StepperNavigationFooter";
 import { createNotebook } from "../../../api/notebook";
 import { useTourContext } from "../../tour/TourProvider";
 import { generateSequentialName as generateNameJs } from "../../../utils/nameGenerator";
+import { safeSessionStorage } from "../../../utils/storage";
 
 type SourceKind = "dataset" | "document";
 
@@ -126,7 +127,7 @@ export default function UploadNotebookSteps({
         handleNotebookCreated(created);
         if (tourContext?.run) {
           tourContext.completeTour?.();
-          sessionStorage.setItem("startNotebookTour", "true");
+          safeSessionStorage.setItem("startNotebookTour", "true");
         }
       } catch (error) {
         console.error("Error creating notebook:", error);
