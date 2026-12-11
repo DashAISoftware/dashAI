@@ -8,6 +8,7 @@ from kink import di
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import sessionmaker
 
+from DashAI.back.api.datetime_encoder import as_utc
 from DashAI.back.dependencies.database.models import LoadedModel
 
 log = logging.getLogger(__name__)
@@ -27,6 +28,10 @@ def _serialize(row: LoadedModel) -> dict:
         "in_use": row.in_use,
         "unload_requested": row.unload_requested,
     }
+
+
+def _with_utc_times(payload: dict) -> dict:
+    return {key: as_utc(value) for key, value in payload.items()}
 
 
 @router.get("/", status_code=status.HTTP_200_OK)
@@ -53,7 +58,7 @@ async def list_loaded_models(
             # The worker died without cleaning up (crash, OOM, kill)
             db.execute(delete(LoadedModel).where(LoadedModel.id.in_(stale)))
             db.commit()
-        return [_serialize(row) for row in alive]
+        return [_with_utc_times(_serialize(row)) for row in alive]
 
 
 @router.post("/{loaded_model_id}/unload", status_code=status.HTTP_202_ACCEPTED)
@@ -88,4 +93,4 @@ async def unload_loaded_model(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Loaded model not found",
             )
-        return _serialize(row)
+        return _with_utc_times(_serialize(row))
