@@ -48,6 +48,9 @@ function SplitDatasetRows({
   setParamsError,
   evaluationStrategy,
   setEvaluationStrategy,
+  setStrategyParams,
+  strategyParamsError,
+  setStrategyParamsError,
   splitter,
   setSplitter,
   strategyKind,
@@ -226,6 +229,30 @@ function SplitDatasetRows({
 
   const selectedStrategy = findStrategy(allowedStrategies, evaluationStrategy);
 
+  // The options the selected strategy declares, such as the scaling of a
+  // full-dataset session. Rendered from its schema, as a splitter's are, so a
+  // strategy with options needs nothing here of its own.
+  const strategyOptionNames = useMemo(
+    () => Object.keys(selectedStrategy?.schema?.properties ?? {}),
+    [selectedStrategy],
+  );
+  const hasStrategyOptions = strategyOptionNames.length > 0;
+  // Options belong to one strategy: another one starts from its defaults.
+  useEffect(() => {
+    setStrategyParams(null);
+    setStrategyParamsError(false);
+  }, [evaluationStrategy, setStrategyParams, setStrategyParamsError]);
+  // Only the strategy's own options, never a stray value of the shared form
+  // context: the backend refuses an option the strategy does not take.
+  const submitStrategyParams = (values) =>
+    setStrategyParams(
+      Object.fromEntries(
+        strategyOptionNames
+          .filter((name) => name in (values ?? {}))
+          .map((name) => [name, values[name]]),
+      ),
+    );
+
   // The splitters a strategy takes are the ones that carve the way it
   // declares, so a holdout splitter never lands in the folds dropdown.
   const allowedSplitters = useMemo(
@@ -314,9 +341,10 @@ function SplitDatasetRows({
 
   useEffect(() => {
     if (strategyKind === STRATEGY_KINDS.FULL) {
-      // Nothing is carved, so there is nothing left to configure.
-      setSplitsReady(true);
+      // Nothing is carved, so only the strategy's options are left.
+      setSplitsReady(!strategyParamsError);
     } else if (
+      strategyParamsError ||
       !strategyKind ||
       !splitterName ||
       !paramsOwned ||
@@ -342,6 +370,7 @@ function SplitDatasetRows({
     isManual,
     manualParseError,
     groupColumnError,
+    strategyParamsError,
   ]);
 
   const splitOptions = [
@@ -618,6 +647,20 @@ function SplitDatasetRows({
         />
       )}
 
+      {/* The strategy's own options, generated from its schema */}
+      {hasStrategyOptions && (
+        <FormSchemaLayout>
+          <FormSchema
+            autoSave
+            hideButtons
+            key={evaluationStrategy}
+            model={evaluationStrategy}
+            onFormSubmit={submitStrategyParams}
+            setError={setStrategyParamsError}
+          />
+        </FormSchemaLayout>
+      )}
+
       {/* Splitter parameters, generated from the component schema */}
       {splitterName && (
         <>
@@ -659,6 +702,9 @@ SplitDatasetRows.propTypes = {
   setParamsError: PropTypes.func.isRequired,
   evaluationStrategy: PropTypes.string,
   setEvaluationStrategy: PropTypes.func.isRequired,
+  setStrategyParams: PropTypes.func.isRequired,
+  strategyParamsError: PropTypes.bool,
+  setStrategyParamsError: PropTypes.func.isRequired,
   splitter: PropTypes.object,
   setSplitter: PropTypes.func.isRequired,
   strategyKind: PropTypes.string,

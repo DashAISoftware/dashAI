@@ -26,9 +26,10 @@ def resolve_strategy_params(
     """Validate a session's strategy options and fill in what they leave out.
 
     Nothing given means the strategy's defaults: what its form starts on. A
-    component chosen for a field must be registered and descend from the
-    field's parent, and its own parameters are validated and filled in with
-    its defaults, so what is stored is exactly what will be fitted.
+    component may come in the nested shape the generated forms write
+    (``normalize_payload``); it must be registered and descend from the
+    field's parent, and its own parameters must be complete and valid, so
+    what is stored is exactly what will be fitted.
 
     Parameters
     ----------
@@ -54,11 +55,13 @@ def resolve_strategy_params(
     from pydantic import ValidationError
 
     from DashAI.back.core.schema_fields import resolve_component_defaults
+    from DashAI.back.core.schema_fields.utils import normalize_payload
 
     schema = strategy_class.SCHEMA
     name = strategy_class.__name__
     if given is None:
         given = resolve_component_defaults(name, component_registry)
+    given = normalize_payload(given)
 
     unknown = sorted(set(given) - set(schema.model_fields))
     if unknown:

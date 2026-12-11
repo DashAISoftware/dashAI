@@ -29,6 +29,9 @@ import FormSchemaLayout from "./FormSchemaLayout";
 import useSchema from "../../hooks/useSchema";
 import ComponentDownloadControl from "../models/model/ComponentDownloadControl";
 
+// The select's value for "None"; never a component name.
+const NONE_VALUE = "__none__";
+
 /**
  * Renders a parent-model selector field as a card. The "configure sub-model"
  * icon button lives in the card header and the body contains the model select
@@ -47,6 +50,8 @@ import ComponentDownloadControl from "../models/model/ComponentDownloadControl";
  * @param {object} props.field current field state: `value` plus `onChange`
  * @param {string} [props.description] card description
  * @param {string} [props.errorMessage] validation message shown on the card
+ * @param {boolean} [props.nullable] whether "None" is offered next to the
+ *   components; choosing it writes null
  * @returns {JSX.Element} the selector card and its sub-model configuration dialog
  */
 function FormSchemaFieldWithParent({
@@ -56,6 +61,7 @@ function FormSchemaFieldWithParent({
   field,
   description,
   errorMessage,
+  nullable = false,
 }) {
   const parentComponent = parent;
   const { models, markDownloaded } = useModelParents({
@@ -68,6 +74,7 @@ function FormSchemaFieldWithParent({
   const formikRef = useRef(null);
 
   const selectedModelName = getModelFromSubform(field?.value);
+  const isNone = nullable && field?.value === null;
 
   // Get default values for the sub-model
   const { defaultValues: subModelDefaultValues } = useSchema({
@@ -80,6 +87,10 @@ function FormSchemaFieldWithParent({
 
   const handleOnChange = async (event) => {
     if (!parentComponent) {
+      return;
+    }
+    if (nullable && event.target.value === NONE_VALUE) {
+      field.onChange(null);
       return;
     }
 
@@ -148,9 +159,12 @@ function FormSchemaFieldWithParent({
 
   const configureButton = (
     <Tooltip title={t("common:configureSubmodel")}>
-      <IconButton size="small" onClick={handleClick}>
-        <Settings fontSize="small" />
-      </IconButton>
+      {/* A span, so the tooltip still listens while "None" disables it. */}
+      <span>
+        <IconButton size="small" onClick={handleClick} disabled={isNone}>
+          <Settings fontSize="small" />
+        </IconButton>
+      </span>
     </Tooltip>
   );
 
@@ -165,11 +179,14 @@ function FormSchemaFieldWithParent({
       >
         <Input
           select
-          value={selectedModelName ?? ""}
+          value={isNone ? NONE_VALUE : (selectedModelName ?? "")}
           onChange={handleOnChange}
           size="small"
           sx={{ width: "100%" }}
         >
+          {nullable && (
+            <MenuItem value={NONE_VALUE}>{t("common:none")}</MenuItem>
+          )}
           {models?.map((model) => (
             <MenuItem key={model.name} value={model.name}>
               {model.display_name || model.name}
@@ -257,6 +274,7 @@ FormSchemaFieldWithParent.propTypes = {
   }).isRequired,
   description: PropTypes.string,
   errorMessage: PropTypes.string,
+  nullable: PropTypes.bool,
 };
 
 export default FormSchemaFieldWithParent;

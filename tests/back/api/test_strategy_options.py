@@ -131,6 +131,33 @@ def test_a_clustering_session_stores_its_scaling(
     assert fetched["strategy_params"] == stored
 
 
+def test_a_scaler_in_the_shape_the_form_writes_is_stored_canonical(
+    client: TestClient, dataset_1
+):
+    """The generated form nests a chosen component under its parent."""
+    params = {"min_range": 0, "max_range": 1, "clip": False}
+    response = _create(
+        client,
+        dataset_1,
+        "ClusteringTask",
+        "FullDatasetEvaluationStrategy",
+        "scaling in form shape",
+        strategy_params={
+            "scaling": {
+                "properties": {
+                    "component": "ColumnScaler",
+                    "params": {"comp": {"component": "MinMaxScaler", "params": params}},
+                }
+            }
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    assert response.json()["strategy_params"] == {
+        "scaling": {"component": "MinMaxScaler", "params": params}
+    }
+
+
 def test_a_strategy_without_options_stores_an_empty_object(
     client: TestClient, dataset_1
 ):
