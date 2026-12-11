@@ -35,6 +35,7 @@ import {
   type SessionRun,
   type SessionShape,
 } from "./session/runTypes";
+import { safeLocalStorage } from "../../utils/storage";
 
 const getApiErrorMessageAsync = getApiErrorMessageAsyncJs as unknown as (
   error: unknown,
@@ -359,8 +360,8 @@ export default function ModelDetailView({
         onClose={() => setDeleteOpen(false)}
         onConfirm={() => {
           setDeleteOpen(false);
-          localStorage.removeItem(`run-${run.id}-results-visible`);
-          localStorage.removeItem(`run-${run.id}-active-tab`);
+          safeLocalStorage.removeItem(`run-${run.id}-results-visible`);
+          safeLocalStorage.removeItem(`run-${run.id}-active-tab`);
           onDelete(run);
         }}
         content={t("models:message.confirmDeleteRun")}

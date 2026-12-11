@@ -23,6 +23,7 @@ import {
   type SessionShape,
 } from "./runTypes";
 import RunAction from "./RunAction";
+import { safeLocalStorage } from "../../../utils/storage";
 
 const pulse = keyframes`
   0% { opacity: 1; }
@@ -271,8 +272,8 @@ export default function RunCard({
           onClose={() => setDeleteOpen(false)}
           onConfirm={() => {
             setDeleteOpen(false);
-            localStorage.removeItem(`run-${run.id}-results-visible`);
-            localStorage.removeItem(`run-${run.id}-active-tab`);
+            safeLocalStorage.removeItem(`run-${run.id}-results-visible`);
+            safeLocalStorage.removeItem(`run-${run.id}-active-tab`);
             onDelete(run);
           }}
           content={t("models:message.confirmDeleteRun")}

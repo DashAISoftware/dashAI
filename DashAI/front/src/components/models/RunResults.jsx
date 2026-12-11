@@ -22,6 +22,7 @@ import OuterFoldMetricsTable from "./OuterFoldMetricsTable";
 import { getReports } from "../../api/report";
 import { useStrategyKind } from "../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../utils/splitsPayload";
+import { safeLocalStorage } from "../../utils/storage";
 
 /**
  * Shows a run's results as two tab groups (metrics: live/hyperparameters,
@@ -76,7 +77,7 @@ export default function RunResults({
 
   const [internalVisible, setInternalVisible] = useState(() => {
     if (run.status === 0) return false;
-    const saved = localStorage.getItem(`run-${run.id}-results-visible`);
+    const saved = safeLocalStorage.getItem(`run-${run.id}-results-visible`);
     return saved ? JSON.parse(saved) : false;
   });
   const resultsVisible = isControlled ? controlledVisible : internalVisible;
@@ -136,7 +137,7 @@ export default function RunResults({
 
   useEffect(() => {
     if (isControlled) return;
-    localStorage.setItem(
+    safeLocalStorage.setItem(
       `run-${run.id}-results-visible`,
       JSON.stringify(resultsVisible),
     );
