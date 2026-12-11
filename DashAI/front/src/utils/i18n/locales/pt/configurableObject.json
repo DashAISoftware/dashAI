@@ -4,7 +4,7 @@
   "enterValue": "Insira um valor",
   "error": {
     "splitsParams": "A soma dos tamanhos das divisões deve ser 1",
-    "requiredField": "{{field}} é um campo obrigatório",
+    "requiredField": "{{field}} precisa de um valor",
     "minValue": "Deve ser pelo menos {{min}}",
     "maxValue": "Deve ser no máximo {{max}}",
     "greaterThanValue": "Deve ser maior que {{min}}",
