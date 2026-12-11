@@ -5,9 +5,16 @@ import time
 import uuid
 
 import pytest
+from cryptography.fernet import Fernet
+from kink import di
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
 import DashAI.back.app as dashai_app
+from DashAI.back.credentials.encryptor import CredentialEncryptor
+from DashAI.back.credentials.store import CredentialStore
 from DashAI.back.dependencies.database.migrate import run_migrations
+from DashAI.back.dependencies.database.models import Base
 from DashAI.back.dependencies.database.utils import resolve_db_url
 from DashAI.back.dependencies.job_queues.huey_job_queue import HueyJobQueue
 from tests.back.scratch import clear_scratch
@@ -101,6 +108,47 @@ def fixture_test_job_queue():
                 os.remove(f"{db_file}-shm")
     except Exception:
         pass
+
+
+@pytest.fixture(name="credential_store")
+def fixture_credential_store():
+    """Put an empty in memory credential store in the DI container."""
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    store = CredentialStore(
+        sessionmaker(bind=engine), CredentialEncryptor(Fernet.generate_key())
+    )
+    try:
+        previous = di["credential_store"]
+    except KeyError:
+        previous = None
+    di["credential_store"] = store
+    yield store
+    if previous is None:
+        del di["credential_store"]
+    else:
+        di["credential_store"] = previous
+    engine.dispose()
+
+
+class _UntouchableStore:
+    def __getattr__(self, name):
+        raise AssertionError(f"The credential store was used: {name}")
+
+
+@pytest.fixture(name="untouchable_credential_store")
+def fixture_untouchable_credential_store():
+    """Fail the test if anything reads the credential store."""
+    try:
+        previous = di["credential_store"]
+    except KeyError:
+        previous = None
+    di["credential_store"] = _UntouchableStore()
+    yield
+    if previous is None:
+        del di["credential_store"]
+    else:
+        di["credential_store"] = previous
 
 
 def remove_dir_with_retry(directory, max_attempts=5, sleep_seconds=1):

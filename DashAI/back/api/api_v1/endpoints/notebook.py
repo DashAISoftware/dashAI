@@ -21,7 +21,8 @@ from DashAI.back.api.document_content import (
     read_outline,
     require_content_type,
 )
-from DashAI.back.core.enums.status import DocumentStatus
+from DashAI.back.core.enums.status import DatasetStatus, DocumentStatus
+from DashAI.back.core.stored_paths import copy_stored_tree, is_stored_directory
 from DashAI.back.dependencies.database.models import (
     Converter,
     DataDocument,
@@ -60,6 +61,37 @@ class _NotebookCopy(NamedTuple):
     file_path: Path
 
 
+def _ready_source(ready: bool, source: Path, detail: str) -> Path:
+    """Return the directory a notebook copies, once its entity is ready.
+
+    Parameters
+    ----------
+    ready : bool
+        Whether the dataset or document finished loading.
+    source : Path
+        The stored directory the notebook would copy.
+    detail : str
+        Error detail sent when the source cannot be copied.
+
+    Returns
+    -------
+    Path
+        ``source``.
+
+    Raises
+    ------
+    HTTPException
+        422 with ``detail`` when the entity is not finished or its stored
+        directory is empty, relative or missing.
+    """
+    if not ready or not is_stored_directory(source):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=detail,
+        )
+    return source
+
+
 def _plan_notebook_copy(
     db: "Session", params: NotebookCreate, config: Dict[str, Any]
 ) -> _NotebookCopy:
@@ -87,8 +119,9 @@ def _plan_notebook_copy(
     Raises
     ------
     HTTPException
-        404 when the source does not exist, 422 when the document has not
-        finished parsing.
+        404 when the source does not exist, 422 ``Dataset is not ready`` or
+        ``Document is not ready`` when it has not finished loading or has no
+        stored files.
     """
     if params.document_id is not None:
         document = db.get(DataDocument, params.document_id)
@@ -97,16 +130,16 @@ def _plan_notebook_copy(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Document not found",
             )
-        if document.status != DocumentStatus.FINISHED or not document.file_path:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Document is not ready",
-            )
+        source = _ready_source(
+            document.status == DocumentStatus.FINISHED,
+            Path(document.file_path or "") / "document",
+            "Document is not ready",
+        )
         working_dir = (
             Path(config["NOTEBOOK_PATH"]) / DOCUMENT_NOTEBOOKS_DIR / uuid.uuid4().hex
         )
         return _NotebookCopy(
-            source=Path(document.file_path) / "document",
+            source=source,
             destination=working_dir / "document",
             file_path=working_dir,
         )
@@ -117,9 +150,14 @@ def _plan_notebook_copy(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Dataset not found",
         )
+    source = _ready_source(
+        dataset.status == DatasetStatus.FINISHED,
+        Path(dataset.file_path or ""),
+        "Dataset is not ready",
+    )
     working_dir = Path(config["DATASETS_PATH"]) / uuid.uuid4().hex[:8]
     return _NotebookCopy(
-        source=Path(dataset.file_path),
+        source=source,
         destination=working_dir,
         file_path=working_dir,
     )
@@ -153,9 +191,9 @@ def create_notebook(
     Raises
     ------
     HTTPException
-        404 when the dataset or document does not exist, 422 when the
-        document has not finished parsing, 500 when the copy or the database
-        write fails.
+        404 when the dataset or document does not exist, 422 when it has
+        not finished loading or has no stored files, 500 when the copy or the
+        database write fails.
     """
     import shutil
 
@@ -164,7 +202,7 @@ def create_notebook(
     with session_factory() as db:
         copy = _plan_notebook_copy(db, params, config)
         try:
-            shutil.copytree(copy.source, copy.destination, dirs_exist_ok=True)
+            copy_stored_tree(copy.source, copy.destination, dirs_exist_ok=True)
             notebook_model = Notebook(
                 name=params.name or "Untitled Notebook",
                 description=params.description,

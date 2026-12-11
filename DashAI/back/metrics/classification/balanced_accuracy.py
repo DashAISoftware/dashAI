@@ -44,7 +44,7 @@ class BalancedAccuracy(ClassificationMetric):
             "conjuntos de dados desbalanceados."
         ),
         de=(
-            "Makro-Durchschnitt des Recalls je Klasse, am besten geeignet für "
+            "Makrodurchschnitt des Recalls je Klasse, am besten geeignet für "
             "unausgewogene Datensätze."
         ),
         zh=("按类别宏平均的召回率，最适用于类别不均衡的数据集。"),

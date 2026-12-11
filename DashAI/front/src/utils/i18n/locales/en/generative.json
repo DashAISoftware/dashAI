@@ -9,6 +9,10 @@
     "generativeHub": "Generative Hub",
     "retryReply": "Retry"
   },
+  "citation": {
+    "chipLabel": "View source for citation {{number}}",
+    "page": "Page {{page}}"
+  },
   "documentsBar": {
     "addFromData": "Add from Data",
     "addFromDataTitle": "Add documents from Data",
@@ -28,6 +32,7 @@
     "noDocumentsInSession": "No documents in this session",
     "preview": "Preview",
     "searchPlaceholder": "Search documents",
+    "searchDocumentsAndSessions": "Search documents and sessions",
     "selectToSeeDetails": "Select a document to see its details",
     "title": "Documents",
     "untitledFolder": "Untitled folder",
@@ -59,7 +64,7 @@
     "modeFolder": "Folder",
     "parseFailedReason": "the file could not be parsed",
     "parserForExtension": "Parser",
-    "parserParametersHint": "These parameters apply to every file parsed with this parser.",
+    "parserParametersHint": "These hyperparameters apply to every file parsed with this parser.",
     "parserPerExtension": "Parser per extension",
     "parserRequired": "Select a parser for every extension",
     "processingNotice": "Keep this window open while the files are processed.",
@@ -159,11 +164,11 @@
     "confirmBulkDeleteSessions_other": "Are you sure you want to delete the {{count}} selected sessions? This action cannot be undone.",
     "confirmDeleteSession": "Are you sure you want to delete the session \"{{name}}\"? This action cannot be undone.",
     "createNewSession": "Create a new session",
-    "createNewSessionDescription": "Pick a model, configure its parameters, and start chatting.",
+    "createNewSessionDescription": "Pick a model, configure its hyperparameters, and start chatting.",
     "deleteSessionConfirmation": "Are you sure you want to delete this session? This action cannot be undone.",
     "downloadRequired": "download required",
     "exportIncludes": "The file includes:",
-    "exportItemConfiguration": "Configuration: task, model and parameters",
+    "exportItemConfiguration": "Configuration: task, model and hyperparameters",
     "exportItemDocuments_one": "{{count}} document",
     "exportItemDocuments_other": "{{count}} documents",
     "generativeModule": "Generative Module",
@@ -178,18 +183,18 @@
     "includeConversation_one": "Conversation ({{count}} message)",
     "includeConversation_other": "Conversation ({{count}} messages)",
     "modelChangeEvent": "Model changed: <1></1>",
-    "modelHasNoParameters": "This model has no configurable parameters.",
+    "modelHasNoParameters": "This model has no configurable hyperparameters.",
     "modelNotDownloaded": "This session's model is not downloaded yet. Download it to continue.",
     "modelRequiresCredentials": "This model requires authenticating {{platform}} before you can use it.",
-    "nameAndDescribeYourSession": "Name your session. Tweak parameters on the right. You can change them at any time during the session.",
+    "nameAndDescribeYourSession": "Name your session. Tweak hyperparameters on the right. You can change them at any time during the session.",
     "nameYourSession": "Name your session",
     "newSession": "New Session",
     "noConversation": "This session has no finished messages yet.",
     "noDescriptionAvailable": "No description available",
     "noInputAvailable": "No input available for this task",
     "noSessionsFound": "No sessions found",
-    "parameterChangeEvent": "Parameters updated: <1></1>",
-    "parameterChangeHistory": "Parameter change history for the current session",
+    "parameterChangeEvent": "Hyperparameters updated: <1></1>",
+    "parameterChangeHistory": "Hyperparameter change history for the current session",
     "pickAModelGroupedByTask": "Pick a model. Models are grouped by task.",
     "readMore": "Read more",
     "searchModels": "Search models...",
@@ -198,7 +203,7 @@
     "selectModel": "Select a model",
     "selectModelAndConfigureParameters": "Select a model and configure its parameters.",
     "selectModelCrumb": "Select Model",
-    "selectSessionToViewParameters": "Select a session to view and edit its parameters.",
+    "selectSessionToViewParameters": "Select a session to view and edit its hyperparameters.",
     "selectSessionsToDelete": "Select sessions to delete",
     "sessionDescription": "Session Description",
     "sessionImported": "Session imported as \"{{session}}\"",
@@ -254,15 +259,15 @@
     "composite": {
       "addChild": "Add retriever node",
       "chunkFusion": "Chunk fusion",
-      "compositeInstructions": "Click the + button to add a child retriever to this composite. Click on a retriever card to edit its parameters or choose another model.",
+      "compositeInstructions": "Click the + button to add a child retriever to this composite. Click on a retriever card to edit its hyperparameters or choose another model.",
       "configureNode": "Configure node",
       "mergeStrategyInterleave": "Interleave",
       "mergeStrategyRoundRobin": "Round robin",
       "nestedCompositeNote": "This is a composite retriever. Its children are configured in the tree, outside this dialog.",
-      "parameters": "Parameters",
+      "parameters": "Hyperparameters",
       "removeNode": "Remove node",
       "reranking": "Reranking",
-      "retrieverDescription": "Choose a retriever to configure its parameters. Keyword retrievers (BM25, TF-IDF) find documents by term frequency. Embedding retrievers capture semantic meaning with dense vectors. Composite retrievers chain multiple retrievers together, sequentially or in parallel.",
+      "retrieverDescription": "Choose a retriever to configure its hyperparameters. Keyword retrievers (BM25, TF-IDF) find documents by term frequency. Embedding retrievers capture semantic meaning with dense vectors. Composite retrievers chain multiple retrievers together, sequentially or in parallel.",
       "selectModel": "Select retriever model"
     },
     "config": {
@@ -319,9 +324,9 @@
       "recommendations": "Recommendations",
       "dismiss": "Got it",
       "unsaved": "This section has unsaved changes. This explanation describes the saved configuration; save your changes to update it.",
-      "parameters": "Main parameters",
-      "noParameters": "This stage has no parameters until it is configured.",
-      "noDescription": "This parameter has no description in the component schema.",
+      "parameters": "Main hyperparameters",
+      "noParameters": "This stage has no hyperparameters until it is configured.",
+      "noDescription": "This hyperparameter has no description in the component schema.",
       "parameterHelp": {
         "chunk_size": "Length of each passage. Smaller values improve precision; larger values preserve more context.",
         "chunk_overlap": "Text repeated between consecutive passages. Keep it below the chunk size so no sentence is skipped.",
@@ -404,9 +409,9 @@
     },
     "paramsPanel": {
       "failedToLoad": "Failed to load RAG session",
-      "failedToUpdate": "Failed to update RAG parameters",
+      "failedToUpdate": "Failed to update RAG hyperparameters",
       "save": "Save",
-      "updated": "RAG parameters updated"
+      "updated": "RAG hyperparameters updated"
     },
     "placeholders": {
       "insert": "Insert {{placeholder}}",
@@ -517,7 +522,8 @@
         "noTemplate": "This prompt has no template.",
         "usedBy": "Used by",
         "notUsed": "No RAG session uses this prompt.",
-        "selectPrompt": "Select a prompt to see its template and sessions."
+        "selectPrompt": "Select a prompt to see its template and sessions.",
+        "details": "Prompt details"
       }
     },
     "retrieverConfig": {
@@ -535,7 +541,8 @@
         "model_name": "model",
         "similarity_function": "similarity",
         "similarity_metric": "similarity",
-        "top_k": "top-k"
+        "top_k": "top-k",
+        "vector_database": "vector database"
       }
     },
     "session": {

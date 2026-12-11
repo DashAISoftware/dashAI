@@ -57,7 +57,7 @@ class LoadDatasetSchema(BaseSchema):
             "dados deve ser carregada. Mutuamente exclusivo com o "
             "identificador do conjunto de dados.",
             de="Kennung des Notebooks, dessen Arbeitskopie des Datensatzes "
-            "geladen werden soll. Schließt die Datensatz-Kennung aus.",
+            "geladen werden soll. Schließt die Datensatzkennung aus.",
             zh="要加载其数据集工作副本的笔记本标识符。与数据集标识符互斥。",
         ),
         alias=MultilingualString(

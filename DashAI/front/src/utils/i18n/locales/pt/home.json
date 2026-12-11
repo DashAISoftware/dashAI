@@ -11,7 +11,7 @@
     "inference": "inferência",
     "installation": "instalação",
     "modelComparison": "comparação de modelos",
-    "parameterConfig": "configuração de parâmetros",
+    "parameterConfig": "configuração de hiperparâmetros",
     "regression": "regressão",
     "tabularClassification": "classificação tabular",
     "textClassification": "classificação de texto",

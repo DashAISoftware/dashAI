@@ -29,7 +29,7 @@ class ClusteringExplorer(BaseExplorer):
         en="Clustering Analysis",
         es="Análisis de Agrupamiento",
         pt="Análise de Agrupamento",
-        de="Clustering-Analyse",
+        de="Clusteranalyse",
         zh="聚类分析",
     )
     ICON: Final[str] = Icon.ScatterPlot.value

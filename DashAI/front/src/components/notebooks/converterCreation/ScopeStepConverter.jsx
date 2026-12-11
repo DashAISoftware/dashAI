@@ -167,9 +167,9 @@ export default function ScopeStepConverter({
             </Typography>
             <RowSelector
               totalRows={datasetInfo?.total_rows || 0}
-              initialRows={rows}
+              initialRows={rows.map((row) => row - 1)}
               onSelectionChange={(selectedRows) => {
-                setRows(selectedRows);
+                setRows(selectedRows.map((row) => row + 1));
               }}
             />
           </>

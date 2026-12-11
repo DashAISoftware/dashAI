@@ -627,7 +627,7 @@ export default function GenerativeChat({
                     >
                       {message.isModelChange
                         ? "Model changed: "
-                        : "Parameters updated: "}
+                        : "Hyperparameters updated: "}
                       <span>{message.changedMessage}</span>
                     </Trans>
                   </Typography>
@@ -651,6 +651,7 @@ export default function GenerativeChat({
                               messages={message.output}
                               sender={"Model"}
                               timestamp={null} // We'll handle timestamp separately
+                              references={message.referenceOutput}
                             />
                             <SourcesDisplay
                               references={message.referenceOutput}

@@ -84,7 +84,7 @@ def test_a_failing_fit_is_reported_with_its_reason(monkeypatch):
     with pytest.raises(JobError) as raised:
         FitWithoutTargetUnit()(ctx)
 
-    assert str(raised.value) == "Model training failed boom"
+    assert str(raised.value) == "Model training failed. boom."
 
 
 @pytest.mark.parametrize("missing", ["model", "features"])

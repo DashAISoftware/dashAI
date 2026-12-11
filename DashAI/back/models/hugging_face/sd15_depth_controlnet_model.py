@@ -12,6 +12,11 @@ from DashAI.back.dependencies.downloads.downloadable import (
     HFDownloadableMixin,
 )
 from DashAI.back.models.controlnet_model import ControlNetModel as BaseControlNetModel
+from DashAI.back.models.hugging_face.controlnet_fields import (
+    ControlNetSeedField,
+    negative_prompt_field,
+    seeded_generator,
+)
 from DashAI.back.models.hugging_face.diffusion_memory import (
     GpuMemoryModeField,
     place_pipeline,
@@ -31,33 +36,35 @@ class SD15DepthControlNetSchema(BaseSchema):
     ``SD15DepthControlNetModel``.
     """
 
+    negative_prompt: negative_prompt_field("") = None
+
     num_inference_steps: schema_field(
         int_field(ge=1),
         placeholder=20,
         description=MultilingualString(
             en=(
                 "Number of denoising steps to run. More steps refine the image but "
-                "increase generation time. Typical range: 20-30 for fast results, "
-                "40-50 for higher quality."
+                "increase generation time. Typical range: 20 to 30 for fast results, "
+                "40 to 50 for higher quality."
             ),
             es=(
                 "Número de pasos de eliminación de ruido. Más pasos refinan la imagen "
-                "pero aumentan el tiempo de generación. Rango típico: 20-30 para "
-                "resultados rápidos, 40-50 para mayor calidad."
+                "pero aumentan el tiempo de generación. Rango típico: 20 a 30 para "
+                "resultados rápidos, 40 a 50 para mayor calidad."
             ),
             pt=(
                 "Número de passos de eliminação de ruído. Mais passos refinam a imagem "
-                "mas aumentam o tempo de geração. Intervalo típico: 20-30 para "
-                "resultados rápidos, 40-50 para maior qualidade."
+                "mas aumentam o tempo de geração. Intervalo típico: 20 a 30 para "
+                "resultados rápidos, 40 a 50 para maior qualidade."
             ),
             de=(
                 "Anzahl der Entrauschungsschritte. Mehr Schritte verfeinern das Bild, "
-                "erhöhen aber die Generierungszeit. Typischer Bereich: 20-30 für "
-                "schnelle Ergebnisse, 40-50 für höhere Qualität."
+                "erhöhen aber die Generierungszeit. Typischer Bereich: 20 bis 30 für "
+                "schnelle Ergebnisse, 40 bis 50 für höhere Qualität."
             ),
             zh=(
                 "去噪步数。步数越多图像越精细，但生成时间也越长。"
-                "典型范围：20-30 步适合快速生成，40-50 步适合更高质量。"
+                "典型范围：20至30 步适合快速生成，40至50 步适合更高质量。"
             ),
         ),
         alias=MultilingualString(
@@ -75,30 +82,32 @@ class SD15DepthControlNetSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Weight of the ControlNet depth conditioning relative to the base "
-                "diffusion pipeline (range 0.0-2.0). At 0.0 the depth map has no "
+                "diffusion pipeline (range 0.0 to 2.0). At 0.0 the depth map has no "
                 "effect; at 1.0 the output closely follows the input structure; "
                 "above 1.5 depth dominates and may produce rigid results."
             ),
             es=(
-                "Peso del condicionamiento de profundidad ControlNet (rango 0.0-2.0). "
+                "Peso del condicionamiento de profundidad ControlNet (rango 0.0 a "
+                "2.0). "
                 "En 0.0 el mapa de profundidad no tiene efecto; en 1.0 la salida sigue "
                 "la estructura de la entrada; por encima de 1.5 domina la profundidad "
                 "y puede producir resultados rígidos."
             ),
             pt=(
                 "Peso do condicionamento de profundidade do ControlNet (intervalo "
-                "0.0-2.0). Em 0.0 o mapa de profundidade não tem efeito; em 1.0 a "
+                "0.0 a 2.0). Em 0.0 o mapa de profundidade não tem efeito; em 1.0 a "
                 "saída segue de perto a estrutura da entrada; acima de 1.5 a "
                 "profundidade domina e pode produzir resultados rígidos."
             ),
             de=(
-                "Gewichtung des ControlNet-Tiefenkonditionierens (Bereich 0.0-2.0). "
+                "Gewichtung des ControlNet-Tiefenkonditionierens (Bereich 0.0 bis "
+                "2.0). "
                 "Bei 0.0 hat die Tiefenkarte keinen Effekt; bei 1.0 folgt die Ausgabe "
                 "eng der Eingangsstruktur; über 1.5 dominiert die Tiefe und kann zu "
                 "starren Ergebnissen führen."
             ),
             zh=(
-                "ControlNet 深度条件权重（范围 0.0-2.0）。"
+                "ControlNet 深度条件权重（范围 0.0至2.0）。"
                 "0.0 时深度图无效果；1.0 时输出紧随输入结构；"
                 "超过 1.5 时深度主导，可能产生僵硬结果。"
             ),
@@ -119,24 +128,24 @@ class SD15DepthControlNetSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Classifier-Free Guidance (CFG) scale. Controls how strictly the "
-                "image follows the text prompt. Values 7-9 are typical for SD 1.5."
+                "image follows the text prompt. Values 7 to 9 are typical for SD 1.5."
             ),
             es=(
                 "Escala de Classifier-Free Guidance (CFG). Controla qué tan "
-                "estrictamente la imagen sigue el prompt. Valores 7-9 son típicos "
+                "estrictamente la imagen sigue el prompt. Valores 7 a 9 son típicos "
                 "para SD 1.5."
             ),
             pt=(
                 "Escala de Orientação Livre de Classificador (CFG). Controla com que "
-                "rigor a imagem segue o prompt. Valores 7-9 são típicos para SD 1.5."
+                "rigor a imagem segue o prompt. Valores 7 a 9 são típicos para SD 1.5."
             ),
             de=(
                 "Classifier-Free Guidance (CFG)-Skala. Steuert, wie streng das Bild "
-                "dem Text-Prompt folgt. Werte 7-9 sind typisch für SD 1.5."
+                "dem Text-Prompt folgt. Werte 7 bis 9 sind typisch für SD 1.5."
             ),
             zh=(
                 "无分类器引导（CFG）缩放系数。控制图像对文本提示的遵从程度。"
-                "SD 1.5 典型值为 7-9。"
+                "SD 1.5 典型值为 7至9。"
             ),
         ),
         alias=MultilingualString(
@@ -185,6 +194,8 @@ class SD15DepthControlNetSchema(BaseSchema):
     )  # type: ignore
 
     gpu_memory_mode: GpuMemoryModeField = "auto"  # type: ignore
+
+    seed: ControlNetSeedField = -1
 
 
 def get_depth_map_sd15(image, device, model_source="Intel/dpt-hybrid-midas"):
@@ -349,6 +360,10 @@ class SD15DepthControlNetModel(HFDownloadableMixin, BaseControlNetModel):
             gpu_memory_mode : str
                 How much of the pipeline stays on the GPU; see
                 ``place_pipeline``. Defaults to ``"auto"``.
+            negative_prompt : str, optional
+                What to keep out of the image; empty or ``None`` skips it.
+            seed : int
+                Generation seed; -1 draws new random noise on each run.
             num_inference_steps : int
                 Number of denoising steps during generation.
             controlnet_conditioning_scale : float
@@ -378,6 +393,8 @@ class SD15DepthControlNetModel(HFDownloadableMixin, BaseControlNetModel):
 
         self.controlnet_conditioning_scale = kwargs.get("controlnet_conditioning_scale")
         self.num_inference_steps = kwargs.get("num_inference_steps")
+        self.negative_prompt = kwargs.get("negative_prompt")
+        self.seed = kwargs.get("seed")
         self.guidance_scale = kwargs.get("guidance_scale")
 
         self.pipe = place_pipeline(
@@ -407,6 +424,8 @@ class SD15DepthControlNetModel(HFDownloadableMixin, BaseControlNetModel):
             prompt=prompt,
             image=depth_map,
             num_inference_steps=self.num_inference_steps,
+            negative_prompt=self.negative_prompt or None,
+            generator=seeded_generator(self.seed, self.device),
             guidance_scale=self.guidance_scale,
             controlnet_conditioning_scale=self.controlnet_conditioning_scale,
         )

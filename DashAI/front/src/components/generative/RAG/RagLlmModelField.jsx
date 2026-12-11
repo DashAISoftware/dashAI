@@ -49,17 +49,9 @@ function paramsToPersist(values) {
 /**
  * Schema card for a RAG stage's nested LLM reference.
  *
- * The shared nested-component picker seeds a newly selected component from its
- * own schema. That is the right default everywhere else, but the helper LLMs
- * of a RAG retriever (and of the query-transformation stage) need the
- * function-calling budget the owning schema declares: a context window large
- * enough for the prompt plus its chunks and a completion budget that fits the
- * structured call. This field resolves those owner-declared overrides through
- * `resolveRagLlmDefaults`, so selecting another LLM keeps the stage usable
- * instead of silently falling back to the text-generation placeholders.
- *
- * It is intentionally RAG-local: the shared form components stay untouched,
- * and no other nested component field changes behaviour.
+ * A newly selected LLM is seeded from its own schema defaults at the helper
+ * temperature the owning component declares (`resolveRagLlmDefaults`),
+ * together with the download control and the parameter form of a RAG stage.
  *
  * @param {object}   props
  * @param {string}   props.ownerComponent - Registered name of the retriever or
@@ -116,7 +108,7 @@ export default function RagLlmModelField({
   }, [valueComponent]);
 
   /**
-   * Resolve the RAG seed for one LLM, ignoring results superseded by a newer
+   * Resolve the schema seed for one LLM, ignoring results superseded by a newer
    * request. The owner key lets the mount effect skip re-fetching a seed the
    * selection handler already resolved.
    *
@@ -146,7 +138,7 @@ export default function RagLlmModelField({
   );
 
   // Seed the form for the stored selection too: the saved ref may carry only
-  // some parameters, and the missing ones still need the RAG budget.
+  // some parameters, and the missing ones still need their schema defaults.
   useEffect(() => {
     if (!valueComponent) {
       seededKeyRef.current = null;
@@ -171,7 +163,7 @@ export default function RagLlmModelField({
 
   /**
    * Select another LLM, persist the selection immediately and replace its
-   * placeholder params with the RAG seed once that resolves.
+   * placeholder params with its schema defaults once they resolve.
    *
    * @param {object} event - Select change event.
    * @returns {Promise<void>} Resolves once the parent value has been updated.
