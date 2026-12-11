@@ -95,16 +95,6 @@ TabLabel.propTypes = {
   tooltip: PropTypes.string,
 };
 
-const pillSx = {
-  "& .MuiTab-root": {
-    px: 2.5,
-    minWidth: 0,
-    fontSize: 13,
-    fontWeight: 550,
-  },
-  "& .MuiTabs-scrollButtons.Mui-disabled": { opacity: 0.3 },
-};
-
 /**
  * The two grouped pill tab bars (Metrics: Live/Hyperparameters, Operations:
  * Explainability/Predictions/Reports) shown above a run's results, with a
@@ -193,13 +183,11 @@ export default function ResultsTabsHeader({
     >
       <TabGroup label={t("models:label.metrics")}>
         <PillTabs
-          minHeight={38}
           variant="scrollable"
           scrollButtons="auto"
           value={metricsValue}
           onChange={(e, newValue) => onTabChange(newValue)}
           aria-label={t("models:label.metrics")}
-          sx={pillSx}
         >
           <Tab
             value={0}
@@ -251,13 +239,11 @@ export default function ResultsTabsHeader({
 
       <TabGroup label={t("models:label.operations")}>
         <PillTabs
-          minHeight={38}
           variant="scrollable"
           scrollButtons="auto"
           value={operationsValue}
           onChange={(e, newValue) => onTabChange(newValue)}
           aria-label={t("models:label.resultTabsOperations")}
-          sx={pillSx}
         >
           <Tab
             value={1}

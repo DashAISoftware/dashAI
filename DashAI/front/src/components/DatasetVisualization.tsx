@@ -482,11 +482,7 @@ export default function DatasetVisualization({
             missingValues={datasetInfo.nan}
             onNavigateTab={setTab}
           />
-          <PillTabs
-            minHeight="44px"
-            value={tab}
-            onChange={(_, value: number) => setTab(value)}
-          >
+          <PillTabs value={tab} onChange={(_, value: number) => setTab(value)}>
             <Tab label={t("datasets:label.overview")} />
             <Tab
               label={t("datasets:label.numericalAnalysis")}

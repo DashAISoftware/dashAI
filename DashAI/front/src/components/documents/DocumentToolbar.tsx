@@ -138,11 +138,7 @@ export default function DocumentToolbar({
         flexWrap: "wrap",
       }}
     >
-      <PillTabs
-        minHeight="40px"
-        value={tab}
-        onChange={(_, value: number) => onTabChange(value)}
-      >
+      <PillTabs value={tab} onChange={(_, value: number) => onTabChange(value)}>
         <Tab label={t("datasets:document.viewDocument")} />
         <Tab label={t("datasets:document.viewStructure")} />
         <Tab
