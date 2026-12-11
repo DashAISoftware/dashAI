@@ -178,10 +178,10 @@ class StableDiffusionSchema(BaseSchema):
             ),
         ),
         alias=MultilingualString(
-            en="Num inference steps",
+            en="Number of inference steps",
             es="Número de pasos de inferencia",
             pt="Número de passos de inferência",
-            de="Anzahl Inferenzschritte",
+            de="Anzahl der Inferenzschritte",
             zh="推理步数",
         ),
     )  # type: ignore
@@ -413,10 +413,10 @@ class StableDiffusionSchema(BaseSchema):
             ),
         ),
         alias=MultilingualString(
-            en="Num images per prompt",
+            en="Number of images per prompt",
             es="Número de imágenes por prompt",
             pt="Número de imagens por prompt",
-            de="Bilder pro Prompt",
+            de="Anzahl der Bilder pro Prompt",
             zh="每提示词图像数",
         ),
     )  # type: ignore

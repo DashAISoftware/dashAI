@@ -34,10 +34,10 @@ class OpusMtEnESTransformerSchema(BaseSchema):
             zh="执行训练的总轮数。",
         ),
         alias=MultilingualString(
-            en="Num train epochs",
-            es="Número de épocas",
-            pt="Número de épocas",
-            de="Anzahl Trainingsepochen",
+            en="Number of training epochs",
+            es="Número de épocas de entrenamiento",
+            pt="Número de épocas de treinamento",
+            de="Anzahl der Trainingsepochen",
             zh="训练轮数",
         ),
     )  # type: ignore

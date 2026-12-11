@@ -61,10 +61,10 @@ class SD15DepthControlNetSchema(BaseSchema):
             ),
         ),
         alias=MultilingualString(
-            en="Num inference steps",
+            en="Number of inference steps",
             es="Número de pasos de inferencia",
             pt="Número de passos de inferência",
-            de="Anzahl Inferenzschritte",
+            de="Anzahl der Inferenzschritte",
             zh="推理步数",
         ),
     )  # type: ignore
