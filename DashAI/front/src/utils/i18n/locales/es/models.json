@@ -405,7 +405,7 @@
     "startEndDeliveryTime": "Tiempo de inicio, fin y entrega",
     "operationsMayBecomeInvalid": "Los explicadores y predicciones existentes pueden quedar inválidos",
     "mayNeedToRecreate": "Es posible que debas recrearlos después de reentrenar",
-    "willBeRetrainedAfterUpdate": "La ejecución se re-entrenará automáticamente después de actualizar los parámetros.",
+    "willBeRetrainedAfterUpdate": "La ejecución se reentrenará automáticamente después de actualizar los parámetros.",
     "parametersMarkedForOptimization": "Los parámetros marcados para optimización requieren un optimizador de hiperparámetros.",
     "errorEnqueueingRun": "Error al encolar ejecución con ID {{runId}}",
     "errorFetchingRuns": "Error al recuperar ejecuciones para {{experiment}}",

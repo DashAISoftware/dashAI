@@ -8,7 +8,7 @@
   "parametersPanel": "<0><0>Panel de Parámetros</0><1>Aquí puedes modificar los parámetros del modelo en cualquier momento durante tu sesión.</1><2>Intenta cambiar <2>Temperatura</2> para ajustar el nivel de creatividad de las respuestas.</2><3><strong>Haz clic en <3>Actualizar</3></strong> para aplicar tus cambios.</3></0>",
   "selectModel": "<0><0>Seleccionar un Modelo</0><1>Cada tarjeta es un modelo, como los modelos de lenguaje <strong>Qwen</strong> en distintos tamaños.</1><2>Si la tarjeta muestra un botón de descarga, descarga el modelo primero. El tour continúa cuando el modelo está listo.</2><3><strong>Selecciona este modelo Qwen</strong> para continuar.</3></0>",
   "sendMessage": "<0><0>¡Paso Final! 🎉</0><1>Escribe un mensaje en el cuadro de texto y haz clic en <1>Enviar</1> para comenzar la conversación.</1></0>",
-  "sessionConfig": "<0><0>Configura tu Sesión</0><1>Dale un nombre a tu sesión y opcionalmente una descripción. El nombre ya está pre-llenado, pero puedes cambiarlo si quieres.</1></0>",
+  "sessionConfig": "<0><0>Configura tu sesión</0><1>Dale un nombre a tu sesión y opcionalmente una descripción. El nombre ya está prellenado, pero puedes cambiarlo si quieres.</1></0>",
   "sessionsPanel": "<0><0>Panel de Sesiones</0><1>Aquí encontrarás todas tus sesiones organizadas por tarea.</1><2>Tu sesión recién creada aparece aquí y puedes volver a ella cuando quieras.</2></0>",
   "taskGallery": "<0><0>Galería de Modelos</0><1>Aquí eliges el modelo para tu sesión. Los modelos están agrupados por tarea.</1><2>Cada modelo incluye una breve descripción para ayudarte a elegir el más adecuado.</2></0>"
 }
