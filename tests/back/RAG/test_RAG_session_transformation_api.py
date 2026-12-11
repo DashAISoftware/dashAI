@@ -520,3 +520,59 @@ def test_every_query_transformer_says_when_it_is_recommended(client: TestClient)
         assert text, component["name"]
         translated = next(c for c in spanish if c["name"] == component["name"])
         assert translated["metadata"]["recommended_for"] != text, component["name"]
+
+
+class TestQueryTransformationPresets:
+    def test_one_preset_per_technique_in_order(self, client: TestClient):
+        presets = client.get("/api/v1/rag/query-transformation-presets").json()
+        assert [p["component"] for p in presets] == [
+            "LLMQueryRewriter",
+            "LLMQueryExpander",
+            "LLMQueryDecomposer",
+        ]
+        for preset in presets:
+            for field in ("what_it_does", "recommended_for", "display_name"):
+                assert isinstance(preset[field], str), (preset["key"], field)
+                assert preset[field], (preset["key"], field)
+            assert "llm_model" not in preset["params"]
+
+    def test_presets_are_localized(self, client: TestClient):
+        english = client.get("/api/v1/rag/query-transformation-presets").json()
+        spanish = client.get(
+            "/api/v1/rag/query-transformation-presets",
+            headers={"Accept-Language": "es"},
+        ).json()
+        for en, es in zip(english, spanish, strict=True):
+            assert es["recommended_for"] != en["recommended_for"], en["key"]
+
+    def test_a_stored_stage_equals_its_recipe_but_for_the_model(
+        self, client: TestClient
+    ):
+        """The recipe has the shape the session stores, so a stage can be matched."""
+        presets = client.get("/api/v1/rag/query-transformation-presets").json()
+        for preset in presets:
+            session_id = TestUpdateTransformation._create_session(client)
+            response = client.put(
+                f"/api/v1/generative-session/{session_id}/parameters",
+                json={
+                    "query_transformation": {
+                        "component": preset["component"],
+                        "params": {
+                            **preset["params"],
+                            "llm_model": {
+                                "component": "StubTransformationLLM",
+                                "params": {},
+                            },
+                        },
+                    }
+                },
+            )
+            assert response.status_code == 200, response.text
+            stored = response.json()["parameters"]["query_transformation"]
+            assert stored["component"] == preset["component"]
+            without_model = {
+                key: value
+                for key, value in stored["params"].items()
+                if key != "llm_model"
+            }
+            assert without_model == preset["params"], preset["key"]

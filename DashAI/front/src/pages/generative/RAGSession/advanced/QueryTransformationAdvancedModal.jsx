@@ -6,6 +6,7 @@ import {
   QUERY_TRANSFORMATION_BLOCK,
   isCompleteQueryTransformationRef,
   isGeneratorDownloaded,
+  prepareStageFromPreset,
   resolveLabel,
   stageParams,
 } from "../../../../utils/ragQueryTransformation";
@@ -82,6 +83,12 @@ function llmParamsToPersist(carriedParams, seedDefaults, values) {
 /**
  * Full-reference editor for the query transformation stage.
  *
+ * It opens on the choice of transformation type. Once a type is chosen, the
+ * dialog shows that type's own schema: its parameters, prompt and language
+ * model. Changing the type starts the new one from its preset recipe, keeping
+ * the language model already chosen, so nothing typed for the old type's
+ * schema is carried over to a type that does not have it.
+ *
  * Mirrors `RetrieverAdvancedModal`'s dialog conventions. Both the transformer's
  * own scalar parameters and the nested LLM's parameters are rendered from the
  * backend schema, exactly like the generator's advanced configuration, so no
@@ -93,12 +100,16 @@ function llmParamsToPersist(carriedParams, seedDefaults, values) {
  * @param {object}   props
  * @param {boolean}  props.open - Whether the dialog is open.
  * @param {Function} props.onClose - Closes the dialog.
- * @param {object}   props.model - The current stage ref `{component, params}`.
- *   The picker mounts the modal only while the stage is on, so it always has one.
+ * @param {object|null} props.model - The current stage ref `{component, params}`,
+ *   or null while the stage is off, in which case no type is chosen yet.
  * @param {Function} props.setModel - Persists the edited ref.
- * @param {string}   [props.technique] - The transformer's technique, deciding
- *   which parameters apply.
+ * @param {Array}    props.transformers - The transformer components, whose
+ *   `metadata.technique` decides which prompts apply.
+ * @param {Array}    props.presets - The query transformation presets, one per
+ *   type, used to start a type from its recipe.
  * @param {Array}    props.generators - Generator models for the model select.
+ * @param {string|null} props.defaultGeneratorName - The backend's default model,
+ *   used when the stage has none yet.
  * @returns {JSX.Element} The advanced query transformation modal.
  */
 export default function QueryTransformationAdvancedModal({
@@ -106,11 +117,17 @@ export default function QueryTransformationAdvancedModal({
   onClose,
   model,
   setModel,
-  technique,
+  transformers,
+  presets,
   generators,
+  defaultGeneratorName,
 }) {
   const { t } = useTranslation(["generative"]);
+  const [component, setComponent] = useState(model?.component ?? "");
+  const [typeBlock, setTypeBlock] = useState(null);
   const [params, setParams] = useState(stageParams(model));
+  const technique = transformers.find((item) => item.name === component)
+    ?.metadata?.technique;
   const [seededCarried, setSeededCarried] = useState(null);
   const [seedDefaults, setSeedDefaults] = useState(null);
   const [seedError, setSeedError] = useState(null);
@@ -124,8 +141,35 @@ export default function QueryTransformationAdvancedModal({
   // Start from the persisted reference each time the dialog opens; while it is
   // open the edits live here and only reach the session on Done.
   useEffect(() => {
-    if (open) setParams(stageParams(model));
+    if (!open) return;
+    setComponent(model?.component ?? "");
+    setParams(stageParams(model));
+    setTypeBlock(null);
   }, [open, model]);
+
+  /**
+   * Switches the transformation type, starting it from its preset recipe.
+   * @param {string} name - The transformer component to switch to.
+   */
+  const handleTypeChange = (name) => {
+    const preset = presets.find((item) => item.component === name);
+    if (!preset) {
+      throw new Error(`No query transformation preset for "${name}".`);
+    }
+    const { ref, blockedBy } = prepareStageFromPreset({
+      preset,
+      currentModel: params[LLM_MODEL_KEY] ?? null,
+      generators,
+      defaultGeneratorName,
+    });
+    if (blockedBy) {
+      setTypeBlock(blockedBy);
+      return;
+    }
+    setTypeBlock(null);
+    setComponent(ref.component);
+    setParams(ref.params);
+  };
 
   const promptOptionsFilter = useCallback(
     (_fieldName, option) =>
@@ -176,7 +220,7 @@ export default function QueryTransformationAdvancedModal({
   };
 
   /** Points a nested component parameter at `name`, keeping its params on reselect. */
-  const setComponent = (key, name) =>
+  const setNestedComponent = (key, name) =>
     setParams((prev) => {
       const next = { ...prev };
       if (!name) {
@@ -230,7 +274,7 @@ export default function QueryTransformationAdvancedModal({
     setSeedError(null);
 
     let cancelled = false;
-    resolveRagLlmDefaults(model.component, llmComponent)
+    resolveRagLlmDefaults(component, llmComponent)
       .then((defaults) => {
         if (cancelled) return;
         seedDefaultsRef.current = defaults;
@@ -247,7 +291,7 @@ export default function QueryTransformationAdvancedModal({
     // Keyed on the open flag, the model prop and the component only: the
     // carried baseline is captured here, so it must not re-run when autosave
     // rewrites the modal's live params.
-  }, [open, model, llmComponent]);
+  }, [open, model, component, llmComponent]);
 
   // Start from the RAG seed, then let carried/live values win. A partially
   // saved ref (for example only `temperature`) must not fall back to the
@@ -290,7 +334,11 @@ export default function QueryTransformationAdvancedModal({
   const refComplete = isCompleteQueryTransformationRef({ params });
   const llmDownloaded = isGeneratorDownloaded(generators, llmComponent);
   const complete =
-    refComplete && llmDownloaded && retrieversComplete && seedError === null;
+    component !== "" &&
+    refComplete &&
+    llmDownloaded &&
+    retrieversComplete &&
+    seedError === null;
 
   const llmOptions = generators.filter(
     (generator) => generator.downloaded || generator.name === llmComponent,
@@ -313,7 +361,7 @@ export default function QueryTransformationAdvancedModal({
 
   const handleDone = () => {
     if (!complete) return;
-    setModel({ component: model.component, params });
+    setModel({ component, params });
     onClose();
   };
 
@@ -340,11 +388,33 @@ export default function QueryTransformationAdvancedModal({
       }
     >
       <Stack spacing={2} sx={{ pt: 1 }}>
-        <Typography variant="caption" color="text.secondary">
-          {model.component}
-        </Typography>
+        <TextField
+          select
+          size="small"
+          label={t("generative:rag.config.queryTransformation.type")}
+          value={component}
+          onChange={(event) => handleTypeChange(event.target.value)}
+        >
+          {presets.map((preset) => (
+            <MenuItem key={preset.key} value={preset.component}>
+              {preset.display_name}
+            </MenuItem>
+          ))}
+        </TextField>
 
-        {reason && (
+        {typeBlock && (
+          <Typography variant="caption" color="error.main">
+            {t(`generative:rag.config.queryTransformation.${typeBlock}`)}
+          </Typography>
+        )}
+
+        {component === "" && (
+          <Typography variant="caption" color="text.secondary">
+            {t("generative:rag.config.queryTransformation.chooseType")}
+          </Typography>
+        )}
+
+        {component !== "" && reason && (
           <Typography variant="caption" color="error.main">
             {t(`generative:rag.config.queryTransformation.${reason}`)}
           </Typography>
@@ -358,19 +428,23 @@ export default function QueryTransformationAdvancedModal({
           </Typography>
         )}
 
-        <TextField
-          select
-          size="small"
-          label={t("generative:rag.config.queryTransformation.llm")}
-          value={params[LLM_MODEL_KEY]?.component ?? ""}
-          onChange={(event) => setComponent(LLM_MODEL_KEY, event.target.value)}
-        >
-          {llmOptions.map((generator) => (
-            <MenuItem key={generator.name} value={generator.name}>
-              {resolveLabel(generator.display_name, generator.name)}
-            </MenuItem>
-          ))}
-        </TextField>
+        {component !== "" && (
+          <TextField
+            select
+            size="small"
+            label={t("generative:rag.config.queryTransformation.llm")}
+            value={params[LLM_MODEL_KEY]?.component ?? ""}
+            onChange={(event) =>
+              setNestedComponent(LLM_MODEL_KEY, event.target.value)
+            }
+          >
+            {llmOptions.map((generator) => (
+              <MenuItem key={generator.name} value={generator.name}>
+                {resolveLabel(generator.display_name, generator.name)}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
 
         {llmFormReady && (
           <FormSchemaContainer key={`llm-form-${llmComponent}`}>
@@ -384,13 +458,13 @@ export default function QueryTransformationAdvancedModal({
           </FormSchemaContainer>
         )}
 
-        {model.component && (
-          <FormSchemaContainer key={`transformer-form-${model.component}`}>
+        {component !== "" && (
+          <FormSchemaContainer key={`transformer-form-${component}`}>
             <FormSchemaWithPrompts
               autoSave
               hideButtons
-              model={model.component}
-              initialValues={stageParams(model)}
+              model={component}
+              initialValues={params}
               excludeFields={TRANSFORMER_EXCLUDED_FIELDS}
               promptFilter={promptOptionsFilter}
               onFormSubmit={handleTransformerFormSubmit}
@@ -406,8 +480,10 @@ export default function QueryTransformationAdvancedModal({
 QueryTransformationAdvancedModal.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
-  model: PropTypes.object.isRequired,
+  model: PropTypes.object,
   setModel: PropTypes.func.isRequired,
-  technique: PropTypes.string,
+  transformers: PropTypes.array.isRequired,
+  presets: PropTypes.array.isRequired,
   generators: PropTypes.array.isRequired,
+  defaultGeneratorName: PropTypes.string,
 };

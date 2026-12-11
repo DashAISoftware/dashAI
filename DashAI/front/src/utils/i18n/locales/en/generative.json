@@ -270,7 +270,8 @@
       "selectModel": "Select retriever model"
     },
     "config": {
-      "advanced": "Advanced configuration",
+      "advanced": "Open advanced configuration",
+      "advancedApplied": "Advanced configuration applied",
       "chunkCount_one": "{{count}} chunk",
       "chunkCount_other": "{{count}} chunks",
       "contextBudget": "Context budget",
@@ -282,7 +283,8 @@
         "whatItDoes": "What it does"
       },
       "queryTransformation": {
-        "advanced": "Advanced configuration",
+        "advanced": "Open advanced configuration",
+        "chooseType": "Choose the type of query transformation first; you can then configure it.",
         "enable": "Enable query transformation",
         "historyWindow": "History window",
         "incomplete": "Choose a prompt and a language model before saving.",
@@ -296,8 +298,14 @@
         "off": "Off",
         "prompt": "Prompt",
         "promptRequired": "This technique has no default prompt, so it cannot be enabled.",
+        "type": "Transformation type",
         "unknownComponent": "{{component}}: this transformer is not registered; choose a prompt and a model to continue.",
         "compositeIncomplete": "Add at least one child to every composite component before saving."
+      },
+      "topK": {
+        "description": "Number of chunks retrieved from the documents to answer each question.",
+        "label": "Top K",
+        "selected": "Selected Top K: {{value}}"
       },
       "unsavedIn": "Unsaved changes in: {{sections}}"
     },

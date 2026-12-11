@@ -265,7 +265,8 @@
       "selectModel": "选择检索模型"
     },
     "config": {
-      "advanced": "高级配置",
+      "advanced": "打开高级配置",
+      "advancedApplied": "已应用高级配置",
       "chunkCount_other": "{{count}} 个块",
       "contextBudget": "上下文预算",
       "discard": "放弃更改",
@@ -276,7 +277,8 @@
         "whatItDoes": "功能说明"
       },
       "queryTransformation": {
-        "advanced": "高级配置",
+        "advanced": "打开高级配置",
+        "chooseType": "请先选择查询转换的类型，然后即可对其进行配置。",
         "enable": "启用查询转换",
         "historyWindow": "历史窗口",
         "language": "语言",
@@ -290,8 +292,14 @@
         "incomplete": "保存前请选择提示词和语言模型。",
         "loadFailed": "无法加载查询转换选项：{{reason}}",
         "promptRequired": "该技术没有默认提示词，无法启用。",
+        "type": "转换类型",
         "unknownComponent": "{{component}}: 此转换器未注册；请选择提示词和模型以继续。",
         "compositeIncomplete": "保存前，请为每个复合组件至少添加一个子组件。"
+      },
+      "topK": {
+        "description": "为回答每个问题而从文档中检索的片段数量。",
+        "label": "Top K",
+        "selected": "已选 Top K：{{value}}"
       },
       "unsavedIn": "以下部分有未保存的更改：{{sections}}"
     },

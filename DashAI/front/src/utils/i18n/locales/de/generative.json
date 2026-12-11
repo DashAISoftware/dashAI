@@ -270,7 +270,8 @@
       "selectModel": "Retriever-Modell auswählen"
     },
     "config": {
-      "advanced": "Erweiterte Konfiguration",
+      "advanced": "Erweiterte Konfiguration öffnen",
+      "advancedApplied": "Erweiterte Konfiguration angewendet",
       "chunkCount_one": "{{count}} Chunk",
       "chunkCount_other": "{{count}} Chunks",
       "contextBudget": "Kontextbudget",
@@ -282,7 +283,8 @@
         "whatItDoes": "Was es macht"
       },
       "queryTransformation": {
-        "advanced": "Erweiterte Konfiguration",
+        "advanced": "Erweiterte Konfiguration öffnen",
+        "chooseType": "Wählen Sie zuerst die Art der Abfragetransformation; danach können Sie sie konfigurieren.",
         "enable": "Abfragetransformation aktivieren",
         "historyWindow": "Verlaufsfenster",
         "incomplete": "Wählen Sie vor dem Speichern einen Prompt und ein Sprachmodell.",
@@ -296,8 +298,14 @@
         "off": "Deaktiviert",
         "prompt": "Prompt",
         "promptRequired": "Für diese Technik gibt es keinen Standard-Prompt, daher kann sie nicht aktiviert werden.",
+        "type": "Art der Transformation",
         "unknownComponent": "{{component}}: dieser Transformierer ist nicht registriert; wählen Sie einen Prompt und ein Modell, um fortzufahren.",
         "compositeIncomplete": "Fügen Sie jeder zusammengesetzten Komponente mindestens ein Kind hinzu, bevor Sie speichern."
+      },
+      "topK": {
+        "description": "Anzahl der Chunks, die aus den Dokumenten abgerufen werden, um jede Frage zu beantworten.",
+        "label": "Top K",
+        "selected": "Ausgewähltes Top K: {{value}}"
       },
       "unsavedIn": "Nicht gespeicherte Änderungen in: {{sections}}"
     },
