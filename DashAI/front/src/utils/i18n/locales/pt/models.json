@@ -91,6 +91,7 @@
     "applyPreprocessingDescription": "Transforma as colunas antes de treinar: preenche valores ausentes, converte texto em números, escala valores e mais.",
     "availableExplainers": "Explicadores Disponíveis",
     "availableModels": "Modelos Disponíveis",
+    "datasetInsights": "Observações do Conjunto de Dados",
     "averaged": "Média",
     "bar": "Barra",
     "bestModel": "Melhor",
