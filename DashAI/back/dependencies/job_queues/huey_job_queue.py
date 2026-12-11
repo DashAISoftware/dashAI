@@ -444,6 +444,39 @@ class HueyJobQueue(BaseJobQueue):
             log.exception(f"Could not load the stored job for huey_id={huey_id}")
             return None
 
+    def _load_interrupted_job(self, huey_id: str) -> BaseJob | None:
+        """Rebuild a job the application left running, with when it last ran.
+
+        The job's ``ended_at`` is the ``last_update`` of its ``task_copy`` row,
+        the last time the queue heard from it, turned from UTC into local time
+        like the entities' timestamps. Its status setters can then end its
+        entity at that time rather than at the restart. ``ended_at`` stays
+        None when the row cannot be read.
+
+        Parameters
+        ----------
+        huey_id : str
+            The Huey task id of the job.
+
+        Returns
+        -------
+        BaseJob or None
+            The job, or None when ``_load_job`` cannot rebuild it.
+        """
+        job = self._load_job(huey_id)
+        if job is None:
+            return None
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                row = conn.execute(
+                    "SELECT last_update FROM task_copy WHERE id = ?", (huey_id,)
+                ).fetchone()
+            last_update = datetime.fromisoformat(row[0]).replace(tzinfo=timezone.utc)
+            job.ended_at = last_update.astimezone().replace(tzinfo=None)
+        except Exception:
+            log.exception(f"Could not read when job {huey_id} last ran")
+        return job
+
     def _touch(self, huey_id: str) -> None:
         """Refresh ``last_update`` of a job so it surfaces in ``changes_since``.
 
@@ -1438,7 +1471,7 @@ class HueyJobQueue(BaseJobQueue):
             return 0
 
         for huey_id in ids:
-            job = self._load_job(huey_id)
+            job = self._load_interrupted_job(huey_id)
             if job is not None:
                 self._mark_job(job, cancelled=False)
             self._mark_entity(huey_id)
