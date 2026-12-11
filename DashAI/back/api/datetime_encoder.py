@@ -6,7 +6,8 @@ leaves the API through FastAPI's ``jsonable_encoder`` gets the offset the
 server's zone had on that date. Aware datetimes and strings are left alone.
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
+from typing import Any
 
 from fastapi.encoders import ENCODERS_BY_TYPE
 
@@ -47,6 +48,28 @@ def encode_datetime(value: datetime) -> str:
         The ISO 8601 text of ``with_server_offset(value)``.
     """
     return with_server_offset(value).isoformat()
+
+
+def as_utc(value: Any) -> Any:
+    """Label a naive datetime stored in UTC as UTC.
+
+    The ``loaded_model`` table stores naive UTC instead of naive local time;
+    marking its values keeps ``encode_datetime`` from giving them the server's
+    offset.
+
+    Parameters
+    ----------
+    value : Any
+        Any value.
+
+    Returns
+    -------
+    Any
+        A naive datetime as an aware UTC datetime, any other value unchanged.
+    """
+    if isinstance(value, datetime) and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
 
 
 def install_datetime_encoder() -> None:
