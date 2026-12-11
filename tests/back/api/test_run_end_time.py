@@ -104,6 +104,25 @@ def _run(client: TestClient, run_id: int) -> dict:
     return response.json()
 
 
+def _local_time(value: str) -> datetime:
+    """Read a time the API sent as the server's naive local time.
+
+    Parameters
+    ----------
+    value : str
+        An ISO 8601 time, with or without the server offset.
+
+    Returns
+    -------
+    datetime
+        The same time in the server's time zone, without tzinfo.
+    """
+    time = datetime.fromisoformat(value)
+    if time.tzinfo is not None:
+        time = time.astimezone().replace(tzinfo=None)
+    return time
+
+
 def _last_seen(
     client: TestClient,
     queue: HueyJobQueue,
@@ -155,7 +174,7 @@ def test_a_run_interrupted_by_a_restart_ends_when_last_known_to_run(
 
     run = _run(client, run_id)
     assert run["status"] == RunStatus.ERROR.value
-    assert datetime.fromisoformat(run["end_time"]) == restart - timedelta(hours=2)
+    assert _local_time(run["end_time"]) == restart - timedelta(hours=2)
 
 
 def test_a_run_interrupted_with_no_sign_of_life_after_its_start_ends_at_its_start(
@@ -178,7 +197,7 @@ def test_a_run_interrupted_with_no_sign_of_life_after_its_start_ends_at_its_star
 
     run = _run(client, run_id)
     assert run["status"] == RunStatus.ERROR.value
-    assert datetime.fromisoformat(run["end_time"]) == started
+    assert _local_time(run["end_time"]) == started
 
 
 def test_a_cancelled_run_gets_an_end_time(
@@ -192,7 +211,7 @@ def test_a_cancelled_run_gets_an_end_time(
     run = _run(client, run_id)
     assert run["status"] == RunStatus.CANCELLED.value
     assert run["end_time"] is not None
-    assert datetime.fromisoformat(run["end_time"]) >= before
+    assert _local_time(run["end_time"]) >= before
 
 
 def test_resetting_a_cancelled_run_clears_its_end_time(
