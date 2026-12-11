@@ -37,6 +37,13 @@ class TruncatedSVDSchema(BaseSchema):
             de="Gewünschte Dimensionalität der Ausgabedaten.",
             zh="输出数据的目标维度。",
         ),
+        alias=MultilingualString(
+            en="Number of components",
+            es="Número de componentes",
+            pt="Número de componentes",
+            de="Anzahl der Komponenten",
+            zh="成分数",
+        ),
     )  # type: ignore
     algorithm: schema_field(
         enum_field(["arpack", "randomized"]),
@@ -48,6 +55,13 @@ class TruncatedSVDSchema(BaseSchema):
             de="Zu verwendender SVD-Löser.",
             zh="要使用的 SVD（奇异值分解）求解器。",
         ),
+        alias=MultilingualString(
+            en="Algorithm",
+            es="Algoritmo",
+            pt="Algoritmo",
+            de="Algorithmus",
+            zh="算法",
+        ),
     )  # type: ignore
     n_iter: schema_field(
         int_field(gt=0),
@@ -58,6 +72,13 @@ class TruncatedSVDSchema(BaseSchema):
             pt="Número de iterações para o solucionador SVD aleatorizado.",
             de="Anzahl der Iterationen für den randomisierten SVD-Löser.",
             zh="随机化 SVD 求解器的迭代次数。",
+        ),
+        alias=MultilingualString(
+            en="Number of iterations",
+            es="Número de iteraciones",
+            pt="Número de iterações",
+            de="Anzahl der Iterationen",
+            zh="迭代次数",
         ),
     )  # type: ignore
     n_oversamples: schema_field(
@@ -79,6 +100,13 @@ class TruncatedSVDSchema(BaseSchema):
             ),
             zh="随机化 SVD 求解器中使用的过采样数量。",
         ),
+        alias=MultilingualString(
+            en="Number of oversamples",
+            es="Número de sobremuestras",
+            pt="Número de sobreamostras",
+            de="Anzahl zusätzlicher Stichproben",
+            zh="过采样数量",
+        ),
     )  # type: ignore
     power_iteration_normalizer: schema_field(
         enum_field(["auto", "QR", "LU", "none"]),
@@ -89,6 +117,13 @@ class TruncatedSVDSchema(BaseSchema):
             pt="Método para normalizar os autovetores.",
             de="Methode zur Normalisierung der Eigenvektoren.",
             zh="对特征向量进行归一化的方法。",
+        ),
+        alias=MultilingualString(
+            en="Power iteration normalizer",
+            es="Normalizador de la iteración de potencia",
+            pt="Normalizador da iteração de potência",
+            de="Normalisierung der Potenziteration",
+            zh="幂迭代归一化方式",
         ),
     )  # type: ignore
     random_state: schema_field(
@@ -113,6 +148,13 @@ class TruncatedSVDSchema(BaseSchema):
             ),
             zh="随机化 SVD 时使用。传入整数以获得可重现的结果。",
         ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
+        ),
     )  # type: ignore
     tol: schema_field(
         float_field(ge=0),
@@ -123,6 +165,13 @@ class TruncatedSVDSchema(BaseSchema):
             pt="Tolerância para ARPACK.",
             de="Toleranz für ARPACK.",
             zh="ARPACK 的容差。",
+        ),
+        alias=MultilingualString(
+            en="Tolerance",
+            es="Tolerancia",
+            pt="Tolerância",
+            de="Toleranz",
+            zh="容差",
         ),
     )  # type: ignore
 

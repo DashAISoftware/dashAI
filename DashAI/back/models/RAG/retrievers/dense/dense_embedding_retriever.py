@@ -92,6 +92,13 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             de="Embedding-Modell zum Kodieren von Chunks.",
             zh="用于对块进行编码的嵌入模型。",
         ),
+        alias=MultilingualString(
+            en="Embedding model",
+            es="Modelo de embedding",
+            pt="Modelo de embedding",
+            de="Einbettungsmodell",
+            zh="嵌入模型",
+        ),
     )  # type: ignore
 
     vector_database: schema_field(
@@ -116,6 +123,13 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             "mit der Distanzmetrik, nach der sie sortiert.",
             zh="存储并搜索文本块向量的向量数据库，以及其排序所用的距离度量。",
         ),
+        alias=MultilingualString(
+            en="Vector database",
+            es="Base de datos vectorial",
+            pt="Banco de dados vetorial",
+            de="Vektordatenbank",
+            zh="向量数据库",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -127,6 +141,13 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
             pt="Número de fragmentos a selecionar.",
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
+        ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
         ),
     )  # type: ignore
 

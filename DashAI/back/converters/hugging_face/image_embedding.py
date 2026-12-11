@@ -63,6 +63,13 @@ class ImageEmbeddingSchema(AddColumnsConverterSchema):
             zh="用于编码图像的预训练视觉模型。所有选项均为 Apache 2.0 许可，"
             "与本项目兼容。",
         ),
+        alias=MultilingualString(
+            en="Model name",
+            es="Nombre del modelo",
+            pt="Nome do modelo",
+            de="Modellname",
+            zh="模型名称",
+        ),
     )  # type: ignore
 
     device: schema_field(
@@ -75,6 +82,13 @@ class ImageEmbeddingSchema(AddColumnsConverterSchema):
             de="Gerät für die Berechnung.",
             zh="用于计算的设备。",
         ),
+        alias=MultilingualString(
+            en="Device",
+            es="Dispositivo",
+            pt="Dispositivo",
+            de="Gerät",
+            zh="设备",
+        ),
     )  # type: ignore
 
     batch_size: schema_field(
@@ -86,6 +100,13 @@ class ImageEmbeddingSchema(AddColumnsConverterSchema):
             pt="Número de imagens a processar de uma vez.",
             de="Anzahl der gleichzeitig zu verarbeitenden Bilder.",
             zh="每次处理的图像数量。",
+        ),
+        alias=MultilingualString(
+            en="Batch size",
+            es="Tamaño de lote",
+            pt="Tamanho do lote",
+            de="Stapelgröße",
+            zh="批量大小",
         ),
     )  # type: ignore
 
@@ -105,6 +126,13 @@ class ImageEmbeddingSchema(AddColumnsConverterSchema):
             "den neuen Embedding Spalten erhalten, anstatt entfernt zu "
             "werden.",
             zh="启用后，原始图像列将与新的嵌入列一起保留，而不会被删除。",
+        ),
+        alias=MultilingualString(
+            en="Keep source column",
+            es="Conservar columna de origen",
+            pt="Manter coluna de origem",
+            de="Quellspalte behalten",
+            zh="保留源列",
         ),
     )  # type: ignore
 

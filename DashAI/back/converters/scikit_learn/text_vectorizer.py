@@ -52,6 +52,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             ),
             zh="保留的最大词项数，最常见的优先。留空则保留全部词项。",
         ),
+        alias=MultilingualString(
+            en="Max features",
+            es="Máximo de características",
+            pt="Máximo de características",
+            de="Maximale Merkmale",
+            zh="最大特征数",
+        ),
     )  # type: ignore
     lowercase: schema_field(
         bool_field(),
@@ -69,6 +76,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             ),
             zh="是否在分词前将所有字符转换为小写。",
         ),
+        alias=MultilingualString(
+            en="Lowercase",
+            es="Convertir a minúsculas",
+            pt="Converter para minúsculas",
+            de="In Kleinbuchstaben umwandeln",
+            zh="转为小写",
+        ),
     )  # type: ignore
     strip_accents: schema_field(
         none_type(enum_field(enum=["ascii", "unicode"])),
@@ -79,6 +93,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             pt="Remover acentos durante o pré-processamento.",
             de="Akzente während der Vorverarbeitung entfernen.",
             zh="在预处理期间移除重音符号。",
+        ),
+        alias=MultilingualString(
+            en="Strip accents",
+            es="Quitar acentos",
+            pt="Remover acentos",
+            de="Akzente entfernen",
+            zh="去除重音符号",
         ),
     )  # type: ignore
     analyzer: schema_field(
@@ -92,6 +113,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             de="Ob das Merkmal aus Wort- oder Zeichen-n-Grammen bestehen soll.",
             zh="特征是否应由词或字符 n-gram 构成。",
         ),
+        alias=MultilingualString(
+            en="Analyzer",
+            es="Analizador",
+            pt="Analisador",
+            de="Analysator",
+            zh="分析器",
+        ),
     )  # type: ignore
     stop_words: schema_field(
         none_type(enum_field(["english"])),
@@ -103,6 +131,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             de="Stoppwort-Set zum Entfernen. Verwende 'english' oder None.",
             zh="要删除的停用词集。使用 'english' 或 None。",
         ),
+        alias=MultilingualString(
+            en="Stop words",
+            es="Palabras vacías",
+            pt="Palavras vazias",
+            de="Stoppwörter",
+            zh="停用词",
+        ),
     )  # type: ignore
     custom_stop_words: schema_field(
         none_type(list_field(string_field(), min_items=1)),
@@ -113,6 +148,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             pt="Palavras extras a ignorar, somadas ao conjunto de stopwords.",
             de="Zusätzliche zu ignorierende Wörter, ergänzt zum Stoppwort-Set.",
             zh="额外要忽略的词，与上方停用词集合并。",
+        ),
+        alias=MultilingualString(
+            en="Custom stop words",
+            es="Palabras vacías personalizadas",
+            pt="Palavras vazias personalizadas",
+            de="Eigene Stoppwörter",
+            zh="自定义停用词",
         ),
     )  # type: ignore
     lower_bound_ngrams: schema_field(
@@ -129,6 +171,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             de="Untergrenze für zu extrahierende N-Gramme. Muss <= Obergrenze sein.",
             zh="要提取的 n-gram 下界。必须 <= 上界。",
         ),
+        alias=MultilingualString(
+            en="Min n-gram",
+            es="N-grama mínimo",
+            pt="N-grama mínimo",
+            de="Minimales N-Gramm",
+            zh="最小 n-gram",
+        ),
     )  # type: ignore
     upper_bound_ngrams: schema_field(
         int_field(gt=0, le=5),
@@ -144,6 +193,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             de="Obergrenze für zu extrahierende N-Gramme. Muss >= Untergrenze sein.",
             zh="要提取的 n-gram 上界。必须 >= 下界。",
         ),
+        alias=MultilingualString(
+            en="Max n-gram",
+            es="N-grama máximo",
+            pt="N-grama máximo",
+            de="Maximales N-Gramm",
+            zh="最大 n-gram",
+        ),
     )  # type: ignore
     min_df: schema_field(
         float_field(ge=0.0, le=1.0),
@@ -156,6 +212,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             " ignorieren.",
             zh="忽略文档频率低于此阈值的词项。",
         ),
+        alias=MultilingualString(
+            en="Min document frequency",
+            es="Frecuencia mínima de documento",
+            pt="Frequência mínima de documento",
+            de="Minimale Dokumentfrequenz",
+            zh="最小文档频率",
+        ),
     )  # type: ignore
     max_df: schema_field(
         float_field(ge=0.0, le=1.0),
@@ -167,6 +230,13 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
             de="Begriffe mit einer Dokumentfrequenz über diesem Schwellenwert"
             " ignorieren.",
             zh="忽略文档频率高于此阈值的词项。",
+        ),
+        alias=MultilingualString(
+            en="Max document frequency",
+            es="Frecuencia máxima de documento",
+            pt="Frequência máxima de documento",
+            de="Maximale Dokumentfrequenz",
+            zh="最大文档频率",
         ),
     )  # type: ignore
 

@@ -43,6 +43,13 @@ class OrdinalEncoderSchema(AddColumnsConverterSchema):
             de="Kategorien (eindeutige Werte) pro Merkmal.",
             zh="每个特征的类别（唯一值）。",
         ),
+        alias=MultilingualString(
+            en="Categories",
+            es="Categorías",
+            pt="Categorias",
+            de="Kategorien",
+            zh="类别",
+        ),
     )  # type: ignore
     dtype: schema_field(
         enum_field(["int32", "int64"]),
@@ -53,6 +60,13 @@ class OrdinalEncoderSchema(AddColumnsConverterSchema):
             pt="Tipo de dado de saída desejado.",
             de="Gewünschter Datentyp der Ausgabe.",
             zh="所需的输出数据类型。",
+        ),
+        alias=MultilingualString(
+            en="Output data type",
+            es="Tipo de datos de salida",
+            pt="Tipo de dados de saída",
+            de="Ausgabedatentyp",
+            zh="输出数据类型",
         ),
     )  # type: ignore
     handle_unknown: schema_field(
@@ -81,6 +95,13 @@ class OrdinalEncoderSchema(AddColumnsConverterSchema):
             ),
             zh="遇到未知类别时是报错还是使用特定的编码值。",
         ),
+        alias=MultilingualString(
+            en="Unknown category handling",
+            es="Manejo de categorías desconocidas",
+            pt="Tratamento de categorias desconhecidas",
+            de="Umgang mit unbekannten Kategorien",
+            zh="未知类别处理方式",
+        ),
     )  # type: ignore
     unknown_value: schema_field(
         # sklearn wants an actual number here, or nan. The old enum offered the
@@ -97,6 +118,13 @@ class OrdinalEncoderSchema(AddColumnsConverterSchema):
             de="Der Wert für unbekannte Kategorien.",
             zh="用于未知类别的值。",
         ),
+        alias=MultilingualString(
+            en="Unknown category value",
+            es="Valor para categorías desconocidas",
+            pt="Valor para categorias desconhecidas",
+            de="Wert für unbekannte Kategorien",
+            zh="未知类别的编码值",
+        ),
     )  # type: ignore
     # Added in version 1.3
     min_frequency: schema_field(
@@ -109,6 +137,13 @@ class OrdinalEncoderSchema(AddColumnsConverterSchema):
             de="Mindesthäufigkeit einer Kategorie, um als häufig betrachtet zu werden.",
             zh="将类别视为频繁类别的最低频率。",
         ),
+        alias=MultilingualString(
+            en="Minimum frequency",
+            es="Frecuencia mínima",
+            pt="Frequência mínima",
+            de="Mindesthäufigkeit",
+            zh="最小频率",
+        ),
     )  # type: ignore
     # Added in version 1.3
     max_categories: schema_field(
@@ -120,6 +155,13 @@ class OrdinalEncoderSchema(AddColumnsConverterSchema):
             pt="Número máximo de categorias a codificar.",
             de="Maximale Anzahl der zu kodierenden Kategorien.",
             zh="要编码的最大类别数。",
+        ),
+        alias=MultilingualString(
+            en="Maximum categories",
+            es="Máximo de categorías",
+            pt="Máximo de categorias",
+            de="Maximale Kategorienanzahl",
+            zh="最大类别数",
         ),
     )  # type: ignore
 

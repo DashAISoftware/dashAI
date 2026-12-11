@@ -34,6 +34,13 @@ class IncrementalPCASchema(BaseSchema):
             de="Anzahl der beizubehaltenden Komponenten.",
             zh="要保留的成分数量。",
         ),
+        alias=MultilingualString(
+            en="Number of components",
+            es="Número de componentes",
+            pt="Número de componentes",
+            de="Anzahl der Komponenten",
+            zh="成分数",
+        ),
     )  # type: ignore
     whiten: schema_field(
         bool_field(),
@@ -57,6 +64,13 @@ class IncrementalPCASchema(BaseSchema):
             ),
             zh="为 True 时，缩放成分以确保输出不相关且方差为 1。",
         ),
+        alias=MultilingualString(
+            en="Whiten",
+            es="Blanquear",
+            pt="Branquear",
+            de="Whitening anwenden",
+            zh="白化",
+        ),
     )  # type: ignore
     batch_size: schema_field(
         none_type(int_field(ge=1)),
@@ -67,6 +81,13 @@ class IncrementalPCASchema(BaseSchema):
             pt="O número de amostras a usar por lote.",
             de="Die Anzahl der Stichproben, die pro Stapel verwendet werden sollen.",
             zh="每个批次使用的样本数量。",
+        ),
+        alias=MultilingualString(
+            en="Batch size",
+            es="Tamaño de lote",
+            pt="Tamanho do lote",
+            de="Stapelgröße",
+            zh="批量大小",
         ),
     )  # type: ignore
 

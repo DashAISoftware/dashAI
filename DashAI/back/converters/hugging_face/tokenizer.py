@@ -38,6 +38,13 @@ class TokenizerSchema(BaseSchema):
             de="Name des vortrainierten Tokenizer-Modells",
             zh="预训练分词器模型的名称",
         ),
+        alias=MultilingualString(
+            en="Model name",
+            es="Nombre del modelo",
+            pt="Nome do modelo",
+            de="Modellname",
+            zh="模型名称",
+        ),
     )  # type: ignore
 
     max_length: schema_field(
@@ -49,6 +56,13 @@ class TokenizerSchema(BaseSchema):
             pt="Comprimento máximo de sequência para a tokenização",
             de="Maximale Sequenzlänge für die Tokenisierung",
             zh="分词的最大序列长度",
+        ),
+        alias=MultilingualString(
+            en="Max length",
+            es="Longitud máxima",
+            pt="Comprimento máximo",
+            de="Maximale Länge",
+            zh="最大长度",
         ),
     )  # type: ignore
 
@@ -62,6 +76,13 @@ class TokenizerSchema(BaseSchema):
             de="Anzahl der gleichzeitig zu verarbeitenden Stichproben",
             zh="每次处理的样本数量",
         ),
+        alias=MultilingualString(
+            en="Batch size",
+            es="Tamaño de lote",
+            pt="Tamanho do lote",
+            de="Stapelgröße",
+            zh="批量大小",
+        ),
     )  # type: ignore
 
     device: schema_field(
@@ -73,6 +94,13 @@ class TokenizerSchema(BaseSchema):
             pt="Dispositivo a usar para o processamento",
             de="Gerät für die Berechnung",
             zh="用于计算的设备",
+        ),
+        alias=MultilingualString(
+            en="Device",
+            es="Dispositivo",
+            pt="Dispositivo",
+            de="Gerät",
+            zh="设备",
         ),
     )  # type: ignore
 
