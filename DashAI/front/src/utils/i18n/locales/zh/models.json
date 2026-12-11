@@ -445,7 +445,7 @@
     "loadError": "无法估计预处理结果。",
     "missing_ref": "“{{ref}}”在链的这一位置不存在：之前的某一步可能已将其消耗。",
     "target_in_scope": "“{{column}}”是目标，预处理永远不会转换它。",
-    "type_not_allowed": "“{{column}}”的类型是 {{type}}，此转换器不接受（接受：{{allowed}}）。",
+    "type_not_allowed": "“{{column}}”的类型是{{type}}，此转换器不接受（接受：{{allowed}}）。",
     "cardinalityMin": "此转换器至少需要 {{min}} 列，但只选择了 {{selected}} 列。",
     "cardinalityMax": "此转换器最多接受 {{max}} 列，但选择了 {{selected}} 列。",
     "rows_not_supported": "会改变行数的转换器暂时无法在会话中使用。",
