@@ -25,8 +25,7 @@ export default function ScopeStepExplorer({
   const inputCardinality = tool?.metadata?.input_cardinality || {};
   const nonAllowedDtypes = tool?.metadata?.non_allowed_dtypes || [];
   const { t } = useTranslation(["datasets", "common"]);
-  const { columnTypes, itemSelection, explorersAndConverters } =
-    useExplorersAndConverters();
+  const { columnTypes, itemSelection } = useExplorersAndConverters();
   const isDocument = isDocumentNotebook(notebook);
   const allowedTypes =
     (isDocument && tool?.metadata?.document_allowed_types) ||
@@ -42,24 +41,6 @@ export default function ScopeStepExplorer({
     () => (targetColumn ? [targetColumn.idx - 1] : []),
     [targetColumn],
   );
-
-  const allowedColumnNames = useMemo(() => {
-    if (!tool?.metadata?.restricts_to_converter_columns) return null;
-    const requiresClass = tool?.metadata?.requires_converter_class;
-    if (!requiresClass) return null;
-    const latest = [...explorersAndConverters]
-      .filter(
-        (item) =>
-          item.type === "converter" &&
-          item.status === 3 &&
-          item.converter === requiresClass,
-      )
-      .sort((a, b) => (b.id || 0) - (a.id || 0))[0];
-    if (!latest) return null;
-    return new Set(
-      (latest?.parameters?.scope?.columns || []).map((c) => c.columnName),
-    );
-  }, [explorersAndConverters, tool?.metadata]);
 
   const handleSubmit = () => {
     nextStep();
@@ -105,7 +86,6 @@ export default function ScopeStepExplorer({
             allowedTypes={allowedTypes}
             allowedDtypes={allowedDtypes}
             nonAllowedDtypes={nonAllowedDtypes}
-            allowedColumnNames={allowedColumnNames}
             excludedColumnIds={excludedColumnIds}
             onSelectionChange={(selected) => setScopeColumns(selected)}
             onValidationChange={(isValid) => setIsSelectionValid(isValid)}

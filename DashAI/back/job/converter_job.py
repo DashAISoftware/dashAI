@@ -4,7 +4,6 @@ from typing import TYPE_CHECKING
 from kink import inject
 from sqlalchemy import exc
 
-from DashAI.back.converters.converter_report import save_converter_report
 from DashAI.back.converters.drop_source_columns import split_converter_params
 from DashAI.back.core.data_kinds import DOCUMENT
 from DashAI.back.dependencies.database.models import Converter
@@ -196,21 +195,6 @@ class ConverterJob(BaseJob):
             try:
                 self.report_progress(0.2, f"Applying {converter.converter}")
                 apply_converter(ctx)
-
-                # A converter may describe its own fit (Clustering does), and
-                # the explorers that read that description find it next to the
-                # notebook. Asked of the instance the unit fitted, so the report
-                # is about the fit that produced the dataset being saved. The
-                # paths are read only then: a converter that describes nothing
-                # needs none, and every other converter runs as it did before.
-                report = ctx.require("fitted_converter").get_report()
-                if report is not None:
-                    notebook_root = di["config"]["NOTEBOOK_PATH"]
-                    save_converter_report(
-                        notebook_path=notebook_root / str(notebook_id),
-                        converter_id=converter.id,
-                        report=report,
-                    )
 
                 self.report_progress(0.95, "Saving dataset")
                 SaveDatasetUnit()(ctx)

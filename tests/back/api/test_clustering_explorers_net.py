@@ -324,6 +324,15 @@ def test_the_merge_heights_no_longer_depend_on_the_converter(
     np.testing.assert_allclose(heights, np.sort(model.distances_)[-49:])
 
 
+#: The keys that tied the clustering explorers to the converter's report.
+REPORT_KEYS = (
+    "requires_converter_report",
+    "requires_converter_class",
+    "requires_algorithm",
+    "restricts_to_converter_columns",
+)
+
+
 def test_the_clustering_explorers_declare_their_inputs(client):
     registry = client.app.container["component_registry"]
     declared = {}
@@ -332,12 +341,7 @@ def test_the_clustering_explorers_declare_their_inputs(client):
         metadata = explorer.get_metadata()
         target = metadata["target_column"]
         declared[name] = {
-            "requires_converter_report": metadata["requires_converter_report"],
-            "requires_converter_class": metadata["requires_converter_class"],
-            "requires_algorithm": metadata.get("requires_algorithm"),
-            "restricts_to_converter_columns": metadata.get(
-                "restricts_to_converter_columns"
-            ),
+            "report_keys": [key for key in REPORT_KEYS if key in metadata],
             "input_cardinality": metadata["input_cardinality"],
             "allowed_types": metadata["allowed_types"],
             "target_column": target and (target["allowed_types"], target["required"]),
@@ -345,10 +349,7 @@ def test_the_clustering_explorers_declare_their_inputs(client):
         }
 
     labelled = {
-        "requires_converter_report": False,
-        "requires_converter_class": None,
-        "requires_algorithm": None,
-        "restricts_to_converter_columns": None,
+        "report_keys": [],
         "target_column": (["Integer", "Categorical"], True),
     }
     numeric = ["Float", "Integer"]

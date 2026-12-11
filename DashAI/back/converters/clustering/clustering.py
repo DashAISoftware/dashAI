@@ -18,9 +18,6 @@ from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
-    import numpy as np
-    import pandas as pd
-
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
@@ -67,11 +64,8 @@ class Clustering(ClusteringConverter, BaseConverter):
 
     Numeric columns in scope are passed to the selected algorithm, which assigns
     each row to a cluster without requiring a target column. The resulting label
-    is stored in a new column appended to the original dataset.
-
-    After fitting, a JSON-serializable report is available via ``get_report()``
-    with per-cluster metrics, sizes, feature profiles, and algorithm-specific
-    attributes (e.g. centroids for K-Means, linkage data for Agglomerative).
+    is stored in a new column appended to the original dataset. The
+    clustering explorers read that column, set apart from their scope.
     """
 
     SCHEMA = ClusteringSchema
@@ -191,7 +185,6 @@ class Clustering(ClusteringConverter, BaseConverter):
         self.algorithm_name = kwargs.get("algorithm", "KMeansClustering")
         self.algorithm_params = kwargs.get("algorithm_params", {})
         self.output_column_name = kwargs.get("output_column_name", "cluster")
-        self._report: Dict[str, object] | None = None
         self._labels = None
         self._model = self._build_model()
 
@@ -241,12 +234,10 @@ class Clustering(ClusteringConverter, BaseConverter):
     def fit(
         self, x: "DashAIDataset", y: Union["DashAIDataset", None] = None
     ) -> "Clustering":
-        """Fit the selected clustering algorithm and store execution metadata.
+        """Fit the selected clustering algorithm on the numeric columns of ``x``.
 
-        The clustering model is trained on the scoped dataset ``x``. Once fitted,
-        the algorithm adapter must expose its execution report through
-        ``get_report()``, which is wrapped using the common converter report
-        structure defined in ``BaseConverter``.
+        The labels of the fitted rows are kept for ``transform``, which
+        appends them to the dataset.
 
         Parameters
         ----------
@@ -267,16 +258,6 @@ class Clustering(ClusteringConverter, BaseConverter):
 
         self._model.train(numeric_dataset)
         self._labels = self._model.get_cluster_labels()
-
-        algorithm_key = self.algorithm_name.lower().removesuffix("clustering")
-        self._report = self.build_report(
-            {
-                "algorithm": self.algorithm_name,
-                "algorithm_key": algorithm_key,
-                "cluster_column": self.output_column_name,
-                **self._build_report_data(numeric_dataset),
-            }
-        )
         return self
 
     @staticmethod
@@ -314,9 +295,8 @@ class Clustering(ClusteringConverter, BaseConverter):
         """Select the numeric columns of ``x`` used to train the model.
 
         Clustering algorithms operate only on numeric features. Non-numeric
-        columns are excluded here so that they are neither passed to the
-        model nor included in the report, while remaining untouched in the
-        dataset returned by ``transform``.
+        columns are excluded here so that they are not passed to the model,
+        while remaining untouched in the dataset returned by ``transform``.
 
         Parameters
         ----------
@@ -405,165 +385,3 @@ class Clustering(ClusteringConverter, BaseConverter):
         result_types[self.output_column_name] = self.get_output_type()
 
         return DashAIDataset(result_table, types=result_types, splits=x.splits)
-
-    def get_report(self) -> Dict[str, object] | None:
-        """Return the report produced after the last ``fit``, or ``None``."""
-        return self._report
-
-    def _build_report_data(self, x: "DashAIDataset") -> Dict[str, object]:
-        """Build the data included in the converter report after fitting.
-
-        Fields present for every algorithm sit at the top level. Algorithm-specific
-        attributes are obtained from the model via ``get_fit_attributes()`` and
-        grouped under ``fit_attributes``.
-
-        Parameters
-        ----------
-        x : DashAIDataset
-            The scoped dataset used during ``fit``.
-
-        Returns
-        -------
-        Dict[str, object]
-            Dict merged into the top-level report by ``fit``.
-        """
-
-        import numpy as np
-
-        x_pandas = x.to_pandas()
-        labels = self._labels
-        excluded_labels = [-1] if np.any(np.asarray(labels) == -1) else []
-        unique_labels, counts = np.unique(labels, return_counts=True)
-        cluster_sizes = {
-            int(label): int(count)
-            for label, count in zip(unique_labels, counts, strict=False)
-            if int(label) not in excluded_labels
-        }
-        n_clusters = len(cluster_sizes)
-
-        fit_attributes = self._model.get_fit_attributes()
-        metrics = self._compute_metrics(x_pandas, labels)
-
-        return {
-            "n_clusters": n_clusters,
-            "feature_columns": list(x_pandas.columns),
-            "metrics": metrics,
-            "cluster_sizes": cluster_sizes,
-            "cluster_profiles": self._compute_cluster_profiles(
-                x_pandas, labels, excluded_labels
-            ),
-            "fit_attributes": fit_attributes,
-        }
-
-    @staticmethod
-    def _compute_metrics(
-        x: "pd.DataFrame",
-        labels: "np.ndarray",
-    ) -> Dict[str, Any]:
-        """Compute all registered clustering metrics.
-
-        Discovers concrete ``ClusteringMetric`` subclasses at runtime, so new
-        metrics are picked up automatically without changes here. Keys match
-        the class name (consistent with the metrics ``ModelJob`` persists). Each score
-        is ``None`` when undefined — handled by ``prepare_to_metric`` inside
-        each metric class.
-
-        Parameters
-        ----------
-        x : pd.DataFrame
-            Numeric feature matrix used during fitting.
-        labels : np.ndarray
-            Cluster label assigned to each row (noise points are ``-1``).
-
-        Returns
-        -------
-        Dict[str, Any]
-            Metric class name → score. Any score is ``None`` when undefined.
-        """
-        from DashAI.back.metrics.clustering_metric import ClusteringMetric
-
-        return {
-            name: cls.score(x, labels)
-            for name, cls in ClusteringMetric.get_registry().items()
-        }
-
-    @staticmethod
-    def _compute_cluster_profiles(
-        x: "pd.DataFrame",
-        labels: "np.ndarray",
-        excluded_labels: list,
-    ) -> list:
-        """Build per-cluster feature summaries for notebook exploration.
-
-        For each cluster produces: label, size, per-feature descriptive statistics
-        (mean, std, min, max), and the top features that deviate most from the global
-        mean expressed as a z-score, which helps identify what makes each cluster
-        distinctive.
-
-        Parameters
-        ----------
-        x : pd.DataFrame
-            Numeric feature matrix used during fitting.
-        labels : np.ndarray
-            Cluster label assigned to each row.
-        excluded_labels : list
-            Labels to skip (noise points).
-
-        Returns
-        -------
-        list
-            List of dicts, one per cluster, each with keys ``cluster``, ``size``,
-            ``feature_stats``, and ``distinctive_features``.
-        """
-        import numpy as np
-        import pandas as pd
-
-        label_arr = np.asarray(labels)
-        global_mean = x.mean()
-        global_std = x.std().replace(0, 1)
-        profiles = []
-
-        for cluster_label in sorted(np.unique(label_arr)):
-            if int(cluster_label) in excluded_labels:
-                continue
-
-            mask = label_arr == cluster_label
-            cluster_x = x[mask]
-
-            feature_stats: Dict[str, Any] = {}
-            for col in x.columns:
-                col_data = cluster_x[col].dropna()
-                feature_stats[col] = {
-                    "mean": float(col_data.mean()) if len(col_data) > 0 else None,
-                    "std": float(col_data.std()) if len(col_data) > 1 else None,
-                    "min": float(col_data.min()) if len(col_data) > 0 else None,
-                    "max": float(col_data.max()) if len(col_data) > 0 else None,
-                }
-
-            cluster_mean = pd.Series(
-                {col: feature_stats[col]["mean"] for col in x.columns}
-            )
-            z_scores = ((cluster_mean - global_mean) / global_std).abs()
-            top_features = z_scores.nlargest(min(3, len(x.columns)))
-
-            distinctive_features = [
-                {
-                    "feature": col,
-                    "cluster_mean": feature_stats[col]["mean"],
-                    "global_mean": float(global_mean[col]),
-                    "z_score": float(z_scores[col]),
-                }
-                for col in top_features.index
-                if feature_stats[col]["mean"] is not None
-            ]
-
-            profiles.append(
-                {
-                    "cluster": int(cluster_label),
-                    "size": int(mask.sum()),
-                    "feature_stats": feature_stats,
-                    "distinctive_features": distinctive_features,
-                }
-            )
-
-        return profiles
