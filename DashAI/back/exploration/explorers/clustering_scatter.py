@@ -12,6 +12,7 @@ from DashAI.back.exploration.clustering_labels import (
     CLUSTER_LABELS,
     cluster_means,
     label_names,
+    labelled_rows,
 )
 from DashAI.back.types.value_types import Float, Integer
 
@@ -190,7 +191,7 @@ class ClusteringScatterExplorer(ClusteringExplorer):
                 "At least 2 feature columns are required for dimensionality reduction."
             )
 
-        data = dataset.to_pandas()
+        data = labelled_rows(dataset.to_pandas(), self.target_column)
 
         X = data[feature_cols].dropna()
         cluster_labels = label_names(data.loc[X.index, self.target_column])
@@ -221,9 +222,13 @@ class ClusteringScatterExplorer(ClusteringExplorer):
 
         # Overlay the cluster means only when PCA is used (t-SNE has no
         # transform). Noise is not a cluster and has no mean.
-        if self.reduction_method == "pca":
-            rows = data.loc[X.index]
-            means = cluster_means(rows, feature_cols, self.target_column)
+        means = (
+            cluster_means(data.loc[X.index], feature_cols, self.target_column)
+            if self.reduction_method == "pca"
+            else None
+        )
+        # With every row noise there is no cluster, and no mean to draw.
+        if means is not None and not means.empty:
             means_2d = reducer.transform(means)
             for name, center in zip(means.index, means_2d, strict=True):
                 fig.add_trace(

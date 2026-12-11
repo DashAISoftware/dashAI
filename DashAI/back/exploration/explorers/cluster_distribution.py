@@ -12,6 +12,7 @@ from DashAI.back.exploration.clustering_labels import (
     NOISE_LABEL,
     cluster_color,
     label_names,
+    labelled_rows,
     ordered_names,
 )
 from DashAI.back.types.value_types import Float, Integer
@@ -184,7 +185,7 @@ class ClusterDistributionExplorer(ClusteringExplorer):
         import plotly.graph_objects as go
         from plotly.subplots import make_subplots
 
-        data = dataset.to_pandas()
+        data = labelled_rows(dataset.to_pandas(), self.target_column)
         feature_cols = [c["columnName"] for c in explorer_info.columns]
 
         if not feature_cols:

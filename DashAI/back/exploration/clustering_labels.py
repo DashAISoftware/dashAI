@@ -62,20 +62,52 @@ CLUSTER_LABELS = TargetColumn(
 )
 
 
+def labelled_rows(frame: pd.DataFrame, labels: str) -> pd.DataFrame:
+    """Keep the rows that have a label.
+
+    A row whose label is missing belongs to no cluster, not even the noise,
+    so the explorers leave it out. The ``Clustering`` converter labels every
+    row; a label column the dataset brings may not.
+
+    Parameters
+    ----------
+    frame : pd.DataFrame
+        The rows, with the label column.
+    labels : str
+        Name of the label column.
+
+    Returns
+    -------
+    pd.DataFrame
+        The rows whose label is not missing, with their original index.
+    """
+    return frame[frame[labels].notna()]
+
+
 def label_names(labels: pd.Series) -> pd.Series:
     """Name each label as the explorers show it.
+
+    An integer column with a missing value reaches pandas as floats; a whole
+    number is named as the integer it was (``2.0`` is ``"2"``), so ``-1`` is
+    still noise.
 
     Parameters
     ----------
     labels : pd.Series
-        The label of each row, as integers or categories.
+        The label of each row, as integers or categories, none missing.
 
     Returns
     -------
     pd.Series
         The labels as strings, with ``-1`` named ``"Noise"``.
     """
-    return labels.astype(str).replace({"-1": NOISE_LABEL})
+
+    def name(value) -> str:
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)
+        return str(value)
+
+    return labels.map(name).replace({"-1": NOISE_LABEL})
 
 
 def ordered_names(names: pd.Series) -> List[str]:
@@ -142,6 +174,7 @@ def cluster_means(
         One row per cluster, indexed by label name in drawing order, and one
         column per feature.
     """
+    frame = labelled_rows(frame, labels)
     names = label_names(frame[labels])
     clusters = names != NOISE_LABEL
     means = frame.loc[clusters, features].groupby(names[clusters]).mean()
@@ -177,6 +210,7 @@ def cluster_profiles(
         a list of ``(feature, cluster_mean, global_mean, z_score)``, empty for
         the noise.
     """
+    frame = labelled_rows(frame, labels)
     names = label_names(frame[labels])
     values = frame[features]
     global_mean = values.mean()

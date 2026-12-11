@@ -11,6 +11,7 @@ from DashAI.back.exploration.clustering_labels import (
     NOISE_LABEL,
     cluster_color,
     label_names,
+    labelled_rows,
     ordered_names,
 )
 from DashAI.back.types.value_types import Float, Integer
@@ -138,7 +139,7 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         import plotly.graph_objects as go
         from sklearn.metrics import silhouette_samples
 
-        data = dataset.to_pandas()
+        data = labelled_rows(dataset.to_pandas(), self.target_column)
         feature_cols = [c["columnName"] for c in explorer_info.columns]
 
         X = data[feature_cols].dropna()

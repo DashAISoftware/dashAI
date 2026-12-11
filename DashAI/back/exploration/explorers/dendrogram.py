@@ -294,7 +294,7 @@ class DendrogramExplorer(ClusteringExplorer):
             raise ValueError("'ward' linkage only takes the 'euclidean' metric.")
 
         feature_cols = [c["columnName"] for c in explorer_info.columns]
-        frame = dataset.to_pandas()[feature_cols]
+        frame = dataset.to_pandas()[feature_cols].reset_index(drop=True)
         if frame.isna().to_numpy().any():
             raise ValueError(
                 "Dendrogram cannot use rows with missing values in the selected "
@@ -314,6 +314,8 @@ class DendrogramExplorer(ClusteringExplorer):
         )
         tree = dendrogram(
             Z,
+            # A leaf names its row of the dataset, also in a sample.
+            labels=[str(row) for row in frame.index],
             no_plot=True,
             truncate_mode="lastp",
             p=LAST_MERGES_DRAWN,

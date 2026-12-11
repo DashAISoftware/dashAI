@@ -138,8 +138,17 @@ def test_a_larger_dataset_is_subsampled_and_the_axis_says_so(
     heights = _dendrogram_heights(client, explorer_id)
     figure = _layout(client, explorer_id)
 
-    sample = _iris(dataset_1).sample(n=100, random_state=3).to_numpy()
-    np.testing.assert_allclose(heights, _last_merges(sample, "ward", "euclidean"))
+    sample = _iris(dataset_1).sample(n=100, random_state=3)
+    np.testing.assert_allclose(
+        heights, _last_merges(sample.to_numpy(), "ward", "euclidean")
+    )
+    # A leaf that is one row names that row of the dataset, not its place in
+    # the sample.
+    single_rows = [
+        leaf for leaf in figure["layout"]["yaxis"]["ticktext"] if "(" not in leaf
+    ]
+    assert single_rows
+    assert {int(leaf) for leaf in single_rows} <= set(sample.index)
     assert figure["layout"]["yaxis"]["title"]["text"] == (
         "Leaves (random sample of 100 of 150 rows)"
     )

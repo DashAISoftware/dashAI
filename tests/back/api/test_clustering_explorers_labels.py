@@ -381,3 +381,158 @@ def test_the_results_name_no_algorithm(client, notebook):
     assert json.loads(artifact["payload"])["layout"]["title"]["text"] == (
         "Silhouette Plot"
     )
+
+
+# --------------------------------------------------------------------------- #
+# A label column the dataset brings
+# --------------------------------------------------------------------------- #
+
+
+def _notebook_from_frame(client, tmp_path, frame, schema, name) -> dict:
+    from DashAI.back.dependencies.database.models import Dataset
+    from DashAI.back.job.dataset_job import DatasetJob
+
+    # Dataset names are unique, and the database lives for the module.
+    name = f"{name} {tmp_path.name}"
+    csv_path = tmp_path / "data.csv"
+    frame.to_csv(csv_path, index=False)
+    with client.app.container["session_factory"]() as db:
+        entry = Dataset(name=name, file_path="")
+        db.add(entry)
+        db.commit()
+        db.refresh(entry)
+        DatasetJob(
+            job_type="DatasetJob",
+            kwargs={
+                "dataset_id": entry.id,
+                "url": "",
+                "params": {
+                    "dataloader": "CSVDataLoader",
+                    "separator": ",",
+                    "name": entry.name,
+                    "schema": schema,
+                },
+                "file_path": csv_path,
+            },
+            db=db,
+        ).run()
+        dataset_id = entry.id
+    response = client.post(
+        "/api/v1/notebook/", json={"dataset_id": dataset_id, "name": name}
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+FEATURES_SCHEMA = {
+    "a": {"type": "Float", "dtype": "float64"},
+    "b": {"type": "Float", "dtype": "float64"},
+}
+GROUP_TARGET = {"idx": 3, "columnName": "group", "valueType": "Categorical"}
+
+
+@pytest.fixture(name="notebook_with_gaps")
+def create_notebook_with_gaps(client, tmp_path):
+    """Categorical labels "c0" to "c2" and "-1", with two rows unlabelled.
+
+    An integer column with a gap is loaded as Float, which the API refuses as
+    labels, and so is a CSV column of numbers, so the gaps come in a column of
+    names. With few rows per category the loader reads it as Text instead:
+    hence 200 rows."""
+    import pandas as pd
+
+    rng = np.random.default_rng(seed=0)
+    groups = ["c0", "c1", "c2", "-1"] * 50
+    frame = pd.DataFrame(
+        {
+            "a": rng.normal(size=len(groups)),
+            "b": rng.normal(size=len(groups)),
+            "group": groups,
+        }
+    )
+    frame.loc[[0, 5], "group"] = None
+    schema = {**FEATURES_SCHEMA, "group": {"type": "Categorical", "dtype": "string"}}
+    return _notebook_from_frame(client, tmp_path, frame, schema, "labels with gaps")
+
+
+def _explore_ab(client, notebook, exploration_type, params, target=GROUP_TARGET):
+    body = {
+        "notebook_id": notebook["id"],
+        "exploration_type": exploration_type,
+        "columns": [{"columnName": "a"}, {"columnName": "b"}],
+        "parameters": params,
+        "target": target,
+    }
+    response = client.post("/api/v1/explorer/", json=body)
+    assert response.status_code == 201, response.text
+    explorer_id = response.json()["id"]
+    ExplorerJob(explorer_id=explorer_id).run()
+    assert _explorer(client, explorer_id).status == ExplorerStatus.FINISHED
+    return explorer_id
+
+
+def test_unlabelled_rows_are_left_out(client, notebook_with_gaps):
+    explorer_id = _explore_ab(
+        client, notebook_with_gaps, "ClusteringProfileExplorer", {}
+    )
+
+    (artifact,) = client.post(
+        f"/api/v1/explorer/{explorer_id}/results/", json={"options": {}}
+    ).json()
+
+    rows = artifact["payload"]["rows"]
+    # Text order for names, noise last, and no group for the missing labels.
+    assert [row[0] for row in rows] == ["c0", "c1", "c2", "Noise"]
+    # Rows 0 and 5 had labels c0 and c1: those clusters lose one row each.
+    sizes = {row[0]: row[1] for row in rows}
+    assert sizes == {"c0": 49, "c1": 49, "c2": 50, "Noise": 50}
+
+
+def test_the_heatmap_skips_unlabelled_rows_and_noise(client, notebook_with_gaps):
+    explorer_id = _explore_ab(
+        client, notebook_with_gaps, "ClusteringHeatmapExplorer", {"normalize": False}
+    )
+
+    (heatmap,) = _figure(client, explorer_id).data
+
+    assert list(heatmap.y) == ["c0", "c1", "c2"]
+
+
+@pytest.fixture(name="notebook_all_noise")
+def create_notebook_all_noise(client, tmp_path):
+    import pandas as pd
+
+    rng = np.random.default_rng(seed=1)
+    frame = pd.DataFrame(
+        {"a": rng.normal(size=30), "b": rng.normal(size=30), "group": [-1] * 30}
+    )
+    schema = {**FEATURES_SCHEMA, "group": {"type": "Integer", "dtype": "int64"}}
+    return _notebook_from_frame(client, tmp_path, frame, schema, "all noise")
+
+
+def test_whole_float_labels_keep_their_integer_names():
+    """Integer labels read with a gap arrive as floats."""
+    import pandas as pd
+
+    from DashAI.back.exploration.clustering_labels import (
+        label_names,
+        ordered_names,
+    )
+
+    names = label_names(pd.Series([2.0, 10.0, -1.0, 9.0]))
+
+    assert names.tolist() == ["2", "10", "Noise", "9"]
+    assert ordered_names(names) == ["2", "9", "10", "Noise"]
+
+
+def test_a_scatter_of_noise_only_draws_no_mean(client, notebook_all_noise):
+    explorer_id = _explore_ab(
+        client,
+        notebook_all_noise,
+        "ClusteringScatterExplorer",
+        {"reduction_method": "pca"},
+    )
+
+    names = [trace.name for trace in _figure(client, explorer_id).data]
+
+    assert names == ["Noise"]
