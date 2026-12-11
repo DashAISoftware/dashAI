@@ -98,12 +98,12 @@ class PCASchema(BaseSchema):
         "auto",
         description=MultilingualString(
             en=(
-                "Solver to use for eigendecomposition. 'auto' elige el más "
-                "apropiado según los datos."
+                "Solver to use for eigendecomposition. 'auto' picks the most "
+                "suitable one for the data."
             ),
             es=(
-                "Método para la descomposición propia. 'auto' elige el más "
-                "apropiado según los datos."
+                "Solucionador para la descomposición en valores propios. 'auto' "
+                "elige el más apropiado según los datos."
             ),
             pt=(
                 "Solucionador para a decomposição espectral. 'auto' escolhe o "
@@ -197,8 +197,8 @@ class PCASchema(BaseSchema):
         "auto",
         description=MultilingualString(
             en=(
-                "How the power iteration normalizer should be computed: 'auto', "
-                "QR o LU. No usado por ARPACK."
+                "How the power iteration normalizer is computed: 'auto', QR or LU. "
+                "Not used by ARPACK."
             ),
             es=(
                 "Cómo se calcula el normalizador de iteración de potencia: "
@@ -209,8 +209,8 @@ class PCASchema(BaseSchema):
                 "'auto', QR ou LU. Não usado com ARPACK."
             ),
             de=(
-                "Wie der Potenziterations-Normalisierer berechnet werden soll: 'auto', "
-                "QR oder LU. Nicht verwendet von ARPACK."
+                "Wie die Normalisierung der Potenziteration berechnet wird: 'auto', "
+                "QR oder LU. Wird von ARPACK nicht verwendet."
             ),
             zh="幂迭代归一化器的计算方式：'auto'、QR 或 LU。ARPACK 不使用此参数。",
         ),
