@@ -31,23 +31,22 @@ class RandomForestClassifierSchema(BaseSchema):
         high=200,
         description=MultilingualString(
             en=(
-                "The 'N estimators' parameter corresponds to the number of decision "
-                "trees. It must be an integer greater than or equal to 1."
+                "Number of decision trees in the forest. It must be an integer "
+                "greater than or equal to 1."
             ),
             es=(
-                "El parámetro 'N estimadores' corresponde al número de árboles de "
-                "decisión. Debe ser un entero mayor o igual a 1."
+                "Número de árboles de decisión del bosque. Debe ser un entero mayor "
+                "o igual a 1."
             ),
             pt=(
-                "O parâmetro 'N estimadores' corresponde ao número de árvores de "
-                "decisão. Deve ser um inteiro maior ou igual a 1."
+                "Número de árvores de decisão da floresta. Deve ser um inteiro maior "
+                "ou igual a 1."
             ),
             de=(
-                "Der Parameter 'Anzahl Schätzer' entspricht der Anzahl der "
-                "Entscheidungsbäume. "
-                "Er muss eine ganze Zahl größer oder gleich 1 sein."
+                "Anzahl der Entscheidungsbäume im Wald. Sie muss eine ganze Zahl "
+                "größer oder gleich 1 sein."
             ),
-            zh=("参数“估计器数量”对应决策树的数量，必须为大于或等于1的整数。"),
+            zh="森林中决策树的数量，必须为大于或等于1的整数。",
         ),
         alias=MultilingualString(
             en="N estimators",
