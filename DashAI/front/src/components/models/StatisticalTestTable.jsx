@@ -45,15 +45,8 @@ const formatDate = (row, locale) => {
   const created = new Date(row.created);
   if (Number.isNaN(created.getTime())) return { date: row.created, time: "" };
   return {
-    date: created.toLocaleDateString(locale, {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }),
-    time: created.toLocaleTimeString(locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
+    date: created.toLocaleDateString(locale),
+    time: created.toLocaleTimeString(locale),
   };
 };
 
