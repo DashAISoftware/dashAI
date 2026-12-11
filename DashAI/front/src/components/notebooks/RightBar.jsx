@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import { evaluateColumnEligibility } from "../../utils/columnEligibility";
+import { getColumnTypeListLabel } from "../../utils/typesLists";
 import {
   Box,
   Typography,
@@ -209,7 +210,7 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
     if (validColumns.length === 0 && restricted && restrictions.length > 0) {
       disabled = true;
       tooltip += `\n\n${t("datasets:error.noValidColumnsWithDtypesMentioned", {
-        dtypes: restrictions.join(", "),
+        dtypes: getColumnTypeListLabel(restrictions, t),
       })}`;
     }
 
@@ -283,7 +284,7 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
     if (validColumns.length === 0 && restricted && restrictions.length > 0) {
       disabled = true;
       tooltip += `\n\n${t("datasets:error.noValidColumnsWithDtypesMentioned", {
-        dtypes: restrictions.join(", "),
+        dtypes: getColumnTypeListLabel(restrictions, t),
       })}`;
     }
 

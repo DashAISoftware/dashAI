@@ -1,4 +1,7 @@
-import { getColumnTypeLabel } from "../../../utils/typesLists";
+import {
+  getColumnTypeLabel,
+  getColumnTypeListLabel,
+} from "../../../utils/typesLists";
 
 /**
  * Translate a structure message from the backend's infer_structure
@@ -22,9 +25,7 @@ export function formatStructureMessage(t, message) {
   }
   if (key === "type_not_allowed") {
     params.type = getColumnTypeLabel(params.type, t);
-    params.allowed = (params.allowed || [])
-      .map((type) => getColumnTypeLabel(type, t))
-      .join(t("common:listSeparator"));
+    params.allowed = getColumnTypeListLabel(params.allowed || [], t);
   }
   Object.keys(params).forEach((name) => {
     if (Array.isArray(params[name])) {

@@ -71,3 +71,8 @@ export const dataTypesbyColumnType = {
 // the backend; unknown types (e.g. from plugins) fall back to the raw name.
 export const getColumnTypeLabel = (type, t) =>
   type ? t(`datasets:columnType.${type}`, { defaultValue: type }) : type;
+
+export const getColumnTypeListLabel = (types, t) =>
+  types
+    .map((type) => getColumnTypeLabel(type, t))
+    .join(t("common:listSeparator"));
