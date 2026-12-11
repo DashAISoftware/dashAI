@@ -332,10 +332,10 @@ const getTypeValidator = (type) => {
   }
 };
 
-const requiredMessage = ({ path }) =>
+export const requiredMessage = ({ path }) =>
   i18n.t("configurableObject:error.requiredField", { field: path });
 
-const typeMessage = (params) => {
+export const typeMessage = (params) => {
   if (params.originalValue === null || params.originalValue === "") {
     return requiredMessage(params);
   }
@@ -349,13 +349,13 @@ const typeMessage = (params) => {
   });
 };
 
-const integerMessage = ({ path }) =>
+export const integerMessage = ({ path }) =>
   i18n.t("configurableObject:error.mustBeInteger", { field: path });
 
-const minValueMessage = ({ path, min }) =>
+export const minValueMessage = ({ path, min }) =>
   i18n.t("configurableObject:error.minValue", { field: path, limit: min });
 
-const maxValueMessage = ({ path, max }) =>
+export const maxValueMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.maxValue", { field: path, limit: max });
 
 const oneOfMessage = ({ path, resolved }) =>
