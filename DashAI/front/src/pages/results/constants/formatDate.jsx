@@ -1,4 +1,5 @@
 import i18n from "i18next";
+import { getDateLocale } from "../../../utils/localize";
 
 export const formatDate = (dateStr) => {
   const date = new Date(dateStr);
@@ -9,8 +10,7 @@ export const formatDate = (dateStr) => {
     hour: "numeric",
     minute: "2-digit",
     second: "2-digit",
-    locale: i18n.language,
   };
 
-  return date.toLocaleString(i18n.language, options);
+  return date.toLocaleString(getDateLocale(i18n.language), options);
 };

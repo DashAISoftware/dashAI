@@ -2,6 +2,7 @@ import { Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import { useTranslation } from "react-i18next";
+import { getDateLocale } from "../../utils/localize";
 import SpecSheet, { type SpecCellData } from "./SpecSheet";
 
 const formatCreated = (value: string, locale: string) => {
@@ -52,7 +53,7 @@ export default function DatasetSheet({
       key: "created",
       label: t("common:created"),
       value: dataset.created
-        ? formatCreated(dataset.created, i18n.language)
+        ? formatCreated(dataset.created, getDateLocale(i18n.language))
         : "",
       truncate: true,
     },

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Box } from "@mui/material";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { useTranslation } from "react-i18next";
+import { getDateLocale } from "../../utils/localize";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
 import SegmentedControl from "../shared/SegmentedControl";
@@ -65,7 +66,8 @@ export default function RunInfoSidebar({
     {
       key: "created",
       label: t("common:createdAt"),
-      value: formatCreated(run.created, i18n.language) || unknown,
+      value:
+        formatCreated(run.created, getDateLocale(i18n.language)) || unknown,
     },
     {
       key: "duration",
