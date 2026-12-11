@@ -2,7 +2,7 @@ import asyncio
 import logging
 from contextlib import suppress
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 from fastapi.exceptions import HTTPException
@@ -12,7 +12,7 @@ from streaming_form_data.targets import FileTarget, ValueTarget
 from streaming_form_data.validators import MaxSizeValidator
 
 from DashAI.back.dependencies.job_queues.base_job_queue import JobQueueError
-from DashAI.back.job.base_job import JobError
+from DashAI.back.job.base_job import BaseJob, JobError
 
 if TYPE_CHECKING:
     from DashAI.back.dependencies.job_queues import BaseJobQueue
@@ -22,6 +22,99 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+# The jobs the app creates through ``POST /job/``. Every other job (RAG turns,
+# preprocessing, downloads, component sync) is created by the backend itself,
+# and the registry also holds models, converters and other classes that must
+# never be built from a request.
+CLIENT_JOB_TYPES = frozenset(
+    {
+        "ConverterJob",
+        "DatafileJob",
+        "DatasetJob",
+        "DocumentJob",
+        "ExplainerJob",
+        "ExplorerJob",
+        "GenerativeJob",
+        "ModelJob",
+        "PredictJob",
+        "ReportJob",
+    }
+)
+
+
+def _client_job_class(job_type: str, component_registry: "ComponentRegistry") -> type:
+    """The job class a request may create, refused before it is built.
+
+    Raises
+    ------
+    HTTPException
+        400 if ``job_type`` is not one of ``CLIENT_JOB_TYPES`` or does not
+        name a registered job.
+    """
+    if job_type not in CLIENT_JOB_TYPES or job_type not in component_registry:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This job type cannot be created through the API.",
+        )
+    job_class = component_registry[job_type]["class"]
+    if not (isinstance(job_class, type) and issubclass(job_class, BaseJob)):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This job type cannot be created through the API.",
+        )
+    return job_class
+
+
+# Paths the server sets itself when a file is uploaded. A client value would
+# make a job read any file (``file_path``) or delete any folder (``temp_dir``)
+# when it ends, so whatever the request sends under these names is dropped.
+SERVER_ONLY_KWARGS = ("file_path", "temp_dir", "filename")
+
+# Marks an uploaded image the server saved for a manual prediction; the job
+# reads the file it points at, so only the server may write it.
+IMAGE_FILE_MARK = "__image_file__"
+
+
+def _bad_request(detail: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
+
+
+def _client_kwargs(kwargs: Any) -> dict:
+    """The job arguments of a request, stripped of what only the server sets.
+
+    ``BaseJob`` merges a nested ``kwargs`` dict into the top level, so both
+    levels are checked.
+
+    Raises
+    ------
+    HTTPException
+        400 if the arguments are not an object, ``url`` is not an http(s)
+        URL, or a manual input row carries a file path.
+    """
+    if not isinstance(kwargs, dict):
+        raise _bad_request("kwargs must be a JSON object.")
+    levels = [kwargs]
+    if isinstance(kwargs.get("kwargs"), dict):
+        levels.append(kwargs["kwargs"])
+    for level in levels:
+        for key in SERVER_ONLY_KWARGS:
+            level.pop(key, None)
+        url = level.get("url")
+        if url and not (
+            isinstance(url, str) and url.lower().startswith(("http://", "https://"))
+        ):
+            raise _bad_request("url must be an http or https URL.")
+        rows = level.get("manual_input_data")
+        if isinstance(rows, list):
+            for row in rows:
+                values = row.values() if isinstance(row, dict) else []
+                if any(
+                    isinstance(value, dict) and IMAGE_FILE_MARK in value
+                    for value in values
+                ):
+                    raise _bad_request("Manual input cannot name a file path.")
+    return kwargs
 
 
 @router.get("/is_empty")
@@ -183,6 +276,7 @@ async def enqueue_job(
     """Create a runner job and put it in the job queue."""
     import json
     import os
+    import shutil
     import tempfile
 
     try:
@@ -234,12 +328,22 @@ async def enqueue_job(
             )
 
             if not job_type or not kwargs_str:
+                shutil.rmtree(temp_dir, ignore_errors=True)
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail="Missing job_type or kwargs",
                 )
+            try:
+                JobClass = _client_job_class(job_type, component_registry)
+            except HTTPException:
+                shutil.rmtree(temp_dir, ignore_errors=True)
+                raise
 
-            kwargs = json.loads(kwargs_str)
+            try:
+                kwargs = _client_kwargs(json.loads(kwargs_str))
+            except HTTPException:
+                shutil.rmtree(temp_dir, ignore_errors=True)
+                raise
             kwargs.update(
                 file_path=file_path,
                 temp_dir=temp_dir,
@@ -258,8 +362,9 @@ async def enqueue_job(
                     status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                     detail="Missing job_type or kwargs",
                 )
+            JobClass = _client_job_class(job_type, component_registry)
 
-            kwargs = json.loads(kwargs_str)
+            kwargs = _client_kwargs(json.loads(kwargs_str))
 
             # Handle image files for manual predictions
             import re
@@ -285,10 +390,9 @@ async def enqueue_job(
                     file_path = os.path.join(temp_dir, f"{row_idx}_{col_name}")
                     with open(file_path, "wb") as f:
                         f.write(file_bytes)
-                    manual_input[row_idx][col_name] = {"__image_file__": file_path}
+                    manual_input[row_idx][col_name] = {IMAGE_FILE_MARK: file_path}
 
         # instantiate job with only primitive args
-        JobClass = component_registry[job_type]["class"]
         job = JobClass(**kwargs)
 
         # mark delivered
