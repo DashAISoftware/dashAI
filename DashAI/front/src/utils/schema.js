@@ -197,13 +197,18 @@ const generateField = (subSchema) => {
         options === undefined
           ? Yup.mixed().nullable()
           : Yup.mixed()
+              .label(subSchema.title)
               .nullable()
               .oneOf([...options, null]);
 
       let categorical = Yup.object().shape({
         fixed_value: option,
         choices: Yup.array()
-          .of(options === undefined ? Yup.mixed() : Yup.mixed().oneOf(options))
+          .of(
+            options === undefined
+              ? Yup.mixed()
+              : Yup.mixed().label(subSchema.title).oneOf(options),
+          )
           .nullable(),
         optimize: Yup.boolean(),
       });
@@ -220,7 +225,9 @@ const generateField = (subSchema) => {
         },
       );
 
-      return subSchema.required ? categorical.required() : categorical;
+      return subSchema.required
+        ? categorical.label(subSchema.title).required(requiredMessage)
+        : categorical;
     }
 
     // A field that also admits null keeps its bounds one level down, in the
@@ -241,7 +248,7 @@ const generateField = (subSchema) => {
 
     const withBounds = (validator) =>
       applyMinMax(
-        validator,
+        validator.label(subSchema.title),
         bounded.minimum,
         bounded.maximum,
         bounded.exclusiveMinimum,
@@ -277,7 +284,7 @@ const generateField = (subSchema) => {
 
     // Apply required validation if necessary
     if (subSchema.required) {
-      field = field.required();
+      field = field.label(subSchema.title).required(requiredMessage);
     }
 
     return field;
