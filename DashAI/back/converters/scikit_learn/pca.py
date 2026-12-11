@@ -127,11 +127,17 @@ class PCASchema(BaseSchema):
         float_field(ge=0.0),
         0.0,
         description=MultilingualString(
-            en="Tolerance for singular values when svd_solver == 'arpack'.",
-            es="Tolerancia para valores singulares cuando svd_solver == 'arpack'.",
-            pt="Tolerância para valores singulares quando svd_solver == 'arpack'.",
-            de="Toleranz für Singulärwerte wenn svd_solver == 'arpack'.",
-            zh="svd_solver == 'arpack' 时奇异值的容差。",
+            en="Tolerance for singular values when the SVD solver is 'arpack'.",
+            es=(
+                "Tolerancia para valores singulares cuando el solucionador SVD es "
+                "'arpack'."
+            ),
+            pt=(
+                "Tolerância para valores singulares quando o solucionador SVD é "
+                "'arpack'."
+            ),
+            de="Toleranz für Singulärwerte, wenn der Löser für die SVD 'arpack' ist.",
+            zh="SVD 求解器为 'arpack' 时奇异值的容差。",
         ),
         alias=MultilingualString(
             en="Tolerance",
@@ -146,22 +152,22 @@ class PCASchema(BaseSchema):
         "auto",
         description=MultilingualString(
             en=(
-                "Number of iterations for the power method when "
-                "svd_solver == 'randomized'."
+                "Number of iterations for the power method when the SVD solver is "
+                "'randomized'."
             ),
             es=(
-                "Número de iteraciones para el método de potencia cuando "
-                "svd_solver == 'randomized'."
+                "Número de iteraciones para el método de potencia cuando el "
+                "solucionador SVD es 'randomized'."
             ),
             pt=(
-                "Número de iterações para o método de potência quando "
-                "svd_solver == 'randomized'."
+                "Número de iterações para o método de potência quando o "
+                "solucionador SVD é 'randomized'."
             ),
             de=(
-                "Anzahl der Iterationen für die Potenzmethode wenn "
-                "svd_solver == 'randomized'."
+                "Anzahl der Iterationen für die Potenzmethode, wenn der Löser für "
+                "die SVD 'randomized' ist."
             ),
-            zh="svd_solver == 'randomized' 时幂方法的迭代次数。",
+            zh="SVD 求解器为 'randomized' 时幂方法的迭代次数。",
         ),
         alias=MultilingualString(
             en="Power iterations",
