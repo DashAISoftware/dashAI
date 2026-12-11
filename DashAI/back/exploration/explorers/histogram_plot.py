@@ -450,7 +450,7 @@ class HistogramPlotExplorer(DistributionExplorer):
             x=columns[0],
             y=self.weight_column,
             nbins=self.nbins,
-            histnorm=self.histnorm.value,
+            histnorm=self.histnorm.value or None,
             histfunc=self.histfunc.value,
             color=self.color_column,
             pattern_shape=self.pattern_column,
@@ -460,7 +460,7 @@ class HistogramPlotExplorer(DistributionExplorer):
         if self.weight_column is not None:
             self._label_weighted_axis(fig)
         elif self.histfunc != HistFunc.COUNT:
-            count_label = self.histnorm.value
+            count_label = self.histnorm.value or HistFunc.COUNT.value
             plotly_label = fig.layout.yaxis.title.text
             fig.update_yaxes(title_text=count_label)
             fig.for_each_trace(
