@@ -24,7 +24,7 @@
       "integerAllUnique": "Cada valor inteiro é único, então parece um identificador, não uma categoria.",
       "integerSequentialRange": "Os inteiros formam um intervalo sequencial (ex.: 1, 2, 3, ...), então a coluna é tratada como numérica, não categórica.",
       "integerDenseSmallRange": "Os inteiros formam um intervalo pequeno e denso, então a coluna é tratada como numérica.",
-      "integerWideRangeFewValues": "Os inteiros abrangem um intervalo amplo mas assumem poucos valores distintos, o que sugere códigos, então o modelo classificador categórico escolheu entre Categórica e Inteiro.",
+      "integerWideRangeFewValues": "Os inteiros abrangem um intervalo amplo mas assumem poucos valores distintos, o que sugere códigos, então o modelo classificador categórico escolheu entre categórica e inteiro.",
       "floatHasDecimals": "Os valores de ponto flutuante têm casas decimais reais, então são tratados como numéricos, nunca categóricos.",
       "lowCardinality": "Poucos valores distintos em relação ao total de linhas, então a coluna é classificada como Categórica.",
       "mlClassifierCategorical": "O modelo classificador categórico superou o limiar para esta coluna.",

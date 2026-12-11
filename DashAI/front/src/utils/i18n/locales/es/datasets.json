@@ -24,7 +24,7 @@
       "integerAllUnique": "Cada valor entero es único, así que parece un identificador y no una categoría.",
       "integerSequentialRange": "Los enteros forman un rango secuencial (ej. 1, 2, 3, ...), así que la columna se trata como numérica, no categórica.",
       "integerDenseSmallRange": "Los enteros forman un rango pequeño y denso, así que la columna se trata como numérica.",
-      "integerWideRangeFewValues": "Los enteros abarcan un rango amplio pero toman pocos valores distintos, lo que sugiere códigos, así que el modelo clasificador categórico eligió entre Categórica y Entero.",
+      "integerWideRangeFewValues": "Los enteros abarcan un rango amplio pero toman pocos valores distintos, lo que sugiere códigos, así que el modelo clasificador categórico eligió entre categórica y entero.",
       "floatHasDecimals": "Los valores flotantes tienen decimales reales, así que se tratan como numéricos, nunca categóricos.",
       "lowCardinality": "Pocos valores distintos en relación al total de filas, así que la columna se clasifica como Categórica.",
       "mlClassifierCategorical": "El modelo clasificador categórico superó el umbral para esta columna.",

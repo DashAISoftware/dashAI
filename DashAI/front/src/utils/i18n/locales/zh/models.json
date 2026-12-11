@@ -399,7 +399,7 @@
     "parametersMarkedForOptimization": "标记为优化的参数需要超参数优化器。",
     "errorEnqueueingRun": "将 ID 为 {{runId}} 的运行加入队列时出错",
     "errorFetchingRuns": "获取 {{experiment}} 的运行记录时出错",
-    "noOptimizableParamsForHpo": "没有参数被标记为优化——请编辑运行的配置以启用此功能。",
+    "noOptimizableParamsForHpo": "没有参数被标记为优化。请编辑运行的配置以启用此功能。",
     "noRunsToExecute": "无可执行的运行。所选运行可能已在运行或已完成。",
     "parametersUpdatedSuccessfully": "参数更新成功",
     "retrainWillResetExplainersCount_one": "{{count}} 个解释器",

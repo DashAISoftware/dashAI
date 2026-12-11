@@ -27,7 +27,7 @@
   "importError": "Falha ao importar o arquivo.",
   "importing": "Importando",
   "importSuccess": "Arquivo importado com sucesso.",
-  "loadersError": "Não foi possível carregar os Carregadores de Dados.",
+  "loadersError": "Não foi possível carregar os carregadores de dados.",
   "loadingDatafile": "Carregando arquivo",
   "loadingDatasets": "Carregando conjuntos de dados",
   "loadingFiles": "Carregando arquivos",

@@ -413,7 +413,7 @@
     "parametersMarkedForOptimization": "Os parâmetros marcados para otimização requerem um otimizador de hiperparâmetros.",
     "errorEnqueueingRun": "Erro ao enfileirar execução com ID {{runId}}",
     "errorFetchingRuns": "Erro ao recuperar execuções para {{experiment}}",
-    "noOptimizableParamsForHpo": "Nenhum parâmetro está marcado para otimização — edite a configuração da execução para habilitar isso.",
+    "noOptimizableParamsForHpo": "Nenhum parâmetro está marcado para otimização. Edite a configuração da execução para habilitar isso.",
     "noRunsToExecute": "Não há execuções disponíveis para executar. As execuções selecionadas podem já estar em execução ou concluídas.",
     "parametersUpdatedSuccessfully": "Parâmetros atualizados com sucesso",
     "retrainWillResetExplainersCount_one": "{{count}} explicador",

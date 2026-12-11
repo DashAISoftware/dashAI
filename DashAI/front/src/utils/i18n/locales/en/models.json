@@ -402,7 +402,7 @@
     "parametersMarkedForOptimization": "Parameters marked for optimization require a hyperparameter optimizer.",
     "errorEnqueueingRun": "Error enqueueing run with ID {{runId}}",
     "errorFetchingRuns": "Error retrieving runs for {{experiment}}",
-    "noOptimizableParamsForHpo": "No parameters are marked for optimization — edit the run's configuration to enable this.",
+    "noOptimizableParamsForHpo": "No parameters are marked for optimization. Edit the run's configuration to enable this.",
     "noRunsToExecute": "No runs available to execute. Selected runs may already be running or completed.",
     "parametersUpdatedSuccessfully": "Parameters updated successfully",
     "retrainWillResetExplainersCount_one": "{{count}} explainer",

@@ -402,7 +402,7 @@
     "parametersMarkedForOptimization": "Parameter, die für die Optimierung markiert sind, erfordern einen Hyperparameter-Optimierer.",
     "errorEnqueueingRun": "Fehler beim Einreihen des Durchlaufs mit ID {{runId}}",
     "errorFetchingRuns": "Fehler beim Abrufen der Durchläufe für {{experiment}}",
-    "noOptimizableParamsForHpo": "Keine Parameter sind für die Optimierung markiert — bearbeiten Sie die Konfiguration des Durchlaufs, um dies zu aktivieren.",
+    "noOptimizableParamsForHpo": "Keine Parameter sind für die Optimierung markiert. Bearbeiten Sie die Konfiguration des Durchlaufs, um dies zu aktivieren.",
     "noRunsToExecute": "Keine Durchläufe zum Ausführen verfügbar. Ausgewählte Durchläufe werden möglicherweise bereits ausgeführt oder sind abgeschlossen.",
     "parametersUpdatedSuccessfully": "Parameter erfolgreich aktualisiert",
     "retrainWillResetExplainersCount_one": "{{count}} Erklärungsmodell",
