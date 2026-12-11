@@ -13,7 +13,6 @@ import SingleTestResultView from "./SingleTestResult";
 import PerRunResultsView from "./PerRunResults";
 import DialogHeaderView from "../shared/DialogHeader";
 import DashButton from "../shared/DashButton";
-import useComponentDisplayNames from "../../hooks/useComponentDisplayNames";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 
 interface SavedTestRow {
@@ -52,23 +51,24 @@ interface SavedStatisticalTestResultsProps {
   open?: boolean;
   onClose: () => void;
   group?: SavedTestRow[] | null;
+  testLabel?: string;
 }
 
 export default function SavedStatisticalTestResults({
   open = false,
   onClose,
   group,
+  testLabel = "",
 }: SavedStatisticalTestResultsProps) {
   const theme = useTheme();
   const { t } = useTranslation(["models", "common"]);
   const titleId = useId();
   const head = group?.[0];
-  const displayName = useComponentDisplayNames([head?.test_name]);
 
   if (!group || !head) return null;
 
-  const testLabel = head.test_name ? displayName(head.test_name) : "";
-  const title = head.name || testLabel;
+  const testTitle = testLabel || head.test_name || "";
+  const title = head.name || testTitle;
   const isBatch = group.length > 1;
 
   const perRunData: PerRunEntry[] = isBatch
@@ -92,7 +92,7 @@ export default function SavedStatisticalTestResults({
       <DialogHeader
         id={titleId}
         title={title}
-        subtitle={head.name && testLabel ? testLabel : null}
+        subtitle={head.name && testTitle ? testTitle : null}
         icon={
           <Box sx={iconTileSx(theme, theme.palette.primary.main, 36)}>
             <ScienceOutlinedIcon sx={{ fontSize: 20 }} />
