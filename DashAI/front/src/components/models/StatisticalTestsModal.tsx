@@ -453,7 +453,7 @@ export default function StatisticalTestsModal({
     const modelSessionId = session?.id ?? null;
     const name = customName.trim() || null;
     const description = customDescription.trim() || null;
-    const testName = test.display_name ?? test.name;
+    const testName = test.name;
 
     if (isPerRun && perRunResults) {
       return perRunResults.flatMap(({ id, name: runName, resp }) =>
