@@ -573,7 +573,7 @@
     "previousPage": "上一页",
     "nextPage": "下一页",
     "compositionHint": "选择一种类型，在结构视图中列出其元素。",
-    "listKind": "列出 {{kind}} 类型的元素",
+    "listKind": "列出{{kind}}类型的元素",
     "filterByKind": "按元素类型筛选",
     "filterShown": "已加载 {{total}} 项中的 {{shown}} 项",
     "kind": {
