@@ -35,6 +35,7 @@ import {
 } from "../credentials/credentialStatus";
 import { useTranslation } from "react-i18next";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
+import { safeLocalStorage } from "../../utils/storage";
 
 /**
  * Card component displaying a model run with actions and details
@@ -61,14 +62,14 @@ function RunCard({
   const { t } = useTranslation(["models", "common", "credentials"]);
   const [resultsVisible, setResultsVisible] = useState(() => {
     if (run.status === 0) return false;
-    const saved = localStorage.getItem(`run-${run.id}-results-visible`);
+    const saved = safeLocalStorage.getItem(`run-${run.id}-results-visible`);
     return saved ? JSON.parse(saved) : false;
   });
   const isResultsVisible = forceExpanded || resultsVisible;
 
   useEffect(() => {
     if (forceExpanded) return;
-    localStorage.setItem(
+    safeLocalStorage.setItem(
       `run-${run.id}-results-visible`,
       JSON.stringify(resultsVisible),
     );
@@ -413,8 +414,8 @@ function RunCard({
           onClose={() => setDeleteConfirmOpen(false)}
           onConfirm={() => {
             setDeleteConfirmOpen(false);
-            localStorage.removeItem(`run-${run.id}-results-visible`);
-            localStorage.removeItem(`run-${run.id}-active-tab`);
+            safeLocalStorage.removeItem(`run-${run.id}-results-visible`);
+            safeLocalStorage.removeItem(`run-${run.id}-active-tab`);
             onDelete(run);
           }}
           content={t("models:message.confirmDeleteRun")}
