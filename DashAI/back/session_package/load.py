@@ -30,6 +30,7 @@ from DashAI.back.session_package.export import (
     DATASET_ENTRY,
     FORMAT_1_COLUMN_FIELDS,
     KIND_SESSION,
+    OPTIONAL_SESSION_FIELDS,
     PLOT_FIELDS,
     PREPROCESSING_ENTRY,
     RUN_FIELDS,
@@ -402,6 +403,10 @@ def import_session_package(
                             for field in SESSION_FIELDS
                             if field not in ("name", "column_roles")
                         },
+                        **{
+                            field: recipe_session.get(field)
+                            for field in OPTIONAL_SESSION_FIELDS
+                        },
                         column_roles=_column_roles(recipe_session, component_registry),
                         name=session_name,
                         dataset_id=dataset.id,
@@ -427,6 +432,7 @@ def import_session_package(
                             # as never trained, so it has none.
                             run.exogenous = entry.get("exogenous")
                             run.resolved_parameters = entry.get("resolved_parameters")
+                            run.strategy_params = entry.get("strategy_params")
                         if files is None:
                             recipe_runs.append(entry["name"])
                             db.add(run)

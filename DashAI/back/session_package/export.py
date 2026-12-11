@@ -78,7 +78,11 @@ RUN_FIELDS = (
 )
 # Run fields a file may leave out: written since format 3 had shipped, so a
 # file without them still imports, as NULL.
-OPTIONAL_RUN_FIELDS = ("exogenous", "resolved_parameters")
+# Session fields a file may leave out, for the same reason: a file written
+# before strategy options existed imports with them NULL, as a session
+# created then is stored.
+OPTIONAL_SESSION_FIELDS = ("strategy_params",)
+OPTIONAL_RUN_FIELDS = ("exogenous", "resolved_parameters", "strategy_params")
 # Encoders whose stored steps meant sklearn's "error" when they left
 # ``handle_unknown`` out, before sessions treated a category unseen in fit by
 # default. A file always says which one a step uses (``with_session_params``),
@@ -404,7 +408,10 @@ def build_session_package(
         dataset = db.get(Dataset, session.dataset_id)
         dataset_dir = Path(dataset.file_path) / DATASET_ENTRY
         artifacts_path = session.preprocessing_artifacts_path
-        recipe_session = {field: getattr(session, field) for field in SESSION_FIELDS}
+        recipe_session = {
+            field: getattr(session, field)
+            for field in (*SESSION_FIELDS, *OPTIONAL_SESSION_FIELDS)
+        }
         # A step left without a session default runs with it, and the file
         # writes it down: importing reads an encoder without handle_unknown
         # as one from before that default changed.

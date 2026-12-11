@@ -31,6 +31,10 @@ from DashAI.back.api.utils import (
 )
 from DashAI.back.core.schema_fields.utils import schema_placeholder_defaults
 from DashAI.back.dependencies.database.models import Dataset, ModelSession, Plugin, Run
+from DashAI.back.evaluation.strategy_params import (
+    StrategyParamsError,
+    resolve_strategy_params,
+)
 from DashAI.back.job.preprocessing_job import PreprocessingJob
 from DashAI.back.preprocessing.column_ref import ConverterSequence
 from DashAI.back.preprocessing.structure import (
@@ -947,6 +951,14 @@ async def create_model_session(
     strategy_class = _validate_evaluation_strategy(
         params.task_name, params.evaluation_strategy, component_registry
     )
+    try:
+        strategy_params = resolve_strategy_params(
+            strategy_class, params.strategy_params, component_registry
+        )
+    except StrategyParamsError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
+        ) from e
     if getattr(strategy_class, "KIND", "holdout") == "full":
         # A strategy that carves nothing takes no splitter, so its splits
         # payload must be empty, and no session preprocessing, which is fitted
@@ -1075,6 +1087,7 @@ async def create_model_session(
                 validation_metrics=params.validation_metrics,
                 test_metrics=params.test_metrics,
                 evaluation_strategy=params.evaluation_strategy,
+                strategy_params=strategy_params,
                 splits=params.splits,
                 preprocessing=sequence.model_dump(mode="json"),
                 column_roles=column_roles.to_stored(),

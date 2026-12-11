@@ -145,6 +145,9 @@ def test_a_clustering_session_survives_a_round_trip(
         imported = db.get(ModelSession, result["session_id"])
         for field in SESSION_FIELDS[1:]:
             assert getattr(imported, field) == getattr(original, field), field
+        # Slice 2: the options travel too, on the session and on the run.
+        assert imported.strategy_params == original.strategy_params
+        assert imported.runs[0].strategy_params == original.runs[0].strategy_params
         assert imported.preprocessing_status == "ready"
         assert imported.preprocessing_artifacts_path is None
         (imported_run,) = imported.runs
