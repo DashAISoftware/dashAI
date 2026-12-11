@@ -56,3 +56,34 @@ def test_all_statuses(store):
         "HuggingFaceCredential": True,
         "GithubCredential": True,
     }
+
+
+def _store_with_new_key(session_factory):
+    return CredentialStore(session_factory, CredentialEncryptor(Fernet.generate_key()))
+
+
+def test_a_token_from_another_key_reads_as_not_configured(store, session_factory):
+    # The data folder was copied to a computer whose keyring has another key.
+    store.save("HuggingFaceCredential", "hf_secret")
+    other = _store_with_new_key(session_factory)
+
+    assert other.load("HuggingFaceCredential") is None
+    assert other.is_verified("HuggingFaceCredential") is False
+    assert other.all_statuses() == {"HuggingFaceCredential": False}
+
+
+def test_saving_again_replaces_an_unreadable_token(store, session_factory):
+    store.save("HuggingFaceCredential", "hf_old")
+    other = _store_with_new_key(session_factory)
+
+    other.save("HuggingFaceCredential", "hf_new")
+
+    assert other.load("HuggingFaceCredential") == "hf_new"
+    assert other.is_verified("HuggingFaceCredential") is True
+
+
+def test_the_unreadable_token_is_kept_for_its_original_key(store, session_factory):
+    store.save("HuggingFaceCredential", "hf_secret")
+    _store_with_new_key(session_factory).load("HuggingFaceCredential")
+
+    assert store.load("HuggingFaceCredential") == "hf_secret"

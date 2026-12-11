@@ -17,6 +17,8 @@ on:
       - "DashAI/back/dependencies/job_queues/**"
       - "tests/frozen_smoke/**"
       - ".github/workflows/frozen-smoke.yaml"
+      - "DashAI/back/credentials/**"
+      - "hooks/**"
 
 jobs:
   frozen-smoke:
@@ -59,3 +61,37 @@ jobs:
             exit 1
           fi
           echo "OK: stub correctly failed without freeze_support"
+
+  # Freezes tests/frozen_smoke/keyring_stub.py with the project's hooks folder,
+  # as dashai.spec does, and checks the credentials key reaches the system
+  # keyring in a frozen build (PyInstaller's keyring hook bundles the backends).
+  frozen-keyring:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller and stub dependencies
+        run: pip install pyinstaller keyring cryptography
+
+      - name: Freeze the keyring stub
+        run: >
+          pyinstaller --onedir --console --noconfirm
+          --additional-hooks-dir hooks --paths .
+          --name keyring-stub tests/frozen_smoke/keyring_stub.py
+
+      - name: Run frozen keyring stub
+        shell: bash
+        timeout-minutes: 3
+        run: |
+          EXE=dist/keyring-stub/keyring-stub
+          [ "$RUNNER_OS" = "Windows" ] && EXE="$EXE.exe"
+          "$EXE"

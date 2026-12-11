@@ -17,6 +17,10 @@ from tests.back.scratch import clear_scratch
 # localhost-only default.
 os.environ.setdefault("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver")
 
+# Never read or write the developer's real keyring: with this backend the test
+# apps keep the credentials key in a file under the test path, as before.
+os.environ.setdefault("PYTHON_KEYRING_BACKEND", "keyring.backends.fail.Keyring")
+
 TEST_PATH = pathlib.Path("tmp")
 TEST_DATASETS_PATH = pathlib.Path("./tests/back/test_datasets")
 RANDOM_STATE = 50
