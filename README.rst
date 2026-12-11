@@ -336,6 +336,23 @@ control of that instance: its datasets, models and stored credentials.
 
   Treat ``API_TOKEN`` like a password: anyone who has it can use the API.
 
+* **Stored credentials:** Hugging Face, Kaggle and GitHub tokens are stored
+  encrypted. The desktop app keeps the encryption key in the system keyring
+  (macOS Keychain, Windows Credential Manager or Secret Service on Linux), not
+  in the data folder. A container has no keyring, so the key falls back to a
+  file in the data folder; to keep it out of that folder, pass your own key
+  in ``DASHAI_CREDENTIALS_SECRET``:
+
+  .. code:: bash
+
+      $ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+      $ docker run -p 127.0.0.1:8000:8000 -e DASHAI_CREDENTIALS_SECRET=<generated key> dashai
+
+  Keep that key like a password, and keep it the same across restarts: stored
+  tokens can only be read with the key that encrypted them. For the same
+  reason, after copying the data folder to another computer dashAI asks for
+  the tokens again.
+
 
 Test datasets
 =============
