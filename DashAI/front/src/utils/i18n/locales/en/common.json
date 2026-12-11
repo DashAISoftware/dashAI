@@ -338,6 +338,11 @@
   },
   "component": "Component",
   "null": "Null",
+  "fieldType": {
+    "string": "String",
+    "integer": "Int",
+    "number": "Float"
+  },
   "filterList": "Filter the list",
   "documents": "Documents",
   "home": "Home",

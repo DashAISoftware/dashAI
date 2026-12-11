@@ -328,6 +328,11 @@
   },
   "component": "组件",
   "null": "空",
+  "fieldType": {
+    "string": "文本",
+    "integer": "整数",
+    "number": "浮点数"
+  },
   "filterList": "筛选列表",
   "documents": "文档",
   "home": "首页",

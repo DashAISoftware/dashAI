@@ -350,6 +350,11 @@
   },
   "component": "Componente",
   "null": "Nulo",
+  "fieldType": {
+    "string": "Texto",
+    "integer": "Entero",
+    "number": "Flotante"
+  },
   "filterList": "Filtrar la lista",
   "documents": "Documentos",
   "home": "Inicio",

@@ -338,6 +338,11 @@
   },
   "component": "Komponente",
   "null": "Null",
+  "fieldType": {
+    "string": "Text",
+    "integer": "Ganzzahl",
+    "number": "Gleitkommazahl"
+  },
   "filterList": "Liste filtern",
   "documents": "Dokumente",
   "home": "Startseite",
