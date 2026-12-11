@@ -226,7 +226,7 @@ export default function StatisticalTestTable({ session }) {
                     sx={{ cursor: "pointer" }}
                     onClick={() => setSelectedGroup(items)}
                   >
-                    <TableCell>{head.name || "—"}</TableCell>
+                    <TableCell>{head.name}</TableCell>
                     <TableCell>{testLabel(head.test_name)}</TableCell>
                     <TableCell>{head.metric_name}</TableCell>
                     <TableCell>
