@@ -1,7 +1,7 @@
 import inspect
-from typing import Any, ClassVar, Dict, List, Sequence, Tuple
+from typing import Any, ClassVar, Dict, List, Optional, Sequence, Tuple
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, ValidationError, model_validator
 
 from DashAI.back.core.schema_fields.rules import (
     Rule,
@@ -294,3 +294,118 @@ def violations_payload(error: Exception) -> List[Dict[str, Any]]:
     if isinstance(error, RuleViolationError):
         return [error.as_payload()]
     return []
+
+
+_LIMIT_ERRORS = {
+    "multiple_of": ("multiple_of", "multiple_of"),
+    "greater_than_equal": ("ge", "ge"),
+    "greater_than": ("gt", "gt"),
+    "less_than_equal": ("le", "le"),
+    "less_than": ("lt", "lt"),
+    "string_too_short": ("min_length", "min_length"),
+    "string_too_long": ("max_length", "max_length"),
+    "too_short": ("min_items", "min_length"),
+    "too_long": ("max_items", "max_length"),
+}
+
+_TYPE_ERRORS = {
+    "int_type": "integer",
+    "int_parsing": "integer",
+    "int_from_float": "integer",
+    "float_type": "number",
+    "float_parsing": "number",
+    "bool_type": "boolean",
+    "bool_parsing": "boolean",
+    "string_type": "string",
+    "list_type": "array",
+    "dict_type": "object",
+}
+
+
+def _enum_options(prop: Any) -> Optional[List[Any]]:
+    """Return the options a JSON Schema property allows, if it is an enum.
+
+    Parameters
+    ----------
+    prop : Any
+        The property, possibly a nullable ``anyOf``.
+
+    Returns
+    -------
+    list or None
+        The allowed options, or ``None`` for a property that is not an enum.
+    """
+    if not isinstance(prop, dict):
+        return None
+    if isinstance(prop.get("enum"), list):
+        return prop["enum"]
+    for branch in prop.get("anyOf", []):
+        if isinstance(branch, dict) and isinstance(branch.get("enum"), list):
+            return branch["enum"]
+    return None
+
+
+def field_errors_payload(
+    error: ValidationError, schema_cls: Optional[type] = None
+) -> List[Dict[str, Any]]:
+    """Describe every failure of a schema validation, one entry per field.
+
+    Each entry names the top level ``field`` that failed (``None`` for the
+    whole form), a machine readable ``reason`` and the ``limit`` it broke, so
+    a client can word the message in its own language instead of showing
+    pydantic's English text. Reasons: ``required``, ``type`` (``limit`` is the
+    expected JSON type), ``multiple_of``, ``ge``, ``gt``, ``le``, ``lt``,
+    ``min_length``, ``max_length``, ``min_items``, ``max_items``, ``enum``
+    (``limit`` lists the options), ``rule`` (a broken cross field rule, with
+    its ``rule`` payload from ``violations_payload``) and ``invalid``.
+
+    Parameters
+    ----------
+    error : ValidationError
+        The error raised by ``model_validate``.
+    schema_cls : type, optional
+        The ``BaseSchema`` subclass that raised it, read to list enum options.
+
+    Returns
+    -------
+    list of dict
+        The entries, with the multilingual rule messages left to ``localize``.
+    """
+    properties = (
+        schema_cls.model_json_schema().get("properties", {}) if schema_cls else {}
+    )
+    payload = []
+    for entry in error.errors():
+        loc = entry.get("loc") or ()
+        field = str(loc[0]) if loc else None
+        kind = entry.get("type")
+        ctx = entry.get("ctx") or {}
+        violations = violations_payload(ctx["error"]) if "error" in ctx else []
+        if violations:
+            payload.extend(
+                {
+                    "field": violation["targets"][0] if violation["targets"] else None,
+                    "reason": "rule",
+                    "limit": None,
+                    "rule": violation,
+                }
+                for violation in violations
+            )
+            continue
+        options = _enum_options(properties.get(field))
+        if kind in _LIMIT_ERRORS:
+            reason, key = _LIMIT_ERRORS[kind]
+            payload.append({"field": field, "reason": reason, "limit": ctx.get(key)})
+        elif kind == "missing" or (
+            kind in _TYPE_ERRORS and entry.get("input") in (None, "")
+        ):
+            payload.append({"field": field, "reason": "required", "limit": None})
+        elif kind in _TYPE_ERRORS:
+            payload.append(
+                {"field": field, "reason": "type", "limit": _TYPE_ERRORS[kind]}
+            )
+        elif kind == "value_error" and options is not None:
+            payload.append({"field": field, "reason": "enum", "limit": options})
+        else:
+            payload.append({"field": field, "reason": "invalid", "limit": None})
+    return payload

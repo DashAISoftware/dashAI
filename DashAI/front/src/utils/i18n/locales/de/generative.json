@@ -640,5 +640,21 @@
   },
   "importError": {
     "wrongKind": "Diese Datei ist keine generative Sitzung. Modellsitzungen werden im Modul Modelle importiert."
+  },
+  "parameterError": {
+    "invalidValue": "{{field}} hat einen ungültigen Wert",
+    "maxLength": "{{field}} darf höchstens {{limit}} Zeichen haben",
+    "maxValue": "{{field}} darf höchstens {{limit}} sein",
+    "minLength": "{{field}} muss mindestens {{limit}} Zeichen haben",
+    "minValue": "{{field}} muss mindestens {{limit}} sein",
+    "multipleOf": "{{field}} muss ein Vielfaches von {{factor}} sein",
+    "mustBeGreaterThan": "{{field}} muss größer als {{limit}} sein",
+    "mustBeInteger": "{{field}} muss eine ganze Zahl sein",
+    "mustBeLessThan": "{{field}} muss kleiner als {{limit}} sein",
+    "mustBeNumber": "{{field}} muss eine Zahl sein",
+    "oneOf": "{{field}} muss einer dieser Werte sein: {{values}}",
+    "requiredField": "{{field}} ist ein Pflichtfeld",
+    "tooFewValues": "{{field}} hat zu wenige Werte, das Minimum ist {{limit}}",
+    "tooManyValues": "{{field}} hat zu viele Werte, das Maximum ist {{limit}}"
   }
 }

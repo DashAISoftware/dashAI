@@ -633,5 +633,21 @@
   },
   "importError": {
     "wrongKind": "此文件不是生成式会话。模型会话请在“模型”模块中导入。"
+  },
+  "parameterError": {
+    "invalidValue": "“{{field}}”的值无效",
+    "maxLength": "“{{field}}”最多只能有 {{limit}} 个字符",
+    "maxValue": "“{{field}}”必须小于或等于 {{limit}}",
+    "minLength": "“{{field}}”至少需要 {{limit}} 个字符",
+    "minValue": "“{{field}}”必须大于或等于 {{limit}}",
+    "multipleOf": "“{{field}}”必须是 {{factor}} 的倍数",
+    "mustBeGreaterThan": "“{{field}}”必须大于 {{limit}}",
+    "mustBeInteger": "“{{field}}”必须是整数",
+    "mustBeLessThan": "“{{field}}”必须小于 {{limit}}",
+    "mustBeNumber": "“{{field}}”必须是数字",
+    "oneOf": "“{{field}}”必须是以下值之一：{{values}}",
+    "requiredField": "“{{field}}”为必填项",
+    "tooFewValues": "“{{field}}”的值太少，最少为 {{limit}}",
+    "tooManyValues": "“{{field}}”的值太多，最多为 {{limit}}"
   }
 }

@@ -15,6 +15,7 @@ import {
 import GenerativeBreadcrumbs from "./GenerativeBreadcrumbs";
 import { useCreateSession } from "./CreateSessionContext";
 import StepperNavigationFooter from "../shared/StepperNavigationFooter";
+import ParameterErrorsAlert from "./ParameterErrorsAlert";
 import { useTourContext } from "../tour/TourProvider";
 
 export default function CreateSessionCenter() {
@@ -38,6 +39,9 @@ export default function CreateSessionCenter() {
     handleSelectModel,
     formik,
     submitting,
+    processedProperties,
+    parameterErrors,
+    clearParameterErrors,
     handleNext,
     handleBack,
     handleCreate,
@@ -188,6 +192,15 @@ export default function CreateSessionCenter() {
           </Stack>
         )}
       </Box>
+
+      {step === 1 && (
+        <ParameterErrorsAlert
+          errors={parameterErrors}
+          properties={processedProperties}
+          onClose={clearParameterErrors}
+          sx={{ mb: 4, flexShrink: 0 }}
+        />
+      )}
 
       <StepperNavigationFooter
         onBack={handleBack}

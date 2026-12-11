@@ -640,5 +640,21 @@
   },
   "importError": {
     "wrongKind": "This file is not a generative session. Model sessions are imported from the Models module."
+  },
+  "parameterError": {
+    "invalidValue": "{{field}} has an invalid value",
+    "maxLength": "{{field}} must have at most {{limit}} characters",
+    "maxValue": "{{field}} must be at most {{limit}}",
+    "minLength": "{{field}} must have at least {{limit}} characters",
+    "minValue": "{{field}} must be at least {{limit}}",
+    "multipleOf": "{{field}} must be a multiple of {{factor}}",
+    "mustBeGreaterThan": "{{field}} must be greater than {{limit}}",
+    "mustBeInteger": "{{field}} must be a whole number",
+    "mustBeLessThan": "{{field}} must be less than {{limit}}",
+    "mustBeNumber": "{{field}} must be a number",
+    "oneOf": "{{field}} must be one of these values: {{values}}",
+    "requiredField": "{{field}} is a required field",
+    "tooFewValues": "{{field}} has too few values, the minimum is {{limit}}",
+    "tooManyValues": "{{field}} has too many values, the maximum is {{limit}}"
   }
 }
