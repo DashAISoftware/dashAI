@@ -82,7 +82,7 @@
     "importSession": "No se pudo importar la sesión",
     "loadExportPreview": "No se pudieron cargar los runs de la sesión",
     "hyperparameterPlots": "Error al obtener los gráficos de hiperparámetros",
-    "loadingFoldMetrics": "No se pudieron cargar las métricas por fold",
+    "loadingFoldMetrics": "No se pudieron cargar las métricas por pliegue",
     "fetchingCompatibleMetrics": "Error al intentar obtener las métricas compatibles",
     "fetchingCompatibleOptimizers": "Error al intentar obtener los optimizadores compatibles"
   },
@@ -366,9 +366,9 @@
     "scoreDifferences": "Diferencias de puntuación por pliegue",
     "foldScores": "Puntuaciones por pliegue",
     "savedOn": "Guardado el",
-    "noFoldData": "No hay datos de folds disponibles",
-    "noFoldMetrics": "Sin métricas por fold",
-    "noFoldMetricsForRun": "Esta ejecución no tiene métricas por fold.",
+    "noFoldData": "No hay datos de pliegues disponibles",
+    "noFoldMetrics": "Sin métricas por pliegue",
+    "noFoldMetricsForRun": "Esta ejecución no tiene métricas por pliegue.",
     "run": "Ejecución"
   },
   "importError": {
@@ -430,7 +430,7 @@
     "processChosenNormalHPO": "Proceso elegido a realizar: Por cada combinación probada, el modelo se entrena usando validación cruzada y se reporta el promedio del score entre los folds. La combinación con el mejor score es la seleccionada.",
     "computationalCostNestedCV": "Costo computacional: alto O(folds externos x folds internos x trials)",
     "computationalCostNormalHPO": "Costo computacional: estándar O(folds x trials)",
-    "innerFoldsOutOfRange": "Para la validación cruzada anidada, el número de folds internos debe estar entre 2 y el largo de los folds externos ({{max}}). Por favor ajusta el número de folds internos.",
+    "innerFoldsOutOfRange": "Para la validación cruzada anidada, el número de pliegues internos debe estar entre 2 y el largo de los pliegues externos ({{max}}). Por favor ajusta el número de pliegues internos.",
     "hypothesis_reject": "rechazamos",
     "hypothesis_failToReject": "no rechazamos",
     "hypothesisDecision": "Con un p-valor de {{pValue}}, {{decision}} la hipótesis nula a un nivel de significancia de {{alpha}}.",
