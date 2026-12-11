@@ -286,8 +286,30 @@ def test_the_session_is_stored_as_the_front_sent_it(client, session_id):
     assert session.test_metrics == []
     assert session.evaluation_strategy == "FullDatasetEvaluationStrategy"
     assert json.loads(session.splits) == {}
+    # Edited on purpose (CLUSTERING_CHANGES §4, slice 4). The session stores
+    # its scaling, the strategy's default since the payload leaves it out, and
+    # the one step it stands for, fitted by a PreprocessingJob of its own.
+    # Before, nothing was stored and no job was enqueued.
+    scaling = {
+        "component": "StandardScaler",
+        "params": {"with_mean": True, "with_std": True},
+    }
+    assert session.strategy_params == {"scaling": scaling}
+    assert session.preprocessing == {
+        "steps": [
+            {
+                "converter": "StandardScaler",
+                "params": scaling["params"],
+                "scope": [
+                    {"kind": "raw", "name": "hours"},
+                    {"kind": "raw", "name": "score"},
+                ],
+            }
+        ]
+    }
     assert session.preprocessing_status == "ready"
-    assert session.preprocessing_job_id is None
+    assert session.preprocessing_job_id is not None
+    assert os.listdir(session.preprocessing_artifacts_path) == ["final.pkl"]
 
 
 # --------------------------------------------------------------------------- #

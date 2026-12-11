@@ -47,6 +47,32 @@ class BaseEvaluationStrategy(ConfigObject):
     #: Empty unless a strategy has something to choose.
     SCHEMA = BaseSchema
 
+    #: Whether a session's preprocessing is derived from its options rather
+    #: than chosen step by step. Such a session takes no steps from the
+    #: client: they come from ``session_preprocessing``, and the options stay
+    #: their only source.
+    DERIVES_PREPROCESSING: bool = False
+
+    @classmethod
+    def session_preprocessing(cls, params: dict, input_refs: list) -> list:
+        """The preprocessing steps a session's options stand for.
+
+        Parameters
+        ----------
+        params : dict
+            The session's options, as ``resolve_strategy_params`` returns them.
+        input_refs : list of ColumnRef
+            The refs of the model's inputs, as the task reads them from the
+            session's roles.
+
+        Returns
+        -------
+        list of dict
+            The steps, in the JSON shape ``ConverterSequence`` stores. Empty
+            for a strategy whose preprocessing is not derived.
+        """
+        return []
+
     #: Whether this strategy splits the dataset once, into folds, or not at
     #: all. It decides which unit fits the run and which controls the session
     #: wizard offers. The unit that prepares the data is picked from the

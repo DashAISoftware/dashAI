@@ -17,6 +17,8 @@ The first two are edited on purpose by slices 1 and 5 of the PR; the third
 must keep passing.
 """
 
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sklearn.metrics import calinski_harabasz_score, silhouette_score
@@ -149,7 +151,14 @@ def test_a_clustering_session_survives_a_round_trip(
         assert imported.strategy_params == original.strategy_params
         assert imported.runs[0].strategy_params == original.runs[0].strategy_params
         assert imported.preprocessing_status == "ready"
-        assert imported.preprocessing_artifacts_path is None
+        # Edited on purpose in slice 4: the session's scaling is its
+        # preprocessing, and the package carries its fitted final.pkl.
+        # Before, a clustering session had no artifacts to carry.
+        assert os.listdir(imported.preprocessing_artifacts_path) == ["final.pkl"]
+        assert (
+            imported.preprocessing_artifacts_path
+            != original.preprocessing_artifacts_path
+        )
         (imported_run,) = imported.runs
         assert imported_run.status == RunStatus.FINISHED
         imported_path = imported_run.run_path

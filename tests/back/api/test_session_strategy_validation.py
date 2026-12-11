@@ -149,7 +149,12 @@ def test_a_strategy_that_carves_nothing_refuses_a_splits_payload(
 def test_a_strategy_that_carves_nothing_refuses_session_preprocessing(
     client: TestClient, dataset_1: Dataset
 ):
-    """Session preprocessing is fitted once per partition, and there are none."""
+    """Its preprocessing is the one its options give, never steps of the client.
+
+    Reworded in slice 4 of CLUSTERING_CHANGES: the refusal said the steps are
+    fitted per partition and there are none; now the strategy's scaling is
+    the session's preprocessing.
+    """
     response = client.post(
         "/api/v1/model-session/",
         json=_payload(
@@ -169,7 +174,11 @@ def test_a_strategy_that_carves_nothing_refuses_session_preprocessing(
     )
 
     assert response.status_code == 422, response.text
-    assert "does not take session preprocessing" in response.json()["detail"]
+    assert response.json()["detail"] == (
+        "Evaluation strategy FullDatasetEvaluationStrategy does not take session "
+        "preprocessing steps: its preprocessing is the one its options give, "
+        "such as the scaling."
+    )
 
 
 def test_a_change_of_task_must_keep_the_strategy_available(

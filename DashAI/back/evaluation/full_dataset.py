@@ -90,6 +90,7 @@ class FullDatasetEvaluationStrategy(BaseEvaluationStrategy):
     """
 
     SCHEMA = FullDatasetEvaluationSchema
+    DERIVES_PREPROCESSING = True
 
     KIND: str = "full"
     SPLITTER_PARTITIONING = None
@@ -126,3 +127,20 @@ class FullDatasetEvaluationStrategy(BaseEvaluationStrategy):
     )
 
     COMPATIBLE_COMPONENTS = ["ClusteringTask"]
+
+    @classmethod
+    def session_preprocessing(cls, params: dict, input_refs: list) -> list:
+        """The scaling as one step over every input column, or no step.
+
+        The task takes only numeric inputs, so every one of them is scaled.
+        """
+        scaling = params.get("scaling")
+        if scaling is None:
+            return []
+        return [
+            {
+                "converter": scaling["component"],
+                "params": scaling["params"],
+                "scope": [ref.model_dump(mode="json") for ref in input_refs],
+            }
+        ]

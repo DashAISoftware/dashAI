@@ -6,13 +6,17 @@ anything to choose: the column scaler fitted on every row before the model
 sees them (CLUSTERING_CHANGES §4.1).
 """
 
+import os
+from types import SimpleNamespace
+
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from DashAI.back.core.schema_fields import resolve_component_defaults
+from DashAI.back.dependencies.database.models import ModelSession
 from DashAI.back.evaluation.full_dataset import FullDatasetEvaluationSchema
-from tests.back.api.test_session_strategy_validation import _payload
+from tests.back.api.test_session_strategy_validation import IRIS_FEATURES, _payload
 
 SCALERS = ["MaxAbsScaler", "MinMaxScaler", "StandardScaler"]
 
@@ -193,3 +197,105 @@ def test_options_that_do_not_fit_the_strategy_are_refused(
 
     assert response.status_code == 422, response.text
     assert detail in response.json()["detail"]
+
+
+# --------------------------------------------------------------------------- #
+# The scaling is the session's preprocessing
+# --------------------------------------------------------------------------- #
+
+
+def _stored(client: TestClient, response):
+    assert response.status_code == 201, response.text
+    session_id = response.json()["id"]
+    session_factory = client.app.container["session_factory"]
+    with session_factory() as db:
+        return db.get(ModelSession, session_id)
+
+
+def test_a_session_without_scaling_has_no_preprocessing(client: TestClient, dataset_1):
+    session = _stored(
+        client,
+        _create(
+            client,
+            dataset_1,
+            "ClusteringTask",
+            "FullDatasetEvaluationStrategy",
+            "no scaling, no steps",
+            strategy_params={"scaling": None},
+        ),
+    )
+
+    assert session.preprocessing == {"steps": []}
+    assert session.preprocessing_status == "ready"
+    assert session.preprocessing_job_id is None
+    assert session.preprocessing_artifacts_path is None
+
+
+@pytest.mark.parametrize(
+    "scaling",
+    [
+        STANDARD,
+        {
+            "component": "MinMaxScaler",
+            "params": {"min_range": 0, "max_range": 1, "clip": False},
+        },
+        {"component": "MaxAbsScaler", "params": {}},
+    ],
+    ids=lambda scaling: scaling["component"],
+)
+def test_the_scaling_is_one_step_over_every_feature(
+    client: TestClient, dataset_1, scaling
+):
+    session = _stored(
+        client,
+        _create(
+            client,
+            dataset_1,
+            "ClusteringTask",
+            "FullDatasetEvaluationStrategy",
+            f"one step of {scaling['component']}",
+            strategy_params={"scaling": scaling},
+        ),
+    )
+
+    assert session.preprocessing == {
+        "steps": [
+            {
+                "converter": scaling["component"],
+                "params": scaling["params"],
+                "scope": [{"kind": "raw", "name": name} for name in IRIS_FEATURES],
+            }
+        ]
+    }
+    assert session.preprocessing_status == "ready"
+    assert session.preprocessing_job_id is not None
+    assert os.listdir(session.preprocessing_artifacts_path) == ["final.pkl"]
+
+
+def test_a_new_clustering_session_waits_for_its_scaler(
+    client: TestClient, dataset_1, monkeypatch
+):
+    """Pending until its PreprocessingJob fits the scaler (slice 4 change)."""
+    job_queue = client.app.container["job_queue"]
+    enqueued = []
+
+    def put(job):
+        enqueued.append(job)
+        return SimpleNamespace(id=4242)
+
+    monkeypatch.setattr(job_queue, "put", put)
+
+    session = _stored(
+        client,
+        _create(
+            client,
+            dataset_1,
+            "ClusteringTask",
+            "FullDatasetEvaluationStrategy",
+            "waits for its scaler",
+        ),
+    )
+
+    assert [type(job).__name__ for job in enqueued] == ["PreprocessingJob"]
+    assert session.preprocessing_status == "pending"
+    assert session.preprocessing_job_id == "4242"

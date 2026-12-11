@@ -34,6 +34,7 @@ from DashAI.back.dependencies.database.models import Dataset, ModelSession, Plug
 from DashAI.back.evaluation.strategy_params import (
     StrategyParamsError,
     resolve_strategy_params,
+    session_preprocessing_from_strategy,
 )
 from DashAI.back.job.preprocessing_job import PreprocessingJob
 from DashAI.back.preprocessing.column_ref import ConverterSequence
@@ -961,26 +962,37 @@ async def create_model_session(
         ) from e
     if getattr(strategy_class, "KIND", "holdout") == "full":
         # A strategy that carves nothing takes no splitter, so its splits
-        # payload must be empty, and no session preprocessing, which is fitted
-        # once per partition.
+        # payload must be empty.
         _validate_empty_splits(params.splits, params.evaluation_strategy)
-        if params.preprocessing:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=(
-                    f"Evaluation strategy {params.evaluation_strategy} does not "
-                    "take session preprocessing: it is fitted per partition, "
-                    "and this strategy makes none."
-                ),
-            )
     else:
         _validate_splits(
             params.splits, params.task_name, strategy_class, component_registry
         )
+    if strategy_class.DERIVES_PREPROCESSING and params.preprocessing:
+        # Its steps come from its options, which stay their only source.
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                f"Evaluation strategy {params.evaluation_strategy} does not "
+                "take session preprocessing steps: its preprocessing is the "
+                "one its options give, such as the scaling."
+            ),
+        )
 
-    sequence = ConverterSequence(
-        steps=_with_resampling_seeds(params.preprocessing, component_registry)
-    )
+    # The task translates the roles it was given into the model's inputs
+    # and outputs, which the checks below read.
+    task = task_or_http_error(params.task_name, component_registry)
+    roles = {name: list(refs) for name, refs in params.column_roles.items() if refs}
+    io = task.io_columns(roles)
+    input_column_refs = list(io.inputs)
+
+    if strategy_class.DERIVES_PREPROCESSING:
+        steps = session_preprocessing_from_strategy(
+            strategy_class, strategy_params, input_column_refs
+        )
+    else:
+        steps = _with_resampling_seeds(params.preprocessing, component_registry)
+    sequence = ConverterSequence(steps=steps)
     try:
         sequence.validate_scopes()
     except ValueError as e:
@@ -990,9 +1002,6 @@ async def create_model_session(
         ) from e
     has_preprocessing = len(sequence.steps) > 0
 
-    # The task translates the roles it was given into the model's inputs
-    # and outputs, which the checks below read.
-    task = task_or_http_error(params.task_name, component_registry)
     if has_preprocessing and not task.takes_preprocessing():
         # Session preprocessing transforms the columns of the roles that
         # allow it. A task none of whose roles allow it has nothing for the
@@ -1006,9 +1015,6 @@ async def create_model_session(
                 "instead."
             ),
         )
-    roles = {name: list(refs) for name, refs in params.column_roles.items() if refs}
-    io = task.io_columns(roles)
-    input_column_refs = list(io.inputs)
     raw_inputs = [ref.name for ref in input_column_refs if ref.kind == "raw"]
     output_columns = [ref.name for ref in io.outputs]
 
@@ -1045,6 +1051,18 @@ async def create_model_session(
                     component_registry,
                 )
 
+            sample = _load_sample_dataset(db, params.dataset_id)
+            if strategy_class.DERIVES_PREPROCESSING:
+                # The steps come from the strategy's options and take every
+                # input, so a column they cannot take is a problem of the
+                # roles: say which one before checking the derived chain.
+                problem = _roles_problem(task, roles, sample, [], component_registry)
+                if problem is not None:
+                    raise HTTPException(
+                        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                        detail=problem,
+                    )
+
             if has_preprocessing:
                 _check_preprocessing_structure(
                     db,
@@ -1070,7 +1088,7 @@ async def create_model_session(
             problem = _roles_problem(
                 task,
                 roles,
-                _load_sample_dataset(db, params.dataset_id),
+                sample,
                 sequence.steps,
                 component_registry,
             )

@@ -8,7 +8,7 @@ session API and the session package import both come through this module, so
 they cannot disagree on it.
 """
 
-from typing import TYPE_CHECKING, Any, Dict, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 if TYPE_CHECKING:
     from DashAI.back.dependencies.registry import ComponentRegistry
@@ -116,6 +116,82 @@ def _resolved_component(
     except ValidationError as e:
         raise StrategyParamsError(f"Invalid parameters for {name}: {e}") from e
     return {"component": name, "params": params.model_dump(mode="json")}
+
+
+def session_preprocessing_from_strategy(
+    strategy_class: type, strategy_params: Dict[str, Any], input_refs: List[Any]
+) -> List[Dict[str, Any]]:
+    """The preprocessing steps a session's options stand for.
+
+    The one place a session's derived preprocessing is computed: on creation,
+    and to check that an imported session's steps are the ones its options
+    give (``check_derived_preprocessing``).
+
+    Parameters
+    ----------
+    strategy_class : type
+        The session's evaluation strategy. Its ``DERIVES_PREPROCESSING`` must
+        be true.
+    strategy_params : dict
+        The session's options, as ``resolve_strategy_params`` returns them.
+    input_refs : list of ColumnRef
+        The refs of the model's inputs.
+
+    Returns
+    -------
+    list of dict
+        The steps, in the JSON shape ``ConverterSequence`` stores.
+    """
+    return strategy_class.session_preprocessing(strategy_params, input_refs)
+
+
+def check_derived_preprocessing(
+    strategy_class: type,
+    strategy_params: Optional[Dict[str, Any]],
+    preprocessing: Optional[Dict[str, Any]],
+    input_refs: List[Any],
+    component_registry: "ComponentRegistry",
+) -> None:
+    """Check that a stored session's steps are the ones its options give.
+
+    Only for a strategy that derives its preprocessing; any other session's
+    steps are its own. A session stored before options existed has no options
+    and must have no steps either: its scaling happened inside the run.
+
+    Raises
+    ------
+    StrategyParamsError
+        If the options do not validate, or the steps are not the ones they
+        give, so a fitted preprocessing could not be trusted to match them.
+    """
+    from DashAI.back.preprocessing.column_ref import ConverterSequence
+
+    if not getattr(strategy_class, "DERIVES_PREPROCESSING", False):
+        return
+    name = strategy_class.__name__
+    steps = (preprocessing or {}).get("steps") or []
+    if strategy_params is None:
+        if steps:
+            raise StrategyParamsError(
+                f"A session of {name} saved without its options cannot have "
+                "preprocessing steps."
+            )
+        return
+
+    resolved = resolve_strategy_params(
+        strategy_class, strategy_params, component_registry
+    )
+    expected = ConverterSequence(
+        steps=session_preprocessing_from_strategy(strategy_class, resolved, input_refs)
+    )
+    if resolved != strategy_params or (
+        ConverterSequence.model_validate({"steps": steps}).model_dump(mode="json")
+        != expected.model_dump(mode="json")
+    ):
+        raise StrategyParamsError(
+            f"The preprocessing of this {name} session is not the one its "
+            "options give, so it cannot be imported."
+        )
 
 
 def legacy_strategy_params(strategy_class: type) -> Dict[str, Any]:
