@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { getComponents } from "../api/component";
+import i18n from "./i18n";
 import { withRules } from "./ruleEngine";
 
 /**
@@ -231,7 +232,7 @@ const generateField = (subSchema) => {
 
     const withBounds = (validator) =>
       applyMinMax(
-        validator,
+        validator.label(subSchema.title),
         bounded.minimum,
         bounded.maximum,
         bounded.exclusiveMinimum,
@@ -346,10 +347,17 @@ const applyMinMax = (
     validator = validator.max(maximum);
   }
   if (exclusiveMinimum !== undefined) {
-    validator = validator.min(exclusiveMinimum);
+    validator = validator.moreThan(exclusiveMinimum, ({ path, more }) =>
+      i18n.t("configurableObject:mustBeGreaterThan", {
+        field: path,
+        limit: more,
+      }),
+    );
   }
   if (exclusiveMaximum !== undefined) {
-    validator = validator.max(exclusiveMaximum);
+    validator = validator.lessThan(exclusiveMaximum, ({ path, less }) =>
+      i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less }),
+    );
   }
   return validator;
 };
@@ -398,7 +406,7 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
 export const getValidator = (option) => {
   let validator;
 
-  validator = getTypeValidator(option.type);
+  validator = getTypeValidator(option.type).label(option.title);
   if (option.type === "array" && option.items) {
     const itemValidator = getValidator(option.items);
     validator = applyArrayConstraints(
