@@ -44,13 +44,26 @@ def load_or_create_key(
 
     key = Fernet.generate_key()
     if persist:
-        key_path.parent.mkdir(parents=True, exist_ok=True)
-        key_path.write_bytes(key)
-        try:
-            os.chmod(key_path, stat.S_IRUSR | stat.S_IWUSR)
-        except OSError:
-            logger.warning("Could not restrict permissions on %s", key_path)
+        write_key_file(key_path, key)
     return key
+
+
+def write_key_file(key_path: Path, key: bytes) -> None:
+    """Write the key file, readable by the current user only.
+
+    Parameters
+    ----------
+    key_path : Path
+        Where to write the key.
+    key : bytes
+        The Fernet key.
+    """
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    key_path.write_bytes(key)
+    try:
+        os.chmod(key_path, stat.S_IRUSR | stat.S_IWUSR)
+    except OSError:
+        logger.warning("Could not restrict permissions on %s", key_path)
 
 
 class CredentialEncryptor:

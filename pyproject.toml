@@ -96,6 +96,7 @@ dependencies = [
     "unstructured[docx,md,pptx,xlsx]>=0.27.34",
     "scikit-posthocs>=0.17.1",
     "skforecast==0.26.0",
+    "keyring>=25.7.0",
 ]
 
 [project.optional-dependencies]
