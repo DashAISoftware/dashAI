@@ -77,6 +77,8 @@ class GenerativeJob(BaseJob):
             )
             if not process:
                 return
+            if self.ended_at is not None:
+                process.set_status_as_error(self.ended_at)
 
             try:
                 process.set_status_as_error()
