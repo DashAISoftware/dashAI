@@ -300,7 +300,7 @@
     "create": {
       "newSession": "Nova sessão RAG",
       "selectModel": "Modelo de linguagem",
-      "subtitle": "Um nome e um modelo. Adicione seus documentos depois de criar a sess?o; todo o resto tem um padr?o que voc? pode mudar depois.",
+      "subtitle": "Um nome e um modelo. Adicione seus documentos depois de criar a sessão; todo o resto tem um padrão que você pode mudar depois.",
       "title": "Nova sessão RAG"
     },
     "documentPreview": {
