@@ -316,9 +316,9 @@ export default function GenerativeChat({
     const POLL_INTERVAL = 1500;
 
     const intervalId = setInterval(() => {
-      // Finished (3) and failed (4) turns are done: a failed turn stays in
-      // the conversation with its error, and is not polled again (#969).
-      const isDone = (m) => m.status === 3 || m.status === 4;
+      // Finished (3), failed (4) and cancelled (5) turns are done: a failed
+      // or cancelled turn stays in the conversation and is not polled again.
+      const isDone = (m) => m.status === 3 || m.status === 4 || m.status === 5;
       const unfinished = messages.filter(
         (m) => !isDone(m) && !pollingProcessIdsRef.current.has(m.id),
       );
@@ -336,7 +336,11 @@ export default function GenerativeChat({
         getProcessById(msg.id)
           .then((process) => {
             // A settled turn may have reindexed the session (RAG).
-            if (process.status === 3 || process.status === 4) {
+            if (
+              process.status === 3 ||
+              process.status === 4 ||
+              process.status === 5
+            ) {
               onProcessSettled?.();
             }
             // Update progress, the final result or the error: a failed turn
@@ -692,11 +696,12 @@ export default function GenerativeChat({
                           />
                         )}
                       </>
-                    ) : message.status === 4 ? (
+                    ) : message.status === 4 || message.status === 5 ? (
                       <ChatBubble
-                        messages={message.output}
+                        messages={message.status === 4 ? message.output : null}
                         sender={"Model"}
-                        isError={true}
+                        isError={message.status === 4}
+                        isCancelled={message.status === 5}
                         actions={
                           <Box sx={{ display: "flex", gap: 1, mt: 1, ml: 2 }}>
                             <Button

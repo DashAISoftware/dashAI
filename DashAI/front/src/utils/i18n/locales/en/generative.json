@@ -221,7 +221,8 @@
   "message": {
     "sessionCreatedSuccess": "Session successfully created.",
     "sessionDeleted": "Session deleted successfully",
-    "sessionUpdated": "Session updated successfully"
+    "sessionUpdated": "Session updated successfully",
+    "replyCancelled": "The reply was cancelled"
   },
   "rag": {
     "advanced": {

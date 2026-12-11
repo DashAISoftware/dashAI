@@ -20,6 +20,7 @@ export default function DocumentView({ dataDocument, onNewNotebook }) {
   const documentId = dataDocument?.id;
   const isFinished = dataDocument?.status === DOCUMENT_STATUS.FINISHED;
   const isError = dataDocument?.status === DOCUMENT_STATUS.ERROR;
+  const isCancelled = dataDocument?.status === DOCUMENT_STATUS.CANCELLED;
 
   const fetchPage = useCallback(
     (contentType, offset, limit) =>
@@ -41,7 +42,7 @@ export default function DocumentView({ dataDocument, onNewNotebook }) {
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", mt: 4, mx: 2 }}>
-      {(isFinished || isError) && (
+      {(isFinished || isError || isCancelled) && (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 4, mb: 4 }}>
           <Box
             sx={{
@@ -118,7 +119,13 @@ export default function DocumentView({ dataDocument, onNewNotebook }) {
         <Alert severity="error">{t("datasets:document.errorMessage")}</Alert>
       )}
 
-      {!isFinished && !isError && (
+      {isCancelled && (
+        <Alert severity="warning">
+          {t("datasets:document.cancelledMessage")}
+        </Alert>
+      )}
+
+      {!isFinished && !isError && !isCancelled && (
         <Box
           sx={{
             display: "flex",

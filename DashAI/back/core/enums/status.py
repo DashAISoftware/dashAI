@@ -7,6 +7,7 @@ class ExplainerStatus(Enum):
     STARTED = 2
     FINISHED = 3
     ERROR = 4
+    CANCELLED = 5
 
 
 class ReportStatus(Enum):
@@ -15,6 +16,7 @@ class ReportStatus(Enum):
     STARTED = 2
     FINISHED = 3
     ERROR = 4
+    CANCELLED = 5
 
 
 class RunStatus(Enum):
@@ -23,6 +25,7 @@ class RunStatus(Enum):
     STARTED = 2
     FINISHED = 3
     ERROR = 4
+    CANCELLED = 5
 
 
 class ExplorerStatus(Enum):
@@ -31,6 +34,7 @@ class ExplorerStatus(Enum):
     STARTED = 2
     FINISHED = 3
     ERROR = 4
+    CANCELLED = 5
 
 
 class ConverterStatus(Enum):
@@ -39,6 +43,7 @@ class ConverterStatus(Enum):
     STARTED = 2
     FINISHED = 3
     ERROR = 4
+    CANCELLED = 5
 
 
 class PluginStatus(Enum):
@@ -53,6 +58,7 @@ class DatasetStatus(Enum):
     STARTED = 2
     FINISHED = 3
     ERROR = 4
+    CANCELLED = 5
 
 
 class DocumentStatus(Enum):
@@ -61,6 +67,7 @@ class DocumentStatus(Enum):
     STARTED = 2
     FINISHED = 3
     ERROR = 4
+    CANCELLED = 5
 
 
 class PredictionStatus(Enum):
@@ -69,9 +76,11 @@ class PredictionStatus(Enum):
     STARTED = 2
     FINISHED = 3
     ERROR = 4
+    CANCELLED = 5
 
 
 class DatafileStatus(Enum):
     DOWNLOADING = "downloading"
     READY = "ready"
     ERROR = "error"
+    CANCELLED = "cancelled"

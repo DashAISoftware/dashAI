@@ -223,7 +223,8 @@
   "message": {
     "sessionCreatedSuccess": "Sesión creada exitosamente.",
     "sessionDeleted": "Sesión eliminada exitosamente",
-    "sessionUpdated": "Sesión actualizada exitosamente"
+    "sessionUpdated": "Sesión actualizada exitosamente",
+    "replyCancelled": "La respuesta fue cancelada"
   },
   "rag": {
     "advanced": {

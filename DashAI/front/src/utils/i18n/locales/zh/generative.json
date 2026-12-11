@@ -216,7 +216,8 @@
   "message": {
     "sessionCreatedSuccess": "会话创建成功。",
     "sessionDeleted": "会话删除成功",
-    "sessionUpdated": "会话更新成功"
+    "sessionUpdated": "会话更新成功",
+    "replyCancelled": "回复已取消"
   },
   "rag": {
     "advanced": {

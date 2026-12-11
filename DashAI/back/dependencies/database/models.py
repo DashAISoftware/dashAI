@@ -132,6 +132,12 @@ class Dataset(Base):
         """
         self.status = DatasetStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """
+        Update the status of the dataset to cancelled.
+        """
+        self.status = DatasetStatus.CANCELLED
+
 
 class DataDocument(Base):
     __tablename__ = "data_document"
@@ -195,6 +201,11 @@ class DataDocument(Base):
     def set_status_as_error(self) -> None:
         """Mark the document as failed."""
         self.status = DocumentStatus.ERROR
+        self.last_modified = datetime.now()
+
+    def set_status_as_cancelled(self) -> None:
+        """Mark the document as cancelled."""
+        self.status = DocumentStatus.CANCELLED
         self.last_modified = datetime.now()
 
 
@@ -317,6 +328,10 @@ class Run(Base):
         """Update the status of the run to error."""
         self.status = RunStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the run to cancelled."""
+        self.status = RunStatus.CANCELLED
+
 
 class RunPlot(Base):
     __tablename__ = "run_plot"
@@ -393,6 +408,10 @@ class Prediction(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the prediction to error."""
         self.status = PredictionStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the prediction to cancelled."""
+        self.status = PredictionStatus.CANCELLED
 
 
 class Metric(Base):
@@ -510,6 +529,10 @@ class GlobalExplainer(Base):
         """Update the status of the global explainer to error."""
         self.status = ExplainerStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the global explainer to cancelled."""
+        self.status = ExplainerStatus.CANCELLED
+
 
 class Report(Base):
     __tablename__ = "report"
@@ -548,6 +571,10 @@ class Report(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the report to error."""
         self.status = ReportStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the report to cancelled."""
+        self.status = ReportStatus.CANCELLED
 
 
 class LocalExplainer(Base):
@@ -597,6 +624,10 @@ class LocalExplainer(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the local explainer to error."""
         self.status = ExplainerStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the local explainer to cancelled."""
+        self.status = ExplainerStatus.CANCELLED
 
 
 class GenerativeProcess(Base):
@@ -672,6 +703,10 @@ class GenerativeProcess(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the process to error."""
         self.status = RunStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the process to cancelled."""
+        self.status = RunStatus.CANCELLED
 
     def set_progress(self, progress: Optional[Dict[str, Any]]) -> None:
         """Set the live pipeline stage payload on the process.
@@ -819,6 +854,10 @@ class Converter(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the list to error."""
         self.status = ConverterStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the list to cancelled."""
+        self.status = ConverterStatus.CANCELLED
 
 
 class Notebook(Base):
@@ -969,6 +1008,10 @@ class Explorer(Base):
     def set_status_as_error(self) -> None:
         """Update the status to error."""
         self.status = ExplorerStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status to cancelled."""
+        self.status = ExplorerStatus.CANCELLED
 
     def delete_result(self) -> None:
         """Delete the result of the explorer."""

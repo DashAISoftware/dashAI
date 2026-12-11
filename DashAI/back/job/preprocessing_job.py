@@ -73,6 +73,30 @@ class PreprocessingJob(BaseJob):
                 log.exception(e)
 
     @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the preprocessing status of the session as cancelled.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        """
+        model_session_id = self.kwargs.get("model_session_id")
+        if model_session_id is None:
+            return
+        with session_factory() as db:
+            model_session = db.get(ModelSession, model_session_id)
+            if model_session is None:
+                return
+            model_session.preprocessing_status = "cancelled"
+            try:
+                db.commit()
+            except exc.SQLAlchemyError as e:
+                log.exception(e)
+
+    @inject
     def get_job_name(self) -> str:
         model_session_id = self.kwargs.get("model_session_id")
         return f"Preprocessing: session {model_session_id}"

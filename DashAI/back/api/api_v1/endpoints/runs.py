@@ -645,6 +645,11 @@ async def upload_run(
                         f"{model_session.preprocessing_error}"
                     ),
                 )
+            if model_session.preprocessing_status == "cancelled":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This session's preprocessing was cancelled.",
+                )
             # REQUIRES_DOWNLOAD is the static contract; the download state is
             # reconciled against the filesystem so a model downloaded after
             # startup (in the worker process) is recognised without a restart.
