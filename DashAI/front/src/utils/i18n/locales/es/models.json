@@ -129,7 +129,7 @@
     "model2": "Modelo 2",
     "nemenyiPairwiseComparisons": "Comparaciones post-hoc de Nemenyi después de la prueba de Friedman",
     "tukeyPairwiseComparisons": "Comparaciones post-hoc de Tukey después de la prueba ANOVA",
-    "wilcoxonPairwiseComparisons": "Pruebas de Wilcoxon por pares con corrección de Holmes",
+    "wilcoxonPairwiseComparisons": "Pruebas de Wilcoxon por pares con corrección de Holm",
     "alternativeHypothesis": "Hipótesis alternativa",
     "correctionMethod": "Método de corrección",
     "repetition": "Repetición",
