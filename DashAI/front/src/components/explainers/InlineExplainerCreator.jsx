@@ -151,7 +151,9 @@ export default function InlineExplainerCreator({
                     : "explainers:error.globalExplainerJobFailed",
                   {
                     error:
-                      result?.error_msg || result?.error || "Unknown error",
+                      result?.error_msg ||
+                      result?.error ||
+                      t("common:unknownError"),
                   },
                 ),
                 { variant: "error", autoHideDuration: SNACKBAR_AUTO_HIDE_MS },

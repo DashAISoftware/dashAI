@@ -121,7 +121,7 @@
     "pipelineMoveUp": "上移步骤",
     "pipelineMoveDown": "下移步骤",
     "pipelineRemove": "移除步骤",
-    "pipelineRunsOn": "作用于 {{types}} 类型的内容项",
+    "pipelineRunsOn": "作用于{{types}}类型的内容项",
     "pipelineRunsOnAll": "作用于所有内容类型",
     "pipelineSkipHint": "每个转换器只作用于其声明的内容类型；若文档没有匹配的内容项，则跳过该步骤。",
     "pipelineImageHint": "OCR 等图像转换器需要能提取图像的解析器。如果 PDF 是扫描件，请在 PDF 解析器中启用“提取图像”。",
@@ -245,7 +245,8 @@
     "chunkingConfig": {
       "configureTitle": "配置分块模型",
       "modelLabel": "分块模型",
-      "overlapError": "分块重叠 ({{overlap}}) 必须小于分块大小 ({{size}})。"
+      "overlapError": "分块重叠 ({{overlap}}) 必须小于分块大小 ({{size}})。",
+      "validationError": "验证错误"
     },
     "common": {
       "loading": "加载中..."

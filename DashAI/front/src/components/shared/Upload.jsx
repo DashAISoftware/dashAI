@@ -12,6 +12,7 @@ import {
 
 import TextSnippetIcon from "@mui/icons-material/TextSnippet";
 import ClearIcon from "@mui/icons-material/Clear";
+import { useTranslation } from "react-i18next";
 
 /**
  * Renders a drag and drop to upload a file (dataset).
@@ -20,6 +21,7 @@ import ClearIcon from "@mui/icons-material/Clear";
  * @param {function} onFileUpload function to handle when the user "uploads" a dataset
  */
 function Upload({ onFileUpload, emptyUploadText, multiple = false }) {
+  const { t } = useTranslation(["datasets", "common"]);
   const [EMPTY, LOADING, LOADED] = [0, 1, 2];
   const [datasetState, setDatasetState] = useState(EMPTY);
   const [dragActive, setDragActive] = useState(false);
@@ -168,6 +170,7 @@ function Upload({ onFileUpload, emptyUploadText, multiple = false }) {
               ))}
               <IconButton
                 onClick={handleDeleteDataset}
+                aria-label={t("common:clear")}
                 sx={{ position: "absolute", right: 0, top: 0 }}
               >
                 <ClearIcon />

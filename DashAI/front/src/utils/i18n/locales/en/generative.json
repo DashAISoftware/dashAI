@@ -250,7 +250,8 @@
     "chunkingConfig": {
       "configureTitle": "Configure Chunking Model",
       "modelLabel": "Chunking Model",
-      "overlapError": "Chunk overlap ({{overlap}}) must be smaller than the chunk size ({{size}})."
+      "overlapError": "Chunk overlap ({{overlap}}) must be smaller than the chunk size ({{size}}).",
+      "validationError": "Validation error"
     },
     "common": {
       "loading": "Loading..."

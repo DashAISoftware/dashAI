@@ -20,7 +20,7 @@ const RAG_ROOT = "/app/generative/rag";
  * @returns {JSX.Element} The breadcrumbs bar with back button.
  */
 function RAGBreadcrumbs({ sessionName }) {
-  const { t } = useTranslation(["generative"]);
+  const { t } = useTranslation(["generative", "common"]);
   const navigate = useNavigate();
   const location = useLocation();
   const {
@@ -144,7 +144,7 @@ function RAGBreadcrumbs({ sessionName }) {
         </IconButton>
       )}
       <Breadcrumbs
-        aria-label="breadcrumb"
+        aria-label={t("common:breadcrumb")}
         sx={{
           minHeight: "24px",
           minWidth: 0,

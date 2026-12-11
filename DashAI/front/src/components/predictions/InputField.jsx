@@ -111,7 +111,7 @@ function InputField({
         {value instanceof File && (
           <img
             src={URL.createObjectURL(value)}
-            alt="preview"
+            alt={t("prediction:label.imagePreview", { name: value.name })}
             style={{
               maxHeight: 40,
               maxWidth: 40,

@@ -1,4 +1,5 @@
 import * as Yup from "yup";
+import { t } from "i18next";
 import { getComponents } from "../api/component";
 import { withRules } from "./ruleEngine";
 
@@ -200,7 +201,7 @@ const generateField = (subSchema) => {
 
       categorical = categorical.test(
         "choices-validation",
-        "A categorical search needs at least two distinct options",
+        () => t("configurableObject:atLeastTwoOptions"),
         function (value) {
           if (!value?.optimize) return true;
           const choices = value.choices ?? [];
@@ -252,7 +253,7 @@ const generateField = (subSchema) => {
       })
       .test(
         "bounds-validation",
-        "Lower bound must be less than or equal to upper bound",
+        () => t("configurableObject:error.lowerAboveUpper"),
         function (value) {
           if (!value) return true;
           const { lower_bound, upper_bound } = value;

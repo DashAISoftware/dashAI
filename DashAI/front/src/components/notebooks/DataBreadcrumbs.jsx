@@ -127,7 +127,7 @@ export default function DataBreadcrumbs() {
         </IconButton>
       )}
       <Breadcrumbs
-        aria-label="breadcrumb"
+        aria-label={t("common:breadcrumb")}
         sx={{
           minHeight: "24px",
           display: "flex",

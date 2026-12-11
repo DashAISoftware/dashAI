@@ -1,8 +1,9 @@
 {
-  "advancedConfiguration": "Configuración Avanzada",
+  "advancedConfiguration": "Configuración avanzada",
   "atLeastTwoOptions": "Elige al menos dos opciones",
   "enterValue": "Ingrese un valor",
   "error": {
+    "lowerAboveUpper": "El límite inferior debe ser menor o igual que el límite superior",
     "splitsParams": "La suma de los tamaños de las divisiones debe ser 1"
   },
   "lowerBound": "Límite inferior del espacio de búsqueda",

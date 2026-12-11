@@ -22,6 +22,7 @@
     "licenseValue": "Licencia: {{value}}",
     "noPluginsToShow": "No hay plugins para mostrar (intenta refrescar)",
     "oldest": "Más antiguos",
+    "pluginInformation": "Información del plugin",
     "plugins": "Plugins - {{label}}",
     "tags": "Etiquetas",
     "unknownAuthor": "Autor desconocido",

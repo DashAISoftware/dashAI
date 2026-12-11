@@ -3,10 +3,10 @@
     "reasoning": "Raciocínio"
   },
   "button": {
-    "backToTaskSelection": "Voltar para Seleção de Tarefa",
+    "backToTaskSelection": "Voltar para seleção de tarefa",
     "createSession": "Criar uma sessão",
     "dismissReply": "Descartar",
-    "generativeHub": "Central Generativa",
+    "generativeHub": "Central generativa",
     "retryReply": "Tentar novamente"
   },
   "citation": {
@@ -164,7 +164,7 @@
     "confirmBulkDeleteSessions_one": "Tem certeza de que deseja excluir a sessão selecionada? Esta ação não pode ser desfeita.",
     "confirmBulkDeleteSessions_other": "Tem certeza de que deseja excluir as {{count}} sessões selecionadas? Esta ação não pode ser desfeita.",
     "confirmDeleteSession": "Tem certeza de que deseja excluir a sessão \"{{name}}\"? Esta ação não pode ser desfeita.",
-    "createNewSession": "Criar uma Nova Sessão",
+    "createNewSession": "Criar uma nova sessão",
     "createNewSessionDescription": "Escolha um modelo, configure seus hiperparâmetros e comece a conversar.",
     "deleteSessionConfirmation": "Tem certeza de que deseja excluir esta sessão? Esta ação não pode ser desfeita.",
     "downloadRequired": "download necessário",
@@ -172,7 +172,7 @@
     "exportItemConfiguration": "Configuração: tarefa, modelo e hiperparâmetros",
     "exportItemDocuments_one": "{{count}} documento",
     "exportItemDocuments_other": "{{count}} documentos",
-    "generativeModule": "Módulo Generativo",
+    "generativeModule": "Módulo generativo",
     "importedDocuments_one": "{{count}} documento foi adicionado ao módulo Data.",
     "importedDocuments_other": "{{count}} documentos foram adicionados ao módulo Data.",
     "importedIndexOnOpen": "O índice será criado ao abrir a sessão.",
@@ -189,7 +189,7 @@
     "modelRequiresCredentials": "Este modelo requer autenticar {{platform}} antes de poder usá-lo.",
     "nameAndDescribeYourSession": "Nomeie sua sessão. Ajuste os hiperparâmetros à direita. Você pode alterá-los a qualquer momento durante a sessão.",
     "nameYourSession": "Nomeie sua sessão",
-    "newSession": "Nova Sessão",
+    "newSession": "Nova sessão",
     "noConversation": "Esta sessão ainda não tem mensagens concluídas.",
     "noDescriptionAvailable": "Não há descrição disponível",
     "noInputAvailable": "Não há entrada disponível para esta tarefa",
@@ -199,18 +199,18 @@
     "pickAModelGroupedByTask": "Escolha um modelo. Os modelos estão agrupados por tarefa.",
     "readMore": "Ler mais",
     "searchModels": "Buscar modelos...",
-    "searchSessions": "Buscar Sessões",
+    "searchSessions": "Buscar sessões",
     "selectGenerativeTask": "Selecione uma tarefa generativa para começar uma nova sessão",
     "selectModel": "Selecione um modelo",
     "selectModelAndConfigureParameters": "Selecione um modelo e configure seus parâmetros.",
-    "selectModelCrumb": "Selecionar Modelo",
+    "selectModelCrumb": "Selecionar modelo",
     "selectSessionToViewParameters": "Selecione uma sessão para ver e editar seus hiperparâmetros.",
     "selectSessionsToDelete": "Selecionar sessões para excluir",
-    "sessionDescription": "Descrição da Sessão",
+    "sessionDescription": "Descrição da sessão",
     "sessionImported": "Sessão importada como \"{{session}}\"",
-    "sessionInformation": "Informações da Sessão",
+    "sessionInformation": "Informações da sessão",
     "sessionModel": "Modelo",
-    "sessionName": "Nome da Sessão",
+    "sessionName": "Nome da sessão",
     "sessions": "Sessões",
     "showLess": "Mostrar menos",
     "startBySelectingATask": "Comece selecionando uma tarefa generativa.",
@@ -218,7 +218,7 @@
     "typeYourMessage": "Digite uma mensagem",
     "unfinishedNotExported_one": "{{count}} mensagem em andamento ou com erro não é exportada.",
     "unfinishedNotExported_other": "{{count}} mensagens em andamento ou com erro não são exportadas.",
-    "untitledSession": "Sessão Sem Título"
+    "untitledSession": "Sessão sem título"
   },
   "message": {
     "sessionCreatedSuccess": "Sessão criada com sucesso.",
@@ -252,7 +252,8 @@
     "chunkingConfig": {
       "configureTitle": "Configurar modelo de chunking",
       "modelLabel": "Modelo de chunking",
-      "overlapError": "A sobreposição ({{overlap}}) deve ser menor que o tamanho do chunk ({{size}})."
+      "overlapError": "A sobreposição ({{overlap}}) deve ser menor que o tamanho do chunk ({{size}}).",
+      "validationError": "Erro de validação"
     },
     "common": {
       "loading": "Carregando..."
@@ -261,7 +262,7 @@
       "addChild": "Adicionar nó recuperador",
       "chunkFusion": "Fusão de chunks",
       "compositeInstructions": "Clique no botão + para adicionar um recuperador filho a este composto. Clique em um cartão para editar seus hiperparâmetros ou escolher outro modelo.",
-      "configureNode": "Configurar Nó",
+      "configureNode": "Configurar nó",
       "mergeStrategyInterleave": "Intercalar",
       "mergeStrategyRoundRobin": "Round robin",
       "nestedCompositeNote": "Este é um recuperador composto. Seus filhos são configurados na árvore, fora deste diálogo.",
@@ -618,9 +619,9 @@
     "rerankMalformed": "A entrada de reordenação deste trace está incompleta: faltam os candidatos ou os chunks mantidos."
   },
   "validation": {
-    "apiKeyMissingDescription": "Este modelo requer uma chave de API para funcionar. Abra a Configuração Avançada para adicionar sua chave de API.",
+    "apiKeyMissingDescription": "Este modelo requer uma chave de API para funcionar. Abra a configuração avançada para adicionar sua chave de API.",
     "contextSpace": "Com sua configuração atual, você tem espaço para suas fontes (chunks) e {{availableChars}} caracteres para sua mensagem.",
-    "insufficientContextDescription": "O modelo selecionado não tem contexto suficiente para lidar com as configurações atuais de Tamanho do Fragmento e Top K. Reduza o Tamanho do Fragmento, o número de resultados (Top K) ou selecione um modelo com uma janela de contexto maior."
+    "insufficientContextDescription": "O modelo selecionado não tem contexto suficiente para lidar com as configurações atuais de tamanho do fragmento e Top K. Reduza o tamanho do fragmento, o número de resultados (Top K) ou selecione um modelo com uma janela de contexto maior."
   },
   "documentPicker": {
     "search": "Pesquisar pastas e documentos",

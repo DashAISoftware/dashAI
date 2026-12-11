@@ -22,6 +22,7 @@
     "licenseValue": "许可证：{{value}}",
     "noPluginsToShow": "暂无插件（请尝试刷新）",
     "oldest": "最旧",
+    "pluginInformation": "插件信息",
     "plugins": "{{label}} - 插件",
     "tags": "标签",
     "unknownAuthor": "未知作者",

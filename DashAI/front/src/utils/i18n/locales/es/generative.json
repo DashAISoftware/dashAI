@@ -3,10 +3,10 @@
     "reasoning": "Razonamiento"
   },
   "button": {
-    "backToTaskSelection": "Volver a Selección de Tarea",
+    "backToTaskSelection": "Volver a selección de tarea",
     "createSession": "Crear una sesión",
     "dismissReply": "Descartar",
-    "generativeHub": "Centro Generativo",
+    "generativeHub": "Centro generativo",
     "retryReply": "Reintentar"
   },
   "citation": {
@@ -172,7 +172,7 @@
     "exportItemConfiguration": "Configuración: tarea, modelo e hiperparámetros",
     "exportItemDocuments_one": "{{count}} documento",
     "exportItemDocuments_other": "{{count}} documentos",
-    "generativeModule": "Módulo Generativo",
+    "generativeModule": "Módulo generativo",
     "importedDocuments_one": "Se agregó {{count}} documento al módulo Data.",
     "importedDocuments_other": "Se agregaron {{count}} documentos al módulo Data.",
     "importedIndexOnOpen": "El índice se creará al abrir la sesión.",
@@ -189,7 +189,7 @@
     "modelRequiresCredentials": "Este modelo requiere autenticar {{platform}} antes de poder usarlo.",
     "nameAndDescribeYourSession": "Nombra tu sesión. Ajusta los hiperparámetros a la derecha. Puedes cambiarlos en cualquier momento durante la sesión.",
     "nameYourSession": "Nombre su sesión",
-    "newSession": "Nueva Sesión",
+    "newSession": "Nueva sesión",
     "noConversation": "Esta sesión aún no tiene mensajes terminados.",
     "noDescriptionAvailable": "No hay descripción disponible",
     "noInputAvailable": "No hay entrada disponible para esta tarea",
@@ -203,7 +203,7 @@
     "selectGenerativeTask": "Seleccione una tarea generativa para comenzar una nueva sesión",
     "selectModel": "Seleccione un modelo",
     "selectModelAndConfigureParameters": "Seleccione un modelo y configure sus parámetros.",
-    "selectModelCrumb": "Seleccionar Modelo",
+    "selectModelCrumb": "Seleccionar modelo",
     "selectSessionToViewParameters": "Seleccione una sesión para ver y editar sus hiperparámetros.",
     "selectSessionsToDelete": "Seleccionar sesiones para eliminar",
     "sessionDescription": "Descripción de la sesión",
@@ -252,7 +252,8 @@
     "chunkingConfig": {
       "configureTitle": "Configurar modelo de chunking",
       "modelLabel": "Modelo de chunking",
-      "overlapError": "El solapamiento ({{overlap}}) debe ser menor que el tamaño del chunk ({{size}})."
+      "overlapError": "El solapamiento ({{overlap}}) debe ser menor que el tamaño del chunk ({{size}}).",
+      "validationError": "Error de validación"
     },
     "common": {
       "loading": "Cargando..."
