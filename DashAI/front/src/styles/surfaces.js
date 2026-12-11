@@ -1,19 +1,5 @@
 import { alpha } from "@mui/material/styles";
 
-export const cardArrowSx = (theme) => ({
-  width: 28,
-  height: 28,
-  flexShrink: 0,
-  display: "inline-flex",
-  alignItems: "center",
-  justifyContent: "center",
-  borderRadius: `${theme.layout.radius.control}px`,
-  border: `1px solid ${theme.palette.ui.border}`,
-  color: theme.palette.text.disabled,
-  transition: `color ${theme.layout.motion.base} ${theme.layout.motion.easing}, border-color ${theme.layout.motion.base} ${theme.layout.motion.easing}, transform ${theme.layout.motion.base} ${theme.layout.motion.easing}`,
-  "& svg": { fontSize: 16 },
-});
-
 export const iconTileSx = (theme, tone, size = 40) => ({
   width: size,
   height: size,
