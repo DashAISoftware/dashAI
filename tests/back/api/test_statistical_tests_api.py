@@ -1,9 +1,15 @@
+from datetime import datetime
+
 import pytest
 from fastapi.testclient import TestClient
 from scipy.stats import ttest_rel
 from statsmodels.stats.multitest import multipletests
 
-from DashAI.back.dependencies.database.models import Dataset, ModelSession
+from DashAI.back.dependencies.database.models import (
+    Dataset,
+    ModelSession,
+    StatisticalTest,
+)
 from tests.back.session_columns import xy_roles
 
 
@@ -487,3 +493,71 @@ def test_save_list_and_delete_statistical_tests(
     assert remaining_response.status_code == 200
     remaining_items = remaining_response.json()
     assert all(item["id"] != saved_items[0]["id"] for item in remaining_items)
+
+
+SAVED_RESULT = {
+    "test_name": "PairedTTest",
+    "metric_name": "accuracy",
+    "metric_split": "test",
+    "alpha": 0.05,
+    "significant": True,
+}
+
+
+def _assert_sent_as_server_local_time(sent: str, stored: datetime):
+    """The sent time keeps the stored wall clock and adds the offset the
+    server had on that date, so it names the same instant in any zone."""
+    sent_time = datetime.fromisoformat(sent)
+    assert sent_time.utcoffset() is not None, sent
+    assert sent_time.replace(tzinfo=None) == stored
+    assert sent_time.timestamp() == stored.timestamp()
+
+
+def test_saved_statistical_test_is_sent_with_its_time_zone(
+    client: TestClient, model_session_id: int
+):
+    """A browser in another zone than the server must show the right local
+    time, so the saved result says in which zone it was created."""
+    response = client.post(
+        "/api/v1/statistical-tests/save",
+        json=[{**SAVED_RESULT, "model_session_id": model_session_id}],
+    )
+
+    assert response.status_code == 201, response.text
+    saved = response.json()[0]
+    session_factory = client.app.container["session_factory"]
+    with session_factory() as db:
+        stored = db.get(StatisticalTest, saved["id"]).created
+    _assert_sent_as_server_local_time(saved["created"], stored)
+
+    client.delete(f"/api/v1/statistical-tests/saved/{saved['id']}")
+
+
+@pytest.mark.parametrize(
+    "stored",
+    [datetime(2025, 1, 15, 9, 30, 0, 123456), datetime(2025, 7, 15, 9, 30)],
+    ids=["january", "july"],
+)
+def test_statistical_test_saved_before_time_zones_reads_as_server_local_time(
+    client: TestClient, model_session_id: int, stored: datetime
+):
+    """Rows saved before times carried a zone hold server local time; they
+    get the offset of their own date, not today's, across a DST change."""
+    session_factory = client.app.container["session_factory"]
+    with session_factory() as db:
+        row = StatisticalTest(
+            **SAVED_RESULT, model_session_id=model_session_id, created=stored
+        )
+        db.add(row)
+        db.commit()
+        row_id = row.id
+
+    response = client.get(
+        f"/api/v1/statistical-tests/saved?model_session_id={model_session_id}"
+    )
+
+    assert response.status_code == 200, response.text
+    sent = next(item for item in response.json() if item["id"] == row_id)
+    _assert_sent_as_server_local_time(sent["created"], stored)
+
+    client.delete(f"/api/v1/statistical-tests/saved/{row_id}")
