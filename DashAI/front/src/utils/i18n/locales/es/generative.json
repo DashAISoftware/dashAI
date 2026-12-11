@@ -170,7 +170,7 @@
     "exportItemConfiguration": "Configuración: tarea, modelo y parámetros",
     "exportItemDocuments_one": "{{count}} documento",
     "exportItemDocuments_other": "{{count}} documentos",
-    "generativeModule": "Módulo Generativo",
+    "generativeModule": "Módulo generativo",
     "importedDocuments_one": "Se agregó {{count}} documento al módulo Data.",
     "importedDocuments_other": "Se agregaron {{count}} documentos al módulo Data.",
     "importedIndexOnOpen": "El índice se creará al abrir la sesión.",
