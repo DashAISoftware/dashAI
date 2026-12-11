@@ -22,8 +22,8 @@ def _serialize(row: LoadedModel) -> dict:
         "load_params": row.load_params,
         "ram_bytes": row.ram_bytes,
         "gpu_bytes": row.gpu_bytes,
-        "loaded_at": row.loaded_at,
-        "last_used_at": row.last_used_at,
+        "loaded_at": f"{row.loaded_at.isoformat()}Z",
+        "last_used_at": f"{row.last_used_at.isoformat()}Z",
         "in_use": row.in_use,
         "unload_requested": row.unload_requested,
     }
