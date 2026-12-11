@@ -32,7 +32,7 @@ export default function SessionInfoContent({
   datasets = [],
   tasks = [],
 }) {
-  const { t } = useTranslation(["common", "experiments", "models"]);
+  const { t, i18n } = useTranslation(["common", "experiments", "models"]);
   // One row per role, as the task labels its roles: a task's roles need not
   // be inputs and outputs.
   const roleColumns = useSessionRoleColumns(session);
@@ -54,7 +54,7 @@ export default function SessionInfoContent({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [i18n.language]);
 
   let splits = null;
   try {
@@ -83,7 +83,7 @@ export default function SessionInfoContent({
     return () => {
       cancelled = true;
     };
-  }, [genericSplitter]);
+  }, [genericSplitter, i18n.language]);
 
   if (!session) return null;
 
