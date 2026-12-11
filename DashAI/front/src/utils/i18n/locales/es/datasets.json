@@ -109,7 +109,12 @@
     "requiresMinColumns_other": "Requiere al menos {{required}} columnas válidas, pero solo {{available}} disponibles.",
     "zipContentsNotCompatible": "El ZIP no contiene archivos compatibles con el dataloader seleccionado",
     "cannotSaveEmptyDataset": "No se puede guardar el dataset: se eliminaron todas las columnas.",
-    "documentInUse": "Este documento lo usan estas sesiones RAG: {{sessions}}. Quítalo de ellas primero."
+    "documentInUse": "Este documento lo usan estas sesiones RAG: {{sessions}}. Quítalo de ellas primero.",
+    "rowIndexRequired": "Ingrese un índice",
+    "rowIndexOutOfRange": "Use un número entero entre 0 y {{max}}",
+    "rowRangeEndBeforeStart": "El índice final no puede ser menor que el índice inicial",
+    "rowIndicesInvalid": "Use números enteros entre 0 y {{max}} separados por comas, o 'all'",
+    "rowIndicesRequired": "Ingrese al menos un índice, o 'all'"
   },
   "label": {
     "task": "Tarea",
