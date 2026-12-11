@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { useGenerative } from "./GenerativeContext";
 import { useTranslation } from "react-i18next";
 
 export default function SessionHistoryModal({
@@ -29,6 +30,10 @@ export default function SessionHistoryModal({
   const handleChange = (panel) => (event, isExpanded) => {
     setExpanded(isExpanded ? panel : false);
   };
+
+  const { tasks } = useGenerative();
+  const taskDisplayName =
+    tasks?.find((task) => task.name === taskName)?.display_name || taskName;
 
   return (
     <Modal open={open} onClose={handleClose}>
@@ -64,7 +69,7 @@ export default function SessionHistoryModal({
               {t("generative:label.changeHistory")}
             </Typography>
             <Chip
-              label={taskName}
+              label={taskDisplayName}
               variant="outlined"
               size="small"
               sx={{ ml: 2 }}
