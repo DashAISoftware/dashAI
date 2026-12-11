@@ -7,6 +7,7 @@ import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import ModelConfigurationContent from "./ModelConfigurationContent";
 import SessionInfoContent from "./SessionInfoContent";
 import ParamInfoList from "./ParamInfoBox";
+import { getDateLocale } from "../../utils/localize";
 
 function formatCreatedDate(dateStr, locale) {
   if (!dateStr) return null;
@@ -55,7 +56,10 @@ export default function RunInfoSidebar({
   const [activeTab, setActiveTab] = useState(0);
 
   const modelDisplayName = model?.display_name || run.model_name;
-  const createdLabel = formatCreatedDate(run.created, i18n.language);
+  const createdLabel = formatCreatedDate(
+    run.created,
+    getDateLocale(i18n.language),
+  );
   const durationLabel = formatDuration(run.start_time, run.end_time);
 
   const rows = [

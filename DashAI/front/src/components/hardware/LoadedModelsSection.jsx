@@ -6,11 +6,12 @@ import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 import { getLoadedModels, unloadModel } from "../../api/loadedModels";
 import { formatBytes } from "./formatBytes";
+import { getDateLocale } from "../../utils/localize";
 
-function formatLastUsed(value) {
+function formatLastUsed(value, locale) {
   // The backend sends UTC datetimes, possibly without a timezone suffix.
   const iso = /[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`;
-  return new Date(iso).toLocaleTimeString();
+  return new Date(iso).toLocaleTimeString(locale);
 }
 
 function formatParamValue(value) {
@@ -23,7 +24,8 @@ function formatParamValue(value) {
  * own; the panel is only mounted while the popover is open.
  */
 export default function LoadedModelsSection({ tick }) {
-  const { t } = useTranslation(["common"]);
+  const { t, i18n } = useTranslation(["common"]);
+  const dateLocale = getDateLocale(i18n.language);
   const [models, setModels] = useState([]);
   const [pendingIds, setPendingIds] = useState([]);
   const [error, setError] = useState(false);
@@ -149,7 +151,7 @@ export default function LoadedModelsSection({ tick }) {
                 {[
                   memory,
                   t("common:hardwareMonitor.loadedModels.lastUsed", {
-                    time: formatLastUsed(model.last_used_at),
+                    time: formatLastUsed(model.last_used_at, dateLocale),
                   }),
                 ]
                   .filter(Boolean)
