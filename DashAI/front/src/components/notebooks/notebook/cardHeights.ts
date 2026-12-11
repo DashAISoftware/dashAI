@@ -1,3 +1,5 @@
+import { safeLocalStorage } from "../../../utils/storage";
+
 const STORAGE_KEY = "dashai_explorer_card_heights";
 const MAX_ENTRIES = 200;
 const MAX_HEIGHT = 4000;
@@ -13,7 +15,7 @@ const isHeight = (value: unknown): value is number =>
 
 function readStored(): Record<string, number> {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = safeLocalStorage.getItem(STORAGE_KEY);
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
@@ -35,7 +37,7 @@ function writeStored(change: (stored: Record<string, number>) => void) {
     const stored = readStored();
     change(stored);
     const kept = Object.entries(stored).slice(-MAX_ENTRIES);
-    window.localStorage.setItem(
+    safeLocalStorage.setItem(
       STORAGE_KEY,
       JSON.stringify(Object.fromEntries(kept)),
     );

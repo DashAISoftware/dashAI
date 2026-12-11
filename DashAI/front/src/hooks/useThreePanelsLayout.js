@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
+import { safeLocalStorage } from "../utils/storage";
 
 const DEFAULT_LAYOUT = {
   leftBarVisible: true,
@@ -10,7 +11,7 @@ const DEFAULT_LAYOUT = {
 const readPersisted = (storageKey) => {
   if (!storageKey) return DEFAULT_LAYOUT;
   try {
-    const raw = localStorage.getItem(`layout:${storageKey}`);
+    const raw = safeLocalStorage.getItem(`layout:${storageKey}`);
     if (!raw) return DEFAULT_LAYOUT;
     const parsed = JSON.parse(raw);
     return { ...DEFAULT_LAYOUT, ...parsed };
@@ -31,7 +32,7 @@ export function useThreePanelLayout({ storageKey } = {}) {
   useEffect(() => {
     if (!storageKey) return;
     try {
-      localStorage.setItem(
+      safeLocalStorage.setItem(
         `layout:${storageKey}`,
         JSON.stringify({
           leftBarVisible,
