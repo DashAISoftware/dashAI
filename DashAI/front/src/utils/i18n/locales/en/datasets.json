@@ -512,7 +512,8 @@
     "textClassification": "Text Classification",
     "translation": "Translation",
     "regression": "Regression",
-    "eda": "EDA"
+    "eda": "EDA",
+    "forecasting": "Forecasting"
   },
   "unknownComponent": "Unknown component",
   "document": {
