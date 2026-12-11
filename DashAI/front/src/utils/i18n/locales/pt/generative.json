@@ -401,8 +401,9 @@
       "indexCancelled": "A indexação foi interrompida antes de terminar",
       "indexFailed": "Falha na indexação",
       "indexing": "Indexando…",
-      "indexingInProgress": "Indexando documentos…",
+      "indexingChatBlocked": "Indexando os documentos, quando terminar o chat será habilitado.",
       "notIndexed": "Não indexado",
+      "reindexingChatBlocked": "Reindexando os documentos, quando terminar o chat será habilitado.",
       "retryIndexing": "Tentar novamente"
     },
     "messages": {
