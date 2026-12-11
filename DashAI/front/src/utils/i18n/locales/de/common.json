@@ -342,6 +342,7 @@
     "integer": "Ganzzahl",
     "number": "Gleitkommazahl"
   },
+  "listSeparator": ", ",
   "filterList": "Liste filtern",
   "documents": "Dokumente",
   "home": "Startseite",

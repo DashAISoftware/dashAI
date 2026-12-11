@@ -342,6 +342,7 @@
     "integer": "Int",
     "number": "Float"
   },
+  "listSeparator": ", ",
   "filterList": "Filter the list",
   "documents": "Documents",
   "home": "Home",

@@ -354,6 +354,7 @@
     "integer": "Inteiro",
     "number": "Flutuante"
   },
+  "listSeparator": ", ",
   "filterList": "Filtrar a lista",
   "documents": "Documentos",
   "home": "Início",
