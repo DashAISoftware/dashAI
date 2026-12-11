@@ -68,6 +68,29 @@ def test_download_fetches_into_component_dir(components_root):
     assert calls[0] == (None, "Downloading owner/model-a")
 
 
+@pytest.mark.parametrize(
+    ("declared_as", "stored", "expected_token"),
+    [
+        ("REQUIRED_CREDENTIALS", True, "hf_stored"),
+        ("OPTIONAL_CREDENTIALS", True, "hf_stored"),
+        ("OPTIONAL_CREDENTIALS", False, None),
+        (None, True, None),
+    ],
+)
+def test_download_sends_the_declared_stored_hf_token(
+    components_root, credential_store, declared_as, stored, expected_token
+):
+    attributes = {"HF_REPOS": [("owner/model-a", "model")]}
+    if declared_as:
+        attributes[declared_as] = ["HuggingFaceCredential"]
+    component = type("_Credentialed", (dl.HFDownloadableMixin,), attributes)
+    if stored:
+        credential_store.save("HuggingFaceCredential", "hf_stored")
+    with mock.patch.object(dl, "snapshot_download") as snap:
+        component.download()
+    assert snap.call_args.kwargs.get("token") == expected_token
+
+
 def test_delete_removes_component_dir(components_root):
     _populate(components_root, _Dummy, "model-a")
     _Dummy.delete()

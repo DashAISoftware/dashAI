@@ -181,6 +181,25 @@ class HFDownloadableMixin(DownloadableMixin):
         )
 
     @classmethod
+    def hf_token(cls) -> Optional[str]:
+        """Return the stored HuggingFace token if the component declares it.
+
+        Returns
+        -------
+        str or None
+            The stored ``HuggingFaceCredential`` key when the component lists
+            it in ``REQUIRED_CREDENTIALS`` or ``OPTIONAL_CREDENTIALS``, or None
+            when it does not or nothing is stored.
+        """
+        declared = [
+            *(getattr(cls, "REQUIRED_CREDENTIALS", None) or []),
+            *(getattr(cls, "OPTIONAL_CREDENTIALS", None) or []),
+        ]
+        if "HuggingFaceCredential" not in declared:
+            return None
+        return di["credential_store"].load("HuggingFaceCredential")
+
+    @classmethod
     def _local_or_repo(cls, repo_id: str) -> str:
         """Return the local dir for a repo if downloaded, else the repo id.
 
@@ -210,6 +229,10 @@ class HFDownloadableMixin(DownloadableMixin):
     def download(cls, report: Optional[ProgressReporter] = None) -> None:
         """Download all repos listed in ``hf_repos()`` into ``component_dir()``.
 
+        The stored HuggingFace token is passed to each download when the
+        component declares the credential, so gated repos authenticate without
+        a global login.
+
         Parameters
         ----------
         report : ProgressReporter, optional
@@ -229,6 +252,7 @@ class HFDownloadableMixin(DownloadableMixin):
         except Exception:
             pass
 
+        token = cls.hf_token()
         for entry in cls.hf_repos():
             rid, rtype, allow_patterns = cls._unpack_entry(entry)
             target = cls._repo_dir(rid)
@@ -242,6 +266,8 @@ class HFDownloadableMixin(DownloadableMixin):
                 kwargs["allow_patterns"] = allow_patterns
             if cls.HF_IGNORE_PATTERNS:
                 kwargs["ignore_patterns"] = list(cls.HF_IGNORE_PATTERNS)
+            if token:
+                kwargs["token"] = token
             snapshot_download(
                 repo_id=rid, repo_type=rtype, local_dir=str(target), **kwargs
             )
