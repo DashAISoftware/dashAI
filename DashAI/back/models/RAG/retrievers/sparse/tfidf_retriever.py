@@ -186,6 +186,11 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
             self.matrix_row_to_chunk_id = matrix_row_to_chunk_id
             self._state_loaded = True
             return True
+        except FileNotFoundError:
+            # Nothing saved yet is the normal first run, not a failure: the
+            # caller fits the retriever from the corpus instead.
+            log.debug("No saved TF-IDF state in %s; it will be fitted.", model_dir)
+            return False
         except Exception as e:
             log.error("Error loading TFIDF state: %s", e)
             return False
