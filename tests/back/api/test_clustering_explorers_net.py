@@ -29,6 +29,7 @@ from DashAI.back.core.enums.status import ExplorerStatus
 from DashAI.back.dataloaders.classes.dashai_dataset import load_dataset
 from DashAI.back.dependencies.database.models import Explorer
 from DashAI.back.exploration.artifact_store import write_artifacts
+from DashAI.back.job.base_job import JobError
 from DashAI.back.job.explorer_job import ExplorerJob
 from tests.back.api.test_clustering_notebook_net import (
     AGGLOMERATIVE,
@@ -41,7 +42,6 @@ from tests.back.api.test_clustering_notebook_net import (
 
 CLUSTERING_EXPLORERS = [
     "ClusterDistributionExplorer",
-    "ClusterStabilityExplorer",
     "ClusteringHeatmapExplorer",
     "ClusteringProfileExplorer",
     "ClusteringScatterExplorer",
@@ -344,11 +344,6 @@ def test_the_clustering_explorers_declare_their_inputs(client):
             "parameters": sorted(explorer.SCHEMA.model_json_schema()["properties"]),
         }
 
-    gated = {
-        "requires_converter_report": True,
-        "requires_converter_class": "Clustering",
-        "target_column": None,
-    }
     labelled = {
         "requires_converter_report": False,
         "requires_converter_class": None,
@@ -363,14 +358,6 @@ def test_the_clustering_explorers_declare_their_inputs(client):
             "input_cardinality": {"min": 1},
             "allowed_types": numeric,
             "parameters": ["plot_type"],
-        },
-        "ClusterStabilityExplorer": {
-            **gated,
-            "requires_algorithm": "hdbscan",
-            "restricts_to_converter_columns": None,
-            "input_cardinality": {"exact": 0},
-            "allowed_types": [],
-            "parameters": [],
         },
         "ClusteringHeatmapExplorer": {
             **labelled,
@@ -436,9 +423,11 @@ def _finished_row(client, notebook, exploration_type, tmp_path, artifacts=None):
 
 
 def test_stored_results_load_without_their_explorer(client, notebook, tmp_path):
+    """ClusterStability is gone: its explorations with stored artifacts still
+    render."""
     stored = [{"type": "text", "payload": "stored", "index": 0}]
     explorer_id = _finished_row(
-        client, notebook, "UninstalledExplorer", tmp_path, artifacts=stored
+        client, notebook, "ClusterStabilityExplorer", tmp_path, artifacts=stored
     )
 
     (artifact,) = _artifacts(client, explorer_id)
@@ -450,7 +439,7 @@ def test_stored_results_load_without_their_explorer(client, notebook, tmp_path):
 def test_a_result_without_artifacts_and_without_its_explorer_is_a_409(
     client, notebook, tmp_path
 ):
-    explorer_id = _finished_row(client, notebook, "UninstalledExplorer", tmp_path)
+    explorer_id = _finished_row(client, notebook, "ClusterStabilityExplorer", tmp_path)
 
     response = client.post(
         f"/api/v1/explorer/{explorer_id}/results/", json={"options": {}}
@@ -458,6 +447,16 @@ def test_a_result_without_artifacts_and_without_its_explorer_is_a_409(
 
     assert response.status_code == 409
     assert response.json()["detail"] == (
-        "Explorer UninstalledExplorer is not installed and this exploration has "
-        "no stored results to render"
+        "Explorer ClusterStabilityExplorer is not installed and this exploration "
+        "has no stored results to render"
     )
+
+
+def test_running_an_exploration_of_a_removed_explorer_fails(client, notebook, tmp_path):
+    explorer_id = _finished_row(client, notebook, "ClusterStabilityExplorer", tmp_path)
+
+    with pytest.raises(JobError) as raised:
+        ExplorerJob(explorer_id=explorer_id).run()
+
+    assert "ClusterStabilityExplorer" in str(raised.value)
+    assert _explorer(client, explorer_id).status == ExplorerStatus.ERROR

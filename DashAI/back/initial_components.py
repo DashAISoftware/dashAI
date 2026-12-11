@@ -183,9 +183,6 @@ from DashAI.back.exploration.explorers.class_overlap import ClassOverlapExplorer
 from DashAI.back.exploration.explorers.cluster_distribution import (
     ClusterDistributionExplorer,
 )
-from DashAI.back.exploration.explorers.cluster_stability import (
-    ClusterStabilityExplorer,
-)
 from DashAI.back.exploration.explorers.clustering_heatmap import (
     ClusteringHeatmapExplorer,
 )
@@ -998,7 +995,6 @@ def get_initial_components():
         SilhouettePlotExplorer,
         ClusterDistributionExplorer,
         DendrogramExplorer,
-        ClusterStabilityExplorer,
         ClassOverlapExplorer,
         # Converters
         ColumnRemover,
