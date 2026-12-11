@@ -103,7 +103,7 @@ export default function SessionInfoContent({
     if (!session.task_name) return t("common:unknown");
     const task = tasks.find((tk) => tk.name === session.task_name);
     return (
-      task?.metadata?.display_name ||
+      task?.display_name ||
       session.task_name
         .replace("Task", "")
         .replace(/([A-Z])/g, " $1")

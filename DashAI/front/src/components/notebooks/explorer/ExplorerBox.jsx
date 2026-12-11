@@ -223,11 +223,7 @@ export default function ExplorerBox({
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             {statusLabel === 3 && ( // Finished
               <Tooltip title={t("common:info")}>
-                <IconButton
-                  size="small"
-                  aria-label="info"
-                  onClick={handleExplorerDetailsClick}
-                >
+                <IconButton size="small" onClick={handleExplorerDetailsClick}>
                   <Info fontSize="small" />
                 </IconButton>
               </Tooltip>
@@ -235,7 +231,7 @@ export default function ExplorerBox({
             {(statusLabel === 4 || statusLabel === 3) && ( // Error or Finished
               <IconButton
                 size="small"
-                aria-label="delete"
+                aria-label={t("common:delete")}
                 color="error"
                 onClick={() => handleExplorerDeleteClick(explorer)}
               >

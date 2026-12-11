@@ -80,7 +80,11 @@
     "fetchingInnerSplitters": "Failed to load inner splitters for nested cross validaiton",
     "exportSession": "Could not export the session",
     "importSession": "Could not import the session",
-    "loadExportPreview": "Could not load the session runs"
+    "loadExportPreview": "Could not load the session runs",
+    "loadingFoldMetrics": "Could not load the fold metrics",
+    "fetchingHyperparameterPlots": "Error while trying to obtain the hyperparameter plots",
+    "fetchingCompatibleMetrics": "Error while trying to obtain the compatible metrics",
+    "fetchingCompatibleOptimizers": "Error while trying to obtain the compatible optimizers"
   },
   "label": {
     "addModelToSession": "Add Model to Session",
@@ -267,12 +271,12 @@
     "retrainWillDeleteOperationsDetails": "Re-training run \"<1>{{runName}}</1>\" will delete:",
     "runDetails": "Run Details",
     "runExperimentToSeeMetrics": "Go to<1>experiments tab</1>to run your experiment.",
-    "runFailedNoHyperparameterPlots": "Run Failed. No hyperparameter plots available.",
+    "runFailedNoHyperparameterPlots": "Run failed. No hyperparameter plots available.",
     "runInProgressCannotEdit": "Run is currently in progress and cannot be edited.",
     "runName": "Run Name",
     "confirmParameterUpdate": "Confirm Parameter Update",
     "runNotFound": "Run not found",
-    "runNotStartedNoHyperparameterPlots": "Run Not Started. No hyperparameter plots available.",
+    "runNotStartedNoHyperparameterPlots": "Run not started. No hyperparameter plots available.",
     "saveConfirmDetails": "Saving \"<1>{{runName}}</1>\" will reset its status to 'Not Started' and clear its current metrics and results. Are you sure you want to continue?",
     "saveParameterChanges": "Save Hyperparameter Changes?",
     "saveWillDeleteOperationsDetails": "Saving \"<1>{{runName}}</1>\" will reset the run. The following will be deleted when you train again:",
@@ -334,7 +338,15 @@
     "candidatesHelp": "The columns the model uses to predict the target, which preprocessing can use or transform. They can be of any type, even text. At the end you choose which go into the model.",
     "selectColumnsAfterPreprocessingDescription": "Choose which of the preprocessed columns go into the model. The target is already set.",
     "sessionFromDataset": "from {{name}} dataset",
-    "noDataset": "No dataset"
+    "noDataset": "No dataset",
+    "noRunSelected": "No run selected",
+    "selectRunForFoldMetrics": "Select a run to view its metrics per fold.",
+    "noFoldData": "No fold data available",
+    "noFoldMetrics": "No fold metrics",
+    "noFoldMetricsForRun": "This run has no metrics per fold.",
+    "boxplot": "Boxplot",
+    "hyperparameterPlotsInProgress": "Training in progress. Hyperparameter plots will be available when training completes.",
+    "run": "Run"
   },
   "importError": {
     "invalidFile": "This file is not a valid dashAI session.",

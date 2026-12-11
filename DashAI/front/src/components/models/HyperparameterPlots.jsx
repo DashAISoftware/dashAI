@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { CircularProgress, Box, Typography } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 import {
   deleteRunPlotOverride,
   getRunPlots,
@@ -13,6 +14,7 @@ import ArtifactList from "../shared/ArtifactList";
 const VIEW = "hyperparameter";
 
 function HyperparameterPlots({ run }) {
+  const { t } = useTranslation(["models"]);
   const [plots, setPlots] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,13 +24,13 @@ function HyperparameterPlots({ run }) {
     } catch (error) {
       setPlots([]);
       if (error?.response?.status !== 404) {
-        enqueueSnackbar("Error while trying to obtain hyperparameter plots", {
+        enqueueSnackbar(t("models:error.fetchingHyperparameterPlots"), {
           variant: "error",
         });
         console.error("Error loading hyperparameter plots:", error);
       }
     }
-  }, [run.id]);
+  }, [run.id, t]);
 
   useEffect(() => {
     if (run.status === 3) {
@@ -85,8 +87,7 @@ function HyperparameterPlots({ run }) {
         }}
       >
         <Typography color="textSecondary">
-          Training in progress. Hyperparameter plots will be available when
-          training completes.
+          {t("models:label.hyperparameterPlotsInProgress")}
         </Typography>
       </Box>
     );
@@ -103,7 +104,7 @@ function HyperparameterPlots({ run }) {
         }}
       >
         <Typography color="error">
-          Run failed. No hyperparameter plots available.
+          {t("models:label.runFailedNoHyperparameterPlots")}
         </Typography>
       </Box>
     );
@@ -120,7 +121,7 @@ function HyperparameterPlots({ run }) {
         }}
       >
         <Typography color="textSecondary">
-          Run not started. No hyperparameter plots available.
+          {t("models:label.runNotStartedNoHyperparameterPlots")}
         </Typography>
       </Box>
     );
@@ -137,7 +138,7 @@ function HyperparameterPlots({ run }) {
         }}
       >
         <Typography color="textSecondary">
-          No hyperparameter plots available.
+          {t("models:label.noHyperparameterPlotsAvailable")}
         </Typography>
       </Box>
     );

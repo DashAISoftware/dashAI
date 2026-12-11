@@ -17,8 +17,10 @@
     "authorValue": "Author: {{value}}",
     "browse": "Browse",
     "details": "Details",
+    "gridView": "Grid view",
     "installed": "Installed",
     "latest": "Latest",
+    "listView": "List view",
     "licenseValue": "License: {{value}}",
     "noPluginsToShow": "No plugins to show (try refreshing)",
     "oldest": "Oldest",
@@ -28,7 +30,8 @@
     "unknownLicense": "Unknown license",
     "verified": "Verified plugin from dashAI",
     "version": "Version: {{version}}",
-    "versionInstalledLatestAvailable": "Version installed: <1></1> | Latest version available: <3></3>"
+    "versionInstalledLatestAvailable": "Version installed: <1></1> | Latest version available: <3></3>",
+    "viewMode": "View mode"
   },
   "message": {
     "pluginInstalled": "Plugin installed successfully",

@@ -80,6 +80,7 @@
   "exportAllTooltip": "Export all rows as CSV",
   "errorChangingEncoder": "Error changing encoder",
   "errorRenamingColumn": "Error renaming column",
+  "exitFullscreen": "Exit fullscreen",
   "expand": "Expand",
   "finish": "Finish",
   "finished": "Finished",
@@ -109,6 +110,7 @@
     "title": "Hardware Monitor",
     "utilization": "Utilization"
   },
+  "home": "Home",
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Hover over a tool to see its description",
   "id": "ID",
@@ -128,6 +130,7 @@
     "confirmDeleteJob": "Are you sure you want to delete this job?",
     "confirmCancelJob": "Are you sure you want to cancel this job?",
     "deleteJob": "Delete job",
+    "dragToMove": "Drag to move, double-click to reset",
     "details": {
       "errorMessage": "Error Message",
       "jobId": "Job ID",
@@ -192,6 +195,7 @@
   "learnMore": "Learn more",
   "list": "List",
   "loading": "Loading...",
+  "loaded": "Loaded",
   "loadingColumns": "Loading columns...",
   "metadata": "Metadata",
   "metrics": "Metrics",
@@ -201,7 +205,7 @@
   "modelParameters": "Model Hyperparameters",
   "models": "Models",
   "modelToConfig": "{{model}} configuration",
-  "moreOptions": "More Options",
+  "moreOptions": "More options",
   "na": "N/A",
   "name": "Name",
   "nameRequired": "Name is required",
@@ -215,6 +219,7 @@
   "note": "Note: ",
   "noTourAvailable": "No tour available for this page",
   "notStarted": "Not Started",
+  "openNavigationMenu": "Open navigation menu",
   "optimize": "Optimize",
   "optimizer": "Optimizer",
   "optimizerParameters": "Optimizer Hyperparameters",
@@ -224,11 +229,13 @@
   "parameters": "Hyperparameters",
   "pipelines": "Pipelines",
   "plugins": "Plugins",
+  "previous": "Previous",
   "processing": "Processing...",
   "remove": "Remove",
   "refresh": "Refresh",
   "required": "Required",
   "renameColumn": "Double-click to rename column",
+  "resetAxes": "Reset axes",
   "results": "Results",
   "retrain": "Retrain",
   "rows": "Rows",
@@ -293,6 +300,8 @@
   "viewLess": "View less",
   "viewMore": "View more",
   "yes": "Yes",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
   "data": "Data",
   "defaultName": {
     "dataset": "Dataset",
@@ -317,5 +326,11 @@
     "formUnavailable": "The settings form is not ready yet. Try again in a moment."
   },
   "component": "Component",
-  "null": "Null"
+  "null": "Null",
+  "fieldType": {
+    "string": "String",
+    "integer": "Int",
+    "number": "Float"
+  },
+  "listSeparator": ", "
 }

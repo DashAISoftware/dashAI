@@ -17,8 +17,10 @@
     "authorValue": "作者：{{value}}",
     "browse": "浏览",
     "details": "详情",
+    "gridView": "网格视图",
     "installed": "已安装",
     "latest": "最新",
+    "listView": "列表视图",
     "licenseValue": "许可证：{{value}}",
     "noPluginsToShow": "暂无插件（请尝试刷新）",
     "oldest": "最旧",
@@ -28,7 +30,8 @@
     "unknownLicense": "未知许可证",
     "verified": "来自 dashAI 的已验证插件",
     "version": "版本：{{version}}",
-    "versionInstalledLatestAvailable": "已安装版本：<1></1> | 最新可用版本：<3></3>"
+    "versionInstalledLatestAvailable": "已安装版本：<1></1> | 最新可用版本：<3></3>",
+    "viewMode": "视图模式"
   },
   "message": {
     "pluginInstalled": "插件安装成功",

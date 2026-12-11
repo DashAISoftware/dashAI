@@ -33,8 +33,8 @@
     "groupColumnMustBeSelected": "Uma coluna para agrupamento deve ser selecionada"
   },
   "label": {
-    "addModelsToExperiment": "Adicionar Modelos ao seu Experimento",
-    "addOptimizersToExperiment": "Adicionar Otimizadores ao seu Experimento",
+    "addModelsToExperiment": "Adicionar modelos ao seu experimento",
+    "addOptimizersToExperiment": "Adicionar otimizadores ao seu experimento",
     "cardinalityAtLeast": "pelo menos {{min}}",
     "cardinalityBetween": "{{min}} a {{max}}",
     "columnsInvalidRequirements": "As colunas selecionadas não atendem aos requisitos de {{taskName}}",
@@ -87,8 +87,8 @@
     "selectEvaluationStrategy": "Estratégia de avaliação",
     "selectHowToDivideDataset": "Selecione como dividir o conjunto de dados em subconjuntos de treinamento, validação e teste.",
     "selectMetrics": "Selecionar métricas",
-    "selectModelFirst": "Selecione um Modelo Primeiro",
-    "selectModelToAdd": "Selecione um Modelo para Adicionar",
+    "selectModelFirst": "Selecione um modelo primeiro",
+    "selectModelToAdd": "Selecione um modelo para adicionar",
     "setNameAndTask": "Definir nome e tarefa",
     "shuffle": "Embaralhar",
     "shuffleDescription": "Determina se os dados serão misturados ao definir os conjuntos ou não. Deve ser verdadeiro para misturar os dados, caso contrário falso.",

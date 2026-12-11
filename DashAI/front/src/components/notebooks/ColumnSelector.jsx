@@ -9,7 +9,10 @@ import { useTheme } from "@mui/material/styles";
 import { getDatasetTypesByFilePath } from "../../api/datasets";
 import { Trans, useTranslation } from "react-i18next";
 import { getColorByColumnType } from "../../utils";
-import { getColumnTypeLabel } from "../../utils/typesLists";
+import {
+  getColumnTypeLabel,
+  getColumnTypeListLabel,
+} from "../../utils/typesLists";
 import { useTableLocalization } from "../../utils/useTableLocalization";
 
 /**
@@ -479,7 +482,7 @@ function ColumnSelector({
                 component="span"
                 sx={{ color: "secondary.main", fontWeight: 500 }}
               >
-                {allowedTypes.join(", ")}
+                {getColumnTypeListLabel(allowedTypes, t)}
               </Box>
             </Trans>
           </Typography>
@@ -495,7 +498,7 @@ function ColumnSelector({
               component="span"
               sx={{ color: "secondary.main", fontWeight: 500 }}
             >
-              {allowedDtypes.join(", ")}
+              {getColumnTypeListLabel(allowedDtypes, t)}
             </Box>
           </Typography>
         )}
@@ -508,8 +511,10 @@ function ColumnSelector({
           >
             {t("datasets:label.excludedDataTypes", {
               dtypes: nonAllowedDtypes
-                .map((d) => (d === "" ? t("common:unknown") : d))
-                .join(", "),
+                .map((d) =>
+                  d === "" ? t("common:unknown") : getColumnTypeLabel(d, t),
+                )
+                .join(t("common:listSeparator")),
             })}
           </Typography>
         )}

@@ -28,9 +28,9 @@
   "columnNameInvalidCharacters": "Spaltenname darf nur Buchstaben, Zahlen und Unterstriche enthalten",
   "columns": "Spalten",
   "componentDownload": {
-    "confirmDelete": "Die heruntergeladenen Dateien für {{name}} löschen? Du kannst es später erneut herunterladen.",
-    "delete": "Download loeschen",
-    "deleted": "Download geloescht",
+    "confirmDelete": "Die heruntergeladenen Dateien für {{name}} löschen? Sie können es später erneut herunterladen.",
+    "delete": "Download löschen",
+    "deleted": "Download gelöscht",
     "done": "Komponente heruntergeladen",
     "download": "Herunterladen",
     "downloading": "Wird heruntergeladen...",
@@ -80,6 +80,7 @@
   "exportAllTooltip": "Alle Zeilen als CSV exportieren",
   "errorChangingEncoder": "Fehler beim Ändern des Kodierers",
   "errorRenamingColumn": "Fehler beim Umbenennen der Spalte",
+  "exitFullscreen": "Vollbild beenden",
   "expand": "Ausklappen",
   "finish": "Fertigstellen",
   "finished": "Abgeschlossen",
@@ -109,6 +110,7 @@
     "title": "Hardware-Monitor",
     "utilization": "Auslastung"
   },
+  "home": "Startseite",
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Fahren Sie über ein Werkzeug, um seine Beschreibung zu sehen",
   "id": "ID",
@@ -128,6 +130,7 @@
     "confirmDeleteJob": "Sind Sie sicher, dass Sie diese Aufgabe löschen möchten?",
     "confirmCancelJob": "Sind Sie sicher, dass Sie diese Aufgabe abbrechen möchten?",
     "deleteJob": "Aufgabe löschen",
+    "dragToMove": "Zum Verschieben ziehen, zum Zurücksetzen doppelklicken",
     "details": {
       "errorMessage": "Fehlermeldung",
       "jobId": "Aufgaben-ID",
@@ -192,6 +195,7 @@
   "learnMore": "Mehr erfahren",
   "list": "Liste",
   "loading": "Wird geladen...",
+  "loaded": "Geladen",
   "loadingColumns": "Spalten werden geladen...",
   "metadata": "Metadaten",
   "metrics": "Metriken",
@@ -215,6 +219,7 @@
   "note": "Hinweis: ",
   "noTourAvailable": "Für diese Seite ist keine Tour verfügbar",
   "notStarted": "Nicht gestartet",
+  "openNavigationMenu": "Navigationsmenü öffnen",
   "optimize": "Optimieren",
   "optimizer": "Optimierer",
   "optimizerParameters": "Hyperparameter des Optimierers",
@@ -224,11 +229,13 @@
   "parameters": "Hyperparameter",
   "pipelines": "Pipelines",
   "plugins": "Plugins",
+  "previous": "Zurück",
   "processing": "Wird verarbeitet...",
   "remove": "Entfernen",
   "refresh": "Aktualisieren",
   "required": "Erforderlich",
   "renameColumn": "Doppelklicken zum Umbenennen der Spalte",
+  "resetAxes": "Achsen zurücksetzen",
   "results": "Ergebnisse",
   "retrain": "Neu trainieren",
   "rows": "Zeilen",
@@ -293,6 +300,8 @@
   "viewLess": "Weniger anzeigen",
   "viewMore": "Mehr anzeigen",
   "yes": "Ja",
+  "zoomIn": "Vergrößern",
+  "zoomOut": "Verkleinern",
   "data": "Daten",
   "defaultName": {
     "dataset": "Datensatz",
@@ -311,11 +320,17 @@
     "containerNote": "Diese Komponente enthält andere Komponenten. Ihre Kindkomponenten werden im Baum außerhalb dieses Dialogs konfiguriert.",
     "loadFailed": "Die Komponenten konnten nicht geladen werden: {{reason}}",
     "unknownComponent": "Die Komponente {{component}} ist nicht verfügbar, daher kann ihr Baum nicht angezeigt werden.",
-    "unknownChild": "Die Komponente {{component}} ist nicht verfügbar. Ersetze oder entferne sie vor dem Speichern.",
+    "unknownChild": "Die Komponente {{component}} ist nicht verfügbar. Ersetzen oder entfernen Sie sie vor dem Speichern.",
     "configureNodeNamed": "Komponente {{name}} konfigurieren",
     "noSchema": "Die Komponente {{component}} hat kein Konfigurationsschema und kann nicht ausgewählt werden.",
-    "formUnavailable": "Das Einstellungsformular ist noch nicht bereit. Versuche es gleich noch einmal."
+    "formUnavailable": "Das Einstellungsformular ist noch nicht bereit. Versuchen Sie es gleich noch einmal."
   },
   "component": "Komponente",
-  "null": "Null"
+  "null": "Null",
+  "fieldType": {
+    "string": "Text",
+    "integer": "Ganzzahl",
+    "number": "Gleitkommazahl"
+  },
+  "listSeparator": ", "
 }

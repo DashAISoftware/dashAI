@@ -108,7 +108,7 @@ function ResponsiveAppBar() {
             size="large"
             onClick={handleOpenNavMenu}
             color="inherit"
-            aria-label="open navigation menu"
+            aria-label={t("common:openNavigationMenu")}
             sx={{
               width: 32,
               height: 32,
@@ -165,7 +165,7 @@ function ResponsiveAppBar() {
             to="/app"
             disableRipple
             sx={{ ...iconBtnSx, mr: 2, alignSelf: "center" }}
-            aria-label="home"
+            aria-label={t("common:home")}
           >
             <HomeIcon sx={{ fontSize: 16 }} />
           </IconButton>
@@ -231,11 +231,7 @@ function ResponsiveAppBar() {
                 : t("common:switchToDarkMode")
             }
           >
-            <IconButton
-              onClick={colorMode.toggleColorMode}
-              aria-label="toggle theme"
-              sx={iconBtnSx}
-            >
+            <IconButton onClick={colorMode.toggleColorMode} sx={iconBtnSx}>
               {theme.palette.mode === "dark" ? (
                 <LightModeOutlinedIcon sx={{ fontSize: 18 }} />
               ) : (

@@ -442,7 +442,7 @@ const JobQueueWidget = () => {
             }}
           >
             <Box display="flex" alignItems="center">
-              <Tooltip title="Drag to move · Double-click to reset">
+              <Tooltip title={t("common:jobQueue.dragToMove")}>
                 <DragIndicatorIcon
                   fontSize="small"
                   sx={{ opacity: 0.6, mr: 1 }}
@@ -653,7 +653,6 @@ const JobQueueWidget = () => {
                               >
                                 <IconButton
                                   edge="end"
-                                  aria-label="delete"
                                   size="small"
                                   onClick={(e) => {
                                     e.stopPropagation();

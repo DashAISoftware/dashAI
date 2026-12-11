@@ -82,6 +82,7 @@
   "exportAllTooltip": "Exportar todas as linhas como CSV",
   "errorChangingEncoder": "Erro ao alterar o codificador",
   "errorRenamingColumn": "Erro ao renomear a coluna",
+  "exitFullscreen": "Sair da tela cheia",
   "expand": "Expandir",
   "finish": "Finalizar",
   "finished": "Concluído",
@@ -111,6 +112,7 @@
     "title": "Monitor de Hardware",
     "utilization": "Utilização"
   },
+  "home": "Início",
   "horizontal": "Horizontal",
   "hoverToolForDescription": "Passe o cursor sobre uma ferramenta para ver sua descrição",
   "id": "ID",
@@ -131,6 +133,7 @@
     "confirmDeleteJob": "Tem certeza de que deseja excluir este trabalho?",
     "confirmCancelJob": "Tem certeza de que deseja cancelar este trabalho?",
     "deleteJob": "Excluir trabalho",
+    "dragToMove": "Arraste para mover, clique duas vezes para redefinir",
     "details": {
       "errorMessage": "Mensagem de erro",
       "jobId": "ID do trabalho",
@@ -204,6 +207,7 @@
   "learnMore": "Saiba mais",
   "list": "Lista",
   "loading": "Carregando...",
+  "loaded": "Carregado",
   "loadingColumns": "Carregando colunas...",
   "metadata": "Metadados",
   "metrics": "Métricas",
@@ -213,7 +217,7 @@
   "modelParameters": "Hiperparâmetros do Modelo",
   "models": "Modelos",
   "modelToConfig": "Configuração de {{model}}",
-  "moreOptions": "Mais Opções",
+  "moreOptions": "Mais opções",
   "na": "N/A",
   "name": "Nome",
   "nameRequired": "O nome é obrigatório",
@@ -227,6 +231,7 @@
   "note": "Nota: ",
   "noTourAvailable": "Nenhum tutorial disponível para esta página",
   "notStarted": "Não Iniciado",
+  "openNavigationMenu": "Abrir menu de navegação",
   "optimize": "Otimizar",
   "optimizer": "Otimizador",
   "optimizerParameters": "Hiperparâmetros do Otimizador",
@@ -236,11 +241,13 @@
   "parameters": "Hiperparâmetros",
   "pipelines": "Pipelines",
   "plugins": "Plugins",
+  "previous": "Anterior",
   "processing": "Processando...",
   "remove": "Excluir",
   "refresh": "Atualizar",
   "required": "Obrigatório",
   "renameColumn": "Duplo-clique para renomear coluna",
+  "resetAxes": "Redefinir eixos",
   "results": "Resultados",
   "retrain": "Retreinar",
   "rows": "Linhas",
@@ -305,6 +312,8 @@
   "viewLess": "Ver menos",
   "viewMore": "Ver mais",
   "yes": "Sim",
+  "zoomIn": "Aproximar",
+  "zoomOut": "Afastar",
   "data": "Dados",
   "defaultName": {
     "dataset": "Conjunto_de_dados",
@@ -329,5 +338,11 @@
     "formUnavailable": "O formulário de configurações ainda não está pronto. Tente novamente em instantes."
   },
   "component": "Componente",
-  "null": "Nulo"
+  "null": "Nulo",
+  "fieldType": {
+    "string": "Texto",
+    "integer": "Inteiro",
+    "number": "Flutuante"
+  },
+  "listSeparator": ", "
 }

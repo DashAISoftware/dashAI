@@ -1,7 +1,7 @@
 {
   "advancedConfiguration": "Configuración Avanzada",
   "atLeastTwoOptions": "Elige al menos dos opciones",
-  "enterValue": "Ingrese un valor",
+  "enterValue": "Ingresa un valor",
   "error": {
     "splitsParams": "La suma de los tamaños de las divisiones debe ser 1"
   },

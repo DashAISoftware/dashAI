@@ -78,6 +78,7 @@
   "exportAllTooltip": "将所有行导出为 CSV",
   "errorChangingEncoder": "更改编码器时出错",
   "errorRenamingColumn": "重命名列时出错",
+  "exitFullscreen": "退出全屏",
   "expand": "展开",
   "finish": "完成",
   "finished": "已完成",
@@ -107,6 +108,7 @@
     "title": "硬件监控",
     "utilization": "使用率"
   },
+  "home": "首页",
   "horizontal": "水平",
   "hoverToolForDescription": "悬停在工具上查看其描述",
   "id": "ID",
@@ -126,6 +128,7 @@
     "confirmDeleteJob": "确定要删除此任务吗？",
     "confirmCancelJob": "确定要取消此任务吗？",
     "deleteJob": "删除任务",
+    "dragToMove": "拖动以移动，双击以重置",
     "details": {
       "errorMessage": "错误信息",
       "jobId": "任务 ID",
@@ -182,6 +185,7 @@
   "learnMore": "了解更多",
   "list": "列表",
   "loading": "加载中...",
+  "loaded": "已加载",
   "loadingColumns": "加载列中...",
   "metadata": "元数据",
   "metrics": "指标",
@@ -205,6 +209,7 @@
   "note": "注意：",
   "noTourAvailable": "此页面暂无引导",
   "notStarted": "未开始",
+  "openNavigationMenu": "打开导航菜单",
   "optimize": "优化",
   "optimizer": "优化器",
   "optimizerParameters": "优化器超参数",
@@ -214,11 +219,13 @@
   "parameters": "超参数",
   "pipelines": "流水线",
   "plugins": "插件",
+  "previous": "上一步",
   "processing": "处理中...",
   "remove": "移除",
   "refresh": "刷新",
   "required": "必填",
   "renameColumn": "双击以重命名列",
+  "resetAxes": "重置坐标轴",
   "results": "结果",
   "retrain": "重新训练",
   "rows": "行",
@@ -283,6 +290,8 @@
   "viewLess": "查看更少",
   "viewMore": "查看更多",
   "yes": "是",
+  "zoomIn": "放大",
+  "zoomOut": "缩小",
   "data": "数据",
   "defaultName": {
     "dataset": "数据集",
@@ -307,5 +316,11 @@
     "formUnavailable": "设置表单尚未就绪，请稍后重试。"
   },
   "component": "组件",
-  "null": "空"
+  "null": "空",
+  "fieldType": {
+    "string": "文本",
+    "integer": "整数",
+    "number": "浮点数"
+  },
+  "listSeparator": "、"
 }

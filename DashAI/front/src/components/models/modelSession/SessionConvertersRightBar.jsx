@@ -15,6 +15,7 @@ import ToolList from "../../notebooks/tool/ToolList";
 import ToolGrid from "../../notebooks/tool/ToolGrid";
 import { getComponents } from "../../../api/component";
 import { evaluateColumnEligibility } from "../../../utils/columnEligibility";
+import { getColumnTypeListLabel } from "../../../utils/typesLists";
 import FormSessionConverterSection from "./FormSessionConverterSection";
 import { buildStepDisplayNames, stateToOptions } from "./sessionColumnRefs";
 
@@ -126,7 +127,7 @@ export default function SessionConvertersRightBar({
     if (validColumns.length === 0 && restricted && restrictions.length > 0) {
       disabled = true;
       tooltip += `\n\n${t("datasets:error.noValidColumnsWithDtypesMentioned", {
-        dtypes: restrictions.join(", "),
+        dtypes: getColumnTypeListLabel(restrictions, t),
       })}`;
     }
 

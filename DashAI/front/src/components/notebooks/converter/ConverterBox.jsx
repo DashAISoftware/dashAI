@@ -209,7 +209,7 @@ export default function ConverterBox({
             {(statusLabel === 4 || statusLabel === 3) && ( // Error or Finished
               <IconButton
                 size="small"
-                aria-label="delete"
+                aria-label={t("common:delete")}
                 color="error"
                 onClick={() => handleConverterDeleteClick(converter)}
               >
