@@ -1,5 +1,12 @@
 import * as Yup from "yup";
 import type { RAGProgressPayload } from "../../types/process";
+import {
+  integerMessage,
+  maxValueMessage,
+  minValueMessage,
+  requiredMessage,
+  typeMessage,
+} from "../../utils/schema";
 
 export interface NamedComponent {
   name?: string | null;
@@ -78,30 +85,34 @@ export function buildYupSchema(
     switch (prop.type) {
       case "integer":
       case "number":
-        validator = Yup.number();
-        if (prop.minimum !== undefined) validator = validator.min(prop.minimum);
-        if (prop.maximum !== undefined) validator = validator.max(prop.maximum);
-        if (prop.type === "integer") validator = validator.integer();
+        validator = Yup.number().typeError(typeMessage);
+        if (prop.minimum !== undefined)
+          validator = validator.min(prop.minimum, minValueMessage);
+        if (prop.maximum !== undefined)
+          validator = validator.max(prop.maximum, maxValueMessage);
+        if (prop.type === "integer")
+          validator = validator.integer(integerMessage);
         break;
       case "string":
-        validator = Yup.string();
+        validator = Yup.string().typeError(typeMessage);
         if (prop.minLength !== undefined)
           validator = validator.min(prop.minLength);
         if (prop.maxLength !== undefined)
           validator = validator.max(prop.maxLength);
         break;
       case "boolean":
-        validator = Yup.boolean();
+        validator = Yup.boolean().typeError(typeMessage);
         break;
       default:
         validator = Yup.mixed();
     }
+    validator = validator.label(prop.title ?? key);
     if (prop.nullable === true) {
       // Yup rejects null unless told otherwise, which is exactly the value a
       // nullable field holds when the user leaves it empty.
       validator = validator.nullable();
     } else if (prop.default === undefined) {
-      validator = validator.required("Required");
+      validator = validator.required(requiredMessage);
     }
     shape[key] = validator;
   }
