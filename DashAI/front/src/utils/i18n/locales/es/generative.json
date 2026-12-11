@@ -277,6 +277,12 @@
       "chunkCount_other": "{{count}} fragmentos",
       "contextBudget": "Presupuesto de contexto",
       "discard": "Descartar",
+      "presetInfo": {
+        "missing": "Falta el texto «{{field}}» de este preset.",
+        "open": "Más información sobre {{name}}",
+        "recommendedFor": "Cuándo se recomienda",
+        "whatItDoes": "Qué hace"
+      },
       "queryTransformation": {
         "advanced": "Configuración avanzada",
         "enable": "Habilitar transformación de consultas",

@@ -269,6 +269,12 @@
       "chunkCount_other": "{{count}} 个块",
       "contextBudget": "上下文预算",
       "discard": "放弃更改",
+      "presetInfo": {
+        "missing": "此预设缺少“{{field}}”文本。",
+        "open": "关于 {{name}} 的更多信息",
+        "recommendedFor": "推荐场景",
+        "whatItDoes": "功能说明"
+      },
       "queryTransformation": {
         "advanced": "高级配置",
         "enable": "启用查询转换",

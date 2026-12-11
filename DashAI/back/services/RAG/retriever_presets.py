@@ -29,6 +29,7 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     WINDOW_FIELD,
 )
 from DashAI.back.services.RAG.config_equality import configs_equal
+from DashAI.back.services.RAG.preset_info import RETRIEVER_PRESET_INFO
 
 _SEMANTIC_MODEL_SHORT = DEFAULT_SEMANTIC_MODEL_NAME.rsplit("/", 1)[-1]
 
@@ -91,6 +92,7 @@ def _keyword_preset(top_k: int, registry) -> Dict[str, Any]:
         "key": KEYWORD_PRESET_KEY,
         "display_name": _KEYWORD_NAME,
         "description": "BM25",
+        **RETRIEVER_PRESET_INFO[KEYWORD_PRESET_KEY],
         "component": ref["component"],
         "params": params,
     }
@@ -117,6 +119,7 @@ def _semantic_preset(top_k: int, registry) -> Dict[str, Any]:
         "key": SEMANTIC_PRESET_KEY,
         "display_name": _SEMANTIC_NAME,
         "description": _SEMANTIC_MODEL_SHORT,
+        **RETRIEVER_PRESET_INFO[SEMANTIC_PRESET_KEY],
         "component": ref["component"],
         "params": params,
     }
@@ -187,6 +190,7 @@ def _hybrid_preset(top_k: int, registry) -> Dict[str, Any]:
         "key": HYBRID_PRESET_KEY,
         "display_name": _HYBRID_NAME,
         "description": f"BM25 + {_SEMANTIC_MODEL_SHORT}",
+        **RETRIEVER_PRESET_INFO[HYBRID_PRESET_KEY],
         "component": ref["component"],
         "params": params,
     }
