@@ -3,7 +3,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type ComponentType,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -100,13 +99,6 @@ interface DatasetVisualizationProps {
   onItemCreated?: unknown;
   existingItems?: unknown;
 }
-
-const Tabs = PillTabs as unknown as ComponentType<{
-  minHeight?: string;
-  value: number;
-  onChange: (event: unknown, value: number) => void;
-  children: ReactNode;
-}>;
 
 export default function DatasetVisualization({
   dataset,
@@ -490,10 +482,10 @@ export default function DatasetVisualization({
             missingValues={datasetInfo.nan}
             onNavigateTab={setTab}
           />
-          <Tabs
+          <PillTabs
             minHeight="44px"
             value={tab}
-            onChange={(_, value) => setTab(value)}
+            onChange={(_, value: number) => setTab(value)}
           >
             <Tab label={t("datasets:label.overview")} />
             <Tab
@@ -516,7 +508,7 @@ export default function DatasetVisualization({
               label={t("datasets:label.correlations")}
               disabled={!hasStats(datasetInfo.correlations)}
             />
-          </Tabs>
+          </PillTabs>
           <Box sx={{ pt: 1 }}>
             {tab === 0 && (
               <OverviewTab

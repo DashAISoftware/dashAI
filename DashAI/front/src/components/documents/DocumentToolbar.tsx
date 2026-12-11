@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   Box,
   FormControlLabel,
@@ -12,14 +12,7 @@ import { useTheme } from "@mui/material/styles";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { useTranslation } from "react-i18next";
-import PillTabsView from "../shared/PillTabs";
-
-const PillTabs = PillTabsView as unknown as ComponentType<{
-  minHeight?: string;
-  value: number;
-  onChange: (event: unknown, value: number) => void;
-  children: ReactNode;
-}>;
+import PillTabs from "../shared/PillTabs";
 
 interface PageNavigatorProps {
   page: number | null;
@@ -148,7 +141,7 @@ export default function DocumentToolbar({
       <PillTabs
         minHeight="40px"
         value={tab}
-        onChange={(_, value) => onTabChange(value)}
+        onChange={(_, value: number) => onTabChange(value)}
       >
         <Tab label={t("datasets:document.viewDocument")} />
         <Tab label={t("datasets:document.viewStructure")} />
