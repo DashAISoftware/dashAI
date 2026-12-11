@@ -16,6 +16,12 @@ const minLengthMessage = ({ path, min }: { path: string; min: number }) =>
 const maxLengthMessage = ({ path, max }: { path: string; max: number }) =>
   i18n.t("configurableObject:error.maxLength", { field: path, limit: max });
 
+const greaterThanMessage = ({ path, more }: { path: string; more: number }) =>
+  i18n.t("configurableObject:mustBeGreaterThan", { field: path, limit: more });
+
+const lessThanMessage = ({ path, less }: { path: string; less: number }) =>
+  i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less });
+
 /**
  * Strips trailing "Task" and "Generation" suffixes from a task name
  * to produce a human-readable base used for auto-naming sessions.
@@ -93,6 +99,16 @@ export function buildYupSchema(
           validator = validator.min(prop.minimum, minValueMessage);
         if (prop.maximum !== undefined)
           validator = validator.max(prop.maximum, maxValueMessage);
+        if (prop.exclusiveMinimum !== undefined)
+          validator = validator.moreThan(
+            prop.exclusiveMinimum,
+            greaterThanMessage,
+          );
+        if (prop.exclusiveMaximum !== undefined)
+          validator = validator.lessThan(
+            prop.exclusiveMaximum,
+            lessThanMessage,
+          );
         if (prop.type === "integer")
           validator = validator.integer(integerMessage);
         validator = applyMultipleOf(

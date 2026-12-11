@@ -18,6 +18,8 @@
     "tooManyValues": "{{field}} tem valores demais, o máximo é {{limit}}"
   },
   "lowerBound": "Limite inferior do espaço de busca",
+  "mustBeGreaterThan": "{{field}} deve ser maior que {{limit}}",
+  "mustBeLessThan": "{{field}} deve ser menor que {{limit}}",
   "optimize": "Otimizar hiperparâmetro {{name}}",
   "optionFalse": "Falso",
   "optionNone": "Nenhum",

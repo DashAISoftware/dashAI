@@ -18,6 +18,8 @@
     "tooManyValues": "{{field}} hat zu viele Werte, das Maximum ist {{limit}}"
   },
   "lowerBound": "Untere Grenze des Suchraums",
+  "mustBeGreaterThan": "{{field}} muss größer als {{limit}} sein",
+  "mustBeLessThan": "{{field}} muss kleiner als {{limit}} sein",
   "optimize": "Hyperparameter {{name}} optimieren",
   "optionFalse": "Falsch",
   "optionNone": "Keine",
