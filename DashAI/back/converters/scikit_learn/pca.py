@@ -239,8 +239,8 @@ class PCASchema(BaseSchema):
                 "inteiro para resultados reproduzíveis."
             ),
             de=(
-                "Wird verwendet wenn 'arpack' oder 'randomized' Löser verwendet werden."
-                "Übergeben Sie eine Ganzzahl für reproduzierbare Ergebnisse."
+                "Wird verwendet, wenn die Löser 'arpack' oder 'randomized' verwendet "
+                "werden. Übergeben Sie eine Ganzzahl für reproduzierbare Ergebnisse."
             ),
             zh=(
                 "使用 'arpack' 或 'randomized' 求解器时使用。"
