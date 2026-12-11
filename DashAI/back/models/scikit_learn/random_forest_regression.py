@@ -304,7 +304,11 @@ class RandomForestRegressionSchema(BaseSchema):
             zh="拟合和预测时并行运行的作业数。",
         ),
         alias=MultilingualString(
-            en="N jobs", es="N trabajos", pt="N tarefas", de="Anzahl Jobs", zh="作业数"
+            en="Number of parallel jobs",
+            es="Número de trabajos en paralelo",
+            pt="Número de tarefas em paralelo",
+            de="Anzahl der parallelen Jobs",
+            zh="并行作业数",
         ),
     )  # type: ignore
 

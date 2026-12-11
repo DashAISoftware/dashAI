@@ -471,10 +471,10 @@ class GradientBoostingRSchema(BaseSchema):
             zh="停止训练前无改善的迭代次数。",
         ),
         alias=MultilingualString(
-            en="N iterations no change",
-            es="N iteraciones sin cambio",
-            pt="N iterações sem mudança",
-            de="N Iterationen ohne Änderung",
+            en="Number of iterations without improvement",
+            es="Número de iteraciones sin mejora",
+            pt="Número de iterações sem melhora",
+            de="Anzahl der Iterationen ohne Verbesserung",
             zh="无改善迭代次数",
         ),
     )  # type: ignore
