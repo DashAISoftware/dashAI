@@ -3,12 +3,15 @@ import type { RAGProgressPayload } from "../../types/process";
 import i18n from "../../utils/i18n";
 import {
   applyMultipleOf,
+  getValidator,
   greaterThanMessage,
   integerMessage,
   lessThanMessage,
   maxValueMessage,
   minValueMessage,
   requiredMessage,
+  tooFewValuesMessage,
+  tooManyValuesMessage,
   typeMessage,
 } from "../../utils/schema";
 
@@ -126,6 +129,17 @@ export function buildYupSchema(
         break;
       case "boolean":
         validator = Yup.boolean().typeError(typeMessage);
+        break;
+      case "array":
+        validator = Yup.array().typeError(typeMessage);
+        if (prop.items)
+          validator = validator.of(
+            getValidator({ title: prop.title ?? key, ...prop.items }),
+          );
+        if (prop.minItems !== undefined)
+          validator = validator.min(prop.minItems, tooFewValuesMessage);
+        if (prop.maxItems !== undefined)
+          validator = validator.max(prop.maxItems, tooManyValuesMessage);
         break;
       default:
         validator = Yup.mixed();
