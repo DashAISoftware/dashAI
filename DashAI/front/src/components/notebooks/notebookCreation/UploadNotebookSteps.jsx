@@ -18,6 +18,7 @@ import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
 import StepperNavigationFooter from "../../shared/StepperNavigationFooter";
 import { generateSequentialName } from "../../../utils/nameGenerator";
+import { safeSessionStorage } from "../../../utils/storage";
 
 const SOURCE_KIND_DATASET = "dataset";
 const SOURCE_KIND_DOCUMENT = "document";
@@ -92,7 +93,7 @@ export default function UploadNotebookSteps({
         handleNotebookCreated(createdNotebook);
         if (tourContext?.run) {
           tourContext.completeTour();
-          sessionStorage.setItem("startNotebookTour", "true");
+          safeSessionStorage.setItem("startNotebookTour", "true");
         }
       } catch (error) {
         console.error("Error creating notebook:", error);

@@ -18,6 +18,7 @@ import {
   useCredentialStatuses,
   getComponentCredentialState,
 } from "../credentials/credentialStatus";
+import { safeLocalStorage } from "../../utils/storage";
 
 /**
  * Compact launcher card for a single run — shows just enough to identify
@@ -195,8 +196,8 @@ function ModelCardCompact({
             onClose={() => setDeleteConfirmOpen(false)}
             onConfirm={() => {
               setDeleteConfirmOpen(false);
-              localStorage.removeItem(`run-${run.id}-results-visible`);
-              localStorage.removeItem(`run-${run.id}-active-tab`);
+              safeLocalStorage.removeItem(`run-${run.id}-results-visible`);
+              safeLocalStorage.removeItem(`run-${run.id}-active-tab`);
               onDelete(run);
             }}
             content={t("models:message.confirmDeleteRun")}

@@ -17,6 +17,7 @@ import { deleteExplorer } from "../../../api/explorer";
 import { deleteConverterById } from "../../../api/converter";
 import { startJobPolling } from "../../../utils/jobPoller";
 import { useTranslation } from "react-i18next";
+import { safeSessionStorage } from "../../../utils/storage";
 
 // Height of one explorer/converter cell. Explorer cards measure their leftover
 // space and size their plot to it, so changing this number is all it takes to
@@ -68,8 +69,8 @@ export default function NotebookView({ notebook }) {
   const tourContext = useTourContext();
 
   useEffect(() => {
-    if (sessionStorage.getItem("startNotebookTour") === "true") {
-      sessionStorage.removeItem("startNotebookTour");
+    if (safeSessionStorage.getItem("startNotebookTour") === "true") {
+      safeSessionStorage.removeItem("startNotebookTour");
       setTimeout(() => {
         if (tourContext && typeof tourContext.startTour === "function") {
           tourContext.startTour();
