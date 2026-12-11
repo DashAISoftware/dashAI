@@ -347,12 +347,24 @@ class HistogramPlotExplorer(DistributionExplorer):
             _df,
             x=columns[0],
             nbins=self.nbins,
-            histnorm=self.histnorm.value,
+            histnorm=self.histnorm.value or None,
             histfunc=self.histfunc.value,
             color=self.color_column,
             pattern_shape=self.pattern_column,
             title=f"Histogram of {columns[0]}",
         )
+
+        if self.histfunc != HistFunc.COUNT:
+            count_label = self.histnorm.value or HistFunc.COUNT.value
+            plotly_label = fig.layout.yaxis.title.text
+            fig.update_yaxes(title_text=count_label)
+            fig.for_each_trace(
+                lambda trace: trace.update(
+                    hovertemplate=trace.hovertemplate.replace(
+                        f"{plotly_label}=%{{y}}", f"{count_label}=%{{y}}"
+                    )
+                )
+            )
 
         if explorer_info.name is not None and explorer_info.name != "":
             fig.update_layout(title=f"{explorer_info.name}")
