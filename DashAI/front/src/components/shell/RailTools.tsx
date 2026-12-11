@@ -185,7 +185,7 @@ export function TourTool() {
   const tooltip = !active
     ? t("common:noTourAvailable")
     : active.disabled
-      ? active.disabledMessage
+      ? active.disabledMessage || t("common:tourNotAvailable")
       : t("common:startTour");
 
   return (
