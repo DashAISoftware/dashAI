@@ -8,6 +8,7 @@ import {
   unloadModel,
   type LoadedModel,
 } from "../../api/loadedModels";
+import { getDateLocale } from "../../utils/localize";
 import { formatBytes as formatBytesJs } from "./formatBytes";
 import PanelSection from "./PanelSection";
 import LoadingText from "../shared/LoadingText";
@@ -21,9 +22,9 @@ const formatBytes = formatBytesJs as unknown as (
 
 const MONO = '"Geist Mono", monospace';
 
-function formatLastUsed(value: string) {
+function formatLastUsed(value: string, locale: string) {
   const iso = /[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`;
-  return new Date(iso).toLocaleTimeString();
+  return new Date(iso).toLocaleTimeString(locale);
 }
 
 function formatParamValue(value: unknown) {
@@ -38,7 +39,8 @@ export default function LoadedModelsSection({
   tick,
 }: LoadedModelsSectionProps) {
   const theme = useTheme();
-  const { t } = useTranslation(["common"]);
+  const { t, i18n } = useTranslation(["common"]);
+  const dateLocale = getDateLocale(i18n.language);
   const [models, setModels] = useState<LoadedModel[]>([]);
   const [pendingIds, setPendingIds] = useState<number[]>([]);
   const [error, setError] = useState(false);
@@ -200,7 +202,7 @@ export default function LoadedModelsSection({
                 {[
                   memory,
                   t("common:hardwareMonitor.loadedModels.lastUsed", {
-                    time: formatLastUsed(model.last_used_at),
+                    time: formatLastUsed(model.last_used_at, dateLocale),
                   }),
                 ]
                   .filter(Boolean)
