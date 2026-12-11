@@ -55,7 +55,6 @@ const formatDate = (row, locale) => {
  */
 export default function StatisticalTestTable({ session }) {
   const { t, i18n } = useTranslation(["models", "common"]);
-  const dateLocale = getDateLocale(i18n.language);
 
   const [tests, setTests] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -213,7 +212,7 @@ export default function StatisticalTestTable({ session }) {
                     <TableCell align="center">{resultCell(items)}</TableCell>
                     <TableCell align="right">
                       <Typography variant="caption" color="text.secondary">
-                        {formatDate(head, dateLocale)}
+                        {formatDate(head, getDateLocale(i18n.language))}
                       </Typography>
                     </TableCell>
                     <TableCell align="right">
