@@ -91,6 +91,7 @@
     "applyPreprocessingDescription": "在训练前转换列：填充缺失值、将文本转换为数字、缩放数值等。",
     "availableExplainers": "可用解释器",
     "availableModels": "可用模型",
+    "datasetInsights": "数据集分析",
     "averaged": "平均值",
     "bar": "条形图",
     "bestModel": "最优",

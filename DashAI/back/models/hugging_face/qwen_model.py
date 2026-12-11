@@ -6,12 +6,60 @@ from DashAI.back.core.schema_fields import bool_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.hugging_face.gguf_text_generation_base import (
     GGUFTextGenerationModel,
-    GGUFTextGenerationSchema,
+    gguf_text_generation_schema,
 )
 
 
-class Qwen3GGUFTextGenerationSchema(GGUFTextGenerationSchema):
-    """Qwen3 GGUF schema, adding the optional reasoning toggle."""
+class Qwen25SmallInstructSchema(
+    gguf_text_generation_schema(
+        max_context_window=32_768, top_p=0.8, top_k=20, min_p=0.0, repeat_penalty=1.1
+    )
+):
+    """Hyperparameters of the Qwen 2.5 0.5B and 1.5B Instruct GGUF checkpoints.
+
+    Their native 32768-token window bounds the context window. The sampling
+    defaults are their generation config: temperature 0.7, top-p 0.8, top-k 20
+    and a repetition penalty of 1.1, heavier than the 1.05 of the larger
+    sizes. The config sets no min-p, so it is off.
+    """
+
+
+class Qwen25InstructSchema(
+    gguf_text_generation_schema(
+        max_context_window=32_768,
+        top_p=0.8,
+        top_k=20,
+        min_p=0.0,
+        repeat_penalty=1.05,
+    )
+):
+    """Hyperparameters of the Qwen 2.5 3B and 7B Instruct GGUF checkpoints.
+
+    Their native 32768-token window bounds the context window; the 7B reaches
+    128K only with YaRN scaling, which llama.cpp does not enable by default.
+    The sampling defaults are their generation config: temperature 0.7, top-p
+    0.8, top-k 20 and a repetition penalty of 1.05. The config sets no min-p,
+    so it is off.
+    """
+
+
+class Qwen3GGUFTextGenerationSchema(
+    gguf_text_generation_schema(
+        max_context_window=32_768,
+        top_p=0.8,
+        top_k=20,
+        min_p=0.0,
+        repeat_penalty=1.05,
+    )
+):
+    """Qwen3 GGUF schema, adding the optional reasoning toggle.
+
+    The native 32768-token window bounds the context window; 128K needs YaRN
+    scaling, which llama.cpp does not enable by default. The sampling defaults
+    are the ones the Qwen3-8B model card suggests for its default chat mode
+    (temperature 0.7, top-p 0.8, top-k 20, min-p 0), with the 1.05 repetition
+    penalty of Qwen's function-calling example for this model.
+    """
 
     enable_thinking: schema_field(
         bool_field(),
@@ -62,7 +110,7 @@ class Qwen25_05BInstruct(GGUFTextGenerationModel):  # noqa: N801
     REPO_ID = "Qwen/Qwen2.5-0.5B-Instruct-GGUF"
     GGUF_PATTERN = "*8_0.gguf"
     DOWNLOAD_SIZE_BYTES = 675710816
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Qwen25SmallInstructSchema
     COLOR: str = "#2e7d32"
     DISPLAY_NAME = MultilingualString(
         en="Qwen2.5 0.5B Instruct",
@@ -127,7 +175,7 @@ class Qwen25_15BInstruct(GGUFTextGenerationModel):  # noqa: N801
     REPO_ID = "Qwen/Qwen2.5-1.5B-Instruct-GGUF"
     GGUF_PATTERN = "*8_0.gguf"
     DOWNLOAD_SIZE_BYTES = 1894532128
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Qwen25SmallInstructSchema
     COLOR: str = "#2e7d32"
     DISPLAY_NAME = MultilingualString(
         en="Qwen2.5 1.5B Instruct",
@@ -191,7 +239,7 @@ class Qwen25_3BInstruct(GGUFTextGenerationModel):  # noqa: N801
     REPO_ID = "Qwen/Qwen2.5-3B-Instruct-GGUF"
     GGUF_PATTERN = "*8_0.gguf"
     DOWNLOAD_SIZE_BYTES = 3616088480
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Qwen25InstructSchema
     COLOR: str = "#2e7d32"
     DISPLAY_NAME = MultilingualString(
         en="Qwen2.5 3B Instruct",
@@ -260,7 +308,7 @@ class Qwen25_7BInstruct(GGUFTextGenerationModel):  # noqa: N801
     # paths after ``snapshot_download``).
     GGUF_PATTERN = "*-q8_0*.gguf"
     DOWNLOAD_SIZE_BYTES = 8098525408
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Qwen25InstructSchema
     COLOR: str = "#2e7d32"
     DISPLAY_NAME = MultilingualString(
         en="Qwen2.5 7B Instruct",

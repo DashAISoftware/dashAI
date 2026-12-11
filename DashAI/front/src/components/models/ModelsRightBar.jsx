@@ -321,9 +321,7 @@ export default function ModelsRightBar({ onToggle }) {
             {t("models:label.configureSession")}
           </Typography>
         </Box>
-        <Box sx={{ flex: 1, overflowY: "auto", p: 2 }}>
-          {sessionRightContent}
-        </Box>
+        <Box sx={{ flex: 1, overflowY: "auto" }}>{sessionRightContent}</Box>
       </SideBar>
     );
   }
@@ -356,31 +354,22 @@ export default function ModelsRightBar({ onToggle }) {
             }}
           >
             <Typography variant="h6" color="text.primary">
-              {activeTab === "models"
-                ? t("models:label.availableModels")
-                : t("models:label.statisticalTests")}
+              {!session && datasetInfo
+                ? t("models:label.datasetInsights")
+                : activeTab === "models"
+                  ? t("models:label.availableModels")
+                  : t("models:label.statisticalTests")}
             </Typography>
           </Box>
           {comparesFolds && (
             <Tabs
               value={activeTab}
               onChange={(e, newValue) => setActiveTab(newValue)}
-              sx={{
-                px: 2,
-                borderTop: `1px solid ${theme.palette.ui.border}`,
-              }}
-              variant="fullWidth"
+              centered
+              sx={{ borderTop: `1px solid ${theme.palette.ui.border}` }}
             >
-              <Tab
-                label={t("models:label.availableModels")}
-                value="models"
-                sx={{ textTransform: "none", fontSize: "0.9rem" }}
-              />
-              <Tab
-                label={t("models:label.statisticalTests")}
-                value="tests"
-                sx={{ textTransform: "none", fontSize: "0.9rem" }}
-              />
+              <Tab label={t("models:label.availableModels")} value="models" />
+              <Tab label={t("models:label.statisticalTests")} value="tests" />
             </Tabs>
           )}
         </Box>
@@ -402,7 +391,7 @@ export default function ModelsRightBar({ onToggle }) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                p: 2,
+                p: 4,
               }}
             >
               <Typography
@@ -420,7 +409,7 @@ export default function ModelsRightBar({ onToggle }) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              p: 2,
+              p: 4,
             }}
           >
             <Typography

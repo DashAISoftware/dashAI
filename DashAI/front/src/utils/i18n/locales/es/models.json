@@ -86,6 +86,7 @@
     "addModelToSession": "Agregar Modelo a la Sesión",
     "availableExplainers": "Explicadores Disponibles",
     "availableModels": "Modelos Disponibles",
+    "datasetInsights": "Observaciones del Dataset",
     "noSavedTests": "Aún no hay tests guardados.",
     "name": "Nombre",
     "metric": "Métrica",

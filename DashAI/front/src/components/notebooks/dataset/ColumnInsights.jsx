@@ -112,15 +112,18 @@ export default function ColumnInsights({
           display: "flex",
           alignItems: "center",
           gap: 4,
-          px: 8,
-          py: 6,
+          p: 4,
         }}
       >
         <LightbulbOutlinedIcon
           fontSize="small"
           sx={{ color: theme.palette.warning.main }}
         />
-        <Typography variant="subtitle2" fontWeight="bold" color="text.primary">
+        <Typography
+          variant="sectionLabel"
+          component="div"
+          color="text.secondary"
+        >
           {t("datasets:label.columnInsights")}
         </Typography>
         <Chip
@@ -132,7 +135,7 @@ export default function ColumnInsights({
       </Box>
 
       {insights.length === 0 ? (
-        <Box sx={{ px: 8, pb: 8 }}>
+        <Box sx={{ px: 4, pb: 4 }}>
           <Typography variant="caption" color="text.secondary">
             {t("datasets:label.insightEmptyMessage")}
           </Typography>
@@ -144,8 +147,8 @@ export default function ColumnInsights({
             display: "flex",
             flexDirection: "column",
             gap: 6,
-            px: 8,
-            pb: 8,
+            px: 4,
+            pb: 4,
           }}
         >
           {insights.map((insight, index) => {

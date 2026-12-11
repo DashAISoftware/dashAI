@@ -54,7 +54,12 @@ function ModelConfigurationContent({ run, model }) {
     <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
       {hasParams && (
         <Box>
-          <Typography variant="subtitle2" gutterBottom>
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+            sx={{ mb: 2 }}
+          >
             {t("models:label.modelConfiguration")}
           </Typography>
           <ParamInfoList
@@ -68,7 +73,12 @@ function ModelConfigurationContent({ run, model }) {
 
       {exogenous && (
         <Box>
-          <Typography variant="subtitle2" gutterBottom>
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+            sx={{ mb: 2 }}
+          >
             {t("models:exogenous.title")}
           </Typography>
           <Typography variant="body2" color="text.secondary">
@@ -88,7 +98,12 @@ function ModelConfigurationContent({ run, model }) {
 
       {hasOptimizer && (
         <Box>
-          <Typography variant="subtitle2" gutterBottom>
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+            sx={{ mb: 2 }}
+          >
             {t("common:optimizer")}: {run.optimizer_name}
           </Typography>
           {run.optimizer_parameters &&

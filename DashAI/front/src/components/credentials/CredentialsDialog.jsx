@@ -29,7 +29,10 @@ import { setCredentialStatus, setCredentialStatuses } from "./credentialStatus";
 function CredentialRow({ credential, onChanged }) {
   const { t } = useTranslation("credentials");
   const { enqueueSnackbar } = useSnackbar();
-  const [key, setKey] = useState(credential.key ?? "");
+  // The API never returns the stored key (it stays encrypted at rest), so the
+  // field always starts empty. The "authenticated" label tells the user a key
+  // is saved; to change it they type a new one.
+  const [key, setKey] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [busy, setBusy] = useState(false);
 

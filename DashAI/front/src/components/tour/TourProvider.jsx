@@ -1,12 +1,13 @@
 import React, {
+  Suspense,
   createContext,
+  lazy,
   useContext,
   useState,
   useEffect,
   useCallback,
   useRef,
 } from "react";
-import Joyride from "react-joyride";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import { useTranslation } from "react-i18next";
 import { useTour } from "../../hooks/useTour";
@@ -15,6 +16,8 @@ import { getTourStyles } from "./tourStyles";
 import { useTheme } from "@mui/material/styles";
 import { CustomTooltip } from "./CustomTooltip";
 import { useTourRegistry } from "../../contexts/TourRegistryContext";
+
+const Joyride = lazy(() => import("react-joyride"));
 
 // The overlay (not the spotlight) has mix-blend-mode: hard-light.
 // Everything inside the overlay (including spotlight box-shadow) blends
@@ -182,29 +185,31 @@ export const TourProvider = ({
   return (
     <TourContext.Provider value={contextValue}>
       <SpotlightHighlight isInteractive={isInteractiveStep} />
-      <Joyride
-        steps={tourData.steps}
-        run={run}
-        stepIndex={stepIndex}
-        callback={handleJoyrideCallback}
-        continuous={tourData.config.continuous}
-        showProgress={tourData.config.showProgress}
-        showBackButton={tourData.config.showBackButton}
-        showSkipButton={tourData.config.showSkipButton}
-        disableOverlayClose={tourData.config.disableOverlayClose}
-        disableCloseOnEsc={tourData.config.disableCloseOnEsc}
-        locale={locale}
-        disableScrollParentFix={true}
-        styles={getTourStyles(theme)}
-        tooltipComponent={CustomTooltip}
-        scrollToFirstStep
-        scrollOffset={100}
-        floaterProps={{
-          disableFlip: true,
-          hideArrow: true,
-          offset: 18,
-        }}
-      />
+      <Suspense fallback={null}>
+        <Joyride
+          steps={tourData.steps}
+          run={run}
+          stepIndex={stepIndex}
+          callback={handleJoyrideCallback}
+          continuous={tourData.config.continuous}
+          showProgress={tourData.config.showProgress}
+          showBackButton={tourData.config.showBackButton}
+          showSkipButton={tourData.config.showSkipButton}
+          disableOverlayClose={tourData.config.disableOverlayClose}
+          disableCloseOnEsc={tourData.config.disableCloseOnEsc}
+          locale={locale}
+          disableScrollParentFix={true}
+          styles={getTourStyles(theme)}
+          tooltipComponent={CustomTooltip}
+          scrollToFirstStep
+          scrollOffset={100}
+          floaterProps={{
+            disableFlip: true,
+            hideArrow: true,
+            offset: 18,
+          }}
+        />
+      </Suspense>
       {children}
     </TourContext.Provider>
   );
