@@ -57,18 +57,24 @@ def fixture_dataset_id(client: TestClient, tmp_path_factory) -> int:
 # --------------------------------------------------------------------------- #
 
 
-def test_no_evaluation_strategy_is_served_with_a_schema(client: TestClient):
+def test_only_the_full_dataset_strategy_declares_options(client: TestClient):
+    """Edited on purpose in slice 1: before it, no strategy was a configurable
+    object and every one was served with ``schema`` None."""
     response = client.get(
         "/api/v1/component/", params={"select_types": ["EvaluationStrategy"]}
     )
     assert response.status_code == 200, response.text
     served = {
-        component["name"]: (component["configurable_object"], component["schema"])
+        component["name"]: (
+            component["configurable_object"],
+            sorted(component["schema"]["properties"]),
+        )
         for component in response.json()
     }
 
-    assert "FullDatasetEvaluationStrategy" in served
-    assert all(value == (False, None) for value in served.values()), served
+    assert served.pop("FullDatasetEvaluationStrategy") == (True, ["scaling"])
+    assert served
+    assert all(value == (True, []) for value in served.values()), served
 
 
 # --------------------------------------------------------------------------- #

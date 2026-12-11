@@ -21,20 +21,31 @@ There is precedent for a class in this codebase that declares and does not
 execute: ``BaseSplitter.PARTITIONING`` and ``explainable_partitions`` are read
 the same way, by the backend and by the frontend, and nothing calls them to do
 work.
+
+A strategy may also declare options the session chooses once and every run
+shares, in its ``SCHEMA``. Most declare none. The session wizard renders the
+form of a strategy whose schema has fields, and the session stores the values
+in ``ModelSession.strategy_params``.
 """
 
 from typing import Final, Optional
 
+from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.enums.metrics import SplitEnum
+from DashAI.back.core.schema_fields import BaseSchema
 
 
-class BaseEvaluationStrategy:
+class BaseEvaluationStrategy(ConfigObject):
     """How a run is carved, and what it records.
 
     Subclasses declare; none of them execute.
     """
 
     TYPE: Final[str] = "EvaluationStrategy"
+
+    #: The options a session of this strategy chooses once, for all its runs.
+    #: Empty unless a strategy has something to choose.
+    SCHEMA = BaseSchema
 
     #: Whether this strategy splits the dataset once, into folds, or not at
     #: all. It decides which unit fits the run and which controls the session
