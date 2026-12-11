@@ -10,7 +10,7 @@ function normalizeLanguage(language) {
 
 const DATE_LOCALES = {
   en: "en-US",
-  es: "es-CL-u-hc-h23",
+  es: "es-419-u-hc-h23",
   pt: "pt-BR",
   de: "de-DE",
   zh: "zh-CN",
