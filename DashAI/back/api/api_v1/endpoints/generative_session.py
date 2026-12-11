@@ -12,6 +12,7 @@ from fastapi import (
     status,
 )
 from kink import di
+from pydantic import ValidationError
 from sqlalchemy import exc, select
 
 from DashAI.back.api.api_v1.schemas.generative_session_params import (
@@ -19,6 +20,7 @@ from DashAI.back.api.api_v1.schemas.generative_session_params import (
     GenerativeSessionExportParams,
     GenerativeSessionParams,
 )
+from DashAI.back.core.schema_fields import field_errors_payload
 from DashAI.back.core.utils import localize
 from DashAI.back.dependencies.database.models import (
     GenerativeSession,
@@ -141,6 +143,48 @@ def _check_model_fits_task(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Model {model_name} is not a model of task {task_name}.",
         )
+
+
+def _invalid_parameters(
+    model_name: str,
+    model_class: type,
+    error: ValueError,
+    accept_language: Union[str, None],
+) -> HTTPException:
+    """Build the 400 for parameters the session model's schema refuses.
+
+    Session creation and parameter updates answer with this same body:
+    ``detail`` keeps the English summary, ``errors`` lists each failing field
+    with a machine readable reason and its limit, for the client to word.
+
+    Parameters
+    ----------
+    model_name : str
+        The session model.
+    model_class : type
+        Its class, whose ``SCHEMA`` raised the error.
+    error : ValueError
+        The validation failure.
+    accept_language : Union[str, None]
+        Client language, for the messages of broken cross field rules.
+
+    Returns
+    -------
+    HTTPException
+        The 400 to raise.
+    """
+    errors = (
+        field_errors_payload(error, getattr(model_class, "SCHEMA", None))
+        if isinstance(error, ValidationError)
+        else []
+    )
+    return HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail={
+            "detail": f"Invalid parameters for model {model_name}: {error}",
+            "errors": localize(errors, accept_language),
+        },
+    )
 
 
 def _display_name(
@@ -464,9 +508,8 @@ async def upload_generative_session(
             try:
                 service.check_parameters(model_class, parameters)
             except ValueError as e:
-                raise HTTPException(
-                    status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Invalid parameters for model {model_name}: {e}",
+                raise _invalid_parameters(
+                    model_name, model_class, e, accept_language
                 ) from e
 
             # Check if the task is a subclass of BaseGenerativeTask
@@ -986,6 +1029,7 @@ async def update_generative_session(
 async def update_generative_session_params(
     session_id: int,
     new_params: Dict[str, Any],
+    accept_language: str | None = Header(default=None),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
     job_queue: Any = Depends(lambda: di["job_queue"]),
@@ -993,8 +1037,10 @@ async def update_generative_session_params(
     """Merge a partial parameter update into a session and log it.
 
     The session's workflow validates the update, runs its side effects and,
-    when its model is one of the parameters, the session model follows it. An
-    update that changes nothing records no history entry.
+    when its model is one of the parameters, the session model follows it. The
+    merged parameters then pass the same check session creation runs, so
+    nothing the model's schema refuses is stored. An update that changes
+    nothing records no history entry.
 
     Parameters
     ----------
@@ -1003,6 +1049,8 @@ async def update_generative_session_params(
     new_params : Dict[str, Any]
         Partial parameters to merge over the stored ones, or a wrapper with
         ``parameters`` and a ``prompts`` slot path map.
+    accept_language : str | None
+        Client language, for the messages of broken cross field rules.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
     component_registry : ComponentRegistry
@@ -1020,8 +1068,9 @@ async def update_generative_session_params(
     ------
     HTTPException
         404 if the session, its task or its workflow is unknown, 400 if the
-        update is invalid, 409 if a selected component is not downloaded or a
-        prompt conflicts with a stored one.
+        update is invalid (for schema failures, with the per field ``errors``
+        session creation also sends), 409 if a selected component is not
+        downloaded or a prompt conflicts with a stored one.
     """
     with session_factory() as db:
         try:
@@ -1087,6 +1136,19 @@ async def update_generative_session_params(
                     derived_model, session.task_name, component_registry
                 )
                 model_name = derived_model
+
+            if model_name not in component_registry:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Model {model_name} is not registered.",
+                )
+            model_class = component_registry[model_name]["class"]
+            try:
+                service.check_parameters(model_class, updated_parameters)
+            except ValueError as e:
+                raise _invalid_parameters(
+                    model_name, model_class, e, accept_language
+                ) from e
 
             prompt_snapshot = service.apply_update(
                 session, old_parameters, updated_parameters, normalized, body_prompts
