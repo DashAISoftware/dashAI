@@ -46,6 +46,11 @@ import { useTourContext } from "../tour/TourProvider";
 import { useExplorersAndConverters } from "./context/ExplorersAndConvertersContext";
 import useRovingTabIndex from "../shared/useRovingTabIndex";
 import { useDatasetsAndNotebooks } from "../custom/contexts/DatasetsAndNotebooksContext";
+import {
+  SEGMENTED_TRACK_SPACING,
+  segmentSx,
+  segmentedTrackSx,
+} from "../../styles/segmentedTrack";
 
 interface NotebookRef {
   id: string | number;
@@ -261,11 +266,8 @@ function ModeSwitch({
       sx={{
         display: "grid",
         gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-        gap: 0.5,
-        p: 0.5,
-        borderRadius: `${theme.layout.radius.control}px`,
-        bgcolor: "background.box",
-        border: `1px solid ${theme.palette.ui.borderMed}`,
+        ...SEGMENTED_TRACK_SPACING,
+        ...segmentedTrackSx(theme),
       }}
     >
       {options.map(({ label, count, Icon, tour }, index) => {
@@ -279,23 +281,13 @@ function ModeSwitch({
             data-tour={tour}
             onClick={() => onChange(index)}
             sx={{
+              ...segmentSx(theme, active),
               height: 30,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               gap: `${SWITCH_GAP}px`,
               minWidth: 0,
-              borderRadius: `${theme.layout.radius.control - 2}px`,
-              fontSize: 12.5,
-              fontWeight: 600,
-              color: active ? "primary.main" : "text.secondary",
-              bgcolor: active ? "background.paper" : "transparent",
-              boxShadow: active
-                ? `0 1px 2px ${alpha(theme.palette.common.black, 0.12)}`
-                : "none",
-              "&.Mui-focusVisible": {
-                outline: `2px solid ${theme.palette.primary.main}`,
-              },
             }}
           >
             {showIcons && <Icon sx={{ fontSize: SWITCH_ICON_SIZE }} />}

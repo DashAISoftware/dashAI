@@ -1,8 +1,13 @@
 import type { ComponentType } from "react";
 import { Box, ButtonBase } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import useRovingTabIndex from "./useRovingTabIndex";
+import {
+  SEGMENTED_TRACK_SPACING,
+  segmentSx,
+  segmentedTrackSx,
+} from "../../styles/segmentedTrack";
 
 export interface SegmentOption {
   value: string;
@@ -41,11 +46,8 @@ export default function SegmentedControl({
       sx={{
         display: "grid",
         gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
-        gap: 0.5,
-        p: 0.5,
-        borderRadius: `${theme.layout.radius.control}px`,
-        bgcolor: "background.box",
-        border: `1px solid ${theme.palette.ui.borderMed}`,
+        ...SEGMENTED_TRACK_SPACING,
+        ...segmentedTrackSx(theme),
       }}
     >
       {options.map(({ value: optionValue, label, disabled, Icon }, index) => {
@@ -59,25 +61,15 @@ export default function SegmentedControl({
             disabled={disabled}
             onClick={() => onChange(optionValue)}
             sx={{
+              ...segmentSx(theme, active),
               minHeight: 30,
               px: 1.5,
               py: 0.5,
               gap: 1.25,
               minWidth: 0,
-              borderRadius: `${theme.layout.radius.control - 2}px`,
-              fontSize: 12.5,
-              fontWeight: 600,
               lineHeight: 1.25,
               textAlign: "center",
-              color: active ? "primary.main" : "text.secondary",
-              bgcolor: active ? "background.paper" : "transparent",
-              boxShadow: active
-                ? `0 1px 2px ${alpha(theme.palette.common.black, 0.12)}`
-                : "none",
               "&.Mui-disabled": { color: "text.disabled", opacity: 0.6 },
-              "&.Mui-focusVisible": {
-                outline: `2px solid ${theme.palette.primary.main}`,
-              },
             }}
           >
             {Icon && <Icon sx={{ fontSize: 16, flexShrink: 0 }} />}

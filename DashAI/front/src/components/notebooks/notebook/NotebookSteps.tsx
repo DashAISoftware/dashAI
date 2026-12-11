@@ -35,6 +35,11 @@ import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 import useRovingTabIndex from "../../shared/useRovingTabIndex";
 import { schedulePlotPreload } from "../../shared/LazyPlot";
 import { safeSessionStorage } from "../../../utils/storage";
+import {
+  SEGMENTED_TRACK_SPACING,
+  segmentSx,
+  segmentedTrackSx,
+} from "../../../styles/segmentedTrack";
 
 type Filter = "all" | "explorer" | "converter";
 
@@ -468,11 +473,8 @@ export default function NotebookSteps({
           aria-label={t("datasets:notebook.steps")}
           sx={{
             display: "inline-flex",
-            gap: 0.5,
-            p: 0.5,
-            borderRadius: `${theme.layout.radius.control}px`,
-            bgcolor: "background.box",
-            border: `1px solid ${theme.palette.ui.borderMed}`,
+            ...SEGMENTED_TRACK_SPACING,
+            ...segmentedTrackSx(theme),
           }}
         >
           {filters.map(({ key, label }, index) => {
@@ -485,20 +487,10 @@ export default function NotebookSteps({
                 aria-selected={active}
                 onClick={() => setFilter(key)}
                 sx={{
+                  ...segmentSx(theme, active),
                   height: 28,
                   px: 2.5,
                   gap: 1.25,
-                  borderRadius: `${theme.layout.radius.control - 2}px`,
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  color: active ? "primary.main" : "text.secondary",
-                  bgcolor: active ? "background.paper" : "transparent",
-                  boxShadow: active
-                    ? `0 1px 2px ${alpha(theme.palette.common.black, 0.12)}`
-                    : "none",
-                  "&.Mui-focusVisible": {
-                    outline: `2px solid ${theme.palette.primary.main}`,
-                  },
                 }}
               >
                 {label}
