@@ -4,7 +4,9 @@
   "enterValue": "Wert eingeben",
   "error": {
     "invalidValue": "{{field}} hat einen ungültigen Wert",
+    "maxLength": "{{field}} darf höchstens {{limit}} Zeichen haben",
     "maxValue": "{{field}} darf höchstens {{limit}} sein",
+    "minLength": "{{field}} muss mindestens {{limit}} Zeichen haben",
     "minValue": "{{field}} muss mindestens {{limit}} sein",
     "multipleOf": "{{field}} muss ein Vielfaches von {{factor}} sein",
     "mustBeInteger": "{{field}} muss eine ganze Zahl sein",

@@ -4,7 +4,9 @@
   "enterValue": "输入值",
   "error": {
     "invalidValue": "“{{field}}”的值无效",
+    "maxLength": "“{{field}}”最多只能有 {{limit}} 个字符",
     "maxValue": "“{{field}}”必须小于或等于 {{limit}}",
+    "minLength": "“{{field}}”至少需要 {{limit}} 个字符",
     "minValue": "“{{field}}”必须大于或等于 {{limit}}",
     "multipleOf": "“{{field}}”必须是 {{factor}} 的倍数",
     "mustBeInteger": "“{{field}}”必须是整数",
