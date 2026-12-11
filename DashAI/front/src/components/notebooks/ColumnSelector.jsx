@@ -479,7 +479,9 @@ function ColumnSelector({
                 component="span"
                 sx={{ color: "secondary.main", fontWeight: 500 }}
               >
-                {allowedTypes.join(", ")}
+                {allowedTypes
+                  .map((type) => getColumnTypeLabel(type, t))
+                  .join(", ")}
               </Box>
             </Trans>
           </Typography>

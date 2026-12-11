@@ -1,3 +1,5 @@
+import { getColumnTypeLabel } from "../../../utils/typesLists";
+
 /**
  * Translate a structure message from the backend's infer_structure
  * (`{code, params}`) into user-facing text, from `models:structure.<code>`.
@@ -17,6 +19,12 @@ export function formatStructureMessage(t, message) {
   if (key === "cardinality") {
     const tooFew = params.min != null && params.selected < params.min;
     key = tooFew ? "cardinalityMin" : "cardinalityMax";
+  }
+  if (key === "type_not_allowed") {
+    params.type = getColumnTypeLabel(params.type, t);
+    params.allowed = (params.allowed || []).map((type) =>
+      getColumnTypeLabel(type, t),
+    );
   }
   Object.keys(params).forEach((name) => {
     if (Array.isArray(params[name])) {
