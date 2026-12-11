@@ -1508,31 +1508,67 @@ class HueyJobQueue(BaseJobQueue):
             return 0
 
 
-_lp_str = os.environ.get("DASHAI_LOCAL_PATH")
-_lp = Path(os.path.expanduser(_lp_str)) if _lp_str else Path.home() / ".DashAI"
-_lp.mkdir(parents=True, exist_ok=True)
-_job_queue = HueyJobQueue("job_queue", path_db=str(_lp))
-huey = _job_queue.huey
+_consumer_queue: HueyJobQueue | None = None
+_consumer_queue_lock = threading.Lock()
 
 
-@huey.on_startup()
+def _consumer_local_path() -> Path:
+    local_path = os.environ.get("DASHAI_LOCAL_PATH")
+    return (
+        Path(os.path.expanduser(local_path)) if local_path else Path.home() / ".DashAI"
+    )
+
+
+def _get_consumer_queue() -> HueyJobQueue:
+    """Return the queue the Huey consumer runs, building it on first use.
+
+    Building it opens ``job_queue.db`` under the data folder, so it waits
+    until the consumer (or the updater) asks for it instead of running when
+    the module is imported.
+
+    Returns
+    -------
+    HueyJobQueue
+        The queue stored in ``DASHAI_LOCAL_PATH``, or in ``~/.DashAI`` when
+        that variable is unset.
+    """
+    global _consumer_queue
+    with _consumer_queue_lock:
+        if _consumer_queue is None:
+            local_path = _consumer_local_path()
+            local_path.mkdir(parents=True, exist_ok=True)
+            queue = HueyJobQueue("job_queue", path_db=str(local_path))
+            queue.huey.on_startup()(create_container_huey)
+            _consumer_queue = queue
+    return _consumer_queue
+
+
+def __getattr__(name: str):
+    if name == "huey":
+        return _get_consumer_queue().huey
+    if name == "_job_queue":
+        return _get_consumer_queue()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 def create_container_huey():
     from DashAI.back.container import build_container
     from DashAI.back.dependencies.config_builder import build_config_dict
 
-    local_path = _lp
+    job_queue = _get_consumer_queue()
+    local_path = job_queue.db_path.parent
     logging_level = os.environ.get("DASHAI_LOGGING_LEVEL", "INFO")
 
     config = build_config_dict(local_path=local_path, logging_level=logging_level)
     build_container(config)
 
-    _job_queue.reconcile_interrupted_jobs()
+    job_queue.reconcile_interrupted_jobs()
 
     # Start the PID-liveness watchdog for detecting crashed worker subprocesses
-    _job_queue.start_watchdog(interval=10.0)
+    job_queue.start_watchdog(interval=10.0)
 
     # Pre-warm the persistent worker so the first job does not pay the spawn cost
     try:
-        _job_queue._ensure_worker()
+        job_queue._ensure_worker()
     except Exception:
         log.exception("Failed to pre-warm worker process; will retry on first job")
