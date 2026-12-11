@@ -18,7 +18,6 @@ import {
 import PreviewDataset from "./PreviewDataset";
 
 import { useSnackbar } from "notistack";
-import JSZip from "jszip";
 import { useTranslation } from "react-i18next";
 import { useTourContext } from "../../tour/TourProvider";
 
@@ -138,6 +137,7 @@ function Upload({
       }
 
       const arrayBuffer = await file.arrayBuffer();
+      const { default: JSZip } = await import("jszip");
       const zip = await JSZip.loadAsync(arrayBuffer);
 
       let found = false;
