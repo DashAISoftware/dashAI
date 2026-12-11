@@ -48,9 +48,15 @@ def test_histogram_without_weight_column_has_no_none_hover(histfunc, histnorm):
     assert hovertemplates == _hovertemplates("count", histnorm)
 
 
-@pytest.mark.parametrize("histnorm", NORMALIZATIONS)
+@pytest.mark.parametrize("histnorm", NORMALIZATIONS[1:])
 def test_count_histogram_label_is_unchanged(histnorm):
     assert _y_title("count", histnorm) == histnorm
     assert _hovertemplates("count", histnorm) == [
         f"value=%{{x}}<br>{histnorm}=%{{y}}<extra></extra>"
     ]
+
+
+@pytest.mark.parametrize("histfunc", ["count", "sum", "avg", "min", "max"])
+def test_count_normalization_labels_read_count(histfunc):
+    assert _y_title(histfunc, "") == "count"
+    assert _hovertemplates(histfunc, "") == ["value=%{x}<br>count=%{y}<extra></extra>"]
