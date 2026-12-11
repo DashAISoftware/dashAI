@@ -73,7 +73,27 @@ const fieldTitle = fieldTitleJs as unknown as (
 
 const MIN_PLOT_HEIGHT = 160;
 export const EXPLORER_CARD_HEIGHT = 520;
-const PLOT_MOUNT_MARGIN = "100px 0px";
+const PLOT_MOUNT_MARGIN_PX = 100;
+const PLOT_MOUNT_MARGIN = `${PLOT_MOUNT_MARGIN_PX}px 0px`;
+
+function isInView(node: HTMLElement): boolean {
+  const rect = node.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return false;
+  let top = -PLOT_MOUNT_MARGIN_PX;
+  let bottom = window.innerHeight + PLOT_MOUNT_MARGIN_PX;
+  for (
+    let element = node.parentElement;
+    element && element !== document.body;
+    element = element.parentElement
+  ) {
+    if (getComputedStyle(element).overflowY !== "visible") {
+      const clip = element.getBoundingClientRect();
+      top = Math.max(top, clip.top);
+      bottom = Math.min(bottom, clip.bottom);
+    }
+  }
+  return rect.top <= bottom && rect.bottom >= top;
+}
 
 function useSeenOnce(
   ref: RefObject<HTMLElement | null>,
@@ -85,14 +105,24 @@ function useSeenOnce(
   useEffect(() => {
     const node = ref.current;
     if (!active || seen || !node) return undefined;
+    if (isInView(node)) {
+      setSeen(true);
+      return undefined;
+    }
+    const frame = requestAnimationFrame(() => {
+      if (isInView(node)) setSeen(true);
+    });
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setSeen(true);
+      (entries) => {
+        if (entries[entries.length - 1]?.isIntersecting) setSeen(true);
       },
       { rootMargin: PLOT_MOUNT_MARGIN },
     );
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [ref, active, seen]);
   return seen;
 }
