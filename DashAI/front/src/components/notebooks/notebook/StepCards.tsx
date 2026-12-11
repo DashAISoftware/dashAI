@@ -197,6 +197,45 @@ function StepKind({ children }: { children: ReactNode }) {
   );
 }
 
+function BusyBox({ label, children }: { label: string; children?: ReactNode }) {
+  const theme = useTheme();
+  return (
+    <Box
+      role="status"
+      aria-busy="true"
+      sx={{
+        position: "relative",
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        border: `1px solid ${theme.palette.ui.border}`,
+        borderRadius: 1,
+        bgcolor: theme.palette.ui.box,
+      }}
+    >
+      <CircularProgress aria-label={label} />
+      {children && (
+        <Box
+          aria-hidden
+          sx={{
+            position: "absolute",
+            top: "calc(50% + 32px)",
+            left: 0,
+            right: 0,
+            px: 4,
+            textAlign: "center",
+            fontSize: 13,
+            color: "text.secondary",
+          }}
+        >
+          {children}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
 interface JobRecord {
   id: string;
   task_type?: string;
@@ -440,6 +479,7 @@ export const ExplorerCard = memo(function ExplorerCard({
   const finished = step.status === STEP_FINISHED;
   const failed = step.status === STEP_FAILED;
   const cancelled = step.status === STEP_CANCELLED;
+  const running = !finished && !failed && !cancelled;
   const canExpand = finished && !loading && !error && Boolean(artifact);
   const jobError = useExplorerJobError(step, failed);
   const seen = useSeenOnce(bodyRef, finished);
@@ -458,7 +498,7 @@ export const ExplorerCard = memo(function ExplorerCard({
       }
       highlighted={highlighted}
       className="explorer-box"
-      height={finished ? cardHeight : undefined}
+      height={finished || running ? cardHeight : undefined}
       canExpand={canExpand}
       onExpand={() => setExpanded(true)}
       actions={
@@ -475,61 +515,51 @@ export const ExplorerCard = memo(function ExplorerCard({
         finished || failed || cancelled ? () => onDelete(step) : undefined
       }
     >
-      {finished ? (
+      {finished || running ? (
         <Box
           ref={bodyRef}
           sx={{ flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden" }}
         >
-          {(loading || (isPlot && !seen && !expanded)) && (
-            <Box
-              role="status"
-              aria-busy="true"
-              sx={{
-                height: "100%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                border: `1px solid ${theme.palette.ui.border}`,
-                borderRadius: 1,
-                bgcolor: theme.palette.ui.box,
-              }}
-            >
-              <CircularProgress aria-label={t("common:loading")} />
-            </Box>
+          {running ? (
+            <BusyBox label={t("common:processing")}>
+              <LoadingText>{t("common:processing")}</LoadingText>
+            </BusyBox>
+          ) : (
+            <>
+              {(loading || (isPlot && !seen && !expanded)) && (
+                <BusyBox label={t("common:loading")} />
+              )}
+              {!loading && Boolean(error) && (
+                <OperationState kind="empty">
+                  {t("datasets:error.explorerResultsUnavailable")}
+                </OperationState>
+              )}
+              {!loading &&
+                !error &&
+                artifact &&
+                plotHeight != null &&
+                (seen || expanded) && (
+                  <ArtifactViewer
+                    artifact={artifact}
+                    onSaveEdit={handleSaveEdit}
+                    onResetEdit={handleResetEdit}
+                    canReset={Boolean(artifact.overridden)}
+                    height={plotHeight}
+                    expandTitle={title}
+                    expanded={expanded}
+                    onExpandedChange={setExpanded}
+                  />
+                )}
+            </>
           )}
-          {!loading && Boolean(error) && (
-            <OperationState kind="empty">
-              {t("datasets:error.explorerResultsUnavailable")}
-            </OperationState>
-          )}
-          {!loading &&
-            !error &&
-            artifact &&
-            plotHeight != null &&
-            (seen || expanded) && (
-              <ArtifactViewer
-                artifact={artifact}
-                onSaveEdit={handleSaveEdit}
-                onResetEdit={handleResetEdit}
-                canReset={Boolean(artifact.overridden)}
-                height={plotHeight}
-                expandTitle={title}
-                expanded={expanded}
-                onExpandedChange={setExpanded}
-              />
-            )}
         </Box>
       ) : failed ? (
         <OperationState kind="failed" detail={jobError}>
           {t("datasets:error.explorerFailed")}
         </OperationState>
-      ) : cancelled ? (
+      ) : (
         <OperationState kind="cancelled">
           {t("datasets:message.explorerCancelled")}
-        </OperationState>
-      ) : (
-        <OperationState kind="running">
-          <LoadingText>{t("common:processing")}</LoadingText>
         </OperationState>
       )}
       {infoOpen && (
