@@ -22,9 +22,9 @@ export function formatStructureMessage(t, message) {
   }
   if (key === "type_not_allowed") {
     params.type = getColumnTypeLabel(params.type, t);
-    params.allowed = (params.allowed || []).map((type) =>
-      getColumnTypeLabel(type, t),
-    );
+    params.allowed = (params.allowed || [])
+      .map((type) => getColumnTypeLabel(type, t))
+      .join(t("common:listSeparator"));
   }
   Object.keys(params).forEach((name) => {
     if (Array.isArray(params[name])) {

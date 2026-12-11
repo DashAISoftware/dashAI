@@ -343,5 +343,6 @@
     "string": "Texto",
     "integer": "Inteiro",
     "number": "Flutuante"
-  }
+  },
+  "listSeparator": ", "
 }

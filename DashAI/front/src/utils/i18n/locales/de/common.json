@@ -331,5 +331,6 @@
     "string": "Text",
     "integer": "Ganzzahl",
     "number": "Gleitkommazahl"
-  }
+  },
+  "listSeparator": ", "
 }

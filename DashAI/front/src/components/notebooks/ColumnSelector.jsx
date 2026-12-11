@@ -481,7 +481,7 @@ function ColumnSelector({
               >
                 {allowedTypes
                   .map((type) => getColumnTypeLabel(type, t))
-                  .join(", ")}
+                  .join(t("common:listSeparator"))}
               </Box>
             </Trans>
           </Typography>

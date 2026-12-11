@@ -331,5 +331,6 @@
     "string": "String",
     "integer": "Int",
     "number": "Float"
-  }
+  },
+  "listSeparator": ", "
 }
