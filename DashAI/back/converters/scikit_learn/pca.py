@@ -175,14 +175,28 @@ class PCASchema(BaseSchema):
         int_field(ge=1),
         10,
         description=MultilingualString(
-            en="Number of power iterations used when svd_solver == 'randomized'.",
-            es="Número de iteraciones de potencia cuando svd_solver == 'randomized'.",
-            pt=(
-                "Número de iterações de potência usadas quando "
-                "svd_solver == 'randomized'."
+            en=(
+                "Number of extra random vectors sampled to keep the problem well "
+                "conditioned when the SVD solver is 'randomized'."
             ),
-            de="Anzahl der Potenziterationen wenn svd_solver == 'randomized'.",
-            zh="svd_solver == 'randomized' 时使用的过采样数量。",
+            es=(
+                "Número de vectores aleatorios adicionales que se muestrean para "
+                "mantener un buen condicionamiento cuando el solucionador SVD es "
+                "'randomized'."
+            ),
+            pt=(
+                "Número de vetores aleatórios adicionais amostrados para manter um "
+                "bom condicionamento quando o solucionador SVD é 'randomized'."
+            ),
+            de=(
+                "Anzahl zusätzlicher Zufallsvektoren, die für eine gute "
+                "Konditionierung gezogen werden, wenn der Löser für die SVD "
+                "'randomized' ist."
+            ),
+            zh=(
+                "SVD 求解器为 'randomized' 时，"
+                "为保持良好条件数而额外采样的随机向量数量。"
+            ),
         ),
         alias=MultilingualString(
             en="Number of oversamples",
