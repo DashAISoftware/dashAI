@@ -54,7 +54,7 @@
     "duration": "Duração",
     "endTime": "Hora de conclusão",
     "experimentName": "Nome do experimento",
-    "experimentsModuleTitle": "Módulo de Experimentos",
+    "experimentsModuleTitle": "Módulo de experimentos",
     "groupColumn": "Coluna para agrupamento",
     "groupColumnDescription": "Coluna a ser usada para o agrupamento. As amostras pertencentes ao mesmo grupo permanecerão juntas no mesmo fold, evitando que um grupo apareça simultaneamente no treinamento e no teste.",
     "holdout": "Holdout",

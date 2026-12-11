@@ -170,7 +170,7 @@
     "exportItemConfiguration": "Configuração: tarefa, modelo e parâmetros",
     "exportItemDocuments_one": "{{count}} documento",
     "exportItemDocuments_other": "{{count}} documentos",
-    "generativeModule": "Módulo Generativo",
+    "generativeModule": "Módulo generativo",
     "importedDocuments_one": "{{count}} documento foi adicionado ao módulo Data.",
     "importedDocuments_other": "{{count}} documentos foram adicionados ao módulo Data.",
     "importedIndexOnOpen": "O índice será criado ao abrir a sessão.",
@@ -619,9 +619,9 @@
     "rerankMalformed": "A entrada de reordenação deste trace está incompleta: faltam os candidatos ou os chunks mantidos."
   },
   "validation": {
-    "apiKeyMissingDescription": "Este modelo requer uma chave de API para funcionar. Abra a Configuração Avançada para adicionar sua chave de API.",
+    "apiKeyMissingDescription": "Este modelo requer uma chave de API para funcionar. Abra a configuração avançada para adicionar sua chave de API.",
     "contextSpace": "Com sua configuração atual, você tem espaço para suas fontes (chunks) e {{availableChars}} caracteres para sua mensagem.",
-    "insufficientContextDescription": "O modelo selecionado não tem contexto suficiente para lidar com as configurações atuais de Tamanho do Fragmento e Top K. Reduza o Tamanho do Fragmento, o número de resultados (Top K) ou selecione um modelo com uma janela de contexto maior."
+    "insufficientContextDescription": "O modelo selecionado não tem contexto suficiente para lidar com as configurações atuais de tamanho do fragmento e Top K. Reduza o tamanho do fragmento, o número de resultados (Top K) ou selecione um modelo com uma janela de contexto maior."
   },
   "documentPicker": {
     "search": "Pesquisar pastas e documentos",
