@@ -31,7 +31,7 @@
     "taskRequirementsNotFound": "Nenhum requisito de tarefa encontrado para {{taskName}}",
     "trainSplitMustBeGreaterThanZero": "A divisão de treinamento deve ser maior que zero",
     "trainSplitMustHaveAtLeastOneRow": "A divisão de treinamento deve ter pelo menos uma linha",
-    "foldsMustBeLessThanDatasetSize": "O número de dobras deve ser menor ou igual ao número de amostras no conjunto de dados ({{datasetSize}})",
+    "foldsMustBeLessThanDatasetSize": "O número de folds deve ser menor ou igual ao número de amostras no conjunto de dados ({{datasetSize}})",
     "seriesTooShort": "Um horizonte de {{horizon}} com {{origins}} origem(ns) de validação precisa de pelo menos {{needed}} linhas; o conjunto de dados tem {{rows}}. Encurte o horizonte, use menos origens ou traga mais histórico.",
     "groupColumnMustBeSelected": "Uma coluna para agrupamento deve ser selecionada"
   },
@@ -56,7 +56,7 @@
     "experimentName": "Nome do experimento",
     "experimentsModuleTitle": "Módulo de Experimentos",
     "groupColumn": "Coluna para agrupamento",
-    "groupColumnDescription": "Coluna a ser usada para o agrupamento. As amostras pertencentes ao mesmo grupo permanecerão juntas na mesma dobra, evitando que um grupo apareça simultaneamente no treinamento e no teste.",
+    "groupColumnDescription": "Coluna a ser usada para o agrupamento. As amostras pertencentes ao mesmo grupo permanecerão juntas no mesmo fold, evitando que um grupo apareça simultaneamente no treinamento e no teste.",
     "holdout": "Holdout",
     "manual": "Manual",
     "metricToOptimize": "Métrica a otimizar",
@@ -70,8 +70,8 @@
     "noModelsAvailable": "Nenhum modelo disponível",
     "noOptimizersNoMetric": "Sem otimização de hiperparâmetros",
     "noSplitConfigNeeded": "Esta tarefa treina com o conjunto de dados completo, então não há divisão de treino, validação ou teste para configurar.",
-    "numFolds": "Número de dobras (k)",
-    "numFoldsDescription": "Número de dobras da validação cruzada. Mais dobras podem melhorar a estabilidade da avaliação, mas aumentam o tempo de processamento. Deve ser um número inteiro maior que 1.",
+    "numFolds": "Número de folds (k)",
+    "numFoldsDescription": "Número de folds da validação cruzada. Mais folds podem melhorar a estabilidade da avaliação, mas aumentam o tempo de processamento. Deve ser um número inteiro maior que 1.",
     "numRepeats": "Número de repetições",
     "numRepeatsDescription": "Número de vezes que o processo de validação cruzada será repetido. Um valor mais alto gera valores mais precisos, mas requer mais tempo de treinamento. Deve ser um número inteiro maior que 1.",
     "optimizer": "Otimizador",
@@ -144,10 +144,10 @@
     "wholeDataset": "Conjunto",
     "reservedTest": "Reservado",
     "finalFit": "Ajuste final",
-    "fold": "Dobra {{index}}",
+    "fold": "Fold {{index}}",
     "origin": "Origem {{index}}",
     "testOrigin": "Teste",
-    "moreFolds": "+{{hidden}} dobras a mais",
+    "moreFolds": "+{{hidden}} folds a mais",
     "moreOrigins": "+{{hidden}} origens a mais",
     "unused": "Sem uso",
     "legend": {
@@ -155,7 +155,7 @@
       "steps_other": "{{role}}: {{count}} passos"
     },
     "notes": {
-      "foldsHidden": "{{total}} dobras no total; só as primeiras e a última são desenhadas.",
+      "foldsHidden": "{{total}} folds no total; só os primeiros e o último são desenhados.",
       "originsHidden": "{{total}} origens no total; só as primeiras e a última são desenhadas."
     }
   }
