@@ -122,6 +122,7 @@ class ConverterJob(BaseJob):
                     raise JobError(f"Converter with id {converter_id} not found")
 
                 converter.set_status_as_started()
+                converter.huey_id = self.kwargs.get("huey_id", None)
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
