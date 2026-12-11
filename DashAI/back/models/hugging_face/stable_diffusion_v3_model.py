@@ -194,36 +194,36 @@ class StableDiffusionSchema(BaseSchema):
             en=(
                 "Classifier-Free Guidance (CFG) scale. Controls how strictly the "
                 "image follows the text prompt. SD3.5 works well at 3.5 to 4.5. "
-                "The 'large-turbo' variant is designed for guidance_scale=1 "
+                "The 'large-turbo' variant is designed for a guidance scale of 1 "
                 "(no CFG). Higher values enforce the prompt but may introduce "
                 "oversaturation or artifacts."
             ),
             es=(
                 "Escala de Classifier-Free Guidance (CFG). Controla qué tan "
                 "estrictamente la imagen sigue el prompt. SD3.5 funciona bien con "
-                "3.5 a 4.5. La variante 'large-turbo' está diseñada para "
-                "guidance_scale=1 (sin CFG). Valores más altos refuerzan el prompt "
+                "3.5 a 4.5. La variante 'large-turbo' está diseñada para una "
+                "escala de guía de 1 (sin CFG). Valores más altos refuerzan el prompt "
                 "pero pueden introducir sobresaturación o artefactos."
             ),
             pt=(
                 "Escala de Classifier-Free Guidance (CFG). Controla quão "
                 "estritamente a imagem segue o prompt. SD3.5 funciona bem com "
-                "3.5 a 4.5. A variante 'large-turbo' é projetada para "
-                "guidance_scale=1 (sem CFG). Valores mais altos reforçam o prompt "
+                "3.5 a 4.5. A variante 'large-turbo' é projetada para uma escala de "
+                "orientação de 1 (sem CFG). Valores mais altos reforçam o prompt "
                 "mas podem introduzir supersaturação ou artefatos."
             ),
             de=(
                 "Classifier-Free Guidance (CFG)-Skala. Steuert, wie streng das Bild "
                 "dem Prompt folgt. SD3.5 funktioniert gut bei 3,5 bis 4,5. Die "
                 "'large-turbo'-"
-                "Variante ist für guidance_scale=1 (kein CFG) ausgelegt. Höhere Werte "
-                "erzwingen den Prompt, können aber Übersättigung oder Artefakte "
-                "einführen."
+                "Variante ist für eine Führungsskala von 1 (kein CFG) ausgelegt. "
+                "Höhere Werte erzwingen den Prompt, können aber Übersättigung oder "
+                "Artefakte einführen."
             ),
             zh=(
                 "无分类器引导（CFG）比例。控制图像对文本提示的遵循程度。"
-                "SD3.5 在 3.5至4.5 效果良好。'large-turbo' 变体设计用于 "
-                "guidance_scale=1（无 CFG）。较高值强化提示但可能引入过饱和或伪影。"
+                "SD3.5 在 3.5至4.5 效果良好。'large-turbo' 变体设计用于"
+                "引导比例为 1（无 CFG）的情况。较高值强化提示但可能引入过饱和或伪影。"
             ),
         ),
         alias=MultilingualString(
