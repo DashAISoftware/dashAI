@@ -321,7 +321,12 @@ export default function AppliedConvertersView({
   setNewExp,
   structure,
 }) {
-  const { t } = useTranslation(["experiments", "models", "datasets", "common"]);
+  const { t, i18n } = useTranslation([
+    "experiments",
+    "models",
+    "datasets",
+    "common",
+  ]);
   const theme = useTheme();
   const { setPendingDropTool } = useExplorersAndConverters();
   const [convertersMeta, setConvertersMeta] = useState({});
@@ -402,7 +407,7 @@ export default function AppliedConvertersView({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [i18n.language]);
 
   // Numbers duplicate converter types ("Simple Imputer" / "Simple Imputer
   // (2)") so two steps of the same type never render with identical names

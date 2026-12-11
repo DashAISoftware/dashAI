@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { getComponents } from "../api/component";
 import {
   columnsByRole,
   sessionColumns,
 } from "../components/models/modelSession/columnRoles";
 import { getApiDetail } from "../utils/apiError";
+import i18n from "../utils/i18n";
 
 /**
- * What each task declares about itself, fetched once per task name.
+ * What each task declares about itself, fetched once per task name and
+ * language.
  *
  * Several screens read a session's columns, and only the task can say which
  * of its roles are the model's inputs and which its outputs, so every one of
@@ -31,7 +34,7 @@ export class TaskMetadataError extends Error {
 }
 
 /**
- * Fetch a task's metadata, sharing one request per task name.
+ * Fetch a task's metadata, sharing one request per task name and language.
  *
  * A failed request is not kept, so the next call asks again.
  *
@@ -40,17 +43,18 @@ export class TaskMetadataError extends Error {
  * @throws {TaskMetadataError} when it cannot be read, with the backend's reason
  */
 export function fetchTaskMetadata(taskName) {
-  if (!metadataCache.has(taskName)) {
+  const key = `${i18n.language}:${taskName}`;
+  if (!metadataCache.has(key)) {
     const request = getComponents({ model: taskName })
       .then((component) => component?.metadata ?? {})
       .catch((error) => {
         console.error(`Error fetching the ${taskName} metadata`, error);
-        metadataCache.delete(taskName);
+        metadataCache.delete(key);
         throw new TaskMetadataError(taskName, getApiDetail(error));
       });
-    metadataCache.set(taskName, request);
+    metadataCache.set(key, request);
   }
-  return metadataCache.get(taskName);
+  return metadataCache.get(key);
 }
 
 /**
@@ -65,6 +69,7 @@ export function fetchTaskMetadata(taskName) {
  *   null while it is unknown
  */
 export function useTaskMetadata(taskName) {
+  const { language } = useTranslation().i18n;
   const [loaded, setLoaded] = useState({ taskName: null, metadata: null });
 
   useEffect(() => {
@@ -78,7 +83,7 @@ export function useTaskMetadata(taskName) {
     return () => {
       cancelled = true;
     };
-  }, [taskName]);
+  }, [taskName, language]);
 
   return taskName && loaded.taskName === taskName ? loaded.metadata : null;
 }

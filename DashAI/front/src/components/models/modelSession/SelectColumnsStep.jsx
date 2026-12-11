@@ -52,7 +52,7 @@ function SelectColumnsStep({
   taskDisplayName,
 }) {
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["experiments", "models", "common"]);
+  const { t, i18n } = useTranslation(["experiments", "models", "common"]);
 
   const [convertersMeta, setConvertersMeta] = useState({});
 
@@ -255,7 +255,7 @@ function SelectColumnsStep({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [i18n.language]);
 
   const describeCardinality = ({ min, max }) => {
     if (max === "n") {
