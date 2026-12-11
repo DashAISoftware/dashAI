@@ -59,9 +59,9 @@ class BaseVectorDatabase(ConfigObject, ABC):
     NON_PERSISTENT_PARAMS: ClassVar[Tuple[str, ...]] = ()
 
     DISPLAY_NAME: MultilingualString = MultilingualString(
-        en="Vector database",
-        es="Base de datos vectorial",
-        pt="Banco de dados vetorial",
+        en="Vector Database",
+        es="Base de Datos Vectorial",
+        pt="Banco de Dados Vetorial",
         de="Vektordatenbank",
         zh="向量数据库",
     )

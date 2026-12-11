@@ -101,6 +101,14 @@ class LoadUploadedDatasetUnit(BaseUnit):
     be reviewed before anything is committed to.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Load Uploaded Dataset",
+        es="Cargar Dataset Subido",
+        pt="Carregar Dataset Enviado",
+        de="Hochgeladenen Datensatz laden",
+        zh="加载上传的数据集",
+    )
+
     SCHEMA = LoadUploadedDatasetSchema
 
     PROVIDES = ("dataset",)

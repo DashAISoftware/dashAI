@@ -3,6 +3,7 @@
 import logging
 from typing import TYPE_CHECKING
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -28,6 +29,14 @@ class LoadTrainingDatasetUnit(BaseUnit):
     mapping so the saving step never has to reopen the file. Nothing derived
     from the dataset *being predicted on* crosses this boundary.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Load Training Dataset",
+        es="Cargar Dataset de Entrenamiento",
+        pt="Carregar Dataset de Treinamento",
+        de="Trainingsdatensatz laden",
+        zh="加载训练数据集",
+    )
 
     PROVIDES = ("train_dataset", "train_dataset_types")
     RUNTIME_PARAMS = ("train_dataset_file_path",)

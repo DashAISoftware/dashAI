@@ -126,6 +126,14 @@ class BuildModelUnit(BaseUnit):
     object graph.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Build Model",
+        es="Construir Modelo",
+        pt="Construir Modelo",
+        de="Modell erstellen",
+        zh="构建模型",
+    )
+
     SCHEMA = BuildModelSchema
 
     # task_name only appears in the ModelFactory call and in error messages,

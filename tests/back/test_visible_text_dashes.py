@@ -112,7 +112,7 @@ STANDARD_TERMS = frozenset(
         "Histogramm-Gradient-Boosting-Regression",
         "Hub-Download",
         "HyperOpt-Optimierer",
-        "In-memory",
+        "In-Memory",
         "K-Fold",
         "K-Means",
         "K-Nearest",

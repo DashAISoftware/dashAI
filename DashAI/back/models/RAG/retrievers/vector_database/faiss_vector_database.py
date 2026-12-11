@@ -476,10 +476,10 @@ class FAISSFlatVectorDatabase(FAISSVectorDatabase):
 
     SCHEMA = FAISSFlatVectorDatabaseSchema
     DISPLAY_NAME: MultilingualString = MultilingualString(
-        en="FAISS flat vector database",
-        es="Base de datos vectorial FAISS plana",
-        pt="Banco de dados vetorial FAISS plano",
-        de="FAISS-Vektordatenbank (flach)",
+        en="FAISS Flat Vector Database",
+        es="Base de Datos Vectorial FAISS Plana",
+        pt="Banco de Dados Vetorial FAISS Plano",
+        de="FAISS-Vektordatenbank (Flach)",
         zh="FAISS 平面向量数据库",
     )
     DESCRIPTION: MultilingualString = MultilingualString(
@@ -511,9 +511,9 @@ class FAISSHNSWVectorDatabase(FAISSVectorDatabase):
     QUERY_PARAMS: ClassVar[Tuple[str, ...]] = (HNSW_EF_SEARCH_FIELD,)
     NON_PERSISTENT_PARAMS: ClassVar[Tuple[str, ...]] = (HNSW_EF_SEARCH_FIELD,)
     DISPLAY_NAME: MultilingualString = MultilingualString(
-        en="FAISS HNSW vector database",
-        es="Base de datos vectorial FAISS HNSW",
-        pt="Banco de dados vetorial FAISS HNSW",
+        en="FAISS HNSW Vector Database",
+        es="Base de Datos Vectorial FAISS HNSW",
+        pt="Banco de Dados Vetorial FAISS HNSW",
         de="FAISS-HNSW-Vektordatenbank",
         zh="FAISS HNSW 向量数据库",
     )
@@ -555,9 +555,9 @@ class FAISSIVFVectorDatabase(FAISSVectorDatabase):
     QUERY_PARAMS: ClassVar[Tuple[str, ...]] = (IVF_NPROBE_FIELD,)
     NON_PERSISTENT_PARAMS: ClassVar[Tuple[str, ...]] = (IVF_NPROBE_FIELD,)
     DISPLAY_NAME: MultilingualString = MultilingualString(
-        en="FAISS IVF vector database",
-        es="Base de datos vectorial FAISS IVF",
-        pt="Banco de dados vetorial FAISS IVF",
+        en="FAISS IVF Vector Database",
+        es="Base de Datos Vectorial FAISS IVF",
+        pt="Banco de Dados Vetorial FAISS IVF",
         de="FAISS-IVF-Vektordatenbank",
         zh="FAISS IVF 向量数据库",
     )
