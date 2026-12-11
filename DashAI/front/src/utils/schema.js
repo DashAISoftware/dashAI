@@ -376,12 +376,6 @@ const tooFewValuesMessage = ({ path, min }) =>
 const tooManyValuesMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.tooManyValues", { field: path, limit: max });
 
-const moreThanMessage = ({ more }) =>
-  i18n.t("configurableObject:error.greaterThanValue", { min: more });
-
-const lessThanMessage = ({ less }) =>
-  i18n.t("configurableObject:error.lessThanValue", { max: less });
-
 const applyRequired = (validator, required) => {
   if (required) {
     return validator.required(requiredMessage);
@@ -410,10 +404,17 @@ const applyMinMax = (
     validator = validator.max(maximum, maxValueMessage);
   }
   if (exclusiveMinimum !== undefined) {
-    validator = validator.moreThan(exclusiveMinimum, moreThanMessage);
+    validator = validator.moreThan(exclusiveMinimum, ({ path, more }) =>
+      i18n.t("configurableObject:mustBeGreaterThan", {
+        field: path,
+        limit: more,
+      }),
+    );
   }
   if (exclusiveMaximum !== undefined) {
-    validator = validator.lessThan(exclusiveMaximum, lessThanMessage);
+    validator = validator.lessThan(exclusiveMaximum, ({ path, less }) =>
+      i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less }),
+    );
   }
   return validator;
 };

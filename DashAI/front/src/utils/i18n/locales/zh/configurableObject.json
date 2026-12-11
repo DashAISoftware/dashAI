@@ -7,8 +7,6 @@
     "requiredField": "“{{field}}”为必填项",
     "minValue": "“{{field}}”必须大于或等于 {{limit}}",
     "maxValue": "“{{field}}”必须小于或等于 {{limit}}",
-    "greaterThanValue": "必须大于 {{min}}",
-    "lessThanValue": "必须小于 {{max}}",
     "lowerAboveUpper": "下界必须小于或等于上界",
     "invalidValue": "“{{field}}”的值无效",
     "multipleOf": "“{{field}}”必须是 {{factor}} 的倍数",
@@ -19,6 +17,8 @@
     "tooManyValues": "“{{field}}”的值太多，最多为 {{limit}}"
   },
   "lowerBound": "搜索空间下界",
+  "mustBeGreaterThan": "“{{field}}”必须大于 {{limit}}",
+  "mustBeLessThan": "“{{field}}”必须小于 {{limit}}",
   "optimize": "优化超参数 {{name}}",
   "optionFalse": "假",
   "optionNone": "无",

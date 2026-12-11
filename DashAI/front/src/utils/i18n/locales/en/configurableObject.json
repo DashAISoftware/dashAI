@@ -7,8 +7,6 @@
     "requiredField": "{{field}} is a required field",
     "minValue": "{{field}} must be at least {{limit}}",
     "maxValue": "{{field}} must be at most {{limit}}",
-    "greaterThanValue": "Must be greater than {{min}}",
-    "lessThanValue": "Must be less than {{max}}",
     "lowerAboveUpper": "Lower bound must be less than or equal to upper bound",
     "invalidValue": "{{field}} has an invalid value",
     "multipleOf": "{{field}} must be a multiple of {{factor}}",
@@ -19,6 +17,8 @@
     "tooManyValues": "{{field}} has too many values, the maximum is {{limit}}"
   },
   "lowerBound": "Lower bound of search space",
+  "mustBeGreaterThan": "{{field}} must be greater than {{limit}}",
+  "mustBeLessThan": "{{field}} must be less than {{limit}}",
   "optimize": "Optimize hyperparameter {{name}}",
   "optionFalse": "False",
   "optionNone": "None",

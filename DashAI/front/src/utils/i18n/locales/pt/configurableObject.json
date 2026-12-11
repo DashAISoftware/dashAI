@@ -7,8 +7,6 @@
     "requiredField": "{{field}} precisa de um valor",
     "minValue": "{{field}} deve ser maior ou igual a {{limit}}",
     "maxValue": "{{field}} deve ser menor ou igual a {{limit}}",
-    "greaterThanValue": "Deve ser maior que {{min}}",
-    "lessThanValue": "Deve ser menor que {{max}}",
     "lowerAboveUpper": "O limite inferior deve ser menor ou igual ao limite superior",
     "invalidValue": "{{field}} tem um valor inválido",
     "multipleOf": "{{field}} deve ser múltiplo de {{factor}}",
@@ -19,6 +17,8 @@
     "tooManyValues": "{{field}} tem valores demais, o máximo é {{limit}}"
   },
   "lowerBound": "Limite inferior do espaço de busca",
+  "mustBeGreaterThan": "{{field}} deve ser maior que {{limit}}",
+  "mustBeLessThan": "{{field}} deve ser menor que {{limit}}",
   "optimize": "Otimizar hiperparâmetro {{name}}",
   "optionFalse": "Falso",
   "optionNone": "Nenhum",
