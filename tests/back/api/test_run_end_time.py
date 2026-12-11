@@ -2,7 +2,10 @@
 
 The run detail view shows how long a run took from its start and end times, so
 a run left without an end time shows an unknown duration. Every path that ends
-a run must set it, and resetting the run for a new training must clear it.
+a run must set it, and resetting the run for a new training must clear it. A
+run the application left running ends when it was last known to run, not when
+the application started again, or its duration would span the time it was
+closed.
 
 The application queue runs jobs inline in these tests, so it cannot hold a job
 long enough to interrupt it. These tests swap in a queue that is not
@@ -12,10 +15,11 @@ immediate, where an enqueued job waits in the Huey table until it is taken.
 import json
 import sqlite3
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import update
 
 from DashAI.back.core.enums.status import RunStatus
 from DashAI.back.dependencies.database.models import Dataset, ModelSession, Run
@@ -100,18 +104,81 @@ def _run(client: TestClient, run_id: int) -> dict:
     return response.json()
 
 
-def test_a_run_interrupted_by_a_restart_gets_an_end_time(
-    client: TestClient, model_session_id: int, held_queue: HueyJobQueue
+def _last_seen(
+    client: TestClient,
+    queue: HueyJobQueue,
+    run_id: int,
+    job_id: str,
+    started: datetime,
+    modified: datetime,
+    reported: datetime,
+) -> None:
+    with client.app.container["session_factory"]() as db:
+        db.execute(
+            update(Run)
+            .where(Run.id == run_id)
+            .values(start_time=started, last_modified=modified)
+        )
+        db.commit()
+    reported_utc = reported.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.000")
+    with sqlite3.connect(queue.db_path) as conn:
+        conn.execute(
+            "UPDATE task_copy SET last_update = ? WHERE id = ?", (reported_utc, job_id)
+        )
+
+
+@pytest.mark.parametrize(
+    ("modified_hours_ago", "reported_hours_ago"),
+    [(3, 2), (2, 3)],
+    ids=["the_job_reported_last", "the_run_was_updated_last"],
+)
+def test_a_run_interrupted_by_a_restart_ends_when_last_known_to_run(
+    client: TestClient,
+    model_session_id: int,
+    held_queue: HueyJobQueue,
+    modified_hours_ago: int,
+    reported_hours_ago: int,
 ):
-    run_id, _ = _started_training(client, model_session_id, held_queue)
-    before = datetime.now()
+    restart = datetime.now().replace(microsecond=0)
+    run_id, job_id = _started_training(client, model_session_id, held_queue)
+    _last_seen(
+        client,
+        held_queue,
+        run_id,
+        job_id,
+        started=restart - timedelta(hours=4),
+        modified=restart - timedelta(hours=modified_hours_ago),
+        reported=restart - timedelta(hours=reported_hours_ago),
+    )
 
     assert held_queue.reconcile_interrupted_jobs() == 1
 
     run = _run(client, run_id)
     assert run["status"] == RunStatus.ERROR.value
-    assert run["end_time"] is not None
-    assert datetime.fromisoformat(run["end_time"]) >= before
+    assert datetime.fromisoformat(run["end_time"]) == restart - timedelta(hours=2)
+
+
+def test_a_run_interrupted_with_no_sign_of_life_after_its_start_ends_at_its_start(
+    client: TestClient, model_session_id: int, held_queue: HueyJobQueue
+):
+    restart = datetime.now().replace(microsecond=0)
+    started = restart - timedelta(hours=2)
+    run_id, job_id = _started_training(client, model_session_id, held_queue)
+    _last_seen(
+        client,
+        held_queue,
+        run_id,
+        job_id,
+        started=started,
+        modified=restart - timedelta(hours=3),
+        reported=restart - timedelta(hours=3),
+    )
+
+    assert held_queue.reconcile_interrupted_jobs() == 1
+
+    run = _run(client, run_id)
+    assert run["status"] == RunStatus.ERROR.value
+    assert datetime.fromisoformat(run["end_time"]) == started
 
 
 def test_a_cancelled_run_gets_an_end_time(
