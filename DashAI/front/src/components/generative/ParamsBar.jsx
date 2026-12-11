@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { Box, Typography, Button, IconButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useFormik } from "formik";
+import { useSnackbar } from "notistack";
 import FormSchemaRenderFields from "../shared/FormSchemaRenderFields";
 import HistoryIcon from "@mui/icons-material/History";
 import ParameterHistoryModal from "./SessionHistoryModal";
@@ -12,6 +13,8 @@ import {
   updateGenerativeSessionParams,
 } from "../../api/generativeTask";
 import { preprocessSchema, buildYupSchema } from "./utils";
+import { getParameterErrorMessages } from "./parameterErrors";
+import ParameterErrorsAlert from "./ParameterErrorsAlert";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import { useTranslation } from "react-i18next";
 import { useGenerative } from "./GenerativeContext";
@@ -30,9 +33,15 @@ export default function ParamsBar({ onToggle }) {
 
   const [selectedModel, setSelectedModel] = useState(null);
   const [validationSchema, setValidationSchema] = useState(null);
+  const [parameterErrors, setParameterErrors] = useState([]);
   const { t } = useTranslation(["generative", "common"]);
+  const { enqueueSnackbar } = useSnackbar();
   const tourContext = useTourContext();
   const hasAdvancedTourRef = useRef(false);
+
+  useEffect(() => {
+    setParameterErrors([]);
+  }, [selectedSessionId]);
 
   const getHistory = () => {
     getHistoryBySessionId(selectedSessionId).then((response) => {
@@ -83,7 +92,12 @@ export default function ParamsBar({ onToggle }) {
     setParamsVersion((prev) => prev + 1);
   };
 
+  const processedProperties = selectedModel?.schema?.properties
+    ? preprocessSchema(selectedModel.schema.properties)
+    : {};
+
   const handleUpdateParameters = async (updatedParams) => {
+    setParameterErrors([]);
     try {
       const updatedSession = await updateGenerativeSessionParams(
         selectedSessionId,
@@ -114,7 +128,15 @@ export default function ParamsBar({ onToggle }) {
         setTimeout(waitForElement, 100);
       }
     } catch (error) {
+      const messages = getParameterErrorMessages(t, error, processedProperties);
+      if (messages.length) {
+        setParameterErrors(messages);
+        return;
+      }
       console.error("Failed to update session parameters:", error);
+      enqueueSnackbar(t("generative:error.failedToUpdateSession"), {
+        variant: "error",
+      });
     }
   };
 
@@ -124,10 +146,6 @@ export default function ParamsBar({ onToggle }) {
     enableReinitialize: true,
     onSubmit: (values) => handleUpdateParameters(values),
   });
-
-  const processedProperties = selectedModel?.schema?.properties
-    ? preprocessSchema(selectedModel.schema.properties)
-    : {};
 
   const theme = useTheme();
 
@@ -196,13 +214,20 @@ export default function ParamsBar({ onToggle }) {
               <Box
                 sx={{
                   display: "flex",
-                  justifyContent: "flex-end",
+                  flexDirection: "column",
+                  alignItems: "flex-end",
+                  gap: 2,
                   py: 4,
                   position: "sticky",
                   bottom: 0,
                   backgroundColor: "background.box",
                 }}
               >
+                <ParameterErrorsAlert
+                  messages={parameterErrors}
+                  onClose={() => setParameterErrors([])}
+                  sx={{ alignSelf: "stretch" }}
+                />
                 <Button
                   type="submit"
                   variant="contained"
