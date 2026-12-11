@@ -27,6 +27,61 @@ log = logging.getLogger(__name__)
 router = APIRouter()
 
 
+def _target_problem(
+    explorer_class: "BaseExplorer",
+    explorer: Explorer,
+    is_document: bool,
+    columns_spec: Dict[str, Dict[str, Any]],
+) -> str | None:
+    """Say what is wrong with an explorer's target column, if anything.
+
+    Parameters
+    ----------
+    explorer_class : BaseExplorer
+        The explorer class, whose ``TARGET_COLUMN`` declares the column.
+    explorer : Explorer
+        The explorer record, with its ``target`` and ``columns``.
+    is_document : bool
+        Whether the notebook holds a document.
+    columns_spec : Dict[str, Dict[str, Any]]
+        Column name to its ``type`` and ``dtype``. Only read for a target on
+        a tabular notebook.
+
+    Returns
+    -------
+    str | None
+        The reason the target is refused, or None when it is fine.
+    """
+    declared = explorer_class.TARGET_COLUMN
+    target = explorer.target
+    name = explorer.exploration_type
+    if target is None:
+        if declared is not None and declared.required:
+            return (
+                f"Explorer {name} requires a target column, set apart from the "
+                "selected columns"
+            )
+        return None
+    if declared is None:
+        return f"Explorer {name} does not take a target column"
+    if is_document:
+        return "Explorers on documents do not take a target column"
+
+    column = target.get("columnName") if isinstance(target, dict) else None
+    if not isinstance(column, str) or column not in columns_spec:
+        return f"The target column {column!r} is not a column of the notebook"
+    allowed = declared.to_metadata()["allowed_types"]
+    column_type = columns_spec[column].get("type", "")
+    if allowed and column_type not in allowed:
+        return (
+            f"The target column {column!r} is {column_type}, and explorer {name} "
+            f"takes a target of type {', '.join(allowed)}"
+        )
+    if column in [scoped.get("columnName") for scoped in explorer.columns or []]:
+        return f"The target column {column!r} is also among the selected columns"
+    return None
+
+
 # Validations
 def validate_explorer_params(
     session: "Session",
@@ -57,9 +112,10 @@ def validate_explorer_params(
     HTTPException
         404 for an unknown notebook, explorer or dataset, 422 when the
         explorer does not run on the notebook's data kind, and 400 for
-        invalid parameters or columns. On a document notebook the columns
-        name content types, may narrow them to element kinds, and exactly
-        one content type must be selected.
+        invalid parameters, columns or target column. On a document notebook
+        the columns name content types, may narrow them to element kinds, and
+        exactly one content type must be selected. The target column is
+        checked on every call, also when the columns are not.
     """
     from DashAI.back.core.data_kinds import (
         DOCUMENT,
@@ -123,7 +179,11 @@ def validate_explorer_params(
                 detail="Dataset not found",
             )
 
-    if validate_columns:
+    columns_spec: Dict[str, Dict[str, Any]] = {}
+    needs_spec = validate_columns or (
+        explorer.target is not None and notebook.data_kind != DOCUMENT
+    )
+    if needs_spec:
         try:
             columns_spec = get_notebook_columns_spec(notebook)
         except FileNotFoundError as e:
@@ -131,6 +191,16 @@ def validate_explorer_params(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Notebook data not found",
             ) from e
+
+    target_problem = _target_problem(
+        explorer_class, explorer, notebook.data_kind == DOCUMENT, columns_spec
+    )
+    if target_problem:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=target_problem
+        )
+
+    if validate_columns:
         if notebook.data_kind == DOCUMENT:
             selection = selection_from_columns(explorer.columns or [])
             if len(selection) != 1:
@@ -355,7 +425,9 @@ async def update_explorer(
                 detail="Explorer not found",
             )
 
-        params_dict = params.model_dump()
+        # Only what the request sends: an omitted field keeps its value
+        # instead of falling back to the schema default.
+        params_dict = params.model_dump(exclude_unset=True)
         for key, value in params_dict.items():
             setattr(explorer, key, value)
 

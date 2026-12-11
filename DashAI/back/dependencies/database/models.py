@@ -931,6 +931,10 @@ class Explorer(Base):
     columns: Mapped[JSON] = mapped_column(JSON, nullable=False)
     exploration_type: Mapped[str] = mapped_column(String, nullable=False)
     parameters: Mapped[JSON] = mapped_column(JSON, nullable=False)
+    # The column set apart from the scope for an explorer that declares a
+    # TARGET_COLUMN, as {idx, columnName, valueType, dataType}. NULL when the
+    # explorer takes none, and on rows written before explorers took one.
+    target: Mapped[JSON] = mapped_column(JSON, nullable=True)
     exploration_path: Mapped[str] = mapped_column(String, nullable=True)
     # Render artifacts built once, when the exploration is created, so results
     # keep rendering after the explorer class is removed from the registry.
