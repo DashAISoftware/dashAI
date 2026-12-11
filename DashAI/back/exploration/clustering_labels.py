@@ -1,0 +1,148 @@
+"""Cluster labels as the clustering explorers read them.
+
+The clustering explorers take the label of each row from a column the user
+sets apart from the scope (``CLUSTER_LABELS``), such as the one the
+``Clustering`` converter adds, or one the dataset already had. A label of
+``-1`` marks noise, as DBSCAN and HDBSCAN write it: the explorers show it as
+its own "Noise" group and leave it out of the per-cluster summaries.
+"""
+
+from typing import List
+
+import pandas as pd
+
+from DashAI.back.core.utils import MultilingualString
+from DashAI.back.exploration.base_explorer import TargetColumn
+from DashAI.back.types.categorical import Categorical
+from DashAI.back.types.value_types import Integer
+
+NOISE_LABEL = "Noise"
+NOISE_COLOR = "#AAAAAA"
+CLUSTER_COLORS = [
+    "#4472C4",
+    "#ED7D31",
+    "#A9D18E",
+    "#E00000",
+    "#7030A0",
+    "#00B0F0",
+    "#FFC000",
+    "#70AD47",
+    "#FF7F50",
+    "#9DC3E6",
+]
+
+CLUSTER_LABELS = TargetColumn(
+    label=MultilingualString(
+        en="Cluster labels",
+        es="Etiquetas de clúster",
+        pt="Rótulos de cluster",
+        de="Clusterzuordnung",
+        zh="聚类标签",
+    ),
+    description=MultilingualString(
+        en=(
+            "The column with the cluster of each row, such as the one the "
+            "Clustering converter adds. A label of -1 marks noise."
+        ),
+        es=(
+            "La columna con el clúster de cada fila, como la que agrega el "
+            "convertidor Clustering. La etiqueta -1 marca ruido."
+        ),
+        pt=(
+            "A coluna com o cluster de cada linha, como a que o conversor de "
+            "Clustering adiciona. O rótulo -1 marca ruído."
+        ),
+        de=(
+            "Die Spalte mit dem Cluster jeder Zeile, etwa die, die der "
+            "Clustering-Konverter hinzufügt. Das Label -1 kennzeichnet Rauschen."
+        ),
+        zh="包含每行所属聚类的列，例如聚类转换器添加的列。标签 -1 表示噪声。",
+    ),
+    allowed_types=(Integer, Categorical),
+)
+
+
+def label_names(labels: pd.Series) -> pd.Series:
+    """Name each label as the explorers show it.
+
+    Parameters
+    ----------
+    labels : pd.Series
+        The label of each row, as integers or categories.
+
+    Returns
+    -------
+    pd.Series
+        The labels as strings, with ``-1`` named ``"Noise"``.
+    """
+    return labels.astype(str).replace({"-1": NOISE_LABEL})
+
+
+def ordered_names(names: pd.Series) -> List[str]:
+    """Order the distinct label names for drawing.
+
+    Numeric labels go in numeric order, any other label after them in text
+    order, and noise last.
+
+    Parameters
+    ----------
+    names : pd.Series
+        Label names from :func:`label_names`.
+
+    Returns
+    -------
+    List[str]
+        Each distinct name once, in drawing order.
+    """
+
+    def key(name: str):
+        if name == NOISE_LABEL:
+            return (2, 0, name)
+        try:
+            return (0, int(name), name)
+        except ValueError:
+            return (1, 0, name)
+
+    return sorted(names.unique(), key=key)
+
+
+def cluster_color(position: int) -> str:
+    """Colour of the cluster drawn in the given position.
+
+    Parameters
+    ----------
+    position : int
+        Position of the cluster among the clusters drawn, noise excluded.
+
+    Returns
+    -------
+    str
+        A colour of the palette, which repeats after ten clusters.
+    """
+    return CLUSTER_COLORS[position % len(CLUSTER_COLORS)]
+
+
+def cluster_means(
+    frame: pd.DataFrame, features: List[str], labels: str
+) -> pd.DataFrame:
+    """Mean of each feature within each cluster, noise left out.
+
+    Parameters
+    ----------
+    frame : pd.DataFrame
+        The rows, with the feature columns and the label column.
+    features : List[str]
+        The feature columns to average.
+    labels : str
+        Name of the label column.
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per cluster, indexed by label name in drawing order, and one
+        column per feature.
+    """
+    names = label_names(frame[labels])
+    clusters = names != NOISE_LABEL
+    means = frame.loc[clusters, features].groupby(names[clusters]).mean()
+    return means.loc[ordered_names(names[clusters])]

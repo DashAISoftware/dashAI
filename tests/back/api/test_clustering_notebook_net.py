@@ -286,7 +286,7 @@ def test_missing_values_are_refused(client, notebook_with_nan):
 # --------------------------------------------------------------------------- #
 
 
-def test_a_clustering_explorer_draws_from_the_converter_report(client, notebook):
+def test_a_clustering_explorer_draws_from_the_label_column(client, notebook):
     _run_clustering(client, notebook)
     explorer_id = _create_explorer(
         client,
@@ -295,6 +295,10 @@ def test_a_clustering_explorer_draws_from_the_converter_report(client, notebook)
         IRIS_NUMERIC,
         {"reduction_method": "pca"},
     )
+    session_factory = client.app.container["session_factory"]
+    with session_factory() as db:
+        db.get(Explorer, explorer_id).target = {"idx": 6, "columnName": "cluster"}
+        db.commit()
 
     ExplorerJob(explorer_id=explorer_id).run()
 
@@ -318,9 +322,9 @@ def test_an_explorer_without_a_finished_converter_is_refused(client, notebook):
     message = _explore_expecting_error(
         client,
         notebook["id"],
-        "ClusteringScatterExplorer",
-        IRIS_NUMERIC,
-        {"reduction_method": "pca"},
+        "ClusteringProfileExplorer",
+        [],
+        {},
     )
 
     assert message == (
@@ -344,9 +348,9 @@ def test_an_explorer_after_another_converter_is_refused(client, notebook):
     message = _explore_expecting_error(
         client,
         notebook["id"],
-        "ClusteringScatterExplorer",
-        IRIS_NUMERIC,
-        {"reduction_method": "pca"},
+        "ClusteringProfileExplorer",
+        [],
+        {},
     )
 
     assert message == (
@@ -387,9 +391,9 @@ def test_an_explorer_whose_report_is_gone_is_refused(client, notebook):
     message = _explore_expecting_error(
         client,
         notebook["id"],
-        "ClusteringScatterExplorer",
-        IRIS_NUMERIC,
-        {"reduction_method": "pca"},
+        "ClusteringProfileExplorer",
+        [],
+        {},
     )
 
     assert message == (

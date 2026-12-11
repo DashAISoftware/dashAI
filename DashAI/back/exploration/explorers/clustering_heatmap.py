@@ -1,10 +1,12 @@
-from typing import TYPE_CHECKING, Any, Dict, List
+from typing import TYPE_CHECKING, Any, Dict
 
 from DashAI.back.core.schema_fields import bool_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
+from DashAI.back.exploration.clustering_labels import CLUSTER_LABELS, cluster_means
+from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -68,9 +70,10 @@ class ClusteringHeatmapSchema(BaseExplorerSchema):
 class ClusteringHeatmapExplorer(ClusteringExplorer):
     """Annotated heatmap of mean feature values per cluster.
 
-    Reads the per-cluster feature profiles stored in the ``Clustering``
-    converter report and renders an annotated heatmap where rows correspond
-    to clusters and columns to the numeric features used during fitting.
+    Averages the selected numeric features within each cluster, as the
+    cluster labels column says, and renders an annotated heatmap where rows
+    correspond to clusters and columns to the selected features. Noise
+    (label ``-1``) is not a cluster and gets no row.
 
     Each cell shows the raw mean value of a feature within a cluster as a
     number annotation.  The cell colour can optionally be z-score normalised
@@ -82,7 +85,8 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
     A diverging red–blue colour scale is used: red cells indicate values well
     above the global mean, blue cells indicate values well below it.
 
-    No column selection is required — all data comes from the converter report.
+    Select the numeric features to average; the cluster labels come from the
+    column set apart from the scope (``CLUSTER_LABELS``).
     """
 
     DISPLAY_NAME = MultilingualString(
@@ -94,32 +98,33 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
     )
     DESCRIPTION = MultilingualString(
         en=(
-            "Heatmap where rows are clusters and columns are the numeric features "
-            "used for clustering. Each cell shows the mean feature value within "
+            "Heatmap where rows are clusters and columns are the selected numeric "
+            "features. Each cell shows the mean feature value within "
             "that cluster, with optional z-score normalisation so that distinctive "
             "features stand out regardless of their scale."
         ),
         es=(
             "Mapa de calor donde las filas son clústeres y las columnas son las "
-            "características numéricas usadas para el agrupamiento. Cada celda "
+            "características numéricas seleccionadas. Cada celda "
             "muestra la media de la característica dentro de ese clúster, con "
             "normalización z-score opcional para que las características "
             "distintivas destaquen independientemente de su escala."
         ),
         pt=(
             "Mapa de calor onde as linhas são clusters e as colunas são as "
-            "características numéricas usadas para o agrupamento. Cada célula "
+            "características numéricas selecionadas. Cada célula "
             "mostra a média da característica dentro daquele cluster, com "
             "normalização z-score opcional."
         ),
         de=(
-            "Heatmap, bei der Zeilen Cluster und Spalten die numerischen Merkmale "
-            "darstellen. Jede Zelle zeigt den mittleren Merkmalswert innerhalb "
-            "dieses Clusters, mit optionaler z-Score-Normalisierung, damit markante"
-            " Merkmale unabhängig von ihrer Skala hervorstechen."
+            "Heatmap, bei der Zeilen Cluster und Spalten die ausgewählten "
+            "numerischen Merkmale darstellen. Jede Zelle zeigt den mittleren "
+            "Merkmalswert innerhalb dieses Clusters, mit optionaler "
+            "z-Score-Normalisierung, damit markante Merkmale unabhängig von "
+            "ihrer Skala hervorstechen."
         ),
         zh=(
-            "热力图中行代表聚类，列代表用于聚类的数值特征。每个单元格显示该特征在"
+            "热力图中行代表聚类，列代表所选的数值特征。每个单元格显示该特征在"
             "该聚类内的均值，可选z-score标准化，使具有代表性的特征不受量纲影响而"
             "更加突出。"
         ),
@@ -140,10 +145,11 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
     IMAGE_PREVIEW = "clustering_heatmap.png"
 
     SCHEMA = ClusteringHeatmapSchema
+    TARGET_COLUMN = CLUSTER_LABELS
     metadata: Dict[str, Any] = {
-        "allowed_types": [],
+        "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
-        "input_cardinality": {"exact": 0},
+        "input_cardinality": {"min": 1},
     }
 
     def __init__(self, **kwargs) -> None:
@@ -160,45 +166,24 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
         self.normalize: bool = kwargs.get("normalize", True)
         super().__init__(**kwargs)
 
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", _columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Return the dataset unchanged.
-
-        No column selection is needed — all data is read from the converter
-        report's cluster profiles, not from the dataset itself.
-
-        Parameters
-        ----------
-        loaded_dataset : DashAIDataset
-            The full dataset.
-        _columns : List[Dict[str, Any]]
-            Ignored. Present for API compatibility.
-
-        Returns
-        -------
-        DashAIDataset
-            The dataset as received, unmodified.
-        """
-        return loaded_dataset
-
     def launch_exploration(
-        self, _dataset: "DashAIDataset", explorer_info: Explorer
+        self, dataset: "DashAIDataset", explorer_info: Explorer
     ) -> Any:
         """Build an annotated heatmap of mean feature values per cluster.
 
-        Reads cluster profiles from the converter report and constructs a
-        Plotly heatmap where rows are clusters and columns are the numeric
-        features used during fitting. Cell annotations always show raw means;
+        Averages each selected feature within each cluster, noise left out,
+        and constructs a Plotly heatmap where rows are clusters and columns
+        are the selected features. Cell annotations always show raw means;
         cell colours use z-score normalised values when ``self.normalize`` is
         True, making features with very different scales visually comparable.
 
         Parameters
         ----------
-        _dataset : DashAIDataset
-            Not used. All data is read from the converter report.
+        dataset : DashAIDataset
+            Dataset with the selected feature columns and the cluster label
+            column (added by ``prepare_dataset``).
         explorer_info : Explorer
-            Explorer record, used for the optional custom title.
+            Explorer record with column descriptors and optional custom title.
 
         Returns
         -------
@@ -208,31 +193,18 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
         Raises
         ------
         ValueError
-            If no cluster profiles are found in the converter report.
+            If every row is noise, so there is no cluster to average.
         """
         import numpy as np
-        import pandas as pd
         import plotly.express as px
 
-        cr = self.context.get("converter_report", {})
-        cluster_profiles = cr.get("cluster_profiles", [])
-        algorithm = cr.get("algorithm", "unknown")
+        feature_cols = [c["columnName"] for c in explorer_info.columns]
+        means_df = cluster_means(dataset.to_pandas(), feature_cols, self.target_column)
 
-        if not cluster_profiles:
+        if means_df.empty:
             raise ValueError(
-                "No cluster profiles found in the converter report. "
-                "Make sure the Clustering converter ran successfully before "
-                "launching this explorer."
+                "The cluster labels column has no cluster other than noise (-1)."
             )
-
-        rows = []
-        for profile in cluster_profiles:
-            row: Dict[str, Any] = {"Cluster": str(profile["cluster"])}
-            for feature, stats in profile.get("feature_stats", {}).items():
-                row[feature] = stats.get("mean")
-            rows.append(row)
-
-        means_df = pd.DataFrame(rows).set_index("Cluster")
 
         if self.normalize:
             col_means = means_df.mean()
@@ -249,7 +221,7 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
             aspect="auto",
             color_continuous_scale="RdBu_r",
             color_continuous_midpoint=0 if self.normalize else None,
-            title=f"Cluster Feature Heatmap ({algorithm})",
+            title="Cluster Feature Heatmap",
             labels={"x": "Feature", "y": "Cluster", "color": color_label},
         )
 

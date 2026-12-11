@@ -58,10 +58,25 @@ def _kmeans_labels(dataset_1) -> np.ndarray:
     return KMeans(n_clusters=3, random_state=0).fit_predict(_iris(dataset_1))
 
 
-def _explore(client, notebook_id, exploration_type, columns, params) -> int:
+#: The label column the converter adds, set apart from the scope.
+CLUSTER_TARGET = {
+    "idx": 6,
+    "columnName": "cluster",
+    "valueType": "Integer",
+    "dataType": "int64",
+}
+
+
+def _explore(
+    client, notebook_id, exploration_type, columns, params, target=None
+) -> int:
     explorer_id = _create_explorer(
         client, notebook_id, exploration_type, columns, params
     )
+    if target is not None:
+        with client.app.container["session_factory"]() as db:
+            db.get(Explorer, explorer_id).target = target
+            db.commit()
     ExplorerJob(explorer_id=explorer_id).run()
     assert _explorer(client, explorer_id).status == ExplorerStatus.FINISHED
     return explorer_id
@@ -110,7 +125,12 @@ def _figure(client, explorer_id):
 def test_the_silhouette_plot_draws_sklearn_samples(client, notebook, dataset_1):
     _run_clustering(client, notebook)
     explorer_id = _explore(
-        client, notebook["id"], "SilhouettePlotExplorer", IRIS_NUMERIC, {}
+        client,
+        notebook["id"],
+        "SilhouettePlotExplorer",
+        IRIS_NUMERIC,
+        {},
+        CLUSTER_TARGET,
     )
 
     figure = _figure(client, explorer_id)
@@ -139,6 +159,7 @@ def test_the_distribution_draws_each_feature_per_cluster(
         "ClusterDistributionExplorer",
         IRIS_NUMERIC,
         {"plot_type": plot_type},
+        CLUSTER_TARGET,
     )
 
     figure = _figure(client, explorer_id)
@@ -163,8 +184,9 @@ def test_the_heatmap_draws_the_mean_of_each_cluster(
         client,
         notebook["id"],
         "ClusteringHeatmapExplorer",
-        [],
+        IRIS_NUMERIC,
         {"normalize": normalize},
+        CLUSTER_TARGET,
     )
 
     figure = _figure(client, explorer_id)
@@ -188,6 +210,7 @@ def test_the_scatter_projects_the_rows_and_the_cluster_means(
         "ClusteringScatterExplorer",
         IRIS_NUMERIC,
         {"reduction_method": "pca"},
+        CLUSTER_TARGET,
     )
 
     figure = _figure(client, explorer_id)
@@ -203,10 +226,9 @@ def test_the_scatter_projects_the_rows_and_the_cluster_means(
             np.column_stack([trace.x, trace.y]), coords[labels == label]
         )
 
-    # Drawn from the KMeans centres in the report; for a converged KMeans they
-    # are the cluster means, which is what the explorer will draw after the
-    # change.
-    centres = [points[f"Centroid {label}"] for label in range(3)]
+    # The mean of each cluster, which for a converged KMeans is its centre:
+    # the same points the report's centres gave before the change.
+    centres = [points[f"Cluster mean {label}"] for label in range(3)]
     means = pca.transform(frame.groupby(labels).mean())
     np.testing.assert_allclose(
         [[centre.x[0], centre.y[0]] for centre in centres], means, rtol=1e-6
@@ -261,12 +283,13 @@ def test_without_merge_distances_the_dendrogram_draws_the_merge_order(client, no
     assert heights == [float(i) for i in range(149)]
 
 
-def test_the_clustering_explorers_declare_the_converter_gating(client):
+def test_the_clustering_explorers_declare_their_inputs(client):
     registry = client.app.container["component_registry"]
     declared = {}
     for name in CLUSTERING_EXPLORERS:
         explorer = registry[name]["class"]
         metadata = explorer.get_metadata()
+        target = metadata["target_column"]
         declared[name] = {
             "requires_converter_report": metadata["requires_converter_report"],
             "requires_converter_class": metadata["requires_converter_class"],
@@ -276,19 +299,26 @@ def test_the_clustering_explorers_declare_the_converter_gating(client):
             ),
             "input_cardinality": metadata["input_cardinality"],
             "allowed_types": metadata["allowed_types"],
+            "target_column": target and (target["allowed_types"], target["required"]),
             "parameters": sorted(explorer.SCHEMA.model_json_schema()["properties"]),
         }
 
     gated = {
         "requires_converter_report": True,
         "requires_converter_class": "Clustering",
+        "target_column": None,
+    }
+    labelled = {
+        "requires_converter_report": False,
+        "requires_converter_class": None,
+        "requires_algorithm": None,
+        "restricts_to_converter_columns": None,
+        "target_column": (["Integer", "Categorical"], True),
     }
     numeric = ["Float", "Integer"]
     assert declared == {
         "ClusterDistributionExplorer": {
-            **gated,
-            "requires_algorithm": None,
-            "restricts_to_converter_columns": None,
+            **labelled,
             "input_cardinality": {"min": 1},
             "allowed_types": numeric,
             "parameters": ["plot_type"],
@@ -302,11 +332,9 @@ def test_the_clustering_explorers_declare_the_converter_gating(client):
             "parameters": [],
         },
         "ClusteringHeatmapExplorer": {
-            **gated,
-            "requires_algorithm": None,
-            "restricts_to_converter_columns": None,
-            "input_cardinality": {"exact": 0},
-            "allowed_types": [],
+            **labelled,
+            "input_cardinality": {"min": 1},
+            "allowed_types": numeric,
             "parameters": ["normalize"],
         },
         "ClusteringProfileExplorer": {
@@ -318,9 +346,7 @@ def test_the_clustering_explorers_declare_the_converter_gating(client):
             "parameters": [],
         },
         "ClusteringScatterExplorer": {
-            **gated,
-            "requires_algorithm": None,
-            "restricts_to_converter_columns": True,
+            **labelled,
             "input_cardinality": {"min": 2},
             "allowed_types": numeric,
             "parameters": ["reduction_method"],
@@ -334,9 +360,7 @@ def test_the_clustering_explorers_declare_the_converter_gating(client):
             "parameters": [],
         },
         "SilhouettePlotExplorer": {
-            **gated,
-            "requires_algorithm": None,
-            "restricts_to_converter_columns": True,
+            **labelled,
             "input_cardinality": {"min": 1},
             "allowed_types": numeric,
             "parameters": [],

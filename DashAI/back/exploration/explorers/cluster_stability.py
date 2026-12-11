@@ -94,6 +94,10 @@ class ClusterStabilityExplorer(ClusteringExplorer):
     )
     IMAGE_PREVIEW = "cluster_stability.png"
     SCHEMA = ClusterStabilitySchema
+    # Reads the report of the last Clustering converter until it takes its
+    # input from the dataset.
+    REQUIRES_CONVERTER_REPORT = True
+    REQUIRES_CONVERTER_CLASS = "Clustering"
     metadata: Dict[str, Any] = {
         "allowed_types": [],
         "allowed_dtypes": [],
