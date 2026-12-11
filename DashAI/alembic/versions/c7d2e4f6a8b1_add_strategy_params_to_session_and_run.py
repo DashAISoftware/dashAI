@@ -11,7 +11,7 @@ whose strategy fits on every row means it was trained with the scaling that
 used to happen inside the run and was never saved.
 
 Revision ID: c7d2e4f6a8b1
-Revises: 0aa5ec15b699
+Revises: ea38d4ac8efc
 Create Date: 2026-12-11 12:00:00.000000
 
 """
@@ -23,7 +23,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = "c7d2e4f6a8b1"
-down_revision: Union[str, Sequence[str], None] = "0aa5ec15b699"
+down_revision: Union[str, Sequence[str], None] = "ea38d4ac8efc"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
