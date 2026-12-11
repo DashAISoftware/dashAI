@@ -72,6 +72,12 @@ const computeAveraged = (allRepetitionsData) => {
   );
 };
 
+const getRepetitionMetrics = (allRepetitionsData, repetition) => {
+  if (!allRepetitionsData || !repetition) return null;
+  if (repetition === "averaged") return computeAveraged(allRepetitionsData);
+  return allRepetitionsData[repetition] ?? null;
+};
+
 const computeConcatenated = (allRepetitionsData) => {
   const reps = Object.keys(allRepetitionsData).filter((k) =>
     k.startsWith("rep_"),
@@ -175,14 +181,30 @@ export default function FoldMetricsChart({ run }) {
 
   const [allRepetitionsData, setAllRepetitionsData] = useState(null);
   const [selectedRepetition, setSelectedRepetition] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [chartType, setChartType] = useState("boxplot");
   const [foldScope, setFoldScope] = useState("default");
   const [split, setSplit] = useState(null);
   const [selectedMetrics, setSelectedMetrics] = useState([]);
+  const fetchKey = `${run?.id}:${split}:${foldScope}`;
+  const [prevFetchKey, setPrevFetchKey] = useState(fetchKey);
+
+  if (fetchKey !== prevFetchKey) {
+    setPrevFetchKey(fetchKey);
+    setLoading(true);
+  }
 
   const selectedMetricsRef = useRef([]);
+
+  const reconcileSelectedMetrics = (foldMetrics) => {
+    const metrics = foldMetrics ? Object.keys(foldMetrics).sort() : [];
+    if (metrics.length === 0) return;
+    const valid = selectedMetricsRef.current.filter((m) => metrics.includes(m));
+    const next = valid.length > 0 ? valid : metrics;
+    selectedMetricsRef.current = next;
+    setSelectedMetrics(next);
+  };
 
   const metricSplit = split?.toLowerCase() ?? null;
   const isNestedCV = !!run.nested;
@@ -225,6 +247,12 @@ export default function FoldMetricsChart({ run }) {
           signal: controller.signal,
         });
 
+        if (!data || Object.keys(data).length === 0) {
+          setAllRepetitionsData(null);
+          setSelectedRepetition(null);
+          return;
+        }
+
         let nextData;
         let nextRepetition;
 
@@ -248,12 +276,23 @@ export default function FoldMetricsChart({ run }) {
 
         setAllRepetitionsData(nextData);
         setSelectedRepetition(nextRepetition);
+        reconcileSelectedMetrics(
+          getRepetitionMetrics(nextData, nextRepetition),
+        );
       } catch (err) {
+        if (
+          err.response?.status === 404 &&
+          err.response?.data?.detail === "No fold metrics found for this run"
+        ) {
+          setAllRepetitionsData(null);
+          setSelectedRepetition(null);
+          return;
+        }
         if (err.name === "CanceledError" || err.name === "AbortError") return;
         setError(err.response?.data?.detail || "Failed to load fold metrics");
         console.error("Error fetching fold metrics:", err);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
@@ -267,12 +306,10 @@ export default function FoldMetricsChart({ run }) {
   // ── Derived data ───────────────────────────────────────────────────────────
 
   // Single source of truth for current fold data (covers all chart types)
-  const currentFoldMetrics = useMemo(() => {
-    if (!allRepetitionsData || !selectedRepetition) return null;
-    if (selectedRepetition === "averaged")
-      return computeAveraged(allRepetitionsData);
-    return allRepetitionsData[selectedRepetition] ?? null;
-  }, [allRepetitionsData, selectedRepetition]);
+  const currentFoldMetrics = useMemo(
+    () => getRepetitionMetrics(allRepetitionsData, selectedRepetition),
+    [allRepetitionsData, selectedRepetition],
+  );
 
   // For QQ: concatenate all reps when "averaged", otherwise same as current
   const qqFoldMetrics = useMemo(() => {
@@ -298,19 +335,6 @@ export default function FoldMetricsChart({ run }) {
         : [],
     [allRepetitionsData],
   );
-
-  // ── Selection reconciliation ───────────────────────────────────────────────
-  // Fires when availableMetrics changes (new fetch or rep change).
-  // Keeps user selection if any of the chosen metrics still exist; otherwise selects all.
-  useEffect(() => {
-    if (availableMetrics.length === 0) return;
-    const valid = selectedMetricsRef.current.filter((m) =>
-      availableMetrics.includes(m),
-    );
-    const next = valid.length > 0 ? valid : availableMetrics;
-    selectedMetricsRef.current = next;
-    setSelectedMetrics(next);
-  }, [availableMetrics]);
 
   // ── Metric handlers ────────────────────────────────────────────────────────
   const handleToggleMetric = useCallback(
@@ -427,8 +451,9 @@ export default function FoldMetricsChart({ run }) {
     );
   }
 
+  let message = null;
   if (error) {
-    return (
+    message = (
       <Alert severity="warning">
         <AlertTitle>No Fold Data Available</AlertTitle>
         {error}
@@ -436,8 +461,8 @@ export default function FoldMetricsChart({ run }) {
     );
   }
 
-  if (!allRepetitionsData || !selectedRepetition) {
-    return (
+  if (!error && (!allRepetitionsData || !selectedRepetition)) {
+    message = (
       <Alert severity="info">
         <AlertTitle>No Fold Metrics</AlertTitle>
         No fold-level metrics available for this run.
@@ -459,20 +484,22 @@ export default function FoldMetricsChart({ run }) {
       <Box
         sx={{
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: message ? "flex-end" : "space-between",
           alignItems: "center",
           gap: 1.5,
           px: 1.5,
           py: 1,
         }}
       >
-        <ResultsGraphsParameters
-          currentMetrics={availableMetrics}
-          selectedMetrics={selectedMetrics}
-          handleToggleMetric={handleToggleMetric}
-          handleSelectAll={handleSelectAll}
-          handleClearAll={handleClearAll}
-        />
+        {!message && (
+          <ResultsGraphsParameters
+            currentMetrics={availableMetrics}
+            selectedMetrics={selectedMetrics}
+            handleToggleMetric={handleToggleMetric}
+            handleSelectAll={handleSelectAll}
+            handleClearAll={handleClearAll}
+          />
+        )}
 
         <PillToggleButtonGroup
           value={split}
@@ -498,8 +525,8 @@ export default function FoldMetricsChart({ run }) {
       {/* Header row 2 — chart type (left) / fold scope: default vs outer (right) */}
       <Box
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
+          display: message && !isNestedCV ? "none" : "flex",
+          justifyContent: message ? "flex-end" : "space-between",
           alignItems: "center",
           flexWrap: "wrap",
           gap: 1.5,
@@ -507,7 +534,13 @@ export default function FoldMetricsChart({ run }) {
           py: 1,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+        <Box
+          sx={{
+            display: message ? "none" : "flex",
+            alignItems: "center",
+            gap: 1.5,
+          }}
+        >
           <PillToggleButtonGroup
             value={chartType}
             onChange={(_, v) => {
@@ -551,7 +584,12 @@ export default function FoldMetricsChart({ run }) {
               <Select
                 value={selectedRepetition ?? ""}
                 label={t("models:label.repetition")}
-                onChange={(e) => setSelectedRepetition(e.target.value)}
+                onChange={(e) => {
+                  setSelectedRepetition(e.target.value);
+                  reconcileSelectedMetrics(
+                    getRepetitionMetrics(allRepetitionsData, e.target.value),
+                  );
+                }}
                 sx={{ fontSize: "0.85rem" }}
               >
                 <MenuItem value="averaged">
@@ -605,7 +643,9 @@ export default function FoldMetricsChart({ run }) {
           p: 0.5,
         }}
       >
-        {panels.length === 0 ? (
+        {message ? (
+          message
+        ) : panels.length === 0 ? (
           <Box
             height={350}
             display="flex"
