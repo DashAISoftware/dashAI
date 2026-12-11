@@ -31,7 +31,7 @@
     "importSession": "Import session",
     "selectAll": "Select all",
     "selectNone": "None",
-    "chooseFile": "Choose file",
+    "trustAndChooseFile": "I trust it, choose file",
     "gotIt": "Got it",
     "goToPlugins": "Go to Plugins"
   },
@@ -348,7 +348,8 @@
     "missingPluginUnchecked": "This session needs the plugin {{plugin}}. dashAI could not check the Plugins catalog. If the plugin is public, install it from there; if not, ask whoever shared the session for it.",
     "missingPluginUncheckedVersion": "This session needs the plugin {{plugin}} (version {{version}}). dashAI could not check the Plugins catalog. If the plugin is public, install it from there; if not, ask whoever shared the session for it.",
     "missingComponent": "This session uses \"{{component}}\", which is not available in this dashAI. It probably comes from a plugin: install it from the Plugins module and import the session again.",
-    "unsafeFile": "This file has content that would be written outside its folder, so it was not imported."
+    "unsafeFile": "This file has content that would be written outside its folder, so it was not imported.",
+    "untrustedPackage": "This file carries trained models, which run code when they are used. It was not imported because trusting it was not confirmed."
   },
   "message": {
     "allRunsCompleted": "{{experiment}} has completed all its runs.",

@@ -31,7 +31,7 @@
     "importSession": "导入会话",
     "selectAll": "全选",
     "selectNone": "全不选",
-    "chooseFile": "选择文件",
+    "trustAndChooseFile": "我信任它，选择文件",
     "gotIt": "知道了",
     "goToPlugins": "前往插件"
   },
@@ -346,7 +346,8 @@
     "missingPluginUnchecked": "此会话需要插件 {{plugin}}。dashAI 无法检查插件目录。如果该插件是公开的，请从那里安装；否则请向分享此会话的人索取。",
     "missingPluginUncheckedVersion": "此会话需要插件 {{plugin}}（版本 {{version}}）。dashAI 无法检查插件目录。如果该插件是公开的，请从那里安装；否则请向分享此会话的人索取。",
     "missingComponent": "此会话使用了“{{component}}”，但当前 dashAI 中不可用。它可能来自某个插件：请在插件模块中安装后重新导入会话。",
-    "unsafeFile": "此文件包含会写入其文件夹之外的内容，因此未导入。"
+    "unsafeFile": "此文件包含会写入其文件夹之外的内容，因此未导入。",
+    "untrustedPackage": "此文件包含训练好的模型，使用时会运行代码。由于未确认您信任它，因此未导入。"
   },
   "message": {
     "allRunsCompleted": "{{experiment}} 已完成所有运行。",

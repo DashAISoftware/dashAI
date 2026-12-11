@@ -172,11 +172,14 @@ export const exportModelSession = async (
   return response.data;
 };
 
+// The import dialog warns that trained models run code before the user picks
+// the file, so picking it is the confirmation the backend asks for.
 export const importModelSession = async (
   file: File,
 ): Promise<ISessionImportResult> => {
   const formData = new FormData();
   formData.append("file", file);
+  formData.append("trusted", "true");
   const response = await api.post<ISessionImportResult>(
     `${endpointURL}/import`,
     formData,

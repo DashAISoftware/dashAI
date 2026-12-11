@@ -616,7 +616,7 @@ class TorchvisionImageClassifier(SupervisedModel, GradCamCompatibleModel, abc.AB
         import torch
         import torch.optim as optim
 
-        ckpt = torch.load(filename, map_location=torch.device("cpu"))
+        ckpt = torch.load(filename, map_location=torch.device("cpu"), weights_only=True)
         instance = cls(
             epochs=ckpt["epochs"],
             learning_rate=ckpt["learning_rate"],

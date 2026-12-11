@@ -421,7 +421,7 @@ def test_a_plot_the_optimizer_skipped_is_left_out_of_the_file(tmp_path):
         _unit(optimizer_name="SlotSkippingOptimizer", artifact_prefix="7")(ctx)
 
         path = ctx.require("hyperparameter_plots_path")
-        assert pathlib.Path(path).name == "hyperparameter_plots_7.pickle"
+        assert pathlib.Path(path).name == "hyperparameter_plots_7.json"
         leaves = read_run_plot_file(path)
         assert [leaf["type"] for leaf in leaves] == ["plotly", "plotly", "plotly"]
         assert not (tmp_path / "contour_plot_7.pickle").exists()
