@@ -366,10 +366,10 @@ const oneOfMessage = ({ path, resolved }) =>
       .join(", "),
   });
 
-const tooFewValuesMessage = ({ path, min }) =>
+export const tooFewValuesMessage = ({ path, min }) =>
   i18n.t("configurableObject:error.tooFewValues", { field: path, limit: min });
 
-const tooManyValuesMessage = ({ path, max }) =>
+export const tooManyValuesMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.tooManyValues", { field: path, limit: max });
 
 const applyRequired = (validator, required) => {
