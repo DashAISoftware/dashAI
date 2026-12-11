@@ -61,7 +61,7 @@ async def get_job_changes(
 
         _now = datetime.now(timezone.utc)
         current_time = _now.strftime(
-            f"%Y-%m-%d %H:%M:%S.{_now.microsecond // 1000:03d}"
+            f"%Y-%m-%dT%H:%M:%S.{_now.microsecond // 1000:03d}Z"
         )
 
         jobs = job_queue.changes_since(since_decoded)
@@ -83,7 +83,7 @@ async def get_job_changes(
         logger.exception(f"Error retrieving job changes: {e}")
         _now = datetime.now(timezone.utc)
         current_time = _now.strftime(
-            f"%Y-%m-%d %H:%M:%S.{_now.microsecond // 1000:03d}"
+            f"%Y-%m-%dT%H:%M:%S.{_now.microsecond // 1000:03d}Z"
         )
         return {
             "jobs": [],
