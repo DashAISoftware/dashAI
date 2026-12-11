@@ -213,7 +213,7 @@
     "runsNotEvaluated": "{{count}} von {{total}} Durchläufen konnten nicht ausgewertet werden.",
     "runsNotEvaluated_one": "{{count}} von {{total}} Durchlauf konnte nicht ausgewertet werden.",
     "runsNotEvaluated_other": "{{count}} von {{total}} Durchläufen konnten nicht ausgewertet werden.",
-    "notSignificant": "Nicht Signifikant",
+    "notSignificant": "Nicht signifikant",
     "operations": "Vorgänge",
     "resultTabsOperations": "Vorgänge des Durchlaufs",
     "operationsWillBeDeletedWarning": "Diese Operationen werden dauerhaft gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?",
