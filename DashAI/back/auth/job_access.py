@@ -8,8 +8,8 @@ role without the permission answers 403.
 
 Objects without a project are administrators' only: sessions and notebooks
 that predate projects, and universal datasets when written. Datafiles have no
-project but an owner, the user who downloaded them. Jobs without a chain yet
-(``None`` below) only need a session.
+project but an owner, the user who downloaded them. Pipelines have no
+project yet, so running one needs the instance permission ``pipelines.manage``.
 """
 
 from typing import Callable, Dict, Optional
@@ -21,6 +21,7 @@ from DashAI.back.auth.dependencies import (
     check_datafile_access,
     check_input_dataset,
     check_project_permission,
+    get_user_permissions,
 )
 from DashAI.back.dependencies.database.models import (
     Converter,
@@ -179,6 +180,11 @@ def _dataset_job(db: Session, user: User, kwargs: dict) -> None:
         raise _forbidden()
 
 
+def _pipeline_job(db: Session, user: User, kwargs: dict) -> None:
+    if "pipelines.manage" not in get_user_permissions(user):
+        raise _forbidden()
+
+
 JobCheck = Callable[[Session, User, dict], None]
 
 # The jobs the frontend enqueues, each with the check it needs. Any other
@@ -195,8 +201,7 @@ JOB_CHECKS: Dict[str, Optional[JobCheck]] = {
     "ModelJob": _model_job,
     "PredictJob": _predict_job,
     "ReportJob": _report_job,
-    # Pipelines have no project yet
-    "PipelineJob": None,
+    "PipelineJob": _pipeline_job,
 }
 
 ALLOWED_JOB_TYPES = frozenset(JOB_CHECKS)

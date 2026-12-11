@@ -87,6 +87,10 @@ PERMISSIONS: List[PermissionSpec] = [
     PermissionSpec(
         "roles.manage", "Gestionar roles y permisos", "Instancia", instance=True
     ),
+    # Pipelines have no project yet, so running them is an instance permission
+    PermissionSpec(
+        "pipelines.manage", "Gestionar pipelines", "Instancia", instance=True
+    ),
     PermissionSpec(
         "instance.manage",
         "Gestionar plugins y actualizaciones",

@@ -38,7 +38,7 @@ from DashAI.back.api.api_v1.endpoints.statistical_tests import (
 )
 from DashAI.back.api.api_v1.endpoints.system import router as system
 from DashAI.back.api.api_v1.endpoints.users import router as users
-from DashAI.back.auth.dependencies import get_current_user
+from DashAI.back.auth.dependencies import get_current_user, require_permission
 
 # Every route needs a session, including the websockets (refused with 401
 # before they are accepted). Endpoints that check permissions still ask for
@@ -57,7 +57,12 @@ private.include_router(runs, prefix="/run")
 private.include_router(predict, prefix="/predict")
 private.include_router(generative_session, prefix="/generative-session")
 private.include_router(generative_process, prefix="/generative-process")
-private.include_router(pipelines, prefix="/pipelines")
+# Pipelines have no project yet, so only those with pipelines.manage use them
+private.include_router(
+    pipelines,
+    prefix="/pipelines",
+    dependencies=[Depends(require_permission("pipelines.manage"))],
+)
 private.include_router(plugins, prefix="/plugin")
 private.include_router(prompts, prefix="/prompt")
 private.include_router(notebook, prefix="/notebook")

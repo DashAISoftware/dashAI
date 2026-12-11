@@ -218,17 +218,23 @@ function App() {
                           element={<SessionRouter />}
                         />
                         <Route
-                          path="/app/pipelines"
-                          element={<PipelinesPage />}
-                        />
-                        <Route
-                          path="/app/pipelines/new"
-                          element={<NewPipelineWrapper />}
-                        />
-                        <Route
-                          path="/app/pipelines/:pipelineId"
-                          element={<NewPipelineWrapper />}
-                        />
+                          element={
+                            <RequirePermission permission="pipelines.manage" />
+                          }
+                        >
+                          <Route
+                            path="/app/pipelines"
+                            element={<PipelinesPage />}
+                          />
+                          <Route
+                            path="/app/pipelines/new"
+                            element={<NewPipelineWrapper />}
+                          />
+                          <Route
+                            path="/app/pipelines/:pipelineId"
+                            element={<NewPipelineWrapper />}
+                          />
+                        </Route>
                         <Route path="/app/plugins">
                           <Route index element={<PluginsPage />} />
                           <Route path=":category">
