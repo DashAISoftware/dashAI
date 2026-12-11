@@ -439,7 +439,10 @@ export const getValidator = (option) => {
 
   validator = applyLabel(getTypeValidator(option.type), option.title);
   if (option.type === "array" && option.items) {
-    const itemValidator = getValidator(option.items);
+    const itemValidator = getValidator({
+      title: option.title,
+      ...option.items,
+    });
     validator = applyArrayConstraints(
       validator,
       itemValidator,
