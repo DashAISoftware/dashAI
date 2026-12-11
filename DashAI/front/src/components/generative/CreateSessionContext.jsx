@@ -24,7 +24,10 @@ import {
   preprocessSchema,
 } from "./utils";
 import { useGenerative } from "./GenerativeContext";
-import { getParameterErrorMessages } from "./parameterErrors";
+import {
+  getParameterErrorMessages,
+  getParameterErrors,
+} from "./parameterErrors";
 import { getComponents } from "../../api/component";
 import { INFERENCE_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
 import { useTourContext } from "../tour/TourProvider";
@@ -169,13 +172,9 @@ export function CreateSessionProvider({ children }) {
         }
         navigate(`/app/generative/sessions/${created.id}`);
       } catch (error) {
-        const messages = getParameterErrorMessages(
-          t,
-          error,
-          processedProperties,
-        );
-        if (messages.length) {
-          setParameterErrors(messages);
+        const errors = getParameterErrors(error);
+        if (getParameterErrorMessages(t, errors, processedProperties).length) {
+          setParameterErrors(errors);
           return;
         }
         console.error("Error creating session:", error);

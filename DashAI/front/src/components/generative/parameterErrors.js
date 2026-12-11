@@ -59,15 +59,16 @@ const parameterErrorMessage = (t, error, properties) => {
   }
 };
 
-export const getParameterErrorMessages = (t, requestError, properties) => {
+export const getParameterErrors = (requestError) => {
   const errors = requestError?.response?.data?.detail?.errors;
   if (!Array.isArray(errors)) return [];
-  return [
-    ...new Set(
-      errors
-        .filter((error) => error && typeof error === "object")
-        .map((error) => parameterErrorMessage(t, error, properties))
-        .filter(Boolean),
-    ),
-  ];
+  return errors.filter((error) => error && typeof error === "object");
 };
+
+export const getParameterErrorMessages = (t, errors, properties) => [
+  ...new Set(
+    (errors ?? [])
+      .map((error) => parameterErrorMessage(t, error, properties))
+      .filter(Boolean),
+  ),
+];

@@ -39,6 +39,7 @@ export default function CreateSessionCenter() {
     handleSelectModel,
     formik,
     submitting,
+    processedProperties,
     parameterErrors,
     clearParameterErrors,
     handleNext,
@@ -194,7 +195,8 @@ export default function CreateSessionCenter() {
 
       {step === 1 && (
         <ParameterErrorsAlert
-          messages={parameterErrors}
+          errors={parameterErrors}
+          properties={processedProperties}
           onClose={clearParameterErrors}
           sx={{ mb: 4, flexShrink: 0 }}
         />

@@ -1,10 +1,17 @@
 import { Alert, Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { getParameterErrorMessages } from "./parameterErrors";
 
-export default function ParameterErrorsAlert({ messages, onClose, sx }) {
-  const { t } = useTranslation(["common"]);
+export default function ParameterErrorsAlert({
+  errors,
+  properties,
+  onClose,
+  sx,
+}) {
+  const { t } = useTranslation(["generative", "common"]);
+  const messages = getParameterErrorMessages(t, errors, properties);
 
-  if (!messages?.length) return null;
+  if (!messages.length) return null;
 
   return (
     <Alert

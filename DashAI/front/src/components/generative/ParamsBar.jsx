@@ -13,7 +13,10 @@ import {
   updateGenerativeSessionParams,
 } from "../../api/generativeTask";
 import { preprocessSchema, buildYupSchema } from "./utils";
-import { getParameterErrorMessages } from "./parameterErrors";
+import {
+  getParameterErrorMessages,
+  getParameterErrors,
+} from "./parameterErrors";
 import ParameterErrorsAlert from "./ParameterErrorsAlert";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import { useTranslation } from "react-i18next";
@@ -128,9 +131,9 @@ export default function ParamsBar({ onToggle }) {
         setTimeout(waitForElement, 100);
       }
     } catch (error) {
-      const messages = getParameterErrorMessages(t, error, processedProperties);
-      if (messages.length) {
-        setParameterErrors(messages);
+      const errors = getParameterErrors(error);
+      if (getParameterErrorMessages(t, errors, processedProperties).length) {
+        setParameterErrors(errors);
         return;
       }
       console.error("Failed to update session parameters:", error);
@@ -224,7 +227,8 @@ export default function ParamsBar({ onToggle }) {
                 }}
               >
                 <ParameterErrorsAlert
-                  messages={parameterErrors}
+                  errors={parameterErrors}
+                  properties={processedProperties}
                   onClose={() => setParameterErrors([])}
                   sx={{ alignSelf: "stretch" }}
                 />
