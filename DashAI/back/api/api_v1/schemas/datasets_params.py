@@ -1,8 +1,8 @@
-from datetime import datetime
 from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict
 
+from DashAI.back.api.api_v1.schemas.server_time import ServerDatetime
 from DashAI.back.core.enums.status import DatasetStatus
 
 
@@ -35,8 +35,8 @@ class DatasetRenameColumnParams(BaseModel):
 class Dataset(BaseModel):
     id: int
     name: str
-    created: datetime
-    last_modified: datetime
+    created: ServerDatetime
+    last_modified: ServerDatetime
     file_path: str
     status: DatasetStatus
     total_rows: Optional[int] = None

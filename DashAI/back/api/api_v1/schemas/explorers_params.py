@@ -1,8 +1,8 @@
-from datetime import datetime
 from typing import Any, Dict, List, Union
 
 from pydantic import BaseModel
 
+from DashAI.back.api.api_v1.schemas.server_time import ServerDatetime
 from DashAI.back.core.enums.status import ExplorerStatus
 
 
@@ -21,12 +21,12 @@ class Explorer(ExplorerBase):
     id: int
     notebook_id: int
     exploration_type: str
-    created: datetime
-    last_modified: datetime
+    created: ServerDatetime
+    last_modified: ServerDatetime
 
-    delivery_time: Union[datetime, None] = None
-    start_time: Union[datetime, None] = None
-    end_time: Union[datetime, None] = None
+    delivery_time: Union[ServerDatetime, None] = None
+    start_time: Union[ServerDatetime, None] = None
+    end_time: Union[ServerDatetime, None] = None
     exploration_path: Union[str, None] = None
     status: ExplorerStatus
 
