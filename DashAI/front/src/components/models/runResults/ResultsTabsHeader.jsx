@@ -215,7 +215,7 @@ export default function ResultsTabsHeader({
         />
       </Box>
 
-      <Box sx={{ display: "flex", flexDirection: "column" }}>
+      <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
         <Typography variant="caption" color="text.secondary" sx={groupLabelSx}>
           {t("models:label.operations")}
         </Typography>
