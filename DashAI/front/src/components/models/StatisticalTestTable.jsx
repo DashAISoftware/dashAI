@@ -20,6 +20,7 @@ import {
   getSavedStatisticalTests,
   deleteSavedStatisticalTest,
 } from "../../api/statisticalTests";
+import { getComponents } from "../../api/component";
 import SavedStatisticalTestResults from "./SavedStatisticalTestResults";
 
 // Group rows that share a group_id (per-run batches, e.g. Shapiro) so each
@@ -53,9 +54,10 @@ const formatDate = (row) => {
  * Each saved test is one summary row; clicking it opens a detail modal.
  */
 export default function StatisticalTestTable({ session }) {
-  const { t } = useTranslation(["models", "common"]);
+  const { t, i18n } = useTranslation(["models", "common"]);
 
   const [tests, setTests] = useState([]);
+  const [testNames, setTestNames] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -81,6 +83,28 @@ export default function StatisticalTestTable({ session }) {
   useEffect(() => {
     fetchTests();
   }, [fetchTests]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getComponents({ selectTypes: ["StatisticalTest"] })
+      .then((components) => {
+        if (cancelled) return;
+        setTestNames(
+          Object.fromEntries(
+            components.map((item) => [
+              item.name,
+              item.display_name || item.name,
+            ]),
+          ),
+        );
+      })
+      .catch((err) => console.error("Error fetching test names:", err));
+    return () => {
+      cancelled = true;
+    };
+  }, [i18n.language]);
+
+  const testLabel = (testName) => testNames[testName] || testName;
 
   const handleDelete = async (e, ids) => {
     e.stopPropagation();
@@ -203,7 +227,7 @@ export default function StatisticalTestTable({ session }) {
                     onClick={() => setSelectedGroup(items)}
                   >
                     <TableCell>{head.name || "—"}</TableCell>
-                    <TableCell>{head.test_name}</TableCell>
+                    <TableCell>{testLabel(head.test_name)}</TableCell>
                     <TableCell>{head.metric_name}</TableCell>
                     <TableCell>
                       {t("models:label." + head.metric_split)}
@@ -247,6 +271,7 @@ export default function StatisticalTestTable({ session }) {
       <SavedStatisticalTestResults
         open={!!selectedGroup}
         group={selectedGroup}
+        testLabel={selectedGroup ? testLabel(selectedGroup[0].test_name) : ""}
         onClose={() => setSelectedGroup(null)}
       />
     </Box>

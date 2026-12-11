@@ -17,13 +17,19 @@ import PerRunResults from "./PerRunResults";
 /**
  * Modal showing the full details of a saved statistical test.
  */
-export default function SavedStatisticalTestResults({ open, onClose, group }) {
+export default function SavedStatisticalTestResults({
+  open,
+  onClose,
+  group,
+  testLabel,
+}) {
   const { t } = useTranslation(["models", "common"]);
 
   if (!group || group.length === 0) return null;
 
   const head = group[0];
-  const title = head.name || head.test_name;
+  const testTitle = testLabel || head.test_name;
+  const title = head.name || testTitle;
   const isBatch = group.length > 1;
 
   // Map each stored batch row to the {id, name, resp} shape PerRunResults wants.
@@ -49,9 +55,9 @@ export default function SavedStatisticalTestResults({ open, onClose, group }) {
             <Typography variant="h6" component="span">
               {title}
             </Typography>
-            {head.name && head.test_name && (
+            {head.name && testTitle && (
               <Typography variant="body2" color="text.secondary">
-                {head.test_name}
+                {testTitle}
               </Typography>
             )}
           </Box>
@@ -96,4 +102,5 @@ SavedStatisticalTestResults.propTypes = {
   open: PropTypes.bool,
   onClose: PropTypes.func.isRequired,
   group: PropTypes.arrayOf(PropTypes.object),
+  testLabel: PropTypes.string,
 };
