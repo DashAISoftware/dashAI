@@ -51,26 +51,26 @@ class ExtraTreesRegressionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "The maximum depth of the tree. If None, nodes are expanded until "
-                "all leaves are pure or fewer than min_samples_split samples remain."
+                "all leaves are pure or fewer than 'Min samples split' samples remain."
             ),
             es=(
                 "La profundidad máxima del árbol. Si es None, los nodos se expanden "
-                "hasta que todas las hojas sean puras o queden menos de "
-                "min_samples_split muestras."
+                "hasta que todas las hojas sean puras o queden menos muestras que "
+                "'Mínimas muestras de división'."
             ),
             pt=(
                 "A profundidade máxima da árvore. Se None, os nós são expandidos "
-                "até que todas as folhas sejam puras ou restem menos de "
-                "min_samples_split amostras."
+                "até que todas as folhas sejam puras ou restem menos amostras que "
+                "'Mínimas amostras de divisão'."
             ),
             de=(
                 "Die maximale Tiefe des Baums. Bei None werden Knoten erweitert, bis "
-                "alle Blätter rein sind oder weniger als min_samples_split Stichproben "
-                "verbleiben."
+                "alle Blätter rein sind oder weniger Stichproben als "
+                "'Minimale Aufteilungsstichproben' verbleiben."
             ),
             zh=(
                 "树的最大深度。若为None，则扩展节点直到所有叶子纯净或"
-                "剩余样本数少于min_samples_split。"
+                "剩余样本数少于“最小拆分样本数”。"
             ),
         ),
         alias=MultilingualString(
