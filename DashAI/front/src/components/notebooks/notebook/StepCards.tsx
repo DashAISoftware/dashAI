@@ -55,6 +55,11 @@ import {
   useExplorerResults,
   type NotebookStep,
 } from "./notebookTypes";
+import {
+  forgetCardHeight,
+  readCardHeight,
+  rememberCardHeight,
+} from "./cardHeights";
 
 const describeItemScope = describeItemScopeJs as unknown as (
   t: unknown,
@@ -69,7 +74,6 @@ const fieldTitle = fieldTitleJs as unknown as (
 const MIN_PLOT_HEIGHT = 160;
 export const EXPLORER_CARD_HEIGHT = 520;
 const PLOT_MOUNT_MARGIN = "100px 0px";
-const knownCardHeights = new Map<string, number>();
 
 function useSeenOnce(
   ref: RefObject<HTMLElement | null>,
@@ -348,18 +352,20 @@ export const ExplorerCard = memo(function ExplorerCard({
           Math.round(stackedHeight + innerChrome + outerChrome),
         )
       : null;
+  const rememberedHeight = readCardHeight(heightKey);
   const cardHeight =
     artifact && stackedHeight == null
       ? EXPLORER_CARD_HEIGHT
       : (measuredHeight ??
-        knownCardHeights.get(heightKey) ??
-        EXPLORER_CARD_HEIGHT);
+        (rememberedHeight != null
+          ? Math.max(EXPLORER_CARD_HEIGHT, rememberedHeight)
+          : EXPLORER_CARD_HEIGHT));
 
   useEffect(() => {
     if (!artifact) return;
-    if (stackedHeight == null) knownCardHeights.delete(heightKey);
+    if (stackedHeight == null) forgetCardHeight(heightKey);
     else if (measuredHeight != null)
-      knownCardHeights.set(heightKey, measuredHeight);
+      rememberCardHeight(heightKey, measuredHeight);
   }, [artifact, stackedHeight, measuredHeight, heightKey]);
 
   useLayoutEffect(() => {
