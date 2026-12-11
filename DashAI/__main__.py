@@ -107,12 +107,14 @@ def _start_backend_server(
         _start_huey_thread()
         logger.info("Started embedded Huey consumer (thread).")
 
-    logger.info("Starting Uvicorn server on http://127.0.0.1:8000")
+    host = os.environ.get("DASHAI_HOST", "127.0.0.1")
+    port = 8000
+    logger.info(f"Starting Uvicorn server on http://{host}:{port}")
 
     uvicorn.run(
         app=app,
-        host=os.environ.get("DASHAI_HOST", "127.0.0.1"),
-        port=8000,
+        host=host,
+        port=port,
     )
 
 
