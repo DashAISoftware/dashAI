@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box, CircularProgress, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
@@ -69,6 +69,7 @@ const fieldTitle = fieldTitleJs as unknown as (
 const MIN_PLOT_HEIGHT = 160;
 export const EXPLORER_CARD_HEIGHT = 520;
 const PLOT_MOUNT_MARGIN = "100px 0px";
+const knownCardHeights = new Map<string, number>();
 
 function useSeenOnce(
   ref: RefObject<HTMLElement | null>,
@@ -339,13 +340,27 @@ export const ExplorerCard = memo(function ExplorerCard({
         : null,
     [artifact],
   );
-  const cardHeight =
+  const heightKey = `${step.id}:${step.created}`;
+  const measuredHeight =
     stackedHeight != null && outerChrome != null
       ? Math.max(
           EXPLORER_CARD_HEIGHT,
           Math.round(stackedHeight + innerChrome + outerChrome),
         )
-      : EXPLORER_CARD_HEIGHT;
+      : null;
+  const cardHeight =
+    artifact && stackedHeight == null
+      ? EXPLORER_CARD_HEIGHT
+      : (measuredHeight ??
+        knownCardHeights.get(heightKey) ??
+        EXPLORER_CARD_HEIGHT);
+
+  useEffect(() => {
+    if (!artifact) return;
+    if (stackedHeight == null) knownCardHeights.delete(heightKey);
+    else if (measuredHeight != null)
+      knownCardHeights.set(heightKey, measuredHeight);
+  }, [artifact, stackedHeight, measuredHeight, heightKey]);
 
   useLayoutEffect(() => {
     cardHeightRef.current = cardHeight;
@@ -460,9 +475,21 @@ export const ExplorerCard = memo(function ExplorerCard({
           sx={{ flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden" }}
         >
           {(loading || (isPlot && !seen && !expanded)) && (
-            <OperationState kind="loading">
-              <LoadingText>{t("common:loading")}</LoadingText>
-            </OperationState>
+            <Box
+              role="status"
+              aria-busy="true"
+              sx={{
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                border: `1px solid ${theme.palette.ui.border}`,
+                borderRadius: 1,
+                bgcolor: theme.palette.ui.box,
+              }}
+            >
+              <CircularProgress aria-label={t("common:loading")} />
+            </Box>
           )}
           {!loading && Boolean(error) && (
             <OperationState kind="empty">
