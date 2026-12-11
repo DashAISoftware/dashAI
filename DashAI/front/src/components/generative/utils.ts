@@ -3,7 +3,9 @@ import type { RAGProgressPayload } from "../../types/process";
 import i18n from "../../utils/i18n";
 import {
   applyMultipleOf,
+  greaterThanMessage,
   integerMessage,
+  lessThanMessage,
   maxValueMessage,
   minValueMessage,
   requiredMessage,
@@ -98,6 +100,16 @@ export function buildYupSchema(
           validator = validator.min(prop.minimum, minValueMessage);
         if (prop.maximum !== undefined)
           validator = validator.max(prop.maximum, maxValueMessage);
+        if (prop.exclusiveMinimum !== undefined)
+          validator = validator.moreThan(
+            prop.exclusiveMinimum,
+            greaterThanMessage,
+          );
+        if (prop.exclusiveMaximum !== undefined)
+          validator = validator.lessThan(
+            prop.exclusiveMaximum,
+            lessThanMessage,
+          );
         if (prop.type === "integer")
           validator = validator.integer(integerMessage);
         validator = applyMultipleOf(
