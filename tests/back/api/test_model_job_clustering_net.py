@@ -434,7 +434,7 @@ def test_a_run_where_every_point_is_noise_fails(client, session_id, statuses):
     )
 
     assert message == (
-        "Model training and evaluation failed DBSCANClustering produced 0 "
+        "Model training and evaluation failed. DBSCANClustering produced 0 "
         f"cluster(s) over {N_ROWS} samples, {N_ROWS} of them labelled as noise. "
         + DEGENERATE_TAIL
     )
@@ -447,7 +447,7 @@ def test_a_run_that_finds_a_single_cluster_fails(client, session_id, statuses):
     )
 
     assert message == (
-        "Model training and evaluation failed DBSCANClustering produced 1 "
+        "Model training and evaluation failed. DBSCANClustering produced 1 "
         f"cluster(s) over {N_ROWS} samples, 0 of them labelled as noise. "
         + DEGENERATE_TAIL
     )
@@ -460,7 +460,7 @@ def test_a_run_with_one_cluster_per_point_fails(client, session_id, statuses):
     )
 
     assert message == (
-        f"Model training and evaluation failed AgglomerativeClustering produced "
+        f"Model training and evaluation failed. AgglomerativeClustering produced "
         f"{N_ROWS} cluster(s) over {N_ROWS} samples, 0 of them labelled as "
         "noise. " + DEGENERATE_TAIL
     )
@@ -479,7 +479,7 @@ def test_a_model_that_fails_to_train_is_reported(
     )
 
     assert message == (
-        "Model training and evaluation failed Model training failed boom"
+        "Model training and evaluation failed. Model training failed. boom."
     )
     _assert_failed_without_result(client, run_id, statuses, ["started", "error"])
 
@@ -496,7 +496,7 @@ def test_a_metric_that_fails_is_reported_and_nothing_is_written(
     )
 
     assert message == (
-        "Model training and evaluation failed Metric calculation failed boom"
+        "Model training and evaluation failed. Metric calculation failed. boom."
     )
     _assert_failed_without_result(client, run_id, statuses, ["started", "error"])
 

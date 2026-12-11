@@ -121,7 +121,7 @@ class CSVDataloaderSchema(BaseSchema):
                 "Kommagetrennte Liste der zu verwendenden Spaltennamen. Wenn die Datei "
                 "eine Kopfzeile enthält, sollte header=0 explizit übergeben werden, "
                 "um die Spaltennamen zu überschreiben. Beispiel: 'col1,col2,col3'. "
-                "Leer lassen, um die Datei-Kopfzeilen zu verwenden."
+                "Leer lassen, um die Dateikopfzeilen zu verwenden."
             ),
             zh=(
                 "要使用的列名逗号分隔列表。如果文件包含标题行，应显式传递header=0来覆盖列名。"

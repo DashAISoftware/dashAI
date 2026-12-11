@@ -22,7 +22,8 @@ REPRESENTATION_PLACEHOLDERS: Dict[str, Tuple[str, ...]] = {
     "TFIDFRetriever": ("{similarity_function}", "{top_k}"),
     "DenseEmbeddingRetriever": (
         "{embedding_model}",
-        "{similarity_metric}",
+        "{vector_database}",
+        "{vector_database.similarity_metric}",
         "{top_k}",
     ),
     "SentenceTransformerCrossEncoderRetriever": ("{model_name}", "{top_k}"),
@@ -144,9 +145,7 @@ def test_children_endpoint_serializes_the_representation(client: TestClient):
 
     assert isinstance(declared, MultilingualString)
     assert representation == declared.en
-    assert representation == (
-        "max_iters {max_iters} · max_chunks {max_chunks} · {prompt}"
-    )
+    assert representation == "max_iters {max_iters}, max_chunks {max_chunks}, {prompt}"
     assert "operation_summary" not in metadata
 
 

@@ -20,6 +20,7 @@ export default function ModelsCenterContent() {
     tasks,
     loadingTasks,
     datasets,
+    datasetsLoaded,
     selectedDatasetId,
     step,
   } = useModels();
@@ -136,7 +137,9 @@ export default function ModelsCenterContent() {
           }))}
           searchBar={false}
           goToPrevStep={selectedDatasetId ? handleBackToDataset : null}
-          showNoDatasetAlert={!selectedDatasetId && datasets.length === 0}
+          showNoDatasetAlert={
+            !selectedDatasetId && datasetsLoaded && datasets.length === 0
+          }
           onGoToDatasets={handleGoToDatasets}
           goToNextStep={goToNextStep}
           dataTour="task-selection"

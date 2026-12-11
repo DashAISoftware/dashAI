@@ -163,7 +163,7 @@ class ECDFPlotExplorer(DistributionExplorer):
             "observações abaixo de cada valor único."
         ),
         de=(
-            "Nicht-parametrisches Diagramm, das den Anteil oder die Anzahl der "
+            "Nichtparametrisches Diagramm, das den Anteil oder die Anzahl der "
             "Beobachtungen unterhalb jedes eindeutigen Wertes zeigt."
         ),
         zh="非参数图，显示每个唯一值以下的观测比例或计数。",

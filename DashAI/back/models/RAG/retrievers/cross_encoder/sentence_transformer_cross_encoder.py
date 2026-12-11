@@ -1,5 +1,5 @@
 import logging
-from typing import TYPE_CHECKING, Any, Dict, List
+from typing import TYPE_CHECKING, Any, Dict, Final, List
 
 import numpy as np
 
@@ -156,23 +156,27 @@ CROSS_ENCODER_MODEL_NAMES = list(CROSS_ENCODER_MODELS.keys())
 # ── Schema ────────────────────────────────────────────────────────────────────
 
 
+#: Schema param name of the cross-encoder model used for re-ranking.
+MODEL_NAME_FIELD: Final[str] = "model_name"
+
+
 class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
     """Schema for :class:`SentenceTransformerCrossEncoderRetriever`.
 
     Attributes:
-        model_name: Identifier of the pre-trained cross-encoder model.
-        top_k: Final number of chunks to return after re-ranking. The
+        model_name: Identifier of the pretrained cross-encoder model.
+        top_k: Final number of chunks to return after reranking. The
             candidate set size is determined by the child retriever's own
             ``top_k``.
-        children: Exactly one child retriever whose candidates are re-ranked.
+        children: Exactly one child retriever whose candidates are reranked.
     """
 
     model_name: schema_field(
         enum_field(enum=CROSS_ENCODER_MODEL_NAMES),
         placeholder="cross-encoder/ms-marco-MiniLM-L-6-v2",
         description=MultilingualString(
-            en="Pre-trained SentenceTransformer cross-encoder model to use.",
-            es="Modelo cross-encoder pre-entrenado de SentenceTransformer a usar.",
+            en="Pretrained SentenceTransformer cross-encoder model to use.",
+            es="Modelo cross-encoder preentrenado de SentenceTransformer a usar.",
             pt="Modelo cross-encoder pré-treinado de SentenceTransformer a usar.",
             de="Vorab trainiertes SentenceTransformer-Cross-Encoder-Modell,"
             " das verwendet werden soll.",
@@ -184,7 +188,7 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
         int_field(gt=0),
         placeholder=5,
         description=MultilingualString(
-            en="Final number of chunks to return after re-ranking. The "
+            en="Final number of chunks to return after reranking. The "
             "candidate set size is determined by the child retriever's "
             "own top_k.",
             es="Número final de fragmentos a devolver tras el reordenamiento. "
@@ -204,7 +208,7 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
         list_field(component_field(parent="BaseRetriever"), min_items=1, max_items=1),
         placeholder=[],
         description=MultilingualString(
-            en="The child retriever whose candidates will be re-ranked.",
+            en="The child retriever whose candidates will be reranked.",
             es="El recuperador hijo cuyos candidatos serán reordenados.",
             pt="O recuperador filho cujos candidatos serão reordenados.",
             de="Der Kind-Retriever, dessen Kandidaten neu bewertet werden.",
@@ -254,8 +258,8 @@ class SentenceTransformerCrossEncoderRetriever(CrossEncoderRetriever):
         zh="SentenceTransformer 交叉编码器",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Cross-encoder re-ranker using SentenceTransformer models. "
-        "Re-scores candidates from a child retriever for improved accuracy.",
+        en="Cross-encoder reranker using SentenceTransformer models. "
+        "Rescores candidates from a child retriever for improved accuracy.",
         es="Reordenador cross-encoder usando modelos de SentenceTransformer. "
         "Reevalúa candidatos de un recuperador hijo para mejorar la precisión.",
         pt="Reordenador cross-encoder usando modelos de SentenceTransformer. "
@@ -269,11 +273,16 @@ class SentenceTransformerCrossEncoderRetriever(CrossEncoderRetriever):
     COLOR: str = "#FF5722"
     ICON: str = "Shuffle"
     REPRESENTATION = MultilingualString(
-        en="model {model_name} · top-k {top_k}",
-        es="modelo {model_name} · top-k {top_k}",
-        pt="modelo {model_name} · top-k {top_k}",
-        de="Modell {model_name} · top-k {top_k}",
-        zh="模型 {model_name} · top-k {top_k}",
+        en="model {model_name}, top-k {top_k}",
+        es="modelo {model_name}, top-k {top_k}",
+        pt="modelo {model_name}, top-k {top_k}",
+        de="Modell {model_name}, top-k {top_k}",
+        zh="模型 {model_name}，top-k {top_k}",
+    )
+
+    #: The cross-encoder only scores chunks at query time and persists nothing.
+    NON_PERSISTENT_PARAMS = CrossEncoderRetriever.NON_PERSISTENT_PARAMS + (
+        MODEL_NAME_FIELD,
     )
 
     @classmethod
@@ -370,7 +379,7 @@ class SentenceTransformerCrossEncoderRetriever(CrossEncoderRetriever):
             if scores.ndim == 2:
                 if score_index is None:
                     raise RAGRetrieverError(
-                        f"Model '{self.model_name}' returned multi-column scores but "
+                        f"Model '{self.model_name}' returned several score columns but "
                         "no score_index is configured."
                     )
                 scores = scores[:, score_index]

@@ -102,8 +102,8 @@ class SMOTEConverter(SamplingConverter, ImbalancedLearnWrapper, SMOTE):
     )
     DISPLAY_NAME = MultilingualString(
         en="SMOTE (Oversampling)",
-        es="SMOTE (Sobre-muestreo)",
-        pt="SMOTE (Super-amostragem)",
+        es="SMOTE (Sobremuestreo)",
+        pt="SMOTE (Superamostragem)",
         de="SMOTE (Überabtastung)",
         zh="SMOTE（过采样）",
     )

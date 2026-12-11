@@ -14,14 +14,18 @@
     "upgradingPlugin": "升级插件时出错。"
   },
   "label": {
+    "authorValue": "作者：{{value}}",
     "browse": "浏览",
     "details": "详情",
     "installed": "已安装",
     "latest": "最新",
+    "licenseValue": "许可证：{{value}}",
     "noPluginsToShow": "暂无插件（请尝试刷新）",
     "oldest": "最旧",
     "plugins": "{{label}} - 插件",
     "tags": "标签",
+    "unknownAuthor": "未知作者",
+    "unknownLicense": "未知许可证",
     "verified": "来自 dashAI 的已验证插件",
     "version": "版本：{{version}}",
     "versionInstalledLatestAvailable": "已安装版本：<1></1> | 最新可用版本：<3></3>"

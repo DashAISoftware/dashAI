@@ -23,8 +23,7 @@ from DashAI.back.models.RAG.RAG_constants import (
 from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_AGENTIC_RERANKER_PROMPT_COMPONENT,
     DEFAULT_AGENTIC_RETRIEVER_PROMPT_COMPONENT,
-    merge_rag_llm_params,
-    rag_llm_param_overrides,
+    merge_rag_helper_llm_params,
 )
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
@@ -60,8 +59,7 @@ class RetrieverEvaluationValidationService:
     ``validate`` performs the full structural plus class check (prompt family
     and ``llm_model`` subclass enforcement, plus template validation through the
     injected callable). ``apply_defaults`` resolves the nested LLM's and
-    prompt's omitted parameters from their schemas, applying the shared RAG LLM
-    overrides to the nested LLM.
+    prompt's omitted parameters from their schemas.
     """
 
     def __init__(
@@ -130,12 +128,9 @@ class RetrieverEvaluationValidationService:
 
         The retriever's own schema placeholders plus the nested LLM's and
         prompt's placeholders are resolved server-side, sitting *under*
-        whatever the caller sent. The nested LLM additionally receives the RAG
-        LLM overrides (see
-        :func:`~DashAI.back.models.RAG.RAG_defaults.merge_rag_llm_params`):
-        a value equal to the model schema's placeholder counts as "not
-        customized" and is replaced, while an explicit non-default value wins.
-        The resolved default prompt template is later injected from its
+        whatever the caller sent. The nested LLM gets its own schema
+        placeholders, the same defaults it has in plain inference. The
+        resolved default prompt template is later injected from its
         language-driven defaults by the component-params pass.
 
         Parameters
@@ -223,14 +218,18 @@ class RetrieverEvaluationValidationService:
     # ------------------------------------------------------------------
 
     def _apply_llm_defaults(self, llm_ref: Dict[str, Any]) -> None:
-        """Resolve the nested LLM's params with the RAG overrides on top.
+        """Resolve the nested LLM's omitted params.
+
+        The omitted params come from the LLM's schema, except the temperature,
+        which is the RAG helper temperature (see
+        :func:`~DashAI.back.models.RAG.RAG_defaults.merge_rag_helper_llm_params`).
 
         Parameters
         ----------
         llm_ref : Dict[str, Any]
             A ``{component, params}`` reference, mutated in place. A missing or
             malformed ``params`` container counts as empty, so the reference is
-            normalized to the full schema defaults plus the RAG overrides.
+            normalized to the full defaults.
         """
         llm_name = llm_ref.get("component")
         if not llm_name:
@@ -240,9 +239,7 @@ class RetrieverEvaluationValidationService:
         llm_defaults = copy.deepcopy(
             resolve_component_defaults(llm_name, self._registry)
         )
-        llm_ref["params"] = merge_rag_llm_params(
-            llm_defaults, caller_params, rag_llm_param_overrides()
-        )
+        llm_ref["params"] = merge_rag_helper_llm_params(llm_defaults, caller_params)
 
     def _apply_prompt_defaults(self, prompt_ref: Dict[str, Any]) -> None:
         """Resolve the nested prompt's placeholders under the caller values.

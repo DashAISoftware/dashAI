@@ -20,12 +20,17 @@ from DashAI.back.api.api_v1.schemas.generative_session_params import (
     GenerativeSessionParams,
 )
 from DashAI.back.core.utils import localize
+from DashAI.back.credentials.requirements import (
+    credential_labels,
+    missing_credentials,
+)
 from DashAI.back.dependencies.database.models import (
     GenerativeSession,
     GenerativeSessionParameterHistory,
 )
 from DashAI.back.dependencies.downloads.nested import missing_downloads
 from DashAI.back.models.base_generative_model import BaseGenerativeModel
+from DashAI.back.services.RAG.config_equality import configs_equal
 from DashAI.back.services.workflows import (
     WorkflowConflictError,
     WorkflowSessionError,
@@ -417,6 +422,15 @@ async def upload_generative_session(
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=(f"Model {model_name} must be downloaded before use."),
+                )
+            missing = missing_credentials(model_class)
+            if missing:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        f"Model {model_name} requires authenticating "
+                        f"{credential_labels(missing)} before use."
+                    ),
                 )
 
             # Check if the model is a subclass of GenerativeModel
@@ -1306,7 +1320,7 @@ async def get_parameter_history_entry(
                     for key in curr_params:
                         old_val = prev_params.get(key)
                         new_val = curr_params[key]
-                        if old_val != new_val:
+                        if not configs_equal(old_val, new_val):
                             changes.append(
                                 {
                                     "parameter": key,
