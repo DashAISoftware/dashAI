@@ -644,5 +644,21 @@
   },
   "importError": {
     "wrongKind": "Este archivo no es una sesión generativa. Las sesiones de modelos se importan desde el módulo de Modelos."
+  },
+  "parameterError": {
+    "invalidValue": "{{field}} tiene un valor no válido",
+    "maxLength": "{{field}} debe tener como máximo {{limit}} caracteres",
+    "maxValue": "{{field}} debe ser menor o igual a {{limit}}",
+    "minLength": "{{field}} debe tener al menos {{limit}} caracteres",
+    "minValue": "{{field}} debe ser mayor o igual a {{limit}}",
+    "multipleOf": "{{field}} debe ser múltiplo de {{factor}}",
+    "mustBeGreaterThan": "{{field}} debe ser mayor que {{limit}}",
+    "mustBeInteger": "{{field}} debe ser un número entero",
+    "mustBeLessThan": "{{field}} debe ser menor que {{limit}}",
+    "mustBeNumber": "{{field}} debe ser un número",
+    "oneOf": "{{field}} debe ser uno de estos valores: {{values}}",
+    "requiredField": "{{field}} necesita un valor",
+    "tooFewValues": "{{field}} tiene muy pocos valores, el mínimo es {{limit}}",
+    "tooManyValues": "{{field}} tiene demasiados valores, el máximo es {{limit}}"
   }
 }
