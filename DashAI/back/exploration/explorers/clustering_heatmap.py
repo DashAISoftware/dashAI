@@ -1,5 +1,6 @@
-from typing import TYPE_CHECKING, Any, Dict
+from typing import TYPE_CHECKING, Any, Dict, List
 
+from DashAI.back.core.artifacts import PlotlyArtifact
 from DashAI.back.core.schema_fields import bool_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
@@ -283,7 +284,7 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
 
     def get_results(
         self, exploration_path: str, options: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    ) -> List[PlotlyArtifact]:
         """Load the saved heatmap and return it for the frontend.
 
         Parameters
@@ -295,13 +296,10 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
 
         Returns
         -------
-        Dict[str, Any]
-            Dictionary with keys ``"data"`` (JSON-serialised Plotly figure),
-            ``"type"`` (``"plotly_json"``), and ``"config"`` (empty dict).
+        List[PlotlyArtifact]
+            The saved figure, as the one artifact the card renders.
         """
         from plotly.io import read_json
 
-        result = read_json(exploration_path)
-        result = result.to_json()
-
-        return {"data": result, "type": "plotly_json", "config": {}}
+        fig = read_json(exploration_path)
+        return [PlotlyArtifact(payload=fig.to_json())]

@@ -146,3 +146,60 @@ def cluster_means(
     clusters = names != NOISE_LABEL
     means = frame.loc[clusters, features].groupby(names[clusters]).mean()
     return means.loc[ordered_names(names[clusters])]
+
+
+def cluster_profiles(
+    frame: pd.DataFrame, features: List[str], labels: str, top: int = 3
+) -> List[dict]:
+    """Size and most distinctive features of each cluster, then of the noise.
+
+    A feature is distinctive for a cluster when the cluster's mean lies far
+    from the mean of every row, in standard deviations of every row (the
+    absolute z-score). The global mean and deviation include the noise, as
+    the ``Clustering`` converter computed them.
+
+    Parameters
+    ----------
+    frame : pd.DataFrame
+        The rows, with the feature columns and the label column.
+    features : List[str]
+        The feature columns to compare.
+    labels : str
+        Name of the label column.
+    top : int
+        How many distinctive features to keep per cluster.
+
+    Returns
+    -------
+    List[dict]
+        One entry per cluster in drawing order, and one for the noise if
+        there is any, last. Each has ``name``, ``size`` and ``distinctive``:
+        a list of ``(feature, cluster_mean, global_mean, z_score)``, empty for
+        the noise.
+    """
+    names = label_names(frame[labels])
+    values = frame[features]
+    global_mean = values.mean()
+    global_std = values.std().replace(0, 1)
+
+    profiles = []
+    for name in ordered_names(names):
+        rows = values[names == name]
+        distinctive = []
+        if name != NOISE_LABEL:
+            cluster_mean = rows.mean()
+            z_scores = ((cluster_mean - global_mean) / global_std).abs()
+            distinctive = [
+                (
+                    feature,
+                    float(cluster_mean[feature]),
+                    float(global_mean[feature]),
+                    float(z_scores[feature]),
+                )
+                for feature in z_scores.nlargest(min(top, len(features))).index
+                if not pd.isna(cluster_mean[feature])
+            ]
+        profiles.append(
+            {"name": name, "size": int(len(rows)), "distinctive": distinctive}
+        )
+    return profiles

@@ -41,6 +41,7 @@ from tests.back.api.test_clustering_notebook_net import (
 LABEL_EXPLORERS = {
     "ClusterDistributionExplorer": {"plot_type": "violin"},
     "ClusteringHeatmapExplorer": {"normalize": True},
+    "ClusteringProfileExplorer": {},
     "ClusteringScatterExplorer": {"reduction_method": "pca"},
     "SilhouettePlotExplorer": {},
 }
@@ -305,6 +306,57 @@ def test_noise_has_no_mean_in_the_scatter(client, notebook, dbscan_labels):
     assert {n for n in names if n.startswith("Cluster mean")} == {
         f"Cluster mean {c}" for c in clusters
     }
+
+
+def test_noise_has_its_own_row_in_the_profile(client, notebook, dbscan_labels):
+    explorer_id = _explore(
+        client, notebook, "ClusteringProfileExplorer", {}, CLUSTER_TARGET
+    )
+
+    (artifact,) = client.post(
+        f"/api/v1/explorer/{explorer_id}/results/", json={"options": {}}
+    ).json()
+
+    clusters = sorted(set(dbscan_labels) - {-1})
+    rows = artifact["payload"]["rows"]
+    assert [row[0] for row in rows] == [*map(str, clusters), "Noise"]
+    assert rows[-1] == ["Noise", 17, round(100 * 17 / 150, 1), ""]
+    assert sum(row[1] for row in rows) == 150
+
+
+def test_a_profile_saved_before_the_table_asks_to_be_created_again(
+    client, notebook, tmp_path
+):
+    """A profile without stored artifacts is backfilled from its result file,
+    which held the converter report: it says so instead of failing."""
+    from DashAI.back.dependencies.database.models import Explorer
+
+    exploration_path = tmp_path / "profile.json"
+    exploration_path.write_text(json.dumps({"algorithm": "KMeansClustering"}))
+    with client.app.container["session_factory"]() as db:
+        row = Explorer(
+            notebook_id=notebook["id"],
+            exploration_type="ClusteringProfileExplorer",
+            columns=[],
+            parameters={},
+            exploration_path=exploration_path.as_posix(),
+            status=ExplorerStatus.FINISHED,
+        )
+        db.add(row)
+        db.commit()
+        explorer_id = row.id
+
+    response = client.post(
+        f"/api/v1/explorer/{explorer_id}/results/", json={"options": {}}
+    )
+
+    assert response.status_code == 200, response.text
+    (artifact,) = response.json()
+    assert artifact["type"] == "text"
+    assert artifact["payload"] == (
+        "This profile was saved before clustering profiles became a table. "
+        "Create the exploration again to see it."
+    )
 
 
 def test_the_results_name_no_algorithm(client, notebook):

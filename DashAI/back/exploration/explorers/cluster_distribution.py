@@ -1,5 +1,6 @@
-from typing import TYPE_CHECKING, Any, Dict
+from typing import TYPE_CHECKING, Any, Dict, List
 
+from DashAI.back.core.artifacts import PlotlyArtifact
 from DashAI.back.core.schema_fields import enum_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
@@ -288,7 +289,7 @@ class ClusterDistributionExplorer(ClusteringExplorer):
 
     def get_results(
         self, exploration_path: str, options: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    ) -> List[PlotlyArtifact]:
         """Load the saved distribution figure and return it for the frontend.
 
         Parameters
@@ -300,11 +301,10 @@ class ClusterDistributionExplorer(ClusteringExplorer):
 
         Returns
         -------
-        Dict[str, Any]
-            Dictionary with keys ``"data"`` (JSON-serialised Plotly figure),
-            ``"type"`` (``"plotly_json"``), and ``"config"`` (empty dict).
+        List[PlotlyArtifact]
+            The saved figure, as the one artifact the card renders.
         """
         from plotly.io import read_json
 
         fig = read_json(exploration_path)
-        return {"data": fig.to_json(), "type": "plotly_json", "config": {}}
+        return [PlotlyArtifact(payload=fig.to_json())]

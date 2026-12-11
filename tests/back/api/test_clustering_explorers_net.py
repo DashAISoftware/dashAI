@@ -240,14 +240,39 @@ def test_the_scatter_projects_the_rows_and_the_cluster_means(
 # --------------------------------------------------------------------------- #
 
 
-def test_the_profile_renders_as_the_text_of_a_dict(client, notebook):
+def test_the_profile_is_a_table_of_the_clusters(client, notebook, dataset_1):
     _run_clustering(client, notebook)
-    explorer_id = _explore(client, notebook["id"], "ClusteringProfileExplorer", [], {})
+    explorer_id = _explore(
+        client,
+        notebook["id"],
+        "ClusteringProfileExplorer",
+        IRIS_NUMERIC,
+        {},
+        CLUSTER_TARGET,
+    )
 
     (artifact,) = _artifacts(client, explorer_id)
 
-    assert artifact["type"] == "text"
-    assert artifact["payload"].startswith("{'algorithm': 'KMeansClustering'")
+    frame = _iris(dataset_1)
+    labels = _kmeans_labels(dataset_1)
+    z = (frame.groupby(labels).mean() - frame.mean()) / frame.std()
+    rows = []
+    for label, size in zip(*np.unique(labels, return_counts=True), strict=True):
+        top = z.loc[label].abs().nlargest(3).index
+        distinctive = "; ".join(
+            f"{feature} {'above' if z.loc[label, feature] > 0 else 'below'} "
+            f"average (z = {abs(z.loc[label, feature]):.2f})"
+            for feature in top
+        )
+        rows.append([str(label), int(size), round(100 * size / 150, 1), distinctive])
+    assert artifact["type"] == "table"
+    assert artifact["payload"]["columns"] == [
+        "Cluster",
+        "Size",
+        "Share (%)",
+        "Distinctive features",
+    ]
+    assert artifact["payload"]["rows"] == rows
 
 
 def _dendrogram_heights(client, notebook, params):
@@ -338,11 +363,9 @@ def test_the_clustering_explorers_declare_their_inputs(client):
             "parameters": ["normalize"],
         },
         "ClusteringProfileExplorer": {
-            **gated,
-            "requires_algorithm": None,
-            "restricts_to_converter_columns": None,
-            "input_cardinality": {"exact": 0},
-            "allowed_types": [],
+            **labelled,
+            "input_cardinality": {"min": 1},
+            "allowed_types": numeric,
             "parameters": [],
         },
         "ClusteringScatterExplorer": {

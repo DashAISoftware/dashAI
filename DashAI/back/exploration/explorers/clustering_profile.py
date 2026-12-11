@@ -1,28 +1,20 @@
 import json
 from typing import TYPE_CHECKING, Any, Dict, List
 
+from DashAI.back.core.artifacts import TableArtifact, TablePayload, TextArtifact
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
+from DashAI.back.exploration.clustering_labels import CLUSTER_LABELS, cluster_profiles
+from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
-
-_METRIC_LABELS = {
-    "Silhouette": "Silhouette Score",
-    "DaviesBouldin": "Davies-Bouldin Index",
-    "CalinskiHarabasz": "Calinski-Harabasz Index",
-}
-
-_METRIC_BETTER = {
-    "Silhouette": "higher is better (range −1 to 1)",
-    "DaviesBouldin": "lower is better (≥ 0)",
-    "CalinskiHarabasz": "higher is better (≥ 0)",
-}
+COLUMNS = ["Cluster", "Size", "Share (%)", "Distinctive features"]
 
 
 class ClusteringProfileSchema(BaseExplorerSchema):
@@ -30,12 +22,12 @@ class ClusteringProfileSchema(BaseExplorerSchema):
 
 
 class ClusteringProfileExplorer(ClusteringExplorer):
-    """Structured summary of the last clustering run.
+    """Table of the clusters: size, share and most distinctive features.
 
-    Shows cluster sizes, internal evaluation metrics (Silhouette,
-    Davies-Bouldin, Calinski-Harabasz), and the distinctive feature
-    profile of each cluster. All data comes from the converter report —
-    no column selection required.
+    One row per cluster, from the selected numeric features and the cluster
+    labels column, and one for the noise (label ``-1``) if there is any. A
+    feature is distinctive for a cluster when the cluster's mean lies far
+    from the global mean, in global standard deviations.
     """
 
     DISPLAY_NAME = MultilingualString(
@@ -47,52 +39,45 @@ class ClusteringProfileExplorer(ClusteringExplorer):
     )
     DESCRIPTION = MultilingualString(
         en=(
-            "Structured summary of the last clustering run: algorithm used, "
-            "internal evaluation metrics, cluster sizes, and per-cluster feature "
-            "profiles with the most distinctive features ranked by distance from "
-            "the global mean."
+            "Table of the clusters: the size and share of each one, and its most "
+            "distinctive features, ranked by distance from the global mean in "
+            "standard deviations."
         ),
         es=(
-            "Resumen estructurado de la última ejecución de clustering: algoritmo "
-            "utilizado, métricas de evaluación interna, tamaños de clúster y perfiles "
-            "de características por clúster con las más distintivas ordenadas por "
-            "distancia a la media global."
+            "Tabla de los clústeres: el tamaño y la proporción de cada uno, y sus "
+            "características más distintivas, ordenadas por distancia a la media "
+            "global en desviaciones estándar."
         ),
         pt=(
-            "Resumo estruturado da última execução de agrupamento: algoritmo "
-            "utilizado, métricas de avaliação interna, tamanhos de cluster e perfis "
-            "de características por cluster com as mais distintivas ordenadas por "
-            "distância à média global."
+            "Tabela dos clusters: o tamanho e a proporção de cada um, e suas "
+            "características mais distintivas, ordenadas por distância à média "
+            "global em desvios padrão."
         ),
         de=(
-            "Strukturierte Zusammenfassung des letzten Clustering-Durchlaufs: "
-            "verwendeter Algorithmus, interne Bewertungsmetriken, Clustergrößen und "
-            "Merkmalsprofile pro Cluster mit den markantesten Merkmalen, geordnet "
-            "nach Abstand vom globalen Mittelwert."
+            "Tabelle der Cluster: Größe und Anteil jedes Clusters und seine "
+            "markantesten Merkmale, geordnet nach Abstand vom globalen Mittelwert "
+            "in Standardabweichungen."
         ),
         zh=(
-            "上一次聚类运行的结构化摘要：使用的算法、内部评估指标、聚类大小，以及"
-            "按与全局均值距离排序的每个聚类的特征概况。"
+            "聚类表：每个聚类的大小和占比，以及按与全局均值的距离（以标准差计）"
+            "排序的最具代表性的特征。"
         ),
     )
     SHORT_DESCRIPTION = MultilingualString(
-        en="Metrics, cluster sizes, and distinctive feature profiles.",
-        es="Métricas, tamaños de clúster y perfiles de características distintivas.",
-        pt="Métricas, tamanhos de cluster e perfis de características distintivas.",
-        de="Metriken, Clustergrößen und markante Merkmalsprofile.",
-        zh="指标、聚类大小和代表性特征概况。",
+        en="Cluster sizes and their most distinctive features.",
+        es="Tamaños de clúster y sus características más distintivas.",
+        pt="Tamanhos de cluster e suas características mais distintivas.",
+        de="Clustergrößen und ihre markantesten Merkmale.",
+        zh="聚类大小及其最具代表性的特征。",
     )
     IMAGE_PREVIEW = "clustering_profile.png"
 
     SCHEMA = ClusteringProfileSchema
-    # Reads the report of the last Clustering converter until it takes its
-    # input from the dataset.
-    REQUIRES_CONVERTER_REPORT = True
-    REQUIRES_CONVERTER_CLASS = "Clustering"
+    TARGET_COLUMN = CLUSTER_LABELS
     metadata: Dict[str, Any] = {
-        "allowed_types": [],
+        "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
-        "input_cardinality": {"exact": 0},
+        "input_cardinality": {"min": 1},
     }
 
     def __init__(self, **kwargs) -> None:
@@ -105,109 +90,44 @@ class ClusteringProfileExplorer(ClusteringExplorer):
         """
         super().__init__(**kwargs)
 
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", _columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Return the dataset unchanged.
-
-        This explorer reads entirely from the converter report so the dataset
-        is not used. The method is overridden to avoid the default
-        ``select_columns([])`` call that would occur when no columns are selected.
-
-        Parameters
-        ----------
-        loaded_dataset : DashAIDataset
-            The full dataset loaded from storage.
-        _columns : List[Dict[str, Any]]
-            Ignored — no columns are selected for this explorer.
-
-        Returns
-        -------
-        DashAIDataset
-            The dataset as received, unmodified.
-        """
-        return loaded_dataset
-
     def launch_exploration(
-        self, _dataset: "DashAIDataset", _explorer_info: Explorer
+        self, dataset: "DashAIDataset", explorer_info: Explorer
     ) -> Dict[str, Any]:
-        """Build a structured profile from the clustering converter report.
-
-        Reads metrics, cluster sizes, and per-cluster feature profiles from
-        ``self.context["converter_report"]``. Standard metrics are annotated
-        with human-readable labels and interpretation hints. Inertia (KMeans
-        only) is extracted from ``fit_attributes`` into a separate section.
-        Each cluster's distinctive features are enriched with a direction
-        label (``"above average"`` / ``"below average"``) based on whether
-        the cluster mean is above or below the global mean.
+        """Build the table of the clusters.
 
         Parameters
         ----------
-        _dataset : DashAIDataset
-            Ignored — all data comes from the converter report.
-        _explorer_info : Explorer
-            Ignored — no per-instance configuration is needed.
+        dataset : DashAIDataset
+            Dataset with the selected feature columns and the cluster label
+            column (added by ``prepare_dataset``).
+        explorer_info : Explorer
+            Explorer record with the column descriptors.
 
         Returns
         -------
         Dict[str, Any]
-            Dictionary with keys: ``algorithm``, ``cluster_column``,
-            ``n_clusters``, ``metrics``, ``algorithm_extras``,
-            ``noise_info``, ``cluster_sizes``, ``cluster_profiles``.
+            The table as a ``TablePayload`` dump: ``columns`` and ``rows``.
         """
-        cr = self.context.get("converter_report", {})
-        fit_attributes = cr.get("fit_attributes", {})
+        frame = dataset.to_pandas()
+        features = [c["columnName"] for c in explorer_info.columns]
+        total = len(frame)
 
-        metrics: Dict[str, Any] = {}
-        for key, value in cr.get("metrics", {}).items():
-            entry: Dict[str, Any] = {"value": value}
-            if key in _METRIC_LABELS:
-                entry["label"] = _METRIC_LABELS[key]
-                entry["interpretation"] = _METRIC_BETTER[key]
-            metrics[key] = entry
-
-        # Algorithm-specific extras from fit_attributes (inertia: KMeans only)
-        algorithm_extras: Dict[str, Any] = {}
-        if "inertia" in fit_attributes:
-            algorithm_extras["inertia"] = fit_attributes["inertia"]
-
-        # Noise points count (DBSCAN / HDBSCAN only)
-        noise_info: Dict[str, Any] = {}
-        if "n_noise_points" in fit_attributes:
-            noise_info["n_noise_points"] = fit_attributes["n_noise_points"]
-
-        # Enrich distinctive features with a direction label
-        raw_profiles = cr.get("cluster_profiles", [])
-        enriched_profiles = []
-        for profile in raw_profiles:
-            enriched_features = []
-            for feat in profile.get("distinctive_features", []):
-                enriched_feat = dict(feat)
-                enriched_feat["direction"] = (
-                    "above average"
-                    if feat.get("cluster_mean", 0) > feat.get("global_mean", 0)
-                    else "below average"
-                )
-                enriched_features.append(enriched_feat)
-            enriched_profiles.append(
-                {
-                    "cluster": profile["cluster"],
-                    "size": profile.get("size", 0),
-                    "feature_stats": profile.get("feature_stats", {}),
-                    "distinctive_features": enriched_features,
-                }
+        rows: List[List[Any]] = []
+        for profile in cluster_profiles(frame, features, self.target_column):
+            distinctive = "; ".join(
+                f"{feature} {'above' if mean > global_mean else 'below'} average "
+                f"(z = {z_score:.2f})"
+                for feature, mean, global_mean, z_score in profile["distinctive"]
             )
-
-        return {
-            "algorithm": cr.get("algorithm", "unknown"),
-            "cluster_column": cr.get("cluster_column", "cluster"),
-            "n_clusters": cr.get("n_clusters"),
-            "metrics": metrics,
-            "algorithm_extras": algorithm_extras,
-            "noise_info": noise_info,
-            "cluster_sizes": cr.get("cluster_sizes", {}),
-            "cluster_profiles": enriched_profiles,
-        }
+            rows.append(
+                [
+                    profile["name"],
+                    profile["size"],
+                    round(100 * profile["size"] / total, 1) if total else 0.0,
+                    distinctive,
+                ]
+            )
+        return TablePayload(columns=COLUMNS, rows=rows).model_dump()
 
     def save_notebook(
         self,
@@ -244,10 +164,8 @@ class ClusteringProfileExplorer(ClusteringExplorer):
             json.dump(result, f, ensure_ascii=False, default=str)
         return path.as_posix()
 
-    def get_results(
-        self, exploration_path: str, options: Dict[str, Any]
-    ) -> Dict[str, Any]:
-        """Load the saved profile and return it to the frontend.
+    def get_results(self, exploration_path: str, options: Dict[str, Any]) -> List[Any]:
+        """Load the saved table.
 
         Parameters
         ----------
@@ -258,13 +176,20 @@ class ClusteringProfileExplorer(ClusteringExplorer):
 
         Returns
         -------
-        Dict[str, Any]
-            Dictionary with keys ``"data"`` (the profile dict),
-            ``"type"`` (``"clustering_profile"``), and ``"config"`` (empty dict).
+        List[Any]
+            One ``TableArtifact``. A profile saved before the table, which
+            held the converter report, gives a ``TextArtifact`` saying to
+            create the exploration again.
         """
-        resultType = "clustering_profile"
-        config = {}
-
         with open(exploration_path, "r", encoding="utf-8") as f:
             result = json.load(f)
-        return {"data": result, "type": resultType, "config": config}
+        if "rows" not in result:
+            return [
+                TextArtifact(
+                    payload=(
+                        "This profile was saved before clustering profiles "
+                        "became a table. Create the exploration again to see it."
+                    )
+                )
+            ]
+        return [TableArtifact(payload=TablePayload(**result))]

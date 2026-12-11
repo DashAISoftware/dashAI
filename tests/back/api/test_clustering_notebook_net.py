@@ -322,7 +322,7 @@ def test_an_explorer_without_a_finished_converter_is_refused(client, notebook):
     message = _explore_expecting_error(
         client,
         notebook["id"],
-        "ClusteringProfileExplorer",
+        "DendrogramExplorer",
         [],
         {},
     )
@@ -348,7 +348,7 @@ def test_an_explorer_after_another_converter_is_refused(client, notebook):
     message = _explore_expecting_error(
         client,
         notebook["id"],
-        "ClusteringProfileExplorer",
+        "DendrogramExplorer",
         [],
         {},
     )
@@ -391,7 +391,7 @@ def test_an_explorer_whose_report_is_gone_is_refused(client, notebook):
     message = _explore_expecting_error(
         client,
         notebook["id"],
-        "ClusteringProfileExplorer",
+        "DendrogramExplorer",
         [],
         {},
     )
