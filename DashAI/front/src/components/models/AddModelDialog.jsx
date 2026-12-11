@@ -72,8 +72,12 @@ function AddModelDialog({
   const [name, setName] = useState("");
   const [selectedModel, setSelectedModel] = useState(preselectedModel || "");
   const [modelParameters, setModelParameters] = useState({});
+  const [formInitialParameters, setFormInitialParameters] = useState({});
+  const [modelParametersError, setModelParametersError] = useState(false);
   const [selectedOptimizer, setSelectedOptimizer] = useState("");
   const [optimizerParameters, setOptimizerParameters] = useState({});
+  const [optimizerParametersError, setOptimizerParametersError] =
+    useState(false);
   const [loading, setLoading] = useState(false);
   const [hasUserTouchedName, setHasUserTouchedName] = useState(false);
   const [goalMetric, setGoalMetric] = useState("");
@@ -142,6 +146,7 @@ function AddModelDialog({
     if (preselectedModel && preselectedModel !== selectedModel) {
       setSelectedModel(preselectedModel);
       setModelParameters({});
+      setFormInitialParameters({});
       setHasUserTouchedName(false);
       setHasLoadedInitialParams(false);
     }
@@ -203,6 +208,7 @@ function AddModelDialog({
       setName("");
       setSelectedModel("");
       setModelParameters({});
+      setFormInitialParameters({});
       setSelectedOptimizer("");
       setOptimizerParameters({});
       setGoalMetric("");
@@ -255,6 +261,7 @@ function AddModelDialog({
   const handleBack = () => {
     if (activeStep > 0) {
       setActiveStep(activeStep - 1);
+      setFormInitialParameters(modelParameters);
       setSelectedOptimizer("");
       setOptimizerParameters({});
       setGoalMetric("");
@@ -438,9 +445,10 @@ function AddModelDialog({
                 <FormSchemaContainer key={selectedModel}>
                   <FormSchemaWithSelectedModel
                     modelToConfigure={selectedModel}
-                    initialValues={modelParameters}
+                    initialValues={formInitialParameters}
                     onFormSubmit={() => {}}
                     onValuesChange={setModelParameters}
+                    onErrorChange={setModelParametersError}
                     onCancel={() => {}}
                     hideButtons
                   />
@@ -508,6 +516,7 @@ function AddModelDialog({
                     initialValues={defaultOptimizerParams}
                     onFormSubmit={() => {}}
                     onValuesChange={setOptimizerParameters}
+                    onErrorChange={setOptimizerParametersError}
                     onCancel={() => {}}
                     hideButtons
                   />
@@ -554,7 +563,9 @@ function AddModelDialog({
               disabled={
                 loading ||
                 (activeStep === 0 && !isStep1Valid) ||
+                (activeStep === 0 && modelParametersError) ||
                 (activeStep === 1 && !isStep2Valid) ||
+                (activeStep === 1 && optimizerParametersError) ||
                 (activeStep === 0 && credentialsLocked) ||
                 (activeStep === 0 &&
                   Boolean(
