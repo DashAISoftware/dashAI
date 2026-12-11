@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { getDatasetInfo } from "../../api/hub";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import LoadingDots from "../shared/LoadingDots";
+import { stripFolders } from "../../utils/pathText";
 
 /**
  * Right panel — detailed view of a selected Hub dataset with action buttons.
@@ -109,7 +110,11 @@ export default function DatasetDetail({
     if (download.status === "error") {
       return (
         <Stack direction="row" spacing={1}>
-          <Tooltip title={download.error_message || t("hub:downloadError")}>
+          <Tooltip
+            title={
+              stripFolders(download.error_message) || t("hub:downloadError")
+            }
+          >
             <Button
               variant="outlined"
               size="small"

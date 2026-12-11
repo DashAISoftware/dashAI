@@ -26,6 +26,7 @@ import { useExplorersAndConverters } from "../context/ExplorersAndConvertersCont
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
+import { stripFolders } from "../../../utils/pathText";
 
 export default function DatasetPreviewNotebook({
   notebook,
@@ -170,7 +171,7 @@ export default function DatasetPreviewNotebook({
 
         enqueueSnackbar(
           t("datasets:error.failedToCreateDataset", {
-            error: result?.error_msg || t("common:unknownError"),
+            error: stripFolders(result?.error_msg) || t("common:unknownError"),
           }),
           { variant: "error" },
         );

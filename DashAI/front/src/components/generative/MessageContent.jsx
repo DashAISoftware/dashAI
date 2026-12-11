@@ -5,6 +5,7 @@ import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { VideoMessage } from "./VideoMessage";
 import LoadingDots from "../shared/LoadingDots";
+import { stripFolders } from "../../utils/pathText";
 
 export function MessageContent({
   messages,
@@ -45,7 +46,9 @@ export function MessageContent({
               <Box key={message.id}>
                 {type === "str" && (
                   <TextMessage
-                    message={message.data}
+                    message={
+                      isError ? stripFolders(message.data) : message.data
+                    }
                     isUser={isUser}
                     isError={isError}
                     references={references}
