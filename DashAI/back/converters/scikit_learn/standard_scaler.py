@@ -1,5 +1,6 @@
 from sklearn.preprocessing import StandardScaler as StandardScalerOperation
 
+from DashAI.back.converters.capabilities import ColumnScaler
 from DashAI.back.converters.category.scaling_and_normalization import (
     ScalingAndNormalizationConverter,
 )
@@ -57,7 +58,10 @@ class StandardScalerSchema(BaseSchema):
 
 
 class StandardScaler(
-    ScalingAndNormalizationConverter, SklearnWrapper, StandardScalerOperation
+    ScalingAndNormalizationConverter,
+    ColumnScaler,
+    SklearnWrapper,
+    StandardScalerOperation,
 ):
     """Standardize features by removing the mean and scaling to unit variance.
 

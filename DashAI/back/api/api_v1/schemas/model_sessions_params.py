@@ -1,4 +1,4 @@
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -21,6 +21,9 @@ class ModelSessionParams(BaseModel):
     validation_metrics: List[str]
     test_metrics: List[str]
     evaluation_strategy: str
+    # The options the strategy's schema declares, chosen once for every run.
+    # Left out, the session gets the strategy's defaults.
+    strategy_params: Optional[Dict[str, Any]] = None
     splits: str
     preprocessing: List[ConverterStep] = Field(default_factory=list)
 

@@ -214,6 +214,11 @@ class ModelSession(Base):
     test_metrics: Mapped[list[str]] = mapped_column(JSON, nullable=True)
 
     evaluation_strategy: Mapped[str] = mapped_column(String, nullable=False)
+    # The options of the evaluation strategy, validated against its SCHEMA
+    # and chosen once for every run: ``{}`` when it declares none. The source
+    # of truth for what they imply, such as the preprocessing derived from a
+    # scaling. NULL only for sessions created before options existed.
+    strategy_params: Mapped[dict] = mapped_column(JSON, nullable=True)
     splits: Mapped[str] = mapped_column(JSON, nullable=False)
     preprocessing: Mapped[dict] = mapped_column(JSON, nullable=True)
     # The columns by role, as the task declares them: per role, the refs
@@ -273,6 +278,11 @@ class Run(Base):
     # The parameters keep the empty value, so a retrain resolves it again.
     # NULL until a forecasting run trains.
     resolved_parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    # The session's strategy options the run was last trained with. NULL
+    # until it trains, and for every run trained before options existed: on
+    # a session that fits on every row, such a run was scaled inside the run
+    # by a scaler nobody saved.
+    strategy_params: Mapped[JSON] = mapped_column(JSON, nullable=True)
     # optimizer
     optimizer_name: Mapped[str] = mapped_column(String)
     optimizer_parameters: Mapped[JSON] = mapped_column(JSON)

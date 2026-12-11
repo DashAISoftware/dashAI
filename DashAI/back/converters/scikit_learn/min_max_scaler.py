@@ -1,5 +1,6 @@
 from sklearn.preprocessing import MinMaxScaler as MinMaxScalerOperation
 
+from DashAI.back.converters.capabilities import ColumnScaler
 from DashAI.back.converters.category.scaling_and_normalization import (
     ScalingAndNormalizationConverter,
 )
@@ -83,7 +84,10 @@ class MinMaxScalerSchema(BaseSchema):
 
 
 class MinMaxScaler(
-    ScalingAndNormalizationConverter, SklearnWrapper, MinMaxScalerOperation
+    ScalingAndNormalizationConverter,
+    ColumnScaler,
+    SklearnWrapper,
+    MinMaxScalerOperation,
 ):
     """Scale each feature to a fixed range, by default [0, 1].
 
