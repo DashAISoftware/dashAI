@@ -210,7 +210,7 @@
     "runsNotEvaluated": "{{count}} von {{total}} Durchläufen konnten nicht ausgewertet werden.",
     "runsNotEvaluated_one": "{{count}} von {{total}} Durchlauf konnte nicht ausgewertet werden.",
     "runsNotEvaluated_other": "{{count}} von {{total}} Durchläufen konnten nicht ausgewertet werden.",
-    "notSignificant": "Nicht Signifikant",
+    "notSignificant": "Nicht signifikant",
     "operations": "Vorgänge",
     "resultTabsMetrics": "Metriken und Hyperparameter",
     "resultTabsEvaluation": "Ergebnisse der Auswertung",
