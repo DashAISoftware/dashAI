@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { Box, Typography, Tooltip, Stack } from "@mui/material";
 import { VpnKeyOutlined as KeyIcon } from "@mui/icons-material";
 import HoverToolInfo from "./HoverToolInfo";
-import api from "../../../api/api";
 import { CategoryIcon } from "./CategoryIcon";
+import ToolImage from "./ToolImage";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
 import { setCustomDragImage } from "../../../utils/dragImage";
@@ -159,16 +159,7 @@ export default function ToolGridItem({
               filter: gate.blocked ? "grayscale(0.6)" : "none",
             }}
           >
-            <img
-              src={`${api.defaults.baseURL}/v1/component/image/${tool.name}/`}
-              alt={tool.display_name}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                opacity: gate.blocked ? 0.4 : 1,
-              }}
-            />
+            <ToolImage tool={tool} opacity={gate.blocked ? 0.4 : 1} />
           </Box>
 
           {/* Content */}

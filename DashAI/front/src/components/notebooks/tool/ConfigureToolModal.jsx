@@ -14,12 +14,12 @@ import TableChartIcon from "@mui/icons-material/TableChart";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 
 import DatasetTable from "../dataset/DatasetTable";
-import api from "../../../api/api";
 import { getDatasetFile, getDatasetFileFiltered } from "../../../api/datasets";
 import { useTranslation } from "react-i18next";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import DocumentComposition from "../documentNotebook/DocumentComposition";
 import { isDocumentNotebook } from "../notebookColumns";
+import ToolImage from "./ToolImage";
 
 export default function ConfigureToolModal({
   tool,
@@ -32,6 +32,7 @@ export default function ConfigureToolModal({
   const { t } = useTranslation(["datasets", "common"]);
   const [step, setStep] = useState(0);
   const [imageOpen, setImageOpen] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
   const { columnTypes } = useExplorersAndConverters();
 
   const fetchDatasetPage = useCallback(
@@ -213,22 +214,27 @@ export default function ConfigureToolModal({
             </Typography>
 
             <Box
-              onClick={() => setImageOpen(true)}
+              onClick={imageFailed ? undefined : () => setImageOpen(true)}
               sx={{
-                cursor: "pointer",
+                cursor: imageFailed ? "default" : "pointer",
                 transition: "opacity 0.2s",
-                "&:hover": { opacity: 0.8 },
+                "&:hover": { opacity: imageFailed ? 1 : 0.8 },
               }}
             >
-              <img
-                src={`${api.defaults.baseURL}/v1/component/image/${tool.name}/`}
-                alt={tool.display_name}
+              <ToolImage
+                tool={tool}
+                onError={() => setImageFailed(true)}
                 style={{
-                  width: "100%",
                   height: "auto",
                   maxHeight: "200px",
                   objectFit: "contain",
                   display: "block",
+                }}
+                fallbackSx={{
+                  height: 160,
+                  bgcolor: theme.palette.ui.border,
+                  border: `1px solid ${theme.palette.divider}`,
+                  borderRadius: 1.5,
                 }}
               />
             </Box>
@@ -264,10 +270,11 @@ export default function ConfigureToolModal({
                 >
                   <Close />
                 </IconButton>
-                <img
-                  src={`${api.defaults.baseURL}/v1/component/image/${tool.name}/`}
-                  alt={tool.display_name}
+                <ToolImage
+                  tool={tool}
                   style={{
+                    width: "auto",
+                    height: "auto",
                     maxWidth: "90vw",
                     maxHeight: "85vh",
                     objectFit: "contain",

@@ -3,8 +3,8 @@ import { Box, Typography, Tooltip, Stack } from "@mui/material";
 import { VpnKeyOutlined as KeyIcon } from "@mui/icons-material";
 import { useTheme } from "@mui/material/styles";
 import HoverToolInfo from "./HoverToolInfo";
-import api from "../../../api/api";
 import { CategoryIcon } from "./CategoryIcon";
+import ToolImage from "./ToolImage";
 import { useTranslation } from "react-i18next";
 import { setCustomDragImage } from "../../../utils/dragImage";
 import ModelDownloadStatusIcon from "../../models/model/ModelDownloadStatusIcon";
@@ -271,16 +271,7 @@ export default function ToolListItem({
               flexShrink: 0,
             }}
           >
-            <img
-              src={`${api.defaults.baseURL}/v1/component/image/${tool.name}/`}
-              alt={tool.display_name}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                opacity: gate.blocked ? 0.4 : 1,
-              }}
-            />
+            <ToolImage tool={tool} opacity={gate.blocked ? 0.4 : 1} />
           </Box>
         </Box>
       </Tooltip>
