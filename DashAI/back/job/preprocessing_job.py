@@ -36,6 +36,9 @@ class PreprocessingJob(BaseJob):
     series in steps, so it fits once per cut instead: ``origin_{i}.pkl`` and
     ``test.pkl`` on the steps before each origin, and ``final.pkl`` on the
     whole series, as the final model is (RECONCILING_FORECASTING §2.14).
+
+    A strategy whose ``KIND`` is ``"full"`` takes no splitter: it fits only
+    ``final.pkl``, on every row, as its runs are fitted.
     """
 
     @inject
@@ -115,12 +118,25 @@ class PreprocessingJob(BaseJob):
                 io = session_io(model_session, task)
                 input_refs = io.input_refs
 
-                self.report_progress(0.05, "Splitting dataset")
-                splits_data = normalize_splits_payload(json.loads(model_session.splits))
-                splitter_name = splits_data.get("splitter_name")
-                splitter = component_registry[splitter_name]["class"](
-                    splits_data=splits_data
-                )
+                strategy_class = component_registry[model_session.evaluation_strategy][
+                    "class"
+                ]
+                if getattr(strategy_class, "KIND", "holdout") == "full":
+                    # A strategy that carves nothing has no splitter, and its
+                    # empty splits payload would be read as the default
+                    # holdout: the fit would see only that holdout's training
+                    # rows. Its runs are fitted on every row, and so is this.
+                    self.report_progress(0.05, "Preparing dataset")
+                    splitter = None
+                else:
+                    self.report_progress(0.05, "Splitting dataset")
+                    splits_data = normalize_splits_payload(
+                        json.loads(model_session.splits)
+                    )
+                    splitter_name = splits_data.get("splitter_name")
+                    splitter = component_registry[splitter_name]["class"](
+                        splits_data=splits_data
+                    )
 
                 # Partition the dataset the task prepared, not the one loaded,
                 # because that is what ModelJob partitions
@@ -131,7 +147,9 @@ class PreprocessingJob(BaseJob):
                 # notice: the entries still come in the same number. As in the
                 # unit, only the raw refs are validated here, because a group
                 # ref names a column that exists once its converter has run.
-                if getattr(splitter, "PARTITIONING", None) == "origins":
+                if splitter is None:
+                    entries, final_split = _full_entries(task, loaded_dataset, io)
+                elif getattr(splitter, "PARTITIONING", None) == "origins":
                     entries, final_split = _cut_entries(
                         task, loaded_dataset, io, splitter
                     )
@@ -224,6 +242,27 @@ class PreprocessingJob(BaseJob):
                 raise JobError(
                     f"Error running preprocessing for session {model_session_id}: {e}"
                 ) from e
+
+
+def _full_entries(task, dataset, io):
+    """The final fit of a session whose strategy fits on every row.
+
+    Nothing is held out, so there is no entry to fit per fold or per cut,
+    only ``final.pkl``, fitted on every row the task prepared: the rows every
+    run of the session is fitted and scored on.
+
+    Returns
+    -------
+    tuple
+        No entries, and the split of the final fit, holding only a
+        ``"train"`` entry: every row.
+    """
+    prepared = task.prepare_for_task(
+        dataset=dataset,
+        input_columns=io.raw_inputs,
+        output_columns=io.outputs,
+    )
+    return [], {"train": prepared}
 
 
 def _cut_entries(task, dataset, io, splitter):
