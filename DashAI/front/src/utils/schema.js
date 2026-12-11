@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import { getComponents } from "../api/component";
+import i18n from "./i18n";
 import { withRules } from "./ruleEngine";
 
 /**
@@ -187,13 +188,18 @@ const generateField = (subSchema) => {
         options === undefined
           ? Yup.mixed().nullable()
           : Yup.mixed()
+              .label(subSchema.title)
               .nullable()
-              .oneOf([...options, null]);
+              .oneOf([...options, null], oneOfMessage);
 
       let categorical = Yup.object().shape({
         fixed_value: option,
         choices: Yup.array()
-          .of(options === undefined ? Yup.mixed() : Yup.mixed().oneOf(options))
+          .of(
+            options === undefined
+              ? Yup.mixed()
+              : Yup.mixed().label(subSchema.title).oneOf(options, oneOfMessage),
+          )
           .nullable(),
         optimize: Yup.boolean(),
       });
@@ -210,7 +216,9 @@ const generateField = (subSchema) => {
         },
       );
 
-      return subSchema.required ? categorical.required() : categorical;
+      return subSchema.required
+        ? categorical.label(subSchema.title).required(requiredMessage)
+        : categorical;
     }
 
     // A field that also admits null keeps its bounds one level down, in the
@@ -231,7 +239,7 @@ const generateField = (subSchema) => {
 
     const withBounds = (validator) =>
       applyMinMax(
-        validator,
+        validator.label(subSchema.title),
         bounded.minimum,
         bounded.maximum,
         bounded.exclusiveMinimum,
@@ -239,9 +247,15 @@ const generateField = (subSchema) => {
       );
 
     // Create base validators for optimizer fields with min/max constraints
-    const fixedValueValidator = withBounds(Yup.number().nullable());
-    const lowerBoundValidator = withBounds(Yup.number().nullable());
-    const upperBoundValidator = withBounds(Yup.number().nullable());
+    const fixedValueValidator = withBounds(
+      getTypeValidator("number").nullable(),
+    );
+    const lowerBoundValidator = withBounds(
+      getTypeValidator("number").nullable(),
+    );
+    const upperBoundValidator = withBounds(
+      getTypeValidator("number").nullable(),
+    );
 
     field = Yup.object()
       .shape({
@@ -267,7 +281,7 @@ const generateField = (subSchema) => {
 
     // Apply required validation if necessary
     if (subSchema.required) {
-      field = field.required();
+      field = field.label(subSchema.title).required(requiredMessage);
     }
 
     return field;
@@ -300,34 +314,74 @@ const generateField = (subSchema) => {
 const getTypeValidator = (type) => {
   switch (type) {
     case "integer":
-      return Yup.number().integer();
+      return Yup.number().typeError(typeMessage).integer(integerMessage);
     case "number":
-      return Yup.number();
+      return Yup.number().typeError(typeMessage);
     case "array":
-      return Yup.array();
+      return Yup.array().typeError(typeMessage);
     case "string":
-      return Yup.string();
+      return Yup.string().typeError(typeMessage);
     case "boolean":
-      return Yup.boolean();
+      return Yup.boolean().typeError(typeMessage);
     case "null":
       return Yup.mixed().nullable();
     case "object":
-      return Yup.object();
+      return Yup.object().typeError(typeMessage);
     default:
       throw new Error(`Unsupported type: ${type}`);
   }
 };
 
+export const requiredMessage = ({ path }) =>
+  i18n.t("configurableObject:error.requiredField", { field: path });
+
+export const typeMessage = (params) => {
+  if (params.originalValue === null || params.originalValue === "") {
+    return requiredMessage(params);
+  }
+  if (params.type === "number") {
+    return i18n.t("configurableObject:error.mustBeNumber", {
+      field: params.path,
+    });
+  }
+  return i18n.t("configurableObject:error.invalidValue", {
+    field: params.path,
+  });
+};
+
+export const integerMessage = ({ path }) =>
+  i18n.t("configurableObject:error.mustBeInteger", { field: path });
+
+export const minValueMessage = ({ path, min }) =>
+  i18n.t("configurableObject:error.minValue", { field: path, limit: min });
+
+export const maxValueMessage = ({ path, max }) =>
+  i18n.t("configurableObject:error.maxValue", { field: path, limit: max });
+
+const oneOfMessage = ({ path, resolved }) =>
+  i18n.t("configurableObject:error.oneOf", {
+    field: path,
+    values: resolved
+      .filter((value) => value !== null && value !== undefined)
+      .join(", "),
+  });
+
+export const tooFewValuesMessage = ({ path, min }) =>
+  i18n.t("configurableObject:error.tooFewValues", { field: path, limit: min });
+
+export const tooManyValuesMessage = ({ path, max }) =>
+  i18n.t("configurableObject:error.tooManyValues", { field: path, limit: max });
+
 const applyRequired = (validator, required) => {
   if (required) {
-    return validator.required();
+    return validator.required(requiredMessage);
   }
   return validator;
 };
 
 const applyEnum = (validator, enumValues) => {
   if (enumValues) {
-    return validator.oneOf(enumValues);
+    return validator.oneOf(enumValues, oneOfMessage);
   }
   return validator;
 };
@@ -340,10 +394,10 @@ const applyMinMax = (
   exclusiveMaximum,
 ) => {
   if (minimum !== undefined) {
-    validator = validator.min(minimum);
+    validator = validator.min(minimum, minValueMessage);
   }
   if (maximum !== undefined) {
-    validator = validator.max(maximum);
+    validator = validator.max(maximum, maxValueMessage);
   }
   if (exclusiveMinimum !== undefined) {
     validator = validator.min(exclusiveMinimum);
@@ -366,11 +420,15 @@ const applyMinMax = (
  * @param {number|undefined} multipleOf the required factor
  * @returns {object} the validator, with the constraint applied when there is one
  */
-const applyMultipleOf = (validator, multipleOf) => {
+export const applyMultipleOf = (validator, multipleOf) => {
   if (multipleOf === undefined || multipleOf === null) return validator;
   return validator.test(
     "multiple-of",
-    `Must be a multiple of ${multipleOf}`,
+    ({ path }) =>
+      i18n.t("configurableObject:error.multipleOf", {
+        field: path,
+        factor: multipleOf,
+      }),
     // An absent value is the required check's business, not this one's, and a
     // non-number is the type check's.
     (value) =>
@@ -386,10 +444,10 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
     validator = validator.of(itemSchema);
   }
   if (minItems !== undefined) {
-    validator = validator.min(minItems);
+    validator = validator.min(minItems, tooFewValuesMessage);
   }
   if (maxItems !== undefined) {
-    validator = validator.max(maxItems);
+    validator = validator.max(maxItems, tooManyValuesMessage);
   }
   return validator;
 };
@@ -398,9 +456,12 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
 export const getValidator = (option) => {
   let validator;
 
-  validator = getTypeValidator(option.type);
+  validator = getTypeValidator(option.type).label(option.title);
   if (option.type === "array" && option.items) {
-    const itemValidator = getValidator(option.items);
+    const itemValidator = getValidator({
+      title: option.title,
+      ...option.items,
+    });
     validator = applyArrayConstraints(
       validator,
       itemValidator,
