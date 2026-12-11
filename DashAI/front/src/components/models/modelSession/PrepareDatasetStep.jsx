@@ -56,7 +56,11 @@ function PrepareDatasetStep({
   const [paramsError, setParamsError] = useState(false);
   // The same for the options the evaluation strategy declares, if any. Null
   // until its form reports values: the session then takes the defaults.
-  const [strategyParams, setStrategyParams] = useState(null);
+  // Seeded from the session being built, so coming back to this step keeps
+  // what was chosen.
+  const [strategyParams, setStrategyParams] = useState(
+    newExp.strategy_params ?? null,
+  );
   const [strategyParamsError, setStrategyParamsError] = useState(false);
 
   // The splitter of the selected strategy, among those it takes. Resolved
@@ -199,6 +203,7 @@ function PrepareDatasetStep({
         setParamsError={setParamsError}
         evaluationStrategy={evaluationStrategy}
         setEvaluationStrategy={setEvaluationStrategy}
+        strategyParams={strategyParams}
         setStrategyParams={setStrategyParams}
         strategyParamsError={strategyParamsError}
         setStrategyParamsError={setStrategyParamsError}

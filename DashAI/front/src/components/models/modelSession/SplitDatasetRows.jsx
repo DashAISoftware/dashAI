@@ -48,6 +48,7 @@ function SplitDatasetRows({
   setParamsError,
   evaluationStrategy,
   setEvaluationStrategy,
+  strategyParams,
   setStrategyParams,
   strategyParamsError,
   setStrategyParamsError,
@@ -238,7 +239,12 @@ function SplitDatasetRows({
   );
   const hasStrategyOptions = strategyOptionNames.length > 0;
   // Options belong to one strategy: another one starts from its defaults.
+  // Only a change resets them, not mounting again on the strategy they were
+  // chosen for (coming back to this step).
+  const optionsStrategy = useRef(evaluationStrategy);
   useEffect(() => {
+    if (optionsStrategy.current === evaluationStrategy) return;
+    optionsStrategy.current = evaluationStrategy;
     setStrategyParams(null);
     setStrategyParamsError(false);
   }, [evaluationStrategy, setStrategyParams, setStrategyParamsError]);
@@ -655,6 +661,7 @@ function SplitDatasetRows({
             hideButtons
             key={evaluationStrategy}
             model={evaluationStrategy}
+            initialValues={strategyParams ?? undefined}
             onFormSubmit={submitStrategyParams}
             setError={setStrategyParamsError}
           />
@@ -702,6 +709,7 @@ SplitDatasetRows.propTypes = {
   setParamsError: PropTypes.func.isRequired,
   evaluationStrategy: PropTypes.string,
   setEvaluationStrategy: PropTypes.func.isRequired,
+  strategyParams: PropTypes.object,
   setStrategyParams: PropTypes.func.isRequired,
   strategyParamsError: PropTypes.bool,
   setStrategyParamsError: PropTypes.func.isRequired,
