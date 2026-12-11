@@ -358,8 +358,13 @@ const minValueMessage = ({ path, min }) =>
 const maxValueMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.maxValue", { field: path, limit: max });
 
-const oneOfMessage = ({ path, values }) =>
-  i18n.t("configurableObject:error.oneOf", { field: path, values });
+const oneOfMessage = ({ path, resolved }) =>
+  i18n.t("configurableObject:error.oneOf", {
+    field: path,
+    values: resolved
+      .filter((value) => value !== null && value !== undefined)
+      .join(", "),
+  });
 
 const tooFewValuesMessage = ({ path, min }) =>
   i18n.t("configurableObject:error.tooFewValues", { field: path, limit: min });
