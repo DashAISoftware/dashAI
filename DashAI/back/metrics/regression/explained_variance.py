@@ -33,6 +33,13 @@ class ExplainedVariance(RegressionMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.explained_variance_score.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Explained Variance",
+        es="Varianza Explicada",
+        pt="Variância Explicada",
+        de="Erklärte Varianz",
+        zh="解释方差",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Explained Variance measures the proportion of the variance in the "

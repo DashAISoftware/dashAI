@@ -292,6 +292,50 @@ runtime depends on your setup:
   NVIDIA Container Toolkit inside the WSL distro, following the
   `CUDA on WSL guide <https://docs.nvidia.com/cuda/wsl-user-guide/index.html>`_.
 
+Security
+--------
+
+The dashAI API has no login of its own. The desktop app only listens on
+``127.0.0.1``, but inside a container dashAI listens on every interface
+(``DASHAI_HOST=0.0.0.0``), so anyone who can reach the published port has full
+control of that instance: its datasets, models and stored credentials.
+
+* **Local use:** publish the port on your own machine only, so nothing else on
+  the network can reach it:
+
+  .. code:: bash
+
+      $ docker run -p 127.0.0.1:8000:8000 dashai
+
+* **Access from other machines:** dashAI only answers requests addressed to
+  ``localhost`` or ``127.0.0.1``. Add the name or IP you use to reach the
+  server with ``ALLOWED_HOSTS``, and put the container behind a reverse proxy
+  that requires authentication:
+
+  .. code:: bash
+
+      $ docker run -p 8000:8000 -e ALLOWED_HOSTS=localhost,dashai.example.org dashai
+
+  ``docker-compose.demo.yml`` reads the same list from the
+  ``DASHAI_ALLOWED_HOSTS`` variable:
+
+  .. code:: bash
+
+      $ DASHAI_ALLOWED_HOSTS=localhost,dashai.example.org docker compose -f docker-compose.demo.yml up
+
+* **Calling the API from scripts:** every API request must carry a secret that
+  dashAI generates on each launch. Browsers get it automatically in a cookie
+  when they open the app, so nothing changes for people using the interface.
+  Scripts and other non-browser clients need a fixed value: set ``API_TOKEN``
+  and send it in an ``Authorization`` header:
+
+  .. code:: bash
+
+      $ docker run -p 127.0.0.1:8000:8000 -e API_TOKEN=change-me dashai
+      $ curl -H "Authorization: Bearer change-me" http://localhost:8000/api/v1/dataset/
+
+  Treat ``API_TOKEN`` like a password: anyone who has it can use the API.
+
 
 Test datasets
 =============

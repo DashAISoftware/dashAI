@@ -21,6 +21,8 @@ def client(tmp_path: Path):
     app.router.lifespan_context = nolifespan
 
     with TestClient(app) as c:
+        # Get this launch's API secret cookie, as the frontend does on start.
+        c.get("/api/v1/auth/launch")
         yield c
 
 

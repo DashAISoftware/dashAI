@@ -1,6 +1,14 @@
+# dashAI only answers requests addressed to an allowed host. Set
+# DASHAI_ALLOWED_HOSTS to the name or IP users reach this server with, e.g.
+# DASHAI_ALLOWED_HOSTS=localhost,demo.example.org docker compose -f docker-compose.demo.yml up
+# The API has no login: keep the server behind a proxy with authentication.
+x-dashai-environment: &dashai-environment
+  ALLOWED_HOSTS: ${DASHAI_ALLOWED_HOSTS:-localhost,127.0.0.1}
+
 services:
   dashai-1:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8001:8000"
     volumes:
@@ -13,6 +21,7 @@ services:
 
   dashai-2:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8002:8000"
     volumes:
@@ -25,6 +34,7 @@ services:
 
   dashai-3:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8003:8000"
     volumes:
@@ -37,6 +47,7 @@ services:
 
   dashai-4:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8004:8000"
     volumes:
@@ -49,6 +60,7 @@ services:
 
   dashai-5:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8005:8000"
     volumes:
@@ -61,6 +73,7 @@ services:
 
   dashai-6:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8006:8000"
     volumes:
@@ -73,6 +86,7 @@ services:
 
   dashai-7:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8007:8000"
     volumes:
@@ -85,6 +99,7 @@ services:
 
   dashai-8:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8008:8000"
     volumes:
@@ -97,6 +112,7 @@ services:
 
   dashai-9:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8009:8000"
     volumes:
@@ -109,6 +125,7 @@ services:
 
   dashai-10:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8010:8000"
     volumes:
@@ -121,6 +138,7 @@ services:
 
   dashai-11:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8011:8000"
     volumes:
@@ -133,6 +151,7 @@ services:
 
   dashai-12:
     image: dashai:latest
+    environment: *dashai-environment
     ports:
       - "8012:8000"
     volumes:

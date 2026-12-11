@@ -46,6 +46,14 @@ class BuildLocalExplainerUnit(BaseUnit):
     though they share their whole implementation.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Build Local Explainer",
+        es="Construir Explicador Local",
+        pt="Construir Explicador Local",
+        de="Lokalen Erklärer erstellen",
+        zh="构建局部解释器",
+    )
+
     SCHEMA = BuildLocalExplainerSchema
 
     REQUIRES = ("model",)

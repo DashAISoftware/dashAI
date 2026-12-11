@@ -1,5 +1,6 @@
 from typing import Any, Optional
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.exceptions import RAGPromptTemplateError
 from DashAI.back.models.RAG.prompts.generation.RAG_generation_prompt import (
     RAGGenerationPrompt,
@@ -11,6 +12,14 @@ class CustomRAGGenerationPrompt(RAGGenerationPrompt):
     CustomRAGGenerationPrompt class for user-defined prompt templates
     used in the language generation step of RAG.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Custom RAG Generation Prompt",
+        es="Prompt de Generación RAG Personalizado",
+        pt="Prompt de Geração RAG Personalizado",
+        de="Benutzerdefinierter Prompt für die RAG-Generierung",
+        zh="自定义 RAG 生成提示词",
+    )
 
     metadata = {
         "name": "Custom RAG Generation Prompt",

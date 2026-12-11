@@ -4,6 +4,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.converter_scope import (
@@ -37,6 +38,14 @@ class TransformDatasetUnit(BaseUnit, ConverterScopeMixin):
     order their columns differently, and would carry stale column identity
     across the context boundary.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Transform Dataset",
+        es="Transformar Dataset",
+        pt="Transformar Dataset",
+        de="Datensatz transformieren",
+        zh="转换数据集",
+    )
 
     SCHEMA = TransformDatasetSchema
 

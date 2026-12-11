@@ -59,6 +59,14 @@ class EvaluateModelToArtifactUnit(BaseUnit):
     into two answers for the same model and split.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Evaluate Model to Artifact",
+        es="Evaluar Modelo como Artefacto",
+        pt="Avaliar Modelo como Artefato",
+        de="Modell als Artefakt evaluieren",
+        zh="评估模型并输出产物",
+    )
+
     SCHEMA = EvaluateModelToArtifactSchema
 
     REQUIRES = ("model",)

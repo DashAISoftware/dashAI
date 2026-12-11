@@ -60,6 +60,14 @@ class ForecastFutureUnit(BaseUnit):
     values it was made with.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Forecast Future Rows",
+        es="Pronosticar Filas Futuras",
+        pt="Prever Linhas Futuras",
+        de="Zukünftige Zeilen prognostizieren",
+        zh="预测未来行",
+    )
+
     SCHEMA = ForecastFutureSchema
 
     REQUIRES = ("model", "dataset", "model_input")

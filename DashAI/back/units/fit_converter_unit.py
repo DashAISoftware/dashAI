@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from DashAI.back.converters.drop_source_columns import split_converter_params
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -40,6 +41,14 @@ class FitConverterUnit(BaseUnit, ConverterScopeMixin):
     data. Pair it with :class:`TransformDatasetUnit`, once per dataset the
     fitted converter has to be applied to.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Fit Converter",
+        es="Ajustar Conversor",
+        pt="Ajustar Conversor",
+        de="Konverter anpassen",
+        zh="拟合转换器",
+    )
 
     SCHEMA = FitConverterSchema
 

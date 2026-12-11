@@ -4,6 +4,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -55,6 +56,14 @@ class PrepareWithoutTargetUnit(BaseUnit):
     It is published so the unit that builds the model is fed the same way for
     both kinds of task.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Prepare without Target",
+        es="Preparar sin Objetivo",
+        pt="Preparar sem Alvo",
+        de="Ohne Zielvariable vorbereiten",
+        zh="无目标准备",
+    )
 
     SCHEMA = PrepareWithoutTargetSchema
 

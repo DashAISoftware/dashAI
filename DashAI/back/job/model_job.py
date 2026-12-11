@@ -6,6 +6,7 @@ from sqlalchemy import exc
 from sqlalchemy.orm.attributes import flag_modified
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     Dataset,
     Metric,
@@ -57,6 +58,14 @@ log = logging.getLogger(__name__)
 
 class ModelJob(BaseJob):
     """ModelJob class to run the model training."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Model Training",
+        es="Entrenamiento de Modelo",
+        pt="Treinamento de Modelo",
+        de="Modelltraining",
+        zh="模型训练",
+    )
 
     @inject
     def set_status_as_delivered(

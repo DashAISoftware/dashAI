@@ -1310,3 +1310,21 @@ def _dummy_params_for(component_key: str) -> dict:
         },
     }
     return dummy_map.get(component_key, {})
+
+
+def test_generation_model_keeps_its_own_placeholders(client: TestClient):
+    """A RAG session gives its model the same defaults as plain inference."""
+    params = _base_session_params()
+    params["name"] = "smollm2_own_defaults"
+    params["parameters"]["generation_model"] = {
+        "component": "SmolLM2_360MInstruct",
+        "params": {"device": "CPU"},
+    }
+
+    resp = client.post("/api/v1/generative-session/", json=params)
+
+    assert resp.status_code == 201, resp.text
+    generation = resp.json()["parameters"]["generation_model"]["params"]
+    assert generation["context_window"] == 8192
+    assert generation["max_tokens"] == 1024
+    assert generation["temperature"] == 0.2

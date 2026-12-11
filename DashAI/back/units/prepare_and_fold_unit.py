@@ -3,6 +3,7 @@
 import logging
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.splitter_scope import (
@@ -56,6 +57,14 @@ class PrepareAndFoldUnit(BaseUnit, SplitterScopeMixin):
     trailing entry with ``final.pkl``, which is what keeps a fold from seeing
     statistics fitted on the rows it is scored on.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Prepare and Fold",
+        es="Preparar y Crear Pliegues",
+        pt="Preparar e Criar Partições",
+        de="Vorbereiten und in Folds teilen",
+        zh="准备并分折",
+    )
 
     SCHEMA = PrepareAndFoldSchema
 

@@ -23,6 +23,13 @@ class Ter(TranslationMetric):
     """
 
     MAXIMIZE: bool = False
+    DISPLAY_NAME = MultilingualString(
+        en="Translation Edit Rate (TER)",
+        es="Tasa de Edición de Traducción (TER)",
+        pt="Taxa de Edição de Tradução (TER)",
+        de="Übersetzungseditierrate (TER)",
+        zh="翻译编辑率（TER）",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "TER (Translation Edit Rate) measures the number of edits "

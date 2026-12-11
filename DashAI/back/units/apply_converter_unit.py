@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from DashAI.back.converters.drop_source_columns import split_converter_params
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -51,6 +52,14 @@ class ApplyConverterUnit(BaseUnit, ConverterScopeMixin):
     drops or adds columns changes what index 3 means, so a resolved column list
     published to the context would be stale for the very next converter.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Apply Converter",
+        es="Aplicar Conversor",
+        pt="Aplicar Conversor",
+        de="Konverter anwenden",
+        zh="应用转换器",
+    )
 
     SCHEMA = ApplyConverterSchema
 

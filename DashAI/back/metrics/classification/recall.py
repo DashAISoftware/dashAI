@@ -36,6 +36,13 @@ class Recall(ClassificationMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Recall",
+        es="Exhaustividad",
+        pt="Revocação",
+        de="Trefferquote",
+        zh="召回率",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Fraction of actual positives correctly identified, "

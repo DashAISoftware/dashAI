@@ -91,6 +91,7 @@
     "applyPreprocessingDescription": "Transformiert die Spalten vor dem Training: füllt fehlende Werte, wandelt Text in Zahlen um, skaliert Werte und mehr.",
     "availableExplainers": "Verfügbare Erklärungsmodelle",
     "availableModels": "Verfügbare Modelle",
+    "datasetInsights": "Datensatz-Einblicke",
     "averaged": "Gemittelt",
     "bar": "Balken",
     "bestModel": "Bestes",
