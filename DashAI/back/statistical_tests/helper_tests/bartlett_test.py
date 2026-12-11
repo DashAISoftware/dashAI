@@ -47,10 +47,10 @@ class BartlettTest(BaseStatisticalTest):
             "adequado quando os dados seguem uma distribuição normal."
         ),
         de=(
-            "Test auf Varianzhomogenität zwischen Gruppen (Homoskedastizität), ",
-            "geeignet, wenn die Daten einer Normalverteilung folgen.",
+            "Test auf Varianzhomogenität zwischen Gruppen (Homoskedastizität), "
+            "geeignet, wenn die Daten einer Normalverteilung folgen."
         ),
-        zh=("用于检验组间方差齐性（同方差性）的检验，适用于数据服从正态分布的情况。",),
+        zh=("用于检验组间方差齐性（同方差性）的检验，适用于数据服从正态分布的情况。"),
     )
     ICON: str = "Balance"
     COLOR: str = "#4CAF50"

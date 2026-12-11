@@ -43,7 +43,7 @@ class CharacterReplacerSchema(BaseSchema):
             ),
             es=(
                 "El carácter o subcadena con el que reemplazar. Si es nulo, "
-                "se eliminará 'char_to_replace'.",
+                "se eliminará 'char_to_replace'."
             ),
             pt=(
                 "O caractere ou substring com o qual substituir. Se nulo, "
