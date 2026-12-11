@@ -47,6 +47,7 @@ import { useExplorersAndConverters } from "./context/ExplorersAndConvertersConte
 import useRovingTabIndex from "../shared/useRovingTabIndex";
 import { useDatasetsAndNotebooks } from "../custom/contexts/DatasetsAndNotebooksContext";
 import {
+  SEGMENT_COUNT_SX,
   SEGMENTED_TRACK_SPACING,
   segmentSx,
   segmentedTrackSx,
@@ -305,12 +306,7 @@ function ModeSwitch({
             <Box
               component="span"
               data-switch-count
-              sx={{
-                flexShrink: 0,
-                fontFamily: '"Geist Mono", monospace',
-                fontSize: 11,
-                opacity: 0.75,
-              }}
+              sx={{ ...SEGMENT_COUNT_SX, flexShrink: 0 }}
             >
               {count}
             </Box>

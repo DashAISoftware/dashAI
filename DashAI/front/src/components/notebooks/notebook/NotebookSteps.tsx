@@ -36,6 +36,7 @@ import useRovingTabIndex from "../../shared/useRovingTabIndex";
 import { schedulePlotPreload } from "../../shared/LazyPlot";
 import { safeSessionStorage } from "../../../utils/storage";
 import {
+  SEGMENT_COUNT_SX,
   SEGMENTED_TRACK_SPACING,
   segmentSx,
   segmentedTrackSx,
@@ -494,14 +495,7 @@ export default function NotebookSteps({
                 }}
               >
                 {label}
-                <Box
-                  component="span"
-                  sx={{
-                    fontFamily: '"Geist Mono", monospace',
-                    fontSize: 11,
-                    opacity: 0.75,
-                  }}
-                >
+                <Box component="span" sx={SEGMENT_COUNT_SX}>
                   {counts[key]}
                 </Box>
               </ButtonBase>

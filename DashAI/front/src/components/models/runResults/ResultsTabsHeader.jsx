@@ -6,9 +6,10 @@ import {
 import { STRATEGY_KINDS } from "../../../utils/splitsPayload";
 import PropTypes from "prop-types";
 import { Box, Typography, Tab, Tooltip } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import PillTabs from "../../shared/PillTabs";
+import { SEGMENT_COUNT_SX } from "../../../styles/segmentedTrack";
 import { useModels } from "../ModelsContext";
 
 /**
@@ -53,13 +54,12 @@ TabGroup.propTypes = {
 };
 
 function TabLabel({ label, count = null, tooltip = "" }) {
-  const theme = useTheme();
   const body = (
     <Box
       sx={{
         display: "flex",
         alignItems: "center",
-        gap: 1.5,
+        gap: 1.25,
         px: 0.5,
         pointerEvents: "auto",
         whiteSpace: "nowrap",
@@ -67,20 +67,7 @@ function TabLabel({ label, count = null, tooltip = "" }) {
     >
       <span>{label}</span>
       {count !== null && (
-        <Box
-          component="span"
-          sx={{
-            minWidth: 18,
-            px: 0.75,
-            borderRadius: "9px",
-            fontFamily: '"Geist Mono", monospace',
-            fontSize: 11,
-            lineHeight: "18px",
-            textAlign: "center",
-            color: "primary.main",
-            bgcolor: alpha(theme.palette.primary.main, 0.12),
-          }}
-        >
+        <Box component="span" sx={SEGMENT_COUNT_SX}>
           {count}
         </Box>
       )}

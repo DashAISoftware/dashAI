@@ -3,6 +3,12 @@ import type { SystemStyleObject } from "@mui/system";
 
 export const SEGMENTED_TRACK_SPACING = { gap: 0.5, p: 0.5 } as const;
 
+export const SEGMENT_COUNT_SX = {
+  fontFamily: '"Geist Mono", monospace',
+  fontSize: 11,
+  opacity: 0.75,
+} as const;
+
 export function segmentedTrackSx(theme: Theme): SystemStyleObject<Theme> {
   return {
     borderRadius: `${theme.layout.radius.control}px`,
