@@ -153,9 +153,9 @@ class SVCSchema(BaseSchema):
             zh="求解器的迭代次数上限，须为正整数，-1 表示无限制。",
         ),
         alias=MultilingualString(
-            en="max iterations",
-            es="max iteraciones",
-            pt="máx iterações",
+            en="Max iterations",
+            es="Máximas iteraciones",
+            pt="Máximas iterações",
             de="Maximale Iterationen",
             zh="最大迭代次数",
         ),
