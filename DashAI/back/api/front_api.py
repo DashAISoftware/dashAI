@@ -11,6 +11,7 @@ from kink import di, inject
 from starlette.concurrency import run_in_threadpool
 
 from DashAI.back.api.launch_secret import set_launch_cookie
+from DashAI.back.core.safe_paths import resolve_inside
 
 mimetypes.add_type("text/javascript", ".js")
 
@@ -68,12 +69,8 @@ async def serve_files(
     try:
         if file == "":
             return RedirectResponse(url="/app/")
-        base = Path(front_build_path).resolve()
-        # resolve() collapses any ".." so we see the real target; absolute()
-        # would leave them in the string and let the OS walk out of base when
-        # the file is opened (path traversal). Refuse anything outside base.
-        path = (base / file).resolve()
-        if not path.is_relative_to(base):
+        path = resolve_inside(front_build_path, file)
+        if path is None:
             return RedirectResponse(url="/app/")
         stat = os.stat(path)
         if not file.startswith("assets/"):

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useMemo } from "react";
 import PropTypes from "prop-types";
 import {
   Typography,
@@ -18,10 +18,10 @@ import { useSnackbar } from "notistack";
 import DatasetTable from "../notebooks/dataset/DatasetTable";
 import UnseenCategoriesAlert from "../predictions/UnseenCategoriesAlert";
 import {
-  getDatasetFile,
-  getDatasetFileFiltered,
-  exportDatasetCsvByPath,
-  getDatasetTypesByFilePath,
+  getTableRows,
+  getTableRowsFiltered,
+  exportTableCsv,
+  getTableTypes,
 } from "../../api/datasets";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
@@ -30,6 +30,7 @@ import {
   getTargetDecimals,
   formatPredictionRows,
 } from "../../utils/predictionFormat";
+import { tableOf } from "../../utils/tableSource";
 
 const RUNNING_STATUSES = [1, 2]; // Delivered or Started
 
@@ -50,13 +51,20 @@ export default function PredictionCard({
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["prediction", "datasets", "common"]);
 
-  // Fetch column types when results path changes
+  // The results table, once the prediction has saved one.
+  const hasResults = Boolean(prediction?.results_path);
+  const resultsTable = useMemo(
+    () => (hasResults ? tableOf("prediction", prediction.id) : null),
+    [hasResults, prediction?.id],
+  );
+
+  // Fetch column types when the results table appears
   useEffect(() => {
-    if (!prediction?.results_path) return;
-    getDatasetTypesByFilePath(prediction.results_path)
+    if (!resultsTable) return;
+    getTableTypes(resultsTable)
       .then(setColumnTypes)
       .catch(() => {});
-  }, [prediction?.results_path]);
+  }, [resultsTable]);
 
   const statusText = prediction.status;
 
@@ -81,7 +89,7 @@ export default function PredictionCard({
 
   const handleDownload = async () => {
     try {
-      const blob = await exportDatasetCsvByPath(prediction.results_path);
+      const blob = await exportTableCsv(resultsTable);
       const isZip = blob.type === "application/zip";
       const ext = isZip ? "zip" : "csv";
       const url = URL.createObjectURL(blob);
@@ -110,18 +118,18 @@ export default function PredictionCard({
 
   const fetchPage = useCallback(
     async (page, pageSize, filterModel, sortModel) => {
-      if (!prediction.results_path) return { rows: [], total: 0 };
+      if (!resultsTable) return { rows: [], total: 0 };
       const hasFilters =
         filterModel?.items?.length > 0 || (sortModel && sortModel.length > 0);
       const data = hasFilters
-        ? await getDatasetFileFiltered(
-            prediction.results_path,
+        ? await getTableRowsFiltered(
+            resultsTable,
             page,
             pageSize,
             filterModel,
             sortModel,
           )
-        : await getDatasetFile(prediction.results_path, page, pageSize);
+        : await getTableRows(resultsTable, page, pageSize);
       const targetDecimals = getTargetDecimals(datasetSample, targetColumn);
       return {
         rows: formatPredictionRows(
@@ -132,7 +140,7 @@ export default function PredictionCard({
         total: data.total ?? 0,
       };
     },
-    [prediction.results_path, datasetSample, targetColumn],
+    [resultsTable, datasetSample, targetColumn],
   );
 
   return (
@@ -202,7 +210,7 @@ export default function PredictionCard({
             <DatasetTable
               fetchPage={fetchPage}
               initialPageSize={5}
-              datasetPath={prediction.results_path}
+              tableSource={resultsTable}
               columnTypes={columnTypes}
               showExportButton={false}
               baseBackgroundColor={theme.palette.background.paper}

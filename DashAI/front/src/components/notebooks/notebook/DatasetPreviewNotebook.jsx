@@ -18,7 +18,8 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Add } from "@mui/icons-material";
 import HistoryIcon from "@mui/icons-material/History";
 import { SaveDatasetModal } from "../datasetCreation/SaveDatasetModal";
-import { getDataset, getDatasetFileFiltered } from "../../../api/datasets";
+import { getDataset, getTableRowsFiltered } from "../../../api/datasets";
+import { tableOf } from "../../../utils/tableSource";
 import DatasetTable from "../dataset/DatasetTable";
 import { NotebookHistoryModal } from "./NotebookHistoryModal";
 import ApplyingConvertersOverlay from "../converter/ApplyingConvertersOverlay";
@@ -87,10 +88,13 @@ export default function DatasetPreviewNotebook({
     return dataset ? dataset.name : "Dataset";
   };
 
+  const notebookId = notebook?.id;
+  const table = useMemo(() => tableOf("notebook", notebookId), [notebookId]);
+
   const fetchDatasetPage = useCallback(
     async (page, pageSize, filterModel, sortModel) => {
-      const data = await getDatasetFileFiltered(
-        notebook?.file_path,
+      const data = await getTableRowsFiltered(
+        tableOf("notebook", notebookId),
         page,
         pageSize,
         filterModel,
@@ -98,12 +102,12 @@ export default function DatasetPreviewNotebook({
       );
       return { rows: data.rows ?? [], total: data.total ?? 0 };
     },
-    [notebook?.id],
+    [notebookId],
   );
 
   // Re-fetch row count whenever converters change
   useEffect(() => {
-    if (!notebook?.file_path) return;
+    if (!notebookId) return;
     fetchDatasetPage(0, 1, null, null)
       .then(({ total }) => setTotalRows(total))
       .catch(() => setTotalRows(null));
@@ -308,9 +312,9 @@ export default function DatasetPreviewNotebook({
             {convertersLoaded && (
               <DatasetTable
                 fetchPage={fetchDatasetPage}
-                deps={[notebook.file_path, converterKey]}
+                deps={[notebookId, converterKey]}
                 initialPageSize={5}
-                datasetPath={notebook.file_path}
+                tableSource={table}
                 columnTypes={localColumnTypes}
                 enableTopToolbar={false}
                 enableRowsPerPageSelector={false}

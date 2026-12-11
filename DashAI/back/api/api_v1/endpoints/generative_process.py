@@ -413,14 +413,16 @@ async def get_generative_file(
     Raises
     ------
     HTTPException
-        404 if no file exists at the resolved path.
+        404 if no file exists at the resolved path, or if it is outside
+        ``IMAGES_PATH``.
     """
     import mimetypes
-    import os
 
-    file_path = os.path.join(config["IMAGES_PATH"], filename)
+    from DashAI.back.core.safe_paths import resolve_inside
 
-    if not os.path.exists(file_path):
+    file_path = resolve_inside(config["IMAGES_PATH"], filename)
+
+    if file_path is None or not file_path.is_file():
         raise HTTPException(status_code=404, detail="File not found")
 
     media_type, _ = mimetypes.guess_type(file_path)

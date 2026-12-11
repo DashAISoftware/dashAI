@@ -1,4 +1,4 @@
-import { React, useEffect, useState } from "react";
+import { React, useEffect, useMemo, useState } from "react";
 import { CircularProgress, Box } from "@mui/material";
 import PropTypes from "prop-types";
 import { useSnackbar } from "notistack";
@@ -9,6 +9,7 @@ import ArtifactList from "../shared/ArtifactList";
 import { patchArtifactPayload } from "../../utils/artifactOverrides";
 import ExplainerInstanceTable from "./ExplainerInstanceTable";
 import StoryBox from "./StoryBox";
+import { tableOf } from "../../utils/tableSource";
 
 /** Wrap legacy plotly JSON strings as plotly artifacts; pass typed dicts through. */
 function parseExplanationArtifacts(items) {
@@ -33,7 +34,11 @@ export default function ExplainersPlot({
   const [loading, setLoading] = useState(() => cachedItems == null);
   const { t } = useTranslation(["explainers"]);
   const isLocal = scope === "local";
-  const datasetPath = isLocal ? explainer.input_dataset_path : null;
+  const hasInputRows = isLocal && Boolean(explainer.input_dataset_path);
+  const tableSource = useMemo(
+    () => (hasInputRows ? tableOf("explainer", explainer.id) : null),
+    [hasInputRows, explainer.id],
+  );
 
   const getExplainerPlot = async () => {
     setLoading(true);
@@ -120,9 +125,9 @@ export default function ExplainersPlot({
         onResetOverride: handleResetOverride,
       }}
       renderGroupSelector={(selectorProps) => (
-        <ExplainerInstanceTable datasetPath={datasetPath} {...selectorProps} />
+        <ExplainerInstanceTable tableSource={tableSource} {...selectorProps} />
       )}
-      wideSelector={Boolean(datasetPath)}
+      wideSelector={Boolean(tableSource)}
       renderStory={(entry) => (
         <StoryBox story={entry.story} groupTitle={entry.title} />
       )}

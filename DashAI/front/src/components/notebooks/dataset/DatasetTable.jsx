@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
 import LeanDatasetTable from "../../shared/leanDatasetTable/LeanDatasetTable";
+import { tableSourcePropType } from "../../../utils/tableSource";
 
 /**
  * Dataset preview table. Delegates to ``LeanDatasetTable`` which renders a
@@ -14,7 +15,7 @@ export default function DatasetTable({
   fetchPage,
   initialPageSize = 5,
   deps = [],
-  datasetPath,
+  tableSource,
   datasetId,
   datasetName = "dataset",
   columnTypes = {},
@@ -39,7 +40,7 @@ export default function DatasetTable({
       deps={deps}
       columnTypes={columnTypes}
       datasetId={datasetId}
-      datasetPath={datasetPath}
+      tableSource={tableSource}
       datasetName={datasetName}
       onColumnChanged={onEditColumn}
       enableColumnVisibility={enableTopToolbar}
@@ -64,7 +65,7 @@ DatasetTable.propTypes = {
   fetchPage: PropTypes.func.isRequired,
   initialPageSize: PropTypes.number,
   deps: PropTypes.array,
-  datasetPath: PropTypes.string,
+  tableSource: tableSourcePropType,
   datasetId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   datasetName: PropTypes.string,
   columnTypes: PropTypes.object,
