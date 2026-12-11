@@ -24,6 +24,7 @@ import {
   preprocessSchema,
 } from "./utils";
 import { useGenerative } from "./GenerativeContext";
+import { getParameterErrorMessages } from "./parameterErrors";
 import { getComponents } from "../../api/component";
 import { INFERENCE_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
 import { useTourContext } from "../tour/TourProvider";
@@ -45,6 +46,7 @@ export function CreateSessionProvider({ children }) {
   const [loadingModels, setLoadingModels] = useState(true);
   const [selectedModel, setSelectedModel] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [parameterErrors, setParameterErrors] = useState([]);
 
   // Load all generative models grouped by their compatible task. Exposed as
   // refetchModels so callers (e.g. an inline download control) can refresh the
@@ -126,6 +128,7 @@ export function CreateSessionProvider({ children }) {
     onSubmit: async (values) => {
       if (!selectedModel) return;
       setSubmitting(true);
+      setParameterErrors([]);
       try {
         let effectiveName = values.name;
         let created;
@@ -166,6 +169,15 @@ export function CreateSessionProvider({ children }) {
         }
         navigate(`/app/generative/sessions/${created.id}`);
       } catch (error) {
+        const messages = getParameterErrorMessages(
+          t,
+          error,
+          processedProperties,
+        );
+        if (messages.length) {
+          setParameterErrors(messages);
+          return;
+        }
         console.error("Error creating session:", error);
         enqueueSnackbar(t("generative:error.failedToCreateSession"), {
           variant: "error",
@@ -183,6 +195,7 @@ export function CreateSessionProvider({ children }) {
   const handleSelectModel = useCallback(
     (model) => {
       setSelectedModel(model);
+      setParameterErrors([]);
       const props = model?.schema?.properties
         ? preprocessSchema(model.schema.properties)
         : {};
@@ -277,6 +290,8 @@ export function CreateSessionProvider({ children }) {
     formik,
     processedProperties,
     submitting,
+    parameterErrors,
+    clearParameterErrors: () => setParameterErrors([]),
     handleNext,
     handleBack,
     handleCreate,
