@@ -161,7 +161,10 @@ def client(test_path: pathlib.Path):
         enable_seeding=False,
     )
 
-    yield TestClient(app)
+    test_client = TestClient(app)
+    # Get this launch's API secret cookie, as the frontend does on start.
+    test_client.get("/api/v1/auth/launch")
+    yield test_client
 
     app.container._services["engine"].dispose()
     remove_dir_with_retry(app.container._services["config"]["LOCAL_PATH"])
