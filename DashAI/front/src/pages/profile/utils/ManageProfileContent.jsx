@@ -211,10 +211,13 @@ export default function ManageProfileContent({ user, pendingEmail, onEdit }) {
               ? `Solicitud de cambio pendiente: ${pendingEmail}`
               : "El correo está asociado a tu cuenta y puede estar administrado por tu organización."
           }
+          // Email change requests are not stored by the backend yet; the form
+          // in ManageProfile is kept for when they are
           action={{
-            label: pendingEmail ? "Ver solicitud" : "Solicitar cambio",
+            label: "Próximamente",
             type: "request",
             onClick: () => onEdit("email"),
+            disabled: true,
           }}
           icon={MailOutlineIcon}
         />
