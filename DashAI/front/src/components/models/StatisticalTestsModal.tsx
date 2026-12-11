@@ -119,8 +119,8 @@ const formatCreated = (value: string | undefined, locale: string) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return date.toLocaleString(locale, {
-    day: "2-digit",
-    month: "short",
+    day: "numeric",
+    month: "numeric",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
