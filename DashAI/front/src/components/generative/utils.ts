@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import type { RAGProgressPayload } from "../../types/process";
+import i18n from "../../utils/i18n";
 import {
   integerMessage,
   maxValueMessage,
@@ -7,6 +8,12 @@ import {
   requiredMessage,
   typeMessage,
 } from "../../utils/schema";
+
+const minLengthMessage = ({ path, min }: { path: string; min: number }) =>
+  i18n.t("configurableObject:error.minLength", { field: path, limit: min });
+
+const maxLengthMessage = ({ path, max }: { path: string; max: number }) =>
+  i18n.t("configurableObject:error.maxLength", { field: path, limit: max });
 
 export interface NamedComponent {
   name?: string | null;
@@ -96,9 +103,9 @@ export function buildYupSchema(
       case "string":
         validator = Yup.string().typeError(typeMessage);
         if (prop.minLength !== undefined)
-          validator = validator.min(prop.minLength);
+          validator = validator.min(prop.minLength, minLengthMessage);
         if (prop.maxLength !== undefined)
-          validator = validator.max(prop.maxLength);
+          validator = validator.max(prop.maxLength, maxLengthMessage);
         break;
       case "boolean":
         validator = Yup.boolean().typeError(typeMessage);

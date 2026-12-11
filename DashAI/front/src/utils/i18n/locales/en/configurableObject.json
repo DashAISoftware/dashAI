@@ -7,6 +7,8 @@
     "requiredField": "{{field}} is a required field",
     "minValue": "{{field}} must be at least {{limit}}",
     "maxValue": "{{field}} must be at most {{limit}}",
+    "minLength": "{{field}} must have at least {{limit}} characters",
+    "maxLength": "{{field}} must have at most {{limit}} characters",
     "lowerAboveUpper": "Lower bound must be less than or equal to upper bound",
     "invalidValue": "{{field}} has an invalid value",
     "multipleOf": "{{field}} must be a multiple of {{factor}}",

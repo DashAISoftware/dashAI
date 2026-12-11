@@ -7,6 +7,8 @@
     "requiredField": "“{{field}}”为必填项",
     "minValue": "“{{field}}”必须大于或等于 {{limit}}",
     "maxValue": "“{{field}}”必须小于或等于 {{limit}}",
+    "minLength": "“{{field}}”至少需要 {{limit}} 个字符",
+    "maxLength": "“{{field}}”最多只能有 {{limit}} 个字符",
     "lowerAboveUpper": "下界必须小于或等于上界",
     "invalidValue": "“{{field}}”的值无效",
     "multipleOf": "“{{field}}”必须是 {{factor}} 的倍数",

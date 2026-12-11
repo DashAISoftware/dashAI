@@ -7,6 +7,8 @@
     "requiredField": "{{field}} necesita un valor",
     "minValue": "{{field}} debe ser mayor o igual a {{limit}}",
     "maxValue": "{{field}} debe ser menor o igual a {{limit}}",
+    "minLength": "{{field}} debe tener al menos {{limit}} caracteres",
+    "maxLength": "{{field}} debe tener como máximo {{limit}} caracteres",
     "lowerAboveUpper": "El límite inferior debe ser menor o igual que el límite superior",
     "invalidValue": "{{field}} tiene un valor no válido",
     "multipleOf": "{{field}} debe ser múltiplo de {{factor}}",
