@@ -22,6 +22,7 @@ export default function SavedStatisticalTestResults({
   onClose,
   group,
   testLabel,
+  interpretations,
 }) {
   const { t } = useTranslation(["models", "common"]);
 
@@ -31,6 +32,9 @@ export default function SavedStatisticalTestResults({
   const testTitle = testLabel || head.test_name;
   const title = head.name || testTitle;
   const isBatch = group.length > 1;
+  const interpretation =
+    interpretations?.[head.significant ? "significant" : "not_significant"] ??
+    head.interpretation;
 
   // Map each stored batch row to the {id, name, resp} shape PerRunResults wants.
   const perRunData = isBatch
@@ -85,7 +89,7 @@ export default function SavedStatisticalTestResults({
         {isBatch ? (
           <PerRunResults results={perRunData} />
         ) : (
-          <SingleTestResult result={head} />
+          <SingleTestResult result={{ ...head, interpretation }} />
         )}
       </DialogContent>
 
@@ -103,4 +107,8 @@ SavedStatisticalTestResults.propTypes = {
   onClose: PropTypes.func.isRequired,
   group: PropTypes.arrayOf(PropTypes.object),
   testLabel: PropTypes.string,
+  interpretations: PropTypes.shape({
+    significant: PropTypes.string,
+    not_significant: PropTypes.string,
+  }),
 };
