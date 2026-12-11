@@ -5,11 +5,18 @@
   "error": {
     "splitsParams": "The sum of the split sizes must be 1",
     "requiredField": "{{field}} is a required field",
-    "minValue": "Must be at least {{min}}",
-    "maxValue": "Must be at most {{max}}",
+    "minValue": "{{field}} must be at least {{limit}}",
+    "maxValue": "{{field}} must be at most {{limit}}",
     "greaterThanValue": "Must be greater than {{min}}",
     "lessThanValue": "Must be less than {{max}}",
-    "lowerAboveUpper": "Lower bound must be less than or equal to upper bound"
+    "lowerAboveUpper": "Lower bound must be less than or equal to upper bound",
+    "invalidValue": "{{field}} has an invalid value",
+    "multipleOf": "{{field}} must be a multiple of {{factor}}",
+    "mustBeInteger": "{{field}} must be a whole number",
+    "mustBeNumber": "{{field}} must be a number",
+    "oneOf": "{{field}} must be one of these values: {{values}}",
+    "tooFewValues": "{{field}} has too few values, the minimum is {{limit}}",
+    "tooManyValues": "{{field}} has too many values, the maximum is {{limit}}"
   },
   "lowerBound": "Lower bound of search space",
   "optimize": "Optimize hyperparameter {{name}}",

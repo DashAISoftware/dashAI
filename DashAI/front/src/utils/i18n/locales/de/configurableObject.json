@@ -5,11 +5,18 @@
   "error": {
     "splitsParams": "Die Summe der Aufteilungsgrößen muss 1 ergeben",
     "requiredField": "{{field}} ist ein Pflichtfeld",
-    "minValue": "Muss mindestens {{min}} sein",
-    "maxValue": "Darf höchstens {{max}} sein",
+    "minValue": "{{field}} muss mindestens {{limit}} sein",
+    "maxValue": "{{field}} darf höchstens {{limit}} sein",
     "greaterThanValue": "Muss größer als {{min}} sein",
     "lessThanValue": "Muss kleiner als {{max}} sein",
-    "lowerAboveUpper": "Die untere Grenze muss kleiner oder gleich der oberen Grenze sein"
+    "lowerAboveUpper": "Die untere Grenze muss kleiner oder gleich der oberen Grenze sein",
+    "invalidValue": "{{field}} hat einen ungültigen Wert",
+    "multipleOf": "{{field}} muss ein Vielfaches von {{factor}} sein",
+    "mustBeInteger": "{{field}} muss eine ganze Zahl sein",
+    "mustBeNumber": "{{field}} muss eine Zahl sein",
+    "oneOf": "{{field}} muss einer dieser Werte sein: {{values}}",
+    "tooFewValues": "{{field}} hat zu wenige Werte, das Minimum ist {{limit}}",
+    "tooManyValues": "{{field}} hat zu viele Werte, das Maximum ist {{limit}}"
   },
   "lowerBound": "Untere Grenze des Suchraums",
   "optimize": "Hyperparameter {{name}} optimieren",

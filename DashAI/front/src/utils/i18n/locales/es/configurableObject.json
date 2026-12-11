@@ -5,11 +5,18 @@
   "error": {
     "splitsParams": "La suma de los tamaños de las divisiones debe ser 1",
     "requiredField": "{{field}} necesita un valor",
-    "minValue": "Debe ser al menos {{min}}",
-    "maxValue": "Debe ser como máximo {{max}}",
+    "minValue": "{{field}} debe ser mayor o igual a {{limit}}",
+    "maxValue": "{{field}} debe ser menor o igual a {{limit}}",
     "greaterThanValue": "Debe ser mayor que {{min}}",
     "lessThanValue": "Debe ser menor que {{max}}",
-    "lowerAboveUpper": "El límite inferior debe ser menor o igual que el límite superior"
+    "lowerAboveUpper": "El límite inferior debe ser menor o igual que el límite superior",
+    "invalidValue": "{{field}} tiene un valor no válido",
+    "multipleOf": "{{field}} debe ser múltiplo de {{factor}}",
+    "mustBeInteger": "{{field}} debe ser un número entero",
+    "mustBeNumber": "{{field}} debe ser un número",
+    "oneOf": "{{field}} debe ser uno de estos valores: {{values}}",
+    "tooFewValues": "{{field}} tiene muy pocos valores, el mínimo es {{limit}}",
+    "tooManyValues": "{{field}} tiene demasiados valores, el máximo es {{limit}}"
   },
   "lowerBound": "Límite inferior del espacio de búsqueda",
   "optimize": "Optimizar hiperparámetro {{name}}",

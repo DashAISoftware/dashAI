@@ -199,7 +199,7 @@ const generateField = (subSchema) => {
           : Yup.mixed()
               .label(subSchema.title)
               .nullable()
-              .oneOf([...options, null]);
+              .oneOf([...options, null], oneOfMessage);
 
       let categorical = Yup.object().shape({
         fixed_value: option,
@@ -207,7 +207,7 @@ const generateField = (subSchema) => {
           .of(
             options === undefined
               ? Yup.mixed()
-              : Yup.mixed().label(subSchema.title).oneOf(options),
+              : Yup.mixed().label(subSchema.title).oneOf(options, oneOfMessage),
           )
           .nullable(),
         optimize: Yup.boolean(),
@@ -256,9 +256,15 @@ const generateField = (subSchema) => {
       );
 
     // Create base validators for optimizer fields with min/max constraints
-    const fixedValueValidator = withBounds(Yup.number().nullable());
-    const lowerBoundValidator = withBounds(Yup.number().nullable());
-    const upperBoundValidator = withBounds(Yup.number().nullable());
+    const fixedValueValidator = withBounds(
+      getTypeValidator("number").nullable(),
+    );
+    const lowerBoundValidator = withBounds(
+      getTypeValidator("number").nullable(),
+    );
+    const upperBoundValidator = withBounds(
+      getTypeValidator("number").nullable(),
+    );
 
     field = Yup.object()
       .shape({
@@ -317,19 +323,19 @@ const generateField = (subSchema) => {
 const getTypeValidator = (type) => {
   switch (type) {
     case "integer":
-      return Yup.number().integer();
+      return Yup.number().typeError(typeMessage).integer(integerMessage);
     case "number":
-      return Yup.number();
+      return Yup.number().typeError(typeMessage);
     case "array":
-      return Yup.array();
+      return Yup.array().typeError(typeMessage);
     case "string":
-      return Yup.string();
+      return Yup.string().typeError(typeMessage);
     case "boolean":
-      return Yup.boolean();
+      return Yup.boolean().typeError(typeMessage);
     case "null":
       return Yup.mixed().nullable();
     case "object":
-      return Yup.object();
+      return Yup.object().typeError(typeMessage);
     default:
       throw new Error(`Unsupported type: ${type}`);
   }
@@ -338,11 +344,37 @@ const getTypeValidator = (type) => {
 const requiredMessage = ({ path }) =>
   i18n.t("configurableObject:error.requiredField", { field: path });
 
-const minMessage = ({ min }) =>
-  i18n.t("configurableObject:error.minValue", { min });
+const typeMessage = (params) => {
+  if (params.originalValue === null || params.originalValue === "") {
+    return requiredMessage(params);
+  }
+  if (params.type === "number") {
+    return i18n.t("configurableObject:error.mustBeNumber", {
+      field: params.path,
+    });
+  }
+  return i18n.t("configurableObject:error.invalidValue", {
+    field: params.path,
+  });
+};
 
-const maxMessage = ({ max }) =>
-  i18n.t("configurableObject:error.maxValue", { max });
+const integerMessage = ({ path }) =>
+  i18n.t("configurableObject:error.mustBeInteger", { field: path });
+
+const minValueMessage = ({ path, min }) =>
+  i18n.t("configurableObject:error.minValue", { field: path, limit: min });
+
+const maxValueMessage = ({ path, max }) =>
+  i18n.t("configurableObject:error.maxValue", { field: path, limit: max });
+
+const oneOfMessage = ({ path, values }) =>
+  i18n.t("configurableObject:error.oneOf", { field: path, values });
+
+const tooFewValuesMessage = ({ path, min }) =>
+  i18n.t("configurableObject:error.tooFewValues", { field: path, limit: min });
+
+const tooManyValuesMessage = ({ path, max }) =>
+  i18n.t("configurableObject:error.tooManyValues", { field: path, limit: max });
 
 const moreThanMessage = ({ more }) =>
   i18n.t("configurableObject:error.greaterThanValue", { min: more });
@@ -350,23 +382,16 @@ const moreThanMessage = ({ more }) =>
 const lessThanMessage = ({ less }) =>
   i18n.t("configurableObject:error.lessThanValue", { max: less });
 
-const applyLabel = (validator, title) => {
-  if (title) {
-    return validator.label(title);
-  }
-  return validator;
-};
-
 const applyRequired = (validator, required) => {
   if (required) {
-    return validator.typeError(requiredMessage).required(requiredMessage);
+    return validator.required(requiredMessage);
   }
   return validator;
 };
 
 const applyEnum = (validator, enumValues) => {
   if (enumValues) {
-    return validator.oneOf(enumValues);
+    return validator.oneOf(enumValues, oneOfMessage);
   }
   return validator;
 };
@@ -379,10 +404,10 @@ const applyMinMax = (
   exclusiveMaximum,
 ) => {
   if (minimum !== undefined) {
-    validator = validator.min(minimum, minMessage);
+    validator = validator.min(minimum, minValueMessage);
   }
   if (maximum !== undefined) {
-    validator = validator.max(maximum, maxMessage);
+    validator = validator.max(maximum, maxValueMessage);
   }
   if (exclusiveMinimum !== undefined) {
     validator = validator.moreThan(exclusiveMinimum, moreThanMessage);
@@ -409,7 +434,11 @@ const applyMultipleOf = (validator, multipleOf) => {
   if (multipleOf === undefined || multipleOf === null) return validator;
   return validator.test(
     "multiple-of",
-    `Must be a multiple of ${multipleOf}`,
+    ({ path }) =>
+      i18n.t("configurableObject:error.multipleOf", {
+        field: path,
+        factor: multipleOf,
+      }),
     // An absent value is the required check's business, not this one's, and a
     // non-number is the type check's.
     (value) =>
@@ -425,10 +454,10 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
     validator = validator.of(itemSchema);
   }
   if (minItems !== undefined) {
-    validator = validator.min(minItems);
+    validator = validator.min(minItems, tooFewValuesMessage);
   }
   if (maxItems !== undefined) {
-    validator = validator.max(maxItems);
+    validator = validator.max(maxItems, tooManyValuesMessage);
   }
   return validator;
 };
@@ -437,7 +466,7 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
 export const getValidator = (option) => {
   let validator;
 
-  validator = applyLabel(getTypeValidator(option.type), option.title);
+  validator = getTypeValidator(option.type).label(option.title);
   if (option.type === "array" && option.items) {
     const itemValidator = getValidator({
       title: option.title,
