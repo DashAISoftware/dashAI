@@ -21,10 +21,17 @@ def _dataset():
     return DashAIDataset(table, types={"value": Float(arrow_type=pa.float64())})
 
 
-def _y_title(histfunc, histnorm):
+def _figure(histfunc, histnorm):
     explorer = HistogramPlotExplorer(histfunc=histfunc, histnorm=histnorm)
-    figure = explorer.launch_exploration(_dataset(), INFO)
-    return figure.layout.yaxis.title.text
+    return explorer.launch_exploration(_dataset(), INFO)
+
+
+def _y_title(histfunc, histnorm):
+    return _figure(histfunc, histnorm).layout.yaxis.title.text
+
+
+def _hovertemplates(histfunc, histnorm):
+    return [trace.hovertemplate for trace in _figure(histfunc, histnorm).data]
 
 
 @pytest.mark.parametrize("histnorm", NORMALIZATIONS)
@@ -37,8 +44,21 @@ def test_histogram_without_weight_column_has_no_none_label(histfunc, histnorm):
 
 
 @pytest.mark.parametrize("histnorm", NORMALIZATIONS)
+@pytest.mark.parametrize("histfunc", ["sum", "avg"])
+def test_histogram_without_weight_column_has_no_none_hover(histfunc, histnorm):
+    hovertemplates = _hovertemplates(histfunc, histnorm)
+    for hovertemplate in hovertemplates:
+        assert "weighted by" not in hovertemplate
+        assert "None" not in hovertemplate
+    assert hovertemplates == _hovertemplates("count", histnorm)
+
+
+@pytest.mark.parametrize("histnorm", NORMALIZATIONS)
 def test_count_histogram_label_is_unchanged(histnorm):
     assert _y_title("count", histnorm) == histnorm
+    assert _hovertemplates("count", histnorm) == [
+        f"value=%{{x}}<br>{histnorm}=%{{y}}<extra></extra>"
+    ]
 
 
 WEIGHTED_INFO_COLUMNS = [{"columnName": "value"}]
