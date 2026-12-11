@@ -303,7 +303,8 @@ def test_execute_jobs(client: TestClient, run_id: int, failed_run_id: int):
     assert data["status"] == 4
     assert data["delivery_time"] is not None
     assert data["start_time"] is not None
-    assert data["end_time"] is None
+    assert data["end_time"] is not None
+    assert data["end_time"] >= data["start_time"]
 
 
 def test_job_with_wrong_run(client: TestClient):
