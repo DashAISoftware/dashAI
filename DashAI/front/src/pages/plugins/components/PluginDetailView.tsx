@@ -18,7 +18,6 @@ import BackCrumb from "../../../components/shared/BackCrumb";
 import TagChipList from "../../../components/shared/TagChip";
 import LoadingText from "../../../components/shared/LoadingText";
 import FactLine from "../../../components/models/session/FactLine";
-import { InfoHeading } from "../../../components/models/session/InfoSheet";
 import { dashButtonSx } from "../../../styles/dashButton";
 import { iconTileSx as iconTileSxJs } from "../../../styles/surfaces";
 import type { IPlugin } from "../../../types/plugin";
@@ -308,7 +307,6 @@ export default function PluginDetailView({
       </Box>
 
       <Box component="section" sx={{ mt: 6 }}>
-        <InfoHeading>{t("plugins:label.readme")}</InfoHeading>
         {plugin.description ? (
           markdown ? (
             <Box sx={readmeSx(theme)}>

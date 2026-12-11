@@ -58,7 +58,6 @@
     "installedAt": "已安装 {{version}}",
     "latestAt": "最新 {{version}}",
     "latestUnknown": "最新版本未知",
-    "readme": "说明文档",
     "noReadme": "此插件没有说明",
     "pluginNotFound": "此插件不在插件索引中",
     "pluginNotFoundHelp": "请从插件列表刷新索引，或检查链接。",

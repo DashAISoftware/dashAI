@@ -58,7 +58,6 @@
     "installedAt": "Instalado {{version}}",
     "latestAt": "Mais recente {{version}}",
     "latestUnknown": "Versão mais recente desconhecida",
-    "readme": "Leia me",
     "noReadme": "Este plugin não tem descrição",
     "pluginNotFound": "Este plugin não está no índice de plugins",
     "pluginNotFoundHelp": "Atualize o índice pela lista de plugins ou verifique o link.",
