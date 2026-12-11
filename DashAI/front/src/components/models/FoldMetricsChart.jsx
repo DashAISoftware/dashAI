@@ -99,18 +99,18 @@ const computeConcatenated = (allRepetitionsData) => {
 // the small-multiples approach used by LiveMetricsChart — one metric per
 // card instead of every metric overlaid on a single shared axis.
 
-const buildBoxplotTrace = (metricName, values, color) => [
+const buildBoxplotTrace = (metricName, values, color, t) => [
   {
     y: values,
     name: "",
     type: "box",
     boxpoints: "outliers",
     marker: { color },
-    hovertemplate: "Value: %{y:.4f}<extra></extra>",
+    hovertemplate: `${t("models:label.hoverValue", { value: "%{y:.4f}" })}<extra></extra>`,
   },
 ];
 
-const buildLineTrace = (metricName, values, color) => [
+const buildLineTrace = (metricName, values, color, t) => [
   {
     x: Array.from({ length: values.length }, (_, i) => i + 1),
     y: values,
@@ -119,24 +119,24 @@ const buildLineTrace = (metricName, values, color) => [
     mode: "lines+markers",
     line: { color, width: 2 },
     marker: { size: 6, color },
-    hovertemplate: "Fold: %{x}<br>Value: %{y:.4f}<extra></extra>",
+    hovertemplate: `${t("models:label.hoverFold", { value: "%{x}" })}<br>${t("models:label.hoverValue", { value: "%{y:.4f}" })}<extra></extra>`,
   },
 ];
 
-const buildHistogramTrace = (metricName, values, color) => [
+const buildHistogramTrace = (metricName, values, color, t) => [
   {
     x: values,
     name: metricName,
     type: "histogram",
     nbinsx: Math.max(5, Math.ceil(Math.sqrt(values.length))),
     marker: { color, opacity: 0.7 },
-    hovertemplate: "Count: %{y}<extra></extra>",
+    hovertemplate: `${t("models:label.hoverCount", { value: "%{y}" })}<extra></extra>`,
   },
 ];
 
 // Returns null when there isn't enough data for a meaningful Q-Q plot (needs
 // the metric skipped rather than rendering an empty/misleading panel).
-const buildQQTrace = (metricName, values, color) => {
+const buildQQTrace = (metricName, values, color, t) => {
   if (values.length < 3) return null;
 
   const mean = values.reduce((a, b) => a + b, 0) / values.length;
@@ -159,12 +159,12 @@ const buildQQTrace = (metricName, values, color) => {
       type: "scatter",
       mode: "markers",
       marker: { size: 8, color },
-      hovertemplate: "Theoretical: %{x:.3f}<br>Sample: %{y:.3f}<extra></extra>",
+      hovertemplate: `${t("models:label.hoverTheoretical", { value: "%{x:.3f}" })}<br>${t("models:label.hoverSample", { value: "%{y:.3f}" })}<extra></extra>`,
     },
     {
       x: [tMin - pad, tMax + pad],
       y: [tMin - pad, tMax + pad],
-      name: "Reference (Normal)",
+      name: t("models:label.qqReference"),
       type: "scatter",
       mode: "lines",
       line: { color: "#ff7f0e", dash: "solid", width: 2 },
@@ -383,7 +383,7 @@ export default function FoldMetricsChart({ run }) {
       .filter((name) => selectedMetrics.includes(name))
       .map((metricName, index) => {
         const color = colors[index % colors.length];
-        const data = builder(metricLabel(metricName), fm[metricName], color);
+        const data = builder(metricLabel(metricName), fm[metricName], color, t);
         return data && { metric: metricName, data };
       })
       .filter(Boolean);
@@ -394,6 +394,7 @@ export default function FoldMetricsChart({ run }) {
     selectedMetrics,
     colors,
     metricLabel,
+    t,
   ]);
 
   // ── Panel layout — shared by every panel of the current chart type ─────────

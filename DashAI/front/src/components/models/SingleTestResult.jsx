@@ -93,7 +93,7 @@ const SingleTestResult = forwardRef(function SingleTestResult(
         {hasPValue && (
           <Box>
             <Typography variant="caption" color="text.secondary">
-              p-value
+              {t("models:label.pValue")}
             </Typography>
             <Typography
               variant="body2"
@@ -142,7 +142,7 @@ const SingleTestResult = forwardRef(function SingleTestResult(
               <TableRow>
                 <TableCell>{t("models:label.model1")}</TableCell>
                 <TableCell>{t("models:label.model2")}</TableCell>
-                <TableCell align="right">p-value</TableCell>
+                <TableCell align="right">{t("models:label.pValue")}</TableCell>
                 <TableCell align="center">{t("models:label.result")}</TableCell>
               </TableRow>
             </TableHead>

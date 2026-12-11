@@ -144,6 +144,7 @@ function ResultsGraphs({
         theme,
         metricsMetadata,
         metricLabels,
+        [t("models:label.heatmapWorst"), t("models:label.heatmapBest")],
       );
 
       const { generalLayout } = layoutMaking("heatmap", {}, theme);
