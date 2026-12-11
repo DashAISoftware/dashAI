@@ -2,6 +2,7 @@ import * as Yup from "yup";
 import type { RAGProgressPayload } from "../../types/process";
 import i18n from "../../utils/i18n";
 import {
+  applyMultipleOf,
   integerMessage,
   maxValueMessage,
   minValueMessage,
@@ -99,6 +100,10 @@ export function buildYupSchema(
           validator = validator.max(prop.maximum, maxValueMessage);
         if (prop.type === "integer")
           validator = validator.integer(integerMessage);
+        validator = applyMultipleOf(
+          validator,
+          prop.multipleOf,
+        ) as Yup.NumberSchema;
         break;
       case "string":
         validator = Yup.string().typeError(typeMessage);

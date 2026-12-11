@@ -436,7 +436,7 @@ const applyMinMax = (
  * @param {number|undefined} multipleOf the required factor
  * @returns {object} the validator, with the constraint applied when there is one
  */
-const applyMultipleOf = (validator, multipleOf) => {
+export const applyMultipleOf = (validator, multipleOf) => {
   if (multipleOf === undefined || multipleOf === null) return validator;
   return validator.test(
     "multiple-of",
