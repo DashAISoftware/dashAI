@@ -42,18 +42,19 @@ function groupSavedTests(tests) {
 }
 
 const formatDate = (row, locale) => {
-  const iso = row.created;
-  try {
-    return new Date(iso).toLocaleString(locale, {
+  const created = new Date(row.created);
+  if (Number.isNaN(created.getTime())) return { date: row.created, time: "" };
+  return {
+    date: created.toLocaleDateString(locale, {
       day: "2-digit",
       month: "short",
       year: "numeric",
+    }),
+    time: created.toLocaleTimeString(locale, {
       hour: "2-digit",
       minute: "2-digit",
-    });
-  } catch {
-    return iso;
-  }
+    }),
+  };
 };
 
 /**
@@ -196,7 +197,7 @@ export default function StatisticalTestTable({ session }) {
                     </Typography>
                   </TableCell>
                 ))}
-                <TableCell sx={{ width: 48 }} />
+                <TableCell sx={{ width: 48, px: 1 }} />
               </TableRow>
             </TableHead>
             <TableBody>
@@ -205,6 +206,7 @@ export default function StatisticalTestTable({ session }) {
                 const isBatch = items.length > 1;
                 const key = head.group_id || `single:${head.id}`;
                 const deleting = items.some((i) => deletingId === i.id);
+                const created = formatDate(head, dateLocale);
                 return (
                   <TableRow
                     key={key}
@@ -220,11 +222,23 @@ export default function StatisticalTestTable({ session }) {
                     </TableCell>
                     <TableCell align="center">{resultCell(items)}</TableCell>
                     <TableCell align="right">
-                      <Typography variant="caption" color="text.secondary">
-                        {formatDate(head, dateLocale)}
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        component="div"
+                      >
+                        {created.date}
+                      </Typography>
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        component="div"
+                        sx={{ whiteSpace: "nowrap" }}
+                      >
+                        {created.time}
                       </Typography>
                     </TableCell>
-                    <TableCell align="right">
+                    <TableCell align="right" sx={{ px: 1 }}>
                       <Tooltip title={t("common:delete")}>
                         <span>
                           <IconButton
