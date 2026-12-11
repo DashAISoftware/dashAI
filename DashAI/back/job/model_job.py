@@ -113,7 +113,7 @@ class ModelJob(BaseJob):
                 if cancelled:
                     run.set_status_as_cancelled()
                 else:
-                    run.set_status_as_error()
+                    run.set_status_as_error(self.ended_at)
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)

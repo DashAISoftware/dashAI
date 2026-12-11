@@ -324,10 +324,26 @@ class Run(Base):
         self.status = RunStatus.FINISHED
         self.end_time = datetime.now()
 
-    def set_status_as_error(self) -> None:
-        """Update the status of the run to error and set end_time to now."""
+    def set_status_as_error(self, end_time: Optional[datetime] = None) -> None:
+        """Update the status of the run to error and set its end_time.
+
+        A run already in error keeps the end_time it has, so marking it again
+        does not move its end.
+
+        Parameters
+        ----------
+        end_time : datetime, optional
+            When a run the application left running was last known to run.
+            Its end_time is then the latest of this time, the run's last update
+            and its start time. Without it, end_time is now.
+        """
+        if self.status != RunStatus.ERROR or self.end_time is None:
+            if end_time is None:
+                self.end_time = datetime.now()
+            else:
+                known = (end_time, self.last_modified, self.start_time)
+                self.end_time = max(time for time in known if time is not None)
         self.status = RunStatus.ERROR
-        self.end_time = datetime.now()
 
     def set_status_as_cancelled(self) -> None:
         """Update the status of the run to cancelled and set end_time to now."""

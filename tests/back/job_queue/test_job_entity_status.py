@@ -27,7 +27,7 @@ class _Entity:
         self.error_message = "stale"
         self.preprocessing_status = "pending"
 
-    def set_status_as_error(self) -> None:
+    def set_status_as_error(self, end_time=None) -> None:
         self.calls.append("error")
 
     def set_status_as_cancelled(self) -> None:
