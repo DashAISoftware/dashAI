@@ -458,8 +458,12 @@ export default function useDocumentUpload({ onReady } = {}) {
             settle({
               document,
               failed,
-              timedOut: failed && fresh?.status !== DOCUMENT_STATUS.ERROR,
+              timedOut:
+                failed &&
+                fresh?.status !== DOCUMENT_STATUS.ERROR &&
+                fresh?.status !== DOCUMENT_STATUS.CANCELLED,
               parseFailed: fresh?.status === DOCUMENT_STATUS.ERROR,
+              cancelled: fresh?.status === DOCUMENT_STATUS.CANCELLED,
             });
           }, JOB_TIMEOUT_MS);
 
@@ -481,7 +485,7 @@ export default function useDocumentUpload({ onReady } = {}) {
               ? FAILURE_CODE.PARSE
               : result.timedOut
                 ? FAILURE_CODE.TIMEOUT
-                : isCancelledStatus(result.job?.status)
+                : result.cancelled || isCancelledStatus(result.job?.status)
                   ? FAILURE_CODE.CANCELLED
                   : FAILURE_CODE.PARSE,
             detail: "",

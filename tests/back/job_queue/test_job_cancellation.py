@@ -115,6 +115,9 @@ class MarkingJob(CancellableJob):
     def set_status_as_error(self) -> None:
         self._mark("error")
 
+    def set_status_as_cancelled(self) -> None:
+        self._mark("cancelled")
+
 
 class QuickMarkingJob(MarkingJob):
     """Marking job that returns immediately."""
@@ -133,7 +136,7 @@ class CrashingJob(MarkingJob):
 def fixture_di_session_factory():
     """Register a throwaway session factory in the container.
 
-    After a cancel the queue marks the job's database entity as errored. With
+    After a cancel the queue marks the job's database entity as cancelled. With
     no session factory registered that call logs an exception instead of
     running, which would bury a real failure under a noisy traceback. Whatever
     was registered before is restored so the rest of the suite is unaffected.
@@ -388,10 +391,10 @@ def _simulate_dequeue(queue: HueyJobQueue, huey_id: str, status: str) -> None:
         conn.execute("UPDATE task_copy SET status = ? WHERE id = ?", (status, huey_id))
 
 
-def test_cancel_running_job_marks_its_entity_as_error(
+def test_cancel_running_job_marks_its_entity_as_cancelled(
     queue: HueyJobQueue, tmp_path: Path
 ):
-    """A killed job must leave its entity in error, whatever the entity is."""
+    """A cancelled job must leave its entity cancelled, not in error."""
     huey_id = "job-running-entity"
     _register_started(queue, huey_id)
     job = MarkingJob(marker_dir=str(tmp_path))
@@ -404,21 +407,42 @@ def test_cancel_running_job_marks_its_entity_as_error(
     consumer.join(timeout=CANCEL_TIMEOUT)
 
     assert isinstance(consumer.error, _JobCancelledError)
-    assert (tmp_path / "error").exists(), "the entity would stay 'started'"
+    assert (tmp_path / "cancelled").exists(), "the entity would stay 'started'"
+    assert not (tmp_path / "error").exists(), "a cancel is not a failure"
     assert (tmp_path / "cancel").exists()
+
+
+def test_killing_a_running_job_marks_its_entity_as_error(
+    queue: HueyJobQueue, tmp_path: Path
+):
+    """A job killed rather than cancelled by the user must still end in error."""
+    huey_id = "job-killed-entity"
+    _register_started(queue, huey_id)
+    job = MarkingJob(marker_dir=str(tmp_path))
+
+    consumer = _ConsumerThread(queue, job, huey_id)
+    consumer.start()
+    _wait_for_worker_pid(queue, huey_id)
+
+    assert queue.cancel(huey_id, reason="killed") is True
+    consumer.join(timeout=CANCEL_TIMEOUT)
+
+    assert isinstance(consumer.error, _JobCancelledError)
+    assert (tmp_path / "error").exists()
+    assert not (tmp_path / "cancelled").exists()
 
 
 def test_cancel_of_a_dequeued_job_marks_the_entity_before_returning(
     queue: HueyJobQueue, tmp_path: Path
 ):
-    """The entity must already be in error when the cancel request returns."""
+    """The entity must already be cancelled when the cancel request returns."""
     huey_id = queue.put(MarkingJob(marker_dir=str(tmp_path))).id
     _simulate_dequeue(queue, huey_id, "started")
 
     assert queue.cancel(huey_id) is True
 
     assert _column(queue, huey_id, "status") == "cancelled"
-    assert (tmp_path / "error").exists()
+    assert (tmp_path / "cancelled").exists()
 
 
 def test_cancel_while_the_worker_spawns_stops_the_job(
@@ -435,7 +459,7 @@ def test_cancel_while_the_worker_spawns_stops_the_job(
         queue._run_in_subprocess(QuickMarkingJob(marker_dir=str(tmp_path)), huey_id)
 
     assert not (tmp_path / "ran").exists(), "the cancelled job still ran"
-    assert (tmp_path / "error").exists()
+    assert (tmp_path / "cancelled").exists()
     assert _column(queue, huey_id, "pid") is None
 
 
@@ -454,20 +478,21 @@ def test_cancel_before_start_is_not_overwritten_by_the_start_signal(
         queue._run_job(QuickMarkingJob(marker_dir=str(tmp_path)), huey_id)
 
     assert not (tmp_path / "ran").exists()
-    assert (tmp_path / "error").exists()
+    assert (tmp_path / "cancelled").exists()
     assert (tmp_path / "cancel").exists()
 
 
 def test_cancel_queued_job_marks_the_entity_and_cleans_up(
     queue: HueyJobQueue, tmp_path: Path
 ):
-    """A queued cancel must end like a running one: entity in error, cleaned up."""
+    """A queued cancel must end like a running one: entity cancelled, cleaned up."""
     huey_id = queue.put(QuickMarkingJob(marker_dir=str(tmp_path))).id
 
     assert queue.cancel(huey_id) is True
 
     assert _column(queue, huey_id, "status") == "cancelled"
-    assert (tmp_path / "error").exists()
+    assert (tmp_path / "cancelled").exists()
+    assert not (tmp_path / "error").exists()
     assert (tmp_path / "cancel").exists(), "partial artifacts would leak"
 
 
@@ -480,6 +505,7 @@ def test_worker_crash_marks_the_entity_as_error(queue: HueyJobQueue, tmp_path: P
         queue._run_in_subprocess(CrashingJob(marker_dir=str(tmp_path)), huey_id)
 
     assert (tmp_path / "error").exists()
+    assert not (tmp_path / "cancelled").exists(), "nobody cancelled this job"
 
 
 def test_error_signal_keeps_a_cancel_but_reports_the_change(queue: HueyJobQueue):
@@ -508,12 +534,13 @@ def test_consumer_does_not_mark_the_entity_again_after_the_cancel_did(
     _simulate_dequeue(queue, huey_id, "started")
 
     assert queue.cancel(huey_id) is True
-    assert (tmp_path / "error").exists()
-    (tmp_path / "error").unlink()
+    assert (tmp_path / "cancelled").exists()
+    (tmp_path / "cancelled").unlink()
 
     with pytest.raises(_JobCancelledError):
         queue._run_job(QuickMarkingJob(marker_dir=str(tmp_path)), huey_id)
 
+    assert not (tmp_path / "cancelled").exists()
     assert not (tmp_path / "error").exists()
     assert (tmp_path / "cancel").exists(), "the cleanup must still run"
 
@@ -543,4 +570,5 @@ def test_restart_closes_jobs_left_started(queue: HueyJobQueue, tmp_path: Path):
 
     assert _column(queue, huey_id, "status") == "killed"
     assert (tmp_path / "error").exists()
+    assert not (tmp_path / "cancelled").exists()
     assert queue.is_empty()

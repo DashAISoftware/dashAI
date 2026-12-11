@@ -14,6 +14,7 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
+import CancelIcon from "@mui/icons-material/Cancel";
 import AddIcon from "@mui/icons-material/Add";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
@@ -106,18 +107,25 @@ export default function DatasetDetail({
       );
     }
 
-    if (download.status === "error") {
+    if (download.status === "error" || download.status === "cancelled") {
+      const cancelled = download.status === "cancelled";
       return (
         <Stack direction="row" spacing={1}>
-          <Tooltip title={download.error_message || t("hub:downloadError")}>
+          <Tooltip
+            title={
+              cancelled
+                ? t("hub:downloadCancelled")
+                : download.error_message || t("hub:downloadError")
+            }
+          >
             <Button
               variant="outlined"
               size="small"
-              color="error"
-              startIcon={<ErrorIcon />}
+              color={cancelled ? "warning" : "error"}
+              startIcon={cancelled ? <CancelIcon /> : <ErrorIcon />}
               disabled
             >
-              {t("hub:downloadFailed")}
+              {cancelled ? t("hub:downloadCancelled") : t("hub:downloadFailed")}
             </Button>
           </Tooltip>
           <Button

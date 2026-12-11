@@ -265,6 +265,7 @@
     "preprocessingOptionalDescription": "Agrega converters que transformen las características candidatas. Se calculan solo con los datos de entrenamiento y se aplican al resto.",
     "preprocessingInProgress": "Procesando...",
     "preprocessingFailed": "El preprocesamiento falló",
+    "preprocessingCancelled": "El preprocesamiento fue cancelado",
     "selectColumnsTitle": "Seleccionar Columnas",
     "selectColumnsDescription": "Elige las columnas que toma cada rol de la tarea en esta sesión.",
     "retrainConfirmDetails": "¿Está seguro de que desea re-entrenar la ejecución \"<1>{{runName}}</1>\"?",

@@ -385,13 +385,35 @@ class PredictJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the status of the prediction job as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the prediction job as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the prediction in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         prediction_id = self.kwargs.get("prediction_id")
 
         try:
             with session_factory() as db:
                 prediction: Prediction = db.get(Prediction, prediction_id)
                 if prediction:
-                    prediction.set_status_as_error()
+                    if cancelled:
+                        prediction.set_status_as_cancelled()
+                    else:
+                        prediction.set_status_as_error()
                     db.commit()
                 else:
                     log.error(f"Prediction with id {prediction_id} not found.")

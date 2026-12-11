@@ -219,6 +219,7 @@
     "predictionsCount_other": "• <1>{{count}}</1> Vorhersagen",
     "prepareDataset": "Datensatz vorbereiten",
     "preprocessingFailed": "Vorverarbeitung fehlgeschlagen",
+    "preprocessingCancelled": "Vorverarbeitung abgebrochen",
     "preprocessingInProgress": "Verarbeitung läuft...",
     "preprocessingOptional": "Vorverarbeitung (optional)",
     "preprocessingOptionalDescription": "Fügen Sie Converter hinzu, die die Kandidatenmerkmale transformieren. Sie werden nur anhand der Trainingsdaten berechnet und auf den Rest angewendet.",

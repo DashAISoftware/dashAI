@@ -48,6 +48,25 @@ class ExplorerJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the status of the explorer as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the explorer as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the explorer in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         explorer_id: int = self.kwargs.get("explorer_id")
         if explorer_id is None:
             return
@@ -56,7 +75,10 @@ class ExplorerJob(BaseJob):
             try:
                 explorer: Explorer = db.query(Explorer).get(explorer_id)
                 if explorer:
-                    explorer.set_status_as_error()
+                    if cancelled:
+                        explorer.set_status_as_cancelled()
+                    else:
+                        explorer.set_status_as_error()
                     db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)

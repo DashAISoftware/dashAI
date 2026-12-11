@@ -16,6 +16,7 @@
     "created": "Relatório criado",
     "computing": "Calculando",
     "failed": "Este relatório falhou ao calcular",
+    "cancelled": "Este relatório foi cancelado",
     "noData": "Este relatório não produziu resultados",
     "empty": "Ainda não há relatórios. Adicione um pelo painel à direita.",
     "noParameters": "Este relatório não tem parâmetros para configurar.",
