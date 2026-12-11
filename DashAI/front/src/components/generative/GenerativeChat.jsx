@@ -47,6 +47,7 @@ import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 import { useSnackbar } from "notistack";
 import { getApiErrorMessage } from "../../utils/apiError";
 import { isRunSettled } from "../../utils/runStatus";
+import { getDateLocale } from "../../utils/localize";
 import { MediaInput } from "./MediaInput";
 import SourcesDisplay from "./SourcesDisplay";
 import { useTranslation } from "react-i18next";
@@ -146,6 +147,7 @@ export default function GenerativeChat({
   const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
   const { t, i18n } = useTranslation(["generative", "credentials"]);
+  const dateLocale = getDateLocale(i18n.language);
   const pollingProcessIdsRef = useRef(new Set());
   const virtuosoRef = useRef(null);
   const [scrollParent, setScrollParent] = useState(null);
@@ -707,14 +709,16 @@ export default function GenerativeChat({
         <ChatHistoryEvent
           isModelChange={message.isModelChange}
           changes={message.changes}
-          time={new Date(message.timestamp).toLocaleTimeString()}
+          time={new Date(message.timestamp).toLocaleTimeString(dateLocale)}
         />
       ) : (
         <>
           <ChatBubble
             messages={message.input}
             sender={"User"}
-            timestamp={new Date(message.timestamp).toLocaleTimeString()}
+            timestamp={new Date(message.timestamp).toLocaleTimeString(
+              dateLocale,
+            )}
             isUser={true}
           />
           {message.status === 3 ? (
@@ -750,7 +754,9 @@ export default function GenerativeChat({
                         opacity: 0.7,
                       }}
                     >
-                      {new Date(message.end_time).toLocaleTimeString()}
+                      {new Date(message.end_time).toLocaleTimeString(
+                        dateLocale,
+                      )}
                     </Box>
                   </Box>
                 </>
@@ -759,7 +765,9 @@ export default function GenerativeChat({
                 <ChatBubble
                   messages={message.output}
                   sender={t("common:model")}
-                  timestamp={new Date(message.end_time).toLocaleTimeString()}
+                  timestamp={new Date(message.end_time).toLocaleTimeString(
+                    dateLocale,
+                  )}
                 />
               )}
             </>
@@ -788,7 +796,7 @@ export default function GenerativeChat({
               }
               timestamp={
                 message.end_time
-                  ? new Date(message.end_time).toLocaleTimeString()
+                  ? new Date(message.end_time).toLocaleTimeString(dateLocale)
                   : null
               }
             />
