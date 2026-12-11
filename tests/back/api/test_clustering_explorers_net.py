@@ -275,37 +275,53 @@ def test_the_profile_is_a_table_of_the_clusters(client, notebook, dataset_1):
     assert artifact["payload"]["rows"] == rows
 
 
-def _dendrogram_heights(client, notebook, params):
-    _run_clustering(client, notebook, params)
-    explorer_id = _explore(client, notebook["id"], "DendrogramExplorer", [], {})
-    figure = _figure(client, explorer_id)
-    # One trace per merge, drawn sideways: its rightmost point is the height
-    # of the merge.
-    return sorted(max(trace.x) for trace in figure.data)
+def _dendrogram_heights(client, explorer_id):
+    """Heights of the merges drawn: the rightmost point of each segment.
+
+    The tree is drawn sideways as one trace whose segments are separated by
+    gaps (``None``)."""
+    (trace,) = _figure(client, explorer_id).data
+    heights, segment = [], []
+    for x in trace.x:
+        if x is None:
+            heights.append(max(segment))
+            segment = []
+        else:
+            segment.append(x)
+    return sorted(heights)
 
 
 def test_the_dendrogram_draws_the_merge_distances(client, notebook, dataset_1):
-    params = {
-        **AGGLOMERATIVE,
-        "algorithm_params": {"n_clusters": 3, "compute_distances": True},
-    }
+    explorer_id = _explore(
+        client, notebook["id"], "DendrogramExplorer", IRIS_NUMERIC, {}
+    )
 
-    heights = _dendrogram_heights(client, notebook, params)
+    heights = _dendrogram_heights(client, explorer_id)
 
-    # Ward on the four iris features: what scipy's linkage gives on the scope
-    # columns, which is how the explorer will compute it after the change.
+    # Ward on the four iris features, as Agglomerative clustering computes it.
+    # Only the last 50 leaves are drawn: the 49 highest merges.
     model = AgglomerativeClustering(n_clusters=3, compute_distances=True)
     model.fit(_iris(dataset_1))
-    np.testing.assert_allclose(heights, np.sort(model.distances_))
+    np.testing.assert_allclose(heights, np.sort(model.distances_)[-49:])
 
 
-def test_without_merge_distances_the_dendrogram_draws_the_merge_order(client, notebook):
-    """The converter forwards only the parameters it is given, so sklearn's own
-    ``compute_distances=False`` applies, ``distances_`` is missing, and the
-    heights fall back to the merge index (``get_fit_attributes``)."""
-    heights = _dendrogram_heights(client, notebook, AGGLOMERATIVE)
+def test_the_merge_heights_no_longer_depend_on_the_converter(
+    client, notebook, dataset_1
+):
+    """The converter used to forward only the parameters it was given, so
+    without ``compute_distances`` the dendrogram drew the merge index as the
+    height. The tree is now built from the selected columns, whatever ran
+    before."""
+    _run_clustering(client, notebook, AGGLOMERATIVE)
+    explorer_id = _explore(
+        client, notebook["id"], "DendrogramExplorer", IRIS_NUMERIC, {}
+    )
 
-    assert heights == [float(i) for i in range(149)]
+    heights = _dendrogram_heights(client, explorer_id)
+
+    model = AgglomerativeClustering(n_clusters=3, compute_distances=True)
+    model.fit(_iris(dataset_1))
+    np.testing.assert_allclose(heights, np.sort(model.distances_)[-49:])
 
 
 def test_the_clustering_explorers_declare_their_inputs(client):
@@ -375,12 +391,11 @@ def test_the_clustering_explorers_declare_their_inputs(client):
             "parameters": ["reduction_method"],
         },
         "DendrogramExplorer": {
-            **gated,
-            "requires_algorithm": "agglomerative",
-            "restricts_to_converter_columns": None,
-            "input_cardinality": {"exact": 0},
-            "allowed_types": [],
-            "parameters": [],
+            **labelled,
+            "target_column": None,
+            "input_cardinality": {"min": 1},
+            "allowed_types": numeric,
+            "parameters": ["linkage", "max_samples", "metric", "random_state"],
         },
         "SilhouettePlotExplorer": {
             **labelled,

@@ -1,0 +1,157 @@
+"""Dendrogram builds the hierarchical tree from the selected columns.
+
+No converter is involved: scipy's ``linkage`` runs on the scope, with the
+linkage criterion and metric the explorer is given, on at most
+``max_samples`` rows, and only the last merges are drawn.
+"""
+
+import json
+
+import numpy as np
+import pytest
+from scipy.cluster.hierarchy import dendrogram, linkage
+
+from DashAI.back.core.enums.status import ExplorerStatus
+from DashAI.back.job.base_job import JobError
+from DashAI.back.job.explorer_job import ExplorerJob
+from tests.back.api.test_clustering_explorers_net import (
+    _dendrogram_heights,
+    _iris,
+)
+from tests.back.api.test_clustering_notebook_net import (
+    IRIS_NUMERIC,
+    _explorer,
+    create_notebook,  # noqa: F401 - the ``notebook`` fixture
+    create_notebook_with_nan,  # noqa: F401 - the ``notebook_with_nan`` fixture
+)
+
+#: What the form sends untouched: the schema declares every field required.
+DEFAULTS = {
+    "linkage": "ward",
+    "metric": "euclidean",
+    "max_samples": 2000,
+    "random_state": 0,
+}
+
+
+def _post(client, notebook, params, columns=IRIS_NUMERIC):
+    params = {**DEFAULTS, **params}
+    return client.post(
+        "/api/v1/explorer/",
+        json={
+            "notebook_id": notebook["id"],
+            "exploration_type": "DendrogramExplorer",
+            "columns": [{"columnName": name} for name in columns],
+            "parameters": params,
+        },
+    )
+
+
+def _explore(client, notebook, params, columns=IRIS_NUMERIC) -> int:
+    response = _post(client, notebook, params, columns)
+    assert response.status_code == 201, response.text
+    explorer_id = response.json()["id"]
+    ExplorerJob(explorer_id=explorer_id).run()
+    assert _explorer(client, explorer_id).status == ExplorerStatus.FINISHED
+    return explorer_id
+
+
+def _layout(client, explorer_id) -> dict:
+    (artifact,) = client.post(
+        f"/api/v1/explorer/{explorer_id}/results/", json={"options": {}}
+    ).json()
+    assert artifact["type"] == "plotly"
+    return json.loads(artifact["payload"])
+
+
+def _last_merges(rows: np.ndarray, method: str, metric: str) -> list:
+    tree = linkage(rows, method=method, metric=metric)
+    return sorted(tree[-49:, 2])
+
+
+def test_the_tree_needs_no_converter(client, notebook, dataset_1):
+    explorer_id = _explore(client, notebook, {})
+
+    heights = _dendrogram_heights(client, explorer_id)
+
+    np.testing.assert_allclose(
+        heights, _last_merges(_iris(dataset_1).to_numpy(), "ward", "euclidean")
+    )
+
+
+def test_the_tree_is_one_trace_with_the_leaves_named(client, notebook, dataset_1):
+    explorer_id = _explore(client, notebook, {})
+
+    figure = _layout(client, explorer_id)
+
+    assert len(figure["data"]) == 1
+    tree = dendrogram(
+        linkage(_iris(dataset_1).to_numpy(), method="ward"),
+        no_plot=True,
+        truncate_mode="lastp",
+        p=50,
+    )
+    yaxis = figure["layout"]["yaxis"]
+    assert yaxis["ticktext"] == tree["ivl"]
+    assert yaxis["title"]["text"] == "Leaves (rows, or merged rows in parentheses)"
+    assert figure["layout"]["title"]["text"] == "Dendrogram (ward, euclidean)"
+
+
+@pytest.mark.parametrize(
+    ("method", "metric", "scipy_metric"),
+    [
+        ("average", "manhattan", "cityblock"),
+        ("complete", "cosine", "cosine"),
+        ("single", "euclidean", "euclidean"),
+    ],
+)
+def test_the_linkage_and_metric_are_scipys(
+    client, notebook, dataset_1, method, metric, scipy_metric
+):
+    explorer_id = _explore(client, notebook, {"linkage": method, "metric": metric})
+
+    heights = _dendrogram_heights(client, explorer_id)
+
+    np.testing.assert_allclose(
+        heights, _last_merges(_iris(dataset_1).to_numpy(), method, scipy_metric)
+    )
+
+
+def test_ward_takes_only_the_euclidean_metric(client, notebook):
+    response = _post(client, notebook, {"linkage": "ward", "metric": "cosine"})
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid parameters for the explorer"
+
+
+def test_the_sample_cap_has_a_hard_limit(client, notebook):
+    response = _post(client, notebook, {"max_samples": 10_001})
+
+    assert response.status_code == 400
+
+
+def test_a_larger_dataset_is_subsampled_and_the_axis_says_so(
+    client, notebook, dataset_1
+):
+    explorer_id = _explore(client, notebook, {"max_samples": 100, "random_state": 3})
+
+    heights = _dendrogram_heights(client, explorer_id)
+    figure = _layout(client, explorer_id)
+
+    sample = _iris(dataset_1).sample(n=100, random_state=3).to_numpy()
+    np.testing.assert_allclose(heights, _last_merges(sample, "ward", "euclidean"))
+    assert figure["layout"]["yaxis"]["title"]["text"] == (
+        "Leaves (random sample of 100 of 150 rows)"
+    )
+
+
+def test_missing_values_are_refused(client, notebook_with_nan):
+    explorer_id = _post(client, notebook_with_nan, {}, columns=["a", "b"]).json()["id"]
+
+    with pytest.raises(JobError) as raised:
+        ExplorerJob(explorer_id=explorer_id).run()
+
+    assert str(raised.value) == (
+        "Dendrogram cannot use rows with missing values in the selected "
+        "columns. Remove or fill them first."
+    )

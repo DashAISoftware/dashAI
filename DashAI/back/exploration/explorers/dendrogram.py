@@ -1,41 +1,175 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import PlotlyArtifact
+from DashAI.back.core.schema_fields import (
+    enum_field,
+    int_field,
+    none_type,
+    schema_field,
+)
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
+from DashAI.back.exploration.complexity_measures import DEFAULT_MAX_SAMPLES
+from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
+#: Rows above which the tree is not built: the distance matrix it needs takes
+#: about 450 MB and the linkage about 5 s at 10,000 rows, and grows with the
+#: square of the rows.
+MAX_SAMPLES_CAP = 10_000
+
+#: Merges drawn, counting from the last one: a tree with more leaves cannot
+#: be read, and plotly slows down with thousands of segments.
+LAST_MERGES_DRAWN = 50
+
+#: scipy's name of each metric the schema offers.
+_SCIPY_METRICS = {
+    "euclidean": "euclidean",
+    "manhattan": "cityblock",
+    "cosine": "cosine",
+}
+
 
 class DendrogramSchema(BaseExplorerSchema):
-    """Schema for DendrogramExplorer, which needs no parameters."""
+    """Schema for DendrogramExplorer.
+
+    The tree is built with scipy's ``linkage`` on the selected columns, with
+    the same linkage criteria and metrics Agglomerative clustering offers.
+    ``max_samples`` caps the rows used, drawing a reproducible random sample
+    when the dataset is larger.
+    """
+
+    linkage: schema_field(
+        enum_field(["ward", "complete", "average", "single"]),
+        "ward",
+        description=MultilingualString(
+            en=(
+                "How the distance between two groups is measured when they "
+                "merge: 'ward' minimises the variance within groups, "
+                "'complete' uses the farthest pair of rows, 'average' the mean "
+                "of all pairs and 'single' the closest pair."
+            ),
+            es=(
+                "Cómo se mide la distancia entre dos grupos al fusionarlos: "
+                "'ward' minimiza la varianza dentro de los grupos, 'complete' usa "
+                "el par de filas más lejano, 'average' el promedio de todos los "
+                "pares y 'single' el par más cercano."
+            ),
+            pt=(
+                "Como a distância entre dois grupos é medida ao fundi-los: "
+                "'ward' minimiza a variância dentro dos grupos, 'complete' usa o "
+                "par de linhas mais distante, 'average' a média de todos os pares "
+                "e 'single' o par mais próximo."
+            ),
+            de=(
+                "Wie der Abstand zwischen zwei Gruppen beim Verschmelzen "
+                "gemessen wird: 'ward' minimiert die Varianz innerhalb der "
+                "Gruppen, 'complete' nutzt das am weitesten entfernte Zeilenpaar, "
+                "'average' den Mittelwert aller Paare und 'single' das nächste "
+                "Paar."
+            ),
+            zh=(
+                "合并两个组时如何度量它们之间的距离：'ward' 最小化组内方差，"
+                "'complete' 使用最远的一对行，'average' 使用所有行对的平均值，"
+                "'single' 使用最近的一对行。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Linkage", es="Enlace", pt="Ligação", de="Linkage", zh="链接方式"
+        ),
+    )  # type: ignore
+    metric: schema_field(
+        enum_field(["euclidean", "manhattan", "cosine"]),
+        "euclidean",
+        description=MultilingualString(
+            en="Distance between two rows. 'ward' linkage only takes 'euclidean'.",
+            es=("Distancia entre dos filas. El enlace 'ward' solo admite 'euclidean'."),
+            pt=("Distância entre duas linhas. A ligação 'ward' só aceita 'euclidean'."),
+            de=(
+                "Abstand zwischen zwei Zeilen. Die Linkage 'ward' akzeptiert nur "
+                "'euclidean'."
+            ),
+            zh="两行之间的距离。'ward' 链接方式只支持 'euclidean'。",
+        ),
+        alias=MultilingualString(
+            en="Metric", es="Métrica", pt="Métrica", de="Metrik", zh="度量"
+        ),
+    )  # type: ignore
+    max_samples: schema_field(
+        int_field(gt=1, le=MAX_SAMPLES_CAP),
+        DEFAULT_MAX_SAMPLES,
+        description=MultilingualString(
+            en=(
+                "Maximum number of rows the tree is built from, at most 10000. "
+                "Larger datasets are randomly subsampled."
+            ),
+            es=(
+                "Número máximo de filas con que se construye el árbol, como "
+                "mucho 10000. Los datasets más grandes se submuestrean al azar."
+            ),
+            pt=(
+                "Número máximo de linhas usadas para construir a árvore, no "
+                "máximo 10000. Conjuntos maiores são subamostrados ao acaso."
+            ),
+            de=(
+                "Maximale Anzahl Zeilen, aus denen der Baum gebaut wird, "
+                "höchstens 10000. Größere Datensätze werden zufällig "
+                "unterabgetastet."
+            ),
+            zh="构建树所用的最大行数，最多 10000。更大的数据集将随机子采样。",
+        ),
+        alias=MultilingualString(
+            en="Maximum samples",
+            es="Muestras máximas",
+            pt="Amostras máximas",
+            de="Maximale Stichproben",
+            zh="最大样本数",
+        ),
+    )  # type: ignore
+    random_state: schema_field(
+        none_type(int_field(ge=0)),
+        0,
+        description=MultilingualString(
+            en="Seed used when the dataset has to be subsampled.",
+            es="Semilla usada cuando el dataset debe ser submuestreado.",
+            pt="Semente usada quando o conjunto precisa ser subamostrado.",
+            de="Startwert für die Unterabtastung des Datensatzes.",
+            zh="数据集需要子采样时使用的随机种子。",
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Semilla aleatoria",
+            pt="Semente aleatória",
+            de="Zufallsstartwert",
+            zh="随机种子",
+        ),
+    )  # type: ignore
 
 
 class DendrogramExplorer(ClusteringExplorer):
-    """Hierarchical dendrogram for Agglomerative clustering.
+    """Hierarchical clustering tree of the selected columns.
 
-    Reconstructs the merge history stored in the ``Clustering`` converter
-    report when run with the ``agglomerative`` algorithm and the
-    ``Compute distances`` option enabled.
-
-    The dendrogram shows the full cluster hierarchy: leaves represent
-    individual samples, internal nodes represent merges, and the height of
-    each merge reflects the linkage distance at which two sub-trees were
-    joined.  Reading the dendrogram reveals:
+    Builds the merge tree with scipy's ``linkage`` on the selected numeric
+    columns, with no converter involved: leaves are rows, internal nodes are
+    merges, and the height of each merge is the linkage distance at which two
+    sub-trees were joined. Reading the dendrogram reveals:
 
     - The natural number of clusters (large gaps between consecutive merge
       heights suggest a good cut point).
     - Relative similarity between groups.
     - Potential outliers that merge last at very large distances.
 
-    This explorer raises an informative error if the last ``Clustering``
-    converter was **not** run with the Agglomerative algorithm and
-    ``Compute distances`` enabled.  No column selection is required.
+    Only the last ``LAST_MERGES_DRAWN`` merges are drawn (``truncate_mode=
+    "lastp"``); each leaf then stands for a group of rows. Above
+    ``max_samples`` rows, a random sample is used and the axis says so. The
+    columns are used as they are: scale them with a converter first if their
+    ranges differ.
     """
 
     DISPLAY_NAME = MultilingualString(
@@ -47,196 +181,186 @@ class DendrogramExplorer(ClusteringExplorer):
     )
     DESCRIPTION = MultilingualString(
         en=(
-            "Renders the full merge hierarchy produced by Agglomerative clustering."
-            " The height of each join reflects the linkage distance, making it easy"
-            " to identify the natural number of clusters and detect outliers. "
-            "Only available after running Agglomerative clustering with "
-            "'Compute distances' enabled."
+            "Builds the hierarchical clustering tree of the selected numeric "
+            "columns and draws its last merges. The height of each join is the "
+            "linkage distance, making it easy to identify the natural number of "
+            "clusters and detect outliers."
         ),
         es=(
-            "Renderiza la jerarquía completa de fusiones del agrupamiento "
-            "Aglomerativo. La altura de cada unión refleja la distancia de enlace, "
-            "facilitando identificar el número natural de clústeres y detectar "
-            "outliers. Solo disponible tras ejecutar agrupamiento Aglomerativo con "
-            "'Calcular distancias' activado."
+            "Construye el árbol de agrupamiento jerárquico de las columnas "
+            "numéricas seleccionadas y dibuja sus últimas fusiones. La altura de "
+            "cada unión es la distancia de enlace, lo que facilita identificar el "
+            "número natural de clústeres y detectar outliers."
         ),
         pt=(
-            "Renderiza a hierarquia completa de fusões do agrupamento Aglomerativo."
-            " A altura de cada junção reflete a distância de ligação, facilitando "
-            "identificar o número natural de clusters e detectar outliers. "
-            "Disponível apenas após executar o agrupamento aglomerativo com "
-            "'Calcular distâncias' habilitado."
+            "Constrói a árvore de agrupamento hierárquico das colunas numéricas "
+            "selecionadas e desenha suas últimas fusões. A altura de cada junção é "
+            "a distância de ligação, facilitando identificar o número natural de "
+            "clusters e detectar outliers."
         ),
         de=(
-            "Rendert die vollständige Fusionshierarchie des agglomerativen "
-            "Clusterings. Die Höhe jeder Verbindung spiegelt die Linkage-Distanz "
-            "wider und erleichtert die Identifizierung der natürlichen Clusteranzahl "
-            "sowie die Erkennung von Ausreißern. Nur verfügbar nach agglomerativem "
-            "Clustering mit aktivierter 'Distanzberechnung'."
+            "Baut den hierarchischen Clusterbaum der ausgewählten numerischen "
+            "Spalten und zeichnet seine letzten Fusionen. Die Höhe jeder "
+            "Verbindung ist die Linkage-Distanz und erleichtert die "
+            "Identifizierung der natürlichen Clusteranzahl sowie die Erkennung "
+            "von Ausreißern."
         ),
         zh=(
-            "呈现层次聚类（Agglomerative）产生的完整合并层级。每次合并的高度反映"
-            "了链接距离，便于识别自然的聚类数量并检测离群点。仅在启用"
-            "'计算距离'运行层次聚类后可用。"
+            "构建所选数值列的层次聚类树并绘制其最后的合并。每次合并的高度是链接"
+            "距离，便于识别自然的聚类数量并检测离群点。"
         ),
     )
     SHORT_DESCRIPTION = MultilingualString(
-        en="Full merge hierarchy for Agglomerative clustering.",
-        es="Jerarquía completa de fusiones para agrupamiento Aglomerativo.",
-        pt="Hierarquia completa de fusões para agrupamento aglomerativo.",
-        de="Vollständige Fusionshierarchie für agglomeratives Clustering.",
-        zh="层次聚类的完整合并层级。",
+        en="Hierarchical clustering tree of the selected columns.",
+        es="Árbol de agrupamiento jerárquico de las columnas seleccionadas.",
+        pt="Árvore de agrupamento hierárquico das colunas selecionadas.",
+        de="Hierarchischer Clusterbaum der ausgewählten Spalten.",
+        zh="所选列的层次聚类树。",
     )
     IMAGE_PREVIEW = "dendrogram.png"
     SCHEMA = DendrogramSchema
-    # Reads the report of the last Clustering converter until it takes its
-    # input from the dataset.
-    REQUIRES_CONVERTER_REPORT = True
-    REQUIRES_CONVERTER_CLASS = "Clustering"
     metadata: Dict[str, Any] = {
-        "allowed_types": [],
+        "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
-        "input_cardinality": {"exact": 0},
-        "requires_algorithm": "agglomerative",
+        "input_cardinality": {"min": 1},
     }
 
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", _columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Return the dataset unchanged.
-
-        No columns are needed — all data is read from the converter report's
-        ``fit_attributes``.
+    def __init__(self, **kwargs) -> None:
+        """Initialize the DendrogramExplorer.
 
         Parameters
         ----------
-        loaded_dataset : DashAIDataset
-            The full dataset.
-        _columns : List[Dict[str, Any]]
-            Ignored. Present for API compatibility.
+        **kwargs
+            ``linkage``, ``metric``, ``max_samples`` and ``random_state``, as
+            ``DendrogramSchema`` declares them.
+        """
+        self.linkage: str = kwargs.get("linkage", "ward")
+        self.metric: str = kwargs.get("metric", "euclidean")
+        self.max_samples: int = kwargs.get("max_samples", DEFAULT_MAX_SAMPLES)
+        self.random_state = kwargs.get("random_state", 0)
+        super().__init__(**kwargs)
+
+    @classmethod
+    def validate_parameters(cls, params: Dict[str, Any]) -> bool:
+        """Validate the schema, and that 'ward' linkage gets the euclidean metric.
+
+        Parameters
+        ----------
+        params : Dict[str, Any]
+            The explorer parameters.
 
         Returns
         -------
-        DashAIDataset
-            The dataset as received, unmodified.
+        bool
+            False when 'ward' linkage is combined with another metric.
+
+        Raises
+        ------
+        ValidationError
+            If the parameters do not match the schema.
         """
-        return loaded_dataset
+        validated = cls.SCHEMA.model_validate(params)
+        return not (validated.linkage == "ward" and validated.metric != "euclidean")
 
     def launch_exploration(
-        self, _dataset: "DashAIDataset", explorer_info: Explorer
+        self, dataset: "DashAIDataset", explorer_info: Explorer
     ) -> Any:
-        """Build a Plotly dendrogram from the Agglomerative linkage data.
-
-        Reads ``linkage_data`` from the converter report's ``fit_attributes``,
-        reconstructs the scipy-compatible linkage matrix, and draws the full
-        merge hierarchy as a horizontal dendrogram (x-axis = linkage distance,
-        y-axis = sample index).
+        """Build the tree of the selected columns and draw its last merges.
 
         Parameters
         ----------
-        _dataset : DashAIDataset
-            Not used. All data is read from the converter report.
+        dataset : DashAIDataset
+            Dataset with the selected columns.
         explorer_info : Explorer
-            Explorer record, used for the optional custom title.
+            Explorer record with column descriptors and optional custom title.
 
         Returns
         -------
         plotly.graph_objects.Figure
-            An interactive dendrogram figure.
+            A horizontal dendrogram (x-axis = linkage distance), drawn as one
+            trace whose segments are separated by gaps.
 
         Raises
         ------
         ValueError
-            If the converter report does not contain ``linkage_data``,
-            indicating the converter was not run with Agglomerative clustering
-            and ``Compute distances`` enabled.
+            If 'ward' linkage gets another metric, if a selected column has
+            missing values, or if there are fewer than two rows.
         """
         import numpy as np
         import plotly.graph_objects as go
-        from scipy.cluster.hierarchy import dendrogram
+        from scipy.cluster.hierarchy import dendrogram, linkage
 
-        cr = self.context.get("converter_report", {})
-        algorithm = cr.get("algorithm", "unknown")
-        fit_attributes = cr.get("fit_attributes", {})
+        if self.linkage == "ward" and self.metric != "euclidean":
+            raise ValueError("'ward' linkage only takes the 'euclidean' metric.")
 
-        if "linkage_data" not in fit_attributes:
+        feature_cols = [c["columnName"] for c in explorer_info.columns]
+        frame = dataset.to_pandas()[feature_cols]
+        if frame.isna().to_numpy().any():
             raise ValueError(
-                f"Dendrogram requires Agglomerative clustering with 'Compute "
-                f"distances' enabled, but the last converter ran '{algorithm}' and "
-                f"produced no linkage data. Run the Clustering converter again with "
-                f"the Agglomerative algorithm and enable the 'Compute distances' "
-                f"option."
+                "Dendrogram cannot use rows with missing values in the selected "
+                "columns. Remove or fill them first."
             )
 
-        linkage_data = fit_attributes["linkage_data"]
-        children = np.array(linkage_data["children"])
-        distances = np.array(linkage_data["distances"], dtype=float)
-        n_leaves = int(linkage_data["n_leaves"])
+        n_rows = len(frame)
+        if n_rows < 2:
+            raise ValueError("Dendrogram needs at least 2 rows.")
+        if n_rows > self.max_samples:
+            frame = frame.sample(n=self.max_samples, random_state=self.random_state)
 
-        Z = self._build_linkage_matrix(children, distances, n_leaves)
-        dendro = dendrogram(Z, no_plot=True, color_threshold=0)
+        Z = linkage(
+            frame.to_numpy(dtype=float),
+            method=self.linkage,
+            metric=_SCIPY_METRICS[self.metric],
+        )
+        tree = dendrogram(
+            Z,
+            no_plot=True,
+            truncate_mode="lastp",
+            p=LAST_MERGES_DRAWN,
+            color_threshold=0,
+        )
 
-        traces = []
-        for xs, ys in zip(dendro["icoord"], dendro["dcoord"], strict=False):
-            traces.append(
-                go.Scatter(
-                    x=ys,
-                    y=xs,
-                    mode="lines",
-                    line={"color": "#4472C4", "width": 1},
-                    showlegend=False,
-                    hoverinfo="skip",
-                )
+        xs: List[Any] = []
+        ys: List[Any] = []
+        for heights, positions in zip(tree["dcoord"], tree["icoord"], strict=True):
+            xs.extend([*heights, None])
+            ys.extend([*positions, None])
+
+        leaf_positions = 5 + 10 * np.arange(len(tree["ivl"]))
+        sampled = len(frame) < n_rows
+        leaves_title = (
+            f"Leaves (random sample of {len(frame)} of {n_rows} rows)"
+            if sampled
+            else "Leaves (rows, or merged rows in parentheses)"
+        )
+
+        fig = go.Figure(
+            go.Scatter(
+                x=xs,
+                y=ys,
+                mode="lines",
+                line={"color": "#4472C4", "width": 1},
+                showlegend=False,
+                hoverinfo="skip",
+                connectgaps=False,
             )
-
+        )
         title = (
             explorer_info.name
             if explorer_info.name
-            else f"Agglomerative Dendrogram ({n_leaves} samples)"
+            else f"Dendrogram ({self.linkage}, {self.metric})"
         )
-        fig = go.Figure(traces)
         fig.update_layout(
             title=title,
-            xaxis_title="Linkage Distance",
-            yaxis_title="Sample Index",
+            xaxis_title="Linkage distance",
+            yaxis={
+                "title": leaves_title,
+                "tickvals": leaf_positions.tolist(),
+                "ticktext": tree["ivl"],
+            },
             height=600,
         )
-
         return fig
-
-    @staticmethod
-    def _build_linkage_matrix(children: Any, distances: Any, n_leaves: int) -> Any:
-        """Convert sklearn ``children_`` + ``distances_`` into a scipy linkage matrix.
-
-        Parameters
-        ----------
-        children : np.ndarray, shape (n-1, 2)
-            Merge pairs from ``AgglomerativeClustering.children_``.
-        distances : np.ndarray, shape (n-1,)
-            Merge distances from ``AgglomerativeClustering.distances_``.
-        n_leaves : int
-            Number of original samples.
-
-        Returns
-        -------
-        np.ndarray, shape (n-1, 4)
-            Scipy-compatible linkage matrix [child_i, child_j, distance, count].
-        """
-        import numpy as np
-
-        Z = np.zeros((n_leaves - 1, 4))
-        cluster_sizes: Dict[int, int] = dict.fromkeys(range(n_leaves), 1)
-
-        for i, (c1, c2) in enumerate(children):
-            new_node = n_leaves + i
-            Z[i, 0] = float(c1)
-            Z[i, 1] = float(c2)
-            Z[i, 2] = float(distances[i])
-            size = cluster_sizes.get(int(c1), 1) + cluster_sizes.get(int(c2), 1)
-            Z[i, 3] = float(size)
-            cluster_sizes[new_node] = size
-
-        return Z
 
     def save_notebook(
         self,

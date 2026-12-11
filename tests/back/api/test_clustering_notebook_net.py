@@ -45,6 +45,11 @@ AGGLOMERATIVE = {
     "algorithm_params": {"n_clusters": 3},
     "output_column_name": "cluster",
 }
+HDBSCAN = {
+    "algorithm": "HDBSCANClustering",
+    "algorithm_params": {"min_cluster_size": 5},
+    "output_column_name": "cluster",
+}
 
 
 @pytest.fixture(name="notebook")
@@ -322,7 +327,7 @@ def test_an_explorer_without_a_finished_converter_is_refused(client, notebook):
     message = _explore_expecting_error(
         client,
         notebook["id"],
-        "DendrogramExplorer",
+        "ClusterStabilityExplorer",
         [],
         {},
     )
@@ -348,7 +353,7 @@ def test_an_explorer_after_another_converter_is_refused(client, notebook):
     message = _explore_expecting_error(
         client,
         notebook["id"],
-        "DendrogramExplorer",
+        "ClusterStabilityExplorer",
         [],
         {},
     )
@@ -365,19 +370,21 @@ def test_an_explorer_for_another_algorithm_is_refused(client, notebook):
     _run_clustering(client, notebook)
 
     message = _explore_expecting_error(
-        client, notebook["id"], "DendrogramExplorer", [], {}
+        client, notebook["id"], "ClusterStabilityExplorer", [], {}
     )
 
     assert message == (
-        "This explorer requires the 'agglomerative' clustering algorithm, but the "
+        "This explorer requires the 'hdbscan' clustering algorithm, but the "
         "last Clustering converter ran 'kmeans'. Run the Clustering converter "
-        "again selecting the 'agglomerative' algorithm."
+        "again selecting the 'hdbscan' algorithm."
     )
 
 
 def test_the_algorithm_an_explorer_requires_is_accepted(client, notebook):
-    _run_clustering(client, notebook, AGGLOMERATIVE)
-    explorer_id = _create_explorer(client, notebook["id"], "DendrogramExplorer", [], {})
+    _run_clustering(client, notebook, HDBSCAN)
+    explorer_id = _create_explorer(
+        client, notebook["id"], "ClusterStabilityExplorer", [], {}
+    )
 
     ExplorerJob(explorer_id=explorer_id).run()
 
@@ -391,7 +398,7 @@ def test_an_explorer_whose_report_is_gone_is_refused(client, notebook):
     message = _explore_expecting_error(
         client,
         notebook["id"],
-        "DendrogramExplorer",
+        "ClusterStabilityExplorer",
         [],
         {},
     )
