@@ -14,6 +14,8 @@ function PillTabs({ sx, minHeight, ...props }) {
 
   return (
     <Tabs
+      variant="scrollable"
+      scrollButtons="auto"
       {...props}
       sx={{
         minHeight,
