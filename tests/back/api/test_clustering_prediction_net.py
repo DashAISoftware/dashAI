@@ -1,0 +1,161 @@
+"""Regression net for predicting with clustering runs (CLUSTERING_CHANGES §8).
+
+Written against ``feat/clustering-session-scaling`` before clustering learns to
+predict, and asserted against that implementation, so every change the PR
+makes to it is either kept or edited here on purpose and recorded in §9.
+
+It pins what must survive (the metrics each model is scored with, the labels
+the converter gives the rows it was fitted on) and what changes on purpose
+(the converter labelling other rows of the same length, the partitions a
+``full`` run offers to predict on, exporting a clustering run).
+"""
+
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+from fastapi.testclient import TestClient
+from sklearn.metrics import (
+    calinski_harabasz_score,
+    davies_bouldin_score,
+    silhouette_score,
+)
+
+from DashAI.back.converters.clustering.clustering import Clustering
+from DashAI.back.dataloaders.classes.dashai_dataset import (
+    to_dashai_dataset,
+    transform_dataset_with_schema,
+)
+from DashAI.back.dependencies.database.models import Run
+from tests.back.api.test_model_job_clustering_net import (
+    NUMERIC_SCHEMA,
+    _blobs_frame,
+    _create_dataset,
+    _create_session,
+    _get,
+    _metric_rows,
+    _partition,
+    _scaled_blobs,
+    _train,
+)
+
+MODELS = [
+    ("KMeansClustering", {"n_clusters": 3, "random_state": 0}),
+    ("GaussianMixtureClustering", {"n_components": 3, "random_state": 0}),
+    ("DBSCANClustering", {"eps": 0.5, "min_samples": 5}),
+    ("FaissKMeansClustering", {"n_clusters": 3, "random_state": 0}),
+]
+
+
+@pytest.fixture(scope="module", name="dataset_id")
+def fixture_dataset_id(client: TestClient, tmp_path_factory) -> int:
+    directory = tmp_path_factory.mktemp("clustering_prediction_net")
+    _blobs_frame().to_csv(directory / "blobs.csv", index=False)
+    return _create_dataset(client, directory / "blobs.csv", "blobs", NUMERIC_SCHEMA)
+
+
+@pytest.fixture(scope="module", name="session_id")
+def fixture_session_id(client: TestClient, dataset_id: int) -> int:
+    return _create_session(client, dataset_id, "prediction net", ["hours", "score"])
+
+
+@pytest.mark.parametrize(("model", "params"), MODELS, ids=lambda v: str(v))
+def test_each_model_is_scored_on_the_labels_of_its_fit(
+    client, session_id, model, params
+):
+    """The metrics are those of the labels the saved model keeps for its fit.
+
+    Must survive slice 1, where scoring stops handing the features back to
+    the model and reads the labels of the fit instead.
+    """
+    run_id = _train(client, session_id, model, params)
+    run = _get(client, Run, run_id)
+    model_class = client.app.container["component_registry"][model]["class"]
+    labels = np.asarray(model_class.load(run.run_path).get_cluster_labels())
+    scaled = _scaled_blobs()
+
+    expected = {
+        "Silhouette": silhouette_score(scaled, labels),
+        "DaviesBouldin": davies_bouldin_score(scaled, labels),
+        "CalinskiHarabasz": calinski_harabasz_score(scaled, labels),
+    }
+    stored = {row.name: row.value for row in _metric_rows(client, run_id)}
+    assert stored == pytest.approx(expected, rel=1e-9)
+
+
+def _numbers(frame: pd.DataFrame):
+    schema = {column: {"type": "Float", "dtype": "float64"} for column in frame}
+    return transform_dataset_with_schema(to_dashai_dataset(frame), schema)
+
+
+@pytest.mark.parametrize(
+    ("algorithm", "params"),
+    [
+        ("KMeansClustering", {"n_clusters": 3, "random_state": 0}),
+        ("DBSCANClustering", {"eps": 5.0, "min_samples": 5}),
+    ],
+    ids=["kmeans", "dbscan"],
+)
+def test_the_converter_keeps_the_labels_of_the_rows_it_was_fitted_on(algorithm, params):
+    data = _numbers(_blobs_frame())
+    converter = Clustering(algorithm=algorithm, algorithm_params=params)
+    converter.fit(data)
+
+    labels = converter.transform(data).to_pandas()["cluster"].to_numpy()
+
+    assert list(labels) == list(np.asarray(converter._model.get_cluster_labels()))
+    assert len(_partition(labels)) == 3
+
+
+def test_the_converter_gives_other_rows_of_the_same_length_the_labels_of_its_fit():
+    """Pinned as it is: wrong in silence (CLUSTERING_CHANGES §8.2).
+
+    DBSCAN cannot label new rows. Rows that are not the ones it was fitted on,
+    but as many, get the labels of the fit. To be inverted in slice 5 (B6).
+    """
+    data = _numbers(_blobs_frame())
+    converter = Clustering(
+        algorithm="DBSCANClustering",
+        algorithm_params={"eps": 5.0, "min_samples": 5},
+    )
+    converter.fit(data)
+
+    shuffled = _blobs_frame().sample(frac=1.0, random_state=1).reset_index(drop=True)
+    labels = converter.transform(_numbers(shuffled)).to_pandas()["cluster"]
+
+    assert list(labels) == list(np.asarray(converter._model.get_cluster_labels()))
+
+
+def test_the_partitions_a_full_run_offers_to_predict_on(client, session_id):
+    """Pinned as it is, to be replaced in slice 3 (decision 11, B8).
+
+    The empty splits payload of a ``full`` session falls back to
+    ``HoldoutSplitter``, which finds no indexes in the run and offers nothing.
+    """
+    run_id = _train(client, session_id, "KMeansClustering", MODELS[0][1])
+
+    response = client.get(f"/api/v1/predict/splits/{run_id}")
+
+    assert response.status_code == 200, response.text
+    assert response.json()["splits"] == []
+
+
+def test_a_clustering_run_is_exported(client, session_id, tmp_path):
+    """Pinned as it is, to be replaced in slice 4 (decision 9, B5).
+
+    The export succeeds and names no output column; the package it writes
+    cannot predict.
+    """
+    import zipfile
+
+    run_id = _train(client, session_id, "KMeansClustering", MODELS[0][1])
+
+    response = client.get(f"/api/v1/run/{run_id}/export")
+
+    assert response.status_code == 200, response.text
+    package = tmp_path / "run.dashai-model"
+    package.write_bytes(response.content)
+    with zipfile.ZipFile(package) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+    assert manifest["output_columns"] == []
