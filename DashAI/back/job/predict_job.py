@@ -24,6 +24,7 @@ from DashAI.back.tasks.session_roles import (
     TaskUnavailableError,
     session_has_steps,
     session_io,
+    session_prediction_column,
     session_raw_columns,
     session_task,
 )
@@ -258,6 +259,15 @@ def run_manual_prediction(
 
         task_name = model_session.task_name
         train_dataset_file_path = dataset_trained.file_path
+        # Read off the session while it is attached; a session whose task is
+        # not registered (io is None) is reported below.
+        prediction_column = (
+            session_prediction_column(
+                model_session, di["component_registry"][task_name]["class"], io
+            )
+            if io is not None
+            else None
+        )
         try:
             preprocessing_artifacts_path = _preprocessing_artifacts_path(model_session)
         except JobError as e:
@@ -353,7 +363,7 @@ def run_manual_prediction(
         return _build_preview_rows(
             prepared_dataset=prepared_dataset,
             input_columns=input_columns,
-            output_col=output_columns[0],
+            output_col=prediction_column,
             y_pred=ctx.require("y_pred"),
         )
     finally:

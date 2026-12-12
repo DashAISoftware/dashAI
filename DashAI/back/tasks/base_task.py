@@ -217,6 +217,69 @@ class BaseTask:
         return "n"
 
     @classmethod
+    def prediction_column(
+        cls, input_columns: Sequence[str], output_columns: Sequence[str]
+    ) -> Optional[str]:
+        """The column a prediction of this task is written to.
+
+        A task that predicts its target writes the prediction under the
+        target's name, the first output column, which is the default. A task
+        with no target that still predicts (clustering) declares its own. None
+        means the task does not predict rows.
+
+        Parameters
+        ----------
+        input_columns : sequence of str
+            The dataset columns the prediction reads, so a declared name can
+            stay clear of them.
+        output_columns : sequence of str
+            The session's output columns.
+
+        Returns
+        -------
+        str or None
+            The name of the predicted column, or None.
+        """
+        return output_columns[0] if output_columns else None
+
+    @classmethod
+    def prediction_column_type(cls) -> Optional[Dict[str, str]]:
+        """The type the predicted column is saved with, when the task decides it.
+
+        None, the default, keeps the type the training dataset gives the
+        column: a classifier predicts the classes of its target. A task whose
+        predictions are not of its target's type declares it, as the
+        ``{"type", "dtype"}`` of a saved schema.
+
+        Returns
+        -------
+        dict or None
+            The declared type, or None to keep the training dataset's.
+        """
+        return None
+
+    def model_output(self, model: Any, x: "DashAIDataset") -> Any:
+        """Ask a trained model for its raw output on prepared rows.
+
+        Most models predict through ``predict``. A task whose models answer
+        through another method (clustering assigns rows to clusters) names it
+        here, so the prediction units never ask a model by its kind.
+
+        Parameters
+        ----------
+        model : BaseModel
+            The trained model.
+        x : DashAIDataset
+            The rows, narrowed to the model's input columns.
+
+        Returns
+        -------
+        Any
+            The model's raw output, which ``process_predictions`` decodes.
+        """
+        return model.predict(x)
+
+    @classmethod
     def get_metadata(cls) -> Dict[str, Any]:
         """Return serialisable metadata for the current task.
 

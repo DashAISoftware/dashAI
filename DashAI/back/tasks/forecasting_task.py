@@ -1,3 +1,5 @@
+from typing import Dict
+
 from DashAI.back.tasks.base_task import BaseTask
 
 
@@ -25,3 +27,16 @@ class ForecastingTask(BaseTask):
     """
 
     PREDICTS_FORWARD_ONLY: bool = True
+
+    @classmethod
+    def prediction_column_type(cls) -> Dict[str, str]:
+        """A forecast is on the scale of the series, as continuous as a regression.
+
+        An Integer series forecast at 10.4 is not 10.
+
+        Returns
+        -------
+        dict
+            A float64 ``Float``.
+        """
+        return {"type": "Float", "dtype": "float64"}
