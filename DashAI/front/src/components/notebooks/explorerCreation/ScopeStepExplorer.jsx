@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import HelpIcon from "@mui/icons-material/Help";
@@ -40,6 +40,17 @@ export default function ScopeStepExplorer({
   const excludedColumnIds = useMemo(
     () => (targetColumn ? [targetColumn.idx - 1] : []),
     [targetColumn],
+  );
+
+  const handleTargetColumn = useCallback(
+    (column) =>
+      setTargetColumn({
+        idx: column.id + 1,
+        columnName: column.columnName,
+        valueType: column.valueType,
+        dataType: column.dataType,
+      }),
+    [setTargetColumn],
   );
 
   const handleSubmit = () => {
@@ -87,8 +98,11 @@ export default function ScopeStepExplorer({
             allowedDtypes={allowedDtypes}
             nonAllowedDtypes={nonAllowedDtypes}
             excludedColumnIds={excludedColumnIds}
-            onSelectionChange={(selected) => setScopeColumns(selected)}
-            onValidationChange={(isValid) => setIsSelectionValid(isValid)}
+            // Stable callbacks: ColumnSelector reports the selection from an
+            // effect that depends on them, so a new function on every render
+            // would report it again and render in a loop.
+            onSelectionChange={setScopeColumns}
+            onValidationChange={setIsSelectionValid}
           />
         )}
       </Box>
@@ -106,14 +120,7 @@ export default function ScopeStepExplorer({
           {targetDeclaration && (
             <>
               <TargetColumnModal
-                updateTargetColumn={(column) =>
-                  setTargetColumn({
-                    idx: column.id + 1,
-                    columnName: column.columnName,
-                    valueType: column.valueType,
-                    dataType: column.dataType,
-                  })
-                }
+                updateTargetColumn={handleTargetColumn}
                 targetColumnInitialValue={targetColumn?.idx ?? null}
                 notebook={notebook}
                 title={targetDeclaration.label}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   MaterialReactTable,
   useMaterialReactTable,
@@ -49,23 +49,26 @@ const TargetColumnModal = ({
   const { t } = useTranslation(["common", "datasets"]);
   const localization = useTableLocalization();
 
-  const columns = [
-    {
-      accessorKey: "columnName",
-      header: t("datasets:label.columnName"),
-      grow: 1,
-    },
-    {
-      accessorKey: "valueType",
-      header: t("datasets:label.valueType"),
-      grow: 0.5,
-    },
-    {
-      accessorKey: "dataType",
-      header: t("datasets:label.dataType"),
-      grow: 0.5,
-    },
-  ];
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "columnName",
+        header: t("datasets:label.columnName"),
+        grow: 1,
+      },
+      {
+        accessorKey: "valueType",
+        header: t("datasets:label.valueType"),
+        grow: 0.5,
+      },
+      {
+        accessorKey: "dataType",
+        header: t("datasets:label.dataType"),
+        grow: 0.5,
+      },
+    ],
+    [t],
+  );
 
   useEffect(() => {
     if (open) {
@@ -139,13 +142,20 @@ const TargetColumnModal = ({
   };
 
   // Row ids stay the position in the whole dataset, so the 1-based index
-  // the caller stores still points at the same column.
-  const offeredColumns =
-    allowedTypes.length > 0
-      ? datasetColumns.filter((column) =>
-          allowedTypes.includes(column.valueType),
-        )
-      : datasetColumns;
+  // the caller stores still points at the same column. Memoised: a new
+  // data array on every render makes the table reset its page, which
+  // renders again, and the app hangs.
+  const allowedTypesKey = allowedTypes.join("|");
+  const offeredColumns = useMemo(
+    () =>
+      allowedTypes.length > 0
+        ? datasetColumns.filter((column) =>
+            allowedTypes.includes(column.valueType),
+          )
+        : datasetColumns,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [datasetColumns, allowedTypesKey],
+  );
 
   const table = useMaterialReactTable({
     columns,
@@ -161,6 +171,7 @@ const TargetColumnModal = ({
     enableRowSelection: true,
     enableMultiRowSelection: false,
     enableGlobalFilter: true,
+    autoResetPageIndex: false,
     getRowId: (row) => String(row.id),
   });
 
