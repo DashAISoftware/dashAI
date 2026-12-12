@@ -148,19 +148,21 @@ class SklearnLikeClusterer(ClusteringModel):
         return self
 
     def get_cluster_labels(self, x: "DashAIDataset | None" = None) -> "ndarray":
-        """Return fitted labels or assign labels to new samples when supported.
+        """Return the labels of the fit, or assign new rows when supported.
 
-        Some sklearn clusterers, such as K-Means, implement ``predict`` and can
-        assign labels to new samples. Others, such as DBSCAN, only expose labels
-        for the fitted dataset through ``labels_``. This method supports both
-        cases.
+        Without ``x``, the labels the model found for the rows it was fitted
+        on, which every clustering model has. With ``x``, the rows are
+        assigned to clusters, which only a model with the ``AssignsNewRows``
+        capability (K-Means, Gaussian Mixture) can do. A model without it
+        refuses, whatever the rows: it used to hand back the labels of the
+        fit to any rows of the same length, which gave rows that only had
+        as many as the fit the labels of other rows.
 
         Parameters
         ----------
         x : DashAIDataset, optional
-            Samples to assign to clusters. If omitted, or if the wrapped
-            estimator does not support ``predict``, the labels discovered during
-            fitting are returned.
+            Rows to assign to clusters. If omitted, the labels of the fit are
+            returned.
 
         Returns
         -------
@@ -170,21 +172,22 @@ class SklearnLikeClusterer(ClusteringModel):
         Raises
         ------
         ValueError
-            If the model has not been fitted, or if labels are requested for
-            unseen samples from an estimator that cannot predict new labels.
+            If the model has not been fitted, or if rows are given to a model
+            that cannot assign rows it was not fitted on.
         """
-        if x is not None and hasattr(self, "predict"):
-            x_processed = self._prepare_features(x, is_fit=False)
-            return self.predict(x_processed)
+        from DashAI.back.models.clustering_model import AssignsNewRows
+
+        if x is not None:
+            if isinstance(self, AssignsNewRows):
+                return self.assign_clusters(x)
+            raise ValueError(
+                f"{self.__class__.__name__} cannot assign labels to unseen "
+                "samples: ask for the labels of its fit with no rows."
+            )
 
         if self._labels is None:
             raise ValueError(
                 f"{self.__class__.__name__} must be fitted before returning labels."
-            )
-
-        if x is not None and len(x) != len(self._labels):
-            raise ValueError(
-                f"{self.__class__.__name__} cannot assign labels to unseen samples."
             )
 
         return self._labels

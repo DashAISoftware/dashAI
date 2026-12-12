@@ -132,18 +132,20 @@ class ClusteringModel(BaseModel):
     def get_cluster_labels(
         self, x: "DashAIDataset" = None
     ) -> "ndarray | Sequence[int]":
-        """Return cluster labels for fitted data or provided samples.
+        """Return the labels of the fit, or assign the samples given.
 
-        Algorithms that support assigning labels to new samples may use ``x``.
-        Algorithms that only expose labels for the fitted dataset should return
-        those stored labels when ``x`` is omitted.
+        Without ``x``, every model returns the labels it found for the rows it
+        was fitted on: what metrics and the ``Clustering`` converter read.
+        With ``x``, only a model with the ``AssignsNewRows`` capability
+        assigns the rows; any other raises ``ValueError``, whatever the rows.
+        A model must never hand back the labels of its fit for rows it was
+        given, even as many as the fit: it cannot tell them apart.
 
         Parameters
         ----------
         x : DashAIDataset, optional
-            Input samples to assign to clusters. If omitted, the method should
-            return labels discovered during fitting when the backend supports
-            only fitted-data labels.
+            Input samples to assign to clusters. If omitted, the labels of
+            the fit are returned.
 
         Returns
         -------

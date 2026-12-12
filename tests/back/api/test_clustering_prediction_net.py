@@ -110,11 +110,13 @@ def test_the_converter_keeps_the_labels_of_the_rows_it_was_fitted_on(algorithm, 
     assert len(_partition(labels)) == 3
 
 
-def test_the_converter_gives_other_rows_of_the_same_length_the_labels_of_its_fit():
-    """Pinned as it is: wrong in silence (CLUSTERING_CHANGES §8.2).
+def test_the_converter_refuses_other_rows_of_the_same_length():
+    """Inverted on purpose in slice 5 (B6).
 
-    DBSCAN cannot label new rows. Rows that are not the ones it was fitted on,
-    but as many, get the labels of the fit. To be inverted in slice 5 (B6).
+    Before, DBSCAN in the converter gave other rows of the same length (the
+    same rows shuffled) the labels of the fit, in silence. Now the converter
+    recognises the rows of the fit by their content and refuses any other to
+    a model that cannot assign them.
     """
     data = _numbers(_blobs_frame())
     converter = Clustering(
@@ -124,9 +126,8 @@ def test_the_converter_gives_other_rows_of_the_same_length_the_labels_of_its_fit
     converter.fit(data)
 
     shuffled = _blobs_frame().sample(frac=1.0, random_state=1).reset_index(drop=True)
-    labels = converter.transform(_numbers(shuffled)).to_pandas()["cluster"]
-
-    assert list(labels) == list(np.asarray(converter._model.get_cluster_labels()))
+    with pytest.raises(ValueError, match="only labels the rows it was fitted on"):
+        converter.transform(_numbers(shuffled))
 
 
 def test_a_full_run_offers_the_whole_dataset_to_predict_on(

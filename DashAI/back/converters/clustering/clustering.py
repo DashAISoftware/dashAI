@@ -193,6 +193,7 @@ class Clustering(ClusteringConverter, BaseConverter):
         self.output_column_name = kwargs.get("output_column_name", "cluster")
         self._report: Dict[str, object] | None = None
         self._labels = None
+        self._fit_fingerprint: str | None = None
         self._model = self._build_model()
 
     def _build_model(self) -> ClusteringModel:
@@ -267,6 +268,7 @@ class Clustering(ClusteringConverter, BaseConverter):
 
         self._model.train(numeric_dataset)
         self._labels = self._model.get_cluster_labels()
+        self._fit_fingerprint = self._fingerprint(numeric_dataset)
 
         algorithm_key = self.algorithm_name.lower().removesuffix("clustering")
         self._report = self.build_report(
@@ -393,10 +395,7 @@ class Clustering(ClusteringConverter, BaseConverter):
                 f"{self.__class__.__name__} must be fitted before transform."
             )
 
-        # A session transforms rows other than the ones it fitted on: the
-        # model labels them, if it can label new rows, and says it cannot
-        # otherwise. The rows of the fit keep their labels either way.
-        labels = self._model.get_cluster_labels(self._select_numeric_dataset(x))
+        labels = self._labels_of(self._select_numeric_dataset(x))
         result_table = x.arrow_table.append_column(
             self.output_column_name,
             pa.array(np.asarray(labels).tolist(), type=pa.int64()),
@@ -405,6 +404,68 @@ class Clustering(ClusteringConverter, BaseConverter):
         result_types[self.output_column_name] = self.get_output_type()
 
         return DashAIDataset(result_table, types=result_types, splits=x.splits)
+
+    @staticmethod
+    def _fingerprint(numeric_dataset: "DashAIDataset") -> str:
+        """A digest of the numeric rows, to recognise the rows of the fit.
+
+        Covers the column names, the row count and every value, in order: the
+        same rows in another order, or other rows of the same length, give
+        another digest.
+        """
+        import hashlib
+
+        import numpy as np
+
+        frame = numeric_dataset.to_pandas()
+        values = np.ascontiguousarray(frame.to_numpy(dtype=np.float64))
+        digest = hashlib.sha256()
+        digest.update("\x1f".join(map(str, frame.columns)).encode("utf-8"))
+        digest.update(str(values.shape).encode("utf-8"))
+        digest.update(values.tobytes())
+        return digest.hexdigest()
+
+    def _labels_of(self, numeric_dataset: "DashAIDataset"):
+        """The cluster labels of the rows to transform.
+
+        The rows of the fit keep the labels of the fit, whatever the model.
+        Other rows, which a session transforms (its test partition, or rows
+        to predict), are assigned by a model with the ``AssignsNewRows``
+        capability and refused by any other. They are told apart by their
+        content (``_fingerprint``), never by their length: rows that only
+        have as many as the fit would otherwise get the fit's labels.
+
+        A converter fitted before the fingerprint existed has none, and keeps
+        telling the rows apart the way it was fitted to: by their length.
+
+        Raises
+        ------
+        ValueError
+            If the model cannot label rows other than the ones it was fitted
+            on, and these are other rows.
+        """
+        from DashAI.back.models.clustering_model import AssignsNewRows
+
+        assigns = isinstance(self._model, AssignsNewRows)
+        fingerprint = getattr(self, "_fit_fingerprint", None)
+        if fingerprint is None:
+            if assigns:
+                return self._model.assign_clusters(numeric_dataset)
+            if len(numeric_dataset) == len(self._labels):
+                return self._labels
+            raise ValueError(
+                f"{self._model.__class__.__name__} cannot assign labels to "
+                "unseen samples."
+            )
+        if self._fingerprint(numeric_dataset) == fingerprint:
+            return self._labels
+        if assigns:
+            return self._model.assign_clusters(numeric_dataset)
+        raise ValueError(
+            f"{self.algorithm_name} only labels the rows it was fitted on, and "
+            "these are other rows: choose an algorithm that assigns new rows, "
+            "such as K-Means or Gaussian Mixture, to label them."
+        )
 
     def get_report(self) -> Dict[str, object] | None:
         """Return the report produced after the last ``fit``, or ``None``."""

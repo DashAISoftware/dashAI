@@ -82,7 +82,7 @@ def test_every_model_assigns_one_label_per_row(model_class):
 
     model = model_class()
     model.train(x)
-    labels = np.asarray(model.get_cluster_labels(x))
+    labels = np.asarray(model.get_cluster_labels())
 
     assert labels.shape == (len(CENTRES) * PER_CENTRE,)
     assert np.issubdtype(labels.dtype, np.integer)
@@ -108,13 +108,13 @@ def test_every_model_round_trips_through_save_and_load(model_class, tmp_path):
     x = _blobs()
     model = model_class()
     model.train(x)
-    expected = list(np.asarray(model.get_cluster_labels(x)))
+    expected = list(np.asarray(model.get_cluster_labels()))
 
     path = tmp_path / "model.joblib"
     model.save(str(path))
     restored = model_class.load(str(path))
 
-    assert list(np.asarray(restored.get_cluster_labels(x))) == expected
+    assert list(np.asarray(restored.get_cluster_labels())) == expected
 
 
 @pytest.mark.parametrize(("model_class", "params"), ASKED_FOR_THREE)
@@ -124,7 +124,7 @@ def test_every_model_recovers_three_separated_blobs(model_class, params):
 
     model = model_class(**params)
     model.train(x)
-    labels = np.asarray(model.get_cluster_labels(x))
+    labels = np.asarray(model.get_cluster_labels())
 
     clustered = labels[labels != -1]
     assert len(set(clustered.tolist())) == 3
@@ -164,7 +164,7 @@ def test_dbscan_calls_a_far_away_point_noise_rather_than_its_own_cluster():
 
     model = DBSCANClustering()
     model.train(x)
-    labels = np.asarray(model.get_cluster_labels(x))
+    labels = np.asarray(model.get_cluster_labels())
 
     assert labels[-1] == -1
     assert (labels[:-1] != -1).all()

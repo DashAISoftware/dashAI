@@ -246,8 +246,8 @@ def test_scaling_is_what_lets_dbscan_find_anything_on_mixed_units(tmp_path):
     raw_x = raw_ctx.require("features")
     scaled_x = scaled_ctx.require("features")
 
-    raw = np.asarray(DBSCANClustering().train(raw_x).get_cluster_labels(raw_x))
-    scaled = np.asarray(DBSCANClustering().train(scaled_x).get_cluster_labels(scaled_x))
+    raw = np.asarray(DBSCANClustering().train(raw_x).get_cluster_labels())
+    scaled = np.asarray(DBSCANClustering().train(scaled_x).get_cluster_labels())
 
     assert (raw == -1).all()
     assert (scaled != -1).any()
