@@ -42,7 +42,15 @@ KEYS_THE_FRONTEND_READS = (
 
 #: Renamed keys. A component that resurrects one is talking to a consumer that
 #: no longer exists.
-RETIRED_KEYS = ("restricted_dtypes",)
+RETIRED_KEYS = (
+    "restricted_dtypes",
+    # The clustering explorers' tie to the report of the notebook's last
+    # converter; they take their label column apart from the scope instead.
+    "requires_converter_report",
+    "requires_converter_class",
+    "requires_algorithm",
+    "restricts_to_converter_columns",
+)
 
 
 def _components_with_metadata() -> List[Tuple[str, Dict[str, Any]]]:

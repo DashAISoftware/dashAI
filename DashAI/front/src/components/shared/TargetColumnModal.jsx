@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   MaterialReactTable,
   useMaterialReactTable,
@@ -15,22 +15,30 @@ import {
   DialogActions,
 } from "@mui/material";
 import { Close as CloseIcon, ViewColumn } from "@mui/icons-material";
-import { getDatasetTypesByFilePath } from "../../../api/datasets";
+import { getDatasetTypesByFilePath } from "../../api/datasets";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
-import { useTableLocalization } from "../../../utils/useTableLocalization";
+import { useTableLocalization } from "../../utils/useTableLocalization";
 
 /**
- * Modal to select a class column for supervised learning
+ * SET COLUMN: picks one column of the notebook apart from the scope, such as
+ * the target of a supervised converter or the labels an explorer groups by.
+ * The caller names the column's role: this modal knows nothing about it.
  * @param {Object} props
- * @param {Function} props.updateClassColumn - Function to update the selected class column
- * @param {number} props.classColumnInitialValue - Initial value of the class column index
- * @param {number} props.notebook - notebook
+ * @param {Function} props.updateTargetColumn - Receives the chosen column
+ * @param {number} props.targetColumnInitialValue - 1-based index of the column already set
+ * @param {Object} props.notebook - notebook whose columns are listed
+ * @param {string} props.title - Name of the column's role
+ * @param {string} props.description - What the column is used for
+ * @param {string[]} props.allowedTypes - Value types offered; empty offers every column
  */
-const ConverterTargetColumnModal = ({
-  updateClassColumn,
-  classColumnInitialValue = null,
+const TargetColumnModal = ({
+  updateTargetColumn,
+  targetColumnInitialValue = null,
   notebook,
+  title,
+  description,
+  allowedTypes = [],
 }) => {
   const [open, setOpen] = useState(false);
   // rowSelection is an MRT selection map: { [rowId]: boolean }
@@ -41,36 +49,39 @@ const ConverterTargetColumnModal = ({
   const { t } = useTranslation(["common", "datasets"]);
   const localization = useTableLocalization();
 
-  const columns = [
-    {
-      accessorKey: "columnName",
-      header: t("datasets:label.columnName"),
-      grow: 1,
-    },
-    {
-      accessorKey: "valueType",
-      header: t("datasets:label.valueType"),
-      grow: 0.5,
-    },
-    {
-      accessorKey: "dataType",
-      header: t("datasets:label.dataType"),
-      grow: 0.5,
-    },
-  ];
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "columnName",
+        header: t("datasets:label.columnName"),
+        grow: 1,
+      },
+      {
+        accessorKey: "valueType",
+        header: t("datasets:label.valueType"),
+        grow: 0.5,
+      },
+      {
+        accessorKey: "dataType",
+        header: t("datasets:label.dataType"),
+        grow: 0.5,
+      },
+    ],
+    [t],
+  );
 
   useEffect(() => {
     if (open) {
       // initialValue is 1-based column index; convert to 0-based row id
-      if (classColumnInitialValue !== null) {
-        const rowId = String(classColumnInitialValue - 1);
+      if (targetColumnInitialValue !== null) {
+        const rowId = String(targetColumnInitialValue - 1);
         setRowSelection({ [rowId]: true });
       } else {
         setRowSelection({});
       }
       fetchDatasetColumns();
     }
-  }, [open, classColumnInitialValue]);
+  }, [open, targetColumnInitialValue]);
 
   const fetchDatasetColumns = async () => {
     setLoading(true);
@@ -126,13 +137,29 @@ const ConverterTargetColumnModal = ({
       return;
     }
     const idx = parseInt(selectedRowId, 10);
-    updateClassColumn(datasetColumns[idx]);
+    updateTargetColumn(datasetColumns[idx]);
     setOpen(false);
   };
 
+  // Row ids stay the position in the whole dataset, so the 1-based index
+  // the caller stores still points at the same column. Memoised: a new
+  // data array on every render makes the table reset its page, which
+  // renders again, and the app hangs.
+  const allowedTypesKey = allowedTypes.join("|");
+  const offeredColumns = useMemo(
+    () =>
+      allowedTypes.length > 0
+        ? datasetColumns.filter((column) =>
+            allowedTypes.includes(column.valueType),
+          )
+        : datasetColumns,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [datasetColumns, allowedTypesKey],
+  );
+
   const table = useMaterialReactTable({
     columns,
-    data: datasetColumns,
+    data: offeredColumns,
     muiTableBodyCellProps: { sx: { whiteSpace: "pre" } },
     localization,
     initialState: {
@@ -144,6 +171,7 @@ const ConverterTargetColumnModal = ({
     enableRowSelection: true,
     enableMultiRowSelection: false,
     enableGlobalFilter: true,
+    autoResetPageIndex: false,
     getRowId: (row) => String(row.id),
   });
 
@@ -155,14 +183,14 @@ const ConverterTargetColumnModal = ({
         variant="outlined"
         size="small"
         sx={{
-          color: classColumnInitialValue === null ? "error.main" : "inherit",
+          color: targetColumnInitialValue === null ? "error.main" : "inherit",
           borderColor:
-            classColumnInitialValue === null ? "error.main" : "inherit",
+            targetColumnInitialValue === null ? "error.main" : "inherit",
           "&:hover": {
             borderColor:
-              classColumnInitialValue === null ? "error.main" : "inherit",
+              targetColumnInitialValue === null ? "error.main" : "inherit",
             backgroundColor:
-              classColumnInitialValue === null ? "error.light" : "inherit",
+              targetColumnInitialValue === null ? "error.light" : "inherit",
           },
         }}
       >
@@ -205,10 +233,10 @@ const ConverterTargetColumnModal = ({
           <DialogContent dividers sx={{ bgcolor: "background.paper" }}>
             <Box>
               <Typography variant="h6" sx={{ mb: 2 }}>
-                {t("datasets:label.classTargetColumn")}
+                {title}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 4 }}>
-                {t("datasets:label.selectTargetColumnDescription")}
+                {description}
               </Typography>
               <MaterialReactTable table={table} />
             </Box>
@@ -232,12 +260,15 @@ const ConverterTargetColumnModal = ({
   );
 };
 
-ConverterTargetColumnModal.propTypes = {
-  updateClassColumn: PropTypes.func.isRequired,
-  classColumnInitialValue: PropTypes.number,
+TargetColumnModal.propTypes = {
+  updateTargetColumn: PropTypes.func.isRequired,
+  targetColumnInitialValue: PropTypes.number,
   notebook: PropTypes.shape({
     file_path: PropTypes.string,
   }).isRequired,
+  title: PropTypes.string.isRequired,
+  description: PropTypes.string.isRequired,
+  allowedTypes: PropTypes.arrayOf(PropTypes.string),
 };
 
-export default ConverterTargetColumnModal;
+export default TargetColumnModal;

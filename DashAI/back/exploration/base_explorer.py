@@ -1,11 +1,13 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any, Dict, Final, List, Optional
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, Dict, Final, List, Optional, Tuple
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.artifacts import Artifact
 from DashAI.back.core.column_constraints import columns_satisfy_metadata
 from DashAI.back.core.data_kinds import normalize_data_kinds, type_names
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.static.icons import Icon
 from DashAI.back.types.utils import NON_NUMERIC_DTYPES  # noqa: F401
@@ -14,6 +16,49 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+
+
+@dataclass(frozen=True)
+class TargetColumn:
+    """A column an explorer takes apart from its scope.
+
+    The counterpart of ``SUPERVISED`` in converters: the user sets the column
+    with SET COLUMN, outside the scope, and the backend checks it when the
+    explorer is created. The explorer receives its name in ``target_column``
+    and ``prepare_dataset`` adds it to the selected columns.
+
+    Attributes
+    ----------
+    label : MultilingualString
+        Name of the column's role, shown as the title of the column picker.
+    description : MultilingualString
+        What the explorer does with the column, shown under the title.
+    allowed_types : Tuple[Any, ...]
+        DashAI types the column may have. Empty means any type.
+    required : bool
+        Whether the explorer cannot run without the column.
+    """
+
+    label: MultilingualString
+    description: MultilingualString
+    allowed_types: Tuple[Any, ...] = ()
+    required: bool = True
+
+    def to_metadata(self) -> Dict[str, Any]:
+        """Serialize the declaration for the frontend.
+
+        Returns
+        -------
+        Dict[str, Any]
+            ``label``, ``description``, ``allowed_types`` as type names, and
+            ``required``.
+        """
+        return {
+            "label": self.label,
+            "description": self.description,
+            "allowed_types": type_names(self.allowed_types),
+            "required": self.required,
+        }
 
 
 class BaseExplorerSchema(BaseSchema):
@@ -47,12 +92,9 @@ class BaseExplorer(ConfigObject, ABC):
         name in the frontend.
     - Add a description to the `DESCRIPTION` attribute to show a custom
         description in the frontend.
-    - Set ``REQUIRES_CONVERTER_REPORT`` to ``True`` if the explorer needs
-        the report produced by a converter execution.
-    - Set ``REQUIRES_CONVERTER_CLASS`` to the converter class name string
-        (e.g. ``"Clustering"``) to restrict metadata loading to a specific
-        converter type instead of the most recently finished converter of any
-        type.
+    - Set ``TARGET_COLUMN`` to take a column apart from the scope, such as
+        the cluster labels. Its name reaches the explorer in
+        ``target_column``.
     """
 
     TYPE: Final[str] = "Explorer"
@@ -63,8 +105,7 @@ class BaseExplorer(ConfigObject, ABC):
     CATEGORY: Final[str] = "Other"
     ICON: Final[str] = Icon.Extension.value
     COLOR: Final[str] = "rgb(255, 255, 255)"
-    REQUIRES_CONVERTER_REPORT: Final[bool] = False
-    REQUIRES_CONVERTER_CLASS: Final[Optional[str]] = None
+    TARGET_COLUMN: Optional[TargetColumn] = None
     SCHEMA: BaseExplorerSchema
     metadata: Dict[str, Any] = {}
 
@@ -78,16 +119,9 @@ class BaseExplorer(ConfigObject, ABC):
             explorer's SCHEMA.
         """
         self.kwargs = kwargs
-        self.context: Dict[str, Any] = {}
-
-    def set_context(self, context: Dict[str, Any]) -> None:
-        """Set optional runtime context for explorers that need extra inputs.
-
-        The default explorer contract remains dataset + columns + parameters.
-        This context is an opt-in extension for explorers that declare extra
-        runtime needs, such as converter execution report.
-        """
-        self.context = context
+        # Name of the column set apart from the scope, resolved by the unit
+        # that runs the exploration. None when the explorer takes none.
+        self.target_column: Optional[str] = None
 
     @classmethod
     def get_metadata(cls) -> Dict[str, Any]:
@@ -110,11 +144,8 @@ class BaseExplorer(ConfigObject, ABC):
         meta["category"] = cls.CATEGORY if cls.CATEGORY else "Other"
         meta["icon"] = cls.ICON if cls.ICON else Icon.Extension.value
         meta["color"] = cls.COLOR if cls.COLOR else "rgb(255, 255, 255)"
-        meta["requires_converter_report"] = (
-            cls.REQUIRES_CONVERTER_REPORT if cls.REQUIRES_CONVERTER_REPORT else False
-        )
-        meta["requires_converter_class"] = (
-            cls.REQUIRES_CONVERTER_CLASS if cls.REQUIRES_CONVERTER_CLASS else None
+        meta["target_column"] = (
+            cls.TARGET_COLUMN.to_metadata() if cls.TARGET_COLUMN else None
         )
         meta["requires_download"] = bool(getattr(cls, "REQUIRES_DOWNLOAD", False))
         meta["download_size_bytes"] = getattr(cls, "DOWNLOAD_SIZE_BYTES", None)
@@ -206,6 +237,9 @@ class BaseExplorer(ConfigObject, ABC):
         """Prepare the dataset by selecting only the columns
         needed for this exploration.
 
+        The scope columns keep their order, without repeats, and the target
+        column, if the explorer has one, comes last.
+
         Override this method in subclasses that need to load additional columns
         beyond those explicitly selected (e.g. a color-grouping column).
 
@@ -223,10 +257,10 @@ class BaseExplorer(ConfigObject, ABC):
         DashAIDataset
             Dataset restricted to the requested columns.
         """
-        # Select the columns
-        columnNames = list({col["columnName"] for col in columns})
-        loaded_dataset = loaded_dataset.select_columns(columnNames)
-        return loaded_dataset
+        names = [col["columnName"] for col in columns]
+        if self.target_column is not None:
+            names.append(self.target_column)
+        return loaded_dataset.select_columns(list(dict.fromkeys(names)))
 
     @abstractmethod
     def launch_exploration(

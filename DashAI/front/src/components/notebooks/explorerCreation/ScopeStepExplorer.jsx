@@ -1,7 +1,9 @@
-import { useState, useMemo } from "react";
-import { Box, Typography } from "@mui/material";
+import { useState, useMemo, useCallback } from "react";
+import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import HelpIcon from "@mui/icons-material/Help";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
+import TargetColumnModal from "../../shared/TargetColumnModal";
 import ColumnSelector from "../ColumnSelector";
 import DocumentItemScope from "../documentNotebook/DocumentItemScope";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
@@ -12,6 +14,8 @@ export default function ScopeStepExplorer({
   notebook,
   tool,
   setScopeColumns,
+  targetColumn = null,
+  setTargetColumn = () => {},
   nextStep,
   hideButtons = false,
 }) {
@@ -21,31 +25,33 @@ export default function ScopeStepExplorer({
   const inputCardinality = tool?.metadata?.input_cardinality || {};
   const nonAllowedDtypes = tool?.metadata?.non_allowed_dtypes || [];
   const { t } = useTranslation(["datasets", "common"]);
-  const { columnTypes, itemSelection, explorersAndConverters } =
-    useExplorersAndConverters();
+  const { columnTypes, itemSelection } = useExplorersAndConverters();
   const isDocument = isDocumentNotebook(notebook);
   const allowedTypes =
     (isDocument && tool?.metadata?.document_allowed_types) ||
     tool?.metadata?.allowed_types ||
     [];
+  // A column the explorer takes apart from the scope, declared by the
+  // backend with its own name and description. Documents take none.
+  const targetDeclaration = isDocument
+    ? null
+    : tool?.metadata?.target_column || null;
+  const missingTarget = Boolean(targetDeclaration?.required && !targetColumn);
+  const excludedColumnIds = useMemo(
+    () => (targetColumn ? [targetColumn.idx - 1] : []),
+    [targetColumn],
+  );
 
-  const allowedColumnNames = useMemo(() => {
-    if (!tool?.metadata?.restricts_to_converter_columns) return null;
-    const requiresClass = tool?.metadata?.requires_converter_class;
-    if (!requiresClass) return null;
-    const latest = [...explorersAndConverters]
-      .filter(
-        (item) =>
-          item.type === "converter" &&
-          item.status === 3 &&
-          item.converter === requiresClass,
-      )
-      .sort((a, b) => (b.id || 0) - (a.id || 0))[0];
-    if (!latest) return null;
-    return new Set(
-      (latest?.parameters?.scope?.columns || []).map((c) => c.columnName),
-    );
-  }, [explorersAndConverters, tool?.metadata]);
+  const handleTargetColumn = useCallback(
+    (column) =>
+      setTargetColumn({
+        idx: column.id + 1,
+        columnName: column.columnName,
+        valueType: column.valueType,
+        dataType: column.dataType,
+      }),
+    [setTargetColumn],
+  );
 
   const handleSubmit = () => {
     nextStep();
@@ -91,25 +97,56 @@ export default function ScopeStepExplorer({
             allowedTypes={allowedTypes}
             allowedDtypes={allowedDtypes}
             nonAllowedDtypes={nonAllowedDtypes}
-            allowedColumnNames={allowedColumnNames}
-            onSelectionChange={(selected) => setScopeColumns(selected)}
-            onValidationChange={(isValid) => setIsSelectionValid(isValid)}
+            excludedColumnIds={excludedColumnIds}
+            // Stable callbacks: ColumnSelector reports the selection from an
+            // effect that depends on them, so a new function on every render
+            // would report it again and render in a loop.
+            onSelectionChange={setScopeColumns}
+            onValidationChange={setIsSelectionValid}
           />
         )}
       </Box>
 
       {/* Buttons */}
       {!hideButtons && (
-        <FormSchemaButtonGroup
-          onFormSubmit={handleSubmit}
-          error={!isSelectionValid}
-          saveButtonText={
-            Object.values(tool.schema.properties).length > 0
-              ? t("common:next")
-              : t("common:save")
-          }
-          data-tour="explorer-scope-next-button"
-        />
+        <Box
+          sx={{
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+          }}
+        >
+          {targetDeclaration && (
+            <>
+              <TargetColumnModal
+                updateTargetColumn={handleTargetColumn}
+                targetColumnInitialValue={targetColumn?.idx ?? null}
+                notebook={notebook}
+                title={targetDeclaration.label}
+                description={targetDeclaration.description}
+                allowedTypes={targetDeclaration.allowed_types || []}
+              />
+              <Tooltip title={targetDeclaration.description} placement="top">
+                <IconButton>
+                  <HelpIcon />
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
+          <Box sx={{ flexGrow: 1 }}>
+            <FormSchemaButtonGroup
+              onFormSubmit={handleSubmit}
+              error={!isSelectionValid || missingTarget}
+              saveButtonText={
+                Object.values(tool.schema.properties).length > 0
+                  ? t("common:next")
+                  : t("common:save")
+              }
+              data-tour="explorer-scope-next-button"
+            />
+          </Box>
+        </Box>
       )}
     </Box>
   );

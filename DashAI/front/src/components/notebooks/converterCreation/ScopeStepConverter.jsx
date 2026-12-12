@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Box, Typography, Tooltip, IconButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import ConverterClassColumnModal from "./ConverterTargetColumnModal";
+import TargetColumnModal from "../../shared/TargetColumnModal";
 import HelpIcon from "@mui/icons-material/Help";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
 import ColumnSelector from "../ColumnSelector";
@@ -190,8 +190,8 @@ export default function ScopeStepConverter({
         }}
       >
         {supervised && !isDocument && (
-          <ConverterClassColumnModal
-            updateClassColumn={(column) => {
+          <TargetColumnModal
+            updateTargetColumn={(column) => {
               const processedColumn = {
                 idx: column.id + 1,
                 columnName: column.columnName,
@@ -200,8 +200,10 @@ export default function ScopeStepConverter({
               };
               setTargetColumn(processedColumn);
             }}
-            classColumnInitialValue={targetColumn?.idx}
+            targetColumnInitialValue={targetColumn?.idx ?? null}
             notebook={notebook}
+            title={t("datasets:label.classTargetColumn")}
+            description={t("datasets:label.selectTargetColumnDescription")}
           />
         )}
         {supervised && !isDocument && (

@@ -1,14 +1,14 @@
 """End-to-end regression net for clustering inside a notebook.
 
 The ``Clustering`` converter appends a cluster label column to the notebook's
-dataset and leaves a report next to it; the clustering explorers read that
-report to draw. Written against ``feat/clustering-units`` before ``ConverterJob``
-and ``ExplorerJob`` are merged with their unit versions, so the merge has
+dataset; the clustering explorers read that column, set apart from their
+scope. (The converter used to leave a report next to the dataset for them.)
+Written against ``feat/clustering-units`` before ``ConverterJob`` and
+``ExplorerJob`` are merged with their unit versions, so the merge has
 something to be measured against. Only what a user sees is asserted: the
-statuses, the dataset on disk, the report file and the exact error texts.
+statuses, the dataset on disk and the exact error texts.
 """
 
-import json
 from pathlib import Path
 
 import numpy as np
@@ -16,11 +16,6 @@ import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 from sklearn.cluster import KMeans
-from sklearn.metrics import (
-    calinski_harabasz_score,
-    davies_bouldin_score,
-    silhouette_score,
-)
 
 from DashAI.back.core.enums.status import ConverterStatus, ExplorerStatus
 from DashAI.back.dataloaders.classes.dashai_dataset import load_dataset
@@ -154,36 +149,14 @@ def test_the_converter_appends_the_kmeans_labels(client, notebook, dataset_1):
     assert frame["cluster"].tolist() == expected.tolist()
 
 
-def test_the_converter_leaves_a_report_of_the_fit(client, notebook, dataset_1):
+def test_the_converter_leaves_no_report(client, notebook):
+    """The report described the fit for the clustering explorers. They read
+    the label column now, and the converter writes nothing else."""
     converter_id = _run_clustering(client, notebook)
-    report = json.loads(_report_path(client, notebook, converter_id).read_text())
 
-    raw = _iris_numeric(client, dataset_1)
-    labels = KMeans(n_clusters=3, random_state=0).fit_predict(raw)
-    sizes = dict(zip(*np.unique(labels, return_counts=True), strict=True))
-
-    assert report["converter"] == "Clustering"
-    assert report["algorithm"] == "KMeansClustering"
-    assert report["algorithm_key"] == "kmeans"
-    assert report["cluster_column"] == "cluster"
-    assert report["n_clusters"] == 3
-    assert report["feature_columns"] == IRIS_NUMERIC
-    assert report["cluster_sizes"] == {
-        str(label): int(count) for label, count in sizes.items()
-    }
-    # Scored on the raw numeric columns, unlike a model session.
-    assert report["metrics"] == pytest.approx(
-        {
-            "Silhouette": silhouette_score(raw, labels),
-            "DaviesBouldin": davies_bouldin_score(raw, labels),
-            "CalinskiHarabasz": calinski_harabasz_score(raw, labels),
-        },
-        rel=1e-9,
-    )
-    assert set(report["fit_attributes"]) == {"cluster_centers", "inertia"}
-    assert [
-        (profile["cluster"], profile["size"]) for profile in report["cluster_profiles"]
-    ] == [(int(label), int(count)) for label, count in sizes.items()]
+    assert _converter_status(client, converter_id) == ConverterStatus.FINISHED
+    assert not _report_path(client, notebook, converter_id).exists()
+    assert not _report_path(client, notebook, converter_id).parent.exists()
 
 
 def test_a_second_run_does_not_overwrite_the_first_label_column(client, notebook):
@@ -286,7 +259,7 @@ def test_missing_values_are_refused(client, notebook_with_nan):
 # --------------------------------------------------------------------------- #
 
 
-def test_a_clustering_explorer_draws_from_the_converter_report(client, notebook):
+def test_a_clustering_explorer_draws_from_the_label_column(client, notebook):
     _run_clustering(client, notebook)
     explorer_id = _create_explorer(
         client,
@@ -295,6 +268,10 @@ def test_a_clustering_explorer_draws_from_the_converter_report(client, notebook)
         IRIS_NUMERIC,
         {"reduction_method": "pca"},
     )
+    session_factory = client.app.container["session_factory"]
+    with session_factory() as db:
+        db.get(Explorer, explorer_id).target = {"idx": 6, "columnName": "cluster"}
+        db.commit()
 
     ExplorerJob(explorer_id=explorer_id).run()
 
@@ -302,97 +279,3 @@ def test_a_clustering_explorer_draws_from_the_converter_report(client, notebook)
     assert explorer.status == ExplorerStatus.FINISHED
     assert explorer.exploration_path
     assert Path(explorer.exploration_path).exists()
-
-
-def _explore_expecting_error(client, notebook_id, exploration_type, columns, params):
-    explorer_id = _create_explorer(
-        client, notebook_id, exploration_type, columns, params
-    )
-    with pytest.raises(JobError) as raised:
-        ExplorerJob(explorer_id=explorer_id).run()
-    assert _explorer(client, explorer_id).status == ExplorerStatus.ERROR
-    return str(raised.value)
-
-
-def test_an_explorer_without_a_finished_converter_is_refused(client, notebook):
-    message = _explore_expecting_error(
-        client,
-        notebook["id"],
-        "ClusteringScatterExplorer",
-        IRIS_NUMERIC,
-        {"reduction_method": "pca"},
-    )
-
-    assert message == (
-        "This explorer requires a converter report, but the notebook has no "
-        "finished converters of type 'Clustering'."
-    )
-
-
-def test_an_explorer_after_another_converter_is_refused(client, notebook):
-    _run_clustering(client, notebook)
-    other = _create_converter(
-        client,
-        notebook["id"],
-        "ColumnRemover",
-        {},
-        scope={"columns": [{"idx": 5}], "rows": []},
-    )
-    ConverterJob(converter_id=other).run()
-    assert _converter_status(client, other) == ConverterStatus.FINISHED
-
-    message = _explore_expecting_error(
-        client,
-        notebook["id"],
-        "ClusteringScatterExplorer",
-        IRIS_NUMERIC,
-        {"reduction_method": "pca"},
-    )
-
-    assert message == (
-        "This explorer requires a report from the most recently finished "
-        "converter in the notebook, but the last converter was 'ColumnRemover', "
-        "not 'Clustering'. Run the 'Clustering' converter again before creating "
-        "this explorer so its report reflects the current dataset."
-    )
-
-
-def test_an_explorer_for_another_algorithm_is_refused(client, notebook):
-    _run_clustering(client, notebook)
-
-    message = _explore_expecting_error(
-        client, notebook["id"], "DendrogramExplorer", [], {}
-    )
-
-    assert message == (
-        "This explorer requires the 'agglomerative' clustering algorithm, but the "
-        "last Clustering converter ran 'kmeans'. Run the Clustering converter "
-        "again selecting the 'agglomerative' algorithm."
-    )
-
-
-def test_the_algorithm_an_explorer_requires_is_accepted(client, notebook):
-    _run_clustering(client, notebook, AGGLOMERATIVE)
-    explorer_id = _create_explorer(client, notebook["id"], "DendrogramExplorer", [], {})
-
-    ExplorerJob(explorer_id=explorer_id).run()
-
-    assert _explorer(client, explorer_id).status == ExplorerStatus.FINISHED
-
-
-def test_an_explorer_whose_report_is_gone_is_refused(client, notebook):
-    converter_id = _run_clustering(client, notebook)
-    _report_path(client, notebook, converter_id).unlink()
-
-    message = _explore_expecting_error(
-        client,
-        notebook["id"],
-        "ClusteringScatterExplorer",
-        IRIS_NUMERIC,
-        {"reduction_method": "pca"},
-    )
-
-    assert message == (
-        "This explorer requires a converter report, but the latest finished "
-        "'Clustering' converter did not produce one."
-    )

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Box } from "@mui/material";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useSnackbar } from "notistack";
@@ -17,21 +17,9 @@ export default function FormExplorerSection({
   notebook,
   hideButtons = false,
 }) {
-  const [classColumnInitialValue, setClassColumnInitialValue] = useState(null);
   const [scopeColumns, setScopeColumns] = useState([]);
-  const [formValues, setFormValues] = useState({
-    notebook_id: notebook.id,
-    explorer: tool.name,
-    parameters: {
-      params: {},
-      scope: {
-        columns: [],
-        rows: [],
-      },
-      order: 1,
-      target_index: null,
-    },
-  });
+  // The column set apart from the scope, for an explorer that declares one.
+  const [targetColumn, setTargetColumn] = useState(null);
 
   const { setExplorersAndConverters, setLastAddedItemId } =
     useExplorersAndConverters();
@@ -54,6 +42,7 @@ export default function FormExplorerSection({
         selectedColumns,
         tool.name,
         params,
+        { target: targetColumn },
       );
       const data = { ...created, type: "explorer" };
       setExplorersAndConverters((prev) => [...prev, data]);
@@ -118,13 +107,6 @@ export default function FormExplorerSection({
     }
   };
 
-  useEffect(() => {
-    const copyValues = structuredClone(formValues);
-    copyValues.parameters.target_index = classColumnInitialValue;
-    copyValues.parameters.scope.columns = scopeColumns.map((c) => c.columnName);
-    setFormValues(copyValues);
-  }, [classColumnInitialValue, scopeColumns]);
-
   return (
     <Box
       sx={{
@@ -138,11 +120,11 @@ export default function FormExplorerSection({
     >
       {step === 0 && (
         <ScopeStepExplorer
-          classColumnInitialValue={classColumnInitialValue}
-          setClassColumnInitialValue={setClassColumnInitialValue}
           notebook={notebook}
           tool={tool}
           setScopeColumns={setScopeColumns}
+          targetColumn={targetColumn}
+          setTargetColumn={setTargetColumn}
           nextStep={
             Object.values(tool.schema.properties).length > 0
               ? () => setStep((s) => s + 1)

@@ -93,8 +93,6 @@
     "noDatasetDataAvailable": "无可用数据集数据",
     "noDatasetFileAvailable": "无可用数据集文件",
     "noValidColumnsForExplorer": "此探索器没有有效的可用列。",
-    "requiresConverter": "需要一个已完成的'{{converterClass}}'转换器。请先在数据集上运行此转换器。",
-    "requiresAlgorithm": "此探索器需要'{{algorithm}}'算法，但最后一个转换器使用了不同的算法。",
     "noValidColumnsWithDtypesMentioned": "此数据集没有所需类型（{{dtypes}}）的列。",
     "notebookNameEmpty": "笔记本名称不能为空",
     "processConverterError": "处理转换器失败",

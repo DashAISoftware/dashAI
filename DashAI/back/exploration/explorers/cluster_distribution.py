@@ -1,29 +1,26 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
+from DashAI.back.core.artifacts import PlotlyArtifact
 from DashAI.back.core.schema_fields import enum_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
+from DashAI.back.exploration.clustering_labels import (
+    CLUSTER_LABELS,
+    NOISE_COLOR,
+    NOISE_LABEL,
+    cluster_color,
+    label_names,
+    labelled_rows,
+    ordered_names,
+)
 from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
-
-_CLUSTER_COLORS = [
-    "#4472C4",
-    "#ED7D31",
-    "#A9D18E",
-    "#E00000",
-    "#7030A0",
-    "#00B0F0",
-    "#FFC000",
-    "#70AD47",
-    "#FF7F50",
-    "#9DC3E6",
-]
 
 
 class ClusterDistributionSchema(BaseExplorerSchema):
@@ -80,8 +77,8 @@ class ClusterDistributionExplorer(ClusteringExplorer):
     the heatmap means: it reveals differences in spread, skewness, and
     outliers between clusters for each feature.
 
-    The cluster label column is added automatically from the converter report
-    and must **not** be included in the column selection.  Noise points
+    The cluster labels come from the column set apart from the scope
+    (``CLUSTER_LABELS``), not from the column selection.  Noise points
     (cluster ``-1``) are shown as a separate "Noise" group with a neutral colour.
 
     Select one or more numeric features to compare across clusters.  For the
@@ -136,6 +133,7 @@ class ClusterDistributionExplorer(ClusteringExplorer):
     )
     IMAGE_PREVIEW = "cluster_distribution.png"
     SCHEMA = ClusterDistributionSchema
+    TARGET_COLUMN = CLUSTER_LABELS
     metadata: Dict[str, Any] = {
         "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
@@ -155,36 +153,6 @@ class ClusterDistributionExplorer(ClusteringExplorer):
         """
         self.plot_type: str = kwargs.get("plot_type", "violin")
         super().__init__(**kwargs)
-
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Extend column selection to include the cluster label column.
-
-        Reads the cluster column name from the converter report and appends
-        it to the selection if not already present, so that
-        ``launch_exploration`` can group samples by cluster.
-
-        Parameters
-        ----------
-        loaded_dataset : DashAIDataset
-            The full dataset.
-        columns : List[Dict[str, Any]]
-            Explicitly selected column descriptors (numeric features only).
-
-        Returns
-        -------
-        DashAIDataset
-            Dataset restricted to the selected feature columns plus the
-            cluster label column.
-        """
-        cluster_column = self.context.get("converter_report", {}).get(
-            "cluster_column", "cluster"
-        )
-        column_names = {col["columnName"] for col in columns}
-        if cluster_column not in column_names:
-            columns = list(columns) + [{"columnName": cluster_column}]
-        return super().prepare_dataset(loaded_dataset, columns)
 
     def launch_exploration(
         self, dataset: "DashAIDataset", explorer_info: Explorer
@@ -212,41 +180,22 @@ class ClusterDistributionExplorer(ClusteringExplorer):
         Raises
         ------
         ValueError
-            If no numeric feature columns remain after excluding the cluster
-            label column.
+            If no feature column is selected.
         """
         import plotly.graph_objects as go
         from plotly.subplots import make_subplots
 
-        cr = self.context.get("converter_report", {})
-        cluster_column = cr.get("cluster_column", "cluster")
-        algorithm = cr.get("algorithm", "unknown")
-
-        data = dataset.to_pandas()
-        feature_cols = [
-            c["columnName"]
-            for c in explorer_info.columns
-            if c["columnName"] != cluster_column
-        ]
+        data = labelled_rows(dataset.to_pandas(), self.target_column)
+        feature_cols = [c["columnName"] for c in explorer_info.columns]
 
         if not feature_cols:
             raise ValueError("At least one numeric feature column must be selected.")
 
-        data[cluster_column] = data[cluster_column].astype(str).replace({"-1": "Noise"})
-
-        # Sort clusters numerically, place Noise last
-        unique_clusters = sorted(
-            data[cluster_column].unique(),
-            key=lambda x: (x == "Noise", int(x) if x != "Noise" else 0),
-        )
-
-        cluster_color = {
-            c: (
-                _CLUSTER_COLORS[i % len(_CLUSTER_COLORS)] if c != "Noise" else "#AAAAAA"
-            )
-            for i, c in enumerate(c for c in unique_clusters if c != "Noise")
-        }
-        cluster_color["Noise"] = "#AAAAAA"
+        names = label_names(data[self.target_column])
+        unique_clusters = ordered_names(names)
+        clusters = [c for c in unique_clusters if c != NOISE_LABEL]
+        colors = {c: cluster_color(i) for i, c in enumerate(clusters)}
+        colors[NOISE_LABEL] = NOISE_COLOR
 
         n_features = len(feature_cols)
         fig = make_subplots(
@@ -259,9 +208,8 @@ class ClusterDistributionExplorer(ClusteringExplorer):
 
         for row_idx, feature in enumerate(feature_cols, start=1):
             for cluster_label in unique_clusters:
-                mask = data[cluster_column] == cluster_label
-                values = data.loc[mask, feature].dropna()
-                color = cluster_color.get(cluster_label, "#888888")
+                values = data.loc[names == cluster_label, feature].dropna()
+                color = colors[cluster_label]
                 show_legend = row_idx == 1
 
                 if self.plot_type == "violin":
@@ -291,7 +239,7 @@ class ClusterDistributionExplorer(ClusteringExplorer):
         title = (
             explorer_info.name
             if explorer_info.name
-            else f"Feature Distribution by Cluster ({algorithm})"
+            else "Feature Distribution by Cluster"
         )
         layout_kwargs: Dict[str, Any] = {
             "title": title,
@@ -342,7 +290,7 @@ class ClusterDistributionExplorer(ClusteringExplorer):
 
     def get_results(
         self, exploration_path: str, options: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    ) -> List[PlotlyArtifact]:
         """Load the saved distribution figure and return it for the frontend.
 
         Parameters
@@ -354,11 +302,10 @@ class ClusterDistributionExplorer(ClusteringExplorer):
 
         Returns
         -------
-        Dict[str, Any]
-            Dictionary with keys ``"data"`` (JSON-serialised Plotly figure),
-            ``"type"`` (``"plotly_json"``), and ``"config"`` (empty dict).
+        List[PlotlyArtifact]
+            The saved figure, as the one artifact the card renders.
         """
         from plotly.io import read_json
 
         fig = read_json(exploration_path)
-        return {"data": fig.to_json(), "type": "plotly_json", "config": {}}
+        return [PlotlyArtifact(payload=fig.to_json())]
