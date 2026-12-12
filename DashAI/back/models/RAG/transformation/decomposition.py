@@ -17,6 +17,7 @@ from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import 
 )
 from DashAI.back.models.RAG.RAG_constants import (
     MAX_SUBQUERIES_KEY,
+    RAG_PRESET_RECOMMENDED_FOR_KEY,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
 )
@@ -145,6 +146,17 @@ class LLMQueryDecomposer(LLMQueryTransformation):
     metadata = {
         "technique": "decomposition",
         "prompt_parent": "QueryDecompositionPrompt",
+        RAG_PRESET_RECOMMENDED_FOR_KEY: MultilingualString(
+            en="Recommended for complex questions that combine several topics, since"
+            " each part is searched independently.",
+            es="Se recomienda para preguntas complejas que combinan varios temas, ya"
+            " que cada parte se busca de forma independiente.",
+            pt="Recomendado para perguntas complexas que combinam vários temas, pois"
+            " cada parte é buscada de forma independente.",
+            de="Empfohlen für komplexe Fragen, die mehrere Themen verbinden, da jeder"
+            " Teil unabhängig gesucht wird.",
+            zh="适用于涉及多个主题的复杂问题，因为每个部分都会被独立检索。",
+        ),
     }
 
     def __init__(self, **kwargs: Any) -> None:
