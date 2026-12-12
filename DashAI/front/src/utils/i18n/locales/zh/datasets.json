@@ -506,7 +506,8 @@
     "textClassification": "文本分类",
     "translation": "翻译",
     "regression": "回归",
-    "eda": "EDA"
+    "eda": "EDA",
+    "forecasting": "时间序列预测"
   },
   "unknownComponent": "未知组件",
   "document": {

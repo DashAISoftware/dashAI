@@ -8,10 +8,15 @@ from fastapi.testclient import TestClient
 
 from DashAI.back.core.enums.status import ConverterStatus, DocumentStatus
 from DashAI.back.dataloaders.classes.dashai_document import load_document
-from DashAI.back.dependencies.database.models import Converter, Dataset
+from DashAI.back.dependencies.database.models import Converter, Dataset, Notebook
 from DashAI.back.job.converter_job import ConverterJob
 from DashAI.back.types.value_types import Text
-from tests.back.document_fixtures import create_document_notebook, image, text
+from tests.back.document_fixtures import (
+    create_document_notebook,
+    image,
+    text,
+    write_document,
+)
 
 URL = "/api/v1/documents/from-notebook"
 
@@ -118,3 +123,22 @@ def test_saving_waits_for_running_converters(client: TestClient):
     _add_converter(client, notebook_id, status=ConverterStatus.STARTED)
     response = client.post(URL, json={"name": _name(), "notebook_id": notebook_id})
     assert response.status_code == 409, response.text
+
+
+def test_a_notebook_without_its_working_copy_is_refused(
+    client: TestClient, tmp_path, monkeypatch
+):
+    write_document(tmp_path / "document", ["not the notebook"])
+    monkeypatch.chdir(tmp_path)
+    notebook_id = create_document_notebook(client, _name(), ["a"])
+    with client.app.container["session_factory"]() as db:
+        db.get(Notebook, notebook_id).file_path = ""
+        db.commit()
+    documents_path = Path(client.app.container["config"]["DOCUMENTS_PATH"])
+    before = set(documents_path.iterdir())
+
+    response = client.post(URL, json={"name": _name(), "notebook_id": notebook_id})
+
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"] == "Notebook document is missing"
+    assert set(documents_path.iterdir()) == before

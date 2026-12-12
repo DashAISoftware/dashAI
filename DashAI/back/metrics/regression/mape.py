@@ -43,6 +43,13 @@ class MAPE(RegressionMetric):
     - [1] https://otexts.com/fpp3/accuracy.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Mean Absolute Percentage Error (MAPE)",
+        es="Error Porcentual Absoluto Medio (MAPE)",
+        pt="Erro Percentual Absoluto Médio (MAPE)",
+        de="Mittlerer absoluter prozentualer Fehler (MAPE)",
+        zh="平均绝对百分比误差（MAPE）",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Average error as a percentage of the true value, so forecasts can "

@@ -10,12 +10,17 @@ pickled model no longer opens.
 import hashlib
 import json
 import re
-import shutil
 import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
+from DashAI.back.core.stored_paths import (
+    copy_stored_entry,
+    copy_stored_tree,
+    is_stored_directory,
+    is_stored_path,
+)
 from DashAI.back.model_package.export import _zip_directory
 from DashAI.back.model_package.manifest import (
     MANIFEST_ENTRY,
@@ -164,7 +169,7 @@ def _finished(run) -> bool:
 
 
 def _has_model_file(run) -> bool:
-    return bool(run.run_path) and Path(run.run_path).exists()
+    return is_stored_path(run.run_path)
 
 
 def _forecasts_path(run) -> Optional[Path]:
@@ -206,10 +211,7 @@ def _sha256(path: Path) -> str:
 def _copy(source: Path, target: Path) -> None:
     """Copy a file or a folder (HuggingFace models save folders)."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    if source.is_dir():
-        shutil.copytree(source, target)
-    else:
-        shutil.copy2(source, target)
+    copy_stored_entry(source, target)
 
 
 def _metric_row(metric) -> Dict[str, Any]:
@@ -372,8 +374,8 @@ def build_session_package(
     SessionNotFoundError
         If the session does not exist.
     SessionNotExportableError
-        If no run is chosen, or a chosen run belongs to another session or is
-        still training.
+        If no run is chosen, a chosen run belongs to another session or is
+        still training, or the session's dataset has no stored files.
     """
     from DashAI.back.dependencies.database.models import (
         Dataset,
@@ -402,7 +404,11 @@ def build_session_package(
             runs.append(run)
 
         dataset = db.get(Dataset, session.dataset_id)
-        dataset_dir = Path(dataset.file_path) / DATASET_ENTRY
+        dataset_dir = Path(dataset.file_path or "") / DATASET_ENTRY
+        if not is_stored_directory(dataset_dir):
+            raise SessionNotExportableError(
+                f"The dataset '{dataset.name}' of this session has no stored files."
+            )
         artifacts_path = session.preprocessing_artifacts_path
         recipe_session = {field: getattr(session, field) for field in SESSION_FIELDS}
         # A step left without a session default runs with it, and the file
@@ -465,9 +471,9 @@ def build_session_package(
 
     with tempfile.TemporaryDirectory(prefix="dashai-session-") as staging_dir:
         staging = Path(staging_dir)
-        shutil.copytree(dataset_dir, staging / DATASET_ENTRY)
-        if include_trained_models and artifacts_path and Path(artifacts_path).exists():
-            shutil.copytree(artifacts_path, staging / PREPROCESSING_ENTRY)
+        copy_stored_tree(dataset_dir, staging / DATASET_ENTRY)
+        if include_trained_models and is_stored_directory(artifacts_path):
+            copy_stored_tree(artifacts_path, staging / PREPROCESSING_ENTRY)
 
         recipe_runs = []
         for index, run in enumerate(exported_runs):

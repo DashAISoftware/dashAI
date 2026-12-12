@@ -2,6 +2,7 @@
 
 import logging
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -25,6 +26,14 @@ class FitWithoutTargetUnit(BaseUnit):
     that base is created and ``validate`` widens to it; the name stays, because
     saved graphs persist it.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Fit without Target",
+        es="Entrenar sin Objetivo",
+        pt="Treinar sem Alvo",
+        de="Ohne Zielvariable trainieren",
+        zh="无目标训练",
+    )
 
     REQUIRES = ("model", "features")
     PROVIDES = ("model",)

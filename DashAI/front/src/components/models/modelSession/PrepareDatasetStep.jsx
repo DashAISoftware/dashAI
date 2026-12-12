@@ -177,31 +177,33 @@ function PrepareDatasetStep({
       return () => setSessionRightContent(null);
     }
     setSessionRightContent(
-      <SplitDatasetRows
-        datasetId={dataset?.id}
-        datasetInfo={datasetInfo}
-        rowsPartitionsIndex={rowsPartitionsIndex}
-        setRowsPartitionsIndex={setRowsPartitionsIndex}
-        setSplitsReady={setSplitsReady}
-        setSplitPartitions={setSplitPartitions}
-        splitType={splitType}
-        setSplitType={setSplitType}
-        SPLIT_TYPES={SPLIT_TYPES}
-        splitterParams={splitterParams}
-        setSplitterParams={setSplitterParams}
-        paramsError={paramsError}
-        setParamsError={setParamsError}
-        evaluationStrategy={evaluationStrategy}
-        setEvaluationStrategy={setEvaluationStrategy}
-        splitter={splitter}
-        setSplitter={setSplitter}
-        strategyKind={strategyKind}
-        setStrategyKind={setStrategyKind}
-        groupColumn={groupColumn}
-        setGroupColumn={setGroupColumn}
-        inputColumnNames={datasetInfo.column_names || []}
-        taskName={newExp.task_name}
-      />,
+      <Box sx={{ p: 4 }}>
+        <SplitDatasetRows
+          datasetId={dataset?.id}
+          datasetInfo={datasetInfo}
+          rowsPartitionsIndex={rowsPartitionsIndex}
+          setRowsPartitionsIndex={setRowsPartitionsIndex}
+          setSplitsReady={setSplitsReady}
+          setSplitPartitions={setSplitPartitions}
+          splitType={splitType}
+          setSplitType={setSplitType}
+          SPLIT_TYPES={SPLIT_TYPES}
+          splitterParams={splitterParams}
+          setSplitterParams={setSplitterParams}
+          paramsError={paramsError}
+          setParamsError={setParamsError}
+          evaluationStrategy={evaluationStrategy}
+          setEvaluationStrategy={setEvaluationStrategy}
+          splitter={splitter}
+          setSplitter={setSplitter}
+          strategyKind={strategyKind}
+          setStrategyKind={setStrategyKind}
+          groupColumn={groupColumn}
+          setGroupColumn={setGroupColumn}
+          inputColumnNames={datasetInfo.column_names || []}
+          taskName={newExp.task_name}
+        />
+      </Box>,
     );
     return () => setSessionRightContent(null);
   }, [

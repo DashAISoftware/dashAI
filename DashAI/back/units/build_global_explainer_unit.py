@@ -51,6 +51,14 @@ class BuildGlobalExplainerUnit(BaseUnit):
     front does not look and leaves the user with no picker at all.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Build Global Explainer",
+        es="Construir Explicador Global",
+        pt="Construir Explicador Global",
+        de="Globalen Erklärer erstellen",
+        zh="构建全局解释器",
+    )
+
     SCHEMA = BuildGlobalExplainerSchema
 
     REQUIRES = ("model",)

@@ -3,5 +3,4 @@ export interface ICredential {
   display_name: string;
   description: string;
   is_authenticated: boolean;
-  key: string | null;
 }

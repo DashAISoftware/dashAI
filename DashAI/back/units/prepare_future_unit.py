@@ -108,6 +108,14 @@ class PrepareFutureUnit(BaseUnit):
     x/y prediction ignores the columns its model does not read.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Prepare Future Rows",
+        es="Preparar Filas Futuras",
+        pt="Preparar Linhas Futuras",
+        de="Zukünftige Zeilen vorbereiten",
+        zh="准备未来行",
+    )
+
     SCHEMA = PrepareFutureSchema
 
     REQUIRES = ("dataset", "model")

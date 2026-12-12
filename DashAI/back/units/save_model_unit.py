@@ -4,6 +4,7 @@ import logging
 import re
 
 from DashAI.back.core.atomic import atomic_save_path
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -30,6 +31,14 @@ class SaveModelUnit(BaseUnit):
     already draw — a destination an upstream unit produced against one the
     caller names.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Save Model",
+        es="Guardar Modelo",
+        pt="Salvar Modelo",
+        de="Modell speichern",
+        zh="保存模型",
+    )
 
     REQUIRES = ("model",)
     PROVIDES = ("model_path",)

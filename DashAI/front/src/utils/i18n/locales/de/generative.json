@@ -32,6 +32,7 @@
     "noDocumentsInSession": "Keine Dokumente in dieser Sitzung",
     "preview": "Vorschau",
     "searchPlaceholder": "Dokumente suchen",
+    "searchDocumentsAndSessions": "Dokumente und Sitzungen suchen",
     "selectToSeeDetails": "Wählen Sie ein Dokument aus, um seine Details zu sehen",
     "title": "Dokumente",
     "untitledFolder": "Unbenannter Ordner",
@@ -399,8 +400,9 @@
       "indexCancelled": "Die Indexierung wurde vor dem Abschluss abgebrochen",
       "indexFailed": "Indexierung fehlgeschlagen",
       "indexing": "Wird indexiert…",
-      "indexingInProgress": "Dokumente werden indexiert…",
+      "indexingChatBlocked": "Die Dokumente werden indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
       "notIndexed": "Nicht indexiert",
+      "reindexingChatBlocked": "Die Dokumente werden neu indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
       "retryIndexing": "Wiederholen"
     },
     "messages": {
@@ -521,7 +523,8 @@
         "noTemplate": "Dieser Prompt hat keine Vorlage.",
         "usedBy": "Verwendet von",
         "notUsed": "Keine RAG-Sitzung verwendet diesen Prompt.",
-        "selectPrompt": "Wählen Sie einen Prompt aus, um seine Vorlage und Sitzungen zu sehen."
+        "selectPrompt": "Wählen Sie einen Prompt aus, um seine Vorlage und Sitzungen zu sehen.",
+        "details": "Prompt-Details"
       }
     },
     "retrieverConfig": {

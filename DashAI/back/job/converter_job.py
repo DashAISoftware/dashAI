@@ -6,6 +6,7 @@ from sqlalchemy import exc
 
 from DashAI.back.converters.drop_source_columns import split_converter_params
 from DashAI.back.core.data_kinds import DOCUMENT
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Converter
 from DashAI.back.dependencies.database.models import Dataset as DatasetModel
 from DashAI.back.job.base_job import BaseJob, JobError
@@ -23,6 +24,14 @@ log = logging.getLogger(__name__)
 class ConverterJob(BaseJob):
     """ConverterJob class to modify a dataset by applying a
     sequence of converters."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Conversion",
+        es="Conversión",
+        pt="Conversão",
+        de="Konvertierung",
+        zh="转换",
+    )
 
     @inject
     def set_status_as_delivered(

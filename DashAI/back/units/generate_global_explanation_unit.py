@@ -60,6 +60,14 @@ class GenerateGlobalExplanationUnit(BaseUnit):
     and the job owns the columns.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Generate Global Explanation",
+        es="Generar Explicación Global",
+        pt="Gerar Explicação Global",
+        de="Globale Erklärung erzeugen",
+        zh="生成全局解释",
+    )
+
     SCHEMA = GenerateGlobalExplanationSchema
 
     REQUIRES = ("explainer", "data_x", "data_y")

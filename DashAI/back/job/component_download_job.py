@@ -5,6 +5,7 @@ from contextlib import suppress
 
 from kink import di
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.credentials.requirements import (
     credential_labels,
     missing_credentials,
@@ -22,6 +23,14 @@ class ComponentDownloadJob(BaseJob):
     kwargs : dict
         Must contain ``component_name`` (the component class name).
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Component Download",
+        es="Descarga de Componente",
+        pt="Download de Componente",
+        de="Komponentendownload",
+        zh="组件下载",
+    )
 
     def set_status_as_delivered(self) -> None:
         """No dedicated DB entity; nothing to mark as delivered."""

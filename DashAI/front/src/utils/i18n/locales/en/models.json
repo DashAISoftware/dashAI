@@ -86,6 +86,7 @@
     "addModelToSession": "Add Model to Session",
     "availableExplainers": "Available Explainers",
     "availableModels": "Available Models",
+    "datasetInsights": "Dataset Insights",
     "noSavedTests": "No saved tests yet.",
     "name": "Name",
     "metric": "Metric",

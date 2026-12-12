@@ -32,6 +32,7 @@
     "noDocumentsInSession": "No documents in this session",
     "preview": "Preview",
     "searchPlaceholder": "Search documents",
+    "searchDocumentsAndSessions": "Search documents and sessions",
     "selectToSeeDetails": "Select a document to see its details",
     "title": "Documents",
     "untitledFolder": "Untitled folder",
@@ -399,8 +400,9 @@
       "indexCancelled": "Indexing was stopped before it finished",
       "indexFailed": "Indexing failed",
       "indexing": "Indexing…",
-      "indexingInProgress": "Indexing documents…",
+      "indexingChatBlocked": "Indexing the documents, the chat will be enabled when it finishes.",
       "notIndexed": "Not indexed",
+      "reindexingChatBlocked": "Re-indexing the documents, the chat will be enabled when it finishes.",
       "retryIndexing": "Retry"
     },
     "messages": {
@@ -521,7 +523,8 @@
         "noTemplate": "This prompt has no template.",
         "usedBy": "Used by",
         "notUsed": "No RAG session uses this prompt.",
-        "selectPrompt": "Select a prompt to see its template and sessions."
+        "selectPrompt": "Select a prompt to see its template and sessions.",
+        "details": "Prompt details"
       }
     },
     "retrieverConfig": {

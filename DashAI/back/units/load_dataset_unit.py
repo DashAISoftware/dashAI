@@ -86,6 +86,14 @@ class LoadDatasetUnit(BaseUnit):
     has to write the dataset back for the change to be visible.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Load Dataset",
+        es="Cargar Dataset",
+        pt="Carregar Dataset",
+        de="Datensatz laden",
+        zh="加载数据集",
+    )
+
     SCHEMA = LoadDatasetSchema
 
     PROVIDES = ("dataset", "dataset_id", "dataset_path")

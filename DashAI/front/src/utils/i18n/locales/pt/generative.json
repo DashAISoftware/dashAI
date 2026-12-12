@@ -33,6 +33,7 @@
     "noDocumentsInSession": "Nenhum documento nesta sessão",
     "preview": "Visualizar",
     "searchPlaceholder": "Pesquisar documentos",
+    "searchDocumentsAndSessions": "Pesquisar documentos e sessões",
     "selectToSeeDetails": "Selecione um documento para ver seus detalhes",
     "title": "Documentos",
     "untitledFolder": "Pasta sem nome",
@@ -401,8 +402,9 @@
       "indexCancelled": "A indexação foi interrompida antes de terminar",
       "indexFailed": "Falha na indexação",
       "indexing": "Indexando…",
-      "indexingInProgress": "Indexando documentos…",
+      "indexingChatBlocked": "Indexando os documentos, quando terminar o chat será habilitado.",
       "notIndexed": "Não indexado",
+      "reindexingChatBlocked": "Reindexando os documentos, quando terminar o chat será habilitado.",
       "retryIndexing": "Tentar novamente"
     },
     "messages": {
@@ -523,7 +525,8 @@
         "noTemplate": "Este prompt não tem modelo.",
         "usedBy": "Usado por",
         "notUsed": "Nenhuma sessão RAG usa este prompt.",
-        "selectPrompt": "Selecione um prompt para ver seu modelo e suas sessões."
+        "selectPrompt": "Selecione um prompt para ver seu modelo e suas sessões.",
+        "details": "Detalhes do prompt"
       }
     },
     "retrieverConfig": {

@@ -32,6 +32,13 @@ class CalinskiHarabasz(ClusteringMetric):
     """
 
     MAXIMIZE = True
+    DISPLAY_NAME = MultilingualString(
+        en="Calinski-Harabasz Index",
+        es="Índice de Calinski-Harabasz",
+        pt="Índice de Calinski-Harabasz",
+        de="Calinski-Harabasz-Index",
+        zh="Calinski-Harabasz 指数",
+    )
     DESCRIPTION = MultilingualString(
         en="Higher values indicate dense and well-separated clusters.",
         es="Valores mayores indican clusters densos y bien separados.",

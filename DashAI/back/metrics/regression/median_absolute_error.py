@@ -31,6 +31,13 @@ class MedianAbsoluteError(RegressionMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.median_absolute_error.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Median Absolute Error",
+        es="Error Absoluto Mediano",
+        pt="Erro Absoluto Mediano",
+        de="Medianer absoluter Fehler",
+        zh="中位数绝对误差",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Median Absolute Error (MedAE) measures the median "

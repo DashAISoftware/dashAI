@@ -19,6 +19,11 @@ from DashAI.back.dependencies.database.utils import resolve_db_url
 from DashAI.back.dependencies.job_queues.huey_job_queue import HueyJobQueue
 from tests.back.scratch import clear_scratch
 
+# FastAPI's TestClient sends "Host: testserver". Allow it for the test apps only
+# (set before any create_app() reads the settings), so production keeps its
+# localhost-only default.
+os.environ.setdefault("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver")
+
 TEST_PATH = pathlib.Path("tmp")
 TEST_DATASETS_PATH = pathlib.Path("./tests/back/test_datasets")
 RANDOM_STATE = 50

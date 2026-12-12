@@ -142,6 +142,14 @@ class RunExplorationUnit(BaseUnit):
     ``BuildModelUnit`` publishing ``model`` for ``SaveModelUnit``.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Run Exploration",
+        es="Ejecutar Exploración",
+        pt="Executar Exploração",
+        de="Exploration ausführen",
+        zh="运行探索",
+    )
+
     SCHEMA = RunExplorationSchema
 
     PROVIDES = ("exploration_result", "explorer")
