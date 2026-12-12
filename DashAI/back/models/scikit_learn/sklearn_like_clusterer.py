@@ -91,6 +91,28 @@ class SklearnLikeClusterer(ClusteringModel):
             )
         return x_pandas[self._fitted_feature_names]
 
+    def _predict_new_rows(self, x: "DashAIDataset") -> "ndarray":
+        """Label rows with the wrapped estimator's ``predict``.
+
+        Shared by the subclasses with the ``AssignsNewRows`` capability, whose
+        estimator implements ``predict``. The fitted columns are selected by
+        name and in the order of the fit.
+
+        Parameters
+        ----------
+        x : DashAIDataset
+            Rows to label, with the columns the model was fitted on.
+
+        Returns
+        -------
+        numpy.ndarray
+            One cluster label per row.
+        """
+        import numpy as np
+
+        x_processed = self._prepare_features(x, is_fit=False)
+        return np.asarray(self.predict(x_processed), dtype=np.int64)
+
     def train(self, x_train: "DashAIDataset") -> "SklearnLikeClusterer":
         """Fit the clustering model using input features only.
 

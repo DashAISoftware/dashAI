@@ -1,4 +1,4 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any, Dict, Sequence, Type
 
 from DashAI.back.models.base_model import BaseModel
@@ -7,6 +7,44 @@ if TYPE_CHECKING:
     from numpy import ndarray
 
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+
+
+class AssignsNewRows(ABC):
+    """Capability: assigns rows it was not fitted on to the clusters it found.
+
+    A clustering model has it when its class inherits it. K-Means and Gaussian
+    Mixture have it: each cluster is a centre or a distribution, and a new row
+    goes to the closest or most likely one. Density and hierarchical models
+    (DBSCAN, HDBSCAN, Agglomerative, Spectral) do not: their clusters are the
+    rows they were fitted on, and nothing in the fitted model says where an
+    unseen row would land. They are never given an approximate assignment.
+
+    Kept apart from the labels of the fit (``get_cluster_labels()`` with no
+    rows), which every clustering model has. Predicting asks for this method
+    and nothing else, so a model without the capability cannot be mistaken for
+    one that has it.
+
+    A mixin rather than an abstract method of ``ClusteringModel``, so a model
+    that cannot assign new rows, including one written by a user, is not asked
+    to implement it.
+    """
+
+    @abstractmethod
+    def assign_clusters(self, x: "DashAIDataset") -> "ndarray":
+        """Assign each row of ``x`` to one of the clusters found by the fit.
+
+        Parameters
+        ----------
+        x : DashAIDataset
+            Rows with the columns the model was fitted on, in the same space:
+            whatever preprocessing preceded the fit has already been applied.
+
+        Returns
+        -------
+        numpy.ndarray
+            One integer cluster label per row of ``x``.
+        """
+        raise NotImplementedError
 
 
 class ClusteringModel(BaseModel):
@@ -20,6 +58,20 @@ class ClusteringModel(BaseModel):
     """
 
     COMPATIBLE_COMPONENTS = ["ClusteringTask"]
+
+    @classmethod
+    def predicts_new_rows(cls) -> bool:
+        """Whether a fitted model of this class labels rows it was not fitted on.
+
+        Only the models with the ``AssignsNewRows`` capability do. Read from
+        the class, so whether a run can predict is known without loading it.
+
+        Returns
+        -------
+        bool
+            True when the class inherits ``AssignsNewRows``.
+        """
+        return issubclass(cls, AssignsNewRows)
 
     @classmethod
     def get_registry(cls) -> Dict[str, Type["ClusteringModel"]]:

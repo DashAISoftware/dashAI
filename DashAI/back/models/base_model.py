@@ -91,6 +91,21 @@ class BaseModel(ConfigObject, metaclass=ABCMeta):
         metadata["download_size_bytes"] = getattr(cls, "DOWNLOAD_SIZE_BYTES", None)
         return metadata
 
+    @classmethod
+    def predicts_new_rows(cls) -> bool:
+        """Whether a trained model of this class predicts rows it was not fitted on.
+
+        A supervised model always does: that is what it is trained for. A
+        model family that may not (clustering) answers for itself. Read from
+        the class, so whether a run can predict is known without loading it.
+
+        Returns
+        -------
+        bool
+            True.
+        """
+        return True
+
     def __getstate__(self) -> Dict[str, Any]:
         """Leave the data the model was scored on out of its pickled state.
 

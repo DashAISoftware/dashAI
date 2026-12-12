@@ -17,6 +17,7 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.clustering_model import AssignsNewRows
 from DashAI.back.models.faiss.faiss_like_clusterer import FaissLikeClusterer
 
 if False:  # TYPE_CHECKING
@@ -78,7 +79,7 @@ class FaissKMeansClusteringSchema(BaseSchema):
     )  # type: ignore
 
 
-class FaissKMeansClustering(FaissLikeClusterer):
+class FaissKMeansClustering(FaissLikeClusterer, AssignsNewRows):
     """FAISS K-Means clustering model for the Models module.
 
     FAISS K-Means applies Lloyd's algorithm in C++ with BLAS vectorisation and
@@ -225,15 +226,38 @@ class FaissKMeansClustering(FaissLikeClusterer):
             Cluster label per sample.
         """
         if x is not None and self._index is not None:
-            x_arr = self._to_float32(x)
-            _, assignments = self._index.search(x_arr, 1)
-            return assignments.flatten().astype(np.int64)
+            return self.assign_clusters(x)
 
         if self._labels is None:
             raise ValueError(
                 f"{self.__class__.__name__} must be fitted before returning labels."
             )
         return self._labels
+
+    def assign_clusters(self, x: "DashAIDataset") -> np.ndarray:
+        """Assign each row to the cluster of its nearest centroid.
+
+        Parameters
+        ----------
+        x : DashAIDataset
+            Rows with the columns the model was fitted on.
+
+        Returns
+        -------
+        numpy.ndarray
+            One cluster label per row.
+
+        Raises
+        ------
+        ValueError
+            If the model has not been fitted.
+        """
+        if self._index is None:
+            raise ValueError(
+                f"{self.__class__.__name__} must be fitted before assigning rows."
+            )
+        _, assignments = self._index.search(self._to_float32(x), 1)
+        return assignments.flatten().astype(np.int64)
 
     def get_fit_attributes(self) -> dict:
         """Return FAISS K-Means post-fit attributes for the converter report."""
