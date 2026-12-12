@@ -11,6 +11,7 @@ the converter gives the rows it was fitted on) and what changes on purpose
 """
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -24,10 +25,12 @@ from sklearn.metrics import (
 
 from DashAI.back.converters.clustering.clustering import Clustering
 from DashAI.back.dataloaders.classes.dashai_dataset import (
+    load_dataset,
     to_dashai_dataset,
     transform_dataset_with_schema,
 )
-from DashAI.back.dependencies.database.models import Run
+from DashAI.back.dependencies.database.models import Prediction, Run
+from DashAI.back.job.predict_job import PredictJob
 from tests.back.api.test_model_job_clustering_net import (
     NUMERIC_SCHEMA,
     _blobs_frame,
@@ -127,18 +130,43 @@ def test_the_converter_gives_other_rows_of_the_same_length_the_labels_of_its_fit
     assert list(labels) == list(np.asarray(converter._model.get_cluster_labels()))
 
 
-def test_the_partitions_a_full_run_offers_to_predict_on(client, session_id):
-    """Pinned as it is, to be replaced in slice 3 (decision 11, B8).
+def test_a_full_run_offers_the_whole_dataset_to_predict_on(
+    client, session_id, dataset_id
+):
+    """Replaced on purpose in slice 3 (decision 11, B8).
 
-    The empty splits payload of a ``full`` session falls back to
-    ``HoldoutSplitter``, which finds no indexes in the run and offers nothing.
+    Before, the empty splits payload of a ``full`` session fell back to
+    ``HoldoutSplitter``, which found no indexes in the run and offered
+    nothing (``[]``). Now the strategy decides: the whole dataset is the only
+    set of rows, a named partition is refused before the row exists, and
+    ``all`` predicts every row.
     """
     run_id = _train(client, session_id, "KMeansClustering", MODELS[0][1])
 
     response = client.get(f"/api/v1/predict/splits/{run_id}")
 
     assert response.status_code == 200, response.text
-    assert response.json()["splits"] == []
+    assert response.json()["splits"] == [{"name": "all", "rows": 90}]
+
+    refused = client.post(
+        "/api/v1/predict/",
+        json={"run_id": run_id, "dataset_id": dataset_id, "split": "test"},
+    )
+    assert refused.status_code == 422
+    assert refused.json()["detail"] == (
+        "FullDatasetEvaluationStrategy fits on the whole dataset and makes no "
+        "partitions: predict on all of its rows."
+    )
+
+    created = client.post(
+        "/api/v1/predict/",
+        json={"run_id": run_id, "dataset_id": dataset_id, "split": "all"},
+    )
+    assert created.status_code == 200, created.text
+    PredictJob(prediction_id=created.json()["id"]).run()
+    prediction = _get(client, Prediction, created.json()["id"])
+    saved = load_dataset(str(Path(prediction.results_path) / "dataset"))
+    assert len(saved) == 90
 
 
 def test_a_clustering_run_is_exported(client, session_id, tmp_path):

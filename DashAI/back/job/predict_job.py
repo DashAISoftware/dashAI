@@ -15,6 +15,7 @@ from DashAI.back.dependencies.database.models import (
     Run,
 )
 from DashAI.back.job.base_job import BaseJob, JobError
+from DashAI.back.job.prediction_availability import prediction_availability
 from DashAI.back.models.forecasting.single_series_forecasting_model import (
     used_exogenous,
 )
@@ -24,7 +25,6 @@ from DashAI.back.tasks.session_roles import (
     TaskUnavailableError,
     session_has_steps,
     session_io,
-    session_prediction_column,
     session_raw_columns,
     session_task,
 )
@@ -88,22 +88,6 @@ def _session_columns(
     except TaskUnavailableError as e:
         return None, str(e)
     return session_io(model_session, task), None
-
-
-def _no_outputs_problem(model_session: ModelSession) -> str:
-    """Why a session with no output columns cannot predict.
-
-    A task that declares no output role (clustering) does not predict at all,
-    so the message says that rather than blaming the session's configuration.
-    Called only once the task has been built, so it is registered.
-    """
-    task_class = di["component_registry"][model_session.task_name]["class"]
-    if not task_class.io_roles()["outputs"]:
-        return (
-            f"{model_session.task_name} does not predict: it declares no "
-            "output columns."
-        )
-    return "Model session has no output columns configured"
 
 
 def _input_columns_training_prepared_with(
@@ -251,23 +235,23 @@ def run_manual_prediction(
                 detail="Model session has no input columns configured",
             )
 
-        if io is not None and not io.outputs:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=_no_outputs_problem(model_session),
+        # Whether the run can predict at all, decided in one place for every
+        # caller. Its task not being registered (io is None) is reported
+        # below, where the units resolve it.
+        prediction_column = None
+        if io is not None:
+            availability = prediction_availability(
+                run, model_session, di["component_registry"]
             )
+            if not availability.available:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=availability.detail,
+                )
+            prediction_column = availability.column
 
         task_name = model_session.task_name
         train_dataset_file_path = dataset_trained.file_path
-        # Read off the session while it is attached; a session whose task is
-        # not registered (io is None) is reported below.
-        prediction_column = (
-            session_prediction_column(
-                model_session, di["component_registry"][task_name]["class"], io
-            )
-            if io is not None
-            else None
-        )
         try:
             preprocessing_artifacts_path = _preprocessing_artifacts_path(model_session)
         except JobError as e:
@@ -677,12 +661,22 @@ class PredictJob(BaseJob):
                         detail="Model session has no input columns configured",
                     )
 
-                if io is not None and not io.outputs:
+                # The API refuses a run that cannot predict before it creates
+                # the prediction's row; this is the last line, for a row that
+                # was created some other way.
+                availability = (
+                    prediction_availability(
+                        prediction.run, model_session, component_registry
+                    )
+                    if io is not None
+                    else None
+                )
+                if availability is not None and not availability.available:
                     prediction.set_status_as_error()
                     db.commit()
                     # JobError, not HTTPException: this runs in the Huey
                     # worker, where an HTTPException does not survive dill.
-                    raise JobError(_no_outputs_problem(model_session))
+                    raise JobError(availability.detail)
 
             except exc.SQLAlchemyError as e:
                 log.exception(e)
@@ -773,6 +767,7 @@ class PredictJob(BaseJob):
                         prediction.run.split_indexes,
                         component_registry,
                         prediction.split,
+                        evaluation_strategy=model_session.evaluation_strategy,
                     )
                 except ValueError as e:
                     prediction.set_status_as_error()

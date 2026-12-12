@@ -124,11 +124,42 @@ def attach_metrics_to_run(db, run) -> None:
         setattr(run, key, value)
 
 
+def attach_prediction_to_run(db, run, component_registry) -> None:
+    """Attach whether the run can predict, and why not, for serialization.
+
+    The front reads ``run.prediction`` (``available``, ``reason``, ``detail``,
+    ``column``) to show the prediction tab, disable it with the reason, and
+    know which column the predictions are written to. Decided by
+    ``prediction_availability``, the same answer the prediction endpoints
+    refuse with.
+
+    Parameters
+    ----------
+    db : Session
+        SQLAlchemy session to read the run's session from.
+    run : Run
+        The run to annotate. The attribute is not persisted.
+    component_registry : ComponentRegistry
+        Registry to resolve the task, the model and the strategy.
+    """
+    from DashAI.back.job.prediction_availability import prediction_availability
+
+    # Read with ``get``, not through ``run.model_session``: loading the
+    # relationship would put the whole session into the serialized run.
+    model_session = db.get(ModelSession, run.model_session_id)
+    if model_session is None:
+        return
+    run.prediction = prediction_availability(
+        run, model_session, component_registry
+    ).to_dict()
+
+
 @router.get("/")
 @inject
 async def get_runs(
     model_session_id: Union[int, None] = None,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    component_registry=Depends(lambda: di["component_registry"]),
 ):
     """Retrieve a list of the stored model session runs in the database.
 
@@ -168,9 +199,10 @@ async def get_runs(
             else:
                 runs = db.query(Run).all()
 
-            # Add metrics to each run
+            # Add metrics, and whether it can predict, to each run
             for run in runs:
                 attach_metrics_to_run(db, run)
+                attach_prediction_to_run(db, run, component_registry)
 
         except exc.SQLAlchemyError as e:
             log.exception(e)
@@ -186,6 +218,7 @@ async def get_runs(
 async def get_run_by_id(
     run_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    component_registry=Depends(lambda: di["component_registry"]),
 ):
     """Retrieve the run associated with the provided ID.
 
@@ -215,8 +248,9 @@ async def get_run_by_id(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail="Run not found",
                 )
-            # Add metrics to the run
+            # Add metrics, and whether it can predict, to the run
             attach_metrics_to_run(db, run)
+            attach_prediction_to_run(db, run, component_registry)
 
         except exc.SQLAlchemyError as e:
             log.exception(e)
