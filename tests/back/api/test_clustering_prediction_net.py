@@ -10,7 +10,6 @@ the converter gives the rows it was fitted on) and what changes on purpose
 ``full`` run offers to predict on, exporting a clustering run).
 """
 
-import json
 from pathlib import Path
 
 import numpy as np
@@ -169,21 +168,44 @@ def test_a_full_run_offers_the_whole_dataset_to_predict_on(
     assert len(saved) == 90
 
 
-def test_a_clustering_run_is_exported(client, session_id, tmp_path):
-    """Pinned as it is, to be replaced in slice 4 (decision 9, B5).
+def test_a_clustering_run_that_predicts_exports_a_package_that_predicts(
+    client, session_id, dataset_id, tmp_path
+):
+    """Replaced on purpose in slice 4 (decision 9, B5).
 
-    The export succeeds and names no output column; the package it writes
-    cannot predict.
+    Before, the export answered 200 with ``output_columns: []`` and wrote a
+    package whose ``predict`` failed on ``output_columns[0]``. Now a K-Means
+    run exports a package that predicts, with its session's scaler, the
+    clusters the app predicts.
     """
-    import zipfile
+    from DashAI import load_model
 
     run_id = _train(client, session_id, "KMeansClustering", MODELS[0][1])
-
     response = client.get(f"/api/v1/run/{run_id}/export")
-
     assert response.status_code == 200, response.text
     package = tmp_path / "run.dashai-model"
     package.write_bytes(response.content)
-    with zipfile.ZipFile(package) as archive:
-        manifest = json.loads(archive.read("manifest.json"))
-    assert manifest["output_columns"] == []
+
+    rows = _blobs_frame()
+    predicted = load_model(str(package)).predict(rows)
+
+    created = client.post(
+        "/api/v1/predict/", json={"run_id": run_id, "dataset_id": dataset_id}
+    )
+    PredictJob(prediction_id=created.json()["id"]).run()
+    prediction = _get(client, Prediction, created.json()["id"])
+    in_app = load_dataset(str(Path(prediction.results_path) / "dataset"))["cluster"]
+    assert predicted == in_app
+
+
+def test_a_clustering_run_that_cannot_predict_is_not_exported(client, session_id):
+    """Replaced on purpose in slice 4 (B5): 409 with the reason."""
+    run_id = _train(client, session_id, "DBSCANClustering", MODELS[2][1])
+
+    response = client.get(f"/api/v1/run/{run_id}/export")
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "DBSCANClustering only labels the rows it was fitted on, so it cannot "
+        "predict new ones."
+    )

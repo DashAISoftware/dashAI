@@ -219,3 +219,16 @@ def test_a_feature_named_cluster_keeps_its_name_and_the_prediction_takes_another
     assert saved.column_names == ["cluster", "score", "cluster_1"]
     assert np.allclose(saved["cluster"], frame["cluster"])
     assert pd.Series(saved["cluster_1"]).nunique() == 3
+
+
+def test_a_run_trained_before_the_scaling_was_stored_is_not_exported(
+    client, session_id
+):
+    """B5: its package could not put new rows in the space it was fitted in."""
+    run_id = _train(client, session_id, "KMeansClustering", KMEANS)
+    _age(client, run_id)
+
+    response = client.get(f"/api/v1/run/{run_id}/export")
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == TRAINED_BEFORE
