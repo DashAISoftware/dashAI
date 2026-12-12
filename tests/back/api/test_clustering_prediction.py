@@ -232,3 +232,21 @@ def test_a_run_trained_before_the_scaling_was_stored_is_not_exported(
 
     assert response.status_code == 409
     assert response.json()["detail"] == TRAINED_BEFORE
+
+
+def test_a_run_whose_availability_cannot_be_decided_does_not_break_the_list(
+    client, session_id, monkeypatch
+):
+    """Served without ``prediction``; the other runs keep theirs."""
+    import DashAI.back.job.prediction_availability as availability_module
+
+    run_id = _train(client, session_id, "KMeansClustering", KMEANS)
+
+    def fail(*args, **kwargs):
+        raise NotImplementedError("a plugin task without its translation")
+
+    monkeypatch.setattr(availability_module, "prediction_availability", fail)
+    response = client.get("/api/v1/run/", params={"model_session_id": session_id})
+
+    assert response.status_code == 200, response.text
+    assert "prediction" not in next(r for r in response.json() if r["id"] == run_id)

@@ -225,7 +225,9 @@ class FaissKMeansClustering(FaissLikeClusterer, AssignsNewRows):
         numpy.ndarray
             Cluster label per sample.
         """
-        if x is not None and self._index is not None:
+        if x is not None:
+            # Raises when the model was never fitted: rows given are always
+            # assigned, never handed the labels of the fit.
             return self.assign_clusters(x)
 
         if self._labels is None:

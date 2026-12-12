@@ -90,3 +90,11 @@ def test_new_rows_go_to_the_cluster_of_their_blob(model_class, tmp_path):
     model.save(str(tmp_path / "model"))
     restored = model_class.load(str(tmp_path / "model"))
     assert list(restored.assign_clusters(new_rows)) == expected
+
+
+def test_an_unfitted_faiss_kmeans_refuses_rows_instead_of_handing_back_labels():
+    model = FaissKMeansClustering(**_params(FaissKMeansClustering))
+    model._labels = np.zeros(300, dtype=np.int64)
+
+    with pytest.raises(ValueError, match="must be fitted"):
+        model.get_cluster_labels(_blobs())

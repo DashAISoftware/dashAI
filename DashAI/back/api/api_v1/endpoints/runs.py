@@ -149,9 +149,16 @@ def attach_prediction_to_run(db, run, component_registry) -> None:
     model_session = db.get(ModelSession, run.model_session_id)
     if model_session is None:
         return
-    run.prediction = prediction_availability(
-        run, model_session, component_registry
-    ).to_dict()
+    try:
+        availability = prediction_availability(run, model_session, component_registry)
+    except Exception:
+        # A task that cannot read its session's columns (a plugin's, say) must
+        # not take the whole list of runs down with it. The run is served
+        # without the field, which the front reads as able to predict; the
+        # prediction endpoints report the failure if it is asked to.
+        log.exception("Could not decide whether run %s can predict", run.id)
+        return
+    run.prediction = availability.to_dict()
 
 
 @router.get("/")
