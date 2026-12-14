@@ -132,7 +132,7 @@ class FAISSHNSWVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             "the true nearest chunks and answer more slowly. Changing it does "
             "not rebuild the index.",
             es="Tamaño de la lista de candidatos al buscar. Valores mayores "
-            "encuentran más de los fragmentos realmente cercanos y responden más "
+            "encuentran más de los segmentos realmente cercanos y responden más "
             "lento. Cambiarlo no reconstruye el índice.",
             pt="Tamanho da lista de candidatos ao buscar. Valores maiores "
             "encontram mais dos fragmentos realmente próximos e respondem mais "
@@ -161,7 +161,7 @@ class FAISSIVFVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             en="Number of clusters the vectors are partitioned into. The corpus "
             "must hold at least this many chunks.",
             es="Número de clústeres en que se dividen los vectores. El corpus "
-            "debe tener al menos esta cantidad de fragmentos.",
+            "debe tener al menos esta cantidad de segmentos.",
             pt="Número de clusters em que os vetores são divididos. O corpus "
             "deve ter pelo menos essa quantidade de fragmentos.",
             de="Anzahl der Cluster, in die die Vektoren aufgeteilt werden. Der "
@@ -178,7 +178,7 @@ class FAISSIVFVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             "Larger values find more of the true nearest chunks and answer more "
             "slowly. Changing it does not rebuild the index.",
             es="Clústeres que se buscan por consulta, como máximo el número de "
-            "clústeres. Valores mayores encuentran más de los fragmentos "
+            "clústeres. Valores mayores encuentran más de los segmentos "
             "realmente cercanos y responden más lento. Cambiarlo no reconstruye "
             "el índice.",
             pt="Clusters pesquisados por consulta, no máximo o número de "
@@ -521,7 +521,7 @@ class FAISSHNSWVectorDatabase(FAISSVectorDatabase):
         en="Approximate FAISS search over a navigable graph. Fast on large "
         "corpora; may miss a true nearest chunk.",
         es="Búsqueda aproximada de FAISS sobre un grafo navegable. Rápida en "
-        "corpus grandes; puede omitir un fragmento realmente cercano.",
+        "corpus grandes; puede omitir un segmento realmente cercano.",
         pt="Busca aproximada do FAISS sobre um grafo navegável. Rápida em "
         "corpora grandes; pode perder um fragmento realmente próximo.",
         de="Approximative FAISS-Suche über einen navigierbaren Graphen. Schnell "
@@ -565,7 +565,7 @@ class FAISSIVFVectorDatabase(FAISSVectorDatabase):
         en="Approximate FAISS search over clustered vectors. Fast on large "
         "corpora; may miss a true nearest chunk.",
         es="Búsqueda aproximada de FAISS sobre vectores agrupados en clústeres. "
-        "Rápida en corpus grandes; puede omitir un fragmento realmente cercano.",
+        "Rápida en corpus grandes; puede omitir un segmento realmente cercano.",
         pt="Busca aproximada do FAISS sobre vetores agrupados em clusters. Rápida "
         "em corpora grandes; pode perder um fragmento realmente próximo.",
         de="Approximative FAISS-Suche über geclusterte Vektoren. Schnell bei "

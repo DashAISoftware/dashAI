@@ -108,7 +108,7 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
         description=MultilingualString(
             en="Vector database that stores the chunk vectors and searches them, "
             "with the distance metric it ranks by.",
-            es="Base de datos vectorial que guarda los vectores de los fragmentos "
+            es="Base de datos vectorial que guarda los vectores de los segmentos "
             "y busca en ellos, con la métrica de distancia que usa para ordenar.",
             pt="Banco de dados vetorial que guarda os vetores dos fragmentos e "
             "pesquisa neles, com a métrica de distância usada para ordenar.",
