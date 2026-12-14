@@ -30,7 +30,13 @@ from DashAI.back.models.RAG.retrievers.ref_utils import is_component_ref
 from DashAI.back.models.RAG.retrievers.retrieval_contracts import SchemaSummary
 
 #: Text rendered when a representation placeholder cannot be resolved.
-_MISSING_VALUE = "—"
+_MISSING_VALUE = MultilingualString(
+    en="not set",
+    es="sin definir",
+    pt="não definido",
+    de="nicht gesetzt",
+    zh="未设置",
+)
 
 #: Languages declared by :class:`MultilingualString`.
 _LANGUAGES = ("en", "es", "pt", "de", "zh")
@@ -41,43 +47,57 @@ _PLACEHOLDER_RE = re.compile(r"\{([^{}]+)\}")
 _CANONICAL_KEYS = ("name", "chunks", "description", "representation", "schema_summary")
 
 
-def _render_primitive(value: Any) -> str:
-    """Render a scalar parameter value, or :data:`_MISSING_VALUE`."""
+def _render_primitive(value: Any) -> str | None:
+    """Render a scalar parameter value, or ``None`` when it cannot be shown."""
     if isinstance(value, (str, int, float, bool)):
-        text = str(value)
-        return text if text else _MISSING_VALUE
-    return _MISSING_VALUE
+        return str(value) or None
+    return None
 
 
-def _resolve_param(params: Any, path: List[str]) -> str:
-    """Resolve a dotted parameter path against raw construction parameters."""
+def _resolve_param(params: Any, path: List[str]) -> str | None:
+    """Resolve a dotted parameter path, or ``None`` when it does not resolve."""
     if not isinstance(params, dict) or not path:
-        return _MISSING_VALUE
+        return None
 
     head, *rest = path
     if not head:
-        return _MISSING_VALUE
+        return None
     raw = params.get(head)
     if raw is None:
-        return _MISSING_VALUE
+        return None
 
     ref = raw if is_component_ref(raw) else None
     if not rest:
         if ref is not None:
-            return raw["component"] or _MISSING_VALUE
+            return raw["component"] or None
         return _render_primitive(raw)
 
     if ref is None:
-        return _MISSING_VALUE
+        return None
     return _resolve_param(ref.get("params"), rest)
 
 
-def _render_template(template: str, params: Any) -> str | None:
+def _render_template(template: str, params: Any, missing: str) -> str | None:
     """Interpolate a representation template.
 
-    A template without placeholders is returned as-is. A template whose
+    A template without placeholders is returned as is. A template whose
     placeholders all fail to resolve returns ``None`` so the frontend can fall
     back to the component description.
+
+    Parameters
+    ----------
+    template : str
+        The representation template in one language.
+    params : Any
+        The raw construction parameters the placeholders resolve against.
+    missing : str
+        The text shown, in the template's language, for a placeholder that
+        does not resolve.
+
+    Returns
+    -------
+    str | None
+        The rendered template, or ``None`` when no placeholder resolves.
     """
     if not isinstance(template, str) or not template:
         return None
@@ -89,9 +109,10 @@ def _render_template(template: str, params: Any) -> str | None:
         nonlocal saw_placeholder, resolved_placeholder
         saw_placeholder = True
         path = [segment for segment in match.group(1).strip().split(".") if segment]
-        value = _resolve_param(params, path) if path else _MISSING_VALUE
-        if value != _MISSING_VALUE:
-            resolved_placeholder = True
+        value = _resolve_param(params, path) if path else None
+        if value is None:
+            return missing
+        resolved_placeholder = True
         return value
 
     rendered = _PLACEHOLDER_RE.sub(replace, template)
@@ -126,11 +147,11 @@ def _render_representation(model: Any) -> Dict[str, str] | None:
         return None
 
     params = getattr(model, "_trace_params", {})
-    rendered = {
-        language: text
-        for language, template in templates.items()
-        if (text := _render_template(template, params)) is not None
-    }
+    rendered = {}
+    for language, template in templates.items():
+        text = _render_template(template, params, _MISSING_VALUE.get(language))
+        if text is not None:
+            rendered[language] = text
     return rendered or None
 
 

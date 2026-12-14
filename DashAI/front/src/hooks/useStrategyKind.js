@@ -9,6 +9,23 @@ import { getComponents } from "../api/component";
  * session and none of them should trigger its own request.
  */
 const metadataCache = new Map();
+const pendingRequests = new Map();
+
+function fetchStrategyMetadata(strategyName) {
+  if (!pendingRequests.has(strategyName)) {
+    const request = getComponents({ model: strategyName })
+      .then((component) => {
+        const value = component?.metadata ?? {};
+        metadataCache.set(strategyName, value);
+        return value;
+      })
+      .finally(() => {
+        pendingRequests.delete(strategyName);
+      });
+    pendingRequests.set(strategyName, request);
+  }
+  return pendingRequests.get(strategyName);
+}
 
 /**
  * Read the metadata an evaluation strategy declares.
@@ -40,9 +57,7 @@ export function useStrategyMetadata(strategyName) {
     let cancelled = false;
     const fetchMetadata = async () => {
       try {
-        const component = await getComponents({ model: strategyName });
-        const value = component?.metadata ?? {};
-        metadataCache.set(strategyName, value);
+        const value = await fetchStrategyMetadata(strategyName);
         if (!cancelled) setMetadata(value);
       } catch (error) {
         console.error(`Error fetching the ${strategyName} metadata`, error);

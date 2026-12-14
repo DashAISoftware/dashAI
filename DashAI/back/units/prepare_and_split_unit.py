@@ -3,6 +3,7 @@
 import logging
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.splitter_scope import (
@@ -58,6 +59,14 @@ class PrepareAndSplitUnit(BaseUnit, SplitterScopeMixin):
     model reads. ``y`` is read from the transformed entry too, so a step
     that adds or removes rows keeps the target aligned with the inputs.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Prepare and Split",
+        es="Preparar y Dividir",
+        pt="Preparar e Dividir",
+        de="Vorbereiten und aufteilen",
+        zh="准备并划分",
+    )
 
     SCHEMA = PrepareAndSplitSchema
 

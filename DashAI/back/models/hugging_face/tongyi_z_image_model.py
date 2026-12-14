@@ -83,26 +83,26 @@ class TongyiZImageSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of denoising steps. Tongyi Z-Image achieves high quality "
-                "results with 20-30 steps. More steps refine detail at the cost "
+                "results with 20 to 30 steps. More steps refine detail at the cost "
                 "of generation time."
             ),
             es=(
                 "Número de pasos de eliminación de ruido. Tongyi Z-Image logra "
-                "resultados de alta calidad con 20-30 pasos. Más pasos refinan "
+                "resultados de alta calidad con 20 a 30 pasos. Más pasos refinan "
                 "el detalle a costa de tiempo de generación."
             ),
             pt=(
                 "Número de etapas de inferência. Tongyi Z-Image atinge resultados "
-                "de alta qualidade com 20-30 etapas. Mais etapas refinam o detalhe "
+                "de alta qualidade com 20 a 30 etapas. Mais etapas refinam o detalhe "
                 "ao custo do tempo de geração."
             ),
             de=(
                 "Anzahl der Entrauschungsschritte. Tongyi Z-Image erzielt mit "
-                "20-30 Schritten hochwertige Ergebnisse. Mehr Schritte verfeinern "
+                "20 bis 30 Schritten hochwertige Ergebnisse. Mehr Schritte verfeinern "
                 "Details auf Kosten der Generierungszeit."
             ),
             zh=(
-                "去噪步数。Tongyi Z-Image 在 20-30 步时可达到高质量效果。"
+                "去噪步数。Tongyi Z-Image 在 20至30 步时可达到高质量效果。"
                 "步数越多细节越精细，但生成时间也越长。"
             ),
         ),
@@ -122,26 +122,26 @@ class TongyiZImageSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Classifier-Free Guidance (CFG) scale. Controls how strictly the "
-                "image follows the text prompt. Values 4-7 work well for "
+                "image follows the text prompt. Values 4 to 7 work well for "
                 "Tongyi Z-Image."
             ),
             es=(
                 "Escala de Classifier-Free Guidance (CFG). Controla qué tan "
-                "estrictamente la imagen sigue el prompt. Valores 4-7 funcionan "
+                "estrictamente la imagen sigue el prompt. Valores 4 a 7 funcionan "
                 "bien para Tongyi Z-Image."
             ),
             pt=(
                 "Escala de Classifier-Free Guidance (CFG). Controla o quão "
-                "estritamente a imagem segue o prompt. Valores entre 4-7 funcionam "
+                "estritamente a imagem segue o prompt. Valores entre 4 e 7 funcionam "
                 "bem para o Tongyi Z-Image."
             ),
             de=(
                 "Classifier-Free Guidance (CFG)-Skala. Steuert, wie streng das Bild "
-                "dem Prompt folgt. Werte 4-7 funktionieren gut für Tongyi Z-Image."
+                "dem Prompt folgt. Werte 4 bis 7 funktionieren gut für Tongyi Z-Image."
             ),
             zh=(
                 "无分类器引导（CFG）比例。控制图像与文本提示的匹配程度。"
-                "对 Tongyi Z-Image 而言，4-7 的值效果较好。"
+                "对 Tongyi Z-Image 而言，4至7 的值效果较好。"
             ),
         ),
         alias=MultilingualString(
@@ -205,7 +205,8 @@ class TongyiZImageSchema(BaseSchema):
                 "fixo sempre produz a mesma imagem. Use -1 para uma semente aleatória."
             ),
             de=(
-                "Zufalls-Seed für reproduzierbare Generierung. Ein fester positiver "
+                "Zufallsstartwert für reproduzierbare Generierung. Ein fester "
+                "positiver "
                 "Integer erzeugt stets dasselbe Bild. Verwenden Sie -1 für einen "
                 "zufälligen Seed."
             ),

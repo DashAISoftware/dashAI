@@ -278,7 +278,7 @@ class SVC(TabularClassificationModel, SklearnLikeClassifier, _SVC):
         es="Máquina de Vectores de Soporte (SVM)",
         pt="Máquina de Vetores de Suporte (SVM)",
         zh="支持向量机（SVM）",
-        de="Support-Vektor-Maschine (SVM)",
+        de="Stützvektormaschine (SVM)",
     )
     DESCRIPTION: str = MultilingualString(
         en="Finds the optimal hyperplane that maximises the margin between classes.",

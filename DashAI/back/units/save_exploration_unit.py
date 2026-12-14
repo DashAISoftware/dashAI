@@ -22,7 +22,7 @@ class SaveExplorationSchema(BaseSchema):
         placeholder=1,
         description=MultilingualString(
             en="Identifier of the exploration being saved. It decides the "
-            "destination folder and the file name, so a re-run overwrites its "
+            "destination folder and the file name, so a rerun overwrites its "
             "own artifact and never another exploration's.",
             es="Identificador de la exploración que se guarda. Determina la "
             "carpeta de destino y el nombre del archivo, de modo que volver a "
@@ -60,6 +60,14 @@ class SaveExplorationUnit(BaseUnit):
     Declares only ``exploration_path``: the result itself is on disk, and the
     row that records the path belongs to the job.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Save Exploration",
+        es="Guardar Exploración",
+        pt="Salvar Exploração",
+        de="Exploration speichern",
+        zh="保存探索",
+    )
 
     SCHEMA = SaveExplorationSchema
 

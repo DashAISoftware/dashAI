@@ -99,6 +99,15 @@ class BaseJob(metaclass=ABCMeta):
         """Set the status of the job as error."""
         raise NotImplementedError
 
+    def set_status_as_cancelled(self) -> None:
+        """Set the status of the job as cancelled.
+
+        The queue calls this instead of ``set_status_as_error`` when the user
+        cancels the job. Jobs whose entity has no cancelled status keep this
+        default, which leaves it in error.
+        """
+        self.set_status_as_error()
+
     @abstractmethod
     def get_job_name(self) -> str:
         """Get a descriptive name for the job."""
@@ -121,3 +130,29 @@ class BaseJob(metaclass=ABCMeta):
 
 class JobError(Exception):
     """Exception raised when the job proccess fails."""
+
+
+def join_error_messages(*messages: object) -> str:
+    """Join error messages so that each one reads as its own sentence.
+
+    Parameters
+    ----------
+    *messages : object
+        The messages to join, the outermost context first and the underlying
+        cause last. Exceptions are read through ``str``.
+
+    Returns
+    -------
+    str
+        The non empty messages, stripped and separated by a space, each ending
+        with a full stop unless it already ends with ``.``, ``!`` or ``?``.
+    """
+    sentences = []
+    for message in messages:
+        text = str(message).strip()
+        if not text:
+            continue
+        if not text.endswith((".", "!", "?")):
+            text = f"{text}."
+        sentences.append(text)
+    return " ".join(sentences)

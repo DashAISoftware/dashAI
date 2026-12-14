@@ -107,7 +107,7 @@ def format_history(history: Sequence[Dict[str, str]], window: int) -> str:
         if not isinstance(role, str) or not role:
             raise RAGTransformationConfigError(
                 f"Conversation history entry at index {index} must have a "
-                "non-empty string 'role'."
+                "'role' string with text."
             )
         if not isinstance(content, str):
             raise RAGTransformationConfigError(
@@ -750,7 +750,7 @@ class LLMQueryTransformation(BaseQueryTransformation):
         entries = arguments.get(self.ARGUMENT_KEY)
         if not isinstance(entries, list) or not entries:
             raise RAGTransformationOutputError(
-                f"The model output does not contain a non-empty "
-                f"'{self.ARGUMENT_KEY}' list."
+                f"The model output does not contain a '{self.ARGUMENT_KEY}' list "
+                "with at least one entry."
             )
         return entries

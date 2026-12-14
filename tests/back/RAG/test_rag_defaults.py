@@ -11,12 +11,11 @@ import ast
 import inspect
 from typing import Any, Dict
 
-import pytest
-
 from DashAI.back.converters.hugging_face.text_embedding import (
     ParaphraseMultilingualMiniLML12V2Embedding,
 )
 from DashAI.back.converters.scikit_learn.bag_of_words import BagOfWordsConverter
+from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.initial_components import get_initial_components
 from DashAI.back.models.hugging_face.qwen_model import Qwen3_8B
 from DashAI.back.models.RAG.RAG_constants import (
@@ -24,15 +23,12 @@ from DashAI.back.models.RAG.RAG_constants import (
     COMPOSITE_RETRIEVER_NAMES,
 )
 from DashAI.back.models.RAG.RAG_defaults import (
-    DEFAULT_DEVICE,
     DEFAULT_EMBEDDING_BATCH_SIZE,
     DEFAULT_EMBEDDING_OVERFLOW_STRATEGY,
     DEFAULT_FUNCTION_CALL_MAX_TRIALS,
-    DEFAULT_FUNCTION_CALLING_LLM_CONTEXT_WINDOW,
     DEFAULT_MAX_CHUNKS,
     DEFAULT_MAX_ITERS,
-    DEFAULT_RAG_LLM_MAX_TOKENS,
-    DEFAULT_RAG_LLM_TEMPERATURE,
+    DEFAULT_RAG_HELPER_LLM_TEMPERATURE,
     DEFAULT_RERANKER_K1,
     DEFAULT_RERANKER_TOP_K,
     DEFAULT_SEMANTIC_MODEL_NAME,
@@ -43,8 +39,7 @@ from DashAI.back.models.RAG.RAG_defaults import (
     default_hybrid_retriever,
     default_keyword_retriever,
     default_semantic_retriever,
-    merge_rag_llm_params,
-    rag_llm_param_overrides,
+    merge_rag_helper_llm_params,
 )
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (  # noqa: E501
     AgenticEnsembleRetriever,
@@ -62,6 +57,12 @@ from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
+from DashAI.back.models.RAG.transformation import (
+    LLMQueryDecomposer,
+    LLMQueryExpander,
+    LLMQueryRewriter,
+)
+from DashAI.back.models.utils import DEVICE_PLACEHOLDER
 
 #: Bag-of-words parameters the keyword default ships: the schema placeholders,
 #: with ``max_features`` unset so BM25 weights the whole vocabulary.
@@ -81,7 +82,7 @@ BAG_OF_WORDS_DEFAULTS = {
 
 #: Embedding parameters the semantic default ships: the schema placeholders.
 EMBEDDING_DEFAULTS = {
-    "device": DEFAULT_DEVICE,
+    "device": DEVICE_PLACEHOLDER,
     "batch_size": DEFAULT_EMBEDDING_BATCH_SIZE,
     "normalize": True,
     "overflow_strategy": DEFAULT_EMBEDDING_OVERFLOW_STRATEGY,
@@ -121,7 +122,10 @@ class TestRetrieverFactories:
         assert ref["component"] == "DenseEmbeddingRetriever"
         params = ref["params"]
         assert params["top_k"] == DEFAULT_TOP_K
-        assert params["similarity_metric"]["component"] == "CosineSimilarity"
+        database = params["vector_database"]
+        assert database["component"] == "InMemoryVectorDatabase"
+        metric = database["params"]["similarity_metric"]
+        assert metric["component"] == "CosineSimilarity"
 
         embedding = params["embedding_model"]
         assert embedding["component"] == "ParaphraseMultilingualMiniLML12V2Embedding"
@@ -203,7 +207,7 @@ class TestRetrieverFactories:
             default_semantic_retriever()["params"]["embedding_model"]["params"][
                 "device"
             ]
-            == DEFAULT_DEVICE
+            == DEVICE_PLACEHOLDER
         )
 
         hybrid = default_hybrid_retriever()
@@ -214,10 +218,7 @@ class TestRetrieverFactories:
 
         llm = default_function_calling_llm()
         llm["params"]["context_window"] = 1
-        assert (
-            default_function_calling_llm()["params"]["context_window"]
-            == DEFAULT_FUNCTION_CALLING_LLM_CONTEXT_WINDOW
-        )
+        assert "context_window" not in default_function_calling_llm()["params"]
 
 
 # ---------------------------------------------------------------------------
@@ -226,32 +227,31 @@ class TestRetrieverFactories:
 
 
 class TestDefaultFunctionCallingLLM:
-    """The default RAG LLM is a complete, valid Qwen3 8B recipe."""
+    """The default RAG LLM is Qwen3 8B with the defaults of its own schema."""
 
     def test_default_function_calling_llm(self):
         ref = default_function_calling_llm()
 
         assert ref["component"] == "Qwen3_8B"
         assert ref["params"] == {
-            "max_tokens": 300,
             "temperature": 0.1,
-            "frequency_penalty": 0.1,
-            "context_window": DEFAULT_FUNCTION_CALLING_LLM_CONTEXT_WINDOW,
-            "device": "CPU",
             "enable_thinking": False,
         }
-        assert DEFAULT_FUNCTION_CALLING_LLM_CONTEXT_WINDOW == 10_000
-        assert DEFAULT_RAG_LLM_MAX_TOKENS == 300
-        assert DEFAULT_RAG_LLM_TEMPERATURE == 0.1
 
-    def test_default_llm_overrides_the_qwen_context_window(self):
-        """The registered Qwen keeps its schema default; RAG overrides it."""
+    def test_default_llm_resolves_to_its_own_schema_placeholders(self):
+        """A RAG stage gets the same LLM defaults as plain inference."""
         schema = Qwen3_8B.get_schema()
-        assert schema["properties"]["context_window"]["placeholder"] == 512
+        registry = {"Qwen3_8B": {"schema": schema}}
 
-        ref = default_function_calling_llm()
-        assert ref["params"]["context_window"] == 10_000
-        Qwen3_8B.SCHEMA.model_validate(ref["params"])
+        resolved = resolve_component_defaults("Qwen3_8B", registry)
+
+        assert resolved == {
+            key: prop["placeholder"] for key, prop in schema["properties"].items()
+        }
+        Qwen3_8B.SCHEMA.model_validate(resolved)
+        Qwen3_8B.SCHEMA.model_validate(
+            {**resolved, **default_function_calling_llm()["params"]}
+        )
 
     def test_qwen_supports_function_calling(self):
         assert Qwen3_8B.supports_function_calling() is True
@@ -262,10 +262,7 @@ class TestDefaultFunctionCallingLLM:
         BM25Retriever.SCHEMA.model_validate(keyword["params"])
         DenseEmbeddingRetriever.SCHEMA.model_validate(semantic["params"])
         ParallelRetriever.SCHEMA.model_validate(default_hybrid_retriever()["params"])
-        Qwen3_8B.SCHEMA.model_validate(default_function_calling_llm()["params"])
 
-        # component_field only validates the {component, params} container, so
-        # the nested schemas need their own check.
         BagOfWordsConverter.SCHEMA.model_validate(
             keyword["params"]["vectorizer"]["params"]
         )
@@ -278,156 +275,72 @@ class TestDefaultFunctionCallingLLM:
         assert "Qwen3_8B" in registered
 
     def test_default_llm_params_cover_every_schema_field(self):
+        schema = Qwen3_8B.get_schema()
+        resolved = resolve_component_defaults(
+            "Qwen3_8B", {"Qwen3_8B": {"schema": schema}}
+        )
         validated = Qwen3_8B.SCHEMA.model_validate(
-            default_function_calling_llm()["params"]
+            {**resolved, **default_function_calling_llm()["params"]}
         )
         assert set(validated.model_dump()) == {
             "max_tokens",
             "temperature",
+            "top_p",
+            "top_k",
+            "min_p",
+            "repeat_penalty",
+            "presence_penalty",
             "frequency_penalty",
+            "seed",
             "context_window",
             "device",
             "enable_thinking",
         }
 
 
-# ---------------------------------------------------------------------------
-# RAG LLM overrides and their merge rule
-# ---------------------------------------------------------------------------
+class TestRagHelperLLMTemperature:
+    """Helper LLM calls sample at 0.1; the rest stays the model's own default."""
 
-
-class TestRagLLMParamOverrides:
-    """The three RAG-owned LLM params are exposed as one override mapping."""
-
-    def test_overrides_are_the_three_rag_params(self):
-        assert rag_llm_param_overrides() == {
-            "temperature": 0.1,
-            "context_window": 10_000,
-            "max_tokens": 300,
-        }
-
-    def test_overrides_match_the_default_llm_recipe(self):
-        overrides = rag_llm_param_overrides()
-        params = default_function_calling_llm()["params"]
-
-        assert {key: params[key] for key in overrides} == overrides
-
-    def test_overrides_return_a_fresh_dict(self):
-        first = rag_llm_param_overrides()
-        first["max_tokens"] = 1
-
-        assert rag_llm_param_overrides()["max_tokens"] == 300
-
-
-class TestMergeRagLLMParams:
-    """Schema placeholders mean "not customized"; explicit values win."""
-
-    #: Mirrors the shared GGUF text-generation placeholders.
     SCHEMA: Dict[str, Any] = {
-        "max_tokens": 100,
+        "max_tokens": 1024,
         "temperature": 0.7,
-        "context_window": 512,
+        "context_window": 8192,
         "device": "CPU",
     }
 
-    def test_schema_placeholders_are_replaced_by_the_overrides(self):
-        merged = merge_rag_llm_params(
-            self.SCHEMA,
-            {"max_tokens": 100, "temperature": 0.7, "context_window": 512},
-        )
+    def test_helper_temperature_is_pinned(self):
+        assert DEFAULT_RAG_HELPER_LLM_TEMPERATURE == 0.1
 
-        assert merged["max_tokens"] == 300
-        assert merged["temperature"] == 0.1
-        assert merged["context_window"] == 10_000
-        assert merged["device"] == "CPU"
+    def test_only_the_temperature_departs_from_the_schema(self):
+        merged = merge_rag_helper_llm_params(self.SCHEMA)
 
-    def test_explicit_non_default_values_win(self):
-        merged = merge_rag_llm_params(
-            self.SCHEMA,
-            {"max_tokens": 500, "temperature": 0.3, "context_window": 4096},
-        )
+        assert merged == {**self.SCHEMA, "temperature": 0.1}
 
-        assert merged["max_tokens"] == 500
-        assert merged["temperature"] == 0.3
-        assert merged["context_window"] == 4096
+    def test_caller_values_win(self):
+        caller = {"temperature": 0.4, "max_tokens": 256}
 
-    def test_untracked_caller_keys_are_preserved(self):
-        merged = merge_rag_llm_params(
-            self.SCHEMA,
-            {"frequency_penalty": 0.4, "device": "GPU"},
-        )
+        merged = merge_rag_helper_llm_params(self.SCHEMA, caller)
 
-        assert merged["frequency_penalty"] == 0.4
-        assert merged["device"] == "GPU"
+        assert merged["temperature"] == 0.4
+        assert merged["max_tokens"] == 256
+        assert caller == {"temperature": 0.4, "max_tokens": 256}
 
-    def test_only_the_customized_values_survive_a_mixed_payload(self):
-        merged = merge_rag_llm_params(
-            self.SCHEMA,
-            {"max_tokens": 100, "temperature": 0.3},
-        )
+    def test_model_without_a_temperature_gets_none(self):
+        assert merge_rag_helper_llm_params({"n_ctx": 4096}) == {"n_ctx": 4096}
 
-        assert merged["max_tokens"] == 300
-        assert merged["temperature"] == 0.3
-
-    def test_absent_caller_params_resolve_schema_and_overrides(self):
-        merged = merge_rag_llm_params(self.SCHEMA, None)
-
-        assert merged == {
-            "max_tokens": 300,
-            "temperature": 0.1,
-            "context_window": 10_000,
-            "device": "CPU",
-        }
-
-    def test_caller_params_are_not_mutated(self):
-        caller = {"max_tokens": 100, "temperature": 0.7}
-
-        merge_rag_llm_params(self.SCHEMA, caller)
-
-        assert caller == {"max_tokens": 100, "temperature": 0.7}
-
-    def test_non_mapping_caller_params_raise_type_error(self):
-        with pytest.raises(TypeError, match="caller_params must be a mapping"):
-            merge_rag_llm_params(self.SCHEMA, ["max_tokens"])
-
-    def test_non_mapping_schema_defaults_raise_type_error(self):
-        with pytest.raises(TypeError, match="schema_defaults must be a mapping"):
-            merge_rag_llm_params(None, {})
-
-    def test_non_mapping_overrides_raise_type_error(self):
-        with pytest.raises(TypeError, match="overrides must be a mapping"):
-            merge_rag_llm_params(self.SCHEMA, {}, ["max_tokens"])
-
-    def test_numeric_strings_compare_like_numbers(self):
-        merged = merge_rag_llm_params(
-            self.SCHEMA,
-            {"max_tokens": "100", "temperature": "0.7", "context_window": "512"},
-        )
-
-        assert merged["max_tokens"] == 300
-        assert merged["temperature"] == 0.1
-        assert merged["context_window"] == 10_000
-
-    def test_override_keys_missing_from_the_schema_are_skipped(self):
-        """A model with ``n_ctx`` instead of ``context_window`` keeps n_ctx."""
-        schema = {"max_tokens": 100, "temperature": 0.7, "n_ctx": 4096}
-
-        merged = merge_rag_llm_params(
-            schema, {"max_tokens": 100, "temperature": 0.7, "n_ctx": 4096}
-        )
-
-        assert merged == {"max_tokens": 300, "temperature": 0.1, "n_ctx": 4096}
-
-    def test_explicit_overrides_argument_replaces_the_rag_defaults(self):
-        merged = merge_rag_llm_params(
-            self.SCHEMA,
-            {"max_tokens": 100, "temperature": 0.7},
-            {"max_tokens": 42},
-        )
-
-        assert merged["max_tokens"] == 42
-        assert merged["temperature"] == 0.7
-        assert merged["context_window"] == 512
+    def test_every_helper_llm_placeholder_samples_at_the_helper_temperature(self):
+        for component in (
+            AgenticSingleRetriever,
+            AgenticEnsembleRetriever,
+            AgenticRerankerRetriever,
+            LLMQueryRewriter,
+            LLMQueryExpander,
+            LLMQueryDecomposer,
+        ):
+            placeholder = component.get_schema()["properties"]["llm_model"][
+                "placeholder"
+            ]
+            assert placeholder["params"]["temperature"] == 0.1, component.__name__
 
 
 # ---------------------------------------------------------------------------
@@ -552,7 +465,7 @@ class TestAgenticRetrieverPlaceholders:
         ]
 
 
-def test_defaults_module_only_imports_the_standard_library():
+def test_defaults_module_imports_only_the_standard_library_and_device_enums():
     """The defaults module cannot create import cycles with component classes."""
     import DashAI.back.models.RAG.RAG_defaults as module
 
@@ -560,7 +473,9 @@ def test_defaults_module_only_imports_the_standard_library():
     imported = []
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
-            imported.append(node.module or "")
+            imported.extend(f"{node.module or ''}.{alias.name}" for alias in node.names)
         elif isinstance(node, ast.Import):
             imported.extend(alias.name for alias in node.names)
-    assert not any(name.startswith("DashAI") for name in imported)
+    assert [name for name in imported if name.startswith("DashAI")] == [
+        "DashAI.back.models.utils"
+    ]

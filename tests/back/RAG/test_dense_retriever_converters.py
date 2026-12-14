@@ -14,8 +14,8 @@ from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
 from DashAI.back.models.RAG.retrievers.persistence import DensePersistence
-from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from tests.back.converters.text_embedding_stub import with_fake_model
+from tests.back.RAG.vector_database_refs import in_memory_database
 
 DOCUMENT_ID = 1
 EMPTY_DOCUMENT_ID = 2
@@ -49,7 +49,7 @@ def _retriever(tmp_path, with_empty_document=False):
         matrix_dirs=matrix_dirs, embedding_model_id=EMBEDDING_MODEL_ID
     )
     retriever = DenseEmbeddingRetriever(
-        embedding_model=embedding, similarity_metric=CosineSimilarity(), top_k=2
+        embedding_model=embedding, vector_database=in_memory_database(), top_k=2
     )
     retriever.inject_infra(str(tmp_path), chunks, persistence)
     retriever.init_model()

@@ -195,7 +195,6 @@ export default function RAGCreatePage() {
                 handleNewSessionButton={() => navigate("/app/generative")}
                 handleSessionDelete={deleteSessionById}
                 onToggle={threePanelLayout.handleToggleLeft}
-                showSearch={false}
                 title={ragTitle}
               />
             </LeftPanel>

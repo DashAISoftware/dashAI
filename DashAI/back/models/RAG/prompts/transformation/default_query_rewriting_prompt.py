@@ -139,7 +139,7 @@ class DefaultQueryRewritingPrompt(QueryRewritingPrompt):
         en="Default Query Rewriting Prompt",
         es="Prompt de Reescritura de Consulta Predeterminado",
         pt="Prompt de Reescrita de Consulta Padrão",
-        de="Standard-Abfrage-Umschreibungs-Prompt",
+        de="Standardprompt für Abfrageumschreibung",
         zh="默认查询改写提示词",
     )
 

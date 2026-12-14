@@ -25,6 +25,13 @@ class IntervalCoverage(ForecastingMetric):
     MAXIMIZE: bool = True
     OPTIMIZABLE: bool = False
 
+    DISPLAY_NAME = MultilingualString(
+        en="Interval Coverage",
+        es="Cobertura del Intervalo",
+        pt="Cobertura do Intervalo",
+        de="Intervallabdeckung",
+        zh="区间覆盖率",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "The share of actual values inside the 95% prediction interval. A "

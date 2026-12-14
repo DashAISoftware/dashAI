@@ -116,7 +116,9 @@ export function useJobManager() {
     const unsubscribe = subscribeJobs((updatedJobs) => {
       if (Array.isArray(updatedJobs)) {
         // `updatedJobs` is incremental (changes since cursor), so merge it.
-        setJobs((previousJobs) => mergeJobsById(previousJobs, updatedJobs));
+        if (updatedJobs.length > 0) {
+          setJobs((previousJobs) => mergeJobsById(previousJobs, updatedJobs));
+        }
         setLoading(false);
       }
     });

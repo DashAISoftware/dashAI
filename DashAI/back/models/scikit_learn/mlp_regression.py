@@ -22,9 +22,9 @@ if TYPE_CHECKING:
 
 
 class MLPRegressorSchema(BaseSchema):
-    """Schema that configures the Multi-layer Perceptron (MLP) Regressor.
+    """Schema that configures the Multilayer Perceptron (MLP) Regressor.
 
-    The MLP Regressor is a fully-connected feedforward neural network with a single
+    The MLP Regressor is a fully connected feedforward neural network with a single
     hidden layer, trained with backpropagation using the Adam optimiser and mean
     squared error loss. It is used for tabular regression tasks. The underlying
     implementation uses PyTorch (``torch.nn``).
@@ -308,7 +308,7 @@ class MLPRegression(CategoricalEncoderMixin, RegressionModel):
 
     SCHEMA = MLPRegressorSchema
     DISPLAY_NAME: str = MultilingualString(
-        en="Multi-layer Perceptron (MLP) Regression",
+        en="Multilayer Perceptron (MLP) Regression",
         es="Perceptrón Multicapa (MLP) Regresión",
         pt="Regressor MLP",
         de="Mehrschichtiges Perzeptron (MLP) Regression",

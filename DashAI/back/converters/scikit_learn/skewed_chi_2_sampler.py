@@ -67,7 +67,7 @@ class SkewedChi2SamplerSchema(BaseSchema):
         None,
         description=MultilingualString(
             en=(
-                "Pseudo-random number generator to control the generation of the "
+                "Pseudorandom number generator to control the generation of the "
                 "random weights and random offset when fitting the training data. "
                 "Pass an int for reproducible output across multiple function calls."
             ),
@@ -154,7 +154,7 @@ class SkewedChi2Sampler(
     DISPLAY_NAME = MultilingualString(
         en="Skewed Chi² Sampler",
         es="Muestreador Chi² Sesgado",
-        pt="Amostrador Qui-2 Enviesado",
+        pt="Amostrador Qui² Enviesado",
         de="Schiefer Chi²-Stichprobennehmer",
         zh="偏斜卡方采样器",
     )

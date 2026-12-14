@@ -93,7 +93,7 @@ class ClusterDistributionExplorer(ClusteringExplorer):
         en="Cluster Feature Distribution",
         es="Distribución de Características por Clúster",
         pt="Distribuição de Características por Cluster",
-        de="Cluster-Merkmalsverteilung",
+        de="Merkmalsverteilung je Cluster",
         zh="聚类特征分布",
     )
     DESCRIPTION = MultilingualString(
@@ -291,7 +291,7 @@ class ClusterDistributionExplorer(ClusteringExplorer):
         title = (
             explorer_info.name
             if explorer_info.name
-            else f"Feature Distribution by Cluster — {algorithm}"
+            else f"Feature Distribution by Cluster ({algorithm})"
         )
         layout_kwargs: Dict[str, Any] = {
             "title": title,

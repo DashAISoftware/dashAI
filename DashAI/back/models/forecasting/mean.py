@@ -57,7 +57,7 @@ class MeanForecaster(SingleSeriesForecastingModel):
         en="Mean Forecaster",
         es="Pronóstico de la Media",
         pt="Previsão pela Média",
-        de="Mittelwert-Prognose",
+        de="Mittelwertprognose",
         zh="均值预测",
     )
     COLOR: str = "#78909C"

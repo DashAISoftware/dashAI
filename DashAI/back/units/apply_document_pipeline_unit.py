@@ -4,6 +4,7 @@ import logging
 
 from kink import di
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.services.documents.document_pipeline_service import (
     DocumentPipelineService,
@@ -22,6 +23,14 @@ class ApplyDocumentPipelineUnit(BaseUnit):
     ``document`` with the converted one, whose metadata records what each
     step applied or skipped.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Apply Document Pipeline",
+        es="Aplicar Pipeline de Documento",
+        pt="Aplicar Pipeline de Documento",
+        de="Dokumentpipeline anwenden",
+        zh="应用文档流水线",
+    )
 
     REQUIRES = ("document",)
     PROVIDES = ("document",)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import (
     QueryRewritingPrompt,
 )
@@ -11,6 +12,14 @@ from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import 
 
 class CustomQueryRewritingPrompt(QueryRewritingPrompt):
     """User-defined prompt template for 1-to-1 query rewriting."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Custom Query Rewriting Prompt",
+        es="Prompt de Reescritura de Consulta Personalizado",
+        pt="Prompt de Reescrita de Consulta Personalizado",
+        de="Benutzerdefinierter Prompt für Abfrageumschreibung",
+        zh="自定义查询改写提示词",
+    )
 
     metadata = {
         "name": "Custom Query Rewriting Prompt",

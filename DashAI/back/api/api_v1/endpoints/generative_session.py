@@ -20,6 +20,10 @@ from DashAI.back.api.api_v1.schemas.generative_session_params import (
     GenerativeSessionParams,
 )
 from DashAI.back.core.utils import localize
+from DashAI.back.credentials.requirements import (
+    credential_labels,
+    missing_credentials,
+)
 from DashAI.back.dependencies.database.models import (
     GenerativeSession,
     GenerativeSessionParameterHistory,
@@ -418,6 +422,15 @@ async def upload_generative_session(
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=(f"Model {model_name} must be downloaded before use."),
+                )
+            missing = missing_credentials(model_class)
+            if missing:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        f"Model {model_name} requires authenticating "
+                        f"{credential_labels(missing)} before use."
+                    ),
                 )
 
             # Check if the model is a subclass of GenerativeModel

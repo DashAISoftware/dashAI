@@ -67,8 +67,11 @@ class _DescribedRetriever(_StubRetriever):
         es="Recuperador descrito.",
     )
     REPRESENTATION = MultilingualString(
-        en="top-k {top_k} · {child.model_name}",
-        es="top-k {top_k} · {child.model_name}",
+        en="top-k {top_k}, {child.model_name}",
+        es="top-k {top_k}, {child.model_name}",
+        pt="top-k {top_k}, {child.model_name}",
+        de="top-k {top_k}, {child.model_name}",
+        zh="top-k {top_k}，{child.model_name}",
     )
 
 
@@ -161,8 +164,11 @@ def test_retriever_trace_includes_description_and_representation():
         "es": "Recuperador descrito.",
     }
     assert node["representation"] == {
-        "en": "top-k 3 · demo",
-        "es": "top-k 3 · demo",
+        "en": "top-k 3, demo",
+        "es": "top-k 3, demo",
+        "pt": "top-k 3, demo",
+        "de": "top-k 3, demo",
+        "zh": "top-k 3，demo",
     }
     assert node["chunks"] == ["1_0"]
     assert json.dumps(node)
@@ -178,6 +184,22 @@ def test_retriever_trace_omits_unresolved_representation():
     assert node["description"] == {
         "en": "Described retriever.",
         "es": "Recuperador descrito.",
+    }
+
+
+def test_retriever_trace_names_an_unresolved_placeholder_in_every_language():
+    """A placeholder that misses reads as words, never as a dash."""
+    retriever = _DescribedRetriever([], top_k=1)
+    retriever.set_trace_params({"top_k": 3})
+
+    node = retriever_trace(retriever, [])
+
+    assert node["representation"] == {
+        "en": "top-k 3, not set",
+        "es": "top-k 3, sin definir",
+        "pt": "top-k 3, não definido",
+        "de": "top-k 3, nicht gesetzt",
+        "zh": "top-k 3，未设置",
     }
 
 

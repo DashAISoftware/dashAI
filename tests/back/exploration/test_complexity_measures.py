@@ -118,7 +118,7 @@ def test_n2_skips_classes_with_a_single_member():
 def test_n2_raises_when_no_point_has_a_same_class_neighbour():
     X = np.array([[0.0], [1.0]])
     y = np.array([0, 1])
-    with pytest.raises(ValueError, match="same-class and a different-class"):
+    with pytest.raises(ValueError, match="neighbour of its own class and a neighbour"):
         intra_extra_nn_ratio(X, y)
 
 

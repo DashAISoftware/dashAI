@@ -271,11 +271,11 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="k1 {k1} · top-k {top_k} · {prompt}",
-        es="candidatos {k1} · top-k {top_k} · {prompt}",
-        pt="candidatos {k1} · top-k {top_k} · {prompt}",
-        de="k1 {k1} · Top-k {top_k} · {prompt}",
-        zh="k1 {k1} · 前 k {top_k} · {prompt}",
+        en="k1 {k1}, top-k {top_k}, {prompt}",
+        es="candidatos {k1}, top-k {top_k}, {prompt}",
+        pt="candidatos {k1}, top-k {top_k}, {prompt}",
+        de="k1 {k1}, Top-k {top_k}, {prompt}",
+        zh="k1 {k1}，前 k {top_k}，{prompt}",
     )
 
     #: Nested component references the factories must resolve before construction.

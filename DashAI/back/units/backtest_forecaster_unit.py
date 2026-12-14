@@ -3,6 +3,7 @@
 import logging
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -53,6 +54,14 @@ class BacktestForecasterUnit(BaseUnit, ModelFitScopeMixin):
     ``best_parameters`` is published whether or not there was a search, so the
     final fit can require it rather than check for it (ATOMIZING §5.4).
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Backtest Forecaster",
+        es="Backtest del Pronosticador",
+        pt="Backtest do Previsor",
+        de="Backtest des Prognosemodells",
+        zh="回测预测器",
+    )
 
     SCHEMA = BacktestForecasterSchema
 

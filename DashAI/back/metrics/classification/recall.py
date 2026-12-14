@@ -36,6 +36,13 @@ class Recall(ClassificationMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Recall",
+        es="Exhaustividad",
+        pt="Revocação",
+        de="Trefferquote",
+        zh="召回率",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Fraction of actual positives correctly identified, "
@@ -51,7 +58,7 @@ class Recall(ClassificationMetric):
         ),
         de=(
             "Anteil der tatsächlich positiven Fälle, die korrekt identifiziert wurden, "
-            "wichtig wenn falsch-negative Ergebnisse kostspielig sind."
+            "wichtig wenn falsch negative Ergebnisse kostspielig sind."
         ),
         zh=("实际正例中被正确识别的比例，在假阴性代价高昂时尤为重要。"),
     )

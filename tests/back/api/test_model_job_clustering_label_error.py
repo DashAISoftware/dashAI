@@ -35,7 +35,7 @@ def test_labels_that_cannot_be_read_are_reported_as_a_training_failure(
         ModelJob(run_id=run_id).run()
 
     assert str(raised.value) == (
-        "Model training and evaluation failed Model training failed boom"
+        "Model training and evaluation failed. Model training failed. boom."
     )
 
     session_factory = client.app.container["session_factory"]

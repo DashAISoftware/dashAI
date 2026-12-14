@@ -14,6 +14,7 @@ class PluginParams(BaseModel):
     name: str
     author: str
     verified: bool = False
+    license: str = "Unknown"
     installed_version: str
     lastest_version: str
     tags: List[TagParams]
