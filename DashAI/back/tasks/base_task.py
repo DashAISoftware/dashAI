@@ -258,6 +258,44 @@ class BaseTask:
         """
         return None
 
+    @classmethod
+    def can_predict_with(cls, model_class: type) -> bool:
+        """Whether a trained model of this class can predict for this task.
+
+        The task decides, the same way it decides how to ask a model for its
+        output (``model_output``): a model only implements the interfaces it
+        supports. By default every model of the task predicts, which is what
+        a supervised model is trained for. Read from the class, so whether a
+        run can predict is known without loading it.
+
+        Parameters
+        ----------
+        model_class : type
+            The class of the run's model.
+
+        Returns
+        -------
+        bool
+            True.
+        """
+        return True
+
+    @classmethod
+    def cannot_predict_with_detail(cls, model_name: str) -> str:
+        """Why a model refused by ``can_predict_with`` cannot predict, in words.
+
+        Parameters
+        ----------
+        model_name : str
+            The name of the run's model.
+
+        Returns
+        -------
+        str
+            The reason, as the API answers it.
+        """
+        return f"{model_name} cannot predict for {cls.__name__}."
+
     def model_output(self, model: Any, x: "DashAIDataset") -> Any:
         """Ask a trained model for its raw output on prepared rows.
 

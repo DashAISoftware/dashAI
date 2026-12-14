@@ -145,7 +145,7 @@ def test_a_run_of_a_model_that_cannot_assign_new_rows_says_why(client, session_i
     prediction = client.get(f"/api/v1/run/{run_id}").json()["prediction"]
 
     assert prediction["available"] is False
-    assert prediction["reason"] == "model_cannot_assign_new_rows"
+    assert prediction["reason"] == "model_cannot_predict"
     assert prediction["column"] == "cluster"
 
 

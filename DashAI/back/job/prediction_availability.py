@@ -10,9 +10,9 @@ A run cannot predict when:
 
 - its task declares no column to write predictions to: a task without a
   target that does not predict, or a session with no output columns;
-- its model only labels the rows it was fitted on (``predicts_new_rows``):
-  density and hierarchical clustering models, which are never given an
-  approximate assignment;
+- its task cannot predict with its model (``BaseTask.can_predict_with``):
+  clustering refuses the models that only label the rows they were fitted
+  on, which are never given an approximate assignment;
 - it was trained, under a strategy that fits on the whole dataset, before
   such sessions stored their scaling: the scaling it used was applied inside
   training and never saved, so new rows cannot be put in the same space.
@@ -35,8 +35,8 @@ from DashAI.back.tasks.session_roles import (
 NO_OUTPUT_COLUMNS = "no_output_columns"
 #: The task declares no column to write predictions to.
 TASK_DOES_NOT_PREDICT = "task_does_not_predict"
-#: The model only labels the rows it was fitted on.
-MODEL_CANNOT_ASSIGN_NEW_ROWS = "model_cannot_assign_new_rows"
+#: The task cannot predict with the run's model.
+MODEL_CANNOT_PREDICT = "model_cannot_predict"
 #: The run was trained before its session stored the scaling it applied.
 TRAINED_BEFORE_SESSION_SCALING = "trained_before_session_scaling"
 
@@ -112,14 +112,11 @@ def prediction_availability(
 
     if run.model_name in component_registry:
         model_class = component_registry[run.model_name]["class"]
-        if not model_class.predicts_new_rows():
+        if not task_class.can_predict_with(model_class):
             return PredictionAvailability(
                 available=False,
-                reason=MODEL_CANNOT_ASSIGN_NEW_ROWS,
-                detail=(
-                    f"{run.model_name} only labels the rows it was fitted on, so "
-                    "it cannot predict new ones."
-                ),
+                reason=MODEL_CANNOT_PREDICT,
+                detail=task_class.cannot_predict_with_detail(run.model_name),
                 column=column,
             )
 

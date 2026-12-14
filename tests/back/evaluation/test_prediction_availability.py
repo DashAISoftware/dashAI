@@ -12,7 +12,7 @@ import pytest
 from DashAI.back.evaluation.full_dataset import FullDatasetEvaluationStrategy
 from DashAI.back.evaluation.holdout import HoldoutEvaluationStrategy
 from DashAI.back.job.prediction_availability import (
-    MODEL_CANNOT_ASSIGN_NEW_ROWS,
+    MODEL_CANNOT_PREDICT,
     NO_OUTPUT_COLUMNS,
     TRAINED_BEFORE_SESSION_SCALING,
     prediction_availability,
@@ -79,11 +79,11 @@ def test_the_column_stays_clear_of_a_feature_named_cluster():
     assert prediction_availability(run, session, REGISTRY).column == "cluster_1"
 
 
-def test_a_model_that_only_labels_its_fit_cannot_predict():
+def test_the_task_refuses_a_model_that_only_labels_its_fit():
     availability = prediction_availability(*_clustering("DBSCANClustering"), REGISTRY)
 
     assert availability.available is False
-    assert availability.reason == MODEL_CANNOT_ASSIGN_NEW_ROWS
+    assert availability.reason == MODEL_CANNOT_PREDICT
     assert availability.detail == (
         "DBSCANClustering only labels the rows it was fitted on, so it cannot "
         "predict new ones."
@@ -117,7 +117,7 @@ def test_the_model_is_named_before_the_age_of_the_run():
 
     reason = prediction_availability(run, session, REGISTRY).reason
 
-    assert reason == MODEL_CANNOT_ASSIGN_NEW_ROWS
+    assert reason == MODEL_CANNOT_PREDICT
 
 
 def test_a_supervised_run_trained_before_strategy_options_still_predicts():

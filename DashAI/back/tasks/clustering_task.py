@@ -100,12 +100,44 @@ class ClusteringTask(UnsupervisedTask):
         """
         return {"type": "Integer", "dtype": "int64"}
 
+    @classmethod
+    def can_predict_with(cls, model_class: type) -> bool:
+        """Only a model that assigns rows it was not fitted on can predict.
+
+        K-Means and Gaussian Mixture implement ``AssignsNewRows``: a new row
+        goes to the closest centre or most likely component. Density and
+        hierarchical models (DBSCAN, Agglomerative...) do not, and are never
+        given an approximate assignment.
+
+        Parameters
+        ----------
+        model_class : type
+            The class of the run's model.
+
+        Returns
+        -------
+        bool
+            True when the class implements ``AssignsNewRows``.
+        """
+        from DashAI.back.models.clustering_model import AssignsNewRows
+
+        return issubclass(model_class, AssignsNewRows)
+
+    @classmethod
+    def cannot_predict_with_detail(cls, model_name: str) -> str:
+        """A clustering model without ``AssignsNewRows`` only labels its fit."""
+        return (
+            f"{model_name} only labels the rows it was fitted on, so it cannot "
+            "predict new ones."
+        )
+
     def model_output(self, model: Any, x: "DashAIDataset") -> Any:
         """Assign each row to one of the clusters the model found.
 
-        Only a model with the ``AssignsNewRows`` capability can; the API
-        refuses a run of any other before it gets here, and this says so
-        rather than failing on a missing attribute.
+        Only a model with the ``AssignsNewRows`` capability can
+        (``can_predict_with``); the API refuses a run of any other before it
+        gets here, and this says so rather than failing on a missing
+        attribute.
 
         Raises
         ------
