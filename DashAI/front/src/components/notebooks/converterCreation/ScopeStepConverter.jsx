@@ -22,6 +22,8 @@ export default function ScopeStepConverter({
   setRows,
   columns,
   setColumns,
+  documentScope,
+  setDocumentScope,
   notebook,
   nextStep,
   hideButtons = false,
@@ -112,7 +114,8 @@ export default function ScopeStepConverter({
               columnTypes={columnTypes}
               metadata={tool?.metadata}
               initialSelection={itemSelection}
-              onSelectionChange={(columnsInfo) =>
+              savedState={documentScope}
+              onSelectionChange={(columnsInfo, scopeState) => {
                 setColumns(
                   columnsInfo.map((col) => ({
                     idx: col.id + 1,
@@ -122,8 +125,9 @@ export default function ScopeStepConverter({
                     ...(col.kinds ? { kinds: col.kinds } : {}),
                     ...(col.positions ? { positions: col.positions } : {}),
                   })),
-                )
-              }
+                );
+                setDocumentScope(scopeState);
+              }}
               onValidationChange={(isValid) =>
                 setIsColumnSelectionValid(isValid)
               }
