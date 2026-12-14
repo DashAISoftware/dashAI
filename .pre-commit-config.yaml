@@ -26,6 +26,9 @@ repos:
         entry: prettier --write --ignore-unknown
         language: node
         additional_dependencies: ["prettier@3.10.2"]
+        # Pinned: with node under $HOME (nvm) pre-commit asks nodeenv for the
+        # latest node, which is now an alpha that nodeenv fails to parse.
+        language_version: 24.16.0
         files: \.[jt]sx?$ # *.js, *.jsx, *.ts, *.tsx
         types: [file]
         args:
