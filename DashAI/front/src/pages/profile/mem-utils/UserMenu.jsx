@@ -40,7 +40,7 @@ const MENU_GROUPS = [
       permission: "projects.oversee",
     },
     {
-      label: "Gestionar solicitudes",
+      label: "Revisar solicitudes",
       to: "/app/admin/requests",
       permission: "requests.review",
       // Project owners review the requests of their projects

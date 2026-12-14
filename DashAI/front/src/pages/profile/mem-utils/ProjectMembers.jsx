@@ -4,6 +4,7 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
@@ -95,11 +96,14 @@ export default function ProjectMembers({ project, onChange }) {
     }
   };
 
+  // The field shows "@" as a prefix, so a typed "@" is not part of the nickname
+  const nickname = username.trim().replace(/^@+/, "");
+
   const handleAdd = async (event) => {
     event.preventDefault();
-    if (!username.trim()) return;
+    if (!nickname) return;
     const added = await run(() =>
-      projectsApi.addMember(project.id, username.trim(), newRole),
+      projectsApi.addMember(project.id, nickname, newRole),
     );
     if (added) setUsername("");
   };
@@ -210,9 +214,15 @@ export default function ProjectMembers({ project, onChange }) {
           <TextField
             size="small"
             label="Nickname"
+            placeholder="nickname"
             value={username}
             disabled={busy}
             onChange={(event) => setUsername(event.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">@</InputAdornment>
+              ),
+            }}
             sx={{ flex: 1, minWidth: 140 }}
           />
           <TextField
@@ -230,11 +240,7 @@ export default function ProjectMembers({ project, onChange }) {
               </MenuItem>
             ))}
           </TextField>
-          <Button
-            type="submit"
-            variant="outlined"
-            disabled={busy || !username.trim()}
-          >
+          <Button type="submit" variant="outlined" disabled={busy || !nickname}>
             Agregar
           </Button>
         </Box>

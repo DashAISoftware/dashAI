@@ -70,7 +70,7 @@ export const PROFILE_SIDEBAR = [
       },
       {
         key: "manageRequests",
-        label: "Solicitudes",
+        label: "Revisar solicitudes",
         href: "/app/admin/requests",
         permission: "requests.review",
         // Project owners review the requests of their projects

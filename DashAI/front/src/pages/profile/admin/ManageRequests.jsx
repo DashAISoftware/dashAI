@@ -148,7 +148,7 @@ export default function ManageRequests() {
 
   return (
     <ProfileLayout
-      title="Gestionar solicitudes"
+      title="Revisar solicitudes"
       subtitle="Revisa las solicitudes de acceso a los proyectos que administras."
       rightPanel={
         <RequestReview

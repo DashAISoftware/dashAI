@@ -60,7 +60,9 @@ export default function ChangePassword() {
       {done ? (
         <>
           <Alert severity="success">
-            Contraseña actualizada. Úsala la próxima vez que inicies sesión.
+            Contraseña actualizada. Esta sesión sigue abierta; las sesiones en
+            otros navegadores o equipos se cerraron. Usa la nueva contraseña la
+            próxima vez que inicies sesión.
           </Alert>
           <Button
             component={RouterLink}
@@ -112,6 +114,11 @@ export default function ChangePassword() {
             helperText={mismatch ? "Las contraseñas no coinciden." : " "}
             sx={{ mt: 2 }}
           />
+
+          <Alert severity="info" sx={{ mt: 1 }}>
+            Al cambiarla, esta sesión seguirá abierta y se cerrarán las sesiones
+            en otros navegadores o equipos.
+          </Alert>
 
           <Button
             type="submit"
