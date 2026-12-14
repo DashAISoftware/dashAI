@@ -104,7 +104,12 @@
     "requiresMinColumns_one": "至少需要 {{required}} 个有效列，但只有 {{available}} 个可用。",
     "requiresMinColumns_other": "至少需要 {{required}} 个有效列，但只有 {{available}} 个可用。",
     "zipContentsNotCompatible": "ZIP 文件不包含与所选数据加载器兼容的文件",
-    "documentInUse": "以下 RAG 会话正在使用此文档：{{sessions}}。请先将其从这些会话中移除。"
+    "documentInUse": "以下 RAG 会话正在使用此文档：{{sessions}}。请先将其从这些会话中移除。",
+    "rowIndexRequired": "请输入索引",
+    "rowIndexOutOfRange": "请输入 0 到 {{max}} 之间的整数",
+    "rowRangeEndBeforeStart": "结束索引不能小于起始索引",
+    "rowIndicesInvalid": "请输入 0 到 {{max}} 之间的整数，以逗号分隔，或输入 'all'",
+    "rowIndicesRequired": "请至少输入一个索引，或输入 'all'"
   },
   "label": {
     "aboutTool": "关于 {{toolName}}",

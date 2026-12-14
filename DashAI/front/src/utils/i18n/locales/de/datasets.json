@@ -105,7 +105,12 @@
     "requiresMinColumns_one": "Erfordert mindestens {{required}} gültige Spalte, aber nur {{available}} verfügbar.",
     "requiresMinColumns_other": "Erfordert mindestens {{required}} gültige Spalten, aber nur {{available}} verfügbar.",
     "zipContentsNotCompatible": "ZIP enthält keine mit dem ausgewählten Datenlader kompatiblen Dateien",
-    "documentInUse": "Dieses Dokument wird von diesen RAG Sitzungen verwendet: {{sessions}}. Entfernen Sie es zuerst daraus."
+    "documentInUse": "Dieses Dokument wird von diesen RAG Sitzungen verwendet: {{sessions}}. Entfernen Sie es zuerst daraus.",
+    "rowIndexRequired": "Geben Sie einen Index ein",
+    "rowIndexOutOfRange": "Verwenden Sie eine ganze Zahl von 0 bis {{max}}",
+    "rowRangeEndBeforeStart": "Der Endindex darf nicht kleiner als der Startindex sein",
+    "rowIndicesInvalid": "Verwenden Sie ganze Zahlen von 0 bis {{max}}, kommagetrennt, oder 'all'",
+    "rowIndicesRequired": "Geben Sie mindestens einen Index oder 'all' ein"
   },
   "label": {
     "aboutTool": "Über {{toolName}}",

@@ -109,7 +109,12 @@
     "requiresMinColumns_one": "Requer pelo menos {{required}} coluna válida, mas apenas {{available}} disponível.",
     "requiresMinColumns_other": "Requer pelo menos {{required}} colunas válidas, mas apenas {{available}} disponíveis.",
     "zipContentsNotCompatible": "O arquivo ZIP não contém arquivos compatíveis com o dataloader selecionado",
-    "documentInUse": "Este documento é usado por estas sessões RAG: {{sessions}}. Retire o documento delas primeiro."
+    "documentInUse": "Este documento é usado por estas sessões RAG: {{sessions}}. Retire o documento delas primeiro.",
+    "rowIndexRequired": "Digite um índice",
+    "rowIndexOutOfRange": "Use um número inteiro de 0 a {{max}}",
+    "rowRangeEndBeforeStart": "O índice final não pode ser menor que o índice inicial",
+    "rowIndicesInvalid": "Use números inteiros de 0 a {{max}} separados por vírgula, ou 'all'",
+    "rowIndicesRequired": "Digite pelo menos um índice, ou 'all'"
   },
   "label": {
     "aboutTool": "Sobre {{toolName}}",
