@@ -170,25 +170,28 @@ class FastICASchema(BaseSchema):
         None,
         description=MultilingualString(
             en=(
-                "Used to initialize w_init when not specified, with a normal "
-                "distribution. Pass an int for reproducible results."
+                "Used to draw the initial unmixing matrix from a normal distribution "
+                "when it is not specified. Pass an int for reproducible results."
             ),
             es=(
-                "Usado para inicializar w_init cuando no se especifica, con "
-                "una distribución normal. Pasa un entero para resultados "
-                "reproducibles."
+                "Se usa para generar la matriz de separación inicial con una "
+                "distribución normal cuando no se especifica. Pasa un entero para "
+                "obtener resultados reproducibles."
             ),
             pt=(
-                "Usado para inicializar w_init quando não especificado, com "
-                "uma distribuição normal. Passe um inteiro para resultados "
-                "reproduzíveis."
+                "Usado para gerar a matriz de separação inicial com uma "
+                "distribuição normal quando ela não é especificada. Passe um "
+                "inteiro para obter resultados reproduzíveis."
             ),
             de=(
-                "Zur Initialisierung von w_init verwendet, wenn nicht angegeben, "
-                "mit einer Normalverteilung. Ganzzahl übergeben für reproduzierbare "
-                "Ergebnisse."
+                "Wird verwendet, um die anfängliche Entmischungsmatrix aus einer "
+                "Normalverteilung zu erzeugen, wenn sie nicht angegeben ist. "
+                "Übergeben Sie eine Ganzzahl für reproduzierbare Ergebnisse."
             ),
-            zh="未指定时用正态分布初始化 w_init。传入整数以获得可重现的结果。",
+            zh=(
+                "未指定初始解混矩阵时，用正态分布生成该矩阵。"
+                "传入整数以获得可重现的结果。"
+            ),
         ),
     )  # type: ignore
 

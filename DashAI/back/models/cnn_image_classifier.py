@@ -107,23 +107,27 @@ class CNNImageClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Images are resized to this value (in pixels) for both width "
-                "and height before training. Must be at least 2^num_conv_blocks."
+                "and height before training. Must be at least 2^n, where n is the "
+                "number of conv blocks."
             ),
             es=(
                 "Las imágenes se redimensionan a este valor (en píxeles) tanto "
-                "en ancho como en alto. Debe ser al menos 2^num_conv_blocks."
+                "en ancho como en alto antes del entrenamiento. Debe ser al menos "
+                "2^n, donde n es el número de bloques conv."
             ),
             pt=(
                 "As imagens são redimensionadas para este valor (em pixels) tanto "
-                "em largura quanto em altura. Deve ser pelo menos 2^num_conv_blocks."
+                "em largura quanto em altura antes do treinamento. Deve ser pelo "
+                "menos 2^n, onde n é o número de blocos conv."
             ),
             de=(
                 "Bilder werden vor dem Training auf diesen Wert (in Pixeln) für "
-                "Breite und Höhe skaliert. Muss mindestens 2^num_conv_blocks betragen."
+                "Breite und Höhe skaliert. Muss mindestens 2^n betragen, wobei n die "
+                "Anzahl der Faltungsblöcke ist."
             ),
             zh=(
                 "训练前将图像的宽度和高度调整为此值（像素）。"
-                "必须至少为 2^num_conv_blocks。"
+                "必须至少为 2^n，其中 n 为卷积块数量。"
             ),
         ),
         alias=MultilingualString(

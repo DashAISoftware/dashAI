@@ -364,7 +364,11 @@ class CSVDataloaderSchema(BaseSchema):
             zh="从文件中读取的行数。留空则读取所有行。",
         ),
         alias=MultilingualString(
-            en="N rows", es="N filas", pt="N linhas", de="Anzahl Zeilen", zh="行数"
+            en="Number of rows",
+            es="Número de filas",
+            pt="Número de linhas",
+            de="Anzahl der Zeilen",
+            zh="行数",
         ),
     )  # type: ignore
 
