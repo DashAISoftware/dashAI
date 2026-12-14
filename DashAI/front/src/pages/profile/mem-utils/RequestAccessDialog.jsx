@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -8,47 +7,19 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
-import { useTheme } from "@mui/material/styles";
 
 import { createRequest } from "../../../api/requests";
 import { getPermissions, getRoles } from "../../../api/users";
+import RolePermissionList from "./RolePermissionList";
 import { toMessage } from "./requestUtils";
 
 const REASON_MAX_LENGTH = 2000;
-
-/**
- * Groups a role's permission codes by module (Datos, Modelos, ...) with their
- * readable names, in the catalog's order. Codes missing from the catalog, or
- * all of them if it could not be read, go in a last group without a module.
- */
-function groupByModule(permissionUids, catalog) {
-  const groups = [];
-  const byModule = {};
-  catalog
-    .filter((permission) => permissionUids.includes(permission.uid))
-    .forEach((permission) => {
-      if (!byModule[permission.category]) {
-        byModule[permission.category] = {
-          module: permission.category,
-          names: [],
-        };
-        groups.push(byModule[permission.category]);
-      }
-      byModule[permission.category].names.push(permission.name);
-    });
-  const known = new Set(catalog.map((permission) => permission.uid));
-  const unknown = permissionUids.filter((uid) => !known.has(uid));
-  if (unknown.length > 0) groups.push({ module: null, names: unknown });
-  return groups;
-}
 
 /**
  * Dialog to ask for a role in a project the user is not in. The reviewers see
  * the role, its permissions and the reason.
  */
 export default function RequestAccessDialog({ project, onClose, onSent }) {
-  const theme = useTheme();
   const [roles, setRoles] = useState([]);
   // The permission catalog (code, readable name and module), in its order
   const [catalog, setCatalog] = useState([]);
@@ -81,7 +52,6 @@ export default function RequestAccessDialog({ project, onClose, onSent }) {
   }, [open, project?.id]);
 
   const role = roles.find((r) => r.uid === roleUid) ?? null;
-  const permissionGroups = role ? groupByModule(role.permissions, catalog) : [];
 
   const handleClose = () => {
     if (!saving) onClose();
@@ -126,48 +96,11 @@ export default function RequestAccessDialog({ project, onClose, onSent }) {
           </TextField>
 
           {role && (
-            <Box
-              sx={{
-                mt: 1,
-                mb: 2,
-                p: 1.5,
-                maxHeight: 240,
-                overflow: "auto",
-                border: `1px solid ${theme.palette.divider}`,
-                borderRadius: 1,
-              }}
-            >
-              <Typography
-                variant="caption"
-                sx={{ color: theme.palette.text.disabled }}
-              >
-                Permisos de este rol ({role.permissions.length})
-              </Typography>
-              {permissionGroups.map((group) => (
-                <Box key={group.module} sx={{ mt: 1 }}>
-                  {group.module && (
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        color: theme.palette.text.primary,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {group.module}
-                    </Typography>
-                  )}
-                  {group.names.map((name) => (
-                    <Typography
-                      key={name}
-                      variant="body2"
-                      sx={{ color: theme.palette.text.secondary, pl: 1.5 }}
-                    >
-                      {name}
-                    </Typography>
-                  ))}
-                </Box>
-              ))}
-            </Box>
+            <RolePermissionList
+              role={role}
+              catalog={catalog}
+              sx={{ mt: 1, mb: 2 }}
+            />
           )}
 
           <TextField
