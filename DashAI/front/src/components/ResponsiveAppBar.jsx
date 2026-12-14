@@ -78,139 +78,165 @@ function ResponsiveAppBar() {
       <Toolbar
         sx={{ px: { xs: 2, sm: 4, md: 6 }, minHeight: 52, gap: 0, minWidth: 0 }}
       >
-        {/* Logo */}
+        {/* Left side; it grows as much as the right side, which keeps the
+            project controls in the middle of the header */}
         <Box
-          component={RouterLink}
-          to="/app"
           sx={{
             display: "flex",
             alignItems: "center",
-            gap: 2,
-            textDecoration: "none",
-            mr: { xs: 2, sm: 4 },
-            flexShrink: 0,
-          }}
-        >
-          <Box
-            component="img"
-            src="/dashai-logo.svg"
-            alt="dashAI"
-            sx={{
-              height: 18,
-              width: "auto",
-              flexShrink: 0,
-            }}
-          />
-        </Box>
-
-        {/* Mobile hamburger */}
-        <Box
-          sx={{ flexGrow: 1, minWidth: 0, display: { xs: "flex", md: "none" } }}
-        >
-          <IconButton
-            size="large"
-            onClick={handleOpenNavMenu}
-            color="inherit"
-            aria-label="open navigation menu"
-            sx={{
-              width: 32,
-              height: 32,
-              borderRadius: "4px",
-              border: `1px solid ${theme.palette.divider}`,
-              color: theme.palette.text.secondary,
-              "&:hover": {
-                background: theme.palette.ui.hover,
-                color: theme.palette.text.primary,
-              },
-            }}
-          >
-            <MenuIcon />
-          </IconButton>
-          <Menu
-            id="menu-appbar"
-            anchorEl={anchorElNav}
-            anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-            keepMounted
-            transformOrigin={{ vertical: "top", horizontal: "left" }}
-            open={Boolean(anchorElNav)}
-            onClose={handleCloseNavMenu}
-            sx={{ display: { xs: "block", md: "none" } }}
-          >
-            {pages.map((page) => (
-              <MenuItem
-                key={page.name}
-                onClick={handleCloseNavMenu}
-                component={RouterLink}
-                to={page.to}
-                selected={isActive(page.to)}
-              >
-                <Typography sx={{ ...theme.typography.tabLabel }}>
-                  {page.name}
-                </Typography>
-              </MenuItem>
-            ))}
-          </Menu>
-        </Box>
-
-        {/* Desktop nav tabs */}
-        <Box
-          sx={{
-            flexGrow: 1,
+            flex: "1 1 0",
             minWidth: 0,
-            display: { xs: "none", md: "flex" },
-            alignItems: "stretch",
             height: 52,
-            overflow: "hidden",
           }}
         >
-          <IconButton
+          {/* Logo */}
+          <Box
             component={RouterLink}
             to="/app"
-            disableRipple
-            sx={{ ...iconBtnSx, mr: 2, alignSelf: "center" }}
-            aria-label="home"
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              textDecoration: "none",
+              mr: { xs: 2, sm: 4 },
+              flexShrink: 0,
+            }}
           >
-            <HomeIcon sx={{ fontSize: 16 }} />
-          </IconButton>
+            <Box
+              component="img"
+              src="/dashai-logo.svg"
+              alt="dashAI"
+              sx={{
+                height: 18,
+                width: "auto",
+                flexShrink: 0,
+              }}
+            />
+          </Box>
 
-          {pages.map((page) => {
-            const active = isActive(page.to);
-            return (
-              <Box
-                key={page.name}
-                component={RouterLink}
-                to={page.to}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  px: 4,
-                  height: "100%",
-                  textDecoration: "none",
-                  ...theme.typography.tabLabel,
-                  color: active
-                    ? theme.palette.primary.main
-                    : theme.palette.text.secondary,
-                  background: active
-                    ? `${theme.palette.primary.main}0A`
-                    : "transparent",
-                  borderBottom: active
-                    ? `2px solid ${theme.palette.primary.main}`
-                    : "2px solid transparent",
-                  borderRight: `1px solid ${theme.palette.divider}`,
-                  transition: "color 0.15s, background 0.15s",
-                  "&:first-of-type": {
-                    borderLeft: `1px solid ${theme.palette.divider}`,
-                  },
-                  "&:hover": {
-                    color: theme.palette.text.primary,
-                    background: theme.palette.ui.hover,
-                  },
-                }}
-              >
-                {page.name}
-              </Box>
-            );
-          })}
+          {/* Mobile hamburger */}
+          <Box
+            sx={{
+              flexGrow: 1,
+              minWidth: 0,
+              display: { xs: "flex", md: "none" },
+            }}
+          >
+            <IconButton
+              size="large"
+              onClick={handleOpenNavMenu}
+              color="inherit"
+              aria-label="open navigation menu"
+              sx={{
+                width: 32,
+                height: 32,
+                borderRadius: "4px",
+                border: `1px solid ${theme.palette.divider}`,
+                color: theme.palette.text.secondary,
+                "&:hover": {
+                  background: theme.palette.ui.hover,
+                  color: theme.palette.text.primary,
+                },
+              }}
+            >
+              <MenuIcon />
+            </IconButton>
+            <Menu
+              id="menu-appbar"
+              anchorEl={anchorElNav}
+              anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+              keepMounted
+              transformOrigin={{ vertical: "top", horizontal: "left" }}
+              open={Boolean(anchorElNav)}
+              onClose={handleCloseNavMenu}
+              sx={{ display: { xs: "block", md: "none" } }}
+            >
+              {pages.map((page) => (
+                <MenuItem
+                  key={page.name}
+                  onClick={handleCloseNavMenu}
+                  component={RouterLink}
+                  to={page.to}
+                  selected={isActive(page.to)}
+                >
+                  <Typography sx={{ ...theme.typography.tabLabel }}>
+                    {page.name}
+                  </Typography>
+                </MenuItem>
+              ))}
+            </Menu>
+          </Box>
+
+          {/* Desktop nav tabs */}
+          <Box
+            sx={{
+              flexGrow: 1,
+              minWidth: 0,
+              display: { xs: "none", md: "flex" },
+              alignItems: "stretch",
+              height: 52,
+              overflow: "hidden",
+            }}
+          >
+            <IconButton
+              component={RouterLink}
+              to="/app"
+              disableRipple
+              sx={{ ...iconBtnSx, mr: 2, alignSelf: "center" }}
+              aria-label="home"
+            >
+              <HomeIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+
+            {pages.map((page) => {
+              const active = isActive(page.to);
+              return (
+                <Box
+                  key={page.name}
+                  component={RouterLink}
+                  to={page.to}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    px: 4,
+                    height: "100%",
+                    textDecoration: "none",
+                    ...theme.typography.tabLabel,
+                    color: active
+                      ? theme.palette.primary.main
+                      : theme.palette.text.secondary,
+                    background: active
+                      ? `${theme.palette.primary.main}0A`
+                      : "transparent",
+                    borderBottom: active
+                      ? `2px solid ${theme.palette.primary.main}`
+                      : "2px solid transparent",
+                    borderRight: `1px solid ${theme.palette.divider}`,
+                    transition: "color 0.15s, background 0.15s",
+                    "&:first-of-type": {
+                      borderLeft: `1px solid ${theme.palette.divider}`,
+                    },
+                    "&:hover": {
+                      color: theme.palette.text.primary,
+                      background: theme.palette.ui.hover,
+                    },
+                  }}
+                >
+                  {page.name}
+                </Box>
+              );
+            })}
+          </Box>
+        </Box>
+
+        <Box
+          sx={{
+            flexShrink: 0,
+            mx: { xs: 1, sm: 2 },
+            "&:empty": { display: "none" },
+          }}
+        >
+          <ProjectSelector />
         </Box>
 
         {/* Right controls */}
@@ -218,11 +244,11 @@ function ResponsiveAppBar() {
           sx={{
             display: "flex",
             alignItems: "center",
+            justifyContent: "flex-end",
             gap: { xs: 1, sm: 2 },
-            flexShrink: 0,
+            flex: "1 1 0",
           }}
         >
-          <ProjectSelector />
           <LanguageSelector />
           <HardwareMonitorButton />
           <NavbarTourButton />
@@ -247,7 +273,9 @@ function ResponsiveAppBar() {
               )}
             </IconButton>
           </Tooltip>
-          <UserMenu />
+          <Box sx={{ ml: { md: 2, lg: 4 }, "&:empty": { display: "none" } }}>
+            <UserMenu />
+          </Box>
         </Box>
       </Toolbar>
     </AppBar>

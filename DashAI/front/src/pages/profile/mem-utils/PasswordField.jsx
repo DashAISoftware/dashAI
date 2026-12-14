@@ -21,6 +21,8 @@ export default function PasswordField({ label, value, onChange, ...props }) {
       onChange={onChange}
       size="small"
       fullWidth
+      // Edge adds its own reveal button next to ours; hide it
+      sx={{ "& input::-ms-reveal, & input::-ms-clear": { display: "none" } }}
       slotProps={{
         input: {
           endAdornment: (

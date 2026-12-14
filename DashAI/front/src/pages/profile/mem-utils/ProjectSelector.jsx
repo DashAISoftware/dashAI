@@ -52,8 +52,38 @@ export default function ProjectSelector() {
     selectProject(projectId);
   };
 
+  const discover = () => navigate("/app/profile/projects#discover");
+
   return (
-    <>
+    <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+      <Button
+        variant="outlined"
+        size="small"
+        onClick={discover}
+        startIcon={<TravelExploreIcon sx={{ fontSize: 18 }} />}
+        sx={{
+          display: { xs: "none", md: "inline-flex" },
+          height: 32,
+          mr: { md: 2, lg: 4 },
+          textTransform: "none",
+          whiteSpace: "nowrap",
+          color: theme.palette.text.primary,
+          borderColor: theme.palette.divider,
+        }}
+      >
+        Descubrir proyectos
+      </Button>
+      <Typography
+        variant="body2"
+        component="span"
+        sx={{
+          display: { xs: "none", sm: "inline" },
+          color: theme.palette.text.secondary,
+          whiteSpace: "nowrap",
+        }}
+      >
+        Proyecto:
+      </Typography>
       <Button
         variant="outlined"
         size="small"
@@ -125,11 +155,13 @@ export default function ProjectSelector() {
           </ListItemIcon>
           <ListItemText primary="Nuevo proyecto" />
         </MenuItem>
+        {/* On narrow screens the header hides the discover button */}
         <MenuItem
           onClick={() => {
             close();
-            navigate("/app/profile/projects#discover");
+            discover();
           }}
+          sx={{ display: { md: "none" } }}
         >
           <ListItemIcon>
             <TravelExploreIcon fontSize="small" />
@@ -150,6 +182,6 @@ export default function ProjectSelector() {
       </Menu>
 
       <CreateProjectDialog open={creating} onClose={() => setCreating(false)} />
-    </>
+    </Box>
   );
 }

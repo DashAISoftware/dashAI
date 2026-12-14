@@ -1,5 +1,6 @@
 import React from "react";
 import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 
@@ -104,6 +105,23 @@ export default function ProfileSidebar() {
           ))}
         </Box>
       ))}
+
+      {/* Same footer as the home sidebar */}
+      <Box
+        sx={{
+          mt: "auto",
+          px: 4,
+          py: 4,
+          borderTop: `1px solid ${theme.palette.divider}`,
+        }}
+      >
+        <Typography
+          variant="sectionLabel"
+          sx={{ color: theme.palette.text.disabled, lineHeight: 1.9 }}
+        >
+          {`© ${new Date().getFullYear()} dashAI - MIT License`}
+        </Typography>
+      </Box>
     </Box>
   );
 }
