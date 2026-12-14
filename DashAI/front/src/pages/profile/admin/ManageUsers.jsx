@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 
 import * as usersApi from "../../../api/users";
+import ConfirmDialog from "../mem-utils/ConfirmDialog";
 import ProfileLayout from "../mem-utils/ProfileLayout";
 import DetailPanel, {
   DetailField,
@@ -69,6 +70,43 @@ function UserDetails({ user, roles, onChange, onClose }) {
   const { user: sessionUser } = useSession();
 
   const locked = user ? lockedReason(user, sessionUser) : null;
+  // Role and access changes are asked first; the dialog keeps its texts
+  // while it closes
+  const [confirm, setConfirm] = useState({ open: false });
+
+  const askRoleChange = (roleUid) => {
+    if (roleUid === user.globalRoleUid) return;
+    const role = roles.find((candidate) => candidate.uid === roleUid);
+    setConfirm({
+      open: true,
+      title: "Cambiar rol global",
+      message: `@${user.nickname} pasará de ${user.globalRole} a ${
+        role?.name ?? roleUid
+      }.${role?.description ? ` ${role.name}: ${role.description}` : ""}`,
+      confirmLabel: "Cambiar rol",
+      color: "primary",
+      onConfirm: () => onChange({ global_role_uid: roleUid }),
+    });
+  };
+
+  const askAccessChange = () =>
+    setConfirm({
+      open: true,
+      ...(user.active
+        ? {
+            title: "Desactivar cuenta",
+            message: `@${user.nickname} no podrá iniciar sesión y sus sesiones abiertas se cerrarán. Conserva sus datos y proyectos, y puedes reactivarla después.`,
+            confirmLabel: "Desactivar",
+            color: "error",
+          }
+        : {
+            title: "Reactivar cuenta",
+            message: `@${user.nickname} podrá volver a iniciar sesión, con el mismo rol y proyectos que tenía.`,
+            confirmLabel: "Reactivar",
+            color: "primary",
+          }),
+      onConfirm: () => onChange({ is_active: !user.active }),
+    });
 
   return (
     <DetailPanel
@@ -92,9 +130,7 @@ function UserDetails({ user, roles, onChange, onClose }) {
               size="small"
               fullWidth
               value={user.globalRoleUid}
-              onChange={(event) =>
-                onChange({ global_role_uid: event.target.value })
-              }
+              onChange={(event) => askRoleChange(event.target.value)}
               disabled={Boolean(locked)}
               helperText={
                 locked ?? "Define el acceso del usuario a toda la instancia."
@@ -131,7 +167,7 @@ function UserDetails({ user, roles, onChange, onClose }) {
               size="small"
               color={user.active ? "error" : "primary"}
               disabled={Boolean(locked)}
-              onClick={() => onChange({ is_active: !user.active })}
+              onClick={askAccessChange}
               sx={{ textTransform: "none" }}
             >
               {user.active ? "Desactivar cuenta" : "Reactivar cuenta"}
@@ -150,6 +186,11 @@ function UserDetails({ user, roles, onChange, onClose }) {
           </DetailSection>
         </>
       )}
+
+      <ConfirmDialog
+        {...confirm}
+        onClose={() => setConfirm((current) => ({ ...current, open: false }))}
+      />
     </DetailPanel>
   );
 }

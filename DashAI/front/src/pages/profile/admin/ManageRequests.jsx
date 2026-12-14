@@ -8,6 +8,7 @@ import { useTheme } from "@mui/material/styles";
 
 import * as requestsApi from "../../../api/requests";
 import ProfileLayout from "../mem-utils/ProfileLayout";
+import ConfirmDialog from "../mem-utils/ConfirmDialog";
 import DetailPanel, { DetailSection } from "../mem-utils/DetailPanel";
 import RequestSummary from "../mem-utils/RequestSummary";
 import { useSession } from "../mem-utils/SessionContext";
@@ -34,9 +35,33 @@ function RequestReview({ request, onDecide, onClose }) {
   const theme = useTheme();
   const { user: sessionUser } = useSession();
   const [note, setNote] = useState("");
+  const [confirm, setConfirm] = useState({ open: false });
 
   // A note belongs to the request it was written for
   useEffect(() => setNote(""), [request?.id]);
+
+  const askDecision = (decision) => {
+    const who = `@${request.requester.username}`;
+    const project = `«${request.project.name}»`;
+    const noteText = note.trim() ? " Verá la nota que escribiste." : "";
+    setConfirm({
+      open: true,
+      ...(decision === "approve"
+        ? {
+            title: "Aprobar solicitud",
+            message: `${who} recibirá el rol ${request.role.name} en ${project}; si ya tiene un rol mayor, lo conserva.${noteText} Esta decisión no se puede deshacer.`,
+            confirmLabel: "Aprobar",
+            color: "success",
+          }
+        : {
+            title: "Rechazar solicitud",
+            message: `${who} no recibirá acceso a ${project}.${noteText} Esta decisión no se puede deshacer.`,
+            confirmLabel: "Rechazar",
+            color: "error",
+          }),
+      onConfirm: () => onDecide(decision, note),
+    });
+  };
 
   const pending = request?.status === "pending";
   const locked = pending ? lockedReason(request, sessionUser) : null;
@@ -74,7 +99,7 @@ function RequestReview({ request, onDecide, onClose }) {
                   color="success"
                   disableElevation
                   disabled={Boolean(locked)}
-                  onClick={() => onDecide("approve", note)}
+                  onClick={() => askDecision("approve")}
                   sx={{ textTransform: "none" }}
                 >
                   Aprobar
@@ -84,7 +109,7 @@ function RequestReview({ request, onDecide, onClose }) {
                   size="small"
                   color="error"
                   disabled={!canReject}
-                  onClick={() => onDecide("reject", note)}
+                  onClick={() => askDecision("reject")}
                   sx={{ textTransform: "none" }}
                 >
                   Rechazar
@@ -105,6 +130,11 @@ function RequestReview({ request, onDecide, onClose }) {
           )}
         </>
       )}
+
+      <ConfirmDialog
+        {...confirm}
+        onClose={() => setConfirm((current) => ({ ...current, open: false }))}
+      />
     </DetailPanel>
   );
 }

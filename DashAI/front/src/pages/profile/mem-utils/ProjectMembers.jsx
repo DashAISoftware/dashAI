@@ -15,6 +15,7 @@ import PersonRemoveOutlinedIcon from "@mui/icons-material/PersonRemoveOutlined";
 
 import * as projectsApi from "../../../api/projects";
 import { getPermissions, getRoles } from "../../../api/users";
+import ConfirmDialog from "./ConfirmDialog";
 import RolePermissionList from "./RolePermissionList";
 import { useProjects } from "./ProjectContext";
 import { useSession } from "./SessionContext";
@@ -66,6 +67,9 @@ export default function ProjectMembers({ project, onChange }) {
   const [roleDetails, setRoleDetails] = useState({});
   const [catalog, setCatalog] = useState([]);
   const [showPermissions, setShowPermissions] = useState(false);
+  // Role changes and removals are asked first; the dialog keeps its texts
+  // while it closes
+  const [confirm, setConfirm] = useState({ open: false });
 
   const canManage = project.my_permissions.includes("projects.manage");
   const canHandleOwners =
@@ -148,6 +152,44 @@ export default function ProjectMembers({ project, onChange }) {
     }
   };
 
+  const projectName = project.name ? `«${project.name}»` : "el proyecto";
+
+  const askRoleChange = (member, isMe, roleUid) => {
+    if (roleUid === member.role.uid) return;
+    setConfirm({
+      open: true,
+      title: "Cambiar rol",
+      message: `@${member.username} pasará de ${member.role.name} a ${roleName(
+        roleUid,
+      )} en ${projectName}.${
+        isMe
+          ? " Es tu propio rol: si lo bajas, puedes perder la gestión del proyecto."
+          : ""
+      }`,
+      confirmLabel: "Cambiar rol",
+      color: "primary",
+      onConfirm: () =>
+        run(() =>
+          projectsApi.changeMemberRole(project.id, member.user_id, roleUid),
+        ),
+    });
+  };
+
+  const askRemove = (member, isMe) =>
+    setConfirm({
+      open: true,
+      title: isMe ? "Salir del proyecto" : "Quitar integrante",
+      message: isMe
+        ? `Perderás el acceso a ${projectName}. Para volver, tendrás que solicitar acceso o que te agreguen de nuevo.`
+        : `@${member.username} perderá el acceso a ${projectName}. Podrás agregarle de nuevo más tarde.`,
+      confirmLabel: isMe ? "Salir" : "Quitar",
+      color: "error",
+      onConfirm: () =>
+        run(() => projectsApi.removeMember(project.id, member.user_id), {
+          left: isMe,
+        }),
+    });
+
   // The field shows "@" as a prefix, so a typed "@" is not part of the nickname
   const nickname = username.trim().replace(/^@+/, "");
 
@@ -207,13 +249,7 @@ export default function ProjectMembers({ project, onChange }) {
                 value={member.role.uid}
                 disabled={busy}
                 onChange={(event) =>
-                  run(() =>
-                    projectsApi.changeMemberRole(
-                      project.id,
-                      member.user_id,
-                      event.target.value,
-                    ),
-                  )
+                  askRoleChange(member, isMe, event.target.value)
                 }
                 SelectProps={{ renderValue: roleName }}
                 sx={{ minWidth: 130 }}
@@ -236,13 +272,7 @@ export default function ProjectMembers({ project, onChange }) {
                     size="small"
                     disabled={busy}
                     aria-label={isMe ? "Salir del proyecto" : "Quitar"}
-                    onClick={() =>
-                      run(
-                        () =>
-                          projectsApi.removeMember(project.id, member.user_id),
-                        { left: isMe },
-                      )
-                    }
+                    onClick={() => askRemove(member, isMe)}
                   >
                     <PersonRemoveOutlinedIcon fontSize="small" />
                   </IconButton>
@@ -322,6 +352,11 @@ export default function ProjectMembers({ project, onChange }) {
           )}
         </>
       )}
+
+      <ConfirmDialog
+        {...confirm}
+        onClose={() => setConfirm((current) => ({ ...current, open: false }))}
+      />
     </Box>
   );
 }
@@ -329,6 +364,7 @@ export default function ProjectMembers({ project, onChange }) {
 ProjectMembers.propTypes = {
   project: PropTypes.shape({
     id: PropTypes.number.isRequired,
+    name: PropTypes.string,
     my_role: PropTypes.shape({ uid: PropTypes.string }),
     my_permissions: PropTypes.arrayOf(PropTypes.string).isRequired,
   }).isRequired,
