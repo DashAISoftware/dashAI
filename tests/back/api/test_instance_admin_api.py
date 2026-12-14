@@ -10,6 +10,7 @@ INSTANCE_ROUTES = [
     ("delete", "/api/v1/plugin/1"),
     ("post", "/api/v1/system/update/download"),
     ("post", "/api/v1/system/update/install"),
+    ("delete", "/api/v1/component/FakeComponent/download"),
 ]
 
 

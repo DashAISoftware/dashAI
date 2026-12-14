@@ -10,6 +10,7 @@ from kink import di, inject
 from pydantic import BaseModel
 from typing_extensions import Annotated
 
+from DashAI.back.auth.dependencies import require_permission
 from DashAI.back.core.utils import MultilingualString, localize
 from DashAI.back.credentials.sync import (
     acting_user_credential_statuses,
@@ -288,7 +289,13 @@ async def download_component(
     return {"id": job_id}
 
 
-@router.delete("/{name}/download", status_code=status.HTTP_204_NO_CONTENT)
+# Downloaded artifacts are shared by the whole instance, so only an
+# administrator deletes them
+@router.delete(
+    "/{name}/download",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_permission("instance.manage"))],
+)
 @inject
 async def delete_component_download(
     name: str,

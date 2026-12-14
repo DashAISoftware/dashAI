@@ -19,6 +19,11 @@ jest.mock("../../../api/credentials", () => ({
   authenticateCredential: jest.fn(),
   deleteCredential: jest.fn(),
 }));
+// Only administrators (instance.manage) may delete a download
+let mockIsAdmin = true;
+jest.mock("../../../pages/profile/mem-utils/SessionContext", () => ({
+  useCan: () => mockIsAdmin,
+}));
 
 import ModelDownloadStatusIcon from "./ModelDownloadStatusIcon";
 import { deleteComponentDownload } from "../../../api/component";
@@ -30,6 +35,21 @@ const model = {
 };
 
 describe("ModelDownloadStatusIcon", () => {
+  beforeEach(() => {
+    mockIsAdmin = true;
+  });
+
+  it("hides the delete control from users who are not administrators", () => {
+    mockIsAdmin = false;
+    renderWithProviders(
+      <ModelDownloadStatusIcon
+        model={{ ...model, name: "MemberViewModel", downloaded: true }}
+        onChanged={() => {}}
+      />,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("renders no interactive control for an undownloaded model", () => {
     renderWithProviders(
       <ModelDownloadStatusIcon model={model} onChanged={() => {}} />,

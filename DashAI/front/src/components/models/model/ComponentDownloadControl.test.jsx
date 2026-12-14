@@ -19,6 +19,11 @@ jest.mock("../../../api/credentials", () => ({
   authenticateCredential: jest.fn(),
   deleteCredential: jest.fn(),
 }));
+// Only administrators (instance.manage) may delete a download
+let mockIsAdmin = true;
+jest.mock("../../../pages/profile/mem-utils/SessionContext", () => ({
+  useCan: () => mockIsAdmin,
+}));
 
 import ComponentDownloadControl from "./ComponentDownloadControl";
 import {
@@ -33,6 +38,25 @@ const component = {
 };
 
 describe("ComponentDownloadControl", () => {
+  beforeEach(() => {
+    mockIsAdmin = true;
+  });
+
+  it("hides the delete control from users who are not administrators", () => {
+    mockIsAdmin = false;
+    renderWithProviders(
+      <ComponentDownloadControl
+        component={{
+          ...component,
+          name: "MemberViewComponent",
+          downloaded: true,
+        }}
+        onStatusChange={() => {}}
+      />,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("shows a download button with the size and triggers download", async () => {
     renderWithProviders(
       <ComponentDownloadControl

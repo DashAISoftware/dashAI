@@ -139,3 +139,13 @@ export function useSession() {
   }
   return context;
 }
+
+/**
+ * Tells whether the logged-in user has a global permission. Unlike
+ * `useSession()`, it answers false outside a SessionProvider, so shared
+ * controls rendered on their own (as in tests) hide what needs it.
+ */
+export function useCan(permission) {
+  const context = useContext(SessionContext);
+  return Boolean(context?.can(permission));
+}

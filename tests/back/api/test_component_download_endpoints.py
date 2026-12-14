@@ -3,6 +3,8 @@
 import pytest
 from kink import di
 
+from tests.back.api.as_admin import as_admin
+
 
 @pytest.fixture
 def fake_downloadable_registry():
@@ -70,8 +72,29 @@ def test_post_download_enqueue_201(client, fake_downloadable_registry):
 
 
 def test_delete_non_downloadable_409(client, fake_non_downloadable_registry):
-    resp = client.delete("/api/v1/component/FakeComponent/download")
+    resp = as_admin(client).request(
+        "DELETE", "/api/v1/component/FakeComponent/download"
+    )
     assert resp.status_code == 409
+
+
+def test_members_cannot_delete_a_download(client, fake_downloadable_registry):
+    # The client starts logged in as a member
+    resp = client.delete("/api/v1/component/FakeComponent/download")
+
+    assert resp.status_code == 403
+    component = di["component_registry"]["FakeComponent"]["class"]
+    assert component._delete_called is False
+
+
+def test_the_administrator_deletes_a_download(client, fake_downloadable_registry):
+    resp = as_admin(client).request(
+        "DELETE", "/api/v1/component/FakeComponent/download"
+    )
+
+    assert resp.status_code == 204
+    component = di["component_registry"]["FakeComponent"]["class"]
+    assert component._delete_called is True
 
 
 def test_get_download_status_nondownloadable(client):
@@ -123,5 +146,7 @@ def test_post_download_non_downloadable_409(client):
 
 
 def test_delete_download_unknown_404(client):
-    resp = client.delete("/api/v1/component/NopeComponent/download")
+    resp = as_admin(client).request(
+        "DELETE", "/api/v1/component/NopeComponent/download"
+    )
     assert resp.status_code == 404

@@ -21,6 +21,7 @@ import {
   useCredentialStatuses,
   getComponentCredentialState,
 } from "../../credentials/credentialStatus";
+import { useCan } from "../../../pages/profile/mem-utils/SessionContext";
 
 const iconOnlySx = {
   minWidth: 0,
@@ -227,6 +228,8 @@ const ComponentDownloadControl = ({ component, onStatusChange }) => {
     loaded,
   );
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Downloads are shared by the whole instance; only administrators delete them
+  const canDelete = useCan("instance.manage");
 
   if (!meta.requires_download) return null;
 
@@ -250,6 +253,7 @@ const ComponentDownloadControl = ({ component, onStatusChange }) => {
   }
 
   if (downloaded) {
+    if (!canDelete) return null;
     return (
       <>
         <Tooltip title={t("common:componentDownload.delete")}>

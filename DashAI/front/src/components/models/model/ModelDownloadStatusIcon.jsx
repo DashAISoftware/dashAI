@@ -10,6 +10,7 @@ import {
   deleteComponent,
 } from "./ComponentDownloadControl";
 import DeleteConfirmationModal from "../../threeSectionLayout/DeleteConfirmationModal";
+import { useCan } from "../../../pages/profile/mem-utils/SessionContext";
 
 /**
  * Compact, tooltip-free download status shown at the end of a model row in the
@@ -28,6 +29,8 @@ export default function ModelDownloadStatusIcon({
   const { enqueueSnackbar } = useSnackbar();
   const { downloaded, downloading } = useComponentDownloadState(model);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Downloads are shared by the whole instance; only administrators delete them
+  const canDelete = useCan("instance.manage");
 
   if (!model.metadata?.requires_download) return null;
 
@@ -36,6 +39,7 @@ export default function ModelDownloadStatusIcon({
   }
 
   if (downloaded) {
+    if (!canDelete) return null;
     return (
       <>
         <Tooltip title={t("common:componentDownload.delete")}>
