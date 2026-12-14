@@ -11,6 +11,7 @@ export function MessageContent({
   isUser,
   isWaiting,
   isError,
+  isCancelled,
   references = null,
 }) {
   const theme = useTheme();
@@ -37,6 +38,14 @@ export function MessageContent({
           {isError && (
             <Typography variant="body1" sx={{ fontWeight: 600 }}>
               {t("generative:error.replyFailed")}
+            </Typography>
+          )}
+          {isCancelled && (
+            <Typography
+              variant="body1"
+              sx={{ fontWeight: 600, color: "text.secondary" }}
+            >
+              {t("generative:message.replyCancelled")}
             </Typography>
           )}
           {messages?.map((message) => {

@@ -76,6 +76,11 @@ export default function ExplainersPlot({
     if (explainer.status === 4) {
       return <Box sx={{ p: 4 }}>{t("explainers:error.explainerFailed")}</Box>;
     }
+    if (explainer.status === 5) {
+      return (
+        <Box sx={{ p: 4 }}>{t("explainers:message.explainerCancelled")}</Box>
+      );
+    }
     return (
       <Box sx={{ display: "flex", justifyContent: "flex-start", p: 2 }}>
         <CircularProgress />
