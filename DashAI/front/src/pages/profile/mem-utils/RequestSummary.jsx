@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
 
+import { getPermissions } from "../../../api/users";
 import { DetailField, DetailSection } from "./DetailPanel";
+import RolePermissionList from "./RolePermissionList";
 import StatusChip from "./StatusChip";
 import { STATUS_LABELS, formatDate } from "./requestUtils";
 
@@ -33,8 +35,16 @@ Paragraph.propTypes = {
  * request: who asks for what, why, and how it was resolved.
  */
 export default function RequestSummary({ request }) {
-  const theme = useTheme();
+  // The permission catalog (code, readable name and module), in its order
+  const [catalog, setCatalog] = useState([]);
   const decided = ["approved", "rejected"].includes(request.status);
+
+  useEffect(() => {
+    // Without the catalog the codes are shown, so a failure here is not an error
+    getPermissions()
+      .then(setCatalog)
+      .catch(() => setCatalog([]));
+  }, []);
 
   return (
     <>
@@ -56,20 +66,13 @@ export default function RequestSummary({ request }) {
       </DetailSection>
 
       <DetailSection label="Permisos del rol solicitado">
-        {request.role_permissions.map((permission) => (
-          <Typography
-            key={permission}
-            variant="body2"
-            sx={{
-              py: 0.5,
-              color: theme.palette.text.secondary,
-              fontFamily: '"Geist Mono", monospace',
-              fontSize: "0.8rem",
-            }}
-          >
-            {permission}
-          </Typography>
-        ))}
+        <RolePermissionList
+          role={{
+            name: request.role.name,
+            permissions: request.role_permissions,
+          }}
+          catalog={catalog}
+        />
       </DetailSection>
 
       <DetailSection label="Motivo">
