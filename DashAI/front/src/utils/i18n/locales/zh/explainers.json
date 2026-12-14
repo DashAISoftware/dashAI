@@ -34,7 +34,7 @@
   },
   "label": {
     "configureExplainer": "配置解释器",
-    "configureExplainerParameters": "配置解释器参数",
+    "configureExplainerParameters": "配置解释器超参数",
     "datasetId": "数据集 ID",
     "datasetSelection": "此处选择的数据集将用于计算解释结果。如果选择了训练模型所用的数据集，建议使用测试集的样本子集。请注意，某些解释器生成解释可能需要较长时间，具体取决于所选实例的数量。",
     "datasetSplit": "数据集划分",

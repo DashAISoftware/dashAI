@@ -4,7 +4,7 @@
     "searchReports": "Berichte suchen",
     "noReportsMatchSearch": "Kein Bericht passt zur Suche",
     "noCompatibleReportsFound": "Keine kompatiblen Berichte gefunden",
-    "parameters": "Parameter",
+    "parameters": "Hyperparameter",
     "newReport": "Neuer Bericht",
     "configureParameters": "Parameter konfigurieren"
   },

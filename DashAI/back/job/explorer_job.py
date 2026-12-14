@@ -5,6 +5,7 @@ from kink import inject
 from sqlalchemy import exc
 
 from DashAI.back.core.data_kinds import DOCUMENT
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.job.base_job import BaseJob, JobError
 from DashAI.back.units.context import ExecutionContext
@@ -20,6 +21,14 @@ log = logging.getLogger(__name__)
 
 class ExplorerJob(BaseJob):
     """ExplorerJob class to launch explorations."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Exploration",
+        es="Exploración",
+        pt="Exploração",
+        de="Exploration",
+        zh="探索",
+    )
 
     @inject
     def set_status_as_delivered(

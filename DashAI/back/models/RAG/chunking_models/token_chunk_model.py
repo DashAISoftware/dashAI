@@ -126,7 +126,7 @@ class TokenChunkModel(BaseChunkingModel):
         en="Token chunking",
         es="Fragmentación por tokens",
         pt="Fragmentação por tokens",
-        de="Token-basiertes Chunking",
+        de="Tokenbasiertes Chunking",
         zh="按标记切分",
     )
     DESCRIPTION = MultilingualString(
@@ -275,8 +275,8 @@ class TokenChunkModel(BaseChunkingModel):
         """
         return RAGChunkingError(
             f"Tokenizer '{self.tokenizer_name}' cannot report character "
-            "offsets. TokenChunkModel needs an offset-capable (fast) "
-            "tokenizer so every chunk stays a verbatim slice of the source "
+            "offsets. TokenChunkModel needs a fast tokenizer that reports "
+            "character offsets so every chunk stays a verbatim slice of the source "
             "text; pick a fast tokenizer or another chunking model."
         )
 

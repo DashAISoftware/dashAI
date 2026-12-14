@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import (
     QueryDecompositionPrompt,
 )
@@ -11,6 +12,14 @@ from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import 
 
 class CustomQueryDecompositionPrompt(QueryDecompositionPrompt):
     """User-defined prompt template for 1-to-n query decomposition."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Custom Query Decomposition Prompt",
+        es="Prompt de Descomposición de Consulta Personalizado",
+        pt="Prompt de Decomposição de Consulta Personalizado",
+        de="Benutzerdefinierter Prompt für Abfragezerlegung",
+        zh="自定义查询分解提示词",
+    )
 
     metadata = {
         "name": "Custom Query Decomposition Prompt",
@@ -27,7 +36,7 @@ class CustomQueryDecompositionPrompt(QueryDecompositionPrompt):
                 "previous messages."
             ),
             "{n_max}": (
-                "Optional upper bound on the number of sub-queries; the whole "
+                "Optional upper bound on the number of subqueries; the whole "
                 "cap sentence disappears when it is not provided."
             ),
         },

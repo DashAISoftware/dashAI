@@ -147,6 +147,7 @@ export default function DatasetsNotebooksLeftBar({
     textClassification: () => t("datasets:task.textClassification"),
     translation: () => t("datasets:task.translation"),
     regression: () => t("datasets:task.regression"),
+    forecasting: () => t("datasets:task.forecasting"),
     eda: () => t("datasets:task.eda"),
   };
 
@@ -156,6 +157,7 @@ export default function DatasetsNotebooksLeftBar({
     "Text Classification": "textClassification",
     Translation: "translation",
     Regression: "regression",
+    Forecasting: "forecasting",
     EDA: "eda",
   };
 
@@ -392,22 +394,27 @@ export default function DatasetsNotebooksLeftBar({
     navigate("/app/data");
   };
 
+  const hasSelectedItem = Boolean(
+    selectedDatasetId || selectedNotebookId || selectedDocumentId,
+  );
+
   return (
     <SideBar>
-      {/* Create new item button */}
       <Box p={4} sx={{ height: "64px", display: "flex", alignItems: "center" }}>
-        {selectedDatasetId || selectedNotebookId || selectedDocumentId ? (
+        <Typography variant="body1" color="textSecondary">
+          {t("datasets:label.datasetModule")}
+        </Typography>
+      </Box>
+
+      {hasSelectedItem && (
+        <Box px={4} pb={4} sx={{ height: "48px", flexShrink: 0 }}>
           <NewItemButton
             onClick={handleNewSessionButton}
             title={t("datasets:button.datasetHub")}
             EndIcon={ViewModuleIcon}
           />
-        ) : (
-          <Typography variant="body1" color="textSecondary">
-            {t("datasets:label.datasetModule")}
-          </Typography>
-        )}
-      </Box>
+        </Box>
+      )}
 
       {/* Search bar global */}
       {totalItems > SEARCH_THRESHOLD && (

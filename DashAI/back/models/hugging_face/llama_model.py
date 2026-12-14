@@ -3,8 +3,19 @@
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.hugging_face.gguf_text_generation_base import (
     GGUFTextGenerationModel,
-    GGUFTextGenerationSchema,
+    gguf_text_generation_schema,
 )
+
+
+class Llama3InstructSchema(
+    gguf_text_generation_schema(max_context_window=131_072, temperature=0.6, top_p=0.9)
+):
+    """Hyperparameters of the Llama 3.1 and 3.2 Instruct GGUF checkpoints.
+
+    Both generations support a 128K-token window, which bounds the context
+    window. The default temperature, 0.6, and top-p, 0.9, are the ones Meta's
+    generation config samples with.
+    """
 
 
 class Llama31_8BInstruct(GGUFTextGenerationModel):  # noqa: N801
@@ -22,7 +33,7 @@ class Llama31_8BInstruct(GGUFTextGenerationModel):  # noqa: N801
     REPO_ID = "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF"
     GGUF_PATTERN = "*Q4_K_M.gguf"
     DOWNLOAD_SIZE_BYTES = 4920739232
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Llama3InstructSchema
     COLOR: str = "#1a237e"
     DISPLAY_NAME = MultilingualString(
         en="Llama 3.1 8B Instruct",
@@ -85,7 +96,7 @@ class Llama32_1BInstruct(GGUFTextGenerationModel):  # noqa: N801
     REPO_ID = "bartowski/Llama-3.2-1B-Instruct-GGUF"
     GGUF_PATTERN = "*Q4_K_M.gguf"
     DOWNLOAD_SIZE_BYTES = 807694464
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Llama3InstructSchema
     COLOR: str = "#1a237e"
     DISPLAY_NAME = MultilingualString(
         en="Llama 3.2 1B Instruct",
@@ -143,7 +154,7 @@ class Llama32_3BInstruct(GGUFTextGenerationModel):  # noqa: N801
     REPO_ID = "bartowski/Llama-3.2-3B-Instruct-GGUF"
     GGUF_PATTERN = "*Q4_K_M.gguf"
     DOWNLOAD_SIZE_BYTES = 2019377696
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Llama3InstructSchema
     COLOR: str = "#1a237e"
     DISPLAY_NAME = MultilingualString(
         en="Llama 3.2 3B Instruct",

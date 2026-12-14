@@ -200,7 +200,12 @@ export default function SessionInfoContent({
         />
         {session.description && session.description.trim() && (
           <Box sx={{ mt: 2 }}>
-            <Typography variant="subtitle2" sx={{ mb: 2 }}>
+            <Typography
+              variant="sectionLabel"
+              component="div"
+              color="text.secondary"
+              sx={{ mb: 2 }}
+            >
               {t("common:description")}
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -211,7 +216,12 @@ export default function SessionInfoContent({
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" gutterBottom>
+        <Typography
+          variant="sectionLabel"
+          component="div"
+          color="text.secondary"
+          sx={{ mb: 2 }}
+        >
           {t("models:label.sessionConfiguration")}
         </Typography>
         <ParamInfoList rows={configRows} />
@@ -219,7 +229,12 @@ export default function SessionInfoContent({
 
       {preprocessingSteps.length > 0 && (
         <Box>
-          <Typography variant="subtitle2" gutterBottom>
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+            sx={{ mb: 2 }}
+          >
             {t("models:label.appliedConverters")}
           </Typography>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -237,7 +252,12 @@ export default function SessionInfoContent({
       )}
 
       <Box>
-        <Typography variant="subtitle2" gutterBottom>
+        <Typography
+          variant="sectionLabel"
+          component="div"
+          color="text.secondary"
+          sx={{ mb: 2 }}
+        >
           {t("common:metadata")}
         </Typography>
         <ParamInfoList rows={metadataRows} />

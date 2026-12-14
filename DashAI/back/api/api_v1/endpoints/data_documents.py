@@ -34,6 +34,7 @@ from DashAI.back.api.document_content import (
     require_content_type,
 )
 from DashAI.back.core.enums.status import ConverterStatus, DocumentStatus
+from DashAI.back.core.stored_paths import copy_stored_tree, is_stored_directory
 from DashAI.back.dependencies.database.models import (
     Converter,
     DataDocument,
@@ -266,7 +267,7 @@ def _copy_notebook_document(
     dict
         The item counts of the copied document, keyed by type name.
     """
-    shutil.copytree(working_copy, target / "document")
+    copy_stored_tree(working_copy, target / "document")
     sidecar_path = target / "document" / "document.json"
     with open(sidecar_path, "r", encoding="utf-8") as f:
         sidecar = json.load(f)
@@ -312,8 +313,10 @@ def create_data_document_from_notebook(
     ------
     HTTPException
         404 for an unknown notebook; 409 for a taken name or while a
-        converter of the notebook is still running; 422 for an empty name or
-        a dataset notebook; 500 when the copy or the database fails.
+        converter of the notebook is still running; 422 for an empty name, a
+        dataset notebook, or ``Notebook document is missing`` when the
+        working copy has no stored files; 500 when the copy or the database
+        fails.
     """
     from DashAI.back.dataloaders.classes.notebook_data import notebook_data_path
 
@@ -333,6 +336,11 @@ def create_data_document_from_notebook(
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Only document notebooks can be saved as documents",
+            )
+        if not is_stored_directory(notebook_data_path(notebook)):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Notebook document is missing",
             )
         running = db.execute(
             select(Converter.id).where(

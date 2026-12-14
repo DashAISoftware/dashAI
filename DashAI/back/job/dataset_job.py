@@ -7,6 +7,7 @@ from sqlalchemy import exc
 
 from DashAI.back.api.api_v1.schemas.datasets_params import DatasetParams
 from DashAI.back.api.utils import parse_params
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Converter, Dataset, Notebook
 from DashAI.back.job.base_job import BaseJob, JobError
 from DashAI.back.units.apply_dataset_schema_unit import ApplyDatasetSchemaUnit
@@ -41,6 +42,14 @@ class DatasetJob(BaseJob):
         - filename: Name of the uploaded file
         - db: Database session
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Dataset Upload",
+        es="Carga de Dataset",
+        pt="Upload de Dataset",
+        de="Datensatz hochladen",
+        zh="数据集上传",
+    )
 
     @inject
     def set_status_as_delivered(

@@ -34,7 +34,7 @@
   },
   "label": {
     "configureExplainer": "Configure su Explicador",
-    "configureExplainerParameters": "Configure los parámetros del explicador",
+    "configureExplainerParameters": "Configure los hiperparámetros del explicador",
     "datasetId": "ID del Dataset",
     "datasetSelection": "El dataset seleccionado aquí se utilizará para calcular las explicaciones. Si eligió el mismo dataset que se utilizó para entrenar el modelo, es posible que desee usar una muestra de su conjunto de prueba en su lugar. Tenga en cuenta que algunos explicadores pueden tardar mucho tiempo en generar explicaciones, dependiendo del número de instancias seleccionadas.",
     "datasetSplit": "División del Dataset",

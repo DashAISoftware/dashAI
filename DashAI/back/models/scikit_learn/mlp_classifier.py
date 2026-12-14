@@ -19,7 +19,7 @@ from DashAI.back.models.tabular_classification_model import TabularClassificatio
 class MLPClassifierSchema(BaseSchema):
     """Schema that configures the MLP Classifier.
 
-    The Multi-layer Perceptron Classifier is a feedforward neural network trained
+    The Multilayer Perceptron Classifier is a feedforward neural network trained
     with backpropagation. It supports multiple hidden layers and several activation
     functions. The underlying implementation is
     ``sklearn.neural_network.MLPClassifier``.
@@ -188,7 +188,7 @@ class MLPClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator. Pass an int for "
+                "The seed of the pseudorandom number generator. Pass an int for "
                 "reproducible output, or None to not set a specific seed."
             ),
             es=(
@@ -243,7 +243,7 @@ class MLPClassifier(TabularClassificationModel, SklearnLikeClassifier, _MLPClass
         zh="多层感知机分类器",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Multi-layer perceptron neural network for tabular classification.",
+        en="Multilayer perceptron neural network for tabular classification.",
         es="Red neuronal perceptrón multicapa para clasificación tabular.",
         pt="Rede neural perceptrón multicamada para classificação tabular.",
         de="Mehrschichtiges Perzeptron-Netz für tabellarische Klassifikation.",

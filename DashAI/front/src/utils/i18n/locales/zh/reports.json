@@ -4,7 +4,7 @@
     "searchReports": "搜索报告",
     "noReportsMatchSearch": "没有匹配的报告",
     "noCompatibleReportsFound": "未找到兼容的报告",
-    "parameters": "参数",
+    "parameters": "超参数",
     "newReport": "新建报告",
     "configureParameters": "配置参数"
   },

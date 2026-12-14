@@ -26,6 +26,7 @@ from tests.back.RAG.conftest import (
     TFIDF_PARAMS,
     assert_rag_identity,
 )
+from tests.back.RAG.vector_database_refs import vector_database_ref
 
 # ---------------------------------------------------------------------------
 # helpers
@@ -95,7 +96,7 @@ def _dense_st_retriever(
                     "overflow_strategy": "truncate",
                 },
             },
-            "similarity_metric": {"component": similarity_metric, "params": {}},
+            "vector_database": vector_database_ref(metric=similarity_metric),
             "top_k": top_k,
         },
     }
@@ -115,7 +116,7 @@ def _dense_st_alt_retriever(top_k: int = 10) -> dict:
                     "overflow_strategy": "truncate",
                 },
             },
-            "similarity_metric": {"component": "CosineSimilarity", "params": {}},
+            "vector_database": vector_database_ref(),
             "top_k": top_k,
         },
     }
@@ -255,7 +256,10 @@ class TestEncodingModels:
         assert embed["component"] == "AllMiniLML6V2Embedding"
         assert embed["params"]["normalize"] is True
         assert embed["params"]["device"] == "CPU"
-        assert ret["params"]["similarity_metric"]["component"] == "CosineSimilarity"
+        assert (
+            ret["params"]["vector_database"]["params"]["similarity_metric"]["component"]
+            == "CosineSimilarity"
+        )
         assert ret["params"]["top_k"] == 10
 
     def test_encoding_dense_st_alt(self, client: TestClient):
@@ -270,7 +274,10 @@ class TestEncodingModels:
         assert embed["component"] == "AllMiniLML6V2Embedding"
         assert embed["params"]["normalize"] is True
         assert embed["params"]["device"] == "CPU"
-        assert ret["params"]["similarity_metric"]["component"] == "CosineSimilarity"
+        assert (
+            ret["params"]["vector_database"]["params"]["similarity_metric"]["component"]
+            == "CosineSimilarity"
+        )
         assert ret["params"]["top_k"] == 10
 
 
@@ -291,7 +298,10 @@ class TestRankingFunctions:
         )
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
-        assert ret["params"]["similarity_metric"]["component"] == "CosineSimilarity"
+        assert (
+            ret["params"]["vector_database"]["params"]["similarity_metric"]["component"]
+            == "CosineSimilarity"
+        )
         assert ret["params"]["top_k"] == 10
 
     def test_ranking_dense_euclidean(self, client: TestClient):
@@ -303,7 +313,10 @@ class TestRankingFunctions:
         )
         stored = _post_and_get(client, params)
         ret = stored["parameters"]["retriever_model"]
-        assert ret["params"]["similarity_metric"]["component"] == "EuclideanSimilarity"
+        assert (
+            ret["params"]["vector_database"]["params"]["similarity_metric"]["component"]
+            == "EuclideanSimilarity"
+        )
         assert ret["params"]["top_k"] == 10
 
     def test_ranking_sparse_manhattan(self, client: TestClient):

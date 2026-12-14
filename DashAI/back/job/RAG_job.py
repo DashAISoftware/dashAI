@@ -9,6 +9,7 @@ from sqlalchemy import exc
 from sqlalchemy.orm import Session
 
 from DashAI.back.core.enums.status import RunStatus
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     GenerativeProcess,
     GenerativeSession,
@@ -535,6 +536,14 @@ def _release_run_resources(failure: BaseException | None) -> None:
 
 class RAGJob(BaseJob):
     """RAGJob handles the full RAG pipeline lifecycle as a background job."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="RAG Pipeline",
+        es="Pipeline RAG",
+        pt="Pipeline RAG",
+        de="RAG-Pipeline",
+        zh="RAG 流水线",
+    )
 
     USES_MODEL_CACHE = True
 

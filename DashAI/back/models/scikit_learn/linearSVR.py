@@ -36,11 +36,11 @@ class LinearSVRSchema(BaseSchema):
                 "which no penalty is associated."
             ),
             es=(
-                "Parámetro epsilon que especifica el tubo-epsilon dentro del cual "
+                "Parámetro epsilon que especifica el tubo épsilon dentro del cual "
                 "no se asocia ninguna penalización."
             ),
             pt=(
-                "Parâmetro epsilon que especifica o tubo-epsilon dentro do qual "
+                "Parâmetro epsilon que especifica o tubo epsilon dentro do qual "
                 "nenhuma penalidade é associada."
             ),
             de=(
@@ -237,7 +237,7 @@ class LinearSVRSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator to use "
+                "The seed of the pseudorandom number generator to use "
                 "when shuffling the data."
             ),
             es=(
@@ -313,14 +313,14 @@ class LinearSVR(RegressionModel, SklearnLikeRegressor, _LinearSVR):
         en="Linear Support Vector Regression",
         es="Regresión de Vectores de Soporte Lineal",
         pt="SVR Linear",
-        de="Lineare Stützvektor-Regression",
+        de="Lineare Stützvektorregression",
         zh="线性支持向量回归",
     )
     DESCRIPTION: str = MultilingualString(
         en="Support Vector Regression with linear kernel.",
         es="Regresión de Vectores de Soporte con kernel lineal.",
         pt="Regressão de Vetores de Suporte com kernel linear.",
-        de="Stützvektor-Regression mit linearem Kernel.",
+        de="Stützvektorregression mit linearem Kernel.",
         zh="使用线性核的支持向量回归。",
     )
     COLOR: str = "#2196F3"

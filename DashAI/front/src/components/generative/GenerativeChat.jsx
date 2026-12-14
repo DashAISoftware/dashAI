@@ -3,6 +3,7 @@ import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { ChatBubble } from "./ChatBubble";
 import RAGChatProgress from "./RAGChatProgress";
+import PlatformMessage from "./PlatformMessage";
 import {
   deleteProcessById,
   getProcessById,
@@ -309,6 +310,12 @@ export default function GenerativeChat({
     // before this update (e.g. the model reply replacing the waiting bubble).
     scrollToBottom(isNewMessage || isAtBottomRef.current);
   }, [messagesWithHistory]);
+
+  // The indexing message is rendered after the history, so reveal it when it
+  // appears (a non-forced scroll only follows a user already near the bottom).
+  useEffect(() => {
+    if (isIndexing) scrollToBottom();
+  }, [isIndexing]);
 
   useEffect(() => {
     if (messages.length === 0) return;
@@ -627,7 +634,7 @@ export default function GenerativeChat({
                     >
                       {message.isModelChange
                         ? "Model changed: "
-                        : "Parameters updated: "}
+                        : "Hyperparameters updated: "}
                       <span>{message.changedMessage}</span>
                     </Trans>
                   </Typography>
@@ -651,6 +658,7 @@ export default function GenerativeChat({
                               messages={message.output}
                               sender={"Model"}
                               timestamp={null} // We'll handle timestamp separately
+                              references={message.referenceOutput}
                             />
                             <SourcesDisplay
                               references={message.referenceOutput}
@@ -735,13 +743,15 @@ export default function GenerativeChat({
                             "no_documents" never indexes at all. */}
                         {(indexStatus?.status === "not_indexed" ||
                           indexStatus?.status === "stale") && (
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ ml: "40px" }}
-                          >
-                            {t("generative:rag.index.indexingInProgress")}
-                          </Typography>
+                          <PlatformMessage showSpinner={true}>
+                            <Typography variant="body1">
+                              {indexStatus.status === "stale"
+                                ? t(
+                                    "generative:rag.index.reindexingChatBlocked",
+                                  )
+                                : t("generative:rag.index.indexingChatBlocked")}
+                            </Typography>
+                          </PlatformMessage>
                         )}
                       </>
                     )}
@@ -750,6 +760,21 @@ export default function GenerativeChat({
               </Box>
             );
           })}
+
+          {/* Says why the composer is disabled. It lives in the thread, where
+              the user is looking, and unmounts when the run ends. */}
+          {/* Same top margin as each history entry, so it is spaced like them. */}
+          {isIndexing && (
+            <Box width="100%" mt={1}>
+              <PlatformMessage showSpinner={true}>
+                <Typography variant="body1">
+                  {indexStatus.reindexing
+                    ? t("generative:rag.index.reindexingChatBlocked")
+                    : t("generative:rag.index.indexingChatBlocked")}
+                </Typography>
+              </PlatformMessage>
+            </Box>
+          )}
         </Box>
 
         {showScrollButton && (
@@ -818,17 +843,6 @@ export default function GenerativeChat({
             isLoading={isLoadingMessage || isIndexing}
             inputsCardinality={inputsCardinality}
           />
-          {/* Says why the composer is disabled, rather than leaving it looking
-              broken. The message is localized by the backend. */}
-          {isIndexing && (
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ display: "block", mt: 0.5, textAlign: "center" }}
-            >
-              {indexStatus.message}
-            </Typography>
-          )}
         </>
       )}
 

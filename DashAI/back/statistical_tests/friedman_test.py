@@ -36,7 +36,7 @@ class FriedmanTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Non-parametric test for comparing multiple models on the same folds. ",
+            "Nonparametric test for comparing multiple models on the same folds. ",
             "Does not assume normality.",
         ),
         es=(
@@ -44,7 +44,7 @@ class FriedmanTest(BaseStatisticalTest):
             "los mismos folds. No asume normalidad.",
         ),
         pt=(
-            "Teste não-paramétrico para comparar múltiplos modelos sobre ",
+            "Teste não paramétrico para comparar múltiplos modelos sobre ",
             "as mesmas folds. Não assume normalidade.",
         ),
         de=(
@@ -75,7 +75,7 @@ class FriedmanTest(BaseStatisticalTest):
                 en={
                     "significant": (
                         "There are significant differences between the models. "
-                        "Post-hoc pairwise comparisons (Nemenyi) identify which "
+                        "Post hoc pairwise comparisons (Nemenyi) identify which "
                         "pairs differ."
                     ),
                     "not_significant": (
@@ -86,7 +86,7 @@ class FriedmanTest(BaseStatisticalTest):
                 es={
                     "significant": (
                         "Hay diferencias significativas entre los modelos. "
-                        "Las comparaciones post-hoc (Nemenyi) identifican qué "
+                        "Las comparaciones post hoc (Nemenyi) identifican qué "
                         "pares difieren."
                     ),
                     "not_significant": (
@@ -97,7 +97,7 @@ class FriedmanTest(BaseStatisticalTest):
                 pt={
                     "significant": (
                         "Há diferenças significativas entre os modelos. "
-                        "Comparações post-hoc (Nemenyi) identificam quais "
+                        "Comparações post hoc (Nemenyi) identificam quais "
                         "pares diferem."
                     ),
                     "not_significant": (

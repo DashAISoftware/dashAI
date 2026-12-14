@@ -89,7 +89,7 @@ class VarianceThreshold(
         en="Variance Threshold",
         es="Umbral de Varianza",
         pt="Limiar de Variância",
-        de="Varianz-Schwellenwert",
+        de="Varianzschwellenwert",
         zh="方差阈值",
     )
     PRESERVES_INPUT_TYPE = True

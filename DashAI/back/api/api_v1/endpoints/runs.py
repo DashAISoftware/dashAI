@@ -16,6 +16,10 @@ from DashAI.back.api.utils import (
 )
 from DashAI.back.core.artifacts import PlotOverrideBody
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
+from DashAI.back.credentials.requirements import (
+    credential_labels,
+    missing_credentials,
+)
 from DashAI.back.dependencies.database.models import (
     GlobalExplainer,
     LocalExplainer,
@@ -622,6 +626,8 @@ async def upload_run(
     HTTPException
         If the model requires a download but has not been downloaded yet (HTTP 409).
     HTTPException
+        If a credential the model requires is not stored (HTTP 409).
+    HTTPException
         If the session's task does not offer the model (HTTP 422).
     """
     with session_factory() as db:
@@ -661,6 +667,15 @@ async def upload_run(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=(
                         f"Model {params.model_name} must be downloaded before use."
+                    ),
+                )
+            missing = missing_credentials(entry["class"])
+            if missing:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        f"Model {params.model_name} requires authenticating "
+                        f"{credential_labels(missing)} before use."
                     ),
                 )
             # A parameter may select another component (e.g. a classifier) that

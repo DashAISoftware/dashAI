@@ -88,7 +88,7 @@ class LabelEncoder(EncodingConverter, SklearnWrapper):
         en="Label Encoder",
         es="Codificador de Etiquetas",
         pt="Codificador de Rótulos",
-        de="Zielgrößen-Kodierer",
+        de="Zielgrößenkodierer",
         zh="标签编码器",
     )
     IMAGE_PREVIEW = "label_encoder.png"

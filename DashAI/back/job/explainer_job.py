@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from kink import inject
 from sqlalchemy import exc
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     Dataset,
     GlobalExplainer,
@@ -38,6 +39,14 @@ log = logging.getLogger(__name__)
 
 class ExplainerJob(BaseJob):
     """ExplainerJob class to calculate explanations."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Explanation",
+        es="Explicación",
+        pt="Explicação",
+        de="Erklärung",
+        zh="解释",
+    )
 
     @inject
     def set_status_as_delivered(

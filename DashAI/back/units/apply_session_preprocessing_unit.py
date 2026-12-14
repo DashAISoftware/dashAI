@@ -3,6 +3,7 @@
 import logging
 from typing import TYPE_CHECKING
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -41,6 +42,14 @@ class ApplySessionPreprocessingUnit(BaseUnit):
     ``unseen_record`` per encoder and column; empty without a preprocessor),
     so the prediction can say it predicted on something the model never saw.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Apply Session Preprocessing",
+        es="Aplicar Preprocesamiento de la Sesión",
+        pt="Aplicar Preparação da Sessão",
+        de="Sitzungsvorverarbeitung anwenden",
+        zh="应用会话预处理",
+    )
 
     REQUIRES = ("dataset",)
     PROVIDES = ("model_input", "unseen_categories")

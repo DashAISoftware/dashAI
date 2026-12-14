@@ -17,11 +17,12 @@ import {
 export function useDatasets({ t }) {
   const { enqueueSnackbar } = useSnackbar();
   const [datasets, setDatasets] = useState([]);
+  const [datasetsLoaded, setDatasetsLoaded] = useState(false);
   const [selectedDatasetId, setSelectedDatasetId] = useState(null);
   const [datasetRowCount, setDatasetRowCount] = useState(null);
 
   useEffect(() => {
-    fetchDatasets();
+    fetchDatasets().finally(() => setDatasetsLoaded(true));
   }, []);
 
   // ---------------- actions ----------------
@@ -198,6 +199,7 @@ export function useDatasets({ t }) {
 
   return {
     datasets,
+    datasetsLoaded,
     selectedDatasetId,
     createDataset,
     fetchDatasets,

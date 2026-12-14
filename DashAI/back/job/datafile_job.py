@@ -8,6 +8,7 @@ from kink import di, inject
 from sqlalchemy import exc
 
 from DashAI.back.core.enums.status import DatafileStatus
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Datafile
 from DashAI.back.job.base_job import BaseJob, JobError
 
@@ -27,6 +28,14 @@ class DatafileJob(BaseJob):
         - source_name: str (DatasetSource class name)
         - dataset_source_id: str (source-specific dataset identifier)
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Hub Download",
+        es="Descarga desde Hub",
+        pt="Download do Hub",
+        de="Hub-Download",
+        zh="Hub 下载",
+    )
 
     @inject
     def set_status_as_delivered(

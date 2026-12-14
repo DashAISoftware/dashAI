@@ -1,7 +1,7 @@
 """Base class for the distance metrics the vector retrievers rank chunks with."""
 
 from abc import ABC
-from typing import Any, ClassVar, Final
+from typing import Any, ClassVar, Dict, Final
 
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -36,6 +36,16 @@ class BaseSimilarityMetric(ConfigObject, ABC):
         de="Distanzmetrik zum Sortieren der Chunks.",
         zh="用于对文本块排序的距离度量。",
     )
+
+    def __init__(self, **kwargs: Any) -> None:
+        """Keep the parameters the metric was configured with.
+
+        Parameters
+        ----------
+        **kwargs : Any
+            The metric's schema parameters. The shipped metrics take none.
+        """
+        self.params: Dict[str, Any] = kwargs
 
     def distances(
         self, queries: np.ndarray | csr_matrix, vectors: np.ndarray | csr_matrix
