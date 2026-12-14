@@ -160,3 +160,6 @@ AGENTIC_RETRIEVER_NAMES = frozenset(
 # in their ``metadata`` under the same key.
 RAG_PRESET_WHAT_IT_DOES_KEY = "what_it_does"
 RAG_PRESET_RECOMMENDED_FOR_KEY = "recommended_for"
+
+# Key of the nested language model in a query transformation stage's params.
+RAG_LLM_MODEL_KEY = "llm_model"

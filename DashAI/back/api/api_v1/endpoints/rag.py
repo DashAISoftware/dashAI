@@ -28,6 +28,9 @@ from DashAI.back.services.RAG.index_status_service import (
     IndexStatusService,
 )
 from DashAI.back.services.RAG.prompt_service import PromptService
+from DashAI.back.services.RAG.query_transformation_presets import (
+    get_query_transformation_presets as resolve_query_transformation_presets,
+)
 from DashAI.back.services.RAG.retriever_presets import (
     get_retriever_presets as resolve_retriever_presets,
 )
@@ -78,6 +81,34 @@ def retriever_presets(
         params}``.
     """
     presets = resolve_retriever_presets(top_k, component_registry)
+    return localize(presets, accept_language)
+
+
+@router.get("/query-transformation-presets")
+def query_transformation_presets(
+    accept_language: str | None = Header(default=None),
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
+):
+    """Return one resolved query transformation preset per technique.
+
+    The recipes have the shape a session stores for the stage, minus the nested
+    language model, which the user picks separately.
+
+    Parameters
+    ----------
+    accept_language : str | None
+        The 'Accept-Language' header, used to localize names and texts.
+    component_registry : ComponentRegistry
+        Registry used to resolve each technique's transformer, prompt and
+        schema defaults.
+
+    Returns
+    -------
+    list[dict]
+        One dict per preset: ``{key, display_name, description, what_it_does,
+        recommended_for, component, params}``.
+    """
+    presets = resolve_query_transformation_presets(component_registry)
     return localize(presets, accept_language)
 
 
