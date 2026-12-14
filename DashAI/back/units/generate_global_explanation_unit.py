@@ -22,7 +22,7 @@ class GenerateGlobalExplanationSchema(BaseSchema):
         placeholder=1,
         description=MultilingualString(
             en="Identifier of the global explanation being produced. It names "
-            "the files on disk, so a re-run overwrites its own artifacts and "
+            "the files on disk, so a rerun overwrites its own artifacts and "
             "never another explanation's.",
             es="Identificador de la explicación global que se produce. Da "
             "nombre a los archivos en disco, de modo que volver a ejecutarla "
@@ -59,6 +59,14 @@ class GenerateGlobalExplanationUnit(BaseUnit):
     The unit never touches the explanation row: it publishes where it wrote,
     and the job owns the columns.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Generate Global Explanation",
+        es="Generar Explicación Global",
+        pt="Gerar Explicação Global",
+        de="Globale Erklärung erzeugen",
+        zh="生成全局解释",
+    )
 
     SCHEMA = GenerateGlobalExplanationSchema
 

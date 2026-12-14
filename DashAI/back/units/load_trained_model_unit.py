@@ -56,6 +56,14 @@ class LoadTrainedModelUnit(BaseUnit):
     this unit growing a flag.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Load Trained Model",
+        es="Cargar Modelo Entrenado",
+        pt="Carregar Modelo Treinado",
+        de="Trainiertes Modell laden",
+        zh="加载已训练模型",
+    )
+
     SCHEMA = LoadTrainedModelSchema
 
     PROVIDES = ("model",)

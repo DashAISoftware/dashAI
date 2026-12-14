@@ -105,7 +105,7 @@ class RecursiveCharacterChunkModel(BaseChunkingModel):
         en="Recursive Character Chunk Model",
         es="Modelo de Fragmentación Recursiva por Caracteres",
         pt="Modelo de Fragmentação Recursiva por Caracteres",
-        de="Rekursives Zeichen-Chunking-Modell",
+        de="Rekursives Chunking nach Zeichen",
         zh="递归字符分块模型",
     )
 

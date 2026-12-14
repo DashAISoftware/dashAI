@@ -284,7 +284,7 @@ class HistGradientBoostingClassifier(
         en="Histogram-based Gradient Boosting",
         es="Gradient Boosting basado en histogramas",
         pt="Classificador por Gradient Boosting Histogramado",
-        de="Histogramm-basiertes Gradient Boosting",
+        de="Histogrammbasiertes Gradient Boosting",
         zh="基于直方图的梯度提升",
     )
     DESCRIPTION: str = MultilingualString(

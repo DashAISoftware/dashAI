@@ -5,10 +5,10 @@ import os
 import shutil
 
 from DashAI.back.services.RAG.retriever_db_service import RetrieverDBService
+from DashAI.back.services.RAG.storage_layout import EMBEDDINGS_DIRNAME
 
 logger = logging.getLogger(__name__)
 
-EMBEDDINGS_DIRNAME = "embeddings"
 EMBEDDINGS_FILENAME = "embeddings.npy"
 
 

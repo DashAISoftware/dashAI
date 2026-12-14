@@ -8,7 +8,7 @@ import {
   MenuItem,
   Dialog,
 } from "@mui/material";
-import Plot from "react-plotly.js";
+import Plot from "./LazyPlot";
 import DownloadIcon from "@mui/icons-material/Download";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import CloseIcon from "@mui/icons-material/Close";

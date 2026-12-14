@@ -6,6 +6,7 @@ import {
   QUERY_TRANSFORMATION_BLOCK,
   isCompleteQueryTransformationRef,
   isGeneratorDownloaded,
+  prepareStageFromPreset,
   resolveLabel,
   stageParams,
 } from "../../../../utils/ragQueryTransformation";
@@ -14,6 +15,7 @@ import {
   MAX_SUBQUERIES_KEY,
   RERANKER_KEY,
 } from "../../../../constants/rag";
+import { deepEqual } from "../../../../components/generative/RAG/configEquality";
 import FormSchema from "../../../../components/shared/FormSchema";
 import FormSchemaWithPrompts from "../../../../components/generative/RAG/FormSchemaWithPrompts";
 import FormSchemaContainer from "../../../../components/shared/FormSchemaContainer";
@@ -41,22 +43,21 @@ const NULLABLE_TRANSFORMER_FIELDS = [MAX_SUBQUERIES_KEY, RERANKER_KEY];
  * must persist.
  *
  * The stage's nested LLM params are merged backend-side as
- * `{...schema_defaults, ...rag_overrides, ...caller_params}`, where
- * `rag_overrides` are the RAG defaults the transformer schema pins in
- * `llm_model.placeholder.params` (a tight context window and temperature).
- * So the form must only ever send the keys the user actually meant to set:
+ * `{...schema_defaults, temperature, ...caller_params}`, where `temperature`
+ * is the RAG helper temperature. So the form must only ever send
+ * the keys the user actually meant to set:
  *
  *  - A cleared field is dropped, so the backend re-resolves it.
  *  - A key that was already in the carried ref is always echoed, even when it
  *    equals the seed value: it is a user choice this edit must not lose.
  *  - Any other key still equal to its seed value is left out, so a freshly
  *    enabled stage does not smuggle the seed over the backend's own
- *    resolution of the same RAG defaults.
+ *    resolution of the same schema defaults.
  *
  * @param {object} carriedParams The ref's params captured when the form was
  *   seeded, i.e. what the user had stored before this edit.
- * @param {object} seedDefaults The seed values: the LLM's schema defaults with
- *   the transformer's RAG overrides applied.
+ * @param {object} seedDefaults The seed values: the LLM's schema defaults at
+ *   the helper temperature.
  * @param {object} values The complete values FormSchema hands back.
  * @returns {object} The params to persist for `llm_model`.
  */
@@ -69,7 +70,7 @@ function llmParamsToPersist(carriedParams, seedDefaults, values) {
 
     const wasCarried = Object.prototype.hasOwnProperty.call(carriedParams, key);
     const isUntouchedDefault =
-      JSON.stringify(value) === JSON.stringify(seedDefaults[key]);
+      seedDefaults[key] !== undefined && deepEqual(value, seedDefaults[key]);
     if (!wasCarried && isUntouchedDefault) continue;
 
     result[key] = value;
@@ -80,6 +81,12 @@ function llmParamsToPersist(carriedParams, seedDefaults, values) {
 
 /**
  * Full-reference editor for the query transformation stage.
+ *
+ * It opens on the choice of transformation type. Once a type is chosen, the
+ * dialog shows that type's own schema: its parameters, prompt and language
+ * model. Changing the type starts the new one from its preset recipe, keeping
+ * the language model already chosen, so nothing typed for the old type's
+ * schema is carried over to a type that does not have it.
  *
  * Mirrors `RetrieverAdvancedModal`'s dialog conventions. Both the transformer's
  * own scalar parameters and the nested LLM's parameters are rendered from the
@@ -92,12 +99,16 @@ function llmParamsToPersist(carriedParams, seedDefaults, values) {
  * @param {object}   props
  * @param {boolean}  props.open - Whether the dialog is open.
  * @param {Function} props.onClose - Closes the dialog.
- * @param {object}   props.model - The current stage ref `{component, params}`.
- *   The picker mounts the modal only while the stage is on, so it always has one.
+ * @param {object|null} props.model - The current stage ref `{component, params}`,
+ *   or null while the stage is off, in which case no type is chosen yet.
  * @param {Function} props.setModel - Persists the edited ref.
- * @param {string}   [props.technique] - The transformer's technique, deciding
- *   which parameters apply.
+ * @param {Array}    props.transformers - The transformer components, whose
+ *   `metadata.technique` decides which prompts apply.
+ * @param {Array}    props.presets - The query transformation presets, one per
+ *   type, used to start a type from its recipe.
  * @param {Array}    props.generators - Generator models for the model select.
+ * @param {string|null} props.defaultGeneratorName - The backend's default model,
+ *   used when the stage has none yet.
  * @returns {JSX.Element} The advanced query transformation modal.
  */
 export default function QueryTransformationAdvancedModal({
@@ -105,11 +116,17 @@ export default function QueryTransformationAdvancedModal({
   onClose,
   model,
   setModel,
-  technique,
+  transformers,
+  presets,
   generators,
+  defaultGeneratorName,
 }) {
   const { t } = useTranslation(["generative"]);
+  const [component, setComponent] = useState(model?.component ?? "");
+  const [typeBlock, setTypeBlock] = useState(null);
   const [params, setParams] = useState(stageParams(model));
+  const technique = transformers.find((item) => item.name === component)
+    ?.metadata?.technique;
   const [seededCarried, setSeededCarried] = useState(null);
   const [seedDefaults, setSeedDefaults] = useState(null);
   const [seedError, setSeedError] = useState(null);
@@ -123,8 +140,35 @@ export default function QueryTransformationAdvancedModal({
   // Start from the persisted reference each time the dialog opens; while it is
   // open the edits live here and only reach the session on Done.
   useEffect(() => {
-    if (open) setParams(stageParams(model));
+    if (!open) return;
+    setComponent(model?.component ?? "");
+    setParams(stageParams(model));
+    setTypeBlock(null);
   }, [open, model]);
+
+  /**
+   * Switches the transformation type, starting it from its preset recipe.
+   * @param {string} name - The transformer component to switch to.
+   */
+  const handleTypeChange = (name) => {
+    const preset = presets.find((item) => item.component === name);
+    if (!preset) {
+      throw new Error(`No query transformation preset for "${name}".`);
+    }
+    const { ref, blockedBy } = prepareStageFromPreset({
+      preset,
+      currentModel: params[LLM_MODEL_KEY] ?? null,
+      generators,
+      defaultGeneratorName,
+    });
+    if (blockedBy) {
+      setTypeBlock(blockedBy);
+      return;
+    }
+    setTypeBlock(null);
+    setComponent(ref.component);
+    setParams(ref.params);
+  };
 
   const promptOptionsFilter = useCallback(
     (_fieldName, option) =>
@@ -165,7 +209,8 @@ export default function QueryTransformationAdvancedModal({
    * @param {string} key - The nested component parameter.
    * @param {string} name - The component being selected.
    * @returns {object} The carried params, or an empty map when nothing is
-   *   carried for that component (the backend then resolves the RAG defaults).
+   *   carried for that component (the backend then resolves its schema
+   *   defaults).
    */
   const carriedParamsFor = (key, name) => {
     if (key !== LLM_MODEL_KEY) return {};
@@ -175,7 +220,7 @@ export default function QueryTransformationAdvancedModal({
   };
 
   /** Points a nested component parameter at `name`, keeping its params on reselect. */
-  const setComponent = (key, name) =>
+  const setNestedComponent = (key, name) =>
     setParams((prev) => {
       const next = { ...prev };
       if (!name) {
@@ -185,7 +230,7 @@ export default function QueryTransformationAdvancedModal({
       // A -> B -> A must not lose A's saved params: switching away replaced the
       // live map, so restore the original component's carried values when the
       // user returns to it. A different model starts empty and lets the
-      // backend resolve the RAG defaults for it.
+      // backend resolve its schema defaults.
       if (prev[key]?.component === name) {
         next[key] = { component: name, params: prev[key].params };
         return next;
@@ -199,17 +244,15 @@ export default function QueryTransformationAdvancedModal({
 
   const llmComponent = params[LLM_MODEL_KEY]?.component;
 
-  // Seed the schema form for the selected LLM with the RAG defaults the
-  // transformer schema declares, not the LLM's generic placeholders: that is
-  // the budget the backend actually resolves, so showing anything else would
-  // both mislead and be persisted on the next edit. What the ref carried at
+  // Seed the schema form for the selected LLM with its schema defaults, the
+  // same values the backend resolves. What the ref carried at
   // this instant decides the emission mode for the whole editing session: an
   // empty map means the backend must keep re-resolving the defaults it owns.
   // The baseline is read from the `model` prop (the pre-edit source of truth)
   // and re-captured on every dialog open, so a previously saved empty ref can
   // never be misremembered as a carried one. If the user switched to a
   // different LLM, nothing is carried for it: its untouched values must not be
-  // pinned over the backend's own RAG overrides.
+  // pinned over the backend's own resolution.
   useEffect(() => {
     if (!llmComponent) {
       carriedParamsRef.current = {};
@@ -229,7 +272,7 @@ export default function QueryTransformationAdvancedModal({
     setSeedError(null);
 
     let cancelled = false;
-    resolveRagLlmDefaults(model.component, llmComponent)
+    resolveRagLlmDefaults(component, llmComponent)
       .then((defaults) => {
         if (cancelled) return;
         seedDefaultsRef.current = defaults;
@@ -246,12 +289,11 @@ export default function QueryTransformationAdvancedModal({
     // Keyed on the open flag, the model prop and the component only: the
     // carried baseline is captured here, so it must not re-run when autosave
     // rewrites the modal's live params.
-  }, [open, model, llmComponent]);
+  }, [open, model, component, llmComponent]);
 
-  // Start from the RAG seed, then let carried/live values win. A partially
-  // saved ref (for example only `temperature`) must not fall back to the
-  // model's generic placeholders for the keys it does not carry: those keys
-  // still need the RAG 10K/300 defaults. The carried baseline is used rather
+  // Start from the seed, then let carried/live values win. A partially saved
+  // ref (for example only `temperature`) still needs the schema defaults for
+  // the keys it does not carry. The carried baseline is used rather
   // than only the live params because switching away and back resets the live
   // map, while the original values must still be restored.
   const liveLlmParams = params[LLM_MODEL_KEY]?.params;
@@ -264,7 +306,7 @@ export default function QueryTransformationAdvancedModal({
     };
   }, [llmComponent, seededCarried, liveLlmParams, seedDefaults]);
 
-  // Always wait for the RAG seed: a carried partial map is not enough to fill
+  // Always wait for the seed: a carried partial map is not enough to fill
   // the keys it omits.
   const llmFormReady = Boolean(llmComponent) && seedDefaults !== null;
 
@@ -289,7 +331,11 @@ export default function QueryTransformationAdvancedModal({
   const refComplete = isCompleteQueryTransformationRef({ params });
   const llmDownloaded = isGeneratorDownloaded(generators, llmComponent);
   const complete =
-    refComplete && llmDownloaded && retrieversComplete && seedError === null;
+    component !== "" &&
+    refComplete &&
+    llmDownloaded &&
+    retrieversComplete &&
+    seedError === null;
 
   const llmOptions = generators.filter(
     (generator) => generator.downloaded || generator.name === llmComponent,
@@ -312,7 +358,7 @@ export default function QueryTransformationAdvancedModal({
 
   const handleDone = () => {
     if (!complete) return;
-    setModel({ component: model.component, params });
+    setModel({ component, params });
     onClose();
   };
 
@@ -339,11 +385,33 @@ export default function QueryTransformationAdvancedModal({
       }
     >
       <Stack spacing={2} sx={{ pt: 1 }}>
-        <Typography variant="caption" color="text.secondary">
-          {model.component}
-        </Typography>
+        <TextField
+          select
+          size="small"
+          label={t("generative:rag.config.queryTransformation.type")}
+          value={component}
+          onChange={(event) => handleTypeChange(event.target.value)}
+        >
+          {presets.map((preset) => (
+            <MenuItem key={preset.key} value={preset.component}>
+              {preset.display_name}
+            </MenuItem>
+          ))}
+        </TextField>
 
-        {reason && (
+        {typeBlock && (
+          <Typography variant="caption" color="error.main">
+            {t(`generative:rag.config.queryTransformation.${typeBlock}`)}
+          </Typography>
+        )}
+
+        {component === "" && (
+          <Typography variant="caption" color="text.secondary">
+            {t("generative:rag.config.queryTransformation.chooseType")}
+          </Typography>
+        )}
+
+        {component !== "" && reason && (
           <Typography variant="caption" color="error.main">
             {t(`generative:rag.config.queryTransformation.${reason}`)}
           </Typography>
@@ -357,19 +425,23 @@ export default function QueryTransformationAdvancedModal({
           </Typography>
         )}
 
-        <TextField
-          select
-          size="small"
-          label={t("generative:rag.config.queryTransformation.llm")}
-          value={params[LLM_MODEL_KEY]?.component ?? ""}
-          onChange={(event) => setComponent(LLM_MODEL_KEY, event.target.value)}
-        >
-          {llmOptions.map((generator) => (
-            <MenuItem key={generator.name} value={generator.name}>
-              {resolveLabel(generator.display_name, generator.name)}
-            </MenuItem>
-          ))}
-        </TextField>
+        {component !== "" && (
+          <TextField
+            select
+            size="small"
+            label={t("generative:rag.config.queryTransformation.llm")}
+            value={params[LLM_MODEL_KEY]?.component ?? ""}
+            onChange={(event) =>
+              setNestedComponent(LLM_MODEL_KEY, event.target.value)
+            }
+          >
+            {llmOptions.map((generator) => (
+              <MenuItem key={generator.name} value={generator.name}>
+                {resolveLabel(generator.display_name, generator.name)}
+              </MenuItem>
+            ))}
+          </TextField>
+        )}
 
         {llmFormReady && (
           <FormSchemaContainer key={`llm-form-${llmComponent}`}>
@@ -383,13 +455,13 @@ export default function QueryTransformationAdvancedModal({
           </FormSchemaContainer>
         )}
 
-        {model.component && (
-          <FormSchemaContainer key={`transformer-form-${model.component}`}>
+        {component !== "" && (
+          <FormSchemaContainer key={`transformer-form-${component}`}>
             <FormSchemaWithPrompts
               autoSave
               hideButtons
-              model={model.component}
-              initialValues={stageParams(model)}
+              model={component}
+              initialValues={params}
               excludeFields={TRANSFORMER_EXCLUDED_FIELDS}
               promptFilter={promptOptionsFilter}
               onFormSubmit={handleTransformerFormSubmit}
@@ -405,8 +477,10 @@ export default function QueryTransformationAdvancedModal({
 QueryTransformationAdvancedModal.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
-  model: PropTypes.object.isRequired,
+  model: PropTypes.object,
   setModel: PropTypes.func.isRequired,
-  technique: PropTypes.string,
+  transformers: PropTypes.array.isRequired,
+  presets: PropTypes.array.isRequired,
   generators: PropTypes.array.isRequired,
+  defaultGeneratorName: PropTypes.string,
 };

@@ -102,7 +102,7 @@ function PluginsContent({
                 sm: 12,
                 xs: 12,
               }}
-              height={cardView ? "250px" : "auto"}
+              height={cardView ? "260px" : "auto"}
             >
               <PluginCard
                 plugin={plugin}
@@ -124,6 +124,7 @@ PluginsContent.propTypes = {
       id: PropTypes.number.isRequired,
       name: PropTypes.string.isRequired,
       author: PropTypes.string.isRequired,
+      license: PropTypes.string,
       tags: PropTypes.arrayOf(
         PropTypes.shape({
           id: PropTypes.number.isRequired,

@@ -472,7 +472,8 @@ def test_any_other_prediction_failure_is_a_500(client, trained_run_id, monkeypat
         ),
         (
             {"run_id": "1", "manual_input_data": "[]"},
-            "manual_input_data must be a non-empty JSON array of objects (list[dict]).",
+            "manual_input_data must be a JSON array with at least one object "
+            "(list[dict]).",
         ),
         (
             {"run_id": "1", "manual_input_data": "[1, 2]"},

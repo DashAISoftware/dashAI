@@ -20,7 +20,17 @@ TEMPLATES = {
         "information found in the documents below. If the documents do "
         "not contain enough information to answer the question, respond "
         'with "I don\'t know" and explain what information is missing.\n'
-        "Cite relevant passages from the documents to support your answer.\n"
+        "Cite the source of each claim with its document number in square "
+        "brackets, such as [1], right after the claim. Prefer inserting the "
+        'marker directly over using phrases such as "as stated in", '
+        '"according to" or "as mentioned in", unless the user asks '
+        "otherwise.\n"
+        'Expected usage: "Dense retrieval encodes text into vectors [1] and '
+        'enables semantic matching [2]."\n'
+        'Usage to avoid: "As mentioned in [1], dense retrieval encodes text '
+        'into vectors."\n'
+        "Use ONLY the numbers of the retrieved documents shown above and "
+        "never invent numbers.\n"
         "\n"
         "User question:\n"
         "{input}\n"
@@ -39,8 +49,17 @@ TEMPLATES = {
         "los documentos no contienen suficiente información para responder "
         'la pregunta, responde con "No lo sé" y explica qué información '
         "falta.\n"
-        "Cita pasajes relevantes de los documentos para respaldar tu "
-        "respuesta.\n"
+        "Cita la fuente de cada afirmación con el número del documento entre "
+        "corchetes, como [1], justo después de la afirmación. Prefiere "
+        "insertar el marcador directamente en lugar de usar frases como "
+        '"como indica", "según" o "como se menciona en", a menos que el '
+        "usuario indique lo contrario.\n"
+        'Uso esperado: "La recuperación densa codifica el texto en vectores '
+        '[1] y permite la coincidencia semántica [2]."\n'
+        'Uso a evitar: "Como se menciona en [1], la recuperación densa '
+        'codifica el texto en vectores."\n'
+        "Usa SOLO los números de los documentos recuperados mostrados arriba "
+        "y nunca inventes números.\n"
         "\n"
         "Pregunta del usuario:\n"
         "{input}\n"
@@ -59,8 +78,17 @@ TEMPLATES = {
         "não contiverem informações suficientes para responder à pergunta, "
         'responda com "Não sei" e explique quais informações estão '
         "faltando.\n"
-        "Cite passagens relevantes dos documentos para apoiar sua "
-        "resposta.\n"
+        "Cite a fonte de cada afirmação com o número do documento entre "
+        "colchetes, como [1], logo após a afirmação. Prefira inserir o "
+        'marcador diretamente em vez de usar frases como "conforme indica", '
+        '"segundo" ou "como mencionado em", a menos que o usuário peça o '
+        "contrário.\n"
+        'Uso esperado: "A recuperação densa codifica o texto em vetores [1] '
+        'e permite a correspondência semântica [2]."\n'
+        'Uso a evitar: "Como mencionado em [1], a recuperação densa codifica '
+        'o texto em vetores."\n'
+        "Use SOMENTE os números dos documentos recuperados mostrados acima e "
+        "nunca invente números.\n"
         "\n"
         "Pergunta do usuário:\n"
         "{input}\n"

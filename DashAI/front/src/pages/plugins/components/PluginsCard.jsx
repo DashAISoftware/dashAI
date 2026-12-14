@@ -3,6 +3,7 @@ import { Box, Typography, ButtonBase, Tooltip, useTheme } from "@mui/material";
 import PropTypes from "prop-types";
 import { useNavigate, useParams } from "react-router-dom";
 import usePluginsUpdate from "../hooks/usePluginsUpdate";
+import PluginsCardMeta from "./PluginsCardMeta";
 import { PluginStatus } from "../../../types/plugin";
 import CircularProgress from "@mui/material/CircularProgress";
 import { useTranslation } from "react-i18next";
@@ -128,6 +129,13 @@ function PluginsCard({
             {version}
           </Typography>
         )}
+
+        <PluginsCardMeta
+          author={plugin.author}
+          license={plugin.license}
+          compact
+          sx={{ flexShrink: 0 }}
+        />
 
         <Typography
           variant="body1"
@@ -288,7 +296,7 @@ function PluginsCard({
           display: "flex",
           alignItems: "center",
           gap: "6px",
-          mb: 6,
+          mb: 1,
           width: "100%",
         }}
       >
@@ -303,6 +311,12 @@ function PluginsCard({
         </Typography>
         {verifiedBadge}
       </Box>
+
+      <PluginsCardMeta
+        author={plugin.author}
+        license={plugin.license}
+        sx={{ width: "100%", mb: 3 }}
+      />
 
       {/* Description */}
       <Tooltip
@@ -407,6 +421,7 @@ PluginsCard.propTypes = {
     id: PropTypes.number.isRequired,
     name: PropTypes.string.isRequired,
     author: PropTypes.string.isRequired,
+    license: PropTypes.string,
     verified: PropTypes.bool,
     tags: PropTypes.arrayOf(
       PropTypes.shape({

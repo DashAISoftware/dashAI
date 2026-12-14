@@ -41,6 +41,13 @@ class LogLoss(ClassificationMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.log_loss.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Log Loss",
+        es="Pérdida Logarítmica",
+        pt="Perda Logarítmica",
+        de="Logarithmischer Verlust",
+        zh="对数损失",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Log Loss, also known as Logistic Loss or Cross-Entropy Loss, "

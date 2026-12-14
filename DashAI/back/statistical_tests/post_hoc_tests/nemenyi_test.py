@@ -31,15 +31,15 @@ class NemenyiTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Non-parametric post-hoc test for pairwise comparisons between groups. ",
+            "Nonparametric post hoc test for pairwise comparisons between groups. ",
             "Does not assume normality and is usually applied after Friedman test.",
         ),
         es=(
-            "Prueba post-hoc no paramétrica para comparaciones por pares entre ",
+            "Prueba post hoc no paramétrica para comparaciones por pares entre ",
             "grupos. No asume normalidad y suele aplicarse tras el test de Friedman.",
         ),
         pt=(
-            "Teste post-hoc não-paramétrico para comparações por pares entre grupos. ",
+            "Teste post hoc não paramétrico para comparações por pares entre grupos. ",
             "Não assume normalidade e geralmente é aplicado após o teste de Friedman.",
         ),
         de=(
@@ -72,7 +72,7 @@ class NemenyiTest(BaseStatisticalTest):
                         "p < α indicate significant differences."
                     ),
                     "not_significant": (
-                        "This is a post-hoc test automatically run after Friedman "
+                        "This is a post hoc test automatically run after Friedman "
                         "test. Results appear only when Friedman is significant."
                     ),
                 },
@@ -82,7 +82,7 @@ class NemenyiTest(BaseStatisticalTest):
                         "pares con p < α indican diferencias significativas."
                     ),
                     "not_significant": (
-                        "Esta es una prueba post-hoc ejecutada automáticamente "
+                        "Esta es una prueba post hoc ejecutada automáticamente "
                         "después de la prueba de Friedman. Los resultados "
                         "aparecen solo cuando Friedman es significativo."
                     ),
@@ -93,7 +93,7 @@ class NemenyiTest(BaseStatisticalTest):
                         "com p < α indicam diferenças significativas."
                     ),
                     "not_significant": (
-                        "Este é um teste post-hoc executado automaticamente após "
+                        "Este é um teste post hoc executado automaticamente após "
                         "o teste de Friedman. Os resultados aparecem apenas "
                         "quando Friedman é significativo."
                     ),
@@ -163,7 +163,7 @@ class NemenyiTest(BaseStatisticalTest):
 
         if len(scores) < 3:
             raise ValueError(
-                "Nemenyi post-hoc test requires at least three sets of scores. "
+                "Nemenyi post hoc test requires at least three sets of scores. "
                 "For pairwise comparisons use Wilcoxon or Paired t-test instead."
             )
 

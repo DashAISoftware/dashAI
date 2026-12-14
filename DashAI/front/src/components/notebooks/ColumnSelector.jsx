@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import PropTypes from "prop-types";
 import { Alert, Box, Chip, Typography } from "@mui/material";
 import {
@@ -51,9 +51,11 @@ function ColumnSelector({
   onValidationChange = () => {},
   columnTypes = null,
   optionLabels = {},
+  initialSelection = [],
 }) {
   const [rows, setRows] = useState([]);
-  const [rowSelectionModel, setRowSelectionModel] = useState([]);
+  const [rowSelectionModel, setRowSelectionModel] = useState(initialSelection);
+  const initialSelectionRef = useRef(initialSelection);
   // Primitives, so a new tableSource object with the same row does not
   // refetch the columns.
   const tableKind = tableSource?.source;
@@ -152,7 +154,10 @@ function ColumnSelector({
         columnName: columnName,
         valueType: typeInfo.type || t("common:unknown"),
         dataType: typeInfo.dtype || t("common:unknown"),
-        order: idx,
+        order:
+          initialSelectionRef.current.length > 0
+            ? initialSelectionRef.current.indexOf(idx) + 1
+            : idx,
       }));
 
     if (columnTypes !== null) {
@@ -568,6 +573,7 @@ ColumnSelector.propTypes = {
   onSelectionChange: PropTypes.func,
   onValidationChange: PropTypes.func,
   optionLabels: PropTypes.object,
+  initialSelection: PropTypes.arrayOf(PropTypes.number),
 };
 
 export default ColumnSelector;

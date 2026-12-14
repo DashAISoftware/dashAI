@@ -6,7 +6,7 @@ import React, {
   useCallback,
 } from "react";
 import PropTypes from "prop-types";
-import Plot from "react-plotly.js";
+import Plot from "../shared/LazyPlot";
 import {
   Box,
   CircularProgress,

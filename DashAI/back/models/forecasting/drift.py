@@ -61,7 +61,7 @@ class DriftForecaster(SingleSeriesForecastingModel):
         en="Drift Forecaster",
         es="Pronóstico con Deriva",
         pt="Previsão com Deriva",
-        de="Drift-Prognose",
+        de="Driftprognose",
         zh="漂移预测",
     )
     COLOR: str = "#FFCA28"

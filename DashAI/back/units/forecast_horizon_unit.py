@@ -3,6 +3,7 @@
 import logging
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.splitters.origin_splitter import horizon_field
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -32,6 +33,14 @@ class ForecastHorizonUnit(BaseUnit):
     because there is none: a forecast reaches past the end of the data
     (RECONCILING_FORECASTING §2.13, D6).
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Forecast Horizon",
+        es="Pronosticar Horizonte",
+        pt="Prever Horizonte",
+        de="Horizont prognostizieren",
+        zh="预测未来步长",
+    )
 
     SCHEMA = ForecastHorizonSchema
 

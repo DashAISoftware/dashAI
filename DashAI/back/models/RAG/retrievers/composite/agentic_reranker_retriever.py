@@ -271,11 +271,11 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="k1 {k1} · top-k {top_k} · {prompt}",
-        es="candidatos {k1} · top-k {top_k} · {prompt}",
-        pt="candidatos {k1} · top-k {top_k} · {prompt}",
-        de="k1 {k1} · Top-k {top_k} · {prompt}",
-        zh="k1 {k1} · 前 k {top_k} · {prompt}",
+        en="k1 {k1}, top-k {top_k}, {prompt}",
+        es="candidatos {k1}, top-k {top_k}, {prompt}",
+        pt="candidatos {k1}, top-k {top_k}, {prompt}",
+        de="k1 {k1}, Top-k {top_k}, {prompt}",
+        zh="k1 {k1}，前 k {top_k}，{prompt}",
     )
 
     #: Nested component references the factories must resolve before construction.
@@ -320,6 +320,16 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         },
         "required": [SELECTED_CHUNKS_KEY],
     }
+
+    #: The candidate size, the selection size, prompt, language model and retry
+    #: budget act at query time; the child is the only persisted state.
+    NON_PERSISTENT_PARAMS = CompositeRetriever.NON_PERSISTENT_PARAMS + (
+        _PARAM_K1,
+        _PARAM_TOP_K,
+        _PARAM_PROMPT,
+        _PARAM_LLM_MODEL,
+        _PARAM_FUNCTION_CALL_MAX_TRIALS,
+    )
 
     @classmethod
     def _get_main_parameters(cls) -> Dict[str, str]:

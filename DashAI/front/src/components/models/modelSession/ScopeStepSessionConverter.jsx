@@ -5,7 +5,7 @@ import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import ColumnSelector from "../../notebooks/ColumnSelector";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
-import { keyToRef, stateToOptions } from "./sessionColumnRefs";
+import { keyToRef, refToKey, stateToOptions } from "./sessionColumnRefs";
 import { tableSourcePropType } from "../../../utils/tableSource";
 
 /**
@@ -47,6 +47,11 @@ export default function ScopeStepSessionConverter({
     [finalState, stepDisplayNames, t],
   );
 
+  const optionKeys = Object.keys(columnTypesForSelector);
+  const initialSelection = scope
+    .map((ref) => optionKeys.indexOf(refToKey(ref)))
+    .filter((id) => id >= 0);
+
   const handleSelectionChange = (selected) => {
     setScope(selected.map((col) => keyToRef(col.columnName)));
   };
@@ -80,6 +85,7 @@ export default function ScopeStepSessionConverter({
           inputCardinality={inputCardinality}
           columnTypes={columnTypesForSelector}
           optionLabels={optionLabels}
+          initialSelection={initialSelection}
           onSelectionChange={handleSelectionChange}
           onValidationChange={setIsColumnSelectionValid}
         />

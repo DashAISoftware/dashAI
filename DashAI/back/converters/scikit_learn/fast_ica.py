@@ -59,7 +59,26 @@ class FastICASchema(BaseSchema):
     whiten: schema_field(
         none_type(
             union_type(
-                enum_field(["arbitrary-variance", "unit-variance"]), bool_field()
+                enum_field(
+                    ["arbitrary-variance", "unit-variance"],
+                    labels={
+                        "arbitrary-variance": MultilingualString(
+                            en="Arbitrary variance",
+                            es="Varianza arbitraria",
+                            pt="Variância arbitrária",
+                            de="Beliebige Varianz",
+                            zh="任意方差",
+                        ),
+                        "unit-variance": MultilingualString(
+                            en="Unit variance",
+                            es="Varianza unitaria",
+                            pt="Variância unitária",
+                            de="Einheitsvarianz",
+                            zh="单位方差",
+                        ),
+                    },
+                ),
+                bool_field(),
             )
         ),
         "unit-variance",
@@ -81,12 +100,12 @@ class FastICASchema(BaseSchema):
             ),
             es=(
                 "Forma funcional de la función G utilizada en la aproximación "
-                "a la neg-entropía."
+                "a la neguentropía."
             ),
-            pt=("Forma funcional da função G usada na aproximação da neg-entropia."),
+            pt=("Forma funcional da função G usada na aproximação da negentropia."),
             de=(
                 "Funktionale Form der G-Funktion, die bei der Annäherung an "
-                "Neg-Entropie verwendet wird."
+                "Negentropie verwendet wird."
             ),
             zh="用于近似负熵的 G 函数的函数形式。",
         ),

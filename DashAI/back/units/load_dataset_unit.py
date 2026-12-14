@@ -57,7 +57,7 @@ class LoadDatasetSchema(BaseSchema):
             "dados deve ser carregada. Mutuamente exclusivo com o "
             "identificador do conjunto de dados.",
             de="Kennung des Notebooks, dessen Arbeitskopie des Datensatzes "
-            "geladen werden soll. Schließt die Datensatz-Kennung aus.",
+            "geladen werden soll. Schließt die Datensatzkennung aus.",
             zh="要加载其数据集工作副本的笔记本标识符。与数据集标识符互斥。",
         ),
         alias=MultilingualString(
@@ -85,6 +85,14 @@ class LoadDatasetUnit(BaseUnit):
     Either way the unit publishes ``dataset_path``, which is where a later unit
     has to write the dataset back for the change to be visible.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Load Dataset",
+        es="Cargar Dataset",
+        pt="Carregar Dataset",
+        de="Datensatz laden",
+        zh="加载数据集",
+    )
 
     SCHEMA = LoadDatasetSchema
 

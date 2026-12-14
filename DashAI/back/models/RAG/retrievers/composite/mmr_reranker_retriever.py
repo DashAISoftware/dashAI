@@ -1,5 +1,5 @@
 import logging
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, Final, List, Tuple
 
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
@@ -25,11 +25,16 @@ from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
     unpack_retrieval_result,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
+    TOP_K_FIELD,
     RetrievalExpansionSchema,
 )
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 log = logging.getLogger(__name__)
+
+
+#: Schema param name of the trade-off between relevance and diversity.
+MMR_LAMBDA_FIELD: Final[str] = "mmr_lambda"
 
 
 class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
@@ -40,7 +45,7 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
         top_k: Final number of chunks to select. The candidate set size is
             determined by the child retriever's own ``top_k``; the reranker
             only selects ``top_k`` of them.
-        children: Exactly one child retriever whose results are re-ranked.
+        children: Exactly one child retriever whose results are reranked.
     """
 
     mmr_lambda: schema_field(
@@ -76,7 +81,7 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
         list_field(component_field(parent="BaseRetriever"), min_items=1, max_items=1),
         placeholder=[],
         description=MultilingualString(
-            en="The child retriever whose results will be re-ranked.",
+            en="The child retriever whose results will be reranked.",
             es="El recuperador hijo cuyos resultados serán reordenados.",
             pt="O recuperador filho cujos resultados serão reordenados.",
             de="Der Kind-Retriever, dessen Ergebnisse neu bewertet werden.",
@@ -103,7 +108,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         zh="MMR 重排序器",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Re-ranks retrieval results using Maximum Marginal Relevance for diversity.",
+        en="Reranks retrieval results using Maximum Marginal Relevance for diversity.",
         es="Reordena resultados de recuperación usando Maximum Marginal Relevance "
         "para diversidad.",
         pt="Reordena resultados de recuperação usando Maximum Marginal Relevance "
@@ -114,11 +119,18 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="MMR λ {mmr_lambda} · top-k {top_k}",
-        es="MMR λ {mmr_lambda} · top-k {top_k}",
-        pt="MMR λ {mmr_lambda} · top-k {top_k}",
-        de="MMR λ {mmr_lambda} · top-k {top_k}",
-        zh="MMR λ {mmr_lambda} · top-k {top_k}",
+        en="MMR λ {mmr_lambda}, top-k {top_k}",
+        es="MMR λ {mmr_lambda}, top-k {top_k}",
+        pt="MMR λ {mmr_lambda}, top-k {top_k}",
+        de="MMR λ {mmr_lambda}, top-k {top_k}",
+        zh="MMR λ {mmr_lambda}，top-k {top_k}",
+    )
+
+    #: The final selection size and the MMR trade-off act on the candidates the
+    #: child returns at query time; only the child is persisted.
+    NON_PERSISTENT_PARAMS = CompositeRetriever.NON_PERSISTENT_PARAMS + (
+        MMR_LAMBDA_FIELD,
+        TOP_K_FIELD,
     )
 
     @classmethod

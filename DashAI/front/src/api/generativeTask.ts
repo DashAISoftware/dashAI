@@ -1,4 +1,5 @@
 import api from "./api";
+import i18n from "../utils/i18n";
 import type { IGenerativeTask } from "../types/generativeTask";
 import type { ISession, ISessionParameterHistory } from "../types/session";
 
@@ -9,7 +10,9 @@ export const getGenerativeTask = async (): Promise<IGenerativeTask[]> => {
   return response.data;
 };
 
-export const getRelatedComponents = async (
+const pendingRelatedComponents = new Map<string, Promise<IGenerativeTask[]>>();
+
+const fetchRelatedComponents = async (
   relatedComponent: string,
 ): Promise<IGenerativeTask[]> => {
   try {
@@ -22,6 +25,20 @@ export const getRelatedComponents = async (
   } catch (error) {
     return [];
   }
+};
+
+export const getRelatedComponents = async (
+  relatedComponent: string,
+): Promise<IGenerativeTask[]> => {
+  const key = `${relatedComponent}|${i18n.language}`;
+  let request = pendingRelatedComponents.get(key);
+  if (request === undefined) {
+    request = fetchRelatedComponents(relatedComponent).finally(() => {
+      pendingRelatedComponents.delete(key);
+    });
+    pendingRelatedComponents.set(key, request);
+  }
+  return structuredClone(await request);
 };
 
 export const createGenerativeSession = async (

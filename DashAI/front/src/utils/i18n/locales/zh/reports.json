@@ -4,7 +4,7 @@
     "searchReports": "搜索报告",
     "noReportsMatchSearch": "没有匹配的报告",
     "noCompatibleReportsFound": "未找到兼容的报告",
-    "parameters": "参数",
+    "parameters": "超参数",
     "newReport": "新建报告",
     "configureParameters": "配置参数"
   },
@@ -16,6 +16,7 @@
     "created": "报告已创建",
     "computing": "正在计算",
     "failed": "该报告计算失败",
+    "cancelled": "该报告已取消",
     "noData": "该报告未产生任何输出",
     "empty": "暂无报告。请从右侧面板添加。",
     "noParameters": "该报告没有可配置的参数。",

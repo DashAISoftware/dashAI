@@ -119,14 +119,14 @@ class KNNImputer(BasicPreprocessingConverter, SklearnWrapper, KNNImputerOperatio
         en=("Imputation for completing missing values using k-Nearest Neighbors."),
         es=(
             "Imputación para completar valores faltantes utilizando "
-            "k-Vecinos Más Cercanos."
+            "k Vecinos Más Cercanos."
         ),
         pt=(
             "Imputação para completar valores ausentes utilizando "
             "k-Vizinhos Mais Próximos."
         ),
         de=(
-            "Imputation zum Vervollständigen fehlender Werte mithilfe von k-nächsten "
+            "Imputation zum Vervollständigen fehlender Werte mithilfe von k nächsten "
             "Nachbarn."
         ),
         zh="使用 k 近邻算法完成缺失值插补。",

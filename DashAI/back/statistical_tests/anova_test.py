@@ -72,7 +72,7 @@ class AnovaTest(BaseStatisticalTest):
                 en={
                     "significant": (
                         "There are significant differences between the models. "
-                        "Post-hoc pairwise comparisons (Tukey HSD) identify which "
+                        "Post hoc pairwise comparisons (Tukey HSD) identify which "
                         "pairs differ."
                     ),
                     "not_significant": (
@@ -83,7 +83,7 @@ class AnovaTest(BaseStatisticalTest):
                 es={
                     "significant": (
                         "Hay diferencias significativas entre los modelos. "
-                        "Las comparaciones post-hoc (Tukey HSD) identifican qué "
+                        "Las comparaciones post hoc (Tukey HSD) identifican qué "
                         "pares difieren."
                     ),
                     "not_significant": (
@@ -94,7 +94,7 @@ class AnovaTest(BaseStatisticalTest):
                 pt={
                     "significant": (
                         "Há diferenças significativas entre os modelos. "
-                        "Comparações post-hoc (Tukey HSD) identificam quais "
+                        "Comparações post hoc (Tukey HSD) identificam quais "
                         "pares diferem."
                     ),
                     "not_significant": (

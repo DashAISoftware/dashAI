@@ -123,27 +123,28 @@ class PixArtSigmaSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of denoising steps. PixArt-Sigma achieves good quality with "
-                "14-25 steps due to its efficient transformer architecture. "
+                "14 to 25 steps due to its efficient transformer architecture. "
                 "More steps refine details but increase generation time."
             ),
             es=(
                 "Número de pasos de eliminación de ruido. PixArt-Sigma logra buena "
-                "calidad con 14-25 pasos gracias a su eficiente arquitectura "
+                "calidad con 14 a 25 pasos gracias a su eficiente arquitectura "
                 "transformer. Más pasos refinan detalles pero aumentan el tiempo."
             ),
             pt=(
                 "Número de etapas de inferência. PixArt-Sigma atinge boa qualidade "
-                "com 14-25 etapas graças à sua eficiente arquitetura transformer. "
+                "com 14 a 25 etapas graças à sua eficiente arquitetura transformer. "
                 "Mais etapas refinam detalhes, mas aumentam o tempo de geração."
             ),
             de=(
                 "Anzahl der Entrauschungsschritte. PixArt-Sigma erreicht dank seiner "
-                "effizienten Transformer-Architektur mit 14-25 Schritten gute Qualität."
+                "effizienten Transformer-Architektur mit 14 bis 25 Schritten gute "
+                "Qualität."
                 "Mehr Schritte verfeinern Details, erhöhen aber die Generierungszeit."
             ),
             zh=(
                 "去噪步数。PixArt-Sigma 凭借其高效的 Transformer 架构，"
-                "使用 14-25 步即可获得良好质量。"
+                "使用 14至25 步即可获得良好质量。"
                 "步数越多，细节越精细，但生成时间也会增加。"
             ),
         ),
@@ -163,25 +164,25 @@ class PixArtSigmaSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Classifier-Free Guidance (CFG) scale. PixArt-Sigma works best "
-                "with lower values (3.5-5.5) compared to U-Net models. "
+                "with lower values (3.5 to 5.5) compared to U-Net models. "
                 "Higher values enforce the prompt more strictly but may saturate "
                 "colors. The default of 4.5 is recommended."
             ),
             es=(
                 "Escala de Classifier-Free Guidance (CFG). PixArt-Sigma funciona "
-                "mejor con valores más bajos (3.5-5.5) comparado con modelos U-Net. "
+                "mejor con valores más bajos (3.5 a 5.5) comparado con modelos U-Net. "
                 "Valores más altos refuerzan el prompt pero pueden saturar colores. "
                 "El valor por defecto de 4.5 es recomendado."
             ),
             pt=(
                 "Escala de Classifier-Free Guidance (CFG). PixArt-Sigma funciona "
-                "melhor com valores mais baixos (3.5-5.5) em comparação com modelos "
+                "melhor com valores mais baixos (3.5 a 5.5) em comparação com modelos "
                 "U-Net. Valores mais altos reforçam o prompt, mas podem saturar as "
                 "cores. O valor padrão de 4.5 é recomendado."
             ),
             de=(
                 "Classifier-Free Guidance (CFG)-Skala. PixArt-Sigma funktioniert "
-                "am besten mit niedrigeren Werten (3,5-5,5) im Vergleich zu "
+                "am besten mit niedrigeren Werten (3,5 bis 5,5) im Vergleich zu "
                 "U-Net-Modellen. "
                 "Höhere Werte erzwingen den Prompt stärker, können aber Farben "
                 "übersättigen. "
@@ -189,7 +190,7 @@ class PixArtSigmaSchema(BaseSchema):
             ),
             zh=(
                 "无分类器引导（CFG）缩放值。与 U-Net 模型相比，PixArt-Sigma "
-                "在较低值（3.5-5.5）下效果最佳。"
+                "在较低值（3.5至5.5）下效果最佳。"
                 "较高的值会更严格地执行提示词，但可能导致颜色过饱和。"
                 "推荐使用默认值 4.5。"
             ),
@@ -258,7 +259,8 @@ class PixArtSigmaSchema(BaseSchema):
                 "fixo sempre produz a mesma imagem. Use -1 para uma semente aleatória."
             ),
             de=(
-                "Zufalls-Seed für reproduzierbare Generierung. Ein fester positiver "
+                "Zufallsstartwert für reproduzierbare Generierung. Ein fester "
+                "positiver "
                 "Integer erzeugt stets dasselbe Bild. Verwenden Sie -1 für einen "
                 "zufälligen Seed."
             ),

@@ -32,7 +32,7 @@ class T5SmallTransformerSchema(OpusMtEnESTransformerSchema):
     """Schema for the T5-small translation model.
 
     Extends the standard translation schema with a ``target_language`` field
-    restricted to the languages covered by T5's pre-training tasks:
+    restricted to the languages covered by T5's pretraining tasks:
     German, French, and Romanian (source is always English).
     """
 
@@ -98,7 +98,7 @@ class T5SmallTransformer(HFPretrainedDownloadMixin, TranslationModel):
         en="T5-Small Translation Transformer",
         es="Transformer de Traducción T5-Small",
         pt="Transformer de Tradução T5-Small",
-        de="T5-Small Übersetzungs-Transformer",
+        de="T5-Small Transformer für Übersetzung",
         zh="T5-Small 翻译 Transformer",
     )
     DESCRIPTION: str = MultilingualString(
