@@ -66,6 +66,8 @@ export default function QueryTransformationPicker({
         key: component.name,
         display_name: resolveLabel(component.display_name, component.name),
         description: resolveLabel(component.description),
+        what_it_does: resolveLabel(component.description),
+        recommended_for: resolveLabel(component.metadata?.recommended_for),
         component: component.name,
         params: {},
       })),

@@ -16,6 +16,7 @@ from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import 
 )
 from DashAI.back.models.RAG.RAG_constants import (
     N_QUERIES_KEY,
+    RAG_PRESET_RECOMMENDED_FOR_KEY,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
 )
@@ -130,7 +131,21 @@ class LLMQueryExpander(LLMQueryTransformation):
         "required": ["queries"],
     }
 
-    metadata = {"technique": "expansion", "prompt_parent": "QueryExpansionPrompt"}
+    metadata = {
+        "technique": "expansion",
+        "prompt_parent": "QueryExpansionPrompt",
+        RAG_PRESET_RECOMMENDED_FOR_KEY: MultilingualString(
+            en="Recommended when the documents may use different words than the"
+            " question, because several queries broaden the coverage.",
+            es="Se recomienda cuando los documentos pueden usar palabras distintas a"
+            " las de la pregunta, ya que varias consultas amplían la cobertura.",
+            pt="Recomendado quando os documentos podem usar palavras diferentes das"
+            " da pergunta, pois várias consultas ampliam a cobertura.",
+            de="Empfohlen, wenn die Dokumente andere Wörter als die Frage verwenden"
+            " könnten, da mehrere Suchanfragen die Abdeckung erweitern.",
+            zh="适用于文档用词可能与问题不同的情况，因为多个查询可以扩大覆盖范围。",
+        ),
+    }
 
     def __init__(self, **kwargs: Any) -> None:
         """Initialize the expansion transformer.

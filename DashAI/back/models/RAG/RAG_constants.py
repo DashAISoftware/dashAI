@@ -154,3 +154,9 @@ AGENTIC_RETRIEVER_NAMES = frozenset(
         "AgenticRerankerRetriever",
     }
 )
+
+# Keys of the explanatory texts a preset card shows in its info dialog: what the
+# preset does and when it is recommended. Query transformers carry the second one
+# in their ``metadata`` under the same key.
+RAG_PRESET_WHAT_IT_DOES_KEY = "what_it_does"
+RAG_PRESET_RECOMMENDED_FOR_KEY = "recommended_for"
