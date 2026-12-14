@@ -218,19 +218,23 @@ export default function RAGConfigPanel({
 
   // While the tour explains a section, that section is the open one, so its
   // contents are on screen when the tooltip points at them. The sections
-  // animate open and the tour measures its target once, so the layout is
-  // re-measured when the move has settled.
+  // animate open and the tour scrolls to its target before they settle: the
+  // section folding above can carry the target out of the panel's view, and
+  // on a short screen the tooltip with it. Once the move has settled, the
+  // target is scrolled back into view and the layout re-measured.
   const tour = useTourContext();
-  const tourSection = tour?.run ? tour.steps[tour.stepIndex]?.section : null;
+  const tourStep = tour?.run ? tour.steps[tour.stepIndex] : null;
+  const tourSection = tourStep?.section ?? null;
+  const tourTarget = tourSection ? tourStep.target : null;
   useEffect(() => {
     if (!tourSection) return undefined;
     setExpandedSection(tourSection);
-    const timer = setTimeout(
-      () => window.dispatchEvent(new Event("resize")),
-      TOUR_SECTION_SETTLE_MS,
-    );
+    const timer = setTimeout(() => {
+      document.querySelector(tourTarget)?.scrollIntoView({ block: "nearest" });
+      window.dispatchEvent(new Event("resize"));
+    }, TOUR_SECTION_SETTLE_MS);
     return () => clearTimeout(timer);
-  }, [tourSection]);
+  }, [tourSection, tourTarget]);
 
   // Editable working copy of the parameters, seeded from the session.
   const [draft, setDraft] = useState(null);
