@@ -1,0 +1,140 @@
+# Checks the locked dependencies against known vulnerability advisories
+# (pip-audit for Python, yarn npm audit for the frontend bundle). It runs on
+# pull requests that change dependencies and once a week, since new advisories
+# appear without any change on our side.
+#
+# A failure means a dependency has a new advisory. Upgrade it, or, if there is
+# no fix or it does not apply to DashAI, add its ID to the ignore list below
+# with the reason.
+
+name: Dependency audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * 1"
+  pull_request:
+    paths:
+      - "pyproject.toml"
+      - "uv.lock"
+      - "DashAI/front/package.json"
+      - "DashAI/front/yarn.lock"
+      - ".github/workflows/dependency-audit.yaml"
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The cpu and cuda extras resolve different packages and cannot be
+        # exported together.
+        extra: [cpu, cuda]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      - name: Export the locked requirements
+        # The lock is universal, so some packages appear at several versions
+        # (one per platform or Python range). pip-audit rejects duplicate names
+        # in one file, so each version goes to its own file. The local version
+        # suffix (torch 2.11.0+cu128) is dropped: the advisory database only
+        # knows the public release it is built from.
+        run: |
+          mkdir -p audit
+          uv export --frozen --no-hashes --no-emit-project \
+            --extra ${{ matrix.extra }} --format requirements-txt \
+            | grep -Ev '^\s*(#|$)' \
+            | sed -e 's/ *;.*//' -e 's/+[^ ]*$//' \
+            | sort -u \
+            | awk -F'==' '{ n = tolower($1); c[n]++; print > ("audit/req-" c[n] ".txt") }'
+
+      - name: Run pip-audit
+        run: |
+          # diskcache 5.6.3: no fixed release. Only llama-cpp-python's prompt
+          # cache uses it, under the local data directory.
+          IGNORE="--ignore-vuln PYSEC-2026-2447"
+          # soupsieve 2.10: only installed on Python 3.11.0 to 3.11.4, newer
+          # Pythons get 4.x.
+          IGNORE="$IGNORE --ignore-vuln CVE-2026-126190"
+          IGNORE="$IGNORE --ignore-vuln CVE-2026-126191"
+          IGNORE="$IGNORE --ignore-vuln CVE-2026-126193"
+          if [ "${{ matrix.extra }}" = "cuda" ]; then
+            # setuptools 81: the newest torch on the cu128 index (2.11)
+            # requires setuptools<82. Remove these once a newer CUDA torch
+            # lifts that cap.
+            IGNORE="$IGNORE --ignore-vuln PYSEC-2026-3447"
+            IGNORE="$IGNORE --ignore-vuln GHSA-xmj3-9gf7-h52w"
+            # torch 2.11: memory corruption in torch.jit.script, which DashAI
+            # does not call. The fix (2.13) is only on the cu130 index.
+            IGNORE="$IGNORE --ignore-vuln PYSEC-2025-194"
+          fi
+          status=0
+          for f in audit/req-*.txt; do
+            echo "::group::$f"
+            uvx pip-audit -r "$f" --no-deps --disable-pip $IGNORE || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DashAI/front
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable Corepack and use Yarn 3
+        run: corepack enable
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18.x"
+
+      - name: Run yarn npm audit
+        # Only the production environment: dev and build tools do not ship in
+        # the app. The audit reads yarn.lock, so no install is needed.
+        # yarn's --ignore only takes npm's numeric IDs, so the advisories are
+        # filtered here by their GHSA ID.
+        run: |
+          yarn npm audit --environment production --recursive --json > audit.json || true
+          python3 - <<'EOF'
+          import json
+          import sys
+
+          IGNORED = {
+              # react-router 6: fixed only in v7, which needs a migration.
+              "GHSA-wrjc-x8rr-h8h6",
+              "GHSA-337j-9hxr-rhxg",
+              "GHSA-7m2v-44vx-v55w",
+              "GHSA-x8j4-g9rr-8j87",
+              # i18next: fixed only in v26, which needs a migration.
+              "GHSA-6jcc-5g8w-32mx",
+          }
+
+          advisories = {}
+          reports = 0
+          with open("audit.json") as f:
+              for line in f:
+                  if line.strip():
+                      report = json.loads(line)
+                      reports += "metadata" in report
+                      advisories.update(report.get("advisories", {}))
+          if not reports:
+              sys.exit("The audit returned no report, see the output above")
+
+          found = [a for a in advisories.values() if a["github_advisory_id"] not in IGNORED]
+          for a in found:
+              print(
+                  f"{a['module_name']} {a['severity']} {a['github_advisory_id']}: "
+                  f"{a['title']} (vulnerable: {a['vulnerable_versions']})"
+              )
+          print(f"{len(advisories)} advisories, {len(found)} not in the ignore list")
+          sys.exit(1 if found else 0)
+          EOF
