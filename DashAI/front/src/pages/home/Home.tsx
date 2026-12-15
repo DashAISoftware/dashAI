@@ -21,7 +21,6 @@ import { TourProvider } from "../../components/tour/TourProvider";
 import { TOUR_KEYS } from "../../constants/tours";
 import DashMark from "../../components/shell/DashMark";
 import { iconTileSx } from "../../styles/surfaces";
-import { DASH_HOVER_PARENT, dashButtonSx } from "../../styles/dashButton";
 
 type AccentName = "amber" | "teal" | "purple" | "coral";
 
@@ -36,7 +35,6 @@ interface HomePath {
   accent: AccentName;
   Icon: ComponentType<SvgIconProps>;
   tourAttr: string;
-  primary?: boolean;
 }
 
 interface HomeLink {
@@ -61,7 +59,6 @@ const PATHS: HomePath[] = [
     accent: "amber",
     Icon: FileUploadIcon,
     tourAttr: "datasets-button",
-    primary: true,
   },
   {
     key: "models",
@@ -161,11 +158,30 @@ const sheetLinkSx = (theme: Theme) => ({
     borderColor: alpha(theme.palette.primary.main, 0.5),
     transform: "translateY(-2px)",
   },
+  "&:hover .home-card-arrow, &:focus-visible .home-card-arrow": {
+    transform: "translateX(3px)",
+  },
   "&:focus-visible": {
     outline: `2px solid ${theme.palette.primary.main}`,
     outlineOffset: 2,
   },
 });
+
+function CardArrow({ tone }: { tone: string }) {
+  const theme = useTheme();
+  return (
+    <ArrowForwardIcon
+      aria-hidden
+      className="home-card-arrow"
+      sx={{
+        fontSize: 22,
+        flexShrink: 0,
+        color: tone,
+        transition: `transform ${theme.layout.motion.base} ${theme.layout.motion.easing}`,
+      }}
+    />
+  );
+}
 
 function SlantDash({
   tone,
@@ -227,7 +243,6 @@ function PathTile({ path }: { path: HomePath }) {
       component={RouterLink}
       to={path.to}
       data-tour={path.tourAttr}
-      className={DASH_HOVER_PARENT}
       sx={[
         sheetLinkSx(theme),
         { flexDirection: "column", p: "22px 20px 20px" },
@@ -280,34 +295,30 @@ function PathTile({ path }: { path: HomePath }) {
       >
         {t(path.descriptionKey)}
       </Typography>
-      <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0, mt: 1 }}>
-        {path.chipKeys.map((chipKey) => (
-          <Box
-            component="li"
-            key={chipKey}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
-              mt: 1.75,
-              fontSize: 13,
-              color: "text.secondary",
-            }}
-          >
-            <SlantDash tone={tone} />
-            {t(chipKey)}
-          </Box>
-        ))}
-      </Box>
-      <Box sx={{ flex: 1, minHeight: 20 }} />
-      <Box>
+      <Box sx={{ display: "flex", alignItems: "flex-end", gap: 3, mt: 1 }}>
         <Box
-          component="span"
-          sx={dashButtonSx(theme, path.primary ? "primary" : "secondary")}
+          component="ul"
+          sx={{ listStyle: "none", p: 0, m: 0, flex: 1, minWidth: 0 }}
         >
-          {t("home:button.start")}
-          <ArrowForwardIcon />
+          {path.chipKeys.map((chipKey) => (
+            <Box
+              component="li"
+              key={chipKey}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                mt: 1.75,
+                fontSize: 13,
+                color: "text.secondary",
+              }}
+            >
+              <SlantDash tone={tone} />
+              {t(chipKey)}
+            </Box>
+          ))}
         </Box>
+        <CardArrow tone={tone} />
       </Box>
     </Box>
   );
@@ -323,7 +334,6 @@ function PluginsStrip() {
       component={RouterLink}
       to="/app/plugins/browse"
       data-tour="plugins-button"
-      className={DASH_HOVER_PARENT}
       sx={[
         sheetLinkSx(theme),
         {
@@ -386,10 +396,7 @@ function PluginsStrip() {
           ))}
         </Box>
       </Box>
-      <Box component="span" sx={dashButtonSx(theme, "text")}>
-        {t("home:button.browsePlugins")}
-        <ArrowForwardIcon />
-      </Box>
+      <CardArrow tone={tone} />
     </Box>
   );
 }
