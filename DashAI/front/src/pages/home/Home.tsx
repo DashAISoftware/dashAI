@@ -20,6 +20,9 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { TourProvider } from "../../components/tour/TourProvider";
 import { TOUR_KEYS } from "../../constants/tours";
 import DashMark from "../../components/shell/DashMark";
+import BulletMark from "../../components/shared/logo/BulletMark";
+import HomeCardLines from "../../components/shared/logo/HomeCardLines";
+import SubtitleMark from "../../components/shared/logo/SubtitleMark";
 import { iconTileSx } from "../../styles/surfaces";
 
 type AccentName = "amber" | "teal" | "purple" | "coral";
@@ -179,33 +182,6 @@ function CardArrow({ tone }: { tone: string }) {
   );
 }
 
-function SlantDash({
-  tone,
-  width = 9,
-  height = 3,
-}: {
-  tone: string;
-  width?: number;
-  height?: number;
-}) {
-  const theme = useTheme();
-  return (
-    <Box
-      component="span"
-      aria-hidden
-      sx={{
-        display: "inline-block",
-        width,
-        height,
-        flexShrink: 0,
-        borderRadius: "1px",
-        backgroundColor: tone,
-        transform: `skewY(${theme.layout.dash.slope})`,
-      }}
-    />
-  );
-}
-
 function PathTile({ path }: { path: HomePath }) {
   const theme = useTheme();
   const { t } = useTranslation(["home", "common"]);
@@ -232,30 +208,7 @@ function PathTile({ path }: { path: HomePath }) {
         >
           {t(path.nameKey)}
         </Typography>
-        <Box
-          aria-hidden
-          sx={{ ml: "auto", display: "flex", alignItems: "center", gap: 1.25 }}
-        >
-          {[
-            [48, 1],
-            [28, 0.55],
-            [16, 0.3],
-          ].map(([width, opacity]) => (
-            <Box
-              key={width}
-              component="span"
-              sx={{
-                display: "block",
-                width,
-                height: 6,
-                borderRadius: "2px",
-                backgroundColor: tone,
-                opacity,
-                transform: `skewY(${theme.layout.dash.slope})`,
-              }}
-            />
-          ))}
-        </Box>
+        <HomeCardLines color={tone} sx={{ ml: "auto" }} />
       </Box>
       <Typography
         component="h2"
@@ -286,7 +239,7 @@ function PathTile({ path }: { path: HomePath }) {
                 color: "text.secondary",
               }}
             >
-              <SlantDash tone={tone} />
+              <BulletMark color={tone} />
               {t(chipKey)}
             </Box>
           ))}
@@ -353,7 +306,7 @@ function PluginsStrip() {
                 color: "text.secondary",
               }}
             >
-              <SlantDash tone={tone} />
+              <BulletMark color={tone} />
               {t(chipKey)}
             </Box>
           ))}
@@ -390,11 +343,7 @@ function LinkPills() {
               flexShrink: 0,
             }}
           >
-            <SlantDash
-              tone={theme.palette.primary.main}
-              width={14}
-              height={4}
-            />
+            <SubtitleMark />
             <Typography
               variant="sectionLabel"
               component="h2"
