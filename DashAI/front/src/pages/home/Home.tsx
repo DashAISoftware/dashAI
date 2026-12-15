@@ -552,7 +552,7 @@ export default function Home() {
           <Typography
             variant="sectionLabel"
             component="p"
-            color="text.disabled"
+            color="text.secondary"
             sx={{ px: 1, m: 0 }}
           >
             {t("home:label.copyright", { year: new Date().getFullYear() })}
