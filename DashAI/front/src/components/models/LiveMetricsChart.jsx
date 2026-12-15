@@ -447,7 +447,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                       aria-label={reason}
                       sx={{
                         fontSize: 12,
-                        color: "text.disabled",
+                        color: "text.secondary",
                         cursor: "help",
                       }}
                     >

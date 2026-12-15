@@ -93,7 +93,7 @@ function SubFieldItem({
       {fieldSubschema.description && (
         <Typography
           variant="caption"
-          color="text.disabled"
+          color="text.secondary"
           sx={{ display: "block", mt: 2, lineHeight: 1.5 }}
         >
           {fieldSubschema.description}

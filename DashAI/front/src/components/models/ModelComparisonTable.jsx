@@ -37,7 +37,7 @@ function EmptyMetric({ label, reason = null }) {
       aria-label={reason ?? label}
       sx={{
         fontSize: 11.5,
-        color: "text.disabled",
+        color: "text.secondary",
         cursor: reason ? "help" : "default",
       }}
     >

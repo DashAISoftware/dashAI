@@ -83,7 +83,7 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
                     <Typography variant="body2" color="text.secondary">
                       {t("datasets:label.rowsWithAnyMissingValue")}
                     </Typography>
-                    <Typography variant="caption" color="text.disabled">
+                    <Typography variant="caption" color="text.secondary">
                       {t("datasets:label.totalPercentage", {
                         percentage: (
                           (qualityInfo.rows_with_any_nan / totalRows) *
@@ -107,7 +107,7 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
                     <Typography variant="body2" color="text.secondary">
                       {t("datasets:label.rowsWithMultipleMissingValues")}
                     </Typography>
-                    <Typography variant="caption" color="text.disabled">
+                    <Typography variant="caption" color="text.secondary">
                       {t("datasets:label.totalPercentage", {
                         percentage: (
                           (qualityInfo.rows_with_multiple_nan / totalRows) *

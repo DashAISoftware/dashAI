@@ -503,7 +503,7 @@ function ColumnSelector({
         {allowedDtypes.length > 0 && (
           <Typography
             variant="caption"
-            sx={{ color: "text.disabled", mt: 1, display: "block" }}
+            sx={{ color: "text.secondary", mt: 1, display: "block" }}
           >
             {t("common:allowedTypes")}:{" "}
             <Box
