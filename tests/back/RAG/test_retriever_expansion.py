@@ -354,10 +354,9 @@ def test_already_expanded_chunks_are_expanded_like_plain_chunks():
     assert expanded[0].text == "c2 c3 c4"
 
 
-def test_unknown_document_is_returned_unchanged():
-    """A chunk whose document is not in the corpus is returned unchanged."""
-    corpus = _corpus()
-    retriever = _expansion_retriever(corpus)
+def test_unknown_document_is_an_error():
+    """A chunk whose document is not in the chunk store is not hidden."""
+    retriever = _expansion_retriever(_corpus())
     unknown = Chunk(
         id=900,
         document_id=OTHER_DOCUMENT_ID,
@@ -365,11 +364,31 @@ def test_unknown_document_is_returned_unchanged():
         text="outside the corpus",
     )
 
-    expanded = retriever._apply_retrieval_expansion([unknown])
+    with pytest.raises(RAGRetrieverError, match="not in the retriever's chunk store"):
+        retriever._apply_retrieval_expansion([unknown])
 
-    assert len(expanded) == 1
-    assert expanded[0] is unknown
-    assert expanded[0].source_positions is None
+
+def test_unknown_position_is_an_error():
+    """A chunk whose position is not in the chunk store is not hidden."""
+    retriever = _expansion_retriever(_corpus())
+    unknown = Chunk(
+        id=901,
+        document_id=DOCUMENT_ID,
+        document_position=999,
+        text="no such position",
+    )
+
+    with pytest.raises(RAGRetrieverError, match="not in the retriever's chunk store"):
+        retriever._apply_retrieval_expansion([unknown])
+
+
+def test_expansion_without_a_chunk_store_is_an_error():
+    """An enabled retriever without injected infrastructure fails loudly."""
+    retriever = _ExpansionRetriever(enable_retrieve_then_expand=True, expand_window=3)
+    chunk = Chunk(id=1, document_id=DOCUMENT_ID, document_position=0, text="c0")
+
+    with pytest.raises(RAGRetrieverError, match="no chunk store"):
+        retriever._apply_retrieval_expansion([chunk])
 
 
 def test_non_contiguous_positions_expand_around_the_retrieved_position():

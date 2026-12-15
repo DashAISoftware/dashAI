@@ -521,12 +521,21 @@ class BaseRetriever(ConfigObject, ABC):
 
         Returns:
             One chunk per merged range, placed where the earliest chunk of the
-            range was. Chunks of unknown documents or positions pass through
-            unchanged. *chunks* itself when the retriever holds no corpus.
+            range was. *chunks* itself when it is empty.
+
+        Raises:
+            RAGRetrieverError: If the retriever has no chunk store, or a chunk
+                is not in it.
         """
+        if not chunks:
+            return chunks
         corpus = getattr(self, "chunks", None)
         if not corpus:
-            return chunks
+            raise RAGRetrieverError(
+                f"{type(self).__name__} has no chunk store, so it cannot merge "
+                f"{len(chunks)} retrieved chunks by position; inject the "
+                "infrastructure (inject_infra) before retrieving."
+            )
 
         positions_by_document: Dict[int, List[int]] = {}
         chunk_by_position: Dict[int, Dict[int, Chunk]] = {}
@@ -540,13 +549,14 @@ class BaseRetriever(ConfigObject, ABC):
         ranges: List[Tuple[int, int, int, int]] = []
         result: List[Tuple[int, Chunk]] = []
         for order, chunk in enumerate(chunks):
-            positions = positions_by_document.get(chunk.document_id)
-            if (
-                not positions
-                or chunk.document_position not in chunk_by_position[chunk.document_id]
-            ):
-                result.append((order, chunk))
-                continue
+            by_position = chunk_by_position.get(chunk.document_id)
+            if by_position is None or chunk.document_position not in by_position:
+                raise RAGRetrieverError(
+                    f"Retrieved chunk (document {chunk.document_id}, position "
+                    f"{chunk.document_position}) is not in the retriever's chunk "
+                    "store."
+                )
+            positions = positions_by_document[chunk.document_id]
             start, end = range_of(chunk, positions)
             ranges.append((order, chunk.document_id, start, end))
 
@@ -584,8 +594,11 @@ class BaseRetriever(ConfigObject, ABC):
             chunks: The retriever's output. Never mutated.
 
         Returns:
-            The expanded chunks, or *chunks* itself when expansion is disabled,
-            the window is 1 or the retriever holds no corpus.
+            The expanded chunks, or *chunks* itself when expansion is disabled
+            or the window is 1.
+
+        Raises:
+            RAGRetrieverError: If a chunk is not in the retriever's chunk store.
         """
         if not self.enable_retrieve_then_expand or self.expand_window <= 1:
             return chunks
@@ -609,14 +622,24 @@ class BaseRetriever(ConfigObject, ABC):
 
         Returns:
             The chunks with every overlapping group merged into one unit.
+
+        Raises:
+            RAGRetrieverError: If a chunk is not in the retriever's chunk store.
         """
 
-        def covered(chunk: Chunk, positions: List[int]) -> Tuple[int, int]:
-            if chunk.source_positions:
+        def covered(chunk: Chunk) -> Tuple[int, int]:
+            if chunk.source_positions is not None:
                 return min(chunk.source_positions), max(chunk.source_positions)
             return chunk.document_position, chunk.document_position
 
-        return self._merge_by_range(chunks, covered)
+        ranges = sorted((chunk.document_id, *covered(chunk)) for chunk in chunks)
+        overlaps = any(
+            current[0] == following[0] and following[1] <= current[2]
+            for current, following in zip(ranges, ranges[1:], strict=False)
+        )
+        if not overlaps:
+            return chunks
+        return self._merge_by_range(chunks, lambda chunk, _: covered(chunk))
 
     def init_model(self) -> None:
         """Called by the factory **after** ``inject_infra()``.

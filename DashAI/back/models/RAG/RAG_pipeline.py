@@ -208,7 +208,7 @@ def _chunk_label(chunk: Chunk) -> str:
         ``"chunk nº <position>"`` for a stored chunk, or
         ``"chunks nº <first> to <last>"`` for an expanded unit.
     """
-    covered = getattr(chunk, "source_positions", None)
+    covered = chunk.source_positions
     if not covered:
         return f"chunk nº {chunk.document_position}"
     positions = sorted(set(covered))
@@ -689,7 +689,7 @@ class RAGPipeline(BaseGenerativeModel):
                 document_position=chunk_position,
                 text=chunk_text,
                 page=page,
-                source_positions=getattr(retrieved_chunk, "source_positions", None),
+                source_positions=retrieved_chunk.source_positions,
                 citation_number=citation_number,
             )
             location = f", page {page}" if page is not None else ""
