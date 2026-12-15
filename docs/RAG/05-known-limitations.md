@@ -2,16 +2,22 @@
 
 ## Performance
 
-- **Chunk similarity matrices are held in RAM.** Works for low hundreds of
-  documents but will not scale to millions. No out-of-core or approximate
-  indexing.
+- **Chunk similarity matrices are held in RAM.** The fitted state is persisted
+  (per-document `embeddings.npy` files, the sparse vectorizer/matrix and its row
+  map), but a retriever loads all of it into memory when it is set up and keeps
+  it for the life of the retriever. Works for low hundreds of documents but will
+  not scale to millions; there is no out-of-core or approximate indexing.
 
 - **Chunk sets are not shared between sessions.** Documents belong to the Data
   module, but `RAGChunkSet.signature` includes the owning session id alongside
   the document ids, so it always differs. Two sessions configured identically
-  over the same Data documents each chunk them and fit their own retriever.
-  This is the accepted cost of session isolation; the parsed document folder on
-  disk is shared, since it belongs to the Data document.
+  over the same Data documents each own a chunk set and chunk row membership.
+  This is the accepted cost of session isolation. The *fitted* state is shared:
+  the sparse folder and the per-document embedding matrices are content
+  addressed, so the second session loads what the first one fitted instead of
+  recomputing it (see
+  [13-chunking-and-embeddings.md](./13-chunking-and-embeddings.md)). The parsed
+  document folder is shared too, since it belongs to the Data document.
 
 - **No streaming.** The frontend waits for the full LLM response before
   displaying it. Streaming support is not implemented.
@@ -31,12 +37,12 @@
   (controlled by the child's own `top_k`), this can be slow on CPU.
 
 - **Generation occupies the single Huey worker.** `RAGJob` holds no database
-  session while the LLM runs — it loads and builds in one session and saves the
-  output in a second — but the model load and inference are synchronous and
+  session while the LLM runs (it loads and builds in one session and saves the
+  output in a second), but the model load and inference are synchronous and
   take the worker's only slot, so other queued jobs wait for the whole turn.
 
 - **The optional query-transformation stage adds an LLM call per turn.** When
-  enabled, one model call — and possibly a distinct model instance — runs
+  enabled, one model call, and possibly a distinct model instance, runs
   before any retrieval, ahead of the generation call itself.
 
 - **`n` transformed queries mean `n` retriever calls per turn.** Retrieval runs
@@ -49,13 +55,13 @@
 - **LLM stages are not resident simultaneously, but a nested retriever can
   exceed one model.** Each top-level stage's model is a lazy proxy: it loads
   when its stage starts and is closed as soon as the stage ends, so peak memory
-  is the largest **top-level** stage — the generation model, the retriever LLM
+  is the largest **top-level** stage: the generation model, the retriever LLM
   and the transformer are never resident at the same time. A **nested**
   agentic retriever can keep its parent and child evaluation LLMs live
   simultaneously, so peak can exceed one model in that configuration. The
   trade-off is reloading weights per turn/stage whenever the same checkpoint is
-  used more than once. `context_window` still dominates the KV-cache footprint —
-  a Phi-4-mini at a 20k-token window already spends ≈ 2.5 GiB — so a single
+  used more than once. `context_window` still dominates the KV-cache footprint:
+  a Phi-4-mini at a 20k-token window already spends ≈ 2.5 GiB, so a single
   large GGUF can still fail to fit. The GGUF loader raises an actionable error
   naming the model, device and context window and suggesting CPU, a lower
   `context_window` or a smaller checkpoint; llama.cpp's free-memory report in
@@ -65,8 +71,8 @@
   `is_downloaded` likewise requires a matching GGUF file on disk.
 
 - **The pure factory path still builds nested LLMs eagerly.** Calling
-  `RAGModelsFactory.create_retriever()` directly — or using `RetrieverFactory`
-  on its own — resolves nested LLMs when the retriever is constructed instead of
+  `RAGModelsFactory.create_retriever()` directly (or using `RetrieverFactory`
+  on its own) resolves nested LLMs when the retriever is constructed instead of
   deferring them. The production path goes through `RetrieverSetupService`,
   which wraps each LLM stage in the lazy resolver, so use the setup service for
   VRAM-constrained deployments.
@@ -99,7 +105,7 @@
   `PRAGMA foreign_keys=ON` and nothing sets it per connection
   (`dependencies/database/sqlite_database.py`), so every `ondelete` clause in
   the models is documentation rather than behaviour. Cascading deletes have to
-  come from SQLAlchemy relationships — which is why, for example,
+  come from SQLAlchemy relationships, which is why, for example,
   `GenerativeSession.document_links` carries `cascade="all, delete-orphan"`.
 
 - **Huey consumer runs in-process.** In dev mode it spawns as a subprocess; in
@@ -219,19 +225,14 @@ index infrastructure. Known limitations of the current implementation:
   `RAGPipelineRuntimeError` ("Failed during pool reranking") whose `__cause__`
   is the scorer's `RAGRetrieverRerankError`.
 
-- **A retrieve-then-expand window is ranked by its best chunk.** A window has
-  the id of its first covered chunk, but the reranker scores every stored chunk
-  it spans (through `source_positions`) and ranks the window by the lowest
-  distance among them. A scorer that has a chunk store but cannot resolve any
-  of a window's `source_positions` in it fails with `RAGRetrieverRerankError`.
-  Only a scorer with no chunk store at all (`chunks` is absent or `None`)
-  cannot resolve the covered ids, and it ranks the window by its own id.
+- **A retrieve-then-expand window is ranked through its first chunk.** A window
+  has the id of its first covered chunk and the reranker scores it through that
+  id alone, like any other chunk.
 
 - **Reranking cost grows with the pool, not with the corpus.** The reranker
   scores only the chunks of the merged pool: at most the number of queries
   times the retrieval stage's `top_k`, fewer once queries return the same
-  chunk, and more when retrieve-then-expand windows are scored through every
-  chunk they cover. For a cross-encoder reranker that is one model forward
+  chunk. For a cross-encoder reranker that is one model forward
   pass per pooled chunk on every turn. The context budget does not price it,
   because the budget only counts the tokens of the chunks that reach the
   generator. Building the chunk lookup the cross-encoder needs walks the whole
@@ -401,9 +402,11 @@ index infrastructure. Known limitations of the current implementation:
 
 ## Validation
 
-- **Parameters hash** only covers `rag_prompt` and `rag_generation_model`.
-  `rag_chunking_model`, `rag_embedding_model`, and retriever tables still
-  compare JSON columns directly — fragile to key ordering in SQLite.
+- **Parameters hash** covers `rag_prompt`, `rag_generation_model` and
+  `rag_retrieval_model`. `rag_chunking_model`, `rag_embedding_model`, and the
+  retriever tables still compare JSON columns directly, which is fragile to key ordering
+  in SQLite. Retriever lookups avoid the problem by comparing a canonical,
+  key-sorted `persistence_signature` string rather than the raw parameters.
 - **Internal `rag_prompt` rows are not garbage-collected.** Rows written by
   `get_or_create` are keyed by `parameters_hash` and shared between sessions;
   they are marked `is_library=False` and are not exposed in the prompt library.
@@ -433,7 +436,8 @@ an empty `documents` list:
 
 - `IndexStatusService` reports a `no_documents` status, rather than promising an
   indexing run that cannot happen.
-- `POST /generative-process/` refuses a chat turn on an empty RAG session. That
-  guard is load-bearing: without it `SetupService.build_pipeline` would create a
-  chunk set over zero documents and fit a retriever on nothing, failing opaquely
+- `POST /generative-process/` refuses a chat turn on an empty RAG session
+  (`RAGWorkflowSessionService.check_ready`, HTTP 400). That guard is
+  load-bearing: without it `SetupService.build_pipeline` would create a chunk
+  set over zero documents and fit a retriever on nothing, failing opaquely
   inside the vectorizer.

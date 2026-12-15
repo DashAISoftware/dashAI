@@ -15,41 +15,44 @@ Endpoints (api/api_v1/endpoints/)
        │
        ▼
 SessionValidationService (services/RAG/)
-  ├── prepare_RAG_params()       — POST validation (strict, recursive)
-  ├── validate_update_payload()  — PUT validation (partial, recursive)
-  └── QueryTransformationValidationService — optional query_transformation stage
+  ├── prepare_RAG_params()       : POST validation (strict, recursive)
+  ├── validate_update_payload()  : PUT validation (partial, recursive)
+  └── QueryTransformationValidationService : optional query_transformation stage
        │
        ▼
 Services (services/RAG/)
   │
-  ├── SetupService              — indexing (build_index) + pipeline assembly
-  ├── IndexStatusService        — read-only view of a session's index state
-  ├── index_job_service.py      — functions to resolve / cancel a live indexing job
-  ├── DocumentService           — loads parsed Data documents and deletes them with their session cascade
-  ├── SessionDocumentService    — session ↔ Data document links (attach/detach) and session deletion
-  ├── SessionDefaultsService    — server-side defaults for a new session
-  ├── SessionConfigurationService — resolved configuration for the panel
-  ├── ChunkingService           — chunk set identity (SHA-256), chunking lifecycle
-  ├── PromptService             — prompt CRUD, get_or_create via parameters_hash
-  ├── LLMService                — LLM lookup-or-create via parameters_hash
-  ├── RetrieverDBService        — all retriever DB operations
-  ├── EmbeddingStorageService   — .npy matrix persistence on disk + DB
-  ├── RetrieverSetupService     — full retriever lifecycle
-  └── CleanupService            — cascade deletion on session delete/update
+  ├── RAGWorkflowSessionService : the workflow specialised session service behind
+  │                               the generative-session endpoints (create, read,
+  │                               update, history, export/import, prompt slots)
+  ├── SetupService              : indexing (build_index) + pipeline assembly
+  ├── IndexStatusService        : read-only view of a session's index state
+  ├── index_job_service.py      : functions to resolve / cancel a live indexing job
+  ├── DocumentService           : loads parsed Data documents and deletes them with their session cascade
+  ├── SessionDocumentService    : session ↔ Data document links (attach/detach) and session deletion
+  ├── SessionDefaultsService    : server-side defaults for a new session
+  ├── SessionConfigurationService : resolved configuration for the panel
+  ├── ChunkingService           : chunk set identity (SHA-256), chunking lifecycle
+  ├── PromptService             : prompt CRUD, get_or_create via parameters_hash
+  ├── LLMService                : LLM lookup-or-create via parameters_hash
+  ├── RetrieverDBService        : all retriever DB operations
+  ├── EmbeddingStorageService   : .npy matrix persistence on disk + DB
+  ├── RetrieverSetupService     : full retriever lifecycle
+  └── CleanupService            : cascade deletion on session delete/update
        │
        ▼
-Models (models/RAG/) — pure domain definitions
+Models (models/RAG/) : pure domain definitions
   ├── Factories (no DB, no FS)
-  │     ├── PromptFactory        — resolve registry → instantiate
-  │     ├── ChunkingModelFactory — instantiate → chunk documents
-  │     ├── RetrieverFactory     — resolve registry → validate → inject infra → init
-  │     ├── LLMFactory           — resolve registry → instantiate
-  │     └── TransformationFactory — resolve registry → validate → fill objects → instantiate
-  ├── RAGPipeline                — inference orchestration
-  └── documents/, chunking_models/, retrievers/, prompts/, transformation/ — pure domain models
+  │     ├── PromptFactory        : resolve registry → instantiate
+  │     ├── ChunkingModelFactory : instantiate → chunk documents
+  │     ├── RetrieverFactory     : resolve registry → validate → inject infra → init
+  │     ├── LLMFactory           : resolve registry → instantiate
+  │     └── TransformationFactory : resolve registry → validate → fill objects → instantiate
+  ├── RAGPipeline                : inference orchestration
+  └── documents/, chunking_models/, retrievers/, prompts/, transformation/ : pure domain models
 
 Core (core/)
-  └── component_validation.py — generic recursive component ref validation
+  └── component_validation.py : generic recursive component ref validation
 
 ### Supporting Modules
 
@@ -67,21 +70,21 @@ Core (core/)
 ## Service Layer
 
 Each DB-backed service receives a `db: Session` in its constructor. Services
-are NOT registered in the DI container — they are instantiated per request/job.
+are NOT registered in the DI container; they are instantiated per request/job.
 
 ### SessionValidationService
 
 Centralized validation for RAG session creation (POST) and parameter updates
 (PUT). Two public methods with shared private helpers:
 
-- `prepare_RAG_params()` — POST validation. Only `generation_model` is
+- `prepare_RAG_params()`: POST validation. Only `generation_model` is
   required; `prompt`, `chunking_model` and `retriever_model` are filled from
   backend defaults when omitted. Resolves `prompt_id` → `prompt` **before**
   structural validation. `documents` always starts empty and a non-empty list
   is *rejected* if sent: there is no session to attach documents to yet, and
   saying so beats silently dropping the list.
-- `validate_update_payload()` — PUT validation. Only validates keys present in
-  the partial payload, and rejects `documents` outright — the
+- `validate_update_payload()`: PUT validation. Only validates keys present in
+  the partial payload, and rejects `documents` outright. The
   `rag_session_document` links are the authority, and the session-document
   endpoints keep the session's list in step with them.
 
@@ -107,7 +110,7 @@ parameter, extracted from `SessionValidationService`. It receives the
 component registry plus `PromptService.validate_prompt_template` injected as a
 callable, so it never reaches into prompt internals.
 
-- `validate(normalized)` — structural and class checks. An **absent** key
+- `validate(normalized)`: structural and class checks. An **absent** key
   leaves the stage disabled; an explicit `None` is preserved as disabled (a PUT
   can use it to turn an existing stage off); a `dict` enables it and is checked:
   the outer `component` must resolve to a registered
@@ -118,7 +121,7 @@ callable, so it never reaches into prompt internals.
   non-default prompt must be a non-blank string with the required placeholders
   (validated through the injected callable); default transformation prompts may
   omit or blank theirs.
-- `apply_defaults(normalized)` — resolves the transformer's own schema
+- `apply_defaults(normalized)`: resolves the transformer's own schema
   defaults plus the nested prompt's and LLM's placeholders, sitting under
   whatever the caller sent. The nested LLM receives the shared RAG overrides
   via `transformation_llm_overrides()`: 10000 context window, 300 max tokens
@@ -137,11 +140,11 @@ paths.
 
 (Formerly `RAGSetupService`.) Two entry points, one code path:
 
-- `build_index()` — documents → chunk set → chunking → retriever. Everything
+- `build_index()`: documents → chunk set → chunking → retriever. Everything
   that makes documents retrievable, returned as an `IndexResult`. Takes an
   optional `progress(fraction, message)` callback so a job can report progress
   without this service knowing the job system exists.
-- `build_pipeline()` — calls `build_index()`, then adds LLM → prompt, builds
+- `build_pipeline()`: calls `build_index()`, then adds LLM → prompt, builds
   the optional query transformer via
   `RAGModelsFactory.create_query_transformation(...)` when
   `config.query_transformation` is not `None`, and returns a `RAGPipeline`
@@ -167,11 +170,11 @@ resource disappear in one transaction.
 
 `rag_prompt` has three scopes, tracked by `is_default` and `is_library`:
 
-- **default** (`is_default`) — code-owned rows seeded from the registered
+- **default** (`is_default`): code-owned rows seeded from the registered
   `Default*` prompt components. Immutable: `PATCH` and `DELETE` refuse them.
-- **library** (`is_library`) — user-owned rows created from
+- **library** (`is_library`): user-owned rows created from
   `POST /api/v1/prompt/` or `POST /api/v1/prompt/{id}/fork`. Editable in place.
-- **draft** (neither flag) — internal, content-addressed rows written by
+- **draft** (neither flag): internal, content-addressed rows written by
   `get_or_create` and by session-local edits. Hidden from the library list.
 
 `parameters_hash` is a SHA-256 over `{"class_name", normalize(parameters)}`, so
@@ -181,7 +184,7 @@ them content-addressed.
 
 Each session stores its prompt slots in `rag_session_prompt`
 (`(session_id, slot_path)` primary key). `slot_path` names the pipeline
-location — `generation` for the top-level `parameters.prompt`, or component
+location: `generation` for the top-level `parameters.prompt`, or component
 paths such as `query_transformation.prompt` and
 `retriever_model.children[0].prompt`. A `language` column records the selected
 default template language.
@@ -206,20 +209,20 @@ defaults, plus the sessions using each one. `DELETE /api/v1/prompt/{id}`:
 
 `PATCH /api/v1/prompt/{id}` edits a library prompt in place; duplicate content
 is a 409, invalid templates a 400. `POST /api/v1/prompt/{id}/fork` creates a
-library copy — for a default it uses the default's `CUSTOM_CLASS` and records
+library copy. For a default it uses the default's `CUSTOM_CLASS` and records
 `based_on_id`, and it is idempotent when the content already exists.
 
 The split exists so indexing never loads generation weights. It is also LLM-free
 in its own right: every RAG LLM is obtained as a
 [`LazyLLM`](#lazy-llms-and-per-stage-release) proxy, so the configuration record
 is resolved and committed while the backend itself is constructed on first use.
-`build_index()` sets up the retriever — an agentic retriever's evaluation
-model is a proxy too — without loading it; `build_pipeline()` adds the
+`build_index()` sets up the retriever without loading it (an agentic retriever's
+evaluation model is a proxy too); `build_pipeline()` adds the
 generation LLM, the prompt and the optional transformer, and still constructs no
 LLM model. `build_pipeline` delegates rather than repeating the steps, so the two
 paths cannot drift.
 
-No validation logic — that lives in `SessionValidationService`.
+No validation logic: that lives in `SessionValidationService`.
 
 ### DocumentService
 
@@ -307,19 +310,19 @@ queued with `remove_after_commit` and removed only after the caller's commit,
 since an `rmtree` cannot be rolled back.
 
 `_other_sessions_with_same_config()` is gone, but the protection it was meant
-to provide is not — it is just keyed on what is actually shared now. The old
+to provide is not; it is just keyed on what is actually shared now. The old
 function compared the session's `documents` list, so it blocked cleanup for
 two sessions that merely shared a configuration while saying nothing useful
 about what was safe to delete. Which rows are actually shared decides the
 guard:
 
-- **Per chunk set** — retrievers, embedding matrices, chunks. A chunk set
+- **Per chunk set**: retrievers, embedding matrices, chunks. A chunk set
   belongs to one session, so its *rows* are deleted outright. The storage
   folders behind them are no longer per chunk set: sparse state and embedding
   matrices are content-addressed and shared, so `_sparse_folder_in_use()` /
   `_embedding_folder_in_use()` keep a folder while any other row still points at
   it and delete it with the last reference.
-- **Per configuration** — `rag_chunking_model` and `rag_embedding_model` are
+- **Per configuration**: `rag_chunking_model` and `rag_embedding_model` are
   matched by `(class_name, parameters)` alone, so every session that settled on
   the same components shares one row. A new session takes the backend defaults,
   which makes sharing the ordinary case rather than a corner one. Each is
@@ -329,7 +332,7 @@ guard:
 
 ## Pure Factories (no DB or FS)
 
-After the refactor, all sub-factories are **pure** — they only construct
+After the refactor, all sub-factories are **pure**: they only construct
 domain objects.
 
 ### PromptFactory
@@ -345,7 +348,7 @@ class PromptFactory:
 
 ### LLMFactory
 
-Same pattern — resolves registry, instantiates, returns. RAG setup paths do not
+Same pattern: resolves registry, instantiates, returns. RAG setup paths do not
 call it eagerly: they use `LLMService.get_or_create_lazy()` (or `fill_objects`
 with `lazy_model_classes`), so assembly resolves configuration without loading
 LLM weights.
@@ -407,7 +410,7 @@ concrete techniques are `LLMQueryRewriter` (1 query), `LLMQueryExpander`
 
 ## Validation
 
-Validation is centralized in `SessionValidationService` — endpoints are thin
+Validation is centralized in `SessionValidationService`, so endpoints are thin
 delegators. The backend follows a **strict validation contract**: every
 `{component, params}` reference is recursively validated against its own
 `SCHEMA`. Any failure → HTTP 400. The backend only fills schema placeholders
@@ -419,10 +422,10 @@ identity.
 
 Two functions that work for ANY parameter structure, not just RAG:
 
-- `find_component_refs(data)` — Recursively walks dicts/lists finding all
+- `find_component_refs(data)`: Recursively walks dicts/lists finding all
   `{"component": "...", "params": {...}}` patterns. Returns list of
   `(json_path, component_name, params)` tuples.
-- `validate_component_refs(data, registry)` — Validates that all found
+- `validate_component_refs(data, registry)`: Validates that all found
   components exist in the registry. Returns list of error messages.
 
 ### RAG Session Creation Validation (POST)
@@ -437,15 +440,15 @@ check happens first, in the endpoint):
    prompt). Explicitly sent values win.
 4. If `prompt_id` is present, resolved to a `prompt` component ref **before**
    structural validation.
-5. Model-key structure validation — with defaults applied, every model key must
+5. Model-key structure validation: with defaults applied, every model key must
    be a `{component, params}` mapping.
 6. The optional `query_transformation` stage is checked by
    `QueryTransformationValidationService` (structure plus class checks).
 7. Component refs checked against the registry (`validate_component_refs()`).
-8. Generation-model and transformation defaults — omitted parameters are
+8. Generation-model and transformation defaults: omitted parameters are
    resolved from the picked classes' schemas (the transformation LLM gets the
    shared RAG 10000/300/0.1 override).
-9. **Recursive schema validation** — every `{component, params}` ref (including
+9. **Recursive schema validation**: every `{component, params}` ref (including
    nested sub-components like the `vectorizer` converter inside
    `BM25Retriever`) is validated against its own `SCHEMA`. If any fails →
    HTTP 400. On this pass the default generation and transformation prompts
@@ -461,11 +464,11 @@ check happens first, in the endpoint):
 Delegated entirely to `SessionValidationService.validate_update_payload()`:
 
 1. Normalize via `normalize_payload()`.
-2. Resolve `prompt_id` → `prompt` (step 0, before validation — mirrors POST).
+2. Resolve `prompt_id` → `prompt` (step 0, before validation: mirrors POST).
 3. Validate structure of each sent component ref (`component` + `params` keys).
 4. The optional `query_transformation` stage is checked by
    `QueryTransformationValidationService` (structure plus class checks).
-5. `validate_component_refs()` — validate all components exist in registry.
+5. `validate_component_refs()`: validate all components exist in registry.
 6. Generation-model and transformation defaults, then **recursive schema
    validation** of every present component ref.
 7. Reject `documents` if sent (managed by the session-document endpoints).
@@ -504,24 +507,24 @@ class RAGPipeline(BaseGenerativeModel):
         self.query_transformation = query_transformation
 ```
 
-No DB access, no factory calls, no wiring — purely assigns attributes.
+No DB access, no factory calls, no wiring; purely assigns attributes.
 
 ### Lazy LLMs and per-stage release
 
 All three stage LLMs are `LazyLLM` proxies: the query-transformation model, the
 retriever's evaluation model and the generation model. Their configuration is
-resolved and validated during assembly — the component `SCHEMA` is checked with
-the effective parameters, without loading any weights — but the real backend is
+resolved and validated during assembly (the component `SCHEMA` is checked with
+the effective parameters, without loading any weights), but the real backend is
 constructed on first use and released when its stage ends:
 
-- **Transformation** — `_resolve_queries` loads the transformer's LLM if it
+- **Transformation**: `_resolve_queries` loads the transformer's LLM if it
   needs it; `query_transformation.close()` runs once `transformation_ms` has
   been taken.
-- **Retrieval** — the retriever's evaluation LLM loads on its first query;
+- **Retrieval**: the retriever's evaluation LLM loads on its first query;
   `retriever.close()` runs once `retrieval_ms` has been taken. Composite
   retrievers close every child, and agentic retrievers close their own
   evaluation LLM before delegating to the base.
-- **Generation** — the generation LLM loads on `_generate_answer` and is closed
+- **Generation**: the generation LLM loads on `_generate_answer` and is closed
   once `generation_ms` (and `total_ms`) have been taken.
 
 An outer `finally` releases all three again as a safety net, so an early failure
@@ -597,7 +600,7 @@ model = setup_service.build_pipeline(pipeline_config)
 ```
 
 Since the chunk-set signature makes indexing idempotent, this is a cache hit
-for a session that was already indexed — and remains the fallback for one that
+for a session that was already indexed, and remains the fallback for one that
 was not.
 
 Before building the config the job filters the session's stored parameters down
@@ -610,7 +613,7 @@ held open during LLM inference, which may take minutes:
 
 1. **Session 1** loads the process/session, builds the pipeline, prepares the
    input and marks the process started.
-2. **No session** — the generation call runs, receiving a best-effort progress
+2. **No session**: the generation call runs, receiving a best-effort progress
    reporter.
 3. **Session 2** re-opens a session to persist the output rows and mark the
    process finished.
@@ -622,7 +625,7 @@ current stage. Reporting is best-effort: any failure
 is logged as a warning and swallowed, because a transient DB error must never
 fail the chat turn (the pipeline itself does not catch reporter exceptions).
 The process's `progress` is cleared on finish and on error. Cleanup runs on
-every failure path too — setup, generation and output persistence all release
+every failure path too: setup, generation and output persistence all release
 the pipeline models and clear the process progress before the job is marked
 errored.
 
@@ -640,7 +643,7 @@ GET  /api/v1/rag/sessions/{id}/index-status
 The endpoint is idempotent and coalescing: no documents, already indexed, and
 already indexing all return the current state without enqueueing. Callers
 therefore fire it after *any* change rather than deciding for themselves which
-settings invalidate the index — the chunk-set signature already owns that rule.
+settings invalidate the index, since the chunk-set signature already owns that rule.
 
 `GenerativeSession.index_job_id` points at the run. It is only a pointer: the
 queue's `task_copy` table stays authoritative for whether that job is alive, so
@@ -653,7 +656,7 @@ Four write routes cancel a live run *before* mutating, because
 `PUT /generative-session/{id}/parameters`, `DELETE /generative-session/{id}`,
 and the session's document attach/detach routes (`POST` / `DELETE`
 `/api/v1/rag/sessions/{id}/documents`). Uploading a document into the Data
-module does not cancel anything — the session is only touched by the attach
+module does not cancel anything; the session is only touched by the attach
 call that follows the parse.
 
 ## RAGPipelineConfig
@@ -678,17 +681,27 @@ raises rather than being silently ignored.
 ```
 BaseRetriever (ABC, DashAI Component)
   ├── UnitRetriever (ABC, leaf node)
-  │     ├── SparseRetriever (ABC)
+  │     ├── SparseRetriever (ABC, ChunkScorer)
   │     │     ├── TFIDFRetriever
   │     │     └── BM25Retriever
-  │     └── DenseEmbeddingRetriever (any TextEmbeddingConverter)
+  │     └── DenseEmbeddingRetriever (ChunkScorer, any TextEmbeddingConverter)
   └── CompositeRetriever (ABC, composite node)
-        ├── SequentialRetriever
+        ├── SequentialRetriever (ChunkScorer)
         ├── ParallelRetriever
-        ├── MMRRerankerRetriever
-        └── CrossEncoderRetriever (ABC)       ← re-ranker over child retriever
-              └── SentenceTransformerCrossEncoderRetriever (17 SBERT models)
+        ├── MMRRerankerRetriever (ChunkScorer)
+        ├── CrossEncoderRetriever (ABC, ChunkScorer)   ← re-ranker over a child
+        │     └── SentenceTransformerCrossEncoderRetriever (17 checkpoints)
+        ├── AgenticRerankerRetriever (ChunkScorer)     ← LLM picks the chunks
+        └── AgenticRetriever (ABC)                     ← pool + verdict loop
+              ├── AgenticSingleRetriever
+              └── AgenticEnsembleRetriever
 ```
+
+`ChunkScorer` is a capability mixin, not a base class: it marks the retrievers
+whose scores are comparable and can therefore be used as the query
+transformation reranker. `ParallelRetriever` and `AgenticEnsembleRetriever`
+deliberately do not implement it, because they average children that may score
+different chunks.
 
 Files are organized in subdirectories (`dense/`, `sparse/`, `composite/`,
 `cross_encoder/`) within the `retrievers/` package. Utilities include
@@ -696,7 +709,7 @@ Files are organized in subdirectories (`dense/`, `sparse/`, `composite/`,
 parallel retriever merging) and `retrievers/persistence.py` for
 `SparsePersistence` / `DensePersistence` dataclasses.
 
-- **Unit retrievers** are leaf nodes — they perform actual retrieval against
+- **Unit retrievers** are leaf nodes: they perform actual retrieval against
   their index.
 - **Composite retrievers** wrap one or more child retrievers and combine their
   results via a strategy (sequential cascade, parallel merge, MMR re-ranking).
@@ -711,7 +724,7 @@ Every retriever's `retrieve(query, **kwargs)` returns a
 JSON-serializable node `{"name": <class name>, "chunks": [<refs in retrieval
 order>], "children": [<child nodes>], ...}` built by
 `retrievers/trace_utils.py::retriever_trace`. Chunk refs use
-`trace_utils.chunk_ref` — the single source of the `"<document_id>_<position>"`
+`trace_utils.chunk_ref`, the single source of the `"<document_id>_<position>"`
 format that also keys the pipeline's `Dict` row. `children` is always a list
 (even for single-child composites) and is omitted for unit retrievers;
 techniques may add extras (the cross-encoder adds `scores` when it re-ranks).
@@ -744,7 +757,7 @@ asked for more new chunks than the round can still use. A child that honours the
 requested size returns a prefix of its ranking, so the new suffix of that prefix
 is what enters the pool. A child that ignores the requested size or reorders its
 results contributes the highest-ranked **unseen** identities of the response it
-did return, in response order — never the tail — so ranking fidelity is
+did return, in response order (never the tail), so ranking fidelity is
 preserved as far as the response allows and the child is never starved. A
 response that repeats only already-contributed identities adds nothing (`added`
 is `0`); the retriever does not retry on its own, never invents chunks, and
@@ -758,7 +771,7 @@ the evaluator. The pool still caps `materialize()` at `max_chunks`.
 The dense retriever separates concerns into two layers:
 
 1. **Embedding layer** (`TextEmbeddingConverter` subclasses, in
-   `converters/hugging_face/text_embedding/`) — Handle model loading,
+   `converters/hugging_face/text_embedding/`): Handle model loading,
    tokenization, pooling, and vector generation. They are converters
    (Advanced Preprocessing, not document converters) registered in the component
    registry through `TEXT_EMBEDDING_CONVERTERS`, one subclass per Hugging Face
@@ -775,7 +788,7 @@ The dense retriever separates concerns into two layers:
    `InstructorTextEmbedding` sit between it and the checkpoint subclasses and
    supply the query/passage prompts.
 2. **Retriever layer** (`DenseEmbeddingRetriever`, a `UnitRetriever` in
-   `dense/dense_embedding_retriever.py`) — Accepts any
+   `dense/dense_embedding_retriever.py`): Accepts any
    `TextEmbeddingConverter` through the `embedding_model` schema parameter
    (`component_field(parent="TextEmbeddingConverter")`), so the embedding model
    is selected at configuration time. It encodes chunks with the `passage` role
@@ -789,7 +802,7 @@ The dense retriever separates concerns into two layers:
 All retriever SQL is isolated in `RetrieverDBService`. It owns every query,
 INSERT, and DB-model construction related to retrievers.
 
-The `rag_retriever` table acts as a **bridge** — every retriever (unit,
+The `rag_retriever` table acts as a **bridge**: every retriever (unit,
 composite, dense, sparse) gets one canonical identity record here. Sub-tables
 (`rag_sparse_retriever`, `rag_dense_retriever`) hold type-specific details.
 Composite child links are stored in `rag_retriever_child`.
@@ -803,9 +816,19 @@ hash of:
 - Sorted document IDs
 - Sorted chunking configuration (e.g., chunking model component + params)
 
-The signature is UNIQUE, so a chunk set with the same signature is reused —
-re-chunking the same documents with the same parameters is avoided, and two
-sessions over the same Data documents still get separate chunk sets.
+The signature is UNIQUE, so a session that asks again with the same documents
+and the same chunking configuration reuses its chunk set (re-chunking is
+avoided), while two sessions over the same Data documents still get separate
+chunk sets because the owner is part of the hash. The chunks themselves are not
+database rows: each document's chunks are stored as
+`<RAG_PATH>/chunk_sets/<chunk_set_id>/<document_id>/text.arrow` plus a
+`document.json` sidecar, and `rag_chunk_set_document` records the membership and
+chunk count.
+
+`ChunkingService` is the only writer of those rows and files. It resolves the
+chunking model row by `(class_name, parameters)`, so sessions configured the
+same way share it, and it commits the chunk-set row before the membership rows:
+a failure between the two leaves an orphan set, which the next run reuses.
 
 **Note:** `get_or_create_chunk_set()` uses SELECT-then-INSERT without a lock.
 A concurrent race cannot persist duplicate signatures; the losing request
@@ -820,7 +843,7 @@ identity so they *are* shared:
 - `services/RAG/utils.build_corpus_content_hash` hashes the corpus content:
   documents sorted by id, chunks sorted by position, each contributing its
   `document_id`, `document_position` and text hash. Chunk database ids are
-  excluded on purpose — they are per-session rowids.
+  excluded on purpose; they are per-session rowids.
 - **Sparse state** (`sparse_retrievers/sparse_retriever_id-<hash>`) hashes the
   retriever class, the corpus hash, the chunking configuration and the parameters
   that shape the fitted matrix (vectorizer settings, `k1`/`b`/`delta`, the TF-IDF
@@ -854,11 +877,12 @@ ids; a map whose positions or text hashes differ is rejected and refitted.
 
 Documents are uploaded and parsed by the **Data module**, not by RAG. Parsing
 is a `DocumentDataLoader` component (`dataloaders/classes/`) selected at
-upload time; the four registered loaders are
-`PlainTextDocumentDataLoader` (txt, md, rst, tex, csv),
-`PypdfDocumentDataLoader`, `PdfPlumberDocumentDataLoader` and
-`PdfMinerDocumentDataLoader` (pdf). A loader turns one file into a
-`DashAIDocument` — an ordered list of `Text` / `DashAIImage` items with pages —
+upload time. The six registered loaders are `PlainTextDocumentDataLoader`
+(txt, md, rst, tex, csv), `PypdfDocumentDataLoader`,
+`PdfPlumberDocumentDataLoader` and `PdfMinerDocumentDataLoader` (pdf),
+`PythonDocxDocumentDataLoader` (docx) and `UnstructuredDocumentDataLoader`
+(docx, pptx, xlsx, html, htm, md, eml, msg). A loader turns one file into a
+`DashAIDocument`, an ordered list of `Text` / `DashAIImage` items with pages,
 and RAG keeps only the `Text` items. `DocumentBatchService`
 (`services/documents/document_batch_service.py`) validates and stores a whole
 folder's placeholders in one transaction, and `folder_lock.py` serializes the
@@ -882,34 +906,54 @@ JSON comparison (pending migration).
 
 ## Job Layer (`RAG_job.py`, `generative_job.py`)
 
-- **`GenerativeJob`** is the generic job for text generation. At runtime, it
-  detects whether the session uses `RAGTask` and delegates to `RAGJob`.
-- **`RAGJob`** (`DashAI/back/job/RAG_job.py`) builds the `RAGPipeline` with all
-  dependencies and runs generate/save/output in a background Huey task. It is a
-  standalone job class (not a subclass of `GenerativeJob`), though it duplicates
-  some status-update methods — see
+A chat turn is dispatched by **workflow**, not by task:
+
+- **`GenerativeJob`** (`job/generative_job.py`) is the generic entry point. It
+  opens a short-lived session, reads `session.workflow_name`, asks
+  `services/workflows.job_name_for()` for the job class registered for that
+  workflow and instantiates it with the same kwargs. A workflow without a job
+  raises a configuration error before any model is loaded. The session is
+  closed before the turn is handed over, because the workflow job opens its own
+  sessions.
+- **`RAGJob`** (`DashAI/back/job/RAG_job.py`) is the job registered for
+  `RAGWorkflow`. It builds the `RAGPipeline` with all dependencies and runs
+  generate/save/output in a background Huey task. It is a standalone `BaseJob`
+  subclass (not a subclass of `GenerativeJob`), though it duplicates some
+  status-update methods; see
   [known limitations](./05-known-limitations.md#code-duplication) for the
-  rationale.
+  rationale, and [16-jobs-and-model-lifecycle.md](./16-jobs-and-model-lifecycle.md)
+  for the full lifecycle.
+- **`InferenceWorkflow`** keeps the generic generative path; there is no
+  `RAGTask` class any more. The name survives only in
+  `generative_package/load.py` as `LEGACY_RAG_TASK`, so sessions exported
+  before the workflow refactor can still be imported.
 
-## Task Layer (`RAG_task.py`)
+## Workflow Layer (`RAGWorkflow`)
 
-`RAGTask` extends `BaseGenerativeTask` and:
+`RAGWorkflow` (`workflows/RAG_workflow.py`) extends
+`BaseGenerativeWorkflow` and is the class that makes a session "a RAG session":
+it declares the components a RAG session may use (`COMPATIBLE_COMPONENTS`:
+`TextToTextGenerationTask`, the three chunkers, all retrievers, the generation
+prompts and the three query transformers) and implements `process_output()`,
+which turns a `RAGGenerationOutput` into five typed `ProcessData` rows in
+pipeline order:
 
-- Prepares input by folding chat history into the message list.
-- Processes output into five typed `ProcessData` rows, in pipeline order:
-  `Queries` (JSON list of the queries used for retrieval), `Dict` (JSON map of
-  the retrieved chunks), `Trace` (JSON list of per-query retrieval trace nodes plus an optional
-  trailing rerank entry),
-  `Timings` (JSON object of per-stage wall-clock milliseconds) and `str` (the
-  answer message). The `Queries` row is always emitted; without the
-  transformation stage it holds the one-element `[input message]` list. The
-  `Trace` row references chunks by the same `"<document_id>_<position>"` keys
-  as `Dict`, so the frontend can join them without duplicating chunk payloads.
-  The `Timings` row serializes `PipelineStageTimings.to_dict()` — exactly the
-  keys `transformation_ms`, `retrieval_ms`, `generation_ms` and `total_ms` —
-  with `transformation_ms` exactly `0.0` when the transformation stage is
+- `Queries`: JSON list of the queries retrieval ran over. Always emitted;
+  without the transformation stage it is the one-element `[input message]`.
+- `Dict`: JSON map of the retrieved chunks, keyed by
+  `"<document_id>_<position>"`.
+- `Trace`: JSON list of per-query retriever nodes plus an optional trailing
+  rerank entry.
+- `Timings`: JSON object with exactly `transformation_ms`, `retrieval_ms`,
+  `generation_ms` and `total_ms`; `transformation_ms` is `0.0` when the stage is
   disabled.
-- Declares `USE_HISTORY = True` to enable history folding in the job layer.
+- `str`: the answer message.
+
+The component-type constants live in `models/RAG/RAG_constants.py`
+(`RAG_OUTPUT_QUERIES_TYPE`, `RAG_OUTPUT_CHUNKS_TYPE`, `RAG_OUTPUT_TRACE_TYPE`,
+`RAG_OUTPUT_TIMINGS_TYPE`, `RAG_OUTPUT_MESSAGE_TYPE`), so the pipeline, the
+workflow and the frontend share one spelling. History folding is a property of
+the task (`BaseGenerativeTask`), not of the workflow.
 
 ## Typed Return Values
 

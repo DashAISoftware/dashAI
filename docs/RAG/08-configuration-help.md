@@ -1,6 +1,6 @@
 # Configuration Help
 
-The RAG session configuration panel exposes five pipeline sections — chunking,
+The RAG session configuration panel exposes five pipeline sections: chunking,
 query transformation, retrieval, generation model, and prompt. Each section has
 a small **question-mark button** beside its accordion toggle. The button opens a
 modal that explains the stage, recommends configurations, names the selected
@@ -42,16 +42,16 @@ of the RAG UI.
 Every section renders the same blocks in the same order:
 
 1. **Unsaved-changes notice** (only when the section has pending edits).
-2. **How it works** — what the stage does. For a disabled optional stage
+2. **How it works**: what the stage does. For a disabled optional stage
    (query transformation), an extra note explains that it is currently off.
-3. **Recommendations** — configuration guidance. Every recommendation explains
+3. **Recommendations**: configuration guidance. Every recommendation explains
    the available options through the cases where each is more suitable and/or
    the tradeoffs they represent (precision vs. context, coverage vs. noise,
    latency vs. quality, local vs. external models, and so on).
-4. **Component** — the selected component's display name and description, when
+4. **Component**: the selected component's display name and description, when
    available. A disabled query-transformation stage has no component, so this
    block is omitted.
-5. **Main parameters** — the parameters the selected component actually exposes.
+5. **Main parameters**: the parameters the selected component actually exposes.
 
 The order is implemented in `RAGSectionHelpDialog.jsx`; the translations only
 provide the strings.
@@ -78,8 +78,8 @@ Curated help currently covers the highest-traffic parameters: `chunk_size`,
 `max_subqueries`, `enable_retrieve_then_expand`, `expand_window`, `prompt`, and
 `llm_model`.
 
-When `section.params` is empty — for example, query transformation is disabled
-by default — the dialog shows `rag.help.noParameters` instead of fabricating
+When `section.params` is empty (for example, query transformation is disabled
+by default), the dialog shows `rag.help.noParameters` instead of fabricating
 entries.
 
 ## Unsaved changes
@@ -106,28 +106,29 @@ mirror the RAG parameter keys:
 - `generation_model`
 - `prompt`
 
-Each section provides `what`, `recommendations` (an array), and — for query
-transformation — `disabled`. Shared strings (`title`, `component`,
+Each section provides `what`, `recommendations` (an array), and, for query
+transformation, `disabled`. Shared strings (`title`, `component`,
 `howItWorks`, `recommendations`, `parameters`, `noParameters`,
 `noDescription`, `dismiss`, `unsaved`) and the `parameterHelp` /
 `parameterLabels` maps live beside them.
 
 ## Verification
 
-The feature is frontend-only. The project policy for frontend changes is
-build-only verification:
+The feature is frontend-only, and the project has no frontend test runner:
 
-- `yarn build` (Create React App, `DISABLE_ESLINT_PLUGIN=true`) must exit 0.
-- Scoped `eslint` on the two JSX files must pass.
+- `yarn lint` (ESLint over `.js/.jsx/.ts/.tsx`) must pass.
+- `yarn typecheck` (`tsc --noEmit`) must pass.
+- `yarn build` (Vite) must exit 0.
 - Every locale JSON must parse and keep the same `rag.help` key structure.
 
-No frontend automated tests are added or run for this feature.
+Verify the modal by hand in the session panel: open each section's help, switch
+sessions, edit a section and reopen its help (the unsaved notice must appear).
 
 ## Known follow-ups
 
 - The five help buttons share the accessible name "About this section". A unique
-  name ("About Chunking", etc.) would be better, but it requires updating the
-  existing accordion-header test selectors.
+  name ("About Chunking", etc.) would be better, but every header would need a
+  distinct label and there is no automated suite to catch the regression.
 - `KEY_PARAMETERS` duplicates part of the pipeline-key vocabulary already in
   `RAGConfigPanel.jsx`; consolidating both into one shared module would prevent
   drift.

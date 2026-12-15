@@ -19,9 +19,9 @@ User query
 │        0. Query Transformation (optional)                 │
 │   Turn the message and the last `history_window` prior   │
 │   messages into one or more search queries:              │
-│     • LLMQueryRewriter     — 1-to-1 rewriting            │
-│     • LLMQueryExpander     — 1-to-n expansion            │
-│     • LLMQueryDecomposer   — 1-to-n decomposition        │
+│     • LLMQueryRewriter     : 1-to-1 rewriting            │
+│     • LLMQueryExpander     : 1-to-n expansion            │
+│     • LLMQueryDecomposer   : 1-to-n decomposition        │
 │   When disabled, the message itself is the only query.   │
 └──────────────────────────────────────────────────────────┘
      │
@@ -29,21 +29,23 @@ User query
 ┌──────────────────────────────────────────────────────────┐
 │                  1. Document Loading                      │
 │   Load the parsed Data-module documents (txt, pdf, md,   │
-│   csv, rst, tex) and build in-memory RAGDocument objects │
-│   that keep the Text items and map offsets back to pages. │
+│   csv, rst, tex, docx, pptx, xlsx, html, eml, msg) and   │
+│   build in-memory RAGDocument objects that keep the Text  │
+│   items and map offsets back to pages.                    │
 └──────────────────────────────────────────────────────────┘
      │
      ▼
 ┌──────────────────────────────────────────────────────────┐
 │                  2. Chunking                              │
 │   Split each document into smaller pieces using one of:  │
-│     • CharacterChunkModel    — fixed-size char windows   │
-│     • TokenChunkModel        — token-aware splitting     │
-│     • RecursiveCharacterChunk — separator-priority split │
-│   Chunks are persisted to the DB and cached by SHA-256   │
-│   signature for reuse within the session. Fitted state   │
-│   (sparse matrices, embedding matrices) is content-      │
-│   addressed and reused across sessions.                  │
+│     • CharacterChunkModel    : fixed-size char windows   │
+│     • TokenChunkModel        : token-aware splitting     │
+│     • RecursiveCharacterChunk : separator-priority split │
+│   Chunks are written per document as Arrow files and     │
+│   the chunk set is cached by SHA-256 signature for reuse  │
+│   within the session. Fitted state (sparse matrices,      │
+│   embedding matrices) is content-addressed and reused     │
+│   across sessions.                                        │
 └──────────────────────────────────────────────────────────┘
      │
      ▼
@@ -52,9 +54,9 @@ User query
 │   Retrieve every query independently, then merge the     │
 │   ranked lists round-robin and de-duplicate by           │
 │   (document_id, document_position):                      │
-│     • Sparse retrievers    — TF-IDF, BM25                │
-│     • Dense retrievers     — embedding-based similarity  │
-│     • Composite retrievers — Sequential, Parallel, MMR   │
+│     • Sparse retrievers    : TF-IDF, BM25                │
+│     • Dense retrievers     : embedding-based similarity  │
+│     • Composite retrievers : Sequential, Parallel, MMR   │
 │   (Composite pattern: leaf + composite nodes)            │
 │   Every retriever returns (chunks, trace).               │
 └──────────────────────────────────────────────────────────┘
@@ -91,8 +93,9 @@ User query
 | Prompts                         | `DashAI/back/models/RAG/prompts/` (subdirs: `generation/`, `transformation/`, `evaluation/`)                                                                                                      |
 | Documents                       | `DashAI/back/models/RAG/documents/`                                                                                                                                                              |
 | Embeddings                      | `DashAI/back/converters/hugging_face/text_embedding/` (dense vectors) and `DashAI/back/converters/scikit_learn/` (`bag_of_words.py`, `tf_idf.py`)                                                |
-| Jobs                            | `DashAI/back/job/RAG_job.py`                                                                                                                                                                     |
-| Task                            | `DashAI/back/tasks/RAG_task.py`                                                                                                                                                                  |
+| Jobs                            | `DashAI/back/job/RAG_job.py`, `DashAI/back/job/RAG_index_job.py`                                                                                                                                  |
+| Workflow                        | `DashAI/back/workflows/RAG_workflow.py` (turns pipeline output into the five typed rows)                                                                                                         |
+| Session service                 | `DashAI/back/services/workflows/RAG_workflow_session_service.py`                                                                                                                                 |
 | Core                            | `DashAI/back/core/component_validation.py`                                                                                                                                                       |
 | Frontend pages                  | `DashAI/front/src/pages/generative/RAG/` (entry point, creation) and `pages/generative/RAGSession/` (the session view)                                                                           |
 | Frontend components             | `DashAI/front/src/components/generative/RAG/`                                                                                                                                                    |
@@ -101,48 +104,61 @@ User query
 
 ```
 Browser / PyWebView
-  → React (port 3000)
-    → POST /api/v1/generative-session/   (create session)
-      → Validate payload, components, documents, prompt, optional transformer
-    → POST /api/v1/generative-process/   (create process)
-    → POST /api/v1/job/                  (enqueue job)
+  → React (Vite dev server, port 3000 / built assets on port 8000)
+    → POST /api/v1/generative-session/   (create session, workflow_name="RAGWorkflow")
+      → Validate payload, components, prompt, optional transformer
+    → POST /api/v1/rag/sessions/{id}/documents   (attach Data documents)
+    → POST /api/v1/rag/sessions/{id}/index       (optional eager indexing)
+    → POST /api/v1/generative-process/            (create a chat turn)
+    → POST /api/v1/job/                           (enqueue the turn)
       → Huey Job Queue
+        → GenerativeJob: workflow_name → job_name_for() → RAGJob
         → RAGJob.run()
           → SetupService.build_pipeline()
             → DocumentService → ChunkingService → RetrieverSetupService
             → LLMService → PromptService → TransformationFactory (optional)
             → RAGPipeline.generate()
               → [query transformation] → per-query retrieval → round-robin merge
-              → prompt (optional {queries}) → LLM generation
-          → RAGTask.process_output() → Queries, Dict, Trace, Timings, str rows
+              → [pool reranker] → prompt (optional {queries}) → LLM generation
+          → RAGWorkflow.process_output() → Queries, Dict, Trace, Timings, str rows
         → Frontend polls the process:
           GET /api/v1/generative-process/session/{id}
 ```
 
+A RAG session is a `GenerativeSession` row with `workflow_name="RAGWorkflow"`
+and `task_name="TextToTextGenerationTask"`; `model_name` names the generation
+LLM the user picked. The workflow decides *how a turn runs*; the task decides
+*what goes in and comes out*; `RAGPipeline` is the model the RAG job builds
+internally from the stored parameters and is not itself stored as the session's
+model. See
+[09-session-lifecycle-and-indexing.md](./09-session-lifecycle-and-indexing.md)
+and [16-jobs-and-model-lifecycle.md](./16-jobs-and-model-lifecycle.md).
+
 ## Component Types
 
-- **Chunking models** — Character, Token, Recursive character (all implement
+- **Chunking models**: Character, Token, Recursive character (all implement
   `BaseChunkingModel`)
-- **Retrievers** — `BaseRetriever` base; Sparse (TF-IDF, BM25), Dense (via
+- **Retrievers**: `BaseRetriever` base; Sparse (TF-IDF, BM25), Dense (via
   `TextEmbeddingConverter` subclasses), Cross-Encoder (SentenceTransformer
-  re-rankers), Composite (Sequential, Parallel, MMR Reranker, agentic
-  single and ensemble)
-- **Query transformations** — `BaseQueryTransformation` base; LLM-backed
+  re-rankers), Composite (Sequential, Parallel, MMR Reranker) and Agentic
+  (single, ensemble and reranker)
+- **Query transformations**: `BaseQueryTransformation` base; LLM-backed
   transformers (`LLMQueryRewriter`, `LLMQueryExpander`, `LLMQueryDecomposer`)
   that turn the user message into one or more search queries before retrieval
-- **Prompts** — Generation prompts (Default, Custom, QA) in en/es/pt;
+- **Prompts**: Generation prompts (Default, Custom, QA) in en/es/pt;
   query transformation prompts (Rewriting, Expansion, Decomposition, each
   Default + Custom); agentic retriever and agentic reranker prompts (Default +
   Custom)
-- **LLMs** — GGUF chat checkpoints (Llama, Mistral, Mixtral, Qwen, SmolLM,
+- **LLMs**: GGUF chat checkpoints (Llama, Mistral, Mixtral, Qwen, SmolLM,
   Phi-4) plus any other `TextToTextGenerationTaskModel` registered in the
   component registry
-- **Embeddings** — Registered `TextEmbeddingConverter` converters (Advanced
+- **Embeddings**: Registered `TextEmbeddingConverter` converters (Advanced
   Preprocessing), one per checkpoint: MiniLM, mpnet, multi-qa MiniLM/mpnet,
   paraphrase-multilingual MiniLM/mpnet, LaBSE, multilingual E5 (small, base,
-  large), Qwen3-Embedding 0.6B, harrier-oss-v1 (270m, 0.6b) and
-  instructor-large. `TextEmbeddingConverter` is the shared base class. The sparse
-  side uses `BagOfWordsConverter` / `TFIDFConverter` (`SparseTextVectorizer`).
+  large), Qwen3-Embedding 0.6B, harrier-oss-v1 (270m, 0.6b),
+  instructor-large, DistilBERT, RoBERTa and E5-Mistral (GGUF).
+  `TextEmbeddingConverter` is the shared base class. The sparse side uses
+  `BagOfWordsConverter` / `TFIDFConverter` (`SparseTextVectorizer`).
 
 ## Available Models
 
@@ -150,9 +166,9 @@ Browser / PyWebView
 
 | Class                          | Model names                            | File                                                                        |
 | ------------------------------ | -------------------------------------- | --------------------------------------------------------------------------- |
-| `CharacterChunkModel`          | — (fixed character count chunking)     | `DashAI/back/models/RAG/chunking_models/character_chunk_model.py`           |
-| `RecursiveCharacterChunkModel` | — (recursive separator-based chunking) | `DashAI/back/models/RAG/chunking_models/recursive_character_chunk_model.py` |
-| `TokenChunkModel`              | — (fixed token count chunking)         | `DashAI/back/models/RAG/chunking_models/token_chunk_model.py`               |
+| `CharacterChunkModel`          | (fixed character count chunking)       | `DashAI/back/models/RAG/chunking_models/character_chunk_model.py`           |
+| `RecursiveCharacterChunkModel` | (recursive separator-based chunking)   | `DashAI/back/models/RAG/chunking_models/recursive_character_chunk_model.py` |
+| `TokenChunkModel`              | (fixed token count chunking)           | `DashAI/back/models/RAG/chunking_models/token_chunk_model.py`               |
 
 ### Embedding Models
 
@@ -178,12 +194,19 @@ checkpoint. All of them are registered in `initial_components.py` through
 | `Qwen3Embedding06B`                          | `Qwen/Qwen3-Embedding-0.6B`                                   | `DashAI/back/converters/hugging_face/text_embedding/sentence_transformer.py` |
 | `HarrierOSS270MEmbedding`                    | `microsoft/harrier-oss-v1-270m`                               | `DashAI/back/converters/hugging_face/text_embedding/sentence_transformer.py` |
 | `HarrierOSS06BEmbedding`                     | `microsoft/harrier-oss-v1-0.6b`                               | `DashAI/back/converters/hugging_face/text_embedding/sentence_transformer.py` |
+| `DistilBERTEmbedding`                        | `distilbert/distilbert-base-uncased`                          | `DashAI/back/converters/hugging_face/text_embedding/transformer.py`         |
+| `RoBERTaEmbedding`                           | `FacebookAI/roberta-base`                                     | `DashAI/back/converters/hugging_face/text_embedding/transformer.py`         |
+| `E5MistralGGUFEmbedding`                     | `second-state/E5-Mistral-7B-Instruct-Embedding-GGUF`          | `DashAI/back/converters/hugging_face/text_embedding/e5_mistral_gguf.py`      |
 
 `TextEmbeddingConverter` is the shared base; `SentenceTransformerTextEmbedding`,
-`E5TextEmbedding` and `InstructorTextEmbedding` sit between it and the
-checkpoint subclasses and supply the query/passage prompts (E5 prepends
-`query:`/`passage:`, instructor applies its `instruction`, Qwen3 and harrier
-prepend a query-only instruction).
+`E5TextEmbedding`, `InstructorTextEmbedding` and `TransformerTextEmbedding` sit
+between it and the checkpoint subclasses and supply the query/passage prompts
+(E5 prepends `query:`/`passage:`, instructor applies its `instruction`, Qwen3
+and harrier prepend a query-only instruction). The two `Transformer*` checkpoints
+are plain masked-language models exposed as embeddings: they pool the token
+states and do not add an instruction. `E5MistralGGUFEmbedding` loads a GGUF
+checkpoint through llama.cpp rather than Transformers, so it has its own device
+and context-window parameters.
 
 The two sparse vectorizers the sparse retrievers nest are converters as well:
 `BagOfWordsConverter` (`converters/scikit_learn/bag_of_words.py`) and
@@ -194,15 +217,15 @@ The two sparse vectorizers the sparse retrievers nest are converters as well:
 
 | Class                                      | Model names                                                      | File                                                                                    |
 | ------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `BM25Retriever`                            | — (BM25 algorithm)                                               | `DashAI/back/models/RAG/retrievers/sparse/bm25_retriever.py`                            |
-| `TFIDFRetriever`                           | — (TF-IDF algorithm)                                             | `DashAI/back/models/RAG/retrievers/sparse/tfidf_retriever.py`                           |
-| `DenseEmbeddingRetriever`                  | Uses any `TextEmbeddingConverter` from above, and a vector database (`InMemoryVectorDatabase` or `FAISS*VectorDatabase`) that owns the distance metric | `DashAI/back/models/RAG/retrievers/dense/dense_embedding_retriever.py`, `DashAI/back/models/RAG/retrievers/vector_database/` |
-| `MMRRerankerRetriever`                     | — (MMR reranker over nested retrievers)                          | `DashAI/back/models/RAG/retrievers/composite/mmr_reranker_retriever.py`                 |
-| `SequentialRetriever`                      | — (executes retrievers sequentially)                             | `DashAI/back/models/RAG/retrievers/composite/sequential_retriever.py`                   |
-| `ParallelRetriever`                        | — (executes retrievers in parallel and merges)                   | `DashAI/back/models/RAG/retrievers/composite/parallel_retriever.py`                     |
-| `AgenticSingleRetriever`                   | — (LLM-judged adaptive depth over one child)                     | `DashAI/back/models/RAG/retrievers/composite/agentic_single_retriever.py`              |
-| `AgenticEnsembleRetriever`                 | — (LLM-chosen children across rounds)                            | `DashAI/back/models/RAG/retrievers/composite/agentic_ensemble_retriever.py`            |
-| `AgenticRerankerRetriever`                 | — (LLM-selected chunks over one child)                           | `DashAI/back/models/RAG/retrievers/composite/agentic_reranker_retriever.py`            |
+| `BM25Retriever`                            | (BM25 algorithm)                                                 | `DashAI/back/models/RAG/retrievers/sparse/bm25_retriever.py`                            |
+| `TFIDFRetriever`                           | (TF-IDF algorithm)                                               | `DashAI/back/models/RAG/retrievers/sparse/tfidf_retriever.py`                           |
+| `DenseEmbeddingRetriever`                  | Uses any `TextEmbeddingConverter` from above                     | `DashAI/back/models/RAG/retrievers/dense/dense_embedding_retriever.py`                  |
+| `MMRRerankerRetriever`                     | (MMR reranker over nested retrievers)                            | `DashAI/back/models/RAG/retrievers/composite/mmr_reranker_retriever.py`                 |
+| `SequentialRetriever`                      | (executes retrievers sequentially)                               | `DashAI/back/models/RAG/retrievers/composite/sequential_retriever.py`                   |
+| `ParallelRetriever`                        | (executes retrievers in parallel and merges)                     | `DashAI/back/models/RAG/retrievers/composite/parallel_retriever.py`                     |
+| `AgenticSingleRetriever`                   | (LLM-judged adaptive depth over one child)                       | `DashAI/back/models/RAG/retrievers/composite/agentic_single_retriever.py`              |
+| `AgenticEnsembleRetriever`                 | (LLM-chosen children across rounds)                              | `DashAI/back/models/RAG/retrievers/composite/agentic_ensemble_retriever.py`            |
+| `AgenticRerankerRetriever`                 | (LLM-selected chunks over one child)                             | `DashAI/back/models/RAG/retrievers/composite/agentic_reranker_retriever.py`            |
 | `SentenceTransformerCrossEncoderRetriever` | 17 cross-encoder models from `cross-encoder/*` (see table below) | `DashAI/back/models/RAG/retrievers/cross_encoder/sentence_transformer_cross_encoder.py` |
 
 Both sparse retrievers take a nested `vectorizer` component selected in their
@@ -219,13 +242,13 @@ parsed by the tolerant text parser. Both routes share the same tolerant
 contract: an invalid operation inside a verdict is dropped individually, valid
 ones are preserved, and only a verdict with no usable operation left (or an
 invalid `sufficient` field) is rejected. An insufficient verdict has three
-optional action fields — `call_retrievers` (each value is the number of
+optional action fields: `call_retrievers` (each value is the number of
 *additional* chunks to fetch from that retriever next, not an absolute `top_k`),
-`request_specific_chunks` and `discard_specific_chunks` — and at least one valid
+`request_specific_chunks` and `discard_specific_chunks`, and at least one valid
 operation must remain.
 
-Both retrievers call a child cumulatively — the identities it already
-contributed plus the new request — and pool only the highest-ranked identities
+Both retrievers call a child cumulatively: the identities it already
+contributed plus the new request, and pool only the highest-ranked identities
 it had not contributed before; the ensemble also clamps each per-child request
 to the slots the round can still fill.
 
@@ -245,7 +268,7 @@ Every retriever schema inherits two fields from `RetrievalExpansionSchema`
 (`DashAI/back/models/RAG/retrievers/retrieval_expansion.py`):
 `enable_retrieve_then_expand` (default `false`) and `expand_window` (default
 `3`, accepted range `1..32`). When enabled, the retriever keeps its retrieval
-and — in a composite — its merge/re-rank untouched and widens only its **final**
+and (in a composite) its merge/re-rank untouched and widens only its **final**
 output: each plain retrieved chunk is replaced by a window of `expand_window`
 stored chunks centred on it. Odd values are centred exactly on the retrieved
 chunk; even values keep the extra chunk after it; the window start is clamped to
@@ -259,22 +282,13 @@ Windows that overlap are merged into one unit whose text concatenates the
 covered chunks; the unit keeps the `id`, `page` and `document_position` of its
 first covered chunk and records every covered position in
 `Chunk.source_positions`, so the trace references the window's first
-`"<document_id>_<document_position>"` key. A chunk that already carries
-`source_positions` — one that a child retriever expanded — is a **fixed** window:
-it is never widened again, but it is merged with every unit it overlaps, so a
-mix of plain and expanded chunks collapses correctly. A *plain* chunk whose
-position is covered by an expanded unit is absorbed by it instead of being
-repeated next to it, which is what keeps `merge_expanded_chunks` free of
-duplicated text.
+`"<document_id>_<document_position>"` key.
 
-Expansion runs one last time over the merged results of all queries in
-`RAGPipeline.multi_query_retrieval` (`BaseRetriever.merge_expanded_chunks`),
-because two queries can return overlapping expanded windows that share no chunk
-key and would otherwise repeat text in the prompt. The overlap merge also runs
-in a composite whose own flag is off, so expanded children never hand
-overlapping units to a nested re-ranker; only the widening step is gated by the
-option. When two units share an anchor position, the one covering more chunks
-wins, in the pipeline merge and in `ParallelRetriever`.
+Every layer applies this single operation to **its own output** and treats the
+incoming chunks as ordinary chunks (a chunk a child already expanded is widened
+again around its `document_position`). There is no extra merge in a composite
+whose flag is off, none in `RAGPipeline.multi_query_retrieval`, and duplicates
+are removed only by `(document_id, document_position)` key, first one wins.
 
 The options are **post-processing only**, so they are excluded from every
 identity: the content-addressed sparse folder, the retriever table's natural key,
@@ -290,7 +304,7 @@ sums its expansion-aware children.
 
 Two sessions indexing the same documents the same way also share the *fitted*
 state: `services/RAG/utils.build_corpus_content_hash` hashes the corpus content
-(document ids, chunk positions and chunk text hashes — never chunk database ids)
+(document ids, chunk positions and chunk text hashes, never chunk database ids)
 and the sparse folder and embedding-matrix folder names are derived from it plus
 the chunking configuration and the parameters that shape them. `chunk_set_id`
 and `session_id` are not part of those paths, so the second session loads the
@@ -298,24 +312,23 @@ first one's sparse matrix (rebound to its own chunk ids) and its
 `embeddings.npy` instead of recomputing them. Cleanup deletes such a folder only
 when the last row referencing it goes away.
 
-Note that an expanded unit's `id` identifies its **first** covered chunk. When a
-re-ranker (cross-encoder, MMR, sequential cascade) receives expanded candidates,
-its per-chunk scoring therefore applies to that first chunk. **Recommended:**
-enable expansion on the outermost retriever only — re-ranking then works on real
-chunks and expansion stays final.
+Note that an expanded unit's `id` identifies its **first** covered chunk, and a
+re-ranker scores it through that id. **Recommended:** enable expansion on the
+outermost retriever only, so re-ranking works on real chunks and expansion stays
+final.
 
 ### Model Type Classification
 
 **Bi-encoders** encode queries and documents independently into dense vectors, then
 compare via cosine or dot-product similarity. **Cross-encoders** process
 query-document pairs jointly through a single transformer forward pass, producing a
-relevance score directly — they are used as _re-rankers_ on top of a fast first-stage
+relevance score directly. They are used as _re-rankers_ on top of a fast first-stage
 retriever. **Sparse retrievers** (BM25, TF-IDF) use statistical frequency-based
 scoring.
 
 **Ranker vs. reranker configuration.** In a two-stage retrieval setup the
 first-stage retriever (the _ranker_) decides how many candidates are
-fetched — this is configured on the child retriever itself via its own
+fetched. This is configured on the child retriever itself via its own
 `top_k`. The re-ranker (e.g. `SentenceTransformerCrossEncoderRetriever`
 or `MMRRerankerRetriever`) then re-scores those candidates and returns
 the top `top_k` of them. Re-rankers expose `top_k` plus their own model
@@ -337,6 +350,11 @@ they have no `retrieval_factor`.
 | `microsoft/harrier-oss-v1-0.6b`                               | Bi-encoder                     | https://huggingface.co/microsoft/harrier-oss-v1-0.6b                                 |
 | **Qwen3 Embedding**                                           |                                |                                                                                      |
 | `Qwen/Qwen3-Embedding-0.6B`                                   | Bi-encoder                     | https://huggingface.co/Qwen/Qwen3-Embedding-0.6B                                     |
+| **Plain transformer encoders**                                |                                |                                                                                      |
+| `distilbert/distilbert-base-uncased`                          | Bi-encoder (mean/max pooling)  | https://huggingface.co/distilbert/distilbert-base-uncased                            |
+| `FacebookAI/roberta-base`                                     | Bi-encoder (mean/max pooling)  | https://huggingface.co/FacebookAI/roberta-base                                       |
+| **E5-Mistral (GGUF)**                                         |                                |                                                                                      |
+| `second-state/E5-Mistral-7B-Instruct-Embedding-GGUF`          | Bi-encoder (GGUF, llama.cpp)   | https://huggingface.co/second-state/E5-Mistral-7B-Instruct-Embedding-GGUF            |
 | **Sentence-Transformers (general)**                           |                                |                                                                                      |
 | `sentence-transformers/all-MiniLM-L6-v2`                      | Bi-encoder                     | https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2                        |
 | `sentence-transformers/all-mpnet-base-v2`                     | Bi-encoder                     | https://huggingface.co/sentence-transformers/all-mpnet-base-v2                       |
@@ -370,8 +388,8 @@ they have no `retrieval_factor`.
 | `TFIDFRetriever`                                              | Statistical (sparse)           | https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting |
 | **Composite Retrievers**                                      |                                |                                                                                      |
 | `MMRRerankerRetriever`                                        | Re-ranker (composite)          | https://en.wikipedia.org/wiki/Maximal_marginal_relevance                             |
-| `SequentialRetriever`                                         | Pipeline (composite)           | —                                                                                    |
-| `ParallelRetriever`                                           | Ensemble (composite)           | —                                                                                    |
+| `SequentialRetriever`                                         | Pipeline (composite)           | n/a                                                                                  |
+| `ParallelRetriever`                                           | Ensemble (composite)           | n/a                                                                                  |
 | `AgenticSingleRetriever`                                      | Adaptive depth (composite)     | Uses any `TextToTextGenerationTaskModel` from above                                  |
 | `AgenticEnsembleRetriever`                                    | Adaptive ensemble (composite)  | Uses any `TextToTextGenerationTaskModel` from above                                  |
 | `AgenticRerankerRetriever`                                    | Adaptive reranker (composite)  | Uses any `TextToTextGenerationTaskModel` from above                                  |
@@ -458,3 +476,32 @@ transformation or an agentic retriever.
 
 `DeepSeekModel` (`hugging_face/deep_seek_model.py`) exists but is not registered
 in `get_initial_components()`, so it is not offered in the UI.
+
+## Key design decisions
+
+These are the decisions that shape the module. Each one is documented with its
+consequences in the page named in the last column.
+
+| # | Decision | Why | Details |
+| --- | --- | --- | --- |
+| D1 | A document belongs to the Data module; a session only links to it. | One document library for the whole app, one parsing path, no duplicate storage. | [06](./06-document-processing.md) |
+| D2 | A RAG session is a **workflow**, not a task. | The same text-to-text task can drive several workflows; the workflow owns how a turn runs and which components are allowed. | [09](./09-session-lifecycle-and-indexing.md), [16](./16-jobs-and-model-lifecycle.md) |
+| D3 | Indexing runs eagerly and the index endpoint is idempotent/coalescing. | A user should not pay for the first index on their first question; callers can fire the endpoint after any change. | [09](./09-session-lifecycle-and-indexing.md) |
+| D4 | Chunk sets are per session; fitted state is content-addressed and shared. | One session's cleanup must never destroy another's index, while identical corpora should not be embedded twice. | [13](./13-chunking-and-embeddings.md) |
+| D5 | Chunks live on disk (Arrow per document), not in the database. | Large text payloads stay out of SQLite; the chunk set row is the identity and the file is the data. | [13](./13-chunking-and-embeddings.md), [17](./17-database-schema.md) |
+| D6 | Every retriever returns `(chunks, trace)`; the trace carries only chunk refs. | One contract for leaves and composites, no duplicated text, and a join with the chunk map by `"<document_id>_<position>"`. | [10](./10-retrievers.md), [19](./19-frontend-documents-and-trace.md) |
+| D7 | Identity is content-addressed (signatures/hashes), never raw JSON equality. | SQLite compares JSON text, and key order or UI-only knobs must not force a re-index. | [09](./09-session-lifecycle-and-indexing.md), [10](./10-retrievers.md), [17](./17-database-schema.md) |
+| D8 | Prompts live outside session parameters, in slots with copy-on-write edits. | Prompt edits must not invalidate the retriever, and a session edit must not change other sessions. | [14](./14-prompts-and-llm.md) |
+| D9 | Query transformation is optional and fails loudly. | Silently falling back to the raw message would hide a broken configuration and change the retrieval silently. | [12](./12-query-transformation.md) |
+| D10 | Stage LLMs are lazy and released at stage end. | The generator, transformer and evaluation models are never resident together; peak memory is the largest stage, not the sum. | [16](./16-jobs-and-model-lifecycle.md) |
+| D11 | Cascades are explicit application code. | SQLite foreign keys are not enabled, so `ondelete` alone deletes nothing. | [17](./17-database-schema.md) |
+| D12 | The default retriever is keyword (BM25), the default chunking is 500/50 characters. | The default session must work with no model download and give a sensible starting point. | [09](./09-session-lifecycle-and-indexing.md), [13](./13-chunking-and-embeddings.md) |
+| D13 | Agentic retrievers are opt-in. | They add one or more LLM calls per turn; the default path is deterministic retrieval plus generation. | [11](./11-composite-and-agentic-retrievers.md) |
+
+## Further reading
+
+- [README.md](./README.md): the full index, reading paths and glossary.
+- [04-execution-flow.md](./04-execution-flow.md): the same pipeline as a
+  step-by-step turn.
+- [05-known-limitations.md](./05-known-limitations.md): what the current
+  implementation does not do, and why.

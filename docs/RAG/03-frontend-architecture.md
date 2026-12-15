@@ -5,9 +5,17 @@
 RAG is a standalone entry point of the generative module, not a step inside
 generic session creation. All its routes are declared in
 `DashAI/front/src/App.jsx` and wrapped in a `RAGScope`, which provides a
-`GenerativeProvider` filtered to `RAGTask` so the shared session list stays
-separate. Route matching is case-insensitive, so older `/RAG/...` links keep
-working.
+`GenerativeProvider` filtered to `workflowName: RAG_WORKFLOW_NAME`
+(`"RAGWorkflow"`) so the shared session list stays separate. Route matching is
+case-insensitive, so older `/RAG/...` links keep working.
+
+RAG is identified by its **workflow**, not by its task: a RAG session stores
+`workflow_name="RAGWorkflow"` and `task_name="TextToTextGenerationTask"`, while
+`model_name` is the generation LLM the user picked. The task is the generic
+text-to-text task, which is why the same task can also be used by other
+generative workflows. See
+[09-session-lifecycle-and-indexing.md](./09-session-lifecycle-and-indexing.md)
+for what a session row contains.
 
 | Path                               | Component        | Purpose                         |
 | ---------------------------------- | ---------------- | ------------------------------- |
@@ -18,14 +26,20 @@ working.
 | `/app/generative/rag/prompts`      | `RAGPromptsPage` | Prompt library (create/delete)  |
 
 **The entry point is the creation form.** Picking RAG in the hub used to land on
-a menu whose only remaining card was "new session" — a leftover from when
-documents and prompts sat beside it — so starting a session took two clicks.
+a menu whose only remaining card was "new session", a leftover from when
+documents and prompts sat beside it, so starting a session took two clicks.
 Existing sessions are listed in the left panel of that same screen.
 
-`/app/generative/sessions/:id` is served by `SessionRouter`, which redirects a
-`RAGTask` session to its own route. The map from a standalone task to its route
-lives in `components/generative/standaloneEntryPoints.js`; the backend decides
-*which* tasks are standalone, via each task's `metadata.entry_point`.
+`/app/generative/sessions/:id` is served by `SessionRouter`, which loads the
+session's `workflow_name`, resolves its canonical route and redirects a
+non-inference workflow there. A RAG session therefore always ends up at
+`/app/generative/rag/sessions/:id`, and an old link to the generic route keeps
+working. The workflow-to-route map lives in
+`components/generative/workflowEntryPoints.js`; a workflow absent from the map
+falls back to the inference routes, so adding a standalone workflow is a
+frontend-only change to that object plus its routes in `App.jsx`. If the
+session cannot be loaded, `SessionRouter` renders `generative:rag.session.notFound`
+instead of an empty view.
 
 The redirects exist because there is no catch-all route: without them a bookmark
 of `/rag/new` or of the removed documents page would render a blank page.
@@ -40,7 +54,6 @@ LeftPanel
   DocumentsBar               ← flex 1 1 55%
   SessionBar showHeader={false}  ← flex 1 1 45%
 CenterPanel
-  RAGBreadcrumbs             ← page chrome, px:4 pt:4
   GenerativeChat
 RightPanel
   RAGConfigPanel
@@ -50,7 +63,7 @@ Two things about this shape are deliberate:
 
 - **The header sits above the split.** It used to live inside `SessionBar`,
   which RAG mounted in the lower 40% of the column inside an `overflow: auto`
-  box — so the way back to the hub rendered half-way down and scrolled out of
+  box, so the way back to the hub rendered half-way down and scrolled out of
   sight. `GenerativeHubHeader` is now its own component, `SessionBar` takes
   `showHeader={false}` here, and both halves may shrink (`1 1 X%`, not `0 0 X%`)
   rather than forcing an outer scroll.
@@ -71,10 +84,11 @@ unrecognized stage can never leave the row blank. The backend resets `progress`
 to null when the answer arrives, and the finished branch replaces the status
 row.
 
-`RAGBreadcrumbs` is rendered by the page. It used to be rendered by
-`GenerativeChat`, which is shared with every generative task and so carried a
-`taskName === "RAGTask"` check — and drew the trail inside its own centred
-column, lower than the same trail on every other RAG screen.
+`RAGBreadcrumbs` is **not** part of the session view: it belongs to the RAG
+entry screen (`RAGCreatePage`) and the prompt library (`RAGPromptsPage`), which
+render it as page chrome. The session page relies on `GenerativeHubHeader` (top
+left) and the shared chat header instead, so the three-panel layout has exactly
+one piece of chrome per column.
 
 ## The configuration panel
 
@@ -82,28 +96,83 @@ column, lower than the same trail on every other RAG screen.
 `GET /v1/rag/sessions/{id}/configuration` (typed `IRAGConfiguration`).
 
 ```
-Fixed header:  session name (editable) · stale-index alert · PillTabs
-Body:          the active tab — summary line, info tooltip, content
-Fixed footer:  context budget · "unsaved changes in …" · Discard · Save
+Fixed header:  session name (editable pencil) · description · index notices
+Body:          five accordion sections, exactly one open at a time
+Fixed footer:  context budget bar · "unsaved changes in …" · Discard · Save
 ```
 
-- The five sections are tabs, in the order the pipeline applies them: chunking,
-  query transformation, retrieval, model, prompt. Labels come from
+- The five sections are **accordions**, in the order the pipeline applies them:
+  `chunking_model`, `query_transformation`, `retriever_model`,
+  `generation_model`, `prompt`. `chunking_model` starts open. Labels come from
   `configuration[key].section_name`, already localized by the backend, so the
-  tabs need no translation keys of their own.
-- `PillTabs` lays the tabs out on a `repeat(2, 1fr)` grid with its indicator
-  hidden: the panel can be 15–40% of the viewport and the labels are
-  backend-supplied, so five abreast would wrap or hide half of themselves
-  behind a scroll button. The selected tab is marked by its own surface and
-  underline instead, and the odd fifth starts a new row.
-- **Every tab body stays mounted**, hidden rather than unrendered.
-  `GeneratorPicker` reports whether its model can actually run through a
-  callback, so a tab the user never opened would leave Save enabled for a model
-  that cannot answer.
-- One Save sends the whole draft, because edits can be hidden on other tabs and
-  a per-tab save would drop them; the endpoint merges the draft over the stored
-  parameters. Since tabs hide pending edits, each edited tab gets a dot, a line
-  above Save names them, and there is a Discard button.
+  panel needs no translation keys of its own.
+- An accordion header carries the localized section name, a one-line summary
+  resolved from the saved configuration (`sectionSummary`), a warning dot when
+  that section has unsaved edits, and the help button (see
+  [08-configuration-help.md](./08-configuration-help.md)).
+- **Every section body stays mounted**, hidden while collapsed: MUI's collapse
+  does not unmount its children. That matters because `GeneratorPicker` reports
+  through a callback whether the selected model can actually run, so a section
+  the user never opened would otherwise leave Save enabled for a model that
+  cannot answer.
+- One Save sends the **whole draft**, because edits can be hidden in a
+  collapsed section and a per-section save would drop them. The endpoint merges
+  the draft over the stored parameters and the panel re-seeds the draft from the
+  response, because saving normalizes values backend-side (for example the RAG
+  defaults written into nested LLM parameters).
+- Because collapsed sections hide pending edits, each edited header gets a dot,
+  a line above Save names the dirty sections, and Discard restores the last
+  saved draft.
+- The footer's context-budget bar is computed by the backend from the draft's
+  saved values (`contextSpace.availableChars`): it turns red and shows an
+  explanation when the configuration cannot fit the model's window.
+- The panel refuses to load a session whose `chunking_model` or
+  `retriever_model` is not a valid `{component, params}` reference, and names
+  the invalid sections instead of guessing a fallback.
+
+### State and save flow
+
+The panel keeps two objects:
+
+- `draft`: the editable copy, seeded from `session.parameters` with the five
+  sections (`query_transformation` normalised to `null` when absent, `prompt`
+  and `generation_model` to empty references when missing).
+- `savedDraft`: the last configuration the backend confirmed.
+
+`dirty` is a deep comparison of the two (`configEquality.deepEqual`), and
+`dirtySections` is the same comparison per section. The panel uses a stable
+reference (`useStableConfig`) for the retriever so a re-render does not re-run
+the download check, and it verifies the retriever's nested downloads through
+`getRequiredDownloads({retriever_model})`, re-checking when any download state
+changes and blocking Save with a `mustDownloadNested` message when something is
+missing.
+
+`handleSave` sends the **whole draft** to
+`PUT /api/v1/generative-session/{id}/parameters` (through
+`updateGenerativeSessionParams`), then:
+
+1. Merges the returned `parameters` over the draft it sent, so the forms show
+   the normalized stored values (nested defaults are filled backend-side).
+2. Adopts the stored value only for sections the user did **not** edit while
+   the request was in flight; a section edited during the save keeps the newer
+   draft and stays dirty for the next save. The functional `setDraft` updater
+   makes that check atomic.
+3. Refetches `GET /rag/sessions/{id}/configuration` so the summaries, preset
+   labels and context budget describe what was stored, shows a success
+   snackbar and calls `onSaved` (the page bumps the parameters version, refetches
+   the session list and calls `startIndexing`).
+
+A failed load shows an error alert with a retry action instead of an infinite
+spinner. Session name and description are edited separately through
+`PATCH /generative-session/{id}`; the panel trims the name and refuses an empty
+one with `rag.validation.nameRequired`.
+
+Preset matching is client-side (`presetMatching.findMatchingPreset`): chunking
+ignores no keys, the retriever ignores `top_k` only, and any other difference
+makes the section "custom". The Top K slider is shared by the preset cards, so
+moving it keeps the preset selected and re-fetches the recipes for the new
+value (`getRetrieverPresets(presetTopK)`); a value the slider cannot show is
+clamped so the advanced dialog and the slider cannot disagree.
 
 ### Query transformation
 
@@ -128,13 +197,13 @@ own option loading, so the panel only wires the section.
 - The Advanced button (disabled while the stage is off) opens
   `QueryTransformationAdvancedModal`, which renders the nested LLM parameters
   from the backend schema through `FormSchema`, and the transformer's own
-  parameters — prompt included — through `FormSchemaWithPrompts`, whose prompt
+  parameters (prompt included) through `FormSchemaWithPrompts`, whose prompt
   selector only offers the technique's prompts.
 - The section summary shows the backend's `display_name` when the draft is
   enabled and the "off" label when it is `null`.
 
 `PresetCardList` renders the chunking and retrieval presets, and the query
-transformation techniques, as cards in `ComponentSelector`'s idiom — a primary
+transformation techniques, as cards in `ComponentSelector`'s idiom, with a primary
 border and a tick when active. It is a `ButtonBase`, so a preset is reachable
 and operable from the keyboard rather than a click-only `Paper`. It does not
 reuse `ComponentSelector`: the search field, category chips, download controls
@@ -154,11 +223,15 @@ the user-created rows (`is_library=True`) and the built-in defaults
 (`is_library=False`, marked "Built-in" and read-only) from every prompt family:
 generation, query transformation and retrieval evaluation. Type
 and subtype selects filter the list (for example "Query transformation" +
-"Rewriting", or "Retrieval" + "Agentic reranker"). It shows the sessions using each
-one and supports create and delete. Deleting asks for confirmation; when
-sessions use the prompt, the warning names them because the delete cascades
-through `DELETE /api/v1/prompt/{id}?cascade_sessions=true`. Internal
-`pipeline_*` rows never appear and cannot be deleted from this page.
+"Rewriting", or "Retrieval" + "Agentic reranker"). It shows the sessions using
+each one and supports create, edit, fork ("Use as base") and delete. Deleting
+asks for confirmation; when sessions use the prompt, the warning names them
+because the delete cascades through
+`DELETE /api/v1/prompt/{id}?cascade_sessions=true`. Internal draft rows never
+appear and cannot be edited or deleted from this page. Editing a library row
+updates every session bound to it; editing a prompt from a session creates a
+copy-on-write draft instead (see
+[14-prompts-and-llm.md](./14-prompts-and-llm.md)).
 
 The create dialog asks for a type, a subtype when the type has one, a name and
 a template. It has no "Start from" or "Seed language" controls, so it cannot
@@ -198,12 +271,12 @@ active toggle again, or with Escape.
 When the trace has at least one renderable entry, the panel holds two views,
 both kept mounted so chunk expansion and query selection survive a view switch:
 
-- **Chunks** — the final reference chunks grouped by document, with a heading
+- **Chunks**: the final reference chunks grouped by document, with a heading
   that counts chunks and documents and a per-document count. Each card carries
   its provenance ("Found by <retriever> (query N)"), derived from
   `computeProvenance`, plus copy and open-document actions. Bodies longer than
   480 characters collapse behind Show more / Show less, clamped to eight lines.
-- **Pipeline** — a one-line summary of whether the query was transformed and
+- **Pipeline**: a one-line summary of whether the query was transformed and
   how many candidates survived (kept vs. total, from `collectTraceStats`), a
   selected-chunk panel (or a hint), a per-query selector ("All" plus one chip
   per query when there are several), one `RetrieverTraceTree` per query (plus
@@ -223,8 +296,8 @@ with cross-encoder scores inline and children rendered recursively.
 `computeDiscardedRefs`, `computeProvenance`, `getDocumentTitle`,
 `resolveChunkLabel`), so the panel only handles layout and interaction.
 
-Legacy answers degrade rather than break. With no trace — `null`, a non-array,
-or entries whose `retriever` is not an object — the panel drops the two views
+Legacy answers degrade rather than break. With no trace (`null`, a non-array,
+or entries whose `retriever` is not an object), the panel drops the two views
 and renders a single column of the user message and final chunks. An empty or
 absent reference map shows the chunks empty state and leaves the tree rows
 non-interactive. The view and query selection reset only when the panel closes
@@ -240,7 +313,7 @@ stages load from the backend's resolved configuration in the session view, with
 query transformation starting off.
 
 "Back" on this page leaves RAG for the generative hub, because this page is the
-RAG root — there is no longer a menu above it to return to.
+RAG root, since there is no longer a menu above it to return to.
 
 ## Advanced configuration
 
@@ -249,10 +322,10 @@ In `pages/generative/RAGSession/advanced/`:
 - `ChunkingAdvancedModal` / `ChunkingConfigurationStep`
 - `RetrieverAdvancedModal` / `RetrieverConfigurationStep`
 - `GeneratorAdvancedModal` / `GeneratorConfigurationStep`
-- `QueryTransformationAdvancedModal` — the nested LLM parameters, rendered from
+- `QueryTransformationAdvancedModal`: the nested LLM parameters, rendered from
   the transformer schema, and the transformer's own parameters (prompt
   included)
-- `CompositeRetrieverBuilder` / `RetrieverNodeConfig` — the composite retriever
+- `CompositeRetrieverBuilder` / `RetrieverNodeConfig`: the composite retriever
   tree, with a vertical spine and clickable operation nodes.
 
 The editors share `RAGAdvancedDialog`: one title row with a close control, one
@@ -262,9 +335,9 @@ prompt editor's expanded view and the nested prompt dialog use the same shell.
 
 ### Prompt-typed schema fields
 
-Schemas that declare prompt properties — the LLM function-calling retrievers
+Schemas that declare prompt properties, namely the LLM function-calling retrievers
 (`AgenticRerankerPrompt`, `AgenticRetrieverPrompt`) and the query transformers
-(`QueryTransformationPrompt` and its techniques) — are rendered by
+(`QueryTransformationPrompt` and its techniques), are rendered by
 `components/generative/RAG/FormSchemaWithPrompts.jsx` instead of `FormSchema`.
 It is a drop-in alternative with the same props: it walks the schema in
 declaration order, draws each prompt key as a same-level card (component
@@ -282,8 +355,10 @@ the concrete default prompts. Only prompts with built-in templates populate the
 selector; the generic custom classes are reached through the **New prompt**
 action instead of being listed as if they were implementations.
 `PromptTemplateDialog` writes the template that
-is stored in that same ref: it edits the session's own parameters and never a
-prompt library row, because there is no shared prompt library.
+is stored in that same ref: it edits the session's own prompt (a
+copy-on-write draft on the session, see
+[14-prompts-and-llm.md](./14-prompts-and-llm.md)) and never rewrites a prompt
+library row in place. Library rows are edited only from the prompt library page.
 `usePromptOptions` loads the children of the declared parent, so a schema gains
 the richer prompt editor without per-schema prompt code.
 
@@ -302,11 +377,32 @@ the richer prompt editor without per-schema prompt code.
 | `/api/v1/rag/sessions/{id}/configuration`                         | Resolved configuration                             |
 | `/api/v1/rag/sessions/{id}/index-status`                          | Whether documents are indexed                      |
 | `/api/v1/rag/sessions/{id}/index`                                 | Start or refresh indexing                          |
-| `/api/v1/rag/{chunking,retriever}-presets`                        | Preset recipes                                     |
+| `/api/v1/rag/chunking-presets`                                    | Chunking preset recipes                            |
+| `/api/v1/rag/retriever-presets`                                   | Retriever preset recipes (optionally `?top_k=`)    |
+| `/api/v1/rag/query-transformation-presets`                        | Query transformation technique recipes             |
+| `/api/v1/rag/session-defaults`                                    | Backend defaults for a new session                 |
 | `/api/v1/component/{name}/children/?recursive=true`               | Child components (retrievers, chunkers, prompts)   |
 | `/api/v1/component/?related_component=TextToTextGenerationTask`   | Generator components                               |
 
-## Tests
+## Verification and tests
 
-The frontend has no test suite, so nothing on this page has automated
-coverage. CI only runs `yarn lint`, `yarn typecheck` and `yarn build` on it.
+The frontend is built with **Vite** and has **no test runner**: `package.json`
+declares `start`, `build`, `preview`, `lint` and `typecheck` only, there is no
+`test` script, no test file and no `src/test-utils`. The Jest suite that used to
+cover `SourcesDisplay`, `GenerativeChat`, `TraceChunksPanel` and `traceUtils`
+was removed with the Vite migration, and the document manager and upload
+components never had automated coverage.
+
+A frontend change is verified with:
+
+```bash
+cd DashAI/front
+yarn lint
+yarn typecheck
+yarn build
+```
+
+plus a manual pass over the affected flow. The backend side is covered by
+`tests/back/RAG/` (81 modules); see
+[18-testing-and-debugging.md](./18-testing-and-debugging.md) for what each
+suite pins and how to run a single test.

@@ -8,22 +8,26 @@ The user gives the session a name and picks an LLM (`RAGCreatePage`). Nothing
 else is asked: chunking, retrieval and the prompt come from backend defaults,
 and documents are attached once it exists.
 
-Frontend calls `POST /api/v1/generative-session/`. The endpoint delegates to
-`SessionValidationService`:
+Frontend calls `POST /api/v1/generative-session/` with
+`workflow_name: "RAGWorkflow"`, the chosen `model_name` and the `parameters`
+draft (which contains only `generation_model` at this point). The endpoint
+resolves the workflow class, checks that the model fits the workflow's
+`COMPATIBLE_COMPONENTS` task (`TextToTextGenerationTask`), and delegates the
+parameters to `SessionValidationService`:
 
-1. **Model & task validation** — the endpoint checks `model_name` and
+1. **Model & task validation**: the endpoint checks `model_name` and
    `task_name` exist in the component registry.
-2. **Parameter normalization** — `normalize_payload()` transforms frontend-style
+2. **Parameter normalization**: `normalize_payload()` transforms frontend-style
    property wrappers.
-3. **Backend defaults** — `build_default_parameters()` fills `chunking_model`,
+3. **Backend defaults**: `build_default_parameters()` fills `chunking_model`,
    `retriever_model` and `prompt` for the keys the caller omitted (an explicit
    `prompt_id` suppresses the default prompt). Anything sent explicitly wins.
-4. **Prompt resolution** — if `prompt_id` is provided, it is resolved to a
+4. **Prompt resolution**: if `prompt_id` is provided, it is resolved to a
    `{component, params}` ref **before** structural validation.
-5. **Model-key structure validation** — with defaults applied, every model key
+5. **Model-key structure validation**: with defaults applied, every model key
    (`prompt`, `chunking_model`, `retriever_model`, `generation_model`) must be a
    `{component, params}` mapping.
-6. **Query transformation validation** — the optional `query_transformation`
+6. **Query transformation validation**: the optional `query_transformation`
    key is validated next. Absent, the stage stays disabled and is not stored. An
    explicit `None` disables it and is preserved, so a later `PUT` can turn an
    existing transformation off. A `{component, params}` dict enables the stage
@@ -33,9 +37,9 @@ Frontend calls `POST /api/v1/generative-session/`. The endpoint delegates to
    `TextToTextGenerationTaskModel`) refs are present and correctly typed. A
    caller-supplied nested prompt template is validated here; default
    transformation prompts may omit or blank theirs.
-7. **Component existence** — `validate_component_refs()` recursively checks all
+7. **Component existence**: `validate_component_refs()` recursively checks all
    components exist in the registry.
-8. **Model defaults** — the picked generation model's omitted parameters are
+8. **Model defaults**: the picked generation model's omitted parameters are
    resolved from its schema, and the same happens for the transformation stage
    when enabled: the transformer's own placeholders plus its nested prompt's and
    nested LLM's. The nested LLM gets the shared RAG overrides
@@ -44,7 +48,7 @@ Frontend calls `POST /api/v1/generative-session/`. The endpoint delegates to
    A caller value equal to the LLM schema placeholder counts as "not
    customized"; a stored `2048` from an older release is preserved as an
    explicit value (clear the field to upgrade).
-9. **Recursive schema validation** — every `{component, params}` ref (including
+9. **Recursive schema validation**: every `{component, params}` ref (including
    nested sub-components like the `vectorizer` converter inside
    `BM25Retriever`) is validated against its own `SCHEMA`. If any fails →
    HTTP 400. On this pass the default generation pair
@@ -54,17 +58,24 @@ Frontend calls `POST /api/v1/generative-session/`. The endpoint delegates to
    `template` from a language-based `TEMPLATES` dict before being validated, so
    an absent or blank default template is never persisted. No other component
    auto-fills missing parameters.
-10. **Documents** — a non-empty list is rejected; `documents` is set to `[]`.
+10. **Documents**: a non-empty list is rejected; `documents` is set to `[]`.
     There is no session id to attach documents to yet.
-11. **Prompt template validation** — validates the template against the
+11. **Prompt template validation**: validates the template against the
     component's declared required placeholders (for the generation prompt,
     `{input}` and `{chunks}`).
 
 On success, a `GenerativeSession` record is persisted with:
 
-- `task_name` — Set to `"RAGTask"` for RAG sessions.
-- `model_name` — Set to `"RAGPipeline"`.
-- `parameters` — The validated configuration dict, with `documents: []`.
+- `workflow_name`: `"RAGWorkflow"`, the workflow the request named.
+- `task_name`: `"TextToTextGenerationTask"`, derived from the workflow's
+  `COMPATIBLE_COMPONENTS`, not supplied by the client. RAG is a workflow over
+  the generic text-to-text task, so there is no `RAGTask` class.
+- `model_name`: The generation model's component name (a
+  `TextToTextGenerationTaskModel`). `RAGPipeline` is the model **class** the
+  RAG job builds internally; it is not stored as `model_name`.
+- `parameters`: The validated configuration dict, with `documents: []`. Prompts
+  are stripped into `rag_session_prompt` bindings in the same transaction.
+- `index_job_id`: `NULL`; the session starts unindexed.
 
 ### 2. Adding Documents
 
@@ -91,21 +102,50 @@ sending `query_transformation: null` turns an existing transformation stage off.
 `CleanupService.cleanup_orphaned_resources` then drops whatever the previous
 configuration had fitted.
 
-### 3. Process Creation
+### 3. Indexing
+
+Indexing runs **up front**, not as a side effect of the first message, so a
+user who has just attached a document is not paying for it on their first
+question. Every attach and detach calls the page's `startIndexing`, which posts
+
+```
+POST /api/v1/rag/sessions/{id}/index      → 202 Accepted
+```
+
+The endpoint is idempotent and coalescing: `no_documents`, `indexed` and
+`indexing` all return the current state without enqueueing; an unindexed or
+stale session gets a `RAGIndexJob` and `index_job_id` is set to its queue id.
+While the status is `indexing` the page polls
+`GET /api/v1/rag/sessions/{id}/index-status` every 1500 ms and updates the
+per-document chips.
+
+`RAGIndexJob` runs the indexing half of the setup only: documents → chunk set →
+chunking → retriever → optional reranker. It never builds the generation LLM,
+returns `{"chunk_set_id", "total_chunks"}`, and filters the session parameters
+with the required model keys only (a `query_transformation` stage is irrelevant
+to indexing). If eager indexing is skipped or fails, the first chat turn still
+works: `SetupService.build_pipeline()` calls `build_index()` first, so the cost
+simply moves into that turn.
+
+### 4. Process Creation
 
 When the user sends a message, the frontend calls
-`POST /api/v1/generative-process/` with the input text. The endpoint refuses a
-RAG session that still has no documents — otherwise the job would fail deep
-inside the retriever, fitting an index over no text. Otherwise this creates a
-`GenerativeProcess` row, and the frontend then dispatches a job through
-`POST /api/v1/job/`.
+`POST /api/v1/generative-process/` with the input text. The endpoint asks the
+session service (`RAGWorkflowSessionService.check_ready`) whether the session can
+answer; a RAG session with no documents is refused with **400** and the
+`NO_DOCUMENTS_MESSAGE`, because otherwise the job would fail deep inside the
+retriever, fitting an index over no text. Otherwise the endpoint creates a
+`GenerativeProcess` row, stores the prepared input rows and returns the process;
+the frontend then dispatches a job through `POST /api/v1/job/`.
 
-### 4. Job Execution
+### 5. Job Execution
 
-Huey picks up the job. `GenerativeJob` sees the session uses `RAGTask` and
-delegates to `RAGJob`, which:
+Huey picks up the job. `GenerativeJob` reads the session's `workflow_name`,
+asks `services/workflows.job_name_for("RAGWorkflow")` for the job class and
+runs `RAGJob`. The dispatch is a registry lookup, not an `if task == "RAGTask"`:
+a new workflow registers its job in the same map. `RAGJob` then:
 
-1. Builds a `RAGPipelineConfig` from `session.parameters` alone — the filter
+1. Builds a `RAGPipelineConfig` from `session.parameters` alone: the filter
    `_RAG_PARAM_KEYS` decides what reaches the pipeline (the required model keys
    plus the optional `query_transformation`), which is why
    `parameters["documents"]` has to be kept in step with the foreign key.
@@ -114,7 +154,7 @@ delegates to `RAGJob`, which:
    `query_transformation` is configured
    (`RAGModelsFactory.create_query_transformation`). The indexing half
    (`build_index`) stops before the generation LLM, and every LLM is a lazy
-   proxy — the generation model, the transformation model and an
+   proxy: the generation model, the transformation model and an
    agentic retriever's evaluation model are configured but not loaded, so
    assembly never loads LLM weights (retriever embedding models may still be built or loaded during indexing). Their parameters are still schema-validated
    during assembly, so a bad nested configuration fails there. Chunk sets and
@@ -123,8 +163,8 @@ delegates to `RAGJob`, which:
 3. Runs `RAGPipeline.generate()` with a progress reporter that persists each
    stage payload on the process's `progress` column (best-effort: a failed write
    is logged and swallowed, never failing the turn), then hands the output to
-   `RAGTask.process_output()`. `generate()` first reports `transforming` and
-   runs `_resolve_queries` when a transformer is configured — otherwise
+   `RAGWorkflow.process_output()`. `generate()` first reports `transforming` and
+   runs `_resolve_queries` when a transformer is configured; otherwise
    `_resolve_queries` returns the one-element `[message]`; a transformation
    failure or an empty query list aborts with `RAGPipelineRuntimeError`. It then
    reports `retrieving` with the resolved queries, retrieves once per query and
@@ -139,8 +179,8 @@ delegates to `RAGJob`, which:
    after each valid verdict. Those retriever updates omit `queries`; they are
    status updates, not a new query list. When the model supplies no narrative,
    the stage-only payloads are unchanged. BOTH the function-calling and the text
-   route retry an unusable verdict — including arguments/output that cannot be
-   parsed, or a verdict whose operations are all invalid — up to
+   route retry an unusable verdict (including arguments/output that cannot be
+   parsed, or a verdict whose operations are all invalid) up to
    `function_call_max_trials` total attempts (default 3, capped at 10, counting
    the first) before the stage fails. Configuration errors such as
    `NotImplementedError` are not retried.
@@ -158,7 +198,7 @@ delegates to `RAGJob`, which:
    An outer `finally` releases all three again as a safety net, so an early
    failure cannot leak a model, and cleanup errors never replace the stage
    error. Peak memory is the largest **top-level** stage model rather than the
-   sum of the stages — the generation model, the retriever LLM and the
+   sum of the stages: the generation model, the retriever LLM and the
    transformer are never resident at the same time. Stage timings include the
    first-use model construction inside that stage and exclude that stage's
    teardown; `total_ms` includes all teardowns. A nested agentic retriever
@@ -166,13 +206,13 @@ delegates to `RAGJob`, which:
    [known limitations](./05-known-limitations.md). The proxies survive the turn,
    so the next turn reloads whichever models it needs.
 
-   `process_output()` serializes five typed rows in pipeline-chronological order
-   — the `Queries` list, the chunk map (`Dict`), the retrieval `Trace` (per-query
+   `process_output()` serializes five typed rows in pipeline-chronological order:
+   the `Queries` list, the chunk map (`Dict`), the retrieval `Trace` (per-query
    retriever node trees whose chunk refs join the `Dict` keys), the `Timings`
    object (per-stage wall-clock milliseconds), and the answer (`str`). The
    `progress` column is cleared when the turn finishes or errors.
 
-### 5. Displaying the Answer
+### 6. Displaying the Answer
 
 The frontend polls the process while the turn runs. `RAGChatProgress` renders
 the current stage from `process.progress`: `transforming` (query rewriting),

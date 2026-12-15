@@ -6,23 +6,23 @@ expansion.
 
 ## Retrieval Paradigms
 
-The current pipeline follows a sequential flow — chunk → retrieve → generate,
+The current pipeline follows a sequential flow: chunk → retrieve → generate,
 with the optional pre-retrieval query transformation stage described in
 [`01-overview.md`](./01-overview.md). It does not support more complex
 retrieval strategies such as:
 
-- **Iterative retrieval** — alternating between retrieval and generation steps, using intermediate LLM outputs to refine subsequent queries.
-- **Generate-then-retrieve** — generating a preliminary answer and using it to retrieve supporting evidence.
-- **Corrective RAG** — evaluating retrieved chunks for relevance and triggering re-retrieval when no chunk is relevant.
-- **HyDE (Hypothetical Document Embeddings)** — generating a hypothetical ideal document from the query and retrieving by its embedding rather than the raw query.
+- **Iterative retrieval**: alternating between retrieval and generation steps, using intermediate LLM outputs to refine subsequent queries.
+- **Generate-then-retrieve**: generating a preliminary answer and using it to retrieve supporting evidence.
+- **Corrective RAG**: evaluating retrieved chunks for relevance and triggering re-retrieval when no chunk is relevant.
+- **HyDE (Hypothetical Document Embeddings)**: generating a hypothetical ideal document from the query and retrieving by its embedding rather than the raw query.
 
 ## Query Transformation Enhancements
 
 The optional transformation stage (rewriting, expansion, decomposition) is implemented. Remaining enhancements:
 
-- **Fusion beyond round-robin** — multi-query retrieval interleaves the per-query ranked lists and de-duplicates; Reciprocal Rank Fusion or score-based fusion would rank the merged results better.
-- **Adaptive technique selection** — the transformer is fixed per session; a future stage could choose the technique (or its parameters) per query.
-- **Pretrained (non-LLM) transformers** — `BaseQueryTransformation` already admits any implementation; only the LLM + prompt family ships today.
+- **Fusion beyond round-robin**: multi-query retrieval interleaves the per-query ranked lists and de-duplicates; Reciprocal Rank Fusion or score-based fusion would rank the merged results better.
+- **Adaptive technique selection**: the transformer is fixed per session; a future stage could choose the technique (or its parameters) per query.
+- **Pretrained (non-LLM) transformers**: `BaseQueryTransformation` already admits any implementation; only the LLM + prompt family ships today.
 
 ## PDF Parsing
 
@@ -30,8 +30,12 @@ The document-loader system is implemented and documented in
 [`06-document-processing.md`](./06-document-processing.md). Remaining parsing
 work:
 
-- OCR for scanned PDFs (no OCR loader ships today; `easyocr` is not a backend dependency).
-- **Structured table extraction** — the PDF loaders support table detection
+- **OCR inside the loader.** Text extraction from images already ships as the
+  document converters `OCRConverter` and `SuryaOCRConverter`, applied after
+  parsing, so a scanned PDF needs a loader with `extract_images=True` plus an
+  OCR step. Detecting a scanned page and substituting its OCR text as the page
+  text would remove that two-step setup.
+- **Structured table extraction**: the PDF loaders support table detection
   (`extract_tables`) and layout modes, but tables are still returned as text;
   structured table objects are future work.
 - LLM-based preprocessing for structured extraction (tables, headers, figures).
@@ -77,7 +81,7 @@ added to `TEXT_EMBEDDING_CONVERTERS` in
 
 Currently only text-based documents are supported (txt, pdf, md, rst, tex, csv). A major challenge is extending the pipeline to handle other modalities:
 
-- **Graph documents** — knowledge graphs, property graphs, RDF data.
-- **Datasets** — structured tabular data as found in the rest of DashAI (e.g., CSV datasets used for ML training).
-- **Images** — both extracting text from images (OCR) and, more ambitiously, retrieving chunks based on visual similarity.
-- **Audio / video** — transcription and retrieval from spoken content.
+- **Graph documents**: knowledge graphs, property graphs, RDF data.
+- **Datasets**: structured tabular data as found in the rest of DashAI (e.g., CSV datasets used for ML training).
+- **Images**: both extracting text from images (OCR) and, more ambitiously, retrieving chunks based on visual similarity.
+- **Audio / video**: transcription and retrieval from spoken content.

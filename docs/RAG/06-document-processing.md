@@ -1,6 +1,6 @@
 # Document Processing
 
-This document describes how the RAG module obtains the text it indexes — the
+This document describes how the RAG module obtains the text it indexes: the
 _Document Loading_ stage of the pipeline. Documents are owned by the **Data
 module** and parsed there once; RAG sessions only reference them. This page
 covers the document loaders that turn a file into structured text, the storage
@@ -13,7 +13,7 @@ attaches documents, the REST API, and the frontend document manager.
 `data_document` row is the document; a session only records that it uses one, by
 inserting a row in `rag_session_document` (`session_id`, `data_document_id`,
 unique together). Several sessions may use the same document and none may change
-it, so detaching — or deleting the session — deletes the link, never the
+it, so detaching (or deleting the session) deletes the link, never the
 document. `GenerativeSession.document_links` carries the `all, delete-orphan`
 cascade that removes those links when the session goes.
 
@@ -49,17 +49,26 @@ The types a document can have come from the **document data loaders** registered
 in `get_initial_components()`. Each loader declares `SUPPORTED_EXTENSIONS` and
 parses one file into a `DashAIDocument`:
 
-| Loader                          | Extensions             | Library      |
-| ------------------------------- | ---------------------- | ------------ |
-| `PlainTextDocumentDataLoader`   | txt, md, rst, tex, csv | stdlib       |
-| `PypdfDocumentDataLoader`       | pdf                    | `pypdf`      |
-| `PdfPlumberDocumentDataLoader`  | pdf                    | `pdfplumber` |
-| `PdfMinerDocumentDataLoader`    | pdf                    | `pdfminer.six` |
+| Loader                          | Extensions                     | Library        |
+| ------------------------------- | ------------------------------ | -------------- |
+| `PlainTextDocumentDataLoader`   | txt, md, rst, tex, csv         | stdlib         |
+| `PypdfDocumentDataLoader`       | pdf                            | `pypdf`        |
+| `PdfPlumberDocumentDataLoader`  | pdf                            | `pdfplumber`   |
+| `PdfMinerDocumentDataLoader`    | pdf                            | `pdfminer.six` |
+| `PythonDocxDocumentDataLoader`  | docx                           | `python-docx`  |
+| `UnstructuredDocumentDataLoader`| docx, pptx, xlsx, html, htm, md, eml, msg | `unstructured` (+ pinned `en_core_web_sm` wheel) |
+
+Several loaders can declare the same extension (four claim `pdf`, three claim
+`docx`, two claim `md`); the upload dialog lets the user pick one parser per
+extension, and the loader chosen is stored on the document. `Unstructured`
+additionally needs its pinned spaCy model, which is a component download
+(`DOWNLOAD_SIZE_BYTES = 12_806_118`) and refuses to parse until present; its
+usage analytics and startup notice are disabled through environment variables.
 
 A parsed document is not a single string: it is an ordered list of **items**
 that are either `Text` or `DashAIImage`, each carrying its page and an element
 `kind`. RAG keeps only the `Text` items. CSV files go through the plain-text
-loader and are treated as free text, not structured data — a known limitation
+loader and are treated as free text, not structured data. This is a known limitation
 (see [`05-known-limitations.md`](./05-known-limitations.md)).
 
 ## Document Loaders
@@ -71,7 +80,7 @@ omitted fields from the schema placeholders, so a payload that omits a field
 validates exactly as the submitted form would. The `SCHEMA` drives the Data
 module's upload form.
 
-The four concrete loaders and their parameters (defaults in parentheses):
+The six concrete loaders and their parameters (defaults in parentheses):
 
 | Loader                         | Extensions             | Parameters                                                                                              |
 | ------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -79,36 +88,55 @@ The four concrete loaders and their parameters (defaults in parentheses):
 | `PypdfDocumentDataLoader`      | pdf                    | `strict` (True), `granularity` (block), `extract_images` (False)                                         |
 | `PdfPlumberDocumentDataLoader` | pdf                    | `password` (None), `x_tolerance` (3.0), `y_tolerance` (3.0), `layout` (False), `extract_tables` (False), `granularity` (block), `block_gap` (0.6), `detect_headings` (True) |
 | `PdfMinerDocumentDataLoader`   | pdf                    | `password` (None), `line_margin` (0.5), `char_margin` (2.0), `boxes_flow` (0.5), `detect_vertical` (False), `granularity` (block), `detect_headings` (True) |
+| `PythonDocxDocumentDataLoader` | docx                   | `extract_images` (True), `include_headers_footers` (False)                                               |
+| `UnstructuredDocumentDataLoader` | docx, pptx, xlsx, html, htm, md, eml, msg | `include_headers_footers` (False)                                              |
 
 `granularity` is `block` or `page`: whether one text item spans a layout block
 or a whole page. Parameters named in `SENSITIVE_PARAMS` (the PDF `password`) are
 blanked by `redact_params` before they are stored or returned.
 
+`PythonDocxDocumentDataLoader` maps Word styles to item kinds: Title, Heading 1
+to 9 and outline levels become headings, Quote and Caption become quotes and
+captions, HTML Preformatted becomes code, and numbered paragraphs become list
+items (ordered unless the numbering level draws bullets). Tables keep their rows
+and a repeated header row marks the table as headed. Embedded images are stored
+right after the paragraph that contains them when `extract_images` is on.
+
+`UnstructuredDocumentDataLoader` gives every element `unstructured` returns a
+kind (`Title`/`ListItem`/`Table`/`Header`/`Footer`/`FigureCaption`/
+`CodeSnippet`, everything else a paragraph), skips `PageBreak` and `Image`
+elements, and uses the slide or sheet number as the page. Heading levels and
+list depths are counted from the shallowest element in the file.
+
 ## Storage Model
 
-- **`data_document`** — the document: `id`, `name` (unique), `file_name`,
+- **`data_document`**: the document: `id`, `name` (unique), `file_name`,
   `file_type`, `file_hash`, `file_path`, `dataloader`, `dataloader_params`
   (JSON), `converter_pipeline` (JSON), `content_counts` (JSON), `total_pages`,
   `folder_id`, `huey_id`, `status`, plus timestamps. `name` is unique across
   the Data module; `file_path` is filled when parsing starts and `file_hash`
   when it finishes, so both are empty while the row is `NOT_STARTED`.
-- **`rag_session_document`** — one row per (session, document) link: `session_id`
+- **`rag_session_document`**: one row per (session, document) link: `session_id`
   FK → `generative_session.id` (`ondelete=CASCADE`), `data_document_id` FK →
   `data_document.id` (`ondelete=RESTRICT`), unique on the pair.
-- **`rag_chunk_set` / `rag_chunk_set_document`** — the identity of the chunks a
+- **`rag_chunk_set` / `rag_chunk_set_document`**: the identity of the chunks a
   session built over a set of documents. `rag_chunk_set.session_id` is the owner
   (NULL only for chunk sets built before sessions owned them, which the startup
-  backfill deletes) and `signature` is unique; `rag_chunk_set_document` is the
-  membership. The chunks themselves live in `chunk`, keyed by
-  `(chunk_set_id, document_id, chunk_index)`.
+  backfill deletes), `signature` is unique and `parameters` stores the resolved
+  chunking configuration; `rag_chunk_set_document` is the membership with
+  `path` and `n_chunks` per document, unique on `(chunk_set_id, document_id)`.
+  There is **no chunk table**: the chunks themselves are stored on disk under
+  `<RAG_PATH>/chunk_sets/<chunk_set_id>/<document_id>/` as `text.arrow` plus a
+  `document.json` sidecar. See
+  [13-chunking-and-embeddings.md](./13-chunking-and-embeddings.md).
 
 ### Files on disk
 
 Each document owns a folder `<DOCUMENTS_PATH>/<uuid>/`:
 
-- `source/<file_name>` — the uploaded file, copied verbatim.
-- `document/document.json` — the format version, metadata and `content_counts`.
-- `document/text.arrow`, `document/image.arrow` — one Arrow IPC file per content
+- `source/<file_name>`: the uploaded file, copied verbatim.
+- `document/document.json`: the format version, metadata and `content_counts`.
+- `document/text.arrow`, `document/image.arrow`: one Arrow IPC file per content
   type present, with `content`, `position`, `page`, `kind` and `attrs` columns.
 
 `save_document` replaces the `document/` directory atomically, so no file from a
@@ -257,13 +285,13 @@ so every session using a document sees the same text.
 `SessionDocumentService` (`services/RAG/session_document_service.py`) owns the
 links:
 
-- `attach(session_id, document_ids)` — validates that the session is a RAG
+- `attach(session_id, document_ids)`: validates that the session is a RAG
   session and that every document exists and is `FINISHED` (an unfinished one
   raises `DocumentNotReadyError`, surfaced as `409`). Documents already linked
   are skipped. When anything new is linked it discards the session's indexes,
   inserts the links, rebuilds `parameters["documents"]` with a history entry, and
   commits once.
-- `detach(session_id, document_id)` — discards the indexes, deletes the single
+- `detach(session_id, document_id)`: discards the indexes, deletes the single
   link and rebuilds the list. The document stays in the Data module.
 - `list_documents`, `sessions_using` and `linked_document_ids` read the links.
 
@@ -275,7 +303,7 @@ every `rag_chunk_set` the session owns together with everything fitted on it: it
 chunking model (once no other pipeline references it), its retrievers, its
 embedding matrices and their on-disk storage folders, and the chunks and
 membership rows themselves. Chunk sets carry their owner, so this never reaches
-another session's index. Nothing is eagerly recomputed — the next pipeline run
+another session's index. Nothing is eagerly recomputed: the next pipeline run
 re-chunks and rebuilds retrieval automatically.
 
 The method takes `commit=False` so a caller can make it part of a larger unit of
@@ -314,8 +342,8 @@ RAG session-document endpoints (`api_v1/endpoints/rag.py`, prefix `/api/v1/rag`)
 | POST   | `/api/v1/rag/sessions/{session_id}/documents`              | Attach documents (`{"document_ids": [...]}`)      |
 | DELETE | `/api/v1/rag/sessions/{session_id}/documents/{document_id}`| Detach (204)                                      |
 
-The old session-scoped `/api/v1/document` router — upload, per-document
-extractor and `related-sessions` — was removed when documents moved to the Data
+The old session-scoped `/api/v1/document` router (upload, per-document
+extractor and `related-sessions`) was removed when documents moved to the Data
 module. There is no global RAG document list any more.
 
 ## Frontend
@@ -326,17 +354,17 @@ mounted by `RAGSessionPage`). There is no standalone RAG documents page:
 
 Under `components/generative/RAG/`:
 
-- `DocumentsBar` — the session's document panel: the list grouped by Data folder,
+- `DocumentsBar`: the session's document panel: the list grouped by Data folder,
   the "add from Data" picker, the upload button, and per-row preview and detach.
-- `AddFromDataDialog` — the "Data documents" picker: a folder-and-document tree
+- `AddFromDataDialog`: the "Data documents" picker: a folder-and-document tree
   (`DocumentFolderPicker`) that selects whole folders and loose documents
   together, disables documents already attached or still parsing, shows the
   focused document's details on the right, and attaches the resulting id set.
-- `useDocumentFolderSelection` — the selection model: a single set of document
+- `useDocumentFolderSelection`: the selection model: a single set of document
   ids, with each folder's checked/indeterminate state derived from its
   selectable documents, so a folder selection is the snapshot of its current
   contents.
-- `RAGDocumentUpload` — uploads one folder or several loose files into the Data
+- `RAGDocumentUpload`: uploads one folder or several loose files into the Data
   module in a single pass. It reads file and directory drops
   (`webkitRelativePath`/`webkitGetAsEntry`), groups the selection by extension,
   lets the user pick one parser per extension, creates the folder and the
@@ -351,12 +379,12 @@ Under `components/generative/RAG/`:
   uploaded file. Each step shows the content types its converter declares, its
   download control and its parameter form; the upload stays disabled while a
   step's form is invalid or one of its required downloads is missing.
-- `DocumentGroupList` — orders the session's documents as loose rows first and
+- `DocumentGroupList`: orders the session's documents as loose rows first and
   one collapsible section per Data folder.
-- `DocumentList` / `DocumentListItem` — presentational list and row; the row
+- `DocumentList` / `DocumentListItem`: presentational list and row; the row
   badges its indexing state (not indexed / indexing / chunk count) and reveals
   its actions on hover.
-- `DocumentPreviewModal` — the "show me the document" view on row click; it
+- `DocumentPreviewModal`: the "show me the document" view on row click; it
   fetches the Data document, renders it with the Data module's `DocumentView`,
   and links to `/app/data/documents/{id}`.
 
@@ -367,8 +395,8 @@ and the content, outline and source helpers).
 
 ## Related Docs
 
-- [`01-overview.md`](./01-overview.md) — module overview and component types.
-- [`02-backend-architecture.md`](./02-backend-architecture.md) — service layer,
+- [`01-overview.md`](./01-overview.md): module overview and component types.
+- [`02-backend-architecture.md`](./02-backend-architecture.md): service layer,
   chunking, and pipeline architecture.
-- [`05-known-limitations.md`](./05-known-limitations.md) — known limitations and
+- [`05-known-limitations.md`](./05-known-limitations.md): known limitations and
   operational notes.
