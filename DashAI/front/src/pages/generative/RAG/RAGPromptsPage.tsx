@@ -11,7 +11,6 @@ import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import {
   Box,
-  CircularProgress,
   IconButton,
   MenuItem,
   Stack,
@@ -74,6 +73,7 @@ import {
   storedPromptShape,
 } from "../../../components/generative/RAG/promptSchema";
 import SubtitleMark from "../../../components/shared/logo/SubtitleMark";
+import LoadingMark from "../../../components/shared/logo/LoadingMark";
 
 const MONO = '"Geist Mono", monospace';
 
@@ -805,7 +805,7 @@ export default function RAGPromptsPage() {
   if (loading) {
     tableArea = (
       <CenteredState>
-        <CircularProgress size={22} />
+        <LoadingMark />
         <Typography sx={{ fontSize: 13 }}>
           <LoadingText>{t("common:loading")}</LoadingText>
         </Typography>

@@ -47,6 +47,7 @@ import {
   floatingPanelSx,
   iconTileSx,
 } from "../../styles/surfaces";
+import LoadingMark from "../shared/logo/LoadingMark";
 
 interface Job {
   id: string;
@@ -450,7 +451,20 @@ export default function JobQueueTool() {
             <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
               {loading &&
                 jobs.length === 0 &&
-                message(<LoadingText>{t("common:loading")}</LoadingText>)}
+                message(
+                  <Box
+                    component="span"
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: 2,
+                    }}
+                  >
+                    <LoadingMark />
+                    <LoadingText>{t("common:loading")}</LoadingText>
+                  </Box>,
+                )}
               {error && message(t("common:jobQueue.loadError"), "error.main")}
               {!loading &&
                 !error &&

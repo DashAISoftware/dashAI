@@ -10,7 +10,6 @@ import { useTranslation } from "react-i18next";
 import {
   Box,
   ButtonBase,
-  CircularProgress,
   Collapse,
   IconButton,
   Tooltip,
@@ -46,6 +45,7 @@ import type {
   IRAGDocumentIndexState,
   IRAGIndexStatus,
 } from "../../../types/ragConfiguration";
+import LoadingMark from "../../shared/logo/LoadingMark";
 
 export interface SessionDocumentRow {
   id: number;
@@ -409,6 +409,7 @@ export default function DocumentsSection({
           role="status"
           sx={{
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
             gap: 2,
@@ -416,7 +417,7 @@ export default function DocumentsSection({
             color: "text.secondary",
           }}
         >
-          <CircularProgress size={18} />
+          <LoadingMark />
           <Typography sx={{ fontSize: 13 }}>
             <LoadingText>{t("common:loading")}</LoadingText>
           </Typography>

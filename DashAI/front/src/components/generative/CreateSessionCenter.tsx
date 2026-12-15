@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from "react";
-import { Box, CircularProgress, TextField, Typography } from "@mui/material";
+import { Box, TextField, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { FormikProps } from "formik";
@@ -17,6 +17,7 @@ import SessionSteps from "../models/sessionConfig/SessionSteps";
 import { useTourContext as useTourContextJs } from "../tour/TourProvider";
 import { useCreateSession as useCreateSessionJs } from "./CreateSessionContext";
 import { componentLabel } from "./utils";
+import LoadingMark from "../shared/logo/LoadingMark";
 
 interface TourSlice {
   run?: boolean;
@@ -213,13 +214,14 @@ export default function CreateSessionCenter() {
             sx={{
               flex: 1,
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
               gap: 2,
               color: "text.secondary",
             }}
           >
-            <CircularProgress size={20} />
+            <LoadingMark />
             <Typography sx={{ fontSize: 13 }}>
               <LoadingText>{t("common:loading")}</LoadingText>
             </Typography>

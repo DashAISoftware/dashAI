@@ -11,6 +11,7 @@ import { kindColor, kindLabel } from "../../documents/documentKinds";
 import useNotebookItems from "./useNotebookItems";
 import LoadingText from "../../shared/LoadingText";
 import DashButton from "../../shared/DashButton";
+import LoadingMark from "../../shared/logo/LoadingMark";
 
 const ROW_HEIGHT = 44;
 const LIST_HEIGHT = 264;
@@ -170,14 +171,22 @@ export default function DocumentItemPicker({
             sx={{
               height: 88,
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
+              gap: 2,
             }}
           >
             {content.loading ? (
-              <LoadingText live sx={{ fontSize: 13, color: "text.secondary" }}>
-                {t("common:loading")}
-              </LoadingText>
+              <>
+                <LoadingMark />
+                <LoadingText
+                  live
+                  sx={{ fontSize: 13, color: "text.secondary" }}
+                >
+                  {t("common:loading")}
+                </LoadingText>
+              </>
             ) : content.failed ? (
               <Box
                 role="alert"

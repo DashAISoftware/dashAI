@@ -12,6 +12,7 @@ import { dashButtonSx } from "../../../styles/dashButton";
 import type { IPlugin } from "../../../types/plugin";
 import type { PluginAction } from "../pluginUtils";
 import PluginRowList from "./PluginRowList";
+import LoadingMark from "../../../components/shared/logo/LoadingMark";
 
 export type PluginCategory = "browse" | "installed";
 type SortOrder = "latest" | "oldest";
@@ -151,6 +152,7 @@ function CenterState({
         borderRadius: `${theme.layout.radius.surface}px`,
       }}
     >
+      {busy && <LoadingMark />}
       <Typography sx={{ fontSize: 15, fontWeight: 600 }}>{title}</Typography>
       {text && (
         <Typography sx={{ fontSize: 13, color: "text.secondary" }}>

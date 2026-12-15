@@ -1,10 +1,11 @@
-import { Box, CircularProgress, Stack } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import ComponentSelector from "../../custom/ComponentSelector";
 import StepperNavigationFooter from "../../shared/StepperNavigationFooter";
 import { useTourContext } from "../../tour/TourProvider";
 import { useModelDownloadGate } from "../../models/model/ComponentDownloadControl";
 import type { PickableComponent } from "../../custom/componentTypes";
+import LoadingMark from "../../shared/logo/LoadingMark";
 
 interface TourHandle {
   run?: boolean;
@@ -72,7 +73,7 @@ export default function SelectDataloaderStep({
               justifyContent: "center",
             }}
           >
-            <CircularProgress size={28} />
+            <LoadingMark />
           </Box>
         ) : (
           <ComponentSelector

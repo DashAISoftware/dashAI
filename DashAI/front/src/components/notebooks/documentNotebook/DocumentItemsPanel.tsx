@@ -38,6 +38,7 @@ import {
   contentTypeLabel as contentTypeLabelJs,
 } from "./documentItems";
 import useNotebookItemsJs from "./useNotebookItems";
+import LoadingMark from "../../shared/logo/LoadingMark";
 
 const LIST_HEIGHT = 320;
 const GRID = "44px 52px minmax(120px, 160px) minmax(0, 1fr)";
@@ -369,6 +370,7 @@ export default function DocumentItemsPanel({
         sx={{
           height: LIST_HEIGHT,
           display: "flex",
+          flexDirection: content.loading ? "column" : "row",
           alignItems: "center",
           justifyContent: "center",
           gap: 2,
@@ -376,7 +378,7 @@ export default function DocumentItemsPanel({
       >
         {content.loading ? (
           <>
-            <CircularProgress size={20} />
+            <LoadingMark />
             <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
               <LoadingText>{t("common:loading")}</LoadingText>
             </Typography>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type Context } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
-import { Box, CircularProgress, TextField, Typography } from "@mui/material";
+import { Box, TextField, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import ModuleContainer from "../../../components/layout/ModuleContainer";
@@ -36,6 +36,7 @@ import { toSentenceCase } from "../../../utils/naming";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { dashButtonSx } from "../../../styles/dashButton";
 import SubtitleMark from "../../../components/shared/logo/SubtitleMark";
+import LoadingMark from "../../../components/shared/logo/LoadingMark";
 
 const sequentialName = generateSequentialName as unknown as (options: {
   base: string;
@@ -281,12 +282,13 @@ export default function RAGCreatePage() {
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
+                        flexDirection: "column",
                         gap: 2,
                         py: 6,
                         color: "text.secondary",
                       }}
                     >
-                      <CircularProgress size={20} />
+                      <LoadingMark />
                       <Typography sx={{ fontSize: 13 }}>
                         <LoadingText>{t("common:loading")}</LoadingText>
                       </Typography>
