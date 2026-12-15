@@ -12,9 +12,8 @@ import {
   DialogContent,
   LinearProgress,
   Typography,
-  type SxProps,
 } from "@mui/material";
-import { useTheme, type Theme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
 import TaskAltIcon from "@mui/icons-material/TaskAlt";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
@@ -129,16 +128,7 @@ export default function JobDetailsDialog({
       maxWidth="sm"
       fullWidth
       aria-labelledby={titleId}
-      slotProps={{
-        paper: {
-          sx: [
-            dialogSurfaceSx(theme),
-            failed
-              ? { "&::before": { backgroundColor: theme.palette.error.main } }
-              : {},
-          ] as SxProps<Theme>,
-        },
-      }}
+      slotProps={{ paper: { sx: dialogSurfaceSx(theme) } }}
     >
       <DialogHeader
         id={titleId}

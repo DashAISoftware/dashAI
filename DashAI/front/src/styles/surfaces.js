@@ -1,8 +1,4 @@
 import { alpha } from "@mui/material/styles";
-import logoLineUrl from "../assets/logo/line.svg";
-import { LOGO_LINE } from "../components/shared/logo/logoShapes";
-
-const DIALOG_LINE_WIDTH = 14;
 
 export const iconTileSx = (theme, tone, size = 40) => ({
   width: size,
@@ -36,23 +32,6 @@ export const dialogSurfaceSx = (theme) => ({
   borderRadius: `${theme.layout.radius.dialog}px`,
   boxShadow: dialogElevation(theme),
   animation: `dashRise ${theme.layout.motion.slow} ${theme.layout.motion.easing}`,
-  "&::before": {
-    content: '""',
-    position: "absolute",
-    top: 8,
-    left: 24,
-    width: DIALOG_LINE_WIDTH,
-    height: (DIALOG_LINE_WIDTH * LOGO_LINE.height) / LOGO_LINE.width,
-    zIndex: 1,
-    backgroundColor: theme.palette.primary.main,
-    maskImage: `url("${logoLineUrl}")`,
-    maskSize: "100% 100%",
-    maskRepeat: "no-repeat",
-    WebkitMaskImage: `url("${logoLineUrl}")`,
-    WebkitMaskSize: "100% 100%",
-    WebkitMaskRepeat: "no-repeat",
-    pointerEvents: "none",
-  },
 });
 
 export const floatingPanelSx = (theme) => ({

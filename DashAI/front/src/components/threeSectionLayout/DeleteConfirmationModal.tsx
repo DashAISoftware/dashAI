@@ -94,12 +94,7 @@ export default function DeleteConfirmationModal({
       aria-labelledby={titleId}
       slotProps={{
         transition: { onExited },
-        paper: {
-          sx: [
-            dialogSurfaceSx(theme),
-            { "&::before": { backgroundColor: theme.palette.error.main } },
-          ] as SxProps<Theme>,
-        },
+        paper: { sx: dialogSurfaceSx(theme) },
         backdrop: {
           sx: modalBackdropSx(theme),
         },

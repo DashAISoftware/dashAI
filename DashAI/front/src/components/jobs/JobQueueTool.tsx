@@ -19,11 +19,10 @@ import {
   LinearProgress,
   Paper,
   Popper,
-  type SxProps,
   Tooltip,
   Typography,
 } from "@mui/material";
-import { alpha, useTheme, type Theme } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import TaskAltIcon from "@mui/icons-material/TaskAlt";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import CloseIcon from "@mui/icons-material/Close";
@@ -129,12 +128,7 @@ function ConfirmDialog({
       fullWidth
       aria-labelledby={titleId}
       slotProps={{
-        paper: {
-          sx: [
-            dialogSurfaceSx(theme),
-            { "&::before": { backgroundColor: theme.palette.error.main } },
-          ] as SxProps<Theme>,
-        },
+        paper: { sx: dialogSurfaceSx(theme) },
       }}
     >
       <DialogHeader
