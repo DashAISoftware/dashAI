@@ -11,7 +11,7 @@ export function dashButtonSx(
   theme: Theme,
   tone: DashButtonTone,
 ): SystemStyleObject<Theme> {
-  const { radius, motion, dash } = theme.layout;
+  const { radius, motion } = theme.layout;
   const ease = `${motion.base} ${motion.easing}`;
   const hover = `&:hover, .${DASH_HOVER_PARENT}:hover &`;
   const disabledSx: SystemStyleObject<Theme> = {
@@ -88,21 +88,8 @@ export function dashButtonSx(
       backgroundColor: theme.palette.background.paper,
       color: theme.palette.text.primary,
       borderColor: theme.palette.ui.borderDark,
-      "&::before": {
-        content: '""',
-        position: "absolute",
-        top: 0,
-        left: 10,
-        width: 0,
-        height: 3,
-        backgroundColor: theme.palette.primary.main,
-        transform: `skewY(${dash.slope})`,
-        transformOrigin: "left top",
-        transition: `width ${ease}`,
-      },
       [hover]: {
         borderColor: theme.palette.primary.main,
-        "&::before": { width: 20 },
       },
       "&:focus-visible": {
         outline: `2px solid ${theme.palette.primary.main}`,
@@ -116,20 +103,8 @@ export function dashButtonSx(
     px: "6px",
     backgroundColor: "transparent",
     color: theme.palette.primary.main,
-    "&::after": {
-      content: '""',
-      position: "absolute",
-      left: 6,
-      bottom: 5,
-      width: 0,
-      height: 2,
-      backgroundColor: "currentColor",
-      transform: `skewY(${dash.slope})`,
-      transition: `width ${ease}`,
-    },
     [hover]: {
       backgroundColor: alpha(theme.palette.primary.main, 0.06),
-      "&::after": { width: "calc(100% - 12px)" },
     },
     "&:focus-visible": {
       outline: `2px solid ${theme.palette.primary.main}`,
