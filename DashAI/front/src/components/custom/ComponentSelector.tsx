@@ -29,6 +29,7 @@ import {
   useCredentialStatuses,
   type PickableComponent,
 } from "./componentTypes";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 
 const ALL_CATEGORY = "All";
 const SEARCH_THRESHOLD = 10;
@@ -485,16 +486,7 @@ export default function ComponentSelector({
                       },
                     }}
                   >
-                    <Box
-                      component="span"
-                      sx={{
-                        width: 14,
-                        height: 4,
-                        borderRadius: "1px",
-                        bgcolor: "primary.main",
-                        transform: `skewY(${dash.slope})`,
-                      }}
-                    />
+                    <SubtitleMark />
                     <Typography
                       variant="sectionLabel"
                       component="span"

@@ -11,6 +11,7 @@ import {
 
 import DebouncedColorPicker from "../DebouncedColorPicker";
 import { useTranslation } from "react-i18next";
+import SubtitleMark from "../../../../shared/logo/SubtitleMark";
 
 const SectionLabel = ({ children }) => (
   <Typography
@@ -18,6 +19,7 @@ const SectionLabel = ({ children }) => (
     color="text.secondary"
     sx={{ display: "block" }}
   >
+    <SubtitleMark inline />
     {children}
   </Typography>
 );

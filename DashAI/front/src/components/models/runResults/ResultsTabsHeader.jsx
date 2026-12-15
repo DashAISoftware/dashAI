@@ -6,9 +6,9 @@ import {
 import { STRATEGY_KINDS } from "../../../utils/splitsPayload";
 import PropTypes from "prop-types";
 import { Box, Typography, Tab, Tooltip } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import PillTabs from "../../shared/PillTabs";
+import SubtitleMark from "../../shared/logo/SubtitleMark";
 import { SEGMENT_COUNT_SX } from "../../../styles/segmentedTrack";
 import { useModels } from "../ModelsContext";
 
@@ -25,20 +25,10 @@ export const REPORTS_TAB = 6;
 export const FORECASTS_TAB = 7;
 
 function TabGroup({ label, children }) {
-  const theme = useTheme();
   return (
     <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1.5 }}>
-        <Box
-          aria-hidden
-          sx={{
-            width: 14,
-            height: 4,
-            borderRadius: "1px",
-            bgcolor: "primary.main",
-            transform: `skewY(${theme.layout.dash.slope})`,
-          }}
-        />
+        <SubtitleMark />
         <Typography variant="sectionLabel" color="text.secondary">
           {label}
         </Typography>

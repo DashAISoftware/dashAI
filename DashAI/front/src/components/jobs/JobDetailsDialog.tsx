@@ -34,6 +34,7 @@ import { SpecCell } from "../shared/SpecSheet";
 import OperationState from "../models/runResults/OperationState";
 import useJobLabel, { useJobKindLabels } from "../../hooks/useJobLabel";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 
 export interface JobDetailsJob {
   id: string;
@@ -215,6 +216,7 @@ export default function JobDetailsDialog({
             {running && (
               <Box>
                 <Typography variant="sectionLabel" component="h3">
+                  <SubtitleMark inline />
                   {t("common:jobQueue.details.progress")}
                 </Typography>
                 {shown.progress_message && (

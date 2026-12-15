@@ -3,6 +3,7 @@ import { Box, MenuItem, TextField, Divider, Typography } from "@mui/material";
 
 import DebouncedColorPicker from "../DebouncedColorPicker";
 import { useTranslation } from "react-i18next";
+import SubtitleMark from "../../../../shared/logo/SubtitleMark";
 
 const FONT_LIST = [
   "Arial",
@@ -25,6 +26,7 @@ const SectionLabel = ({ children }) => (
     color="text.secondary"
     sx={{ display: "block" }}
   >
+    <SubtitleMark inline />
     {children}
   </Typography>
 );

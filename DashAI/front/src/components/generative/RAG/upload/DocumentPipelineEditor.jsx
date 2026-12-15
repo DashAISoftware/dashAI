@@ -10,6 +10,7 @@ import { CONVERTERS_STATUS } from "./uploadConstants";
 import LoadingText from "../../../shared/LoadingText";
 import Callout from "../../../shared/Callout";
 import DashButton from "../../../shared/DashButton";
+import SubtitleMark from "../../../shared/logo/SubtitleMark";
 
 /**
  * Optional batch-wide converter pipeline of the upload dialog.
@@ -94,6 +95,7 @@ export default function DocumentPipelineEditor({
       }}
     >
       <Typography variant="sectionLabel" color="text.secondary">
+        <SubtitleMark inline />
         {t("generative:documentUpload.pipelineTitle")}
       </Typography>
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 
 interface SectionHeaderProps {
   label: string;
@@ -59,18 +60,7 @@ export default function SectionHeader({
           },
         }}
       >
-        <Box
-          component="span"
-          aria-hidden
-          sx={{
-            width: 14,
-            height: 4,
-            flexShrink: 0,
-            borderRadius: "1px",
-            bgcolor: tone ?? "primary.main",
-            transform: `skewY(${theme.layout.dash.slope})`,
-          }}
-        />
+        <SubtitleMark color={tone} />
         <Typography
           variant="sectionLabel"
           component="span"

@@ -35,6 +35,7 @@ import { generateSequentialName } from "../../../utils/nameGenerator";
 import { toSentenceCase } from "../../../utils/naming";
 import { getApiErrorMessage } from "../../../utils/apiError";
 import { dashButtonSx } from "../../../styles/dashButton";
+import SubtitleMark from "../../../components/shared/logo/SubtitleMark";
 
 const sequentialName = generateSequentialName as unknown as (options: {
   base: string;
@@ -269,6 +270,7 @@ export default function RAGCreatePage() {
                     color="text.secondary"
                     sx={{ mb: 1.5 }}
                   >
+                    <SubtitleMark inline />
                     {t("generative:rag.create.selectModel")}
                   </Typography>
                   {loadingModels ? (

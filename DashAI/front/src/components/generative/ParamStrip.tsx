@@ -9,6 +9,7 @@ import { Box, ButtonBase, Popover, Typography } from "@mui/material";
 import { alpha, useTheme, type Theme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { floatingPanelSx as floatingPanelSxJs } from "../../styles/surfaces";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 
 export interface StripParam {
   key: string;
@@ -180,6 +181,7 @@ export default function ParamStrip({ params }: ParamStripProps) {
           component="h3"
           sx={{ px: 4, pt: 3.5, pb: 2, color: "text.secondary" }}
         >
+          <SubtitleMark inline />
           {t("generative:chat.allParameters")}
         </Typography>
         <Box

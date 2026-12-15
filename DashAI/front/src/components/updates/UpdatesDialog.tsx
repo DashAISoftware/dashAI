@@ -26,6 +26,7 @@ import LoadingText from "../shared/LoadingText";
 import StatusDot from "../shared/StatusDot";
 import { SpecCell } from "../shared/SpecSheet";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 
 const DialogHeader = DialogHeaderView as unknown as ComponentType<{
   id?: string;
@@ -206,6 +207,7 @@ export default function UpdatesDialog({
           {updateAvailable && info?.release_notes && (
             <Box>
               <Typography variant="sectionLabel" component="h3">
+                <SubtitleMark inline />
                 {t("updates:releaseNotes")}
               </Typography>
               <Box

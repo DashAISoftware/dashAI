@@ -34,6 +34,7 @@ import { useTourRegistry } from "../../contexts/TourRegistryContext";
 import { ColorModeContext } from "../../contexts/ThemeContext";
 import { getUpdateCheck, type UpdateInfo } from "../../api/system";
 import { floatingPanelSx as floatingPanelSxJs } from "../../styles/surfaces";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 
 const floatingPanelSx = floatingPanelSxJs as unknown as (
   theme: Theme,
@@ -239,6 +240,7 @@ export function LanguageTool() {
             component="span"
             color="text.secondary"
           >
+            <SubtitleMark inline />
             {t("common:language")}
           </Typography>
         </ListSubheader>

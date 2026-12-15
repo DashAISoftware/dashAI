@@ -11,6 +11,7 @@ import {
   type DetailsSection,
   type PickableComponent,
 } from "./componentTypes";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 
 interface ComponentDetailsPanelProps {
   component?: PickableComponent | null;
@@ -40,6 +41,7 @@ export default function ComponentDetailsPanel({
 
   const label = (text: string) => (
     <Typography variant="sectionLabel" component="div" color="text.secondary">
+      <SubtitleMark inline />
       {text}
     </Typography>
   );

@@ -15,6 +15,7 @@ import { BarChart, ExpandLess, ExpandMore, Search } from "@mui/icons-material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { floatingPanelSx } from "../../../styles/surfaces";
+import SubtitleMark from "../../../components/shared/logo/SubtitleMark";
 
 function ResultsGraphsParameters({
   currentMetrics,
@@ -110,6 +111,7 @@ function ResultsGraphsParameters({
             component="h2"
             sx={{ display: "block", px: 1, pb: 2, color: "text.secondary" }}
           >
+            <SubtitleMark inline />
             {t("common:metrics")}
           </Typography>
           <TextField

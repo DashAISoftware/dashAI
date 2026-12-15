@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 
 const MONO = '"Geist Mono", monospace';
 
@@ -34,6 +35,7 @@ export default function PanelSection({
           color="text.secondary"
           sx={{ m: 0 }}
         >
+          <SubtitleMark inline />
           {title}
         </Typography>
         {meta && (

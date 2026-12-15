@@ -73,6 +73,7 @@ import {
   storedPromptLanguages,
   storedPromptShape,
 } from "../../../components/generative/RAG/promptSchema";
+import SubtitleMark from "../../../components/shared/logo/SubtitleMark";
 
 const MONO = '"Geist Mono", monospace';
 
@@ -135,6 +136,7 @@ function BarSection({
           color="text.secondary"
           sx={{ flex: 1, minWidth: 0 }}
         >
+          <SubtitleMark inline />
           {title}
         </Typography>
         {count !== undefined && (

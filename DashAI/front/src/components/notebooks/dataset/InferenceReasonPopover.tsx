@@ -10,6 +10,7 @@ import { floatingPanelSx as floatingPanelSxJs } from "../../../styles/surfaces";
 import KindPill from "../../documents/KindPill";
 import { SpecCell } from "../../shared/SpecSheet";
 import { TagChip } from "../../shared/TagChip";
+import SubtitleMark from "../../shared/logo/SubtitleMark";
 
 export interface InferenceReason {
   rule?: string;
@@ -206,6 +207,7 @@ export default function InferenceReasonPopover({
           component="h3"
           sx={{ display: "block", px: 4, pb: 1, color: "text.secondary" }}
         >
+          <SubtitleMark inline />
           {t("datasets:inferenceReason.stats")}
         </Typography>
         <Box
@@ -233,6 +235,7 @@ export default function InferenceReasonPopover({
               component="h3"
               sx={{ display: "block", color: "text.secondary" }}
             >
+              <SubtitleMark inline />
               {t("datasets:inferenceReason.sampleValues")}
             </Typography>
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1.5 }}>

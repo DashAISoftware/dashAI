@@ -60,6 +60,7 @@ import type {
 import type { RetrieverPresetRecipe } from "../../../types/retrieverPreset";
 import type { IComponent } from "../../../types/component";
 import redactPaths from "../../../utils/redactPaths";
+import SubtitleMark from "../../shared/logo/SubtitleMark";
 
 const SECTIONS = [
   "chunking_model",
@@ -888,6 +889,7 @@ export default function RAGConfigPanel({
           }}
         >
           <Typography variant="sectionLabel" color="text.secondary">
+            <SubtitleMark inline />
             {t("generative:rag.config.contextBudget")}
           </Typography>
           <Typography

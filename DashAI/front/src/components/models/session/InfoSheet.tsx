@@ -3,6 +3,7 @@ import { Box, Collapse, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import { SpecCell, type SpecCellData } from "../../shared/SpecSheet";
+import SubtitleMark from "../../shared/logo/SubtitleMark";
 
 const MONO = '"Geist Mono", monospace';
 
@@ -213,7 +214,6 @@ export function ParamGrid({
 }
 
 export function InfoHeading({ children }: { children: ReactNode }) {
-  const theme = useTheme();
   return (
     <Box
       sx={{
@@ -224,17 +224,7 @@ export function InfoHeading({ children }: { children: ReactNode }) {
         mb: 1.5,
       }}
     >
-      <Box
-        aria-hidden
-        sx={{
-          width: 14,
-          height: 4,
-          flexShrink: 0,
-          borderRadius: "1px",
-          bgcolor: "primary.main",
-          transform: `skewY(${theme.layout.dash.slope})`,
-        }}
-      />
+      <SubtitleMark />
       <Typography
         variant="sectionLabel"
         component="h3"

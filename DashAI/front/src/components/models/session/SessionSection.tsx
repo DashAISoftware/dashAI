@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Box, Typography } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import SubtitleMark from "../../shared/logo/SubtitleMark";
 
 interface SessionSectionProps {
   label: string;
@@ -17,7 +17,6 @@ export default function SessionSection({
   children,
   dataTour,
 }: SessionSectionProps) {
-  const theme = useTheme();
   return (
     <Box component="section" data-tour={dataTour} sx={{ minWidth: 0 }}>
       <Box
@@ -30,17 +29,7 @@ export default function SessionSection({
           mb: 2,
         }}
       >
-        <Box
-          aria-hidden
-          sx={{
-            width: 14,
-            height: 4,
-            flexShrink: 0,
-            borderRadius: "1px",
-            bgcolor: "primary.main",
-            transform: `skewY(${theme.layout.dash.slope})`,
-          }}
-        />
+        <SubtitleMark />
         <Typography
           variant="sectionLabel"
           component="h2"

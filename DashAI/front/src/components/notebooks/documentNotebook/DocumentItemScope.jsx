@@ -13,6 +13,7 @@ import { CONTENT_TYPE_ICONS, contentTypeLabel } from "./documentItems";
 import DocumentItemPicker from "./DocumentItemPicker";
 import KindPill from "../../documents/KindPill";
 import DashButton from "../../shared/DashButton";
+import SubtitleMark from "../../shared/logo/SubtitleMark";
 
 const SMALL_TEXT_BUTTON_SX = { height: 28, fontSize: 12, ml: "-6px" };
 
@@ -109,6 +110,7 @@ function TypeCard({
             }}
           >
             <Typography variant="sectionLabel" color="text.secondary">
+              <SubtitleMark inline />
               {t("datasets:documentNotebook.scopeKinds")}
             </Typography>
             <DashButton
