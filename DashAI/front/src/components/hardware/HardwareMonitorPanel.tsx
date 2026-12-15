@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { formatBytes as formatBytesJs } from "./formatBytes";
 import LoadedModelsSection from "./LoadedModelsSection";
 import PanelSection from "./PanelSection";
-import StatusDot from "../shared/StatusDot";
 import LoadingText from "../shared/LoadingText";
 import { TagChip } from "../shared/TagChip";
 
@@ -75,7 +74,6 @@ function Readout({
   return (
     <Box sx={{ py: 1.5 }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1.5 }}>
-        <StatusDot color={tone} />
         <Typography
           component="div"
           sx={{ flex: 1, minWidth: 0, fontSize: 12.5, color: "text.primary" }}
@@ -220,12 +218,6 @@ export default function HardwareMonitorPanel({
         role="status"
         sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
       >
-        <StatusDot
-          color={
-            live ? theme.palette.success.main : theme.palette.text.disabled
-          }
-          pulse={!live}
-        />
         <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
           {live ? (
             t("common:hardwareMonitor.live")

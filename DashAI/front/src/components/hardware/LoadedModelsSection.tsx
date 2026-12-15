@@ -14,7 +14,6 @@ import PanelSection from "./PanelSection";
 import LoadingText from "../shared/LoadingText";
 import DashButton from "../shared/DashButton";
 import { TagChip } from "../shared/TagChip";
-import StatusDot from "../shared/StatusDot";
 
 const formatBytes = formatBytesJs as unknown as (
   bytes: number | null | undefined,
@@ -150,7 +149,6 @@ export default function LoadedModelsSection({
                       color: "primary.main",
                     }}
                   >
-                    <StatusDot color={theme.palette.primary.main} />
                     {t("common:hardwareMonitor.loadedModels.inUse")}
                   </Box>
                 )}
