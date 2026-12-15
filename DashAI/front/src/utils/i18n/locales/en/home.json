@@ -35,10 +35,6 @@
     "tutorials": "Tutorials",
     "website": "Website"
   },
-  "tag": {
-    "advanced": "Advanced",
-    "beginner": "Get started"
-  },
   "hero": {
     "subtitle": "DashAI brings together tools to prepare data, train models and work with generative models on one platform. Start with the workflow you need and extend its capabilities with plugins.",
     "title": "Welcome to DashAI"
