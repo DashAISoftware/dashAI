@@ -6,6 +6,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useTranslation } from "react-i18next";
 import type { Placement, TooltipRenderProps } from "react-joyride";
 import DashButton from "../shared/DashButton";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 import { floatingPanelSx } from "../../styles/surfaces";
 
 const ARROW = 8;
@@ -109,19 +110,6 @@ export function CustomTooltip({
           px: 5,
           pt: 5,
           pb: 4,
-          "&::before": {
-            content: '""',
-            position: "absolute",
-            top: 0,
-            left: 20,
-            width: 36,
-            height: 4,
-            zIndex: 2,
-            backgroundColor: theme.palette.primary.main,
-            transform: `skewY(${theme.layout.dash.slope})`,
-            transformOrigin: "left top",
-            pointerEvents: "none",
-          },
         },
         placementMargin(step.placement),
       ]}
@@ -144,19 +132,25 @@ export function CustomTooltip({
         <CloseIcon fontSize="small" />
       </IconButton>
 
-      <Typography
-        variant="sectionLabel"
-        component="p"
+      <Box
         sx={{
           position: "relative",
           zIndex: 2,
-          m: 0,
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
           pr: 6,
-          color: "primary.main",
         }}
       >
-        {t("common:tour.stepCount", { current: index + 1, total: size })}
-      </Typography>
+        <SubtitleMark />
+        <Typography
+          variant="sectionLabel"
+          component="p"
+          sx={{ m: 0, color: "primary.main" }}
+        >
+          {t("common:tour.stepCount", { current: index + 1, total: size })}
+        </Typography>
+      </Box>
 
       <Box
         sx={{
