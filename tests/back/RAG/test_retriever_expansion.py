@@ -618,6 +618,69 @@ def test_parallel_retriever_merges_child_windows_into_one_unit():
     assert trace["chunks"] == [f"{DOCUMENT_ID}_1"]
 
 
+def _unit(start: int, end: int) -> Chunk:
+    """Return an expanded unit covering positions ``start..end``."""
+    positions = tuple(range(start, end + 1))
+    return Chunk(
+        id=DOCUMENT_ID * 100 + start,
+        document_id=DOCUMENT_ID,
+        document_position=start,
+        text=" ".join(f"c{p}" for p in positions),
+        source_positions=positions,
+    )
+
+
+def test_parallel_retriever_collapses_overlapping_child_units_with_expansion_off():
+    """Overlapping units from different children never reach the output twice."""
+    corpus = _corpus()
+    retriever = ParallelRetriever(
+        children=[_FixedRetriever([_unit(1, 3)]), _FixedRetriever([_unit(2, 4)])],
+        merge_strategy=MergeStrategy.ROUND_ROBIN.value,
+        enable_retrieve_then_expand=False,
+    )
+    retriever.inject_infra(".", corpus, None)
+
+    retrieved, _ = retriever.retrieve("anything")
+
+    assert len(retrieved) == 1
+    assert retrieved[0].source_positions == (1, 2, 3, 4)
+    assert retrieved[0].text == "c1 c2 c3 c4"
+
+
+def test_parallel_retriever_keeps_disjoint_child_units_separate():
+    """Units that share no position stay as separate chunks."""
+    corpus = _corpus()
+    retriever = ParallelRetriever(
+        children=[_FixedRetriever([_unit(1, 2)]), _FixedRetriever([_unit(5, 6)])],
+        merge_strategy=MergeStrategy.INTERLEAVE.value,
+    )
+    retriever.inject_infra(".", corpus, None)
+
+    retrieved, _ = retriever.retrieve("anything")
+
+    assert [chunk.source_positions for chunk in retrieved] == [(1, 2), (5, 6)]
+
+
+def test_parallel_retriever_has_no_overlap_for_non_adjacent_selection():
+    """Chunks i, i+2 and i+3 with window 3 collapse into a single unit."""
+    corpus = _corpus()
+    retriever = ParallelRetriever(
+        children=[
+            _FixedRetriever([corpus[DOCUMENT_ID][4], corpus[DOCUMENT_ID][6]]),
+            _FixedRetriever([corpus[DOCUMENT_ID][7]]),
+        ],
+        merge_strategy=MergeStrategy.ROUND_ROBIN.value,
+        enable_retrieve_then_expand=True,
+        expand_window=3,
+    )
+    retriever.inject_infra(".", corpus, None)
+
+    retrieved, _ = retriever.retrieve("anything")
+
+    assert len(retrieved) == 1
+    assert retrieved[0].source_positions == (3, 4, 5, 6, 7, 8)
+
+
 class _FixedScoreCrossEncoder(CrossEncoderRetriever):
     """Cross-encoder whose score depends only on the chunk's position."""
 

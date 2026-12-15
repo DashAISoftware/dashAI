@@ -3,7 +3,7 @@ import os
 from abc import ABC, abstractmethod
 from bisect import bisect_left
 from enum import Enum
-from typing import Any, ClassVar, Dict, Final, List, Tuple
+from typing import Any, Callable, ClassVar, Dict, Final, List, Tuple
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.utils import MultilingualString
@@ -506,29 +506,26 @@ class BaseRetriever(ConfigObject, ABC):
             source_positions=tuple(chunk.document_position for chunk in selected),
         )
 
-    def _apply_retrieval_expansion(self, chunks: List[Chunk]) -> List[Chunk]:
-        """Apply retrieve-then-expand to the chunks a retriever returns.
-
-        Each chunk is replaced by a window of ``expand_window`` stored chunks
-        centred on its ``document_position`` (clamped to the document), and
-        overlapping windows of the same document are merged into one unit placed
-        where its earliest retrieved chunk was. Chunks of unknown documents or
-        positions pass through unchanged. Every layer applies this to its own
-        output, treating the incoming chunks as ordinary chunks.
+    def _merge_by_range(
+        self,
+        chunks: List[Chunk],
+        range_of: Callable[[Chunk, List[int]], Tuple[int, int]],
+    ) -> List[Chunk]:
+        """Replace each chunk by a position range and merge overlapping ranges.
 
         Args:
-            chunks: The retriever's output. Never mutated.
+            chunks: The chunks to process. Never mutated.
+            range_of: Maps a chunk and the sorted positions of its document to
+                the inclusive ``(start, end)`` document-position range it
+                covers.
 
         Returns:
-            The expanded chunks, or *chunks* itself when expansion is disabled,
-            the window is 1 or the retriever holds no corpus.
+            One chunk per merged range, placed where the earliest chunk of the
+            range was. Chunks of unknown documents or positions pass through
+            unchanged. *chunks* itself when the retriever holds no corpus.
         """
         corpus = getattr(self, "chunks", None)
-        if (
-            not self.enable_retrieve_then_expand
-            or self.expand_window <= 1
-            or not corpus
-        ):
+        if not corpus:
             return chunks
 
         positions_by_document: Dict[int, List[int]] = {}
@@ -538,9 +535,9 @@ class BaseRetriever(ConfigObject, ABC):
             chunk_by_position[document_id] = by_position
             positions_by_document[document_id] = sorted(by_position)
 
-        # (order, document_id, start, end) per expandable chunk; the rest
+        # (order, document_id, start, end) per mergeable chunk; the rest
         # passes through at its own order.
-        windows: List[Tuple[int, int, int, int]] = []
+        ranges: List[Tuple[int, int, int, int]] = []
         result: List[Tuple[int, Chunk]] = []
         for order, chunk in enumerate(chunks):
             positions = positions_by_document.get(chunk.document_id)
@@ -550,14 +547,12 @@ class BaseRetriever(ConfigObject, ABC):
             ):
                 result.append((order, chunk))
                 continue
-            start, end = self._window_bounds(
-                positions, chunk.document_position, self.expand_window
-            )
-            windows.append((order, chunk.document_id, start, end))
+            start, end = range_of(chunk, positions)
+            ranges.append((order, chunk.document_id, start, end))
 
-        windows.sort(key=lambda w: (w[1], w[2]))
+        ranges.sort(key=lambda r: (r[1], r[2]))
         merged: List[List[int]] = []
-        for order, document_id, start, end in windows:
+        for order, document_id, start, end in ranges:
             last = merged[-1] if merged else None
             if last is not None and last[1] == document_id and start <= last[3]:
                 last[3] = max(last[3], end)
@@ -575,6 +570,53 @@ class BaseRetriever(ConfigObject, ABC):
             result.append((order, self._build_expanded_chunk(document_id, selected)))
         result.sort(key=lambda item: item[0])
         return [chunk for _, chunk in result]
+
+    def _apply_retrieval_expansion(self, chunks: List[Chunk]) -> List[Chunk]:
+        """Apply retrieve-then-expand to the chunks a retriever returns.
+
+        Each chunk is replaced by a window of ``expand_window`` stored chunks
+        centred on its ``document_position`` (clamped to the document), and
+        overlapping windows of the same document are merged into one unit.
+        Every layer applies this to its own output, treating the incoming
+        chunks as ordinary chunks.
+
+        Args:
+            chunks: The retriever's output. Never mutated.
+
+        Returns:
+            The expanded chunks, or *chunks* itself when expansion is disabled,
+            the window is 1 or the retriever holds no corpus.
+        """
+        if not self.enable_retrieve_then_expand or self.expand_window <= 1:
+            return chunks
+        return self._merge_by_range(
+            chunks,
+            lambda chunk, positions: self._window_bounds(
+                positions, chunk.document_position, self.expand_window
+            ),
+        )
+
+    def _collapse_overlapping_chunks(self, chunks: List[Chunk]) -> List[Chunk]:
+        """Merge chunks whose covered positions overlap, never widening any.
+
+        A chunk covers its ``source_positions`` range, or just its own
+        position when it is a stored chunk. Used by layers that combine the
+        outputs of several children, so the same text never appears twice
+        regardless of the expansion option.
+
+        Args:
+            chunks: The combined output. Never mutated.
+
+        Returns:
+            The chunks with every overlapping group merged into one unit.
+        """
+
+        def covered(chunk: Chunk, positions: List[int]) -> Tuple[int, int]:
+            if chunk.source_positions:
+                return min(chunk.source_positions), max(chunk.source_positions)
+            return chunk.document_position, chunk.document_position
+
+        return self._merge_by_range(chunks, covered)
 
     def init_model(self) -> None:
         """Called by the factory **after** ``inject_infra()``.
