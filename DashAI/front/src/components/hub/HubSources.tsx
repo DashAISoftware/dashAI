@@ -76,7 +76,7 @@ export default function HubSources({
         sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}
       >
         {loading ? (
-          <OperationState kind="loading" minHeight={220}>
+          <OperationState kind="loading" minHeight={220} loadingMark>
             <LoadingText>{t("hub:loadingSources")}</LoadingText>
           </OperationState>
         ) : failed ? (

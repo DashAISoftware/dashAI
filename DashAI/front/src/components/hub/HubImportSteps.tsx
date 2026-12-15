@@ -648,7 +648,7 @@ export default function HubImportSteps({
   const renderFileStep = () => {
     if (loadingFiles) {
       return (
-        <OperationState kind="loading" minHeight={200}>
+        <OperationState kind="loading" minHeight={200} loadingMark>
           <LoadingText>{t("hub:loadingFiles")}</LoadingText>
         </OperationState>
       );
@@ -681,7 +681,7 @@ export default function HubImportSteps({
   const renderLoaderStep = () => {
     if (loadingDataloaders) {
       return (
-        <OperationState kind="loading" minHeight={200}>
+        <OperationState kind="loading" minHeight={200} loadingMark>
           <LoadingText>{t("hub:loadingLoaders")}</LoadingText>
         </OperationState>
       );

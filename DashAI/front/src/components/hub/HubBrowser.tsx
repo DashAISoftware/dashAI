@@ -297,7 +297,7 @@ export default function HubBrowser({
   const renderList = () => {
     if (loading) {
       return (
-        <OperationState kind="loading" minHeight={220}>
+        <OperationState kind="loading" minHeight={220} loadingMark>
           <LoadingText>{t("hub:loadingDatasets")}</LoadingText>
         </OperationState>
       );

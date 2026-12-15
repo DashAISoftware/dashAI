@@ -142,7 +142,7 @@ export default function ReportResultsTab({ run, session, refreshTrigger }) {
 
   if (loading) {
     return (
-      <OperationState kind="loading" minHeight={200}>
+      <OperationState kind="loading" minHeight={200} loadingMark>
         <LoadingText>{t("common:loading")}</LoadingText>
       </OperationState>
     );

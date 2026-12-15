@@ -4,6 +4,7 @@ import { alpha, useTheme } from "@mui/material/styles";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import LoadingMark from "../../shared/logo/LoadingMark";
 
 export type OperationStateKind =
   "running" | "loading" | "failed" | "cancelled" | "empty";
@@ -13,6 +14,7 @@ interface OperationStateProps {
   children: ReactNode;
   detail?: ReactNode;
   minHeight?: number;
+  loadingMark?: boolean;
 }
 
 export default function OperationState({
@@ -20,8 +22,10 @@ export default function OperationState({
   children,
   detail,
   minHeight = 120,
+  loadingMark = false,
 }: OperationStateProps) {
   const theme = useTheme();
+  const markLoading = kind === "loading" && loadingMark;
   const border =
     kind === "failed"
       ? alpha(theme.palette.error.main, 0.5)
@@ -58,8 +62,9 @@ export default function OperationState({
         border: `1px dashed ${border}`,
       }}
     >
+      {markLoading && <LoadingMark sx={{ mb: 0.5 }} />}
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-        {icon}
+        {!markLoading && icon}
         <Typography
           component="div"
           sx={{
