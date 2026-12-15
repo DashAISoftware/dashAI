@@ -105,7 +105,6 @@ export default function RunCard({
         display: "flex",
         alignItems: "stretch",
         minHeight: 72,
-        overflow: "hidden",
         cursor: "pointer",
         bgcolor: "background.paper",
         border: `1px solid ${theme.palette.ui.border}`,
@@ -113,8 +112,8 @@ export default function RunCard({
         outline: "none",
         transition: `border-color ${ease}, transform ${ease}, box-shadow ${ease}`,
         "&::before": {
-          ...statusMarkSx(statusTone),
-          transformOrigin: "left top",
+          ...statusMarkSx(statusTone, theme.layout.radius.surface),
+          transformOrigin: "center",
           transition: `transform ${theme.layout.motion.slow} ${theme.layout.motion.easing}`,
           animation: running ? `${pulse} 1.6s ease-in-out infinite` : "none",
         },

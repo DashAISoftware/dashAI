@@ -3,14 +3,15 @@ import { LOGO_LINE } from "./logoShapes";
 
 const WIDTH = 14;
 const HEIGHT = (WIDTH * LOGO_LINE.height) / LOGO_LINE.width;
+const BORDER = 1;
 const MASK = `url("${lineUrl}")`;
 
-export function statusMarkSx(color: string) {
+export function statusMarkSx(color: string, corner: number) {
   return {
     content: '""',
     position: "absolute",
-    top: 0,
-    left: 16,
+    top: -(BORDER + HEIGHT) / 2,
+    left: corner - BORDER,
     width: WIDTH,
     height: HEIGHT,
     backgroundColor: color,

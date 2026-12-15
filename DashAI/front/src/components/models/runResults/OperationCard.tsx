@@ -89,7 +89,7 @@ export default function OperationCard({
         border: `1px solid ${theme.palette.ui.border}`,
         borderRadius: `${theme.layout.radius.surface}px`,
         zIndex: highlighted ? 1 : 0,
-        "&::before": statusMarkSx(tone),
+        "&::before": statusMarkSx(tone, theme.layout.radius.surface),
         "@keyframes newItemHighlight": {
           "0%": { boxShadow: "none" },
           "20%": {
