@@ -30,7 +30,6 @@ interface HomePath {
   nameKey: string;
   pathKey: string;
   descriptionKey: string;
-  tagKey: string;
   chipKeys: string[];
   accent: AccentName;
   Icon: ComponentType<SvgIconProps>;
@@ -50,7 +49,6 @@ const PATHS: HomePath[] = [
     nameKey: "common:data",
     pathKey: "home:path.data",
     descriptionKey: "home:description.datasets",
-    tagKey: "home:tag.beginner",
     chipKeys: [
       "home:chip.dataImport",
       "home:chip.dataCleaning",
@@ -66,7 +64,6 @@ const PATHS: HomePath[] = [
     nameKey: "common:models",
     pathKey: "home:path.models",
     descriptionKey: "home:description.models",
-    tagKey: "home:tag.beginner",
     chipKeys: [
       "home:chip.modelComparison",
       "home:chip.tabularClassification",
@@ -82,7 +79,6 @@ const PATHS: HomePath[] = [
     nameKey: "common:generative",
     pathKey: "home:path.generative",
     descriptionKey: "home:description.generative",
-    tagKey: "home:tag.advanced",
     chipKeys: [
       "home:chip.inference",
       "home:chip.rag",
@@ -210,28 +206,6 @@ function SlantDash({
   );
 }
 
-function TagPill({ label, tone }: { label: string; tone: string }) {
-  return (
-    <Box
-      component="span"
-      sx={{
-        display: "inline-flex",
-        alignItems: "center",
-        height: 20,
-        px: 2,
-        borderRadius: 999,
-        border: `1px solid ${alpha(tone, 0.35)}`,
-        color: tone,
-        fontSize: 11,
-        fontWeight: 500,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {label}
-    </Box>
-  );
-}
-
 function PathTile({ path }: { path: HomePath }) {
   const theme = useTheme();
   const { t } = useTranslation(["home", "common"]);
@@ -258,7 +232,6 @@ function PathTile({ path }: { path: HomePath }) {
         >
           {t(path.nameKey)}
         </Typography>
-        <TagPill label={t(path.tagKey)} tone={tone} />
         <Box
           aria-hidden
           sx={{ ml: "auto", display: "flex", alignItems: "center", gap: 1.25 }}
@@ -349,19 +322,9 @@ function PluginsStrip() {
         <ExtensionIcon sx={{ fontSize: 21 }} />
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 2.5,
-            flexWrap: "wrap",
-          }}
-        >
-          <Typography component="h2" sx={{ fontWeight: 700, fontSize: 14.5 }}>
-            {t("home:plugins.title")}
-          </Typography>
-          <TagPill label={t("home:tag.advanced")} tone={tone} />
-        </Box>
+        <Typography component="h2" sx={{ fontWeight: 700, fontSize: 14.5 }}>
+          {t("home:plugins.title")}
+        </Typography>
         <Typography sx={{ color: "text.secondary", fontSize: 13.5, mt: 0.5 }}>
           {t("home:description.plugins")}
         </Typography>
