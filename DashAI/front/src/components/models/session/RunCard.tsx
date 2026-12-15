@@ -24,6 +24,7 @@ import {
 } from "./runTypes";
 import RunAction from "./RunAction";
 import { safeLocalStorage } from "../../../utils/storage";
+import { statusMarkSx } from "../../shared/logo/statusMarkSx";
 
 const pulse = keyframes`
   0% { opacity: 1; }
@@ -112,16 +113,9 @@ export default function RunCard({
         outline: "none",
         transition: `border-color ${ease}, transform ${ease}, box-shadow ${ease}`,
         "&::before": {
-          content: '""',
-          position: "absolute",
-          top: 0,
-          left: 16,
-          width: 28,
-          height: 3,
-          backgroundColor: statusTone,
-          transform: `skewY(${theme.layout.dash.slope})`,
+          ...statusMarkSx(statusTone),
           transformOrigin: "left top",
-          transition: `width ${theme.layout.motion.slow} ${theme.layout.motion.easing}`,
+          transition: `transform ${theme.layout.motion.slow} ${theme.layout.motion.easing}`,
           animation: running ? `${pulse} 1.6s ease-in-out infinite` : "none",
         },
         ...(highlighted && {
@@ -131,7 +125,7 @@ export default function RunCard({
           borderColor: alpha(theme.palette.primary.main, 0.6),
           transform: "translateY(-2px)",
         },
-        "&:hover::before": { width: 44 },
+        "&:hover::before": { transform: "scale(1.3)" },
         "&:hover .run-card-name": { color: "primary.main" },
         "&:hover .run-card-chevron": { color: "primary.main" },
         "&:hover .run-card-chevron svg": { transform: "translateX(2px)" },
