@@ -3,8 +3,6 @@ import type { SystemStyleObject } from "@mui/system";
 
 export type DashButtonTone = "primary" | "secondary" | "text" | "danger";
 
-export const DASH_HOVER_PARENT = "dash-hover-parent";
-
 const DISABLED = "&:disabled, &[aria-disabled='true']";
 
 export function dashButtonSx(
@@ -13,7 +11,7 @@ export function dashButtonSx(
 ): SystemStyleObject<Theme> {
   const { radius, motion } = theme.layout;
   const ease = `${motion.base} ${motion.easing}`;
-  const hover = `&:hover, .${DASH_HOVER_PARENT}:hover &`;
+  const hover = "&:hover";
   const disabledSx: SystemStyleObject<Theme> = {
     cursor: "default",
     opacity: 0.45,
