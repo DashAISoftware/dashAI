@@ -33,7 +33,6 @@ import { useTranslation } from "react-i18next";
 import RailButton from "../shell/RailButton";
 import LoadingText from "../shared/LoadingText";
 import DashButton from "../shared/DashButton";
-import StatusDot from "../shared/StatusDot";
 import redactPaths from "../../utils/redactPaths";
 import JobDetailsDialog from "./JobDetailsDialog";
 import jobStatusTone from "../../utils/jobStatusTone";
@@ -48,6 +47,7 @@ import {
   iconTileSx,
 } from "../../styles/surfaces";
 import LoadingMark from "../shared/logo/LoadingMark";
+import StatusLine from "../shared/logo/StatusLine";
 
 interface Job {
   id: string;
@@ -538,7 +538,7 @@ export default function JobQueueTool() {
                               height: 19,
                             }}
                           >
-                            <StatusDot color={tone} pulse={running} />
+                            <StatusLine color={tone} pulse={running} />
                           </Box>
                           <Box sx={{ flex: 1, minWidth: 0 }}>
                             <Box
