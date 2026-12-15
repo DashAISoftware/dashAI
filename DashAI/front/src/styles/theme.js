@@ -72,12 +72,12 @@ const getTheme = (mode) => ({
       mode === "dark"
         ? {
             primary: "#fefeff",
-            secondary: "rgba(254,254,255,0.70)",
+            secondary: "rgba(254,254,255,0.76)",
             disabled: "rgba(254,254,255,0.40)",
           }
         : {
             primary: "#191817",
-            secondary: "rgba(25,24,23,0.60)",
+            secondary: "rgba(25,24,23,0.72)",
             disabled: "rgba(25,24,23,0.35)",
           },
 
