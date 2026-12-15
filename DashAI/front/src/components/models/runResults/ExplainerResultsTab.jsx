@@ -83,7 +83,8 @@ export default function ExplainerResultsTab({
           justifyContent: "flex-end",
           bgcolor: "background.paper",
           pt: 1,
-          pb: 2,
+          pb: 1,
+          mb: 1,
         }}
       >
         <Box sx={{ width: 260 }}>
