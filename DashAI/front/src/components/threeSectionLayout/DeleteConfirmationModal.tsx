@@ -178,7 +178,6 @@ export default function DeleteConfirmationModal({
               ? {
                   color: theme.palette.error.main,
                   borderColor: theme.palette.error.main,
-                  "&::before": { backgroundColor: theme.palette.error.main },
                   "&:hover": { borderColor: theme.palette.error.main },
                 }
               : {},
