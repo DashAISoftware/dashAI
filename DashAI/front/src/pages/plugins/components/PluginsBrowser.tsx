@@ -13,6 +13,7 @@ import type { IPlugin } from "../../../types/plugin";
 import type { PluginAction } from "../pluginUtils";
 import PluginRowList from "./PluginRowList";
 import LoadingMark from "../../../components/shared/logo/LoadingMark";
+import ModuleTitle from "../../../components/shared/logo/ModuleTitle";
 
 export type PluginCategory = "browse" | "installed";
 type SortOrder = "latest" | "oldest";
@@ -287,12 +288,7 @@ export default function PluginsBrowser({
         }}
       >
         <Box sx={{ minWidth: 0 }}>
-          <Typography
-            component="h1"
-            sx={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.01em" }}
-          >
-            {t("common:plugins")}
-          </Typography>
+          <ModuleTitle accent="coral">{t("common:plugins")}</ModuleTitle>
           <Typography
             sx={{
               color: "text.secondary",

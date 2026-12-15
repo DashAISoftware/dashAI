@@ -4,6 +4,7 @@ import { alpha, useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { iconTileSx } from "../../../styles/surfaces";
+import ModuleTitle from "../../shared/logo/ModuleTitle";
 
 export interface DataRootOption {
   name: string;
@@ -32,12 +33,7 @@ export default function DataModuleRoot({
 
   return (
     <Box sx={{ px: 6, pt: 6, pb: 8, maxWidth: 980 }}>
-      <Typography
-        component="h1"
-        sx={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.01em" }}
-      >
-        {title}
-      </Typography>
+      <ModuleTitle accent="amber">{title}</ModuleTitle>
       <Typography
         sx={{ color: "text.secondary", fontSize: 14, mt: 1.5, maxWidth: 760 }}
       >

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useTourContext as useTourContextJs } from "../tour/TourProvider";
 import EntryCard from "../shared/EntryCard";
+import ModuleTitle from "../shared/logo/ModuleTitle";
 import {
   WORKFLOW_ENTRY_POINTS as WORKFLOW_ENTRY_POINTS_JS,
   newSessionRouteFor as newSessionRouteForJs,
@@ -58,12 +59,9 @@ export default function CreateSessionLanding() {
 
   return (
     <Box sx={{ px: 6, pt: 6, pb: 8, maxWidth: 1240 }}>
-      <Typography
-        component="h1"
-        sx={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.01em" }}
-      >
+      <ModuleTitle accent="purple">
         {t("generative:label.generativeModule")}
-      </Typography>
+      </ModuleTitle>
       <Typography
         sx={{ color: "text.secondary", fontSize: 14, mt: 1.5, maxWidth: 760 }}
       >

@@ -11,6 +11,7 @@ import EntryCard from "../shared/EntryCard";
 import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
 import { dashButtonSx } from "../../styles/dashButton";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
+import ModuleTitle from "../shared/logo/ModuleTitle";
 import {
   isUnsupervised,
   taskDisplayName,
@@ -84,17 +85,9 @@ export default function ModelsTaskSelection({
   return (
     <Box sx={{ px: 6, pt: crumb ? 3 : 6, pb: 8, maxWidth: 1240 }}>
       {crumb && <BackCrumb items={crumb.items} onBack={crumb.onBack} />}
-      <Typography
-        component="h1"
-        sx={{
-          fontSize: 24,
-          fontWeight: 700,
-          letterSpacing: "-0.01em",
-          mt: crumb ? 3 : 0,
-        }}
-      >
+      <ModuleTitle accent="teal" sx={{ mt: crumb ? 3 : 0 }}>
         {title}
-      </Typography>
+      </ModuleTitle>
       <Typography
         sx={{ color: "text.secondary", fontSize: 14, mt: 1.5, maxWidth: 760 }}
       >
