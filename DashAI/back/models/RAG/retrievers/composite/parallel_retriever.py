@@ -1,4 +1,4 @@
-from typing import Any, Dict, Final, List, Tuple
+from typing import Any, Dict, Final, List, Set, Tuple
 
 from DashAI.back.core.schema_fields import (
     component_field,
@@ -17,7 +17,6 @@ from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
-    prefer_wider_chunk,
 )
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
@@ -208,10 +207,7 @@ class ParallelRetriever(CompositeRetriever):
         """Merge results using round-robin alternation.
 
         Takes turns picking from each child's result list. A repeated
-        ``(document_id, document_position)`` key does not add a new entry: the
-        chunk covering more document positions replaces the earlier one in
-        place, so a widened window is never dropped in favour of the plain chunk
-        or narrower window anchored on the same position.
+        ``(document_id, document_position)`` key is skipped (first wins).
 
         Args:
             child_results_list: Results from each child retriever.
@@ -221,7 +217,7 @@ class ParallelRetriever(CompositeRetriever):
             A deduplicated list of up to *total_k* chunks.
         """
         results: List[Chunk] = []
-        seen_positions: Dict[Tuple[int, int], int] = {}
+        seen_keys: Set[Tuple[int, int]] = set()
         max_len = max(len(r) for r in child_results_list) if child_results_list else 0
 
         for i in range(max_len):
@@ -229,11 +225,9 @@ class ParallelRetriever(CompositeRetriever):
                 if i < len(child_results):
                     chunk = child_results[i]
                     key = self._chunk_key(chunk)
-                    position = seen_positions.get(key)
-                    if position is not None:
-                        results[position] = prefer_wider_chunk(results[position], chunk)
+                    if key in seen_keys:
                         continue
-                    seen_positions[key] = len(results)
+                    seen_keys.add(key)
                     results.append(chunk)
                     if len(results) >= total_k:
                         return results
@@ -245,9 +239,7 @@ class ParallelRetriever(CompositeRetriever):
         """Merge results by interleaving in child order.
 
         Concatenates each child's list in order. A repeated
-        ``(document_id, document_position)`` key replaces the earlier entry in
-        place with the chunk covering more document positions, exactly like
-        :meth:`_merge_round_robin`.
+        ``(document_id, document_position)`` key is skipped (first wins).
 
         Args:
             child_results_list: Results from each child retriever.
@@ -257,16 +249,14 @@ class ParallelRetriever(CompositeRetriever):
             A deduplicated list of up to *total_k* chunks.
         """
         results: List[Chunk] = []
-        seen_positions: Dict[Tuple[int, int], int] = {}
+        seen_keys: Set[Tuple[int, int]] = set()
 
         for child_results in child_results_list:
             for chunk in child_results:
                 key = self._chunk_key(chunk)
-                position = seen_positions.get(key)
-                if position is not None:
-                    results[position] = prefer_wider_chunk(results[position], chunk)
+                if key in seen_keys:
                     continue
-                seen_positions[key] = len(results)
+                seen_keys.add(key)
                 results.append(chunk)
                 if len(results) >= total_k:
                     return results

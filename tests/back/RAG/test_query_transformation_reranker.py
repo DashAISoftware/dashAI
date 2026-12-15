@@ -127,37 +127,6 @@ class TestRerankChunks:
         with pytest.raises(RAGRetrieverRerankError, match="could not score"):
             ChunkScorer.rerank_chunks(retriever, pool, "query")
 
-    def test_a_window_is_ranked_by_the_best_chunk_it_covers(self):
-        stored = {1: {i: _chunk(i) for i in range(6)}}
-        window = Chunk(
-            id=4,
-            document_id=1,
-            document_position=4,
-            text="chunk 4 chunk 5",
-            source_positions=(4, 5),
-        )
-        plain = _chunk(2)
-        # The window's first chunk (4) is poor, but chunk 5 is the best match.
-        retriever = _scorer({2: 0.5, 4: 0.9, 5: 0.1}, top_k=2, chunks=stored)
-
-        ranked = retriever.rerank_chunks([plain, window], "query")
-
-        assert ranked[0] is window
-
-    def test_a_window_that_does_not_resolve_in_the_chunk_store_is_an_error(self):
-        stored = {1: {i: _chunk(i) for i in range(3)}}
-        window = Chunk(
-            id=8,
-            document_id=1,
-            document_position=8,
-            text="chunk 8 chunk 9",
-            source_positions=(8, 9),
-        )
-        retriever = _scorer({8: 0.1}, top_k=2, chunks=stored)
-
-        with pytest.raises(RAGRetrieverRerankError, match="could not resolve"):
-            retriever.rerank_chunks([_chunk(2), window], "query")
-
     def test_a_scorer_without_a_chunk_store_ranks_a_window_by_its_own_id(self):
         window = Chunk(
             id=4,

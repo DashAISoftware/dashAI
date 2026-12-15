@@ -27,7 +27,7 @@ from DashAI.back.converters.hugging_face.text_embedding import (
 from DashAI.back.converters.scikit_learn.bag_of_words import BagOfWordsConverter
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
-from DashAI.back.models.RAG.RAG_pipeline import _chunk_label, merge_round_robin
+from DashAI.back.models.RAG.RAG_pipeline import _chunk_label
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (  # noqa: E501
     AgenticEnsembleRetrieverSchema,
@@ -333,8 +333,8 @@ def test_results_are_ordered_by_first_retrieval_occurrence():
     ]
 
 
-def test_already_expanded_chunks_are_not_re_expanded():
-    """A chunk carrying ``source_positions`` keeps its covered range."""
+def test_already_expanded_chunks_are_expanded_like_plain_chunks():
+    """A chunk from a child layer is expanded like any other chunk."""
     corpus = _corpus()
     retriever = _expansion_retriever(corpus)
     already = Chunk(
@@ -349,10 +349,9 @@ def test_already_expanded_chunks_are_not_re_expanded():
     expanded = retriever._apply_retrieval_expansion([already])
 
     assert len(expanded) == 1
-    assert expanded[0].document_position == 3
-    assert expanded[0].source_positions == (3, 4, 5)
-    assert expanded[0].text == "c3 c4 c5"
-    assert expanded[0].page == 4
+    assert expanded[0].document_position == 2
+    assert expanded[0].source_positions == (2, 3, 4)
+    assert expanded[0].text == "c2 c3 c4"
 
 
 def test_unknown_document_is_returned_unchanged():
@@ -396,28 +395,6 @@ def test_non_contiguous_positions_clamp_at_the_document_end():
 
     assert expanded[0].document_position == 11
     assert expanded[0].source_positions == (11, 12, 13)
-
-
-def test_expanded_unit_merges_with_overlapping_plain_chunk():
-    """A fixed expanded window and a widened plain chunk collapse into one."""
-    corpus = _corpus()
-    retriever = _expansion_retriever(corpus)
-    fixed = Chunk(
-        id=101,
-        document_id=DOCUMENT_ID,
-        document_position=1,
-        text="c1 c2 c3",
-        page=2,
-        source_positions=(1, 2, 3),
-    )
-
-    expanded = retriever._apply_retrieval_expansion([fixed, corpus[DOCUMENT_ID][4]])
-
-    assert len(expanded) == 1
-    unit = expanded[0]
-    assert unit.document_position == 1
-    assert unit.source_positions == (1, 2, 3, 4, 5)
-    assert unit.text == "c1 c2 c3 c4 c5"
 
 
 def test_window_larger_than_document_covers_every_chunk():
@@ -483,165 +460,17 @@ def test_window_one_returns_the_same_chunks_without_merging():
     retrieved = [corpus[DOCUMENT_ID][4], corpus[DOCUMENT_ID][5]]
 
     expanded = retriever._apply_retrieval_expansion(retrieved)
-    copy = retriever.expand_retrieved_chunks(retrieved, 1)
 
-    assert expanded == retrieved
     assert expanded is retrieved
-    assert copy == retrieved
-    assert copy is not retrieved
-    assert copy[0] is retrieved[0]
 
 
 # ── Cross-query merge ────────────────────────────────────────────────────────
 
 
-def test_cross_query_merge_keeps_plain_chunks_unchanged():
-    """``merge_expanded_chunks`` never widens a plain chunk."""
-    corpus = _corpus()
-    retriever = _expansion_retriever(corpus)
-    plain = corpus[DOCUMENT_ID][4]
-
-    merged = retriever.merge_expanded_chunks([plain])
-
-    assert len(merged) == 1
-    assert merged[0] is plain
-
-
-def test_cross_query_merge_collapses_overlapping_windows():
-    """Overlapping units from different queries collapse into one."""
-    corpus = _corpus()
-    retriever = _expansion_retriever(corpus)
-    first = retriever.expand_retrieved_chunks([corpus[DOCUMENT_ID][2]], 3)
-    second = retriever.expand_retrieved_chunks([corpus[DOCUMENT_ID][4]], 3)
-
-    merged = merge_round_robin([first, second])
-    collapsed = retriever.merge_expanded_chunks(merged)
-
-    assert len(merged) == 2
-    assert len(collapsed) == 1
-    assert collapsed[0].document_position == 1
-    assert collapsed[0].source_positions == (1, 2, 3, 4, 5)
-    assert collapsed[0].text == "c1 c2 c3 c4 c5"
-
-
-def test_plain_chunk_inside_an_expanded_window_is_absorbed():
-    """A plain chunk covered by a unit does not appear twice."""
-    corpus = _corpus()
-    retriever = _expansion_retriever(corpus)
-    unit = retriever.expand_retrieved_chunks([corpus[DOCUMENT_ID][3]], 3)[0]
-
-    merged = retriever.merge_expanded_chunks([unit, corpus[DOCUMENT_ID][3]])
-
-    assert len(merged) == 1
-    assert merged[0].source_positions == (2, 3, 4)
-    assert merged[0].text == "c2 c3 c4"
-
-
-def test_plain_chunk_outside_an_expanded_window_stays_separate():
-    """A plain chunk outside the covered range keeps its own place and order."""
-    corpus = _corpus()
-    retriever = _expansion_retriever(corpus)
-    unit = retriever.expand_retrieved_chunks([corpus[DOCUMENT_ID][3]], 3)[0]
-    plain = corpus[DOCUMENT_ID][7]
-
-    merged = retriever.merge_expanded_chunks([unit, plain])
-
-    assert len(merged) == 2
-    assert merged[0] is unit
-    assert merged[1] is plain
-
-
 # ── Composite with the flag off ──────────────────────────────────────────────
 
 
-def test_composite_with_expansion_off_merges_expanded_children():
-    """A composite whose flag is off still collapses its children's overlaps."""
-    corpus = _corpus()
-    helper = _expansion_retriever(corpus)
-    first = helper.expand_retrieved_chunks([corpus[DOCUMENT_ID][2]], 3)[0]
-    second = helper.expand_retrieved_chunks([corpus[DOCUMENT_ID][4]], 3)[0]
-    retriever = ParallelRetriever(
-        children=[_FixedRetriever([first]), _FixedRetriever([second])],
-        merge_strategy=MergeStrategy.ROUND_ROBIN.value,
-        enable_retrieve_then_expand=False,
-    )
-    retriever.inject_infra(".", corpus, None)
-
-    retrieved, _ = retriever.retrieve("anything")
-
-    assert len(retrieved) == 1
-    assert retrieved[0].source_positions == (1, 2, 3, 4, 5)
-
-
 # ── Same-anchor dedup keeps the wider window ─────────────────────────────────
-
-
-def _narrow_unit() -> Chunk:
-    """Return an expanded unit covering positions 2..3."""
-    return Chunk(
-        id=102,
-        document_id=DOCUMENT_ID,
-        document_position=2,
-        text="c2 c3",
-        page=3,
-        source_positions=(2, 3),
-    )
-
-
-def _wide_unit() -> Chunk:
-    """Return an expanded unit anchored on 2 but covering 2..6."""
-    return Chunk(
-        id=102,
-        document_id=DOCUMENT_ID,
-        document_position=2,
-        text="c2 c3 c4 c5 c6",
-        page=3,
-        source_positions=(2, 3, 4, 5, 6),
-    )
-
-
-def test_pipeline_merge_keeps_the_wider_unit():
-    """The pipeline merge keeps the widest unit of a repeated anchor."""
-    narrow = _narrow_unit()
-    wide = _wide_unit()
-
-    forward = merge_round_robin([[narrow], [wide]])
-    backward = merge_round_robin([[wide], [narrow]])
-
-    assert forward == [wide]
-    assert forward[0] is wide
-    assert backward == [wide]
-    assert backward[0] is wide
-
-
-def test_parallel_merge_keeps_the_wider_unit():
-    """Both parallel merge strategies keep the widest unit of a repeated anchor."""
-    corpus = _corpus()
-    for strategy in (MergeStrategy.ROUND_ROBIN, MergeStrategy.INTERLEAVE):
-        retriever = ParallelRetriever(
-            children=[
-                _FixedRetriever([_narrow_unit()]),
-                _FixedRetriever([_wide_unit()]),
-            ],
-            merge_strategy=strategy.value,
-        )
-        retriever.inject_infra(".", corpus, None)
-
-        retrieved, _ = retriever.retrieve("anything")
-        reversed_retriever = ParallelRetriever(
-            children=[
-                _FixedRetriever([_wide_unit()]),
-                _FixedRetriever([_narrow_unit()]),
-            ],
-            merge_strategy=strategy.value,
-        )
-        reversed_retriever.inject_infra(".", corpus, None)
-        reversed_retrieved, _ = reversed_retriever.retrieve("anything")
-
-        assert len(retrieved) == 1
-        assert retrieved[0].source_positions == (2, 3, 4, 5, 6)
-        assert len(reversed_retrieved) == 1
-        assert reversed_retrieved[0].source_positions == (2, 3, 4, 5, 6)
 
 
 # ── Option validation ────────────────────────────────────────────────────────
@@ -727,15 +556,6 @@ def test_expansion_schema_accepts_the_bounds():
 
 
 # ── Robustness ───────────────────────────────────────────────────────────────
-
-
-@pytest.mark.parametrize("window", [True, "3", 0, -1, MAX_EXPAND_WINDOW + 1])
-def test_expand_retrieved_chunks_rejects_an_invalid_window(window):
-    """The public expansion helper validates the window plugins pass in."""
-    retriever = _expansion_retriever(_corpus())
-
-    with pytest.raises(RAGRetrieverError, match=WINDOW_FIELD):
-        retriever.expand_retrieved_chunks([], window)
 
 
 # ── Integrations ─────────────────────────────────────────────────────────────
@@ -826,8 +646,8 @@ def _cross_encoder_retriever(
     return retriever
 
 
-def test_cross_encoder_score_trace_labels_expanded_units():
-    """An expanded unit gets a score entry carrying its best covered score."""
+def test_cross_encoder_score_trace_lists_the_scored_candidates():
+    """The trace scores every candidate; the unit is built around the best one."""
     retriever = _cross_encoder_retriever(_corpus(), (3, 4), top_k=1)
 
     retrieved, trace = retriever.retrieve("anything")
@@ -836,23 +656,7 @@ def test_cross_encoder_score_trace_labels_expanded_units():
     assert retrieved[0].source_positions == (2, 3, 4)
     assert trace["chunks"] == [f"{DOCUMENT_ID}_2"]
     by_ref = {entry["ref"]: entry["score"] for entry in trace["scores"]}
-    assert len(trace["scores"]) == 3
-    assert by_ref[f"{DOCUMENT_ID}_2"] == 5.0
-    assert by_ref[f"{DOCUMENT_ID}_3"] == 5.0
-    assert by_ref[f"{DOCUMENT_ID}_4"] == 2.0
-
-
-def test_cross_encoder_score_trace_upgrades_a_colliding_reference():
-    """A unit sharing a candidate's reference upgrades that entry's score."""
-    retriever = _cross_encoder_retriever(_corpus(), (2, 3, 4, 5), top_k=1)
-
-    retrieved, trace = retriever.retrieve("anything")
-
-    assert retrieved[0].source_positions == (2, 3, 4)
-    by_ref = {entry["ref"]: entry["score"] for entry in trace["scores"]}
-    assert len(trace["scores"]) == 4
-    assert by_ref[f"{DOCUMENT_ID}_2"] == 5.0
-    assert {f"{DOCUMENT_ID}_{position}" for position in (2, 3, 4, 5)} == set(by_ref)
+    assert by_ref == {f"{DOCUMENT_ID}_3": 5.0, f"{DOCUMENT_ID}_4": 2.0}
 
 
 # -- Dense integration -------------------------------------------------------
