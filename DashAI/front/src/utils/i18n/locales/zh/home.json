@@ -48,10 +48,6 @@
     "generative": "使用模型生成",
     "models": "训练和比较模型"
   },
-  "button": {
-    "browsePlugins": "浏览插件",
-    "start": "开始"
-  },
   "plugins": {
     "title": "需要 DashAI 尚未提供的功能吗？"
   }

@@ -48,10 +48,6 @@
     "generative": "Gere com um modelo",
     "models": "Treine e compare modelos"
   },
-  "button": {
-    "browsePlugins": "Explorar plugins",
-    "start": "Começar"
-  },
   "plugins": {
     "title": "Precisa de algo que o DashAI ainda não tem?"
   }
