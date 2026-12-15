@@ -1,0 +1,7 @@
+{
+  "details": "<0><0>Prompt details</0><1>The selected prompt's template appears here with its placeholders highlighted, along with the sessions that use it. You can copy the template or use it as the base of a new prompt.</1></0>",
+  "filters": "<0><0>Filters</0><1>Narrow the list by prompt type and subtype.</1></0>",
+  "intro": "<0><0>Prompt library</0><1>Prompts are the instructions a RAG session gives the model together with the retrieved passages and your question. Here you manage them in one place and reuse them across sessions.</1></0>",
+  "new": "<0><0>New prompt</0><1>Write or paste a template to add your own prompt to the library.</1></0>",
+  "table": "<0><0>Prompt list</0><1>Built-in prompts come with DashAI. Each row has its own actions: built-in prompts can be duplicated, and your own prompts can also be edited or deleted. Click a row to see it.</1></0>"
+}
