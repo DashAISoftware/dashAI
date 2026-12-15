@@ -292,6 +292,10 @@ again around its `document_position`). There is no extra merge in
 exception: it always collapses overlapping units from its children, so its output
 never repeats text.
 
+Expansion does not tolerate inconsistent state: a retriever without an injected
+chunk store, or a retrieved chunk whose document or position is not in that
+store, raises `RAGRetrieverError` instead of being skipped.
+
 The options are **post-processing only**, so they are excluded from every
 identity: the content-addressed sparse folder, the retriever table's natural key,
 the index-status "already fitted" check, the cleanup decision and the preset

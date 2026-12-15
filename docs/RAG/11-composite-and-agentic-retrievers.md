@@ -447,7 +447,9 @@ merges any chunks whose covered positions overlap (a unit covers its
 `source_positions` range, a stored chunk its own position) into one unit rebuilt
 from the corpus. It runs whether or not expansion is enabled, so units that
 different children expanded with different anchors never reach the output with
-repeated text. Expansion (if enabled) is applied afterwards.
+repeated text. Expansion (if enabled) is applied afterwards. The collapse needs the chunk store
+only when it actually has to merge, and then raises `RAGRetrieverError` if the
+store is missing or a chunk is not in it.
 
 `round_robin` interleaves by rank: the first result of every child, then the
 second of every child, and so on:

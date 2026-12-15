@@ -647,7 +647,7 @@ identity (§2.3).
 
 ```mermaid
 flowchart TD
-    A["retrieve() final chunk list"] --> B{"enabled, expand_window > 1<br/>and chunk store injected?"}
+    A["retrieve() final chunk list"] --> B{"enabled and<br/>expand_window > 1?"}
     B -- no --> C["return chunks unchanged"]
     B -- yes --> D["_apply_retrieval_expansion(chunks)"]
 ```
@@ -655,8 +655,12 @@ flowchart TD
 `_apply_retrieval_expansion` is the only expansion entry point. It resolves a
 window per chunk from its `document_position` (ignoring any `source_positions`
 it already carries), merges overlapping windows of the same document into one
-unit placed at the earliest retrieved order, and passes through chunks whose
-document or position is not in the corpus.
+unit placed at the earliest retrieved order.
+
+Malformed state is an error, never a silent skip. `RAGRetrieverError` is raised
+when the retriever has no chunk store (`inject_infra` was not called) while there
+are chunks to expand, and when a retrieved chunk's document or position is not in
+the chunk store. An empty chunk list is returned as is.
 
 ### 5.2 Window bounds
 
