@@ -121,7 +121,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
         placeholder=DEFAULT_MAX_CHUNKS,
         description=MultilingualString(
             en="Maximum number of chunks the accumulated pool may hold.",
-            es="Número máximo de fragmentos que puede contener el conjunto acumulado.",
+            es="Número máximo de segmentos que puede contener el conjunto acumulado.",
             pt="Número máximo de trechos que o conjunto acumulado pode conter.",
             de="Maximale Anzahl von Fragmenten im gesammelten Pool.",
             zh="累积池可容纳的最大片段数量。",
@@ -183,7 +183,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
         placeholder=default_agentic_retriever_prompt(),
         description=MultilingualString(
             en="The prompt used to judge whether the retrieved chunks suffice.",
-            es="El prompt usado para juzgar si los fragmentos recuperados son"
+            es="El prompt usado para juzgar si los segmentos recuperados son"
             " suficientes.",
             pt="O prompt usado para julgar se os trechos recuperados são suficientes.",
             de="Der Prompt, um zu beurteilen, ob die abgerufenen Fragmente ausreichen.",
@@ -248,7 +248,7 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
         " additional chunks to retrieve next.",
         es="Delega en un recuperador hijo y lo profundiza iterativamente: el"
         " recuperador agéntico decide si el conjunto es suficiente y cuántos"
-        " fragmentos adicionales recuperar después.",
+        " segmentos adicionales recuperar después.",
         pt="Delega a um recuperador filho e aprofunda iterativamente: o"
         " retriever agêntico decide se o conjunto é suficiente e quantos trechos"
         " adicionais recuperar em seguida.",

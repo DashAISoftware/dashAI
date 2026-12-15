@@ -22,14 +22,14 @@ class CharacterChunkModelSchema(BaseSchema):
         placeholder=500,
         alias=MultilingualString(
             en="Chunk size",
-            es="Tamaño de fragmento",
+            es="Tamaño de segmento",
             pt="Tamanho do fragmento",
             de="Chunk-Größe",
             zh="块大小",
         ),
         description=MultilingualString(
             en="Size of each chunk in characters.",
-            es="Tamaño de cada fragmento en caracteres.",
+            es="Tamaño de cada segmento en caracteres.",
             pt="Tamanho de cada fragmento em caracteres.",
             de="Größe jedes Chunks in Zeichen.",
             zh="每个块的字符数。",
@@ -41,7 +41,7 @@ class CharacterChunkModelSchema(BaseSchema):
         placeholder=50,
         alias=MultilingualString(
             en="Chunk overlap",
-            es="Superposición entre fragmentos",
+            es="Superposición entre segmentos",
             pt="Sobreposição entre fragmentos",
             de="Chunk-Überlappung",
             zh="块重叠",
@@ -52,8 +52,8 @@ class CharacterChunkModelSchema(BaseSchema):
                 "Must be less than the chunk size."
             ),
             es=(
-                "Cantidad de caracteres que se repiten entre fragmentos "
-                "consecutivos. Debe ser menor que el tamaño de fragmento."
+                "Cantidad de caracteres que se repiten entre segmentos "
+                "consecutivos. Debe ser menor que el tamaño de segmento."
             ),
             pt=(
                 "Quantidade de caracteres repetidos entre fragmentos "
@@ -89,7 +89,7 @@ class CharacterChunkModel(BaseChunkingModel):
     SCHEMA = CharacterChunkModelSchema
     DISPLAY_NAME = MultilingualString(
         en="Character chunking",
-        es="Fragmentación por caracteres",
+        es="Segmentación por caracteres",
         pt="Fragmentação por caracteres",
         de="Zeichenbasiertes Chunking",
         zh="按字符切分",
@@ -101,7 +101,7 @@ class CharacterChunkModel(BaseChunkingModel):
             "good default for most documents."
         ),
         es=(
-            "Divide los documentos en fragmentos de tamaño fijo medidos en "
+            "Divide los documentos en segmentos de tamaño fijo medidos en "
             "caracteres. Es rápido, predecible y no requiere descargar ningún "
             "modelo, por lo que es un buen valor por defecto."
         ),

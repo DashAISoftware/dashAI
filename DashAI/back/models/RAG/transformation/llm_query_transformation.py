@@ -236,7 +236,7 @@ class MultiQueryTransformationSchema(LLMQueryTransformationSchema):
             " transformed query against the original user message and keeps its"
             " top-k. Only retrievers that can score chunks are offered; choose"
             " null to disable reranking.",
-            es="Recuperador opcional que reordena los fragmentos fusionados de cada"
+            es="Recuperador opcional que reordena los segmentos fusionados de cada"
             " consulta transformada según el mensaje original del usuario y conserva"
             " su top-k. Puede ser cualquier recuperador; elige null para desactivar"
             " el reordenamiento.",
