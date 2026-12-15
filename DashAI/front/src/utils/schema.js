@@ -400,10 +400,17 @@ const applyMinMax = (
     validator = validator.max(maximum, maxValueMessage);
   }
   if (exclusiveMinimum !== undefined) {
-    validator = validator.min(exclusiveMinimum);
+    validator = validator.moreThan(exclusiveMinimum, ({ path, more }) =>
+      i18n.t("configurableObject:mustBeGreaterThan", {
+        field: path,
+        limit: more,
+      }),
+    );
   }
   if (exclusiveMaximum !== undefined) {
-    validator = validator.max(exclusiveMaximum);
+    validator = validator.lessThan(exclusiveMaximum, ({ path, less }) =>
+      i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less }),
+    );
   }
   return validator;
 };
