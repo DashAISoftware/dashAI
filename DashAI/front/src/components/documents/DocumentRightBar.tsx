@@ -1,11 +1,5 @@
 import { memo, useMemo, type ReactNode } from "react";
-import {
-  Box,
-  ButtonBase,
-  CircularProgress,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Box, ButtonBase, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import TocOutlinedIcon from "@mui/icons-material/TocOutlined";
 import type { TFunction } from "i18next";
@@ -22,6 +16,7 @@ import {
   type OutlineItem,
 } from "./documentTypes";
 import LoadingText from "../shared/LoadingText";
+import LoadingMark from "../shared/logo/LoadingMark";
 
 const STRIP_HEIGHT = 320;
 const MAX_BANDS = 320;
@@ -420,7 +415,7 @@ export default function DocumentRightBar({
   if (waiting) {
     body = (
       <BarMessage>
-        <CircularProgress size={22} />
+        <LoadingMark />
         <Typography variant="body2" color="text.secondary">
           <LoadingText>{t("common:loading")}</LoadingText>
         </Typography>

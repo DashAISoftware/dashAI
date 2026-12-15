@@ -108,6 +108,7 @@ import StatisticalTestsModal from "./StatisticalTestsModal";
 import { REPORTS_TAB } from "./runResults/ResultsTabsHeader";
 import ModelsTaskGuide from "./ModelsTaskGuide";
 import ModelsDatasetRightBar from "./ModelsDatasetRightBar";
+import LoadingMark from "../shared/logo/LoadingMark";
 
 const EXPLAINERS_TAB = 1;
 
@@ -414,11 +415,14 @@ export default function ModelsRightBar({ onToggle }) {
                 <Box
                   sx={{
                     display: "flex",
-                    justifyContent: "center",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 2,
                     px: 4,
                     py: 6,
                   }}
                 >
+                  <LoadingMark />
                   <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
                     <LoadingText>{t("common:loading")}</LoadingText>
                   </Typography>

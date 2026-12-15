@@ -13,6 +13,7 @@ import LoadingText from "../shared/LoadingText";
 import TipsAndUpdatesOutlinedIcon from "@mui/icons-material/TipsAndUpdatesOutlined";
 import InlineExplainerCreator from "./InlineExplainerCreator";
 import { useModels } from "../models/ModelsContext";
+import LoadingMark from "../shared/logo/LoadingMark";
 
 const matchesQuery = (component, query) =>
   (component.display_name || component.name).toLowerCase().includes(query) ||
@@ -149,7 +150,17 @@ export default function ExplainersSidebar({ run, session, onCreated }) {
 
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", py: 1.5 }}>
         {loading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", px: 4, py: 6 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+              px: 4,
+              py: 6,
+            }}
+          >
+            <LoadingMark />
             <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
               <LoadingText>{t("common:loading")}</LoadingText>
             </Typography>

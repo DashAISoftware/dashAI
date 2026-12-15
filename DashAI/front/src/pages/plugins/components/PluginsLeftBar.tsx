@@ -12,6 +12,7 @@ import SectionHeader from "../../../components/threeSectionLayout/SectionHeader"
 import LoadingText from "../../../components/shared/LoadingText";
 import type { IPlugin } from "../../../types/plugin";
 import { pluginDisplayName } from "../pluginUtils";
+import LoadingMark from "../../../components/shared/logo/LoadingMark";
 
 interface PluginLeftRowProps {
   plugin: IPlugin;
@@ -145,11 +146,21 @@ export default function PluginsLeftBar({
   const renderBody = () => {
     if (loading) {
       return (
-        <Typography
-          sx={{ px: 5, py: 3, fontSize: 13, color: "text.secondary" }}
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 2,
+            px: 5,
+            py: 6,
+          }}
         >
-          <LoadingText>{t("plugins:label.loadingPlugins")}</LoadingText>
-        </Typography>
+          <LoadingMark />
+          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+            <LoadingText>{t("plugins:label.loadingPlugins")}</LoadingText>
+          </Typography>
+        </Box>
       );
     }
     if (plugins.length === 0) {

@@ -8,6 +8,7 @@ import ModelListItem from "./model/ModelListItem";
 import RightBarSearch from "../threeSectionLayout/panelContainers/RightBarSearch";
 import SectionHeader from "../threeSectionLayout/SectionHeader";
 import LoadingText from "../shared/LoadingText";
+import LoadingMark from "../shared/logo/LoadingMark";
 
 export default function StatisticalTestsList({ onTestSelect }) {
   const { t } = useTranslation(["models"]);
@@ -149,7 +150,17 @@ export default function StatisticalTestsList({ onTestSelect }) {
         }}
       >
         {loading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", px: 4, py: 6 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+              px: 4,
+              py: 6,
+            }}
+          >
+            <LoadingMark />
             <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
               <LoadingText>{t("common:loading")}</LoadingText>
             </Typography>
