@@ -286,9 +286,11 @@ first covered chunk and records every covered position in
 
 Every layer applies this single operation to **its own output** and treats the
 incoming chunks as ordinary chunks (a chunk a child already expanded is widened
-again around its `document_position`). There is no extra merge in a composite
-whose flag is off, none in `RAGPipeline.multi_query_retrieval`, and duplicates
-are removed only by `(document_id, document_position)` key, first one wins.
+again around its `document_position`). There is no extra merge in
+`RAGPipeline.multi_query_retrieval`, and duplicates are otherwise removed only by
+`(document_id, document_position)` key, first one wins. `ParallelRetriever` is the
+exception: it always collapses overlapping units from its children, so its output
+never repeats text.
 
 The options are **post-processing only**, so they are excluded from every
 identity: the content-addressed sparse folder, the retriever table's natural key,

@@ -442,6 +442,13 @@ Unlike `SequentialRetriever`, `**kwargs` is forwarded to **every** child and
 Both strategies dedupe by `(document_id, document_position)`
 (`_chunk_key`). A repeated key is skipped: the first chunk seen wins.
 
+After merging, `ParallelRetriever` calls `_collapse_overlapping_chunks`, which
+merges any chunks whose covered positions overlap (a unit covers its
+`source_positions` range, a stored chunk its own position) into one unit rebuilt
+from the corpus. It runs whether or not expansion is enabled, so units that
+different children expanded with different anchors never reach the output with
+repeated text. Expansion (if enabled) is applied afterwards.
+
 `round_robin` interleaves by rank: the first result of every child, then the
 second of every child, and so on:
 
