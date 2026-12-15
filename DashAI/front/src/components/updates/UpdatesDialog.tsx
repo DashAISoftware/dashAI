@@ -23,10 +23,10 @@ import DialogHeaderView from "../shared/DialogHeader";
 import Callout from "../shared/Callout";
 import DashButton from "../shared/DashButton";
 import LoadingText from "../shared/LoadingText";
-import StatusDot from "../shared/StatusDot";
 import { SpecCell } from "../shared/SpecSheet";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 import SubtitleMark from "../shared/logo/SubtitleMark";
+import StatusLine from "../shared/logo/StatusLine";
 
 const DialogHeader = DialogHeaderView as unknown as ComponentType<{
   id?: string;
@@ -170,7 +170,7 @@ export default function UpdatesDialog({
                 color: "text.primary",
               }}
             >
-              <StatusDot color={theme.palette.primary.main} pulse />
+              <StatusLine color={theme.palette.primary.main} pulse />
               <LoadingText>{t("updates:checking")}</LoadingText>
             </Box>
           ) : checkFailed ? (
@@ -199,7 +199,7 @@ export default function UpdatesDialog({
                 color: updateAvailable ? "primary.main" : "text.secondary",
               }}
             >
-              <StatusDot color={status.tone} />
+              <StatusLine color={status.tone} />
               {status.text}
             </Box>
           )}
