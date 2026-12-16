@@ -190,6 +190,7 @@ export default function ModelsTaskSelection({
                 onFocus={() => onFocusTask(task.name)}
                 active={active}
                 Icon={Icon}
+                iconColor={theme.palette.accent.teal}
                 title={taskDisplayName(task)}
                 description={description}
                 meta={

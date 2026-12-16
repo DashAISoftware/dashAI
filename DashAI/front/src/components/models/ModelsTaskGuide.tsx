@@ -393,7 +393,7 @@ export default function ModelsTaskGuide() {
       <>
         <Box sx={{ px: 4.5, pt: 4, pb: 2 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 2.5 }}>
-            <Box sx={iconTileSx(theme, theme.palette.primary.main, 36)}>
+            <Box sx={iconTileSx(theme, theme.palette.accent.teal, 36)}>
               <Icon sx={{ fontSize: 19 }} />
             </Box>
             <Typography
