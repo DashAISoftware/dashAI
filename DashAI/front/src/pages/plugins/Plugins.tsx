@@ -126,6 +126,10 @@ export default function PluginsPage() {
     navigate(pathFor(plugin));
   };
   const handleBack = () => navigate(`/app/plugins/${category}`);
+  const handleLeftSelect = (plugin: IPlugin) => {
+    if (openedId != null && plugin.id !== openedId) handleOpen(plugin);
+    else setHighlightedId(plugin.id);
+  };
 
   const handleChanged = (plugin: IPlugin, action: PluginAction) => {
     reload();
@@ -240,7 +244,7 @@ export default function PluginsPage() {
             filters={filters}
             onFiltersChange={setFilters}
             selectedId={highlightedId ?? openedId}
-            onSelect={(plugin) => setHighlightedId(plugin.id)}
+            onSelect={handleLeftSelect}
             onOpen={handleOpen}
           />
         </LeftPanel>
