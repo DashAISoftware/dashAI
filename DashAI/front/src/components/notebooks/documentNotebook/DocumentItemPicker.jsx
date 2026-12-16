@@ -7,6 +7,7 @@ import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { getNotebookDocumentOutline } from "../../../api/notebook";
 import { normalizeUrl } from "../../../utils/urlUtils";
+import ZoomableImage from "../../documents/ZoomableImage";
 import { kindColor, kindLabel } from "../../documents/documentKinds";
 import useNotebookItems from "./useNotebookItems";
 import LoadingText from "../../shared/LoadingText";
@@ -67,13 +68,16 @@ function PickerRow({ item, checked, onToggle }) {
         </Typography>
       </Box>
       {item.type === "Image" ? (
-        <Box
-          component="img"
+        <ZoomableImage
           src={normalizeUrl(item.url)}
           alt={t("datasets:document.imageAlt", { position: item.position + 1 })}
-          loading="lazy"
-          sx={{
-            display: "block",
+          subtitle={
+            item.page != null
+              ? t("datasets:document.pageLabel", { page: item.page })
+              : null
+          }
+          sx={{ justifySelf: "start" }}
+          imgSx={{
             maxHeight: 32,
             maxWidth: 96,
             borderRadius: `${theme.layout.radius.control}px`,
@@ -93,6 +97,7 @@ PickerRow.propTypes = {
     type: PropTypes.string,
     kind: PropTypes.string,
     position: PropTypes.number,
+    page: PropTypes.number,
     content: PropTypes.string,
     url: PropTypes.string,
   }).isRequired,
