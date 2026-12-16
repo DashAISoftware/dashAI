@@ -27,6 +27,11 @@ import {
 import { canTrainRun, isRunActive } from "../../utils/runStatus";
 import { richTooltipSlotProps } from "../../styles/surfaces";
 import { useModels } from "./ModelsContext";
+import {
+  dataTableBodyCellSx,
+  dataTableHeadSx,
+  dataTablePaperProps,
+} from "../../styles/dataTable";
 
 const MONO = '"Geist Mono", monospace';
 
@@ -479,36 +484,11 @@ function ModelComparisonTable({
     [columns],
   );
 
-  const headSx = {
-    py: 1.5,
-    px: 2,
-    fontFamily: MONO,
-    fontSize: 10.5,
-    fontWeight: 500,
-    letterSpacing: "0.12em",
-    textTransform: "uppercase",
-    color: "text.secondary",
-    bgcolor: "background.paper",
-    borderBottom: `1px solid ${theme.palette.divider}`,
-    "& .Mui-TableHeadCell-Content-Labels": { pl: 0 },
-    "& .Mui-TableHeadCell-Content-Wrapper": { minWidth: 0 },
-  };
-
   const table = useMaterialReactTable({
     columns,
     data,
     mrtTheme: { baseBackgroundColor: theme.palette.background.paper },
-    muiTablePaperProps: {
-      elevation: 0,
-      sx: {
-        display: "flex",
-        flexDirection: "column",
-        border: `1px solid ${theme.palette.ui.border}`,
-        borderRadius: `${theme.layout.radius.surface}px`,
-        overflow: "hidden",
-        backgroundImage: "none",
-      },
-    },
+    muiTablePaperProps: dataTablePaperProps(theme),
     localization,
     initialState: { density: "compact" },
     enableStickyHeader: false,
@@ -516,16 +496,8 @@ function ModelComparisonTable({
     enablePagination: false,
     enableTopToolbar: false,
     enableBottomToolbar: false,
-    muiTableBodyCellProps: {
-      sx: {
-        py: 1.25,
-        px: 2,
-        fontSize: 13,
-        whiteSpace: "pre",
-        borderBottom: `1px solid ${theme.palette.divider}`,
-      },
-    },
-    muiTableHeadCellProps: { align: "center", sx: headSx },
+    muiTableBodyCellProps: { sx: dataTableBodyCellSx(theme) },
+    muiTableHeadCellProps: { align: "center", sx: dataTableHeadSx(theme) },
     enableColumnPinning: true,
     enableColumnActions: true,
     state: {
