@@ -36,6 +36,13 @@ declare module "@mui/material/styles" {
     accent: Record<string, string>;
     accentInverse: Record<string, string>;
     placeholder: Record<string, string>;
+    chart: {
+      train: string;
+      test: string;
+      validation: string;
+      palette: string[];
+    };
+    dataType: Record<string, string>;
   }
   interface PaletteOptions {
     cancelled?: PaletteColorOptions & { text?: string };
@@ -43,6 +50,13 @@ declare module "@mui/material/styles" {
     accent?: Record<string, string>;
     accentInverse?: Record<string, string>;
     placeholder?: Record<string, string>;
+    chart?: {
+      train: string;
+      test: string;
+      validation: string;
+      palette: string[];
+    };
+    dataType?: Record<string, string>;
   }
   interface TypeBackground {
     box: string;
