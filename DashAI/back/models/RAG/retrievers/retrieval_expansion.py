@@ -168,7 +168,7 @@ class RetrievalExpansionSchema(BaseSchema):
         description=MultilingualString(
             en="Widen each retrieved chunk with its neighbouring chunks before"
             " the chunks are returned as the retriever's context.",
-            es="Ampliar cada fragmento recuperado con sus fragmentos vecinos"
+            es="Ampliar cada segmento recuperado con sus segmentos vecinos"
             " antes de devolverlos como contexto del recuperador.",
             pt="Ampliar cada trecho recuperado com seus trechos vizinhos antes"
             " de devolvê-los como contexto do recuperador.",
@@ -194,11 +194,11 @@ class RetrievalExpansionSchema(BaseSchema):
             " chunk; even values keep the extra chunk after it. Windows never"
             " leave the document, and overlapping windows merge into one"
             " concatenated chunk.",
-            es="Número total de fragmentos de la ventana expandida, incluido el"
+            es="Número total de segmentos de la ventana expandida, incluido el"
             " recuperado. Los valores impares se centran exactamente en el"
-            " fragmento recuperado; los pares dejan el fragmento extra después"
+            " segmento recuperado; los pares dejan el segmento extra después"
             " de él. La ventana nunca sale del documento y las ventanas"
-            " superpuestas se fusionan en un solo fragmento concatenado.",
+            " superpuestas se fusionan en un solo segmento concatenado.",
             pt="Número total de trechos na janela expandida, incluindo o"
             " recuperado. Valores ímpares são centrados exatamente no trecho"
             " recuperado; valores pares deixam o trecho extra depois dele. A"

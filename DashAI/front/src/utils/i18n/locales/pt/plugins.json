@@ -14,14 +14,18 @@
     "upgradingPlugin": "Erro ao atualizar o plugin."
   },
   "label": {
+    "authorValue": "Autor: {{value}}",
     "browse": "Explorar",
     "details": "Detalhes",
     "installed": "Instalados",
     "latest": "Mais recentes",
+    "licenseValue": "Licença: {{value}}",
     "noPluginsToShow": "Nenhum plugin para mostrar (tente atualizar)",
     "oldest": "Mais antigos",
     "plugins": "Plugins - {{label}}",
     "tags": "Etiquetas",
+    "unknownAuthor": "Autor desconhecido",
+    "unknownLicense": "Licença desconhecida",
     "verified": "Plugin verificado da dashAI",
     "version": "Versão: {{version}}",
     "versionInstalledLatestAvailable": "Versão instalada: <1></1> | Última versão disponível: <3></3>"

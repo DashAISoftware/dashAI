@@ -46,10 +46,17 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
         placeholder={"component": "TFIDFConverter", "params": {"max_features": None}},
         description=MultilingualString(
             en="TF-IDF vectorizer fitted on the chunks.",
-            es="Vectorizador TF-IDF ajustado sobre los fragmentos.",
+            es="Vectorizador TF-IDF ajustado sobre los segmentos.",
             pt="Vetorizador TF-IDF ajustado sobre os fragmentos.",
             de="TF-IDF-Vektorisierer, der auf die Chunks angepasst wird.",
             zh="在文本块上拟合的 TF-IDF 向量化器。",
+        ),
+        alias=MultilingualString(
+            en="Vectorizer",
+            es="Vectorizador",
+            pt="Vetorizador",
+            de="Vektorisierer",
+            zh="向量化器",
         ),
     )  # type: ignore
 
@@ -63,6 +70,13 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
             de="Distanzmetrik zum Vergleichen von TF-IDF-Vektoren.",
             zh="用于比较 TF-IDF 向量的距离度量。",
         ),
+        alias=MultilingualString(
+            en="Similarity function",
+            es="Función de similitud",
+            pt="Função de similaridade",
+            de="Ähnlichkeitsfunktion",
+            zh="相似度函数",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -70,10 +84,17 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Number of chunks to select.",
-            es="Número de fragmentos a seleccionar.",
+            es="Número de segmentos a seleccionar.",
             pt="Número de fragmentos a selecionar.",
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
+        ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
         ),
     )  # type: ignore
 
@@ -186,6 +207,11 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
             self.matrix_row_to_chunk_id = matrix_row_to_chunk_id
             self._state_loaded = True
             return True
+        except FileNotFoundError:
+            # Nothing saved yet is the normal first run, not a failure: the
+            # caller fits the retriever from the corpus instead.
+            log.debug("No saved TF-IDF state in %s; it will be fitted.", model_dir)
+            return False
         except Exception as e:
             log.error("Error loading TFIDF state: %s", e)
             return False

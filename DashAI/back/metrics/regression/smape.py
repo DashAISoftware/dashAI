@@ -38,6 +38,13 @@ class SMAPE(RegressionMetric):
     - [1] https://otexts.com/fpp3/accuracy.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Symmetric Mean Absolute Percentage Error (SMAPE)",
+        es="Error Porcentual Absoluto Medio Simétrico (SMAPE)",
+        pt="Erro Percentual Absoluto Médio Simétrico (SMAPE)",
+        de="Symmetrischer mittlerer absoluter prozentualer Fehler (SMAPE)",
+        zh="对称平均绝对百分比误差（SMAPE）",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Percentage error measured against the average of the true and "

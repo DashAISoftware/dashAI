@@ -10,6 +10,7 @@ from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import 
     QueryRewritingPrompt,
 )
 from DashAI.back.models.RAG.RAG_constants import (
+    RAG_PRESET_RECOMMENDED_FOR_KEY,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
 )
@@ -76,7 +77,24 @@ class LLMQueryRewriter(LLMQueryTransformation):
         "required": ["query"],
     }
 
-    metadata = {"technique": "rewriting", "prompt_parent": "QueryRewritingPrompt"}
+    metadata = {
+        "technique": "rewriting",
+        "prompt_parent": "QueryRewritingPrompt",
+        RAG_PRESET_RECOMMENDED_FOR_KEY: MultilingualString(
+            en="Recommended for follow-up questions that depend on the conversation"
+            ' (for example "and the second one?"), since the query becomes'
+            " self-contained.",
+            es="Se recomienda para preguntas de seguimiento que dependen de la"
+            " conversación (por ejemplo «¿y la segunda?»), ya que la consulta pasa"
+            " a ser autocontenida.",
+            pt="Recomendado para perguntas de acompanhamento que dependem da"
+            ' conversa (por exemplo "e a segunda?"), pois a consulta passa a ser'
+            " autocontida.",
+            de="Empfohlen für Folgefragen, die vom Gespräch abhängen (zum Beispiel"
+            " „und die zweite?“), da die Suchanfrage dadurch eigenständig wird.",
+            zh="适用于依赖对话上下文的追问（例如“那第二个呢？”），因为查询会变得自包含。",
+        ),
+    }
 
     def _render_prompt(self, message: str, history_block: str) -> str:
         """Render the rewriting prompt with the message and history block."""

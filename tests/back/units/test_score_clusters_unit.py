@@ -184,7 +184,7 @@ def test_labels_that_cannot_be_read_are_a_training_failure(monkeypatch):
     with pytest.raises(JobError) as raised:
         ScoreClustersUnit(metrics=NAMES)(ctx)
 
-    assert str(raised.value) == "Model training failed boom"
+    assert str(raised.value) == "Model training failed. boom."
     assert not ctx.has("metrics")
 
 
@@ -223,7 +223,7 @@ def test_a_metric_that_raises_is_a_metric_failure(monkeypatch):
     with pytest.raises(JobError) as raised:
         ScoreClustersUnit(metrics=NAMES)(ctx)
 
-    assert str(raised.value) == "Metric calculation failed boom"
+    assert str(raised.value) == "Metric calculation failed. boom."
     assert not ctx.has("metrics")
 
 

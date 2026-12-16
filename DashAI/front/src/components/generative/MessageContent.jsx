@@ -6,7 +6,14 @@ import { AudioMessage } from "./AudioMessage";
 import { VideoMessage } from "./VideoMessage";
 import LoadingDots from "../shared/LoadingDots";
 
-export function MessageContent({ messages, isUser, isWaiting, isError }) {
+export function MessageContent({
+  messages,
+  isUser,
+  isWaiting,
+  isError,
+  isCancelled,
+  references = null,
+}) {
   const theme = useTheme();
   const { t } = useTranslation(["generative"]);
 
@@ -33,6 +40,14 @@ export function MessageContent({ messages, isUser, isWaiting, isError }) {
               {t("generative:error.replyFailed")}
             </Typography>
           )}
+          {isCancelled && (
+            <Typography
+              variant="body1"
+              sx={{ fontWeight: 600, color: "text.secondary" }}
+            >
+              {t("generative:message.replyCancelled")}
+            </Typography>
+          )}
           {messages?.map((message) => {
             const type = message["data_type"];
             return (
@@ -42,6 +57,7 @@ export function MessageContent({ messages, isUser, isWaiting, isError }) {
                     message={message.data}
                     isUser={isUser}
                     isError={isError}
+                    references={references}
                   />
                 )}
                 {type === "Image" && <ImageMessage image={message.data} />}

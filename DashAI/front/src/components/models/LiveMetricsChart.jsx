@@ -7,7 +7,7 @@ import {
   ButtonGroup,
 } from "@mui/material";
 import { useTheme, alpha } from "@mui/material/styles";
-import Plot from "react-plotly.js";
+import Plot from "../shared/LazyPlot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ResultsGraphsParameters from "../../pages/results/components/ResultsGraphsParameters";

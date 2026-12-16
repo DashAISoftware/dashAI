@@ -123,6 +123,14 @@ class SavePredictionUnit(BaseUnit):
     ``1.5`` to ``int64``, and Arrow refuses the truncation.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Save Prediction",
+        es="Guardar Predicción",
+        pt="Salvar Predição",
+        de="Vorhersage speichern",
+        zh="保存预测结果",
+    )
+
     SCHEMA = SavePredictionSchema
 
     REQUIRES = ("dataset", "y_pred", "train_dataset_types")

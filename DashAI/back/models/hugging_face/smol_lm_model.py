@@ -3,8 +3,19 @@
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.hugging_face.gguf_text_generation_base import (
     GGUFTextGenerationModel,
-    GGUFTextGenerationSchema,
+    gguf_text_generation_schema,
 )
+
+
+class SmolLM2InstructSchema(
+    gguf_text_generation_schema(max_context_window=8192, temperature=0.2, top_p=0.9)
+):
+    """Hyperparameters of the SmolLM2 Instruct GGUF checkpoints.
+
+    SmolLM2 was trained with an 8192-token window, which bounds the context
+    window. The default temperature, 0.2, and top-p, 0.9, are the ones its
+    model card samples with.
+    """
 
 
 class SmolLM2_360MInstruct(GGUFTextGenerationModel):  # noqa: N801
@@ -22,7 +33,7 @@ class SmolLM2_360MInstruct(GGUFTextGenerationModel):  # noqa: N801
     REPO_ID = "HuggingFaceTB/SmolLM2-360M-Instruct-GGUF"
     GGUF_PATTERN = "*q8_0.gguf"
     DOWNLOAD_SIZE_BYTES = 386404992
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = SmolLM2InstructSchema
     COLOR: str = "#00695c"
     DISPLAY_NAME = MultilingualString(
         en="SmolLM2 360M Instruct",
@@ -80,7 +91,7 @@ class SmolLM2_17BInstruct(GGUFTextGenerationModel):  # noqa: N801
     REPO_ID = "HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF"
     GGUF_PATTERN = "*q4_k_m.gguf"
     DOWNLOAD_SIZE_BYTES = 1055609536
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = SmolLM2InstructSchema
     COLOR: str = "#00695c"
     DISPLAY_NAME = MultilingualString(
         en="SmolLM2 1.7B Instruct",

@@ -22,6 +22,8 @@ export default function ScopeStepConverter({
   setRows,
   columns,
   setColumns,
+  documentScope,
+  setDocumentScope,
   notebook,
   nextStep,
   hideButtons = false,
@@ -53,6 +55,7 @@ export default function ScopeStepConverter({
     }
   };
   const [isColumnSelectionValid, setIsColumnSelectionValid] = useState(false);
+  const [isRowSelectionValid, setIsRowSelectionValid] = useState(true);
 
   useEffect(() => {
     if (isDocument) return undefined;
@@ -111,7 +114,8 @@ export default function ScopeStepConverter({
               columnTypes={columnTypes}
               metadata={tool?.metadata}
               initialSelection={itemSelection}
-              onSelectionChange={(columnsInfo) =>
+              savedState={documentScope}
+              onSelectionChange={(columnsInfo, scopeState) => {
                 setColumns(
                   columnsInfo.map((col) => ({
                     idx: col.id + 1,
@@ -121,8 +125,9 @@ export default function ScopeStepConverter({
                     ...(col.kinds ? { kinds: col.kinds } : {}),
                     ...(col.positions ? { positions: col.positions } : {}),
                   })),
-                )
-              }
+                );
+                setDocumentScope(scopeState);
+              }}
               onValidationChange={(isValid) =>
                 setIsColumnSelectionValid(isValid)
               }
@@ -146,6 +151,7 @@ export default function ScopeStepConverter({
               excludedColumnIds={excludedColumnIds}
               inputCardinality={inputCardinality}
               columnTypes={columnTypes}
+              initialSelection={columns.map((col) => col.idx - 1)}
               onSelectionChange={(columnsInfo) => {
                 const processedColumns = columnsInfo.map((col) => ({
                   idx: col.id + 1,
@@ -167,10 +173,11 @@ export default function ScopeStepConverter({
             </Typography>
             <RowSelector
               totalRows={datasetInfo?.total_rows || 0}
-              initialRows={rows}
+              initialRows={rows.map((row) => row - 1)}
               onSelectionChange={(selectedRows) => {
-                setRows(selectedRows);
+                setRows(selectedRows.map((row) => row + 1));
               }}
+              onValidationChange={setIsRowSelectionValid}
             />
           </>
         )}
@@ -220,6 +227,7 @@ export default function ScopeStepConverter({
             onFormSubmit={handleSubmit}
             error={
               !isColumnSelectionValid ||
+              !isRowSelectionValid ||
               (supervised && !isDocument ? !targetColumn : false)
             }
             saveButtonText={

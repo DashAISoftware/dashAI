@@ -16,6 +16,10 @@ from DashAI.back.api.utils import (
 )
 from DashAI.back.core.artifacts import PlotOverrideBody
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
+from DashAI.back.credentials.requirements import (
+    credential_labels,
+    missing_credentials,
+)
 from DashAI.back.dependencies.database.models import (
     GlobalExplainer,
     LocalExplainer,
@@ -29,6 +33,7 @@ from DashAI.back.dependencies.database.models import (
 )
 from DashAI.back.dependencies.downloads.nested import missing_downloads
 from DashAI.back.metrics.base_metric import cannot_be_optimized
+from DashAI.back.models.parameter_validation import run_parameter_errors
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
@@ -622,7 +627,11 @@ async def upload_run(
     HTTPException
         If the model requires a download but has not been downloaded yet (HTTP 409).
     HTTPException
+        If a credential the model requires is not stored (HTTP 409).
+    HTTPException
         If the session's task does not offer the model (HTTP 422).
+    HTTPException
+        If a parameter is not valid for the model's schema (HTTP 422).
     """
     with session_factory() as db:
         try:
@@ -645,6 +654,11 @@ async def upload_run(
                         f"{model_session.preprocessing_error}"
                     ),
                 )
+            if model_session.preprocessing_status == "cancelled":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This session's preprocessing was cancelled.",
+                )
             # REQUIRES_DOWNLOAD is the static contract; the download state is
             # reconciled against the filesystem so a model downloaded after
             # startup (in the worker process) is recognised without a restart.
@@ -661,6 +675,15 @@ async def upload_run(
                     status_code=status.HTTP_409_CONFLICT,
                     detail=(
                         f"Model {params.model_name} must be downloaded before use."
+                    ),
+                )
+            missing = missing_credentials(entry["class"])
+            if missing:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail=(
+                        f"Model {params.model_name} requires authenticating "
+                        f"{credential_labels(missing)} before use."
                     ),
                 )
             # A parameter may select another component (e.g. a classifier) that
@@ -694,6 +717,7 @@ async def upload_run(
                         f"{task_name}."
                     ),
                 )
+            _check_parameters(component_registry, params.model_name, params.parameters)
             _check_goal_metric(
                 component_registry,
                 task_name,
@@ -765,6 +789,24 @@ def _check_exogenous_requirement(model_class, model_session, task, parameters) -
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         detail=f"Model {model_class.__name__!r} requires exogenous variables, {why}",
     )
+
+
+def _check_parameters(component_registry, model_name, parameters) -> None:
+    """Refuse parameters the model's schema does not accept.
+
+    Parameters left out are not checked, the model falls back to its defaults.
+
+    Raises
+    ------
+    HTTPException
+        422 naming every invalid parameter and why it is invalid.
+    """
+    errors = run_parameter_errors(model_name, parameters, component_registry)
+    if errors:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid parameters for model {model_name!r}: {'; '.join(errors)}",
+        )
 
 
 def _check_goal_metric(component_registry, task_name, goal_metric, optimizer_name):
@@ -893,6 +935,8 @@ async def update_run(
     ------
     HTTPException
         If no parameters passed.
+    HTTPException
+        If a parameter is not valid for the run's model schema (HTTP 422).
     """
     with session_factory() as db:
         try:
@@ -901,6 +945,8 @@ async def update_run(
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND, detail="Run not found"
                 )
+            if params.parameters is not None and run.model_name in component_registry:
+                _check_parameters(component_registry, run.model_name, params.parameters)
 
             # apply updates
             stale_files = []

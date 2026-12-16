@@ -32,6 +32,7 @@ from DashAI.back.models.RAG.retrievers.similarity import (
     BaseSimilarityMetric,
     CosineSimilarity,
     EuclideanSimilarity,
+    InMemoryVectorDBCompatibleMetric,
     ManhattanSimilarity,
 )
 from DashAI.back.models.RAG.retrievers.sparse import BM25Retriever, TFIDFRetriever
@@ -41,6 +42,7 @@ from DashAI.back.services.RAG.session_validation_service import (
 )
 from tests.back.converters.text_embedding_stub import with_fake_model
 from tests.back.RAG.conftest import rag_session_columns
+from tests.back.RAG.vector_database_refs import in_memory_database
 
 LANGUAGES = ("en", "es", "pt", "de", "zh")
 
@@ -240,7 +242,6 @@ def test_the_retriever_fields_offer_the_metric_children(registry):
 @pytest.mark.parametrize(
     ("retriever_class", "field"),
     [
-        (DenseEmbeddingRetriever, "similarity_metric"),
         (TFIDFRetriever, "similarity_function"),
         (BM25Retriever, "similarity_function"),
     ],
@@ -258,12 +259,12 @@ def test_the_retriever_fields_are_component_references(retriever_class, field):
 # --------------------------------------------------------------------------- #
 
 
-def test_dense_retriever_rejects_a_metric_name():
-    """A bare string is not a metric; the retriever needs the component."""
+def test_dense_retriever_rejects_a_vector_database_name():
+    """A bare string is not a database; the retriever needs the component."""
     with pytest.raises(TypeError):
         DenseEmbeddingRetriever(
             embedding_model=MultilingualE5SmallEmbedding(),
-            similarity_metric="cosine",
+            vector_database="in_memory",
             top_k=2,
         )
 
@@ -293,7 +294,7 @@ def test_the_dense_retriever_scores_with_the_injected_metric(tmp_path):
     """Retrieval calls the metric instance the retriever was built with."""
     calls = []
 
-    class RecordingMetric(BaseSimilarityMetric):
+    class RecordingMetric(BaseSimilarityMetric, InMemoryVectorDBCompatibleMetric):
         SKLEARN_METRIC = "euclidean"
 
         def distances(self, queries, vectors):
@@ -318,7 +319,7 @@ def test_the_dense_retriever_scores_with_the_injected_metric(tmp_path):
     )
     retriever = DenseEmbeddingRetriever(
         embedding_model=embedding,
-        similarity_metric=RecordingMetric(),
+        vector_database=in_memory_database(RecordingMetric()),
         top_k=2,
     )
     retriever.inject_infra(str(tmp_path), chunks, persistence)
@@ -328,7 +329,7 @@ def test_the_dense_retriever_scores_with_the_injected_metric(tmp_path):
 
     assert len(results) == 2
     assert calls == [(3, FAKE_DIM)]
-    assert retriever.similarity_metric == "RecordingMetric"
+    assert retriever.vector_database.similarity_metric == "RecordingMetric"
 
 
 # --------------------------------------------------------------------------- #
@@ -351,10 +352,42 @@ def test_each_legacy_sparse_alias_becomes_its_metric(registry, alias, component)
 def test_each_legacy_dense_alias_becomes_its_metric(registry, alias, component):
     translated = translate_legacy_retriever(_legacy_dense(alias), registry)
 
-    assert translated["params"]["similarity_metric"] == {
+    assert "similarity_metric" not in translated["params"]
+    database = translated["params"]["vector_database"]
+    assert database["component"] == "InMemoryVectorDatabase"
+    assert database["params"]["similarity_metric"] == {
         "component": component,
         "params": {},
     }
+
+
+def test_a_dense_retriever_already_on_a_vector_database_is_left_alone(registry):
+    """A configuration saved after the metric moved needs no translation."""
+    current = _legacy_dense("cosine")
+    del current["params"]["similarity_metric"]
+    current["params"]["vector_database"] = {
+        "component": "FAISSFlatVectorDatabase",
+        "params": {"similarity_metric": {"component": EUCLIDEAN, "params": {}}},
+    }
+
+    translated = translate_legacy_retriever(current, registry)
+
+    assert (
+        translated["params"]["vector_database"]
+        == (current["params"]["vector_database"])
+    )
+    assert "similarity_metric" not in translated["params"]
+
+
+def test_a_dense_retriever_with_neither_metric_nor_database_is_not_defaulted(
+    registry,
+):
+    """Nothing is guessed: the session asks the user to choose again."""
+    broken = _legacy_dense("cosine")
+    del broken["params"]["similarity_metric"]
+
+    with pytest.raises(ValueError, match="similarity_metric"):
+        translate_legacy_retriever(broken, registry)
 
 
 def test_composite_children_have_their_metric_translated(registry):
@@ -370,7 +403,8 @@ def test_composite_children_have_their_metric_translated(registry):
     children = translate_legacy_retriever(hybrid, registry)["params"]["children"]
 
     assert children[0]["params"]["similarity_function"]["component"] == MANHATTAN
-    assert children[1]["params"]["similarity_metric"]["component"] == MANHATTAN
+    metric = children[1]["params"]["vector_database"]["params"]["similarity_metric"]
+    assert metric["component"] == MANHATTAN
 
 
 def test_a_current_metric_reference_is_left_alone(registry):
@@ -452,6 +486,5 @@ def test_the_default_recipes_name_the_registered_cosine_metric(registry):
     assert RAG_defaults.default_keyword_retriever()["params"][
         "similarity_function"
     ] == (expected)
-    assert RAG_defaults.default_semantic_retriever()["params"]["similarity_metric"] == (
-        expected
-    )
+    semantic = RAG_defaults.default_semantic_retriever()["params"]
+    assert semantic["vector_database"]["params"]["similarity_metric"] == expected

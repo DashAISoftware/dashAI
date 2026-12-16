@@ -1,5 +1,29 @@
 import * as Yup from "yup";
 import type { RAGProgressPayload } from "../../types/process";
+import i18n from "../../utils/i18n";
+import {
+  applyMultipleOf,
+  getValidator,
+  integerMessage,
+  maxValueMessage,
+  minValueMessage,
+  requiredMessage,
+  tooFewValuesMessage,
+  tooManyValuesMessage,
+  typeMessage,
+} from "../../utils/schema";
+
+const minLengthMessage = ({ path, min }: { path: string; min: number }) =>
+  i18n.t("configurableObject:error.minLength", { field: path, limit: min });
+
+const maxLengthMessage = ({ path, max }: { path: string; max: number }) =>
+  i18n.t("configurableObject:error.maxLength", { field: path, limit: max });
+
+const greaterThanMessage = ({ path, more }: { path: string; more: number }) =>
+  i18n.t("configurableObject:mustBeGreaterThan", { field: path, limit: more });
+
+const lessThanMessage = ({ path, less }: { path: string; less: number }) =>
+  i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less });
 
 /**
  * Strips trailing "Task" and "Generation" suffixes from a task name
@@ -73,30 +97,59 @@ export function buildYupSchema(
     switch (prop.type) {
       case "integer":
       case "number":
-        validator = Yup.number();
-        if (prop.minimum !== undefined) validator = validator.min(prop.minimum);
-        if (prop.maximum !== undefined) validator = validator.max(prop.maximum);
-        if (prop.type === "integer") validator = validator.integer();
+        validator = Yup.number().typeError(typeMessage);
+        if (prop.minimum !== undefined)
+          validator = validator.min(prop.minimum, minValueMessage);
+        if (prop.maximum !== undefined)
+          validator = validator.max(prop.maximum, maxValueMessage);
+        if (prop.exclusiveMinimum !== undefined)
+          validator = validator.moreThan(
+            prop.exclusiveMinimum,
+            greaterThanMessage,
+          );
+        if (prop.exclusiveMaximum !== undefined)
+          validator = validator.lessThan(
+            prop.exclusiveMaximum,
+            lessThanMessage,
+          );
+        if (prop.type === "integer")
+          validator = validator.integer(integerMessage);
+        validator = applyMultipleOf(
+          validator,
+          prop.multipleOf,
+        ) as Yup.NumberSchema;
         break;
       case "string":
-        validator = Yup.string();
+        validator = Yup.string().typeError(typeMessage);
         if (prop.minLength !== undefined)
-          validator = validator.min(prop.minLength);
+          validator = validator.min(prop.minLength, minLengthMessage);
         if (prop.maxLength !== undefined)
-          validator = validator.max(prop.maxLength);
+          validator = validator.max(prop.maxLength, maxLengthMessage);
         break;
       case "boolean":
-        validator = Yup.boolean();
+        validator = Yup.boolean().typeError(typeMessage);
+        break;
+      case "array":
+        validator = Yup.array().typeError(typeMessage);
+        if (prop.items)
+          validator = validator.of(
+            getValidator({ title: prop.title ?? key, ...prop.items }),
+          );
+        if (prop.minItems !== undefined)
+          validator = validator.min(prop.minItems, tooFewValuesMessage);
+        if (prop.maxItems !== undefined)
+          validator = validator.max(prop.maxItems, tooManyValuesMessage);
         break;
       default:
         validator = Yup.mixed();
     }
+    validator = validator.label(prop.title ?? key);
     if (prop.nullable === true) {
       // Yup rejects null unless told otherwise, which is exactly the value a
       // nullable field holds when the user leaves it empty.
       validator = validator.nullable();
     } else if (prop.default === undefined) {
-      validator = validator.required("Required");
+      validator = validator.required(requiredMessage);
     }
     shape[key] = validator;
   }

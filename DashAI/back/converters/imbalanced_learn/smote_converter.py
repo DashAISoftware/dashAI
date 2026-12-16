@@ -47,6 +47,13 @@ class SMOTESchema(BaseSchema):
             ),
             zh="采样策略（浮点数或'auto'），用于确定少数类的大小。",
         ),
+        alias=MultilingualString(
+            en="Sampling strategy",
+            es="Estrategia de muestreo",
+            pt="Estratégia de amostragem",
+            de="Abtaststrategie",
+            zh="采样策略",
+        ),
     )  # type: ignore
     random_state: schema_field(
         none_type(int_field()),
@@ -58,6 +65,13 @@ class SMOTESchema(BaseSchema):
             de="Startwert für die Reproduzierbarkeit.",
             zh="用于可重复性的随机种子。",
         ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
+        ),
     )  # type: ignore
     k_neighbors: schema_field(
         int_field(ge=1),
@@ -68,6 +82,13 @@ class SMOTESchema(BaseSchema):
             pt="Número de vizinhos a usar para gerar amostras sintéticas.",
             de="Anzahl der Nachbarn zur Erzeugung synthetischer Stichproben.",
             zh="用于生成合成样本的邻居数量。",
+        ),
+        alias=MultilingualString(
+            en="Number of neighbors",
+            es="Número de vecinos",
+            pt="Número de vizinhos",
+            de="Anzahl der Nachbarn",
+            zh="邻居数量",
         ),
     )  # type: ignore
 
