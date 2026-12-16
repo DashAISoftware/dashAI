@@ -13,6 +13,7 @@ import {
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { normalizeUrl } from "../../utils/urlUtils";
+import ZoomableImage from "./ZoomableImage";
 import { HIDDEN_KINDS, kindColor, kindLabel } from "./documentKinds";
 
 const READING_WIDTH = "68ch";
@@ -191,23 +192,21 @@ function TableBlock({ item }) {
 function ImageBlock({ item, maxHeight }) {
   const { t } = useTranslation(["datasets"]);
   return (
-    <Box
-      component="img"
-      src={normalizeUrl(item.url)}
-      alt={
-        item.attrs?.alt ||
-        t("datasets:document.imageAlt", { position: item.position + 1 })
-      }
-      loading="lazy"
-      sx={{
-        display: "block",
-        maxWidth: "100%",
-        maxHeight,
-        mx: "auto",
-        my: 2,
-        borderRadius: 1,
-      }}
-    />
+    <Box sx={{ display: "flex", justifyContent: "center", my: 2 }}>
+      <ZoomableImage
+        src={normalizeUrl(item.url)}
+        alt={
+          item.attrs?.alt ||
+          t("datasets:document.imageAlt", { position: item.position + 1 })
+        }
+        subtitle={
+          item.page != null
+            ? t("datasets:document.pageLabel", { page: item.page })
+            : null
+        }
+        imgSx={{ maxHeight, borderRadius: 1 }}
+      />
+    </Box>
   );
 }
 
