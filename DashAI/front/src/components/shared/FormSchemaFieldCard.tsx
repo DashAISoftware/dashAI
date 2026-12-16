@@ -215,6 +215,8 @@ export default function FormSchemaFieldCard({
                 paddingLeft: "10px",
                 minHeight: "auto",
               },
+            "& .MuiOutlinedInput-root.MuiInputBase-multiline": { padding: 0 },
+            "& .MuiInputBase-inputMultiline": { paddingRight: "14px" },
             "& .MuiSelect-select .MuiListItemText-root": { my: 0 },
             "& .MuiSelect-select .MuiListItemText-primary": {
               fontSize: 13,
