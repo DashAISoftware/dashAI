@@ -110,7 +110,6 @@ export default function HubSources({
             selected={selected}
             onSelect={onSelect}
             categoryKey="category"
-            countKey="sourcesAvailable"
             flat
             searchPlaceholder={t("hub:searchSources")}
             emptyText={t("hub:noSources")}

@@ -95,7 +95,6 @@ function SetNameAndExplainerStep({
       ) : (
         <ComponentSelector
           components={explainers}
-          countKey="explainersAvailable"
           selected={selectedExplainer?.name ? selectedExplainer : null}
           onSelect={setSelectedExplainer}
           flat

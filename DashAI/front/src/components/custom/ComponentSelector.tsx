@@ -48,13 +48,6 @@ interface ComponentSelectorProps {
   emptyText?: string;
   getIcon?: (component: PickableComponent) => ReactNode;
   flat?: boolean;
-  showFooter?: boolean;
-  countKey?:
-    | "componentsAvailable"
-    | "sourcesAvailable"
-    | "loadersAvailable"
-    | "explainersAvailable"
-    | "modelsAvailable";
   tourDataFor?: string | null;
   tourDataMatchFn?: ((component: PickableComponent) => boolean) | null;
   onDownloadChange?:
@@ -70,8 +63,6 @@ export default function ComponentSelector({
   emptyText,
   getIcon,
   flat = false,
-  showFooter = true,
-  countKey = "componentsAvailable",
   tourDataFor = null,
   tourDataMatchFn = null,
   onDownloadChange = null,
@@ -523,60 +514,6 @@ export default function ComponentSelector({
           </Stack>
         )}
       </Box>
-
-      {showFooter && (
-        <Box
-          sx={{
-            pt: 3,
-            borderTop: `1px solid ${theme.palette.divider}`,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 3,
-          }}
-        >
-          <Typography variant="body2" color="text.secondary">
-            {
-              {
-                componentsAvailable: t("custom:componentsAvailable", {
-                  count: filtered.length,
-                }),
-                sourcesAvailable: t("custom:sourcesAvailable", {
-                  count: filtered.length,
-                }),
-                loadersAvailable: t("custom:loadersAvailable", {
-                  count: filtered.length,
-                }),
-                explainersAvailable: t("custom:explainersAvailable", {
-                  count: filtered.length,
-                }),
-                modelsAvailable: t("custom:modelsAvailable", {
-                  count: filtered.length,
-                }),
-              }[countKey]
-            }
-          </Typography>
-          {selected && (
-            <Box
-              sx={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 1,
-                height: 26,
-                px: 2.5,
-                borderRadius: 999,
-                border: `1px solid ${theme.palette.primary.main}`,
-                color: "primary.main",
-                fontSize: 12.5,
-                fontWeight: 500,
-              }}
-            >
-              <CheckCircleIcon sx={{ fontSize: 15 }} />
-              {getLabel(selected)}
-            </Box>
-          )}
-        </Box>
-      )}
 
       <CredentialsDialog
         open={credentialsOpen}

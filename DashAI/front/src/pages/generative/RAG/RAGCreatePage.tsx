@@ -300,7 +300,6 @@ export default function RAGCreatePage() {
                       onSelect={setSelectedModel}
                       onDownloadChange={handleDownloadChange}
                       flat
-                      showFooter={false}
                       searchPlaceholder={t("generative:label.searchModels")}
                     />
                   )}

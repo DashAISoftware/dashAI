@@ -718,7 +718,6 @@ export default function HubImportSteps({
       <ComponentSelector
         components={availableLoaders}
         categoryKey="category"
-        countKey="loadersAvailable"
         selected={selectedLoader}
         onSelect={(item) => {
           onSelectedLoaderChange(item);
