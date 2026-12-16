@@ -8,7 +8,6 @@ import {
 import { Virtuoso } from "react-virtuoso";
 import {
   Box,
-  ButtonBase,
   CircularProgress,
   Collapse,
   IconButton,
@@ -40,9 +39,10 @@ import {
 } from "./documentItems";
 import useNotebookItemsJs from "./useNotebookItems";
 import LoadingMark from "../../shared/logo/LoadingMark";
+import RowExpandButton from "./RowExpandButton";
 
 const LIST_HEIGHT = 320;
-const GRID = "44px 52px minmax(120px, 160px) minmax(0, 1fr)";
+const GRID = "44px 52px minmax(120px, 160px) minmax(0, 1fr) 24px";
 
 interface DocumentItem {
   type: string;
@@ -166,25 +166,16 @@ function ItemRow({
   const Icon = TYPE_ICONS[item.type];
   const isImage = item.type === "Image";
   return (
-    <ButtonBase
-      component="div"
-      onClick={onToggle}
-      aria-expanded={expanded}
+    <Box
       sx={{
         display: "grid",
         gridTemplateColumns: GRID,
         columnGap: 2,
         alignItems: "start",
-        width: "100%",
-        textAlign: "left",
         px: 3,
         py: 1.5,
         borderBottom: `1px solid ${theme.palette.divider}`,
         "&:hover": { bgcolor: theme.palette.action.hover },
-        "&.Mui-focusVisible": {
-          outline: `2px solid ${theme.palette.primary.main}`,
-          outlineOffset: -2,
-        },
       }}
     >
       <Typography
@@ -272,7 +263,12 @@ function ItemRow({
           </Typography>
         )}
       </Box>
-    </ButtonBase>
+      <RowExpandButton
+        position={item.position + 1}
+        expanded={expanded}
+        onToggle={onToggle}
+      />
+    </Box>
   );
 }
 
