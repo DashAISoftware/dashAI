@@ -6,7 +6,6 @@ import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import { useTranslation } from "react-i18next";
 import { getRunStatus as getRunStatusJs } from "../../../utils/runStatus";
-import { statusMarkSx } from "../../shared/logo/statusMarkSx";
 import StatusMark from "../../shared/logo/StatusMark";
 import { runMarkState } from "../../../utils/statusMarkState";
 
@@ -91,7 +90,6 @@ export default function OperationCard({
         border: `1px solid ${theme.palette.ui.border}`,
         borderRadius: `${theme.layout.radius.surface}px`,
         zIndex: highlighted ? 1 : 0,
-        "&::before": statusMarkSx(tone, theme.layout.radius.surface),
         "@keyframes newItemHighlight": {
           "0%": { boxShadow: "none" },
           "20%": {
