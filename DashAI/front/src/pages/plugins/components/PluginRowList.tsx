@@ -55,7 +55,7 @@ function RowAction({ plugin, pending, onAction }: RowActionProps) {
   if (isPluginInstalled(plugin)) {
     return (
       <SpecStatus
-        label={t("plugins:label.installed")}
+        label={t("plugins:label.installedState")}
         tone={theme.palette.success.main}
       />
     );

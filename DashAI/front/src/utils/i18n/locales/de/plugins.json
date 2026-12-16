@@ -25,6 +25,7 @@
     "community": "Community",
     "details": "Details",
     "installed": "Installiert",
+    "installedState": "Installiert",
     "installedVersion": "Installierte Version",
     "latest": "Neueste",
     "latestVersion": "Neueste Version",

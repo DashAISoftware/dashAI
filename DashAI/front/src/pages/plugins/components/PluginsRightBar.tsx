@@ -70,7 +70,7 @@ export default function PluginsRightBar({
           <SpecStatus
             label={
               installed
-                ? t("plugins:label.installed")
+                ? t("plugins:label.installedState")
                 : t("plugins:label.notInstalled")
             }
             tone={
