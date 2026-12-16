@@ -66,7 +66,7 @@ const OverviewTab = ({
               mb: 2,
             }}
           >
-            <Typography variant="h6">
+            <Typography variant="h5">
               {t("datasets:label.datasetPreview")}
             </Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -144,7 +144,7 @@ const OverviewTab = ({
                 mb: 2,
               }}
             >
-              <Typography variant="h6">
+              <Typography variant="h5">
                 {t("datasets:label.missingValuesOverview")}
               </Typography>
               <Chip

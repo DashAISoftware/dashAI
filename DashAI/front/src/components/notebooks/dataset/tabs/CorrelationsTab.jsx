@@ -54,7 +54,7 @@ const CorrelationsTab = ({ correlations }) => {
   return (
     <ExportableCard filename="correlations" exportData={strongCorrelations}>
       <CardContent>
-        <Typography variant="h6" fontWeight="bold" mb={6}>
+        <Typography variant="h5" mb={6}>
           {t("datasets:label.correlationAnalysis")}
         </Typography>
 
@@ -121,7 +121,7 @@ const CorrelationsTab = ({ correlations }) => {
         </Box>
 
         <Box>
-          <Typography variant="h6" fontWeight="bold" mb={4}>
+          <Typography variant="h5" mb={4}>
             {t("datasets:label.strongCorrelations")} (|r| &gt; 0.5)
           </Typography>
           <Box display="flex" flexDirection="column" gap={4}>

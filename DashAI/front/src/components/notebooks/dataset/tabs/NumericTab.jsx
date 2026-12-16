@@ -96,9 +96,7 @@ export const NumericTab = ({
             {/* Title */}
             <Box display="flex" alignItems="center" mb={4}>
               <TrendingUpIcon sx={{ color: "primary.main", mr: 2 }} />
-              <Typography variant="h6" fontWeight="bold">
-                {column}
-              </Typography>
+              <Typography variant="h5">{column}</Typography>
             </Box>
 
             {/* Summary Stats */}

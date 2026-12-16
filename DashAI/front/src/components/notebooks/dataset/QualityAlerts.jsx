@@ -141,7 +141,7 @@ export const QualityAlerts = ({
           ) : (
             <CheckCircleOutlineIcon color="success" sx={{ fontSize: 24 }} />
           )}
-          <Typography variant="subtitle2" fontWeight="bold">
+          <Typography variant="h5" component="p">
             {t("datasets:label.dataQualitySummary")}
           </Typography>
           <Typography

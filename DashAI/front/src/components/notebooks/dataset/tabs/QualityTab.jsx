@@ -5,6 +5,7 @@ import IssueCard from "../IssueCard";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
 import { cardSurfaceSx } from "../../../../styles/surfaces";
+import SubtitleMark from "../../../shared/logo/SubtitleMark";
 import { getChartPalette } from "../../../../styles/chartPalette";
 
 const QualityTab = ({ qualityInfo, totalRows }) => {
@@ -17,7 +18,7 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
       {/* Data Quality Summary */}
       <ExportableCard filename="quality_summary" exportData={qualityInfo}>
         <CardContent>
-          <Typography variant="h6" fontWeight="bold" mb={4}>
+          <Typography variant="h5" mb={4}>
             {t("datasets:label.dataQualitySummary")}
           </Typography>
 
@@ -25,11 +26,12 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
             {/* Left Column - Issues Found */}
             <Box flex="1 1 400px" minWidth="300px">
               <Typography
-                variant="subtitle1"
-                fontWeight={600}
+                variant="sectionLabel"
+                component="h3"
                 color="text.secondary"
                 mb={4}
               >
+                <SubtitleMark inline />
                 {t("datasets:label.issuesFound")}
               </Typography>
               <Box display="flex" flexDirection="column" gap={4}>
@@ -57,11 +59,12 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
             {/* Right Column - Missing Data Patterns */}
             <Box flex="1 1 400px" minWidth="300px">
               <Typography
-                variant="subtitle1"
-                fontWeight={600}
+                variant="sectionLabel"
+                component="h3"
                 color="text.secondary"
                 mb={4}
               >
+                <SubtitleMark inline />
                 {t("datasets:label.missingDataPatterns")}
               </Typography>
               {Object.values(qualityInfo.nan_ratio_per_column).every(
@@ -126,7 +129,7 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
         )}
       >
         <CardContent>
-          <Typography variant="h6" fontWeight="bold" mb={4}>
+          <Typography variant="h5" mb={4}>
             {t("datasets:label.missingDataByColumn")}
           </Typography>
 
