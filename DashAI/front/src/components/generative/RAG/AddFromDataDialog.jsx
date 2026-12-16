@@ -31,7 +31,8 @@ function DocumentDetails({ doc, attached }) {
         }}
       >
         <Typography
-          sx={{ fontSize: 13, color: "text.secondary", textAlign: "center" }}
+          variant="subtitle2"
+          sx={{ color: "text.secondary", textAlign: "center" }}
         >
           {t("generative:documentsBar.selectToSeeDetails")}
         </Typography>
@@ -86,10 +87,9 @@ function DocumentDetails({ doc, attached }) {
       <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
           <Typography
+            variant="h5"
             component="h3"
             sx={{
-              fontSize: 16,
-              fontWeight: 700,
               lineHeight: 1.35,
               overflowWrap: "anywhere",
             }}

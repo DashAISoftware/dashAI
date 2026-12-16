@@ -282,7 +282,7 @@ export default function RAGCreatePage() {
                       }}
                     >
                       <LoadingMark />
-                      <Typography sx={{ fontSize: 13 }}>
+                      <Typography variant="subtitle2">
                         <LoadingText>{t("common:loading")}</LoadingText>
                       </Typography>
                     </Box>

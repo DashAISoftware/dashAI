@@ -142,10 +142,9 @@ function BarSection({
         </Typography>
         {count !== undefined && (
           <Typography
+            variant="code"
             component="span"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 11,
               color: "text.secondary",
             }}
           >
@@ -497,9 +496,9 @@ export default function RAGPromptsPage() {
         accessorFn: (prompt) => promptName(prompt),
         Cell: ({ row }) => (
           <Typography
+            variant="subtitle1"
             title={promptName(row.original)}
             sx={{
-              fontSize: 13.5,
               fontWeight: 500,
               lineHeight: 1.35,
               whiteSpace: "normal",
@@ -577,13 +576,13 @@ export default function RAGPromptsPage() {
           const count = (row.original.sessions ?? []).length;
           return (
             <Typography
+              variant="subtitle2"
               component="span"
               aria-label={t("generative:rag.prompt.library.sessionCount", {
                 count,
               })}
               sx={{
                 fontFamily: "fontFamilyMono",
-                fontSize: 12.5,
                 fontWeight: count > 0 ? 600 : 400,
                 color: count > 0 ? "text.primary" : "text.secondary",
               }}
@@ -686,7 +685,7 @@ export default function RAGPromptsPage() {
     py: 1.5,
     px: 2,
     fontFamily: "fontFamilyMono",
-    fontSize: 10.5,
+    fontSize: "sectionLabel.fontSize",
     fontWeight: 500,
     letterSpacing: "0.12em",
     textTransform: "uppercase",
@@ -727,7 +726,7 @@ export default function RAGPromptsPage() {
       sx: {
         py: 1,
         px: 2,
-        fontSize: 13,
+        fontSize: "subtitle2.fontSize",
         overflow: "hidden",
         borderBottom: `1px solid ${theme.palette.divider}`,
       },
@@ -736,7 +735,7 @@ export default function RAGPromptsPage() {
       sx: {
         boxShadow: "none",
         "& .MuiTypography-root, & .MuiInputBase-root, & .MuiFormLabel-root": {
-          fontSize: 13,
+          fontSize: "subtitle2.fontSize",
         },
         borderTop: `1px solid ${theme.palette.divider}`,
         bgcolor: "background.paper",
@@ -799,8 +798,8 @@ export default function RAGPromptsPage() {
       >
         <EmptyStateMark />
         <Typography
+          variant="subtitle1"
           sx={{
-            fontSize: 13.5,
             color: "text.secondary",
             mb: prompts.length === 0 ? 1 : 0,
           }}
@@ -823,7 +822,7 @@ export default function RAGPromptsPage() {
     tableArea = (
       <CenteredState>
         <LoadingMark />
-        <Typography sx={{ fontSize: 13 }}>
+        <Typography variant="subtitle2">
           <LoadingText>{t("common:loading")}</LoadingText>
         </Typography>
       </CenteredState>
@@ -958,7 +957,7 @@ export default function RAGPromptsPage() {
                     borderRadius: `${theme.layout.radius.control}px`,
                     bgcolor: "background.paper",
                     fontFamily: "fontFamilyMono",
-                    fontSize: 12.5,
+                    fontSize: "subtitle2.fontSize",
                     whiteSpace: "pre-wrap",
                     wordBreak: "break-word",
                     lineHeight: 1.6,
@@ -971,7 +970,10 @@ export default function RAGPromptsPage() {
                     placeholderColors,
                     "fontFamilyMono",
                   ) ?? (
-                    <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+                    <Typography
+                      variant="subtitle2"
+                      sx={{ color: "text.secondary" }}
+                    >
                       {t("generative:rag.prompt.library.noTemplate")}
                     </Typography>
                   )}
@@ -983,7 +985,10 @@ export default function RAGPromptsPage() {
                 count={selectedSessions.length}
               >
                 {selectedSessions.length === 0 ? (
-                  <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ color: "text.secondary" }}
+                  >
                     {t("generative:rag.prompt.library.notUsed")}
                   </Typography>
                 ) : (
@@ -1005,7 +1010,7 @@ export default function RAGPromptsPage() {
                         sx={{
                           px: 3,
                           py: 1.5,
-                          fontSize: 13,
+                          fontSize: "subtitle2.fontSize",
                           overflowWrap: "anywhere",
                           borderTop:
                             index > 0

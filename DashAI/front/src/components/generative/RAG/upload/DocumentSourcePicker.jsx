@@ -302,8 +302,9 @@ export default function DocumentSourcePicker({
             <UploadFileOutlinedIcon sx={{ fontSize: 24 }} />
           </Box>
           <Typography
+            variant="subtitle2"
             id={hintId}
-            sx={{ fontSize: 13, color: "text.secondary" }}
+            sx={{ color: "text.secondary" }}
           >
             {t("generative:documentUpload.dropzoneHint")}
           </Typography>

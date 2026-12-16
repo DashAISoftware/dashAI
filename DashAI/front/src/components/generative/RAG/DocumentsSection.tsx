@@ -183,7 +183,7 @@ function DocumentRow({
       }}
     >
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography noWrap sx={{ fontSize: 13.5, lineHeight: 1.35 }}>
+        <Typography variant="subtitle1" noWrap sx={{ lineHeight: 1.35 }}>
           {document.name}
         </Typography>
         {stateLabel && (
@@ -200,7 +200,7 @@ function DocumentRow({
                   border: `1px solid ${alpha(theme.palette.primary.main, 0.4)}`,
                   bgcolor: alpha(theme.palette.primary.main, 0.06),
                   fontFamily: "fontFamilyMono",
-                  fontSize: 11,
+                  fontSize: "code.fontSize",
                   fontWeight: 500,
                   color: "primary.main",
                 }}
@@ -418,7 +418,7 @@ export default function DocumentsSection({
           }}
         >
           <LoadingMark />
-          <Typography sx={{ fontSize: 13 }}>
+          <Typography variant="subtitle2">
             <LoadingText>{t("common:loading")}</LoadingText>
           </Typography>
         </Box>
@@ -455,7 +455,7 @@ export default function DocumentsSection({
             textAlign: "center",
           }}
         >
-          <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {query
               ? t("generative:documentsBar.noDocumentsFound")
               : t("generative:documentsBar.noDocumentsInSession")}
@@ -544,20 +544,20 @@ export default function DocumentsSection({
                   sx={{ fontSize: 16, color: "text.secondary" }}
                 />
                 <Typography
+                  variant="subtitle2"
                   noWrap
                   title={folderLabel}
-                  sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600 }}
+                  sx={{ flex: 1, minWidth: 0, fontWeight: 600 }}
                 >
                   {folderLabel}
                 </Typography>
                 <Typography
+                  variant="code"
                   component="span"
                   title={t("generative:documentsBar.folderDocumentCount", {
                     count: group.documents.length,
                   })}
                   sx={{
-                    fontFamily: "fontFamilyMono",
-                    fontSize: 11,
                     fontWeight: 500,
                     color: "text.secondary",
                     pr: 1,

@@ -243,7 +243,7 @@ export default function PromptLibraryEditModal({
           sx={{ py: 6, color: "text.secondary" }}
         >
           <CircularProgress size={22} />
-          <Typography sx={{ fontSize: 13 }}>
+          <Typography variant="subtitle2">
             <LoadingText>{t("common:loading")}</LoadingText>
           </Typography>
         </Stack>
@@ -284,15 +284,16 @@ export default function PromptLibraryEditModal({
             {typeChip && <TagChip label={typeChip} />}
             {subtypeChip && <TagChip label={subtypeChip} />}
             {componentLabel && (
-              <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+              <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
                 {componentLabel}
               </Typography>
             )}
           </Box>
           {languageLabel && (
             <Typography
+              variant="subtitle2"
               display="block"
-              sx={{ fontSize: 12.5, color: "text.secondary", mb: 2 }}
+              sx={{ color: "text.secondary", mb: 2 }}
             >
               {t("generative:rag.prompt.library.editLanguage", {
                 language: languageLabel,

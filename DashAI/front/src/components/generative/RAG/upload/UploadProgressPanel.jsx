@@ -30,7 +30,7 @@ const ITEM_LIST_MAX_HEIGHT = 320;
 
 const SUMMARY_LINE_SX = {
   mt: 0.5,
-  fontSize: 13,
+  fontSize: "subtitle2.fontSize",
   lineHeight: 1.5,
   color: "text.secondary",
 };
@@ -305,12 +305,11 @@ export default function UploadProgressPanel({
                   item.failure?.code === FAILURE_CODE.PARSE &&
                   item.failure.detail && (
                     <Typography
+                      variant="code"
                       component="span"
                       sx={{
                         display: "block",
                         mt: 0.5,
-                        fontFamily: "fontFamilyMono",
-                        fontSize: 11.5,
                         lineHeight: 1.5,
                         color: "text.secondary",
                         whiteSpace: "pre-wrap",
@@ -343,8 +342,9 @@ export default function UploadProgressPanel({
                   state={statusMarkState(item)}
                 />
                 <Typography
+                  variant="body2"
                   component="span"
-                  sx={{ fontSize: 12, color: "text.secondary" }}
+                  sx={{ color: "text.secondary" }}
                 >
                   {item.failure?.code === FAILURE_CODE.CANCELLED
                     ? t("common:cancelled")

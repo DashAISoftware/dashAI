@@ -37,7 +37,7 @@ const missingChipSx = {
   px: 0.5,
   color: "text.secondary",
   fontFamily: "fontFamilyMono",
-  fontSize: "0.75rem",
+  fontSize: "code.fontSize",
   lineHeight: 1.4,
 };
 

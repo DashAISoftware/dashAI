@@ -103,8 +103,8 @@ export default function PresetList<T extends PresetOption>({
           >
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography
+                variant="subtitle2"
                 sx={{
-                  fontSize: 13,
                   fontWeight: 600,
                   color: isSelected ? "primary.main" : "text.primary",
                 }}
@@ -113,9 +113,9 @@ export default function PresetList<T extends PresetOption>({
               </Typography>
               {preset.description && (
                 <Typography
+                  variant="body2"
                   sx={{
                     mt: 0.25,
-                    fontSize: 12,
                     lineHeight: 1.4,
                     color: "text.secondary",
                     display: "-webkit-box",

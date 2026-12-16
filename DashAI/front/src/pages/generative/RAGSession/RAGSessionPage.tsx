@@ -271,7 +271,7 @@ export default function RAGSessionPage() {
       >
         <RAGBackCrumb page="notFound" />
         <CenteredState>
-          <Typography sx={{ fontSize: 15 }}>
+          <Typography variant="body1">
             {t("generative:rag.session.notFound")}
           </Typography>
         </CenteredState>
@@ -283,7 +283,7 @@ export default function RAGSessionPage() {
     return (
       <CenteredState>
         <CircularProgress size={20} />
-        <Typography role="status" sx={{ fontSize: 13 }}>
+        <Typography variant="subtitle2" role="status">
           <LoadingText>{t("generative:rag.common.loading")}</LoadingText>
         </Typography>
       </CenteredState>

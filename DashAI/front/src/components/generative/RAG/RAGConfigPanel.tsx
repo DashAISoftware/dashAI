@@ -399,7 +399,7 @@ export default function RAGConfigPanel({
           }}
         >
           <CircularProgress size={20} />
-          <Typography sx={{ fontSize: 13 }}>
+          <Typography variant="subtitle2">
             <LoadingText>{t("generative:rag.common.loading")}</LoadingText>
           </Typography>
         </Box>
@@ -802,10 +802,10 @@ export default function RAGConfigPanel({
                       sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
                     >
                       <Typography
+                        variant="subtitle1"
                         id={titleId}
                         component="h3"
                         sx={{
-                          fontSize: 14,
                           fontWeight: 600,
                           color: invalid ? "error.main" : "text.primary",
                         }}
@@ -822,9 +822,10 @@ export default function RAGConfigPanel({
                       )}
                     </Box>
                     <Typography
+                      variant="body2"
                       noWrap
                       title={sectionSummary(key)}
-                      sx={{ fontSize: 12, color: "text.secondary", mt: 0.25 }}
+                      sx={{ color: "text.secondary", mt: 0.25 }}
                     >
                       {sectionSummary(key)}
                     </Typography>
@@ -863,8 +864,8 @@ export default function RAGConfigPanel({
                 >
                   {section.description && (
                     <Typography
+                      variant="subtitle2"
                       sx={{
-                        fontSize: 12.5,
                         lineHeight: 1.5,
                         color: "text.secondary",
                         mb: 3,
@@ -911,9 +912,9 @@ export default function RAGConfigPanel({
             {t("generative:rag.config.contextBudget")}
           </Typography>
           <Typography
+            component="p"
+            variant="code"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 12,
               fontWeight: 500,
               color: budget.is_valid ? "text.secondary" : "error.main",
             }}
@@ -939,8 +940,8 @@ export default function RAGConfigPanel({
           }}
         />
         <Typography
+          variant="body2"
           sx={{
-            fontSize: 12,
             color: "text.secondary",
             mt: 1.5,
             lineHeight: 1.45,
@@ -959,7 +960,7 @@ export default function RAGConfigPanel({
           />
         )}
         {unsavedElsewhere && (
-          <Typography sx={{ fontSize: 12, color: "warning.main", mt: 2 }}>
+          <Typography variant="body2" sx={{ color: "warning.main", mt: 2 }}>
             {t("generative:rag.config.unsavedIn", {
               sections: dirtySections
                 .map((key) => configuration[key]?.section_name)

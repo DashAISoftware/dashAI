@@ -81,7 +81,7 @@ export default function UploadConfirmDialog({
         onClose={onCancel}
       />
       <DialogContent sx={{ px: 6, pb: 5 }}>
-        <Typography sx={{ fontSize: 13.5, lineHeight: 1.55 }}>
+        <Typography variant="subtitle1" sx={{ lineHeight: 1.55 }}>
           {body}
         </Typography>
       </DialogContent>

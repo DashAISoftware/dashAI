@@ -254,7 +254,7 @@ export default function PromptLibraryCreateModal({
           sx={{ mb: 2, color: "text.secondary" }}
         >
           <CircularProgress size={18} />
-          <Typography sx={{ fontSize: 13 }}>
+          <Typography variant="subtitle2">
             <LoadingText>{t("common:loading")}</LoadingText>
           </Typography>
         </Stack>
