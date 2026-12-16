@@ -98,6 +98,7 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
     const hidesItself = !persist && !isCritical && autoHideDuration == null;
     const timed = !persist && !isCritical;
     const duration = autoHideDuration ?? NOTIFICATION_HIDE_MS;
+    const holdRef = useRef({ hover: false, focus: false });
     const [remaining, setRemaining] = useState(Math.ceil(duration / 1000));
     const [paused, setPaused] = useState(false);
     const [round, setRound] = useState(0);
@@ -130,14 +131,17 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
       return stopTimer;
     }, [startTimer, stopTimer]);
 
-    const pause = () => {
+    const hold = (reason: "hover" | "focus", on: boolean) => {
       if (!timed) return;
-      setPaused(true);
-      stopTimer();
-    };
-
-    const resume = () => {
-      if (!timed) return;
+      const wasHeld = holdRef.current.hover || holdRef.current.focus;
+      holdRef.current[reason] = on;
+      const isHeld = holdRef.current.hover || holdRef.current.focus;
+      if (isHeld === wasHeld) return;
+      if (isHeld) {
+        setPaused(true);
+        stopTimer();
+        return;
+      }
       setPaused(false);
       setRound((value) => value + 1);
       startTimer();
@@ -147,8 +151,15 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
       <SnackbarContent ref={ref} style={style} className={className}>
         <Box
           role={isCritical ? "alert" : "status"}
-          onMouseEnter={pause}
-          onMouseLeave={resume}
+          onMouseEnter={() => hold("hover", true)}
+          onMouseLeave={() => hold("hover", false)}
+          onFocus={() => hold("focus", true)}
+          onBlur={(event) => {
+            if (
+              !event.currentTarget.contains(event.relatedTarget as Node | null)
+            )
+              hold("focus", false);
+          }}
           sx={{
             position: "relative",
             overflow: "hidden",
