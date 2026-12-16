@@ -168,12 +168,6 @@ Then open [http://localhost:8000](http://localhost:8000) in the browser. The
 image also needs the card drivers and the
 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
 
-:::warning Access from other computers
-dashAI has no login of its own. The commands above publish the port only on your
-computer. Before giving access to other computers, read the
-[security section of the README](https://github.com/DashAISoftware/DashAI#security).
-:::
-
 ## Updating dashAI
 
 dashAI reports when a new version is available. Datasets, models and

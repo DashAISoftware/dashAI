@@ -170,12 +170,6 @@ opción `-v` conserva tus datos en un volumen aunque se elimine el contenedor. L
 imagen para NVIDIA también necesita los controladores de la tarjeta y el
 [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
 
-:::warning Acceso desde otros equipos
-dashAI no tiene inicio de sesión propio. Los comandos anteriores publican el puerto
-solo en tu equipo. Antes de dar acceso a otros equipos, revisa la
-[sección de seguridad del README](https://github.com/DashAISoftware/DashAI#security).
-:::
-
 ## Actualizar dashAI {#updating-dashai}
 
 dashAI avisa cuando hay una versión nueva. Los datasets, modelos y experimentos se
