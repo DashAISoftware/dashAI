@@ -3,7 +3,16 @@ import os
 from abc import ABC, abstractmethod
 from bisect import bisect_left
 from enum import Enum
-from typing import Any, Callable, ClassVar, Dict, Final, List, Tuple
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    ClassVar,
+    Dict,
+    Final,
+    List,
+    Tuple,
+)
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.utils import MultilingualString
@@ -21,9 +30,20 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     DEFAULT_EXPAND_WINDOW,
     ENABLE_FIELD,
     EXPANDED_CHUNK_SEPARATOR,
-    MAX_EXPAND_WINDOW,
     WINDOW_FIELD,
 )
+
+if TYPE_CHECKING:
+    from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
+    from DashAI.back.models.RAG.retrievers.persistence import RetrieverPersistence
+    from DashAI.back.models.RAG.retrievers.retriever_factory import (
+        RetrieverFactory,
+        RetrieverFactoryResult,
+    )
+    from DashAI.back.services.RAG.retriever_setup_service import (
+        RetrieverSetupResult,
+        RetrieverSetupService,
+    )
 
 #: Sentinel returned when a schema-summary path cannot be resolved.
 _UNRESOLVED: Final = object()
@@ -71,6 +91,16 @@ class BaseRetriever(ConfigObject, ABC):
     """
 
     TYPE: Final[str] = "Retriever"
+
+    #: Parameter names holding nested ``{component, params}`` references that the
+    #: factory instantiates. Empty for a retriever with no nested components.
+    COMPONENT_PARAMS: ClassVar[Tuple[str, ...]] = ()
+
+    #: Prompt family accepted by the retriever's ``prompt`` parameter. Declared
+    #: by every retriever that lists ``prompt`` in ``COMPONENT_PARAMS``; there is
+    #: no default, so an undeclared family fails instead of being guessed.
+    EVALUATION_PROMPT_BASE: ClassVar[type["BasePrompt"]]
+
     DISPLAY_NAME: str = MultilingualString(
         en="Retriever",
         es="Recuperador",
@@ -159,38 +189,22 @@ class BaseRetriever(ConfigObject, ABC):
 
         Stores keyword arguments as ``self.params`` and initialises the
         database ID to ``None``. The shared retrieve-then-expand options are
-        popped from *kwargs*, validated and kept as attributes so they never
-        leak into the technique-specific parameters.
+        popped from *kwargs* and kept as attributes so they never leak into the
+        technique-specific parameters. They are not validated here: the retriever
+        factory and setup service validate every configuration, composites
+        included, against the retriever's schema before constructing it.
 
         Args:
-            **kwargs: Configuration parameters for the retriever.
-
-        Raises:
-            RAGRetrieverError: If ``enable_retrieve_then_expand`` is not a
-                boolean, or ``expand_window`` is not an integer of at least
-                one.
+            **kwargs: Configuration parameters for the retriever, already
+                validated against its schema.
         """
         self._db_id: int | None = None
         self._trace_params: Dict[str, Any] = {}
         self.documents: Dict[int, SourceDocument] = {}
-        enabled = kwargs.pop(ENABLE_FIELD, DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND)
-        if not isinstance(enabled, bool):
-            raise RAGRetrieverError(
-                f"'{ENABLE_FIELD}' must be a boolean, got "
-                f"{type(enabled).__name__} {enabled!r}."
-            )
-        window = kwargs.pop(WINDOW_FIELD, DEFAULT_EXPAND_WINDOW)
-        if (
-            isinstance(window, bool)
-            or not isinstance(window, int)
-            or not 1 <= window <= MAX_EXPAND_WINDOW
-        ):
-            raise RAGRetrieverError(
-                f"'{WINDOW_FIELD}' must be an integer in "
-                f"[1, {MAX_EXPAND_WINDOW}], got {window!r}."
-            )
-        self.enable_retrieve_then_expand: bool = enabled
-        self.expand_window: int = window
+        self.enable_retrieve_then_expand: bool = kwargs.pop(
+            ENABLE_FIELD, DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND
+        )
+        self.expand_window: int = kwargs.pop(WINDOW_FIELD, DEFAULT_EXPAND_WINDOW)
         self.params = kwargs
 
     @classmethod
@@ -726,6 +740,57 @@ class BaseRetriever(ConfigObject, ABC):
 
         Returns:
             The top-k value.
+        """
+        raise NotImplementedError
+
+    # ── Construction (double dispatch with the factory) ─────────
+
+    @classmethod
+    def build_with(
+        cls,
+        factory: "RetrieverFactory",
+        params: Dict[str, Any],
+        persistence: "RetrieverPersistence | None",
+    ) -> "RetrieverFactoryResult":
+        """Build an instance of this class through *factory*.
+
+        The retriever family decides which factory construction path applies,
+        so the factory never has to inspect the class hierarchy.
+
+        Args:
+            factory: The factory that owns the construction paths.
+            params: Raw configuration parameters.
+            persistence: Persistence of the family's ``PERSISTENCE_TYPE``, or
+                ``None`` when the family persists nothing at construction.
+
+        Returns:
+            The factory result wrapping the new retriever.
+
+        Raises:
+            NotImplementedError: If the class belongs to no retriever family.
+        """
+        raise NotImplementedError
+
+    @classmethod
+    def setup_with(
+        cls,
+        service: "RetrieverSetupService",
+        params: Dict[str, Any],
+    ) -> "RetrieverSetupResult":
+        """Set this class up (build, initialize, persist) through *service*.
+
+        The retriever family decides which setup path applies, the counterpart
+        of :meth:`build_with` for the DB-backed lifecycle.
+
+        Args:
+            service: The setup service that owns the setup paths.
+            params: Raw configuration parameters.
+
+        Returns:
+            The setup result wrapping the persisted, initialized retriever.
+
+        Raises:
+            NotImplementedError: If the class belongs to no retriever family.
         """
         raise NotImplementedError
 

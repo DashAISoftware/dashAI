@@ -44,7 +44,10 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverEvaluationError,
 )
 from DashAI.back.models.RAG.progress_utils import report_progress
+from DashAI.back.models.RAG.prompts.evaluation import AgenticRetrieverPrompt
 from DashAI.back.models.RAG.RAG_constants import (
+    RAG_LLM_MODEL_KEY,
+    RAG_PARAM_PROMPT,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
     RAG_PROGRESS_STAGE_RETRIEVING,
@@ -92,8 +95,6 @@ log = logging.getLogger(__name__)
 #: Schema/param key names hoisted to avoid magic strings.
 _PARAM_MAX_ITERS = "max_iters"
 _PARAM_MAX_CHUNKS = "max_chunks"
-_PARAM_PROMPT = "prompt"
-_PARAM_LLM_MODEL = "llm_model"
 _PARAM_FUNCTION_CALL_MAX_TRIALS = "function_call_max_trials"
 
 #: Trace round-entry keys hoisted to avoid magic strings.
@@ -249,7 +250,8 @@ class AgenticRetriever(CompositeRetriever, ABC):
 
     #: Nested ``{component, params}`` reference parameters the factories must
     #: resolve into live component instances before construction.
-    COMPONENT_PARAMS: tuple[str, ...] = (_PARAM_LLM_MODEL, _PARAM_PROMPT)
+    COMPONENT_PARAMS: tuple[str, ...] = (RAG_LLM_MODEL_KEY, RAG_PARAM_PROMPT)
+    EVALUATION_PROMPT_BASE = AgenticRetrieverPrompt
 
     #: Function-calling contract declared by each concrete retriever.
     EXPECTED_FUNCTION: ClassVar[str] = ""
@@ -297,12 +299,12 @@ class AgenticRetriever(CompositeRetriever, ABC):
         )
         self.prompt = pop_required(
             self.params,
-            _PARAM_PROMPT,
+            RAG_PARAM_PROMPT,
             component_label="agentic retriever",
         )
         self.llm_model = pop_required(
             self.params,
-            _PARAM_LLM_MODEL,
+            RAG_LLM_MODEL_KEY,
             component_label="agentic retriever",
         )
         if not self.llm_model.supports_function_calling():
@@ -333,8 +335,8 @@ class AgenticRetriever(CompositeRetriever, ABC):
     NON_PERSISTENT_PARAMS = CompositeRetriever.NON_PERSISTENT_PARAMS + (
         _PARAM_MAX_ITERS,
         _PARAM_MAX_CHUNKS,
-        _PARAM_PROMPT,
-        _PARAM_LLM_MODEL,
+        RAG_PARAM_PROMPT,
+        RAG_LLM_MODEL_KEY,
         _PARAM_FUNCTION_CALL_MAX_TRIALS,
     )
 

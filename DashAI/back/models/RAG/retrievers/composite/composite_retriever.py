@@ -1,10 +1,22 @@
 import logging
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Tuple
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Tuple
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.persistence import CompositePersistence
+
+if TYPE_CHECKING:
+    from DashAI.back.models.RAG.documents import SourceDocument
+    from DashAI.back.models.RAG.retrievers.retriever_factory import (
+        RetrieverFactory,
+        RetrieverFactoryResult,
+    )
+    from DashAI.back.services.RAG.retriever_setup_service import (
+        RetrieverSetupResult,
+        RetrieverSetupService,
+    )
 
 log = logging.getLogger(__name__)
 
@@ -24,6 +36,74 @@ class CompositeRetriever(BaseRetriever, ABC):
         de="Zusammengesetzte Retriever",
         zh="组合检索器",
     )
+
+    PERSISTENCE_TYPE: ClassVar[type[CompositePersistence]] = CompositePersistence
+
+    @classmethod
+    def build_with(
+        cls,
+        factory: "RetrieverFactory",
+        params: Dict[str, Any],
+        persistence: CompositePersistence | None,
+    ) -> "RetrieverFactoryResult":
+        """Build this composite by recursively creating its children.
+
+        Args:
+            factory: The factory that owns the construction paths.
+            params: Raw configuration parameters, children included.
+            persistence: The composite's own :class:`CompositePersistence`, or
+                ``None`` when it persists nothing.
+
+        Returns:
+            The factory result wrapping the new composite.
+        """
+        return factory.create_composite(cls, params, persistence)
+
+    @classmethod
+    def setup_with(
+        cls,
+        service: "RetrieverSetupService",
+        params: Dict[str, Any],
+    ) -> "RetrieverSetupResult":
+        """Set this composite up by setting up its children first.
+
+        Args:
+            service: The setup service that owns the setup paths.
+            params: Raw configuration parameters, children included.
+
+        Returns:
+            The setup result wrapping the composite and its bridge record.
+        """
+        return service.setup_composite(cls, params)
+
+    def inject_infra(
+        self,
+        env_RAG_path: str,  # noqa: N803
+        chunks: Dict[int, Dict[int, Chunk]],
+        persistence: CompositePersistence | None,
+        documents: "Dict[int, SourceDocument] | None" = None,
+    ) -> None:
+        """Inject runtime infrastructure with type-checked persistence.
+
+        Args:
+            env_RAG_path: Root directory path for RAG data.
+            chunks: Nested dictionary mapping document IDs to chunk IDs
+                to :class:`Chunk` instances.
+            persistence: The composite's own persistence, or ``None`` for a
+                composite that persists nothing (all of them, for now).
+            documents: Optional document mapping forwarded to the base.
+
+        Raises:
+            TypeError: If *persistence* is neither ``None`` nor an instance of
+                the class's :attr:`PERSISTENCE_TYPE`.
+        """
+        expected = type(self).PERSISTENCE_TYPE
+        if persistence is not None and not isinstance(persistence, expected):
+            raise TypeError(
+                f"Expected {expected.__name__} or None, "
+                f"got {type(persistence).__name__}"
+            )
+        super().inject_infra(env_RAG_path, chunks, persistence, documents)
 
     def __init__(self, **kwargs):
         """Initialize the composite retriever with its children.

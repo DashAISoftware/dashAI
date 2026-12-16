@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Tuple
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
@@ -117,10 +118,14 @@ class StubFactoryLLM(TextToTextGenerationTaskModel):
         )
 
 
+class _LeafSchema(BaseSchema):
+    """Empty schema of the childless stub composite."""
+
+
 class _LeafRetriever(CompositeRetriever):
     """Childless composite usable as a pure-path child (no persistence)."""
 
-    SCHEMA = BaseSchema
+    SCHEMA = _LeafSchema
 
     def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Return one deterministic chunk so the pool is valid."""
@@ -144,16 +149,38 @@ def _source_document(document_id: int, name: str) -> SourceDocument:
     )
 
 
+class _DocumentedLeafSchema(_LeafSchema):
+    """Schema of the document-carrying stub: it declares the names it is given."""
+
+    document_names: list[str]
+
+
 class _DocumentedLeafRetriever(_LeafRetriever):
-    """Composite child that carries documents without infrastructure injection."""
+    """Composite child that carries its own documents.
+
+    Infrastructure injection replaces ``documents`` with the factory's mapping,
+    so the stub's documents are set after it, as a child's own configuration.
+    """
+
+    SCHEMA = _DocumentedLeafSchema
 
     def __init__(self, **kwargs: Any) -> None:
-        """Store the supplied document names as ``SourceDocument`` instances."""
-        document_names = kwargs.pop("document_names", [])
+        """Keep the supplied document names until infrastructure is injected."""
+        self._document_names: List[str] = kwargs.pop("document_names")
         super().__init__(**kwargs)
+
+    def inject_infra(
+        self,
+        env_RAG_path: str,  # noqa: N803
+        chunks: Dict[int, Dict[int, Chunk]],
+        persistence: Any,
+        documents: Dict[int, SourceDocument] | None = None,
+    ) -> None:
+        """Inject the infrastructure, then store this child's own documents."""
+        super().inject_infra(env_RAG_path, chunks, persistence, documents)
         self.documents = {
             index: _source_document(index, name)
-            for index, name in enumerate(document_names, start=1)
+            for index, name in enumerate(self._document_names, start=1)
         }
 
 
@@ -293,6 +320,50 @@ def test_pure_factory_builds_single_retriever_with_resolved_refs():
     summary = model.get_schema_summary()
     assert summary["params"] == {"max_iters": 2, "max_chunks": 5}
     assert summary["children"][0]["class"] == "_LeafRetriever"
+
+
+@pytest.mark.parametrize(
+    "invalid_option",
+    [
+        {"enable_retrieve_then_expand": "false"},
+        {"enable_retrieve_then_expand": None},
+        {"expand_window": True},
+        {"expand_window": 0},
+    ],
+    ids=["string-flag", "none-flag", "bool-window", "zero-window"],
+)
+def test_pure_factory_validates_a_composite_against_its_schema(invalid_option):
+    """A composite is validated like a unit retriever before it is built."""
+    registry = _pure_registry()
+    factory = RetrieverFactory(registry, "C:/tmp/rag", {})
+    params = {
+        "children": [_leaf_ref(pure=True)],
+        "max_iters": 2,
+        "max_chunks": 5,
+        "llm_model": _llm_ref(),
+        "prompt": _prompt_ref(),
+        **invalid_option,
+    }
+
+    with pytest.raises(ValidationError):
+        factory.create("AgenticSingleRetriever", params)
+
+
+def test_pure_factory_rejects_an_undeclared_composite_parameter():
+    """A composite configuration with a parameter its schema lacks fails loudly."""
+    registry = _pure_registry()
+    factory = RetrieverFactory(registry, "C:/tmp/rag", {})
+    params = {
+        "children": [_leaf_ref(pure=True)],
+        "max_iters": 2,
+        "max_chunks": 5,
+        "llm_model": _llm_ref(),
+        "prompt": _prompt_ref(),
+        "undeclared_parameter": 1,
+    }
+
+    with pytest.raises(ValidationError, match="undeclared_parameter"):
+        factory.create("AgenticSingleRetriever", params)
 
 
 def test_pure_factory_collects_child_documents_for_the_prompt():
@@ -614,3 +685,103 @@ def test_setup_service_parallel_retriever_unchanged(client: TestClient):
 
         assert isinstance(result.model, ParallelRetriever)
         assert len(result.model.get_children()) == 2
+
+
+def test_setup_service_rejects_an_invalid_composite_before_persisting_children(
+    client: TestClient,
+):
+    """An invalid composite validates first, so no child bridge row is written."""
+    from DashAI.back.models.RAG.exceptions import RAGRetrieverEmptyChildrenError
+
+    registry = client.app.container["component_registry"]
+    registry.register_component(_StubSparseRetriever)
+    session_factory = client.app.container["session_factory"]
+    rag_path = str(client.app.container["config"]["RAG_PATH"])
+
+    with session_factory() as db:
+        pipeline = _create_pipeline(db)
+        service = RetrieverSetupService(
+            db,
+            registry,
+            rag_path,
+            {},
+            chunk_set_id=1,
+            pipeline_id=pipeline.id,
+            chunking_key="test-chunking",
+        )
+        rows_before = db.query(RAGRetriever).count()
+        invalid = {
+            "children": [_leaf_ref(pure=False), _leaf_ref(pure=False)],
+            "merge_strategy": "not-a-merge-strategy",
+        }
+
+        with pytest.raises(ValidationError):
+            service.setup("ParallelRetriever", invalid)
+        assert db.query(RAGRetriever).count() == rows_before
+
+        with pytest.raises(RAGRetrieverEmptyChildrenError):
+            service.setup(
+                "ParallelRetriever", {"children": [], "merge_strategy": "round_robin"}
+            )
+
+
+def test_setup_service_rejects_a_composite_persistence_of_another_family(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+):
+    """The setup path enforces PERSISTENCE_TYPE before any child is persisted."""
+    from DashAI.back.models.RAG.retrievers.persistence import SparsePersistence
+
+    registry = client.app.container["component_registry"]
+    registry.register_component(_StubSparseRetriever)
+    session_factory = client.app.container["session_factory"]
+    rag_path = str(client.app.container["config"]["RAG_PATH"])
+    monkeypatch.setattr(
+        RetrieverSetupService,
+        "_build_composite_persistence_for",
+        lambda self, model_class, params: SparsePersistence(model_dir=None),
+    )
+
+    with session_factory() as db:
+        pipeline = _create_pipeline(db)
+        service = RetrieverSetupService(
+            db,
+            registry,
+            rag_path,
+            {},
+            chunk_set_id=1,
+            pipeline_id=pipeline.id,
+            chunking_key="test-chunking",
+        )
+        rows_before = db.query(RAGRetriever).count()
+        params = {
+            "children": [_leaf_ref(pure=False), _leaf_ref(pure=False)],
+            "merge_strategy": "round_robin",
+        }
+
+        with pytest.raises(TypeError, match="CompositePersistence"):
+            service.setup("ParallelRetriever", params)
+        assert db.query(RAGRetriever).count() == rows_before
+
+
+def test_setup_service_missing_children_fails_loudly(client: TestClient):
+    """A composite without a children key is an error, never an empty default."""
+    from DashAI.back.models.RAG.exceptions import RAGRetrieverMissingParameterError
+
+    registry = client.app.container["component_registry"]
+    session_factory = client.app.container["session_factory"]
+    rag_path = str(client.app.container["config"]["RAG_PATH"])
+
+    with session_factory() as db:
+        pipeline = _create_pipeline(db)
+        service = RetrieverSetupService(
+            db,
+            registry,
+            rag_path,
+            {},
+            chunk_set_id=1,
+            pipeline_id=pipeline.id,
+            chunking_key="test-chunking",
+        )
+
+        with pytest.raises(RAGRetrieverMissingParameterError, match="children"):
+            service.setup("ParallelRetriever", {"merge_strategy": "round_robin"})

@@ -186,9 +186,9 @@ class RetrievalExpansionSchema(BaseSchema):
         """Reject a non-boolean switch instead of coercing it.
 
         Pydantic would accept ``"false"``, ``0`` or ``None`` and silently turn
-        the feature off; the retriever constructor rejects those values, so the
-        schema has to reject them too or a stored configuration would validate
-        and then fail at construction.
+        the feature off. The schema validators are the only gate for these
+        options: the retriever constructor assumes validated input and does not
+        check them again.
 
         Parameters
         ----------
@@ -218,8 +218,9 @@ class RetrievalExpansionSchema(BaseSchema):
         """Reject a non-integer or out-of-range window instead of coercing it.
 
         ``True`` would otherwise become ``1``, ``3.0`` would be truncated and
-        ``"3"`` parsed; the constructor rejects all of them, and the upper
-        bound keeps a window from inflating the prompt without limit.
+        ``"3"`` parsed. The schema is the only gate (the constructor assumes
+        validated input), and the upper bound keeps a window from inflating the
+        prompt without limit.
 
         Parameters
         ----------

@@ -60,7 +60,7 @@ Core (core/)
 | `models/RAG/utils.py`                       | Utility functions (`hash_function` for SHA-256 hashing)       |
 | `exceptions/`                               | Unified exception hierarchy (RAGWorkflowError + 10 sub-trees) |
 | `retrievers/enums.py`                       | `MergeStrategy` enum for parallel retriever merge behavior    |
-| `retrievers/persistence.py`                 | `SparsePersistence` / `DensePersistence` dataclasses          |
+| `retrievers/persistence.py`                 | `SparsePersistence` / `DensePersistence` / `CompositePersistence` dataclasses |
 | `retrievers/similarity/`                   | `BaseSimilarityMetric` components (cosine, euclidean, manhattan distances) |
 ```
 
@@ -705,6 +705,14 @@ parallel retriever merging) and `retrievers/persistence.py` for
   (reranker) scores each (query, chunk) pair and returns the top `k` re-ranked
   results. The child's `top_k` controls the candidate set size (no separate
   `retrieval_factor` parameter).
+
+**Construction is double dispatch.** `RetrieverFactory.create` and
+`RetrieverSetupService.setup` hand the class to its own `build_with` /
+`setup_with`; the family (unit or composite) picks the factory or service path,
+so no caller inspects the class hierarchy. Each family declares
+`PERSISTENCE_TYPE`: `DensePersistence` or `SparsePersistence` for units, and
+`CompositePersistence` for composites. A composite persists nothing yet and
+receives `None`; any persistence of another type is rejected when it is injected.
 
 Every retriever's `retrieve(query, **kwargs)` returns a
 `(chunks, trace)` tuple; there is no optional/parallel API. The trace is a

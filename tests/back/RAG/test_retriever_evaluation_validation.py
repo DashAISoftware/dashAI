@@ -72,9 +72,13 @@ class StubNonFunctionCallingLLM(TextToTextGenerationTaskModel):
 class StubDepthRetriever:
     """Stand-in for ``AgenticSingleRetriever`` (owned by workstream B)."""
 
+    EVALUATION_PROMPT_BASE = AgenticRetrieverPrompt
+
 
 class StubEnsembleRetriever:
     """Stand-in for ``AgenticEnsembleRetriever`` (owned by workstream B)."""
+
+    EVALUATION_PROMPT_BASE = AgenticRetrieverPrompt
 
 
 class StubFilterRetriever:

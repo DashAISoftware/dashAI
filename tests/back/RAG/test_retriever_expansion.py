@@ -492,23 +492,6 @@ def test_window_one_returns_the_same_chunks_without_merging():
 # ── Same-anchor dedup keeps the wider window ─────────────────────────────────
 
 
-# ── Option validation ────────────────────────────────────────────────────────
-
-
-@pytest.mark.parametrize("flag", ["false", "true", 0, 1, None])
-def test_invalid_expansion_flag_is_rejected(flag):
-    """A non-boolean switch is rejected instead of being coerced."""
-    with pytest.raises(RAGRetrieverError, match=ENABLE_FIELD):
-        _ExpansionRetriever(**{ENABLE_FIELD: flag})
-
-
-@pytest.mark.parametrize("window", ["3", 0, -1, 2.5, True, MAX_EXPAND_WINDOW + 1, 1000])
-def test_invalid_expand_window_is_rejected(window):
-    """A non-integer or out-of-range window is rejected instead of being coerced."""
-    with pytest.raises(RAGRetrieverError, match=WINDOW_FIELD):
-        _ExpansionRetriever(**{WINDOW_FIELD: window})
-
-
 # ── Schema contract ──────────────────────────────────────────────────────────
 
 EXPANSION_SCHEMAS = [
@@ -564,7 +547,7 @@ def test_expansion_schema_rejects_window_above_the_maximum():
 
 @pytest.mark.parametrize("window", [True, "3", 3.0])
 def test_expansion_schema_rejects_coerced_windows(window):
-    """The schema rejects values the constructor would reject instead of coercing."""
+    """The schema rejects a bool, a string or a float instead of coercing it."""
     with pytest.raises(ValidationError):
         RetrievalExpansionSchema.model_validate({WINDOW_FIELD: window})
 

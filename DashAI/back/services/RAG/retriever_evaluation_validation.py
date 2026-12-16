@@ -15,7 +15,6 @@ from typing import Any, Callable, Dict, List
 
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
-from DashAI.back.models.RAG.prompts.evaluation import AgenticRetrieverPrompt
 from DashAI.back.models.RAG.RAG_constants import (
     AGENTIC_RETRIEVER_NAMES,
     RAG_PARAM_RETRIEVER_MODEL,
@@ -86,8 +85,8 @@ class RetrieverEvaluationValidationService:
 
         The retriever must be a ``{component, params}`` dict with a registered
         outer component. Its nested ``prompt`` must be a component reference to
-        a :class:`AgenticRetrieverPrompt` (or the retriever's declared
-        ``EVALUATION_PROMPT_BASE``) and its nested ``llm_model`` a registered
+        a prompt of the family the retriever declares in
+        ``EVALUATION_PROMPT_BASE`` and its nested ``llm_model`` a registered
         :class:`TextToTextGenerationTaskModel`. A caller-provided nested prompt
         template is validated here; default templates are injected later by the
         validation service's component-params pass.
@@ -296,10 +295,9 @@ class RetrieverEvaluationValidationService:
                 f"'component' of {prompt_where} must be a string, got "
                 f"{type(prompt_name).__name__}."
             )
-        prompt_base = getattr(
-            component_class, "EVALUATION_PROMPT_BASE", AgenticRetrieverPrompt
+        self._resolve_subclass(
+            prompt_name, component_class.EVALUATION_PROMPT_BASE, prompt_where
         )
-        self._resolve_subclass(prompt_name, prompt_base, prompt_where)
 
         prompt_params = prompt_ref.get("params")
         if prompt_params is not None and not isinstance(prompt_params, dict):

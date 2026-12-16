@@ -1,5 +1,5 @@
 from abc import ABC
-from typing import Any, Dict, List
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, List
 
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
@@ -8,6 +8,16 @@ from DashAI.back.models.RAG.retrievers.persistence import (
     SparsePersistence,
 )
 
+if TYPE_CHECKING:
+    from DashAI.back.models.RAG.retrievers.retriever_factory import (
+        RetrieverFactory,
+        RetrieverFactoryResult,
+    )
+    from DashAI.back.services.RAG.retriever_setup_service import (
+        RetrieverSetupResult,
+        RetrieverSetupService,
+    )
+
 
 class UnitRetriever(BaseRetriever, ABC):
     """Leaf: abstract base for unit retrievers.
@@ -15,7 +25,49 @@ class UnitRetriever(BaseRetriever, ABC):
     A unit retriever cannot contain children — it is the leaf node in the
     Composite design pattern.  Concrete subclasses must be either sparse
     or dense retrievers.
+
+    Attributes:
+        PERSISTENCE_TYPE: The persistence class the retriever needs. Each
+            concrete family declares it; there is no default.
     """
+
+    PERSISTENCE_TYPE: ClassVar[type[DensePersistence] | type[SparsePersistence]]
+
+    @classmethod
+    def build_with(
+        cls,
+        factory: "RetrieverFactory",
+        params: Dict[str, Any],
+        persistence: DensePersistence | SparsePersistence | None,
+    ) -> "RetrieverFactoryResult":
+        """Build this unit retriever with schema validation and infra injection.
+
+        Args:
+            factory: The factory that owns the construction paths.
+            params: Raw configuration parameters.
+            persistence: Instance of :attr:`PERSISTENCE_TYPE`.
+
+        Returns:
+            The factory result wrapping the new unit retriever.
+        """
+        return factory.create_unit(cls, params, persistence)
+
+    @classmethod
+    def setup_with(
+        cls,
+        service: "RetrieverSetupService",
+        params: Dict[str, Any],
+    ) -> "RetrieverSetupResult":
+        """Set this unit retriever up through the cache-or-fit unit path.
+
+        Args:
+            service: The setup service that owns the setup paths.
+            params: Raw configuration parameters.
+
+        Returns:
+            The setup result wrapping the persisted, initialized retriever.
+        """
+        return service.setup_unit(cls, params)
 
     def __init__(self, **kwargs):
         """Initialize the unit retriever.

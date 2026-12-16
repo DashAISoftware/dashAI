@@ -14,7 +14,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable, Mapping, TypeVar
 
 import numpy as np
 from sqlalchemy.exc import SQLAlchemyError
@@ -30,6 +30,10 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverError,
     RAGRetrieverMissingParameterError,
 )
+from DashAI.back.models.RAG.RAG_constants import (
+    COMPONENT_KEY,
+    PARAMS_KEY,
+)
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
@@ -39,6 +43,7 @@ from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
 from DashAI.back.models.RAG.retrievers.persistence import (
+    CompositePersistence,
     DensePersistence,
     SparsePersistence,
 )
@@ -46,16 +51,13 @@ from DashAI.back.models.RAG.retrievers.persistence_signature import (
     persistence_signature,
     reference_signature,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    CHILDREN_KEY,
-    COMPONENT_KEY,
-    PARAMS_KEY,
-)
 from DashAI.back.models.RAG.retrievers.retriever_factory import (
     RetrieverFactory,
-    resolve_component_params,
+    composite_child_configs,
+    unit_persistence_type,
 )
 from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
+from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.models.RAG.utils import hash_function
 from DashAI.back.services.RAG.embedding_storage_service import EmbeddingStorageService
 from DashAI.back.services.RAG.retrieval_llm_service import (
@@ -74,6 +76,41 @@ log = logging.getLogger(__name__)
 
 #: Prefix of the folder that holds one dense retriever's saved vector index.
 VECTOR_INDEX_DIR_PREFIX = "vector_index-"
+
+_Handler = TypeVar("_Handler")
+
+#: Loads a cached unit retriever: ``(class_name, identity_params, model_params)``.
+_UnitLoader = Callable[[str, dict[str, Any], dict[str, Any]], BaseRetriever | None]
+
+#: Builds the persistence of a unit retriever: ``(model_class, params)``.
+_UnitPersistenceBuilder = Callable[
+    [type[UnitRetriever], dict[str, Any]], DensePersistence | SparsePersistence
+]
+
+
+def _handler_for(
+    model_class: type[UnitRetriever], handlers: Mapping[type, _Handler]
+) -> _Handler:
+    """Return the handler registered for a unit class's persistence type.
+
+    Args:
+        model_class: The unit retriever class.
+        handlers: Handlers keyed by persistence type.
+
+    Returns:
+        The handler of the class's ``PERSISTENCE_TYPE``.
+
+    Raises:
+        RAGRetrieverError: If no handler is registered for that type.
+    """
+    persistence_type = unit_persistence_type(model_class)
+    try:
+        return handlers[persistence_type]
+    except KeyError as err:
+        raise RAGRetrieverError(
+            f"Unsupported persistence type {persistence_type.__name__} for "
+            f"{model_class.__name__}."
+        ) from err
 
 
 @dataclass(frozen=True)
@@ -152,6 +189,12 @@ class RetrieverSetupService:
 
     # ── Public API ─────────────────────────────────────────────────────
 
+    def _new_factory(self) -> RetrieverFactory:
+        """Return a factory bound to this service's registry and infrastructure."""
+        return RetrieverFactory(
+            self._registry, self._env_RAG_path, self._chunks, self._documents
+        )
+
     def build_model(
         self,
         component_name: str,
@@ -159,10 +202,7 @@ class RetrieverSetupService:
         persistence: DensePersistence | SparsePersistence | None = None,
     ) -> BaseRetriever:
         """Phase 1: Build model in memory. No I/O, no DB."""
-        factory = RetrieverFactory(
-            self._registry, self._env_RAG_path, self._chunks, self._documents
-        )
-        result = factory.create(component_name, params, persistence)
+        result = self._new_factory().create(component_name, params, persistence)
         return result.model
 
     def initialize_model(self, model: BaseRetriever) -> None:
@@ -170,7 +210,7 @@ class RetrieverSetupService:
         model.init_model()
 
     def persist_model(
-        self, model: BaseRetriever, component_name: str, sorted_params: dict
+        self, model: BaseRetriever, component_name: str, sorted_params: dict[str, Any]
     ) -> int:
         """Phase 3: Persist to DB and return bridge_id."""
         bridge_id = self._save_unit(model, sorted_params)
@@ -201,31 +241,18 @@ class RetrieverSetupService:
         """
         params = normalize_payload(params)
         model_class = self._registry[component_name]["class"]
+        return model_class.setup_with(self, params)
 
-        if issubclass(model_class, CompositeRetriever):
-            return self._setup_composite(model_class, params)
+    # ── Public: family setup paths (reached through setup_with) ──────
 
-        identity_params = persistence_signature(model_class, params, self._registry)
-        loaded = self._load_unit_from_db(
-            model_class, model_class.__name__, identity_params, params
-        )
-        if loaded is not None:
-            return RetrieverSetupResult(db_record_id=loaded.get_id(), model=loaded)
-
-        persistence = self._build_persistence_for(model_class, params)
-        model = self.build_model(component_name, params, persistence)
-
-        self.initialize_model(model)
-
-        bridge_id = self.persist_model(model, component_name, identity_params)
-        return RetrieverSetupResult(db_record_id=bridge_id, model=model)
-
-    # ── Private: Composite ─────────────────────────────────────────────
-
-    def _setup_composite(
-        self, model_class: type, params: dict[str, Any]
+    def setup_composite(
+        self, model_class: type[CompositeRetriever], params: dict[str, Any]
     ) -> RetrieverSetupResult:
         """Set up a composite retriever (Sequential/Parallel) with children.
+
+        The composite is validated before any child is set up, so an invalid
+        configuration never persists child bridge rows. Validation runs once:
+        the validated object is what the factory assembles the composite from.
 
         Always builds fresh — composites are NOT cached since they are
         lightweight to reconstruct (children are individually cached).
@@ -238,35 +265,91 @@ class RetrieverSetupService:
             A result with the bridge DB record id and initialized model.
 
         Raises:
+            RAGRetrieverMissingParameterError: If ``children`` is missing.
             RAGRetrieverEmptyChildrenError: If ``children`` is empty.
+            pydantic.ValidationError: If *params* do not satisfy the schema.
+            TypeError: If the composite's persistence is not an instance of its
+                ``PERSISTENCE_TYPE``.
         """
-        children_configs = params.get(CHILDREN_KEY, [])
+        children_configs = composite_child_configs(params)
         if not children_configs:
             raise RAGRetrieverEmptyChildrenError(
                 "Composite retriever must have at least one child"
             )
+        factory = self._new_factory()
+        validated = factory.validate_composite(model_class, params)
+        persistence = self._build_composite_persistence_for(model_class, params)
+        if persistence is not None and not isinstance(
+            persistence, model_class.PERSISTENCE_TYPE
+        ):
+            raise TypeError(
+                f"{model_class.__name__} expects "
+                f"{model_class.PERSISTENCE_TYPE.__name__} or None, got "
+                f"{type(persistence).__name__}"
+            )
         children = [self._setup_child(c) for c in children_configs]
-        own_params: dict[str, Any] = {}
-        for key, value in params.items():
-            if key != CHILDREN_KEY:
-                own_params[key] = value
-        resolved_params = resolve_component_params(
+        model = factory.assemble_composite(
             model_class,
-            own_params,
-            self._registry,
+            validated,
+            [c.model for c in children],
             llm_resolver=self._resolve_retrieval_llm,
-        )
-        model = model_class(
-            children=[c.model for c in children],
-            **resolved_params,
-        )
-        model.inject_infra(self._env_RAG_path, self._chunks, None, self._documents)
+            persistence=persistence,
+        ).model
 
         bridge = self._composite_bridge(
             model_class.__name__, [c.db_record_id for c in children]
         )
         model.set_id(bridge.id)
         return RetrieverSetupResult(db_record_id=bridge.id, model=model)
+
+    def setup_unit(
+        self, model_class: type[UnitRetriever], params: dict[str, Any]
+    ) -> RetrieverSetupResult:
+        """Set up a unit retriever: reuse its cached fit or build and persist it.
+
+        Args:
+            model_class: The unit retriever class.
+            params: Raw configuration parameters.
+
+        Returns:
+            A result with the bridge DB record id and initialized model.
+        """
+        identity_params = persistence_signature(model_class, params, self._registry)
+        loaded = self._load_unit_from_db(
+            model_class, model_class.__name__, identity_params, params
+        )
+        if loaded is not None:
+            return RetrieverSetupResult(db_record_id=loaded.get_id(), model=loaded)
+
+        persistence = self._build_persistence_for(model_class, params)
+        model = self.build_model(model_class.__name__, params, persistence)
+
+        self.initialize_model(model)
+
+        bridge_id = self.persist_model(model, model_class.__name__, identity_params)
+        return RetrieverSetupResult(db_record_id=bridge_id, model=model)
+
+    # ── Private: Composite ─────────────────────────────────────────────
+
+    def _build_composite_persistence_for(
+        self, model_class: type[CompositeRetriever], params: dict[str, Any]
+    ) -> CompositePersistence | None:
+        """Build the persistence a composite retriever needs, if any.
+
+        No composite persists state of its own yet, so this returns ``None``.
+        A composite that does must be handled here, the counterpart of
+        :meth:`_build_persistence_for` for unit retrievers. Its result is
+        checked against ``model_class.PERSISTENCE_TYPE`` by the caller.
+
+        Args:
+            model_class: Composite retriever class.
+            params: Configuration parameters, children included.
+
+        Returns:
+            A :class:`CompositePersistence`, or ``None`` when the composite
+            persists nothing.
+        """
+        return None
 
     def _composite_bridge(
         self, class_name: str, child_bridge_ids: list[int]
@@ -299,7 +382,7 @@ class RetrieverSetupService:
             log.exception("Failed to save composite retriever.")
             raise
 
-    def _setup_child(self, child_config: dict) -> RetrieverSetupResult:
+    def _setup_child(self, child_config: dict[str, Any]) -> RetrieverSetupResult:
         if "component" not in child_config or "params" not in child_config:
             raise RAGRetrieverMissingParameterError(
                 f"Missing 'component' or 'params' in child config: {child_config}"
@@ -310,7 +393,7 @@ class RetrieverSetupService:
         )
 
     def _resolve_retrieval_llm(
-        self, component_name: str, params: dict
+        self, component_name: str, params: dict[str, Any]
     ) -> RetrievalLLMServiceResult:
         """Resolve a nested ``llm_model`` reference through the DB-backed service.
 
@@ -324,7 +407,7 @@ class RetrieverSetupService:
         ----------
         component_name : str
             Registered LLM component name.
-        params : dict
+        params : dict[str, Any]
             LLM constructor parameters.
 
         Returns
@@ -346,12 +429,14 @@ class RetrieverSetupService:
 
     def _load_unit_from_db(
         self,
-        model_class: type,
+        model_class: type[UnitRetriever],
         class_name: str,
         identity_params: dict[str, Any],
         model_params: dict[str, Any],
     ) -> BaseRetriever | None:
         """Load a unit retriever (dense or sparse) from the DB cache.
+
+        The loader is chosen by the class's ``PERSISTENCE_TYPE``.
 
         Args:
             model_class: Retriever model class.
@@ -363,12 +448,16 @@ class RetrieverSetupService:
 
         Returns:
             Initialized retriever model, or ``None`` if not cached.
+
+        Raises:
+            RAGRetrieverError: If the class's persistence type has no loader.
         """
-        if issubclass(model_class, DenseEmbeddingRetriever):
-            return self._load_dense(class_name, identity_params, model_params)
-        if issubclass(model_class, SparseRetriever):
-            return self._load_sparse(class_name, identity_params, model_params)
-        return None
+        loaders: dict[type, _UnitLoader] = {
+            DensePersistence: self._load_dense,
+            SparsePersistence: self._load_sparse,
+        }
+        load = _handler_for(model_class, loaders)
+        return load(class_name, identity_params, model_params)
 
     def _load_dense(
         self,
@@ -402,10 +491,9 @@ class RetrieverSetupService:
         persistence = self._build_dense_persistence(
             record.embedding_model_id, model_params
         )
-        factory = RetrieverFactory(
-            self._registry, self._env_RAG_path, self._chunks, self._documents
+        result = self._new_factory().create(
+            class_name, dict(model_params), persistence=persistence
         )
-        result = factory.create(class_name, dict(model_params), persistence=persistence)
         model = result.model
         model.init_model()
         bridge = self._db_service.find_bridge_for_sub_table(record, class_name)
@@ -443,10 +531,9 @@ class RetrieverSetupService:
         if record is None:
             return None
         persistence = SparsePersistence(model_dir=record.storage_folder)
-        factory = RetrieverFactory(
-            self._registry, self._env_RAG_path, self._chunks, self._documents
+        result = self._new_factory().create(
+            class_name, dict(model_params), persistence=persistence
         )
-        result = factory.create(class_name, dict(model_params), persistence=persistence)
         model = result.model
         model.init_model()
         bridge = self._db_service.find_bridge_for_sub_table(record, class_name)
@@ -455,9 +542,11 @@ class RetrieverSetupService:
         return model
 
     def _build_persistence_for(
-        self, model_class: type, params: dict
+        self, model_class: type[UnitRetriever], params: dict[str, Any]
     ) -> DensePersistence | SparsePersistence:
         """Build the appropriate persistence object for a retriever type.
+
+        The builder is chosen by the class's ``PERSISTENCE_TYPE``.
 
         Args:
             model_class: Retriever model class.
@@ -467,18 +556,18 @@ class RetrieverSetupService:
             A DensePersistence or SparsePersistence instance.
 
         Raises:
-            RAGRetrieverError: If the retriever type is unsupported.
+            RAGRetrieverError: If the retriever's persistence type is unsupported.
         """
-        if issubclass(model_class, DenseEmbeddingRetriever):
-            return self._build_dense_persistence_for(params)
-        elif issubclass(model_class, SparseRetriever):
-            return self._build_sparse_persistence_for(model_class, params)
-        else:
-            raise RAGRetrieverError(
-                f"Unsupported retriever type: {model_class.__name__}"
-            )
+        builders: dict[type, _UnitPersistenceBuilder] = {
+            DensePersistence: lambda _, model_params: self._build_dense_persistence_for(
+                model_params
+            ),
+            SparsePersistence: self._build_sparse_persistence_for,
+        }
+        build = _handler_for(model_class, builders)
+        return build(model_class, params)
 
-    def _build_dense_persistence_for(self, params: dict) -> DensePersistence:
+    def _build_dense_persistence_for(self, params: dict[str, Any]) -> DensePersistence:
         """Build a DensePersistence from the embedding model component ref.
 
         Reads ``params["embedding_model"]`` which at Phase 1 always has the
@@ -520,7 +609,7 @@ class RetrieverSetupService:
         return self._build_dense_persistence(emb_record.id, params)
 
     def _build_sparse_persistence_for(
-        self, model_class: type, params: dict
+        self, model_class: type[BaseRetriever], params: dict[str, Any]
     ) -> SparsePersistence:
         """Build a SparsePersistence object with a content-addressed folder.
 

@@ -385,11 +385,18 @@ def test_post_index_release_removes_nested_stale_composites(orm_db, tmp_path, le
 
 
 def _composite_params(child_k1: float) -> dict[str, Any]:
-    """Parameters of a round-robin composite over one BM25 child."""
+    """Parameters of a round-robin composite over two identical BM25 children.
+
+    The composite schema requires at least two children; identical children
+    share one bridge, so the tree still holds a single child bridge.
+    """
     child = {**bm25_retriever_params(), "k1": child_k1}
     return {
         "merge_strategy": "round_robin",
-        "children": [{"component": SPARSE_CLASS, "params": child}],
+        "children": [
+            {"component": SPARSE_CLASS, "params": child},
+            {"component": SPARSE_CLASS, "params": dict(child)},
+        ],
     }
 
 

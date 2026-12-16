@@ -252,9 +252,9 @@ chunk; even values keep the extra chunk after it; the window start is clamped to
 the document so a document with enough chunks always yields a full window. The
 window is resolved in document-position space, so a chunker whose positions are
 not `0..n-1` never drags in chunks from outside the window. Both fields are
-strictly validated (`bool` and real `int`), in the schema *and* in the retriever
-constructor, because composites are built without schema validation.
-
+strictly validated by the retriever's schema (`enable_retrieve_then_expand` must
+be a `bool`; `expand_window` an `int`, not a `bool`, within `1..32`), which the
+factory and the setup service apply to unit and composite retrievers alike.
 The same schemas forbid undeclared parameters (`extra="forbid"` on
 `RetrievalExpansionSchema`, which every retriever schema inherits), so a
 misspelled or obsolete parameter fails validation instead of being dropped.

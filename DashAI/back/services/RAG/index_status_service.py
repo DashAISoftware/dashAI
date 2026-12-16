@@ -32,25 +32,25 @@ from DashAI.back.dependencies.registry.component_registry import ComponentRegist
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGPipelineConfigError,
+    RAGRetrieverError,
 )
 from DashAI.back.models.RAG.RAG_constants import (
+    CHILDREN_KEY,
+    COMPONENT_KEY,
     COMPOSITE_RETRIEVER_NAMES,
+    PARAMS_KEY,
     RAG_PARAM_CHUNKING_MODEL,
     RAG_PARAM_DOCUMENTS,
     RAG_PARAM_RETRIEVER_MODEL,
 )
-from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
-    DenseEmbeddingRetriever,
+from DashAI.back.models.RAG.retrievers.persistence import (
+    CompositePersistence,
+    DensePersistence,
+    SparsePersistence,
 )
 from DashAI.back.models.RAG.retrievers.persistence_signature import (
     persistence_signature,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    CHILDREN_KEY,
-    COMPONENT_KEY,
-    PARAMS_KEY,
-)
-from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
 from DashAI.back.services.RAG.chunking_service import ChunkingService
 from DashAI.back.services.RAG.config_equality import configs_equal
 from DashAI.back.services.RAG.index_job_service import get_index_job, get_live_index_job
@@ -476,6 +476,22 @@ class IndexStatusService:
         if component not in self._registry:
             return False
         model_class = self._registry[component]["class"]
+        persistence_type = model_class.PERSISTENCE_TYPE
+        # A composite persists nothing of its own: its children are checked one
+        # by one, so the composite itself is never a blocker.
+        if persistence_type is CompositePersistence:
+            return True
+        finders = {
+            DensePersistence: self._retrievers.find_dense,
+            SparsePersistence: self._retrievers.find_sparse,
+        }
+        try:
+            find = finders[persistence_type]
+        except KeyError as err:
+            raise RAGRetrieverError(
+                f"Unsupported persistence type {persistence_type.__name__} for "
+                f"{component}."
+            ) from err
         try:
             signature = persistence_signature(model_class, params, self._registry)
         except (RAGComponentNotFoundError, ValueError):
@@ -483,19 +499,7 @@ class IndexStatusService:
             log.warning("Retriever %s has an unresolvable configuration.", component)
             return False
         try:
-            if issubclass(model_class, DenseEmbeddingRetriever):
-                return (
-                    self._retrievers.find_dense(component, signature, chunk_set_id)
-                    is not None
-                )
-            if issubclass(model_class, SparseRetriever):
-                return (
-                    self._retrievers.find_sparse(component, signature, chunk_set_id)
-                    is not None
-                )
+            return find(component, signature, chunk_set_id) is not None
         except Exception:  # pragma: no cover - defensive, status must not 500
             log.exception("Retriever lookup failed for %s", component)
             return False
-        # A retriever that is neither dense nor sparse (e.g. a reranker with no
-        # children) has nothing persisted to check, so it is never a blocker.
-        return True
