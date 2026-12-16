@@ -26,6 +26,7 @@ import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader
 import SectionHeader from "../threeSectionLayout/SectionHeader";
 import { TagChip } from "../shared/TagChip";
 import LoadingText from "../shared/LoadingText";
+import StatusMark from "../shared/logo/StatusMark";
 import { iconTileSx } from "../../styles/surfaces";
 import { dashButtonSx } from "../../styles/dashButton";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../utils/typesLists";
@@ -432,14 +433,8 @@ export default function ModelsTaskGuide() {
                 color: preselectedFits ? "success.main" : "text.secondary",
               }}
             >
-              <Box
-                sx={{
-                  width: 7,
-                  height: 7,
-                  borderRadius: "50%",
-                  flexShrink: 0,
-                  bgcolor: preselectedFits ? "success.main" : "text.disabled",
-                }}
+              <StatusMark
+                color={preselectedFits ? "success.main" : "text.disabled"}
               />
               {preselectedFits
                 ? t("models:guide.fits", { name: preselected.name })
