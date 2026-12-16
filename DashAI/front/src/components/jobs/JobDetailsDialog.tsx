@@ -13,7 +13,7 @@ import {
   LinearProgress,
   Typography,
 } from "@mui/material";
-import { keyframes, useTheme } from "@mui/material/styles";
+import { useTheme } from "@mui/material/styles";
 import TaskAltIcon from "@mui/icons-material/TaskAlt";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
@@ -33,12 +33,8 @@ import OperationState from "../models/runResults/OperationState";
 import useJobLabel, { useJobKindLabels } from "../../hooks/useJobLabel";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 import SubtitleMark from "../shared/logo/SubtitleMark";
-
-const pulse = keyframes`
-  0% { opacity: 1; }
-  50% { opacity: 0.35; }
-  100% { opacity: 1; }
-`;
+import StatusMark from "../shared/logo/StatusMark";
+import { jobMarkState } from "../../utils/statusMarkState";
 
 export interface JobDetailsJob {
   id: string;
@@ -190,19 +186,9 @@ export default function JobDetailsDialog({
                         color: tone,
                       }}
                     >
-                      <Box
-                        component="span"
-                        aria-hidden
-                        sx={{
-                          width: 7,
-                          height: 7,
-                          flexShrink: 0,
-                          borderRadius: "50%",
-                          bgcolor: tone,
-                          animation: running
-                            ? `${pulse} 1.6s ease-in-out infinite`
-                            : "none",
-                        }}
+                      <StatusMark
+                        color={tone}
+                        state={jobMarkState(shown.status)}
                       />
                       {getStatusText(shown.status, t)}
                     </Box>
