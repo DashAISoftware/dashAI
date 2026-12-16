@@ -259,7 +259,7 @@ export default function SessionVisualization() {
   useEffect(() => {
     const onStart = (event: globalThis.DragEvent) => {
       const types = Array.from(event.dataTransfer?.types ?? []);
-      if (DRAG_TYPES.slice(0, 3).some((type) => types.includes(type))) {
+      if (DRAG_TYPES.some((type) => types.includes(type))) {
         setIsDragging(true);
       }
     };
