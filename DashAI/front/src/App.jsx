@@ -9,7 +9,6 @@ import {
 } from "react-router-dom";
 import { TourRegistryProvider } from "./contexts/TourRegistryContext";
 
-import "./App.css";
 import AppShell from "./components/shell/AppShell";
 import RouteFallback from "./components/shell/RouteFallback";
 import { GenerativeProvider } from "./components/generative/GenerativeContext";
