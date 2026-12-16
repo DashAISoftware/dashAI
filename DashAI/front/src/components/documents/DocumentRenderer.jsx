@@ -21,12 +21,21 @@ const SHEET_WIDTH = 880;
 const PAGE_ANCHOR_OFFSET = "88px";
 
 const HEADING_VARIANTS = {
-  1: "h2",
-  2: "h5",
+  1: "h1",
+  2: "h2",
   3: "h6",
   4: "h6",
   5: "h6",
   6: "h6",
+};
+
+const HEADING_STYLES = {
+  1: { fontWeight: 650, lineHeight: 1.3 },
+  2: { fontWeight: 600, lineHeight: 1.35 },
+  3: { lineHeight: 1.4 },
+  4: { lineHeight: 1.5 },
+  5: { lineHeight: 1.5 },
+  6: { lineHeight: 1.5 },
 };
 
 const proseSx = {
@@ -58,7 +67,7 @@ function HeadingBlock({ item }) {
     <Typography
       component={`h${level}`}
       variant={HEADING_VARIANTS[level]}
-      sx={{ mt: 3, mb: 1, whiteSpace: "pre-wrap" }}
+      sx={{ ...HEADING_STYLES[level], mt: 3, mb: 1, whiteSpace: "pre-wrap" }}
     >
       {item.content}
     </Typography>
