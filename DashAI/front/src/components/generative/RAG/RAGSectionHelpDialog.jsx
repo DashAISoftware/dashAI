@@ -199,7 +199,7 @@ export default function RAGSectionHelpDialog({
 
         {section.display_name && (
           <Box>
-            <Typography variant="overline" color="text.secondary">
+            <Typography variant="sectionLabel" color="text.secondary">
               {t(`${HELP_BASE}.component`)}
             </Typography>
             <Typography component="h3" variant="body1" sx={{ fontWeight: 600 }}>
