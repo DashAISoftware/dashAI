@@ -31,6 +31,8 @@ import redactPaths from "../../utils/redactPaths";
 import { useStrategyMetadata } from "../../hooks/useStrategyKind";
 import { useModels } from "./ModelsContext";
 import useMetricLabel from "./useMetricLabel";
+import EmptyStateMark from "../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../shared/logo/logoPatternSx";
 
 const FOLD_SPLITS = ["TRAIN", "VALIDATION"];
 const NO_FOLD_METRICS_DETAIL = "No fold metrics found for this run";
@@ -650,10 +652,14 @@ export default function FoldMetricsChart({ run }) {
           <Box
             height={350}
             display="flex"
+            flexDirection="column"
             alignItems="center"
             justifyContent="center"
+            gap={2}
             border="1px dashed grey"
+            sx={logoPatternSx(theme)}
           >
+            <EmptyStateMark />
             <Typography color="textSecondary">
               {t("models:label.noMetricsAvailableForThisView")}
             </Typography>

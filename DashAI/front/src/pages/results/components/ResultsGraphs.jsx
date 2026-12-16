@@ -9,6 +9,8 @@ import { getComponents } from "../../../api/component";
 import { heatmapMaking, smallMultiplesMaking } from "../constants/graphsMaking";
 import layoutMaking from "../constants/layoutMaking";
 import ResultsGraphsLayout from "./ResultsGraphsLayout";
+import EmptyStateMark from "../../../components/shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../../../components/shared/logo/logoPatternSx";
 
 function ResultsGraphs({
   runs,
@@ -205,7 +207,18 @@ function ResultsGraphs({
 
   if (finishedRuns.length === 0) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", py: 16 }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 2,
+          py: 16,
+          ...logoPatternSx(theme),
+        }}
+      >
+        <EmptyStateMark />
         <Typography color="text.secondary">
           {t("models:label.noCompletedRuns")}
         </Typography>

@@ -21,6 +21,8 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { safeLocalStorage } from "../../../utils/storage";
+import EmptyStateMark from "../../../components/shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../../../components/shared/logo/logoPatternSx";
 
 const PANEL_ORDER_STORAGE_KEY = "dashai-results-panel-order";
 const HEATMAP_ID = "__heatmap__";
@@ -31,20 +33,25 @@ const PANEL_MIN_WIDTH = 340;
 const GRID_GAP = 24; // gap: 3 → 3 * 8px
 
 function EmptyState({ message }) {
+  const theme = useTheme();
   return (
     <Box
       flex={1}
       display="flex"
+      flexDirection="column"
       alignItems="center"
       justifyContent="center"
+      gap={2}
       sx={{
         minHeight: 400,
         border: "1px dashed",
         borderColor: "divider",
         borderRadius: 1,
         m: 4,
+        ...logoPatternSx(theme),
       }}
     >
+      <EmptyStateMark />
       <Typography color="text.secondary">{message}</Typography>
     </Box>
   );

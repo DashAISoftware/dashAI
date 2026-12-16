@@ -12,6 +12,8 @@ import { STRATEGY_KINDS } from "../../utils/splitsPayload";
 import { useModels } from "./ModelsContext";
 import { metricSummary } from "../../utils/metricSummary";
 import { componentLabels } from "../../utils/componentLabel";
+import EmptyStateMark from "../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../shared/logo/logoPatternSx";
 
 const SPLITS = ["TRAIN", "VALIDATION", "TEST"];
 
@@ -486,14 +488,18 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
             sx={{
               height: 320,
               display: "flex",
+              flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
+              gap: 2,
               px: 6,
               textAlign: "center",
               border: `1px dashed ${theme.palette.ui.borderMed}`,
               borderRadius: `${theme.layout.radius.surface}px`,
+              ...logoPatternSx(theme),
             }}
           >
+            <EmptyStateMark />
             <Typography sx={{ fontSize: 13.5, color: "text.secondary" }}>
               {t("models:label.noMetricsAvailableForThisView")}
             </Typography>
