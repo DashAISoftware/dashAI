@@ -137,7 +137,6 @@ function GuideModelRow({ model }: { model: ModelComponent }) {
 }
 
 const DATASET_LIMIT = 5;
-const SESSION_LIMIT = 4;
 const MODEL_LIMIT = 8;
 
 const byRecent = (a: ModelSession, b: ModelSession) =>
@@ -256,20 +255,6 @@ export default function ModelsTaskGuide() {
       cancelled = true;
     };
   }, [task?.name, getModelsForTask]);
-
-  const datasetById = useMemo(
-    () => new Map(datasets.map((dataset) => [dataset.id, dataset])),
-    [datasets],
-  );
-
-  const sessionLine = (session: ModelSession) => {
-    const source = session.dataset_id
-      ? datasetById.get(session.dataset_id)
-      : undefined;
-    return source
-      ? t("models:label.sessionFromDataset", { name: source.name })
-      : t("models:label.noDataset");
-  };
 
   const datasetLine = (dataset: ModelsDataset) =>
     dataset.total_rows != null && dataset.total_columns != null
@@ -410,9 +395,6 @@ export default function ModelsTaskGuide() {
     const fitting = datasets.filter((dataset) =>
       datasetFitsTask(typesById[dataset.id], current),
     );
-    const taskSessions = sessions
-      .filter((session) => session.task_name === current.name)
-      .sort(byRecent);
     const preselectedFits = preselected
       ? datasetFitsTask(typesById[preselected.id], current)
       : null;
@@ -545,33 +527,6 @@ export default function ModelsTaskGuide() {
                 <Note>
                   {t("models:guide.moreItems", {
                     amount: fitting.length - DATASET_LIMIT,
-                  })}
-                </Note>
-              )}
-            </>
-          )}
-        </Section>
-
-        <Section
-          label={t("models:guide.sessionsForTask")}
-          count={taskSessions.length}
-        >
-          {taskSessions.length === 0 ? (
-            <Note>{t("models:guide.noSessionsForTask")}</Note>
-          ) : (
-            <>
-              {taskSessions.slice(0, SESSION_LIMIT).map((session) => (
-                <GuideRow
-                  key={session.id}
-                  primary={session.name}
-                  secondary={sessionLine(session)}
-                  onClick={() => openSession(session.id)}
-                />
-              ))}
-              {taskSessions.length > SESSION_LIMIT && (
-                <Note>
-                  {t("models:guide.moreItems", {
-                    amount: taskSessions.length - SESSION_LIMIT,
                   })}
                 </Note>
               )}
