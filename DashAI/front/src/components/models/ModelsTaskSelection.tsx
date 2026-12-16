@@ -86,7 +86,7 @@ export default function ModelsTaskSelection({
   return (
     <Box sx={{ px: 6, pt: crumb ? 3 : 6, pb: 8, maxWidth: 1240 }}>
       {crumb && <BackCrumb items={crumb.items} onBack={crumb.onBack} />}
-      <ModuleTitle accent="teal" sx={{ mt: crumb ? 3 : 0 }}>
+      <ModuleTitle accent="blue" sx={{ mt: crumb ? 3 : 0 }}>
         {title}
       </ModuleTitle>
       <Typography
@@ -191,7 +191,7 @@ export default function ModelsTaskSelection({
                 onFocus={() => onFocusTask(task.name)}
                 active={active}
                 Icon={Icon}
-                iconColor={theme.palette.accent.teal}
+                iconColor={theme.palette.accent.blue}
                 title={taskDisplayName(task)}
                 description={description}
                 meta={

@@ -11,20 +11,20 @@ export const getChartPalette = (theme: Theme) => {
     categorical: [
       palette.primary.main,
       dark
-        ? darken(palette.accent.amber, 0.2)
-        : lighten(palette.accent.amber, 0.1),
+        ? darken(palette.accent.brown, 0.2)
+        : lighten(palette.accent.brown, 0.1),
       teal,
-      dark ? palette.accentInverse.coral : palette.accent.coral,
+      dark ? palette.accentInverse.purple : palette.accent.purple,
       dark ? darken(palette.dataType.text, 0.1) : palette.dataType.text,
     ],
     outlier: dark ? palette.warning.main : palette.warning.dark,
     diverging: {
-      negative: dark ? palette.accentInverse.amber : palette.placeholder.text,
+      negative: dark ? palette.accentInverse.brown : palette.placeholder.text,
       neutral: palette.background.paper,
       positive: dark ? palette.secondary.main : palette.primary.main,
     },
     divergingText: {
-      negative: palette.accent.amber,
+      negative: palette.accent.brown,
       positive: dark ? palette.primary.light : palette.secondary.main,
     },
     track: palette.ui.border,

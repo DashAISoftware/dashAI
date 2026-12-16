@@ -26,7 +26,7 @@ import SubtitleMark from "../../components/shared/logo/SubtitleMark";
 import LogoDivider from "../../components/shared/logo/LogoDivider";
 import { iconTileSx } from "../../styles/surfaces";
 
-type AccentName = "amber" | "teal" | "purple" | "coral";
+type AccentName = "brown" | "blue" | "teal" | "purple";
 
 interface HomePath {
   key: string;
@@ -58,7 +58,7 @@ const PATHS: HomePath[] = [
       "home:chip.dataCleaning",
       "home:chip.dataTransformation",
     ],
-    accent: "amber",
+    accent: "brown",
     Icon: FileUploadIcon,
     tourAttr: "datasets-button",
   },
@@ -73,7 +73,7 @@ const PATHS: HomePath[] = [
       "home:chip.tabularClassification",
       "home:chip.textClassification",
     ],
-    accent: "teal",
+    accent: "blue",
     Icon: ScienceIcon,
     tourAttr: "models-button",
   },
@@ -88,7 +88,7 @@ const PATHS: HomePath[] = [
       "home:chip.rag",
       "home:chip.generativeTasks",
     ],
-    accent: "purple",
+    accent: "teal",
     Icon: AutoAwesomeIcon,
     tourAttr: "generative-button",
   },
@@ -249,7 +249,7 @@ function PathTile({ path }: { path: HomePath }) {
 function PluginsStrip() {
   const theme = useTheme();
   const { t } = useTranslation(["home", "common"]);
-  const tone = theme.palette.accent.coral;
+  const tone = theme.palette.accent.purple;
 
   return (
     <Box

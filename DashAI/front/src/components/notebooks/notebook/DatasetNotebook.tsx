@@ -467,7 +467,7 @@ export default function DatasetNotebook({
         <SpecSheet
           title={notebook.name}
           Icon={AutoStoriesOutlinedIcon}
-          iconColor={theme.palette.accent.amber}
+          iconColor={theme.palette.accent.brown}
           status={status}
           actions={actions}
         />

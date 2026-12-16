@@ -684,7 +684,7 @@ export const ConverterCard = memo(function ConverterCard({
         <StepLeading
           index={index}
           Icon={TransformIcon}
-          tone={theme.palette.accent.purple}
+          tone={theme.palette.accent.teal}
         />
       }
       highlighted={highlighted}

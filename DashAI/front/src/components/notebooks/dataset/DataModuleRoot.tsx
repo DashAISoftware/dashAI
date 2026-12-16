@@ -28,12 +28,12 @@ export default function DataModuleRoot({
   onSelect,
 }: DataModuleRootProps) {
   const theme = useTheme();
-  const tone = theme.palette.accent.amber;
+  const tone = theme.palette.accent.brown;
   const { radius, motion } = theme.layout;
 
   return (
     <Box sx={{ px: 6, pt: 6, pb: 8, maxWidth: 980 }}>
-      <ModuleTitle accent="amber">{title}</ModuleTitle>
+      <ModuleTitle accent="brown">{title}</ModuleTitle>
       <Typography
         variant="subtitle1"
         sx={{ color: "text.secondary", mt: 1.5, maxWidth: 760 }}

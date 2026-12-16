@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Typography, type SxProps, type Theme } from "@mui/material";
 import LogoLine from "./LogoLine";
 
-export type ModuleAccent = "amber" | "teal" | "purple" | "coral";
+export type ModuleAccent = "brown" | "blue" | "teal" | "purple";
 
 interface ModuleTitleProps {
   accent: ModuleAccent;

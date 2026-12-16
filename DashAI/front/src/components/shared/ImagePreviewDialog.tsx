@@ -74,7 +74,7 @@ export default function ImagePreviewDialog({
         title={title}
         subtitle={subtitle ?? undefined}
         icon={
-          <Box sx={iconTileSx(theme, theme.palette.accent.amber, 36)}>
+          <Box sx={iconTileSx(theme, theme.palette.accent.brown, 36)}>
             <ImageOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
         }

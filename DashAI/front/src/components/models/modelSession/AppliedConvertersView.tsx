@@ -252,7 +252,7 @@ function SessionConverterCard({
   const theme = useTheme();
   const { t } = useTranslation(["datasets", "models", "common"]);
   const status = stepStructure?.status;
-  const tone = theme.palette.accent?.purple ?? theme.palette.primary.main;
+  const tone = theme.palette.accent?.teal ?? theme.palette.primary.main;
   const scope = step.scope
     .map((ref) => labelForRef(ref, stepDisplayNames, t))
     .join(", ");

@@ -293,7 +293,7 @@ export default function PluginsBrowser({
         }}
       >
         <Box sx={{ minWidth: 0 }}>
-          <ModuleTitle accent="coral">{t("common:plugins")}</ModuleTitle>
+          <ModuleTitle accent="purple">{t("common:plugins")}</ModuleTitle>
           <Typography
             variant="subtitle1"
             sx={{ color: "text.secondary", mt: 1.5, maxWidth: 760 }}

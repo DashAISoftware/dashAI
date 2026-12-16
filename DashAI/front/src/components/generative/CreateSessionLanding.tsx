@@ -58,7 +58,7 @@ export default function CreateSessionLanding() {
 
   return (
     <Box sx={{ px: 6, pt: 6, pb: 8, maxWidth: 1240 }}>
-      <ModuleTitle accent="purple">
+      <ModuleTitle accent="teal">
         {t("generative:label.generativeModule")}
       </ModuleTitle>
       <Typography
@@ -86,7 +86,7 @@ export default function CreateSessionLanding() {
             }
             onClick={() => open(option.name)}
             Icon={option.Icon}
-            iconColor={theme.palette.accent.purple}
+            iconColor={theme.palette.accent.teal}
             title={option.label}
             description={option.description}
             descriptionLines={null}

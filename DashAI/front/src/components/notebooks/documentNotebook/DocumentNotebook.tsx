@@ -197,7 +197,7 @@ export default function DocumentNotebook({
         <SpecSheet
           title={notebook.name}
           Icon={AutoStoriesOutlinedIcon}
-          iconColor={theme.palette.accent.amber}
+          iconColor={theme.palette.accent.brown}
           status={status}
           actions={actions}
           minCellWidth={140}

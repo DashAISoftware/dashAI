@@ -135,48 +135,48 @@ const getTheme = (mode) => ({
     // Module accent colors — dark uses lighter variants, light uses darker variants
     accent: {
       // Datasets → orange-brown
-      amber: mode === "dark" ? "#FFA578" : "#79310C",
-      amberDim:
+      brown: mode === "dark" ? "#FFA578" : "#79310C",
+      brownDim:
         mode === "dark" ? "rgba(255,165,120,0.12)" : "rgba(121,49,12,0.12)",
-      amberBorder:
+      brownBorder:
         mode === "dark" ? "rgba(255,165,120,0.22)" : "rgba(121,49,12,0.22)",
-      amberGlow:
+      brownGlow:
         mode === "dark" ? "rgba(255,165,120,0.04)" : "rgba(121,49,12,0.04)",
       // Models → blue
-      teal: mode === "dark" ? "#A7C7FF" : "#2C7AFF",
-      tealDim:
+      blue: mode === "dark" ? "#A7C7FF" : "#2C7AFF",
+      blueDim:
         mode === "dark" ? "rgba(167,199,255,0.12)" : "rgba(44,122,255,0.12)",
-      tealBorder:
+      blueBorder:
         mode === "dark" ? "rgba(167,199,255,0.22)" : "rgba(44,122,255,0.22)",
-      tealGlow:
+      blueGlow:
         mode === "dark" ? "rgba(167,199,255,0.04)" : "rgba(44,122,255,0.04)",
       // Generative → teal/mint
-      purple: mode === "dark" ? "#90F1C4" : "#005967",
-      purpleDim:
+      teal: mode === "dark" ? "#90F1C4" : "#005967",
+      tealDim:
         mode === "dark" ? "rgba(144,241,196,0.12)" : "rgba(0,89,103,0.12)",
-      purpleBorder:
+      tealBorder:
         mode === "dark" ? "rgba(144,241,196,0.22)" : "rgba(0,89,103,0.22)",
-      purpleGlow:
+      tealGlow:
         mode === "dark" ? "rgba(144,241,196,0.04)" : "rgba(0,89,103,0.04)",
       // Plugins → purple
-      coral: mode === "dark" ? "#FEE8FF" : "#A54DA9",
-      coralDim:
+      purple: mode === "dark" ? "#FEE8FF" : "#A54DA9",
+      purpleDim:
         mode === "dark" ? "rgba(254,232,255,0.12)" : "rgba(165,77,169,0.12)",
-      coralBorder:
+      purpleBorder:
         mode === "dark" ? "rgba(254,232,255,0.22)" : "rgba(165,77,169,0.22)",
-      coralGlow:
+      purpleGlow:
         mode === "dark" ? "rgba(254,232,255,0.04)" : "rgba(165,77,169,0.04)",
     },
 
     accentInverse: {
-      amber: mode === "dark" ? "#79310C" : "#FFA578",
-      amberDim: mode === "dark" ? "#79310C1F" : "#FFA5781F",
-      teal: mode === "dark" ? "#2C7AFF" : "#A7C7FF",
-      tealDim: mode === "dark" ? "#2C7AFF1F" : "#A7C7FF1F",
-      purple: mode === "dark" ? "#005967" : "#90F1C4",
-      purpleDim: mode === "dark" ? "#0059671F" : "#90F1C41F",
-      coral: mode === "dark" ? "#A54DA9" : "#FEE8FF",
-      coralDim: mode === "dark" ? "#A54DA91F" : "#FEE8FF1F",
+      brown: mode === "dark" ? "#79310C" : "#FFA578",
+      brownDim: mode === "dark" ? "#79310C1F" : "#FFA5781F",
+      blue: mode === "dark" ? "#2C7AFF" : "#A7C7FF",
+      blueDim: mode === "dark" ? "#2C7AFF1F" : "#A7C7FF1F",
+      teal: mode === "dark" ? "#005967" : "#90F1C4",
+      tealDim: mode === "dark" ? "#0059671F" : "#90F1C41F",
+      purple: mode === "dark" ? "#A54DA9" : "#FEE8FF",
+      purpleDim: mode === "dark" ? "#A54DA91F" : "#FEE8FF1F",
     },
 
     status: {

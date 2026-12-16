@@ -836,8 +836,8 @@ function QuerySummaryRow({ entry, index, count }) {
         variant="outlined"
         label={t("generative:traceChunks.queryTooltip", { index: index + 1 })}
         sx={{
-          borderColor: "accent.purple",
-          color: "accent.purple",
+          borderColor: "accent.teal",
+          color: "accent.teal",
           flexShrink: 0,
         }}
       />

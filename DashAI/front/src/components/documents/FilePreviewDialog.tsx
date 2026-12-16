@@ -56,7 +56,7 @@ export default function FilePreviewDialog({
         id={titleId}
         title={title}
         icon={
-          <Box sx={iconTileSx(theme, theme.palette.accent.amber, 36)}>
+          <Box sx={iconTileSx(theme, theme.palette.accent.brown, 36)}>
             <ArticleOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
         }

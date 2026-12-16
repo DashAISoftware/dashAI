@@ -69,7 +69,7 @@ export default function InfoNotebookModal({
         title={t("datasets:label.notebookInformation")}
         subtitle={notebookData.name}
         icon={
-          <Box sx={iconTileSx(theme, theme.palette.accent.amber, 32)}>
+          <Box sx={iconTileSx(theme, theme.palette.accent.brown, 32)}>
             <AutoStoriesOutlinedIcon sx={{ fontSize: 18 }} />
           </Box>
         }

@@ -17,7 +17,7 @@ export default function EmptyStateMark({ sx }: EmptyStateMarkProps) {
           flexShrink: 0,
           color:
             theme.palette.mode === "dark"
-              ? theme.palette.accent.tealBorder
+              ? theme.palette.accent.blueBorder
               : theme.palette.primary.light,
         },
         ...(Array.isArray(sx) ? sx : [sx]),

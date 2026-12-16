@@ -317,7 +317,7 @@ export default function ModelsLeftBar() {
     return true;
   };
 
-  const datasetTone = theme.palette.accent.amber;
+  const datasetTone = theme.palette.accent.brown;
 
   return (
     <SideBar>

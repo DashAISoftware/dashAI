@@ -167,7 +167,7 @@ export default function SaveDocumentModal({
                 >
                   {String(index + 1).padStart(2, "0")}
                 </Typography>
-                <Box sx={iconTileSx(theme, theme.palette.accent.purple, 28)}>
+                <Box sx={iconTileSx(theme, theme.palette.accent.teal, 28)}>
                   <TransformIcon sx={{ fontSize: 16 }} />
                 </Box>
                 <Box sx={{ minWidth: 0 }}>

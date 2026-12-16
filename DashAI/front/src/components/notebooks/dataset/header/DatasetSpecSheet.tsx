@@ -94,7 +94,7 @@ export default function DatasetSpecSheet({
     <SpecSheet
       title={dataset.name}
       Icon={TableChartOutlinedIcon}
-      iconColor={theme.palette.accent.amber}
+      iconColor={theme.palette.accent.brown}
       cells={cells}
       status={status}
       actions={actions}

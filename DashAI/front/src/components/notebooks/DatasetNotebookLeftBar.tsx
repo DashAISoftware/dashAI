@@ -415,7 +415,7 @@ export default function DatasetsNotebooksLeftBar({
     return warnings.length > 0 ? warnings.join(" ") : undefined;
   };
 
-  const accent = theme.palette.accent.amber;
+  const accent = theme.palette.accent.brown;
 
   return (
     <SideBar>

@@ -147,10 +147,10 @@ function ModelComparisonTable({
       bg: "transparent",
     },
     withHpo: {
-      bg: theme.palette.accentInverse.purpleDim,
+      bg: theme.palette.accentInverse.tealDim,
     },
     nestedCv: {
-      bg: theme.palette.accentInverse.amberDim,
+      bg: theme.palette.accentInverse.brownDim,
     },
   };
 

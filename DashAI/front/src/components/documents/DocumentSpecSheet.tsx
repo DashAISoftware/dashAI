@@ -95,7 +95,7 @@ export default function DocumentSpecSheet({
     <SpecSheet
       title={document.name}
       Icon={ArticleOutlinedIcon}
-      iconColor={theme.palette.accent.amber}
+      iconColor={theme.palette.accent.brown}
       cells={cells}
       status={status}
       actions={actions}

@@ -66,7 +66,7 @@ export default function TableArtifact({
                         highlightedCells.has(`${rowIndex}-${columnIndex}`)
                           ? {
                               backgroundColor: alpha(
-                                theme.palette.accent.coral,
+                                theme.palette.accent.purple,
                                 0.25,
                               ),
                               fontWeight: "bold",

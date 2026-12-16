@@ -243,7 +243,7 @@ export default function ConfigureToolModal({
           sx={iconTileSx(
             theme,
             isConverter
-              ? theme.palette.accent.purple
+              ? theme.palette.accent.teal
               : theme.palette.primary.main,
             36,
           )}

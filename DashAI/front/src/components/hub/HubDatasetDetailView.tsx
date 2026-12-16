@@ -128,7 +128,7 @@ export default function HubDatasetDetailView({
         <Box
           sx={
             [
-              iconTileSx(theme, theme.palette.accent.amber, 44),
+              iconTileSx(theme, theme.palette.accent.brown, 44),
               { "& svg": { fontSize: "23px !important" } },
             ] as SxProps<Theme>
           }
