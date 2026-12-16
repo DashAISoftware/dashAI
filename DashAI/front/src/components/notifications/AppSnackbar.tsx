@@ -6,6 +6,7 @@ import {
   useState,
   type ComponentType,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import {
@@ -26,6 +27,8 @@ import { useTranslation } from "react-i18next";
 
 export const NOTIFICATION_HIDE_MS = 6000;
 const ERROR_HIDE_MS = 10000;
+const INTERACTIVE =
+  "a, button, input, textarea, select, label, [role='button'], [role='link'], [role='menuitem'], [contenteditable='true']";
 
 type Severity = "success" | "info" | "warning" | "error";
 
@@ -142,6 +145,15 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
       startTimer();
     };
 
+    const closeOnClick = (event: MouseEvent<HTMLDivElement>) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest(INTERACTIVE)) return;
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && selection.toString().trim())
+        return;
+      closeSnackbar(id);
+    };
+
     return (
       <SnackbarContent ref={ref} style={style} className={className}>
         <Box
@@ -155,9 +167,11 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
             )
               hold("focus", false);
           }}
+          onClick={closeOnClick}
           sx={{
             position: "relative",
             overflow: "hidden",
+            cursor: "pointer",
             width: { xs: "100%", sm: 380 },
             maxWidth: "calc(100vw - 32px)",
             pt: "34px",
