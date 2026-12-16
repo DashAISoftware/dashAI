@@ -395,6 +395,7 @@
   "message": {
     "allRunsCompleted": "{{experiment}} ha completado todas sus ejecuciones.",
     "confirmDeleteRun": "¿Estás seguro de que deseas eliminar esta ejecución? Esta acción no se puede deshacer.",
+    "confirmDeleteTest": "¿Estás seguro de que deseas eliminar esta prueba guardada? Esta acción no se puede deshacer.",
     "editingParametersWarning": "Al editar los parámetros se restablecerá el estado de esta ejecución a 'No iniciado'. Todas las métricas y resultados existentes se perderán.",
     "aboutToUpdateParameters": "Estás a punto de actualizar los parámetros para la ejecución <strong>{{runName}}</strong>. Esta acción tendrá las siguientes consecuencias:",
     "dataWillBeDeleted": "Los siguientes datos serán eliminados permanentemente:",

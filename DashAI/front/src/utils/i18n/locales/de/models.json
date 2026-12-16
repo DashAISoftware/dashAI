@@ -388,6 +388,7 @@
   "message": {
     "allRunsCompleted": "{{experiment}} hat alle Durchläufe abgeschlossen.",
     "confirmDeleteRun": "Sind Sie sicher, dass Sie diesen Durchlauf löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
+    "confirmDeleteTest": "Sind Sie sicher, dass Sie diesen gespeicherten Test löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "editingParametersWarning": "Das Bearbeiten von Parametern setzt den Status dieses Durchlaufs auf 'Nicht gestartet' zurück. Alle vorhandenen Metriken und Ergebnisse gehen verloren.",
     "aboutToUpdateParameters": "Sie sind dabei, die Parameter für Durchlauf <strong>{{runName}}</strong> zu aktualisieren. Diese Aktion hat folgende Konsequenzen:",
     "dataWillBeDeleted": "Die folgenden Daten werden dauerhaft gelöscht:",

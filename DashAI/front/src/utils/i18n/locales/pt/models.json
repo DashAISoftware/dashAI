@@ -395,6 +395,7 @@
   "message": {
     "allRunsCompleted": "{{experiment}} concluiu todas as suas execuções.",
     "confirmDeleteRun": "Tem certeza de que deseja excluir esta execução? Esta ação não pode ser desfeita.",
+    "confirmDeleteTest": "Tem certeza de que deseja excluir este teste salvo? Esta ação não pode ser desfeita.",
     "editingParametersWarning": "Ao editar os parâmetros, o estado desta execução será redefinido para 'Não iniciado'. Todas as métricas e resultados existentes serão perdidos.",
     "explainabilityNeedsHoldout": "Esta execução validou de forma cruzada todas as linhas, portanto não há dados para explicar. Treine novamente reservando dados para explicações.",
     "hypothesis_reject": "rejeitamos",

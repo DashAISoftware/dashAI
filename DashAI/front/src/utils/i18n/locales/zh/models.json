@@ -385,6 +385,7 @@
   "message": {
     "allRunsCompleted": "{{experiment}} 已完成所有运行。",
     "confirmDeleteRun": "确定要删除此运行吗？此操作无法撤销。",
+    "confirmDeleteTest": "确定要删除此已保存的检验吗？此操作无法撤销。",
     "editingParametersWarning": "编辑参数将把此运行的状态重置为「未开始」。所有现有指标和结果将丢失。",
     "aboutToUpdateParameters": "您即将更新运行 <strong>{{runName}}</strong> 的参数。此操作将产生以下后果：",
     "dataWillBeDeleted": "以下数据将被永久删除：",
