@@ -141,7 +141,7 @@ export default function ModelsTaskSelection({
       )}
 
       {!loading && tasks.length > 0 && (
-        <Box sx={{ mt: 7, mb: 2.5, maxWidth: 436 }}>
+        <Box sx={{ mt: 7, pb: 2.5, maxWidth: 436 }}>
           <SearchField
             placeholder={t("models:taskSelect.search")}
             value={query}
