@@ -93,3 +93,89 @@ export const heatmapLayout = (theme: Theme, rowLabels: string[]) => {
     },
   };
 };
+
+const numbersIn = (value: unknown): number[] =>
+  Array.isArray(value)
+    ? value.flatMap(numbersIn)
+    : typeof value === "number" && Number.isFinite(value)
+      ? [value]
+      : [];
+
+const isHeatmap = (trace: unknown): trace is Trace =>
+  Boolean(trace) && (trace as Trace).type === "heatmap";
+
+export const hasHeatmap = (data: unknown) =>
+  Array.isArray(data) && data.some(isHeatmap);
+
+export function themeHeatmapTraces<T>(data: T, theme: Theme): T {
+  if (!Array.isArray(data)) return data;
+  return data.map((trace: unknown) => {
+    if (!isHeatmap(trace)) return trace;
+    const {
+      colorscale: _colorscale,
+      reversescale: _reversescale,
+      autocolorscale: _autocolorscale,
+      xgap: _xgap,
+      ygap: _ygap,
+      text,
+      texttemplate,
+      ...rest
+    } = trace;
+    const columns = Array.isArray(trace.x)
+      ? trace.x.length
+      : ((trace.z as unknown[][] | undefined)?.[0]?.length ?? 0);
+    const values = numbersIn(trace.z);
+    const diverging = values.some((v) => v < 0) && values.some((v) => v > 0);
+    const colorbar = (trace.colorbar ?? {}) as Trace;
+    const title =
+      typeof colorbar.title === "string"
+        ? colorbar.title
+        : ((colorbar.title as { text?: string } | undefined)?.text ??
+          undefined);
+    return {
+      ...rest,
+      colorscale: heatmapColorscale(
+        theme,
+        diverging ? "diverging" : "sequential",
+      ),
+      ...(diverging && { zmid: 0 }),
+      ...(columns <= HEATMAP_TEXT_LIMIT && { text, texttemplate }),
+      textfont: { ...(trace.textfont as Trace), ...heatmapTextFont(theme) },
+      colorbar: { ...colorbar, ...heatmapColorbar(theme, title) },
+    };
+  }) as T;
+}
+
+export const themeHeatmapLayout = (layout: Trace, theme: Theme): Trace => {
+  const xaxis = (layout.xaxis ?? {}) as Trace;
+  const yaxis = (layout.yaxis ?? {}) as Trace;
+  const title = layout.title as Trace | undefined;
+  const { fontSize, fontWeight } = theme.typography.h5;
+  return {
+    ...layout,
+    hoverlabel: getPlotlyHoverLabel(theme),
+    ...(title && {
+      title: {
+        ...title,
+        font: {
+          ...(title.font as Trace),
+          size: parseFloat(String(fontSize)),
+          weight: fontWeight,
+        },
+      },
+    }),
+    xaxis: {
+      ...xaxis,
+      automargin: true,
+      showgrid: false,
+      tickangle: HEATMAP_TICK_ANGLE,
+      tickfont: { ...(xaxis.tickfont as Trace), ...heatmapTickFont(theme) },
+    },
+    yaxis: {
+      ...yaxis,
+      automargin: true,
+      showgrid: false,
+      tickfont: { ...(yaxis.tickfont as Trace), ...heatmapTickFont(theme) },
+    },
+  };
+};

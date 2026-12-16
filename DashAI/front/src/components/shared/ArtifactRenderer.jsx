@@ -5,6 +5,11 @@ import Plot from "./LazyPlot";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 
+import {
+  hasHeatmap,
+  themeHeatmapLayout,
+  themeHeatmapTraces,
+} from "../../styles/heatmapDesign";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
 import plotlyStackedHeight from "../../utils/plotlyStackedHeight";
 import themeTableTraces from "../../utils/plotlyTableTheme";
@@ -44,13 +49,19 @@ function ArtifactRenderer({ artifact, height = 380 }) {
       const { width: _w, height: _h, ...rest } = parsedFigure.layout ?? {};
       return rest;
     }
-    return applyThemeToLayout(parsedFigure.layout, theme);
+    const layout = applyThemeToLayout(parsedFigure.layout, theme);
+    return hasHeatmap(parsedFigure.data)
+      ? themeHeatmapLayout(layout, theme)
+      : layout;
   }, [parsedFigure, theme, artifact.overridden]);
 
   const themedData = useMemo(() => {
     if (!parsedFigure) return [];
     if (artifact.overridden) return parsedFigure.data;
-    return themeTableTraces(parsedFigure.data, theme);
+    return themeHeatmapTraces(
+      themeTableTraces(parsedFigure.data, theme),
+      theme,
+    );
   }, [parsedFigure, theme, artifact.overridden]);
 
   const highlightedCells = useMemo(() => {
