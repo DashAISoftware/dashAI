@@ -18,6 +18,7 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGEmbeddingLoadError
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.persistence import DensePersistence
 from DashAI.back.models.RAG.retrievers.ref_utils import COMPONENT_KEY, PARAMS_KEY
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
@@ -144,6 +145,8 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
     """
 
     SCHEMA = DenseEmbeddingRetrieverSchema
+
+    PERSISTENCE_TYPE = DensePersistence
 
     #: ``top_k`` is applied to the search results at query time. The vector
     #: database stays in the signature, resolved through its own declaration: its
