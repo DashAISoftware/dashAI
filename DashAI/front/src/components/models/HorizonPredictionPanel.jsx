@@ -46,7 +46,7 @@ const NUMERIC_TYPES = ["Float", "Integer"];
 
 export default function HorizonPredictionPanel({ run, onSaved }) {
   const { t } = useTranslation(["prediction", "common"]);
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const [horizon, setHorizon] = useState("");
   // The warning of the last prediction asked for, with what it was asked
   // for: { horizon } here, { mode: "manual", rows } or { mode: "dataset",
@@ -150,9 +150,12 @@ export default function HorizonPredictionPanel({ run, onSaved }) {
       if (!jobResponse?.id) {
         throw new Error("Failed to enqueue prediction job");
       }
-      enqueueSnackbar(t("prediction:message.predictionJobSubmitted"), {
-        variant: "success",
-      });
+      const submittedKey = enqueueSnackbar(
+        t("prediction:message.predictionJobSubmitted"),
+        {
+          variant: "success",
+        },
+      );
       onSaved(prediction);
 
       // Watching the job is what keeps the job queue polling, so the queue
@@ -170,6 +173,7 @@ export default function HorizonPredictionPanel({ run, onSaved }) {
       startJobPolling(
         jobResponse.id,
         async () => {
+          closeSnackbar(submittedKey);
           enqueueSnackbar(t("prediction:message.predictionCompleted"), {
             variant: "success",
           });
@@ -177,6 +181,7 @@ export default function HorizonPredictionPanel({ run, onSaved }) {
         },
         async (result) => {
           const wasCancelled = result?.status === "cancelled";
+          closeSnackbar(submittedKey);
           enqueueSnackbar(
             wasCancelled
               ? t("common:jobQueue.jobCancelled")

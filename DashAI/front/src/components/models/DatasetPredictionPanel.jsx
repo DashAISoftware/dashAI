@@ -45,7 +45,7 @@ export default function DatasetPredictionPanel({
   const [reloadKey, setReloadKey] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const { t } = useTranslation(["prediction", "common", "models"]);
   const theme = useTheme();
   const navigate = useNavigate();
@@ -118,9 +118,12 @@ export default function DatasetPredictionPanel({
         throw new Error("Failed to enqueue prediction job");
       }
 
-      enqueueSnackbar(t("prediction:message.predictionJobSubmitted"), {
-        variant: "success",
-      });
+      const submittedKey = enqueueSnackbar(
+        t("prediction:message.predictionJobSubmitted"),
+        {
+          variant: "success",
+        },
+      );
 
       let optimisticPrediction = prediction;
       try {
@@ -152,6 +155,7 @@ export default function DatasetPredictionPanel({
           const updatedPrediction = updatedPredictions.find(
             (p) => p.id === prediction.id,
           );
+          closeSnackbar(submittedKey);
           enqueueSnackbar(t("prediction:message.predictionCompleted"), {
             variant: "success",
           });
@@ -160,6 +164,7 @@ export default function DatasetPredictionPanel({
         async (result) => {
           console.error("Prediction job failed:", result);
           const wasCancelled = result?.status === "cancelled";
+          closeSnackbar(submittedKey);
           enqueueSnackbar(
             wasCancelled
               ? t("common:jobQueue.jobCancelled")

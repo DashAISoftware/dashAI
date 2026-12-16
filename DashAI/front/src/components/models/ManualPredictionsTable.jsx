@@ -134,7 +134,7 @@ export default function ManualPredictionsTable({
   onStateChange = null,
 }) {
   const { t } = useTranslation(["prediction", "common"]);
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const [allRows, setAllRows] = useState([]);
   const [columnTypes, setColumnTypes] = useState({});
 
@@ -348,9 +348,12 @@ export default function ManualPredictionsTable({
         }),
       );
 
-      enqueueSnackbar(t("prediction:message.predictionJobSubmitted"), {
-        variant: "success",
-      });
+      const submittedKey = enqueueSnackbar(
+        t("prediction:message.predictionJobSubmitted"),
+        {
+          variant: "success",
+        },
+      );
 
       // Flip the submitted rows to "pending" in place rather than clearing
       // them, so they stay put (as read-only, spinner rows) until the real
@@ -391,6 +394,7 @@ export default function ManualPredictionsTable({
             const updatedPrediction = updatedPredictions.find(
               (p) => p.id === prediction.id,
             );
+            closeSnackbar(submittedKey);
             enqueueSnackbar(t("prediction:message.predictionCompleted"), {
               variant: "success",
             });
@@ -399,6 +403,7 @@ export default function ManualPredictionsTable({
           async (result) => {
             console.error("Prediction job failed:", result);
             const wasCancelled = result?.status === "cancelled";
+            closeSnackbar(submittedKey);
             enqueueSnackbar(
               wasCancelled
                 ? t("common:jobQueue.jobCancelled")
