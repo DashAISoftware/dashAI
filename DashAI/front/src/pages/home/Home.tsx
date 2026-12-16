@@ -23,6 +23,7 @@ import DashMark from "../../components/shell/DashMark";
 import BulletMark from "../../components/shared/logo/BulletMark";
 import HomeCardLines from "../../components/shared/logo/HomeCardLines";
 import SubtitleMark from "../../components/shared/logo/SubtitleMark";
+import LogoDivider from "../../components/shared/logo/LogoDivider";
 import { iconTileSx } from "../../styles/surfaces";
 
 type AccentName = "amber" | "teal" | "purple" | "coral";
@@ -495,6 +496,7 @@ export default function Home() {
             ))}
           </Box>
           <PluginsStrip />
+          <LogoDivider sx={{ mx: 1 }} />
           <Box sx={{ px: 1, pt: 1 }}>
             <LinkPills />
           </Box>
