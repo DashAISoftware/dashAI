@@ -25,6 +25,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useTranslation } from "react-i18next";
 
 export const NOTIFICATION_HIDE_MS = 6000;
+const ERROR_HIDE_MS = 10000;
 
 type Severity = "success" | "info" | "warning" | "error";
 
@@ -41,14 +42,6 @@ const drain = keyframes`
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 `;
-
-export const isCriticalSnack = ({
-  variant,
-  critical,
-}: {
-  variant?: VariantType;
-  critical?: boolean;
-}) => critical ?? variant === "error";
 
 const toneOf = (theme: Theme, severity: Severity) =>
   severity === "success"
@@ -94,10 +87,12 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
     const severity: Severity = SEVERITIES.includes(variant as Severity)
       ? (variant as Severity)
       : "info";
-    const isCritical = isCriticalSnack({ variant, critical });
+    const isCritical = critical === true;
     const hidesItself = !persist && !isCritical && autoHideDuration == null;
     const timed = !persist && !isCritical;
-    const duration = autoHideDuration ?? NOTIFICATION_HIDE_MS;
+    const duration =
+      autoHideDuration ??
+      (severity === "error" ? ERROR_HIDE_MS : NOTIFICATION_HIDE_MS);
     const holdRef = useRef({ hover: false, focus: false });
     const [remaining, setRemaining] = useState(Math.ceil(duration / 1000));
     const [paused, setPaused] = useState(false);
@@ -150,7 +145,7 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
     return (
       <SnackbarContent ref={ref} style={style} className={className}>
         <Box
-          role={isCritical ? "alert" : "status"}
+          role={isCritical || severity === "error" ? "alert" : "status"}
           onMouseEnter={() => hold("hover", true)}
           onMouseLeave={() => hold("hover", false)}
           onFocus={() => hold("focus", true)}
