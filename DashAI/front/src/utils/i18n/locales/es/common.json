@@ -419,6 +419,7 @@
   "showDetails": "Mostrar detalles",
   "hideDetails": "Ocultar detalles",
   "backToData": "Volver a Datos",
+  "backToModels": "Volver a Modelos",
   "plot": {
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",

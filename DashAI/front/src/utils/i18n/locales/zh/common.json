@@ -395,6 +395,7 @@
   "showDetails": "显示详情",
   "hideDetails": "隐藏详情",
   "backToData": "返回数据",
+  "backToModels": "返回模型",
   "plot": {
     "zoomIn": "放大",
     "zoomOut": "缩小",

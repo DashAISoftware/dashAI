@@ -326,7 +326,15 @@ export default function DatasetVisualization({
 
   if (!dataset) {
     if (contextDatasets.length > 0) {
-      return frame(<DataNotFoundState message={t("common:datasetNotFound")} />);
+      return frame(
+        <DataNotFoundState
+          message={t("common:datasetNotFound")}
+          backTo={inDataModule ? "/app/data" : "/app/models"}
+          backLabel={
+            inDataModule ? t("common:backToData") : t("common:backToModels")
+          }
+        />,
+      );
     }
     return (
       <Box

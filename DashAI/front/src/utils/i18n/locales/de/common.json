@@ -406,6 +406,7 @@
   "showDetails": "Details anzeigen",
   "hideDetails": "Details ausblenden",
   "backToData": "Zurück zu Daten",
+  "backToModels": "Zurück zu Modellen",
   "plot": {
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",

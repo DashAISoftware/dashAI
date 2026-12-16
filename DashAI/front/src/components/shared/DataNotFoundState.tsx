@@ -7,9 +7,15 @@ import DashButton from "./DashButton";
 
 interface DataNotFoundStateProps {
   message: string;
+  backTo?: string;
+  backLabel?: string;
 }
 
-export default function DataNotFoundState({ message }: DataNotFoundStateProps) {
+export default function DataNotFoundState({
+  message,
+  backTo = "/app/data",
+  backLabel,
+}: DataNotFoundStateProps) {
   const { t } = useTranslation(["common"]);
   const navigate = useNavigate();
   return (
@@ -30,9 +36,9 @@ export default function DataNotFoundState({ message }: DataNotFoundStateProps) {
         <DashButton
           tone="secondary"
           startIcon={<ArrowBackRoundedIcon />}
-          onClick={() => navigate("/app/data")}
+          onClick={() => navigate(backTo)}
         >
-          {t("common:backToData")}
+          {backLabel ?? t("common:backToData")}
         </DashButton>
       </Box>
     </Box>
