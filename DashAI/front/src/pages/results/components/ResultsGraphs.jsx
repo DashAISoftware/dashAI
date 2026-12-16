@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { getComponents } from "../../../api/component";
 import { heatmapMaking, smallMultiplesMaking } from "../constants/graphsMaking";
-import layoutMaking from "../constants/layoutMaking";
+import { heatmapLayout } from "../../../styles/heatmapDesign";
 import ResultsGraphsLayout from "./ResultsGraphsLayout";
 import EmptyStateMark from "../../../components/shared/logo/EmptyStateMark";
 import { logoPatternSx } from "../../../components/shared/logo/logoPatternSx";
@@ -147,10 +147,21 @@ function ResultsGraphs({
         metricsMetadata,
         metricLabels,
         [t("models:label.heatmapWorst"), t("models:label.heatmapBest")],
+        t("common:na"),
       );
 
-      const { generalLayout } = layoutMaking("heatmap", {}, theme);
-      setChartData({ generalLayout, bar: panels, legend, yaxis, heatmap });
+      const baseLayout = heatmapLayout(theme, heatmap[0]?.y ?? []);
+      setChartData({
+        heatmapLayout: {
+          ...baseLayout,
+          xaxis: { ...baseLayout.xaxis, showgrid: false },
+          yaxis: { ...baseLayout.yaxis, showgrid: false },
+        },
+        bar: panels,
+        legend,
+        yaxis,
+        heatmap,
+      });
     } catch (error) {
       enqueueSnackbar(t("models:error.errorProcesingExperimentResults"), {
         variant: "error",
