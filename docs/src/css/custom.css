@@ -815,6 +815,10 @@ article {
   padding-left: 12px;
 }
 
+html[lang^="es"] .theme-doc-toc-desktop::before {
+  content: "EN ESTA PÁGINA";
+}
+
 /* ── Code blocks ── */
 .prism-code {
   background: var(--dashai-bg-code) !important;
