@@ -5,11 +5,13 @@ import IssueCard from "../IssueCard";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
 import { cardSurfaceSx } from "../../../../styles/surfaces";
+import { getChartPalette } from "../../../../styles/chartPalette";
 
 const QualityTab = ({ qualityInfo, totalRows }) => {
   const { t } = useTranslation(["datasets"]);
 
   const theme = useTheme();
+  const chartColors = getChartPalette(theme);
   return (
     <Box display="flex" flexDirection="column" gap={8}>
       {/* Data Quality Summary */}
@@ -158,7 +160,7 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
                         sx={{
                           height: 12,
                           borderRadius: 6,
-                          backgroundColor: "grey.300",
+                          backgroundColor: chartColors.track,
                           overflow: "hidden",
                         }}
                       >

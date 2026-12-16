@@ -17,6 +17,10 @@ import { useTranslation } from "react-i18next";
 import { getColorByColumnType } from "../../../../utils";
 import { getColumnTypeLabel } from "../../../../utils/typesLists";
 import { cardSurfaceSx } from "../../../../styles/surfaces";
+import {
+  getChartPalette,
+  getRechartsStyles,
+} from "../../../../styles/chartPalette";
 
 const OverviewTab = ({
   dataset,
@@ -30,6 +34,8 @@ const OverviewTab = ({
   const { t } = useTranslation(["datasets", "common"]);
 
   const theme = useTheme();
+  const chartColors = getChartPalette(theme);
+  const chartStyles = getRechartsStyles(theme);
   const [activeBarIndex, setActiveBarIndex] = useState(null);
   const missingData = Object.entries(nan).map(([col, count]) => ({
     column: col,
@@ -153,28 +159,20 @@ const OverviewTab = ({
             <Box sx={{ width: "100%", height: 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={missingData} margin={{ bottom: 120 }}>
-                  <CartesianGrid strokeDasharray="3 3" />
+                  <CartesianGrid {...chartStyles.grid} />
                   <XAxis
                     dataKey="column"
                     angle={-45}
                     textAnchor="end"
                     interval={0}
-                    tick={{ fontSize: 11, fill: theme.palette.text.secondary }}
+                    {...chartStyles.axis}
+                    tick={{ ...chartStyles.axis.tick, fontSize: 11 }}
                   />
-                  <YAxis />
-                  <Tooltip
-                    cursor={false}
-                    contentStyle={{
-                      backgroundColor: theme.palette.background.paper,
-                      borderRadius: 4,
-                      color: theme.palette.text.primary,
-                      border: `1px solid ${theme.palette.divider}`,
-                    }}
-                    labelStyle={{ color: theme.palette.text.primary }}
-                  />
+                  <YAxis {...chartStyles.axis} />
+                  <Tooltip cursor={false} {...chartStyles.tooltip} />
                   <Bar
                     dataKey="missing"
-                    fill="#8884d8"
+                    fill={chartColors.series}
                     name={t("common:missing")}
                     activeBar={false}
                     onMouseEnter={(_, index) => setActiveBarIndex(index)}
@@ -183,13 +181,11 @@ const OverviewTab = ({
                     {missingData.map((_, index) => (
                       <Cell
                         key={index}
-                        fill="#8884d8"
+                        fill={chartColors.series}
                         fillOpacity={
-                          index === activeBarIndex
+                          activeBarIndex === null || index === activeBarIndex
                             ? 1
-                            : activeBarIndex !== null
-                              ? 0.5
-                              : 0.7
+                            : 0.5
                         }
                       />
                     ))}

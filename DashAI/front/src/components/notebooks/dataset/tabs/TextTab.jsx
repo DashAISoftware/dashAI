@@ -24,11 +24,17 @@ import { StatBox } from "../StatBox";
 import { MetricRow } from "../MetricRow";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
+import {
+  getChartPalette,
+  getRechartsStyles,
+} from "../../../../styles/chartPalette";
 
 const BATCH_SIZE = 10;
 
 export const TextTab = ({ textStats, scrollToColumn, setScrollToColumn }) => {
   const theme = useTheme();
+  const chartColors = getChartPalette(theme);
+  const chartStyles = getRechartsStyles(theme);
   const { t } = useTranslation(["datasets", "common"]);
   const [activeIndices, setActiveIndices] = useState({});
   const entries = Object.entries(textStats ?? {});
@@ -80,22 +86,18 @@ export const TextTab = ({ textStats, scrollToColumn, setScrollToColumn }) => {
           {
             label: t("datasets:label.min"),
             value: stats.min_length,
-            color: theme.palette.chart.train,
           },
           {
             label: t("datasets:label.median"),
             value: stats.median_length,
-            color: theme.palette.chart.test,
           },
           {
             label: t("datasets:label.avg"),
             value: stats.avg_length,
-            color: theme.palette.chart.validation,
           },
           {
             label: t("datasets:label.max"),
             value: stats.max_length,
-            color: theme.palette.primary.main,
           },
         ];
 
@@ -244,22 +246,16 @@ export const TextTab = ({ textStats, scrollToColumn, setScrollToColumn }) => {
                 <Box sx={{ width: "100%", height: 250 }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={lengthData}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="label" />
-                      <YAxis />
+                      <CartesianGrid {...chartStyles.grid} />
+                      <XAxis dataKey="label" {...chartStyles.axis} />
+                      <YAxis {...chartStyles.axis} />
                       <RechartsTooltip
                         cursor={false}
-                        contentStyle={{
-                          backgroundColor: theme.palette.background.paper,
-                          borderRadius: 4,
-                          color: theme.palette.text.primary,
-                          border: `1px solid ${theme.palette.divider}`,
-                        }}
-                        labelStyle={{ color: theme.palette.text.primary }}
+                        {...chartStyles.tooltip}
                       />
                       <Bar
                         dataKey="value"
-                        fill="#8884d8"
+                        fill={chartColors.series}
                         name={t("common:value")}
                         activeBar={false}
                         onMouseEnter={(_, index) =>
@@ -280,13 +276,11 @@ export const TextTab = ({ textStats, scrollToColumn, setScrollToColumn }) => {
                           return (
                             <Cell
                               key={index}
-                              fill="#8884d8"
+                              fill={chartColors.series}
                               fillOpacity={
-                                index === activeIndex
+                                activeIndex === null || index === activeIndex
                                   ? 1
-                                  : activeIndex !== null
-                                    ? 0.5
-                                    : 0.7
+                                  : 0.5
                               }
                             />
                           );

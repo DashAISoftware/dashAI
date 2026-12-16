@@ -17,12 +17,18 @@ import {
 import { StatBox } from "../StatBox";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
+import {
+  getChartPalette,
+  getRechartsStyles,
+} from "../../../../styles/chartPalette";
 
 const BATCH_SIZE = 10;
 
 export const CategoricalTab = ({ categoricalStats }) => {
   const { t } = useTranslation(["datasets", "common"]);
   const theme = useTheme();
+  const chartColors = getChartPalette(theme);
+  const chartStyles = getRechartsStyles(theme);
   const [activeIndices, setActiveIndices] = useState({});
   const entries = Object.entries(categoricalStats ?? {});
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
@@ -82,27 +88,19 @@ export const CategoricalTab = ({ categoricalStats }) => {
                 <Box sx={{ width: "100%", height: 250 }}>
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={stats.top_5}>
-                      <CartesianGrid strokeDasharray="3 3" />
+                      <CartesianGrid {...chartStyles.grid} />
                       <XAxis
                         dataKey="value"
                         angle={-45}
                         textAnchor="end"
                         height={80}
+                        {...chartStyles.axis}
                       />
-                      <YAxis />
-                      <Tooltip
-                        cursor={false}
-                        contentStyle={{
-                          backgroundColor: theme.palette.background.paper,
-                          borderRadius: 4,
-                          color: theme.palette.text.primary,
-                          border: `1px solid ${theme.palette.divider}`,
-                        }}
-                        labelStyle={{ color: theme.palette.text.primary }}
-                      />
+                      <YAxis {...chartStyles.axis} />
+                      <Tooltip cursor={false} {...chartStyles.tooltip} />
                       <Bar
                         dataKey="count"
-                        fill="#8884d8"
+                        fill={chartColors.series}
                         name={t("common:count")}
                         activeBar={false}
                         onMouseEnter={(_, index) =>
@@ -123,13 +121,11 @@ export const CategoricalTab = ({ categoricalStats }) => {
                           return (
                             <Cell
                               key={index}
-                              fill="#8884d8"
+                              fill={chartColors.series}
                               fillOpacity={
-                                index === activeIndex
+                                activeIndex === null || index === activeIndex
                                   ? 1
-                                  : activeIndex !== null
-                                    ? 0.5
-                                    : 0.7
+                                  : 0.5
                               }
                             />
                           );
@@ -159,32 +155,18 @@ export const CategoricalTab = ({ categoricalStats }) => {
                         cx="50%"
                         cy="50%"
                         outerRadius={80}
-                        label
+                        stroke={chartColors.surface}
+                        strokeWidth={2}
+                        label={{ fill: chartColors.tick }}
                       >
                         {stats.top_5.map((entry, index) => (
                           <Cell
                             key={index}
-                            fill={
-                              (theme.palette.chart.palette ?? [
-                                theme.palette.chart.train,
-                                theme.palette.chart.test,
-                                theme.palette.chart.validation,
-                                theme.palette.secondary.main,
-                                theme.palette.primary.main,
-                              ])[index]
-                            }
+                            fill={chartColors.categorical[index]}
                           />
                         ))}
                       </Pie>
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: theme.palette.background.paper,
-                          borderRadius: 4,
-                          border: `1px solid ${theme.palette.divider}`,
-                        }}
-                        labelStyle={{ color: theme.palette.text.primary }}
-                        itemStyle={{ color: theme.palette.text.primary }}
-                      />
+                      <Tooltip {...chartStyles.tooltip} />
                     </PieChart>
                   </ResponsiveContainer>
                 </Box>

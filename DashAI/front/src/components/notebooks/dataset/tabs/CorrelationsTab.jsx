@@ -5,10 +5,15 @@ import Plot from "../../../shared/LazyPlot";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
 import { cardSurfaceSx } from "../../../../styles/surfaces";
+import {
+  getChartPalette,
+  getPlotlyHoverLabel,
+} from "../../../../styles/chartPalette";
 
 const CorrelationsTab = ({ correlations }) => {
   const { t } = useTranslation(["datasets"]);
   const theme = useTheme();
+  const chartColors = getChartPalette(theme);
 
   const { columns, zValues, strongCorrelations, leftMargin } = useMemo(() => {
     const cols = Object.keys(correlations ?? {});
@@ -62,9 +67,9 @@ const CorrelationsTab = ({ correlations }) => {
                 y: columns,
                 type: "heatmap",
                 colorscale: [
-                  [0, "#e57373"],
-                  [0.5, theme.palette.background.paper],
-                  [1, "#81c784"],
+                  [0, chartColors.diverging.negative],
+                  [0.5, chartColors.diverging.neutral],
+                  [1, chartColors.diverging.positive],
                 ],
                 zmin: -1,
                 zmax: 1,
@@ -75,7 +80,7 @@ const CorrelationsTab = ({ correlations }) => {
                       ),
                       texttemplate: "%{text}",
                       textfont: {
-                        color: theme.palette.text.primary,
+                        color: chartColors.text,
                         size: 11,
                       },
                     }
@@ -85,9 +90,10 @@ const CorrelationsTab = ({ correlations }) => {
                 colorbar: {
                   title: {
                     text: "r",
-                    font: { color: theme.palette.text.primary },
+                    font: { color: chartColors.text },
                   },
-                  tickfont: { color: theme.palette.text.secondary },
+                  tickfont: { color: chartColors.tick },
+                  outlinecolor: chartColors.grid,
                 },
               },
             ]}
@@ -97,13 +103,14 @@ const CorrelationsTab = ({ correlations }) => {
               margin: { l: leftMargin, r: 40, t: 20, b: 120 },
               paper_bgcolor: "rgba(0,0,0,0)",
               plot_bgcolor: "rgba(0,0,0,0)",
+              hoverlabel: getPlotlyHoverLabel(theme),
               xaxis: {
                 tickangle: -45,
-                tickfont: { color: theme.palette.text.secondary, size: 11 },
+                tickfont: { color: chartColors.tick, size: 11 },
                 side: "bottom",
               },
               yaxis: {
-                tickfont: { color: theme.palette.text.secondary, size: 11 },
+                tickfont: { color: chartColors.tick, size: 11 },
                 autorange: "reversed",
               },
             }}
@@ -134,7 +141,10 @@ const CorrelationsTab = ({ correlations }) => {
                   variant="body2"
                   fontWeight="bold"
                   sx={{
-                    color: d.correlation > 0 ? "success.main" : "error.main",
+                    color:
+                      d.correlation > 0
+                        ? chartColors.divergingText.positive
+                        : chartColors.divergingText.negative,
                   }}
                 >
                   {d.correlation.toFixed(3)}
