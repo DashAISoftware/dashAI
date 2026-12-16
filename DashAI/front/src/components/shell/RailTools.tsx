@@ -5,25 +5,16 @@ import {
   useState,
   type MouseEvent,
 } from "react";
-import {
-  Box,
-  ListItemIcon,
-  ListItemText,
-  ListSubheader,
-  Menu,
-  MenuItem,
-  Popover,
-  Typography,
-} from "@mui/material";
+import { Box, ListSubheader, Menu, MenuItem, Popover } from "@mui/material";
 import { useTheme, type SxProps, type Theme } from "@mui/material/styles";
 import MonitorHeartOutlinedIcon from "@mui/icons-material/MonitorHeartOutlined";
 import SystemUpdateAltOutlinedIcon from "@mui/icons-material/SystemUpdateAltOutlined";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import TranslateIcon from "@mui/icons-material/Translate";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
-import CheckIcon from "@mui/icons-material/Check";
 import { useTranslation } from "react-i18next";
 import RailButton from "./RailButton";
 import HardwareMonitorPanel from "../hardware/HardwareMonitorPanel";
@@ -34,7 +25,6 @@ import { useTourRegistry } from "../../contexts/TourRegistryContext";
 import { ColorModeContext } from "../../contexts/ThemeContext";
 import { getUpdateCheck, type UpdateInfo } from "../../api/system";
 import { floatingPanelSx as floatingPanelSxJs } from "../../styles/surfaces";
-import SubtitleMark from "../shared/logo/SubtitleMark";
 
 const floatingPanelSx = floatingPanelSxJs as unknown as (
   theme: Theme,
@@ -58,12 +48,14 @@ const NOOP_REGISTRY: TourRegistry = {
 };
 
 export const LANGUAGES = [
-  { code: "es", flag: "🇨🇱", name: "Español" },
-  { code: "en", flag: "🇺🇸", name: "English" },
-  { code: "pt", flag: "🇧🇷", name: "Português" },
-  { code: "de", flag: "🇩🇪", name: "Deutsch" },
-  { code: "zh", flag: "🇨🇳", name: "中文" },
+  { code: "es", name: "Español" },
+  { code: "en", name: "English" },
+  { code: "pt", name: "Português" },
+  { code: "de", name: "Deutsch" },
+  { code: "zh", name: "中文" },
 ] as const;
+
+const MONO = '"Geist Mono", monospace';
 
 const besideRail = {
   anchorOrigin: { vertical: "bottom", horizontal: "right" },
@@ -229,20 +221,25 @@ export function LanguageTool() {
         open={open}
         onClose={() => setAnchorEl(null)}
         {...besideRail}
-        slotProps={besideRailPaper(theme, { minWidth: 200 })}
+        slotProps={{
+          ...besideRailPaper(theme, { minWidth: 184 }),
+          list: { dense: true, "aria-label": t("common:language") },
+        }}
       >
         <ListSubheader
           disableSticky
-          sx={{ lineHeight: "28px", bgcolor: "transparent", pt: 1 }}
+          sx={{
+            px: 3,
+            pt: 1,
+            pb: 0.5,
+            lineHeight: "28px",
+            bgcolor: "transparent",
+            color: "text.primary",
+            fontSize: 13,
+            fontWeight: 700,
+          }}
         >
-          <Typography
-            variant="sectionLabel"
-            component="span"
-            color="text.secondary"
-          >
-            <SubtitleMark inline />
-            {t("common:language")}
-          </Typography>
+          {t("common:language")}
         </ListSubheader>
         {LANGUAGES.map((language) => {
           const selected = language.code === current;
@@ -250,24 +247,38 @@ export function LanguageTool() {
             <MenuItem
               key={language.code}
               selected={selected}
+              role="menuitemradio"
+              aria-checked={selected}
               lang={language.code}
               onClick={() => {
                 i18n.changeLanguage(language.code);
                 setAnchorEl(null);
               }}
-              sx={{
-                mx: 1.5,
-                borderRadius: `${theme.layout.radius.control}px`,
-                "&.Mui-selected": { color: "primary.main", fontWeight: 600 },
-              }}
+              sx={{ gap: 2, fontSize: 13, minHeight: 34 }}
             >
-              <ListItemIcon sx={{ minWidth: 28 }}>
-                {selected ? <CheckIcon fontSize="small" /> : null}
-              </ListItemIcon>
-              <Box component="span" aria-hidden sx={{ mr: 2 }}>
-                {language.flag}
+              <Box sx={{ width: 18, display: "flex" }}>
+                {selected && (
+                  <CheckRoundedIcon
+                    sx={{ fontSize: 17, color: "primary.main" }}
+                  />
+                )}
               </Box>
-              <ListItemText primary={language.name} />
+              <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
+                {language.name}
+              </Box>
+              <Box
+                component="span"
+                aria-hidden
+                sx={{
+                  fontFamily: MONO,
+                  fontSize: 11,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: "text.secondary",
+                }}
+              >
+                {language.code}
+              </Box>
             </MenuItem>
           );
         })}
