@@ -31,7 +31,6 @@ import { dashButtonSx } from "../../styles/dashButton";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../utils/typesLists";
 import { getColorByColumnType as getColorByColumnTypeJs } from "../../utils";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
-import ModelDownloadStatusIconView from "./model/ModelDownloadStatusIcon";
 import {
   getComponentCredentialState as getCredentialStateJs,
   useCredentialStatuses as useCredentialStatusesJs,
@@ -63,12 +62,6 @@ const getColorByColumnType = getColorByColumnTypeJs as unknown as (
   theme: Theme,
 ) => string;
 
-const ModelDownloadStatusIcon =
-  ModelDownloadStatusIconView as unknown as ComponentType<{
-    model: ModelComponent;
-    disabled?: boolean;
-  }>;
-
 const useCredentialStatuses = useCredentialStatusesJs as unknown as () => {
   statuses: Record<string, boolean>;
   loaded: boolean;
@@ -88,7 +81,6 @@ function GuideModelRow({ model }: { model: ModelComponent }) {
     statuses,
     loaded,
   );
-  const requiresDownload = Boolean(model.metadata?.requires_download);
   return (
     <Box
       component="li"
@@ -128,9 +120,6 @@ function GuideModelRow({ model }: { model: ModelComponent }) {
             color="warning"
           />
         </Tooltip>
-      )}
-      {requiresDownload && (
-        <ModelDownloadStatusIcon model={model} disabled={locked} />
       )}
     </Box>
   );
