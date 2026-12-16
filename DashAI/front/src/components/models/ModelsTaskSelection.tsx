@@ -215,19 +215,9 @@ export default function ModelsTaskSelection({
                           color: fits ? "success.main" : "text.secondary",
                         }}
                       >
-                        {fits ? (
-                          <Box
-                            component="span"
-                            sx={{
-                              width: 7,
-                              height: 7,
-                              borderRadius: "50%",
-                              bgcolor: "success.main",
-                            }}
-                          />
-                        ) : (
-                          <StatusLine color="text.disabled" />
-                        )}
+                        <StatusLine
+                          color={fits ? "success.main" : "text.disabled"}
+                        />
                         {fits
                           ? t("models:taskSelect.fits", {
                               name: preselectedDataset?.name,
