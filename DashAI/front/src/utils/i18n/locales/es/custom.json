@@ -1,8 +1,5 @@
 {
   "componentDetails": "Detalles del componente",
-  "componentsAvailable_one": "{{count}} componente disponible",
-  "componentsAvailable_many": "{{count}} componentes disponibles",
-  "componentsAvailable_other": "{{count}} componentes disponibles",
   "description": "Descripción",
   "inferenceMethods": "Métodos de inferencia",
   "modelSize": "Tamaño: {{size}}",
@@ -12,17 +9,5 @@
   "selectAnItemToShowInfo": "Selecciona un elemento para ver la descripción.",
   "selectInferenceMethods": "Selecciona los métodos de inferencia que deseas aplicar",
   "tags": "Etiquetas",
-  "tryAdjustingSearch": "Intenta ajustar tu búsqueda o filtros",
-  "sourcesAvailable_one": "{{count}} fuente disponible",
-  "sourcesAvailable_many": "{{count}} fuentes disponibles",
-  "sourcesAvailable_other": "{{count}} fuentes disponibles",
-  "loadersAvailable_one": "{{count}} cargador de datos disponible",
-  "loadersAvailable_many": "{{count}} cargadores de datos disponibles",
-  "loadersAvailable_other": "{{count}} cargadores de datos disponibles",
-  "explainersAvailable_one": "{{count}} explicador disponible",
-  "explainersAvailable_many": "{{count}} explicadores disponibles",
-  "explainersAvailable_other": "{{count}} explicadores disponibles",
-  "modelsAvailable_one": "{{count}} modelo disponible",
-  "modelsAvailable_many": "{{count}} modelos disponibles",
-  "modelsAvailable_other": "{{count}} modelos disponibles"
+  "tryAdjustingSearch": "Intenta ajustar tu búsqueda o filtros"
 }
