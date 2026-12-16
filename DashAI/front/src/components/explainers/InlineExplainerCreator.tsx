@@ -115,7 +115,7 @@ export default function InlineExplainerCreator({
   onCreated,
   onCancel,
 }: InlineExplainerCreatorProps) {
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const { t } = useTranslation(["explainers", "common"]);
   const formSubmitRef = useRef(null);
 
@@ -192,7 +192,7 @@ export default function InlineExplainerCreator({
         scope,
         manualInput,
       );
-      enqueueSnackbar(
+      const queuedKey = enqueueSnackbar(
         t(
           isLocal
             ? "explainers:message.localExplainerJobCreated"
@@ -205,6 +205,7 @@ export default function InlineExplainerCreator({
         startJobPolling(
           response.id,
           () => {
+            closeSnackbar(queuedKey);
             enqueueSnackbar(
               t("explainers:message.explainerJobCompleted", {
                 name:
@@ -218,6 +219,7 @@ export default function InlineExplainerCreator({
             onCreated?.();
           },
           (result) => {
+            closeSnackbar(queuedKey);
             if (result?.status === "cancelled") {
               enqueueSnackbar(t("common:jobQueue.jobCancelled"), {
                 variant: "info",
@@ -259,6 +261,7 @@ export default function InlineExplainerCreator({
   };
 
   const uploadNewExplainer = async () => {
+    let created = false;
     try {
       setIsLoading(true);
       const response = isLocal
@@ -275,18 +278,20 @@ export default function InlineExplainerCreator({
             newExpl.explainer_name,
             newExpl.parameters,
           );
+      created = true;
       await runExplainerJob(response.id);
       onCreated?.();
       return true;
     } catch (error) {
-      enqueueSnackbar(
-        t(
-          isLocal
-            ? "explainers:error.localExplainerCreationError"
-            : "explainers:error.globalExplainerCreationError",
-        ),
-        { variant: "error" },
-      );
+      if (!created)
+        enqueueSnackbar(
+          t(
+            isLocal
+              ? "explainers:error.localExplainerCreationError"
+              : "explainers:error.globalExplainerCreationError",
+          ),
+          { variant: "error" },
+        );
       console.error("Error details:", error);
       return false;
     } finally {
