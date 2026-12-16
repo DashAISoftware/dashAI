@@ -62,6 +62,7 @@ import type { RetrieverPresetRecipe } from "../../../types/retrieverPreset";
 import type { IComponent } from "../../../types/component";
 import redactPaths from "../../../utils/redactPaths";
 import SubtitleMark from "../../shared/logo/SubtitleMark";
+import StatusMark from "../../shared/logo/StatusMark";
 
 const SECTIONS = [
   "chunking_model",
@@ -765,6 +766,9 @@ export default function RAGConfigPanel({
           const titleId = `rag-section-title-${key}`;
           const bodyId = `rag-section-body-${key}`;
           const isDirty = dirtySections.includes(key);
+          const unsavedText = t("generative:rag.config.unsavedIn", {
+            sections: section.section_name,
+          });
           return (
             <Box
               key={key}
@@ -809,18 +813,10 @@ export default function RAGConfigPanel({
                         {section.section_name}
                       </Typography>
                       {isDirty && (
-                        <Box
-                          component="span"
-                          title={t("generative:rag.config.unsavedIn", {
-                            sections: section.section_name,
-                          })}
-                          sx={{
-                            width: 7,
-                            height: 7,
-                            borderRadius: "50%",
-                            bgcolor: "warning.main",
-                            flexShrink: 0,
-                          }}
+                        <StatusMark
+                          color="warning.main"
+                          title={unsavedText}
+                          label={unsavedText}
                         />
                       )}
                     </Box>
