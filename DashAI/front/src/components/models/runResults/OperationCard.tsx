@@ -57,17 +57,15 @@ export default function OperationCard({
   const { t } = useTranslation(["common"]);
   const running = status === 1 || status === 2;
   const tone =
-    status === undefined
-      ? theme.palette.primary.main
-      : status === 3
-        ? theme.palette.success.main
-        : status === 4
-          ? theme.palette.error.main
-          : status === 5
-            ? theme.palette.cancelled.main
-            : running
-              ? theme.palette.info.main
-              : theme.palette.text.disabled;
+    status === 3
+      ? theme.palette.success.main
+      : status === 4
+        ? theme.palette.error.main
+        : status === 5
+          ? theme.palette.cancelled.main
+          : running
+            ? theme.palette.info.main
+            : theme.palette.text.disabled;
   const iconSx = {
     borderRadius: `${theme.layout.radius.control}px`,
   };
