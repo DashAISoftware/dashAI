@@ -7,6 +7,7 @@ import { iconTileSx } from "../../styles/surfaces";
 
 interface EntryCardProps {
   Icon: ComponentType<SvgIconProps>;
+  iconColor?: string;
   title: string;
   description?: string;
   meta?: ReactNode;
@@ -20,6 +21,7 @@ interface EntryCardProps {
 
 export default function EntryCard({
   Icon,
+  iconColor,
   title,
   description,
   meta,
@@ -65,7 +67,7 @@ export default function EntryCard({
         },
       }}
     >
-      <Box sx={iconTileSx(theme, tone, 40)}>
+      <Box sx={iconTileSx(theme, iconColor ?? tone, 40)}>
         <Icon sx={{ fontSize: 21 }} />
       </Box>
       <Box sx={{ minWidth: 0 }}>
