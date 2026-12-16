@@ -6,6 +6,7 @@ import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
 import ColumnInsightsView from "../notebooks/dataset/ColumnInsights";
 import LoadingText from "../shared/LoadingText";
+import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 
 const ColumnInsights = ColumnInsightsView as unknown as ComponentType<{
   numericStats?: unknown;
@@ -15,11 +16,13 @@ const ColumnInsights = ColumnInsightsView as unknown as ComponentType<{
 
 interface ModelsDatasetRightBarProps {
   datasetInfo?: { numeric_stats?: unknown; text_stats?: unknown } | null;
+  missing?: boolean;
   onNavigateTab?: (tab: number) => void;
 }
 
 export default function ModelsDatasetRightBar({
   datasetInfo,
+  missing = false,
   onNavigateTab,
 }: ModelsDatasetRightBarProps) {
   const { t } = useTranslation(["models", "common"]);
@@ -45,6 +48,8 @@ export default function ModelsDatasetRightBar({
               onNavigateTab={onNavigateTab}
             />
           </Box>
+        ) : missing ? (
+          <RightBarEmpty>{t("common:datasetNotFound")}</RightBarEmpty>
         ) : (
           <Box
             sx={{

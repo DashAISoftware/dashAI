@@ -141,6 +141,7 @@ export default function ModelsRightBar({ onToggle }) {
     triggerExplainerRefresh,
     triggerReportRefresh,
     datasets,
+    selectedDatasetId,
     tasks,
     openStatisticalTest,
     closeStatisticalTest,
@@ -314,6 +315,10 @@ export default function ModelsRightBar({ onToggle }) {
     return (
       <ModelsDatasetRightBar
         datasetInfo={datasetInfo}
+        missing={
+          datasets.length > 0 &&
+          !datasets.some((dataset) => dataset.id === selectedDatasetId)
+        }
         onNavigateTab={setDatasetTab}
       />
     );
