@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Box, CircularProgress, Link, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import CloudDownloadOutlinedIcon from "@mui/icons-material/CloudDownloadOutlined";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
@@ -10,8 +9,8 @@ import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { useTranslation } from "react-i18next";
-import SideBar from "../threeSectionLayout/panelContainers/SideBar";
-import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
+import DetailsSideBar, { DetailsTitle } from "../shared/DetailsSideBar";
+import { SpecStatus } from "../shared/SpecSheet";
 import TagChipList from "../shared/TagChip";
 import Callout from "../shared/Callout";
 import DashButton from "../shared/DashButton";
@@ -24,7 +23,7 @@ import {
   type DatasetEntry,
 } from "../../api/hub";
 import HubDownloadStatus from "./HubDownloadStatus";
-import { formatBytes } from "./hubUtils";
+import { formatBytes, licenseFromTags } from "./hubUtils";
 
 interface DatasetInfo {
   description?: string;
@@ -97,45 +96,14 @@ export function HubRightBarShell({
 }) {
   const { t } = useTranslation(["hub"]);
   return (
-    <SideBar data-tour={dataTour}>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          height: "100%",
-          minHeight: 0,
-        }}
-      >
-        <RightBarHeader
-          title={t("hub:datasetDetails")}
-          Icon={InfoOutlinedIcon}
-        />
-        {empty ? (
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              p: 6,
-            }}
-          >
-            <Typography
-              variant="subtitle2"
-              sx={{ color: "text.secondary", textAlign: "center" }}
-            >
-              {t("hub:selectDatasetToPreview")}
-            </Typography>
-          </Box>
-        ) : (
-          <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 4 }}>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 5 }}>
-              {children}
-            </Box>
-          </Box>
-        )}
-      </Box>
-    </SideBar>
+    <DetailsSideBar
+      title={t("hub:datasetDetails")}
+      emptyText={t("hub:selectDatasetToPreview")}
+      empty={empty}
+      dataTour={dataTour}
+    >
+      {children}
+    </DetailsSideBar>
   );
 }
 
@@ -195,6 +163,7 @@ export default function HubDatasetRightBar({
   const tags = info?.tags ?? dataset.tags ?? [];
   const sizeBytes = info?.size_bytes ?? dataset.size_bytes;
   const status = download?.status ?? null;
+  const license = licenseFromTags(tags);
 
   const renderAction = () => {
     if (downloadLoading) {
@@ -314,33 +283,51 @@ export default function HubDatasetRightBar({
       ),
       mono: !infoLoading && Boolean(formatBytes(sizeBytes)),
     },
-    ...(status
+    ...(license
       ? [
           {
-            key: "status",
-            label: t("hub:status"),
-            value: <HubDownloadStatus status={status} />,
+            key: "license",
+            label: t("hub:license"),
+            value: license,
+            mono: true,
+            truncate: true,
           },
         ]
       : []),
+    {
+      key: "status",
+      label: t("hub:status"),
+      value: status ? (
+        <HubDownloadStatus status={status} />
+      ) : (
+        <SpecStatus
+          label={t("hub:notDownloaded")}
+          tone={theme.palette.text.disabled}
+        />
+      ),
+    },
   ];
 
   return (
     <HubRightBarShell empty={false}>
-      <Box>
-        <HubItemTitle name={dataset.name} />
-        <Box
-          data-tour="hub-dataset-add"
-          sx={{ mt: 3, display: "flex", flexDirection: "column", gap: 3 }}
-        >
-          <Box data-tour="hub-dataset-action">{renderAction()}</Box>
-        </Box>
-        {dataset.url && (
-          <Box sx={{ mt: 3 }}>
-            <SourceLink href={dataset.url} />
-          </Box>
-        )}
-      </Box>
+      <DetailsTitle
+        title={dataset.name}
+        actions={
+          <>
+            <Box
+              data-tour="hub-dataset-add"
+              sx={{ mt: 3, display: "flex", flexDirection: "column", gap: 3 }}
+            >
+              <Box data-tour="hub-dataset-action">{renderAction()}</Box>
+            </Box>
+            {dataset.url && (
+              <Box sx={{ mt: 3 }}>
+                <SourceLink href={dataset.url} />
+              </Box>
+            )}
+          </>
+        }
+      />
       {description && (
         <Box component="section">
           <InfoHeading>{t("hub:description")}</InfoHeading>
@@ -349,7 +336,7 @@ export default function HubDatasetRightBar({
       )}
       <Box component="section">
         <InfoHeading>{t("hub:details")}</InfoHeading>
-        <InfoGrid cells={cells} minCellWidth={140} />
+        <InfoGrid cells={cells} minCellWidth={150} />
       </Box>
       {tags.length > 0 && (
         <Box component="section">

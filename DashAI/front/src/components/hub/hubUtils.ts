@@ -49,3 +49,8 @@ export function downloadStatusTone(
       return theme.palette.success.main;
   }
 }
+
+export function licenseFromTags(tags?: string[] | null): string | null {
+  const tag = (tags ?? []).find((item) => /^license:./i.test(item));
+  return tag ? tag.slice("license:".length) : null;
+}
