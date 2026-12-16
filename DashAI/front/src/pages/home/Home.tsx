@@ -374,7 +374,7 @@ function LinkPills() {
                   border: `1px solid ${theme.palette.ui.borderMed}`,
                   backgroundColor: "background.paper",
                   color: "text.secondary",
-                  fontSize: 12.5,
+                  fontSize: "subtitle2.fontSize",
                   fontWeight: 500,
                   textDecoration: "none",
                   transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}, color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
