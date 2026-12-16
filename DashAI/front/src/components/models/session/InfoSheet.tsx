@@ -101,13 +101,13 @@ function NestedParams({
         }}
       >
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
             {label}
           </Typography>
           <Typography
+            variant="subtitle1"
             sx={{
               mt: 0.5,
-              fontSize: 13.5,
               fontWeight: 600,
               fontFamily: "fontFamilyMono",
             }}

@@ -134,7 +134,7 @@ function ColumnChip({ label, type }: { label: string; type?: string | null }) {
         borderRadius: "6px",
         border: `1px solid ${theme.palette.ui.borderMed}`,
         bgcolor: "background.box",
-        fontSize: 12.5,
+        fontSize: "subtitle2.fontSize",
       }}
     >
       <Box
@@ -156,7 +156,7 @@ function ColumnChip({ label, type }: { label: string; type?: string | null }) {
             alignSelf: "center",
             gap: 1,
             fontFamily: "fontFamilyMono",
-            fontSize: 10.5,
+            fontSize: "code.fontSize",
             color: "text.secondary",
           }}
         >
@@ -193,7 +193,7 @@ function StateChips({
   );
   if (allKeys.length === 0) {
     return (
-      <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+      <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
         {t("models:sessionConfig.noOutput")}
       </Typography>
     );
@@ -224,7 +224,7 @@ function StateChips({
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Box sx={{ minWidth: 0 }}>
-      <Typography sx={{ fontSize: 11.5, color: "text.secondary", mb: 0.75 }}>
+      <Typography variant="body2" sx={{ color: "text.secondary", mb: 0.75 }}>
         {label}
       </Typography>
       {children}
@@ -286,12 +286,11 @@ function SessionConverterCard({
         }}
       >
         <Typography
+          variant="code"
           component="span"
           aria-label={t("datasets:notebook.stepNumber", { index: index + 1 })}
           sx={{
             minWidth: 22,
-            fontFamily: "fontFamilyMono",
-            fontSize: 11.5,
             fontWeight: 600,
             color: "text.secondary",
           }}
@@ -333,7 +332,7 @@ function SessionConverterCard({
               alignItems: "flex-start",
               gap: 1.5,
               color: "error.main",
-              fontSize: 13,
+              fontSize: "subtitle2.fontSize",
             }}
           >
             <ErrorOutlineIcon sx={{ fontSize: 18, mt: 0.125 }} />
@@ -362,7 +361,8 @@ function SessionConverterCard({
         >
           <Cell label={t("datasets:label.scopeColumns")}>
             <Typography
-              sx={{ fontSize: 13, fontWeight: 600, overflowWrap: "anywhere" }}
+              variant="subtitle2"
+              sx={{ fontWeight: 600, overflowWrap: "anywhere" }}
             >
               {scope}
             </Typography>
@@ -376,8 +376,9 @@ function SessionConverterCard({
         </Box>
         {(stepStructure?.warnings || []).map((warning, i) => (
           <Typography
+            variant="body2"
             key={`${warning.code}-${i}`}
-            sx={{ fontSize: 12, color: "warning.main" }}
+            sx={{ color: "warning.main" }}
           >
             {formatStructureMessage(t, warning)}
           </Typography>
@@ -431,13 +432,13 @@ function DatasetStatePanel({
           },
         }}
       >
-        <Typography sx={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>
+        <Typography variant="subtitle1" sx={{ flex: 1, fontWeight: 700 }}>
           {t("models:structure.currentState")}
         </Typography>
         <Typography
+          component="p"
+          variant="code"
           sx={{
-            fontFamily: "fontFamilyMono",
-            fontSize: 11.5,
             color: "text.secondary",
           }}
         >

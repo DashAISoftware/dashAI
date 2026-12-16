@@ -73,9 +73,9 @@ export default function OperationState({
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
         {!markLoading && !markEmpty && icon}
         <Typography
+          variant="subtitle2"
           component="div"
           sx={{
-            fontSize: 13,
             color: kind === "failed" ? "error.main" : "text.secondary",
           }}
         >
@@ -84,11 +84,10 @@ export default function OperationState({
       </Box>
       {detail && (
         <Typography
+          variant="code"
           component="div"
           sx={{
             maxWidth: 640,
-            fontFamily: "fontFamilyMono",
-            fontSize: 11.5,
             lineHeight: 1.5,
             color: "text.secondary",
             whiteSpace: "pre-wrap",

@@ -387,10 +387,10 @@ export default function SessionConvertersBar({
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", py: 1.5 }}>
         {loaded && categories.length === 0 ? (
           <Typography
+            variant="subtitle2"
             sx={{
               px: 4,
               py: 6,
-              fontSize: 12.5,
               color: "text.secondary",
               textAlign: "center",
             }}
@@ -441,11 +441,11 @@ export default function SessionConvertersBar({
         )}
       </Box>
       <Typography
+        variant="body2"
         sx={{
           flexShrink: 0,
           px: 4,
           py: 2,
-          fontSize: 11.5,
           color: "text.secondary",
           borderTop: `1px solid ${theme.palette.divider}`,
         }}

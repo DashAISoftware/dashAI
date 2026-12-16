@@ -47,7 +47,7 @@ export default function OptimizerStep({
   const { t } = useTranslation(["models"]);
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+      <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
         {t("models:label.optimizerConfiguration")}
       </Typography>
       <Box

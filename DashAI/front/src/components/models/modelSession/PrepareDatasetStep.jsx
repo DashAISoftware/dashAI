@@ -269,7 +269,7 @@ function PrepareDatasetStep({
                   display: "flex",
                   alignItems: "baseline",
                   gap: 2,
-                  fontSize: 13,
+                  fontSize: "subtitle2.fontSize",
                   minWidth: 0,
                 }}
               >
@@ -304,7 +304,10 @@ function PrepareDatasetStep({
               </Box>
             ))}
           </Box>
-          <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 2 }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "text.secondary", mt: 2 }}
+          >
             {t("experiments:label.recommendPreprocessMissingValues")}
           </Typography>
         </Callout>
@@ -325,7 +328,8 @@ function PrepareDatasetStep({
           }
         >
           <Typography
-            sx={{ fontSize: 12, lineHeight: 1.45, color: "text.secondary" }}
+            variant="body2"
+            sx={{ lineHeight: 1.45, color: "text.secondary" }}
           >
             {t("models:label.applyPreprocessingDescription")}
           </Typography>

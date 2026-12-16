@@ -82,13 +82,13 @@ const fetchList = async (query: Record<string, unknown>) => {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Box sx={{ minWidth: 0, "& + &": { mt: 2 } }}>
-      <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {label}
       </Typography>
       <Box
         sx={{
           mt: 0.5,
-          fontSize: 13,
+          fontSize: "subtitle2.fontSize",
           fontWeight: 600,
           overflowWrap: "anywhere",
         }}
@@ -123,7 +123,7 @@ function Chips({ labels }: { labels: string[] }) {
 
 function Muted({ children }: { children: ReactNode }) {
   return (
-    <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+    <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
       {children}
     </Typography>
   );
@@ -214,7 +214,7 @@ export default function SessionSummary({
       title={t("models:sessionConfig.summaryTitle")}
       Icon={FactCheckOutlinedIcon}
       footer={
-        <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
           {t("models:sessionConfig.summaryFooter")}
         </Typography>
       }
@@ -268,13 +268,18 @@ export default function SessionSummary({
               <Box
                 component="li"
                 key={`${step.converter}-${index}`}
-                sx={{ display: "flex", gap: 2, fontSize: 13, fontWeight: 600 }}
+                sx={{
+                  display: "flex",
+                  gap: 2,
+                  fontSize: "subtitle2.fontSize",
+                  fontWeight: 600,
+                }}
               >
                 <Box
                   component="span"
                   sx={{
                     fontFamily: "fontFamilyMono",
-                    fontSize: 11.5,
+                    fontSize: "code.fontSize",
                     color: "text.secondary",
                     minWidth: 20,
                     pt: 0.25,
@@ -323,7 +328,10 @@ export default function SessionSummary({
                 (metric) => metric.display_name || metric.name,
               )}
             />
-            <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 1.5 }}>
+            <Typography
+              variant="body2"
+              sx={{ color: "text.secondary", mt: 1.5 }}
+            >
               {t("models:sessionConfig.summaryMetricsHint")}
             </Typography>
           </>

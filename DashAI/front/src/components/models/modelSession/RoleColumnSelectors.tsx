@@ -88,7 +88,12 @@ export default function RoleColumnSelectors({
         component="li"
         key={key}
         {...otherProps}
-        sx={{ display: "flex", alignItems: "center", gap: 2, fontSize: 13 }}
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
+          fontSize: "subtitle2.fontSize",
+        }}
       >
         <Box
           component="span"
@@ -134,7 +139,7 @@ export default function RoleColumnSelectors({
                   alignSelf: "center",
                   gap: 1,
                   fontFamily: "fontFamilyMono",
-                  fontSize: 10.5,
+                  fontSize: "code.fontSize",
                   color: "text.secondary",
                 }}
               >
@@ -154,7 +159,7 @@ export default function RoleColumnSelectors({
             )}
           </Box>
         }
-        sx={{ borderRadius: "6px", fontSize: 12.5, height: 24 }}
+        sx={{ borderRadius: "6px", fontSize: "subtitle2.fontSize", height: 24 }}
       />
     );
   };
@@ -220,9 +225,9 @@ export default function RoleColumnSelectors({
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                 {!single && (
                   <Typography
+                    component="p"
+                    variant="code"
                     sx={{
-                      fontFamily: "fontFamilyMono",
-                      fontSize: 11,
                       color: "text.secondary",
                     }}
                   >

@@ -79,16 +79,17 @@ export default function HoverModelInfo({
                 />
               </Box>
               <Typography
+                variant="subtitle1"
                 component="h2"
-                sx={{ fontSize: 14.5, fontWeight: 700, lineHeight: 1.35 }}
+                sx={{ fontWeight: 700, lineHeight: 1.35 }}
               >
                 {hoveredModel.display_name || hoveredModel.name}
               </Typography>
             </Box>
             <Typography
+              variant="subtitle2"
               sx={{
                 mt: 2,
-                fontSize: 13,
                 lineHeight: 1.5,
                 color: "text.secondary",
               }}
@@ -100,10 +101,10 @@ export default function HoverModelInfo({
           </Box>
           {size && (
             <Typography
+              variant="body2"
               sx={{
                 px: 4,
                 py: 2.5,
-                fontSize: 12,
                 color: "text.secondary",
                 bgcolor: "background.box",
                 borderTop: `1px solid ${theme.palette.divider}`,

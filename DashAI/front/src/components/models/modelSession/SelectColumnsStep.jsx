@@ -351,7 +351,7 @@ function SelectColumnsStep({
                 component="li"
                 key={role.name}
                 sx={{
-                  fontSize: 13,
+                  fontSize: "subtitle2.fontSize",
                   lineHeight: "26px",
                   color: "text.secondary",
                   "& > span": { verticalAlign: "middle" },
@@ -373,7 +373,7 @@ function SelectColumnsStep({
             ))}
           </Box>
           {!columnsAreValid && validationError && (
-            <Typography sx={{ mt: 2, fontSize: 13, color: "error.main" }}>
+            <Typography variant="subtitle2" sx={{ mt: 2, color: "error.main" }}>
               {validationError}
             </Typography>
           )}

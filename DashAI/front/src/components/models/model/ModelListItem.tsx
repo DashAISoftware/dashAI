@@ -176,16 +176,17 @@ export default function ModelListItem({
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
+              variant="subtitle2"
               noWrap
-              sx={{ fontSize: 13, fontWeight: 500, lineHeight: 1.35 }}
+              sx={{ fontWeight: 500, lineHeight: 1.35 }}
             >
               {label}
             </Typography>
             {secondary && (
               <Typography
+                variant="body2"
                 noWrap
                 sx={{
-                  fontSize: 11.5,
                   color: "text.secondary",
                   lineHeight: 1.3,
                 }}

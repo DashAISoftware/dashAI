@@ -387,7 +387,7 @@ function SplitDatasetRows({
     <Box sx={{ px: 4, pb: 3 }}>
       <SplitsCard label={label}>
         {singleSplitter ? (
-          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
             {allowedSplitters[0].display_name ?? allowedSplitters[0].name}
           </Typography>
         ) : (
@@ -413,13 +413,13 @@ function SplitDatasetRows({
 
   const shareCell = (id) => (
     <Box key={id} sx={{ minWidth: 0 }}>
-      <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {t(`common:${id}`)}
       </Typography>
       <Typography
+        variant="subtitle1"
         sx={{
           mt: 0.5,
-          fontSize: 13.5,
           fontWeight: 600,
           fontFamily: "fontFamilyMono",
         }}
@@ -489,11 +489,11 @@ function SplitDatasetRows({
                   {splitFields.map(({ id, label }) => (
                     <Box key={id}>
                       <Typography
+                        variant="body2"
                         component="label"
                         htmlFor={id}
                         sx={{
                           display: "block",
-                          fontSize: 11.5,
                           color: "text.secondary",
                           mb: 0.5,
                         }}
@@ -570,7 +570,8 @@ function SplitDatasetRows({
             title={t("models:sessionConfig.fullDatasetTitle")}
           >
             <Typography
-              sx={{ fontSize: 12.5, color: "text.secondary", mt: 0.5 }}
+              variant="subtitle2"
+              sx={{ color: "text.secondary", mt: 0.5 }}
             >
               {t("experiments:label.noSplitConfigNeeded")}
             </Typography>
@@ -603,7 +604,7 @@ function SplitDatasetRows({
             />
           </FormSchemaLayout>
           {splitsMessage && (
-            <FormHelperText error sx={{ mt: 1.5, fontSize: 12 }}>
+            <FormHelperText error sx={{ mt: 1.5, fontSize: "body2.fontSize" }}>
               {splitsMessage}
             </FormHelperText>
           )}

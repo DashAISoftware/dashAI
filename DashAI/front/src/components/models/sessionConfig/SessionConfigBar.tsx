@@ -75,7 +75,8 @@ export function ConfigSection({
 export function ConfigHint({ children }: { children: ReactNode }) {
   return (
     <Typography
-      sx={{ fontSize: 12, lineHeight: 1.45, color: "text.secondary", mt: 1.5 }}
+      variant="body2"
+      sx={{ lineHeight: 1.45, color: "text.secondary", mt: 1.5 }}
     >
       {children}
     </Typography>

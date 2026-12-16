@@ -40,10 +40,9 @@ export default function SessionSection({
         </Typography>
         {count !== undefined && (
           <Typography
+            variant="code"
             component="span"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 11,
               fontWeight: 500,
               color: "text.secondary",
             }}

@@ -69,7 +69,11 @@ export const roleColors = (theme: Theme): Record<string, string> => {
 
 const asPercent = (fraction?: number) => Math.round((fraction ?? 0) * 100);
 
-const captionSx = { fontSize: 12, lineHeight: 1.45, color: "text.secondary" };
+const captionSx = {
+  fontSize: "body2.fontSize",
+  lineHeight: 1.45,
+  color: "text.secondary",
+};
 
 const LABEL_WIDTH = 64;
 
@@ -127,7 +131,7 @@ function SplitPreview({
             <ButtonBase
               onClick={onRetry}
               sx={{
-                fontSize: 12.5,
+                fontSize: "subtitle2.fontSize",
                 fontWeight: 600,
                 color: "primary.main",
                 borderRadius: "6px",
@@ -185,7 +189,10 @@ function SplitPreview({
                 sx={{ display: "flex", alignItems: "center", gap: 2 }}
               >
                 <Box sx={{ width: LABEL_WIDTH, flexShrink: 0 }} />
-                <Typography sx={{ ...captionSx, fontSize: 11, lineHeight: 1 }}>
+                <Typography
+                  variant="body2"
+                  sx={{ ...captionSx, lineHeight: 1 }}
+                >
                   {t(`experiments:splitPreview.${row.label}`, {
                     hidden: row.hidden_count,
                   })}
@@ -197,12 +204,12 @@ function SplitPreview({
                 sx={{ display: "flex", alignItems: "center", gap: 2 }}
               >
                 <Typography
+                  component="p"
+                  variant="code"
                   noWrap
                   sx={{
                     width: LABEL_WIDTH,
                     flexShrink: 0,
-                    fontSize: 11,
-                    fontFamily: "fontFamilyMono",
                     color: "text.secondary",
                   }}
                 >
@@ -274,10 +281,10 @@ function SplitPreview({
                 }}
               />
               <Typography
+                component="p"
+                variant="code"
                 sx={{
-                  fontSize: 11.5,
                   color: "text.secondary",
-                  fontFamily: "fontFamilyMono",
                 }}
               >
                 {legendText(entry)}
@@ -290,7 +297,7 @@ function SplitPreview({
       {notes.length > 0 && (
         <Stack spacing={0.75}>
           {notes.map((note) => (
-            <Typography key={note.key} sx={{ ...captionSx, fontSize: 11.5 }}>
+            <Typography variant="body2" key={note.key} sx={{ ...captionSx }}>
               {t(`experiments:splitPreview.notes.${note.key}`, note.values)}
             </Typography>
           ))}

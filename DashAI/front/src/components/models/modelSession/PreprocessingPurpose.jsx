@@ -28,7 +28,7 @@ function PartitionChip({ color, label }) {
         color: "common.white",
         px: 1.75,
         borderRadius: "6px",
-        fontSize: 11.5,
+        fontSize: "body2.fontSize",
         fontWeight: 600,
         whiteSpace: "nowrap",
       }}
@@ -66,7 +66,7 @@ function PreprocessingPurpose({ strategyKind }) {
       alignItems="center"
       flexWrap="wrap"
       useFlexGap
-      sx={{ my: 1.5, fontSize: 12.5, color: "text.secondary" }}
+      sx={{ my: 1.5, fontSize: "subtitle2.fontSize", color: "text.secondary" }}
     >
       <PartitionChip
         color={colors[SPLIT_ROLES.TRAIN]}
@@ -107,7 +107,7 @@ function PreprocessingPurpose({ strategyKind }) {
         aria-expanded={open}
         sx={{
           gap: 0.5,
-          fontSize: 12.5,
+          fontSize: "subtitle2.fontSize",
           fontWeight: 600,
           color: "primary.main",
           borderRadius: "6px",
@@ -137,7 +137,7 @@ function PreprocessingPurpose({ strategyKind }) {
         >
           {REASONS.map((reason) => (
             <Box key={reason}>
-              <Typography sx={{ fontSize: 13, lineHeight: 1.5 }}>
+              <Typography variant="subtitle2" sx={{ lineHeight: 1.5 }}>
                 <Box component="span" sx={{ fontWeight: 700 }}>
                   {t(`models:preprocessingPurpose.${reason}Title`)}
                 </Box>{" "}
@@ -146,7 +146,7 @@ function PreprocessingPurpose({ strategyKind }) {
               {reason === "honestMetrics" && (
                 <>
                   <Box>{diagram}</Box>
-                  <Typography sx={{ fontSize: 13, lineHeight: 1.5 }}>
+                  <Typography variant="subtitle2" sx={{ lineHeight: 1.5 }}>
                     {t(
                       isCv
                         ? "models:preprocessingPurpose.honestMetricsCvOutcome"

@@ -83,9 +83,9 @@ export default function PickRow({
       {leading}
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography
+          variant="subtitle1"
           component="div"
           sx={{
-            fontSize: 13.5,
             fontWeight: 600,
             lineHeight: 1.35,
             overflow: "hidden",
@@ -96,16 +96,21 @@ export default function PickRow({
           {title}
         </Typography>
         {facts.length > 0 && (
-          <Box sx={{ mt: 0.25, "& .MuiTypography-root": { fontSize: 12 } }}>
+          <Box
+            sx={{
+              mt: 0.25,
+              "& .MuiTypography-root": { fontSize: "body2.fontSize" },
+            }}
+          >
             <FactLine items={facts} />
           </Box>
         )}
         {description && (
           <Typography
+            variant="body2"
             component="div"
             sx={{
               mt: 0.5,
-              fontSize: 12,
               lineHeight: 1.45,
               color: "text.secondary",
             }}
@@ -124,7 +129,7 @@ export default function PickRow({
             display: "inline-flex",
             alignItems: "center",
             borderRadius: "6px",
-            fontSize: 11,
+            fontSize: "body2.fontSize",
             fontWeight: 600,
             color: "primary.main",
             bgcolor: alpha(accent, 0.1),

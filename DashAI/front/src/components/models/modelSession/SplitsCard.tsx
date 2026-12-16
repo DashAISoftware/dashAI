@@ -39,8 +39,8 @@ function SplitsCard({
     >
       {label && (
         <Typography
+          variant="subtitle2"
           sx={{
-            fontSize: 13,
             fontWeight: 600,
             lineHeight: 1.4,
             mb: 2,
@@ -55,7 +55,7 @@ function SplitsCard({
           "& .MuiOutlinedInput-root": {
             borderRadius: `${theme.layout.radius.control}px`,
           },
-          "& .MuiInputBase-root": { fontSize: 13 },
+          "& .MuiInputBase-root": { fontSize: "subtitle2.fontSize" },
         }}
       >
         {children}

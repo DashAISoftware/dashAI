@@ -100,11 +100,11 @@ function NestedCVSelector({
 
   const caption = (text) => (
     <Typography
+      variant="body2"
       component="span"
       sx={{
         display: "block",
         mb: 1,
-        fontSize: 12,
         fontWeight: 600,
         color: "text.secondary",
       }}
@@ -139,7 +139,7 @@ function NestedCVSelector({
           border: `1px solid ${alpha(theme.palette.info.main, 0.25)}`,
         }}
       >
-        <Typography sx={{ fontSize: 12.5, lineHeight: 1.5 }}>
+        <Typography variant="subtitle2" sx={{ lineHeight: 1.5 }}>
           {useNestedCV ? (
             <>
               {t("models:message.processChosenNestedCV") + " "}
@@ -149,7 +149,7 @@ function NestedCVSelector({
             t("models:message.processChosenNormalHPO")
           )}
         </Typography>
-        <Typography sx={{ mt: 1, fontSize: 12, color: "text.secondary" }}>
+        <Typography variant="body2" sx={{ mt: 1, color: "text.secondary" }}>
           {useNestedCV
             ? t("models:message.computationalCostNestedCV")
             : t("models:message.computationalCostNormalHPO")}
@@ -158,7 +158,7 @@ function NestedCVSelector({
 
       <Collapse in={useNestedCV} unmountOnExit>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3, mt: 3.5 }}>
-          <Typography sx={{ fontSize: 12.5, fontWeight: 600 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
             {t("models:label.innerLoopConfiguration")}
           </Typography>
           <Box
@@ -216,7 +216,7 @@ function NestedCVSelector({
             </Box>
           </Box>
           {showFoldsWarning && (
-            <Typography sx={{ fontSize: 12, color: "warning.main" }}>
+            <Typography variant="body2" sx={{ color: "warning.main" }}>
               {t("models:message.innerFoldsOutOfRange", {
                 min: 2,
                 max: maxInnerFolds,

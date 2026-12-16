@@ -143,11 +143,10 @@ export default function ModelFormDialog({
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
+              variant="h5"
               id={titleId}
               component="h2"
               sx={{
-                fontSize: 17,
-                fontWeight: 700,
                 lineHeight: 1.35,
                 overflowWrap: "anywhere",
               }}
