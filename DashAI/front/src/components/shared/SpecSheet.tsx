@@ -142,11 +142,7 @@ export default function SpecSheet({
             <Icon sx={{ fontSize: 21 }} />
           </Box>
           <Box sx={{ minWidth: 0 }}>
-            <Typography
-              component="h1"
-              noWrap
-              sx={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}
-            >
+            <Typography component="h1" noWrap variant="h2">
               {title}
             </Typography>
             {status && <Box sx={{ mt: 0.5 }}>{status}</Box>}

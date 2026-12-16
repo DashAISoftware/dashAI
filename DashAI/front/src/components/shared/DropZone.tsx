@@ -100,14 +100,19 @@ export default function DropZone({
         <UploadFileOutlinedIcon sx={{ fontSize: 26 }} />
       </Box>
       <Box>
-        <Typography sx={{ fontSize: 16, fontWeight: 700 }}>{title}</Typography>
+        <Typography variant="h5" component="p">
+          {title}
+        </Typography>
         {hint && (
-          <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 0.5 }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "text.secondary", mt: 0.5 }}
+          >
             {hint}
           </Typography>
         )}
       </Box>
-      <Typography sx={{ fontSize: 14, color: "text.secondary" }}>
+      <Typography variant="subtitle1" sx={{ color: "text.secondary" }}>
         {dragActive ? t("datasets:upload.dropToAdd") : prompt}
       </Typography>
       {!dragActive && (
@@ -126,7 +131,7 @@ export default function DropZone({
             gap: 1.5,
           }}
         >
-          <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+          <Typography variant="caption" color="text.secondary">
             {t("datasets:upload.accepted")}
           </Typography>
           {extensions.map((extension) => (

@@ -17,15 +17,12 @@ export default function ModuleTitle({
 }: ModuleTitleProps) {
   return (
     <Typography
-      component="h1"
+      variant="h1"
       sx={[
         {
           display: "flex",
           alignItems: "center",
           gap: 2.5,
-          fontSize: 24,
-          fontWeight: 700,
-          letterSpacing: "-0.01em",
         },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}

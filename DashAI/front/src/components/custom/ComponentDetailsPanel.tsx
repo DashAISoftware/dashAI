@@ -97,12 +97,13 @@ export default function ComponentDetailsPanel({
                   </Box>
                 )}
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography noWrap sx={{ fontSize: 16, fontWeight: 700 }}>
+                  <Typography variant="h5" component="p" noWrap>
                     {component.display_name || component.name}
                   </Typography>
                   {typeof category === "string" && category && (
                     <Typography
-                      sx={{ fontSize: 12.5, color: "text.secondary" }}
+                      variant="subtitle2"
+                      sx={{ color: "text.secondary" }}
                     >
                       {category}
                     </Typography>
@@ -113,10 +114,9 @@ export default function ComponentDetailsPanel({
                 {label(t("description"))}
                 <Typography
                   component="div"
+                  variant="subtitle2"
                   sx={{
                     mt: 1.5,
-                    fontSize: 13.5,
-                    lineHeight: 1.6,
                     "& a": { overflowWrap: "anywhere" },
                   }}
                 >

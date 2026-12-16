@@ -69,13 +69,13 @@ export default function EntryCard({
         <Icon sx={{ fontSize: 21 }} />
       </Box>
       <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: 15.5, fontWeight: 700 }}>
+        <Typography variant="h5" component="p">
           {title}
         </Typography>
         {description && (
           <Typography
+            variant="subtitle2"
             sx={{
-              fontSize: 13,
               color: "text.secondary",
               mt: 0.75,
               ...(descriptionLines
@@ -100,7 +100,7 @@ export default function EntryCard({
               columnGap: 3,
               rowGap: 1,
               mt: 2.5,
-              fontSize: 12,
+              typography: "caption",
               color: "text.secondary",
             }}
           >
