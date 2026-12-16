@@ -1,5 +1,6 @@
 import { useMemo, type ComponentType } from "react";
 import { Box, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -29,6 +30,7 @@ const newSessionRouteFor = newSessionRouteForJs as unknown as (
 ) => string | null;
 
 export default function CreateSessionLanding() {
+  const theme = useTheme();
   const navigate = useNavigate();
   const tourContext = useTourContext();
   const { t } = useTranslation(["generative", "models"]);
@@ -87,6 +89,7 @@ export default function CreateSessionLanding() {
             }
             onClick={() => open(option.name)}
             Icon={option.Icon}
+            iconColor={theme.palette.accent.purple}
             title={option.label}
             description={option.description}
             descriptionLines={null}
