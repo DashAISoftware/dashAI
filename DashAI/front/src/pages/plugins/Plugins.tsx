@@ -139,12 +139,14 @@ export default function PluginsPage() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
+    let failed = false;
     try {
       await updatePluginsDBFromPypi();
     } catch {
+      failed = true;
       enqueueSnackbar(t("plugins:error.updatePlugins"), { variant: "error" });
     } finally {
-      await reload();
+      await reload({ quiet: failed });
       setRefreshing(false);
     }
   };

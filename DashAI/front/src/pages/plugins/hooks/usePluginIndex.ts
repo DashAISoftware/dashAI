@@ -11,16 +11,22 @@ export default function usePluginIndex() {
   const [loading, setLoading] = useState(true);
   const mounted = useRef(true);
 
-  const reload = useCallback(async () => {
-    try {
-      const list = await getPlugins();
-      if (mounted.current) setPlugins(list);
-    } catch {
-      enqueueSnackbar(t("plugins:error.obtainPlugins"), { variant: "error" });
-    } finally {
-      if (mounted.current) setLoading(false);
-    }
-  }, [enqueueSnackbar, t]);
+  const reload = useCallback(
+    async ({ quiet = false }: { quiet?: boolean } = {}) => {
+      try {
+        const list = await getPlugins();
+        if (mounted.current) setPlugins(list);
+      } catch {
+        if (!quiet)
+          enqueueSnackbar(t("plugins:error.obtainPlugins"), {
+            variant: "error",
+          });
+      } finally {
+        if (mounted.current) setLoading(false);
+      }
+    },
+    [enqueueSnackbar, t],
+  );
 
   useEffect(() => {
     mounted.current = true;

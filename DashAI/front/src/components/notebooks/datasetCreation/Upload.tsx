@@ -114,9 +114,6 @@ export default function Upload({
       });
       return found;
     } catch (error) {
-      enqueueSnackbar(t("datasets:error.loadingDatasetPreview"), {
-        variant: "error",
-      });
       console.error("Error reading zip for validation:", error);
       return false;
     }
