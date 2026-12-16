@@ -16,6 +16,7 @@ import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
 import { getColorByColumnType } from "../../../../utils";
 import { getColumnTypeLabel } from "../../../../utils/typesLists";
+import { cardSurfaceSx } from "../../../../styles/surfaces";
 
 const OverviewTab = ({
   dataset,
@@ -48,8 +49,8 @@ const OverviewTab = ({
   return (
     <Box display="flex" flexDirection="column" gap={8}>
       {/* Data View */}
-      <Card>
-        <CardContent sx={{ bgcolor: theme.palette.ui.panelDark }}>
+      <Card sx={cardSurfaceSx(theme)}>
+        <CardContent>
           <Box
             sx={{
               display: "flex",
@@ -128,7 +129,7 @@ const OverviewTab = ({
           exportData={missingData}
           data-section="missing-values-overview"
         >
-          <CardContent sx={{ bgcolor: theme.palette.ui.box }}>
+          <CardContent>
             <Box
               sx={{
                 display: "flex",

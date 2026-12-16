@@ -109,9 +109,8 @@ export const TextTab = ({ textStats, scrollToColumn, setScrollToColumn }) => {
             filename={`text_${column}`}
             exportData={{ column, ...stats }}
             data-column-card={column}
-            sx={{ borderRadius: 2 }}
           >
-            <CardContent sx={{ bgcolor: theme.palette.ui.panelDark }}>
+            <CardContent>
               {/* Title */}
               <Box display="flex" alignItems="center" mb={4}>
                 <TextFieldsIcon sx={{ color: "primary.main", mr: 2 }} />

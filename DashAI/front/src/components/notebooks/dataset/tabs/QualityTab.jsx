@@ -4,6 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import IssueCard from "../IssueCard";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
+import { cardSurfaceSx } from "../../../../styles/surfaces";
 
 const QualityTab = ({ qualityInfo, totalRows }) => {
   const { t } = useTranslation(["datasets"]);
@@ -13,7 +14,7 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
     <Box display="flex" flexDirection="column" gap={8}>
       {/* Data Quality Summary */}
       <ExportableCard filename="quality_summary" exportData={qualityInfo}>
-        <CardContent sx={{ bgcolor: theme.palette.ui.box }}>
+        <CardContent>
           <Typography variant="h6" fontWeight="bold" mb={4}>
             {t("datasets:label.dataQualitySummary")}
           </Typography>
@@ -71,11 +72,7 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
                 <Box display="flex" flexDirection="column" gap={4}>
                   <Paper
                     variant="outlined"
-                    sx={{
-                      p: 4,
-                      bgcolor: theme.palette.ui.disabled,
-                      borderRadius: 2,
-                    }}
+                    sx={{ p: 4, ...cardSurfaceSx(theme) }}
                   >
                     <Typography variant="h5" fontWeight="bold">
                       {qualityInfo.rows_with_any_nan}
@@ -95,11 +92,7 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
 
                   <Paper
                     variant="outlined"
-                    sx={{
-                      p: 4,
-                      bgcolor: theme.palette.ui.disabled,
-                      borderRadius: 2,
-                    }}
+                    sx={{ p: 4, ...cardSurfaceSx(theme) }}
                   >
                     <Typography variant="h5" fontWeight="bold">
                       {qualityInfo.rows_with_multiple_nan}
@@ -130,7 +123,7 @@ const QualityTab = ({ qualityInfo, totalRows }) => {
           ([col, ratio]) => ({ column: col, missing_ratio: ratio }),
         )}
       >
-        <CardContent sx={{ bgcolor: theme.palette.ui.box }}>
+        <CardContent>
           <Typography variant="h6" fontWeight="bold" mb={4}>
             {t("datasets:label.missingDataByColumn")}
           </Typography>

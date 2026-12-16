@@ -4,6 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import Plot from "../../../shared/LazyPlot";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
+import { cardSurfaceSx } from "../../../../styles/surfaces";
 
 const CorrelationsTab = ({ correlations }) => {
   const { t } = useTranslation(["datasets"]);
@@ -47,7 +48,7 @@ const CorrelationsTab = ({ correlations }) => {
 
   return (
     <ExportableCard filename="correlations" exportData={strongCorrelations}>
-      <CardContent sx={{ bgcolor: theme.palette.ui.panelDark }}>
+      <CardContent>
         <Typography variant="h6" fontWeight="bold" mb={6}>
           {t("datasets:label.correlationAnalysis")}
         </Typography>
@@ -124,10 +125,7 @@ const CorrelationsTab = ({ correlations }) => {
                 alignItems="center"
                 justifyContent="space-between"
                 p={4}
-                sx={{
-                  backgroundColor: theme.palette.ui.panelMedium,
-                  borderRadius: 2,
-                }}
+                sx={cardSurfaceSx(theme)}
               >
                 <Typography variant="body2" fontWeight={500}>
                   {d.pair}

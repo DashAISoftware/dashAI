@@ -86,9 +86,8 @@ export const NumericTab = ({
           filename={`numeric_${column}`}
           exportData={{ column, ...stats }}
           data-column-card={column}
-          sx={{ borderRadius: 2 }}
         >
-          <CardContent sx={{ bgcolor: theme.palette.ui.box }}>
+          <CardContent>
             {/* Title */}
             <Box display="flex" alignItems="center" mb={4}>
               <TrendingUpIcon sx={{ color: "primary.main", mr: 2 }} />

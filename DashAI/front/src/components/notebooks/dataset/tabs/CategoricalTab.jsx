@@ -36,9 +36,8 @@ export const CategoricalTab = ({ categoricalStats }) => {
           key={column}
           filename={`categorical_${column}`}
           exportData={{ column, ...stats }}
-          sx={{ borderRadius: 2 }}
         >
-          <CardContent sx={{ bgcolor: theme.palette.ui.box }}>
+          <CardContent>
             {/* Header */}
             <Box display="flex" alignItems="center" mb={4}>
               <TitleIcon sx={{ color: "primary.main", mr: 2 }} />
