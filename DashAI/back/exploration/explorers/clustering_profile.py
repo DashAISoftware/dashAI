@@ -112,12 +112,12 @@ class ClusteringProfileExplorer(ClusteringExplorer):
         Dict[str, Any]
             The table as a ``TablePayload`` dump: ``columns`` and ``rows``.
         """
-        frame = labelled_rows(dataset.to_pandas(), self.target_column)
+        frame = labelled_rows(dataset.to_pandas(), self.declared_column)
         features = [c["columnName"] for c in explorer_info.columns]
         total = len(frame)
 
         rows: List[List[Any]] = []
-        for profile in cluster_profiles(frame, features, self.target_column):
+        for profile in cluster_profiles(frame, features, self.declared_column):
             distinctive = "; ".join(
                 f"{feature} {'above' if mean > global_mean else 'below'} average "
                 f"(z = {z_score:.2f})"

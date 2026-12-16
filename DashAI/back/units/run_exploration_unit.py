@@ -220,7 +220,7 @@ class RunExplorationUnit(BaseUnit):
                     f"Error instancing the explorer {exploration_type}."
                 ) from e
 
-            explorer_instance.target_column = _target_column_name(
+            explorer_instance.declared_column = _target_column_name(
                 explorer_component_class,
                 explorer_info,
                 loaded_dataset,

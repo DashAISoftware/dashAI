@@ -24,8 +24,9 @@ class TargetColumn:
 
     The counterpart of ``SUPERVISED`` in converters: the user sets the column
     with SET COLUMN, outside the scope, and the backend checks it when the
-    explorer is created. The explorer receives its name in ``target_column``
-    and ``prepare_dataset`` adds it to the selected columns.
+    explorer is created. The explorer receives its name in
+    ``declared_column`` and ``prepare_dataset`` adds it to the selected
+    columns.
 
     Attributes
     ----------
@@ -94,7 +95,9 @@ class BaseExplorer(ConfigObject, ABC):
         description in the frontend.
     - Set ``TARGET_COLUMN`` to take a column apart from the scope, such as
         the cluster labels. Its name reaches the explorer in
-        ``target_column``.
+        ``declared_column``, a name kept apart from the explorers' own
+        attributes: an explorer that stores a parameter of its own as
+        ``target_column`` keeps it.
     """
 
     TYPE: Final[str] = "Explorer"
@@ -120,8 +123,10 @@ class BaseExplorer(ConfigObject, ABC):
         """
         self.kwargs = kwargs
         # Name of the column set apart from the scope, resolved by the unit
-        # that runs the exploration. None when the explorer takes none.
-        self.target_column: Optional[str] = None
+        # that runs the exploration. None when the explorer takes none. Not
+        # called target_column: explorers, plugins among them, use that name
+        # for parameters of their own, and this assignment would erase them.
+        self.declared_column: Optional[str] = None
 
     @classmethod
     def get_metadata(cls) -> Dict[str, Any]:
@@ -258,8 +263,8 @@ class BaseExplorer(ConfigObject, ABC):
             Dataset restricted to the requested columns.
         """
         names = [col["columnName"] for col in columns]
-        if self.target_column is not None:
-            names.append(self.target_column)
+        if self.declared_column is not None:
+            names.append(self.declared_column)
         return loaded_dataset.select_columns(list(dict.fromkeys(names)))
 
     @abstractmethod

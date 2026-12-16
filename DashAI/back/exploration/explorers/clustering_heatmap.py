@@ -200,7 +200,9 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
         import plotly.express as px
 
         feature_cols = [c["columnName"] for c in explorer_info.columns]
-        means_df = cluster_means(dataset.to_pandas(), feature_cols, self.target_column)
+        means_df = cluster_means(
+            dataset.to_pandas(), feature_cols, self.declared_column
+        )
 
         if means_df.empty:
             raise ValueError(

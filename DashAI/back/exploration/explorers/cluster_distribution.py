@@ -185,13 +185,13 @@ class ClusterDistributionExplorer(ClusteringExplorer):
         import plotly.graph_objects as go
         from plotly.subplots import make_subplots
 
-        data = labelled_rows(dataset.to_pandas(), self.target_column)
+        data = labelled_rows(dataset.to_pandas(), self.declared_column)
         feature_cols = [c["columnName"] for c in explorer_info.columns]
 
         if not feature_cols:
             raise ValueError("At least one numeric feature column must be selected.")
 
-        names = label_names(data[self.target_column])
+        names = label_names(data[self.declared_column])
         unique_clusters = ordered_names(names)
         clusters = [c for c in unique_clusters if c != NOISE_LABEL]
         colors = {c: cluster_color(i) for i, c in enumerate(clusters)}

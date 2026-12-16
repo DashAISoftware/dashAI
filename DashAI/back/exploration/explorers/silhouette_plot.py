@@ -139,11 +139,11 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         import plotly.graph_objects as go
         from sklearn.metrics import silhouette_samples
 
-        data = labelled_rows(dataset.to_pandas(), self.target_column)
+        data = labelled_rows(dataset.to_pandas(), self.declared_column)
         feature_cols = [c["columnName"] for c in explorer_info.columns]
 
         X = data[feature_cols].dropna()
-        names = label_names(data.loc[X.index, self.target_column])
+        names = label_names(data.loc[X.index, self.declared_column])
         clusters = [c for c in ordered_names(names) if c != NOISE_LABEL]
 
         if len(clusters) < 2:

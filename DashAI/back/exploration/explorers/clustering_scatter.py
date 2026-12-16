@@ -191,10 +191,10 @@ class ClusteringScatterExplorer(ClusteringExplorer):
                 "At least 2 feature columns are required for dimensionality reduction."
             )
 
-        data = labelled_rows(dataset.to_pandas(), self.target_column)
+        data = labelled_rows(dataset.to_pandas(), self.declared_column)
 
         X = data[feature_cols].dropna()
-        cluster_labels = label_names(data.loc[X.index, self.target_column])
+        cluster_labels = label_names(data.loc[X.index, self.declared_column])
 
         if self.reduction_method == "pca":
             reducer = PCA(n_components=2, random_state=42)
@@ -223,7 +223,7 @@ class ClusteringScatterExplorer(ClusteringExplorer):
         # Overlay the cluster means only when PCA is used (t-SNE has no
         # transform). Noise is not a cluster and has no mean.
         means = (
-            cluster_means(data.loc[X.index], feature_cols, self.target_column)
+            cluster_means(data.loc[X.index], feature_cols, self.declared_column)
             if self.reduction_method == "pca"
             else None
         )

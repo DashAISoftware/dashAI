@@ -51,7 +51,7 @@ class _ColumnsExplorer(BaseExplorer):
     metadata = {"input_cardinality": {"min": 1}}
 
     def launch_exploration(self, dataset, explorer_info):
-        return {"columns": dataset.column_names, "target": self.target_column}
+        return {"columns": dataset.column_names, "target": self.declared_column}
 
     def save_notebook(self, notebook_info, explorer_info, save_path, result):
         path = pathlib.Path(save_path) / f"{explorer_info.id}.json"
