@@ -4,6 +4,7 @@ import { useTheme } from "@mui/material/styles";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
+import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
 import TagChipList from "../shared/TagChip";
 import {
@@ -58,23 +59,7 @@ export default function ComponentDetailsPanel({
       >
         <RightBarHeader title={t("componentDetails")} Icon={InfoOutlinedIcon} />
         {!component || !component.name ? (
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              p: 6,
-            }}
-          >
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              textAlign="center"
-            >
-              {t("selectAnItemToShowInfo")}
-            </Typography>
-          </Box>
+          <RightBarEmpty>{t("selectAnItemToShowInfo")}</RightBarEmpty>
         ) : (
           <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
             <Stack spacing={4} sx={{ p: 4.5 }}>

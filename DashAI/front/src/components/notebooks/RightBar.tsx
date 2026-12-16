@@ -27,6 +27,7 @@ import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
+import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
 import SectionHeader from "../threeSectionLayout/SectionHeader";
 import ToolRow, { type NotebookTool, type ToolHandlers } from "./tool/ToolRow";
@@ -141,22 +142,9 @@ function DatasetInsightsBody() {
   };
   if (!datasetInfo) {
     return (
-      <Box
-        sx={{
-          flex: 1,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          p: 6,
-        }}
-      >
-        <Typography
-          variant="body2"
-          sx={{ color: "text.secondary", textAlign: "center" }}
-        >
-          {t("datasets:label.selectNotebookToAccessAnalysisTools")}
-        </Typography>
-      </Box>
+      <RightBarEmpty>
+        {t("datasets:label.selectNotebookToAccessAnalysisTools")}
+      </RightBarEmpty>
     );
   }
   return (

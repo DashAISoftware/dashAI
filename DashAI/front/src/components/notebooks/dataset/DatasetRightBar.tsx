@@ -1,8 +1,9 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import { useTranslation } from "react-i18next";
 import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
+import RightBarEmpty from "../../threeSectionLayout/panelContainers/RightBarEmpty";
 import RightBarHeader from "../../threeSectionLayout/panelContainers/RightBarHeader";
 import ColumnInsights from "./ColumnInsights";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
@@ -42,23 +43,9 @@ export default function DatasetRightBar() {
             />
           </Box>
         ) : (
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              p: 6,
-            }}
-          >
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ textAlign: "center" }}
-            >
-              {t("datasets:label.selectNotebookToAccessAnalysisTools")}
-            </Typography>
-          </Box>
+          <RightBarEmpty>
+            {t("datasets:label.selectNotebookToAccessAnalysisTools")}
+          </RightBarEmpty>
         )}
       </Box>
     </SideBar>

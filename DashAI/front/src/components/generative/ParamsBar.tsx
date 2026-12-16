@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { useFormik } from "formik";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
+import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
 import { dashButtonSx } from "../../styles/dashButton";
 import {
@@ -161,22 +162,9 @@ export default function ParamsBar() {
           </Box>
         </Box>
       ) : (
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            p: 6,
-          }}
-        >
-          <Typography
-            variant="body2"
-            sx={{ color: "text.secondary", textAlign: "center" }}
-          >
-            {t("generative:label.selectSessionToViewParameters")}
-          </Typography>
-        </Box>
+        <RightBarEmpty>
+          {t("generative:label.selectSessionToViewParameters")}
+        </RightBarEmpty>
       )}
     </SideBar>
   );

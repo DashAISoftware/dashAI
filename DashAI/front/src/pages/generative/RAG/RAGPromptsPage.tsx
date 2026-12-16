@@ -38,6 +38,7 @@ import LeftPanel from "../../../components/threeSectionLayout/panels/LeftPanel";
 import CenterPanel from "../../../components/threeSectionLayout/panels/CenterPanel";
 import RightPanel from "../../../components/threeSectionLayout/panels/RightPanel";
 import SideBar from "../../../components/threeSectionLayout/panelContainers/SideBar";
+import RightBarEmpty from "../../../components/threeSectionLayout/panelContainers/RightBarEmpty";
 import RightBarHeader from "../../../components/threeSectionLayout/panelContainers/RightBarHeader";
 import SessionBar from "../../../components/generative/SessionBar";
 import RAGBackCrumb from "../../../components/generative/RAG/RAGBackCrumb";
@@ -858,11 +859,9 @@ export default function RAGPromptsPage() {
           Icon={TextSnippetOutlinedIcon}
         />
         {!selected ? (
-          <CenteredState>
-            <Typography sx={{ fontSize: 13.5 }}>
-              {t("generative:rag.prompt.library.selectPrompt")}
-            </Typography>
-          </CenteredState>
+          <RightBarEmpty>
+            {t("generative:rag.prompt.library.selectPrompt")}
+          </RightBarEmpty>
         ) : (
           <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
             <Stack spacing={4} sx={{ p: 4.5 }}>

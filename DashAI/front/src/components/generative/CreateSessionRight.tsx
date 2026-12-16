@@ -1,9 +1,10 @@
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { useTranslation } from "react-i18next";
 import type { FormikProps } from "formik";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
+import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 import ComponentDetailsPanel from "../custom/ComponentDetailsPanel";
 import ParamsFields from "./ParamsFields";
 import { useCreateSession } from "./CreateSessionCenter";
@@ -40,19 +41,9 @@ export default function CreateSessionRight() {
         Icon={TuneRoundedIcon}
       />
       {empty ? (
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            p: 6,
-          }}
-        >
-          <Typography variant="body2" color="text.secondary" textAlign="center">
-            {t("generative:label.modelHasNoParameters")}
-          </Typography>
-        </Box>
+        <RightBarEmpty>
+          {t("generative:label.modelHasNoParameters")}
+        </RightBarEmpty>
       ) : (
         <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", pb: 6 }}>
           <ParamsFields

@@ -6,6 +6,7 @@ import { VpnKeyOutlined as KeyIcon } from "@mui/icons-material";
 import { useSnackbar } from "notistack";
 import { useParams } from "react-router-dom";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
+import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 import ModelListItem from "./model/ModelListItem";
 import {
   startComponentDownload,
@@ -380,42 +381,13 @@ export default function ModelsRightBar() {
         )}
 
         {!session ? (
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              p: 2,
-            }}
-          >
-            <Typography
-              variant="body2"
-              sx={{ color: "text.secondary", textAlign: "center" }}
-            >
-              {t("models:label.selectSessionToViewModels")}
-            </Typography>
-          </Box>
+          <RightBarEmpty>
+            {t("models:label.selectSessionToViewModels")}
+          </RightBarEmpty>
         ) : isInModelDetail ? (
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              p: 2,
-            }}
-          >
-            <Typography
-              sx={{
-                fontSize: 12.5,
-                color: "text.secondary",
-                textAlign: "center",
-              }}
-            >
-              {t("models:label.exitModelDetailToAddModels")}
-            </Typography>
-          </Box>
+          <RightBarEmpty>
+            {t("models:label.exitModelDetailToAddModels")}
+          </RightBarEmpty>
         ) : activeTab === "models" ? (
           <>
             <RightBarSearch

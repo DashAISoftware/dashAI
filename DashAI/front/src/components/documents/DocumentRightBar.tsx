@@ -5,6 +5,7 @@ import TocOutlinedIcon from "@mui/icons-material/TocOutlined";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
+import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
 import SectionHeader from "../threeSectionLayout/SectionHeader";
 import {
@@ -422,21 +423,9 @@ export default function DocumentRightBar({
       </BarMessage>
     );
   } else if (state !== "ready") {
-    body = (
-      <BarMessage>
-        <Typography variant="body2" color="text.secondary">
-          {t(MESSAGE_KEYS[state])}
-        </Typography>
-      </BarMessage>
-    );
+    body = <RightBarEmpty>{t(MESSAGE_KEYS[state])}</RightBarEmpty>;
   } else if (total === 0) {
-    body = (
-      <BarMessage>
-        <Typography variant="body2" color="text.secondary">
-          {t("datasets:document.noOutline")}
-        </Typography>
-      </BarMessage>
-    );
+    body = <RightBarEmpty>{t("datasets:document.noOutline")}</RightBarEmpty>;
   } else {
     body = (
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>

@@ -3,6 +3,7 @@ import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import RightBarHeader from "../../threeSectionLayout/panelContainers/RightBarHeader";
+import RightBarEmpty from "../../threeSectionLayout/panelContainers/RightBarEmpty";
 import SectionHeader from "../../threeSectionLayout/SectionHeader";
 
 interface SessionConfigBarProps {
@@ -83,20 +84,8 @@ export function ConfigHint({ children }: { children: ReactNode }) {
 
 export function ConfigEmpty({ children }: { children: ReactNode }) {
   return (
-    <Box
-      sx={{
-        height: "100%",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        px: 6,
-      }}
-    >
-      <Typography
-        sx={{ fontSize: 13, color: "text.secondary", textAlign: "center" }}
-      >
-        {children}
-      </Typography>
+    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+      <RightBarEmpty>{children}</RightBarEmpty>
     </Box>
   );
 }
