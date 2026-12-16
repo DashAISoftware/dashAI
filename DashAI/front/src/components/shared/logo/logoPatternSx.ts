@@ -1,15 +1,13 @@
 import { alpha, type Theme } from "@mui/material/styles";
 import { LOGO_LINE } from "./logoShapes";
 
-const TILE_WIDTH = 320;
-const TILE_HEIGHT = 88.13;
+const TILE_WIDTH = 560;
+const TILE_HEIGHT = 176.26;
 const OFFSETS = [
   [0, 0],
-  [0, TILE_HEIGHT],
-  [160, TILE_HEIGHT / 2],
-  [160, -TILE_HEIGHT / 2],
+  [TILE_WIDTH / 2, TILE_HEIGHT / 2],
 ];
-const SHOWN_WIDTH = 80;
+const SHOWN_WIDTH = 120;
 
 function patternUrl(color: string) {
   const paths = OFFSETS.map(
@@ -23,8 +21,8 @@ function patternUrl(color: string) {
 export function logoPatternSx(theme: Theme) {
   const color =
     theme.palette.mode === "dark"
-      ? alpha(theme.palette.primary.light, 0.07)
-      : alpha(theme.palette.primary.main, 0.08);
+      ? alpha(theme.palette.primary.light, 0.05)
+      : alpha(theme.palette.primary.main, 0.06);
   return {
     backgroundImage: patternUrl(color),
     backgroundSize: `${SHOWN_WIDTH}px ${(SHOWN_WIDTH * TILE_HEIGHT) / TILE_WIDTH}px`,
