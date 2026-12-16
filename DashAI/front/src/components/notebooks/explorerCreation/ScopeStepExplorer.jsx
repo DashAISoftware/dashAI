@@ -13,9 +13,12 @@ import { useTranslation } from "react-i18next";
 export default function ScopeStepExplorer({
   notebook,
   tool,
+  scopeColumns,
   setScopeColumns,
   targetColumn = null,
   setTargetColumn = () => {},
+  documentScope,
+  setDocumentScope,
   nextStep,
   hideButtons = false,
 }) {
@@ -87,7 +90,11 @@ export default function ScopeStepExplorer({
             metadata={tool?.metadata}
             single
             initialSelection={itemSelection}
-            onSelectionChange={(selected) => setScopeColumns(selected)}
+            savedState={documentScope}
+            onSelectionChange={(selected, scopeState) => {
+              setScopeColumns(selected);
+              setDocumentScope(scopeState);
+            }}
             onValidationChange={(isValid) => setIsSelectionValid(isValid)}
           />
         ) : (
@@ -98,6 +105,9 @@ export default function ScopeStepExplorer({
             allowedDtypes={allowedDtypes}
             nonAllowedDtypes={nonAllowedDtypes}
             excludedColumnIds={excludedColumnIds}
+            // Read once, when the selector mounts: the scope chosen before
+            // going back.
+            initialSelection={scopeColumns.map((col) => col.id)}
             // Stable callbacks: ColumnSelector reports the selection from an
             // effect that depends on them, so a new function on every render
             // would report it again and render in a loop.

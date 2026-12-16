@@ -30,22 +30,22 @@ class ShapiroTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Normality test that assesses whether the data comes from ",
-            "a normal distribution.",
+            "Normality test that assesses whether the data comes from "
+            "a normal distribution."
         ),
         es=(
-            "Prueba de normalidad que evalúa si los datos provienen de ",
-            "una distribución normal.",
+            "Prueba de normalidad que evalúa si los datos provienen de "
+            "una distribución normal."
         ),
         pt=(
-            "Teste de normalidade que avalia se os dados vêm de uma",
-            "distribuição normal.",
+            "Teste de normalidade que avalia se os dados vêm de uma "
+            "distribuição normal."
         ),
         de=(
-            "Normalitätstest, der prüft, ob die Daten aus einer ",
-            "Normalverteilung stammen.",
+            "Normalitätstest, der prüft, ob die Daten aus einer "
+            "Normalverteilung stammen."
         ),
-        zh=("用于评估数据是否来自正态分布的正态性检验。",),
+        zh=("用于评估数据是否来自正态分布的正态性检验。"),
     )
     ICON: str = "ShowChart"
     COLOR: str = "#4CAF50"

@@ -114,7 +114,7 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
         description=MultilingualString(
             en="The single child retriever that supplies the candidate chunks."
             " Defaults to the default hybrid retriever; you can change it.",
-            es="El único recuperador hijo que aporta los fragmentos candidatos."
+            es="El único recuperador hijo que aporta los segmentos candidatos."
             " Por defecto usa el recuperador híbrido predeterminado; puedes"
             " cambiarlo.",
             pt="O único recuperador filho que fornece os trechos candidatos."
@@ -124,6 +124,13 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
             " ist änderbar.",
             zh="提供候选片段的唯一子检索器。默认为默认混合检索器，可随时修改。",
         ),
+        alias=MultilingualString(
+            en="Child retriever",
+            es="Recuperador hijo",
+            pt="Recuperador filho",
+            de="Untergeordneter Retriever",
+            zh="子检索器",
+        ),
     )  # type: ignore
 
     k1: schema_field(
@@ -131,14 +138,14 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
         placeholder=DEFAULT_RERANKER_K1,
         description=MultilingualString(
             en="Number of candidate chunks fetched from the child retriever.",
-            es="Número de fragmentos candidatos obtenidos del recuperador hijo.",
+            es="Número de segmentos candidatos obtenidos del recuperador hijo.",
             pt="Número de trechos candidatos obtidos do recuperador filho.",
             de="Anzahl der vom Kind-Retriever abgerufenen Kandidatenfragmente.",
             zh="从子检索器获取的候选片段数量。",
         ),
         alias=MultilingualString(
             en="Candidate chunks (k1)",
-            es="Fragmentos candidatos (k1)",
+            es="Segmentos candidatos (k1)",
             pt="Trechos candidatos (k1)",
             de="Kandidatenfragmente (k1)",
             zh="候选片段（k1）",
@@ -150,7 +157,7 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
         placeholder=DEFAULT_RERANKER_TOP_K,
         description=MultilingualString(
             en="Number of best chunks the model selects. Cannot exceed k1.",
-            es="Número de mejores fragmentos que selecciona el modelo. No puede"
+            es="Número de mejores segmentos que selecciona el modelo. No puede"
             " superar k1.",
             pt="Número de melhores trechos que o modelo seleciona. Não pode"
             " exceder k1.",
@@ -160,7 +167,7 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
         ),
         alias=MultilingualString(
             en="Selected chunks (top-k)",
-            es="Fragmentos seleccionados (top-k)",
+            es="Segmentos seleccionados (top-k)",
             pt="Trechos selecionados (top-k)",
             de="Ausgewählte Fragmente (Top-k)",
             zh="已选片段（top-k）",
@@ -204,10 +211,17 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
         placeholder=default_agentic_reranker_prompt(),
         description=MultilingualString(
             en="The prompt used to select the best candidate chunks.",
-            es="El prompt usado para seleccionar los mejores fragmentos candidatos.",
+            es="El prompt usado para seleccionar los mejores segmentos candidatos.",
             pt="O prompt usado para selecionar os melhores trechos candidatos.",
             de="Der Prompt zur Auswahl der besten Kandidatenfragmente.",
             zh="用于选择最佳候选片段的提示词。",
+        ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
         ),
     )  # type: ignore
 
@@ -217,7 +231,7 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
         description=MultilingualString(
             en="The language model that selects the best chunks. Defaults to the"
             " default RAG function-calling LLM; you can change it.",
-            es="El modelo de lenguaje que selecciona los mejores fragmentos. Por"
+            es="El modelo de lenguaje que selecciona los mejores segmentos. Por"
             " defecto usa el LLM de llamada a funciones RAG predeterminado;"
             " puedes cambiarlo.",
             pt="O modelo de linguagem que seleciona os melhores trechos. Por"
@@ -227,6 +241,13 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
             " Standardmäßig wird das RAG-Standard-LLM für Funktionsaufrufe"
             " verwendet; es ist änderbar.",
             zh="选择最佳片段的语言模型。默认为默认 RAG 函数调用 LLM，可随时修改。",
+        ),
+        alias=MultilingualString(
+            en="Language model",
+            es="Modelo de lenguaje",
+            pt="Modelo de linguagem",
+            de="Sprachmodell",
+            zh="语言模型",
         ),
     )  # type: ignore
 
@@ -256,7 +277,7 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         en="Retrieves k1 candidates from one child retriever and uses the"
         " agentic reranker to select the best top-k chunks with a function call.",
         es="Recupera k1 candidatos de un recuperador hijo y usa el recuperador"
-        " agéntico de reranking para seleccionar los mejores top-k fragmentos"
+        " agéntico de reranking para seleccionar los mejores top-k segmentos"
         " con una llamada a función.",
         pt="Recupera k1 candidatos de um recuperador filho e usa o retriever"
         " agêntico de reranking para selecionar os melhores top-k trechos com"

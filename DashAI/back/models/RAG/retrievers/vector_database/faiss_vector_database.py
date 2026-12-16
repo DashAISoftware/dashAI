@@ -76,6 +76,13 @@ class FAISSVectorDatabaseSchema(BaseSchema):
             "angeboten, die FAISS nativ unterstützt.",
             zh="FAISS 计算的距离度量。仅提供 FAISS 原生支持的度量。",
         ),
+        alias=MultilingualString(
+            en="Similarity metric",
+            es="Métrica de similitud",
+            pt="Métrica de similaridade",
+            de="Ähnlichkeitsmetrik",
+            zh="相似度度量",
+        ),
     )  # type: ignore
 
 
@@ -106,6 +113,13 @@ class FAISSHNSWVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             "verbessern den Recall und benötigen mehr Speicher.",
             zh="图中每个节点保留的邻居数。邻居越多，召回率越高，占用内存也越多。",
         ),
+        alias=MultilingualString(
+            en="Neighbors per node (m)",
+            es="Vecinos por nodo (m)",
+            pt="Vizinhos por nó (m)",
+            de="Nachbarn pro Knoten (m)",
+            zh="每个节点的邻居数（m）",
+        ),
     )  # type: ignore
 
     ef_construction: schema_field(
@@ -122,6 +136,13 @@ class FAISSHNSWVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             "bauen einen besseren Graphen langsamer auf.",
             zh="构建图时的候选列表大小。值越大，图质量越好，但构建越慢。",
         ),
+        alias=MultilingualString(
+            en="Build candidates",
+            es="Candidatos al construir",
+            pt="Candidatos ao construir",
+            de="Kandidaten beim Aufbau",
+            zh="构建候选数",
+        ),
     )  # type: ignore
 
     ef_search: schema_field(
@@ -132,7 +153,7 @@ class FAISSHNSWVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             "the true nearest chunks and answer more slowly. Changing it does "
             "not rebuild the index.",
             es="Tamaño de la lista de candidatos al buscar. Valores mayores "
-            "encuentran más de los fragmentos realmente cercanos y responden más "
+            "encuentran más de los segmentos realmente cercanos y responden más "
             "lento. Cambiarlo no reconstruye el índice.",
             pt="Tamanho da lista de candidatos ao buscar. Valores maiores "
             "encontram mais dos fragmentos realmente próximos e respondem mais "
@@ -142,6 +163,13 @@ class FAISSHNSWVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             "Änderung baut den Index nicht neu auf.",
             zh="搜索时的候选列表大小。值越大，找到的真实最近文本块越多，但响应越慢。"
             "更改它不会重建索引。",
+        ),
+        alias=MultilingualString(
+            en="Search candidates",
+            es="Candidatos al buscar",
+            pt="Candidatos ao buscar",
+            de="Kandidaten bei der Suche",
+            zh="搜索候选数",
         ),
     )  # type: ignore
 
@@ -161,12 +189,19 @@ class FAISSIVFVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             en="Number of clusters the vectors are partitioned into. The corpus "
             "must hold at least this many chunks.",
             es="Número de clústeres en que se dividen los vectores. El corpus "
-            "debe tener al menos esta cantidad de fragmentos.",
+            "debe tener al menos esta cantidad de segmentos.",
             pt="Número de clusters em que os vetores são divididos. O corpus "
             "deve ter pelo menos essa quantidade de fragmentos.",
             de="Anzahl der Cluster, in die die Vektoren aufgeteilt werden. Der "
             "Korpus muss mindestens so viele Chunks enthalten.",
             zh="向量被划分成的簇数量。语料库中的文本块数量至少要达到该值。",
+        ),
+        alias=MultilingualString(
+            en="Number of clusters",
+            es="Número de clústeres",
+            pt="Número de clusters",
+            de="Anzahl der Cluster",
+            zh="簇数量",
         ),
     )  # type: ignore
 
@@ -178,7 +213,7 @@ class FAISSIVFVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             "Larger values find more of the true nearest chunks and answer more "
             "slowly. Changing it does not rebuild the index.",
             es="Clústeres que se buscan por consulta, como máximo el número de "
-            "clústeres. Valores mayores encuentran más de los fragmentos "
+            "clústeres. Valores mayores encuentran más de los segmentos "
             "realmente cercanos y responden más lento. Cambiarlo no reconstruye "
             "el índice.",
             pt="Clusters pesquisados por consulta, no máximo o número de "
@@ -191,6 +226,13 @@ class FAISSIVFVectorDatabaseSchema(FAISSVectorDatabaseSchema):
             "auf.",
             zh="每次查询搜索的簇数量，最多为簇总数。值越大，找到的真实最近文本块越多，"
             "但响应越慢。更改它不会重建索引。",
+        ),
+        alias=MultilingualString(
+            en="Clusters searched per query",
+            es="Clústeres buscados por consulta",
+            pt="Clusters pesquisados por consulta",
+            de="Durchsuchte Cluster pro Anfrage",
+            zh="每次查询搜索的簇数",
         ),
     )  # type: ignore
 
@@ -521,7 +563,7 @@ class FAISSHNSWVectorDatabase(FAISSVectorDatabase):
         en="Approximate FAISS search over a navigable graph. Fast on large "
         "corpora; may miss a true nearest chunk.",
         es="Búsqueda aproximada de FAISS sobre un grafo navegable. Rápida en "
-        "corpus grandes; puede omitir un fragmento realmente cercano.",
+        "corpus grandes; puede omitir un segmento realmente cercano.",
         pt="Busca aproximada do FAISS sobre um grafo navegável. Rápida em "
         "corpora grandes; pode perder um fragmento realmente próximo.",
         de="Approximative FAISS-Suche über einen navigierbaren Graphen. Schnell "
@@ -565,7 +607,7 @@ class FAISSIVFVectorDatabase(FAISSVectorDatabase):
         en="Approximate FAISS search over clustered vectors. Fast on large "
         "corpora; may miss a true nearest chunk.",
         es="Búsqueda aproximada de FAISS sobre vectores agrupados en clústeres. "
-        "Rápida en corpus grandes; puede omitir un fragmento realmente cercano.",
+        "Rápida en corpus grandes; puede omitir un segmento realmente cercano.",
         pt="Busca aproximada do FAISS sobre vetores agrupados em clusters. Rápida "
         "em corpora grandes; pode perder um fragmento realmente próximo.",
         de="Approximative FAISS-Suche über geclusterte Vektoren. Schnell bei "

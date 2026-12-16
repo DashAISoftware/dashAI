@@ -44,6 +44,13 @@ class ParallelRetrieverSchema(RetrievalExpansionSchema):
             de="Liste der parallel abgefragten Kind-Retriever.",
             zh="并行查询的子检索器列表。",
         ),
+        alias=MultilingualString(
+            en="Child retrievers",
+            es="Recuperadores hijos",
+            pt="Recuperadores filhos",
+            de="Untergeordnete Retriever",
+            zh="子检索器",
+        ),
     )  # type: ignore
 
     merge_strategy: schema_field(
@@ -62,6 +69,13 @@ class ParallelRetrieverSchema(RetrievalExpansionSchema):
                 f"'{MergeStrategy.INTERLEAVE.value}': fusiona preservando"
                 f" el orden interno."
             ),
+        ),
+        alias=MultilingualString(
+            en="Merge strategy",
+            es="Estrategia de fusión",
+            pt="Estratégia de mesclagem",
+            de="Zusammenführungsstrategie",
+            zh="合并策略",
         ),
     )  # type: ignore
 
