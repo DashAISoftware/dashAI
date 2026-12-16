@@ -34,6 +34,14 @@ export const dialogSurfaceSx = (theme) => ({
   animation: `dashRise ${theme.layout.motion.slow} ${theme.layout.motion.easing}`,
 });
 
+export const cardSurfaceSx = (theme) => ({
+  backgroundColor: theme.palette.background.paper,
+  backgroundImage: "none",
+  border: `1px solid ${theme.palette.ui.borderMed}`,
+  borderRadius: `${theme.layout.radius.surface}px`,
+  boxShadow: "none",
+});
+
 export const floatingPanelSx = (theme) => ({
   backgroundColor: theme.palette.background.paper,
   backgroundImage: "none",

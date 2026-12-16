@@ -15,6 +15,7 @@ import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 import DataObjectOutlinedIcon from "@mui/icons-material/DataObjectOutlined";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
+import { cardSurfaceSx } from "../../../styles/surfaces";
 
 /**
  * @param {Object} props
@@ -145,10 +146,7 @@ export default function ExportableCard({
       ref={ref}
       sx={{
         position: "relative",
-        borderRadius: `${theme.layout.radius.surface}px`,
-        border: `1px solid ${theme.palette.ui.borderMed}`,
-        boxShadow: "none",
-        backgroundImage: "none",
+        ...cardSurfaceSx(theme),
         ...sx,
       }}
       {...props}

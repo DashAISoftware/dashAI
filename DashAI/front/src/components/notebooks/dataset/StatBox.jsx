@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Paper, Typography, Tooltip } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import { cardSurfaceSx } from "../../../styles/surfaces";
 
 export const StatBox = ({ label, value }) => {
   const theme = useTheme();
@@ -20,10 +21,7 @@ export const StatBox = ({ label, value }) => {
         px: 3.5,
         py: 3,
         textAlign: "left",
-        borderRadius: `${theme.layout.radius.surface}px`,
-        bgcolor: theme.palette.background.box,
-        border: `1px solid ${theme.palette.ui.borderMed}`,
-        backgroundImage: "none",
+        ...cardSurfaceSx(theme),
         width: "200px",
         overflow: "hidden",
       }}
