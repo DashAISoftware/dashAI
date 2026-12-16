@@ -14,7 +14,8 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import { DeleteOutline, Refresh } from "@mui/icons-material";
+import { Refresh } from "@mui/icons-material";
+import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
 import EmptyStateMark from "../shared/logo/EmptyStateMark";
@@ -26,6 +27,7 @@ import {
 import { getComponents } from "../../api/component";
 import SavedStatisticalTestResults from "./SavedStatisticalTestResults";
 import useMetricLabel from "./useMetricLabel";
+import RunAction from "./session/RunAction";
 import { getDateLocale } from "../../utils/localize";
 
 // Group rows that share a group_id (per-run batches, e.g. Shapiro) so each
@@ -273,26 +275,20 @@ export default function StatisticalTestTable({ session }) {
                       </Typography>
                     </TableCell>
                     <TableCell align="right" sx={{ px: 1 }}>
-                      <Tooltip title={t("common:delete")}>
-                        <span>
-                          <IconButton
-                            size="small"
-                            onClick={(e) =>
-                              handleDelete(
-                                e,
-                                isBatch ? items.map((i) => i.id) : head.id,
-                              )
-                            }
-                            disabled={deleting}
-                          >
-                            {deleting ? (
-                              <CircularProgress size={16} />
-                            ) : (
-                              <DeleteOutline fontSize="small" />
-                            )}
-                          </IconButton>
-                        </span>
-                      </Tooltip>
+                      <RunAction
+                        label={t("common:delete")}
+                        size={28}
+                        danger
+                        busy={deleting}
+                        onClick={(e) =>
+                          handleDelete(
+                            e,
+                            isBatch ? items.map((i) => i.id) : head.id,
+                          )
+                        }
+                      >
+                        <DeleteRoundedIcon />
+                      </RunAction>
                     </TableCell>
                   </TableRow>
                 );
