@@ -15,6 +15,7 @@ import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import ExtensionIcon from "@mui/icons-material/Extension";
 import { useTranslation } from "react-i18next";
 import DashMark from "./DashMark";
+import LogoDivider from "../shared/logo/LogoDivider";
 import {
   CredentialsTool,
   HardwareTool,
@@ -184,10 +185,7 @@ export default function AppRail() {
       <HardwareTool />
       <UpdatesTool />
       <CredentialsTool />
-      <Box
-        aria-hidden
-        sx={{ width: 32, height: "1px", bgcolor: "divider", my: 2 }}
-      />
+      <LogoDivider count={2} sx={{ my: 2 }} />
       <TourTool />
       <LanguageTool />
       <ThemeTool />
