@@ -460,7 +460,8 @@
     "selectedRows_many": "Filas seleccionadas: {{value}}",
     "selectedRows_other": "Filas seleccionadas: {{value}}",
     "selectedRowsAll": "Filas seleccionadas: todas",
-    "selectedRowsNone": "Filas seleccionadas: ninguna"
+    "selectedRowsNone": "Filas seleccionadas: ninguna",
+    "notebookDescriptionPlaceholder": "Ingresa una descripción..."
   },
   "message": {
     "columnTypesUpdated": "Tipos de columnas actualizados exitosamente",

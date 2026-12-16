@@ -449,7 +449,8 @@
     "selectedRows_one": "Selected row: {{value}}",
     "selectedRows_other": "Selected rows: {{value}}",
     "selectedRowsAll": "Selected rows: all",
-    "selectedRowsNone": "Selected rows: none"
+    "selectedRowsNone": "Selected rows: none",
+    "notebookDescriptionPlaceholder": "Enter a description..."
   },
   "message": {
     "columnTypesUpdated": "Column types updated successfully",

@@ -329,6 +329,7 @@ export default function UploadNotebookSteps({
             minRows={3}
             size="small"
             name="description"
+            placeholder={t("datasets:label.notebookDescriptionPlaceholder")}
             value={formik.values.description}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}

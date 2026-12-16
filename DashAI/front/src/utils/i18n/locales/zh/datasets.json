@@ -447,7 +447,8 @@
     "configureExplorerTitle": "配置探索器：{{toolName}}",
     "selectedRows_other": "已选行：{{value}}",
     "selectedRowsAll": "已选行：全部",
-    "selectedRowsNone": "已选行：无"
+    "selectedRowsNone": "已选行：无",
+    "notebookDescriptionPlaceholder": "输入描述..."
   },
   "computeMetadata": {
     "label": "计算扩展元数据（EDA）",

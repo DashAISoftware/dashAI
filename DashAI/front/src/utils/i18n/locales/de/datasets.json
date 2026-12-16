@@ -449,7 +449,8 @@
     "selectedRows_one": "Ausgewählte Zeile: {{value}}",
     "selectedRows_other": "Ausgewählte Zeilen: {{value}}",
     "selectedRowsAll": "Ausgewählte Zeilen: alle",
-    "selectedRowsNone": "Ausgewählte Zeilen: keine"
+    "selectedRowsNone": "Ausgewählte Zeilen: keine",
+    "notebookDescriptionPlaceholder": "Beschreibung eingeben..."
   },
   "message": {
     "columnTypesUpdated": "Spaltentypen erfolgreich aktualisiert",
