@@ -680,6 +680,8 @@
     "columnPage": "Página",
     "columnKind": "Tipo",
     "columnContent": "Contenido",
+    "expandItem": "Expandir elemento {{position}}",
+    "collapseItem": "Contraer elemento {{position}}",
     "scopeConverterDescription": "Elige los elementos que este convertidor reescribe. Los elementos de otros tipos conservan su contenido.",
     "scopeExplorerDescription": "Elige los elementos que este explorador analiza.",
     "scopeKinds": "Tipos de elemento",

@@ -662,6 +662,8 @@
     "columnPage": "页",
     "columnKind": "类型",
     "columnContent": "内容",
+    "expandItem": "展开元素 {{position}}",
+    "collapseItem": "折叠元素 {{position}}",
     "scopeConverterDescription": "选择此转换器要改写的元素。其他类型的元素保持原内容。",
     "scopeExplorerDescription": "选择此探索器要分析的元素。",
     "scopeKinds": "元素类型",

@@ -666,6 +666,8 @@
     "columnPage": "Page",
     "columnKind": "Kind",
     "columnContent": "Content",
+    "expandItem": "Expand item {{position}}",
+    "collapseItem": "Collapse item {{position}}",
     "scopeConverterDescription": "Choose the items this converter rewrites. Items of other types or kinds keep their content.",
     "scopeExplorerDescription": "Choose the items this explorer looks at.",
     "scopeKinds": "Kinds",

@@ -666,6 +666,8 @@
     "columnPage": "Seite",
     "columnKind": "Art",
     "columnContent": "Inhalt",
+    "expandItem": "Element {{position}} ausklappen",
+    "collapseItem": "Element {{position}} einklappen",
     "scopeConverterDescription": "Wählen Sie die Elemente, die dieser Konverter umschreibt. Elemente anderer Arten behalten ihren Inhalt.",
     "scopeExplorerDescription": "Wählen Sie die Elemente, die dieser Explorer untersucht.",
     "scopeKinds": "Elementarten",

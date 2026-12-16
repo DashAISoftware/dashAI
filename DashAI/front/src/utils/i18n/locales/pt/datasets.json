@@ -680,6 +680,8 @@
     "columnPage": "Página",
     "columnKind": "Tipo",
     "columnContent": "Conteúdo",
+    "expandItem": "Expandir item {{position}}",
+    "collapseItem": "Recolher item {{position}}",
     "scopeConverterDescription": "Escolha os itens que este conversor reescreve. Itens de outros tipos mantêm o seu conteúdo.",
     "scopeExplorerDescription": "Escolha os itens que este explorador analisa.",
     "scopeKinds": "Tipos de elemento",
