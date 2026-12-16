@@ -22,6 +22,7 @@ import {
   UPLOAD_PHASE,
 } from "./uploadConstants";
 import LoadingText from "../../../shared/LoadingText";
+import StatusLine from "../../../shared/logo/StatusLine";
 import Callout from "../../../shared/Callout";
 import DashButton from "../../../shared/DashButton";
 
@@ -328,15 +329,7 @@ export default function UploadProgressPanel({
                   pt: 0.25,
                 }}
               >
-                <Box
-                  component="span"
-                  sx={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: "50%",
-                    bgcolor: statusTone(theme, item),
-                  }}
-                />
+                <StatusLine color={statusTone(theme, item)} />
                 <Typography
                   component="span"
                   sx={{ fontSize: 12, color: "text.secondary" }}
