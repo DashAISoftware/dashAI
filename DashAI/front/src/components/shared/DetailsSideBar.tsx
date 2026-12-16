@@ -67,7 +67,7 @@ export default function DetailsSideBar({
         {empty ? (
           <RightBarEmpty>{emptyText}</RightBarEmpty>
         ) : (
-          <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 4 }}>
+          <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", p: 4.5 }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 5 }}>
               {children}
             </Box>
