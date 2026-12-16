@@ -143,8 +143,9 @@ export default function InlineReportCreator({
           Icon={InfoOutlinedIcon}
           title={
             <Typography
+              variant="subtitle2"
               component="span"
-              sx={{ fontSize: 13, fontWeight: 500, lineHeight: 1.5 }}
+              sx={{ fontWeight: 500, lineHeight: 1.5 }}
             >
               {t("reports:message.coversEveryPartition")}
             </Typography>

@@ -211,9 +211,9 @@ export default function ReportCard({
                 }
               >
                 <Typography
+                  variant="subtitle2"
                   sx={{
                     mt: 1,
-                    fontSize: 12.5,
                     lineHeight: 1.55,
                     color: "text.secondary",
                     whiteSpace: "pre-line",

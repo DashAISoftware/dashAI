@@ -112,14 +112,14 @@ export default function ReportsSidebar({ run, session, onCreated }) {
             }}
           >
             <LoadingMark />
-            <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               <LoadingText>{t("common:loading")}</LoadingText>
             </Typography>
           </Box>
         ) : filtered.length === 0 ? (
           <Typography
+            variant="subtitle2"
             sx={{
-              fontSize: 12.5,
               color: "text.secondary",
               textAlign: "center",
               px: 4,

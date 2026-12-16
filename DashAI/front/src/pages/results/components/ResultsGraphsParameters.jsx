@@ -42,7 +42,7 @@ function ResultsGraphsParameters({
   const footerButtonSx = {
     px: 2,
     py: 1,
-    fontSize: 13,
+    fontSize: "subtitle2.fontSize",
     borderRadius: `${theme.layout.radius.control}px`,
     "&.Mui-disabled": { opacity: 0.5 },
     "&.Mui-focusVisible": {
