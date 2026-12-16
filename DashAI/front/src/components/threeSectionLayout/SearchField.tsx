@@ -74,7 +74,7 @@ export default function SearchField({
         sx={{
           flex: 1,
           minWidth: 0,
-          fontSize: 13,
+          fontSize: "subtitle2.fontSize",
           "& input::placeholder": { color: "text.secondary", opacity: 1 },
         }}
       />

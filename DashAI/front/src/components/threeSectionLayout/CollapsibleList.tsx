@@ -289,7 +289,8 @@ export default function CollapsibleList<T extends CollapsibleListItem>({
             ))
           ) : (
             <Typography
-              sx={{ fontSize: 12.5, color: "text.secondary", px: 3, py: 2 }}
+              variant="subtitle2"
+              sx={{ color: "text.secondary", px: 3, py: 2 }}
             >
               {emptyText ?? t("common:noItemsAvailable")}
             </Typography>

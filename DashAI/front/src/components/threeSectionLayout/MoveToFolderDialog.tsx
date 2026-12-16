@@ -154,15 +154,17 @@ export default function MoveToFolderDialog({
                   }}
                 />
                 <Typography
+                  variant="subtitle1"
                   noWrap
-                  sx={{ flex: 1, minWidth: 0, fontSize: 13.5 }}
+                  sx={{ flex: 1, minWidth: 0 }}
                 >
                   {label}
                 </Typography>
                 {optionValue === current && (
                   <Typography
+                    variant="body2"
                     component="span"
-                    sx={{ fontSize: 11.5, color: "text.secondary" }}
+                    sx={{ color: "text.secondary" }}
                   >
                     {t("common:currentLocation")}
                   </Typography>

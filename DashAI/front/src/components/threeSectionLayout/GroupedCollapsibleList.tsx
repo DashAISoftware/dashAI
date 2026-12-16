@@ -204,7 +204,8 @@ export default function GroupedCollapsibleList<T extends GroupedListItem>({
       ))
     ) : (
       <Typography
-        sx={{ fontSize: 12.5, color: "text.secondary", px: 3, py: 2 }}
+        variant="subtitle2"
+        sx={{ color: "text.secondary", px: 3, py: 2 }}
       >
         {emptyText ?? t("common:noItemsInGroup")}
       </Typography>
@@ -371,17 +372,17 @@ export default function GroupedCollapsibleList<T extends GroupedListItem>({
                     />
                   )}
                   <Typography
+                    variant="subtitle2"
                     noWrap
                     title={name}
-                    sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600 }}
+                    sx={{ flex: 1, minWidth: 0, fontWeight: 600 }}
                   >
                     {name}
                   </Typography>
                   <Typography
+                    variant="code"
                     component="span"
                     sx={{
-                      fontFamily: "fontFamilyMono",
-                      fontSize: 11,
                       fontWeight: 500,
                       color: "text.secondary",
                       pr: 1,

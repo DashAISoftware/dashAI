@@ -115,7 +115,8 @@ export default function DeleteConfirmationModal({
         sx={{ display: "flex", flexDirection: "column", gap: 3, px: 6, pb: 5 }}
       >
         <Typography
-          sx={{ fontSize: 14, lineHeight: 1.6, whiteSpace: "pre-line" }}
+          variant="subtitle1"
+          sx={{ lineHeight: 1.6, whiteSpace: "pre-line" }}
           color="text.secondary"
         >
           {content || t("common:confirmDeletionMessage")}
@@ -131,7 +132,10 @@ export default function DeleteConfirmationModal({
             title={warning}
             sx={{
               py: 3,
-              "& .MuiTypography-root": { fontWeight: 500, fontSize: 13.5 },
+              "& .MuiTypography-root": {
+                fontWeight: 500,
+                fontSize: "subtitle1.fontSize",
+              },
             }}
           />
         )}

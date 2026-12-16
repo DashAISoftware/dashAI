@@ -173,7 +173,10 @@ const ItemBox = forwardRef<HTMLDivElement, ItemBoxProps>(function ItemBox(
             variant="outlined"
             fullWidth
             sx={{
-              "& .MuiInputBase-input": { fontSize: 13.5, padding: "3px 8px" },
+              "& .MuiInputBase-input": {
+                fontSize: "subtitle1.fontSize",
+                padding: "3px 8px",
+              },
               "& .MuiOutlinedInput-root": {
                 borderRadius: `${theme.layout.radius.control}px`,
               },
@@ -181,9 +184,9 @@ const ItemBox = forwardRef<HTMLDivElement, ItemBoxProps>(function ItemBox(
           />
         ) : (
           <Typography
+            variant="subtitle1"
             noWrap
             sx={{
-              fontSize: 13.5,
               lineHeight: 1.35,
               fontWeight: isSelected ? 500 : 400,
               color: isSelected ? "primary.main" : "text.primary",
@@ -194,8 +197,9 @@ const ItemBox = forwardRef<HTMLDivElement, ItemBoxProps>(function ItemBox(
         )}
         {description ? (
           <Typography
+            variant="body2"
             noWrap
-            sx={{ fontSize: 12, lineHeight: 1.4, color: "text.secondary" }}
+            sx={{ lineHeight: 1.4, color: "text.secondary" }}
           >
             {description}
           </Typography>

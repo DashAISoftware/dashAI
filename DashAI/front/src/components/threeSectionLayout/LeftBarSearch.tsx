@@ -148,7 +148,8 @@ export default function LeftBarSearch({
                     "& .MuiBadge-badge": {
                       top: -6,
                       right: -6,
-                      fontSize: 10,
+                      fontFamily: "fontFamilyMono",
+                      fontSize: "sectionLabel.fontSize",
                       height: 16,
                       minWidth: 16,
                     },
@@ -275,7 +276,7 @@ export default function LeftBarSearch({
                 borderRadius: 999,
                 bgcolor: alpha(theme.palette.primary.main, 0.1),
                 color: "primary.main",
-                fontSize: 12,
+                fontSize: "body2.fontSize",
                 fontWeight: 500,
                 maxWidth: "100%",
               }}
@@ -311,7 +312,7 @@ export default function LeftBarSearch({
               background: "none",
               cursor: "pointer",
               color: "text.secondary",
-              fontSize: 12,
+              fontSize: "body2.fontSize",
               fontFamily: "inherit",
               borderRadius: 999,
               "&:hover": { color: "text.primary" },

@@ -72,11 +72,10 @@ export default function SectionHeader({
         </Typography>
         {count !== undefined && (
           <Typography
+            variant="code"
             component="span"
             sx={{
               ml: "auto",
-              fontFamily: "fontFamilyMono",
-              fontSize: 11,
               fontWeight: 500,
               color: "text.secondary",
             }}

@@ -427,7 +427,10 @@ function FolderSection<T extends FolderListItem>({
               variant="outlined"
               sx={{
                 flex: 1,
-                "& .MuiInputBase-input": { fontSize: 13, padding: "3px 8px" },
+                "& .MuiInputBase-input": {
+                  fontSize: "subtitle2.fontSize",
+                  padding: "3px 8px",
+                },
                 "& .MuiOutlinedInput-root": {
                   borderRadius: `${theme.layout.radius.control}px`,
                 },
@@ -435,17 +438,17 @@ function FolderSection<T extends FolderListItem>({
             />
           ) : (
             <Typography
+              variant="subtitle1"
               noWrap
-              sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 500 }}
+              sx={{ flex: 1, minWidth: 0, fontWeight: 500 }}
             >
               {folder.name}
             </Typography>
           )}
           <Typography
+            variant="code"
             component="span"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 11,
               color: "text.secondary",
               px: 0.5,
             }}
@@ -513,8 +516,8 @@ function FolderSection<T extends FolderListItem>({
             />
           ) : (
             <Typography
+              variant="subtitle2"
               sx={{
-                fontSize: 12.5,
                 color: "text.secondary",
                 py: 2,
                 pl: 6,
@@ -835,7 +838,10 @@ export default function DatasetFolderList<T extends FolderListItem>({
             variant="outlined"
             sx={{
               flex: 1,
-              "& .MuiInputBase-input": { fontSize: 13, padding: "5px 8px" },
+              "& .MuiInputBase-input": {
+                fontSize: "subtitle2.fontSize",
+                padding: "5px 8px",
+              },
               "& .MuiOutlinedInput-root": {
                 borderRadius: `${theme.layout.radius.control}px`,
               },
@@ -855,7 +861,8 @@ export default function DatasetFolderList<T extends FolderListItem>({
       >
         {totalCount === 0 && folders.length === 0 && emptyText ? (
           <Typography
-            sx={{ fontSize: 12.5, color: "text.secondary", px: 4, py: 2 }}
+            variant="subtitle2"
+            sx={{ color: "text.secondary", px: 4, py: 2 }}
           >
             {emptyText}
           </Typography>
