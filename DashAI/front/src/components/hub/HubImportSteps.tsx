@@ -655,7 +655,7 @@ export default function HubImportSteps({
     }
     if (files.length === 0) {
       return (
-        <OperationState kind="empty" minHeight={200}>
+        <OperationState kind="empty" minHeight={200} emptyMark>
           {t("hub:noFilesFound")}
         </OperationState>
       );
@@ -709,7 +709,7 @@ export default function HubImportSteps({
     }
     if (availableLoaders.length === 0) {
       return (
-        <OperationState kind="empty" minHeight={200}>
+        <OperationState kind="empty" minHeight={200} emptyMark>
           {t("hub:noCompatibleDataloaders")}
         </OperationState>
       );

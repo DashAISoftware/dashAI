@@ -11,7 +11,6 @@ import {
 import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 import { Box, ButtonBase, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
-import TouchAppOutlinedIcon from "@mui/icons-material/TouchAppOutlined";
 import { useTranslation } from "react-i18next";
 import DeleteConfirmationModalView from "../../threeSectionLayout/DeleteConfirmationModal";
 import { ConverterCard, EXPLORER_CARD_HEIGHT, ExplorerCard } from "./StepCards";
@@ -30,7 +29,8 @@ import { deleteExplorer } from "../../../api/explorer";
 import { deleteConverterById } from "../../../api/converter";
 import { startJobPolling } from "../../../utils/jobPoller";
 import { useTourContext } from "../../tour/TourProvider";
-import { iconTileSx } from "../../../styles/surfaces";
+import EmptyStateMark from "../../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../../shared/logo/logoPatternSx";
 import useComponentDisplayNames from "../../../hooks/useComponentDisplayNames";
 import useRovingTabIndex from "../../shared/useRovingTabIndex";
 import { schedulePlotPreload } from "../../shared/LazyPlot";
@@ -555,11 +555,10 @@ export default function NotebookSteps({
               px: 6,
               border: `1px dashed ${theme.palette.ui.borderMed}`,
               borderRadius: `${theme.layout.radius.surface}px`,
+              ...logoPatternSx(theme),
             }}
           >
-            <Box sx={iconTileSx(theme, theme.palette.primary.main, 36)}>
-              <TouchAppOutlinedIcon sx={{ fontSize: 20 }} />
-            </Box>
+            <EmptyStateMark />
             <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
               {filter === "converter"
                 ? t("datasets:notebook.noTransformations")

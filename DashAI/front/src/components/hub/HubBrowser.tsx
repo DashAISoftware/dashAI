@@ -327,7 +327,7 @@ export default function HubBrowser({
     if (datasets.length === 0) {
       return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <OperationState kind="empty" minHeight={220}>
+          <OperationState kind="empty" minHeight={220} emptyMark>
             {t("hub:noResults")}
           </OperationState>
           {narrowing && (
