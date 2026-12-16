@@ -3,6 +3,7 @@ import { Box, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { iconTileSx } from "../../styles/surfaces";
+import StatusMark, { type StatusMarkState } from "./logo/StatusMark";
 
 export interface SpecCellData {
   key: string;
@@ -83,10 +84,18 @@ export function SpecCell({
   );
 }
 
-export function SpecStatus({ label, tone }: { label: string; tone: string }) {
+export function SpecStatus({
+  label,
+  tone,
+  state,
+}: {
+  label: string;
+  tone: string;
+  state?: StatusMarkState;
+}) {
   return (
     <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1.5 }}>
-      <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: tone }} />
+      <StatusMark color={tone} state={state} />
       <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
         {label}
       </Typography>

@@ -42,6 +42,7 @@ import { QualityAlerts } from "./notebooks/dataset/QualityAlerts";
 import { TextTab } from "./notebooks/dataset/tabs/TextTab";
 import BackCrumb from "./shared/BackCrumb";
 import { SpecStatus } from "./shared/SpecSheet";
+import type { StatusMarkState } from "./shared/logo/StatusMark";
 import { useDatasetsAndNotebooks } from "./custom/contexts/DatasetsAndNotebooksContext";
 import { useModels } from "./models/ModelsContext";
 import { dashButtonSx } from "../styles/dashButton";
@@ -342,8 +343,8 @@ export default function DatasetVisualization({
     );
   }
 
-  const statusLine = (label: string, tone: string) => (
-    <SpecStatus label={label} tone={tone} />
+  const statusLine = (label: string, tone: string, state?: StatusMarkState) => (
+    <SpecStatus label={label} tone={tone} state={state} />
   );
 
   const newItemButton = (
@@ -377,7 +378,11 @@ export default function DatasetVisualization({
           folders={contextFolders}
           status={
             cancelled
-              ? statusLine(t("common:cancelled"), theme.palette.cancelled.main)
+              ? statusLine(
+                  t("common:cancelled"),
+                  theme.palette.cancelled.main,
+                  "partial",
+                )
               : statusLine(t("common:error"), theme.palette.error.main)
           }
         />
@@ -426,6 +431,7 @@ export default function DatasetVisualization({
           status={statusLine(
             t("datasets:label.processingTitle"),
             theme.palette.info.main,
+            "active",
           )}
           actions={newItemButton}
         />

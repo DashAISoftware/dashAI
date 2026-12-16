@@ -258,6 +258,7 @@ export default function DocumentView({
                   ? theme.palette.cancelled.main
                   : theme.palette.error.main
               }
+              state={cancelled ? "partial" : "done"}
             />
           }
         />
@@ -340,6 +341,7 @@ export default function DocumentView({
             <SpecStatus
               label={t("datasets:document.statusProcessing")}
               tone={theme.palette.info.main}
+              state="active"
             />
           }
           actions={newNotebookButton}

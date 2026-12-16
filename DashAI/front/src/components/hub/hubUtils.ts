@@ -1,6 +1,7 @@
 import type { Theme } from "@mui/material/styles";
 import type { TFunction } from "i18next";
 import type { DatafileStatus } from "../../api/hub";
+import type { StatusMarkState } from "../shared/logo/StatusMark";
 
 export const HUB_ROOT = "/app/data/hub";
 
@@ -48,6 +49,12 @@ export function downloadStatusTone(
     default:
       return theme.palette.success.main;
   }
+}
+
+export function downloadMarkState(status: DatafileStatus): StatusMarkState {
+  if (status === "downloading") return "active";
+  if (status === "cancelled") return "partial";
+  return "done";
 }
 
 export function licenseFromTags(tags?: string[] | null): string | null {

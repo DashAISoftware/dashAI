@@ -2,8 +2,13 @@ import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import LoadingText from "../shared/LoadingText";
+import StatusMark from "../shared/logo/StatusMark";
 import type { DatafileStatus } from "../../api/hub";
-import { downloadStatusLabel, downloadStatusTone } from "./hubUtils";
+import {
+  downloadMarkState,
+  downloadStatusLabel,
+  downloadStatusTone,
+} from "./hubUtils";
 
 interface HubDownloadStatusProps {
   status: DatafileStatus;
@@ -23,15 +28,9 @@ export default function HubDownloadStatus({ status }: HubDownloadStatusProps) {
         maxWidth: "100%",
       }}
     >
-      <Box
-        aria-hidden
-        sx={{
-          width: 7,
-          height: 7,
-          flexShrink: 0,
-          borderRadius: "50%",
-          bgcolor: downloadStatusTone(theme, status),
-        }}
+      <StatusMark
+        color={downloadStatusTone(theme, status)}
+        state={downloadMarkState(status)}
       />
       <Typography
         component="span"
