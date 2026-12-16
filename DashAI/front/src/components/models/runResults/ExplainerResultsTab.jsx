@@ -101,7 +101,7 @@ export default function ExplainerResultsTab({
       </Box>
 
       {activeExplainers.length === 0 ? (
-        <OperationState kind="empty" minHeight={200}>
+        <OperationState kind="empty" minHeight={200} emptyMark>
           {explainerFilter === "global"
             ? t("models:label.noGlobalExplainersYet")
             : t("models:label.noLocalExplainersYet")}

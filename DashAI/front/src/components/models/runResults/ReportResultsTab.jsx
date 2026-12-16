@@ -150,7 +150,7 @@ export default function ReportResultsTab({ run, session, refreshTrigger }) {
 
   if (reports.length === 0) {
     return (
-      <OperationState kind="empty" minHeight={200}>
+      <OperationState kind="empty" minHeight={200} emptyMark>
         {t("reports:message.empty")}
       </OperationState>
     );

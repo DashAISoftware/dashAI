@@ -206,7 +206,7 @@ export default function PredictionResultsTab({
             onStateChange={setManualRunState}
           />
         ) : visiblePredictions.length === 0 ? (
-          <OperationState kind="empty" minHeight={200}>
+          <OperationState kind="empty" minHeight={200} emptyMark>
             {t("models:label.noDatasetPredictionsYet")}
           </OperationState>
         ) : (

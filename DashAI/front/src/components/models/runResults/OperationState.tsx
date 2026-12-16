@@ -5,6 +5,8 @@ import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import LoadingMark from "../../shared/logo/LoadingMark";
+import EmptyStateMark from "../../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../../shared/logo/logoPatternSx";
 
 export type OperationStateKind =
   "running" | "loading" | "failed" | "cancelled" | "empty";
@@ -15,6 +17,7 @@ interface OperationStateProps {
   detail?: ReactNode;
   minHeight?: number;
   loadingMark?: boolean;
+  emptyMark?: boolean;
 }
 
 export default function OperationState({
@@ -23,9 +26,11 @@ export default function OperationState({
   detail,
   minHeight = 120,
   loadingMark = false,
+  emptyMark = false,
 }: OperationStateProps) {
   const theme = useTheme();
   const markLoading = kind === "loading" && loadingMark;
+  const markEmpty = kind === "empty" && emptyMark;
   const border =
     kind === "failed"
       ? alpha(theme.palette.error.main, 0.5)
@@ -60,11 +65,13 @@ export default function OperationState({
         textAlign: "center",
         borderRadius: `${theme.layout.radius.control}px`,
         border: `1px dashed ${border}`,
+        ...(markEmpty && logoPatternSx(theme)),
       }}
     >
       {markLoading && <LoadingMark sx={{ mb: 0.5 }} />}
+      {markEmpty && <EmptyStateMark sx={{ mb: 0.5 }} />}
       <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-        {!markLoading && icon}
+        {!markLoading && !markEmpty && icon}
         <Typography
           component="div"
           sx={{

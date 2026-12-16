@@ -140,7 +140,7 @@ export default function HyperparameterPlots({ run }: HyperparameterPlotsProps) {
             : "empty";
     return (
       <Box sx={{ mt: 2 }}>
-        <OperationState kind={kind} minHeight={200}>
+        <OperationState kind={kind} minHeight={200} emptyMark>
           {message}
         </OperationState>
       </Box>
