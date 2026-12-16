@@ -36,7 +36,7 @@ export default function ModelsBreadcrumbs() {
   const items = (): CrumbItem[] => {
     if (pathname.startsWith("/app/models/datasets/") && params.id) {
       const dataset = datasets.find((item) => item.id === Number(params.id));
-      return [root, { label: dataset?.name ?? `#${params.id}` }];
+      return dataset ? [root, { label: dataset.name }] : [root];
     }
     if (pathname.startsWith("/app/models/sessions/new/") && params.taskName) {
       const task = tasks.find((item) => item.name === params.taskName);
@@ -44,13 +44,14 @@ export default function ModelsBreadcrumbs() {
     }
     if (pathname.includes("/model/") && params.id && params.runId) {
       const run = runs.find((item) => item.id === Number(params.runId));
+      if (!run) return [root, { label: sessionName() }];
       return [
         root,
         {
           label: sessionName(),
           onClick: () => navigate(`/app/models/sessions/${params.id}`),
         },
-        { label: run?.name ?? `#${params.runId}` },
+        { label: run.name },
       ];
     }
     if (pathname.startsWith("/app/models/sessions/") && params.id) {
