@@ -453,6 +453,7 @@ function HubContentInner() {
                   ? () => handleOpenDataset(selectedDataset)
                   : undefined
               }
+              pageOpen={Boolean(openedId)}
             />
           )}
         </RightPanel>
