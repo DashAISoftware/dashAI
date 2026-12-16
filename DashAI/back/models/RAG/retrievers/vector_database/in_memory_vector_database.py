@@ -43,6 +43,13 @@ class InMemoryVectorDatabaseSchema(BaseSchema):
             de="Distanzmetrik zum Vergleichen dichter Vektoren.",
             zh="用于比较稠密向量的距离度量。",
         ),
+        alias=MultilingualString(
+            en="Similarity metric",
+            es="Métrica de similitud",
+            pt="Métrica de similaridade",
+            de="Ähnlichkeitsmetrik",
+            zh="相似度度量",
+        ),
     )  # type: ignore
 
 

@@ -124,6 +124,13 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
             " ist änderbar.",
             zh="提供候选片段的唯一子检索器。默认为默认混合检索器，可随时修改。",
         ),
+        alias=MultilingualString(
+            en="Child retriever",
+            es="Recuperador hijo",
+            pt="Recuperador filho",
+            de="Untergeordneter Retriever",
+            zh="子检索器",
+        ),
     )  # type: ignore
 
     k1: schema_field(
@@ -209,6 +216,13 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
             de="Der Prompt zur Auswahl der besten Kandidatenfragmente.",
             zh="用于选择最佳候选片段的提示词。",
         ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
+        ),
     )  # type: ignore
 
     llm_model: schema_field(
@@ -227,6 +241,13 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
             " Standardmäßig wird das RAG-Standard-LLM für Funktionsaufrufe"
             " verwendet; es ist änderbar.",
             zh="选择最佳片段的语言模型。默认为默认 RAG 函数调用 LLM，可随时修改。",
+        ),
+        alias=MultilingualString(
+            en="Language model",
+            es="Modelo de lenguaje",
+            pt="Modelo de linguagem",
+            de="Sprachmodell",
+            zh="语言模型",
         ),
     )  # type: ignore
 
