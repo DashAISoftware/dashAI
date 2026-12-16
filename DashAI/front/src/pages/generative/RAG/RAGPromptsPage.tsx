@@ -868,17 +868,15 @@ export default function RAGPromptsPage() {
             <Stack spacing={4} sx={{ p: 4.5 }}>
               <Box sx={{ minWidth: 0 }}>
                 <Typography
+                  variant="h5"
                   component="h3"
-                  sx={{
-                    fontSize: 16,
-                    fontWeight: 700,
-                    overflowWrap: "anywhere",
-                  }}
+                  sx={{ overflowWrap: "anywhere" }}
                 >
                   {promptName(selected)}
                 </Typography>
                 <Typography
-                  sx={{ fontSize: 12.5, color: "text.secondary", mt: 0.5 }}
+                  variant="subtitle2"
+                  sx={{ color: "text.secondary", mt: 0.5 }}
                 >
                   {componentLabels[selected.class_name] || selected.class_name}
                 </Typography>
@@ -1068,18 +1066,12 @@ export default function RAGPromptsPage() {
                 }}
               >
                 <Box sx={{ flex: "1 1 280px", minWidth: 0 }}>
-                  <Typography
-                    component="h1"
-                    sx={{
-                      fontSize: 20,
-                      fontWeight: 700,
-                      letterSpacing: "-0.01em",
-                    }}
-                  >
+                  <Typography component="h1" variant="h2">
                     {t("generative:rag.prompt.library.title")}
                   </Typography>
                   <Typography
-                    sx={{ fontSize: 13.5, color: "text.secondary", mt: 0.5 }}
+                    variant="subtitle1"
+                    sx={{ color: "text.secondary", mt: 0.5 }}
                   >
                     {t("generative:rag.prompt.library.subtitle")}
                   </Typography>

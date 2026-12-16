@@ -63,7 +63,8 @@ export default function CreateSessionLanding() {
         {t("generative:label.generativeModule")}
       </ModuleTitle>
       <Typography
-        sx={{ color: "text.secondary", fontSize: 14, mt: 1.5, maxWidth: 760 }}
+        variant="subtitle1"
+        sx={{ color: "text.secondary", mt: 1.5, maxWidth: 760 }}
       >
         {t("generative:label.createNewSessionDescription")}
       </Typography>

@@ -175,15 +175,15 @@ export default function CreateSessionCenter() {
         }}
       >
         <Box sx={{ minWidth: 0, flex: "1 1 320px" }}>
-          <Typography
-            component="h1"
-            sx={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}
-          >
+          <Typography component="h1" variant="h2">
             {step === 0
               ? t("generative:label.selectModel")
               : t("generative:label.configureSession")}
           </Typography>
-          <Typography sx={{ fontSize: 13.5, color: "text.secondary", mt: 0.5 }}>
+          <Typography
+            variant="subtitle1"
+            sx={{ color: "text.secondary", mt: 0.5 }}
+          >
             {step === 0
               ? t("generative:label.pickAModelGroupedByTask")
               : t("generative:label.nameAndDescribeYourSession")}

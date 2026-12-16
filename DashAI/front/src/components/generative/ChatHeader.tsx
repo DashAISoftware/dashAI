@@ -261,16 +261,11 @@ export default function ChatHeader({
             ) : (
               <>
                 <Typography
+                  variant="h2"
                   component="h1"
                   noWrap
                   title={name}
-                  sx={{
-                    fontSize: 17,
-                    fontWeight: 700,
-                    letterSpacing: "-0.01em",
-                    flexShrink: 1,
-                    minWidth: 0,
-                  }}
+                  sx={{ flexShrink: 1, minWidth: 0 }}
                 >
                   {name}
                 </Typography>
