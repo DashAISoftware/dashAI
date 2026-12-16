@@ -72,7 +72,10 @@ interface SessionContext {
   runs: SessionRun[];
   datasets: ModelsDataset[];
   tasks: ModelTask[];
-  onTrainRun: (run: SessionRun) => void;
+  onTrainRun: (
+    run: SessionRun,
+    options?: { quiet?: boolean },
+  ) => Promise<boolean | undefined> | void;
   onDeleteRun: (run: SessionRun) => Promise<void> | void;
   fetchRuns: () => void;
   retrainDialogOpen: boolean;
@@ -407,13 +410,27 @@ export default function SessionVisualization() {
     [models, statuses, loaded],
   );
 
-  const handleRunAll = () => {
+  const handleRunAll = async () => {
     const notStarted = runs.filter((run) => run.status === 0);
     const ready = notStarted.filter(
       (run) => isRunModelReady(run) && !isRunModelLocked(run),
     );
-    ready.forEach((run) => onTrain(run));
-    if (ready.length < notStarted.length) {
+    const skipped = ready.length < notStarted.length;
+    const results = await Promise.all(
+      ready.map((run) => onTrain(run, { quiet: true })),
+    );
+    const started = results.filter(Boolean).length;
+    if (started > 0) {
+      enqueueSnackbar(
+        t(
+          skipped
+            ? "models:message.runsStartedSomeSkipped"
+            : "models:message.runsStarted",
+          { count: started },
+        ),
+        { variant: skipped ? "warning" : "success" },
+      );
+    } else if (skipped) {
       enqueueSnackbar(t("models:message.skippedUnavailableRuns"), {
         variant: "warning",
       });

@@ -284,10 +284,6 @@ function AddModelDialog({
         nestedConfig,
       );
 
-      enqueueSnackbar(t("models:message.runCreatedSuccess", { name }), {
-        variant: "success",
-      });
-
       let shouldDelayClose = false;
       if (onRunCreated) {
         onRunCreated(newRun);
