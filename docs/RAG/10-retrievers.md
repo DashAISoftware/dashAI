@@ -652,7 +652,9 @@ flowchart TD
     B -- yes --> D["_apply_retrieval_expansion(chunks)"]
 ```
 
-`_apply_retrieval_expansion` is the only expansion entry point. It resolves a
+`_apply_retrieval_expansion` is the only expansion primitive; retrievers call it
+through `_finalize_retrieval`, which merges overlaps before and after it, so no
+retriever returns repeated text. It resolves a
 window per chunk from its `document_position` (ignoring any `source_positions`
 it already carries), merges overlapping windows of the same document into one
 unit placed at the earliest retrieved order.
@@ -749,15 +751,16 @@ return self._rerank_pool(merged, trace, original_message)
 
 `merge_round_robin` interleaves the per-query lists (first of every list, then
 the second of every list) keyed by `(document_id, document_position)`; a repeated
-key is skipped (first wins). No further expansion pass runs: two queries that
-return overlapping windows with different anchors keep both units.
+key is skipped (first wins). The merged list then goes through
+`retriever.collapse_overlapping_chunks`, which merges units that overlap with
+different anchors, so the same text never reaches the prompt twice.
 
 ### 5.6 Interaction with re-rankers
 
 Expansion is applied after the ranking decision at all three re-rank points:
 
 1. **Composite child re-rankers** (cross-encoder, MMR, agentic) select their
-   final `top_k` and then call `_apply_retrieval_expansion` on that selection.
+   final `top_k` and then call `_finalize_retrieval` on that selection.
 2. **`ChunkScorer.rerank_chunks`** scores every pool chunk through its own id
    and truncates to `retrieval_top_k`; an expanded unit is scored through the id
    of its first covered chunk.
@@ -863,7 +866,7 @@ for idx in top_indices:
     chunk_id = self.matrix_row_to_chunk_id[idx]
     doc_id, chunk_key = self._chunk_key_by_id[chunk_id]
     results.append(self.chunks[doc_id][chunk_key])
-results = self._apply_retrieval_expansion(results)
+results = self._finalize_retrieval(results)
 return results, retriever_trace(self, results)
 ```
 
@@ -1005,7 +1008,7 @@ distances = self._similarity_metric.distances(
     query_vector, self._tf_idf_matrix).flatten()
 top_indices = np.argsort(distances)[:k]
 results = [self._chunk_lookup[self.matrix_row_to_chunk_id[idx]] for idx in top_indices]
-results = self._apply_retrieval_expansion(results)
+results = self._finalize_retrieval(results)
 return results, retriever_trace(self, results)
 ```
 
@@ -1147,13 +1150,13 @@ if not isinstance(effective_k, int) or effective_k < 1:
     raise RAGRetrieverError(f"top_k must be an integer >= 1, got {effective_k!r}.")
 candidates, child_node = unpack_retrieval_result(child.retrieve(query))
 if len(candidates) <= effective_k:
-    results = self._apply_retrieval_expansion(candidates)
+    results = self._finalize_retrieval(candidates)
     return results, retriever_trace(self, results, children=[child_node])
 scores = self._cross_score(query, candidates)
 scored = list(zip(candidates, scores, strict=True))
 scored.sort(key=lambda x: x[1], reverse=True)
 results = [chunk for chunk, _ in scored[:effective_k]]
-results = self._apply_retrieval_expansion(results)
+results = self._finalize_retrieval(results)
 return results, retriever_trace(self, results, children=[child_node],
                                 scores=self._score_trace(results, scored))
 ```

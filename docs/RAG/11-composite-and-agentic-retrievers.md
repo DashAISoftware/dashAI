@@ -232,7 +232,7 @@ a `(list, dict)` 2-tuple with
 ...")`. The guard exists because a bare list of exactly two chunks would unpack
 silently into `(chunks, trace)` and corrupt the trace; plugins included.
 
-All composites also call `self._apply_retrieval_expansion(...)` exactly once, on
+All composites also call `self._finalize_retrieval(...)` exactly once, on
 their **final** output, so the retrieve-then-expand window is applied after merge
 or selection, never per child. See [10-retrievers.md](10-retrievers.md) for the
 window semantics.
@@ -327,7 +327,7 @@ retrieve(query, **kwargs):
         scored = scored[: child.retrieval_top_k]               # positional trim
         id_to_chunk = {c.id: c for c in results}               # rebuilt per stage
         results = [id_to_chunk[cid] for cid, _ in scored]
-    results = self._apply_retrieval_expansion(results)
+    results = self._finalize_retrieval(results)
     return results, retriever_trace(self, results, children=[first_node])
 ```
 
@@ -442,14 +442,16 @@ Unlike `SequentialRetriever`, `**kwargs` is forwarded to **every** child and
 Both strategies dedupe by `(document_id, document_position)`
 (`_chunk_key`). A repeated key is skipped: the first chunk seen wins.
 
-After merging, `ParallelRetriever` calls `_collapse_overlapping_chunks`, which
-merges any chunks whose covered positions overlap (a unit covers its
-`source_positions` range, a stored chunk its own position) into one unit rebuilt
-from the corpus. It runs whether or not expansion is enabled, so units that
-different children expanded with different anchors never reach the output with
-repeated text. Expansion (if enabled) is applied afterwards. The collapse needs the chunk store
-only when it actually has to merge, and then raises `RAGRetrieverError` if the
-store is missing or a chunk is not in it.
+After merging, `ParallelRetriever` returns its chunks through
+`_finalize_retrieval` like every other retriever. That step runs
+`collapse_overlapping_chunks`, which merges any chunks whose covered positions
+overlap (a unit covers its `source_positions` range, a stored chunk its own
+position) into one unit rebuilt from the corpus. It runs whether or not expansion
+is enabled, so units that different children expanded with different anchors
+never reach the output with repeated text. Expansion (if enabled) is applied next,
+followed by one more collapse. The collapse needs the chunk store only when it
+actually has to merge, and then raises `RAGRetrieverError` if the store is
+missing or a chunk is not in it.
 
 `round_robin` interleaves by rank: the first result of every child, then the
 second of every child, and so on:
@@ -1115,7 +1117,7 @@ for round_index in range(self.max_iters):
     _emit_verdict(entry, verdict)
     pending_fetch, should_delegate = _next_round_state(verdict, pool, contributed)
 
-pool_chunks = self._apply_retrieval_expansion(pool.materialize())
+pool_chunks = self._finalize_retrieval(pool.materialize())
 return pool_chunks, self._build_trace(pool_chunks, child_nodes, rounds)
 ```
 
@@ -1445,7 +1447,7 @@ else:
     self._report_selection_progress(selection)
     selected = [candidates[i - 1] for i in selection.selected_indices]
 summary = self._selection_summary(candidates, selected, selection)
-results = self._apply_retrieval_expansion(selected)
+results = self._finalize_retrieval(selected)
 return results, retriever_trace(self, results, children=[child_node],
                                  selection=summary)
 ```

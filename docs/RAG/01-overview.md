@@ -286,11 +286,15 @@ first covered chunk and records every covered position in
 
 Every layer applies this single operation to **its own output** and treats the
 incoming chunks as ordinary chunks (a chunk a child already expanded is widened
-again around its `document_position`). There is no extra merge in
-`RAGPipeline.multi_query_retrieval`, and duplicates are otherwise removed only by
-`(document_id, document_position)` key, first one wins. `ParallelRetriever` is the
-exception: it always collapses overlapping units from its children, so its output
-never repeats text.
+again around its `document_position`).
+
+**No retriever returns repeated text.** Every retriever returns its chunks through
+`BaseRetriever._finalize_retrieval`: it merges chunks whose covered positions
+overlap (`collapse_overlapping_chunks`), applies the expansion window when
+enabled, and merges overlaps once more after expanding. This runs whether or not
+expansion is on. `RAGPipeline.multi_query_retrieval` applies the same collapse to
+the merge of the per-query results, so units from different queries that overlap
+reach the prompt once.
 
 Expansion does not tolerate inconsistent state: a retriever without an injected
 chunk store, or a retrieved chunk whose document or position is not in that
