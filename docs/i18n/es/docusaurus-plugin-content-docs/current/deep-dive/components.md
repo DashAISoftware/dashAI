@@ -3,6 +3,9 @@ title: Componentes
 sidebar_label: Componentes
 ---
 
+import ComponentRegistryDiagram from "@site/src/components/diagrams/ComponentRegistryDiagram";
+import SchemaFormDiagram from "@site/src/components/diagrams/SchemaFormDiagram";
+
 ## ¿Qué es un Componente?
 
 Un **componente** es el bloque de construcción fundamental de dashAI. Toda pieza de funcionalidad conectable es un componente: modelos, tareas, métricas, exploradores, explicadores, converters, cargadores de datos, optimizadores y trabajos.
@@ -11,19 +14,20 @@ Un **componente** es el bloque de construcción fundamental de dashAI. Toda piez
 
 Cada clase de componente declara un atributo de clase `TYPE` que determina su categoría:
 
-| TYPE              | Clase base            | Propósito                                    | Ejemplos                                                            |
-| ----------------- | --------------------- | -------------------------------------------- | ------------------------------------------------------------------- |
-| `Model`           | `BaseModel`           | Entrenar y predecir                          | SVC, RandomForest, DistilBertTransformer                            |
-| `GenerativeModel` | `BaseGenerativeModel` | Generar salidas a partir de prompts/entradas | QwenModel, StableDiffusionV2Model                                   |
-| `Task`            | `BaseTask`            | Definir la semántica de tareas de ML         | TextClassification, Regression, Translation                         |
-| `GenerativeTask`  | `BaseGenerativeTask`  | Definir la semántica de tareas generativas   | TextToTextGenerationTask, TextToImageGenerationTask, ControlNetTask |
-| `Metric`          | `BaseMetric`          | Evaluar el rendimiento del modelo            | Accuracy, F1, RMSE, MAE                                             |
-| `Explorer`        | `BaseExplorer`        | Visualizar y analizar datos                  | ScatterPlotExplorer, HistogramPlotExplorer                          |
-| `Explainer`       | `BaseExplainer`       | Interpretar las predicciones del modelo      | KernelShap, PermutationFeatureImportance                            |
-| `Converter`       | `BaseConverter`       | Transformar características                  | StandardScaler, OneHotEncoder, PCA, SMOTE                           |
-| `DataLoader`      | `BaseDataLoader`      | Cargar datasets desde archivos               | CSVDataLoader, ExcelDataLoader                                      |
-| `Optimizer`       | `BaseOptimizer`       | Optimización de hiperparámetros              | Optimizadores basados en Optuna                                     |
-| `Job`             | `BaseJob`             | Ejecución de tareas en segundo plano         | ModelJob, ExplorerJob, PredictJob                                   |
+| TYPE              | Clase base            | Propósito                                        | Ejemplos                                                            |
+| ----------------- | --------------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
+| `Model`           | `BaseModel`           | Entrenar y predecir                              | SVC, RandomForest, DistilBertTransformer                            |
+| `GenerativeModel` | `BaseGenerativeModel` | Generar salidas a partir de prompts/entradas     | QwenModel, StableDiffusionV2Model                                   |
+| `Task`            | `BaseTask`            | Definir la semántica de tareas de ML             | TextClassification, Regression, Translation                         |
+| `GenerativeTask`  | `BaseGenerativeTask`  | Definir la semántica de tareas generativas       | TextToTextGenerationTask, TextToImageGenerationTask, ControlNetTask |
+| `Metric`          | `BaseMetric`          | Evaluar el rendimiento del modelo                | Accuracy, F1, RMSE, MAE                                             |
+| `Explorer`        | `BaseExplorer`        | Visualizar y analizar datos                      | ScatterPlotExplorer, HistogramPlotExplorer                          |
+| `GlobalExplainer` | `BaseGlobalExplainer` | Interpretar el comportamiento general del modelo | PermutationFeatureImportance, PartialDependence                     |
+| `LocalExplainer`  | `BaseLocalExplainer`  | Interpretar predicciones individuales            | KernelShap                                                          |
+| `Converter`       | `BaseConverter`       | Transformar características                      | StandardScaler, OneHotEncoder, PCA, SMOTE                           |
+| `DataLoader`      | `BaseDataLoader`      | Cargar datasets desde archivos                   | CSVDataLoader, ExcelDataLoader                                      |
+| `Optimizer`       | `BaseOptimizer`       | Optimización de hiperparámetros                  | Optimizadores basados en Optuna                                     |
+| `Job`             | `BaseJob`             | Ejecución de tareas en segundo plano             | ModelJob, ExplorerJob, PredictJob                                   |
 
 ## Metadatos de los Componentes
 
@@ -39,6 +43,8 @@ Cada componente puede exponer metadatos utilizados por el frontend para visualiz
 ## Registro de Componentes
 
 El **Registro de Componentes** (`back/dependencies/registry/component_registry.py`) es un catálogo centralizado de todos los componentes disponibles. Se crea durante el inicio de la aplicación y se almacena en el contenedor DI.
+
+<ComponentRegistryDiagram />
 
 ### Registro
 
@@ -85,6 +91,10 @@ La lista de componentes a registrar al inicio está definida en `back/initial_co
 Un **Objeto Configurable** es cualquier componente cuyo comportamiento puede personalizarse mediante parámetros suministrados por el usuario. El mecanismo está construido sobre Pydantic y JSON Schema.
 
 ### Cómo Funciona
+
+Los formularios no se programan componente por componente: el frontend recibe cada esquema como JSON Schema y genera un campo por parámetro. Por eso un componente nuevo aparece en la aplicación sin cambios en el frontend.
+
+<SchemaFormDiagram />
 
 1. **Definición del esquema**: Un componente define un atributo de clase `SCHEMA` como un modelo Pydantic. Cada campo del modelo representa un parámetro configurable:
 

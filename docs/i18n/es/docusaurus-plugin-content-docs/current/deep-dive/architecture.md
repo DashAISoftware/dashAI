@@ -3,6 +3,8 @@ title: Arquitectura
 sidebar_label: Arquitectura
 ---
 
+import ClientServerDiagram from "@site/src/components/diagrams/ClientServerDiagram";
+
 dashAI es una plataforma modular y extensible para flujos de trabajo de aprendizaje automático. Provee una interfaz web para entrenar modelos, explorar datasets, explicar predicciones y más. Este documento describe el funcionamiento interno de dashAI.
 
 ## Visión General
@@ -12,6 +14,8 @@ dashAI sigue una arquitectura cliente servidor con tres procesos de ejecución p
 1. **Backend FastAPI**: sirve la API REST en el puerto 8000. En producción también sirve la SPA compilada de React en `/app/`.
 2. **Consumidor Huey**: un trabajador en segundo plano que procesa tareas de larga duración (entrenamiento, exploración, predicción, etc.).
 3. **Frontend React**: una aplicación de página única que se comunica con el backend a través de la API REST. En desarrollo se ejecuta de forma separada en el puerto 3000 (`yarn start`); en producción se compila y es servida por FastAPI.
+
+<ClientServerDiagram />
 
 El punto de entrada es `DashAI/__main__.py`, que usa Typer como CLI. Al iniciar:
 
