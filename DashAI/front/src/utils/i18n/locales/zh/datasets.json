@@ -244,7 +244,7 @@
     "highCardinalityDetected": "以下列中检测到高基数：{{columns}}",
     "ifYourDatasetHaveSplits": "如果您的数据集有划分，请以 zip 文件格式上传",
     "importFromHub": "数据文件中心",
-    "importFromHubDescription": "从 HuggingFace 和 OpenML 等外部来源浏览和下载数据集。",
+    "importFromHubDescription": "从 HuggingFace 和 OpenML 等外部来源浏览和下载数据集",
     "increasingColor": "上升颜色",
     "indices": "索引（逗号分隔，或输入 'all'）",
     "inferenceRows": "推断行数",

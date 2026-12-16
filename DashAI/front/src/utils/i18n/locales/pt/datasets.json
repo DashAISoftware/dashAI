@@ -251,7 +251,7 @@
     "highCardinalityDetected": "Alta cardinalidade detectada em: {{columns}}",
     "ifYourDatasetHaveSplits": "Se seu conjunto de dados tiver divisões, envie-o como arquivo zip",
     "importFromHub": "Central de arquivos",
-    "importFromHubDescription": "Navegue e baixe conjuntos de dados de fontes externas como HuggingFace e OpenML.",
+    "importFromHubDescription": "Navegue e baixe conjuntos de dados de fontes externas como HuggingFace e OpenML",
     "increasingColor": "Cor de aumento",
     "indices": "Índices (separados por vírgula, ou digite 'all')",
     "inferenceRows": "Linhas de inferência",

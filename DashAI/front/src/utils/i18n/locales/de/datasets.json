@@ -244,7 +244,7 @@
     "highCardinalityDetected": "Hohe Kardinalität erkannt in: {{columns}}",
     "ifYourDatasetHaveSplits": "Wenn Ihr Datensatz Aufteilungen hat, laden Sie ihn als ZIP-Datei hoch",
     "importFromHub": "Datei-Hub",
-    "importFromHubDescription": "Datensätze aus externen Quellen wie HuggingFace und OpenML durchsuchen und herunterladen.",
+    "importFromHubDescription": "Datensätze aus externen Quellen wie HuggingFace und OpenML durchsuchen und herunterladen",
     "increasingColor": "Farbe für Anstieg",
     "indices": "Indizes (kommagetrennt oder 'all' eingeben)",
     "inferenceRows": "Inferenzzeilen",
