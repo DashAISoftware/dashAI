@@ -14,7 +14,6 @@ import { alpha, useTheme } from "@mui/material/styles";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import IosShareRoundedIcon from "@mui/icons-material/IosShareRounded";
-import ScienceOutlinedIcon from "@mui/icons-material/ScienceOutlined";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import { useNavigate, useParams } from "react-router-dom";
@@ -26,6 +25,8 @@ import {
 } from "../../hooks/useStrategyKind";
 import { STRATEGY_KINDS } from "../../utils/splitsPayload";
 import StatisticalTestTableView from "./StatisticalTestTable";
+import EmptyStateMark from "../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../shared/logo/logoPatternSx";
 import ModelDetailViewView from "./ModelDetailView";
 import RetrainConfirmDialogView from "./RetrainConfirmDialog";
 import InfoSessionModalView from "./InfoSessionModal";
@@ -744,11 +745,10 @@ export default function SessionVisualization() {
                     textAlign: "center",
                     border: `1px dashed ${theme.palette.ui.borderMed}`,
                     borderRadius: `${theme.layout.radius.surface}px`,
+                    ...logoPatternSx(theme),
                   }}
                 >
-                  <ScienceOutlinedIcon
-                    sx={{ fontSize: 26, color: "text.disabled" }}
-                  />
+                  <EmptyStateMark sx={{ mb: 0.5 }} />
                   <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
                     {t("models:label.noRunsYet")}
                   </Typography>

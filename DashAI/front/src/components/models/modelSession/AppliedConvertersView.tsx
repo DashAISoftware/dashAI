@@ -28,6 +28,8 @@ import {
   stateToOptions as stateToOptionsJs,
 } from "./sessionColumnRefs";
 import { formatStructureMessage as formatStructureMessageJs } from "./structureMessages";
+import EmptyStateMark from "../../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../../shared/logo/logoPatternSx";
 
 export interface SessionStep {
   converter: string;
@@ -645,8 +647,10 @@ export default function AppliedConvertersView({
             textAlign: "center",
             borderRadius: `${theme.layout.radius.sheet - 2}px`,
             border: `1px dashed ${theme.palette.ui.borderMed}`,
+            ...logoPatternSx(theme),
           }}
         >
+          <EmptyStateMark sx={{ mb: 1 }} />
           <Typography sx={{ fontSize: 14, fontWeight: 700 }}>
             {t("experiments:label.noConverterAdded")}
           </Typography>

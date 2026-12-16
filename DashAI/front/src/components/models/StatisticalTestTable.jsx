@@ -16,6 +16,9 @@ import {
 } from "@mui/material";
 import { DeleteOutline, Refresh } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@mui/material/styles";
+import EmptyStateMark from "../shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../shared/logo/logoPatternSx";
 import {
   getSavedStatisticalTests,
   deleteSavedStatisticalTest,
@@ -57,6 +60,7 @@ const formatDate = (row, locale) => {
  */
 export default function StatisticalTestTable({ session }) {
   const { t, i18n } = useTranslation(["models", "common"]);
+  const theme = useTheme();
   const dateLocale = getDateLocale(i18n.language);
   const metricLabel = useMetricLabel();
 
@@ -197,7 +201,20 @@ export default function StatisticalTestTable({ session }) {
           <CircularProgress />
         </Box>
       ) : groups.length === 0 ? (
-        <Box sx={{ textAlign: "center", py: 6 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 2,
+            textAlign: "center",
+            py: 6,
+            border: `1px dashed ${theme.palette.ui.borderMed}`,
+            borderRadius: `${theme.layout.radius.surface}px`,
+            ...logoPatternSx(theme),
+          }}
+        >
+          <EmptyStateMark />
           <Typography variant="body2" color="text.secondary">
             {t("models:label.noSavedTests")}
           </Typography>
