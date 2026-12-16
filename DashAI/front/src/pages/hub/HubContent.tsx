@@ -290,6 +290,9 @@ function HubContentInner() {
     if (!sourceNameParam) return;
     setSelectedDataset(dataset);
     navigate(hubDatasetPath(sourceNameParam, dataset.id));
+    if (isTourAtTarget(tourContext, "hub-dataset-open")) {
+      tourContext?.nextStep();
+    }
   };
 
   const handleBack = () => {
@@ -334,7 +337,7 @@ function HubContentInner() {
       download.status === "cancelled"
         ? "hub-dataset-action"
         : download.status === "ready"
-          ? "hub-dataset-add"
+          ? "hub-dataset-open"
           : "hub-datafiles-list";
     goToTourTarget(tourContext, target);
   };

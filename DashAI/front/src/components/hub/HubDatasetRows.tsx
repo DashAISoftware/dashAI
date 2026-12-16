@@ -73,7 +73,15 @@ export default function HubDatasetRows({
           {showSize && (
             <RowListMono text={formatBytes(dataset.size_bytes) ?? ""} />
           )}
-          <RowListAction>{renderAction(dataset)}</RowListAction>
+          <RowListAction>
+            {dataset.id === tourId ? (
+              <Box data-tour="hub-dataset-action" sx={{ display: "flex" }}>
+                {renderAction(dataset)}
+              </Box>
+            ) : (
+              renderAction(dataset)
+            )}
+          </RowListAction>
         </>
       )}
       footer={

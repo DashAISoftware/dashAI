@@ -149,6 +149,7 @@ export default function HubDatasetDetailView({
           {tags.length > 0 && <TagChipList tags={tags} sx={{ mt: 2.5 }} />}
         </Box>
         <Box
+          data-tour="hub-dataset-add"
           sx={{
             display: "flex",
             alignItems: "center",
