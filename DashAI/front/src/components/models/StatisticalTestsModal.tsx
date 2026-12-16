@@ -25,6 +25,7 @@ import useMetricLabel from "./useMetricLabel";
 import { getDateLocale } from "../../utils/localize";
 import {
   getFoldMetrics,
+  getSavedStatisticalTests,
   runStatisticalTest,
   saveStatisticalTestResults,
 } from "../../api/statisticalTests";
@@ -32,6 +33,7 @@ import type {
   StatisticalTestResponse,
   StatisticalTestSavePayload,
 } from "../../types/statisticalTests";
+import { generateSequentialName } from "../../utils/naming";
 import SingleTestResultView from "./SingleTestResult";
 import PerRunResultsView from "./PerRunResults";
 import FormSchemaFieldCard from "../shared/FormSchemaFieldCard";
@@ -218,6 +220,10 @@ export default function StatisticalTestsModal({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [customName, setCustomName] = useState("");
+  const [nameTouched, setNameTouched] = useState(false);
+  const [savedTests, setSavedTests] = useState<
+    Pick<StatisticalTestSavePayload, "name" | "test_name">[]
+  >([]);
   const [customDescription, setCustomDescription] = useState("");
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -230,6 +236,22 @@ export default function StatisticalTestsModal({
   const testTitle =
     test?.metadata?.name || test?.display_name || test?.name || "";
   const isParametric = test?.metadata?.is_parametric;
+  const sessionId = session?.id;
+
+  const defaultName = useMemo(
+    () =>
+      testTitle
+        ? generateSequentialName({
+            base: testTitle,
+            items: savedTests
+              .filter((item) => item.test_name === testIdentifier)
+              .map((item) => ({ name: item.name ?? "" })),
+            spaced: true,
+          }).defaultName
+        : "",
+    [testTitle, testIdentifier, savedTests],
+  );
+  const nameValue = nameTouched ? customName : defaultName;
   const categoryLabel =
     isParametric === true
       ? t("models:label.parametricTests")
@@ -274,6 +296,7 @@ export default function StatisticalTestsModal({
       setSaved(false);
       setError(null);
       setCustomName("");
+      setNameTouched(false);
       setCustomDescription("");
       setAlternative("two-sided");
       setCorrectionMethod("");
@@ -281,6 +304,21 @@ export default function StatisticalTestsModal({
       setSelectedSplit("validation");
     }
   }, [open, testIdentifier]);
+
+  useEffect(() => {
+    if (!open || sessionId == null) return undefined;
+    let cancelled = false;
+    getSavedStatisticalTests(sessionId)
+      .then((data) => {
+        if (!cancelled) setSavedTests(data);
+      })
+      .catch(() => {
+        if (!cancelled) setSavedTests([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, sessionId]);
 
   useEffect(() => {
     if (finishedRuns.length > 0) {
@@ -366,6 +404,7 @@ export default function StatisticalTestsModal({
     setRepeatedCv(null);
     setSaved(false);
     setCustomName("");
+    setNameTouched(false);
     setCustomDescription("");
 
     let repeated: { nRepeats: number; nScores: number } | null = null;
@@ -453,7 +492,7 @@ export default function StatisticalTestsModal({
   const buildSavePayload = (): StatisticalTestSavePayload[] => {
     if (!test) return [];
     const modelSessionId = session?.id ?? null;
-    const name = customName.trim() || null;
+    const name = nameValue.trim() || defaultName || null;
     const description = customDescription.trim() || null;
     const testName = test.name;
 
@@ -521,6 +560,12 @@ export default function StatisticalTestsModal({
     try {
       await saveStatisticalTestResults(payload);
       setSaved(true);
+      setCustomName(payload[0].name ?? "");
+      setNameTouched(true);
+      setSavedTests((prev) => [
+        ...prev,
+        ...payload.map(({ name, test_name }) => ({ name, test_name })),
+      ]);
       onSaved?.();
     } catch (err) {
       console.error("Error saving statistical test:", err);
@@ -898,14 +943,17 @@ export default function StatisticalTestsModal({
                     color: "text.secondary",
                   }}
                 >
-                  {customName.length}/100
+                  {nameValue.length}/100
                 </Typography>
               }
             >
               <TextField
-                value={customName}
-                onChange={(event) => setCustomName(event.target.value)}
-                placeholder={testTitle}
+                value={nameValue}
+                onChange={(event) => {
+                  setCustomName(event.target.value);
+                  setNameTouched(true);
+                }}
+                placeholder={defaultName || testTitle}
                 size="small"
                 fullWidth
                 disabled={saved}
