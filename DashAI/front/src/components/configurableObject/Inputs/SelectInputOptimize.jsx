@@ -139,7 +139,7 @@ function OptimizeSelectInput({
         )
       : "transparent",
     color: selected ? "primary.main" : "text.secondary",
-    fontSize: 12.5,
+    fontSize: "subtitle2.fontSize",
     fontWeight: selected ? 600 : 500,
     lineHeight: 1.2,
     transition: "background-color 120ms, border-color 120ms, color 120ms",
@@ -174,11 +174,11 @@ function OptimizeSelectInput({
       {canOptimize && switchState ? (
         <Box>
           <Typography
+            variant="body2"
             component="span"
             sx={{
               display: "block",
               mb: 1,
-              fontSize: 12,
               color: "text.secondary",
             }}
           >
@@ -222,7 +222,7 @@ function OptimizeSelectInput({
             }
             slotProps={{ input: { "aria-label": label || name } }}
           />
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {mergedFixed === true
               ? tCommon("common:on")
               : tCommon("common:off")}

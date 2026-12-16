@@ -47,7 +47,7 @@ const EncoderChipBase = memo(function EncoderChipBase({
               pl: 2,
               pr: 1,
               borderRadius: `${theme.layout.radius.pill}px`,
-              fontSize: 11,
+              fontSize: "body2.fontSize",
               fontWeight: 600,
               color: tone,
               bgcolor: alpha(tone, 0.1),
@@ -80,7 +80,7 @@ const EncoderChipBase = memo(function EncoderChipBase({
                 setAnchor(null);
                 onSelect(option);
               }}
-              sx={{ fontSize: 13 }}
+              sx={{ fontSize: "subtitle2.fontSize" }}
             >
               {labelOf(option)}
             </MenuItem>

@@ -141,9 +141,9 @@ export default function ChartExpandDialog({
               </IconButton>
             </Tooltip>
             <Typography
+              component="p"
+              variant="code"
               sx={{
-                fontFamily: "fontFamilyMono",
-                fontSize: 12,
                 color: "text.secondary",
                 minWidth: 56,
                 textAlign: "center",

@@ -89,11 +89,10 @@ export default function RAGAdvancedDialog({
       >
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
+            variant="h5"
             id={titleId}
             component="h2"
             sx={{
-              fontSize: 17,
-              fontWeight: 700,
               lineHeight: 1.35,
               overflowWrap: "anywhere",
             }}
@@ -102,8 +101,9 @@ export default function RAGAdvancedDialog({
           </Typography>
           {subtitle && (
             <Typography
+              variant="subtitle2"
               component="div"
-              sx={{ mt: 0.5, fontSize: 13, color: "text.secondary" }}
+              sx={{ mt: 0.5, color: "text.secondary" }}
             >
               {subtitle}
             </Typography>

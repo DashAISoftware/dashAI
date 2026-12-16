@@ -34,10 +34,10 @@ export function RowListName({
       sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
     >
       <Typography
+        variant="subtitle1"
         noWrap
         title={name}
         sx={{
-          fontSize: 13.5,
           fontWeight: 600,
           color: selected ? "primary.main" : "text.primary",
         }}
@@ -52,10 +52,11 @@ export function RowListName({
 export function RowListText({ text }: { text?: string | null }) {
   return (
     <Typography
+      variant="subtitle2"
       role="gridcell"
       noWrap
       title={text || undefined}
-      sx={{ fontSize: 13, color: "text.secondary", minWidth: 0 }}
+      sx={{ color: "text.secondary", minWidth: 0 }}
     >
       {text}
     </Typography>
@@ -65,12 +66,12 @@ export function RowListText({ text }: { text?: string | null }) {
 export function RowListMono({ text }: { text?: string | null }) {
   return (
     <Typography
+      component="p"
+      variant="code"
       role="gridcell"
       noWrap
       sx={{
-        fontSize: 12,
         color: "text.secondary",
-        fontFamily: "fontFamilyMono",
       }}
     >
       {text ?? ""}

@@ -147,7 +147,7 @@ export default function DropZone({
                 border: `1px solid ${theme.palette.ui.borderMed}`,
                 bgcolor: "background.paper",
                 fontFamily: "fontFamilyMono",
-                fontSize: 11,
+                fontSize: "code.fontSize",
                 color: "text.secondary",
               }}
             >

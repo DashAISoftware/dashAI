@@ -39,7 +39,7 @@ export function TagChip({
       : "background.box",
     color: marker ? "text.primary" : highlighted ? accent : "text.secondary",
     fontFamily: "fontFamilyMono",
-    fontSize: 11,
+    fontSize: "code.fontSize",
     fontWeight: 500,
     lineHeight: 1,
     whiteSpace: "nowrap",

@@ -46,7 +46,7 @@ const SingleSelectChipGroup = ({
             height: 24,
             px: 2,
             py: 0,
-            fontSize: "12px",
+            fontSize: "body2.fontSize",
             border: "1px solid transparent",
             color: "text.secondary",
             bgcolor: "ui.box",

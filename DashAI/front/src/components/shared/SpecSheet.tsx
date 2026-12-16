@@ -40,11 +40,11 @@ export function SpecCell({
     tooltip ?? (truncate && typeof value === "string" ? value : undefined);
   const content = (
     <Typography
+      variant="subtitle1"
       component="div"
       noWrap={truncate}
       sx={{
         mt: 0.5,
-        fontSize: 13.5,
         fontWeight: 600,
         lineHeight: 1.35,
         color: color ?? "text.primary",
@@ -65,7 +65,7 @@ export function SpecCell({
         borderTop: `1px solid ${theme.palette.divider}`,
       }}
     >
-      <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {label}
       </Typography>
       {hint ? (
@@ -96,7 +96,7 @@ export function SpecStatus({
   return (
     <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1.5 }}>
       <StatusMark color={tone} state={state} />
-      <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+      <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
         {label}
       </Typography>
     </Box>

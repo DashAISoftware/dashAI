@@ -58,11 +58,11 @@ export default function SearchRangeFields({
   return (
     <Box>
       <Typography
+        variant="body2"
         component="span"
         sx={{
           display: "block",
           mb: 1,
-          fontSize: 12,
           color: "text.secondary",
         }}
       >
@@ -78,13 +78,13 @@ export default function SearchRangeFields({
       >
         {field("lower", lower, onLowerChange, lowerError, t("lowerBound"))}
         <Typography
+          variant="subtitle2"
           component="span"
           aria-hidden
           sx={{
             height: 36,
             display: "flex",
             alignItems: "center",
-            fontSize: 12.5,
             color: "text.secondary",
           }}
         >

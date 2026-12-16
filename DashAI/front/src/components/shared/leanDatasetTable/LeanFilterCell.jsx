@@ -93,7 +93,7 @@ const LeanFilterCell = memo(function LeanFilterCell({
                 if (op.value !== operator) onOperatorChange(op.value);
               }}
               dense
-              sx={{ fontSize: 13 }}
+              sx={{ fontSize: "subtitle2.fontSize" }}
             >
               <Box
                 sx={{

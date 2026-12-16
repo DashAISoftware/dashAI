@@ -113,14 +113,15 @@ export default function Upload({
             <DescriptionOutlinedIcon sx={{ fontSize: 24 }} />
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
               {t("datasets:upload.fileReady")}
             </Typography>
             {fileNames.map((name) => (
               <Typography
+                variant="subtitle1"
                 key={name}
                 noWrap
-                sx={{ fontSize: 14, fontWeight: 600 }}
+                sx={{ fontWeight: 600 }}
               >
                 {name}
               </Typography>

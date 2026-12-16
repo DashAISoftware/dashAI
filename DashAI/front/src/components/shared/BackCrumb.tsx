@@ -39,16 +39,16 @@ export default function BackCrumb({ items, onBack }: BackCrumbProps) {
       )}
       <Breadcrumbs
         aria-label={t("common:breadcrumb")}
-        sx={{ fontSize: 13, minWidth: 0 }}
+        sx={{ fontSize: "subtitle2.fontSize", minWidth: 0 }}
       >
         {items.map((item, index) =>
           index === last || !item.onClick ? (
             <Typography
+              variant="subtitle2"
               key={`${index}-${item.label}`}
               noWrap
               aria-current={index === last ? "page" : undefined}
               sx={{
-                fontSize: 13,
                 color: index === last ? "text.primary" : "text.secondary",
                 fontWeight: index === last ? 500 : 400,
               }}
@@ -63,7 +63,7 @@ export default function BackCrumb({ items, onBack }: BackCrumbProps) {
               underline="hover"
               color="inherit"
               onClick={item.onClick}
-              sx={{ fontSize: 13 }}
+              sx={{ fontSize: "subtitle2.fontSize" }}
             >
               {item.label}
             </Link>

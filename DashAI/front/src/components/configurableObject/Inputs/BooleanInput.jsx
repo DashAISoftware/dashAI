@@ -51,8 +51,8 @@ function BooleanInput({
               slotProps={{ input: { "aria-label": label } }}
             />
             <Typography
+              variant="subtitle2"
               sx={{
-                fontSize: 13,
                 color: disabled ? "text.disabled" : "text.secondary",
               }}
             >

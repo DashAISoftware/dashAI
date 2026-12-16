@@ -43,7 +43,9 @@ export default function Callout({
     >
       <Icon sx={{ fontSize: 20, color: tone, mt: 0.25, flexShrink: 0 }} />
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography sx={{ fontSize: 14, fontWeight: 700 }}>{title}</Typography>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          {title}
+        </Typography>
         {children}
       </Box>
       {action && <Box sx={{ flexShrink: 0, mt: -1, mr: -1.5 }}>{action}</Box>}

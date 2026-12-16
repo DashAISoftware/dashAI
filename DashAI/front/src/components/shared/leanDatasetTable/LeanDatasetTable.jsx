@@ -682,7 +682,7 @@ function LeanDatasetTable({
                   setPageSize(parseInt(e.target.value, 10));
                   setPage(0);
                 }}
-                sx={{ fontSize: 12.5 }}
+                sx={{ fontSize: "subtitle2.fontSize" }}
               >
                 {[...new Set([pageSize, 5, 10, 25, 50])]
                   .sort((a, b) => a - b)

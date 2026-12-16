@@ -36,7 +36,7 @@ export default function RowActionButton({
       onDoubleClick={stop}
       sx={[
         dashButtonSx(theme, "secondary"),
-        { height: 28, px: "10px", fontSize: 12.5 },
+        { height: 28, px: "10px", fontSize: "subtitle2.fontSize" },
         busy && { gap: 1.25, color: "text.secondary", fontWeight: 500 },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}

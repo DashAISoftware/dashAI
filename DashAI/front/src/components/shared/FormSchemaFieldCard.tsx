@@ -12,10 +12,10 @@ const CHAR_LIMIT = 120;
 const markdownComponents = (color: string): Components => ({
   p: ({ children }) => (
     <Typography
+      variant="body2"
       component="span"
       sx={{
         display: "block",
-        fontSize: 12,
         lineHeight: 1.45,
         color,
         "& + span": { mt: 1 },
@@ -29,7 +29,7 @@ const markdownComponents = (color: string): Components => ({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      sx={{ fontSize: 12 }}
+      sx={{ fontSize: "body2.fontSize" }}
     >
       {children}
     </Link>
@@ -39,7 +39,7 @@ const markdownComponents = (color: string): Components => ({
       component="code"
       sx={{
         fontFamily: "fontFamilyMono",
-        fontSize: 11,
+        fontSize: "code.fontSize",
         bgcolor: "action.hover",
         borderRadius: "4px",
         px: 1,
@@ -54,7 +54,7 @@ const markdownComponents = (color: string): Components => ({
       component="pre"
       sx={{
         fontFamily: "fontFamilyMono",
-        fontSize: 11,
+        fontSize: "code.fontSize",
         bgcolor: "action.hover",
         borderRadius: "6px",
         p: 3,
@@ -78,12 +78,18 @@ const markdownComponents = (color: string): Components => ({
     </Box>
   ),
   ul: ({ children }) => (
-    <Box component="ul" sx={{ pl: 5, my: 1, "& li": { fontSize: 12 } }}>
+    <Box
+      component="ul"
+      sx={{ pl: 5, my: 1, "& li": { fontSize: "body2.fontSize" } }}
+    >
       {children}
     </Box>
   ),
   ol: ({ children }) => (
-    <Box component="ol" sx={{ pl: 5, my: 1, "& li": { fontSize: 12 } }}>
+    <Box
+      component="ol"
+      sx={{ pl: 5, my: 1, "& li": { fontSize: "body2.fontSize" } }}
+    >
       {children}
     </Box>
   ),
@@ -124,7 +130,7 @@ export function DescriptionBlock({
           underline="hover"
           color={isError ? "error" : "primary"}
           onClick={() => setExpanded((prev) => !prev)}
-          sx={{ mt: 0.5, fontSize: 12, display: "inline-block" }}
+          sx={{ mt: 0.5, fontSize: "body2.fontSize", display: "inline-block" }}
         >
           {expanded ? t("common:viewLess") : t("common:viewMore")}
         </Link>
@@ -185,10 +191,10 @@ export default function FormSchemaFieldCard({
         }}
       >
         <Typography
+          variant="subtitle2"
           sx={{
             flex: 1,
             minWidth: 0,
-            fontSize: 13,
             fontWeight: 600,
             lineHeight: 1.4,
             color: errorMessage ? "error.main" : "text.primary",
@@ -207,7 +213,7 @@ export default function FormSchemaFieldCard({
               display: "none",
             },
             "& .MuiOutlinedInput-root": { borderRadius: `${radius.control}px` },
-            "& .MuiInputBase-root": { fontSize: 13 },
+            "& .MuiInputBase-root": { fontSize: "subtitle2.fontSize" },
             "& .MuiOutlinedInput-input, & .MuiSelect-select.MuiOutlinedInput-input":
               {
                 paddingTop: "7px",
@@ -219,10 +225,14 @@ export default function FormSchemaFieldCard({
             "& .MuiInputBase-inputMultiline": { paddingRight: "14px" },
             "& .MuiSelect-select .MuiListItemText-root": { my: 0 },
             "& .MuiSelect-select .MuiListItemText-primary": {
-              fontSize: 13,
+              fontSize: "subtitle2.fontSize",
               lineHeight: 1.4375,
             },
-            "& .MuiFormHelperText-root": { mt: 0.5, mx: 0, fontSize: 11 },
+            "& .MuiFormHelperText-root": {
+              mt: 0.5,
+              mx: 0,
+              fontSize: "body2.fontSize",
+            },
           }}
         >
           {children}

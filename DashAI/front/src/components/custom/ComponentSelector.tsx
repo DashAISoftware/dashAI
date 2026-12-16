@@ -232,9 +232,9 @@ export default function ComponentSelector({
         )}
         <Box sx={{ flex: 1, minWidth: 0, opacity: notReady ? 0.6 : 1 }}>
           <Typography
+            variant="subtitle1"
             noWrap
             sx={{
-              fontSize: 13.5,
               fontWeight: 600,
               color: isSelected ? "primary.main" : "text.primary",
             }}
@@ -242,9 +242,10 @@ export default function ComponentSelector({
             {getLabel(component)}
           </Typography>
           <Typography
+            variant="subtitle2"
             noWrap
             title={getDescription(component)}
-            sx={{ mt: 0.25, fontSize: 12.5, color: "text.secondary" }}
+            sx={{ mt: 0.25, color: "text.secondary" }}
           >
             {getDescription(component, t("custom:noDescriptionAvailable"))}
           </Typography>
@@ -374,7 +375,7 @@ export default function ComponentSelector({
                     ? theme.palette.primary.contrastText
                     : "text.primary",
                   font: "inherit",
-                  fontSize: 12.5,
+                  fontSize: "subtitle2.fontSize",
                   fontWeight: 500,
                   cursor: "pointer",
                   "&:hover": { borderColor: theme.palette.primary.main },
@@ -389,7 +390,7 @@ export default function ComponentSelector({
                   component="span"
                   sx={{
                     fontFamily: "fontFamilyMono",
-                    fontSize: 11,
+                    fontSize: "code.fontSize",
                     opacity: 0.8,
                   }}
                 >
@@ -447,10 +448,9 @@ export default function ComponentSelector({
                       {category}
                     </Typography>
                     <Typography
+                      variant="code"
                       component="span"
                       sx={{
-                        fontFamily: "fontFamilyMono",
-                        fontSize: 11,
                         color: "inherit",
                       }}
                     >
