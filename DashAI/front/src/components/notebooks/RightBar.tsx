@@ -23,7 +23,7 @@ import ViewListIcon from "@mui/icons-material/ViewList";
 import ViewModuleIcon from "@mui/icons-material/ViewModule";
 import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
 import TransformIcon from "@mui/icons-material/Transform";
-import HandymanOutlinedIcon from "@mui/icons-material/HandymanOutlined";
+import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
@@ -797,7 +797,7 @@ export default function RightBar({ notebook }: RightBarProps) {
       >
         <RightBarHeader
           title={t("datasets:label.analysisTools")}
-          Icon={HandymanOutlinedIcon}
+          Icon={InsightsOutlinedIcon}
           actions={notebook ? viewToggle : undefined}
         />
         {notebook ? (
