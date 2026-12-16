@@ -1,4 +1,9 @@
-**Idiomas:** `English <README.rst>`_ | `Português <README.pt.rst>`_ 
+**Idiomas:** `English <../../README.rst>`_ | `Español <README.es.rst>`_ | Português
+
+*Esta é uma tradução das seções de instalação e uso do*
+`README em inglês <../../README.rst>`_ *(dashAI 0.11.0). Em caso de divergência,
+vale a versão em inglês.*
+
 
 ============
 dashAI
@@ -14,10 +19,10 @@ dashAI
 
 Uma toolbox gráfica para treinar, avaliar e implantar modelos de IA de ponta
 
-.. image:: ./images/dashai-logo.svg
+.. image:: ../../images/dashai-logo.svg
    :alt: dashAI Logo
 
-Requisitos 
+Requisitos
 ============
 
 .. list-table::
@@ -40,7 +45,7 @@ Requisitos
      - Instalação manual: Python 3.11 ou superior (3.12 recomendado)
 
 Instaladores desktop (Windows / macOS / Linux)
-=============================================
+==============================================
 
 A maneira mais fácil de começar. Os instaladores desktop, prontos para uso, são publicados a cada nova versão. Eles funcionam apenas em CPU e já incluem tudo o que você precisa, dispensando a instalação do Python ou qualquer configuração extra.
 
@@ -111,7 +116,7 @@ GPU (NVIDIA CUDA ou AMD ROCm) ou forçar uma compilação apenas para CPU,
 reinstale o PyTorch a partir do índice correspondente, conforme mostrado no
 passo 3. O pacote ``llama-cpp-python`` é necessário para executar modelos LLM
 (GGUF / Llama, Mistral, Qwen e similares) dentro do aplicativo, mas nunca é
-instalado automaticamente — portanto, instale-o no passo 3 caso precise desses
+instalado automaticamente; portanto, instale-o no passo 3 caso precise desses
 modelos.
 
 
@@ -229,7 +234,8 @@ Se quiser pular a compilação, há *wheels* pré-compiladas do
 
 .. code:: bash
 
-    $pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --force-reinstall --no-cache-dir$ pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/<cuda-version> --force-reinstall --no-cache-dir
+    $ pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --force-reinstall --no-cache-dir
+    $ pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/<cuda-version> --force-reinstall --no-cache-dir
 
 Substitua ``<cuda-version>`` pela tag correspondente ao seu CUDA. As *wheels*
 pré-compiladas são publicadas para ``cu118``, ``cu121``, ``cu122``, ``cu123``,
@@ -296,146 +302,58 @@ runtime depende da sua configuração:
   NVIDIA Container Toolkit dentro da distribuição WSL, seguindo o
   `guia de CUDA no WSL <https://docs.nvidia.com/cuda/wsl-user-guide/index.html>`_.
 
+Segurança
+---------
+
+A API do dashAI não tem login próprio. O aplicativo desktop escuta apenas em
+``127.0.0.1``, mas dentro de um contêiner o dashAI escuta em todas as interfaces
+(``DASHAI_HOST=0.0.0.0``), de modo que qualquer pessoa que alcance a porta
+publicada tem controle total dessa instância: seus conjuntos de dados, modelos
+e credenciais armazenadas.
+
+* **Uso local:** publique a porta apenas na sua própria máquina, para que nada
+  mais na rede consiga alcançá-la:
+
+  .. code:: bash
+
+      $ docker run -p 127.0.0.1:8000:8000 dashai
+
+* **Acesso a partir de outras máquinas:** o dashAI só responde a requisições
+  endereçadas a ``localhost`` ou ``127.0.0.1``. Adicione o nome ou o IP que você
+  usa para acessar o servidor com ``ALLOWED_HOSTS`` e coloque o contêiner atrás
+  de um proxy reverso que exija autenticação:
+
+  .. code:: bash
+
+      $ docker run -p 8000:8000 -e ALLOWED_HOSTS=localhost,dashai.example.org dashai
+
+  O ``docker-compose.demo.yml`` lê a mesma lista da variável
+  ``DASHAI_ALLOWED_HOSTS``:
+
+  .. code:: bash
+
+      $ DASHAI_ALLOWED_HOSTS=localhost,dashai.example.org docker compose -f docker-compose.demo.yml up
+
+* **Chamando a API a partir de scripts:** toda requisição à API precisa levar um
+  segredo que o dashAI gera a cada inicialização. Os navegadores o recebem
+  automaticamente em um cookie ao abrir o aplicativo, então nada muda para quem
+  usa a interface. Scripts e outros clientes que não são navegadores precisam
+  de um valor fixo: defina ``API_TOKEN`` e envie-o em um cabeçalho
+  ``Authorization``:
+
+  .. code:: bash
+
+      $ docker run -p 127.0.0.1:8000:8000 -e API_TOKEN=change-me dashai
+      $ curl -H "Authorization: Bearer change-me" http://localhost:8000/api/v1/dataset/
+
+  Trate o ``API_TOKEN`` como uma senha: qualquer pessoa que o tenha pode usar a
+  API.
+
+
 Conjuntos de dados de teste
 ===========================
 
 Alguns conjuntos de dados (*datasets*) que você pode usar para experimentar o dashAI estão disponíveis `aqui <https://github.com/DashAISoftware/DashAI_Datasets>`_.
-
-
-Desenvolvimento
-===============
-
-
-Para baixar e executar a versão de desenvolvimento do dashAI, primeiro baixe o repositório
-e mude para a branch de desenvolvimento:
-
-.. code:: bash
-
-    $ git clone https://github.com/DashAISoftware/DashAI.git
-    $ git checkout develop
-
-
-Frontend
---------
-
-.. warning::
-
-    Todos os comandos executados nesta seção devem ser rodados
-    a partir de `DashAI/front`. Para acessar esse diretório, execute:
-
-    .. code::
-
-        $ cd DashAI/front
-
-
-Preparar o ambiente
-~~~~~~~~~~~~~~~~~~~
-
-1. `Instale a versão LTS do Node <https://nodejs.org/en>`_.
-
-2. Instale o gerenciador de pacotes `Yarn` seguindo as instruções na página
-   `primeiros passos com o Yarn <https://yarnpkg.com/getting-started>`_.
-
-3. Vá para `DashAI/front` e instale os pacotes do projeto
-   usando o yarn:
-
-.. code:: bash
-
-    $ cd DashAI/front
-    $ yarn install
-
-
-Executando o frontend
-~~~~~~~~~~~~~~~~~~~~~
-
-Vá para DashAI/front caso ainda não esteja nesse diretório:
-
-.. code:: bash
-
-    $ cd DashAI/front
-
-Em seguida, inicie o servidor de desenvolvimento do frontend executando o seguinte comando:
-
-.. code:: bash
-
-    $ yarn start
-
-
-Backend
--------
-
-
-Preparar o ambiente
-~~~~~~~~~~~~~~~~~~~
-
-As dependências são gerenciadas com o `uv <https://docs.astral.sh/uv/>`_. Instale-o
-seguindo as `instruções ऑफiciais <https://docs.astral.sh/uv/getting-started/installation/>`_
-e, em seguida, instale o projeto (o uv cria o ambiente virtual, instala o pacote em
-modo editável e todas as dependências de desenvolvimento):
-
-.. code:: bash
-
-    $ uv sync
-    $ uv run pre-commit install
-
-Em máquinas sem uma GPU NVIDIA, você pode usar as *wheels* do PyTorch apenas
-para CPU, que são muito mais leves:
-
-.. code:: bash
-
-    $ uv sync --extra cpu
-
-Em máquinas NVIDIA, o extra ``cuda`` fixa as *wheels* do PyTorch para CUDA 12.8. Para
-obter também suporte a LLMs (GGUF) com offload CUDA, defina ``CMAKE_ARGS`` para que o
-``llama-cpp-python`` seja compilado com suporte a CUDA (isso requer CMake, um compilador C
-e o CUDA Toolkit; consulte "Ferramentas de compilação para GPU llama-cpp" acima):
-
-.. code:: bash
-
-    $ uv cache clean llama-cpp-python
-    $ CMAKE_ARGS="-DGGML_CUDA=on" uv sync --extra cuda --reinstall-package llama-cpp-python
-
-O primeiro comando e a flag ``--reinstall-package`` são importantes: o uv ignora
-pacotes que já estão instalados e armazena em cache as *wheels* compiladas, e nenhuma
-dessas verificações analisa ``CMAKE_ARGS`` — portanto, sem eles, uma compilação anterior
-para CPU seria reutilizada silenciosamente. Sem ``CMAKE_ARGS``, o ``llama-cpp-python``
-ainda é instalado, mas roda na CPU (não há *wheel* pré-compilada para CUDA no PyPI). Se o
-nvcc rejeitar o seu gcc padrão por ser muito recente, aponte-o para uma versão mais antiga
-que você tenha instalada, por exemplo:
-``CMAKE_ARGS="-DGGML_CUDA=on -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-13"``.
-
-Se preferir usar o ``pip`` tradicional, a mesma configuração funciona dentro de qualquer
-ambiente (``venv`` ou ``conda``), pois todos os metadados ficam no ``pyproject.toml``. Note
-que isso ignora o arquivo de trava (*lockfile*), então as versões podem diferir ligeiramente
-das utilizadas pela equipe e pela integração contínua (CI):
-
-.. code:: bash
-
-    $ pip install -e . --group dev    # --group exige pip >= 25.1
-    $ pre-commit install
-
-Executando o Backend
-~~~~~~~~~~~~~~~~~~~~
-
-Existem duas maneiras de executar o dashAI a partir da raiz do repositório:
-
-.. code:: bash
-
-    $ uv run python -m DashAI
-
-Ou por meio do ponto de entrada instalado:
-
-.. code:: bash
-
-    $ uv run dashai
-
-**Importante:** se você sincronizou o ambiente com um *extra*, passe o mesmo *extra*
-para o ``uv run`` (por exemplo, ``uv run --extra cpu python -m DashAI``). Um ``uv run``
-simples ressincroniza o ambiente para o conjunto padrão e troca a sua compilação do
-PyTorch de volta para a versão do PyPI.
-
-(Se você instalou com pip dentro do seu próprio ambiente, omita o prefixo ``uv run``:
-``python -m DashAI`` ou ``dashai``.)
 
 
 Flags Opcionais
@@ -488,149 +406,12 @@ Você pode verificar todas as opções disponíveis por meio do comando:
     $ python -m DashAI --help
 
 
-Migrações de Banco de Dados
-===========================
+Desenvolvimento e agradecimentos
+================================
 
-As migrações são gerenciadas por meio do `Alembic <https://alembic.sqlalchemy.org/en/latest/>`_.
+As instruções para quem quer contribuir (ambiente de frontend e backend,
+migrações de banco de dados e testes) são mantidas apenas em inglês, na seção
+`Development <../../README.rst#development>`_ do README principal.
 
-Elas são executadas automaticamente ao iniciar o dashAI. No entanto, se quiser
-executá-las manualmente, você pode usar o seguinte comando (dentro da pasta
-`DashAI/`):
-
-.. code-block:: bash
-
-    $ alembic upgrade head
-
-Este comando aplica todas as migrações pendentes até a revisão mais recente.
-
----
-
-Criando uma Nova Migração
--------------------------
-
-Após modificar os modelos do banco de dados, uma nova migração pode ser gerada usando:
-
-.. code-block:: bash
-
-    $ alembic revision --autogenerate -m "<<Sua mensagem aqui>>"
-
-Onde ``<<Sua mensagem aqui>>`` é uma breve descrição das alterações introduzidas
-(por exemplo, *adicionar tabela de metadados de modelos*, *atualizar esquema de dataset*).
-
-As migrações geradas ficam localizadas no diretório ``alembic/versions`` e
-**devem ser commitadas no repositório**.
-
-É altamente recomendável revisar o arquivo de migração gerado automaticamente antes
-de aplicá-lo, pois o Alembic nem sempre detecta alterações complexas corretamente.
-
----
-
-Aplicando Migrações
--------------------
-
-Para aplicar todas as migrações pendentes:
-
-.. code-block:: bash
-
-    $ alembic upgrade head
-
-Para atualizar para uma revisão específica:
-
-.. code-block:: bash
-
-    $ alembic upgrade <revision_id>
-
----
-
-Revertendo Migrações
---------------------
-
-Se precisar desfazer alterações no banco de dados, as migrações podem ser revertidas usando:
-
-.. code-block:: bash
-
-    $ alembic downgrade -1
-
-Este comando reverte a última migração aplicada.
-
-Para reverter para uma revisão específica:
-
-.. code-block:: bash
-
-    $ alembic downgrade <revision_id>
-
----
-
-Verificando o Status das Migrações
-----------------------------------
-
-Para visualizar a migração atual aplicada ao banco de dados:
-
-.. code-block:: bash
-
-    $ alembic current
-
-Para listar o histórico completo de migrações:
-
-.. code-block:: bash
-
-    $ alembic history
-
----
-
-
-Testes
-======
-
-Executar testes
----------------
-
-O dashAI utiliza o `pytest <https://docs.pytest.org/>`_ para executar os testes
-de backend.
-Para executar os testes de backend:
-
-1. Acesse `DashAI/back`
-
-.. code:: bash
-
-    $ cd DashAI/back
-
-2. Execute:
-
-.. code:: bash
-
-    $ pytest tests/
-
-.. note::
-
-    A sessão do banco de dados é parametrizada em cada endpoint como
-    ``db: Session = Depends(get_db)`` para que possamos testar os endpoints em um
-    banco de dados de teste sem fazer alterações no banco de dados principal.
-
-
-
-Agradecimentos
-==============
-
-.. INSTITUTIONS-BLOCK:START
-
-.. This block is auto-generated from docs/static/institutions/institutions.json.
-   Edit that file and run ``python scripts/render_institutions.py``. Do not edit by hand.
-
-Este projeto é desenvolvido em colaboração com:
-
-- `Universidad de Chile <https://uchile.cl/>`_ - Instituição Líder
-- `FCFM <https://www.fcfm.uchile.cl/>`_ - Instituição Líder
-- `CENIA <https://www.cenia.cl/>`_ - Instituição Associada
-- `IMFD <https://imfd.cl/en/>`_ - Colaborador
-- `Unholster <https://unholster.com/>`_ - Partner da Indústria
-
-Apoiado pela ANID por meio dos projetos Fondef IDEA ID25I10330, Fondef VIU23P 0110 e bolsas de fomento aos centros CENIA (FB210017) e IMFD (ICN17_002). Desenvolvido por estudantes do DCC UChile e da UTFSM.
-
-.. image:: images/logos.png
-   :alt: Logotipos das instituições colaboradoras
-
-.. INSTITUTIONS-BLOCK:END
-
-Para ver a lista completa de contribuidores, acesse `Contribuidores <https://github.com/DashAISoftware/DashAI/graphs/contributors>`_ no repositório do dashAI no GitHub.
-
+A lista de instituições que colaboram com o projeto está em
+`Acknowledgments <../../README.rst#acknowledgments>`_.
