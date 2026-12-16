@@ -57,14 +57,19 @@ const markdownComponents = {
 function readmeSx(theme: Theme): SxProps<Theme> {
   const border = `1px solid ${theme.palette.ui.borderMed}`;
   return {
-    fontSize: 14,
+    fontSize: "subtitle1.fontSize",
     lineHeight: 1.65,
     color: "text.primary",
     overflowWrap: "break-word",
     "& > :first-of-type": { mt: 0 },
     "& h1": { ...theme.typography.h2, mt: 5, mb: 2 },
-    "& h2": { fontSize: 18, fontWeight: 700, mt: 5, mb: 2 },
-    "& h3, & h4, & h5, & h6": { fontSize: 15, fontWeight: 600, mt: 4, mb: 1.5 },
+    "& h2": { fontSize: "h5.fontSize", fontWeight: 700, mt: 5, mb: 2 },
+    "& h3, & h4, & h5, & h6": {
+      fontSize: "h6.fontSize",
+      fontWeight: 600,
+      mt: 4,
+      mb: 1.5,
+    },
     "& p": { my: 2 },
     "& ul, & ol": { pl: 5, my: 2 },
     "& li": { my: 0.5 },
@@ -72,7 +77,7 @@ function readmeSx(theme: Theme): SxProps<Theme> {
     "& img": { maxWidth: "100%", verticalAlign: "middle" },
     "& code": {
       fontFamily: "fontFamilyMono",
-      fontSize: 12.5,
+      fontSize: "subtitle2.fontSize",
       px: 0.75,
       py: 0.25,
       borderRadius: "4px",
@@ -80,7 +85,7 @@ function readmeSx(theme: Theme): SxProps<Theme> {
     },
     "& pre": {
       fontFamily: "fontFamilyMono",
-      fontSize: 12.5,
+      fontSize: "subtitle2.fontSize",
       p: 3,
       my: 3,
       overflowX: "auto",
@@ -105,7 +110,7 @@ function readmeSx(theme: Theme): SxProps<Theme> {
       border,
       borderRadius: `${theme.layout.radius.surface}px`,
       overflow: "hidden",
-      fontSize: 13,
+      fontSize: "subtitle2.fontSize",
     },
     "& th": {
       ...theme.typography.sectionLabel,
@@ -308,12 +313,12 @@ export default function PluginDetailView({
             </Box>
           ) : (
             <Typography
+              variant="subtitle2"
               component="pre"
               sx={{
                 m: 0,
                 whiteSpace: "pre-wrap",
                 fontFamily: "fontFamilyMono",
-                fontSize: 12.5,
                 lineHeight: 1.6,
               }}
             >
@@ -321,7 +326,7 @@ export default function PluginDetailView({
             </Typography>
           )
         ) : (
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {t("plugins:label.noReadme")}
           </Typography>
         )}

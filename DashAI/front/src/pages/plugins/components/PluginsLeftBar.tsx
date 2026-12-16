@@ -73,9 +73,9 @@ function PluginLeftRow({
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
         <Typography
+          variant="subtitle1"
           noWrap
           sx={{
-            fontSize: 13.5,
             lineHeight: 1.35,
             fontWeight: selected ? 500 : 400,
             color: selected ? "primary.main" : "text.primary",
@@ -101,16 +101,20 @@ function PluginLeftRow({
           color: "text.secondary",
         }}
       >
-        <Typography noWrap sx={{ fontSize: 12, lineHeight: 1.4, minWidth: 0 }}>
+        <Typography
+          variant="body2"
+          noWrap
+          sx={{ lineHeight: 1.4, minWidth: 0 }}
+        >
           {plugin.author}
         </Typography>
         {plugin.installed_version && (
           <Typography
+            component="p"
+            variant="code"
             noWrap
             sx={{
               flexShrink: 0,
-              fontSize: 11.5,
-              fontFamily: "fontFamilyMono",
             }}
           >
             {`v${plugin.installed_version}`}
@@ -166,7 +170,7 @@ export default function PluginsLeftBar({
           }}
         >
           <LoadingMark />
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             <LoadingText>{t("plugins:label.loadingPlugins")}</LoadingText>
           </Typography>
         </Box>
@@ -175,7 +179,8 @@ export default function PluginsLeftBar({
     if (plugins.length === 0) {
       return (
         <Typography
-          sx={{ px: 5, py: 3, fontSize: 13, color: "text.secondary" }}
+          variant="subtitle2"
+          sx={{ px: 5, py: 3, color: "text.secondary" }}
         >
           {narrowing
             ? t("plugins:label.noMatches")

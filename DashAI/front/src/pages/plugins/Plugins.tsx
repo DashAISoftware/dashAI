@@ -171,7 +171,7 @@ export default function PluginsPage() {
         ]}
       />
       {loading ? (
-        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+        <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
           <LoadingText>{t("plugins:label.loadingPlugins")}</LoadingText>
         </Typography>
       ) : (
@@ -180,7 +180,10 @@ export default function PluginsPage() {
           Icon={WarningAmberRoundedIcon}
           title={t("plugins:label.pluginNotFound")}
         >
-          <Typography sx={{ mt: 0.5, fontSize: 13, color: "text.secondary" }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ mt: 0.5, color: "text.secondary" }}
+          >
             {t("plugins:label.pluginNotFoundHelp")}
           </Typography>
           <Box

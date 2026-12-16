@@ -26,7 +26,12 @@ const ICONS: Record<PluginAction, ReactNode> = {
 const CalloutText = ({ children }: { children: ReactNode }) => (
   <Box
     component="span"
-    sx={{ display: "block", fontSize: 13, fontWeight: 500, lineHeight: 1.5 }}
+    sx={{
+      display: "block",
+      fontSize: "subtitle2.fontSize",
+      fontWeight: 500,
+      lineHeight: 1.5,
+    }}
   >
     {children}
   </Box>
@@ -70,18 +75,19 @@ function ComponentList({
             }}
           >
             <Typography
-              sx={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 600 }}
+              variant="subtitle1"
+              sx={{ flex: 1, minWidth: 0, fontWeight: 600 }}
               noWrap
               title={component.display_name || component.name}
             >
               {component.display_name || component.name}
             </Typography>
             <Typography
+              component="p"
+              variant="code"
               sx={{
                 flexShrink: 0,
-                fontSize: 11.5,
                 color: "text.secondary",
-                fontFamily: "fontFamilyMono",
               }}
             >
               {component.type}
@@ -166,7 +172,10 @@ export default function PluginActionDialog({
             <CalloutText>{t("plugins:dialog.uninstallNotice")}</CalloutText>
           }
         >
-          <Typography sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ mt: 0.5, color: "text.secondary" }}
+          >
             {t("plugins:dialog.uninstallHelp")}
           </Typography>
         </Callout>
@@ -187,7 +196,10 @@ export default function PluginActionDialog({
           </CalloutText>
         }
       >
-        <Typography sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}>
+        <Typography
+          variant="subtitle2"
+          sx={{ mt: 0.5, color: "text.secondary" }}
+        >
           {t("plugins:dialog.noRestart")}
         </Typography>
       </Callout>
@@ -203,11 +215,12 @@ export default function PluginActionDialog({
         >
           <CircularProgress size={24} />
           <Box>
-            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
               <LoadingText>{workingLabels[action]}</LoadingText>
             </Typography>
             <Typography
-              sx={{ mt: 0.25, fontSize: 12.5, color: "text.secondary" }}
+              variant="subtitle2"
+              sx={{ mt: 0.25, color: "text.secondary" }}
             >
               {t("plugins:dialog.workingHelp")}
             </Typography>
@@ -223,9 +236,9 @@ export default function PluginActionDialog({
           title={<CalloutText>{failureLabels[action]}</CalloutText>}
         >
           <Typography
+            variant="subtitle2"
             sx={{
               mt: 0.5,
-              fontSize: 12.5,
               color: "text.secondary",
               overflowWrap: "anywhere",
             }}

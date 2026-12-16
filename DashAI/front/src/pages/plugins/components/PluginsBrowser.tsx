@@ -64,7 +64,7 @@ function SortMenu({
           gap: 1.5,
           pl: 2.5,
           pr: 1.5,
-          fontSize: 13,
+          fontSize: "subtitle2.fontSize",
           fontWeight: 500,
           color: "text.primary",
           borderRadius: `${theme.layout.radius.control}px`,
@@ -108,7 +108,7 @@ function SortMenu({
               onChange(option.value);
               setAnchor(null);
             }}
-            sx={{ gap: 2, fontSize: 13, minHeight: 34 }}
+            sx={{ gap: 2, fontSize: "subtitle2.fontSize", minHeight: 34 }}
           >
             <Box sx={{ width: 18, display: "flex" }}>
               {option.value === value && (
