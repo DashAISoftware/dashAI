@@ -26,7 +26,7 @@ import LoadingText from "../shared/LoadingText";
 import { SpecCell } from "../shared/SpecSheet";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 import SubtitleMark from "../shared/logo/SubtitleMark";
-import StatusLine from "../shared/logo/StatusLine";
+import StatusMark from "../shared/logo/StatusMark";
 
 const DialogHeader = DialogHeaderView as unknown as ComponentType<{
   id?: string;
@@ -170,7 +170,7 @@ export default function UpdatesDialog({
                 color: "text.primary",
               }}
             >
-              <StatusLine color={theme.palette.primary.main} pulse />
+              <StatusMark color={theme.palette.primary.main} state="active" />
               <LoadingText>{t("updates:checking")}</LoadingText>
             </Box>
           ) : checkFailed ? (
@@ -199,7 +199,7 @@ export default function UpdatesDialog({
                 color: updateAvailable ? "primary.main" : "text.secondary",
               }}
             >
-              <StatusLine color={status.tone} />
+              <StatusMark color={status.tone} />
               {status.text}
             </Box>
           )}
