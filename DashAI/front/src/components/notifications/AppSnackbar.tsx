@@ -203,7 +203,7 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
               pr: "18px",
               bgcolor: tone,
               color: theme.palette.getContrastText(tone),
-              fontSize: 11.5,
+              fontSize: "body2.fontSize",
               fontWeight: 600,
               whiteSpace: "nowrap",
               clipPath: "polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%)",
@@ -228,9 +228,9 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
             <CloseIcon fontSize="small" />
           </IconButton>
           <Typography
+            variant="subtitle1"
             component="div"
             sx={{
-              fontSize: 14,
               fontWeight: 500,
               lineHeight: 1.45,
               color: "text.primary",
@@ -251,8 +251,9 @@ const AppSnackbar = forwardRef<HTMLDivElement, AppSnackbarProps>(
           >
             {actionNode && <Box sx={{ minWidth: 0 }}>{actionNode}</Box>}
             <Typography
+              variant="body2"
               component="span"
-              sx={{ fontSize: 12, color: "text.secondary", flexShrink: 0 }}
+              sx={{ color: "text.secondary", flexShrink: 0 }}
             >
               {timed
                 ? t("common:notification.closesIn", { count: remaining })

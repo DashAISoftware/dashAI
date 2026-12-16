@@ -187,7 +187,7 @@ function CountPill({ label, tone }: { label: string; tone: string }) {
         height: 22,
         px: 2,
         borderRadius: `${theme.layout.radius.pill}px`,
-        fontSize: 11.5,
+        fontSize: "body2.fontSize",
         fontWeight: 600,
         color: tone,
         bgcolor: alpha(tone, 0.1),
@@ -348,8 +348,9 @@ export default function JobQueueTool() {
 
   const message = (text: ReactNode, tone = "text.secondary") => (
     <Typography
+      variant="subtitle2"
       role="status"
-      sx={{ px: 4, py: 6, fontSize: 12.5, color: tone, textAlign: "center" }}
+      sx={{ px: 4, py: 6, color: tone, textAlign: "center" }}
     >
       {text}
     </Typography>
@@ -421,8 +422,9 @@ export default function JobQueueTool() {
                 <TaskAltIcon sx={{ fontSize: 17 }} />
               </Box>
               <Typography
+                variant="subtitle1"
                 component="h2"
-                sx={{ flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 700 }}
+                sx={{ flex: 1, minWidth: 0, fontWeight: 700 }}
               >
                 {t("common:jobQueue.title")}
               </Typography>
@@ -551,12 +553,12 @@ export default function JobQueueTool() {
                               }}
                             >
                               <Typography
+                                variant="subtitle2"
                                 noWrap
                                 title={jobName(job)}
                                 sx={{
                                   flex: 1,
                                   minWidth: 0,
-                                  fontSize: 13,
                                   fontWeight: 600,
                                   lineHeight: "19px",
                                 }}
@@ -564,12 +566,11 @@ export default function JobQueueTool() {
                                 {jobName(job)}
                               </Typography>
                               <Typography
+                                variant="code"
                                 component="span"
                                 sx={{
                                   flexShrink: 0,
-                                  fontSize: 11,
                                   color: "text.secondary",
-                                  fontFamily: "fontFamilyMono",
                                 }}
                               >
                                 {relativeTime(job.last_update)}
@@ -582,7 +583,7 @@ export default function JobQueueTool() {
                                 gap: 2,
                                 mt: 0.25,
                                 minWidth: 0,
-                                fontSize: 12,
+                                fontSize: "body2.fontSize",
                               }}
                             >
                               {running ? (
@@ -642,10 +643,9 @@ export default function JobQueueTool() {
                                 />
                                 {percent != null && (
                                   <Typography
+                                    variant="code"
                                     component="span"
                                     sx={{
-                                      fontSize: 11,
-                                      fontFamily: "fontFamilyMono",
                                       color: "text.secondary",
                                       minWidth: 30,
                                       textAlign: "right",
@@ -658,13 +658,13 @@ export default function JobQueueTool() {
                             )}
                             {errorText && (
                               <Typography
+                                component="p"
+                                variant="code"
                                 title={errorText}
                                 sx={{
                                   mt: 1,
                                   px: 2,
                                   py: 1,
-                                  fontSize: 11.5,
-                                  fontFamily: "fontFamilyMono",
                                   lineHeight: 1.45,
                                   color: "text.primary",
                                   bgcolor: alpha(

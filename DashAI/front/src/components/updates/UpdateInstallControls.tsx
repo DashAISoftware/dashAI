@@ -83,10 +83,9 @@ export function UpdateInstallStatus({
           />
           {percent != null && (
             <Typography
+              variant="code"
               component="span"
               sx={{
-                fontSize: 12,
-                fontFamily: "fontFamilyMono",
                 color: "text.secondary",
               }}
             >
@@ -95,8 +94,9 @@ export function UpdateInstallStatus({
           )}
         </Box>
         <Typography
+          variant="subtitle2"
           component="div"
-          sx={{ mt: 1, fontSize: 12.5, fontWeight: 500, color: "text.primary" }}
+          sx={{ mt: 1, fontWeight: 500, color: "text.primary" }}
         >
           <LoadingText live>{t("updates:downloadingShort")}</LoadingText>
         </Typography>

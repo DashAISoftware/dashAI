@@ -18,7 +18,10 @@ export default function RouteFallback() {
       }}
     >
       <LoadingMark />
-      <LoadingText live sx={{ fontSize: 14, color: "text.secondary" }}>
+      <LoadingText
+        live
+        sx={{ fontSize: "subtitle1.fontSize", color: "text.secondary" }}
+      >
         {t("common:loading")}
       </LoadingText>
     </Box>

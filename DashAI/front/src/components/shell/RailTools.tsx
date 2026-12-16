@@ -233,7 +233,7 @@ export function LanguageTool() {
             lineHeight: "28px",
             bgcolor: "transparent",
             color: "text.primary",
-            fontSize: 13,
+            fontSize: "subtitle2.fontSize",
             fontWeight: 700,
           }}
         >
@@ -252,7 +252,7 @@ export function LanguageTool() {
                 i18n.changeLanguage(language.code);
                 setAnchorEl(null);
               }}
-              sx={{ gap: 2, fontSize: 13, minHeight: 34 }}
+              sx={{ gap: 2, fontSize: "subtitle2.fontSize", minHeight: 34 }}
             >
               <Box sx={{ width: 18, display: "flex" }}>
                 {selected && (
@@ -269,7 +269,7 @@ export function LanguageTool() {
                 aria-hidden
                 sx={{
                   fontFamily: "fontFamilyMono",
-                  fontSize: 11,
+                  fontSize: "sectionLabel.fontSize",
                   letterSpacing: "0.06em",
                   textTransform: "uppercase",
                   color: "text.secondary",

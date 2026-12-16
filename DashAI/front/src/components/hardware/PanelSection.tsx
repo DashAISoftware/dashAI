@@ -38,10 +38,9 @@ export default function PanelSection({
         </Typography>
         {meta && (
           <Typography
+            variant="code"
             component="span"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 11.5,
               color: "text.secondary",
             }}
           >

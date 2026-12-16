@@ -165,7 +165,7 @@ export default function UpdatesDialog({
                 display: "flex",
                 alignItems: "center",
                 gap: 2,
-                fontSize: 13.5,
+                fontSize: "subtitle1.fontSize",
                 fontWeight: 500,
                 color: "text.primary",
               }}
@@ -194,7 +194,7 @@ export default function UpdatesDialog({
                 display: "flex",
                 alignItems: "center",
                 gap: 2,
-                fontSize: 13.5,
+                fontSize: "subtitle1.fontSize",
                 fontWeight: updateAvailable ? 600 : 500,
                 color: updateAvailable ? "primary.main" : "text.secondary",
               }}
@@ -220,13 +220,13 @@ export default function UpdatesDialog({
                   border: `1px solid ${theme.palette.ui.borderMed}`,
                   borderRadius: `${theme.layout.radius.surface}px`,
                   bgcolor: "background.box",
-                  fontSize: 13,
+                  fontSize: "subtitle2.fontSize",
                   lineHeight: 1.55,
                   "& a": { color: theme.palette.primary.main },
                   "& ul": { pl: 5, my: 1.5 },
                   "& p": { my: 1.5 },
                   "& h1, & h2, & h3, & h4": {
-                    fontSize: 13,
+                    fontSize: "subtitle2.fontSize",
                     fontWeight: 700,
                     mt: 2,
                     mb: 1,
@@ -242,7 +242,7 @@ export default function UpdatesDialog({
 
           {updateAvailable && (
             <Box>
-              <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+              <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
                 {hints[channel]}
               </Typography>
               {command && (
@@ -254,7 +254,7 @@ export default function UpdatesDialog({
                     px: 3.5,
                     py: 2.5,
                     fontFamily: "fontFamilyMono",
-                    fontSize: 12.5,
+                    fontSize: "subtitle2.fontSize",
                     whiteSpace: "pre-wrap",
                     bgcolor: "background.box",
                     border: `1px solid ${theme.palette.ui.borderMed}`,

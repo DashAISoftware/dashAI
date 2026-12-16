@@ -154,7 +154,7 @@ function CredentialRow({
             alignItems: "center",
             gap: 1.5,
             flexShrink: 0,
-            fontSize: 12,
+            fontSize: "body2.fontSize",
             fontWeight: 600,
             color: authed ? "success.main" : "text.secondary",
           }}
@@ -214,7 +214,10 @@ function CredentialRow({
             },
           }}
           sx={{
-            "& input": { fontFamily: "fontFamilyMono", fontSize: 13 },
+            "& input": {
+              fontFamily: "fontFamilyMono",
+              fontSize: "subtitle2.fontSize",
+            },
           }}
         />
         <DashButton

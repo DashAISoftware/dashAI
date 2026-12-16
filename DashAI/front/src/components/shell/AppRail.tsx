@@ -161,9 +161,9 @@ export default function AppRail() {
           >
             <ShownIcon sx={{ fontSize: 21 }} />
             <Typography
+              variant="body2"
               component="span"
               sx={{
-                fontSize: 10.5,
                 fontWeight: 500,
                 lineHeight: 1.2,
                 textAlign: "center",

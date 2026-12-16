@@ -93,7 +93,10 @@ export default function LoadedModelsSection({
   return (
     <PanelSection title={t("common:hardwareMonitor.loadedModels.title")}>
       {models.length === 0 && (
-        <Typography sx={{ py: 1.5, fontSize: 12.5, color: "text.secondary" }}>
+        <Typography
+          variant="subtitle2"
+          sx={{ py: 1.5, color: "text.secondary" }}
+        >
           {t("common:hardwareMonitor.loadedModels.empty")}
         </Typography>
       )}
@@ -128,9 +131,10 @@ export default function LoadedModelsSection({
                 }}
               >
                 <Typography
+                  variant="subtitle2"
                   noWrap
                   title={model.label}
-                  sx={{ minWidth: 0, fontSize: 13, fontWeight: 600 }}
+                  sx={{ minWidth: 0, fontWeight: 600 }}
                 >
                   {model.label}
                 </Typography>
@@ -142,7 +146,7 @@ export default function LoadedModelsSection({
                       display: "inline-flex",
                       alignItems: "center",
                       gap: 1.25,
-                      fontSize: 11.5,
+                      fontSize: "body2.fontSize",
                       fontWeight: 600,
                       color: "primary.main",
                     }}
@@ -160,7 +164,7 @@ export default function LoadedModelsSection({
                   gridTemplateColumns: "auto 1fr",
                   columnGap: 2,
                   rowGap: 0.25,
-                  fontSize: 11.5,
+                  fontSize: "body2.fontSize",
                 }}
               >
                 {params.map(([key, value]) => (
@@ -188,10 +192,10 @@ export default function LoadedModelsSection({
                 ))}
               </Box>
               <Typography
+                component="p"
+                variant="code"
                 sx={{
                   mt: 0.75,
-                  fontFamily: "fontFamilyMono",
-                  fontSize: 11,
                   color: "text.secondary",
                 }}
               >
@@ -208,7 +212,7 @@ export default function LoadedModelsSection({
             <DashButton
               disabled={model.in_use || pending}
               onClick={() => handleUnload(model.id)}
-              sx={{ height: 28, px: "10px", fontSize: 12 }}
+              sx={{ height: 28, px: "10px", fontSize: "body2.fontSize" }}
             >
               {pending ? (
                 <LoadingText>
@@ -229,7 +233,7 @@ export default function LoadedModelsSection({
             alignItems: "center",
             gap: 1.5,
             mt: 1,
-            fontSize: 12,
+            fontSize: "body2.fontSize",
             color: "error.main",
           }}
         >

@@ -73,18 +73,18 @@ function Readout({
     <Box sx={{ py: 1.5 }}>
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1.5 }}>
         <Typography
+          variant="subtitle2"
           component="div"
-          sx={{ flex: 1, minWidth: 0, fontSize: 12.5, color: "text.primary" }}
+          sx={{ flex: 1, minWidth: 0, color: "text.primary" }}
           noWrap
         >
           {label}
         </Typography>
         {detail && (
           <Typography
+            variant="code"
             component="span"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 11.5,
               color: "text.secondary",
             }}
           >
@@ -92,12 +92,12 @@ function Readout({
           </Typography>
         )}
         <Typography
+          variant="subtitle2"
           component="span"
           sx={{
             minWidth: 52,
             textAlign: "right",
             fontFamily: "fontFamilyMono",
-            fontSize: 12.5,
             fontWeight: 600,
             color: "text.primary",
           }}
@@ -137,7 +137,7 @@ function CoreBars({ loads }: { loads: number[] }) {
   const { t } = useTranslation(["common"]);
   return (
     <Box sx={{ mt: 2 }}>
-      <Typography sx={{ fontSize: 11.5, color: "text.secondary", mb: 1 }}>
+      <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
         {t("common:hardwareMonitor.perCore")}
       </Typography>
       <Box
@@ -211,8 +211,9 @@ export default function HardwareMonitorPanel({
       }}
     >
       <Typography
+        variant="subtitle1"
         component="h2"
-        sx={{ flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 700 }}
+        sx={{ flex: 1, minWidth: 0, fontWeight: 700 }}
       >
         {t("common:hardwareMonitor.title")}
       </Typography>
@@ -220,7 +221,7 @@ export default function HardwareMonitorPanel({
         role="status"
         sx={{ display: "flex", alignItems: "center", gap: 1.5 }}
       >
-        <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
           {live ? (
             t("common:hardwareMonitor.live")
           ) : (
@@ -266,7 +267,7 @@ export default function HardwareMonitorPanel({
           label={
             <Box
               component="span"
-              sx={{ fontFamily: "fontFamilyMono", fontSize: 12 }}
+              sx={{ fontFamily: "fontFamilyMono", fontSize: "code.fontSize" }}
             >
               {`${formatBytes(ram.used)} / ${formatBytes(ram.total)}`}
             </Box>
@@ -291,19 +292,19 @@ export default function HardwareMonitorPanel({
                 sx={{ display: "flex", alignItems: "center", gap: 2, mb: 0.5 }}
               >
                 <Typography
+                  variant="subtitle2"
                   noWrap
                   title={gpu.name}
-                  sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600 }}
+                  sx={{ flex: 1, minWidth: 0, fontWeight: 600 }}
                 >
                   {gpu.name}
                 </Typography>
                 <TagChip label={gpu.vendor} />
                 {gpu.temperature != null && (
                   <Typography
+                    variant="code"
                     component="span"
                     sx={{
-                      fontFamily: "fontFamilyMono",
-                      fontSize: 11.5,
                       color: "text.secondary",
                     }}
                   >
@@ -322,7 +323,10 @@ export default function HardwareMonitorPanel({
                       {"VRAM "}
                       <Box
                         component="span"
-                        sx={{ fontFamily: "fontFamilyMono", fontSize: 12 }}
+                        sx={{
+                          fontFamily: "fontFamilyMono",
+                          fontSize: "code.fontSize",
+                        }}
                       >
                         {`${formatBytes(gpu.memory_used)} / ${formatBytes(
                           gpu.memory_total,

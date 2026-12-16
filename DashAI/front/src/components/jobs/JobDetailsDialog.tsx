@@ -213,7 +213,8 @@ export default function JobDetailsDialog({
                 </Typography>
                 {shown.progress_message && (
                   <Typography
-                    sx={{ mt: 1, fontSize: 13, color: "text.secondary" }}
+                    variant="subtitle2"
+                    sx={{ mt: 1, color: "text.secondary" }}
                   >
                     {shown.progress_message}
                   </Typography>
@@ -234,10 +235,9 @@ export default function JobDetailsDialog({
                   />
                   {percent != null && (
                     <Typography
+                      variant="code"
                       component="span"
                       sx={{
-                        fontSize: 12,
-                        fontFamily: "fontFamilyMono",
                         color: "text.secondary",
                       }}
                     >
@@ -260,7 +260,7 @@ export default function JobDetailsDialog({
                     maxHeight: 200,
                     overflow: "auto",
                     fontFamily: "fontFamilyMono",
-                    fontSize: 12,
+                    fontSize: "code.fontSize",
                     lineHeight: 1.5,
                     whiteSpace: "pre-wrap",
                     overflowWrap: "anywhere",
