@@ -152,7 +152,7 @@ export default function DataloaderConfigBar({
         name={name}
         slotProps={{ input: { "aria-label": label } }}
       />
-      <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+      <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
         {checked ? t("common:on") : t("common:off")}
       </Typography>
     </Box>

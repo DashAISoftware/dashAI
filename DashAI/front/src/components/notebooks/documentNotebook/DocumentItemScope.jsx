@@ -15,7 +15,11 @@ import KindPill from "../../documents/KindPill";
 import DashButton from "../../shared/DashButton";
 import SubtitleMark from "../../shared/logo/SubtitleMark";
 
-const SMALL_TEXT_BUTTON_SX = { height: 28, fontSize: 12, ml: "-6px" };
+const SMALL_TEXT_BUTTON_SX = {
+  height: 28,
+  fontSize: "body2.fontSize",
+  ml: "-6px",
+};
 
 function sortedKinds(kinds) {
   const rank = (kind) => {
@@ -90,10 +94,10 @@ function TypeCard({
           sx={{ p: 0.5 }}
         />
         {Icon && <Icon sx={{ fontSize: 18, color: "text.secondary" }} />}
-        <Typography sx={{ fontSize: 13.5, fontWeight: 700, flex: 1 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700, flex: 1 }}>
           {contentTypeLabel(t, typeName)}
         </Typography>
-        <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
           {eligible
             ? t("datasets:documentNotebook.itemCount", { count: info.count })
             : t("datasets:documentNotebook.scopeNotCompatible")}
@@ -393,7 +397,7 @@ export default function DocumentItemScope({
           onClearPicked={() => updatePicked(typeName, () => ({}))}
         />
       ))}
-      <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+      <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
         {t("datasets:documentNotebook.scopeSummary", {
           selected: selectedCount,
           total,

@@ -81,10 +81,10 @@ function DeleteList({ items }: { items: NotebookStep[] }) {
       }}
     >
       <Typography
+        variant="subtitle2"
         sx={{
           px: 3,
           py: 1.5,
-          fontSize: 12.5,
           fontWeight: 600,
           color: "error.main",
           bgcolor: alpha(theme.palette.error.main, 0.06),
@@ -113,7 +113,7 @@ function DeleteList({ items }: { items: NotebookStep[] }) {
               px: 3,
               py: 1.25,
               borderTop: `1px solid ${theme.palette.divider}`,
-              fontSize: 13,
+              fontSize: "subtitle2.fontSize",
               fontWeight: index === 0 ? 600 : 400,
             }}
           >
@@ -121,7 +121,7 @@ function DeleteList({ items }: { items: NotebookStep[] }) {
               component="span"
               sx={{
                 fontFamily: "fontFamilyMono",
-                fontSize: 11.5,
+                fontSize: "code.fontSize",
                 color: "text.secondary",
               }}
             >
@@ -141,7 +141,7 @@ function DeleteList({ items }: { items: NotebookStep[] }) {
             {index === 0 && (
               <Box
                 component="span"
-                sx={{ fontSize: 11.5, color: "text.secondary" }}
+                sx={{ fontSize: "body2.fontSize", color: "text.secondary" }}
               >
                 {t("common:selected")}
               </Box>

@@ -682,10 +682,10 @@ export default function RightBar({ notebook }: RightBarProps) {
   const searching = search.trim().length > 0;
   const empty = (
     <Typography
+      variant="subtitle2"
       sx={{
         px: 4,
         py: 6,
-        fontSize: 12.5,
         color: "text.secondary",
         textAlign: "center",
       }}
@@ -701,11 +701,11 @@ export default function RightBar({ notebook }: RightBarProps) {
       sections.push(
         <Box key="explore">
           <Typography
+            variant="body2"
             sx={{
               px: 4,
               pt: 2,
               pb: 1,
-              fontSize: 12,
               fontWeight: 600,
               color: "text.secondary",
             }}
@@ -719,11 +719,11 @@ export default function RightBar({ notebook }: RightBarProps) {
       sections.push(
         <Box key="convert">
           <Typography
+            variant="body2"
             sx={{
               px: 4,
               pt: 2,
               pb: 1,
-              fontSize: 12,
               fontWeight: 600,
               color: "text.secondary",
             }}
@@ -819,11 +819,11 @@ export default function RightBar({ notebook }: RightBarProps) {
               {body}
             </Box>
             <Typography
+              variant="body2"
               sx={{
                 flexShrink: 0,
                 px: 4,
                 py: 2,
-                fontSize: 11.5,
                 color: "text.secondary",
                 borderTop: `1px solid ${theme.palette.divider}`,
               }}

@@ -62,7 +62,7 @@ function ColumnList({ items }: { items: Record<string, string> }) {
         gridTemplateColumns: "minmax(0, max-content) minmax(0, 1fr)",
         columnGap: 3,
         rowGap: 1.5,
-        fontSize: 12.5,
+        fontSize: "subtitle2.fontSize",
       }}
     >
       {Object.entries(items).map(([column, message]) => (
@@ -203,7 +203,13 @@ export function TypeChangeValidator({
                 title={t("datasets:label.someTypeChangesCannotBeApplied")}
               >
                 {result.requestFailed ? (
-                  <Box sx={{ mt: 1, fontSize: 12.5, color: "text.secondary" }}>
+                  <Box
+                    sx={{
+                      mt: 1,
+                      fontSize: "subtitle2.fontSize",
+                      color: "text.secondary",
+                    }}
+                  >
                     {t("datasets:label.validationRequestFailed", {
                       error: redactPaths(result.requestFailed),
                     })}

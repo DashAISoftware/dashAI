@@ -202,7 +202,7 @@ export default function DebouncedColorPicker({
         sx={{
           m: 0,
           mt: 1.5,
-          "& .MuiFormControlLabel-label": { fontSize: "0.75rem" },
+          "& .MuiFormControlLabel-label": { fontSize: "body2.fontSize" },
         }}
       />
     </Box>

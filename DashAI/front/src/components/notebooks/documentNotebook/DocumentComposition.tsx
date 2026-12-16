@@ -41,7 +41,7 @@ export default function DocumentComposition({
 
   if (types.length === 0) {
     return (
-      <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+      <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
         {t("datasets:documentNotebook.noItems")}
       </Typography>
     );
@@ -59,12 +59,12 @@ export default function DocumentComposition({
               sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}
             >
               {Icon && <Icon sx={{ fontSize: 17, color: "text.secondary" }} />}
-              <Typography sx={{ fontSize: 13.5, fontWeight: 700, flex: 1 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, flex: 1 }}>
                 {contentTypeLabel(t, typeName)}
               </Typography>
               <Typography
+                variant="subtitle2"
                 sx={{
-                  fontSize: 12.5,
                   fontFamily: "fontFamilyMono",
                   fontVariantNumeric: "tabular-nums",
                 }}
@@ -100,7 +100,7 @@ export default function DocumentComposition({
                       bgcolor: kindColor(theme, kind),
                     }}
                   />
-                  <Typography sx={{ fontSize: 13 }} noWrap>
+                  <Typography variant="subtitle2" noWrap>
                     {kindLabel(t, kind)}
                   </Typography>
                 </Box>
@@ -122,8 +122,8 @@ export default function DocumentComposition({
                   />
                 </Box>
                 <Typography
+                  variant="subtitle2"
                   sx={{
-                    fontSize: 12.5,
                     textAlign: "right",
                     fontFamily: "fontFamilyMono",
                     fontVariantNumeric: "tabular-nums",

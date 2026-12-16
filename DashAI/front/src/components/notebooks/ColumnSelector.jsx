@@ -110,7 +110,7 @@ function ColumnSelector({
                           getColorByColumnType(type, cellTheme),
                         color: "#fff",
                         fontWeight: 600,
-                        fontSize: "0.65rem",
+                        fontSize: "body2.fontSize",
                         height: "18px",
                         ml: 1,
                       }}

@@ -90,8 +90,8 @@ export default function InfoNotebookModal({
           <Box>
             <InfoHeading>{t("common:description")}</InfoHeading>
             <Typography
+              variant="subtitle2"
               sx={{
-                fontSize: 13,
                 lineHeight: 1.55,
                 color: "text.secondary",
                 whiteSpace: "pre-line",

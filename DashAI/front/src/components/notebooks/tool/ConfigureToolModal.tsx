@@ -109,7 +109,7 @@ export function StepChip({
           ? alpha(theme.palette.primary.main, 0.1)
           : "transparent",
         color: active ? "primary.main" : "text.secondary",
-        fontSize: 12.5,
+        fontSize: "subtitle2.fontSize",
         fontWeight: active ? 600 : 500,
         whiteSpace: "nowrap",
       }}
@@ -123,7 +123,7 @@ export function StepChip({
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: 11,
+          fontSize: "body2.fontSize",
           fontWeight: 600,
           bgcolor: active || done ? "primary.main" : "transparent",
           color: active || done ? "primary.contrastText" : "text.secondary",
@@ -255,10 +255,11 @@ export default function ConfigureToolModal({
           )}
         </Box>
         <Typography
+          variant="h5"
           id={titleId}
           component="h2"
           noWrap
-          sx={{ fontSize: 17, fontWeight: 700, minWidth: 0, flexShrink: 1 }}
+          sx={{ minWidth: 0, flexShrink: 1 }}
         >
           {t(
             isConverter
@@ -346,8 +347,8 @@ export default function ConfigureToolModal({
             />
             <Box sx={{ px: 4, pt: 1.5 }}>
               <Typography
+                variant="subtitle2"
                 sx={{
-                  fontSize: 13,
                   lineHeight: 1.6,
                   color: "text.secondary",
                   mb: 3,
@@ -435,9 +436,9 @@ export default function ConfigureToolModal({
                     <SectionHeader label={t("datasets:label.datasetPreview")} />
                   </Box>
                   <Typography
+                    variant="body2"
                     noWrap
                     sx={{
-                      fontSize: 12,
                       color: "text.secondary",
                       maxWidth: "55%",
                     }}

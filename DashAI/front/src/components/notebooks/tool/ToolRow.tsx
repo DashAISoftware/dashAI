@@ -215,8 +215,9 @@ function ToolRow({ tool, variant, handlers }: ToolRowProps) {
           <CategoryIcon icon={tool.metadata?.icon} color={tone} />
         </Box>
         <Typography
+          variant="subtitle2"
           noWrap
-          sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 500 }}
+          sx={{ flex: 1, minWidth: 0, fontWeight: 500 }}
         >
           {label}
         </Typography>
@@ -233,11 +234,11 @@ function ToolRow({ tool, variant, handlers }: ToolRowProps) {
           }}
         >
           <Typography
+            variant="body2"
             noWrap
             sx={{
               flex: 1,
               minWidth: 0,
-              fontSize: 11.5,
               color: "text.secondary",
             }}
           >

@@ -45,7 +45,7 @@ const IssueCard = ({ title, count, items, severity = "info" }) => {
             borderRadius: `${theme.layout.radius.pill}px`,
             bgcolor: alpha(palette.main, 0.14),
             fontFamily: "fontFamilyMono",
-            fontSize: 11.5,
+            fontSize: "code.fontSize",
             fontWeight: 600,
           }}
         >

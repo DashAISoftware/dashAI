@@ -157,7 +157,8 @@ export default function ColumnInsights({
             <LightbulbOutlinedIcon sx={{ fontSize: 17 }} />
           </Box>
           <Typography
-            sx={{ fontSize: 12.5, color: "text.secondary", lineHeight: 1.5 }}
+            variant="subtitle2"
+            sx={{ color: "text.secondary", lineHeight: 1.5 }}
           >
             {t("datasets:label.insightEmptyMessage")}
           </Typography>
@@ -216,9 +217,9 @@ export default function ColumnInsights({
                       }}
                     >
                       <Typography
+                        variant="subtitle2"
                         noWrap
                         sx={{
-                          fontSize: 13,
                           fontWeight: 600,
                           minWidth: 0,
                           maxWidth: "100%",
@@ -234,7 +235,7 @@ export default function ColumnInsights({
                           height: 20,
                           px: 2,
                           borderRadius: `${theme.layout.radius.pill}px`,
-                          fontSize: 11,
+                          fontSize: "body2.fontSize",
                           fontWeight: 600,
                           color: tone,
                           bgcolor: alpha(tone, 0.12),
@@ -244,9 +245,9 @@ export default function ColumnInsights({
                       </Box>
                     </Box>
                     <Typography
+                      variant="subtitle2"
                       sx={{
                         mt: 1,
-                        fontSize: 12.5,
                         lineHeight: 1.5,
                         color: "text.secondary",
                       }}

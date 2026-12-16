@@ -12,12 +12,15 @@ export const MetricRow = ({ label, value }) => {
       gap={2}
       sx={{ py: 0.75, borderBottom: `1px dashed ${theme.palette.divider}` }}
     >
-      <Typography sx={{ fontSize: 12.5, color: theme.palette.text.secondary }}>
+      <Typography
+        variant="subtitle2"
+        sx={{ color: theme.palette.text.secondary }}
+      >
         {label}
       </Typography>
       <Typography
+        variant="subtitle2"
         sx={{
-          fontSize: 12.5,
           fontWeight: 600,
           fontFamily: "fontFamilyMono",
         }}

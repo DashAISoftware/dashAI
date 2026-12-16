@@ -182,9 +182,10 @@ export default function InferenceReasonPopover({
       >
         <Box sx={{ px: 4, pt: 3.5, pb: 3 }}>
           <Typography
+            variant="subtitle1"
             id={titleId}
             component="h2"
-            sx={{ fontSize: 14.5, fontWeight: 700, lineHeight: 1.35 }}
+            sx={{ fontWeight: 700, lineHeight: 1.35 }}
           >
             {t("datasets:inferenceReason.title", { column: columnName })}
           </Typography>
@@ -196,7 +197,8 @@ export default function InferenceReasonPopover({
             />
           </Box>
           <Typography
-            sx={{ mt: 2, fontSize: 13, lineHeight: 1.5, color: "text.primary" }}
+            variant="subtitle2"
+            sx={{ mt: 2, lineHeight: 1.5, color: "text.primary" }}
           >
             {t(ruleKey, { baseType: reason.inferred_base_type })}
           </Typography>
@@ -247,10 +249,10 @@ export default function InferenceReasonPopover({
         )}
 
         <Typography
+          variant="body2"
           sx={{
             px: 4,
             py: 2.5,
-            fontSize: 12,
             color: "text.secondary",
             bgcolor: "background.box",
             borderTop: `1px solid ${theme.palette.divider}`,

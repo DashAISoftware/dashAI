@@ -49,9 +49,9 @@ function PickerRow({ item, checked, onToggle, expanded, onToggleExpanded }) {
           sx={{ p: 0.5 }}
         />
         <Typography
+          component="p"
+          variant="code"
           sx={{
-            fontSize: 12,
-            fontFamily: "fontFamilyMono",
             color: "text.secondary",
             textAlign: "right",
           }}
@@ -70,15 +70,15 @@ function PickerRow({ item, checked, onToggle, expanded, onToggleExpanded }) {
               flexShrink: 0,
             }}
           />
-          <Typography sx={{ fontSize: 12.5, fontWeight: 600 }} noWrap>
+          <Typography variant="subtitle2" sx={{ fontWeight: 600 }} noWrap>
             {kindLabel(t, item.kind)}
           </Typography>
         </Box>
         {!isImage && (
           <Typography
+            variant="subtitle2"
             noWrap={!expanded}
             sx={{
-              fontSize: "13px",
               minWidth: 0,
               ...(expanded && {
                 whiteSpace: "pre-wrap",
@@ -192,7 +192,7 @@ export default function DocumentItemPicker({
           <DashButton
             tone="text"
             onClick={onClear}
-            sx={{ height: 28, fontSize: 12, mr: "-6px" }}
+            sx={{ height: 28, fontSize: "body2.fontSize", mr: "-6px" }}
           >
             {t("datasets:documentNotebook.scopeClearPicked")}
           </DashButton>
@@ -222,7 +222,10 @@ export default function DocumentItemPicker({
                 <LoadingMark />
                 <LoadingText
                   live
-                  sx={{ fontSize: 13, color: "text.secondary" }}
+                  sx={{
+                    fontSize: "subtitle2.fontSize",
+                    color: "text.secondary",
+                  }}
                 >
                   {t("common:loading")}
                 </LoadingText>
@@ -232,7 +235,7 @@ export default function DocumentItemPicker({
                 role="alert"
                 sx={{ display: "flex", alignItems: "center", gap: 2 }}
               >
-                <Typography sx={{ fontSize: 13, color: "error.main" }}>
+                <Typography variant="subtitle2" sx={{ color: "error.main" }}>
                   {t("datasets:document.loadingFailed")}
                 </Typography>
                 <DashButton
@@ -272,7 +275,7 @@ export default function DocumentItemPicker({
                 onChange={toggleAll}
                 sx={{ p: 0.5 }}
               />
-              <Typography sx={{ fontSize: "13px", fontWeight: 600 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                 {t("datasets:documentNotebook.scopeSelectAllItems", {
                   total: content.total,
                 })}

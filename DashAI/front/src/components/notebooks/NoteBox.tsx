@@ -39,11 +39,12 @@ export default function NoteBox({
       />
       <Box sx={{ minWidth: 0 }}>
         <Typography
-          sx={{ fontSize: 12.5, fontWeight: 600, color: "primary.main" }}
+          variant="subtitle2"
+          sx={{ fontWeight: 600, color: "primary.main" }}
         >
           {t("common:note")}
         </Typography>
-        <Typography sx={{ mt: 0.25, fontSize: 13, lineHeight: 1.5 }}>
+        <Typography variant="subtitle2" sx={{ mt: 0.25, lineHeight: 1.5 }}>
           {message}
         </Typography>
       </Box>

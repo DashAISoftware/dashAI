@@ -70,10 +70,10 @@ export default function DocumentAutocomplete({
           return (
             <Box component="li" key={key} {...rootProps}>
               <Box sx={{ minWidth: 0, py: 0.25 }}>
-                <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                   {option.name}
                 </Typography>
-                <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
                   {describe(option)}
                 </Typography>
               </Box>

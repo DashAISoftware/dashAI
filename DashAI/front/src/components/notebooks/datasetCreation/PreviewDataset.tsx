@@ -220,7 +220,7 @@ export default function PreviewDataset({
         }}
       >
         <CircularProgress size={24} />
-        <Typography sx={{ fontSize: 13.5, color: "text.secondary" }}>
+        <Typography variant="subtitle1" sx={{ color: "text.secondary" }}>
           <LoadingText>{t("datasets:label.previewLoading")}</LoadingText>
         </Typography>
       </Box>
@@ -248,7 +248,7 @@ export default function PreviewDataset({
           <Box sx={iconTileSx(theme, theme.palette.error.main, 36)}>
             <ErrorOutlineIcon sx={{ fontSize: 20 }} />
           </Box>
-          <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
             {error ?? t("datasets:error.loadingDatasetPreview")}
           </Typography>
           {changeFileButton}
@@ -272,7 +272,7 @@ export default function PreviewDataset({
           sx={{ fontSize: 18, color: "text.secondary", mt: 0.25 }}
         />
         <Box sx={{ flex: 1, minWidth: 200 }}>
-          <Typography sx={{ fontSize: 13, fontWeight: 500 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 500 }}>
             {t(
               previewData.types_inferred === false
                 ? "datasets:label.showingRowsPreview"
@@ -283,7 +283,7 @@ export default function PreviewDataset({
               },
             )}
           </Typography>
-          <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {t("datasets:label.changeColumnTypesInfo")}
           </Typography>
         </Box>

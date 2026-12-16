@@ -124,7 +124,7 @@ const ColumnTypeSelect = memo(function ColumnTypeSelect({
           minWidth: 128,
           pl: 6,
           pr: 2,
-          fontSize: 12,
+          fontSize: "body2.fontSize",
           fontWeight: 500,
           fontFamily: "inherit",
           color: "text.primary",
@@ -283,7 +283,7 @@ function PreviewDatasetTable({
                 height: 24,
                 px: 2.5,
                 borderRadius: `${theme.layout.radius.pill}px`,
-                fontSize: 12,
+                fontSize: "body2.fontSize",
                 fontWeight: 600,
                 color: "text.primary",
                 bgcolor: alpha(tone, 0.1),
@@ -376,7 +376,7 @@ function PreviewDatasetTable({
                             width: "100%",
                             height: 26,
                             px: 1.5,
-                            fontSize: 13,
+                            fontSize: "subtitle2.fontSize",
                             fontWeight: 600,
                             border: `1px solid ${theme.palette.primary.main}`,
                             borderRadius: `${theme.layout.radius.control}px`,
@@ -386,6 +386,7 @@ function PreviewDatasetTable({
                       ) : (
                         <Tooltip title={t("common:renameColumn")} arrow>
                           <Typography
+                            variant="subtitle2"
                             component="span"
                             role="button"
                             tabIndex={0}
@@ -394,7 +395,6 @@ function PreviewDatasetTable({
                               if (event.key === "Enter") startEdit(field);
                             }}
                             sx={{
-                              fontSize: 13,
                               fontWeight: 600,
                               cursor: "text",
                               borderRadius: "4px",
@@ -464,7 +464,7 @@ function PreviewDatasetTable({
                         px: 3,
                         py: 2,
                         maxWidth: 320,
-                        fontSize: 13,
+                        fontSize: "subtitle2.fontSize",
                         color: "text.primary",
                         whiteSpace: "nowrap",
                         overflow: "hidden",

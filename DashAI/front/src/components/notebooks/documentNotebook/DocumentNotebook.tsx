@@ -159,14 +159,14 @@ export default function DocumentNotebook({
   );
 
   const status = source ? (
-    <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+    <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
       {t("datasets:notebook.fromDocument")}{" "}
       <Link
         component="button"
         type="button"
         underline="hover"
         onClick={() => navigate(`/app/data/documents/${source.id}`)}
-        sx={{ fontSize: 12.5, verticalAlign: "baseline" }}
+        sx={{ fontSize: "subtitle2.fontSize", verticalAlign: "baseline" }}
       >
         {source.name}
       </Link>

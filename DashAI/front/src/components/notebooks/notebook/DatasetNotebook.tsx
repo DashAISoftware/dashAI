@@ -167,7 +167,7 @@ function DataPanel({
             expanded={open}
           />
         </Box>
-        <Typography sx={{ fontSize: 12, color: "text.secondary", mr: 1 }}>
+        <Typography variant="body2" sx={{ color: "text.secondary", mr: 1 }}>
           {totalRows != null &&
             t("datasets:notebook.dataSize", {
               rows: numbers.format(totalRows),
@@ -209,7 +209,7 @@ function DataPanel({
                 backdropFilter: "blur(2px)",
               }}
             >
-              <Typography sx={{ fontSize: 13 }}>
+              <Typography variant="subtitle2">
                 <LoadingText>
                   {t("datasets:label.applyingConverters")}
                 </LoadingText>
@@ -402,14 +402,14 @@ export default function DatasetNotebook({
   };
 
   const status: ReactNode = source ? (
-    <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+    <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
       {t("datasets:notebook.fromDataset")}{" "}
       <Link
         component="button"
         type="button"
         underline="hover"
         onClick={() => navigate(`/app/data/datasets/${source.id}`)}
-        sx={{ fontSize: 12.5, verticalAlign: "baseline" }}
+        sx={{ fontSize: "subtitle2.fontSize", verticalAlign: "baseline" }}
       >
         {source.name}
       </Link>

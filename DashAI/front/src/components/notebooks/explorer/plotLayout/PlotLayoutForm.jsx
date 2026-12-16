@@ -161,7 +161,7 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
               onClick={() => setActiveSection(section.key)}
               aria-pressed={isActive}
               sx={{
-                fontSize: 12,
+                fontSize: "body2.fontSize",
                 fontWeight: isActive ? 650 : 500,
                 height: 26,
                 bgcolor: isActive
@@ -195,7 +195,7 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
           p: 4,
           "& .MuiInputBase-root": {
             minHeight: 34,
-            fontSize: 13,
+            fontSize: "subtitle2.fontSize",
             borderRadius: `${theme.layout.radius.control}px`,
           },
           "& .MuiInputBase-input": {
@@ -208,7 +208,7 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
             maxWidth: "none",
             whiteSpace: "normal",
             mb: 1,
-            fontSize: 11.5,
+            fontSize: "body2.fontSize",
             lineHeight: 1.35,
             color: "text.secondary",
           },

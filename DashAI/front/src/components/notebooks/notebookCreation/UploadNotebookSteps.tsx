@@ -279,7 +279,7 @@ export default function UploadNotebookSteps({
                       height: 30,
                       gap: 1.25,
                       borderRadius: `${theme.layout.radius.control - 2}px`,
-                      fontSize: 13,
+                      fontSize: "subtitle2.fontSize",
                       fontWeight: 600,
                       color: active ? "primary.main" : "text.secondary",
                       bgcolor: active ? "background.paper" : "transparent",

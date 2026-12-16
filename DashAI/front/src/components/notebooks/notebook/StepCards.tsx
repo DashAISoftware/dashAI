@@ -200,12 +200,11 @@ function StepLeading({
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 2.5 }}>
       <Typography
+        variant="code"
         component="span"
         aria-label={t("datasets:notebook.stepNumber", { index })}
         sx={{
           minWidth: 22,
-          fontFamily: "fontFamilyMono",
-          fontSize: 11.5,
           fontWeight: 600,
           color: "text.secondary",
         }}
@@ -221,7 +220,7 @@ function StepLeading({
 
 function StepKind({ children }: { children: ReactNode }) {
   return (
-    <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+    <Typography variant="body2" sx={{ color: "text.secondary" }}>
       {children}
     </Typography>
   );
@@ -255,7 +254,7 @@ function BusyBox({ label, children }: { label: string; children?: ReactNode }) {
             right: 0,
             px: 4,
             textAlign: "center",
-            fontSize: 13,
+            fontSize: "subtitle2.fontSize",
             color: "text.secondary",
           }}
         >
@@ -696,7 +695,7 @@ export const ConverterCard = memo(function ConverterCard({
       {finished ? (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
           {component.description && (
-            <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               {component.description}
             </Typography>
           )}

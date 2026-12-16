@@ -101,7 +101,7 @@ function toColumnRows(data: unknown): ColumnRow[] {
 
 function EmptyNote({ children }: { children: ReactNode }) {
   return (
-    <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+    <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
       {children}
     </Typography>
   );
@@ -138,9 +138,9 @@ function ColumnList({ rows }: { rows: ColumnRow[] }) {
         >
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
+              variant="subtitle2"
               sx={{
                 fontFamily: "fontFamilyMono",
-                fontSize: 13,
                 fontWeight: 600,
                 overflowWrap: "anywhere",
               }}
@@ -149,14 +149,16 @@ function ColumnList({ rows }: { rows: ColumnRow[] }) {
             </Typography>
             {kinds && kinds.length > 0 && (
               <Typography
-                sx={{ mt: 0.5, fontSize: 12, color: "text.secondary" }}
+                variant="body2"
+                sx={{ mt: 0.5, color: "text.secondary" }}
               >
                 {kinds.map((kind) => kindLabel(t, kind)).join(", ")}
               </Typography>
             )}
             {positions && positions.length > 0 && (
               <Typography
-                sx={{ mt: 0.5, fontSize: 12, color: "text.secondary" }}
+                variant="body2"
+                sx={{ mt: 0.5, color: "text.secondary" }}
               >
                 {t("datasets:documentNotebook.pickedItems", {
                   positions: positions
@@ -168,7 +170,8 @@ function ColumnList({ rows }: { rows: ColumnRow[] }) {
           </Box>
           {type && (
             <Typography
-              sx={{ flexShrink: 0, fontSize: 12, color: "text.secondary" }}
+              variant="body2"
+              sx={{ flexShrink: 0, color: "text.secondary" }}
             >
               {getColumnTypeLabel(type, t)}
             </Typography>

@@ -83,7 +83,7 @@ const OverviewTab = ({
                       height: 24,
                       px: 2.5,
                       borderRadius: `${theme.layout.radius.pill}px`,
-                      fontSize: 12,
+                      fontSize: "body2.fontSize",
                       fontWeight: 600,
                       color: "text.primary",
                       bgcolor: alpha(tone, 0.1),
@@ -163,7 +163,10 @@ const OverviewTab = ({
                     textAnchor="end"
                     interval={0}
                     {...chartStyles.axis}
-                    tick={{ ...chartStyles.axis.tick, fontSize: 11 }}
+                    tick={{
+                      ...chartStyles.axis.tick,
+                      fontSize: theme.typography.body2.fontSize,
+                    }}
                   />
                   <YAxis {...chartStyles.axis} />
                   <Tooltip cursor={false} {...chartStyles.tooltip} />

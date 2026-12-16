@@ -28,11 +28,12 @@ export const StatBox = ({ label, value }) => {
     >
       <Tooltip title={isTruncated ? String(value) : ""} placement="top">
         <Typography
+          component="p"
+          variant="h2"
           ref={textRef}
           fontWeight={700}
           onMouseEnter={handleMouseEnter}
           sx={{
-            fontSize: 20,
             fontFamily: "fontFamilyMono",
             color: theme.palette.text.primary,
             overflow: "hidden",
@@ -43,7 +44,7 @@ export const StatBox = ({ label, value }) => {
           {value}
         </Typography>
       </Tooltip>
-      <Typography sx={{ mt: 0.5, fontSize: 12, color: "text.secondary" }}>
+      <Typography variant="body2" sx={{ mt: 0.5, color: "text.secondary" }}>
         {label}
       </Typography>
     </Paper>

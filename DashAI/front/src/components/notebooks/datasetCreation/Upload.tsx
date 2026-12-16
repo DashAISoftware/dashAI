@@ -241,7 +241,7 @@ export default function Upload({
                   borderRadius: 999,
                   bgcolor: "background.box",
                   border: `1px solid ${theme.palette.ui.borderMed}`,
-                  fontSize: 12.5,
+                  fontSize: "subtitle2.fontSize",
                   maxWidth: "100%",
                 }}
               >

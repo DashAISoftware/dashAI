@@ -73,9 +73,10 @@ function FieldLabel({
 }) {
   return (
     <Typography
+      variant="body2"
       component="label"
       htmlFor={htmlFor}
-      sx={{ display: "block", mb: 1, fontSize: 12, color: "text.secondary" }}
+      sx={{ display: "block", mb: 1, color: "text.secondary" }}
     >
       {children}
     </Typography>
@@ -310,8 +311,8 @@ export function RowSelector({
         }}
       >
         <Typography
+          variant="body2"
           sx={{
-            fontSize: 12,
             color: "text.secondary",
             overflowWrap: "anywhere",
           }}
@@ -325,7 +326,7 @@ export function RowSelector({
                   value: selectedRows.join(", "),
                 })}
         </Typography>
-        <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+        <Typography variant="body2" sx={{ color: "text.secondary" }}>
           {t("datasets:label.totalRowsCount", { total: totalRows })}
         </Typography>
       </Box>

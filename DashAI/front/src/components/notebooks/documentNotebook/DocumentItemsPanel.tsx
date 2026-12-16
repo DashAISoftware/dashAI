@@ -126,13 +126,13 @@ function ListFooter({ context }: { context?: ListContext }) {
       {context.loading ? (
         <>
           <CircularProgress size={14} />
-          <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             <LoadingText>{t("common:loading")}</LoadingText>
           </Typography>
         </>
       ) : (
         <>
-          <Typography sx={{ fontSize: 12.5, color: "error.main" }}>
+          <Typography variant="subtitle2" sx={{ color: "error.main" }}>
             {t("datasets:document.loadingFailed")}
           </Typography>
           <DashButton
@@ -179,9 +179,9 @@ function ItemRow({
       }}
     >
       <Typography
+        component="p"
+        variant="code"
         sx={{
-          fontSize: 12,
-          fontFamily: "fontFamilyMono",
           color: "text.secondary",
           textAlign: "right",
           pt: "2px",
@@ -190,9 +190,9 @@ function ItemRow({
         {item.position + 1}
       </Typography>
       <Typography
+        component="p"
+        variant="code"
         sx={{
-          fontSize: 12,
-          fontFamily: "fontFamilyMono",
           color: "text.secondary",
           pt: "2px",
         }}
@@ -211,7 +211,7 @@ function ItemRow({
             flexShrink: 0,
           }}
         />
-        <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 600 }}>
+        <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
           {kindLabel(t, item.kind)}
           {item.kind === "heading" && item.attrs?.level
             ? ` ${item.attrs.level}`
@@ -241,8 +241,8 @@ function ItemRow({
           />
         ) : (
           <Typography
+            variant="subtitle1"
             sx={{
-              fontSize: 13.5,
               lineHeight: 1.55,
               whiteSpace: "pre-wrap",
               overflowWrap: "anywhere",
@@ -377,7 +377,7 @@ export default function DocumentItemsPanel({
         {content.loading ? (
           <>
             <LoadingMark />
-            <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               <LoadingText>{t("common:loading")}</LoadingText>
             </Typography>
           </>
@@ -395,7 +395,7 @@ export default function DocumentItemsPanel({
               <ErrorOutlineRoundedIcon
                 sx={{ fontSize: 18, color: "error.main" }}
               />
-              <Typography sx={{ fontSize: 13, color: "error.main" }}>
+              <Typography variant="subtitle2" sx={{ color: "error.main" }}>
                 {t("datasets:document.loadingFailed")}
               </Typography>
             </Box>
@@ -407,7 +407,7 @@ export default function DocumentItemsPanel({
             </DashButton>
           </Box>
         ) : (
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {t("datasets:documentNotebook.noItems")}
           </Typography>
         )}
@@ -457,7 +457,7 @@ export default function DocumentItemsPanel({
             expanded={open}
           />
         </Box>
-        <Typography sx={{ fontSize: 12, color: "text.secondary", mr: 1 }}>
+        <Typography variant="body2" sx={{ color: "text.secondary", mr: 1 }}>
           {summary}
         </Typography>
         <Tooltip title={open ? t("common:collapse") : t("common:expand")}>
@@ -525,13 +525,13 @@ export default function DocumentItemsPanel({
               <DashButton
                 tone="text"
                 onClick={() => selectType("all")}
-                sx={{ height: 26, ml: 0.5, fontSize: 12.5 }}
+                sx={{ height: 26, ml: 0.5, fontSize: "subtitle2.fontSize" }}
               >
                 {t("datasets:documentNotebook.clearFilter")}
               </DashButton>
             )}
           </Box>
-          <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
             {contentType === "all"
               ? t("datasets:documentNotebook.filterHint")
               : t("datasets:documentNotebook.filterSeedsTools")}
@@ -558,7 +558,7 @@ export default function DocumentItemsPanel({
                   backdropFilter: "blur(2px)",
                 }}
               >
-                <Typography sx={{ fontSize: 13 }}>
+                <Typography variant="subtitle2">
                   <LoadingText>
                     {t("datasets:label.applyingConverters")}
                   </LoadingText>
@@ -583,9 +583,9 @@ export default function DocumentItemsPanel({
                 t("datasets:documentNotebook.columnContent"),
               ].map((label, index) => (
                 <Typography
+                  variant="body2"
                   key={label}
                   sx={{
-                    fontSize: 12,
                     fontWeight: 600,
                     color: "text.secondary",
                     textAlign: index === 0 ? "right" : "left",

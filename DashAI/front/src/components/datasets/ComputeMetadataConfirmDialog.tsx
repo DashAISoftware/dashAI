@@ -67,7 +67,7 @@ export default function ComputeMetadataConfirmDialog({
         onClose={onCancel}
       />
       <DialogContent sx={{ px: 6, pb: 5 }}>
-        <Typography sx={{ fontSize: 14, color: "text.secondary" }}>
+        <Typography variant="subtitle1" sx={{ color: "text.secondary" }}>
           {estRows
             ? t("datasets:computeMetadata.confirmBody", {
                 colCount,

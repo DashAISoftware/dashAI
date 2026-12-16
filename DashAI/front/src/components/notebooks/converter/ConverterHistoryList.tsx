@@ -78,11 +78,11 @@ export default function ConverterHistoryList({
             }}
           >
             <Typography
+              component="p"
+              variant="code"
               sx={{
                 minWidth: 20,
                 pt: 0.75,
-                fontFamily: "fontFamilyMono",
-                fontSize: 11.5,
                 fontWeight: 600,
                 color: "text.secondary",
               }}
@@ -93,14 +93,14 @@ export default function ConverterHistoryList({
               <TransformIcon sx={{ fontSize: 16 }} />
             </Box>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 {displayName(converter.converter)}
               </Typography>
               {scope && documentMode && (
                 <Typography
+                  variant="body2"
                   sx={{
                     mt: 0.5,
-                    fontSize: 12,
                     color: "text.secondary",
                     whiteSpace: "pre-line",
                     overflowWrap: "anywhere",
@@ -113,9 +113,9 @@ export default function ConverterHistoryList({
               )}
               {scope && !documentMode && (
                 <Typography
+                  variant="body2"
                   sx={{
                     mt: 0.5,
-                    fontSize: 12,
                     color: "text.secondary",
                     overflowWrap: "anywhere",
                   }}
@@ -126,7 +126,8 @@ export default function ConverterHistoryList({
                 </Typography>
               )}
               <Typography
-                sx={{ mt: 0.5, fontSize: 11.5, color: "text.secondary" }}
+                variant="body2"
+                sx={{ mt: 0.5, color: "text.secondary" }}
               >
                 {formatDate(converter.created)}
               </Typography>

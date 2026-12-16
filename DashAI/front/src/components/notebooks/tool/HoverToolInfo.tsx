@@ -102,16 +102,17 @@ export default function HoverToolInfo({
               selected
             />
             <Typography
+              variant="subtitle1"
               component="h2"
-              sx={{ mt: 2, fontSize: 14.5, fontWeight: 700, lineHeight: 1.35 }}
+              sx={{ mt: 2, fontWeight: 700, lineHeight: 1.35 }}
             >
               {hoveredTool.display_name ?? hoveredTool.name}
             </Typography>
             {hoveredTool.description && (
               <Typography
+                variant="subtitle2"
                 sx={{
                   mt: 1.5,
-                  fontSize: 13,
                   lineHeight: 1.5,
                   color: "text.secondary",
                 }}

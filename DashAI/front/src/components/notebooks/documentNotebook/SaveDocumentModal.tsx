@@ -118,7 +118,7 @@ export default function SaveDocumentModal({
             }}
           />
         </FormSchemaFieldCard>
-        <Typography sx={{ fontSize: 13.5, fontWeight: 700 }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
           {t("datasets:notebook.appliedSteps")}
         </Typography>
       </Box>
@@ -126,7 +126,7 @@ export default function SaveDocumentModal({
         sx={{ px: 3, pb: 2, pt: 1.5, overflowY: "auto", flex: 1, minHeight: 0 }}
       >
         {appliedConverters.length === 0 ? (
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {t("datasets:label.noTransformationsApplied")}
           </Typography>
         ) : (
@@ -156,11 +156,11 @@ export default function SaveDocumentModal({
                 }}
               >
                 <Typography
+                  component="p"
+                  variant="code"
                   sx={{
                     minWidth: 20,
                     pt: 0.75,
-                    fontFamily: "fontFamilyMono",
-                    fontSize: 11.5,
                     fontWeight: 600,
                     color: "text.secondary",
                   }}
@@ -171,13 +171,13 @@ export default function SaveDocumentModal({
                   <TransformIcon sx={{ fontSize: 16 }} />
                 </Box>
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                     {displayName(converter.converter)}
                   </Typography>
                   <Typography
+                    variant="body2"
                     sx={{
                       mt: 0.5,
-                      fontSize: 12,
                       color: "text.secondary",
                       whiteSpace: "pre-line",
                     }}

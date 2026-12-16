@@ -258,7 +258,7 @@ export function SaveDatasetModal({
             </Box>
           </FormSchemaFieldCard>
 
-          <Typography sx={{ fontSize: 13.5, fontWeight: 700 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {t("datasets:notebook.appliedSteps")}
           </Typography>
         </Box>
