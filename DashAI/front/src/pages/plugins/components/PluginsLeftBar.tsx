@@ -18,24 +18,31 @@ interface PluginLeftRowProps {
   plugin: IPlugin;
   selected: boolean;
   onSelect: (plugin: IPlugin) => void;
+  onOpen: (plugin: IPlugin) => void;
 }
 
-function PluginLeftRow({ plugin, selected, onSelect }: PluginLeftRowProps) {
+function PluginLeftRow({
+  plugin,
+  selected,
+  onSelect,
+  onOpen,
+}: PluginLeftRowProps) {
   const theme = useTheme();
   const { t } = useTranslation(["plugins"]);
-  const open = () => {
-    if (!selected) onSelect(plugin);
-  };
   return (
     <Box
       role="button"
       tabIndex={0}
       aria-current={selected ? "true" : undefined}
-      onClick={open}
+      onClick={() => onSelect(plugin)}
+      onDoubleClick={() => onOpen(plugin)}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === "Enter" || event.key === " ") {
+        if (event.key === "Enter") {
           event.preventDefault();
-          open();
+          onOpen(plugin);
+        } else if (event.key === " ") {
+          event.preventDefault();
+          onSelect(plugin);
         }
       }}
       sx={{
@@ -48,7 +55,7 @@ function PluginLeftRow({ plugin, selected, onSelect }: PluginLeftRowProps) {
         px: 3,
         py: 1,
         borderRadius: `${theme.layout.radius.surface}px`,
-        cursor: selected ? "default" : "pointer",
+        cursor: "pointer",
         bgcolor: selected
           ? alpha(theme.palette.primary.main, 0.1)
           : "transparent",
@@ -125,6 +132,7 @@ interface PluginsLeftBarProps {
   onFiltersChange: (next: ActiveFilters) => void;
   selectedId: number | null;
   onSelect: (plugin: IPlugin) => void;
+  onOpen: (plugin: IPlugin) => void;
 }
 
 export default function PluginsLeftBar({
@@ -138,6 +146,7 @@ export default function PluginsLeftBar({
   onFiltersChange,
   selectedId,
   onSelect,
+  onOpen,
 }: PluginsLeftBarProps) {
   const theme = useTheme();
   const { t } = useTranslation(["plugins", "common"]);
@@ -180,6 +189,7 @@ export default function PluginsLeftBar({
         plugin={plugin}
         selected={plugin.id === selectedId}
         onSelect={onSelect}
+        onOpen={onOpen}
       />
     ));
   };

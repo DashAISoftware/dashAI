@@ -77,6 +77,7 @@ export default function PluginsPage() {
       : (allPlugins.find((plugin) => plugin.id === pluginId) ?? null);
   const openedPlugin = findPlugin(openedId);
   const highlightedPlugin = findPlugin(highlightedId);
+  const shownPlugin = highlightedPlugin ?? openedPlugin;
 
   const narrowing =
     Boolean(searchQuery.trim()) ||
@@ -238,15 +239,20 @@ export default function PluginsPage() {
             filterGroups={filterGroups}
             filters={filters}
             onFiltersChange={setFilters}
-            selectedId={openedId}
-            onSelect={handleOpen}
+            selectedId={highlightedId ?? openedId}
+            onSelect={(plugin) => setHighlightedId(plugin.id)}
+            onOpen={handleOpen}
           />
         </LeftPanel>
         <CenterPanel>{renderCenter()}</CenterPanel>
         <RightPanel toggleButtonTop="50%">
           <PluginsRightBar
-            plugin={openedPlugin ?? highlightedPlugin}
-            onOpen={openedPlugin ? undefined : handleOpen}
+            plugin={shownPlugin}
+            onOpen={
+              shownPlugin && shownPlugin.id !== openedId
+                ? handleOpen
+                : undefined
+            }
           />
         </RightPanel>
       </ModuleContainer>
