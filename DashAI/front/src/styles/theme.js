@@ -2,6 +2,20 @@ import { dialogElevation, floatingPanelSx } from "./surfaces";
 
 const MONO = '"Geist Mono", monospace';
 
+const TEXT_VARIANTS = [
+  "h1",
+  "h2",
+  "h5",
+  "h6",
+  "subtitle1",
+  "subtitle2",
+  "body1",
+  "body2",
+  "caption",
+  "code",
+  "sectionLabel",
+];
+
 const getTheme = (mode) => ({
   spacing: 4,
 
@@ -360,8 +374,14 @@ const getTheme = (mode) => ({
       },
     },
     MuiCssBaseline: {
-      styleOverrides: `
-        :root { --dash-font-mono: ${MONO}; }
+      styleOverrides: (theme) => `
+        :root {
+          --dash-font-mono: ${theme.typography.fontFamilyMono};
+          ${TEXT_VARIANTS.map(
+            (variant) =>
+              `--dash-text-${variant}: ${theme.typography[variant].fontSize};`,
+          ).join("\n")}
+        }
         ::-webkit-scrollbar { width: 10px; height: 10px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-corner { background: transparent; }
