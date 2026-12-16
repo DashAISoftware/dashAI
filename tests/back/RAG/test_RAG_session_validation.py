@@ -507,7 +507,6 @@ class TestUpdateRAGSessionParams:
                         "params": {},
                     },
                     "top_k": 10,
-                    "similarity_threshold": None,
                 },
             },
             "generation_model": {

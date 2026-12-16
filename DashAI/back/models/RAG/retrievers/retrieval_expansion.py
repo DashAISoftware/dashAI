@@ -12,7 +12,7 @@ the defaults and the user-facing labels stay identical across all retrievers.
 
 from typing import Any, Dict, Final, List, Tuple
 
-from pydantic import field_validator
+from pydantic import ConfigDict, field_validator
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
@@ -112,7 +112,13 @@ class RetrievalExpansionSchema(BaseSchema):
             clamped to the document bounds, and overlapping windows are merged
             into a single unit. Bounded by ``[1, MAX_EXPAND_WINDOW]`` so one
             window cannot inflate the prompt without limit.
+
+    Every retriever schema inherits this class, so the ``extra="forbid"``
+    configuration below applies to all of them: a parameter the schema does not
+    declare is a configuration error, never silently dropped.
     """
+
+    model_config = ConfigDict(extra="forbid")
 
     enable_retrieve_then_expand: schema_field(
         bool_field(),

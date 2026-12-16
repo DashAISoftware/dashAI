@@ -255,6 +255,10 @@ not `0..n-1` never drags in chunks from outside the window. Both fields are
 strictly validated (`bool` and real `int`), in the schema *and* in the retriever
 constructor, because composites are built without schema validation.
 
+The same schemas forbid undeclared parameters (`extra="forbid"` on
+`RetrievalExpansionSchema`, which every retriever schema inherits), so a
+misspelled or obsolete parameter fails validation instead of being dropped.
+
 Windows that overlap are merged into one unit whose text concatenates the
 covered chunks; the unit keeps the `id`, `page` and `document_position` of its
 first covered chunk and records every covered position in

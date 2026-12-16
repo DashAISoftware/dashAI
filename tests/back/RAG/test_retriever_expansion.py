@@ -538,6 +538,18 @@ def test_all_retriever_schemas_expose_expansion_fields(schema_cls):
     assert fields["expand_window"].default == DEFAULT_EXPAND_WINDOW
 
 
+@pytest.mark.parametrize("schema_cls", EXPANSION_SCHEMAS, ids=lambda cls: cls.__name__)
+def test_all_retriever_schemas_forbid_undeclared_parameters(schema_cls):
+    """An undeclared parameter is a configuration error, never silently dropped."""
+    assert schema_cls.model_config["extra"] == "forbid"
+
+
+def test_a_retriever_schema_rejects_an_undeclared_parameter():
+    """Validation names the unexpected parameter instead of ignoring it."""
+    with pytest.raises(ValidationError, match="undeclared_parameter"):
+        RetrievalExpansionSchema.model_validate({"undeclared_parameter": 1})
+
+
 def test_expansion_schema_rejects_window_below_one():
     """``expand_window`` is bounded below by one chunk."""
     with pytest.raises(ValidationError):
