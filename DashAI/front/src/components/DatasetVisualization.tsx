@@ -73,6 +73,7 @@ interface FilterModel {
 
 interface ViewContext {
   setDatasetInfo?: (info: DatasetInfo | null) => void;
+  setDatasetInfoFailed?: (failed: boolean) => void;
   datasetTab?: number;
   setDatasetTab?: (tab: number) => void;
   scrollToColumn?: string | null;
@@ -122,6 +123,7 @@ export default function DatasetVisualization({
     datasetsContext?.setDatasetInfo ??
     modelsContext?.setDatasetInfo ??
     (() => {});
+  const setSharedInfoFailed = modelsContext?.setDatasetInfoFailed ?? (() => {});
   const tab = datasetsContext?.datasetTab ?? modelsContext?.datasetTab ?? 0;
   const setTab =
     datasetsContext?.setDatasetTab ??
@@ -189,6 +191,7 @@ export default function DatasetVisualization({
 
   useEffect(() => {
     setTab(0);
+    setSharedInfoFailed(false);
     if (!dataset || dataset.status !== 3) {
       setDatasetInfo(null);
       setSharedDatasetInfo(null);
@@ -206,6 +209,7 @@ export default function DatasetVisualization({
         if (cancelled) return;
         setDatasetInfo(null);
         setSharedDatasetInfo(null);
+        setSharedInfoFailed(true);
       }
     })();
     (async () => {
@@ -222,6 +226,7 @@ export default function DatasetVisualization({
     return () => {
       cancelled = true;
       setSharedDatasetInfo(null);
+      setSharedInfoFailed(false);
     };
   }, [dataset?.id, dataset?.status]);
 

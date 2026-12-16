@@ -95,6 +95,7 @@ export function ModelsProvider({ children }) {
   const [focusedTaskName, setFocusedTaskName] = useState(null);
   const [activeRunId, setActiveRunId] = useState(null);
   const [datasetInfo, setDatasetInfo] = useState(null);
+  const [datasetInfoFailed, setDatasetInfoFailed] = useState(false);
   const [datasetTab, setDatasetTab] = useState(0);
   const [sessionRightContent, setSessionRightContent] = useState(null);
   const [runDetailTab, setRunDetailTab] = useState(null);
@@ -268,6 +269,8 @@ export function ModelsProvider({ children }) {
       clearLastAddedRunId,
       datasetInfo,
       setDatasetInfo,
+      datasetInfoFailed,
+      setDatasetInfoFailed,
       datasetRowCount,
       setDatasetRowCount,
       datasetTab,
@@ -354,6 +357,7 @@ export function ModelsProvider({ children }) {
       lastAddedRunId,
       clearLastAddedRunId,
       datasetInfo,
+      datasetInfoFailed,
       datasetRowCount,
       datasetTab,
       sessionRightContent,
