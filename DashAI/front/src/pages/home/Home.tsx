@@ -204,21 +204,20 @@ function PathTile({ path }: { path: HomePath }) {
           <Icon sx={{ fontSize: 21 }} />
         </Box>
         <Typography
+          variant="sectionLabel"
           component="span"
-          sx={{ fontWeight: 600, color: "text.secondary", fontSize: 14 }}
+          color="text.secondary"
         >
           {t(path.nameKey)}
         </Typography>
         <HomeCardLines color={tone} sx={{ ml: "auto" }} />
       </Box>
-      <Typography
-        component="h2"
-        sx={{ fontSize: 19, fontWeight: 700, color: "text.primary" }}
-      >
+      <Typography variant="h5" component="h2" color="text.primary">
         {t(path.pathKey)}
       </Typography>
       <Typography
-        sx={{ color: "text.secondary", mt: 1.5, minHeight: 40, fontSize: 14 }}
+        variant="subtitle2"
+        sx={{ color: "text.secondary", mt: 1.5, minHeight: 40 }}
       >
         {t(path.descriptionKey)}
       </Typography>
@@ -236,7 +235,7 @@ function PathTile({ path }: { path: HomePath }) {
                 alignItems: "center",
                 gap: 2,
                 mt: 1.75,
-                fontSize: 13,
+                typography: "caption",
                 color: "text.secondary",
               }}
             >
@@ -276,10 +275,13 @@ function PluginsStrip() {
         <ExtensionIcon sx={{ fontSize: 21 }} />
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography component="h2" sx={{ fontWeight: 700, fontSize: 14.5 }}>
+        <Typography variant="h5" component="h2">
           {t("home:plugins.title")}
         </Typography>
-        <Typography sx={{ color: "text.secondary", fontSize: 13.5, mt: 0.5 }}>
+        <Typography
+          variant="subtitle2"
+          sx={{ color: "text.secondary", mt: 0.5 }}
+        >
           {t("home:description.plugins")}
         </Typography>
         <Box
@@ -303,7 +305,7 @@ function PluginsStrip() {
                 display: "flex",
                 alignItems: "center",
                 gap: 2,
-                fontSize: 12.5,
+                typography: "caption",
                 color: "text.secondary",
               }}
             >
@@ -466,18 +468,13 @@ export default function Home() {
           }}
         >
           <Box sx={{ px: 2 }}>
-            <Typography
-              component="h1"
-              sx={{
-                fontSize: { xs: 26, md: 32 },
-                fontWeight: 700,
-                letterSpacing: "-0.02em",
-                color: "text.primary",
-              }}
-            >
+            <Typography variant="h1" color="text.primary">
               {t("home:hero.title")}
             </Typography>
-            <Typography sx={{ color: "text.secondary", fontSize: 15, mt: 1 }}>
+            <Typography
+              variant="subtitle1"
+              sx={{ color: "text.secondary", mt: 1 }}
+            >
               {t("home:hero.subtitle")}
             </Typography>
           </Box>
