@@ -183,7 +183,7 @@ export default function RAGPromptsPage() {
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
   const localization = useTableLocalization();
-  const threePanelLayout = useThreePanelLayout({ storageKey: "rag-prompts" });
+  const threePanelLayout = useThreePanelLayout({ storageKey: "generative" });
   const { sessions, deleteSessionById, fetchSessions } = useGenerativeSlice();
   const ragTitle = useTaskDisplayName(RAG_WORKFLOW_NAME) as string;
 

@@ -54,7 +54,7 @@ export default function RAGCreatePage() {
   const theme = useTheme();
   const { t, i18n } = useTranslation(["generative", "common"]);
   const { enqueueSnackbar } = useSnackbar();
-  const threePanelLayout = useThreePanelLayout({ storageKey: "rag" });
+  const threePanelLayout = useThreePanelLayout({ storageKey: "generative" });
   const { sessions, setSessions, deleteSessionById } = useGenerativeSlice();
   const ragTitle = useTaskDisplayName(RAG_WORKFLOW_NAME) as string;
 

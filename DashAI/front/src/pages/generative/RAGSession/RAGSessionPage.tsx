@@ -74,7 +74,7 @@ function CenteredState({ children }: { children: ReactNode }) {
 export default function RAGSessionPage() {
   const navigate = useNavigate();
   const { id: urlSessionId } = useParams();
-  const threePanelLayout = useThreePanelLayout({ storageKey: "rag" });
+  const threePanelLayout = useThreePanelLayout({ storageKey: "generative" });
   const { t } = useTranslation(["generative", "common"]);
 
   const {

@@ -8,10 +8,16 @@ const DEFAULT_LAYOUT = {
   rightBarWidth: 20,
 };
 
+const LEGACY_KEYS = {
+  generative: ["rag", "rag-prompts"],
+};
+
 const readPersisted = (storageKey) => {
   if (!storageKey) return DEFAULT_LAYOUT;
   try {
-    const raw = safeLocalStorage.getItem(`layout:${storageKey}`);
+    const raw = [storageKey, ...(LEGACY_KEYS[storageKey] ?? [])]
+      .map((key) => safeLocalStorage.getItem(`layout:${key}`))
+      .find(Boolean);
     if (!raw) return DEFAULT_LAYOUT;
     const parsed = JSON.parse(raw);
     return { ...DEFAULT_LAYOUT, ...parsed };
@@ -40,6 +46,9 @@ export function useThreePanelLayout({ storageKey } = {}) {
           leftBarWidth,
           rightBarWidth,
         }),
+      );
+      (LEGACY_KEYS[storageKey] ?? []).forEach((key) =>
+        safeLocalStorage.removeItem(`layout:${key}`),
       );
     } catch {
       // ignore quota / disabled storage
