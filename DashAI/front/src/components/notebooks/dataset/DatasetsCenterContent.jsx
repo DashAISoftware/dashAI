@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import {
   CloudUpload as UploadDataIcon,
   AutoStories as NotebookIcon,
+  Hub as HubIcon,
 } from "@mui/icons-material";
 
 export default function DatasetsCenterContent() {
@@ -200,6 +201,12 @@ export default function DatasetsCenterContent() {
             description: t("datasets:label.createNewNotebookDescription"),
             Icon: NotebookIcon,
             dataTour: "notebook-option",
+          },
+          {
+            name: "hub",
+            displayName: t("datasets:label.importFromHub"),
+            description: t("datasets:label.importFromHubDescription"),
+            Icon: HubIcon,
           },
         ]}
         onSelect={goToNextStep}
