@@ -106,7 +106,10 @@ function App() {
                         path="hub/import/:datafileId/*"
                         element={<HubImportPage />}
                       />
-                      <Route path="hub/:sourceName" element={<HubContent />} />
+                      <Route
+                        path="hub/:sourceName/*"
+                        element={<HubContent />}
+                      />
                     </Route>
                     <Route path="/app/models" element={<ModelsPage />} />
                     <Route

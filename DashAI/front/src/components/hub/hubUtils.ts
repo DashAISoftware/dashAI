@@ -54,3 +54,18 @@ export function licenseFromTags(tags?: string[] | null): string | null {
   const tag = (tags ?? []).find((item) => /^license:./i.test(item));
   return tag ? tag.slice("license:".length) : null;
 }
+
+export const hubDatasetPath = (sourceName: string, datasetId: string) =>
+  `${hubSourcePath(sourceName)}/details/${encodeURIComponent(datasetId)}`;
+
+export function openedDatasetId(rest?: string): string | null {
+  const prefix = "details/";
+  if (!rest || !rest.startsWith(prefix)) return null;
+  const raw = rest.slice(prefix.length);
+  if (!raw) return null;
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}

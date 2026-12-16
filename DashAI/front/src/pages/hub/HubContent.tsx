@@ -10,6 +10,9 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
+import { Box, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import ModuleContainer from "../../components/layout/ModuleContainer";
 import LeftPanel from "../../components/threeSectionLayout/panels/LeftPanel";
 import CenterPanel from "../../components/threeSectionLayout/panels/CenterPanel";
@@ -24,7 +27,18 @@ import HubSources from "../../components/hub/HubSources";
 import HubBrowser from "../../components/hub/HubBrowser";
 import HubDatasetRightBar from "../../components/hub/HubDatasetRightBar";
 import HubRowAction from "../../components/hub/HubRowAction";
-import { hubImportPath, hubSourcePath } from "../../components/hub/hubUtils";
+import HubDatasetDetailView from "../../components/hub/HubDatasetDetailView";
+import HubCrumb from "../../components/hub/HubCrumb";
+import useHubDatasetInfo from "../../components/hub/useHubDatasetInfo";
+import Callout from "../../components/shared/Callout";
+import DashButton from "../../components/shared/DashButton";
+import LoadingText from "../../components/shared/LoadingText";
+import {
+  hubDatasetPath,
+  hubImportPath,
+  hubSourcePath,
+  openedDatasetId,
+} from "../../components/hub/hubUtils";
 import {
   createDatafile,
   getDatafile,
@@ -106,7 +120,10 @@ function HubContentInner() {
     id: number;
   } | null>(null);
   const [browseTags, setBrowseTags] = useState<string[]>([]);
-  const { sourceName: sourceNameParam } = useParams();
+  const theme = useTheme();
+  const params = useParams();
+  const sourceNameParam = params.sourceName;
+  const openedId = openedDatasetId(params["*"]);
   const threePanelLayout = useThreePanelLayout({ storageKey: "datasets" });
   const tourContext = useTourContext() as unknown as HubTour | null;
   useTourStageSync(tourContext, sourceNameParam ? "grid" : "source");
@@ -124,6 +141,13 @@ function HubContentInner() {
     null,
   );
   const [starting, setStarting] = useState<Record<string, boolean>>({});
+  const [listReady, setListReady] = useState(false);
+  const { info, loading: infoLoading } = useHubDatasetInfo(
+    sourceNameParam,
+    selectedDataset,
+  );
+  const openedDataset =
+    openedId && selectedDataset?.id === openedId ? selectedDataset : null;
   const watchedJobsRef = useRef(new Set<string>());
 
   const selectedSource =
@@ -136,6 +160,7 @@ function HubContentInner() {
 
   useEffect(() => {
     setSelectedDataset(null);
+    setListReady(false);
   }, [sourceNameParam]);
 
   useEffect(() => {
@@ -261,6 +286,44 @@ function HubContentInner() {
     }
   };
 
+  const handleOpenDataset = (dataset: DatasetEntry) => {
+    if (!sourceNameParam) return;
+    setSelectedDataset(dataset);
+    navigate(hubDatasetPath(sourceNameParam, dataset.id));
+  };
+
+  const handleBack = () => {
+    if (sourceNameParam) navigate(hubSourcePath(sourceNameParam));
+  };
+
+  const renderMissing = () => (
+    <Box sx={{ px: 5, pt: 3, pb: 8 }}>
+      <HubCrumb
+        sourceName={sourceNameParam}
+        sourceLabel={sourceLabel}
+        onBack={handleBack}
+      />
+      {!listReady ? (
+        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <LoadingText>{t("hub:loadingDatafile")}</LoadingText>
+        </Typography>
+      ) : (
+        <Callout
+          tone={theme.palette.warning.main}
+          Icon={WarningAmberRoundedIcon}
+          title={t("hub:datafileNotFound")}
+        >
+          <Typography sx={{ mt: 0.5, fontSize: 13, color: "text.secondary" }}>
+            {t("hub:datafileNotFoundHelp")}
+          </Typography>
+          <DashButton tone="secondary" onClick={handleBack} sx={{ mt: 2.5 }}>
+            {t("hub:backToSource", { source: sourceLabel })}
+          </DashButton>
+        </Callout>
+      )}
+    </Box>
+  );
+
   const handleSelectDataset = (dataset: DatasetEntry) => {
     setSelectedDataset(dataset);
     if (!isTourAtTarget(tourContext, "hub-iris-card")) return;
@@ -287,23 +350,63 @@ function HubContentInner() {
 
         <CenterPanel>
           {sourceNameParam ? (
-            <HubBrowser
-              sourceName={sourceNameParam}
-              sourceLabel={sourceLabel}
-              selectedId={selectedDataset?.id ?? null}
-              onSelect={handleSelectDataset}
-              renderAction={(dataset) => (
-                <HubRowAction
-                  name={dataset.name}
-                  download={downloadFor(dataset)}
-                  starting={Boolean(starting[dataset.id])}
-                  onDownload={() => handleStartDownload(dataset)}
-                  onShow={() => handleSelectDataset(dataset)}
+            <>
+              {openedId &&
+                (openedDataset ? (
+                  <HubDatasetDetailView
+                    key={openedDataset.id}
+                    dataset={openedDataset}
+                    sourceName={sourceNameParam}
+                    sourceLabel={sourceLabel}
+                    info={info}
+                    infoLoading={infoLoading}
+                    download={downloadFor(openedDataset)}
+                    starting={Boolean(starting[openedDataset.id])}
+                    cancelling={cancelling}
+                    onStartDownload={() => handleStartDownload(openedDataset)}
+                    onCancelDownload={handleCancelDownload}
+                    onStartImport={handleStartImport}
+                    onBack={handleBack}
+                  />
+                ) : (
+                  renderMissing()
+                ))}
+              <Box
+                sx={{
+                  display: openedId ? "none" : "flex",
+                  flexDirection: "column",
+                  height: "100%",
+                  minHeight: 0,
+                }}
+              >
+                <HubBrowser
+                  sourceName={sourceNameParam}
+                  sourceLabel={sourceLabel}
+                  selectedId={selectedDataset?.id ?? null}
+                  onSelect={handleSelectDataset}
+                  onOpen={handleOpenDataset}
+                  onDatasetsLoaded={(list) => {
+                    setListReady(true);
+                    if (!openedId || selectedDataset?.id === openedId) return;
+                    const match = list.find(
+                      (dataset) => dataset.id === openedId,
+                    );
+                    if (match) setSelectedDataset(match);
+                  }}
+                  renderAction={(dataset) => (
+                    <HubRowAction
+                      name={dataset.name}
+                      download={downloadFor(dataset)}
+                      starting={Boolean(starting[dataset.id])}
+                      onDownload={() => handleStartDownload(dataset)}
+                      onShow={() => handleSelectDataset(dataset)}
+                    />
+                  )}
+                  tagRequest={tagRequest}
+                  onTagsChange={setBrowseTags}
                 />
-              )}
-              tagRequest={tagRequest}
-              onTagsChange={setBrowseTags}
-            />
+              </Box>
+            </>
           ) : (
             <HubSources
               sources={sources}
@@ -331,9 +434,10 @@ function HubContentInner() {
             />
           ) : (
             <HubDatasetRightBar
-              dataset={selectedDataset}
-              sourceName={sourceNameParam}
+              dataset={openedId ? openedDataset : selectedDataset}
               sourceLabel={sourceLabel}
+              info={info}
+              infoLoading={infoLoading}
               download={downloadFor(selectedDataset)}
               downloadLoading={Boolean(
                 selectedDataset && starting[selectedDataset.id],
@@ -344,6 +448,11 @@ function HubContentInner() {
               activeTags={browseTags}
               onTagClick={(tag) => setTagRequest({ tag, id: Date.now() })}
               onStartImport={handleStartImport}
+              onOpen={
+                selectedDataset && !openedId
+                  ? () => handleOpenDataset(selectedDataset)
+                  : undefined
+              }
             />
           )}
         </RightPanel>

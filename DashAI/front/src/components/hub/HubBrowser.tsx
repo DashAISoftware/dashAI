@@ -40,6 +40,7 @@ interface HubBrowserProps {
   onSelect: (dataset: DatasetEntry) => void;
   onOpen?: (dataset: DatasetEntry) => void;
   renderAction: (dataset: DatasetEntry) => ReactNode;
+  onDatasetsLoaded?: (datasets: DatasetEntry[]) => void;
   tagRequest?: { tag: string; id: number } | null;
   onTagsChange?: (tags: string[]) => void;
 }
@@ -128,6 +129,7 @@ export default function HubBrowser({
   onSelect,
   onOpen,
   renderAction,
+  onDatasetsLoaded,
   tagRequest = null,
   onTagsChange,
 }: HubBrowserProps) {
@@ -259,6 +261,11 @@ export default function HubBrowser({
   useEffect(() => {
     onTagsChange?.(tags);
   }, [tags]);
+
+  useEffect(() => {
+    if (loading || paging || (!pages[page] && !failed)) return;
+    onDatasetsLoaded?.(pages[page] ?? []);
+  }, [pages, page, loading, paging, failed]);
 
   const handledTagRequestRef = useRef(tagRequest?.id ?? null);
 
