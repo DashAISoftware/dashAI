@@ -7,6 +7,7 @@ const sidebars = {
     "discover/workbench",
     "discover/concepts",
     "discover/interface-tour",
+    "discover/installation",
   ],
 
   learnSidebar: [
