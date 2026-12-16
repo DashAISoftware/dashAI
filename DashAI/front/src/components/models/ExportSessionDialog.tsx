@@ -119,7 +119,7 @@ export default function ExportSessionDialog({
     : 0;
 
   const linkSx = {
-    fontSize: 12,
+    fontSize: "body2.fontSize",
     fontWeight: 600,
     color: "primary.main",
     borderRadius: "4px",
@@ -163,7 +163,7 @@ export default function ExportSessionDialog({
           }}
         >
           <CircularProgress size={20} />
-          <Typography sx={{ fontSize: 13 }}>
+          <Typography variant="subtitle2">
             <LoadingText>{t("common:loading")}</LoadingText>
           </Typography>
         </Box>
@@ -232,7 +232,8 @@ export default function ExportSessionDialog({
             title={t("models:label.approxSize", { size: formatBytes(size) })}
           >
             <Typography
-              sx={{ mt: 0.5, fontSize: 12.5, color: "text.secondary" }}
+              variant="subtitle2"
+              sx={{ mt: 0.5, color: "text.secondary" }}
             >
               {t("models:label.includesDataset", {
                 name: preview.dataset_name,

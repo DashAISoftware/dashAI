@@ -295,12 +295,12 @@ export default function ModelDetailView({
             sx={{ mt: 4 }}
           >
             <Typography
+              component="p"
+              variant="code"
               sx={{
                 mt: 1,
                 maxHeight: 132,
                 overflowY: "auto",
-                fontFamily: "fontFamilyMono",
-                fontSize: 12,
                 lineHeight: 1.55,
                 color: "text.secondary",
                 whiteSpace: "pre-wrap",

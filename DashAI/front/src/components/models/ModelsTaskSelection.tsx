@@ -103,7 +103,10 @@ export default function ModelsTaskSelection({
           title={t("datasets:label.noDatasetsAvailable")}
           sx={{ mt: 5 }}
         >
-          <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 0.5 }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "text.secondary", mt: 0.5 }}
+          >
             {t("datasets:label.uploadDatasetBeforeCreatingSession")}
           </Typography>
           {onGoToDatasets && (
@@ -126,7 +129,10 @@ export default function ModelsTaskSelection({
           title={t("models:taskSelect.emptyTitle")}
           sx={{ mt: 5 }}
         >
-          <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 0.5 }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "text.secondary", mt: 0.5 }}
+          >
             {t("models:taskSelect.emptyText")}
           </Typography>
           <Box

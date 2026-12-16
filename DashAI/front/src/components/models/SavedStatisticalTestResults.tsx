@@ -102,7 +102,10 @@ export default function SavedStatisticalTestResults({
       />
       <DialogContent sx={{ px: 6, pb: 5 }}>
         {head.description && (
-          <Typography sx={{ mb: 3, fontSize: 13.5, color: "text.secondary" }}>
+          <Typography
+            variant="subtitle1"
+            sx={{ mb: 3, color: "text.secondary" }}
+          >
             {head.description}
           </Typography>
         )}

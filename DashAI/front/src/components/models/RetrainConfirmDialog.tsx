@@ -81,7 +81,11 @@ export default function RetrainConfirmDialog({
       : {},
   ] as SxProps<Theme>;
 
-  const textSx = { fontSize: 13.5, lineHeight: 1.55, color: "text.secondary" };
+  const textSx = {
+    fontSize: "subtitle1.fontSize",
+    lineHeight: 1.55,
+    color: "text.secondary",
+  };
 
   return (
     <Dialog

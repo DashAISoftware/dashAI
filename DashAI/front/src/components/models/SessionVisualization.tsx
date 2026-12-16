@@ -476,7 +476,10 @@ export default function SessionVisualization() {
           Icon={DoNotDisturbOnOutlinedIcon}
           title={t("models:label.preprocessingCancelled")}
         >
-          <Typography sx={{ mt: 1, fontSize: 13, color: "text.secondary" }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ mt: 1, color: "text.secondary" }}
+          >
             {t("models:message.preprocessingCancelledHint")}
           </Typography>
         </Callout>

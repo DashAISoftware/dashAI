@@ -54,7 +54,12 @@ interface ImportSessionButtonProps {
 const CalloutText = ({ children }: { children: ReactNode }) => (
   <Box
     component="span"
-    sx={{ display: "block", fontSize: 13, fontWeight: 500, lineHeight: 1.5 }}
+    sx={{
+      display: "block",
+      fontSize: "subtitle2.fontSize",
+      fontWeight: 500,
+      lineHeight: 1.5,
+    }}
   >
     {children}
   </Box>
@@ -139,11 +144,12 @@ export default function ImportSessionButton({
         <Box sx={{ display: "flex", alignItems: "center", gap: 3, py: 1 }}>
           <CircularProgress size={24} />
           <Box>
-            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
               <LoadingText>{t("models:label.importingSession")}</LoadingText>
             </Typography>
             <Typography
-              sx={{ mt: 0.25, fontSize: 12.5, color: "text.secondary" }}
+              variant="subtitle2"
+              sx={{ mt: 0.25, color: "text.secondary" }}
             >
               {t("models:label.importingSessionHelp")}
             </Typography>

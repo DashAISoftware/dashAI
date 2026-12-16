@@ -92,7 +92,7 @@ function GuideModelRow({ model }: { model: ModelComponent }) {
         minHeight: 30,
         px: 3,
         py: 0.25,
-        fontSize: 13,
+        fontSize: "subtitle2.fontSize",
       }}
     >
       <Box
@@ -162,11 +162,11 @@ function GuideRow({
         },
       }}
     >
-      <Typography noWrap sx={{ fontSize: 13, fontWeight: 600 }}>
+      <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
         {primary}
       </Typography>
       {secondary && (
-        <Typography noWrap sx={{ fontSize: 11.5, color: "text.secondary" }}>
+        <Typography variant="body2" noWrap sx={{ color: "text.secondary" }}>
           {secondary}
         </Typography>
       )}
@@ -176,7 +176,10 @@ function GuideRow({
 
 function Note({ children }: { children: string }) {
   return (
-    <Typography sx={{ fontSize: 12.5, color: "text.secondary", px: 3, py: 1 }}>
+    <Typography
+      variant="subtitle2"
+      sx={{ color: "text.secondary", px: 3, py: 1 }}
+    >
       {children}
     </Typography>
   );
@@ -299,7 +302,8 @@ export default function ModelsTaskGuide() {
           >
             {checkingTypes && !typesById[preselected.id] ? (
               <Typography
-                sx={{ fontSize: 12.5, color: "text.secondary", px: 3, py: 1 }}
+                variant="subtitle2"
+                sx={{ color: "text.secondary", px: 3, py: 1 }}
               >
                 <LoadingText>{t("models:guide.checkingDatasets")}</LoadingText>
               </Typography>
@@ -328,9 +332,9 @@ export default function ModelsTaskGuide() {
                 sx={{ display: "flex", gap: 2.5, px: 3, py: 1.5 }}
               >
                 <Typography
+                  component="p"
+                  variant="code"
                   sx={{
-                    fontFamily: "fontFamilyMono",
-                    fontSize: 11.5,
                     fontWeight: 600,
                     color: "primary.main",
                     pt: 0.25,
@@ -339,10 +343,10 @@ export default function ModelsTaskGuide() {
                   {String(step.index).padStart(2, "0")}
                 </Typography>
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                     {step.title}
                   </Typography>
-                  <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                  <Typography variant="body2" sx={{ color: "text.secondary" }}>
                     {step.text}
                   </Typography>
                 </Box>
@@ -371,7 +375,8 @@ export default function ModelsTaskGuide() {
           )}
         </Section>
         <Typography
-          sx={{ fontSize: 12, color: "text.secondary", px: 4.5, py: 3 }}
+          variant="body2"
+          sx={{ color: "text.secondary", px: 4.5, py: 3 }}
         >
           {t("models:guide.hint")}
         </Typography>
@@ -429,7 +434,7 @@ export default function ModelsTaskGuide() {
                 alignItems: "center",
                 gap: 1.5,
                 mt: 2.5,
-                fontSize: 12.5,
+                fontSize: "subtitle2.fontSize",
                 color: preselectedFits ? "success.main" : "text.secondary",
               }}
             >
@@ -455,12 +460,12 @@ export default function ModelsTaskGuide() {
                     gap: 2,
                   }}
                 >
-                  <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                     {role.label || role.name}
                   </Typography>
                   <Typography
+                    variant="body2"
                     sx={{
-                      fontSize: 11.5,
                       color: "text.secondary",
                       textAlign: "right",
                     }}
@@ -495,7 +500,8 @@ export default function ModelsTaskGuide() {
         >
           {checkingTypes && fitting.length === 0 ? (
             <Typography
-              sx={{ fontSize: 12.5, color: "text.secondary", px: 3, py: 1 }}
+              variant="subtitle2"
+              sx={{ color: "text.secondary", px: 3, py: 1 }}
             >
               <LoadingText>{t("models:guide.checkingDatasets")}</LoadingText>
             </Typography>
@@ -525,7 +531,8 @@ export default function ModelsTaskGuide() {
         <Section label={t("models:guide.models")} count={models?.length}>
           {models == null ? (
             <Typography
-              sx={{ fontSize: 12.5, color: "text.secondary", px: 3, py: 1 }}
+              variant="subtitle2"
+              sx={{ color: "text.secondary", px: 3, py: 1 }}
             >
               <LoadingText>{t("models:guide.loadingModels")}</LoadingText>
             </Typography>

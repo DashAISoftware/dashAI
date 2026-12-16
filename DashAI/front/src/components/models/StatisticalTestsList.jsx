@@ -161,7 +161,7 @@ export default function StatisticalTestsList({ onTestSelect }) {
             }}
           >
             <LoadingMark />
-            <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               <LoadingText>{t("common:loading")}</LoadingText>
             </Typography>
           </Box>
@@ -193,8 +193,8 @@ export default function StatisticalTestsList({ onTestSelect }) {
                 }}
               >
                 <Typography
+                  variant="subtitle2"
                   sx={{
-                    fontSize: 12.5,
                     color: "text.secondary",
                     textAlign: "center",
                   }}

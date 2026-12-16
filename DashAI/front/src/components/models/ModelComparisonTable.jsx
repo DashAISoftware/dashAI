@@ -39,7 +39,7 @@ function EmptyMetric({ label, reason = null }) {
       component="span"
       aria-label={reason ?? label}
       sx={{
-        fontSize: 11.5,
+        fontSize: "body2.fontSize",
         color: "text.secondary",
         cursor: reason ? "help" : "default",
       }}
@@ -226,7 +226,9 @@ function ModelComparisonTable({
 
       const tooltipContent = (
         <Box>
-          <Box sx={{ fontSize: 13, fontWeight: 700 }}>{metricLabel}</Box>
+          <Box sx={{ fontSize: "subtitle2.fontSize", fontWeight: 700 }}>
+            {metricLabel}
+          </Box>
           {metricDescription !== metricLabel && (
             <Box sx={{ mt: 1, color: "text.secondary" }}>
               {metricDescription}
@@ -313,7 +315,7 @@ function ModelComparisonTable({
                 alignItems: "flex-start",
                 gap: 0.25,
                 fontFamily: "fontFamilyMono",
-                fontSize: 12.5,
+                fontSize: "subtitle2.fontSize",
               }}
             >
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -328,7 +330,7 @@ function ModelComparisonTable({
                       sx={{
                         color: "warning.main",
                         lineHeight: 1,
-                        fontSize: 12,
+                        fontSize: "body2.fontSize",
                       }}
                     >
                       ★
@@ -337,7 +339,9 @@ function ModelComparisonTable({
                 )}
               </Box>
               {stdValue !== null && (
-                <Box sx={{ fontSize: 11, color: "text.secondary" }}>
+                <Box
+                  sx={{ fontSize: "body2.fontSize", color: "text.secondary" }}
+                >
                   ±{Number(stdValue).toFixed(4)}
                 </Box>
               )}
@@ -559,7 +563,7 @@ function ModelComparisonTable({
                 border: `1px solid ${theme.palette.ui.borderMed}`,
               }}
             />
-            <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
               {t(`models:label.${item.key}`)}
             </Typography>
           </Box>

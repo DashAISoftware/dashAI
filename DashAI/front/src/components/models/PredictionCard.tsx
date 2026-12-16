@@ -179,8 +179,8 @@ export default function PredictionCard({
       <Box sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
         {datasetName && (
           <Typography
+            variant="body2"
             sx={{
-              fontSize: 12,
               color: "text.secondary",
               overflowWrap: "anywhere",
             }}

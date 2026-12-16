@@ -83,7 +83,7 @@ export default function ModelsDatasetRightBar({
                 sx={{ width: "100%" }}
               />
             ) : (
-              <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+              <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
                 <LoadingText>
                   {state === "processing"
                     ? t("datasets:label.processingTitle")

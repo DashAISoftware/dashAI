@@ -581,7 +581,7 @@ export default function FoldMetricsChart({ run }) {
 
           {availableReps.length > 1 && (
             <FormControl sx={{ minWidth: 140 }} size="small">
-              <InputLabel sx={{ fontSize: "0.85rem" }}>
+              <InputLabel sx={{ fontSize: "subtitle1.fontSize" }}>
                 {t("models:label.repetition")}
               </InputLabel>
               <Select
@@ -593,7 +593,7 @@ export default function FoldMetricsChart({ run }) {
                     getRepetitionMetrics(allRepetitionsData, e.target.value),
                   );
                 }}
-                sx={{ fontSize: "0.85rem" }}
+                sx={{ fontSize: "subtitle1.fontSize" }}
               >
                 <MenuItem value="averaged">
                   {chartType === "qq"

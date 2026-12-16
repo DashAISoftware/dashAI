@@ -152,11 +152,13 @@ function CreatedDate({ item }) {
         alignItems: "flex-start",
         gap: 0.25,
         fontFamily: "fontFamilyMono",
-        fontSize: 12.5,
+        fontSize: "subtitle2.fontSize",
       }}
     >
       <Box component="span">{created.date}</Box>
-      <Box sx={{ fontSize: 11, color: "text.secondary" }}>{created.time}</Box>
+      <Box sx={{ fontSize: "body2.fontSize", color: "text.secondary" }}>
+        {created.time}
+      </Box>
     </Box>
   );
 }
@@ -222,7 +224,7 @@ function TwoLineCell({ primary, secondary, maxWidth, strong = false }) {
       <EllipsisCell
         value={secondary}
         maxWidth={maxWidth}
-        sx={{ fontSize: 12, color: "text.secondary" }}
+        sx={{ fontSize: "body2.fontSize", color: "text.secondary" }}
       />
     </Box>
   );

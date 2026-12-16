@@ -409,15 +409,18 @@ export default function ModelsRightBar() {
                   }}
                 >
                   <LoadingMark />
-                  <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ color: "text.secondary" }}
+                  >
                     <LoadingText>{t("common:loading")}</LoadingText>
                   </Typography>
                 </Box>
               ) : filteredModels.length === 0 ? (
                 <Box sx={{ px: 4, py: 6 }}>
                   <Typography
+                    variant="subtitle2"
                     sx={{
-                      fontSize: 12.5,
                       color: "text.secondary",
                       textAlign: "center",
                     }}

@@ -440,15 +440,15 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                 key={name}
                 sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}
               >
-                <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
                   {metricLabels[name] ?? name}
                 </Typography>
                 {value === null ? (
                   <Tooltip title={reason} arrow>
                     <Typography
+                      variant="body2"
                       aria-label={reason}
                       sx={{
-                        fontSize: 12,
                         color: "text.secondary",
                         cursor: "help",
                       }}
@@ -458,9 +458,9 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                   </Tooltip>
                 ) : (
                   <Typography
+                    variant="subtitle1"
                     sx={{
                       fontFamily: "fontFamilyMono",
-                      fontSize: 14,
                       fontWeight: 600,
                     }}
                   >
@@ -500,7 +500,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
             }}
           >
             <EmptyStateMark />
-            <Typography sx={{ fontSize: 13.5, color: "text.secondary" }}>
+            <Typography variant="subtitle1" sx={{ color: "text.secondary" }}>
               {t("models:label.noMetricsAvailableForThisView")}
             </Typography>
           </Box>
@@ -592,7 +592,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                       px: 1,
                     }}
                   >
-                    <Typography sx={{ fontSize: 13.5, fontWeight: 650 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 650 }}>
                       {metricLabels[panel.metric] ?? panel.metric}
                     </Typography>
                     <PlotActions

@@ -107,9 +107,9 @@ function ConverterRows({
           }}
         >
           <Typography
+            component="p"
+            variant="code"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 12,
               color: "text.secondary",
               pt: 0.25,
               minWidth: 16,
@@ -118,14 +118,14 @@ function ConverterRows({
             {index + 1}
           </Typography>
           <Box sx={{ minWidth: 0 }}>
-            <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
               {row.name}
             </Typography>
             {row.scope && (
               <Typography
+                variant="body2"
                 sx={{
                   mt: 0.25,
-                  fontSize: 12,
                   color: "text.secondary",
                   overflowWrap: "anywhere",
                 }}
@@ -374,7 +374,7 @@ export default function SessionInfoContent({
           Icon={ScienceOutlinedIcon}
           iconColor={theme.palette.primary.main}
           status={
-            <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               {taskName}
             </Typography>
           }

@@ -62,7 +62,7 @@ export default function TechnicalDetails({
           py: 0.5,
           borderRadius: 1,
           fontFamily: theme.typography.fontFamily,
-          fontSize: 12.5,
+          fontSize: "subtitle2.fontSize",
           fontWeight: 600,
           color: "text.secondary",
           "&:hover": { color: "text.primary" },
@@ -107,9 +107,9 @@ export default function TechnicalDetails({
             >
               {section.title && (
                 <Typography
+                  variant="subtitle2"
                   sx={{
                     mb: 1.5,
-                    fontSize: 12.5,
                     fontWeight: 700,
                     overflowWrap: "anywhere",
                   }}
@@ -132,7 +132,10 @@ export default function TechnicalDetails({
                   <Fragment key={row.key}>
                     <Box
                       component="dt"
-                      sx={{ fontSize: 12, color: "text.secondary" }}
+                      sx={{
+                        fontSize: "body2.fontSize",
+                        color: "text.secondary",
+                      }}
                     >
                       {row.label}
                     </Box>
@@ -140,7 +143,7 @@ export default function TechnicalDetails({
                       component="dd"
                       sx={{
                         m: 0,
-                        fontSize: 12.5,
+                        fontSize: "subtitle2.fontSize",
                         fontWeight: 600,
                         color: "text.primary",
                         fontFamily: row.mono ? "fontFamilyMono" : undefined,

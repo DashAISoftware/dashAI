@@ -107,7 +107,10 @@ export default function RunEditDialog({
             Icon={WarningAmberRoundedIcon}
             title={t("models:session.editResets")}
           >
-            <Typography sx={{ mt: 0.5, fontSize: 13, color: "text.secondary" }}>
+            <Typography
+              variant="subtitle2"
+              sx={{ mt: 0.5, color: "text.secondary" }}
+            >
               {t("models:message.editingParametersWarning")}
             </Typography>
           </Callout>

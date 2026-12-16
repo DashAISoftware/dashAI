@@ -656,7 +656,11 @@ export default function StatisticalTestsModal({
             inputProps={{ "aria-label": t("common:metric") }}
           >
             {availableMetrics.map((metric) => (
-              <MenuItem key={metric} value={metric} sx={{ fontSize: 13 }}>
+              <MenuItem
+                key={metric}
+                value={metric}
+                sx={{ fontSize: "subtitle2.fontSize" }}
+              >
                 {metricLabel(metric)}
               </MenuItem>
             ))}
@@ -680,9 +684,9 @@ export default function StatisticalTestsModal({
         description={finishedRuns.length > 0 ? runsRequirementText : undefined}
         headerRight={
           <Typography
+            component="p"
+            variant="code"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 11.5,
               fontWeight: 600,
               color: countValid ? "success.main" : "text.secondary",
             }}
@@ -692,7 +696,7 @@ export default function StatisticalTestsModal({
         }
       >
         {finishedRuns.length === 0 ? (
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {t("models:label.noFinishedRuns")}
           </Typography>
         ) : (
@@ -735,9 +739,9 @@ export default function StatisticalTestsModal({
         label={`${t("models:label.significanceLevel")} (α)`}
         headerRight={
           <Typography
+            component="p"
+            variant="code"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 12,
               fontWeight: 700,
               color: "primary.main",
             }}
@@ -770,7 +774,7 @@ export default function StatisticalTestsModal({
             }}
             sx={{
               "& .MuiSlider-markLabel": {
-                fontSize: 11,
+                fontSize: "code.fontSize",
                 fontFamily: "fontFamilyMono",
                 color: "text.secondary",
               },
@@ -807,13 +811,19 @@ export default function StatisticalTestsModal({
                   "aria-label": t("models:label.alternativeHypothesis"),
                 }}
               >
-                <MenuItem value="two-sided" sx={{ fontSize: 13 }}>
+                <MenuItem
+                  value="two-sided"
+                  sx={{ fontSize: "subtitle2.fontSize" }}
+                >
                   {t("models:label.twoSided")}
                 </MenuItem>
-                <MenuItem value="greater" sx={{ fontSize: 13 }}>
+                <MenuItem
+                  value="greater"
+                  sx={{ fontSize: "subtitle2.fontSize" }}
+                >
                   {t("models:label.greater")}
                 </MenuItem>
-                <MenuItem value="less" sx={{ fontSize: 13 }}>
+                <MenuItem value="less" sx={{ fontSize: "subtitle2.fontSize" }}>
                   {t("models:label.less")}
                 </MenuItem>
               </Select>
@@ -825,7 +835,7 @@ export default function StatisticalTestsModal({
                     gridTemplateColumns: "auto minmax(0, 1fr)",
                     columnGap: 2,
                     rowGap: 0.5,
-                    fontSize: 12,
+                    fontSize: "body2.fontSize",
                     color: "text.secondary",
                   }}
                 >
@@ -872,7 +882,7 @@ export default function StatisticalTestsModal({
                   <MenuItem
                     key={method.value}
                     value={method.value}
-                    sx={{ fontSize: 13 }}
+                    sx={{ fontSize: "subtitle2.fontSize" }}
                   >
                     {method.label}
                   </MenuItem>
@@ -910,9 +920,9 @@ export default function StatisticalTestsModal({
       {hasResults && (
         <Box>
           <Typography
+            variant="body2"
             component="h3"
             sx={{
-              fontSize: 11,
               fontWeight: 700,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
@@ -937,9 +947,9 @@ export default function StatisticalTestsModal({
               description={t("models:label.testNameHelp")}
               headerRight={
                 <Typography
+                  component="p"
+                  variant="code"
                   sx={{
-                    fontFamily: "fontFamilyMono",
-                    fontSize: 11,
                     color: "text.secondary",
                   }}
                 >
@@ -969,9 +979,9 @@ export default function StatisticalTestsModal({
               label={t("models:label.testDescription")}
               headerRight={
                 <Typography
+                  component="p"
+                  variant="code"
                   sx={{
-                    fontFamily: "fontFamilyMono",
-                    fontSize: 11,
                     color: "text.secondary",
                   }}
                 >

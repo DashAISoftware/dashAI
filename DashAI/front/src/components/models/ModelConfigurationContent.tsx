@@ -72,7 +72,7 @@ export default function ModelConfigurationContent({
     return (
       <Box component="section">
         <InfoHeading>{t("models:label.modelConfiguration")}</InfoHeading>
-        <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+        <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
           {t("models:label.noConfigurationAvailable")}
         </Typography>
       </Box>
@@ -96,7 +96,7 @@ export default function ModelConfigurationContent({
       {exogenous && (
         <Box component="section">
           <InfoHeading>{t("models:exogenous.title")}</InfoHeading>
-          <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {exogenous.used
               ? t("models:exogenous.used", {
                   columns: (exogenous.columns ?? [])
