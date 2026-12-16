@@ -129,7 +129,7 @@ export default function RetrainConfirmDialog({
                   : t("models:label.retrainWillDeleteOperations")
               }
             />
-            <Typography sx={textSx}>
+            <Typography variant="subtitle1" sx={textSx}>
               <Trans
                 i18nKey={
                   saving
@@ -172,12 +172,12 @@ export default function RetrainConfirmDialog({
                 </li>
               )}
             </Box>
-            <Typography sx={textSx}>
+            <Typography variant="subtitle1" sx={textSx}>
               {t("models:label.operationsWillBeDeletedWarning")}
             </Typography>
           </>
         ) : (
-          <Typography sx={textSx}>
+          <Typography variant="subtitle1" sx={textSx}>
             <Trans
               i18nKey={
                 saving

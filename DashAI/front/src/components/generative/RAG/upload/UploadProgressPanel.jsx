@@ -396,7 +396,7 @@ export default function UploadProgressPanel({
           }
         >
           {attach.failure?.detail && (
-            <Typography sx={SUMMARY_LINE_SX}>
+            <Typography variant="subtitle2" sx={SUMMARY_LINE_SX}>
               {attach.failure.detail}
             </Typography>
           )}
@@ -424,19 +424,19 @@ export default function UploadProgressPanel({
           }
         >
           {failures.length > 0 && (
-            <Typography sx={SUMMARY_LINE_SX}>
+            <Typography variant="subtitle2" sx={SUMMARY_LINE_SX}>
               {t("generative:documentUpload.failedSummary", {
                 count: failures.length,
               })}
             </Typography>
           )}
           {errorCount > 0 && (
-            <Typography sx={SUMMARY_LINE_SX}>
+            <Typography variant="subtitle2" sx={SUMMARY_LINE_SX}>
               {t("generative:documentUpload.failedDocumentsInData")}
             </Typography>
           )}
           {renamedCount > 0 && (
-            <Typography sx={SUMMARY_LINE_SX}>
+            <Typography variant="subtitle2" sx={SUMMARY_LINE_SX}>
               {t("generative:documentUpload.renamedSummary", {
                 count: renamedCount,
               })}

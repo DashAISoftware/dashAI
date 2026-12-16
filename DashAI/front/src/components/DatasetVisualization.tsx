@@ -355,7 +355,7 @@ export default function DatasetVisualization({
         }}
       >
         <CircularProgress size={24} />
-        <Typography color="text.secondary">
+        <Typography variant="body1" color="text.secondary">
           <LoadingText>{t("common:loading")}</LoadingText>
         </Typography>
       </Box>
@@ -469,7 +469,7 @@ export default function DatasetVisualization({
           }}
         >
           <CircularProgress color="primary" size={28} />
-          <Typography sx={{ fontWeight: 600 }}>
+          <Typography variant="body1" sx={{ fontWeight: 600 }}>
             <LoadingText>{t("datasets:label.processingTitle")}</LoadingText>
           </Typography>
           <Typography variant="body2" color="text.secondary" textAlign="center">

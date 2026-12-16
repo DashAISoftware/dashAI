@@ -92,7 +92,7 @@ export default function Upload({
           }}
         >
           <CircularProgress size={24} />
-          <Typography color="text.secondary">
+          <Typography variant="body1" color="text.secondary">
             {t("datasets:upload.readingFile")}
           </Typography>
         </Box>

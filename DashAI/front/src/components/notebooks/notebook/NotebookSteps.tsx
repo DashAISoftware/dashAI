@@ -629,7 +629,7 @@ export default function NotebookSteps({
         onConfirm={confirmConverterDelete}
         content={
           <Box>
-            <Typography>
+            <Typography variant="body1">
               {t("datasets:label.deleteConverterConfirmation", {
                 converter: deleteName(converterToDelete?.converter),
               })}

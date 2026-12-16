@@ -65,7 +65,7 @@ export default function NotebookVisualization({
         }}
       >
         <CircularProgress size={24} />
-        <Typography color="text.secondary">
+        <Typography variant="body1" color="text.secondary">
           <LoadingText>{t("common:loading")}</LoadingText>
         </Typography>
       </Box>

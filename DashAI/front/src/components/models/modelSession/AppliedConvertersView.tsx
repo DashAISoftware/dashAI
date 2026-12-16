@@ -690,7 +690,7 @@ export default function AppliedConvertersView({
         onConfirm={handleConfirmDelete}
         content={
           <Box>
-            <Typography>
+            <Typography variant="body1">
               {t("models:sessionConfig.deleteConverterConfirmation", {
                 converter:
                   deleteIndex !== null ? stepDisplayNames[deleteIndex] : "",

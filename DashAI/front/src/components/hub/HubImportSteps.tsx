@@ -819,7 +819,7 @@ export default function HubImportSteps({
           }}
         >
           <CircularProgress size={22} />
-          <Typography color="text.secondary">
+          <Typography variant="body1" color="text.secondary">
             <LoadingText>{t("datasets:label.datasetLoading")}</LoadingText>
           </Typography>
         </Box>

@@ -176,7 +176,7 @@ export default function DocumentView({
         }}
       >
         <CircularProgress size={24} />
-        <Typography color="text.secondary">
+        <Typography variant="body1" color="text.secondary">
           <LoadingText>{t("common:loading")}</LoadingText>
         </Typography>
       </Box>
@@ -361,7 +361,7 @@ export default function DocumentView({
           }}
         >
           <CircularProgress color="primary" size={28} />
-          <Typography sx={{ fontWeight: 600 }}>
+          <Typography variant="body1" sx={{ fontWeight: 600 }}>
             <LoadingText>{t("datasets:document.processingTitle")}</LoadingText>
           </Typography>
           {jobProgress?.progress != null && (

@@ -54,7 +54,9 @@ function EmptyState({ message }) {
       }}
     >
       <EmptyStateMark />
-      <Typography color="text.secondary">{message}</Typography>
+      <Typography variant="body1" color="text.secondary">
+        {message}
+      </Typography>
     </Box>
   );
 }

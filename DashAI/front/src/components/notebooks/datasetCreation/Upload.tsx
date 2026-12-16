@@ -202,7 +202,7 @@ export default function Upload({
           }}
         >
           <CircularProgress size={24} />
-          <Typography color="text.secondary">
+          <Typography variant="body1" color="text.secondary">
             <LoadingText>{t("datasets:label.datasetLoading")}</LoadingText>
           </Typography>
         </Box>

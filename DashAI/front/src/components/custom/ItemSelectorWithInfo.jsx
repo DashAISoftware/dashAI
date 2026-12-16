@@ -83,7 +83,7 @@ function ItemSelectorWithInfo({
                   {selectedItem.schema?.images === undefined
                     ? null
                     : displayImages(selectedItem.schema.images)}
-                  <Typography>
+                  <Typography variant="body1">
                     {selectedItem.description !== null
                       ? selectedItem.description
                       : selectedItem.schema?.description}

@@ -102,7 +102,7 @@ function SplitPreview({
   const explainerBlock = explainers.length > 0 && (
     <Stack spacing={1.5}>
       {explainers.map((explainer) => (
-        <Typography key={explainer} sx={captionSx}>
+        <Typography variant="body2" key={explainer} sx={captionSx}>
           {explainer}
         </Typography>
       ))}
@@ -113,7 +113,7 @@ function SplitPreview({
     return (
       <Stack spacing={2}>
         {explainerBlock}
-        <Typography sx={captionSx}>
+        <Typography variant="body2" sx={captionSx}>
           {loading ? (
             <LoadingText>{t("experiments:splitPreview.loading")}</LoadingText>
           ) : failure?.invalid ? (

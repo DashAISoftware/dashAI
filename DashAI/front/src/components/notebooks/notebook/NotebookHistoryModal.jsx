@@ -166,7 +166,7 @@ export function NotebookHistoryModal({
         onConfirm={handleConfirmConverterDelete}
         content={
           <Box>
-            <Typography>{deleteModalContent}</Typography>
+            <Typography variant="body1">{deleteModalContent}</Typography>
             <ItemsToDeleteList items={itemsToDelete} />
           </Box>
         }

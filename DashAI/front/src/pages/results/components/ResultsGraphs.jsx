@@ -230,7 +230,7 @@ function ResultsGraphs({
         }}
       >
         <EmptyStateMark />
-        <Typography color="text.secondary">
+        <Typography variant="body1" color="text.secondary">
           {t("models:label.noCompletedRuns")}
         </Typography>
       </Box>

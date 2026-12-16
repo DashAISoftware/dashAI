@@ -143,9 +143,14 @@ function ConfirmDialog({
         closeDisabled={busy}
       />
       <DialogContent sx={{ px: 6, pb: 5 }}>
-        <Typography color="text.secondary">{message}</Typography>
+        <Typography variant="body1" color="text.secondary">
+          {message}
+        </Typography>
         {detail && (
-          <Typography sx={{ mt: 2, fontWeight: 600, overflowWrap: "anywhere" }}>
+          <Typography
+            variant="body1"
+            sx={{ mt: 2, fontWeight: 600, overflowWrap: "anywhere" }}
+          >
             {detail}
           </Typography>
         )}

@@ -660,7 +660,7 @@ export default function FoldMetricsChart({ run }) {
             sx={logoPatternSx(theme)}
           >
             <EmptyStateMark />
-            <Typography color="textSecondary">
+            <Typography variant="body1" color="textSecondary">
               {t("models:label.noMetricsAvailableForThisView")}
             </Typography>
           </Box>

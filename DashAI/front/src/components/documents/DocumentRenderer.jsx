@@ -76,7 +76,7 @@ function HeadingBlock({ item }) {
 
 function ParagraphBlock({ item }) {
   return (
-    <Typography component="p" sx={{ ...proseSx, mb: 2 }}>
+    <Typography variant="body1" component="p" sx={{ ...proseSx, mb: 2 }}>
       {item.content}
     </Typography>
   );
@@ -95,7 +95,7 @@ function QuoteBlock({ item }) {
         color: "text.secondary",
       }}
     >
-      <Typography sx={{ ...proseSx, fontStyle: "italic" }}>
+      <Typography variant="body1" sx={{ ...proseSx, fontStyle: "italic" }}>
         {item.content}
       </Typography>
     </Box>
@@ -290,7 +290,7 @@ function ListGroup({ items, showKinds }) {
           data-document-position={item.position}
           sx={{ ml: (item.attrs?.depth ?? 0) * 3, mb: 0.5 }}
         >
-          <Typography component="span" sx={proseSx}>
+          <Typography variant="body1" component="span" sx={proseSx}>
             {item.content}
           </Typography>
         </Box>

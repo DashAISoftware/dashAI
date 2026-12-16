@@ -514,7 +514,7 @@ export default function SessionVisualization() {
           }}
         >
           <CircularProgress size={28} />
-          <Typography sx={{ fontWeight: 600 }}>
+          <Typography variant="body1" sx={{ fontWeight: 600 }}>
             <LoadingText>
               {t("models:label.preprocessingInProgress")}
             </LoadingText>
