@@ -3,7 +3,7 @@ import { Box, IconButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import { useThreePanelLayoutValue } from "./layoutValue";
-import { panelToggleSx, resizeHandleSx } from "./toggleSx";
+import { panelToggleOffset, panelToggleSx, resizeHandleSx } from "./toggleSx";
 import SheetFrame from "../panelContainers/SheetFrame";
 
 interface LeftPanelProps {
@@ -32,7 +32,7 @@ export default function LeftPanel({
         sx={[
           panelToggleSx(theme, isTogglingLeft, "left"),
           {
-            left: leftBarVisible ? `calc(${leftBarWidth}% - 9px)` : 8,
+            left: panelToggleOffset(theme, leftBarVisible, leftBarWidth),
             top: "50%",
           },
         ]}

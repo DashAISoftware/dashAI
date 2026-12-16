@@ -3,7 +3,7 @@ import { Box, IconButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import { useThreePanelLayoutValue } from "./layoutValue";
-import { panelToggleSx, resizeHandleSx } from "./toggleSx";
+import { panelToggleOffset, panelToggleSx, resizeHandleSx } from "./toggleSx";
 import SheetFrame from "../panelContainers/SheetFrame";
 
 interface RightPanelProps {
@@ -34,7 +34,7 @@ export default function RightPanel({
         sx={[
           panelToggleSx(theme, isTogglingRight, "right"),
           {
-            right: rightBarVisible ? `calc(${rightBarWidth}% - 9px)` : 8,
+            right: panelToggleOffset(theme, rightBarVisible, rightBarWidth),
             top: toggleButtonTop,
           },
         ]}

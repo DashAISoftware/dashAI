@@ -1,6 +1,8 @@
 import type { Theme } from "@mui/material/styles";
 import type { SystemStyleObject } from "@mui/system";
 
+const TOGGLE_WIDTH = 18;
+
 export function panelToggleSx(
   theme: Theme,
   animating: boolean,
@@ -12,7 +14,7 @@ export function panelToggleSx(
     bgcolor: "primary.main",
     color: "primary.contrastText",
     boxShadow: 2,
-    width: 18,
+    width: TOGGLE_WIDTH,
     height: 32,
     borderRadius: `${theme.layout.radius.control - 2}px`,
     zIndex: 11,
@@ -24,6 +26,18 @@ export function panelToggleSx(
       transform: "translateY(-50%) scale(1.1)",
     },
   };
+}
+
+export function panelToggleOffset(
+  theme: Theme,
+  visible: boolean,
+  widthPercent: number,
+): string {
+  const inset = theme.spacing(3);
+  const gutter = theme.spacing(1.5);
+  return visible
+    ? `calc(${inset} + (100% - 2 * ${inset}) * ${widthPercent / 100} - ${TOGGLE_WIDTH / 2}px)`
+    : `calc((${inset} + ${gutter}) / 2 - ${TOGGLE_WIDTH / 2}px)`;
 }
 
 export const resizeHandleSx = (
