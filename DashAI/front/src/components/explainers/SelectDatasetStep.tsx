@@ -124,7 +124,8 @@ const DatasetAutocomplete =
 function SubLabel({ children }: { children: ReactNode }) {
   return (
     <Typography
-      sx={{ fontSize: 12.5, fontWeight: 600, color: "text.secondary", mb: 1.5 }}
+      variant="subtitle2"
+      sx={{ fontWeight: 600, color: "text.secondary", mb: 1.5 }}
     >
       {children}
     </Typography>
@@ -521,12 +522,13 @@ export default function SelectDatasetStep({
                         />
                       }
                       label={t("explainers:label.shuffleRows")}
-                      slotProps={{ typography: { sx: { fontSize: 13.5 } } }}
+                      slotProps={{ typography: { variant: "subtitle1" } }}
                     />
                   </Box>
                 )}
                 <Typography
-                  sx={{ mt: 3, fontSize: 12.5, color: "text.secondary" }}
+                  variant="subtitle2"
+                  sx={{ mt: 3, color: "text.secondary" }}
                 >
                   {rowMode === "percentage"
                     ? t("explainers:label.rowsSelectedOf", {

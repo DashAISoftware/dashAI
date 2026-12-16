@@ -100,7 +100,8 @@ export default function ExplainersSidebar({ run, session, onCreated }) {
       <SectionHeader label={title} count={explainers.length} />
       {explainers.length === 0 ? (
         <Typography
-          sx={{ fontSize: 12.5, color: "text.secondary", px: 4, py: 1.5 }}
+          variant="subtitle2"
+          sx={{ color: "text.secondary", px: 4, py: 1.5 }}
         >
           {searchQuery
             ? t("models:label.noExplainersMatchSearch")
@@ -161,7 +162,7 @@ export default function ExplainersSidebar({ run, session, onCreated }) {
             }}
           >
             <LoadingMark />
-            <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               <LoadingText>{t("common:loading")}</LoadingText>
             </Typography>
           </Box>

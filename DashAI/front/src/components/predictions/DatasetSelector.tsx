@@ -214,7 +214,7 @@ export default function DatasetSelector({
               />
             </Box>
             {rowsInSplit != null && (
-              <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+              <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
                 {t("prediction:label.rowsToPredict", { count: rowsInSplit })}
               </Typography>
             )}
