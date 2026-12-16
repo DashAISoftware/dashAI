@@ -39,7 +39,7 @@ import DialogHeaderView from "../shared/DialogHeader";
 import DashButton from "../shared/DashButton";
 import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
-import StatusDot from "../shared/StatusDot";
+import StatusLine from "../shared/logo/StatusLine";
 import FormSchemaFieldCard from "../shared/FormSchemaFieldCard";
 import OperationState from "../models/runResults/OperationState";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
@@ -159,7 +159,7 @@ function CredentialRow({
             color: authed ? "success.main" : "text.secondary",
           }}
         >
-          <StatusDot
+          <StatusLine
             color={
               authed ? theme.palette.success.main : theme.palette.text.disabled
             }

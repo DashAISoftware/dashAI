@@ -28,7 +28,7 @@ import DialogHeaderView from "../shared/DialogHeader";
 import DashButton from "../shared/DashButton";
 import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
-import StatusDot from "../shared/StatusDot";
+import StatusLine from "../shared/logo/StatusLine";
 import { SpecCell } from "../shared/SpecSheet";
 import OperationState from "../models/runResults/OperationState";
 import useJobLabel, { useJobKindLabels } from "../../hooks/useJobLabel";
@@ -185,7 +185,7 @@ export default function JobDetailsDialog({
                         color: tone,
                       }}
                     >
-                      <StatusDot color={tone} pulse={running} />
+                      <StatusLine color={tone} pulse={running} />
                       {getStatusText(shown.status, t)}
                     </Box>
                   }
