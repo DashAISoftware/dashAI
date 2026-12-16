@@ -36,8 +36,8 @@
     "website": "Website"
   },
   "hero": {
-    "subtitle": "DashAI brings together tools to prepare data, train models and work with generative models on one platform. Start with the workflow you need and extend its capabilities with plugins.",
-    "title": "Welcome to DashAI"
+    "subtitle": "dashAI brings together tools to prepare data, train models and work with generative models on one platform. Start with the workflow you need and extend its capabilities with plugins.",
+    "title": "Welcome to dashAI"
   },
   "path": {
     "data": "Prepare a dataset",
@@ -45,6 +45,6 @@
     "models": "Train and compare models"
   },
   "plugins": {
-    "title": "Need something DashAI does not have yet?"
+    "title": "Need something dashAI does not have yet?"
   }
 }

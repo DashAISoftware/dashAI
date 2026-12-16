@@ -36,8 +36,8 @@
     "website": "Site"
   },
   "hero": {
-    "subtitle": "O DashAI integra ferramentas para preparar dados, treinar modelos e trabalhar com modelos generativos em uma mesma plataforma. Comece pelo fluxo de que você precisa e amplie suas capacidades com plugins.",
-    "title": "Bem-vindo ao DashAI"
+    "subtitle": "O dashAI integra ferramentas para preparar dados, treinar modelos e trabalhar com modelos generativos em uma mesma plataforma. Comece pelo fluxo de que você precisa e amplie suas capacidades com plugins.",
+    "title": "Bem-vindo ao dashAI"
   },
   "path": {
     "data": "Prepare um conjunto de dados",
@@ -45,6 +45,6 @@
     "models": "Treine e compare modelos"
   },
   "plugins": {
-    "title": "Precisa de algo que o DashAI ainda não tem?"
+    "title": "Precisa de algo que o dashAI ainda não tem?"
   }
 }

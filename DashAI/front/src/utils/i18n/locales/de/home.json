@@ -36,8 +36,8 @@
     "website": "Webseite"
   },
   "hero": {
-    "subtitle": "DashAI vereint auf einer einzigen Plattform Werkzeuge, um Daten vorzubereiten, Modelle zu trainieren und mit generativen Modellen zu arbeiten. Beginnen Sie mit dem Ablauf, den Sie brauchen, und erweitern Sie die Funktionen mit Plugins.",
-    "title": "Willkommen bei DashAI"
+    "subtitle": "dashAI vereint auf einer einzigen Plattform Werkzeuge, um Daten vorzubereiten, Modelle zu trainieren und mit generativen Modellen zu arbeiten. Beginnen Sie mit dem Ablauf, den Sie brauchen, und erweitern Sie die Funktionen mit Plugins.",
+    "title": "Willkommen bei dashAI"
   },
   "path": {
     "data": "Einen Datensatz vorbereiten",
@@ -45,6 +45,6 @@
     "models": "Modelle trainieren und vergleichen"
   },
   "plugins": {
-    "title": "Brauchen Sie etwas, das DashAI noch nicht hat?"
+    "title": "Brauchen Sie etwas, das dashAI noch nicht hat?"
   }
 }
