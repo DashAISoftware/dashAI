@@ -182,6 +182,13 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
             " das verwendet werden soll.",
             zh="要使用的预训练 SentenceTransformer 交叉编码器模型。",
         ),
+        alias=MultilingualString(
+            en="Model name",
+            es="Nombre del modelo",
+            pt="Nome do modelo",
+            de="Modellname",
+            zh="模型名称",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -202,6 +209,13 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
             " top_k des Kind-Retrievers bestimmt.",
             zh="重新排序后最终要返回的块数量。候选集大小由子检索器自身的 top_k 决定。",
         ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
+        ),
     )  # type: ignore
 
     children: schema_field(
@@ -213,6 +227,13 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
             pt="O recuperador filho cujos candidatos serão reordenados.",
             de="Der Kind-Retriever, dessen Kandidaten neu bewertet werden.",
             zh="其候选将被重新排序的子检索器。",
+        ),
+        alias=MultilingualString(
+            en="Child retriever",
+            es="Recuperador hijo",
+            pt="Recuperador filho",
+            de="Untergeordneter Retriever",
+            zh="子检索器",
         ),
     )  # type: ignore
 

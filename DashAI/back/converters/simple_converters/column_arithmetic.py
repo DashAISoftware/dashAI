@@ -60,6 +60,13 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
             ),
             zh="在所选列之间（或在单个所选列与 'constant' 之间）应用的算术运算。",
         ),
+        alias=MultilingualString(
+            en="Operation",
+            es="Operación",
+            pt="Operação",
+            de="Operation",
+            zh="运算",
+        ),
     )  # type: ignore
     constant: schema_field(
         none_type(float_field()),
@@ -83,6 +90,13 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
                 "ausgewählt ist."
             ),
             zh="用作第二个操作数的固定数值。仅在选择单个列时使用（且必填）。",
+        ),
+        alias=MultilingualString(
+            en="Constant",
+            es="Constante",
+            pt="Constante",
+            de="Konstante",
+            zh="常数",
         ),
     )  # type: ignore
     swap_operands: schema_field(
@@ -119,6 +133,13 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
             "（按数据集顺序）；启用此项则改为计算'第二列' OP '第一列'。"
             "仅影响减法和除法。",
         ),
+        alias=MultilingualString(
+            en="Swap operands",
+            es="Intercambiar operandos",
+            pt="Trocar operandos",
+            de="Operanden tauschen",
+            zh="交换操作数",
+        ),
     )  # type: ignore
     output_column_name: schema_field(
         none_type(string_field()),
@@ -141,6 +162,13 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
                 "aus den Operanden und der Operation generiert."
             ),
             zh="结果列的名称。如果为空，将根据操作数和运算生成名称。",
+        ),
+        alias=MultilingualString(
+            en="Output column name",
+            es="Nombre de la columna de salida",
+            pt="Nome da coluna de saída",
+            de="Name der Ausgabespalte",
+            zh="输出列名",
         ),
     )  # type: ignore
 
