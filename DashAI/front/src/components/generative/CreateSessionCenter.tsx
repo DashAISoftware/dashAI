@@ -244,17 +244,7 @@ export default function CreateSessionCenter() {
           />
         )}
         {step === 1 && (
-          <Box
-            sx={{
-              display: "grid",
-              gap: 3,
-              alignItems: "start",
-              gridTemplateColumns: {
-                xs: "minmax(0, 1fr)",
-                md: "minmax(0, 2fr) minmax(0, 3fr)",
-              },
-            }}
-          >
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
             <FormSchemaFieldCard
               label={t("generative:label.sessionName")}
               description={t("generative:create.nameHint")}
