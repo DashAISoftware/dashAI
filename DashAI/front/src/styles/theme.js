@@ -265,8 +265,6 @@ const getTheme = (mode) => ({
       letterSpacing: "-0.01em",
       lineHeight: 1.3,
     },
-    h3: { fontSize: "20px", fontWeight: 600, letterSpacing: "-0.01em" },
-    h4: { fontSize: "20px", fontWeight: 600, letterSpacing: "-0.01em" },
     h5: { fontSize: "16px", fontWeight: 700, lineHeight: 1.4 },
     h6: { fontSize: "16px", fontWeight: 600 },
 
@@ -281,24 +279,11 @@ const getTheme = (mode) => ({
       fontWeight: 400,
     },
 
-    navItem: { fontSize: "12px", fontWeight: 400 },
-    tabLabel: {
-      fontFamily: '"Geist Mono", monospace',
-      fontSize: "10px",
-      letterSpacing: "0.12em",
-      textTransform: "uppercase",
-    },
     sectionLabel: {
       fontFamily: '"Geist Mono", monospace',
       fontSize: "9px",
       fontWeight: 500,
       letterSpacing: "0.2em",
-      textTransform: "uppercase",
-    },
-    statusBadge: {
-      fontFamily: '"Geist Mono", monospace',
-      fontSize: "8.5px",
-      letterSpacing: "0.12em",
       textTransform: "uppercase",
     },
     button: {

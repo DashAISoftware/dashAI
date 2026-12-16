@@ -63,16 +63,10 @@ declare module "@mui/material/styles" {
   }
   interface TypographyVariants {
     sectionLabel: CSSProperties;
-    navItem: CSSProperties;
-    tabLabel: CSSProperties;
-    statusBadge: CSSProperties;
     code: CSSProperties;
   }
   interface TypographyVariantsOptions {
     sectionLabel?: CSSProperties;
-    navItem?: CSSProperties;
-    tabLabel?: CSSProperties;
-    statusBadge?: CSSProperties;
     code?: CSSProperties;
   }
 }
@@ -80,9 +74,6 @@ declare module "@mui/material/styles" {
 declare module "@mui/material/Typography" {
   interface TypographyPropsVariantOverrides {
     sectionLabel: true;
-    navItem: true;
-    tabLabel: true;
-    statusBadge: true;
     code: true;
   }
 }
