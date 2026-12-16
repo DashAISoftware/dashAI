@@ -123,7 +123,8 @@ export default function DatasetVisualization({
     datasetsContext?.setDatasetInfo ??
     modelsContext?.setDatasetInfo ??
     (() => {});
-  const setSharedInfoFailed = modelsContext?.setDatasetInfoFailed ?? (() => {});
+  const setSharedInfoFailed =
+    (!inDataModule && modelsContext?.setDatasetInfoFailed) || (() => {});
   const tab = datasetsContext?.datasetTab ?? modelsContext?.datasetTab ?? 0;
   const setTab =
     datasetsContext?.setDatasetTab ??
