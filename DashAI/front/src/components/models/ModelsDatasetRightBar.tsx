@@ -1,11 +1,14 @@
 import type { ComponentType } from "react";
 import { Box, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
+import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
 import ColumnInsightsView from "../notebooks/dataset/ColumnInsights";
 import LoadingText from "../shared/LoadingText";
+import Callout from "../shared/Callout";
 import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 
 const ColumnInsights = ColumnInsightsView as unknown as ComponentType<{
@@ -14,18 +17,22 @@ const ColumnInsights = ColumnInsightsView as unknown as ComponentType<{
   onNavigateTab?: (tab: number) => void;
 }>;
 
+export type ModelsDatasetBarState =
+  "loading" | "processing" | "failed" | "missing";
+
 interface ModelsDatasetRightBarProps {
   datasetInfo?: { numeric_stats?: unknown; text_stats?: unknown } | null;
-  missing?: boolean;
+  state?: ModelsDatasetBarState;
   onNavigateTab?: (tab: number) => void;
 }
 
 export default function ModelsDatasetRightBar({
   datasetInfo,
-  missing = false,
+  state = "loading",
   onNavigateTab,
 }: ModelsDatasetRightBarProps) {
-  const { t } = useTranslation(["models", "common"]);
+  const { t } = useTranslation(["models", "common", "datasets", "experiments"]);
+  const theme = useTheme();
   return (
     <SideBar>
       <Box
@@ -48,7 +55,7 @@ export default function ModelsDatasetRightBar({
               onNavigateTab={onNavigateTab}
             />
           </Box>
-        ) : missing ? (
+        ) : state === "missing" ? (
           <RightBarEmpty>{t("common:datasetNotFound")}</RightBarEmpty>
         ) : (
           <Box
@@ -57,12 +64,25 @@ export default function ModelsDatasetRightBar({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              p: 6,
+              p: state === "failed" ? 3 : 6,
             }}
           >
-            <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
-              <LoadingText>{t("common:loading")}</LoadingText>
-            </Typography>
+            {state === "failed" ? (
+              <Callout
+                tone={theme.palette.error.main}
+                Icon={ErrorOutlineRoundedIcon}
+                title={t("experiments:error.errorFetchingDatasetInfo")}
+                sx={{ width: "100%" }}
+              />
+            ) : (
+              <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+                <LoadingText>
+                  {state === "processing"
+                    ? t("datasets:label.processingTitle")
+                    : t("common:loading")}
+                </LoadingText>
+              </Typography>
+            )}
           </Box>
         )}
       </Box>

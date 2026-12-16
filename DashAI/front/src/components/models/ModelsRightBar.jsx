@@ -133,6 +133,7 @@ export default function ModelsRightBar({ onToggle }) {
     selectedModel,
     closeConfig,
     datasetInfo,
+    datasetInfoFailed,
     setDatasetTab,
     sessionRightContent,
     step,
@@ -312,13 +313,20 @@ export default function ModelsRightBar({ onToggle }) {
   }
 
   if (onModelsRoot && step === 2) {
+    const viewed = datasets.find((dataset) => dataset.id === selectedDatasetId);
+    const barState = !viewed
+      ? datasets.length > 0
+        ? "missing"
+        : "loading"
+      : viewed.status === 4 || viewed.status === 5 || datasetInfoFailed
+        ? "failed"
+        : viewed.status !== 3
+          ? "processing"
+          : "loading";
     return (
       <ModelsDatasetRightBar
         datasetInfo={datasetInfo}
-        missing={
-          datasets.length > 0 &&
-          !datasets.some((dataset) => dataset.id === selectedDatasetId)
-        }
+        state={barState}
         onNavigateTab={setDatasetTab}
       />
     );
