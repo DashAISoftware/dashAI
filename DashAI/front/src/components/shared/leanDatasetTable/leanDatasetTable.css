@@ -30,7 +30,7 @@
   border-collapse: separate;
   border-spacing: 0;
   table-layout: auto;
-  font-size: 13px;
+  font-size: var(--dash-text-subtitle2);
   background: var(--lean-body-bg, transparent);
   /* min-width: 100% expands the table to fill the container when columns
      are few; width: max-content lets it grow past the container width
@@ -118,7 +118,7 @@
   align-items: center;
   height: 16px;
   padding: 0 6px;
-  font-size: 9px;
+  font-size: var(--dash-text-body2);
   font-weight: 700;
   font-family: inherit;
   color: rgb(100, 150, 255);
@@ -132,11 +132,11 @@
 
 .lean-th-name {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--dash-text-subtitle2);
 }
 
 .lean-th-type {
-  font-size: 10.5px;
+  font-size: var(--dash-text-code);
   font-family: var(--dash-font-mono);
   letter-spacing: 0.02em;
   color: var(--lean-muted, inherit);
@@ -202,7 +202,7 @@
   align-items: center;
   justify-content: center;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--dash-text-subtitle1);
   line-height: 1;
   color: inherit;
   background: rgba(255, 255, 255, 0.06);
@@ -220,7 +220,7 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 3px 6px;
-  font-size: 12px;
+  font-size: var(--dash-text-body2);
   background: rgba(255, 255, 255, 0.05);
   color: inherit;
   border: 1px solid rgba(128, 128, 128, 0.4);
@@ -253,7 +253,7 @@
   align-items: center;
   height: 18px;
   padding: 0 8px;
-  font-size: 10px;
+  font-size: var(--dash-text-body2);
   line-height: 1;
   font-family: inherit;
   color: inherit;
@@ -292,7 +292,7 @@
   border: none;
   outline: none;
   color: inherit;
-  font-size: 12px;
+  font-size: var(--dash-text-body2);
   width: 180px;
 }
 
@@ -339,7 +339,7 @@
 }
 
 .lean-rename-input {
-  font-size: 14px;
+  font-size: var(--dash-text-subtitle1);
   font-weight: 600;
   font-family: inherit;
   color: inherit;
@@ -353,7 +353,7 @@
 
 .lean-rename-error {
   margin-top: 2px;
-  font-size: 11px;
+  font-size: var(--dash-text-body2);
   color: #ff6b6b;
 }
 
