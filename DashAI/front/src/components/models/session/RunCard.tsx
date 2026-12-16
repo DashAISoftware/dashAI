@@ -25,6 +25,8 @@ import {
 import RunAction from "./RunAction";
 import { safeLocalStorage } from "../../../utils/storage";
 import { statusMarkSx } from "../../shared/logo/statusMarkSx";
+import StatusMark from "../../shared/logo/StatusMark";
+import { runMarkState } from "../../../utils/statusMarkState";
 
 const pulse = keyframes`
   0% { opacity: 1; }
@@ -176,20 +178,10 @@ export default function RunCard({
             sx={{ display: "flex", alignItems: "center", gap: 1.5, mt: 0.5 }}
           >
             <Tooltip title={statusLabel}>
-              <Box
-                component="span"
-                role="img"
-                aria-label={statusLabel}
-                sx={{
-                  width: 7,
-                  height: 7,
-                  flexShrink: 0,
-                  borderRadius: "50%",
-                  bgcolor: statusTone,
-                  animation: running
-                    ? `${pulse} 1.6s ease-in-out infinite`
-                    : "none",
-                }}
+              <StatusMark
+                color={statusTone}
+                state={runMarkState(run.status)}
+                label={statusLabel}
               />
             </Tooltip>
             <Typography

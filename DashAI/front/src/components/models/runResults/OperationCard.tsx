@@ -7,6 +7,8 @@ import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import { useTranslation } from "react-i18next";
 import { getRunStatus as getRunStatusJs } from "../../../utils/runStatus";
 import { statusMarkSx } from "../../shared/logo/statusMarkSx";
+import StatusMark from "../../shared/logo/StatusMark";
+import { runMarkState } from "../../../utils/statusMarkState";
 
 const getRunStatus = getRunStatusJs as unknown as (
   status: number,
@@ -139,16 +141,7 @@ export default function OperationCard({
             >
               {status !== undefined && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
-                  <Box
-                    component="span"
-                    aria-hidden
-                    sx={{
-                      width: 7,
-                      height: 7,
-                      borderRadius: "50%",
-                      bgcolor: tone,
-                    }}
-                  />
+                  <StatusMark color={tone} state={runMarkState(status)} />
                   <Typography variant="caption" color="text.secondary">
                     {getRunStatus(status, t)}
                   </Typography>

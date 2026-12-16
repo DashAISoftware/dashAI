@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { Box, CircularProgress, Tooltip, Typography } from "@mui/material";
-import { alpha, keyframes, useTheme } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
@@ -36,6 +36,8 @@ import {
   type SessionShape,
 } from "./session/runTypes";
 import { safeLocalStorage } from "../../utils/storage";
+import { runMarkState } from "../../utils/statusMarkState";
+import StatusMark from "../shared/logo/StatusMark";
 
 const getApiErrorMessageAsync = getApiErrorMessageAsyncJs as unknown as (
   error: unknown,
@@ -50,12 +52,6 @@ const RunResults = RunResultsView as unknown as ComponentType<{
   setResultsVisible?: (value: boolean) => void;
   fillHeight?: boolean;
 }>;
-
-const pulse = keyframes`
-  0% { opacity: 1; }
-  50% { opacity: 0.35; }
-  100% { opacity: 1; }
-`;
 
 interface ModelDetailViewProps {
   run: SessionRun;
@@ -165,17 +161,7 @@ export default function ModelDetailView({
 
   const facts = [
     <>
-      <Box
-        component="span"
-        aria-hidden
-        sx={{
-          width: 7,
-          height: 7,
-          borderRadius: "50%",
-          bgcolor: statusTone,
-          animation: running ? `${pulse} 1.6s ease-in-out infinite` : "none",
-        }}
-      />
+      <StatusMark color={statusTone} state={runMarkState(run.status)} />
       {statusLabel}
     </>,
     modelName,
