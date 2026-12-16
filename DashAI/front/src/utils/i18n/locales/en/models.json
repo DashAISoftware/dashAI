@@ -541,8 +541,6 @@
     "noDatasetsFit": "None of your datasets has the columns this task needs yet.",
     "checkingDatasets": "Checking datasets",
     "moreItems": "and {{amount}} more",
-    "sessionsForTask": "Sessions",
-    "noSessionsForTask": "No sessions for this task yet.",
     "models": "Models",
     "loadingModels": "Loading models",
     "noModels": "No models available for this task.",

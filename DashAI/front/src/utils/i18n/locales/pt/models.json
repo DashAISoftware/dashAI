@@ -551,8 +551,6 @@
     "noDatasetsFit": "Nenhum dos seus conjuntos de dados tem ainda as colunas de que esta tarefa precisa.",
     "checkingDatasets": "Verificando conjuntos de dados",
     "moreItems": "e mais {{amount}}",
-    "sessionsForTask": "Sessões",
-    "noSessionsForTask": "Ainda não há sessões para esta tarefa.",
     "models": "Modelos",
     "loadingModels": "Carregando modelos",
     "noModels": "Não há modelos disponíveis para esta tarefa.",

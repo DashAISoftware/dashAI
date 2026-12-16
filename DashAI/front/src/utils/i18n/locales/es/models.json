@@ -551,8 +551,6 @@
     "noDatasetsFit": "Ninguno de tus datasets tiene aún las columnas que necesita esta tarea.",
     "checkingDatasets": "Revisando datasets",
     "moreItems": "y {{amount}} más",
-    "sessionsForTask": "Sesiones",
-    "noSessionsForTask": "Aún no hay sesiones para esta tarea.",
     "models": "Modelos",
     "loadingModels": "Cargando modelos",
     "noModels": "No hay modelos disponibles para esta tarea.",

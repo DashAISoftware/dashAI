@@ -541,8 +541,6 @@
     "noDatasetsFit": "Keiner Ihrer Datensätze hat bisher die Spalten, die diese Aufgabe benötigt.",
     "checkingDatasets": "Datensätze werden geprüft",
     "moreItems": "und {{amount}} weitere",
-    "sessionsForTask": "Sitzungen",
-    "noSessionsForTask": "Noch keine Sitzungen für diese Aufgabe.",
     "models": "Modelle",
     "loadingModels": "Modelle werden geladen",
     "noModels": "Für diese Aufgabe sind keine Modelle verfügbar.",
