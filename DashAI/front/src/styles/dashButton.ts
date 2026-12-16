@@ -28,7 +28,7 @@ export function dashButtonSx(
     border: "1px solid transparent",
     borderRadius: `${radius.control}px`,
     fontFamily: theme.typography.fontFamily,
-    fontSize: 13,
+    fontSize: "subtitle2.fontSize",
     fontWeight: 600,
     lineHeight: 1,
     whiteSpace: "nowrap",

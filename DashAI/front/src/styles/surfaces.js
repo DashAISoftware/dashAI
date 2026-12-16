@@ -58,7 +58,7 @@ export const richTooltipSlotProps = (theme) => ({
       maxWidth: 300,
       px: 3.5,
       py: 3,
-      fontSize: 12.5,
+      fontSize: "subtitle2.fontSize",
       fontWeight: 400,
       lineHeight: 1.5,
     },

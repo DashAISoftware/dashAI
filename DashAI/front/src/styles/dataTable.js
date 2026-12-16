@@ -16,7 +16,7 @@ export const dataTableHeadSx = (theme) => ({
   py: 1.5,
   px: 2,
   fontFamily: "fontFamilyMono",
-  fontSize: 10.5,
+  fontSize: "sectionLabel.fontSize",
   fontWeight: 500,
   letterSpacing: "0.12em",
   textTransform: "uppercase",
@@ -30,7 +30,7 @@ export const dataTableHeadSx = (theme) => ({
 export const dataTableBodyCellSx = (theme) => ({
   py: 1.25,
   px: 2,
-  fontSize: 13,
+  fontSize: "subtitle2.fontSize",
   whiteSpace: "pre",
   borderBottom: `1px solid ${theme.palette.divider}`,
 });

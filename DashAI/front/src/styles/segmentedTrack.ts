@@ -5,7 +5,7 @@ export const SEGMENTED_TRACK_SPACING = { gap: 0.5, p: 0.5 } as const;
 
 export const SEGMENT_COUNT_SX = {
   fontFamily: "fontFamilyMono",
-  fontSize: 11,
+  fontSize: "code.fontSize",
   opacity: 0.75,
 } as const;
 
@@ -31,7 +31,7 @@ export function segmentSx(
 ): SystemStyleObject<Theme> {
   return {
     borderRadius: `${theme.layout.radius.control - 2}px`,
-    fontSize: 12.5,
+    fontSize: "subtitle2.fontSize",
     fontWeight: 600,
     color: "text.secondary",
     bgcolor: "transparent",
