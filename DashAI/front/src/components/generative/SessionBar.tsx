@@ -30,7 +30,6 @@ import {
 type ItemId = string | number;
 
 interface SessionBarProps {
-  onToggle?: () => void;
   sessions?: GenerativeSession[];
   selectedSessionId?: SessionId | null;
   handleSessionClick?: (

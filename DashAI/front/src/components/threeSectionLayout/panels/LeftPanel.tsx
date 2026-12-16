@@ -4,7 +4,6 @@ import { useTheme } from "@mui/material/styles";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import { useThreePanelLayoutValue } from "./layoutValue";
 import { panelToggleSx, resizeHandleSx } from "./toggleSx";
-import { useSheetLayout } from "../../layout/sheetLayout";
 import SheetFrame from "../panelContainers/SheetFrame";
 
 interface LeftPanelProps {
@@ -17,7 +16,6 @@ export default function LeftPanel({
   "data-tour": dataTour,
 }: LeftPanelProps) {
   const theme = useTheme();
-  const sheets = useSheetLayout();
   const {
     leftBarVisible,
     leftBarWidth,
@@ -61,11 +59,7 @@ export default function LeftPanel({
       >
         {leftBarVisible && (
           <>
-            {sheets ? (
-              <SheetFrame side="left">{children}</SheetFrame>
-            ) : (
-              children
-            )}
+            <SheetFrame side="left">{children}</SheetFrame>
             <Box {...bindLeftResize} sx={resizeHandleSx("right")} />
           </>
         )}

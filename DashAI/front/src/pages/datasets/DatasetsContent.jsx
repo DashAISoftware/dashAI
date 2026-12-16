@@ -96,11 +96,9 @@ export default function DatasetsContent() {
 
   return (
     <ThreePanelLayoutContext.Provider value={threePanelLayout}>
-      <ModuleContainer sheets>
+      <ModuleContainer>
         <LeftPanel>
-          <DatasetsNotebooksLeftBar
-            onToggle={threePanelLayout.handleToggleLeft}
-          />
+          <DatasetsNotebooksLeftBar />
         </LeftPanel>
 
         <ExplorersAndConvertersProvider>
@@ -129,10 +127,7 @@ export default function DatasetsContent() {
                   {rightBarContent ? (
                     rightBarContent
                   ) : (
-                    <RightBar
-                      notebook={selectedNotebook}
-                      onToggle={threePanelLayout.handleToggleRight}
-                    />
+                    <RightBar notebook={selectedNotebook} />
                   )}
                 </RightPanel>
               </>

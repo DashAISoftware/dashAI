@@ -372,7 +372,6 @@ function ToolSection({
 
 interface RightBarProps {
   notebook?: NotebookRef | null;
-  onToggle?: () => void;
 }
 
 export default function RightBar({ notebook }: RightBarProps) {

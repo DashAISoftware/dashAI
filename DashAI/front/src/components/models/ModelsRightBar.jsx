@@ -112,7 +112,7 @@ import LoadingMark from "../shared/logo/LoadingMark";
 
 const EXPLAINERS_TAB = 1;
 
-export default function ModelsRightBar({ onToggle }) {
+export default function ModelsRightBar() {
   const params = useParams();
   const isInModelDetail = Boolean(params.runId);
   const [models, setModels] = useState([]);
@@ -524,7 +524,3 @@ export default function ModelsRightBar({ onToggle }) {
     </SideBar>
   );
 }
-
-ModelsRightBar.propTypes = {
-  onToggle: PropTypes.func.isRequired,
-};

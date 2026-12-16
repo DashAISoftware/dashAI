@@ -293,7 +293,7 @@ export default function RAGSessionPage() {
   return (
     <FormSchemaProvider>
       <LayoutContext.Provider value={threePanelLayout}>
-        <ModuleContainer sheets>
+        <ModuleContainer>
           <LeftPanel data-tour="sessions-left-panel">
             <SideBar>
               <LeftBarSearch
@@ -340,7 +340,6 @@ export default function RAGSessionPage() {
                     selectedSessionId={sessionId}
                     handleSessionClick={handleSessionClick}
                     handleSessionDelete={handleSessionDelete}
-                    onToggle={threePanelLayout.handleToggleLeft}
                     showSearch={false}
                     searchQuery={leftQuery}
                     title={ragTitle}

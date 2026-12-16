@@ -171,7 +171,7 @@ export default function RAGCreatePage() {
   return (
     <FormSchemaProvider>
       <LayoutContext.Provider value={threePanelLayout}>
-        <ModuleContainer sheets>
+        <ModuleContainer>
           <LeftPanel data-tour="sessions-left-panel">
             <SessionBar
               sessions={sessions}
@@ -179,7 +179,6 @@ export default function RAGCreatePage() {
                 navigate(`/app/generative/rag/sessions/${sessionId}`)
               }
               handleSessionDelete={deleteSessionById}
-              onToggle={threePanelLayout.handleToggleLeft}
               title={ragTitle}
               homeRoute="/app/generative/rag"
             />

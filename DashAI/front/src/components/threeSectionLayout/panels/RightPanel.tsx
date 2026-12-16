@@ -4,7 +4,6 @@ import { useTheme } from "@mui/material/styles";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import { useThreePanelLayoutValue } from "./layoutValue";
 import { panelToggleSx, resizeHandleSx } from "./toggleSx";
-import { useSheetLayout } from "../../layout/sheetLayout";
 import SheetFrame from "../panelContainers/SheetFrame";
 
 interface RightPanelProps {
@@ -19,7 +18,6 @@ export default function RightPanel({
   "data-tour": dataTour,
 }: RightPanelProps) {
   const theme = useTheme();
-  const sheets = useSheetLayout();
   const {
     rightBarVisible,
     rightBarWidth,
@@ -68,7 +66,7 @@ export default function RightPanel({
           height="100%"
           sx={{ display: rightBarVisible ? "block" : "none" }}
         >
-          {sheets ? <SheetFrame side="right">{children}</SheetFrame> : children}
+          <SheetFrame side="right">{children}</SheetFrame>
         </Box>
       </Box>
     </>

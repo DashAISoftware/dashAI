@@ -52,7 +52,6 @@ const parseDataItemId = (value: ItemId) => {
 };
 
 interface DatasetsNotebooksLeftBarProps {
-  onToggle?: () => void;
   onDownloadDelete?: (id: number) => void;
 }
 

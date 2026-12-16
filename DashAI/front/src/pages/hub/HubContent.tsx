@@ -344,11 +344,9 @@ function HubContentInner() {
 
   return (
     <LayoutProvider value={threePanelLayout}>
-      <ModuleContainer sheets>
+      <ModuleContainer>
         <LeftPanel>
-          <DatasetsNotebooksLeftBar
-            onToggle={threePanelLayout.handleToggleLeft}
-          />
+          <DatasetsNotebooksLeftBar />
         </LeftPanel>
 
         <CenterPanel>

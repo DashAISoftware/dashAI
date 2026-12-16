@@ -499,12 +499,9 @@ export default function HubImportPage() {
 
   return (
     <LayoutProvider value={threePanelLayout}>
-      <ModuleContainer sheets>
+      <ModuleContainer>
         <LeftPanel>
-          <DatasetsNotebooksLeftBar
-            onToggle={threePanelLayout.handleToggleLeft}
-            onDownloadDelete={handleDownloadDelete}
-          />
+          <DatasetsNotebooksLeftBar onDownloadDelete={handleDownloadDelete} />
         </LeftPanel>
         <CenterPanel>{renderCenter()}</CenterPanel>
         <RightPanel toggleButtonTop="50%">

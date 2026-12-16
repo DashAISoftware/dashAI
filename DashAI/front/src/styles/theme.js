@@ -16,7 +16,6 @@ const getTheme = (mode) => ({
     },
     dimensions: {
       railWidth: 76,
-      sidebarWidth: "220px",
     },
     radius: {
       control: 8,

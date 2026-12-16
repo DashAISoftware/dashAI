@@ -227,7 +227,7 @@ export default function PluginsPage() {
 
   return (
     <LayoutProvider value={threePanelLayout}>
-      <ModuleContainer sheets>
+      <ModuleContainer>
         <LeftPanel>
           <PluginsLeftBar
             plugins={visible(installed)}

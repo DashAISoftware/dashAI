@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { Box } from "@mui/material";
 import CenterBox from "../panelContainers/CenterBox";
 import { useThreePanelLayoutValue } from "./layoutValue";
-import { useSheetLayout } from "../../layout/sheetLayout";
 import SheetFrame from "../panelContainers/SheetFrame";
 
 interface CenterPanelProps {
@@ -14,7 +13,6 @@ export default function CenterPanel({
   children,
   "data-tour": dataTour,
 }: CenterPanelProps) {
-  const sheets = useSheetLayout();
   const { centerWidth, isTogglingLeft, isTogglingRight } =
     useThreePanelLayoutValue();
 
@@ -30,13 +28,9 @@ export default function CenterPanel({
       }}
       data-tour={dataTour}
     >
-      {sheets ? (
-        <SheetFrame side="center">
-          <CenterBox>{children}</CenterBox>
-        </SheetFrame>
-      ) : (
+      <SheetFrame side="center">
         <CenterBox>{children}</CenterBox>
-      )}
+      </SheetFrame>
     </Box>
   );
 }
