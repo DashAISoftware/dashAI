@@ -341,7 +341,6 @@ a:focus-visible {
 .navbar__logo img {
   height: 20px;
   width: auto;
-  display: block;
 }
 
 .navbar__items--right {
@@ -1174,8 +1173,47 @@ tbody tr:hover {
   color: var(--dashai-accent);
 }
 
+/* Centered frame shared by the navbar and the docs layout, so the logo stays
+   aligned with the sidebar and nothing touches the edges on wide screens */
+@media (min-width: 997px) {
+  :root {
+    --docs-frame-max: 1440px;
+    --docs-frame-pad: 32px;
+  }
+
+  .navbar {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .navbar__inner,
+  [class*="docRoot_"] {
+    max-width: var(--docs-frame-max);
+    margin: 0 auto;
+    padding: 0 var(--docs-frame-pad);
+  }
+
+  .navbar__logo {
+    margin-left: 0;
+  }
+
+  /* Line up the sidebar items with the logo, without a visible panel edge */
+  .dashai-sidebar-desktop {
+    margin-left: -8px;
+    background: transparent;
+  }
+
+  .dashai-sidebar-desktop .menu {
+    background: transparent;
+  }
+}
+
 /* Narrow desktop: shrink the search box so the section links fit */
 @media (min-width: 997px) and (max-width: 1160px) {
+  :root {
+    --docs-frame-pad: 20px;
+  }
+
   [class*="navbarSearchContainer"] {
     width: 120px !important;
   }
