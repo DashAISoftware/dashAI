@@ -5,17 +5,19 @@ import Plot from "../../../shared/LazyPlot";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
 import { cardSurfaceSx } from "../../../../styles/surfaces";
+import { getChartPalette } from "../../../../styles/chartPalette";
 import {
-  getChartPalette,
-  getPlotlyHoverLabel,
-} from "../../../../styles/chartPalette";
+  HEATMAP_CONFIG,
+  heatmapLayout,
+  heatmapTrace,
+} from "../../../../styles/heatmapDesign";
 
 const CorrelationsTab = ({ correlations }) => {
   const { t } = useTranslation(["datasets"]);
   const theme = useTheme();
   const chartColors = getChartPalette(theme);
 
-  const { columns, zValues, strongCorrelations, leftMargin } = useMemo(() => {
+  const { columns, zValues, strongCorrelations } = useMemo(() => {
     const cols = Object.keys(correlations ?? {});
 
     // Build symmetric matrix
@@ -40,14 +42,10 @@ const CorrelationsTab = ({ correlations }) => {
     });
     strong.sort((a, b) => Math.abs(b.correlation) - Math.abs(a.correlation));
 
-    const maxLabelLen = Math.max(...cols.map((c) => c.length), 0);
-    const leftMargin = Math.min(maxLabelLen * 7 + 20, 300);
-
     return {
       columns: cols,
       zValues: z,
       strongCorrelations: strong,
-      leftMargin,
     };
   }, [correlations]);
 
@@ -61,60 +59,20 @@ const CorrelationsTab = ({ correlations }) => {
         <Box mb={8}>
           <Plot
             data={[
-              {
+              heatmapTrace(theme, {
+                scale: "diverging",
                 z: zValues,
                 x: columns,
                 y: columns,
-                type: "heatmap",
-                colorscale: [
-                  [0, chartColors.diverging.negative],
-                  [0.5, chartColors.diverging.neutral],
-                  [1, chartColors.diverging.positive],
-                ],
                 zmin: -1,
                 zmax: 1,
-                ...(columns.length <= 30
-                  ? {
-                      text: zValues.map((row) =>
-                        row.map((val) => val.toFixed(3)),
-                      ),
-                      texttemplate: "%{text}",
-                      textfont: {
-                        color: chartColors.text,
-                        size: 11,
-                      },
-                    }
-                  : {}),
+                text: zValues.map((row) => row.map((val) => val.toFixed(3))),
                 hovertemplate: "%{x}, %{y}<br>r = %{z:.3f}<extra></extra>",
-                showscale: true,
-                colorbar: {
-                  title: {
-                    text: "r",
-                    font: { color: chartColors.text },
-                  },
-                  tickfont: { color: chartColors.tick },
-                  outlinecolor: chartColors.grid,
-                },
-              },
+                colorbarTitle: "r",
+              }),
             ]}
-            layout={{
-              autosize: true,
-              height: Math.max(400, columns.length * 40 + 150),
-              margin: { l: leftMargin, r: 40, t: 20, b: 120 },
-              paper_bgcolor: "rgba(0,0,0,0)",
-              plot_bgcolor: "rgba(0,0,0,0)",
-              hoverlabel: getPlotlyHoverLabel(theme),
-              xaxis: {
-                tickangle: -45,
-                tickfont: { color: chartColors.tick, size: 11 },
-                side: "bottom",
-              },
-              yaxis: {
-                tickfont: { color: chartColors.tick, size: 11 },
-                autorange: "reversed",
-              },
-            }}
-            config={{ displayModeBar: false, responsive: true }}
+            layout={heatmapLayout(theme, columns)}
+            config={HEATMAP_CONFIG}
             useResizeHandler
             style={{ width: "100%" }}
           />
