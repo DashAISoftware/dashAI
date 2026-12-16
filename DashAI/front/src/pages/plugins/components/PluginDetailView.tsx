@@ -64,7 +64,7 @@ function readmeSx(theme: Theme): SxProps<Theme> {
     color: "text.primary",
     overflowWrap: "break-word",
     "& > :first-of-type": { mt: 0 },
-    "& h1": { fontSize: 22, fontWeight: 700, mt: 5, mb: 2 },
+    "& h1": { ...theme.typography.h2, mt: 5, mb: 2 },
     "& h2": { fontSize: 18, fontWeight: 700, mt: 5, mb: 2 },
     "& h3, & h4, & h5, & h6": { fontSize: 15, fontWeight: 600, mt: 4, mb: 1.5 },
     "& p": { my: 2 },
@@ -256,14 +256,9 @@ export default function PluginDetailView({
         <Box sx={{ flex: "1 1 320px", minWidth: 0 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
             <Typography
+              variant="h2"
               component="h1"
-              sx={{
-                fontSize: 24,
-                fontWeight: 700,
-                letterSpacing: "-0.01em",
-                lineHeight: 1.25,
-                overflowWrap: "anywhere",
-              }}
+              sx={{ overflowWrap: "anywhere" }}
             >
               {name}
             </Typography>
@@ -278,12 +273,8 @@ export default function PluginDetailView({
           </Box>
           {plugin.summary && (
             <Typography
-              sx={{
-                mt: 1,
-                fontSize: 14,
-                color: "text.secondary",
-                maxWidth: 760,
-              }}
+              variant="subtitle1"
+              sx={{ mt: 1, color: "text.secondary", maxWidth: 760 }}
             >
               {plugin.summary}
             </Typography>

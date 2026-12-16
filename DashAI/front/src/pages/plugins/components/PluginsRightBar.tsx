@@ -110,13 +110,9 @@ export default function PluginsRightBar({
             sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
           >
             <Typography
+              variant="h5"
               component="h3"
-              sx={{
-                fontSize: 16,
-                fontWeight: 700,
-                lineHeight: 1.35,
-                overflowWrap: "anywhere",
-              }}
+              sx={{ overflowWrap: "anywhere" }}
             >
               {pluginDisplayName(current)}
             </Typography>
@@ -131,12 +127,8 @@ export default function PluginsRightBar({
           </Box>
           {current.summary && (
             <Typography
-              sx={{
-                mt: 1,
-                fontSize: 13,
-                lineHeight: 1.55,
-                color: "text.secondary",
-              }}
+              variant="subtitle2"
+              sx={{ mt: 1, color: "text.secondary" }}
             >
               {current.summary}
             </Typography>
@@ -196,11 +188,8 @@ export default function PluginsRightBar({
             }}
           >
             <Typography
-              sx={{
-                fontSize: 13,
-                color: "text.secondary",
-                textAlign: "center",
-              }}
+              variant="subtitle2"
+              sx={{ color: "text.secondary", textAlign: "center" }}
             >
               {t("plugins:label.selectPluginHint")}
             </Typography>

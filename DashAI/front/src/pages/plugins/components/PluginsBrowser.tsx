@@ -157,9 +157,11 @@ function CenterState({
       }}
     >
       {busy ? <LoadingMark /> : <EmptyStateMark sx={{ mb: 0.5 }} />}
-      <Typography sx={{ fontSize: 15, fontWeight: 600 }}>{title}</Typography>
+      <Typography variant="h5" component="p">
+        {title}
+      </Typography>
       {text && (
-        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+        <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
           {text}
         </Typography>
       )}
@@ -293,12 +295,8 @@ export default function PluginsBrowser({
         <Box sx={{ minWidth: 0 }}>
           <ModuleTitle accent="coral">{t("common:plugins")}</ModuleTitle>
           <Typography
-            sx={{
-              color: "text.secondary",
-              fontSize: 14,
-              mt: 1.5,
-              maxWidth: 760,
-            }}
+            variant="subtitle1"
+            sx={{ color: "text.secondary", mt: 1.5, maxWidth: 760 }}
           >
             {t("plugins:label.pluginsModuleSubtitle")}
           </Typography>
@@ -335,7 +333,8 @@ export default function PluginsBrowser({
         </Box>
         <SortMenu value={sortOrder} onChange={setSortOrder} />
         <Typography
-          sx={{ ml: "auto", fontSize: 12.5, color: "text.secondary" }}
+          variant="caption"
+          sx={{ ml: "auto", color: "text.secondary" }}
         >
           {t("plugins:label.rowHint")}
         </Typography>
