@@ -155,7 +155,7 @@ function ResultsGraphs({
         heatmapLayout: {
           ...baseLayout,
           xaxis: { ...baseLayout.xaxis, showgrid: false },
-          yaxis: { ...baseLayout.yaxis, showgrid: false },
+          yaxis: { ...baseLayout.yaxis, showgrid: false, autorange: true },
         },
         bar: panels,
         legend,
