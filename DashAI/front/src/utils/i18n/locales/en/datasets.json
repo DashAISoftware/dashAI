@@ -565,6 +565,8 @@
     "tabImage": "Images ({{total}})",
     "pageLabel": "Page {{page}}",
     "imageAlt": "Image {{position}}",
+    "enlargeImage": "Enlarge {{name}}",
+    "showInDocument": "Show in document",
     "loadMore": "Load more",
     "noContent": "This document has no content of this type",
     "loadingFailed": "Could not load the document content",

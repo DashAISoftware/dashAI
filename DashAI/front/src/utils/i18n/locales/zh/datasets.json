@@ -561,6 +561,8 @@
     "tabImage": "图像（{{total}}）",
     "pageLabel": "第 {{page}} 页",
     "imageAlt": "图像 {{position}}",
+    "enlargeImage": "放大{{name}}",
+    "showInDocument": "在文档中查看",
     "loadMore": "加载更多",
     "noContent": "该文档没有此类型的内容",
     "loadingFailed": "无法加载文档内容",

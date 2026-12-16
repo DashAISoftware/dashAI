@@ -578,6 +578,8 @@
     "tabImage": "Imágenes ({{total}})",
     "pageLabel": "Página {{page}}",
     "imageAlt": "Imagen {{position}}",
+    "enlargeImage": "Ampliar {{name}}",
+    "showInDocument": "Ver en el documento",
     "loadMore": "Cargar más",
     "noContent": "Este documento no tiene contenido de este tipo",
     "loadingFailed": "No se pudo cargar el contenido del documento",
