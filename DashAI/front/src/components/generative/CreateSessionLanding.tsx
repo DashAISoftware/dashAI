@@ -33,8 +33,8 @@ export default function CreateSessionLanding() {
   const theme = useTheme();
   const navigate = useNavigate();
   const tourContext = useTourContext();
-  const { t } = useTranslation(["generative", "models"]);
-  const { workflows, sessions } = useGenerativeSlice();
+  const { t } = useTranslation(["generative"]);
+  const { workflows } = useGenerativeSlice();
 
   const options = useMemo(
     () =>
@@ -45,11 +45,8 @@ export default function CreateSessionLanding() {
           label: componentLabel(workflow),
           description: workflow.description || "",
           Icon: WORKFLOW_ENTRY_POINTS[workflow.name].Icon,
-          count: (sessions ?? []).filter(
-            (session) => session.workflow_name === workflow.name,
-          ).length,
         })),
-    [workflows, sessions],
+    [workflows],
   );
 
   const open = (name: string) => {
@@ -93,14 +90,6 @@ export default function CreateSessionLanding() {
             title={option.label}
             description={option.description}
             descriptionLines={null}
-            meta={
-              <Box
-                component="span"
-                sx={{ fontFamily: '"Geist Mono", monospace' }}
-              >
-                {t("models:taskSelect.sessionCount", { count: option.count })}
-              </Box>
-            }
           />
         ))}
       </Box>
