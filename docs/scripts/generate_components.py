@@ -546,7 +546,7 @@ def _render_index_mdx(type_label: str, components: list) -> str:
     components : list
         List of dicts with keys: class_name, display_name, description.
     """
-    plural = type_label + "s"
+    plural = _get_category_config(type_label.lower())["label"]
     sorted_components = sorted(components, key=lambda c: c["class_name"])
 
     lines = []
@@ -592,6 +592,20 @@ CATEGORY_CONFIG: dict[str, dict] = {
     "converter": {"label": "Converters", "position": 10},
     "job": {"label": "Jobs", "position": 11},
     "generativetask": {"label": "Generative Tasks", "position": 12},
+    "datasetsource": {"label": "Dataset Sources", "position": 13},
+    "credential": {"label": "Credentials", "position": 14},
+    "splitter": {"label": "Splitters", "position": 15},
+    "evaluationstrategy": {"label": "Evaluation Strategies", "position": 16},
+    "statisticaltest": {"label": "Statistical Tests", "position": 17},
+    "report": {"label": "Reports", "position": 18},
+    "chunkingmodel": {"label": "Chunking Models", "position": 19},
+    "vectordatabase": {"label": "Vector Databases", "position": 20},
+    "similaritymetric": {"label": "Similarity Metrics", "position": 21},
+    "retriever": {"label": "Retrievers", "position": 22},
+    "querytransformation": {"label": "Query Transformations", "position": 23},
+    "prompt": {"label": "Prompts", "position": 24},
+    "generativeworkflow": {"label": "Generative Workflows", "position": 25},
+    "unit": {"label": "Units", "position": 26},
 }
 
 
@@ -600,11 +614,16 @@ def _type_to_dir(component_type: str) -> str:
     return component_type.lower() + "s"
 
 
-def _render_category_json(type_key: str) -> str:
-    """Render the _category_.json content for a component type directory."""
-    cfg = CATEGORY_CONFIG.get(
+def _get_category_config(type_key: str) -> dict:
+    """Return the label and position of a component type, with a fallback."""
+    return CATEGORY_CONFIG.get(
         type_key, {"label": type_key.capitalize() + "s", "position": 99}
     )
+
+
+def _render_category_json(type_key: str) -> str:
+    """Render the _category_.json content for a component type directory."""
+    cfg = _get_category_config(type_key)
     data = {
         "label": cfg["label"],
         "position": cfg["position"],
