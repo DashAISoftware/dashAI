@@ -6,12 +6,21 @@ import { stackSweepSx } from "./stackShape";
 export type StatusMarkState = "active" | "waiting" | "partial" | "done";
 
 const DIM = 0.35;
+const SLOT_WIDTH = 14;
+const SLOT_HEIGHT = 7;
 
 const STILL_OPACITIES: Record<Exclude<StatusMarkState, "active">, number[]> = {
   waiting: [DIM, DIM, DIM],
   partial: [1, DIM, DIM],
   done: [1, 1, 1],
 };
+
+const CENTERED_SX = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+} as const;
 
 const ACTIVE_SX = {
   ...stackSweepSx(DIM),
@@ -44,10 +53,10 @@ const StatusMark = forwardRef<HTMLSpanElement, StatusMarkProps>(
         {...rest}
         sx={[
           {
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 14,
+            position: "relative",
+            display: "inline-block",
+            width: SLOT_WIDTH,
+            height: SLOT_HEIGHT,
             flexShrink: 0,
           },
           ...(Array.isArray(sx) ? sx : [sx]),
@@ -57,7 +66,7 @@ const StatusMark = forwardRef<HTMLSpanElement, StatusMarkProps>(
           width={9}
           color={color}
           opacities={active ? undefined : STILL_OPACITIES[state]}
-          sx={active ? ACTIVE_SX : undefined}
+          sx={active ? [CENTERED_SX, ACTIVE_SX] : CENTERED_SX}
         />
       </Box>
     );
