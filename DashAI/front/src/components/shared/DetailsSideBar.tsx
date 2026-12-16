@@ -3,6 +3,7 @@ import { Box, Typography } from "@mui/material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
+import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 
 interface DetailsSideBarProps {
   title: string;
@@ -64,22 +65,7 @@ export default function DetailsSideBar({
       >
         <RightBarHeader title={title} Icon={InfoOutlinedIcon} />
         {empty ? (
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              p: 6,
-            }}
-          >
-            <Typography
-              variant="subtitle2"
-              sx={{ color: "text.secondary", textAlign: "center" }}
-            >
-              {emptyText}
-            </Typography>
-          </Box>
+          <RightBarEmpty>{emptyText}</RightBarEmpty>
         ) : (
           <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 4 }}>
             <Box sx={{ display: "flex", flexDirection: "column", gap: 5 }}>
