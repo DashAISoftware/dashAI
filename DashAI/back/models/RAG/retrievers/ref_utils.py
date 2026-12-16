@@ -2,19 +2,20 @@
 
 from __future__ import annotations
 
-from typing import Any, Final
+from typing import Any, TypeGuard
 
-#: Key naming the registered component of a ``{component, params}`` reference.
-COMPONENT_KEY: Final[str] = "component"
+from DashAI.back.models.RAG.RAG_constants import (
+    CHILDREN_KEY,
+    COMPONENT_KEY,
+    PARAMS_KEY,
+)
 
-#: Key holding the parameters of a ``{component, params}`` reference.
-PARAMS_KEY: Final[str] = "params"
-
-#: Parameter holding the child retrievers of a composite retriever.
-CHILDREN_KEY: Final[str] = "children"
+#: The key constants are defined once in ``RAG_constants``; they are re-exported
+#: here for the modules that import the reference helpers from this package.
+__all__ = ["CHILDREN_KEY", "COMPONENT_KEY", "PARAMS_KEY", "is_component_ref"]
 
 
-def is_component_ref(value: Any) -> bool:
+def is_component_ref(value: Any) -> TypeGuard[dict[str, Any]]:
     """Return whether ``value`` is a ``{component, params}`` reference dict.
 
     Parameters

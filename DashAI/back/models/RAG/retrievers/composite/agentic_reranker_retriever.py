@@ -30,6 +30,8 @@ from DashAI.back.models.RAG.exceptions import (
 from DashAI.back.models.RAG.progress_utils import report_progress
 from DashAI.back.models.RAG.prompts.evaluation import AgenticRerankerPrompt
 from DashAI.back.models.RAG.RAG_constants import (
+    RAG_LLM_MODEL_KEY,
+    RAG_PARAM_PROMPT,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
     RAG_PROGRESS_STAGE_RETRIEVING,
@@ -79,8 +81,6 @@ from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 #: Schema/param key names hoisted to avoid magic strings.
 _PARAM_K1 = "k1"
 _PARAM_TOP_K = "top_k"
-_PARAM_PROMPT = "prompt"
-_PARAM_LLM_MODEL = "llm_model"
 _PARAM_FUNCTION_CALL_MAX_TRIALS = "function_call_max_trials"
 
 #: Function name the model must call.
@@ -279,7 +279,7 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
     )
 
     #: Nested component references the factories must resolve before construction.
-    COMPONENT_PARAMS: tuple[str, ...] = (_PARAM_LLM_MODEL, _PARAM_PROMPT)
+    COMPONENT_PARAMS: tuple[str, ...] = (RAG_LLM_MODEL_KEY, RAG_PARAM_PROMPT)
 
     #: Prompt family this retriever accepts.
     EVALUATION_PROMPT_BASE = AgenticRerankerPrompt
@@ -326,8 +326,8 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
     NON_PERSISTENT_PARAMS = CompositeRetriever.NON_PERSISTENT_PARAMS + (
         _PARAM_K1,
         _PARAM_TOP_K,
-        _PARAM_PROMPT,
-        _PARAM_LLM_MODEL,
+        RAG_PARAM_PROMPT,
+        RAG_LLM_MODEL_KEY,
         _PARAM_FUNCTION_CALL_MAX_TRIALS,
     )
 
@@ -382,12 +382,12 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         )
         self.prompt = pop_required(
             self.params,
-            _PARAM_PROMPT,
+            RAG_PARAM_PROMPT,
             component_label="agentic reranker retriever",
         )
         self.llm_model = pop_required(
             self.params,
-            _PARAM_LLM_MODEL,
+            RAG_LLM_MODEL_KEY,
             component_label="agentic reranker retriever",
         )
         if not self.llm_model.supports_function_calling():
