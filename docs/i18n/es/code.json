@@ -1,0 +1,104 @@
+{
+  "home.title": {
+    "message": "Documentación"
+  },
+  "home.description": {
+    "message": "Tutoriales, arquitectura y referencia de componentes de dashAI, la plataforma de aprendizaje automático de código abierto."
+  },
+  "home.level.basic": {
+    "message": "Básico"
+  },
+  "home.level.advanced": {
+    "message": "Avanzado"
+  },
+  "home.section.discover.title": {
+    "message": "Introducción"
+  },
+  "home.section.discover.desc": {
+    "message": "Qué es dashAI, conceptos clave, casos de uso y recorrido por la interfaz."
+  },
+  "home.section.learn.title": {
+    "message": "Tutoriales"
+  },
+  "home.section.learn.desc": {
+    "message": "Guías paso a paso para cargar datos, entrenar modelos y usar los módulos generativos."
+  },
+  "home.section.deepDive.title": {
+    "message": "Arquitectura"
+  },
+  "home.section.deepDive.desc": {
+    "message": "Diseño del sistema, API REST, base de datos, trabajos en segundo plano y replicabilidad."
+  },
+  "home.section.build.title": {
+    "message": "Desarrollo"
+  },
+  "home.section.build.desc": {
+    "message": "Configuración del entorno, pruebas, contribuciones y creación de plugins."
+  },
+  "home.section.components.title": {
+    "message": "Componentes"
+  },
+  "home.section.components.desc": {
+    "message": "Ficha de cada modelo, métrica, convertidor y demás componentes, con sus parámetros. Generada desde el código; disponible en inglés."
+  },
+  "home.heading": {
+    "message": "Documentación de dashAI"
+  },
+  "home.lead": {
+    "message": "Aprende a entrenar, evaluar y explicar modelos de aprendizaje automático sin escribir código. Consulta los tutoriales, la arquitectura de la plataforma y la referencia completa de componentes."
+  },
+  "home.start": {
+    "message": "Comenzar"
+  },
+  "home.guides.title": {
+    "message": "Guías"
+  },
+  "home.reference.title": {
+    "message": "Referencia"
+  },
+  "home.institutions.title": {
+    "message": "Instituciones y financiamiento"
+  },
+  "home.institutions.uchile.role": {
+    "message": "Institución beneficiaria (FCFM, DCC, IDIA)"
+  },
+  "home.institutions.cenia.role": {
+    "message": "Institución asociada"
+  },
+  "home.institutions.unholster.role": {
+    "message": "Colaborador activo: pruebas y retroalimentación"
+  },
+  "home.institutions.anid.role": {
+    "message": "Financiamiento, Fondef IDeA"
+  },
+  "theme.SearchBar.label": {
+    "message": "Buscar"
+  },
+  "theme.SearchBar.noResultsText": {
+    "message": "Sin resultados"
+  },
+  "theme.SearchBar.seeAll": {
+    "message": "Ver todos los resultados"
+  },
+  "theme.SearchBar.searchInContext": {
+    "message": "Ver todos los resultados en \"{context}\""
+  },
+  "theme.SearchBar.seeAllOutsideContext": {
+    "message": "Ver todos los resultados fuera de \"{context}\""
+  },
+  "theme.SearchPage.existingResultsTitle": {
+    "message": "Resultados de búsqueda para \"{query}\""
+  },
+  "theme.SearchPage.emptyResultsTitle": {
+    "message": "Buscar en la documentación"
+  },
+  "theme.SearchPage.documentsFound.plurals": {
+    "message": "1 documento encontrado|{count} documentos encontrados"
+  },
+  "theme.SearchPage.noResultsText": {
+    "message": "No se encontraron documentos"
+  },
+  "theme.SearchPage.searchContext.everywhere": {
+    "message": "En toda la documentación"
+  }
+}

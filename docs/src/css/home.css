@@ -1,0 +1,406 @@
+/* Documentation home. Follows the academic layout of www.dash-ai.com. */
+.home {
+  --home-max: 960px;
+  --home-pad: clamp(16px, 4vw, 40px);
+  --home-radius: 4px;
+  --home-muted: rgba(25, 24, 23, 0.68);
+  --home-card: #ffffff;
+  --home-heading: #1f66e5;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+[data-theme="dark"] .home {
+  --home-muted: rgba(254, 254, 255, 0.7);
+  --home-card: #1f1e1d;
+  --home-heading: #a7c7ff;
+}
+
+.home p {
+  margin: 0;
+  color: var(--home-muted);
+}
+
+.home a:hover {
+  text-decoration: none;
+}
+
+.home__inner {
+  max-width: var(--home-max);
+  margin: 0 auto;
+  padding: 0 var(--home-pad);
+}
+
+/* Header */
+.home__header {
+  padding: 56px 0;
+  border-bottom: 1px solid var(--dashai-border);
+}
+
+.home__header h1 {
+  margin: 0;
+  font-size: clamp(32px, 4.4vw, 44px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--home-heading);
+}
+
+.home__header p {
+  max-width: 640px;
+  margin-top: 16px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.home__actions {
+  margin-top: 28px;
+}
+
+.home__button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: var(--home-radius);
+  background: #1f66e5;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fefeff;
+  transition: background 0.15s;
+}
+
+.home__button:hover,
+.home__button:focus {
+  background: #1a56c4;
+  color: #fefeff;
+}
+
+/* Sections */
+.home__section {
+  padding: 40px 0 48px;
+}
+
+.home__section + .home__section {
+  border-top: 1px solid var(--dashai-border);
+}
+
+.home__section h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--home-heading);
+}
+
+.home__section > p {
+  max-width: 720px;
+}
+
+.home__section .home__subheading {
+  margin-top: 36px;
+}
+
+/* Section cards. Same design as DocCard on www.dash-ai.com: every tint comes
+   from the section color, given as an RGB triplet. */
+.home-cards {
+  --card-tint: 0.12;
+  --card-line: 0.22;
+  --card-glow: 0.04;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.home-cards--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-theme="dark"] .home-cards {
+  --card-line: 0.28;
+  --card-glow: 0.06;
+}
+
+.doc-card {
+  --card-rgb: 44, 122, 255;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 24px;
+  overflow: hidden;
+  border: 1px solid var(--dashai-border);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
+  color: inherit;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.15s;
+}
+
+.doc-card--learn {
+  --card-rgb: 0, 89, 103;
+}
+
+.doc-card--deep-dive {
+  --card-rgb: 165, 77, 169;
+}
+
+.doc-card--build {
+  --card-rgb: 121, 49, 12;
+}
+
+[data-theme="dark"] .doc-card {
+  --card-rgb: 111, 165, 255;
+}
+
+[data-theme="dark"] .doc-card--learn {
+  --card-rgb: 95, 211, 196;
+}
+
+[data-theme="dark"] .doc-card--deep-dive {
+  --card-rgb: 233, 169, 236;
+}
+
+[data-theme="dark"] .doc-card--build {
+  --card-rgb: 255, 165, 120;
+}
+
+.doc-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--card-rgb)),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.doc-card:focus {
+  color: inherit;
+}
+
+.doc-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(var(--card-rgb), var(--card-line));
+  background: rgba(var(--card-rgb), var(--card-glow));
+  color: inherit;
+}
+
+.doc-card:hover::before {
+  opacity: 1;
+}
+
+.doc-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.doc-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  background: rgba(var(--card-rgb), var(--card-tint));
+  color: rgb(var(--card-rgb));
+}
+
+.doc-card__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.doc-card__tag {
+  padding: 3px 8px;
+  border: 1px solid rgba(var(--card-rgb), var(--card-line));
+  border-radius: 2px;
+  background: rgba(var(--card-rgb), var(--card-tint));
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--card-rgb));
+}
+
+.doc-card h3 {
+  margin: 0 0 5px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.doc-card p {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.65;
+}
+
+/* Institutions. Same design as InstitutionsGrid on www.dash-ai.com. */
+.institutions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.institution {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--dashai-border);
+  border-radius: var(--home-radius);
+  color: inherit;
+  transition: border-color 0.15s;
+}
+
+.institution:focus {
+  color: inherit;
+}
+
+a.institution:hover {
+  border-color: #a7c7ff;
+  color: inherit;
+}
+
+.institution__logo {
+  display: flex;
+  align-items: center;
+  height: 64px;
+}
+
+.institution__logo img {
+  width: auto;
+  max-width: 160px;
+  height: auto;
+  max-height: 60px;
+}
+
+.institution--cenia img {
+  max-height: 40px;
+}
+
+.institution--unholster img {
+  max-height: 26px;
+}
+
+.institution--group {
+  flex-flow: row wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 20px 48px;
+}
+
+.institution--group .institution__logo {
+  height: auto;
+}
+
+.institution__unit {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 4px 24px;
+  transition: opacity 0.15s;
+}
+
+.institution__unit:first-child {
+  padding-left: 0;
+}
+
+.institution__unit:last-child {
+  padding-right: 0;
+}
+
+.institution__unit + .institution__unit {
+  border-left: 1px solid var(--dashai-border);
+}
+
+.institution__unit:hover {
+  opacity: 0.7;
+}
+
+.institution__unit img {
+  max-height: 72px;
+}
+
+.institution__unit--idia img {
+  max-height: 40px;
+}
+
+.institution__name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.institution__name strong {
+  font-weight: 600;
+  color: var(--dashai-text-primary);
+}
+
+.institution__name span {
+  font-size: 14px;
+  color: var(--home-muted);
+}
+
+@media (max-width: 860px) {
+  .institutions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .institutions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .institution__unit {
+    padding: 4px 14px;
+  }
+
+  .institution__unit img {
+    max-height: 52px;
+  }
+
+  .institution__unit--idia img {
+    max-height: 30px;
+  }
+}
+
+@media (max-width: 760px) {
+  .home__header {
+    padding: 40px 0;
+  }
+
+  .home-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-card,
+  .doc-card::before,
+  .home__button,
+  .institution,
+  .institution__unit {
+    transition: none;
+  }
+}
