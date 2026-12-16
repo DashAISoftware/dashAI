@@ -34,6 +34,7 @@ import { getComponents } from "../../api/component";
 import SavedStatisticalTestResults from "./SavedStatisticalTestResults";
 import useMetricLabel from "./useMetricLabel";
 import RunAction from "./session/RunAction";
+import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
 import { getDateLocale } from "../../utils/localize";
 import { useTableLocalization } from "../../utils/useTableLocalization";
 import {
@@ -277,6 +278,7 @@ export default function StatisticalTestTable({ session }) {
   const [error, setError] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [selectedGroup, setSelectedGroup] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const modelSessionId = session?.id;
 
@@ -329,10 +331,13 @@ export default function StatisticalTestTable({ session }) {
     [testNames],
   );
 
-  const handleDelete = useCallback(
-    async (e, ids) => {
-      e.stopPropagation();
-      const list = Array.isArray(ids) ? ids : [ids];
+  const requestDelete = useCallback((e, ids) => {
+    e.stopPropagation();
+    setPendingDelete(Array.isArray(ids) ? ids : [ids]);
+  }, []);
+
+  const deleteTests = useCallback(
+    async (list) => {
       setDeletingId(list[0]);
       setError(null);
       try {
@@ -415,9 +420,9 @@ export default function StatisticalTestTable({ session }) {
       dateLocale,
       deletingId,
       onView: setSelectedGroup,
-      onDelete: handleDelete,
+      onDelete: requestDelete,
     }),
-    [dateLocale, deletingId, handleDelete],
+    [dateLocale, deletingId, requestDelete],
   );
 
   const table = useMaterialReactTable({
@@ -494,6 +499,17 @@ export default function StatisticalTestTable({ session }) {
         group={selectedGroup}
         testLabel={selectedGroup ? testLabel(selectedGroup[0].test_name) : ""}
         onClose={() => setSelectedGroup(null)}
+      />
+
+      <DeleteConfirmationModal
+        open={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(null)}
+        onConfirm={() => {
+          const list = pendingDelete;
+          setPendingDelete(null);
+          deleteTests(list);
+        }}
+        content={t("models:message.confirmDeleteTest")}
       />
     </Box>
   );
