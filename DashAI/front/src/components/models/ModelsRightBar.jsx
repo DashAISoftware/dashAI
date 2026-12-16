@@ -318,11 +318,13 @@ export default function ModelsRightBar({ onToggle }) {
       ? datasets.length > 0
         ? "missing"
         : "loading"
-      : viewed.status === 4 || viewed.status === 5 || datasetInfoFailed
-        ? "failed"
-        : viewed.status !== 3
-          ? "processing"
-          : "loading";
+      : viewed.status === 5
+        ? "cancelled"
+        : viewed.status === 4 || datasetInfoFailed
+          ? "failed"
+          : viewed.status !== 3
+            ? "processing"
+            : "loading";
     return (
       <ModelsDatasetRightBar
         datasetInfo={datasetInfo}

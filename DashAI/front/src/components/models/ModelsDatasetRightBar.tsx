@@ -3,6 +3,7 @@ import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
+import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
@@ -18,7 +19,7 @@ const ColumnInsights = ColumnInsightsView as unknown as ComponentType<{
 }>;
 
 export type ModelsDatasetBarState =
-  "loading" | "processing" | "failed" | "missing";
+  "loading" | "processing" | "failed" | "cancelled" | "missing";
 
 interface ModelsDatasetRightBarProps {
   datasetInfo?: { numeric_stats?: unknown; text_stats?: unknown } | null;
@@ -64,7 +65,7 @@ export default function ModelsDatasetRightBar({
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              p: state === "failed" ? 3 : 6,
+              p: state === "failed" || state === "cancelled" ? 3 : 6,
             }}
           >
             {state === "failed" ? (
@@ -72,6 +73,13 @@ export default function ModelsDatasetRightBar({
                 tone={theme.palette.error.main}
                 Icon={ErrorOutlineRoundedIcon}
                 title={t("experiments:error.errorFetchingDatasetInfo")}
+                sx={{ width: "100%" }}
+              />
+            ) : state === "cancelled" ? (
+              <Callout
+                tone={theme.palette.cancelled.text}
+                Icon={DoNotDisturbOnOutlinedIcon}
+                title={t("common:jobQueue.jobCancelled")}
                 sx={{ width: "100%" }}
               />
             ) : (
