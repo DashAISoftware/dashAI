@@ -647,7 +647,8 @@
     "stepModel": "Model",
     "stepSession": "Session",
     "nameHint": "Shown in the sessions list",
-    "descriptionHint": "Optional, shown in the session information"
+    "descriptionHint": "Optional, shown in the session information",
+    "descriptionPlaceholder": "Enter a description..."
   },
   "chat": {
     "parameters": "Session parameters",

@@ -275,6 +275,7 @@ export default function CreateSessionCenter() {
                 minRows={3}
                 size="small"
                 name="description"
+                placeholder={t("generative:create.descriptionPlaceholder")}
                 value={formik.values.description || ""}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}

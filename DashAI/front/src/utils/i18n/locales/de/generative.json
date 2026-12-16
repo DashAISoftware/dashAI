@@ -647,7 +647,8 @@
     "stepModel": "Modell",
     "stepSession": "Sitzung",
     "nameHint": "Wird in der Sitzungsliste angezeigt",
-    "descriptionHint": "Optional, wird in den Sitzungsinformationen angezeigt"
+    "descriptionHint": "Optional, wird in den Sitzungsinformationen angezeigt",
+    "descriptionPlaceholder": "Beschreibung eingeben..."
   },
   "chat": {
     "parameters": "Sitzungsparameter",

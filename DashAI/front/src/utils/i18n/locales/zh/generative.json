@@ -640,7 +640,8 @@
     "stepModel": "模型",
     "stepSession": "会话",
     "nameHint": "显示在会话列表中",
-    "descriptionHint": "可选，显示在会话信息中"
+    "descriptionHint": "可选，显示在会话信息中",
+    "descriptionPlaceholder": "输入描述..."
   },
   "chat": {
     "parameters": "会话参数",
