@@ -31,6 +31,7 @@ import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../../threeSectionLayout/panelContainers/RightBarHeader";
 import Callout from "../../shared/Callout";
 import DashButton from "../../shared/DashButton";
+import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import LoadingText from "../../shared/LoadingText";
 import PresetList from "./PresetList";
 import RAGSectionHelpDialog from "./RAGSectionHelpDialog";
@@ -683,26 +684,46 @@ export default function RAGConfigPanel({
             display: "flex",
             flexDirection: "column",
             gap: 2.5,
-            px: 4.5,
-            py: 4,
+            p: 3,
             borderBottom: `1px solid ${theme.palette.divider}`,
           }}
         >
-          <TextField
-            autoFocus
-            size="small"
+          <FormSchemaFieldCard
             label={t("generative:rag.summary.sessionName")}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <TextField
-            size="small"
-            multiline
-            rows={2}
+            description={t("generative:create.nameHint")}
+          >
+            <TextField
+              autoFocus
+              fullWidth
+              size="small"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              slotProps={{
+                htmlInput: {
+                  "aria-label": t("generative:rag.summary.sessionName"),
+                },
+              }}
+            />
+          </FormSchemaFieldCard>
+          <FormSchemaFieldCard
             label={t("generative:rag.summary.sessionDescription")}
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-          />
+            description={t("generative:create.descriptionHint")}
+          >
+            <TextField
+              fullWidth
+              multiline
+              minRows={3}
+              size="small"
+              placeholder={t("generative:create.descriptionPlaceholder")}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              slotProps={{
+                htmlInput: {
+                  "aria-label": t("generative:rag.summary.sessionDescription"),
+                },
+              }}
+            />
+          </FormSchemaFieldCard>
           <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1 }}>
             <DashButton tone="text" onClick={() => setEditingMetadata(false)}>
               {t("generative:rag.summary.cancel")}
