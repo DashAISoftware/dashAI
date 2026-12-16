@@ -13,61 +13,84 @@ import useNotebookItems from "./useNotebookItems";
 import LoadingText from "../../shared/LoadingText";
 import DashButton from "../../shared/DashButton";
 import LoadingMark from "../../shared/logo/LoadingMark";
+import RowExpandButton from "./RowExpandButton";
 
 const ROW_HEIGHT = 44;
 const LIST_HEIGHT = 264;
 
-function PickerRow({ item, checked, onToggle }) {
+function PickerRow({ item, checked, onToggle, expanded, onToggleExpanded }) {
   const { t } = useTranslation(["datasets"]);
   const theme = useTheme();
+  const isImage = item.type === "Image";
   return (
     <Box
-      component="label"
       sx={{
         display: "grid",
-        gridTemplateColumns: "32px 40px 128px 1fr",
+        gridTemplateColumns: "32px 40px 128px 1fr 24px",
         alignItems: "center",
         columnGap: 1.5,
         minHeight: ROW_HEIGHT,
         px: 1,
+        py: expanded ? 1.5 : 0,
         borderBottom: 1,
         borderColor: "divider",
-        cursor: "pointer",
         bgcolor: checked ? theme.palette.action.selected : "transparent",
         "&:hover": { bgcolor: theme.palette.action.hover },
       }}
     >
-      <Checkbox
-        size="small"
-        checked={checked}
-        onChange={onToggle}
-        sx={{ p: 0.5 }}
-      />
-      <Typography
-        sx={{
-          fontSize: 12,
-          fontFamily: '"Geist Mono", monospace',
-          color: "text.secondary",
-          textAlign: "right",
-        }}
+      <Box
+        component="label"
+        sx={{ display: "contents", "& > *": { cursor: "pointer" } }}
       >
-        {item.position + 1}
-      </Typography>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
-        <Box
-          sx={{
-            width: 7,
-            height: 7,
-            borderRadius: "50%",
-            bgcolor: kindColor(theme, item.kind),
-            flexShrink: 0,
-          }}
+        <Checkbox
+          size="small"
+          checked={checked}
+          onChange={onToggle}
+          sx={{ p: 0.5 }}
         />
-        <Typography sx={{ fontSize: 12.5, fontWeight: 600 }} noWrap>
-          {kindLabel(t, item.kind)}
+        <Typography
+          sx={{
+            fontSize: 12,
+            fontFamily: '"Geist Mono", monospace',
+            color: "text.secondary",
+            textAlign: "right",
+          }}
+        >
+          {item.position + 1}
         </Typography>
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
+        >
+          <Box
+            sx={{
+              width: 7,
+              height: 7,
+              borderRadius: "50%",
+              bgcolor: kindColor(theme, item.kind),
+              flexShrink: 0,
+            }}
+          />
+          <Typography sx={{ fontSize: 12.5, fontWeight: 600 }} noWrap>
+            {kindLabel(t, item.kind)}
+          </Typography>
+        </Box>
+        {!isImage && (
+          <Typography
+            noWrap={!expanded}
+            sx={{
+              fontSize: "13px",
+              minWidth: 0,
+              ...(expanded && {
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+              }),
+            }}
+          >
+            {item.content}
+          </Typography>
+        )}
       </Box>
-      {item.type === "Image" ? (
+      {isImage && (
         <ZoomableImage
           src={normalizeUrl(item.url)}
           alt={t("datasets:document.imageAlt", { position: item.position + 1 })}
@@ -78,16 +101,17 @@ function PickerRow({ item, checked, onToggle }) {
           }
           sx={{ justifySelf: "start" }}
           imgSx={{
-            maxHeight: 32,
-            maxWidth: 96,
+            maxHeight: expanded ? 160 : 32,
+            maxWidth: expanded ? "100%" : 96,
             borderRadius: `${theme.layout.radius.control}px`,
           }}
         />
-      ) : (
-        <Typography sx={{ fontSize: "13px", minWidth: 0 }} noWrap>
-          {item.content}
-        </Typography>
       )}
+      <RowExpandButton
+        position={item.position + 1}
+        expanded={expanded}
+        onToggle={onToggleExpanded}
+      />
     </Box>
   );
 }
@@ -103,6 +127,8 @@ PickerRow.propTypes = {
   }).isRequired,
   checked: PropTypes.bool.isRequired,
   onToggle: PropTypes.func.isRequired,
+  expanded: PropTypes.bool.isRequired,
+  onToggleExpanded: PropTypes.func.isRequired,
 };
 
 export default function DocumentItemPicker({
@@ -118,8 +144,17 @@ export default function DocumentItemPicker({
   const theme = useTheme();
   const content = useNotebookItems(notebookId, typeName, kinds, null);
   const [selecting, setSelecting] = useState(false);
+  const [expanded, setExpanded] = useState(() => new Set());
   const pickedCount = Object.keys(picked).length;
   const allPicked = content.total > 0 && pickedCount >= content.total;
+
+  const toggleExpanded = (position) =>
+    setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(position)) next.delete(position);
+      else next.add(position);
+      return next;
+    });
 
   const toggleAll = async () => {
     if (allPicked) {
@@ -246,10 +281,13 @@ export default function DocumentItemPicker({
             </Box>
             <Virtuoso
               style={{
-                height: Math.min(
-                  LIST_HEIGHT,
-                  content.items.length * ROW_HEIGHT + 2,
-                ),
+                height:
+                  expanded.size > 0
+                    ? LIST_HEIGHT
+                    : Math.min(
+                        LIST_HEIGHT,
+                        content.items.length * ROW_HEIGHT + 2,
+                      ),
               }}
               data={content.items}
               endReached={content.loadMore}
@@ -259,6 +297,8 @@ export default function DocumentItemPicker({
                   item={item}
                   checked={item.position in picked}
                   onToggle={() => onToggleItem(item)}
+                  expanded={expanded.has(item.position)}
+                  onToggleExpanded={() => toggleExpanded(item.position)}
                 />
               )}
             />
