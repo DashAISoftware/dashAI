@@ -439,21 +439,13 @@ function HubContentInner() {
               info={info}
               infoLoading={infoLoading}
               download={downloadFor(selectedDataset)}
-              downloadLoading={Boolean(
-                selectedDataset && starting[selectedDataset.id],
-              )}
-              onStartDownload={() => handleStartDownload(selectedDataset)}
-              onCancelDownload={handleCancelDownload}
-              cancelling={cancelling}
               activeTags={browseTags}
               onTagClick={(tag) => setTagRequest({ tag, id: Date.now() })}
-              onStartImport={handleStartImport}
               onOpen={
                 selectedDataset && !openedId
                   ? () => handleOpenDataset(selectedDataset)
                   : undefined
               }
-              pageOpen={Boolean(openedId)}
             />
           )}
         </RightPanel>

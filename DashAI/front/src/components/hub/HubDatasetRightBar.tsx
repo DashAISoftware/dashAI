@@ -12,7 +12,6 @@ import LoadingText from "../shared/LoadingText";
 import { InfoGrid, InfoHeading } from "../models/session/InfoSheet";
 import type { Datafile, DatasetEntry } from "../../api/hub";
 import HubDownloadStatus from "./HubDownloadStatus";
-import { HubDatasetButtons, HubDownloadCallout } from "./HubDatasetActions";
 import type { HubDatasetInfo } from "./useHubDatasetInfo";
 import { formatBytes, licenseFromTags } from "./hubUtils";
 
@@ -22,15 +21,9 @@ interface HubDatasetRightBarProps {
   info: HubDatasetInfo | null;
   infoLoading: boolean;
   download: Datafile | null;
-  downloadLoading: boolean;
-  onStartDownload: () => void;
-  onCancelDownload: () => void;
-  cancelling: boolean;
   activeTags: string[];
   onTagClick: (tag: string) => void;
-  onStartImport: () => void;
   onOpen?: () => void;
-  pageOpen?: boolean;
 }
 
 export function HubDetailText({ text }: { text: string }) {
@@ -109,15 +102,9 @@ export default function HubDatasetRightBar({
   info,
   infoLoading,
   download,
-  downloadLoading,
-  onStartDownload,
-  onCancelDownload,
-  cancelling,
   activeTags,
   onTagClick,
-  onStartImport,
   onOpen,
-  pageOpen = false,
 }: HubDatasetRightBarProps) {
   const theme = useTheme();
   const { t } = useTranslation(["hub", "common"]);
@@ -177,52 +164,24 @@ export default function HubDatasetRightBar({
       <DetailsTitle
         title={dataset.name}
         actions={
-          <>
-            {!pageOpen && (
-              <Box
-                data-tour="hub-dataset-add"
-                sx={{ mt: 3, display: "flex", flexDirection: "column", gap: 3 }}
+          onOpen && (
+            <>
+              <DashButton
+                data-tour="hub-dataset-open"
+                tone="secondary"
+                startIcon={<ArrowOutwardRoundedIcon />}
+                onClick={onOpen}
+                sx={{ mt: 3 }}
               >
-                <HubDownloadCallout download={download} />
-                <Box
-                  sx={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    alignItems: "center",
-                    gap: 1.5,
-                  }}
-                >
-                  <Box
-                    data-tour="hub-dataset-action"
-                    sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}
-                  >
-                    <HubDatasetButtons
-                      download={download}
-                      starting={downloadLoading}
-                      cancelling={cancelling}
-                      onStartDownload={onStartDownload}
-                      onCancelDownload={onCancelDownload}
-                      onStartImport={onStartImport}
-                    />
-                  </Box>
-                  {onOpen && (
-                    <DashButton
-                      tone="secondary"
-                      startIcon={<ArrowOutwardRoundedIcon />}
-                      onClick={onOpen}
-                    >
-                      {t("hub:openDatafile")}
-                    </DashButton>
-                  )}
+                {t("hub:openDatafile")}
+              </DashButton>
+              {dataset.url && (
+                <Box sx={{ mt: 3 }}>
+                  <SourceLink href={dataset.url} />
                 </Box>
-              </Box>
-            )}
-            {dataset.url && (
-              <Box sx={{ mt: 3 }}>
-                <SourceLink href={dataset.url} />
-              </Box>
-            )}
-          </>
+              )}
+            </>
+          )
         }
       />
       {onOpen && description && (
