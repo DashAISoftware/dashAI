@@ -27,6 +27,7 @@ import LoadingText from "../../shared/LoadingText";
 import KindPill from "../../documents/KindPill";
 import DashButton from "../../shared/DashButton";
 import { normalizeUrl } from "../../../utils/urlUtils";
+import ZoomableImage from "../../documents/ZoomableImage";
 import {
   HIDDEN_KINDS as HIDDEN_KINDS_JS,
   KIND_ORDER as KIND_ORDER_JS,
@@ -231,17 +232,18 @@ function ItemRow({
       </Box>
       <Box sx={{ minWidth: 0 }}>
         {isImage ? (
-          <Box
-            component="img"
+          <ZoomableImage
             src={normalizeUrl(item.url ?? "")}
             alt={
               item.attrs?.alt ||
               t("datasets:document.imageAlt", { position: item.position + 1 })
             }
-            loading="lazy"
-            sx={{
-              display: "block",
-              maxWidth: "100%",
+            subtitle={
+              item.page != null
+                ? t("datasets:document.pageLabel", { page: item.page })
+                : null
+            }
+            imgSx={{
               maxHeight: expanded ? 360 : 72,
               borderRadius: `${theme.layout.radius.control}px`,
             }}
