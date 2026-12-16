@@ -1,7 +1,7 @@
 import React from "react";
-import Link from "@docusaurus/Link";
 import Translate, { translate } from "@docusaurus/Translate";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
+import useBaseUrl from "@docusaurus/useBaseUrl";
 import Layout from "@theme/Layout";
 import DocCard from "../components/home/DocCard";
 import InstitutionsGrid from "../components/home/InstitutionsGrid";
@@ -59,8 +59,8 @@ const SECTIONS = [
   },
 ];
 
-// Generated from the code and consulted entry by entry, so it is shown apart
-// from the written guides.
+// Generated from the code and consulted entry by entry, so it takes a full row
+// and has no level.
 const REFERENCE = {
   id: "components",
   to: "/components/tasks",
@@ -75,6 +75,7 @@ const REFERENCE = {
 
 export default function Home() {
   const { i18n } = useDocusaurusContext();
+  const symbolUrl = useBaseUrl("/img/dashai-isotype.svg");
   const funding = institutionsData.acknowledgments.text;
 
   return (
@@ -90,37 +91,37 @@ export default function Home() {
         <header className="home__header">
           <div className="home__inner">
             <h1>
-              <Translate id="home.heading">dashAI documentation</Translate>
+              <img src={symbolUrl} alt="" />
+              <span>
+                <Translate
+                  id="home.heading"
+                  values={{
+                    brand: (
+                      <span className="home__brand">
+                        dash<b>AI</b>
+                      </span>
+                    ),
+                  }}
+                >
+                  {"{brand} documentation"}
+                </Translate>
+              </span>
             </h1>
             <p>
               <Translate id="home.lead">
                 Learn to train, evaluate, and explain machine learning models
-                without writing code. Browse tutorials, the platform
-                architecture, and the full component reference.
+                without writing code.
               </Translate>
             </p>
-            <div className="home__actions">
-              <Link to="/discover/overview" className="home__button">
-                <Translate id="home.start">Get started</Translate>
-              </Link>
-            </div>
           </div>
         </header>
 
         <div className="home__inner">
           <section className="home__section">
-            <h2>
-              <Translate id="home.guides.title">Guides</Translate>
-            </h2>
             <div className="home-cards">
               {SECTIONS.map((section) => (
                 <DocCard key={section.id} {...section} />
               ))}
-            </div>
-            <h2 className="home__subheading">
-              <Translate id="home.reference.title">Reference</Translate>
-            </h2>
-            <div className="home-cards home-cards--single">
               <DocCard {...REFERENCE} />
             </div>
           </section>

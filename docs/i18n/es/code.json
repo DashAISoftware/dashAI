@@ -42,19 +42,10 @@
     "message": "Ficha de cada modelo, métrica, convertidor y demás componentes, con sus parámetros. Generada desde el código; disponible en inglés."
   },
   "home.heading": {
-    "message": "Documentación de dashAI"
+    "message": "Documentación de {brand}"
   },
   "home.lead": {
-    "message": "Aprende a entrenar, evaluar y explicar modelos de aprendizaje automático sin escribir código. Consulta los tutoriales, la arquitectura de la plataforma y la referencia completa de componentes."
-  },
-  "home.start": {
-    "message": "Comenzar"
-  },
-  "home.guides.title": {
-    "message": "Guías"
-  },
-  "home.reference.title": {
-    "message": "Referencia"
+    "message": "Aprende a entrenar, evaluar y explicar modelos de aprendizaje automático sin escribir código."
   },
   "home.institutions.title": {
     "message": "Instituciones y financiamiento"

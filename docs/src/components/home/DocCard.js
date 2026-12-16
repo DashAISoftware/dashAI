@@ -31,7 +31,7 @@ export default function DocCard({ id, to, level, title, desc }) {
         </span>
         {level && <span className="doc-card__tag">{level}</span>}
       </span>
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       <p>{desc}</p>
     </Link>
   );
