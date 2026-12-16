@@ -136,7 +136,6 @@ export default function AppRail() {
             sx={{
               width: 62,
               py: 1.75,
-              px: 0.5,
               borderRadius: `${radius.sheet - 2}px`,
               display: "flex",
               flexDirection: "column",
