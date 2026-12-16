@@ -12,7 +12,6 @@ import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
 import { dashButtonSx } from "../../styles/dashButton";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
 import ModuleTitle from "../shared/logo/ModuleTitle";
-import StatusLine from "../shared/logo/StatusLine";
 import {
   isUnsupervised,
   taskDisplayName,
@@ -215,8 +214,14 @@ export default function ModelsTaskSelection({
                           color: fits ? "success.main" : "text.secondary",
                         }}
                       >
-                        <StatusLine
-                          color={fits ? "success.main" : "text.disabled"}
+                        <Box
+                          component="span"
+                          sx={{
+                            width: 7,
+                            height: 7,
+                            borderRadius: "50%",
+                            bgcolor: fits ? "success.main" : "text.disabled",
+                          }}
                         />
                         {fits
                           ? t("models:taskSelect.fits", {
