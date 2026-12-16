@@ -62,10 +62,12 @@ declare module "@mui/material/styles" {
     box: string;
   }
   interface TypographyVariants {
+    fontFamilyMono: string;
     sectionLabel: CSSProperties;
     code: CSSProperties;
   }
   interface TypographyVariantsOptions {
+    fontFamilyMono?: string;
     sectionLabel?: CSSProperties;
     code?: CSSProperties;
   }

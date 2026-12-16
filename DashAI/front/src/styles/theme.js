@@ -1,5 +1,7 @@
 import { dialogElevation, floatingPanelSx } from "./surfaces";
 
+const MONO = '"Geist Mono", monospace';
+
 const getTheme = (mode) => ({
   spacing: 4,
 
@@ -252,6 +254,7 @@ const getTheme = (mode) => ({
 
   typography: {
     fontFamily: '"Geist", sans-serif',
+    fontFamilyMono: MONO,
 
     h1: {
       fontSize: "24px",
@@ -274,13 +277,13 @@ const getTheme = (mode) => ({
     body2: { fontSize: "12px", fontWeight: 400, lineHeight: 1.5 },
     caption: { fontSize: "12px", fontWeight: 400 },
     code: {
-      fontFamily: '"Geist Mono", monospace',
+      fontFamily: MONO,
       fontSize: "12px",
       fontWeight: 400,
     },
 
     sectionLabel: {
-      fontFamily: '"Geist Mono", monospace',
+      fontFamily: MONO,
       fontSize: "9px",
       fontWeight: 500,
       letterSpacing: "0.2em",
@@ -358,6 +361,7 @@ const getTheme = (mode) => ({
     },
     MuiCssBaseline: {
       styleOverrides: `
+        :root { --dash-font-mono: ${MONO}; }
         ::-webkit-scrollbar { width: 10px; height: 10px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-corner { background: transparent; }
