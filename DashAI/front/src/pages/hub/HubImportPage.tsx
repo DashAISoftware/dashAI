@@ -434,7 +434,8 @@ export default function HubImportPage() {
             <LoadingText live>{t("hub:downloading")}</LoadingText>
           </OperationState>
           <Typography
-            sx={{ fontSize: 13, color: "text.secondary", textAlign: "center" }}
+            variant="subtitle2"
+            sx={{ color: "text.secondary", textAlign: "center" }}
           >
             {t("hub:downloadingWait")}
           </Typography>

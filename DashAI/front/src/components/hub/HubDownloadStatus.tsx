@@ -33,9 +33,10 @@ export default function HubDownloadStatus({ status }: HubDownloadStatusProps) {
         state={downloadMarkState(status)}
       />
       <Typography
+        variant="subtitle2"
         component="span"
         noWrap
-        sx={{ fontSize: 12.5, color: "text.secondary", minWidth: 0 }}
+        sx={{ color: "text.secondary", minWidth: 0 }}
       >
         {status === "downloading" ? <LoadingText>{label}</LoadingText> : label}
       </Typography>

@@ -41,7 +41,8 @@ export function HubDownloadCallout({
       {!cancelled && (
         <Box sx={{ mt: 1, display: "flex", flexDirection: "column", gap: 1 }}>
           <Typography
-            sx={{ fontSize: 12, lineHeight: 1.5, color: "text.secondary" }}
+            variant="body2"
+            sx={{ lineHeight: 1.5, color: "text.secondary" }}
           >
             {t("hub:downloadError")}
           </Typography>

@@ -85,11 +85,11 @@ export default function HubSources({
           >
             {error && (
               <Typography
+                component="p"
+                variant="code"
                 sx={{
                   mt: 1,
-                  fontSize: 12,
                   color: "text.secondary",
-                  fontFamily: "fontFamilyMono",
                   overflowWrap: "anywhere",
                 }}
               >

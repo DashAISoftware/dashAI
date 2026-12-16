@@ -75,8 +75,8 @@ export default function HubDatasetDetailView({
     if (description) {
       return (
         <Typography
+          variant="subtitle1"
           sx={{
-            fontSize: 14,
             lineHeight: 1.65,
             color: "text.primary",
             whiteSpace: "pre-line",
@@ -90,14 +90,14 @@ export default function HubDatasetDetailView({
     }
     if (infoLoading) {
       return (
-        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+        <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
           <LoadingText>{t("common:loading")}</LoadingText>
         </Typography>
       );
     }
     return (
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+        <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
           {t("hub:noDescription")}
         </Typography>
         {dataset.url && (

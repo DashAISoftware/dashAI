@@ -146,7 +146,7 @@ function FilePill({ file }: { file: string }) {
         borderRadius: 999,
         bgcolor: "background.box",
         border: `1px solid ${theme.palette.ui.borderMed}`,
-        fontSize: 12.5,
+        fontSize: "subtitle2.fontSize",
         fontFamily: "fontFamilyMono",
         maxWidth: "100%",
         minWidth: 0,
@@ -276,10 +276,10 @@ function FileRows({
             />
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography
+                variant="subtitle1"
                 noWrap
                 title={file}
                 sx={{
-                  fontSize: 13.5,
                   fontWeight: 600,
                   fontFamily: "fontFamilyMono",
                   color: isSelected ? "primary.main" : "text.primary",
@@ -289,11 +289,11 @@ function FileRows({
               </Typography>
               {folder && (
                 <Typography
+                  component="p"
+                  variant="code"
                   noWrap
                   sx={{
-                    fontSize: 12,
                     color: "text.secondary",
-                    fontFamily: "fontFamilyMono",
                   }}
                 >
                   {folder}
@@ -958,7 +958,7 @@ export default function HubImportSteps({
         loading={importing}
         leftContent={
           importing ? (
-            <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               <LoadingText live>{t("hub:importing")}</LoadingText>
             </Typography>
           ) : null

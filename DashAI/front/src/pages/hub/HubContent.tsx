@@ -307,7 +307,7 @@ function HubContentInner() {
         onBack={handleBack}
       />
       {!listReady ? (
-        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+        <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
           <LoadingText>{t("hub:loadingDatafile")}</LoadingText>
         </Typography>
       ) : (
@@ -316,7 +316,10 @@ function HubContentInner() {
           Icon={WarningAmberRoundedIcon}
           title={t("hub:datafileNotFound")}
         >
-          <Typography sx={{ mt: 0.5, fontSize: 13, color: "text.secondary" }}>
+          <Typography
+            variant="subtitle2"
+            sx={{ mt: 0.5, color: "text.secondary" }}
+          >
             {t("hub:datafileNotFoundHelp")}
           </Typography>
           <DashButton tone="secondary" onClick={handleBack} sx={{ mt: 2.5 }}>

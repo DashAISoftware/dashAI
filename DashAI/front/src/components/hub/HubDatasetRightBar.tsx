@@ -56,7 +56,7 @@ export function SourceLink({ href }: { href: string }) {
         display: "inline-flex",
         alignItems: "center",
         gap: 1,
-        fontSize: 13,
+        fontSize: "subtitle2.fontSize",
         fontWeight: 500,
       }}
     >
