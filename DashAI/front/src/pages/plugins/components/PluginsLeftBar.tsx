@@ -206,7 +206,7 @@ export default function PluginsLeftBar({
         active={filters}
         onActiveChange={onFiltersChange}
       />
-      <Divider sx={{ mx: 3, borderColor: "divider" }} />
+      <Divider />
       <Box
         sx={{
           flex: 1,

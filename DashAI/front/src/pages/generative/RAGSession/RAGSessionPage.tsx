@@ -306,7 +306,7 @@ export default function RAGSessionPage() {
                 active={active}
                 onActiveChange={setActive}
               />
-              <Divider sx={{ mx: 3, borderColor: "divider" }} />
+              <Divider />
               {showDocuments && (
                 <Box
                   sx={{
@@ -324,9 +324,7 @@ export default function RAGSessionPage() {
                   />
                 </Box>
               )}
-              {showDocuments && showSessions && (
-                <Divider sx={{ mx: 3, borderColor: "divider" }} />
-              )}
+              {showDocuments && showSessions && <Divider />}
               {showSessions && (
                 <Box
                   sx={{

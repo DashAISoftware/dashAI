@@ -428,7 +428,7 @@ export default function DatasetsNotebooksLeftBar({
         active={active}
         onActiveChange={setActive}
       />
-      <Divider sx={{ mx: 3, borderColor: "divider" }} />
+      <Divider />
 
       <Box
         sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
@@ -495,7 +495,7 @@ export default function DatasetsNotebooksLeftBar({
 
         {!isHub && isShown(active, "show", NOTEBOOK_KIND) && (
           <>
-            {showDataList && <Divider sx={{ mx: 3, borderColor: "divider" }} />}
+            {showDataList && <Divider />}
             <Box
               sx={{
                 flex: "0 1 auto",
@@ -555,7 +555,7 @@ export default function DatasetsNotebooksLeftBar({
 
         {isHub && isShown(active, "show", DATAFILE_KIND) && (
           <>
-            {showDataList && <Divider sx={{ mx: 3, borderColor: "divider" }} />}
+            {showDataList && <Divider />}
             <Box
               sx={{
                 flex: "0 1 auto",

@@ -331,7 +331,7 @@ export default function ModelsLeftBar() {
         active={active}
         onActiveChange={setActive}
       />
-      <Divider sx={{ mx: 3, borderColor: "divider" }} />
+      <Divider />
       <Box
         sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
       >
@@ -365,9 +365,7 @@ export default function ModelsLeftBar() {
           />
         )}
 
-        {showDatasets && showSessions && (
-          <Divider sx={{ mx: 3, borderColor: "divider" }} />
-        )}
+        {showDatasets && showSessions && <Divider />}
 
         {showSessions && (
           <Box

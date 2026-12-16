@@ -257,7 +257,7 @@ export default function SessionBar({
             active={active}
             onActiveChange={setActive}
           />
-          <Divider sx={{ mx: 3, borderColor: "divider" }} />
+          <Divider />
         </>
       )}
       <Box
