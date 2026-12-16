@@ -340,7 +340,7 @@ export default function RAGSessionPage() {
                     selectedSessionId={sessionId}
                     handleSessionClick={handleSessionClick}
                     handleSessionDelete={handleSessionDelete}
-                    showSearch={false}
+                    embedded
                     searchQuery={leftQuery}
                     title={ragTitle}
                     homeRoute="/app/generative/rag"

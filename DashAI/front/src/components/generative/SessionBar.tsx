@@ -38,7 +38,7 @@ interface SessionBarProps {
     groupLabel: string,
   ) => void;
   handleSessionDelete?: (id: SessionId) => Promise<unknown> | unknown;
-  showSearch?: boolean;
+  embedded?: boolean;
   searchQuery?: string;
   title?: string;
   homeRoute?: string;
@@ -49,7 +49,7 @@ export default function SessionBar({
   selectedSessionId: selectedSessionIdProp,
   handleSessionClick: handleSessionClickProp,
   handleSessionDelete: handleSessionDeleteProp,
-  showSearch = true,
+  embedded = false,
   searchQuery: searchQueryProp,
   title,
   homeRoute = "/app/generative",
@@ -135,11 +135,11 @@ export default function SessionBar({
   }, [sessions, groupLabelFor, setOpenSections]);
 
   const query = (searchQueryProp ?? searchQuery).trim().toLowerCase();
-  const narrowing = Boolean(query) || (showSearch && countActive(active) > 0);
+  const narrowing = Boolean(query) || (!embedded && countActive(active) > 0);
 
   const visibleSessions = useMemo(() => {
-    const groupFilter = showSearch ? (active.group ?? []) : [];
-    const modelFilter = showSearch ? (active.model ?? []) : [];
+    const groupFilter = embedded ? [] : (active.group ?? []);
+    const modelFilter = embedded ? [] : (active.model ?? []);
     return sessions.filter(
       (session) =>
         (!query || session.name.toLowerCase().includes(query)) &&
@@ -149,7 +149,7 @@ export default function SessionBar({
           (session.model_name != null &&
             modelFilter.includes(session.model_name))),
     );
-  }, [sessions, query, active, showSearch, groupLabelFor]);
+  }, [sessions, query, active, embedded, groupLabelFor]);
 
   const filterGroups: FilterGroup[] = useMemo(() => {
     const groupCounts = new Map<string, number>();
@@ -232,9 +232,20 @@ export default function SessionBar({
     return ok;
   };
 
+  const Root = embedded ? Box : SideBar;
+  const rootSx = embedded
+    ? {
+        display: "flex",
+        flexDirection: "column",
+        flex: 1,
+        minHeight: 0,
+        width: "100%",
+      }
+    : undefined;
+
   return (
-    <SideBar>
-      {showSearch && (
+    <Root sx={rootSx}>
+      {!embedded && (
         <>
           <LeftBarSearch
             placeholder={t("generative:label.searchSessions")}
@@ -295,6 +306,6 @@ export default function SessionBar({
           onClose={() => setInfoSession(null)}
         />
       )}
-    </SideBar>
+    </Root>
   );
 }
