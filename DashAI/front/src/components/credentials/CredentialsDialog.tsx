@@ -39,7 +39,6 @@ import DialogHeaderView from "../shared/DialogHeader";
 import DashButton from "../shared/DashButton";
 import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
-import StatusLine from "../shared/logo/StatusLine";
 import FormSchemaFieldCard from "../shared/FormSchemaFieldCard";
 import OperationState from "../models/runResults/OperationState";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
@@ -159,10 +158,16 @@ function CredentialRow({
             color: authed ? "success.main" : "text.secondary",
           }}
         >
-          <StatusLine
-            color={
-              authed ? theme.palette.success.main : theme.palette.text.disabled
-            }
+          <Box
+            component="span"
+            aria-hidden
+            sx={{
+              width: 7,
+              height: 7,
+              flexShrink: 0,
+              borderRadius: "50%",
+              bgcolor: authed ? "success.main" : "text.disabled",
+            }}
           />
           {authed
             ? t("credentials:authenticated")

@@ -13,7 +13,7 @@ import {
   LinearProgress,
   Typography,
 } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { keyframes, useTheme } from "@mui/material/styles";
 import TaskAltIcon from "@mui/icons-material/TaskAlt";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
@@ -28,12 +28,17 @@ import DialogHeaderView from "../shared/DialogHeader";
 import DashButton from "../shared/DashButton";
 import Callout from "../shared/Callout";
 import LoadingText from "../shared/LoadingText";
-import StatusLine from "../shared/logo/StatusLine";
 import { SpecCell } from "../shared/SpecSheet";
 import OperationState from "../models/runResults/OperationState";
 import useJobLabel, { useJobKindLabels } from "../../hooks/useJobLabel";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 import SubtitleMark from "../shared/logo/SubtitleMark";
+
+const pulse = keyframes`
+  0% { opacity: 1; }
+  50% { opacity: 0.35; }
+  100% { opacity: 1; }
+`;
 
 export interface JobDetailsJob {
   id: string;
@@ -185,7 +190,20 @@ export default function JobDetailsDialog({
                         color: tone,
                       }}
                     >
-                      <StatusLine color={tone} pulse={running} />
+                      <Box
+                        component="span"
+                        aria-hidden
+                        sx={{
+                          width: 7,
+                          height: 7,
+                          flexShrink: 0,
+                          borderRadius: "50%",
+                          bgcolor: tone,
+                          animation: running
+                            ? `${pulse} 1.6s ease-in-out infinite`
+                            : "none",
+                        }}
+                      />
                       {getStatusText(shown.status, t)}
                     </Box>
                   }
