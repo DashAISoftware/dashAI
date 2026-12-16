@@ -11,6 +11,7 @@ from typing import Any, Dict, List
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.services.RAG.config_equality import configs_equal
+from DashAI.back.services.RAG.preset_info import CHUNKING_PRESET_INFO
 
 #: Chunker every preset is built on. Character based so no download is needed.
 DEFAULT_CHUNKER = "CharacterChunkModel"
@@ -103,6 +104,7 @@ def _build(preset: Dict[str, Any], registry) -> Dict[str, Any]:
         "key": preset["key"],
         "display_name": preset["display_name"],
         "description": _describe(preset["config"]["chunk_size"]),
+        **CHUNKING_PRESET_INFO[preset["key"]],
         "component": DEFAULT_CHUNKER,
         "params": params,
     }

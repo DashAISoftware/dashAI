@@ -85,6 +85,9 @@ STANDARD_TERMS = frozenset(
         "Extra-Trees-Klassifikator",
         "Extra-Trees-Regression",
         "F1-Score",
+        "FAISS-HNSW-Vektordatenbank",
+        "FAISS-IVF-Vektordatenbank",
+        "FAISS-Vektordatenbank",
         "FDR-Auswahl",
         "FPR-Auswahl",
         "FWE-Auswahl",
@@ -109,6 +112,7 @@ STANDARD_TERMS = frozenset(
         "Histogramm-Gradient-Boosting-Regression",
         "Hub-Download",
         "HyperOpt-Optimierer",
+        "In-Memory",
         "K-Fold",
         "K-Means",
         "K-Nearest",
@@ -137,6 +141,7 @@ STANDARD_TERMS = frozenset(
         "Max-Abs-Skalierer",
         "Min-Max",
         "Min-Max-Skalierer",
+        "Min-p",
         "Mindest-Unreinheitsverringerung",
         "N-Gramm",
         "N-gram",
@@ -183,6 +188,7 @@ STANDARD_TERMS = frozenset(
         "Tiefen-ControlNet",
         "Token-Ablation",
         "Top-k",
+        "Top-p",
         "Tukey-HSD-Test",
         "Under-Sampler",
         "Wahr-Werte",
@@ -422,7 +428,7 @@ def _schema_texts(node: Any) -> Iterator[Tuple[str, Any]]:
 
 def _metadata_texts(node: Any, key: str = "") -> Iterator[Tuple[str, Any]]:
     if isinstance(node, MultilingualString):
-        if key in ("description", "short_description"):
+        if key in ("description", "short_description", "recommended_for"):
             yield "description", node
         else:
             yield "label", node

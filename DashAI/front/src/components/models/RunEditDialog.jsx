@@ -59,6 +59,8 @@ export default function RunEditDialog({
     setSaveConfirmOpen,
     doSave,
     handleSaveEdit,
+    keepFormEdits,
+    formError,
   } = formProps;
 
   // Always start on the first step when the dialog (re)opens.
@@ -73,11 +75,15 @@ export default function RunEditDialog({
 
   const handleNext = () => {
     if (!validateBasics()) return;
+    keepFormEdits();
     setActiveStep(1);
   };
 
   const handleBack = () => {
-    if (activeStep > 0) setActiveStep(activeStep - 1);
+    if (activeStep > 0) {
+      keepFormEdits();
+      setActiveStep(activeStep - 1);
+    }
   };
 
   const handlePrimaryAction = () => {
@@ -147,7 +153,9 @@ export default function RunEditDialog({
             variant="contained"
             onClick={handlePrimaryAction}
             disabled={
-              isSaving || (isLastStep ? !canSave : !formProps.editedName.trim())
+              isSaving ||
+              formError ||
+              (isLastStep ? !canSave : !formProps.editedName.trim())
             }
           >
             {isLastStep

@@ -174,9 +174,11 @@ function RunCard({
                   ? "success.main"
                   : run.status === 4 // Error
                     ? "error.main"
-                    : isRunning
-                      ? "info.main"
-                      : "divider",
+                    : run.status === 5
+                      ? "warning.main"
+                      : isRunning
+                        ? "info.main"
+                        : "divider",
               position: "relative",
               zIndex: isHighlighted ? 1 : 0,
               "@keyframes newRunHighlight": {

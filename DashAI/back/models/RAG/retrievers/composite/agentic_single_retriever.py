@@ -114,6 +114,13 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
                 "默认为默认混合检索器，可随时修改。"
             ),
         ),
+        alias=MultilingualString(
+            en="Child retriever",
+            es="Recuperador hijo",
+            pt="Recuperador filho",
+            de="Untergeordneter Retriever",
+            zh="子检索器",
+        ),
     )  # type: ignore
 
     max_chunks: schema_field(
@@ -121,10 +128,17 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
         placeholder=DEFAULT_MAX_CHUNKS,
         description=MultilingualString(
             en="Maximum number of chunks the accumulated pool may hold.",
-            es="Número máximo de fragmentos que puede contener el conjunto acumulado.",
+            es="Número máximo de segmentos que puede contener el conjunto acumulado.",
             pt="Número máximo de trechos que o conjunto acumulado pode conter.",
             de="Maximale Anzahl von Fragmenten im gesammelten Pool.",
             zh="累积池可容纳的最大片段数量。",
+        ),
+        alias=MultilingualString(
+            en="Max chunks",
+            es="Máximo de fragmentos",
+            pt="Máximo de trechos",
+            de="Maximale Fragmentanzahl",
+            zh="最大片段数",
         ),
     )  # type: ignore
 
@@ -143,6 +157,13 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
             de="Maximale Anzahl von Abrufrunden. Die letzte Runde wird nicht"
             " bewertet, also höchstens diese Zahl minus eins LLM-Aufrufe.",
             zh="最大检索轮数。最后一轮不评估，因此最多有该数量减一次 LLM 调用。",
+        ),
+        alias=MultilingualString(
+            en="Max iterations",
+            es="Iteraciones máximas",
+            pt="Iterações máximas",
+            de="Maximale Iterationen",
+            zh="最大迭代次数",
         ),
     )  # type: ignore
 
@@ -183,11 +204,18 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
         placeholder=default_agentic_retriever_prompt(),
         description=MultilingualString(
             en="The prompt used to judge whether the retrieved chunks suffice.",
-            es="El prompt usado para juzgar si los fragmentos recuperados son"
+            es="El prompt usado para juzgar si los segmentos recuperados son"
             " suficientes.",
             pt="O prompt usado para julgar se os trechos recuperados são suficientes.",
             de="Der Prompt, um zu beurteilen, ob die abgerufenen Fragmente ausreichen.",
             zh="用于判断已检索片段是否充分的提示词。",
+        ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
         ),
     )  # type: ignore
 
@@ -207,6 +235,13 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
             " Standardmäßig wird das RAG-Standard-LLM für Funktionsaufrufe"
             " verwendet; es ist änderbar.",
             zh=("判断检索充分性的语言模型。默认为默认 RAG 函数调用 LLM，可随时修改。"),
+        ),
+        alias=MultilingualString(
+            en="Language model",
+            es="Modelo de lenguaje",
+            pt="Modelo de linguagem",
+            de="Sprachmodell",
+            zh="语言模型",
         ),
     )  # type: ignore
 
@@ -248,7 +283,7 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
         " additional chunks to retrieve next.",
         es="Delega en un recuperador hijo y lo profundiza iterativamente: el"
         " recuperador agéntico decide si el conjunto es suficiente y cuántos"
-        " fragmentos adicionales recuperar después.",
+        " segmentos adicionales recuperar después.",
         pt="Delega a um recuperador filho e aprofunda iterativamente: o"
         " retriever agêntico decide se o conjunto é suficiente e quantos trechos"
         " adicionais recuperar em seguida.",

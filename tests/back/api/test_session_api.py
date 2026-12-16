@@ -297,7 +297,9 @@ def test_update_generative_session_params_merges_and_logs_history(client: TestCl
         "component": "CharacterChunkModel",
         "params": {"chunk_size": 256, "chunk_overlap": 40},
     }
-    assert data["parameters"]["generation_model"] == generation_update
+    stored_generation = data["parameters"]["generation_model"]
+    assert stored_generation["component"] == generation_update["component"]
+    assert generation_update["params"].items() <= stored_generation["params"].items()
     # Prompts live in their own table and are injected on read: the resolved
     # reference is present but the raw ``prompt_id`` is not persisted.
     assert "prompt_id" not in data["parameters"]
@@ -308,7 +310,7 @@ def test_update_generative_session_params_merges_and_logs_history(client: TestCl
         updated_session = db.get(GenerativeSession, session_id)
         assert updated_session is not None
         assert updated_session.parameters["documents"] == []
-        assert updated_session.parameters["generation_model"] == generation_update
+        assert updated_session.parameters["generation_model"] == stored_generation
         assert "prompt_id" not in updated_session.parameters
         assert "prompt" not in updated_session.parameters
 

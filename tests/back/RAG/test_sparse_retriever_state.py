@@ -12,6 +12,7 @@ different corpus resolves to a different folder and is fitted from scratch —
 the folder identity itself is pinned by ``test_retriever_identity.py``.
 """
 
+import logging
 import pickle
 from pathlib import Path
 from typing import Callable, Dict, List, Tuple
@@ -271,6 +272,34 @@ def test_a_folder_without_state_is_fitted_from_scratch(
     assert refits == [1]
     results, _ = retriever.retrieve("gamma")
     assert results[0].text == "gamma delta"
+
+
+@pytest.mark.parametrize("builder", [_bm25, _tfidf], ids=BUILDER_IDS)
+def test_a_folder_without_state_logs_no_error(builder, tmp_path, caplog) -> None:
+    """Nothing saved yet is the normal first run, so it must not read as a failure."""
+    with caplog.at_level(logging.DEBUG):
+        builder(_session_corpus("gamma delta"), tmp_path / "unsaved")
+
+    assert [r for r in caplog.records if r.levelno >= logging.WARNING] == []
+
+
+@pytest.mark.parametrize(("builder", "retriever_class"), BUILDERS, ids=BUILDER_IDS)
+def test_an_unreadable_state_is_logged_as_an_error_and_refitted(
+    builder, retriever_class, monkeypatch, tmp_path, caplog
+) -> None:
+    """A state that exists but cannot be read is a real fault and stays an error."""
+    corpus = _session_corpus("alpha beta", "gamma delta")
+    builder(corpus, tmp_path).save()
+    (tmp_path / ROW_MAP_FILE[retriever_class]).write_bytes(b"not a pickle")
+    refits = _count_refits(monkeypatch, retriever_class)
+
+    with caplog.at_level(logging.DEBUG):
+        builder(corpus, tmp_path)
+
+    assert refits == [1]
+    assert [r.levelno for r in caplog.records if "Error loading" in r.message] == [
+        logging.ERROR
+    ]
 
 
 @pytest.mark.parametrize(("builder", "retriever_class"), BUILDERS, ids=BUILDER_IDS)

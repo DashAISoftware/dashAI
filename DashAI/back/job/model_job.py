@@ -6,6 +6,7 @@ from sqlalchemy import exc
 from sqlalchemy.orm.attributes import flag_modified
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     Dataset,
     Metric,
@@ -13,7 +14,7 @@ from DashAI.back.dependencies.database.models import (
     Run,
     RunPlot,
 )
-from DashAI.back.job.base_job import BaseJob, JobError
+from DashAI.back.job.base_job import BaseJob, JobError, join_error_messages
 from DashAI.back.metrics.base_metric import BaseMetric
 from DashAI.back.optimizers.base_optimizer import BaseOptimizer
 from DashAI.back.splitters.splits_payload import META_KEYS, normalize_splits_payload
@@ -57,6 +58,14 @@ log = logging.getLogger(__name__)
 class ModelJob(BaseJob):
     """ModelJob class to run the model training."""
 
+    DISPLAY_NAME = MultilingualString(
+        en="Model Training",
+        es="Entrenamiento de Modelo",
+        pt="Treinamento de Modelo",
+        de="Modelltraining",
+        zh="模型训练",
+    )
+
     @inject
     def set_status_as_delivered(
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
@@ -82,6 +91,25 @@ class ModelJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the status of the job as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the job as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the run in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         run_id: int = self.kwargs.get("run_id")
         if run_id is None:
             return
@@ -91,7 +119,10 @@ class ModelJob(BaseJob):
             if not run:
                 return
             try:
-                run.set_status_as_error()
+                if cancelled:
+                    run.set_status_as_cancelled()
+                else:
+                    run.set_status_as_error()
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
@@ -375,7 +406,7 @@ class ModelJob(BaseJob):
                 except Exception as e:
                     log.exception(e)
                     raise JobError(
-                        f"Model training and evaluation failed {e}",
+                        join_error_messages("Model training and evaluation failed", e),
                     ) from e
 
                 self.report_progress(0.95, "Saving model")
@@ -401,7 +432,9 @@ class ModelJob(BaseJob):
                     db.commit()
                 except Exception as e:
                     log.exception(e)
-                    raise JobError(f"Saving the run's plots failed {e}") from e
+                    raise JobError(
+                        join_error_messages("Saving the run's plots failed", e)
+                    ) from e
                 from DashAI.back.api.utils import remove_run_files
 
                 remove_run_files(stale_plots)
@@ -603,9 +636,8 @@ class ModelJob(BaseJob):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                # string is too long, so it has to be split in two
-                f"""Unable to find Evaluation Strategy with name
-                {model_session.evaluation_strategy} in registry.""",
+                "Unable to find Evaluation Strategy with name "
+                f"{model_session.evaluation_strategy} in registry.",
             ) from e
 
         # The session stores its columns by role; its task says which of them
@@ -655,7 +687,9 @@ class ModelJob(BaseJob):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Error instantiating optimizer {run.optimizer_name}, {e}",
+                join_error_messages(
+                    f"Error instantiating optimizer {run.optimizer_name}", e
+                ),
             ) from e
 
         return {
@@ -958,4 +992,4 @@ class ModelJob(BaseJob):
             db.commit()
         except Exception as e:
             log.exception(e)
-            raise JobError(f"Metric saving failed {e}") from e
+            raise JobError(join_error_messages("Metric saving failed", e)) from e

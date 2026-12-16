@@ -27,6 +27,13 @@ class FullDatasetEvaluationStrategy(BaseEvaluationStrategy):
     SPLITTER_PARTITIONING = None
     SCORED_SPLITS: tuple = (SplitEnum.FULL,)
 
+    DISPLAY_NAME = MultilingualString(
+        en="Full Dataset",
+        es="Conjunto Completo",
+        pt="Conjunto Completo",
+        de="Gesamter Datensatz",
+        zh="全量数据",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "The model is fitted once on the whole dataset and scored on those "

@@ -25,6 +25,7 @@ export default function FormConverterSection({
   const [targetColumn, setTargetColumn] = useState(null);
   const [rows, setRows] = useState([]);
   const [columns, setColumns] = useState([]);
+  const [documentScope, setDocumentScope] = useState(null);
   const { setExplorersAndConverters, setColumnTypes, setLastAddedItemId } =
     useExplorersAndConverters();
   const { enqueueSnackbar } = useSnackbar();
@@ -167,6 +168,8 @@ export default function FormConverterSection({
           setRows={setRows}
           columns={columns}
           setColumns={setColumns}
+          documentScope={documentScope}
+          setDocumentScope={setDocumentScope}
           notebook={notebook}
           nextStep={
             hasVisibleParams
