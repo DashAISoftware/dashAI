@@ -203,16 +203,12 @@ function PathTile({ path }: { path: HomePath }) {
         <Box sx={iconTileSx(theme, tone, 38)}>
           <Icon sx={{ fontSize: 21 }} />
         </Box>
-        <Typography
-          variant="sectionLabel"
-          component="span"
-          color="text.secondary"
-        >
+        <Typography variant="h5" component="h2" color="text.primary">
           {t(path.nameKey)}
         </Typography>
         <HomeCardLines color={tone} sx={{ ml: "auto" }} />
       </Box>
-      <Typography variant="h5" component="h2" color="text.primary">
+      <Typography variant="subtitle1" color="text.primary">
         {t(path.pathKey)}
       </Typography>
       <Typography
@@ -252,7 +248,7 @@ function PathTile({ path }: { path: HomePath }) {
 
 function PluginsStrip() {
   const theme = useTheme();
-  const { t } = useTranslation(["home"]);
+  const { t } = useTranslation(["home", "common"]);
   const tone = theme.palette.accent.coral;
 
   return (
@@ -275,7 +271,10 @@ function PluginsStrip() {
         <ExtensionIcon sx={{ fontSize: 21 }} />
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography variant="h5" component="h2">
+        <Typography variant="h5" component="h2" color="text.primary">
+          {t("common:plugins")}
+        </Typography>
+        <Typography variant="subtitle1" color="text.primary" sx={{ mt: 0.5 }}>
           {t("home:plugins.title")}
         </Typography>
         <Typography
