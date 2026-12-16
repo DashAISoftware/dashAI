@@ -138,7 +138,7 @@ export default function ModelSwitcher({
                 borderRadius: "50%",
                 display: "grid",
                 placeItems: "center",
-                fontSize: 11.5,
+                fontSize: "body2.fontSize",
                 fontWeight: 700,
                 color: theme.palette.getContrastText(tone),
                 bgcolor: tone,
@@ -147,8 +147,9 @@ export default function ModelSwitcher({
               {componentLabel(current, currentModelName).charAt(0)}
             </Box>
             <Typography
+              variant="subtitle2"
               noWrap
-              sx={{ fontSize: 13, fontWeight: 600, minWidth: 0 }}
+              sx={{ fontWeight: 600, minWidth: 0 }}
             >
               {componentLabel(current, currentModelName)}
             </Typography>
@@ -189,15 +190,16 @@ export default function ModelSwitcher({
           <MenuItem
             key={model.name}
             value={model.name}
-            sx={{ gap: 3, fontSize: 13.5 }}
+            sx={{ gap: 3, fontSize: "subtitle1.fontSize" }}
           >
             <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
               {componentLabel(model)}
             </Box>
             {needsDownload(model) && (
               <Typography
+                variant="body2"
                 component="span"
-                sx={{ fontSize: 11.5, color: "text.secondary" }}
+                sx={{ color: "text.secondary" }}
               >
                 {t("generative:label.downloadRequired")}
               </Typography>

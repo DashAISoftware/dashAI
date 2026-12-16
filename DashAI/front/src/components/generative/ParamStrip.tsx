@@ -58,7 +58,7 @@ export default function ParamStrip({ params }: ParamStripProps) {
 
   const linkSx = {
     flexShrink: 0,
-    fontSize: 12.5,
+    fontSize: "subtitle2.fontSize",
     fontWeight: 600,
     color: "primary.main",
     borderRadius: `${theme.layout.radius.control}px`,
@@ -110,7 +110,7 @@ export default function ParamStrip({ params }: ParamStripProps) {
               maxWidth: 260,
               height: 22,
               lineHeight: "22px",
-              fontSize: 12.5,
+              fontSize: "subtitle2.fontSize",
               color: "text.secondary",
               whiteSpace: "nowrap",
             }}
@@ -147,7 +147,7 @@ export default function ParamStrip({ params }: ParamStripProps) {
               border: `1px solid ${theme.palette.ui.borderMed}`,
               bgcolor: "background.paper",
               fontFamily: "fontFamilyMono",
-              fontSize: 12,
+              fontSize: "code.fontSize",
             },
           ]}
         >
@@ -199,7 +199,7 @@ export default function ParamStrip({ params }: ParamStripProps) {
             <Box key={param.key} sx={{ display: "contents" }}>
               <Box
                 component="dt"
-                sx={{ fontSize: 12.5, color: "text.secondary" }}
+                sx={{ fontSize: "subtitle2.fontSize", color: "text.secondary" }}
               >
                 {param.label}
               </Box>
@@ -207,7 +207,7 @@ export default function ParamStrip({ params }: ParamStripProps) {
                 component="dd"
                 sx={{
                   m: 0,
-                  fontSize: 12.5,
+                  fontSize: "subtitle2.fontSize",
                   fontFamily: "fontFamilyMono",
                   fontWeight: 600,
                   overflowWrap: "anywhere",

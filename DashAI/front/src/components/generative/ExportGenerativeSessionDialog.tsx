@@ -136,13 +136,13 @@ export default function ExportGenerativeSessionDialog({
           }}
         >
           <CircularProgress size={20} />
-          <Typography sx={{ fontSize: 13 }}>
+          <Typography variant="subtitle2">
             <LoadingText>{t("common:loading")}</LoadingText>
           </Typography>
         </Box>
       ) : (
         <>
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {t("generative:label.exportIncludes")}
           </Typography>
           <PickRow

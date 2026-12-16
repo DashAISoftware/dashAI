@@ -192,14 +192,15 @@ export function MediaInput({
           sx={{
             px: 4,
             pt: 3,
-            fontSize: 14.5,
+            fontSize: "subtitle1.fontSize",
             lineHeight: 1.55,
             "& textarea": { resize: "none" },
           }}
         />
       ) : (
         <Typography
-          sx={{ px: 4, pt: 3.5, pb: 1, fontSize: 14, color: "text.secondary" }}
+          variant="subtitle1"
+          sx={{ px: 4, pt: 3.5, pb: 1, color: "text.secondary" }}
         >
           {hasAnyMedia
             ? t("generative:label.attachMediaToContinue")

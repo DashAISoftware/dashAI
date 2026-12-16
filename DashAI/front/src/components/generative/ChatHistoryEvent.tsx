@@ -57,17 +57,17 @@ export default function ChatHistoryEvent({
             <Icon sx={{ fontSize: 14 }} />
           </Box>
           <Typography
+            variant="subtitle2"
             component="h3"
-            sx={{ fontSize: 12.5, fontWeight: 600, color: "text.primary" }}
+            sx={{ fontWeight: 600, color: "text.primary" }}
           >
             {title}
           </Typography>
           {time && (
             <Typography
+              variant="code"
               component="span"
               sx={{
-                fontSize: 11.5,
-                fontFamily: "fontFamilyMono",
                 color: "text.secondary",
               }}
             >
@@ -101,7 +101,7 @@ export default function ChatHistoryEvent({
           <Box key={change.key} sx={{ display: "contents" }}>
             <Box
               component="dt"
-              sx={{ fontSize: 12.5, color: "text.secondary" }}
+              sx={{ fontSize: "subtitle2.fontSize", color: "text.secondary" }}
             >
               {change.label}
             </Box>
@@ -116,7 +116,7 @@ export default function ChatHistoryEvent({
                 columnGap: 1.5,
                 rowGap: 0.5,
                 fontFamily: "fontFamilyMono",
-                fontSize: 12.5,
+                fontSize: "subtitle2.fontSize",
               }}
             >
               <Box

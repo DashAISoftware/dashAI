@@ -132,10 +132,10 @@ export default function AttachMenu({
                 <Icon sx={{ fontSize: 16 }} />
               </Box>
               <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                   {t(`generative:${tooltipKey}`)}
                 </Typography>
-                <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
                   {enabled
                     ? requirementText(range, t)
                     : t("generative:attach.notSupported")}
@@ -143,10 +143,9 @@ export default function AttachMenu({
               </Box>
               {enabled && (
                 <Typography
+                  variant="code"
                   component="span"
                   sx={{
-                    fontFamily: "fontFamilyMono",
-                    fontSize: 12,
                     color: "text.secondary",
                   }}
                 >

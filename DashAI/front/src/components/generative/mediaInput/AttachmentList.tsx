@@ -89,9 +89,10 @@ export default function AttachmentList({
               </Box>
             )}
             <Typography
+              variant="subtitle2"
               noWrap
               title={file.name}
-              sx={{ fontSize: 12.5, minWidth: 0, flex: 1 }}
+              sx={{ minWidth: 0, flex: 1 }}
             >
               {file.name}
             </Typography>

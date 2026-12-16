@@ -89,7 +89,7 @@ const ViewToggle = forwardRef<HTMLButtonElement, ViewToggleProps>(
               ? "primary.main"
               : "text.primary",
           fontFamily: theme.typography.fontFamily,
-          fontSize: 12.5,
+          fontSize: "subtitle2.fontSize",
           fontWeight: 500,
           whiteSpace: "nowrap",
           cursor: unavailable ? "not-allowed" : "pointer",
@@ -207,8 +207,8 @@ export default function SourcesDisplay({
             sx={{ fontSize: 18, color: "primary.main", flexShrink: 0 }}
           />
           <Typography
+            variant="subtitle2"
             sx={{
-              fontSize: 13,
               fontWeight: 600,
               minWidth: 0,
               overflowWrap: "anywhere",
@@ -217,10 +217,9 @@ export default function SourcesDisplay({
             {t("sourcesDisplay.viewSources")}
           </Typography>
           <Typography
+            variant="code"
             component="span"
             sx={{
-              fontFamily: "fontFamilyMono",
-              fontSize: 11,
               fontWeight: 500,
               color: "primary.main",
               bgcolor: alpha(theme.palette.primary.main, 0.1),

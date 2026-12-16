@@ -67,7 +67,7 @@ function Pill({
         flexShrink: shrink,
         borderRadius: `${theme.layout.radius.pill}px`,
         border: `1px solid ${theme.palette.ui.borderMed}`,
-        fontSize: 11.5,
+        fontSize: "body2.fontSize",
         color: "text.secondary",
         whiteSpace: "nowrap",
       }}
@@ -231,7 +231,7 @@ export default function ChatHeader({
                     minWidth: 120,
                     height: 30,
                     px: 2,
-                    fontSize: 15,
+                    fontSize: "body1.fontSize",
                     fontWeight: 600,
                     borderRadius: `${theme.layout.radius.control}px`,
                     border: `1px solid ${theme.palette.primary.main}`,
@@ -283,11 +283,11 @@ export default function ChatHeader({
                 )}
                 {session?.description && (
                   <Typography
+                    variant="subtitle2"
                     noWrap
                     title={session.description}
                     sx={{
                       display: "none",
-                      fontSize: 13,
                       color: "text.secondary",
                       minWidth: 0,
                       flex: "1 1 0",

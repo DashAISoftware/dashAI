@@ -87,7 +87,7 @@ export default function SessionHistoryModal({
           gap: 3,
         }}
       >
-        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+        <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
           {t("generative:label.parameterChangeHistory")}
         </Typography>
         {events.length === 0 ? (
@@ -95,7 +95,7 @@ export default function SessionHistoryModal({
             sx={{
               py: 6,
               textAlign: "center",
-              fontSize: 13,
+              fontSize: "subtitle2.fontSize",
               color: "text.secondary",
               border: `1px dashed ${theme.palette.ui.borderMed}`,
               borderRadius: `${theme.layout.radius.surface}px`,
@@ -146,21 +146,22 @@ export default function SessionHistoryModal({
                     }}
                   >
                     <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography sx={{ fontSize: 13.5, fontWeight: 600 }}>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                         {formatDate(event.timestamp)}
                       </Typography>
                       {event.description && (
                         <Typography
-                          sx={{ fontSize: 12.5, color: "text.secondary" }}
+                          variant="subtitle2"
+                          sx={{ color: "text.secondary" }}
                         >
                           {event.description}
                         </Typography>
                       )}
                     </Box>
                     <Typography
+                      component="p"
+                      variant="code"
                       sx={{
-                        fontSize: 12,
-                        fontFamily: "fontFamilyMono",
                         color: "text.secondary",
                       }}
                     >
@@ -196,14 +197,15 @@ export default function SessionHistoryModal({
                           sx={{ display: "contents" }}
                         >
                           <Typography
-                            sx={{ fontSize: 13, color: "text.secondary" }}
+                            variant="subtitle2"
+                            sx={{ color: "text.secondary" }}
                           >
                             {label(change)}
                           </Typography>
                           <Typography
+                            variant="subtitle2"
                             title={t("common:from")}
                             sx={{
-                              fontSize: 12.5,
                               fontFamily: "fontFamilyMono",
                               color: "text.secondary",
                               overflowWrap: "anywhere",
@@ -216,8 +218,8 @@ export default function SessionHistoryModal({
                             sx={{ fontSize: 16, color: "text.disabled" }}
                           />
                           <Typography
+                            variant="subtitle2"
                             sx={{
-                              fontSize: 12.5,
                               fontFamily: "fontFamilyMono",
                               fontWeight: 600,
                               overflowWrap: "anywhere",

@@ -113,7 +113,7 @@ export default function InfoSessionModal({
           Icon={workflowIcon(sessionData.workflow_name)}
           iconColor={theme.palette.primary.main}
           status={
-            <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               {taskLabel}
             </Typography>
           }

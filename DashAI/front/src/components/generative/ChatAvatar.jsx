@@ -11,7 +11,7 @@ export function ChatAvatar({ isUser, alt }) {
         ml: isUser ? 1 : 0,
         width: 32,
         height: 32,
-        fontSize: 14,
+        fontSize: "subtitle1.fontSize",
         fontWeight: 600,
       }}
     >

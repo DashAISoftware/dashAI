@@ -749,7 +749,7 @@ export default function GenerativeChat({
                   >
                     <Box
                       sx={{
-                        fontSize: "0.75rem",
+                        fontSize: "body2.fontSize",
                         color: "text.secondary",
                         opacity: 0.7,
                       }}
