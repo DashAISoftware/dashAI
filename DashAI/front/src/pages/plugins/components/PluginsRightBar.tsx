@@ -1,11 +1,11 @@
-import { Box, Tooltip, Typography } from "@mui/material";
+import { Box, Tooltip } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import ArrowOutwardRoundedIcon from "@mui/icons-material/ArrowOutwardRounded";
 import { useTranslation } from "react-i18next";
-import SideBar from "../../../components/threeSectionLayout/panelContainers/SideBar";
-import RightBarHeader from "../../../components/threeSectionLayout/panelContainers/RightBarHeader";
+import DetailsSideBar, {
+  DetailsTitle,
+} from "../../../components/shared/DetailsSideBar";
 import TagChipList from "../../../components/shared/TagChip";
 import { SpecStatus } from "../../../components/shared/SpecSheet";
 import {
@@ -104,47 +104,34 @@ export default function PluginsRightBar({
     ];
 
     return (
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 5 }}>
-        <Box>
-          <Box
-            sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
-          >
-            <Typography
-              variant="h5"
-              component="h3"
-              sx={{ overflowWrap: "anywhere" }}
-            >
-              {pluginDisplayName(current)}
-            </Typography>
-            {current.verified && (
+      <>
+        <DetailsTitle
+          title={pluginDisplayName(current)}
+          adornment={
+            current.verified && (
               <Tooltip title={t("plugins:label.verified")} placement="top">
                 <VerifiedIcon
                   aria-label={t("plugins:label.verifiedShort")}
                   sx={{ fontSize: 16, flexShrink: 0, color: "primary.main" }}
                 />
               </Tooltip>
-            )}
-          </Box>
-          {current.summary && (
-            <Typography
-              variant="subtitle2"
-              sx={{ mt: 1, color: "text.secondary" }}
-            >
-              {current.summary}
-            </Typography>
-          )}
-          {onOpen && (
-            <Box
-              component="button"
-              type="button"
-              onClick={() => onOpen(current)}
-              sx={[dashButtonSx(theme, "secondary"), { mt: 3 }]}
-            >
-              <ArrowOutwardRoundedIcon />
-              {t("plugins:button.openPlugin")}
-            </Box>
-          )}
-        </Box>
+            )
+          }
+          summary={current.summary}
+          actions={
+            onOpen && (
+              <Box
+                component="button"
+                type="button"
+                onClick={() => onOpen(current)}
+                sx={[dashButtonSx(theme, "secondary"), { mt: 3 }]}
+              >
+                <ArrowOutwardRoundedIcon />
+                {t("plugins:button.openPlugin")}
+              </Box>
+            )
+          }
+        />
         <Box component="section">
           <InfoHeading>{t("plugins:label.details")}</InfoHeading>
           <InfoGrid cells={cells} minCellWidth={150} />
@@ -155,47 +142,17 @@ export default function PluginsRightBar({
             <TagChipList tags={tags} />
           </Box>
         )}
-      </Box>
+      </>
     );
   };
 
   return (
-    <SideBar>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          height: "100%",
-          minHeight: 0,
-        }}
-      >
-        <RightBarHeader
-          title={t("plugins:label.pluginDetails")}
-          Icon={InfoOutlinedIcon}
-        />
-        {plugin ? (
-          <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 4 }}>
-            {renderPlugin(plugin)}
-          </Box>
-        ) : (
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              p: 6,
-            }}
-          >
-            <Typography
-              variant="subtitle2"
-              sx={{ color: "text.secondary", textAlign: "center" }}
-            >
-              {t("plugins:label.selectPluginHint")}
-            </Typography>
-          </Box>
-        )}
-      </Box>
-    </SideBar>
+    <DetailsSideBar
+      title={t("plugins:label.pluginDetails")}
+      emptyText={t("plugins:label.selectPluginHint")}
+      empty={!plugin}
+    >
+      {plugin && renderPlugin(plugin)}
+    </DetailsSideBar>
   );
 }
