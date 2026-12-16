@@ -28,7 +28,7 @@ export default function FormConverterSection({
   const [documentScope, setDocumentScope] = useState(null);
   const { setExplorersAndConverters, setColumnTypes, setLastAddedItemId } =
     useExplorersAndConverters();
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const { t } = useTranslation(["common", "datasets"]);
 
   // A document is rewritten in place: there are no columns to drop, so the
@@ -60,14 +60,6 @@ export default function FormConverterSection({
         const data = { ...response, type: "converter" };
         setExplorersAndConverters((prev) => [...prev, data]);
         setLastAddedItemId({ id: data.id, type: "converter" });
-        enqueueSnackbar(
-          t("datasets:message.converterCreated", {
-            name: tool.display_name || tool.name,
-          }),
-          {
-            variant: "success",
-          },
-        );
 
         const syncConverterStatus = async () => {
           try {
@@ -92,11 +84,20 @@ export default function FormConverterSection({
 
         enqueueConverterJob(data.id)
           .then((jobResponse) => {
+            const createdKey = enqueueSnackbar(
+              t("datasets:message.converterCreated", {
+                name: tool.display_name || tool.name,
+              }),
+              {
+                variant: "success",
+              },
+            );
             if (jobResponse && jobResponse.id) {
               startJobPolling(
                 jobResponse.id,
 
                 () => {
+                  closeSnackbar(createdKey);
                   enqueueSnackbar(
                     t("datasets:message.converterProcessed", {
                       name: tool.display_name || tool.name,
@@ -110,6 +111,7 @@ export default function FormConverterSection({
                 },
 
                 (result) => {
+                  closeSnackbar(createdKey);
                   if (result?.status === "cancelled") {
                     enqueueSnackbar(t("common:jobQueue.jobCancelled"), {
                       variant: "info",

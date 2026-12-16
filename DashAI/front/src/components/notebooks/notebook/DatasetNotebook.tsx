@@ -20,7 +20,7 @@ import HistoryIcon from "@mui/icons-material/History";
 import AutoStoriesOutlinedIcon from "@mui/icons-material/AutoStoriesOutlined";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useNavigate } from "react-router-dom";
-import { useSnackbar } from "notistack";
+import { useSnackbar, type SnackbarKey } from "notistack";
 import { useTranslation } from "react-i18next";
 import BackCrumb from "../../shared/BackCrumb";
 import SpecSheet from "../../shared/SpecSheet";
@@ -245,7 +245,7 @@ export default function DatasetNotebook({
   const theme = useTheme();
   const navigate = useNavigate();
   const { t } = useTranslation(["datasets", "common"]);
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const tourContext = useTourContext() as unknown as TourHandle | null;
   const {
     createDataset,
@@ -307,11 +307,13 @@ export default function DatasetNotebook({
     datasetId: number,
     datasetName: string,
     jobId: unknown,
+    startedKey: SnackbarKey,
   ) => {
     if (!jobId) return;
     pollJob(
       jobId,
       async () => {
+        closeSnackbar(startedKey);
         enqueueSnackbar(
           t("datasets:message.datasetCreationSuccess", { datasetName }),
           {
@@ -320,6 +322,7 @@ export default function DatasetNotebook({
         );
       },
       async (result) => {
+        closeSnackbar(startedKey);
         if (result?.status === "cancelled") {
           enqueueSnackbar(t("common:jobQueue.jobCancelled"), {
             variant: "info",
@@ -374,9 +377,6 @@ export default function DatasetNotebook({
   ) => {
     try {
       const dataset = await createDataset(name);
-      enqueueSnackbar(t("datasets:message.datasetCreationStarted"), {
-        variant: "success",
-      });
       replaceDatasets((previous) => [...previous, dataset]);
       navigate(`/app/data/datasets/${dataset.id}`);
       const job = (await enqueueDatasetJob(
@@ -386,7 +386,13 @@ export default function DatasetNotebook({
         { compute_metadata: options.compute_metadata ?? true } as never,
         notebook.id as never,
       )) as unknown as { id: unknown };
-      pollForDataset(dataset.id, name, job.id);
+      const startedKey = enqueueSnackbar(
+        t("datasets:message.datasetCreationStarted"),
+        {
+          variant: "success",
+        },
+      );
+      pollForDataset(dataset.id, name, job.id, startedKey);
     } catch (error) {
       enqueueSnackbar(t("datasets:error.failedToCreateDatasetFromNotebook"), {
         variant: "error",

@@ -15,7 +15,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
-import { useSnackbar } from "notistack";
+import { useSnackbar, type SnackbarKey } from "notistack";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { createDataset, updateDataset } from "../../api/datasets";
@@ -104,8 +104,16 @@ interface HubImportStepsProps {
   formSubmitRef: MutableRefObject<FormikHandle | null>;
   formHasErrors: boolean;
   onCancel: () => void;
-  onImported: (dataset: CreatedItem, result: { job_id?: string }) => void;
-  onDocumentImported: (document: CreatedItem, job: { id: string }) => void;
+  onImported: (
+    dataset: CreatedItem,
+    result: { job_id?: string },
+    noticeKey?: SnackbarKey,
+  ) => void;
+  onDocumentImported: (
+    document: CreatedItem,
+    job: { id: string },
+    noticeKey?: SnackbarKey,
+  ) => void;
   computeMetadata: boolean;
 }
 
@@ -496,8 +504,10 @@ export default function HubImportSteps({
         throw enqueueError;
       }
       forceRefreshNow();
-      enqueueSnackbar(t("hub:importSuccess"), { variant: "success" });
-      onDocumentImported(created, job);
+      const noticeKey = enqueueSnackbar(t("hub:importSuccess"), {
+        variant: "success",
+      });
+      onDocumentImported(created, job, noticeKey);
     } catch (error) {
       enqueueSnackbar(getApiDetail(error, t("hub:importError")) as string, {
         variant: "error",
@@ -558,6 +568,7 @@ export default function HubImportSteps({
           effectiveName,
         )) as unknown as CreatedItem;
       }
+      let folderFailed = false;
       if (folderId != null) {
         try {
           created = {
@@ -567,7 +578,7 @@ export default function HubImportSteps({
             })) as unknown as CreatedItem),
           };
         } catch {
-          enqueueSnackbar(t("hub:folderError"), { variant: "warning" });
+          folderFailed = true;
         }
       }
 
@@ -586,12 +597,16 @@ export default function HubImportSteps({
         created.id,
         importParams,
       );
-      enqueueSnackbar(t("hub:importSuccess"), { variant: "success" });
+      const noticeKey = folderFailed
+        ? undefined
+        : enqueueSnackbar(t("hub:importSuccess"), { variant: "success" });
+      if (folderFailed)
+        enqueueSnackbar(t("hub:folderError"), { variant: "warning" });
       if (isTourAtTarget(tourContext, "hub-import-button")) {
         tourContext?.markTourAsCompleted();
         tourContext?.stopTour();
       }
-      onImported(created, importResult);
+      onImported(created, importResult, noticeKey);
     } catch (error) {
       enqueueSnackbar(
         getApiErrorMessage(error, t("hub:importError")) as string,

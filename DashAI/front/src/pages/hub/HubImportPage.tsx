@@ -8,7 +8,7 @@ import {
 } from "react";
 import { useMatch, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useSnackbar } from "notistack";
+import { useSnackbar, type SnackbarKey } from "notistack";
 import { Box, Typography } from "@mui/material";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
@@ -69,9 +69,17 @@ interface CreatedItem {
 
 interface ImportContext {
   addDatasetOptimistically: (dataset: CreatedItem) => void;
-  startDatasetPolling: (dataset: CreatedItem, job: { id: string }) => void;
+  startDatasetPolling: (
+    dataset: CreatedItem,
+    job: { id: string },
+    noticeKey?: SnackbarKey,
+  ) => void;
   addDocumentOptimistically: (document: CreatedItem) => void;
-  startDocumentPolling: (document: CreatedItem, job: { id: string }) => void;
+  startDocumentPolling: (
+    document: CreatedItem,
+    job: { id: string },
+    noticeKey?: SnackbarKey,
+  ) => void;
   downloads: Datafile[];
   updateDownload: (download: Datafile) => void;
   addDownload: (download: Datafile) => void;
@@ -262,18 +270,21 @@ export default function HubImportPage() {
   const handleImported = (
     dataset: CreatedItem,
     result: { job_id?: string },
+    noticeKey?: SnackbarKey,
   ) => {
     addDatasetOptimistically(dataset);
-    if (result?.job_id) startDatasetPolling(dataset, { id: result.job_id });
+    if (result?.job_id)
+      startDatasetPolling(dataset, { id: result.job_id }, noticeKey);
     navigate(`/app/data/datasets/${dataset.id}`);
   };
 
   const handleDocumentImported = (
     document: CreatedItem,
     job: { id: string },
+    noticeKey?: SnackbarKey,
   ) => {
     addDocumentOptimistically(document);
-    startDocumentPolling(document, job);
+    startDocumentPolling(document, job, noticeKey);
     navigate(`/app/data/documents/${document.id}`);
   };
 
