@@ -9,14 +9,12 @@ import {
   Box,
   Collapse,
   IconButton,
-  InputBase,
   Stack,
   Tooltip,
   Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import SearchIcon from "@mui/icons-material/Search";
-import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import KeyIcon from "@mui/icons-material/VpnKeyOutlined";
@@ -30,6 +28,7 @@ import {
   type PickableComponent,
 } from "./componentTypes";
 import SubtitleMark from "../shared/logo/SubtitleMark";
+import SearchField from "../threeSectionLayout/SearchField";
 
 const ALL_CATEGORY = "All";
 const SEARCH_THRESHOLD = 10;
@@ -336,49 +335,11 @@ export default function ComponentSelector({
   return (
     <Stack direction="column" sx={{ height: "100%", minHeight: 0 }} spacing={4}>
       {components.length > SEARCH_THRESHOLD && (
-        <Box
-          sx={{
-            height: 38,
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            pl: 3,
-            pr: 1,
-            borderRadius: `${radius.surface}px`,
-            border: `1px solid ${theme.palette.ui.borderMed}`,
-            bgcolor: "background.box",
-            "&:focus-within": {
-              bgcolor: "background.paper",
-              borderColor: theme.palette.primary.main,
-            },
-          }}
-        >
-          <SearchIcon sx={{ fontSize: 18, color: "text.secondary" }} />
-          <InputBase
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && search) {
-                event.stopPropagation();
-                setSearch("");
-              }
-            }}
-            placeholder={searchPlaceholder ?? t("custom:search")}
-            inputProps={{
-              "aria-label": searchPlaceholder ?? t("custom:search"),
-            }}
-            sx={{ flex: 1, fontSize: 13.5 }}
-          />
-          {search && (
-            <IconButton
-              size="small"
-              aria-label={t("common:clearSearch")}
-              onClick={() => setSearch("")}
-            >
-              <CloseIcon sx={{ fontSize: 16 }} />
-            </IconButton>
-          )}
-        </Box>
+        <SearchField
+          value={search}
+          onChange={setSearch}
+          placeholder={searchPlaceholder ?? t("custom:search")}
+        />
       )}
 
       {!flat && (

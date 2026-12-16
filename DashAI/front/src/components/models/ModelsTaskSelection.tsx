@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import BackCrumb from "../shared/BackCrumb";
 import Callout from "../shared/Callout";
 import EntryCard from "../shared/EntryCard";
-import LeftBarSearch from "../threeSectionLayout/LeftBarSearch";
+import SearchField from "../threeSectionLayout/SearchField";
 import { dashButtonSx } from "../../styles/dashButton";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
 import ModuleTitle from "../shared/logo/ModuleTitle";
@@ -141,11 +141,11 @@ export default function ModelsTaskSelection({
       )}
 
       {!loading && tasks.length > 0 && (
-        <Box sx={{ mt: 4, mx: -3, maxWidth: 460 }}>
-          <LeftBarSearch
+        <Box sx={{ mt: 7, mb: 2.5, maxWidth: 436 }}>
+          <SearchField
             placeholder={t("models:taskSelect.search")}
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={setQuery}
           />
         </Box>
       )}

@@ -1,10 +1,9 @@
-import { useState, type ChangeEvent, type KeyboardEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import {
   Badge,
   Box,
   Checkbox,
   IconButton,
-  InputBase,
   ListSubheader,
   Menu,
   MenuItem,
@@ -12,10 +11,10 @@ import {
   Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
-import SearchIcon from "@mui/icons-material/Search";
 import CloseIcon from "@mui/icons-material/Close";
 import TuneIcon from "@mui/icons-material/Tune";
 import { useTranslation } from "react-i18next";
+import SearchField from "./SearchField";
 
 export interface FilterOption {
   value: string;
@@ -67,14 +66,10 @@ export default function LeftBarSearch({
   const theme = useTheme();
   const { t } = useTranslation(["common"]);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [focused, setFocused] = useState(false);
   const visibleGroups = (groups ?? []).filter(
     (group) => group.options.length > 0,
   );
   const activeCount = countActive(active);
-
-  const clearQuery = () =>
-    onChange({ target: { value: "" } } as ChangeEvent<HTMLInputElement>);
 
   const toggle = (group: string, option: string) => {
     const current = active[group] ?? [];
@@ -109,56 +104,16 @@ export default function LeftBarSearch({
           pb: chips.length ? 2 : 2.5,
         }}
       >
-        <Box
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            height: 36,
-            display: "flex",
-            alignItems: "center",
-            gap: 2,
-            pl: 2.5,
-            pr: 1,
-            borderRadius: `${theme.layout.radius.surface}px`,
-            border: `1px solid ${
-              focused ? theme.palette.primary.main : theme.palette.ui.border
-            }`,
-            bgcolor: focused ? "background.paper" : "background.box",
-            transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
-          }}
-        >
-          <SearchIcon sx={{ fontSize: 18, color: "text.secondary" }} />
-          <InputBase
-            value={value}
-            onChange={onChange}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-              if (event.key === "Escape" && value) {
-                event.stopPropagation();
-                clearQuery();
-              }
-            }}
-            placeholder={placeholder}
-            inputProps={{ "aria-label": placeholder }}
-            sx={{
-              flex: 1,
-              minWidth: 0,
-              fontSize: 13,
-              "& input::placeholder": { color: "text.secondary", opacity: 1 },
-            }}
-          />
-          {value && (
-            <IconButton
-              size="small"
-              aria-label={t("common:clearSearch")}
-              onClick={clearQuery}
-              sx={{ width: 24, height: 24 }}
-            >
-              <CloseIcon sx={{ fontSize: 15 }} />
-            </IconButton>
-          )}
-        </Box>
+        <SearchField
+          value={value}
+          onChange={(next) =>
+            onChange({
+              target: { value: next },
+            } as ChangeEvent<HTMLInputElement>)
+          }
+          placeholder={placeholder ?? ""}
+          sx={{ flex: 1 }}
+        />
         {visibleGroups.length > 0 && (
           <>
             <Tooltip title={t("common:filterList")}>

@@ -15,6 +15,7 @@ import TransformIcon from "@mui/icons-material/Transform";
 import type { TFunction } from "i18next";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
+import RightBarSearch from "../../threeSectionLayout/panelContainers/RightBarSearch";
 import RightBarHeader from "../../threeSectionLayout/panelContainers/RightBarHeader";
 import SectionHeader from "../../threeSectionLayout/SectionHeader";
 import ToolRow, {
@@ -378,49 +379,11 @@ export default function SessionConvertersBar({
         Icon={TransformIcon}
         actions={viewToggle}
       />
-      <Box sx={{ px: 3, pt: 3 }}>
-        <Box
-          sx={{
-            height: 32,
-            display: "flex",
-            alignItems: "center",
-            gap: 1.5,
-            pl: 2.5,
-            pr: 0.5,
-            borderRadius: `${theme.layout.radius.control}px`,
-            border: `1px solid ${theme.palette.ui.borderMed}`,
-            bgcolor: "background.box",
-            "&:focus-within": {
-              bgcolor: "background.paper",
-              borderColor: theme.palette.primary.main,
-            },
-          }}
-        >
-          <SearchIcon sx={{ fontSize: 16, color: "text.secondary" }} />
-          <InputBase
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && search) {
-                event.stopPropagation();
-                setSearch("");
-              }
-            }}
-            placeholder={t("datasets:label.searchConverters")}
-            inputProps={{ "aria-label": t("datasets:label.searchConverters") }}
-            sx={{ flex: 1, minWidth: 0, fontSize: 12.5 }}
-          />
-          {search && (
-            <IconButton
-              size="small"
-              aria-label={t("common:clearSearch")}
-              onClick={() => setSearch("")}
-            >
-              <CloseIcon sx={{ fontSize: 15 }} />
-            </IconButton>
-          )}
-        </Box>
-      </Box>
+      <RightBarSearch
+        value={search}
+        onChange={setSearch}
+        placeholder={t("datasets:label.searchConverters")}
+      />
       <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", py: 1.5 }}>
         {loaded && categories.length === 0 ? (
           <Typography

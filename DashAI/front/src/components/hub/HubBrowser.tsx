@@ -22,6 +22,7 @@ import DashButton from "../shared/DashButton";
 import { useTourContext } from "../tour/TourProvider";
 import { isTourAtTarget } from "../tour/tourUtils";
 import HubCrumb from "./HubCrumb";
+import SearchField from "../threeSectionLayout/SearchField";
 import HubDatasetRows from "./HubDatasetRows";
 
 const PAGE_SIZE = 20;
@@ -43,83 +44,6 @@ interface HubBrowserProps {
   onDatasetsLoaded?: (datasets: DatasetEntry[]) => void;
   tagRequest?: { tag: string; id: number } | null;
   onTagsChange?: (tags: string[]) => void;
-}
-
-interface FieldProps {
-  icon: ReactNode;
-  value: string;
-  placeholder: string;
-  onChange: (value: string) => void;
-  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-  clearLabel?: string;
-}
-
-function ToolbarField({
-  icon,
-  value,
-  placeholder,
-  onChange,
-  onKeyDown,
-  clearLabel,
-}: FieldProps) {
-  const theme = useTheme();
-  const [focused, setFocused] = useState(false);
-  return (
-    <Box
-      sx={{
-        flex: 1,
-        minWidth: 0,
-        height: 36,
-        display: "flex",
-        alignItems: "center",
-        gap: 2,
-        pl: 2.5,
-        pr: 1,
-        borderRadius: `${theme.layout.radius.surface}px`,
-        border: `1px solid ${
-          focused ? theme.palette.primary.main : theme.palette.ui.border
-        }`,
-        bgcolor: focused ? "background.paper" : "background.box",
-        transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
-      }}
-    >
-      {icon}
-      <InputBase
-        value={value}
-        onChange={(event: ChangeEvent<HTMLInputElement>) =>
-          onChange(event.target.value)
-        }
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-          if (event.key === "Escape" && value && clearLabel) {
-            event.stopPropagation();
-            onChange("");
-            return;
-          }
-          onKeyDown?.(event);
-        }}
-        placeholder={placeholder}
-        inputProps={{ "aria-label": placeholder }}
-        sx={{
-          flex: 1,
-          minWidth: 0,
-          fontSize: 13,
-          "& input::placeholder": { color: "text.secondary", opacity: 1 },
-        }}
-      />
-      {value && clearLabel && (
-        <IconButton
-          size="small"
-          aria-label={clearLabel}
-          onClick={() => onChange("")}
-          sx={{ width: 24, height: 24 }}
-        >
-          <CloseIcon sx={{ fontSize: 15 }} />
-        </IconButton>
-      )}
-    </Box>
-  );
 }
 
 export default function HubBrowser({
@@ -390,18 +314,17 @@ export default function HubBrowser({
       <Box data-tour="hub-search" sx={{ flexShrink: 0, mb: 3 }}>
         <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap" }}>
           <Box sx={{ flex: "2 1 260px", minWidth: 0, display: "flex" }}>
-            <ToolbarField
-              icon={
-                <SearchIcon sx={{ fontSize: 18, color: "text.secondary" }} />
-              }
+            <SearchField
               value={query}
               placeholder={t("hub:searchPlaceholder")}
               onChange={handleQueryChange}
-              clearLabel={t("common:clearSearch")}
+              sx={{ flex: 1 }}
             />
           </Box>
           <Box sx={{ flex: "1 1 220px", minWidth: 0, display: "flex" }}>
-            <ToolbarField
+            <SearchField
+              clearable={false}
+              sx={{ flex: 1 }}
               icon={
                 <LocalOfferOutlinedIcon
                   sx={{ fontSize: 17, color: "text.secondary" }}
