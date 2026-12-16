@@ -605,6 +605,7 @@
   "session": {
     "runs": "Läufe",
     "emptyHint": "Wählen Sie ein Modell in der rechten Leiste oder ziehen Sie es hierher, um den ersten Lauf hinzuzufügen.",
+    "testsEmptyHint": "Wählen Sie einen Test in der rechten Leiste oder ziehen Sie ihn hierher, und speichern Sie das Ergebnis, um ihn in dieser Liste zu sehen.",
     "metricSplit": "Aufteilung der Metriken",
     "comparisonView": "Vergleichsansicht",
     "metricLevel": "Metrikebene",

@@ -90,7 +90,7 @@
     "addModelToSession": "Agregar modelo a la sesión",
     "availableExplainers": "Explicadores disponibles",
     "availableModels": "Modelos disponibles",
-    "noSavedTests": "Aún no hay tests guardados.",
+    "noSavedTests": "Aún no hay pruebas guardadas.",
     "name": "Nombre",
     "metric": "Métrica",
     "metricSplit": "División",
@@ -617,6 +617,7 @@
   "session": {
     "runs": "Ejecuciones",
     "emptyHint": "Elige un modelo en la barra derecha, o arrástralo aquí, para agregar la primera ejecución.",
+    "testsEmptyHint": "Elige una prueba en la barra derecha, o arrástrala aquí, y guarda su resultado para verla en esta lista.",
     "metricSplit": "Partición de las métricas",
     "comparisonView": "Vista de comparación",
     "metricLevel": "Nivel de la métrica",

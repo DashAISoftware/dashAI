@@ -605,6 +605,7 @@
   "session": {
     "runs": "Runs",
     "emptyHint": "Pick a model in the right bar, or drag one here, to add the first run.",
+    "testsEmptyHint": "Pick a test in the right bar, or drag one here, and save its result to see it in this list.",
     "metricSplit": "Metric split",
     "comparisonView": "Comparison view",
     "metricLevel": "Metric level",

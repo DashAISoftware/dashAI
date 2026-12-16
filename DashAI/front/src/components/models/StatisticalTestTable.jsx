@@ -1,4 +1,12 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import PropTypes from "prop-types";
 import {
   Box,
@@ -6,13 +14,14 @@ import {
   Chip,
   CircularProgress,
   Alert,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
+  Tooltip,
 } from "@mui/material";
+import {
+  MaterialReactTable,
+  useMaterialReactTable,
+} from "material-react-table";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
 import EmptyStateMark from "../shared/logo/EmptyStateMark";
@@ -26,6 +35,14 @@ import SavedStatisticalTestResults from "./SavedStatisticalTestResults";
 import useMetricLabel from "./useMetricLabel";
 import RunAction from "./session/RunAction";
 import { getDateLocale } from "../../utils/localize";
+import { useTableLocalization } from "../../utils/useTableLocalization";
+import {
+  TABLE_MONO,
+  dataTableBodyCellSx,
+  dataTableHeadSx,
+  dataTablePaperProps,
+  dataTableRowSx,
+} from "../../styles/dataTable";
 import { useModels } from "./ModelsContext";
 
 // Group rows that share a group_id (per-run batches, e.g. Shapiro) so each
@@ -45,6 +62,11 @@ function groupSavedTests(tests) {
   );
 }
 
+const groupKey = (items) => items[0].group_id || `single:${items[0].id}`;
+
+const createdTime = (row) =>
+  new Date(row.created ?? row.created_at).getTime() || 0;
+
 const formatDate = (row, locale) => {
   const created = new Date(row.created);
   if (Number.isNaN(created.getTime())) return { date: row.created, time: "" };
@@ -54,6 +76,188 @@ const formatDate = (row, locale) => {
   };
 };
 
+function EllipsisCell({ value, maxWidth, sx = {} }) {
+  return (
+    <Tooltip title={value} placement="top" arrow>
+      <Box
+        sx={{
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+          maxWidth,
+          ...sx,
+        }}
+      >
+        {value}
+      </Box>
+    </Tooltip>
+  );
+}
+
+EllipsisCell.propTypes = {
+  value: PropTypes.string,
+  maxWidth: PropTypes.number.isRequired,
+  sx: PropTypes.object,
+};
+
+function ResultChip({ items }) {
+  const { t } = useTranslation(["models"]);
+  if (items.length > 1) {
+    const significants = items.filter((i) => i.significant).length;
+    return (
+      <Chip
+        label={t("models:label.significantsCount", {
+          count: significants,
+          total: items.length,
+        })}
+        size="small"
+        variant="outlined"
+        color={significants > 0 ? "success" : "default"}
+      />
+    );
+  }
+  return (
+    <Chip
+      label={
+        items[0].significant
+          ? t("models:label.significant")
+          : t("models:label.notSignificant")
+      }
+      size="small"
+      variant="outlined"
+      color={items[0].significant ? "success" : "default"}
+    />
+  );
+}
+
+ResultChip.propTypes = {
+  items: PropTypes.arrayOf(PropTypes.object).isRequired,
+};
+
+const SavedTestsTableContext = createContext({
+  dateLocale: undefined,
+  deletingId: null,
+  onView: () => {},
+  onDelete: () => {},
+});
+
+function CreatedDate({ item }) {
+  const { dateLocale } = useContext(SavedTestsTableContext);
+  const created = formatDate(item, dateLocale);
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: 0.25,
+        fontFamily: TABLE_MONO,
+        fontSize: 12.5,
+      }}
+    >
+      <Box component="span">{created.date}</Box>
+      <Box sx={{ fontSize: 11, color: "text.secondary" }}>{created.time}</Box>
+    </Box>
+  );
+}
+
+CreatedDate.propTypes = {
+  item: PropTypes.object.isRequired,
+};
+
+function TestActions({ items }) {
+  const { t } = useTranslation(["common"]);
+  const { deletingId, onView, onDelete } = useContext(SavedTestsTableContext);
+  const deleting = items.some((i) => deletingId === i.id);
+  return (
+    <Box
+      sx={{ display: "flex", gap: 0.5 }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <RunAction
+        label={t("common:viewDetails")}
+        size={28}
+        onClick={() => onView(items)}
+      >
+        <VisibilityOutlinedIcon />
+      </RunAction>
+      <RunAction
+        label={t("common:delete")}
+        size={28}
+        danger
+        busy={deleting}
+        onClick={(e) =>
+          onDelete(
+            e,
+            items.map((i) => i.id),
+          )
+        }
+      >
+        <DeleteRoundedIcon />
+      </RunAction>
+    </Box>
+  );
+}
+
+TestActions.propTypes = {
+  items: PropTypes.arrayOf(PropTypes.object).isRequired,
+};
+
+function TwoLineCell({ primary, secondary, maxWidth, strong = false }) {
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: 0.25,
+        minWidth: 0,
+      }}
+    >
+      <EllipsisCell
+        value={primary}
+        maxWidth={maxWidth}
+        sx={strong ? { fontWeight: 600 } : {}}
+      />
+      <EllipsisCell
+        value={secondary}
+        maxWidth={maxWidth}
+        sx={{ fontSize: 12, color: "text.secondary" }}
+      />
+    </Box>
+  );
+}
+
+TwoLineCell.propTypes = {
+  primary: PropTypes.string,
+  secondary: PropTypes.string,
+  maxWidth: PropTypes.number.isRequired,
+  strong: PropTypes.bool,
+};
+
+const NameCell = ({ row }) => (
+  <TwoLineCell
+    primary={row.original.name}
+    secondary={row.original.test}
+    maxWidth={180}
+    strong
+  />
+);
+
+const MetricCell = ({ row }) => (
+  <TwoLineCell
+    primary={row.original.metric}
+    secondary={row.original.split}
+    maxWidth={110}
+  />
+);
+
+const ResultCell = ({ row }) => <ResultChip items={row.original.items} />;
+
+const DateCell = ({ row }) => <CreatedDate item={row.original.items[0]} />;
+
+const ActionsCell = ({ row }) => <TestActions items={row.original.items} />;
+
 /**
  * Inline view listing the statistical tests saved for a session.
  * Each saved test is one summary row; clicking it opens a detail modal.
@@ -61,6 +265,7 @@ const formatDate = (row, locale) => {
 export default function StatisticalTestTable({ session }) {
   const { t, i18n } = useTranslation(["models", "common"]);
   const theme = useTheme();
+  const localization = useTableLocalization();
   const dateLocale = getDateLocale(i18n.language);
   const metricLabel = useMetricLabel();
   const refreshTrigger = useModels()?.statisticalTestRefreshTrigger ?? 0;
@@ -119,67 +324,128 @@ export default function StatisticalTestTable({ session }) {
     };
   }, [i18n.language]);
 
-  const testLabel = (testName) => testNames[testName] || testName;
+  const testLabel = useCallback(
+    (testName) => testNames[testName] || testName,
+    [testNames],
+  );
 
-  const handleDelete = async (e, ids) => {
-    e.stopPropagation();
-    const list = Array.isArray(ids) ? ids : [ids];
-    setDeletingId(list[0]);
-    setError(null);
-    try {
-      await Promise.all(list.map((id) => deleteSavedStatisticalTest(id)));
-      setTests((prev) => prev.filter((x) => !list.includes(x.id)));
-    } catch (err) {
-      setError(
-        err.response?.data?.detail || t("models:error.failedToDeleteTest"),
-      );
-    } finally {
-      setDeletingId(null);
-    }
-  };
+  const handleDelete = useCallback(
+    async (e, ids) => {
+      e.stopPropagation();
+      const list = Array.isArray(ids) ? ids : [ids];
+      setDeletingId(list[0]);
+      setError(null);
+      try {
+        await Promise.all(list.map((id) => deleteSavedStatisticalTest(id)));
+        setTests((prev) => prev.filter((x) => !list.includes(x.id)));
+      } catch (err) {
+        setError(
+          err.response?.data?.detail || t("models:error.failedToDeleteTest"),
+        );
+      } finally {
+        setDeletingId(null);
+      }
+    },
+    [t],
+  );
 
-  const groups = groupSavedTests(tests);
-  const tableHeaders = [
-    { label: t("models:label.name"), align: "left" },
-    { label: t("models:label.test"), align: "left" },
-    { label: t("models:label.metric"), align: "left" },
-    { label: t("models:label.metricSplit"), align: "left" },
-    { label: t("models:label.result"), align: "center" },
-    { label: t("common:date"), align: "right" },
-  ];
+  const groups = useMemo(() => groupSavedTests(tests), [tests]);
 
-  const resultCell = (items) => {
-    const head = items[0];
-    if (items.length > 1) {
-      const significants = items.filter((i) => i.significant).length;
-      return (
-        <Chip
-          label={t("models:label.significantsCount", {
-            count: significants,
-            total: items.length,
-          })}
-          size="small"
-          variant="outlined"
-          color={significants > 0 ? "success" : "default"}
-        />
-      );
-    }
-    return (
-      <Chip
-        label={
-          head.significant
-            ? t("models:label.significant")
-            : t("models:label.notSignificant")
-        }
-        size="small"
-        variant="outlined"
-        color={head.significant ? "success" : "default"}
-      />
-    );
-  };
+  const rows = useMemo(
+    () =>
+      groups.map((items) => {
+        const head = items[0];
+        const test = testLabel(head.test_name);
+        return {
+          key: groupKey(items),
+          items,
+          name: head.name || test,
+          test,
+          metric: metricLabel(head.metric_name),
+          split: t(`models:label.${head.metric_split}`),
+          significance:
+            items.filter((i) => i.significant).length / items.length,
+          created: createdTime(head),
+        };
+      }),
+    [groups, testLabel, metricLabel, t],
+  );
+
+  const columns = useMemo(
+    () => [
+      {
+        accessorKey: "name",
+        header: t("models:label.name"),
+        size: 180,
+        Cell: NameCell,
+      },
+      {
+        accessorKey: "metric",
+        header: t("models:label.metric"),
+        size: 110,
+        Cell: MetricCell,
+      },
+      {
+        accessorKey: "significance",
+        header: t("models:label.result"),
+        size: 150,
+        Cell: ResultCell,
+      },
+      {
+        accessorKey: "created",
+        header: t("common:date"),
+        size: 96,
+        sortDescFirst: true,
+        Cell: DateCell,
+      },
+      {
+        id: "actions",
+        header: t("common:actions"),
+        enableSorting: false,
+        size: 84,
+        grow: false,
+        Cell: ActionsCell,
+      },
+    ],
+    [t],
+  );
+
+  const tableContext = useMemo(
+    () => ({
+      dateLocale,
+      deletingId,
+      onView: setSelectedGroup,
+      onDelete: handleDelete,
+    }),
+    [dateLocale, deletingId, handleDelete],
+  );
+
+  const table = useMaterialReactTable({
+    columns,
+    data: rows,
+    getRowId: (row) => row.key,
+    localization,
+    mrtTheme: { baseBackgroundColor: theme.palette.background.paper },
+    muiTablePaperProps: dataTablePaperProps(theme),
+    initialState: { density: "compact" },
+    enableStickyHeader: false,
+    enableRowSelection: false,
+    enablePagination: false,
+    enableTopToolbar: false,
+    enableBottomToolbar: false,
+    enableColumnActions: false,
+    muiTableBodyCellProps: { sx: dataTableBodyCellSx(theme) },
+    muiTableHeadCellProps: { align: "center", sx: dataTableHeadSx(theme) },
+    enableColumnPinning: true,
+    state: { columnPinning: { left: [], right: ["actions"] } },
+    muiTableBodyRowProps: ({ row }) => ({
+      onClick: () => setSelectedGroup(row.original.items),
+      sx: dataTableRowSx(theme),
+    }),
+  });
 
   return (
-    <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
+    <Box sx={{ display: "flex", flexDirection: "column" }}>
       {error && (
         <Alert severity="error" sx={{ mb: 1 }}>
           {error}
@@ -196,96 +462,31 @@ export default function StatisticalTestTable({ session }) {
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 2,
+            justifyContent: "center",
+            gap: 1.5,
+            minHeight: 220,
+            px: 6,
             textAlign: "center",
-            py: 6,
             border: `1px dashed ${theme.palette.ui.borderMed}`,
             borderRadius: `${theme.layout.radius.surface}px`,
             ...logoPatternSx(theme),
           }}
         >
-          <EmptyStateMark />
-          <Typography variant="body2" color="text.secondary">
+          <EmptyStateMark sx={{ mb: 0.5 }} />
+          <Typography variant="h5" component="p">
             {t("models:label.noSavedTests")}
+          </Typography>
+          <Typography
+            variant="subtitle2"
+            sx={{ color: "text.secondary", maxWidth: 360 }}
+          >
+            {t("models:session.testsEmptyHint")}
           </Typography>
         </Box>
       ) : (
-        <Box sx={{ overflow: "auto" }}>
-          <Table size="small" stickyHeader>
-            <TableHead>
-              <TableRow>
-                {tableHeaders.map(({ label, align }) => (
-                  <TableCell key={label} align={align}>
-                    <Typography variant="subtitle3" sx={{ fontWeight: 700 }}>
-                      {label}
-                    </Typography>
-                  </TableCell>
-                ))}
-                <TableCell sx={{ width: 48, px: 1 }} />
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {groups.map((items) => {
-                const head = items[0];
-                const isBatch = items.length > 1;
-                const key = head.group_id || `single:${head.id}`;
-                const deleting = items.some((i) => deletingId === i.id);
-                const created = formatDate(head, dateLocale);
-                return (
-                  <TableRow
-                    key={key}
-                    hover
-                    sx={{ cursor: "pointer" }}
-                    onClick={() => setSelectedGroup(items)}
-                  >
-                    <TableCell>
-                      {head.name || testLabel(head.test_name)}
-                    </TableCell>
-                    <TableCell>{testLabel(head.test_name)}</TableCell>
-                    <TableCell>{metricLabel(head.metric_name)}</TableCell>
-                    <TableCell>
-                      {t("models:label." + head.metric_split)}
-                    </TableCell>
-                    <TableCell align="center">{resultCell(items)}</TableCell>
-                    <TableCell align="right">
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        component="div"
-                      >
-                        {created.date}
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        component="div"
-                        sx={{ whiteSpace: "nowrap" }}
-                      >
-                        {created.time}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="right" sx={{ px: 1 }}>
-                      <RunAction
-                        label={t("common:delete")}
-                        size={28}
-                        danger
-                        busy={deleting}
-                        onClick={(e) =>
-                          handleDelete(
-                            e,
-                            isBatch ? items.map((i) => i.id) : head.id,
-                          )
-                        }
-                      >
-                        <DeleteRoundedIcon />
-                      </RunAction>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </Box>
+        <SavedTestsTableContext.Provider value={tableContext}>
+          <MaterialReactTable table={table} />
+        </SavedTestsTableContext.Provider>
       )}
 
       <SavedStatisticalTestResults

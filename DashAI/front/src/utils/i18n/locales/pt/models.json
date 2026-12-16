@@ -617,6 +617,7 @@
   "session": {
     "runs": "Execuções",
     "emptyHint": "Escolha um modelo na barra direita, ou arraste um para cá, para adicionar a primeira execução.",
+    "testsEmptyHint": "Escolha um teste na barra direita, ou arraste um para cá, e salve o resultado para vê-lo nesta lista.",
     "metricSplit": "Partição das métricas",
     "comparisonView": "Visão de comparação",
     "metricLevel": "Nível da métrica",
