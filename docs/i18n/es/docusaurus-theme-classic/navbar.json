@@ -1,6 +1,6 @@
 {
-  "navbar.title": {
-    "message": "dashAI",
+  "title": {
+    "message": "Documentación",
     "description": "The title in the navbar"
   },
   "navbar.logo.alt": {

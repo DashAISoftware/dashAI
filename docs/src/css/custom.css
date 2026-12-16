@@ -338,6 +338,18 @@ a:focus-visible {
   margin: 0 8px;
 }
 
+/* Reads as part of the logo: same color, stroke and letter height as "dash" */
+.navbar__title {
+  position: relative;
+  top: -0.8px;
+  margin-left: -3px;
+  font-size: 15.6px;
+  font-weight: 300;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  color: rgb(44, 122, 255);
+}
+
 .navbar__logo img {
   height: 20px;
   width: auto;
@@ -1179,6 +1191,7 @@ tbody tr:hover {
   :root {
     --docs-frame-max: 1440px;
     --docs-frame-pad: 32px;
+    --docs-brand-width: 324px;
   }
 
   .navbar {
@@ -1197,6 +1210,32 @@ tbody tr:hover {
     margin-left: 0;
   }
 
+  /* The brand takes the sidebar width, so the section links start where the
+     page content does */
+  .navbar__brand {
+    flex: 0 0 var(--docs-brand-width);
+  }
+
+  /* Only the search box shrinks when space runs out */
+  .navbar__inner {
+    flex-wrap: nowrap;
+  }
+
+  .navbar__items {
+    flex: 1 0 auto;
+  }
+
+  .navbar__items--right {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: 12px;
+  }
+
+  [class*="navbarSearchContainer"] {
+    flex: 0 1 250px;
+    min-width: 0;
+  }
+
   /* Line up the sidebar items with the logo, without a visible panel edge */
   .dashai-sidebar-desktop {
     margin-left: -8px;
@@ -1208,18 +1247,45 @@ tbody tr:hover {
   }
 }
 
-/* Narrow desktop: shrink the search box so the section links fit */
+/* Narrow desktop: the brand takes only its own width and the language menu
+   shows only its icon, so the section links fit */
+@media (min-width: 997px) and (max-width: 1290px) {
+  :root {
+    --docs-brand-width: auto;
+  }
+
+  .navbar__brand {
+    margin-right: 16px;
+  }
+
+  .navbar__item.dropdown .navbar__link {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .navbar__item.dropdown .navbar__link svg {
+    margin-right: 0;
+  }
+
+  [class*="searchHintContainer"] {
+    display: none !important;
+  }
+}
+
 @media (min-width: 997px) and (max-width: 1160px) {
   :root {
     --docs-frame-pad: 20px;
   }
 
-  [class*="navbarSearchContainer"] {
-    width: 120px !important;
+  .navbar__title {
+    display: none;
   }
+}
 
-  [class*="searchHintContainer"] {
-    display: none !important;
+/* Phones: only the logo fits next to the search box */
+@media (max-width: 600px) {
+  .navbar__inner .navbar__title {
+    display: none;
   }
 }
 
