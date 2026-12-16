@@ -55,8 +55,7 @@ class LLMFactory:
                 f"Component '{component_name}' not found in registry"
             ) from err
 
-        if hasattr(model_class, "SCHEMA") and model_class.SCHEMA is not None:
-            model_class.SCHEMA(**params)
+        model_class.SCHEMA.model_validate(params)
 
         model = model_class(**params)
         return LLMFactoryResult(model=model)

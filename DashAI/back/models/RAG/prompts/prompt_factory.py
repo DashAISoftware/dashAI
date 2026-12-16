@@ -49,8 +49,7 @@ class PromptFactory:
                 f"Prompt component '{component_name}' not found in registry"
             ) from err
 
-        if hasattr(prompt_class, "SCHEMA") and prompt_class.SCHEMA is not None:
-            prompt_class.SCHEMA(**params)
+        prompt_class.SCHEMA.model_validate(params)
 
         model = prompt_class(**params)
         return PromptFactoryResult(model=model)
