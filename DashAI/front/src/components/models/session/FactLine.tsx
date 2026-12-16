@@ -23,12 +23,12 @@ export default function FactLine({ items }: { items: ReactNode[] }) {
             />
           )}
           <Typography
+            variant="subtitle2"
             component="div"
             sx={{
               display: "flex",
               alignItems: "center",
               gap: 1.25,
-              fontSize: 13,
               color: "text.secondary",
             }}
           >

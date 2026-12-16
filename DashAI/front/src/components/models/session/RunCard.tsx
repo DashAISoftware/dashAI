@@ -163,15 +163,12 @@ export default function RunCard({
         </Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
+            variant="h5"
+            component="p"
             className="run-card-name"
             noWrap
             title={run.name}
-            sx={{
-              fontSize: 14.5,
-              fontWeight: 650,
-              lineHeight: 1.3,
-              transition: `color ${ease}`,
-            }}
+            sx={{ transition: `color ${ease}` }}
           >
             {run.name}
           </Typography>
@@ -196,9 +193,10 @@ export default function RunCard({
               />
             </Tooltip>
             <Typography
+              variant="subtitle2"
               noWrap
               title={modelName}
-              sx={{ fontSize: 12.5, color: "text.secondary", minWidth: 0 }}
+              sx={{ color: "text.secondary", minWidth: 0 }}
             >
               {modelName}
             </Typography>

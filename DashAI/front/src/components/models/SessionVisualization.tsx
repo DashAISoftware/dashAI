@@ -440,10 +440,10 @@ export default function SessionVisualization() {
   if (!session) {
     return (
       <CenterState>
-        <Typography sx={{ fontSize: 17, fontWeight: 600 }}>
+        <Typography variant="h5" component="p">
           {t("models:label.noSessionSelected")}
         </Typography>
-        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+        <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
           {t("models:label.selectSessionToViewModels")}
         </Typography>
       </CenterState>
@@ -644,11 +644,9 @@ export default function SessionVisualization() {
             }}
           >
             <Typography
-              sx={{
-                fontSize: 15,
-                fontWeight: 600,
-                color: isDragOver ? "primary.main" : "text.secondary",
-              }}
+              variant="h5"
+              component="p"
+              sx={{ color: isDragOver ? "primary.main" : "text.secondary" }}
             >
               {t("models:label.dropModelHere")}
             </Typography>
@@ -671,7 +669,10 @@ export default function SessionVisualization() {
             <Box sx={{ px: 4, pt: 4 }}>
               <ModelsBreadcrumbs />
               <CenterState>
-                <Typography sx={{ fontSize: 14, color: "text.secondary" }}>
+                <Typography
+                  variant="subtitle1"
+                  sx={{ color: "text.secondary" }}
+                >
                   {t("models:label.runNotFound")}
                 </Typography>
               </CenterState>
@@ -702,14 +703,8 @@ export default function SessionVisualization() {
                 <Box sx={{ minWidth: 0, flex: "1 1 260px" }}>
                   <Typography
                     component="h1"
-                    sx={{
-                      fontSize: 20,
-                      fontWeight: 700,
-                      letterSpacing: "-0.01em",
-                      lineHeight: 1.3,
-                      mb: 0.75,
-                      overflowWrap: "anywhere",
-                    }}
+                    variant="h2"
+                    sx={{ mb: 0.75, overflowWrap: "anywhere" }}
                   >
                     {session.name}
                   </Typography>
@@ -766,15 +761,12 @@ export default function SessionVisualization() {
                   }}
                 >
                   <EmptyStateMark sx={{ mb: 0.5 }} />
-                  <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+                  <Typography variant="h5" component="p">
                     {t("models:label.noRunsYet")}
                   </Typography>
                   <Typography
-                    sx={{
-                      fontSize: 12.5,
-                      color: "text.secondary",
-                      maxWidth: 360,
-                    }}
+                    variant="subtitle2"
+                    sx={{ color: "text.secondary", maxWidth: 360 }}
                   >
                     {t("models:session.emptyHint")}
                   </Typography>

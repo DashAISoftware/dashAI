@@ -397,8 +397,9 @@ export default function ModelsTaskGuide() {
               <Icon sx={{ fontSize: 19 }} />
             </Box>
             <Typography
+              variant="h5"
               component="h3"
-              sx={{ fontSize: 15, fontWeight: 700, minWidth: 0, flex: 1 }}
+              sx={{ minWidth: 0, flex: 1 }}
             >
               {taskDisplayName(current)}
             </Typography>
@@ -413,7 +414,10 @@ export default function ModelsTaskGuide() {
             />
           </Box>
           {description && (
-            <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 2.5 }}>
+            <Typography
+              variant="subtitle2"
+              sx={{ color: "text.secondary", mt: 2.5 }}
+            >
               {description}
             </Typography>
           )}

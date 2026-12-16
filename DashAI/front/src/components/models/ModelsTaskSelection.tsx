@@ -89,7 +89,8 @@ export default function ModelsTaskSelection({
         {title}
       </ModuleTitle>
       <Typography
-        sx={{ color: "text.secondary", fontSize: 14, mt: 1.5, maxWidth: 760 }}
+        variant="subtitle1"
+        sx={{ color: "text.secondary", mt: 1.5, maxWidth: 760 }}
       >
         {subtitle}
       </Typography>
@@ -149,7 +150,7 @@ export default function ModelsTaskSelection({
       )}
 
       {!loading && tasks.length > 0 && shownTasks.length === 0 && (
-        <Typography sx={{ mt: 4, fontSize: 13, color: "text.secondary" }}>
+        <Typography variant="subtitle1" sx={{ mt: 4, color: "text.secondary" }}>
           {t("models:taskSelect.noMatches")}
         </Typography>
       )}

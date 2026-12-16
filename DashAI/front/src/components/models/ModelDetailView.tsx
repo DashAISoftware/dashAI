@@ -233,14 +233,8 @@ export default function ModelDetailView({
             <Box sx={{ minWidth: 0 }}>
               <Typography
                 component="h1"
-                sx={{
-                  fontSize: 20,
-                  fontWeight: 700,
-                  letterSpacing: "-0.01em",
-                  lineHeight: 1.3,
-                  mb: 0.5,
-                  overflowWrap: "anywhere",
-                }}
+                variant="h2"
+                sx={{ mb: 0.5, overflowWrap: "anywhere" }}
               >
                 {run.name}
               </Typography>

@@ -302,10 +302,10 @@ function SessionConverterCard({
           <TransformIcon sx={{ fontSize: 17 }} />
         </Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography noWrap sx={{ fontSize: 14, fontWeight: 700 }}>
+          <Typography variant="h5" component="p" noWrap>
             {displayName}
           </Typography>
-          <Typography sx={{ fontSize: 11.5, color: "text.secondary" }}>
+          <Typography variant="caption" component="p" color="text.secondary">
             {t("datasets:notebook.transformation")}
           </Typography>
         </Box>
@@ -341,12 +341,12 @@ function SessionConverterCard({
           </Box>
         )}
         {status === "blocked" && (
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {t("models:structure.blocked")}
           </Typography>
         )}
         {description && (
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {description}
           </Typography>
         )}
@@ -607,11 +607,9 @@ export default function AppliedConvertersView({
           }}
         >
           <Typography
-            sx={{
-              fontSize: 15,
-              fontWeight: 700,
-              color: isDragOver ? "primary.main" : "text.secondary",
-            }}
+            variant="h5"
+            component="p"
+            sx={{ color: isDragOver ? "primary.main" : "text.secondary" }}
           >
             {t("datasets:label.dropToolHere")}
           </Typography>
@@ -651,10 +649,10 @@ export default function AppliedConvertersView({
           }}
         >
           <EmptyStateMark sx={{ mb: 1 }} />
-          <Typography sx={{ fontSize: 14, fontWeight: 700 }}>
+          <Typography variant="h5" component="p">
             {t("experiments:label.noConverterAdded")}
           </Typography>
-          <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+          <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
             {t("models:sessionConfig.addConverterHint")}
           </Typography>
         </Box>

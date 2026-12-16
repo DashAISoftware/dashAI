@@ -120,13 +120,9 @@ export default function OperationCard({
         {leading}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
+            variant="h5"
             component="h3"
-            sx={{
-              fontSize: 14,
-              fontWeight: 650,
-              lineHeight: 1.3,
-              overflowWrap: "anywhere",
-            }}
+            sx={{ overflowWrap: "anywhere" }}
           >
             {title}
           </Typography>
@@ -153,7 +149,7 @@ export default function OperationCard({
                       bgcolor: tone,
                     }}
                   />
-                  <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                  <Typography variant="caption" color="text.secondary">
                     {getRunStatus(status, t)}
                   </Typography>
                 </Box>
