@@ -254,15 +254,25 @@ const getTheme = (mode) => ({
   typography: {
     fontFamily: '"Geist", sans-serif',
 
-    h1: { fontSize: "28px", fontWeight: 700, letterSpacing: "-0.01em" },
-    h2: { fontSize: "22px", fontWeight: 600, letterSpacing: "-0.01em" },
+    h1: {
+      fontSize: "24px",
+      fontWeight: 700,
+      letterSpacing: "-0.01em",
+      lineHeight: 1.3,
+    },
+    h2: {
+      fontSize: "20px",
+      fontWeight: 700,
+      letterSpacing: "-0.01em",
+      lineHeight: 1.3,
+    },
     h3: { fontSize: "20px", fontWeight: 600, letterSpacing: "-0.01em" },
     h4: { fontSize: "20px", fontWeight: 600, letterSpacing: "-0.01em" },
-    h5: { fontSize: "16px", fontWeight: 600 },
+    h5: { fontSize: "16px", fontWeight: 700, lineHeight: 1.4 },
     h6: { fontSize: "16px", fontWeight: 600 },
 
-    subtitle1: { fontSize: "17px", fontWeight: 400 },
-    subtitle2: { fontSize: "16px", fontWeight: 400 },
+    subtitle1: { fontSize: "14px", fontWeight: 400, lineHeight: 1.6 },
+    subtitle2: { fontSize: "13px", fontWeight: 400, lineHeight: 1.6 },
     body1: { fontSize: "16px", fontWeight: 400, lineHeight: 1.6 },
     body2: { fontSize: "12px", fontWeight: 400, lineHeight: 1.5 },
     caption: { fontSize: "12px", fontWeight: 400 },
@@ -282,6 +292,7 @@ const getTheme = (mode) => ({
     sectionLabel: {
       fontFamily: '"Geist Mono", monospace',
       fontSize: "9px",
+      fontWeight: 500,
       letterSpacing: "0.2em",
       textTransform: "uppercase",
     },
@@ -300,6 +311,11 @@ const getTheme = (mode) => ({
   },
 
   components: {
+    MuiTypography: {
+      defaultProps: {
+        variantMapping: { subtitle1: "p", subtitle2: "p" },
+      },
+    },
     MuiButtonBase: {
       styleOverrides: {
         root: {
