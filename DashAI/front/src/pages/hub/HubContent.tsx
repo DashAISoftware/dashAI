@@ -23,6 +23,7 @@ import DatasetsNotebooksLeftBar from "../../components/notebooks/DatasetNotebook
 import HubSources from "../../components/hub/HubSources";
 import HubBrowser from "../../components/hub/HubBrowser";
 import HubDatasetRightBar from "../../components/hub/HubDatasetRightBar";
+import HubRowAction from "../../components/hub/HubRowAction";
 import { hubImportPath, hubSourcePath } from "../../components/hub/hubUtils";
 import {
   createDatafile,
@@ -122,7 +123,7 @@ function HubContentInner() {
   const [selectedDataset, setSelectedDataset] = useState<DatasetEntry | null>(
     null,
   );
-  const [downloadLoading, setDownloadLoading] = useState(false);
+  const [starting, setStarting] = useState<Record<string, boolean>>({});
   const watchedJobsRef = useRef(new Set<string>());
 
   const selectedSource =
@@ -202,23 +203,19 @@ function HubContentInner() {
     [downloads, sourceNameParam],
   );
 
-  const handleStartDownload = async () => {
-    if (!selectedDataset || !sourceNameParam) return;
-    setDownloadLoading(true);
+  const handleStartDownload = async (dataset: DatasetEntry | null) => {
+    if (!dataset || !sourceNameParam || starting[dataset.id]) return;
+    setStarting((prev) => ({ ...prev, [dataset.id]: true }));
     try {
       const row = await createDatafile(
         sourceNameParam,
-        selectedDataset.id,
-        selectedDataset.name,
-        selectedDataset.description ?? "",
-        selectedDataset.tags ?? [],
-        selectedDataset.url ?? "",
+        dataset.id,
+        dataset.name,
+        dataset.description ?? "",
+        dataset.tags ?? [],
+        dataset.url ?? "",
       );
-      const job = await enqueueDatafileJob(
-        row.id,
-        sourceNameParam,
-        selectedDataset.id,
-      );
+      const job = await enqueueDatafileJob(row.id, sourceNameParam, dataset.id);
       const next = { ...row, job_id: job.id };
       if (contextDownloads.some((item) => item.id === row.id))
         updateDownload(next);
@@ -232,7 +229,7 @@ function HubContentInner() {
         { variant: "error" },
       );
     } finally {
-      setDownloadLoading(false);
+      setStarting(({ [dataset.id]: _done, ...rest }) => rest);
     }
   };
 
@@ -295,7 +292,15 @@ function HubContentInner() {
               sourceLabel={sourceLabel}
               selectedId={selectedDataset?.id ?? null}
               onSelect={handleSelectDataset}
-              statusOf={(dataset) => downloadFor(dataset)?.status ?? null}
+              renderAction={(dataset) => (
+                <HubRowAction
+                  name={dataset.name}
+                  download={downloadFor(dataset)}
+                  starting={Boolean(starting[dataset.id])}
+                  onDownload={() => handleStartDownload(dataset)}
+                  onShow={() => handleSelectDataset(dataset)}
+                />
+              )}
               tagRequest={tagRequest}
               onTagsChange={setBrowseTags}
             />
@@ -330,8 +335,10 @@ function HubContentInner() {
               sourceName={sourceNameParam}
               sourceLabel={sourceLabel}
               download={downloadFor(selectedDataset)}
-              downloadLoading={downloadLoading}
-              onStartDownload={handleStartDownload}
+              downloadLoading={Boolean(
+                selectedDataset && starting[selectedDataset.id],
+              )}
+              onStartDownload={() => handleStartDownload(selectedDataset)}
               onCancelDownload={handleCancelDownload}
               cancelling={cancelling}
               activeTags={browseTags}

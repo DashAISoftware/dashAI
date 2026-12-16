@@ -13,11 +13,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import CloseIcon from "@mui/icons-material/Close";
 import LocalOfferOutlinedIcon from "@mui/icons-material/LocalOfferOutlined";
 import { useTranslation } from "react-i18next";
-import {
-  searchDatasets,
-  type DatafileStatus,
-  type DatasetEntry,
-} from "../../api/hub";
+import { searchDatasets, type DatasetEntry } from "../../api/hub";
 import { getApiDetail } from "../../utils/apiError";
 import OperationState from "../models/runResults/OperationState";
 import LoadingText from "../shared/LoadingText";
@@ -42,7 +38,8 @@ interface HubBrowserProps {
   sourceLabel: string;
   selectedId: string | null;
   onSelect: (dataset: DatasetEntry) => void;
-  statusOf: (dataset: DatasetEntry) => DatafileStatus | null;
+  onOpen?: (dataset: DatasetEntry) => void;
+  renderAction: (dataset: DatasetEntry) => ReactNode;
   tagRequest?: { tag: string; id: number } | null;
   onTagsChange?: (tags: string[]) => void;
 }
@@ -129,7 +126,8 @@ export default function HubBrowser({
   sourceLabel,
   selectedId,
   onSelect,
-  statusOf,
+  onOpen,
+  renderAction,
   tagRequest = null,
   onTagsChange,
 }: HubBrowserProps) {
@@ -345,7 +343,8 @@ export default function HubBrowser({
         datasets={datasets}
         selectedId={selectedId}
         onSelect={onSelect}
-        statusOf={statusOf}
+        onOpen={onOpen}
+        renderAction={renderAction}
         tourId={tourDatasetId}
         page={page}
         pageCount={cursors.length}
@@ -490,6 +489,13 @@ export default function HubBrowser({
             </Box>
           </Box>
         )}
+        <Typography
+          variant="caption"
+          component="p"
+          sx={{ mt: 2, textAlign: "right", color: "text.secondary" }}
+        >
+          {t("hub:rowHint")}
+        </Typography>
       </Box>
 
       <Box ref={listRef} sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
