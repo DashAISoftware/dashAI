@@ -178,14 +178,14 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
         candidates, child_node = unpack_retrieval_result(child.retrieve(query))
 
         if len(candidates) <= effective_k:
-            results = self._apply_retrieval_expansion(candidates)
+            results = self._finalize_retrieval(candidates)
             return results, retriever_trace(self, results, children=[child_node])
 
         scores = self._cross_score(query, candidates)
         scored = list(zip(candidates, scores, strict=True))
         scored.sort(key=lambda x: x[1], reverse=True)
         results = [chunk for chunk, _ in scored[:effective_k]]
-        results = self._apply_retrieval_expansion(results)
+        results = self._finalize_retrieval(results)
         score_trace = self._score_trace(scored)
         return results, retriever_trace(
             self, results, children=[child_node], scores=score_trace

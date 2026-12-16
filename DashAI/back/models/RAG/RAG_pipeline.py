@@ -596,7 +596,9 @@ class RAGPipeline(BaseGenerativeModel):
                 ) from e
             retrieved_lists.append(query_chunks)
             trace.append({"query": query, "retriever": query_node})
-        merged = merge_round_robin(retrieved_lists)
+        merged = self.retriever.collapse_overlapping_chunks(
+            merge_round_robin(retrieved_lists)
+        )
         if len(queries) < 2:
             return merged, trace
         return self._rerank_pool(merged, trace, original_message)

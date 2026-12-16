@@ -27,7 +27,7 @@ from DashAI.back.converters.hugging_face.text_embedding import (
 from DashAI.back.converters.scikit_learn.bag_of_words import BagOfWordsConverter
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
-from DashAI.back.models.RAG.RAG_pipeline import _chunk_label
+from DashAI.back.models.RAG.RAG_pipeline import _chunk_label, merge_round_robin
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (  # noqa: E501
     AgenticEnsembleRetrieverSchema,
@@ -698,6 +698,42 @@ def test_parallel_retriever_has_no_overlap_for_non_adjacent_selection():
 
     assert len(retrieved) == 1
     assert retrieved[0].source_positions == (3, 4, 5, 6, 7, 8)
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_finalize_retrieval_never_returns_overlapping_chunks(enabled):
+    """Whatever the option, no two returned chunks cover the same position."""
+    corpus = _corpus()
+    retriever = _expansion_retriever(corpus, enabled=enabled)
+    retrieved = [
+        _unit(1, 3),
+        corpus[DOCUMENT_ID][3],
+        _unit(2, 4),
+        corpus[DOCUMENT_ID][8],
+        corpus[DOCUMENT_ID][8],
+    ]
+
+    final = retriever._finalize_retrieval(retrieved)
+
+    covered = [
+        position
+        for chunk in final
+        for position in (chunk.source_positions or (chunk.document_position,))
+    ]
+    assert len(covered) == len(set(covered))
+
+
+def test_pipeline_multi_query_merge_collapses_overlapping_units():
+    """Units from different queries that overlap reach the prompt once."""
+    corpus = _corpus()
+    retriever = _expansion_retriever(corpus)
+
+    merged = retriever.collapse_overlapping_chunks(
+        merge_round_robin([[_unit(4, 6)], [_unit(5, 7)]])
+    )
+
+    assert len(merged) == 1
+    assert merged[0].source_positions == (4, 5, 6, 7)
 
 
 class _FixedScoreCrossEncoder(CrossEncoderRetriever):

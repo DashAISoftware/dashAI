@@ -156,7 +156,7 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
             id_to_chunk = {c.id: c for c in results}
             results = [id_to_chunk[cid] for cid, _ in scored]
 
-        results = self._apply_retrieval_expansion(results)
+        results = self._finalize_retrieval(results)
         return results, retriever_trace(self, results, children=[first_node])
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:

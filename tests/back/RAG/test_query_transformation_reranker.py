@@ -148,6 +148,10 @@ class _FixedRetriever:
     def __init__(self, chunks: List[Chunk]) -> None:
         self._chunks = chunks
 
+    def collapse_overlapping_chunks(self, chunks):
+        """Stub: this retriever returns no overlapping chunks."""
+        return chunks
+
     def retrieve(self, query: str):
         return list(self._chunks), {"component": "Fixed", "query": query}
 

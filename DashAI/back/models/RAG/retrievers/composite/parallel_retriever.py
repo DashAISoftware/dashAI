@@ -153,8 +153,7 @@ class ParallelRetriever(CompositeRetriever):
             merged = self._merge_round_robin(all_child_results, total_k)
         else:
             merged = self._merge_interleave(all_child_results, total_k)
-        merged = self._collapse_overlapping_chunks(merged)
-        merged = self._apply_retrieval_expansion(merged)
+        merged = self._finalize_retrieval(merged)
         return merged, retriever_trace(self, merged, children=child_nodes)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:

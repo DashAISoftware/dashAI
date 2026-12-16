@@ -609,12 +609,13 @@ class BaseRetriever(ConfigObject, ABC):
             ),
         )
 
-    def _collapse_overlapping_chunks(self, chunks: List[Chunk]) -> List[Chunk]:
+    def collapse_overlapping_chunks(self, chunks: List[Chunk]) -> List[Chunk]:
         """Merge chunks whose covered positions overlap, never widening any.
 
         A chunk covers its ``source_positions`` range, or just its own
-        position when it is a stored chunk. Used by layers that combine the
-        outputs of several children, so the same text never appears twice
+        position when it is a stored chunk. Every retriever runs it on its
+        final output (see :meth:`_finalize_retrieval`) and the pipeline runs it
+        on the merge of several queries, so the same text never appears twice
         regardless of the expansion option.
 
         Args:
@@ -640,6 +641,29 @@ class BaseRetriever(ConfigObject, ABC):
         if not overlaps:
             return chunks
         return self._merge_by_range(chunks, lambda chunk, _: covered(chunk))
+
+    def _finalize_retrieval(self, chunks: List[Chunk]) -> List[Chunk]:
+        """Return a retriever's final output with no repeated text.
+
+        Every retriever returns its chunks through this method. Chunks whose
+        covered positions overlap are merged into one unit, the
+        retrieve-then-expand window is applied when it is enabled, and the
+        overlaps are removed once more so that nothing the expansion produced
+        can hand repeated text downstream.
+
+        Args:
+            chunks: The retriever's output. Never mutated.
+
+        Returns:
+            The de-duplicated, optionally expanded, de-duplicated chunks.
+
+        Raises:
+            RAGRetrieverError: If a chunk is not in the retriever's chunk store.
+        """
+        expanded = self._apply_retrieval_expansion(
+            self.collapse_overlapping_chunks(chunks)
+        )
+        return self.collapse_overlapping_chunks(expanded)
 
     def init_model(self) -> None:
         """Called by the factory **after** ``inject_infra()``.
