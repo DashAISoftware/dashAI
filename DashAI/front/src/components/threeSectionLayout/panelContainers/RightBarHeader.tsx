@@ -30,10 +30,11 @@ export default function RightBarHeader({
     >
       {Icon && <Icon sx={{ fontSize: 19, color: "text.secondary" }} />}
       <Typography
+        variant="h6"
         component="h2"
         noWrap
         title={title}
-        sx={{ fontSize: 15, fontWeight: 600, flex: 1, minWidth: 0 }}
+        sx={{ flex: 1, minWidth: 0 }}
       >
         {title}
       </Typography>
