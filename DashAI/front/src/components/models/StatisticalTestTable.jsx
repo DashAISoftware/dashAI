@@ -1,11 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import PropTypes from "prop-types";
 import {
   Box,
   Typography,
-  IconButton,
   Chip,
-  Tooltip,
   CircularProgress,
   Alert,
   Table,
@@ -14,7 +12,6 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import { Refresh } from "@mui/icons-material";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
@@ -29,6 +26,7 @@ import SavedStatisticalTestResults from "./SavedStatisticalTestResults";
 import useMetricLabel from "./useMetricLabel";
 import RunAction from "./session/RunAction";
 import { getDateLocale } from "../../utils/localize";
+import { useModels } from "./ModelsContext";
 
 // Group rows that share a group_id (per-run batches, e.g. Shapiro) so each
 // saved test is a single row. Single results become a group of one.
@@ -65,6 +63,8 @@ export default function StatisticalTestTable({ session }) {
   const theme = useTheme();
   const dateLocale = getDateLocale(i18n.language);
   const metricLabel = useMetricLabel();
+  const refreshTrigger = useModels()?.statisticalTestRefreshTrigger ?? 0;
+  const lastRefreshTrigger = useRef(refreshTrigger);
 
   const [tests, setTests] = useState([]);
   const [testNames, setTestNames] = useState({});
@@ -75,24 +75,29 @@ export default function StatisticalTestTable({ session }) {
 
   const modelSessionId = session?.id;
 
-  const fetchTests = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await getSavedStatisticalTests(modelSessionId);
-      setTests(data);
-    } catch (err) {
-      setError(
-        err.response?.data?.detail || t("models:error.failedToLoadTests"),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [modelSessionId, t]);
+  const fetchTests = useCallback(
+    async (quiet = false) => {
+      if (!quiet) setLoading(true);
+      setError(null);
+      try {
+        const data = await getSavedStatisticalTests(modelSessionId);
+        setTests(data);
+      } catch (err) {
+        setError(
+          err.response?.data?.detail || t("models:error.failedToLoadTests"),
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [modelSessionId, t],
+  );
 
   useEffect(() => {
-    fetchTests();
-  }, [fetchTests]);
+    const quiet = lastRefreshTrigger.current !== refreshTrigger;
+    lastRefreshTrigger.current = refreshTrigger;
+    fetchTests(quiet);
+  }, [fetchTests, refreshTrigger]);
 
   useEffect(() => {
     let cancelled = false;
@@ -175,23 +180,6 @@ export default function StatisticalTestTable({ session }) {
 
   return (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "flex-end",
-          mb: 1,
-        }}
-      >
-        <Tooltip title={t("common:refresh")}>
-          <span>
-            <IconButton size="small" onClick={fetchTests} disabled={loading}>
-              <Refresh />
-            </IconButton>
-          </span>
-        </Tooltip>
-      </Box>
-
       {error && (
         <Alert severity="error" sx={{ mb: 1 }}>
           {error}
