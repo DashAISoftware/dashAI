@@ -227,10 +227,7 @@ export default function Upload({
               borderBottom: `1px solid ${theme.palette.divider}`,
             }}
           >
-            <Typography
-              component="h2"
-              sx={{ fontSize: 15, fontWeight: 700, flex: 1 }}
-            >
+            <Typography variant="h5" component="h2" sx={{ flex: 1 }}>
               {t("datasets:label.datasetPreview")}
             </Typography>
             {file && (

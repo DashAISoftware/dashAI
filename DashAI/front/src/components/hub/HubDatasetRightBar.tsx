@@ -49,9 +49,8 @@ interface HubDatasetRightBarProps {
 export function HubDetailText({ text }: { text: string }) {
   return (
     <Typography
+      variant="subtitle2"
       sx={{
-        fontSize: 13,
-        lineHeight: 1.6,
         color: "text.secondary",
         whiteSpace: "pre-line",
         overflowWrap: "anywhere",
@@ -122,11 +121,8 @@ export function HubRightBarShell({
             }}
           >
             <Typography
-              sx={{
-                fontSize: 13,
-                color: "text.secondary",
-                textAlign: "center",
-              }}
+              variant="subtitle2"
+              sx={{ color: "text.secondary", textAlign: "center" }}
             >
               {t("hub:selectDatasetToPreview")}
             </Typography>
@@ -145,15 +141,7 @@ export function HubRightBarShell({
 
 export function HubItemTitle({ name }: { name: string }) {
   return (
-    <Typography
-      component="h3"
-      sx={{
-        fontSize: 16,
-        fontWeight: 700,
-        lineHeight: 1.35,
-        overflowWrap: "anywhere",
-      }}
-    >
+    <Typography variant="h5" component="h3" sx={{ overflowWrap: "anywhere" }}>
       {name}
     </Typography>
   );

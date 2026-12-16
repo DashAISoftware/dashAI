@@ -221,13 +221,13 @@ export default function UploadDataSteps({ backHome }: UploadDataStepsProps) {
         }}
       >
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            component="h1"
-            sx={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}
-          >
+          <Typography component="h1" variant="h2">
             {title}
           </Typography>
-          <Typography sx={{ fontSize: 13.5, color: "text.secondary", mt: 0.5 }}>
+          <Typography
+            variant="subtitle1"
+            sx={{ color: "text.secondary", mt: 0.5 }}
+          >
             {subtitle}
           </Typography>
         </Box>

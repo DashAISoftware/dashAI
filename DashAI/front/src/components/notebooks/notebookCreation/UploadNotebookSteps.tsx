@@ -195,13 +195,13 @@ export default function UploadNotebookSteps({
       }}
     >
       <Box sx={{ mb: 4 }}>
-        <Typography
-          component="h1"
-          sx={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}
-        >
+        <Typography component="h1" variant="h2">
           {t("datasets:label.createNewNotebook")}
         </Typography>
-        <Typography sx={{ fontSize: 13.5, color: "text.secondary", mt: 0.5 }}>
+        <Typography
+          variant="subtitle1"
+          sx={{ color: "text.secondary", mt: 0.5 }}
+        >
           {t("datasets:label.createNewNotebookDescription")}
         </Typography>
       </Box>

@@ -803,10 +803,7 @@ export default function HubImportSteps({
           borderBottom: `1px solid ${theme.palette.divider}`,
         }}
       >
-        <Typography
-          component="h2"
-          sx={{ fontSize: 15, fontWeight: 700, flex: 1 }}
-        >
+        <Typography variant="h5" component="h2" sx={{ flex: 1 }}>
           {t("datasets:label.datasetPreview")}
         </Typography>
         {selectedFile && <FilePill file={selectedFile} />}
@@ -920,13 +917,13 @@ export default function HubImportSteps({
         onBack={() => navigate(hubSourcePath(datafile.source_name))}
       />
       <Box sx={{ mb: 4 }}>
-        <Typography
-          component="h1"
-          sx={{ fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" }}
-        >
+        <Typography component="h1" variant="h2">
           {title}
         </Typography>
-        <Typography sx={{ fontSize: 13.5, color: "text.secondary", mt: 0.5 }}>
+        <Typography
+          variant="subtitle1"
+          sx={{ color: "text.secondary", mt: 0.5 }}
+        >
           {subtitle}
         </Typography>
       </Box>

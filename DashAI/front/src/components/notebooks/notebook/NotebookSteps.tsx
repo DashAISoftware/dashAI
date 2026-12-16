@@ -502,7 +502,10 @@ export default function NotebookSteps({
             );
           })}
         </Box>
-        <Typography sx={{ ml: "auto", fontSize: 12, color: "text.secondary" }}>
+        <Typography
+          variant="caption"
+          sx={{ ml: "auto", color: "text.secondary" }}
+        >
           {t("datasets:notebook.addHint")}
         </Typography>
       </Box>
@@ -530,11 +533,9 @@ export default function NotebookSteps({
             }}
           >
             <Typography
-              sx={{
-                fontSize: 15,
-                fontWeight: 600,
-                color: dragOver ? "primary.main" : "text.secondary",
-              }}
+              variant="h5"
+              component="p"
+              sx={{ color: dragOver ? "primary.main" : "text.secondary" }}
             >
               {t("datasets:label.dropToolHere")}
             </Typography>
@@ -559,7 +560,7 @@ export default function NotebookSteps({
             }}
           >
             <EmptyStateMark />
-            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+            <Typography variant="h5" component="p">
               {filter === "converter"
                 ? t("datasets:notebook.noTransformations")
                 : filter === "explorer"
@@ -567,7 +568,8 @@ export default function NotebookSteps({
                   : t("datasets:label.noExplorersOrConverters")}
             </Typography>
             <Typography
-              sx={{ fontSize: 12.5, color: "text.secondary", maxWidth: 420 }}
+              variant="subtitle2"
+              sx={{ color: "text.secondary", maxWidth: 420 }}
             >
               {t("datasets:notebook.emptyHint")}
             </Typography>
