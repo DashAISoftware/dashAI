@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from "react";
 import { Box, Tooltip, Typography } from "@mui/material";
-import { alpha, keyframes, useTheme } from "@mui/material/styles";
+import { alpha, useTheme } from "@mui/material/styles";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
@@ -24,15 +24,8 @@ import {
 } from "./runTypes";
 import RunAction from "./RunAction";
 import { safeLocalStorage } from "../../../utils/storage";
-import { statusMarkSx } from "../../shared/logo/statusMarkSx";
 import StatusMark from "../../shared/logo/StatusMark";
 import { runMarkState } from "../../../utils/statusMarkState";
-
-const pulse = keyframes`
-  0% { opacity: 1; }
-  50% { opacity: 0.35; }
-  100% { opacity: 1; }
-`;
 
 interface RunCardProps {
   run: SessionRun;
@@ -113,12 +106,6 @@ export default function RunCard({
         borderRadius: `${theme.layout.radius.surface}px`,
         outline: "none",
         transition: `border-color ${ease}, transform ${ease}, box-shadow ${ease}`,
-        "&::before": {
-          ...statusMarkSx(statusTone, theme.layout.radius.surface),
-          transformOrigin: "center",
-          transition: `transform ${theme.layout.motion.slow} ${theme.layout.motion.easing}`,
-          animation: running ? `${pulse} 1.6s ease-in-out infinite` : "none",
-        },
         ...(highlighted && {
           boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.4)}, 0 0 20px 6px ${alpha(theme.palette.primary.main, 0.18)}`,
         }),
@@ -126,7 +113,6 @@ export default function RunCard({
           borderColor: alpha(theme.palette.primary.main, 0.6),
           transform: "translateY(-2px)",
         },
-        "&:hover::before": { transform: "scale(1.3)" },
         "&:hover .run-card-name": { color: "primary.main" },
         "&:hover .run-card-chevron": { color: "primary.main" },
         "&:hover .run-card-chevron svg": { transform: "translateX(2px)" },
