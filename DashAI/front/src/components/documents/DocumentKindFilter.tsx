@@ -78,8 +78,8 @@ export default function DocumentKindFilter({
       </Box>
       {selected.length > 0 && (
         <Typography
+          variant="body2"
           sx={{
-            fontSize: 12,
             color: "text.secondary",
             fontVariantNumeric: "tabular-nums",
             flexShrink: 0,

@@ -285,9 +285,9 @@ export default function DocumentView({
           }
         >
           <Typography
+            variant="subtitle2"
             sx={{
               mt: 0.5,
-              fontSize: 13,
               lineHeight: 1.5,
               color: "text.secondary",
             }}
@@ -298,10 +298,10 @@ export default function DocumentView({
           </Typography>
           {!cancelled && jobError && (
             <Typography
+              component="p"
+              variant="code"
               sx={{
                 mt: 1.5,
-                fontFamily: "fontFamilyMono",
-                fontSize: 12,
                 lineHeight: 1.5,
                 color: "text.secondary",
                 whiteSpace: "pre-wrap",

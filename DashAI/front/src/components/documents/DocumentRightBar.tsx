@@ -65,8 +65,8 @@ function Section({
       <Box sx={{ px: 4, pt: 1 }}>
         {hint && (
           <Typography
+            variant="body2"
             sx={{
-              fontSize: 12,
               color: "text.secondary",
               lineHeight: 1.5,
               mb: 2,
@@ -250,9 +250,9 @@ function OutlineList({
             }}
           >
             <Typography
+              variant="subtitle2"
               noWrap
               sx={{
-                fontSize: 13,
                 fontWeight: entry.strong || isActive ? 600 : 400,
                 color:
                   entry.strong || isActive ? "text.primary" : "text.secondary",
@@ -325,7 +325,7 @@ const Composition = memo(function Composition({
                 bgcolor: kindColor(theme, kind),
               }}
             />
-            <Typography sx={{ fontSize: 13 }} noWrap>
+            <Typography variant="subtitle2" noWrap>
               {kindLabel(t, kind)}
             </Typography>
           </Box>
@@ -347,8 +347,8 @@ const Composition = memo(function Composition({
             />
           </Box>
           <Typography
+            variant="subtitle2"
             sx={{
-              fontSize: 12.5,
               textAlign: "right",
               fontFamily: "fontFamilyMono",
               fontVariantNumeric: "tabular-nums",
@@ -437,7 +437,7 @@ export default function DocumentRightBar({
               onJump={onJump}
             />
           ) : (
-            <Typography sx={{ fontSize: 12.5, color: "text.secondary" }}>
+            <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               {t("datasets:document.noOutline")}
             </Typography>
           )}

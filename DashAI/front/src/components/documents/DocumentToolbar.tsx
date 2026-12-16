@@ -72,10 +72,10 @@ function PageNavigator({
         <ChevronLeftIcon fontSize="small" />,
       )}
       <Typography
+        variant="subtitle2"
         aria-live="polite"
         sx={{
           minWidth: 96,
-          fontSize: 12.5,
           fontWeight: 500,
           textAlign: "center",
           fontVariantNumeric: "tabular-nums",
@@ -160,7 +160,7 @@ export default function DocumentToolbar({
                 />
               }
               label={
-                <Typography sx={{ fontSize: 12.5, fontWeight: 500 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 500 }}>
                   {t("datasets:document.showKinds")}
                 </Typography>
               }

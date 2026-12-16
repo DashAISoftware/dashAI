@@ -78,10 +78,10 @@ function DocumentImageGrid({ images, onOpen }: DocumentImageGridProps) {
                 />
               </Box>
               <Typography
+                variant="body2"
                 sx={{
                   px: 3,
                   py: 2,
-                  fontSize: 12,
                   color: "text.secondary",
                   borderTop: `1px solid ${theme.palette.divider}`,
                 }}

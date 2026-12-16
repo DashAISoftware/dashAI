@@ -20,17 +20,16 @@ const READING_WIDTH = "68ch";
 const SHEET_WIDTH = 880;
 const PAGE_ANCHOR_OFFSET = "88px";
 
-const HEADING_STYLES = {
-  1: { fontSize: "24px", fontWeight: 650, lineHeight: 1.3 },
-  2: { fontSize: "20px", fontWeight: 600, lineHeight: 1.35 },
-  3: { fontSize: "18px", fontWeight: 600, lineHeight: 1.4 },
-  4: { fontSize: "16px", fontWeight: 600, lineHeight: 1.5 },
-  5: { fontSize: "16px", fontWeight: 600, lineHeight: 1.5 },
-  6: { fontSize: "16px", fontWeight: 600, lineHeight: 1.5 },
+const HEADING_VARIANTS = {
+  1: "h2",
+  2: "h5",
+  3: "h6",
+  4: "h6",
+  5: "h6",
+  6: "h6",
 };
 
 const proseSx = {
-  fontSize: "16px",
   lineHeight: 1.7,
   whiteSpace: "pre-wrap",
   overflowWrap: "anywhere",
@@ -39,10 +38,9 @@ const proseSx = {
 function TitleBlock({ item }) {
   return (
     <Typography
+      variant="h1"
       component="h1"
       sx={{
-        fontSize: "28px",
-        fontWeight: 700,
         lineHeight: 1.25,
         letterSpacing: "-0.01em",
         mb: 3,
@@ -59,7 +57,8 @@ function HeadingBlock({ item }) {
   return (
     <Typography
       component={`h${level}`}
-      sx={{ ...HEADING_STYLES[level], mt: 3, mb: 1, whiteSpace: "pre-wrap" }}
+      variant={HEADING_VARIANTS[level]}
+      sx={{ mt: 3, mb: 1, whiteSpace: "pre-wrap" }}
     >
       {item.content}
     </Typography>
@@ -97,9 +96,9 @@ function QuoteBlock({ item }) {
 function CaptionBlock({ item }) {
   return (
     <Typography
+      variant="subtitle2"
       component="p"
       sx={{
-        fontSize: "13px",
         lineHeight: 1.5,
         color: "text.secondary",
         textAlign: "center",
@@ -116,9 +115,9 @@ function CaptionBlock({ item }) {
 function MarginalBlock({ item }) {
   return (
     <Typography
+      variant="body2"
       component="p"
       sx={{
-        fontSize: "12px",
         lineHeight: 1.5,
         color: "text.secondary",
         my: 1,
@@ -143,7 +142,7 @@ function CodeBlock({ item }) {
         border: 1,
         borderColor: "divider",
         fontFamily: "fontFamilyMono",
-        fontSize: "13px",
+        fontSize: "subtitle2.fontSize",
         lineHeight: 1.6,
       }}
     >
@@ -177,7 +176,10 @@ function TableBlock({ item }) {
           {bodyRows.map((row, rowIndex) => (
             <TableRow key={rowIndex}>
               {row.map((cell, cellIndex) => (
-                <TableCell key={cellIndex} sx={{ fontSize: "14px" }}>
+                <TableCell
+                  key={cellIndex}
+                  sx={{ fontSize: "subtitle1.fontSize" }}
+                >
                   {cell}
                 </TableCell>
               ))}
@@ -246,6 +248,7 @@ function KindMarker({ kind, children, ...props }) {
       }}
     >
       <Typography
+        variant="body2"
         aria-hidden
         sx={{
           display: { xs: "none", lg: "block" },
@@ -254,7 +257,6 @@ function KindMarker({ kind, children, ...props }) {
           width: 76,
           textAlign: "right",
           top: 2,
-          fontSize: "11px",
           fontWeight: 600,
           lineHeight: 1.35,
           letterSpacing: "0.02em",
@@ -429,8 +431,8 @@ const StructureRow = memo(function StructureRow({ item }) {
       }}
     >
       <Typography
+        variant="subtitle2"
         sx={{
-          fontSize: "13px",
           color: "text.secondary",
           fontVariantNumeric: "tabular-nums",
           textAlign: "right",
@@ -449,13 +451,13 @@ const StructureRow = memo(function StructureRow({ item }) {
             flexShrink: 0,
           }}
         />
-        <Typography sx={{ fontSize: "13px", fontWeight: 600 }} noWrap>
+        <Typography variant="subtitle2" sx={{ fontWeight: 600 }} noWrap>
           {kindLabel(t, item.kind)}
           {item.kind === "heading" && item.attrs?.level
             ? ` ${item.attrs.level}`
             : ""}
         </Typography>
-        <Typography sx={{ fontSize: "12px", color: "text.secondary" }} noWrap>
+        <Typography variant="body2" sx={{ color: "text.secondary" }} noWrap>
           {isImage
             ? t("datasets:document.typeImage")
             : t("datasets:document.typeText")}
@@ -466,8 +468,8 @@ const StructureRow = memo(function StructureRow({ item }) {
           <ImageBlock item={item} maxHeight={140} />
         ) : (
           <Typography
+            variant="subtitle1"
             sx={{
-              fontSize: "14px",
               lineHeight: 1.55,
               whiteSpace: "pre-wrap",
               overflowWrap: "anywhere",

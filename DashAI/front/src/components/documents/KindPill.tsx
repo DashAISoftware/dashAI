@@ -28,7 +28,7 @@ export default function KindPill({
     border: `1px solid ${selected ? accent : theme.palette.ui.borderMed}`,
     bgcolor: selected ? alpha(accent, 0.12) : "background.paper",
     color: selected ? "text.primary" : "text.secondary",
-    fontSize: 12.5,
+    fontSize: "subtitle2.fontSize",
     fontWeight: 600,
     transition: `background-color ${theme.layout.motion.fast}, border-color ${theme.layout.motion.fast}`,
   };
@@ -52,7 +52,7 @@ export default function KindPill({
           component="span"
           sx={{
             fontFamily: "fontFamilyMono",
-            fontSize: 11,
+            fontSize: "code.fontSize",
             opacity: 0.8,
             fontVariantNumeric: "tabular-nums",
           }}

@@ -210,7 +210,7 @@ export function LoadMoreFooter({ content }: { content: PagedContent }) {
         }}
       >
         <CircularProgress size={16} />
-        <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
+        <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
           <LoadingText>{t("common:loading")}</LoadingText>
         </Typography>
       </Box>
