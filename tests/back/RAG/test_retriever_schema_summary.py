@@ -52,11 +52,15 @@ def test_dense_embedding_metadata_exposes_nested_parameter_path():
 class _Unit(BaseRetriever):
     """Minimal unit retriever with a top-k summary parameter."""
 
+    HONORS_TOP_K = True
+
     @classmethod
     def _get_main_parameters(cls) -> Dict[str, str]:
         return {"top_k": "top_k"}
 
-    def retrieve(self, query, **kwargs) -> Tuple[List[Chunk], Dict[str, object]]:
+    def retrieve(
+        self, query, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, object]]:
         return [], {}
 
     def score_chunks(self, chunk_ids, query):
@@ -81,11 +85,13 @@ def test_nested_component_path_is_resolved():
     """A dotted path descends into component-ref ``params``."""
 
     class _Nested(BaseRetriever):
+        HONORS_TOP_K = True
+
         @classmethod
         def _get_main_parameters(cls) -> Dict[str, str]:
             return {"embedding_model": "embedding_model.batch_size"}
 
-        def retrieve(self, query, **kwargs):
+        def retrieve(self, query, top_k: int | None = None):
             return [], {}
 
         def score_chunks(self, chunk_ids, query):
@@ -105,11 +111,13 @@ def test_nested_path_resolves_from_factory_trace_params():
     """A factory snapshot resolves nested component-ref parameters."""
 
     class _FactoryNested(BaseRetriever):
+        HONORS_TOP_K = True
+
         @classmethod
         def _get_main_parameters(cls) -> Dict[str, str]:
             return {"embedding_model": "embedding_model.batch_size"}
 
-        def retrieve(self, query, **kwargs):
+        def retrieve(self, query, top_k: int | None = None):
             return [], {}
 
         def score_chunks(self, chunk_ids, query):
@@ -136,11 +144,13 @@ def test_component_ref_path_renders_the_nested_class_name():
     """
 
     class _Ref(BaseRetriever):
+        HONORS_TOP_K = True
+
         @classmethod
         def _get_main_parameters(cls) -> Dict[str, str]:
             return {"embedding_model": "embedding_model"}
 
-        def retrieve(self, query, **kwargs):
+        def retrieve(self, query, top_k: int | None = None):
             return [], {}
 
         def score_chunks(self, chunk_ids, query):
@@ -162,11 +172,13 @@ def test_unresolvable_path_is_omitted():
     """A path that cannot be resolved is omitted instead of emitted as None."""
 
     class _Missing(BaseRetriever):
+        HONORS_TOP_K = True
+
         @classmethod
         def _get_main_parameters(cls) -> Dict[str, str]:
             return {"missing": "does.not.exist", "top_k": "top_k"}
 
-        def retrieve(self, query, **kwargs):
+        def retrieve(self, query, top_k: int | None = None):
             return [], {}
 
         def score_chunks(self, chunk_ids, query):

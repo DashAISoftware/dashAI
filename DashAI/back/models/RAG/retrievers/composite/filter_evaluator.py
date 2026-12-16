@@ -13,6 +13,12 @@ import logging
 from typing import Any, Dict, List, Sequence
 
 from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    CHUNK_POSITION,
+    CHUNK_TEXT,
+    DOCUMENT_ID,
+    ChunkPayload,
+)
 from DashAI.back.models.RAG.retrievers.composite.filter_selection import (
     ChunkSelection,
     parse_filter_arguments,
@@ -22,12 +28,6 @@ from DashAI.back.models.RAG.retrievers.composite.llm_route_runner import (
 )
 from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
     RetrievalContext,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CHUNK_DOCUMENT_ID,
-    CHUNK_POSITION,
-    CHUNK_TEXT,
-    ChunkPayload,
 )
 
 logger = logging.getLogger(__name__)
@@ -91,7 +91,7 @@ class FilterEvaluator:
         for chunk in chunks:
             payload.append(
                 {
-                    CHUNK_DOCUMENT_ID: chunk.document_id,
+                    DOCUMENT_ID: chunk.document_id,
                     CHUNK_POSITION: chunk.document_position,
                     CHUNK_TEXT: chunk.text,
                 }

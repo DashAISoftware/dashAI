@@ -6,6 +6,7 @@ import pytest
 
 from DashAI.back.core.schema_fields import BaseSchema
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
@@ -27,10 +28,12 @@ class _EmptySchema(BaseSchema):
 class _DenseStub(UnitRetriever):
     """Unit retriever persisted as a dense row."""
 
+    HONORS_TOP_K = True
+
     SCHEMA = _EmptySchema
     PERSISTENCE_TYPE = DensePersistence
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[list, dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
         """Return nothing; only the lookup is under test."""
         return [], retriever_trace(self, [])
 
@@ -42,10 +45,12 @@ class _DenseStub(UnitRetriever):
 class _SparseStub(UnitRetriever):
     """Unit retriever persisted as a sparse row."""
 
+    HONORS_TOP_K = True
+
     SCHEMA = _EmptySchema
     PERSISTENCE_TYPE = SparsePersistence
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[list, dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
         """Return nothing; only the lookup is under test."""
         return [], retriever_trace(self, [])
 
@@ -61,10 +66,12 @@ class _UnknownPersistence:
 class _UnknownStub(UnitRetriever):
     """Unit retriever whose persistence family has no lookup."""
 
+    HONORS_TOP_K = True
+
     SCHEMA = _EmptySchema
     PERSISTENCE_TYPE = _UnknownPersistence
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[list, dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
         """Return nothing; only the lookup is under test."""
         return [], retriever_trace(self, [])
 
@@ -76,9 +83,13 @@ class _UnknownStub(UnitRetriever):
 class _CompositeStub(CompositeRetriever):
     """Composite retriever, which persists nothing of its own."""
 
+    CHILD_PARENT = BaseRetriever
+
+    HONORS_TOP_K = True
+
     SCHEMA = _EmptySchema
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[list, dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
         """Return nothing; only the lookup is under test."""
         return [], retriever_trace(self, [])
 

@@ -24,6 +24,9 @@ from DashAI.back.models.RAG.retrievers.cross_encoder import (
 from DashAI.back.models.RAG.retrievers.cross_encoder.cross_encoder_retriever import (
     CrossEncoderRetriever,
 )
+from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
+    DenseEmbeddingRetriever,
+)
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 
@@ -34,6 +37,8 @@ def _make_chunk(chunk_id: int, doc_id: int = 1) -> Chunk:
 
 class _FakeChildRetriever(BaseRetriever):
     """In-memory child retriever with configurable chunks and vectors."""
+
+    HONORS_TOP_K = True
 
     def __init__(self, chunks, vectors=None, default_top_k: int | None = None):
         """Initialize with the chunks it will return.
@@ -54,7 +59,7 @@ class _FakeChildRetriever(BaseRetriever):
         self._default_top_k = default_top_k
         self.retrieve_calls = []
 
-    def retrieve(self, query: str, top_k: int | None = None, **kwargs):
+    def retrieve(self, query: str, top_k: int | None = None):
         """Return the configured chunks, trimmed to the effective top_k."""
         self.retrieve_calls.append((query, top_k))
         if top_k is None:
@@ -65,10 +70,6 @@ class _FakeChildRetriever(BaseRetriever):
     def score_chunks(self, chunk_ids, query):
         """Return a constant distance for every requested chunk."""
         return [(cid, 0.5) for cid in chunk_ids]
-
-    def get_chunk_vectors(self, chunk_ids):
-        """Return the configured vectors for the requested chunks."""
-        return self._vectors[: len(chunk_ids)]
 
     @property
     def retrieval_top_k(self) -> int:
@@ -101,31 +102,24 @@ class _FakeNLICrossEncoder:
         return np.asarray(self._logits)
 
 
-class _FakeVectorsUnavailableChild(BaseRetriever):
-    """Child that scores chunks but raises on ``get_chunk_vectors``."""
+class _ChildWithoutVectors(_FakeChildRetriever, DenseEmbeddingRetriever):
+    """Dense child whose chunk vectors cannot be read.
+
+    The dense constructor needs an embedding model and a vector database,
+    so it is bypassed; only the fake's retrieval surface is used.
+    """
 
     def __init__(self, chunks):
-        """Initialize with the chunks it will return."""
-        super().__init__()
+        """Store the chunks without the dense setup."""
+        BaseRetriever.__init__(self)
         self._chunks = chunks
-
-    def retrieve(self, query: str, top_k: int | None = None, **kwargs):
-        """Return the configured chunks, trimmed to top_k when given."""
-        chunks = list(self._chunks) if top_k is None else list(self._chunks[:top_k])
-        return chunks, retriever_trace(self, chunks)
-
-    def score_chunks(self, chunk_ids, query):
-        """Return a constant distance for every requested chunk."""
-        return [(cid, 0.5) for cid in chunk_ids]
+        self._vectors = np.zeros((len(chunks), 2))
+        self._default_top_k = None
+        self.retrieve_calls = []
 
     def get_chunk_vectors(self, chunk_ids):
         """Raise to signal that no vectors are available."""
         raise RAGRetrieverError("child retriever has no chunk vectors")
-
-    @property
-    def retrieval_top_k(self) -> int:
-        """Return the total number of configured chunks."""
-        return len(self._chunks)
 
 
 def test_retrieve_uses_configured_top_k_and_honors_override():
@@ -297,35 +291,6 @@ def test_score_chunks_raises_without_injected_infra():
         retriever.score_chunks([1], "query")
 
 
-def test_get_chunk_vectors_delegates_to_child():
-    """``get_chunk_vectors`` forwards to the child and returns its result."""
-    chunks = [_make_chunk(i) for i in range(3)]
-    child = _FakeChildRetriever(chunks)
-    retriever = _FakeCrossEncoderRetriever(
-        children=[child],
-        top_k=1,
-    )
-
-    vectors = retriever.get_chunk_vectors([0, 1, 2])
-
-    assert vectors.shape == (3, 2)
-    assert np.array_equal(vectors, np.zeros((3, 2)))
-
-
-def test_get_chunk_vectors_raises_when_child_unsupported():
-    """A child without ``get_chunk_vectors`` raises RAGRetrieverError."""
-    chunks = [_make_chunk(i) for i in range(3)]
-    child = _FakeChildRetriever(chunks)
-    child.get_chunk_vectors = None
-    retriever = _FakeCrossEncoderRetriever(
-        children=[child],
-        top_k=1,
-    )
-
-    with pytest.raises(RAGRetrieverError, match="does not support"):
-        retriever.get_chunk_vectors([0])
-
-
 def test_save_raises_not_implemented():
     """The abstract base has no persisted state, so save() is unsupported."""
     child = _FakeChildRetriever([])
@@ -423,21 +388,10 @@ def test_retrieve_raises_when_no_children():
         retriever.retrieve("query")
 
 
-def test_get_chunk_vectors_raises_when_no_children():
-    """``get_chunk_vectors`` raises RAGRetrieverEmptyChildrenError without children."""
-    retriever = _FakeCrossEncoderRetriever(
-        children=[],
-        top_k=3,
-    )
-
-    with pytest.raises(RAGRetrieverEmptyChildrenError, match="child retriever"):
-        retriever.get_chunk_vectors([1])
-
-
 def test_mmr_falls_back_when_child_vectors_unavailable():
     """MMR falls back to ordered top-k when the child cannot supply vectors."""
     chunks = [_make_chunk(i) for i in range(6)]
-    child = _FakeVectorsUnavailableChild(chunks)
+    child = _ChildWithoutVectors(chunks)
     mmr = MMRRerankerRetriever(
         children=[child],
         mmr_lambda=0.5,
@@ -448,4 +402,4 @@ def test_mmr_falls_back_when_child_vectors_unavailable():
 
     assert [c.id for c in result] == [0, 1, 2]
     assert trace["name"] == "MMRRerankerRetriever"
-    assert trace["children"][0]["name"] == "_FakeVectorsUnavailableChild"
+    assert trace["children"][0]["name"] == "_ChildWithoutVectors"

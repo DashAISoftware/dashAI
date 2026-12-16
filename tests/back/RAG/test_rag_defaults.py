@@ -356,7 +356,7 @@ class TestAgenticRetrieverPlaceholders:
 
     def test_single_retriever_placeholders(self):
         assert self._placeholder(AgenticSingleRetriever, "children") == [
-            default_hybrid_retriever()
+            default_semantic_retriever()
         ]
         assert (
             self._placeholder(AgenticSingleRetriever, "llm_model")
@@ -406,7 +406,7 @@ class TestAgenticRetrieverPlaceholders:
 
     def test_reranker_retriever_placeholders(self):
         assert self._placeholder(AgenticRerankerRetriever, "children") == [
-            default_hybrid_retriever()
+            default_semantic_retriever()
         ]
         assert self._placeholder(AgenticRerankerRetriever, "k1") == DEFAULT_RERANKER_K1
         assert (
@@ -456,12 +456,12 @@ class TestAgenticRetrieverPlaceholders:
 
     def test_placeholders_are_independent_copies(self):
         depth_schema = AgenticSingleRetriever.get_schema()
-        depth_schema["properties"]["children"]["placeholder"][0]["params"][
-            "merge_strategy"
-        ] = "interleave"
+        depth_schema["properties"]["children"]["placeholder"][0]["params"]["top_k"] = (
+            999
+        )
 
         assert self._placeholder(AgenticSingleRetriever, "children") == [
-            default_hybrid_retriever()
+            default_semantic_retriever()
         ]
 
 

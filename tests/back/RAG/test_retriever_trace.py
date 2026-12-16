@@ -15,7 +15,7 @@ import pytest
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
-from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
     ParallelRetriever,
 )
@@ -35,8 +35,10 @@ def _chunk(doc_id: int, position: int) -> Chunk:
     )
 
 
-class _StubRetriever(BaseRetriever):
+class _StubRetriever(ChunkScorer):
     """Deterministic unit retriever returning a fixed chunk list."""
+
+    HONORS_TOP_K = True
 
     def __init__(self, chunks: List[Chunk], top_k: int):
         """Store the chunks and configured top-k."""
@@ -44,7 +46,9 @@ class _StubRetriever(BaseRetriever):
         self._chunks = chunks
         self._top_k = top_k
 
-    def retrieve(self, query: str, **kwargs) -> Tuple[List[Chunk], Dict[str, object]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, object]]:
         """Return the fixed chunks and their trace node."""
         chunks = list(self._chunks)
         return chunks, retriever_trace(self, chunks)

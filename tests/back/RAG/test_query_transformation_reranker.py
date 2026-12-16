@@ -59,10 +59,15 @@ def _chunk(position: int) -> Chunk:
 class _Scorer(ChunkScorer):
     """A chunk scorer whose ``score_chunks`` returns the given distances."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, scores: Dict[int, float], top_k: int = 10, chunks=None) -> None:
         self._scores = scores
         self._top_k = top_k
         self.chunks = chunks
+
+    def retrieve(self, query: str, top_k: int | None = None):
+        raise NotImplementedError("a scorer stub is only ever asked to score")
 
     def score_chunks(self, chunk_ids: List[int], query: str):
         scored = [(cid, self._scores[cid]) for cid in chunk_ids if cid in self._scores]
@@ -154,6 +159,10 @@ class _FixedRetriever:
 
     def retrieve(self, query: str):
         return list(self._chunks), {"component": "Fixed", "query": query}
+
+    def retrieve_checked(self, query: str):
+        """Stub: the pipeline's checked call, returning the same pair."""
+        return self.retrieve(query)
 
 
 class _RecordingReranker:
@@ -300,8 +309,13 @@ class TestContextBudgetPricesTheReranker:
 class _FakeScorer(ChunkScorer):
     """A minimal chunk scorer, so the attached reranker passes the capability check."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, name: str) -> None:
         self.name = name
+
+    def retrieve(self, query: str, top_k: int | None = None):
+        raise NotImplementedError("a scorer stub is only ever asked to score")
 
     def score_chunks(self, chunk_ids, query):
         return []
@@ -449,19 +463,20 @@ class TestSetupBuildsTheRerankerWithTheIndex:
 
         assert retrievers.built == []
 
-    def test_reranker_reference_without_params_takes_the_minimal_reference(self):
+    def test_reranker_reference_without_params_is_refused_before_building(self):
         retrievers = _Retrievers(model=_FakeScorer("dense"))
 
-        _setup_service()._build_reranker(
-            _stage_config(
-                "LLMQueryExpander",
-                {"reranker": {"component": "DenseEmbeddingRetriever"}},
-            ),
-            retrievers,
-            lambda fraction, message: None,
-        )
+        with pytest.raises(RAGTransformationConfigError, match="must be a dict"):
+            _setup_service()._build_reranker(
+                _stage_config(
+                    "LLMQueryExpander",
+                    {"reranker": {"component": "DenseEmbeddingRetriever"}},
+                ),
+                retrievers,
+                lambda fraction, message: None,
+            )
 
-        assert retrievers.built == [("DenseEmbeddingRetriever", {})]
+        assert retrievers.built == []
 
 
 class TestChunkScorerCapabilityIsResolvedFromTheRegistry:

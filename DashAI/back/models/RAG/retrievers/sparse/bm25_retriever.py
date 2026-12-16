@@ -1,7 +1,7 @@
 import logging
 import os
 import pickle
-from typing import Any, Dict, List, Tuple
+from typing import Any, ClassVar, Dict, List, Tuple
 
 import numpy as np
 from scipy.sparse import lil_matrix
@@ -156,6 +156,7 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
     )
 
     SCHEMA = BM25RetrieverSchema
+    HONORS_TOP_K: ClassVar[bool] = True
 
     #: The distance metric and ``top_k`` are applied at query time; the
     #: vectorizer and the BM25 weights shape the fitted matrix.
@@ -377,31 +378,3 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
         scored = list(zip(valid_ids, distances.tolist(), strict=True))
         scored.sort(key=lambda x: x[1])
         return scored
-
-    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
-        """Return the BM25-weighted vectors for the given chunk IDs.
-
-        Args:
-            chunk_ids: List of chunk IDs whose vectors are needed.
-
-        Returns:
-            A 2D numpy array of BM25-weighted vectors.
-
-        Raises:
-            ValueError: If none of the provided chunk IDs are found in
-                the matrix.
-        """
-        chunk_id_to_row = {
-            chunk_id: row for row, chunk_id in self.matrix_row_to_chunk_id.items()
-        }
-        rows = []
-        for cid in chunk_ids:
-            row = chunk_id_to_row.get(cid)
-            if row is not None:
-                rows.append(row)
-        if not rows:
-            raise ValueError(
-                f"None of the provided chunk_ids {chunk_ids} were found "
-                "in the BM25 matrix."
-            )
-        return self._bm25_matrix[rows].toarray()

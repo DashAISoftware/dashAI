@@ -1,4 +1,4 @@
-from typing import Any, Dict, Final, List, Set, Tuple
+from typing import Any, ClassVar, Dict, Final, List, Set, Tuple
 
 from DashAI.back.core.schema_fields import (
     component_field,
@@ -8,13 +8,11 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.enums import MergeStrategy
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    unpack_retrieval_result,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
@@ -72,6 +70,8 @@ class ParallelRetriever(CompositeRetriever):
     """
 
     SCHEMA = ParallelRetrieverSchema
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
+    HONORS_TOP_K: ClassVar[bool] = False
     DISPLAY_NAME: str = MultilingualString(
         en="Parallel Retriever",
         es="Recuperador Paralelo",
@@ -125,25 +125,26 @@ class ParallelRetriever(CompositeRetriever):
         """
         return sum(c.retrieval_top_k for c in self._children)
 
-    def retrieve(self, query, **kwargs) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve chunks from all children in parallel and merge.
 
         Args:
             query: The search query string.
-            **kwargs: Additional retrieval parameters forwarded to each
-                child.
+            top_k: Must be ``None``; the merge budget is the children's own
+                ``retrieval_top_k``, so an override raises RAGRetrieverError.
 
         Returns:
             A ``(chunks, trace)`` tuple: the deduplicated, merged list of
             :class:`Chunk` instances and a trace node whose ``children`` list
             holds each child's own trace node, in child order.
         """
+        self._check_top_k_honored(top_k)
         all_child_results = []
         child_nodes = []
         for child in self._children:
-            child_chunks, child_node = unpack_retrieval_result(
-                child.retrieve(query, **kwargs)
-            )
+            child_chunks, child_node = self.retrieve_child(child, query, top_k)
             all_child_results.append(child_chunks)
             child_nodes.append(child_node)
 
@@ -155,37 +156,6 @@ class ParallelRetriever(CompositeRetriever):
             merged = self._merge_interleave(all_child_results, total_k)
         merged = self._finalize_retrieval(merged)
         return merged, retriever_trace(self, merged, children=child_nodes)
-
-    def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
-        """Aggregate chunk scores across all children.
-
-        Each child scores the chunks independently, then all scores
-        for the same chunk are averaged. Results sorted by distance
-        (ascending = more relevant). Chunks that no child scored
-        are omitted.
-
-        Args:
-            chunk_ids: List of chunk IDs to score.
-            query: The search query string.
-
-        Returns:
-            A list of ``(chunk_id, average_distance)`` tuples sorted by
-            distance.
-        """
-        if not chunk_ids or not self._children:
-            return []
-
-        accumulator = {cid: [] for cid in chunk_ids}
-        for child in self._children:
-            for cid, dist in child.score_chunks(chunk_ids, query):
-                accumulator[cid].append(dist)
-
-        merged = []
-        for cid, dists in accumulator.items():
-            if dists:
-                merged.append((cid, sum(dists) / len(dists)))
-        merged.sort(key=lambda pair: pair[1])
-        return merged
 
     @staticmethod
     def _chunk_key(chunk: Chunk) -> Tuple[int, int]:

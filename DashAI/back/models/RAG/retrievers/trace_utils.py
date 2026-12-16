@@ -26,8 +26,8 @@ from typing import Any, Dict, List
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.retrievers.base_retriever import SchemaSummary
 from DashAI.back.models.RAG.retrievers.ref_utils import is_component_ref
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import SchemaSummary
 
 #: Text rendered when a representation placeholder cannot be resolved.
 _MISSING_VALUE = MultilingualString(

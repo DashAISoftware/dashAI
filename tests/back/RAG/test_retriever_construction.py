@@ -16,10 +16,12 @@ from DashAI.back.dependencies.registry.component_registry import ComponentRegist
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
+    RAGReferenceValidationError,
     RAGRetrieverError,
     RAGRetrieverMissingParameterError,
 )
 from DashAI.back.models.RAG.prompts.evaluation import AgenticRetrieverPrompt
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
@@ -61,9 +63,15 @@ class _EmptySchema(BaseSchema):
 class _LeafComposite(CompositeRetriever):
     """Childless composite with its own empty schema."""
 
+    CHILD_PARENT = BaseRetriever
+
+    HONORS_TOP_K = True
+
     SCHEMA = _EmptySchema
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[list[Chunk], dict]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[list[Chunk], dict]:
         """Return nothing; only construction is under test."""
         return [], retriever_trace(self, [])
 
@@ -80,7 +88,12 @@ class _LeafComposite(CompositeRetriever):
 class _SchemalessComposite(CompositeRetriever):
     """Composite that forgot to declare its own SCHEMA."""
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[list[Chunk], dict]:
+    CHILD_PARENT = BaseRetriever
+    HONORS_TOP_K = True
+
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[list[Chunk], dict]:
         """Return nothing; only construction is under test."""
         return [], retriever_trace(self, [])
 
@@ -116,9 +129,13 @@ class _PromptWithoutFamilyComposite(_LeafComposite):
 class _UnitWithoutPersistence(UnitRetriever):
     """Unit retriever that does not declare its persistence family."""
 
+    HONORS_TOP_K = True
+
     SCHEMA = _EmptySchema
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[list[Chunk], dict]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[list[Chunk], dict]:
         """Return nothing; only construction is under test."""
         return [], retriever_trace(self, [])
 
@@ -130,9 +147,13 @@ class _UnitWithoutPersistence(UnitRetriever):
 class _UnitWithoutSchema(UnitRetriever):
     """Unit retriever that forgot to declare its own SCHEMA."""
 
+    HONORS_TOP_K = True
+
     PERSISTENCE_TYPE = SparsePersistence
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[list[Chunk], dict]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[list[Chunk], dict]:
         """Return nothing; only construction is under test."""
         return [], retriever_trace(self, [])
 
@@ -206,7 +227,7 @@ def test_create_composite_does_not_mutate_the_caller_params():
 def test_composite_without_children_key_fails_loudly():
     factory = RetrieverFactory(_registry(), RAG_PATH, {})
 
-    with pytest.raises(RAGRetrieverMissingParameterError, match="children"):
+    with pytest.raises(RAGReferenceValidationError, match="children"):
         factory.create_composite(_LeafComposite, {})
 
 

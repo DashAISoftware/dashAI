@@ -11,7 +11,7 @@ from types import MappingProxyType
 from typing import Any, Dict, List, Mapping
 
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
     DOCUMENT_CHUNKS,
     DOCUMENT_ID,
     DOCUMENT_NAME,

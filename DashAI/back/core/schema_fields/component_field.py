@@ -1,4 +1,4 @@
-from typing import Any, Type
+from typing import Any, ClassVar, Type, get_args
 
 from pydantic import BaseModel, Field, GetCoreSchemaHandler, GetJsonSchemaHandler
 from pydantic.json_schema import JsonSchemaValue
@@ -31,6 +31,7 @@ def _component_type_factory(parent: str) -> Type[ComponentType]:
     class ComponentTypeWithParent(ComponentType):
         component: str
         params: dict
+        PARENT: ClassVar[str] = parent
 
         @classmethod
         def __get_pydantic_core_schema__(
@@ -73,3 +74,49 @@ def component_field(parent: str) -> Type[ComponentType]:
         _component_type_factory(parent),
         Field(),
     ]
+
+
+def declared_component_parent(annotation: Any) -> str:
+    """Return the parent name of the single component field in *annotation*.
+
+    The annotation of a schema field (for example ``List[...]`` of a component
+    field, or an optional one) is searched for the component type created by
+    :func:`component_field`. Exactly one such type must be present, so a field
+    that declares no parent, or two, is an error rather than a guess.
+
+    Parameters
+    ----------
+    annotation : Any
+        The annotation of a schema field.
+
+    Returns
+    -------
+    str
+        The ``parent`` name the component field was declared with.
+
+    Raises
+    ------
+    ValueError
+        If the annotation holds no component field or more than one.
+    """
+    parents: list[str] = []
+    _collect_parents(annotation, parents)
+    if len(parents) != 1:
+        raise ValueError(
+            f"Expected exactly one component field in {annotation!r}, "
+            f"found {len(parents)}."
+        )
+    return parents[0]
+
+
+def _collect_parents(annotation: Any, parents: list[str]) -> None:
+    """Append the parent of every component type found inside *annotation*."""
+    if (
+        isinstance(annotation, type)
+        and issubclass(annotation, ComponentType)
+        and "PARENT" in vars(annotation)
+    ):
+        parents.append(vars(annotation)["PARENT"])
+        return
+    for argument in get_args(annotation):
+        _collect_parents(argument, parents)

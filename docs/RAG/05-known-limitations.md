@@ -183,6 +183,28 @@
   pool it has instead of failing the answer. Ensemble planning, which must call
   a retriever, still fails in that case.
 
+- **A `top_k` size request is applied or refused, never dropped by a composite.**
+  Every concrete retriever declares `HONORS_TOP_K` in its own body; a class that
+  defines `retrieve` without it fails at class definition. `ParallelRetriever`,
+  `SequentialRetriever`, `MMRRerankerRetriever` and the agentic single, reranker
+  and ensemble retrievers declare `False`. Parallel and Sequential refuse an
+  override: `CompositeRetriever.retrieve_child` raises `RAGRetrieverError` for a
+  child that cannot apply a size, and their output is set by the children's own
+  configured sizes (the merge budget is the sum of the children's
+  `retrieval_top_k`; the cascade returns the last child's size). Nothing in the
+  pipeline passes a `top_k`; only the agentic loops do.
+
+- **Agentic loops treat the size as a hint, not a refusal.** An agentic slot
+  accepts any chunk scorer, and several of those are fixed-size (MMR, the agentic
+  reranker, the agentic single, Sequential). A strict rule would forbid them, so
+  the loops never refuse. The semantics are: the requested size (`requested_top_k`)
+  is a hint; a child that honors `top_k` applies it, so `applied_top_k` equals the
+  request; a fixed-size child applies its own configured size, so `applied_top_k`
+  is `null`. Both values are written to the trace for every call. The loop does
+  not stop on a round that adds nothing by itself: it ends when the evaluator
+  reports the pool sufficient or after `max_iters` rounds, so a fixed-size child
+  that returns no new chunks keeps the loop running until one of those happens.
+
 - **`prompt` and `llm_model` refs are mandatory.** A transformer is built only
   from an explicit prompt component and an explicit text-to-text model
   reference; neither has an implicit default.
@@ -190,11 +212,13 @@
 ## Query transformation reranker
 
 The query-transformation stage has an optional `reranker` parameter. It is a
-component field whose parent is the `ChunkScorer` capability, so the offered
-components are the retrievers whose class inherits that interface (the dense,
+component field whose parent is the `ChunkScorer` subtype, so the offered
+components are the retrievers whose class derives from it (the dense,
 sparse, cross-encoder, MMR, sequential and agentic-single/reranker retrievers).
 The parallel and agentic-ensemble retrievers do not inherit it: they average
 children that may score different chunks, so their scores are not comparable.
+Scoring is declared on `ChunkScorer`, a `BaseRetriever` subtype that declares
+`score_chunks` and `retrieval_top_k`; no non-scorer declares scoring.
 The default is the semantic retriever (multilingual paraphrase MiniLM L12 v2),
 and `null` disables reranking.
 
@@ -249,16 +273,36 @@ index infrastructure. Known limitations of the current implementation:
   and the reranker it had built before the error propagates, and the indexing
   job releases the ones of a successful run once it has recorded the result.
 
-- **A composite reranker must score through a chunk scorer.** A composite
-  scorer reports the scores of one child (`ChunkScorer.SCORING_CHILD`: the last
-  child of a sequential retriever, the single child of the MMR and the agentic
-  single and reranker retrievers). Validation follows that chain through the
-  nested references and rejects a reranker such as a sequential retriever whose
-  last child is a parallel retriever, because the averaged scores a parallel or
-  ensemble retriever returns are not comparable across the pool. A composite
-  scorer without children, or a reranker whose `params` is not a dict, is
-  rejected too. A reference without `params` is the minimal
-  `{"component": name}` and takes the schema defaults.
+- **Composite children are checked by class.** Each composite declares, in the class body that defines its `retrieve`, the
+  class its children must derive from (the `CHILD_PARENT` class attribute, returned by
+  `CompositeRetriever.child_parent`). The schema's `component_field(parent=...)`
+  carries the same class name for the frontend pickers, and a test keeps the two
+  in step. The children of a sequential retriever after the first, and the single
+  child of the agentic single and reranker retrievers, must be chunk scorers; the
+  single child of the MMR reranker must be a dense embedding retriever.
+  `BaseRetriever.validate_tree` checks this at every level of the tree. It runs
+  in the session validation (once, after the defaults are applied), in the
+  transformation reranker check and in the retriever factory's composite check,
+  so a parallel retriever or a bare embedding model in such a slot is rejected
+  when the session is saved instead of failing during retrieval. The check is
+  strict: a reference without `params`, or a composite without a `children` list,
+  is rejected with a validation error rather than completed by the schema
+  defaults. The session walk runs after the agentic nested defaults are applied,
+  so omitted nested prompts and models are filled before the check. The same
+  rule is enforced again by the composite constructor and `add()`, on every
+  construction path. Failures raise `RAGReferenceValidationError`, a `ValueError`,
+  so they reach the API as a 400.
+
+- **The sequential picker shows `BaseRetriever` at every position.** The schema
+  cannot express a per-position parent, so the frontend offers every retriever
+  for the first child and for the later ones alike. The later children must be
+  chunk scorers, and a configuration that breaks that rule is rejected on save.
+
+- **Default child of the agentic single and reranker retrievers.** The default
+  child changed from the hybrid retriever (a parallel composite, which is not a
+  chunk scorer) to the semantic retriever. A stored configuration that still has
+  the hybrid default fails validation the next time it is saved or updated; set
+  its child to a chunk scorer, such as the semantic retriever, to fix it.
 
 - **The rewriter has no reranker.** The `reranker` field lives on
   `MultiQueryTransformationSchema`, shared by decomposition and expansion. A
@@ -302,8 +346,14 @@ index infrastructure. Known limitations of the current implementation:
   that is not a component reference, a `params` that is not a dict, a composite
   without a list of children, a query count that is not a positive integer or
   `null`, or a transformer stage without a `params` dict. A reference without
-  `params` is the one documented minimal form; a disabled stage is an absent or
-  empty `query_transformation`.
+  `params` is not a minimal form: a name-only reranker in a session payload is
+  completed with its schema defaults on save, but a stored reranker reference
+  without `params` is refused when the index is built. A disabled stage is an
+  absent or empty `query_transformation`.
+  Sessions saved through the API always store the reranker with its `params`,
+  because the defaults step runs before the session is written. A stored
+  reranker without `params` can therefore only come from a row written outside
+  that path; it is refused, not repaired.
 
 - **The context budget prices the reranker as a cap on units.** The reranker's
   `top_k` bounds how many units of the merged pool reach the prompt, and each

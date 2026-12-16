@@ -1,6 +1,6 @@
 import os
 from dataclasses import dataclass, field
-from typing import Any, Dict, Final, List, Tuple
+from typing import Any, ClassVar, Dict, Final, List, Tuple
 
 import numpy as np
 
@@ -145,6 +145,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
     """
 
     SCHEMA = DenseEmbeddingRetrieverSchema
+    HONORS_TOP_K: ClassVar[bool] = True
 
     PERSISTENCE_TYPE = DensePersistence
 

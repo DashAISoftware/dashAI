@@ -14,7 +14,6 @@ from DashAI.back.dependencies.registry.component_registry import ComponentRegist
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.documents.source_document import SourceDocument
 from DashAI.back.models.RAG.exceptions import (
-    RAGComponentNotFoundError,
     RAGRetrieverError,
     RAGRetrieverMissingParameterError,
 )
@@ -32,6 +31,7 @@ from DashAI.back.models.RAG.RAG_constants import (
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
+    composite_child_configs,
 )
 from DashAI.back.models.RAG.retrievers.persistence import (
     CompositePersistence,
@@ -39,7 +39,10 @@ from DashAI.back.models.RAG.retrievers.persistence import (
     RetrieverPersistence,
     SparsePersistence,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import is_component_ref
+from DashAI.back.models.RAG.retrievers.ref_utils import (
+    is_component_ref,
+    resolve_component_class,
+)
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
@@ -297,40 +300,6 @@ def unit_persistence_type(
         ) from err
 
 
-def composite_child_configs(params: dict[str, Any]) -> list[dict[str, Any]]:
-    """Return the raw ``children`` configuration of a composite.
-
-    Children are required: a missing key or a non-list value is an error, never
-    an empty default.
-
-    Parameters
-    ----------
-    params : dict[str, Any]
-        Raw composite configuration.
-
-    Returns
-    -------
-    list[dict[str, Any]]
-        The child ``{component, params}`` references, in declaration order.
-
-    Raises
-    ------
-    RAGRetrieverMissingParameterError
-        If ``children`` is absent or is not a list.
-    """
-    if CHILDREN_KEY not in params:
-        raise RAGRetrieverMissingParameterError(
-            f"A composite retriever requires '{CHILDREN_KEY}'."
-        )
-    children = params[CHILDREN_KEY]
-    if not isinstance(children, list):
-        raise RAGRetrieverMissingParameterError(
-            f"'{CHILDREN_KEY}' must be a list of component references, got "
-            f"{type(children).__name__}."
-        )
-    return children
-
-
 @dataclass(frozen=True)
 class RetrieverFactoryResult:
     """Result of building a retriever via :class:`RetrieverFactory`.
@@ -435,10 +404,14 @@ class RetrieverFactory:
         ------
         RAGRetrieverError
             If the class does not declare its own ``SCHEMA``.
+        RAGRetrieverCompositeValidationError
+            If a child does not derive from the parent its position requires.
         pydantic.ValidationError
             If *params* do not satisfy the schema.
         """
-        return _schema_of(model_class).model_validate(params)
+        validated = _schema_of(model_class).model_validate(params)
+        model_class.validate_children(params, self._registry)
+        return validated
 
     def assemble_composite(
         self,
@@ -565,12 +538,7 @@ class RetrieverFactory:
         Raises:
             RAGComponentNotFoundError: If the component is not registered.
         """
-        try:
-            return self._registry[component_name]["class"]
-        except KeyError as err:
-            raise RAGComponentNotFoundError(
-                f"Component '{component_name}' not found in registry"
-            ) from err
+        return resolve_component_class(self._registry, component_name)
 
     def _create_child(self, config: dict[str, Any]) -> BaseRetriever:
         """Build one child of a composite from its ``{component, params}`` ref.

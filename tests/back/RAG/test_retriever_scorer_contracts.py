@@ -1,0 +1,319 @@
+"""Contracts of the chunk scorer subtype and of composite child parents.
+
+A scorer is a retriever subtype (:class:`ChunkScorer`). Composite children are
+checked against the parent class each composite declares, so a child that
+cannot provide what its parent needs is rejected when the tree is validated.
+"""
+
+import inspect
+from typing import Any, Dict, List, Tuple
+
+import pytest
+
+from DashAI.back.core.schema_fields.component_field import declared_component_parent
+from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.exceptions import (
+    RAGReferenceValidationError,
+    RAGRetrieverError,
+)
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (
+    AgenticEnsembleRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.agentic_reranker_retriever import (
+    AgenticRerankerRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.agentic_single_retriever import (
+    AgenticSingleRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
+    CompositeRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
+    MMRRerankerRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
+    ParallelRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.sequential_retriever import (
+    SequentialRetriever,
+)
+from DashAI.back.models.RAG.retrievers.cross_encoder import (
+    SentenceTransformerCrossEncoderRetriever,
+)
+from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
+    DenseEmbeddingRetriever,
+)
+from DashAI.back.models.RAG.retrievers.retriever_factory import RetrieverFactory
+from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
+from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
+
+REGISTERED = [
+    AgenticEnsembleRetriever,
+    AgenticRerankerRetriever,
+    AgenticSingleRetriever,
+    BM25Retriever,
+    DenseEmbeddingRetriever,
+    MMRRerankerRetriever,
+    ParallelRetriever,
+    SentenceTransformerCrossEncoderRetriever,
+    SequentialRetriever,
+]
+REGISTRY: Dict[str, Dict[str, Any]] = {
+    klass.__name__: {"class": klass} for klass in REGISTERED
+}
+
+DENSE = {"component": "DenseEmbeddingRetriever", "params": {}}
+BM25 = {"component": "BM25Retriever", "params": {}}
+PARALLEL = {
+    "component": "ParallelRetriever",
+    "params": {"children": [dict(BM25), dict(BM25)]},
+}
+
+
+def _composite(component: str, *children: Dict[str, Any]) -> Dict[str, Any]:
+    return {"component": component, "params": {"children": list(children)}}
+
+
+class _Leaf(BaseRetriever):
+    """A retriever that returns whatever its ``retrieve`` is given."""
+
+    HONORS_TOP_K = True
+
+    def __init__(self, result: Any = None) -> None:
+        BaseRetriever.__init__(self)
+        self._result = result
+
+    def retrieve(self, query: str, top_k: int | None = None):
+        if self._result is not None:
+            return self._result
+        chunk = Chunk(id=1, document_id=1, document_position=0, text="t")
+        return [chunk], retriever_trace(self, [chunk])
+
+
+class TestChunkScorerIsARetrieverSubtype:
+    def test_chunk_scorer_derives_from_the_retriever_base(self):
+        assert issubclass(ChunkScorer, BaseRetriever)
+
+    def test_scoring_contract_is_abstract_on_the_capability(self):
+        assert {"score_chunks", "retrieval_top_k"} <= ChunkScorer.__abstractmethods__
+
+    def test_base_retriever_declares_no_scoring(self):
+        assert not hasattr(BaseRetriever, "score_chunks")
+        assert not hasattr(CompositeRetriever, "score_chunks")
+
+    def test_parallel_and_ensemble_are_not_scorers(self):
+        for klass in (ParallelRetriever, AgenticEnsembleRetriever):
+            assert not issubclass(klass, ChunkScorer)
+            assert not hasattr(klass, "score_chunks")
+
+    def test_scorer_composites_keep_the_scorer_capability(self):
+        for klass in (
+            SequentialRetriever,
+            MMRRerankerRetriever,
+            AgenticSingleRetriever,
+            AgenticRerankerRetriever,
+            SentenceTransformerCrossEncoderRetriever,
+            DenseEmbeddingRetriever,
+            BM25Retriever,
+        ):
+            assert issubclass(klass, ChunkScorer), klass.__name__
+
+    def test_retrieve_declares_top_k_on_the_base(self):
+        import inspect
+
+        parameter = inspect.signature(BaseRetriever.retrieve).parameters["top_k"]
+        assert parameter.default is None
+
+    def test_only_dense_retrievers_provide_chunk_vectors(self):
+        assert hasattr(DenseEmbeddingRetriever, "get_chunk_vectors")
+        assert not hasattr(BM25Retriever, "get_chunk_vectors")
+        assert not hasattr(
+            SentenceTransformerCrossEncoderRetriever, "get_chunk_vectors"
+        )
+
+
+class TestRetrieveChecked:
+    def test_returns_the_chunk_and_trace_pair(self):
+        chunks, trace = _Leaf().retrieve_checked("query")
+
+        assert [chunk.id for chunk in chunks] == [1]
+        assert trace["name"] == "_Leaf"
+
+    def test_rejects_a_bare_list(self):
+        with pytest.raises(RAGRetrieverError, match="must return a"):
+            _Leaf(result=[]).retrieve_checked("query")
+
+    def test_rejects_a_pair_with_the_wrong_element_types(self):
+        with pytest.raises(RAGRetrieverError, match="must return a"):
+            _Leaf(result=({"not": "a list"}, {})).retrieve_checked("query")
+
+    def test_forwards_keyword_arguments_to_retrieve(self):
+        seen: List[Tuple[str, Any]] = []
+
+        class _Recording(_Leaf):
+            HONORS_TOP_K = True
+
+            def retrieve(self, query, top_k=None):
+                seen.append((query, top_k))
+                return [], retriever_trace(self, [])
+
+        _Recording().retrieve_checked("query", top_k=3)
+
+        assert seen == [("query", 3)]
+
+
+class TestChildParentsAtValidation:
+    def test_sequential_accepts_any_first_child_then_scorers(self):
+        BaseRetriever.validate_tree(
+            _composite("SequentialRetriever", PARALLEL, DENSE), REGISTRY
+        )
+
+    def test_sequential_rejects_a_non_scorer_after_the_first_child(self):
+        with pytest.raises(RAGReferenceValidationError, match="ChunkScorer"):
+            BaseRetriever.validate_tree(
+                _composite("SequentialRetriever", DENSE, PARALLEL), REGISTRY
+            )
+
+    def test_mmr_requires_a_dense_embedding_child(self):
+        BaseRetriever.validate_tree(_composite("MMRRerankerRetriever", DENSE), REGISTRY)
+        with pytest.raises(
+            RAGReferenceValidationError, match="DenseEmbeddingRetriever"
+        ):
+            BaseRetriever.validate_tree(
+                _composite("MMRRerankerRetriever", BM25), REGISTRY
+            )
+
+    def test_agentic_single_requires_a_scorer_child(self):
+        BaseRetriever.validate_tree(
+            _composite("AgenticSingleRetriever", DENSE), REGISTRY
+        )
+        with pytest.raises(RAGReferenceValidationError, match="ChunkScorer"):
+            BaseRetriever.validate_tree(
+                _composite("AgenticSingleRetriever", PARALLEL), REGISTRY
+            )
+
+    def test_agentic_reranker_requires_a_scorer_child(self):
+        with pytest.raises(RAGReferenceValidationError, match="ChunkScorer"):
+            BaseRetriever.validate_tree(
+                _composite("AgenticRerankerRetriever", PARALLEL), REGISTRY
+            )
+
+    def test_nested_misplaced_child_is_found_at_its_own_level(self):
+        nested = _composite(
+            "SequentialRetriever", DENSE, _composite("MMRRerankerRetriever", PARALLEL)
+        )
+        with pytest.raises(RAGReferenceValidationError, match="MMRRerankerRetriever"):
+            BaseRetriever.validate_tree(nested, REGISTRY)
+
+    def test_missing_params_or_children_are_rejected(self):
+        with pytest.raises(RAGReferenceValidationError, match="component reference"):
+            BaseRetriever.validate_tree({"component": "SequentialRetriever"}, REGISTRY)
+        with pytest.raises(RAGReferenceValidationError, match="children"):
+            BaseRetriever.validate_tree(
+                {"component": "SequentialRetriever", "params": {}}, REGISTRY
+            )
+
+    def test_a_composite_with_non_list_children_is_rejected(self):
+        with pytest.raises(RAGReferenceValidationError, match="children"):
+            BaseRetriever.validate_tree(
+                {"component": "SequentialRetriever", "params": {"children": "x"}},
+                REGISTRY,
+            )
+
+    def test_a_child_without_a_component_name_is_rejected(self):
+        with pytest.raises(RAGReferenceValidationError, match="component"):
+            BaseRetriever.validate_tree(
+                _composite("SequentialRetriever", DENSE, {"params": {}}), REGISTRY
+            )
+
+    def test_an_unregistered_child_is_reported(self):
+        with pytest.raises(RAGReferenceValidationError):
+            BaseRetriever.validate_tree(
+                _composite(
+                    "SequentialRetriever",
+                    DENSE,
+                    {"component": "Missing", "params": {}},
+                ),
+                REGISTRY,
+            )
+
+
+class TestFactoryRefusesMisplacedChildren:
+    def test_validate_composite_rejects_a_non_scorer_in_the_cascade(self):
+        factory = RetrieverFactory(
+            registry=REGISTRY, RAG_path="", chunks={}, documents=None
+        )
+
+        with pytest.raises(RAGReferenceValidationError, match="ChunkScorer"):
+            factory.validate_composite(
+                SequentialRetriever,
+                {"children": [dict(DENSE), dict(PARALLEL)]},
+            )
+
+
+class TestChildParentDeclarations:
+    def test_schema_parents_are_read_from_the_component_fields(self):
+        assert (
+            declared_component_parent(
+                MMRRerankerRetriever.SCHEMA.model_fields["children"].annotation
+            )
+            == "DenseEmbeddingRetriever"
+        )
+        assert (
+            declared_component_parent(
+                AgenticSingleRetriever.SCHEMA.model_fields["children"].annotation
+            )
+            == "ChunkScorer"
+        )
+
+    def test_sequential_positions_have_their_own_parent(self):
+        assert SequentialRetriever.child_parent(0) is BaseRetriever
+        assert SequentialRetriever.child_parent(1) is ChunkScorer
+
+    def test_sequential_schema_shows_base_retriever_for_every_position(self):
+        assert (
+            declared_component_parent(
+                SequentialRetriever.SCHEMA.model_fields["children"].annotation
+            )
+            == SequentialRetriever.FIRST_CHILD_PARENT.__name__
+        )
+
+    def test_schema_parent_names_match_the_class_declaration(self):
+        for klass in (
+            ParallelRetriever,
+            MMRRerankerRetriever,
+            AgenticSingleRetriever,
+            AgenticRerankerRetriever,
+            AgenticEnsembleRetriever,
+            SentenceTransformerCrossEncoderRetriever,
+        ):
+            schema_parent = declared_component_parent(
+                klass.SCHEMA.model_fields["children"].annotation
+            )
+            assert schema_parent == klass.CHILD_PARENT.__name__, klass.__name__
+
+    def test_retrieve_takes_only_top_k_as_an_override(self):
+        for klass in (
+            DenseEmbeddingRetriever,
+            BM25Retriever,
+            ParallelRetriever,
+            SequentialRetriever,
+            MMRRerankerRetriever,
+            AgenticSingleRetriever,
+            AgenticRerankerRetriever,
+            AgenticEnsembleRetriever,
+            SentenceTransformerCrossEncoderRetriever,
+        ):
+            parameters = list(inspect.signature(klass.retrieve).parameters)
+            assert parameters == ["self", "query", "top_k"], klass.__name__
+
+    def test_a_field_without_a_component_is_refused(self):
+        with pytest.raises(ValueError, match="exactly one component field"):
+            declared_component_parent(int)
+
+    def test_the_default_child_is_a_scorer_for_the_agentic_composites(self):
+        for klass in (AgenticSingleRetriever, AgenticRerankerRetriever):
+            placeholder = klass.get_schema()["properties"]["children"]["placeholder"]
+            assert placeholder[0]["component"] == "DenseEmbeddingRetriever"

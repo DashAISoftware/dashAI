@@ -21,7 +21,6 @@ from DashAI.back.models.RAG.prompts.transformation import (
     QueryTransformationPrompt,
 )
 from DashAI.back.models.RAG.RAG_constants import (
-    CHILDREN_KEY,
     COMPONENT_KEY,
     MAX_SUBQUERIES_KEY,
     PARAMS_KEY,
@@ -29,10 +28,9 @@ from DashAI.back.models.RAG.RAG_constants import (
     RERANKER_KEY,
 )
 from DashAI.back.models.RAG.RAG_defaults import merge_rag_helper_llm_params
-from DashAI.back.models.RAG.retrievers.capabilities import (
-    ChunkScorer,
-    ScoringChild,
-)
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.ref_utils import resolve_subclass
 from DashAI.back.models.RAG.transformation import BaseQueryTransformation
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
@@ -103,7 +101,8 @@ class QueryTransformationValidationService:
           component must be a registered :class:`BaseQueryTransformation`, and
           its nested ``prompt`` / ``llm_model`` refs must be present and of the
           correct type. An optional ``reranker`` ref, when present and not
-          ``None``, must name a registered :class:`ChunkScorer`. A
+          ``None``, must name a registered :class:`ChunkScorer` whose children
+          are of the parents its schema requires. A
           caller-provided nested prompt template is validated
           here; default templates are injected later by the validation
           service's component-params pass.
@@ -138,7 +137,8 @@ class QueryTransformationValidationService:
             )
 
         component_name = ref["component"]
-        component_class = self._resolve_subclass(
+        component_class = resolve_subclass(
+            self._registry,
             component_name,
             BaseQueryTransformation,
             f"'{RAG_PARAM_QUERY_TRANSFORMATION}.component'",
@@ -179,7 +179,8 @@ class QueryTransformationValidationService:
                 "and must be a component reference."
             )
         prompt_name = self._require_component_name(prompt_ref, _PROMPT_KEY)
-        prompt_class = self._resolve_subclass(
+        prompt_class = resolve_subclass(
+            self._registry,
             prompt_name,
             QueryTransformationPrompt,
             f"'{RAG_PARAM_QUERY_TRANSFORMATION}.params.prompt'",
@@ -224,7 +225,8 @@ class QueryTransformationValidationService:
                 "and must be a component reference."
             )
         llm_name = self._require_component_name(llm_ref, _LLM_MODEL_KEY)
-        self._resolve_subclass(
+        resolve_subclass(
+            self._registry,
             llm_name,
             TextToTextGenerationTaskModel,
             f"'{RAG_PARAM_QUERY_TRANSFORMATION}.params.llm_model'",
@@ -276,50 +278,39 @@ class QueryTransformationValidationService:
                 f"'params' of '{RAG_PARAM_QUERY_TRANSFORMATION}.params.reranker' "
                 f"must be a dict, got {type(reranker_params).__name__}."
             )
-        self._validate_scorer_chain(
-            reranker_ref, f"'{RAG_PARAM_QUERY_TRANSFORMATION}.params.reranker'"
+        where = f"'{RAG_PARAM_QUERY_TRANSFORMATION}.params.reranker'"
+        resolve_subclass(
+            self._registry,
+            self._require_component_name(reranker_ref, where),
+            ChunkScorer,
+            where,
         )
 
-    def _validate_scorer_chain(self, ref: Dict[str, Any], where: str) -> None:
-        """Validate a scorer reference and the child it scores through.
+    def validate_reranker_tree(self, normalized: Dict[str, Any]) -> None:
+        """Check the reranker's retriever tree once its defaults are applied.
 
-        A composite scorer reports the scores of one child (see
-        :attr:`ChunkScorer.SCORING_CHILD`), so that child must be a chunk
-        scorer too: a parallel or ensemble retriever there would hand back
-        averages that are not comparable across the pool.
+        The structural check in :meth:`validate` only resolves the reranker's
+        class, because a reranker given by name alone has no params until
+        :meth:`apply_defaults` fills them. The session calls this after the
+        defaults, so the whole tree is checked as it will be built.
 
         Parameters
         ----------
-        ref : Dict[str, Any]
-            A component reference with a ``component`` key.
-        where : str
-            Human-readable location used in the error message.
+        normalized : Dict[str, Any]
+            Normalised parameters dict, read-only here.
 
         Raises
         ------
         ValueError
-            If the component is not a registered :class:`ChunkScorer`, or a
-            composite scorer lacks the child it scores through.
+            If the reranker's retriever tree is malformed or misplaced.
         """
-        name = self._require_component_name(ref, where)
-        scorer_class = self._resolve_subclass(name, ChunkScorer, where)
-        scoring_child = scorer_class.SCORING_CHILD
-        if scoring_child is None:
+        ref = normalized.get(RAG_PARAM_QUERY_TRANSFORMATION)
+        if not isinstance(ref, dict):
             return
-        params = ref.get(PARAMS_KEY)
-        children = params.get(CHILDREN_KEY) if isinstance(params, dict) else None
-        if not isinstance(children, list) or not children:
-            raise ValueError(
-                f"Component '{name}' at {where} scores through one of its "
-                "children, so it needs at least one child."
-            )
-        child = children[-1] if scoring_child is ScoringChild.LAST else children[0]
-        if not isinstance(child, dict) or COMPONENT_KEY not in child:
-            raise ValueError(
-                f"The child '{name}' scores through at {where} must be a "
-                "component reference."
-            )
-        self._validate_scorer_chain(child, f"{where} > {name}")
+        reranker_ref = ref["params"].get(RERANKER_KEY)
+        if reranker_ref is None:
+            return
+        BaseRetriever.validate_tree(reranker_ref, self._registry)
 
     @staticmethod
     def _require_component_name(ref: Dict[str, Any], key: str) -> str:
@@ -522,37 +513,6 @@ class QueryTransformationValidationService:
                 f"{where} must be a string, got {type(template).__name__}."
             )
         self._prompt_validator(prompt_name, template)
-
-    def _resolve_subclass(self, name: str, base: type, where: str) -> type:
-        """Resolve ``name`` in the registry and assert it derives from ``base``.
-
-        Parameters
-        ----------
-        name : str
-            Registered component name.
-        base : type
-            Required ancestor class.
-        where : str
-            Human-readable location used in the error message.
-
-        Returns
-        -------
-        type
-            The resolved component class.
-
-        Raises
-        ------
-        ValueError
-            If the component is unregistered or not a subclass of ``base``.
-        """
-        if name not in self._registry:
-            raise ValueError(f"Component '{name}' at {where} is not registered.")
-        klass = self._registry[name]["class"]
-        if not issubclass(klass, base):
-            raise ValueError(
-                f"Component '{name}' at {where} must be a {base.__name__}."
-            )
-        return klass
 
 
 __all__: List[str] = [

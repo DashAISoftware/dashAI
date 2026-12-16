@@ -10,7 +10,7 @@ cumulative contributed size and only identities it had not contributed before
 enter the pool.
 
 The schema placeholders come from :mod:`DashAI.back.models.RAG.RAG_defaults`:
-``children`` seeds the default hybrid retriever and ``llm_model`` seeds the
+``children`` seeds the default semantic retriever and ``llm_model`` seeds the
 default RAG function-calling LLM. Both are ordinary, fully modifiable values.
 """
 
@@ -40,12 +40,16 @@ from DashAI.back.models.RAG.RAG_defaults import (
     MAX_FUNCTION_CALL_TRIALS,
     default_agentic_retriever_prompt,
     default_function_calling_llm,
-    default_hybrid_retriever,
+    default_semantic_retriever,
 )
-from DashAI.back.models.RAG.retrievers.capabilities import (
-    ChunkScorer,
-    ScoringChild,
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    CALL_RETRIEVERS_KEY,
+    DISCARD_KEY,
+    REQUEST_CHUNKS_KEY,
+    SUFFICIENT_KEY,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever import (
     AgenticRetriever,
     IncrementalFetch,
@@ -66,12 +70,6 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
     chunk_key,
 )
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CALL_RETRIEVERS_KEY,
-    DISCARD_KEY,
-    REQUEST_CHUNKS_KEY,
-    SUFFICIENT_KEY,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
@@ -82,7 +80,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
 
     Attributes:
         children: Exactly one child retriever that is delegated to. Defaults to
-            the default hybrid retriever; the value is fully modifiable.
+            the default semantic retriever; the value is fully modifiable.
         max_chunks: Maximum number of chunks the pool may hold.
         max_iters: Maximum number of retrieval rounds (judgements = iters - 1).
         prompt: The agentic retriever prompt component.
@@ -93,25 +91,27 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
     """
 
     children: schema_field(
-        list_field(component_field(parent="BaseRetriever"), min_items=1, max_items=1),
-        placeholder=[default_hybrid_retriever()],
+        list_field(
+            component_field(parent=ChunkScorer.__name__), min_items=1, max_items=1
+        ),
+        placeholder=[default_semantic_retriever()],
         description=MultilingualString(
             en="The single child retriever that is delegated to. The retriever"
             " is blind to its identity: the prompt never names it. Defaults to"
-            " the default hybrid retriever; you can change it.",
+            " the default semantic retriever; you can change it.",
             es="El único recuperador hijo al que se delega. El recuperador es"
             " ciego a su identidad: el prompt nunca lo nombra. Por defecto usa"
-            " el recuperador híbrido predeterminado; puedes cambiarlo.",
+            " el recuperador semántico predeterminado; puedes cambiarlo.",
             pt="O único recuperador filho ao qual se delega. O recuperador é"
             " cego à sua identidade: o prompt nunca o nomeia. Por padrão usa o"
-            " recuperador híbrido padrão; você pode alterá-lo.",
+            " recuperador semântico padrão; você pode alterá-lo.",
             de="Der einzige Kind-Retriever, an den delegiert wird. Der"
             " Retriever ist blind gegenüber seiner Identität: der Prompt nennt"
-            " ihn nie. Standardmäßig wird der hybride Standard-Retriever"
+            " ihn nie. Standardmäßig wird der semantische Standard-Retriever"
             " verwendet; er ist änderbar.",
             zh=(
                 "被委派的唯一子检索器。该检索器对其身份不可见：提示词从不提及它。"
-                "默认为默认混合检索器，可随时修改。"
+                "默认为默认语义检索器，可随时修改。"
             ),
         ),
     )  # type: ignore
@@ -226,14 +226,15 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
     starved; a response without unseen identities adds nothing, and the bounded
     ``max_iters`` still ends the loop.
 
-    A composite child interprets that size under its own contract. The default
-    hybrid child keeps its configured budget and may therefore fill the pool
+    A composite child interprets that size under its own contract. Such a child
+    keeps its configured budget and may therefore fill the pool
     before the first judgement; raise ``max_chunks`` or choose a child that
     honours the requested cumulative size when deeper rounds are required.
     """
 
     SCHEMA = AgenticSingleRetrieverSchema
-    SCORING_CHILD = ScoringChild.FIRST
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = ChunkScorer
+    HONORS_TOP_K: ClassVar[bool] = False
     CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Single Retriever",
@@ -367,15 +368,18 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
                 f"got {len(self._children)}."
             )
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve by delegating to the child and iteratively deepening.
 
         Parameters
         ----------
         query : str
             The search query string.
-        **kwargs
-            Unused; additional chunk counts come from the LLM verdicts.
+        top_k : int | None
+            Must be ``None``: the pool size is ``max_chunks`` and additional
+            chunk counts come from the LLM verdicts. A size request is refused.
 
         Returns
         -------
@@ -391,7 +395,8 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
             index, chunk reference, contradictory action, capacity violation or
             empty-refill-less decision rejects the whole verdict and is retried.
         """
-        child = self._children[0]
+        self._check_top_k_honored(top_k)
+        child = self._single_child()
         context = RetrievalContext.from_retriever(self)
         pool = RetrievalPool(self.max_chunks, context)
         child_nodes: List[Dict[str, Any]] = []
@@ -576,6 +581,7 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
             "round": round_index + 1,
             "name": type(child).__name__,
             "requested_top_k": requested_top_k,
+            "applied_top_k": child.effective_size(requested_top_k),
             "returned": 0,
             "added": 0,
             "verdict": None,
@@ -599,4 +605,4 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
         List[Tuple[int, float]]
             A list of ``(chunk_id, distance)`` tuples from the child.
         """
-        return self._children[0].score_chunks(chunk_ids, query)
+        return self._single_child().score_chunks(chunk_ids, query)

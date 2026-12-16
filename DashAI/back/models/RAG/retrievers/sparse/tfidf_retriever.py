@@ -1,7 +1,7 @@
 import logging
 import os
 import pickle
-from typing import Any, Dict, List, Tuple
+from typing import Any, ClassVar, Dict, List, Tuple
 
 import numpy as np
 
@@ -118,6 +118,7 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
     )
 
     SCHEMA = TFIDFRetrieverSchema
+    HONORS_TOP_K: ClassVar[bool] = True
 
     @classmethod
     def _get_main_parameters(cls) -> Dict[str, str]:
@@ -302,31 +303,3 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
         scored = list(zip(valid_ids, distances.tolist(), strict=True))
         scored.sort(key=lambda x: x[1])
         return scored
-
-    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
-        """Return the TF-IDF vectors for the given chunk IDs.
-
-        Args:
-            chunk_ids: List of chunk IDs whose vectors are needed.
-
-        Returns:
-            A 2D numpy array of TF-IDF vectors.
-
-        Raises:
-            ValueError: If none of the provided chunk IDs are found in
-                the matrix.
-        """
-        chunk_id_to_row = {
-            chunk_id: row for row, chunk_id in self.matrix_row_to_chunk_id.items()
-        }
-        rows = []
-        for cid in chunk_ids:
-            row = chunk_id_to_row.get(cid)
-            if row is not None:
-                rows.append(row)
-        if not rows:
-            raise ValueError(
-                f"None of the provided chunk_ids {chunk_ids} were found "
-                "in the TF-IDF matrix."
-            )
-        return self._tf_idf_matrix[rows].toarray()

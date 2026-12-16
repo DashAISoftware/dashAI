@@ -415,16 +415,13 @@ class SetupService:
             return None
 
         reranker_name = reference[COMPONENT_KEY]
-        # A reference without ``params`` is the minimal ``{"component": name}``
-        # the form stores for a reranker chosen by name alone; the retriever
-        # setup then takes the schema defaults.
+        # The session validation fills a reranker chosen by name alone with its
+        # defaults before anything is stored, so the params must be present here.
         reranker_params = reference.get(PARAMS_KEY)
-        if reranker_params is None:
-            reranker_params = {}
-        elif not isinstance(reranker_params, dict):
+        if not isinstance(reranker_params, dict):
             raise RAGTransformationConfigError(
-                f"'params' of reranker '{reranker_name}' must be a dict, got "
-                f"{type(reranker_params).__name__}."
+                f"'params' of reranker '{reranker_name}' must be a dict with its "
+                f"defaults applied, got {type(reranker_params).__name__}."
             )
 
         report(0.85, "Building the reranker")

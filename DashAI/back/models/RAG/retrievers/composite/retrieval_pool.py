@@ -15,12 +15,12 @@ from __future__ import annotations
 from typing import Dict, Iterable, List, Set, Tuple
 
 from DashAI.back.models.RAG.documents import Chunk
-from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
-    RetrievalContext,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
     DISCARD_KEY,
     REQUEST_CHUNKS_KEY,
+)
+from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
+    RetrievalContext,
 )
 
 #: Chunk identity used by the pool: ``(document_id, document_position)``.

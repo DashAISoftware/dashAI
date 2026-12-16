@@ -1,55 +1,43 @@
-"""Capability interfaces a retriever opts into by inheritance.
+"""Chunk scoring as a retriever subtype.
 
-A capability is a plain ABC mixin, not a registered component base type. A
-retriever has a capability when its class inherits the interface, and the
-component registry resolves a schema field declared with that interface as its
-parent (``component_field(parent="ChunkScorer")``) by walking the class MRO. So
-the choice of which components a field offers is made by the class hierarchy
-and never by a list of names: a new retriever that inherits a capability shows
-up wherever that capability is required, with no other change.
+:class:`ChunkScorer` is a :class:`BaseRetriever` subtype that a retriever
+inherits when it can score a pool of chunks it did not necessarily retrieve.
+The component registry still resolves the base type from ``Base*`` ancestors,
+so a scorer keeps the retriever type, and a schema field declared with
+``component_field(parent="ChunkScorer")`` selects every class whose MRO holds
+it. The choice of which components a field offers is therefore made by the
+class hierarchy and never by a list of names.
 
-Adding a capability means adding one ABC here, inheriting it in the retrievers
-that satisfy its contract, and declaring it as the parent of the schema fields
-that need it.
+Schema fields that need a scorer declare it as their parent and are checked
+against the same MRO when the configuration is validated.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from enum import Enum
-from typing import ClassVar, List, Optional, Tuple
+from typing import List, Tuple
 
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverRerankError
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 
 
-class ScoringChild(Enum):
-    """Which child of a composite scorer produces the scores it reports."""
+class ChunkScorer(BaseRetriever, ABC):
+    """Retriever that scores candidate chunks against a query.
 
-    FIRST = "first"
-    LAST = "last"
-
-
-class ChunkScorer(ABC):
-    """Capability: scores a candidate pool of chunks against a query.
-
-    A retriever is a chunk scorer when its :meth:`score_chunks` gives every
-    candidate it holds a distance from the query, comparable across the
-    candidates it scores. Scorers can therefore reorder a pool they did not
-    retrieve, which is what :meth:`rerank_chunks` does.
+    A scorer gives every candidate it holds a distance from the query,
+    comparable across the candidates it scores, so it can reorder a pool it did
+    not retrieve (see :meth:`rerank_chunks`).
 
     A retriever that fuses several children by averaging their scores is not a
     scorer: each child may score a different subset of the candidates, so the
     averages are not comparable and a chunk no child scored has no score at
-    all. Such a retriever does not inherit this interface.
+    all. Such a retriever does not inherit this class.
 
-    A composite scorer reports the scores of one of its children, so that child
-    must itself be a chunk scorer: ``SCORING_CHILD`` names it (the first or the
-    last child). A leaf scorer, or one that scores with its own model, leaves
-    it ``None``.
+    A composite scorer scores through the child it names in its own
+    :meth:`score_chunks`, and its schema declares that child as a scorer, so the
+    configuration is rejected before any scoring is attempted.
     """
-
-    SCORING_CHILD: ClassVar[Optional[ScoringChild]] = None
 
     @abstractmethod
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
@@ -62,6 +50,18 @@ class ChunkScorer(ABC):
         Returns:
             ``(chunk_id, distance)`` tuples sorted ascending (lower is more
             relevant). Candidates the retriever does not hold are omitted.
+        """
+        raise NotImplementedError
+
+    # Redeclared abstract: ``rerank_chunks`` needs the scorer's own top-k, so a
+    # scorer must state it instead of inheriting BaseRetriever's raising default.
+    @property
+    @abstractmethod
+    def retrieval_top_k(self) -> int:
+        """Return the maximum number of chunks this scorer returns.
+
+        Returns:
+            The top-k value.
         """
         raise NotImplementedError
 

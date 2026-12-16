@@ -43,6 +43,14 @@ from DashAI.back.models.RAG.RAG_defaults import (
     default_keyword_retriever,
     default_semantic_retriever,
 )
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    CALL_RETRIEVERS_KEY,
+    DISCARD_KEY,
+    DROPPED_OPERATIONS_KEY,
+    REQUEST_CHUNKS_KEY,
+    SUFFICIENT_KEY,
+)
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever import (
     AgenticRetriever,
     plan_incremental_fetch,
@@ -57,13 +65,6 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
     ChunkKey,
     RetrievalPool,
     chunk_key,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CALL_RETRIEVERS_KEY,
-    DISCARD_KEY,
-    DROPPED_OPERATIONS_KEY,
-    REQUEST_CHUNKS_KEY,
-    SUFFICIENT_KEY,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
@@ -228,6 +229,8 @@ class AgenticEnsembleRetriever(AgenticRetriever):
     """
 
     SCHEMA = AgenticEnsembleRetrieverSchema
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
+    HONORS_TOP_K: ClassVar[bool] = False
     CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Ensemble Retriever",
@@ -343,16 +346,18 @@ class AgenticEnsembleRetriever(AgenticRetriever):
         "required": [SUFFICIENT_KEY],
     }
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve by consulting LLM-chosen children across rounds.
 
         Parameters
         ----------
         query : str
             The search query string.
-        **kwargs
-            Unused; children choices and additional chunk counts come from the LLM
-            verdicts.
+        top_k : int | None
+            Must be ``None``; children choices and additional chunk counts come
+            from the LLM verdicts. A size request is refused.
 
         Returns
         -------
@@ -369,6 +374,7 @@ class AgenticEnsembleRetriever(AgenticRetriever):
             reference, contradictory action, capacity violation or
             empty-refill-less decision rejects the whole verdict and is retried.
         """
+        self._check_top_k_honored(top_k)
         context = RetrievalContext.from_retriever(self)
         pool = RetrievalPool(self.max_chunks, context)
         child_nodes: List[Dict[str, Any]] = []
@@ -541,43 +547,9 @@ class AgenticEnsembleRetriever(AgenticRetriever):
                     "index": index,
                     "name": type(child).__name__,
                     "requested_top_k": fetch.top_k,
+                    "applied_top_k": child.effective_size(fetch.top_k),
                     "returned": len(chunks),
                     "added": added,
                 }
             )
         return call_entries, nodes
-
-    def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
-        """Aggregate chunk scores across all children by averaging.
-
-        Each child scores the chunks independently; all scores for the same
-        chunk are averaged. Results are sorted by distance (ascending). Chunks
-        no child scored are omitted.
-
-        Parameters
-        ----------
-        chunk_ids : List[int]
-            List of chunk IDs to score.
-        query : str
-            The search query string.
-
-        Returns
-        -------
-        List[Tuple[int, float]]
-            A list of ``(chunk_id, average_distance)`` tuples sorted by distance.
-        """
-        if not chunk_ids or not self._children:
-            return []
-
-        accumulator: Dict[int, List[float]] = {cid: [] for cid in chunk_ids}
-        for child in self._children:
-            for cid, distance in child.score_chunks(chunk_ids, query):
-                accumulator[cid].append(distance)
-
-        merged: List[Tuple[int, float]] = []
-        for cid, distances in accumulator.items():
-            if not distances:
-                continue
-            merged.append((cid, sum(distances) / len(distances)))
-        merged.sort(key=lambda pair: pair[1])
-        return merged

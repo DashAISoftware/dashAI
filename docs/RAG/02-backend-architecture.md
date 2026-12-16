@@ -677,18 +677,50 @@ raises rather than being silently ignored.
 
 ```
 BaseRetriever (ABC, DashAI Component)
+  ├── ChunkScorer (ABC, scoring subtype: scores a pool of chunks)
   ├── UnitRetriever (ABC, leaf node)
   │     ├── SparseRetriever (ABC)
-  │     │     ├── TFIDFRetriever
-  │     │     └── BM25Retriever
-  │     └── DenseEmbeddingRetriever (any TextEmbeddingConverter)
+  │     │     ├── TFIDFRetriever           (ChunkScorer)
+  │     │     └── BM25Retriever            (ChunkScorer)
+  │     └── DenseEmbeddingRetriever        (ChunkScorer, any TextEmbeddingConverter)
   └── CompositeRetriever (ABC, composite node)
-        ├── SequentialRetriever
+        ├── SequentialRetriever            (ChunkScorer)
         ├── ParallelRetriever
-        ├── MMRRerankerRetriever
-        └── CrossEncoderRetriever (ABC)       ← re-ranker over child retriever
+        ├── MMRRerankerRetriever           (ChunkScorer)
+        └── CrossEncoderRetriever (ABC)    (ChunkScorer) ← re-ranker over child retriever
               └── SentenceTransformerCrossEncoderRetriever (17 SBERT models)
 ```
+
+`ChunkScorer` is a `BaseRetriever` subtype: a scoring retriever derives from it
+in addition to its family base, and the class hierarchy is the only way a
+scorer is recognized. It declares the abstract `score_chunks` and
+`retrieval_top_k`, and provides `rerank_chunks`. `ParallelRetriever` and
+`AgenticEnsembleRetriever` are not scorers: they fuse children whose scores need
+not cover the same chunks. Schema fields that need a scorer declare it with
+`component_field(parent="ChunkScorer")`. Each composite declares the class its
+children must derive from (`CHILD_PARENT`, read through
+`CompositeRetriever.child_parent`). The rule is enforced once, in
+`CompositeRetriever.check_child_class`, which the constructor, `add()` and
+`validate_children` all call, so every construction path is checked. The
+config-level check (`RetrieverFactory.validate_composite`, through
+`validate_children`) runs before any child is built, and the constructor check
+guards the built instances. `BaseRetriever.validate_tree` walks a whole
+reference tree with the same rule. A concrete composite without `CHILD_PARENT`
+fails at class definition.
+
+Each concrete retriever declares `HONORS_TOP_K` in its own class body: `True`
+when its `retrieve` applies a `top_k` override, `False` when it does not (a
+`False` retriever raises `RAGRetrieverError` on an override). A class that
+defines `retrieve` without declaring it fails at class definition.
+`CompositeRetriever.retrieve_child` refuses a size its child cannot apply. The
+agentic loops use `BaseRetriever.effective_size`, which gives the size a child applies,
+and record it as `applied_top_k` in their trace.
+
+Third-party retrievers (plugins) follow the same contract: they must declare
+`HONORS_TOP_K` in their own body, and a composite must declare `CHILD_PARENT` (or override `child_parent`) in
+the same body.
+Otherwise the class definition raises `TypeError` as soon as the plugin module
+is imported.
 
 Files are organized in subdirectories (`dense/`, `sparse/`, `composite/`,
 `cross_encoder/`) within the `retrievers/` package. Utilities include
@@ -714,8 +746,9 @@ so no caller inspects the class hierarchy. Each family declares
 `CompositePersistence` for composites. A composite persists nothing yet and
 receives `None`; any persistence of another type is rejected when it is injected.
 
-Every retriever's `retrieve(query, **kwargs)` returns a
-`(chunks, trace)` tuple; there is no optional/parallel API. The trace is a
+Every retriever's `retrieve(query, top_k=None, **kwargs)` returns a
+`(chunks, trace)` tuple; there is no optional/parallel API. Callers that consume
+a child's output go through `retrieve_checked`, which rejects any other shape. The trace is a
 JSON-serializable node `{"name": <class name>, "chunks": [<refs in retrieval
 order>], "children": [<child nodes>], ...}` built by
 `retrievers/trace_utils.py::retriever_trace`. Chunk refs use

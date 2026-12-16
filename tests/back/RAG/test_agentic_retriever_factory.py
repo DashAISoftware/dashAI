@@ -46,6 +46,8 @@ from DashAI.back.models.RAG.prompts.evaluation.default_agentic_reranker_prompt i
 from DashAI.back.models.RAG.prompts.evaluation.default_agentic_retriever_prompt import (  # noqa: E501
     TEMPLATES as SUFFICIENCY_TEMPLATES,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (  # noqa: E501
     AgenticEnsembleRetriever,
 )
@@ -122,12 +124,18 @@ class _LeafSchema(BaseSchema):
     """Empty schema of the childless stub composite."""
 
 
-class _LeafRetriever(CompositeRetriever):
+class _LeafRetriever(CompositeRetriever, ChunkScorer):
     """Childless composite usable as a pure-path child (no persistence)."""
+
+    CHILD_PARENT = BaseRetriever
+
+    HONORS_TOP_K = True
 
     SCHEMA = _LeafSchema
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Return one deterministic chunk so the pool is valid."""
         chunks = [_stub_chunk()]
         return chunks, retriever_trace(self, chunks)
@@ -210,8 +218,10 @@ class _StubSparseSchema(BaseSchema):
     )  # type: ignore
 
 
-class _StubSparseRetriever(SparseRetriever):
+class _StubSparseRetriever(SparseRetriever, ChunkScorer):
     """Persistable sparse retriever stub used as a setup-path child."""
+
+    HONORS_TOP_K = True
 
     SCHEMA = _StubSparseSchema
 
@@ -226,7 +236,9 @@ class _StubSparseRetriever(SparseRetriever):
     def save(self, filename: str = "") -> None:
         """No-op: the stub persists no state."""
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Return one deterministic chunk so the pool is valid."""
         chunks = [_stub_chunk()]
         return chunks, retriever_trace(self, chunks)
@@ -765,7 +777,7 @@ def test_setup_service_rejects_a_composite_persistence_of_another_family(
 
 def test_setup_service_missing_children_fails_loudly(client: TestClient):
     """A composite without a children key is an error, never an empty default."""
-    from DashAI.back.models.RAG.exceptions import RAGRetrieverMissingParameterError
+    from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
 
     registry = client.app.container["component_registry"]
     session_factory = client.app.container["session_factory"]
@@ -783,5 +795,5 @@ def test_setup_service_missing_children_fails_loudly(client: TestClient):
             chunking_key="test-chunking",
         )
 
-        with pytest.raises(RAGRetrieverMissingParameterError, match="children"):
+        with pytest.raises(RAGReferenceValidationError, match="children"):
             service.setup("ParallelRetriever", {"merge_strategy": "round_robin"})

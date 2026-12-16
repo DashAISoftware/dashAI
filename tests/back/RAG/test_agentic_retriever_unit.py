@@ -31,7 +31,7 @@ from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_FUNCTION_CALL_MAX_TRIALS,
     MAX_FUNCTION_CALL_TRIALS,
 )
-from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (  # noqa: E501
     AgenticEnsembleRetriever,
 )
@@ -92,8 +92,10 @@ def _chunk_map(chunks: List[Chunk]) -> Dict[int, Dict[int, Chunk]]:
     return grouped
 
 
-class _FakeChild(BaseRetriever):
+class _FakeChild(ChunkScorer):
     """Deterministic child retriever honouring a per-call ``top_k`` hint."""
+
+    HONORS_TOP_K = True
 
     @classmethod
     def _get_main_parameters(cls) -> Dict[str, str]:
@@ -117,7 +119,7 @@ class _FakeChild(BaseRetriever):
             self.chunks = _chunk_map(corpus)
 
     def retrieve(
-        self, query: str, top_k: Optional[int] = None, **kwargs: Any
+        self, query: str, top_k: Optional[int] = None
     ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Return the corpus prefix for the effective size."""
         self.retrieve_calls.append(top_k)
@@ -148,6 +150,8 @@ class _ScriptedChild(_FakeChild):
     lengths.
     """
 
+    HONORS_TOP_K = True
+
     def __init__(
         self,
         responses: List[List[Chunk]],
@@ -160,7 +164,7 @@ class _ScriptedChild(_FakeChild):
         self._responses = [list(response) for response in responses]
 
     def retrieve(
-        self, query: str, top_k: Optional[int] = None, **kwargs: Any
+        self, query: str, top_k: Optional[int] = None
     ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Return the next scripted result, ignoring the requested size."""
         self.retrieve_calls.append(top_k)
@@ -1256,6 +1260,7 @@ def test_ensemble_planning_chooses_children_and_catalog_rendered():
             "index": 2,
             "name": "_FakeChild",
             "requested_top_k": 3,
+            "applied_top_k": 3,
             "returned": 3,
             "added": 3,
         }
@@ -1574,6 +1579,7 @@ def test_ensemble_children_keep_independent_fetch_histories():
             "index": 1,
             "name": "_FakeChild",
             "requested_top_k": 3,
+            "applied_top_k": 3,
             "returned": 3,
             "added": 1,
         },
@@ -1581,6 +1587,7 @@ def test_ensemble_children_keep_independent_fetch_histories():
             "index": 2,
             "name": "_FakeChild",
             "requested_top_k": 3,
+            "applied_top_k": 3,
             "returned": 3,
             "added": 2,
         },
@@ -1621,6 +1628,7 @@ def test_ensemble_overlapping_children_report_pool_growth_not_selection():
             "index": 2,
             "name": "_FakeChild",
             "requested_top_k": 2,
+            "applied_top_k": 2,
             "returned": 2,
             "added": 0,
         }
@@ -2514,8 +2522,8 @@ def test_invalid_function_call_max_trials_rejected(value: Any):
         )
 
 
-def test_score_chunks_depth_delegates_and_ensemble_averages():
-    """Depth delegates scoring; ensemble averages across children."""
+def test_depth_delegates_scoring_and_ensemble_is_not_a_scorer():
+    """Depth delegates scoring; the ensemble fuses children, so it cannot score."""
     child = _FakeChild(_chunks(5), top_k=5, default_size=2)
     prompt = _RecordingPrompt()
     depth = _depth(child, _ScriptedLLM([]), prompt, 2, 5)
@@ -2528,7 +2536,8 @@ def test_score_chunks_depth_delegates_and_ensemble_averages():
         2,
         5,
     )
-    assert ensemble.score_chunks([1, 2], "q") == [(1, 0.5), (2, 0.5)]
+    assert not isinstance(ensemble, ChunkScorer)
+    assert not hasattr(ensemble, "score_chunks")
 
 
 def test_required_parameters_raise_when_missing():
@@ -3268,3 +3277,47 @@ def test_function_schemas_expose_optional_narrative():
         assert properties[RAG_PROGRESS_JUSTIFICATION_KEY]["type"] == "string"
         assert RAG_PROGRESS_MESSAGE_KEY not in parameters["required"]
         assert RAG_PROGRESS_JUSTIFICATION_KEY not in parameters["required"]
+
+
+class _FixedChild(_FakeChild):
+    """Child that does not apply a size request: it returns its own size.
+
+    ``HONORS_TOP_K`` is False, so the loop's request is traced but not applied.
+    """
+
+    HONORS_TOP_K = False
+
+    def retrieve(self, query: str, top_k: Optional[int] = None):
+        """Ignore the request and return the child's configured size."""
+        return super().retrieve(query, top_k=None)
+
+
+def test_a_fixed_size_child_is_traced_with_its_own_size():
+    """A real ensemble over a fixed-size child: request traced, not applied."""
+    fixed = _FixedChild(_chunks(10, document_id=1), top_k=2)
+    honoring = _FakeChild(_chunks(10, document_id=2), top_k=2)
+    llm = _ScriptedLLM(
+        [
+            '{"sufficient": false, "call_retrievers": {"1": 2, "2": 1}}',
+            '{"sufficient": true}',
+        ]
+    )
+    retriever = _ensemble(
+        [fixed, honoring], llm, _RecordingPrompt(), max_iters=3, max_chunks=10
+    )
+
+    pool, trace = retriever.retrieve("q")
+
+    assert fixed.retrieve_calls, "the fixed-size child was never consulted"
+    assert all(size is None for size in fixed.retrieve_calls)
+    calls = [call for rnd in trace["rounds"] for call in rnd["calls"]]
+    fixed_calls = [call for call in calls if call["name"] == "_FixedChild"]
+    honoring_calls = [call for call in calls if call["name"] == "_FakeChild"]
+    assert fixed_calls
+    assert honoring_calls
+    for call in fixed_calls:
+        assert call["requested_top_k"] is not None
+        assert call["applied_top_k"] is None
+    for call in honoring_calls:
+        assert call["applied_top_k"] == call["requested_top_k"]
+    assert {chunk.document_id for chunk in pool} == {1, 2}

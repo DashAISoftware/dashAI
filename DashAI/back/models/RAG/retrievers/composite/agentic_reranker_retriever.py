@@ -43,13 +43,14 @@ from DashAI.back.models.RAG.RAG_defaults import (
     MAX_FUNCTION_CALL_TRIALS,
     default_agentic_reranker_prompt,
     default_function_calling_llm,
-    default_hybrid_retriever,
+    default_semantic_retriever,
+)
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    DROPPED_OPERATIONS_KEY,
+    SELECTED_CHUNKS_KEY,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
-from DashAI.back.models.RAG.retrievers.capabilities import (
-    ChunkScorer,
-    ScoringChild,
-)
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
     LLM_RETRIEVER_CATEGORY,
     close_llm,
@@ -67,11 +68,6 @@ from DashAI.back.models.RAG.retrievers.composite.filter_selection import (
 )
 from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
     RetrievalContext,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    DROPPED_OPERATIONS_KEY,
-    SELECTED_CHUNKS_KEY,
-    unpack_retrieval_result,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
@@ -109,20 +105,22 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
     """
 
     children: schema_field(
-        list_field(component_field(parent="BaseRetriever"), min_items=1, max_items=1),
-        placeholder=[default_hybrid_retriever()],
+        list_field(
+            component_field(parent=ChunkScorer.__name__), min_items=1, max_items=1
+        ),
+        placeholder=[default_semantic_retriever()],
         description=MultilingualString(
             en="The single child retriever that supplies the candidate chunks."
-            " Defaults to the default hybrid retriever; you can change it.",
+            " Defaults to the default semantic retriever; you can change it.",
             es="El único recuperador hijo que aporta los segmentos candidatos."
-            " Por defecto usa el recuperador híbrido predeterminado; puedes"
+            " Por defecto usa el recuperador semántico predeterminado; puedes"
             " cambiarlo.",
             pt="O único recuperador filho que fornece os trechos candidatos."
-            " Por padrão usa o recuperador híbrido padrão; você pode alterá-lo.",
+            " Por padrão usa o recuperador semântico padrão; você pode alterá-lo.",
             de="Der einzige Kind-Retriever, der die Kandidatenfragmente liefert."
-            " Standardmäßig wird der hybride Standard-Retriever verwendet; er"
+            " Standardmäßig wird der semantische Standard-Retriever verwendet; er"
             " ist änderbar.",
-            zh="提供候选片段的唯一子检索器。默认为默认混合检索器，可随时修改。",
+            zh="提供候选片段的唯一子检索器。默认为默认语义检索器，可随时修改。",
         ),
     )  # type: ignore
 
@@ -243,7 +241,8 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
     """
 
     SCHEMA = AgenticRerankerRetrieverSchema
-    SCORING_CHILD = ScoringChild.FIRST
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = ChunkScorer
+    HONORS_TOP_K: ClassVar[bool] = False
     CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Reranker Retriever",
@@ -410,17 +409,19 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         """Return the number of selected chunks (``top_k``)."""
         return self._top_k
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve candidates from the child and select the best ones.
 
         Parameters
         ----------
         query : str
             The search query string.
-        **kwargs
-            Ignored. A parent composite may pass a ``top_k`` hint, but the
-            reranker retriever keeps its own configured ``k1`` candidate budget
-            and ``top_k`` final budget.
+        top_k : int | None
+            Must be ``None``. The reranker keeps its own configured ``k1``
+            candidate budget and ``top_k`` final budget; a size request is
+            refused.
 
         Returns
         -------
@@ -437,9 +438,10 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
             duplicate or over-budget index rejects the whole selection and is
             retried; no partial selection is ever applied.
         """
+        self._check_top_k_honored(top_k)
         child = self._single_child()
-        child_chunks, child_node = unpack_retrieval_result(
-            child.retrieve(query, top_k=self._k1)
+        child_chunks, child_node = self.retrieve_child(
+            child, query, child.effective_size(self._k1)
         )
         candidates = self._dedupe_candidates(child_chunks)
         selection: Optional[ChunkSelection] = None
@@ -464,6 +466,7 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
             self,
             results,
             children=[child_node],
+            applied_top_k=child.effective_size(self._k1),
             **{_SELECTION_TRACE_KEY: summary},
         )
 
@@ -521,26 +524,6 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
             "AgenticRerankerRetriever requires exactly one child retriever configured"
             " via the constructor; remove() is not supported."
         )
-
-    def _single_child(self) -> BaseRetriever:
-        """Return the single child, re-validating the invariant.
-
-        Returns
-        -------
-        BaseRetriever
-            The configured child retriever.
-
-        Raises
-        ------
-        RAGRetrieverCompositeValidationError
-            If the child list was mutated to zero or multiple children.
-        """
-        if len(self._children) != 1:
-            raise RAGRetrieverCompositeValidationError(
-                "AgenticRerankerRetriever requires exactly one child retriever, "
-                f"got {len(self._children)}."
-            )
-        return self._children[0]
 
     def close(self) -> None:
         """Release the selection LLM and then the child retriever.

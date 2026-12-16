@@ -16,6 +16,16 @@ from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions.retriever import (
     RAGRetrieverEvaluationError,
 )
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    CALL_RETRIEVERS_KEY,
+    CHUNK_POSITION,
+    CHUNK_TEXT,
+    DISCARD_KEY,
+    DOCUMENT_ID,
+    REQUEST_CHUNKS_KEY,
+    ChunkPayload,
+    RetrieverCatalog,
+)
 from DashAI.back.models.RAG.retrievers.composite.evaluation_output import (
     RetrievalVerdict,
     has_actions,
@@ -35,16 +45,6 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
 )
 from DashAI.back.models.RAG.retrievers.composite.structured_output import (
     cap_errors,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CALL_RETRIEVERS_KEY,
-    CHUNK_DOCUMENT_ID,
-    CHUNK_POSITION,
-    CHUNK_TEXT,
-    DISCARD_KEY,
-    REQUEST_CHUNKS_KEY,
-    ChunkPayload,
-    RetrieverCatalog,
 )
 
 logger = logging.getLogger(__name__)
@@ -112,7 +112,7 @@ class RetrievalEvaluator:
         for chunk in chunks:
             payload.append(
                 {
-                    CHUNK_DOCUMENT_ID: chunk.document_id,
+                    DOCUMENT_ID: chunk.document_id,
                     CHUNK_POSITION: chunk.document_position,
                     CHUNK_TEXT: chunk.text,
                 }

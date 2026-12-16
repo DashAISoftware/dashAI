@@ -24,6 +24,7 @@ from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_AGENTIC_RETRIEVER_PROMPT_COMPONENT,
     merge_rag_helper_llm_params,
 )
+from DashAI.back.models.RAG.retrievers.ref_utils import resolve_subclass
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
@@ -295,8 +296,11 @@ class RetrieverEvaluationValidationService:
                 f"'component' of {prompt_where} must be a string, got "
                 f"{type(prompt_name).__name__}."
             )
-        self._resolve_subclass(
-            prompt_name, component_class.EVALUATION_PROMPT_BASE, prompt_where
+        resolve_subclass(
+            self._registry,
+            prompt_name,
+            component_class.EVALUATION_PROMPT_BASE,
+            prompt_where,
         )
 
         prompt_params = prompt_ref.get("params")
@@ -340,8 +344,8 @@ class RetrieverEvaluationValidationService:
                 f"'component' of {llm_where} must be a string, got "
                 f"{type(llm_name).__name__}."
             )
-        llm_class = self._resolve_subclass(
-            llm_name, TextToTextGenerationTaskModel, llm_where
+        llm_class = resolve_subclass(
+            self._registry, llm_name, TextToTextGenerationTaskModel, llm_where
         )
         if not llm_class.supports_function_calling():
             raise ValueError(
@@ -397,37 +401,6 @@ class RetrieverEvaluationValidationService:
                 f"'{where}' must be a string, got {type(template).__name__}."
             )
         self._prompt_validator(prompt_name, template)
-
-    def _resolve_subclass(self, name: str, base: type, where: str) -> type:
-        """Resolve ``name`` in the registry and assert it derives from ``base``.
-
-        Parameters
-        ----------
-        name : str
-            Registered component name.
-        base : type
-            Required ancestor class.
-        where : str
-            Human-readable location used in the error message.
-
-        Returns
-        -------
-        type
-            The resolved component class.
-
-        Raises
-        ------
-        ValueError
-            If the component is unregistered or not a subclass of ``base``.
-        """
-        if name not in self._registry:
-            raise ValueError(f"Component '{name}' at '{where}' is not registered.")
-        klass = self._registry[name]["class"]
-        if not issubclass(klass, base):
-            raise ValueError(
-                f"Component '{name}' at '{where}' must be a {base.__name__}."
-            )
-        return klass
 
 
 __all__: List[str] = [

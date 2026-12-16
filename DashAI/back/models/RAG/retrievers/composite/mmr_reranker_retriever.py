@@ -1,5 +1,5 @@
 import logging
-from typing import Any, Dict, Final, List, Tuple
+from typing import Any, ClassVar, Dict, Final, List, Tuple, cast
 
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
@@ -14,15 +14,13 @@ from DashAI.back.core.schema_fields import (
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
-from DashAI.back.models.RAG.retrievers.capabilities import (
-    ChunkScorer,
-    ScoringChild,
-)
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    unpack_retrieval_result,
+from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
+    DenseEmbeddingRetriever,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
@@ -45,7 +43,9 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
         top_k: Final number of chunks to select. The candidate set size is
             determined by the child retriever's own ``top_k``; the reranker
             only selects ``top_k`` of them.
-        children: Exactly one child retriever whose results are reranked.
+        children: Exactly one dense embedding retriever whose results are
+            reranked. MMR needs the child's chunk vectors, so only a dense
+            embedding retriever can be the child.
     """
 
     mmr_lambda: schema_field(
@@ -78,7 +78,11 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
     children: schema_field(
-        list_field(component_field(parent="BaseRetriever"), min_items=1, max_items=1),
+        list_field(
+            component_field(parent=DenseEmbeddingRetriever.__name__),
+            min_items=1,
+            max_items=1,
+        ),
         placeholder=[],
         description=MultilingualString(
             en="The child retriever whose results will be reranked.",
@@ -99,7 +103,8 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
     """
 
     SCHEMA = MMRRerankerRetrieverSchema
-    SCORING_CHILD = ScoringChild.FIRST
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = DenseEmbeddingRetriever
+    HONORS_TOP_K: ClassVar[bool] = False
     DISPLAY_NAME: str = MultilingualString(
         en="MMR Reranker",
         es="Reordenador MMR",
@@ -150,6 +155,19 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         self._top_k = self.params.pop("top_k")
 
     @property
+    def _dense_child(self) -> DenseEmbeddingRetriever:
+        """Return the single child as the dense embedding retriever it must be.
+
+        The class-level :attr:`CHILD_PARENT` check runs in
+        :meth:`BaseRetriever.validate_tree` before the factory or the setup
+        service builds this composite, so the child is not re-checked here.
+
+        Returns:
+            The configured dense embedding child.
+        """
+        return cast(DenseEmbeddingRetriever, self._single_child())
+
+    @property
     def retrieval_top_k(self) -> int:
         """Return the final number of chunks selected.
 
@@ -158,7 +176,9 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         """
         return self._top_k
 
-    def retrieve(self, query: str, **kwargs) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve and re-rank chunks using MMR diversity.
 
         Fetches the candidate set from the child retriever (whose own
@@ -168,7 +188,8 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
 
         Args:
             query: The search query string.
-            **kwargs: Additional retrieval parameters.
+            top_k: Accepted as a hint and not applied: the final size is the
+                configured ``top_k``.
 
         Returns:
             A ``(chunks, trace)`` tuple of the chunks selected for relevance
@@ -179,8 +200,9 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
             RAGRetrieverError: If the child retriever raises while scoring
                 the candidate chunks.
         """
-        child = self._children[0]
-        candidates, child_node = unpack_retrieval_result(child.retrieve(query))
+        self._check_top_k_honored(top_k)
+        child = self._dense_child
+        candidates, child_node = child.retrieve_checked(query)
         if len(candidates) <= self._top_k:
             results = self._finalize_retrieval(candidates)
             return results, retriever_trace(self, results, children=[child_node])
@@ -231,8 +253,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         Returns:
             A list of ``(chunk_id, distance)`` tuples from the child.
         """
-        child = self._children[0]
-        return child.score_chunks(chunk_ids, query)
+        return self._dense_child.score_chunks(chunk_ids, query)
 
     def _mmr_select(
         self,

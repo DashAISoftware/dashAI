@@ -130,11 +130,15 @@ def _positions_by_document(retrieved: List[Chunk]) -> List[Tuple[int, int]]:
 class _ExpansionRetriever(BaseRetriever):
     """Minimal retriever exposing the shared expansion helper."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, **kwargs):
         """Forward the configuration to the base retriever."""
         super().__init__(**kwargs)
 
-    def retrieve(self, query: str, **kwargs) -> Tuple[List[Chunk], Dict[str, object]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, object]]:
         """Return no chunks; the tests call the expansion helper directly."""
         return [], retriever_trace(self, [])
 
@@ -151,12 +155,16 @@ class _ExpansionRetriever(BaseRetriever):
 class _FixedRetriever(BaseRetriever):
     """Child retriever returning a fixed chunk list, for composite tests."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, chunks: List[Chunk]):
         """Store the chunks this child always returns."""
         super().__init__()
         self._fixed_chunks = chunks
 
-    def retrieve(self, query: str, **kwargs) -> Tuple[List[Chunk], Dict[str, object]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, object]]:
         """Return the fixed chunks and their trace node."""
         return list(self._fixed_chunks), retriever_trace(self, self._fixed_chunks)
 

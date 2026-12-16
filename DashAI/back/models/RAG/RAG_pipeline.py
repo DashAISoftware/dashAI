@@ -60,9 +60,6 @@ from DashAI.back.models.RAG.RAG_constants import (
     TRACE_STAGE_RERANK,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    unpack_retrieval_result,
-)
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref, retriever_trace
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
@@ -587,9 +584,7 @@ class RAGPipeline(BaseGenerativeModel):
                 # A legacy or plugin retriever returning a bare list instead
                 # of the (chunks, trace) tuple must fail loudly instead of
                 # silently mis-unpacking chunk data as the trace node.
-                query_chunks, query_node = unpack_retrieval_result(
-                    self.retriever.retrieve(query)
-                )
+                query_chunks, query_node = self.retriever.retrieve_checked(query)
             except Exception as e:
                 raise RAGPipelineRuntimeError(
                     f"Document retrieval failed: {str(e)}"

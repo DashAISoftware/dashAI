@@ -30,7 +30,10 @@ from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_RERANKER_TOP_K,
     MAX_FUNCTION_CALL_TRIALS,
 )
-from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    SELECTED_CHUNKS_KEY,
+)
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_reranker_retriever import (
     AgenticRerankerRetriever,
 )
@@ -40,9 +43,6 @@ from DashAI.back.models.RAG.retrievers.composite.filter_selection import (
     parse_filter_output,
 )
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    SELECTED_CHUNKS_KEY,
-)
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from DashAI.back.models.text_to_text_generation_model import (
     FunctionCallResult,
@@ -67,8 +67,10 @@ def _chunks(count: int, document_id: int = 1) -> List[Chunk]:
     ]
 
 
-class _FakeChild(BaseRetriever):
+class _FakeChild(ChunkScorer):
     """Deterministic child retriever recording its ``top_k`` hint."""
+
+    HONORS_TOP_K = True
 
     @classmethod
     def _get_main_parameters(cls) -> Dict[str, str]:
@@ -90,7 +92,7 @@ class _FakeChild(BaseRetriever):
         self.closed = 0
 
     def retrieve(
-        self, query: str, top_k: Optional[int] = None, **kwargs: Any
+        self, query: str, top_k: Optional[int] = None
     ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Return the corpus prefix for the effective size."""
         self.top_k_hints.append(top_k)

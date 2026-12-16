@@ -56,6 +56,12 @@ from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_FUNCTION_CALL_MAX_TRIALS,
     MAX_FUNCTION_CALL_TRIALS,
 )
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    CALL_RETRIEVERS_KEY,
+    DISCARD_KEY,
+    DROPPED_OPERATIONS_KEY,
+    REQUEST_CHUNKS_KEY,
+)
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
     close_llm,
     pop_positive_int,
@@ -80,13 +86,6 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
 )
 from DashAI.back.models.RAG.retrievers.composite.structured_output import (
     cap_errors,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CALL_RETRIEVERS_KEY,
-    DISCARD_KEY,
-    DROPPED_OPERATIONS_KEY,
-    REQUEST_CHUNKS_KEY,
-    unpack_retrieval_result,
 )
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
@@ -228,7 +227,8 @@ class AgenticRetriever(CompositeRetriever, ABC):
 
     Handles construction/validation of the common parameters, the delegation
     contract, the pool merge/cap rules and the prompt rendering + LLM call +
-    verdict parsing pipeline. Concrete subclasses implement :meth:`retrieve` and
+    verdict parsing pipeline. Concrete subclasses implement :meth:`retrieve`;
+    only a subclass that also inherits :class:`ChunkScorer` provides
     :meth:`score_chunks`.
 
     Attributes:
@@ -371,12 +371,12 @@ class AgenticRetriever(CompositeRetriever, ABC):
     ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve from a child retriever under the shared delegation contract.
 
-        ``top_k`` is a **retrieval-size hint**, not a hard final count. Unit
-        children (BM25/TFIDF/dense) honour it as the number of candidates to
-        return; composite children interpret it per their own contract, e.g. the
-        cross-encoder treats it as a final count and the MMR reranker ignores it.
-        That asymmetry is accepted and documented here rather than worked around
-        at the call site.
+        ``top_k`` is the cumulative size the loop asks this child for. It is a
+        hint: a child that honors ``top_k`` applies it, and a child that does not
+        returns its own configured size (see
+        :meth:`BaseRetriever.effective_size`). The loop records the size actually
+        applied as ``applied_top_k`` in its trace, so a request that was not applied
+        is never silent.
 
         The agentic subclasses pass a *cumulative* size: a child consulted again
         is asked for the identities it already contributed plus the new request,
@@ -400,9 +400,7 @@ class AgenticRetriever(CompositeRetriever, ABC):
         Tuple[List[Chunk], Dict[str, Any]]
             The child's ``(chunks, trace node)``.
         """
-        if top_k is None:
-            return unpack_retrieval_result(child.retrieve(query))
-        return unpack_retrieval_result(child.retrieve(query, top_k=top_k))
+        return self.retrieve_child(child, query, child.effective_size(top_k))
 
     def _prepare_insufficient_verdict(
         self,

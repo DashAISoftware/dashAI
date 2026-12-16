@@ -11,19 +11,23 @@ from typing import (
     Dict,
     Final,
     List,
+    NotRequired,
     Tuple,
+    TypedDict,
 )
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
-from DashAI.back.models.RAG.exceptions import RAGRetrieverError, RAGWorkflowError
-from DashAI.back.models.RAG.retrievers.ref_utils import is_component_ref
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    SCHEMA_CHILDREN,
-    SCHEMA_CLASS,
-    SCHEMA_PARAMS,
-    SchemaSummary,
+from DashAI.back.models.RAG.exceptions import (
+    RAGReferenceValidationError,
+    RAGRetrieverError,
+    RAGWorkflowError,
+)
+from DashAI.back.models.RAG.RAG_constants import COMPONENT_KEY, PARAMS_KEY
+from DashAI.back.models.RAG.retrievers.ref_utils import (
+    is_component_ref,
+    resolve_subclass,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND,
@@ -34,6 +38,9 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
 )
 
 if TYPE_CHECKING:
+    from DashAI.back.dependencies.registry.component_registry import (
+        ComponentRegistry,
+    )
     from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
     from DashAI.back.models.RAG.retrievers.persistence import RetrieverPersistence
     from DashAI.back.models.RAG.retrievers.retriever_factory import (
@@ -50,6 +57,21 @@ _UNRESOLVED: Final = object()
 
 #: Maximum number of nested composite levels summarized before stopping.
 _MAX_SCHEMA_SUMMARY_DEPTH: Final = 32
+
+#: Schema summary field names.
+SCHEMA_CLASS = "class"
+SCHEMA_PARAMS = "params"
+SCHEMA_CHILDREN = "children"
+
+#: Recursive, JSON-serializable summary of a configured retriever.
+SchemaSummary = TypedDict(
+    "SchemaSummary",
+    {
+        SCHEMA_CLASS: str,
+        SCHEMA_PARAMS: Dict[str, Any],
+        SCHEMA_CHILDREN: NotRequired[List["SchemaSummary"]],
+    },
+)
 
 
 def _json_safe(value: Any) -> Any:
@@ -95,6 +117,12 @@ class BaseRetriever(ConfigObject, ABC):
     #: Parameter names holding nested ``{component, params}`` references that the
     #: factory instantiates. Empty for a retriever with no nested components.
     COMPONENT_PARAMS: ClassVar[Tuple[str, ...]] = ()
+
+    #: Whether :meth:`retrieve` applies its ``top_k`` override. Every class that
+    #: implements ``retrieve`` must declare it, itself or through an ancestor
+    #: (enforced by :meth:`__init_subclass__`); there is no default. A parent
+    #: composite passes a size only to children that declare ``True``.
+    HONORS_TOP_K: ClassVar[bool]
 
     #: Prompt family accepted by the retriever's ``prompt`` parameter. Declared
     #: by every retriever that lists ``prompt`` in ``COMPONENT_PARAMS``; there is
@@ -183,6 +211,27 @@ class BaseRetriever(ConfigObject, ABC):
         if parameters:
             metadata["schema_summary_parameters"] = parameters
         return metadata
+
+    def __init_subclass__(cls, **kwargs):
+        """Require a concrete retriever to declare whether it honors ``top_k``.
+
+        A class whose ``retrieve`` is still abstract is an intermediate base and
+        is not checked; the concrete subclass that implements ``retrieve`` is.
+
+        Raises:
+            TypeError: If the class that defines ``retrieve`` does not declare
+                ``HONORS_TOP_K`` in its own body.
+        """
+        super().__init_subclass__(**kwargs)
+        if getattr(cls.retrieve, "__isabstractmethod__", False):
+            return
+        defining = next(klass for klass in cls.__mro__ if "retrieve" in klass.__dict__)
+        if "HONORS_TOP_K" not in defining.__dict__:
+            raise TypeError(
+                f"{defining.__name__} defines retrieve but does not declare "
+                "HONORS_TOP_K in its own body: set True when retrieve applies the "
+                "top_k override, False when it does not."
+            )
 
     def __init__(self, **kwargs):
         """Initialize the retriever model.
@@ -699,13 +748,51 @@ class BaseRetriever(ConfigObject, ABC):
             Nothing.
         """
 
+    def _check_top_k_honored(self, top_k: int | None) -> None:
+        """Reject a ``top_k`` override on a retriever that does not apply one.
+
+        Args:
+            top_k: The override a caller passed to :meth:`retrieve`.
+
+        Raises:
+            RAGRetrieverError: If *top_k* is set and ``HONORS_TOP_K`` is False.
+        """
+        if top_k is not None and not type(self).HONORS_TOP_K:
+            raise RAGRetrieverError(
+                f"{type(self).__name__} does not apply a top_k override; it "
+                f"sizes its own output (got top_k={top_k})."
+            )
+
+    def effective_size(self, requested: int | None) -> int | None:
+        """Return the size this retriever applies for a caller's size request.
+
+        An agentic loop treats its requested size as a hint. A retriever that
+        honors ``top_k`` applies the request, so it is the effective size; one
+        that does not returns its own configured size, reported as ``None``.
+        Loops record both the requested and this effective size in their trace.
+
+        Args:
+            requested: The size the loop asked for, or ``None``.
+
+        Returns:
+            The requested size if this retriever honors ``top_k``, else ``None``.
+        """
+        if requested is None or not self.HONORS_TOP_K:
+            return None
+        return requested
+
     @abstractmethod
-    def retrieve(self, query, **kwargs) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve the top-k chunks most relevant to the query.
 
         Args:
             query: The search query string.
-            **kwargs: Additional retrieval parameters (e.g. ``top_k``).
+            top_k: Optional override for the number of chunks to return. When
+                ``None``, the retriever's configured size is used. A retriever
+                that does not apply an override (``HONORS_TOP_K`` False) raises
+                :class:`RAGRetrieverError` when it is given one.
 
         Returns:
             A ``(chunks, trace)`` tuple. ``chunks`` is a list of
@@ -720,28 +807,110 @@ class BaseRetriever(ConfigObject, ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
-    def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
-        """Score a set of chunks against a query.
+    def retrieve_checked(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+        """Call :meth:`retrieve` and reject any result that is not a pair.
+
+        Every caller that consumes a retriever's output (composites, the
+        pipeline) goes through this method. A bare list of exactly two chunks
+        would unpack silently into ``(chunks, trace)`` and corrupt the trace,
+        so the shape is checked here instead of unpacking the result directly.
 
         Args:
-            chunk_ids: List of chunk IDs to score.
             query: The search query string.
+            top_k: Forwarded unchanged to :meth:`retrieve`.
 
         Returns:
-            A list of ``(chunk_id, distance)`` tuples sorted by distance
-            (ascending — lower is more relevant).
+            The checked ``(chunks, trace)`` tuple.
+
+        Raises:
+            RAGRetrieverError: If the result is not a ``(list, dict)`` two-tuple.
         """
-        raise NotImplementedError
+        result = self.retrieve(query, top_k=top_k)
+        if (
+            not isinstance(result, tuple)
+            or len(result) != 2
+            or not isinstance(result[0], list)
+            or not isinstance(result[1], dict)
+        ):
+            shape = (
+                f"a {len(result)}-tuple"
+                if isinstance(result, tuple)
+                else type(result).__name__
+            )
+            raise RAGRetrieverError(
+                f"retrieve() must return a (List[Chunk], Dict) tuple, got {shape}."
+            )
+        return result
 
     @property
     def retrieval_top_k(self) -> int:
         """Return the maximum number of chunks this retriever returns.
 
+        Chunk scorers redeclare this property as abstract; see
+        :class:`ChunkScorer`.
+
         Returns:
             The top-k value.
         """
         raise NotImplementedError
+
+    # ── Configuration validation (before anything is built) ─────
+
+    @classmethod
+    def validate_children(
+        cls, params: Dict[str, Any], registry: "ComponentRegistry"
+    ) -> List[Dict[str, Any]]:
+        """Check the child references a configuration of this class declares.
+
+        A retriever without children has nothing to check and returns no
+        references. Composites override this method.
+
+        Args:
+            params: Raw configuration of this class, children included.
+            registry: The application component registry.
+
+        Returns:
+            The child ``{component, params}`` references, in order.
+
+        Raises:
+            RAGReferenceValidationError: If a child is misplaced, malformed or
+                not registered (composites only).
+        """
+        return []
+
+    @classmethod
+    def validate_tree(cls, ref: Dict[str, Any], registry: "ComponentRegistry") -> None:
+        """Validate a retriever reference and every composite below it.
+
+        This is the single validation entry point for a retriever configuration.
+        Each composite checks its own children against the parent its position
+        requires, then the walk descends into every child, so a misplaced child
+        is rejected at any depth. A reference is checked strictly: a missing or
+        malformed ``params`` or ``children`` is an error, never a default.
+
+        Args:
+            ref: A ``{component, params}`` retriever reference.
+            registry: The application component registry.
+
+        Raises:
+            RAGReferenceValidationError: If a reference is malformed, names an
+                unregistered component, or a child is not of the parent its
+                position requires.
+            RAGRetrieverMissingParameterError: If a composite has no ``children``
+                list.
+        """
+        if not is_component_ref(ref):
+            raise RAGReferenceValidationError(
+                f"A retriever must be a component reference with "
+                f"'{COMPONENT_KEY}' and '{PARAMS_KEY}', got {ref!r}."
+            )
+        model_class = resolve_subclass(
+            registry, ref[COMPONENT_KEY], BaseRetriever, "the retriever tree"
+        )
+        for child in model_class.validate_children(ref[PARAMS_KEY], registry):
+            cls.validate_tree(child, registry)
 
     # ── Construction (double dispatch with the factory) ─────────
 

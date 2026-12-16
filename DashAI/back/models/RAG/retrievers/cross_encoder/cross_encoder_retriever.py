@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Tuple
+from typing import Any, ClassVar, Dict, List, Tuple
 
-import numpy as np
 from scipy.special import expit
 
 from DashAI.back.models.RAG.documents import Chunk
@@ -9,12 +8,10 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverEmptyChildrenError,
     RAGRetrieverError,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    unpack_retrieval_result,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import TOP_K_FIELD
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref, retriever_trace
@@ -56,6 +53,11 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
     def _get_main_parameters(cls) -> Dict[str, str]:
         """Return the final top-k path."""
         return {"top_k": "top_k"}
+
+    #: The child only supplies candidates through ``retrieve``; the scoring is
+    #: done by the cross-encoder model itself, so any retriever may be the child.
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
+    HONORS_TOP_K: ClassVar[bool] = True
 
     def __init__(self, **kwargs):
         """Initialize the cross-encoder retriever.
@@ -134,7 +136,7 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
         raise NotImplementedError
 
     def retrieve(
-        self, query: str, top_k: int | None = None, **kwargs
+        self, query: str, top_k: int | None = None
     ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve and re-rank chunks using the cross-encoder.
 
@@ -148,7 +150,6 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
                 return. When ``None``, the configured ``top_k`` of this
                 :class:`CrossEncoderRetriever` is used (the default final
                 K selected by the reranker).
-            **kwargs: Additional retrieval parameters.
 
         Returns:
             A ``(chunks, trace)`` tuple of the chunks re-ranked by
@@ -175,7 +176,7 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
             raise RAGRetrieverError(
                 f"top_k must be an integer >= 1, got {effective_k!r}."
             )
-        candidates, child_node = unpack_retrieval_result(child.retrieve(query))
+        candidates, child_node = child.retrieve_checked(query)
 
         if len(candidates) <= effective_k:
             results = self._finalize_retrieval(candidates)
@@ -254,37 +255,6 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
         scored = list(zip([cid for cid, _ in valid], distances, strict=True))
         scored.sort(key=lambda x: x[1])
         return scored
-
-    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
-        """Return chunk vectors from the child retriever.
-
-        Delegates to the child retriever so this cross-encoder can be
-        used as a child of an :class:`MMRRerankerRetriever`.
-
-        Args:
-            chunk_ids: List of chunk IDs whose vectors are needed.
-
-        Returns:
-            A 2D numpy array of chunk vectors from the child retriever.
-
-        Raises:
-            RAGRetrieverEmptyChildrenError: If no child retriever is
-                configured.
-            RAGRetrieverError: If the child retriever does not implement
-                :meth:`get_chunk_vectors`.
-        """
-        if not self._children:
-            raise RAGRetrieverEmptyChildrenError(
-                f"{type(self).__name__} requires exactly one child retriever."
-            )
-        child = self._children[0]
-        get_vectors = getattr(child, "get_chunk_vectors", None)
-        if get_vectors is None:
-            raise RAGRetrieverError(
-                f"Child retriever {type(child).__name__} does not support "
-                "get_chunk_vectors()."
-            )
-        return get_vectors(chunk_ids)
 
     def init_model(self) -> None:
         """Initialize the model by loading it.

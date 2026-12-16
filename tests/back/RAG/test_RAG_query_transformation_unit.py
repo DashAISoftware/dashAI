@@ -1499,6 +1499,7 @@ def _validate_transformation(ref: dict) -> None:
         _validator_registry(), lambda name, template: None
     )
     service.validate({"query_transformation": ref})
+    service.validate_reranker_tree({"query_transformation": ref})
 
 
 def _transformation_ref(component: str, prompt_component: str) -> dict:
@@ -1629,10 +1630,11 @@ class TestTransformationRerankerValidation:
             )
         assert "reranker" in str(exc_info.value)
 
-    def test_reference_without_params_is_the_minimal_reference(self):
-        _validate_transformation(
-            self._ref_with_reranker({"component": "DenseEmbeddingRetriever"})
-        )
+    def test_reference_without_params_is_rejected(self):
+        with pytest.raises(ValueError, match="'params'"):
+            _validate_transformation(
+                self._ref_with_reranker({"component": "DenseEmbeddingRetriever"})
+            )
 
     @staticmethod
     def _composite(component: str, *children: str) -> dict:
@@ -1647,13 +1649,17 @@ class TestTransformationRerankerValidation:
         with pytest.raises(ValueError, match="ChunkScorer") as exc_info:
             _validate_transformation(
                 self._ref_with_reranker(
-                    self._composite("SequentialRetriever", "ParallelRetriever")
+                    self._composite(
+                        "SequentialRetriever",
+                        "DenseEmbeddingRetriever",
+                        "ParallelRetriever",
+                    )
                 )
             )
         assert "ParallelRetriever" in str(exc_info.value)
 
-    def test_composite_scoring_through_a_non_scorer_first_child_is_rejected(self):
-        with pytest.raises(ValueError, match="ChunkScorer") as exc_info:
+    def test_mmr_over_a_non_dense_child_is_rejected(self):
+        with pytest.raises(ValueError, match="DenseEmbeddingRetriever") as exc_info:
             _validate_transformation(
                 self._ref_with_reranker(
                     self._composite("MMRRerankerRetriever", "ParallelRetriever")
@@ -1661,14 +1667,21 @@ class TestTransformationRerankerValidation:
             )
         assert "ParallelRetriever" in str(exc_info.value)
 
-    def test_sequential_only_needs_its_last_child_to_be_a_scorer(self):
+    def test_sequential_accepts_a_composite_first_child_then_scorers(self):
+        parallel = self._composite(
+            "ParallelRetriever", "DenseEmbeddingRetriever", "BM25Retriever"
+        )
         _validate_transformation(
             self._ref_with_reranker(
-                self._composite(
-                    "SequentialRetriever",
-                    "ParallelRetriever",
-                    "DenseEmbeddingRetriever",
-                )
+                {
+                    "component": "SequentialRetriever",
+                    "params": {
+                        "children": [
+                            parallel,
+                            {"component": "DenseEmbeddingRetriever", "params": {}},
+                        ]
+                    },
+                }
             )
         )
 
@@ -1680,23 +1693,27 @@ class TestTransformationRerankerValidation:
         )
 
     def test_composite_scorer_without_children_is_rejected(self):
-        with pytest.raises(ValueError, match="at least one child"):
+        """A composite without its child list fails the tree check, strictly."""
+        with pytest.raises(ValueError, match="children"):
             _validate_transformation(
                 self._ref_with_reranker(
                     {"component": "SequentialRetriever", "params": {}}
                 )
             )
+        with pytest.raises(ValidationError):
+            SequentialRetriever.SCHEMA.model_validate({"children": []})
 
-    def test_nested_non_scorer_is_rejected_through_the_chain(self):
+    def test_nested_misplaced_child_is_rejected_through_the_tree(self):
         nested = {
             "component": "SequentialRetriever",
             "params": {
                 "children": [
-                    self._composite("MMRRerankerRetriever", "ParallelRetriever")
+                    {"component": "DenseEmbeddingRetriever", "params": {}},
+                    self._composite("MMRRerankerRetriever", "ParallelRetriever"),
                 ]
             },
         }
-        with pytest.raises(ValueError, match="ChunkScorer") as exc_info:
+        with pytest.raises(ValueError, match="DenseEmbeddingRetriever") as exc_info:
             _validate_transformation(self._ref_with_reranker(nested))
         assert "MMRRerankerRetriever" in str(exc_info.value)
 

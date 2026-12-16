@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Tuple
+from typing import Any, ClassVar, Dict, List, Tuple
 
 from DashAI.back.core.schema_fields import (
     component_field,
@@ -8,17 +8,12 @@ from DashAI.back.core.schema_fields import (
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
-from DashAI.back.models.RAG.retrievers.capabilities import (
-    ChunkScorer,
-    ScoringChild,
-)
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    unpack_retrieval_result,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
@@ -62,7 +57,13 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
     """
 
     SCHEMA = SequentialRetrieverSchema
-    SCORING_CHILD = ScoringChild.LAST
+    HONORS_TOP_K: ClassVar[bool] = False
+
+    #: Parent of the first child, which retrieves broadly.
+    FIRST_CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
+    #: Parent of every later child, which re-ranks what the first one returned.
+    LATER_CHILDREN_PARENT: ClassVar[type[BaseRetriever]] = ChunkScorer
+
     DISPLAY_NAME: str = MultilingualString(
         en="Sequential Retriever",
         es="Recuperador Secuencial",
@@ -118,7 +119,29 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
                     f"child {i - 1} top_k={children_k[i - 1]}"
                 )
 
-    def retrieve(self, query, **kwargs) -> Tuple[List[Chunk], Dict[str, Any]]:
+    @classmethod
+    def child_parent(cls, index: int) -> type[BaseRetriever]:
+        """Return the parent class the child at *index* must derive from.
+
+        The first child retrieves broadly and may be any retriever. Every later
+        child re-ranks the results it receives, so it must be a chunk scorer.
+        The schema shows ``BaseRetriever`` for every position because a
+        positional rule cannot be expressed there; the rule is enforced when the
+        configuration is validated.
+
+        Args:
+            index: Zero-based position of the child in ``children``.
+
+        Returns:
+            The class the child must derive from.
+        """
+        if index == 0:
+            return cls.FIRST_CHILD_PARENT
+        return cls.LATER_CHILDREN_PARENT
+
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve chunks through the sequential cascade.
 
         The first child performs a broad retrieval; each subsequent child
@@ -129,8 +152,8 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
 
         Args:
             query: The search query string.
-            **kwargs: Additional retrieval parameters forwarded to the
-                first child.
+            top_k: Must be ``None``; the output size is the last child's
+                configured size, so an override raises RAGRetrieverError.
 
         Returns:
             A ``(chunks, trace)`` tuple of the chunks after all stages and the
@@ -139,8 +162,9 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
         Raises:
             RAGRetrieverError: If any chunk has a ``None`` ID.
         """
+        self._check_top_k_honored(top_k)
         first = self._children[0]
-        results, first_node = unpack_retrieval_result(first.retrieve(query, **kwargs))
+        results, first_node = self.retrieve_child(first, query, top_k)
 
         for c in results:
             if c.id is None:

@@ -129,6 +129,9 @@ class _ProxyRetriever:
             raise RuntimeError("retrieval exploded")
         return [], {"name": "ProxyRetriever", "chunks": []}
 
+    def retrieve_checked(self, query: str):
+        return self.retrieve(query)
+
     def close(self) -> None:
         self.llm_model.close()
 
@@ -380,17 +383,16 @@ def test_total_timing_covers_every_stage_and_teardown() -> None:
 class _CloseTrackingRetriever(BaseRetriever):
     """Leaf retriever that records its close calls."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, name: str, *, fail_close: bool = False) -> None:
         super().__init__()
         self.name = name
         self.fail_close = fail_close
         self.close_calls = 0
 
-    def retrieve(self, query, **kwargs):
+    def retrieve(self, query, top_k: int | None = None):
         return [], {"name": self.name, "chunks": []}
-
-    def score_chunks(self, chunk_ids, query):
-        return []
 
     @property
     def retrieval_top_k(self) -> int:
@@ -405,11 +407,12 @@ class _CloseTrackingRetriever(BaseRetriever):
 class _TestComposite(CompositeRetriever):
     """Minimal concrete composite used only for the close-isolation test."""
 
-    def retrieve(self, query, **kwargs):
-        return [], {"name": type(self).__name__, "chunks": []}
+    CHILD_PARENT = BaseRetriever
 
-    def score_chunks(self, chunk_ids, query):
-        return []
+    HONORS_TOP_K = True
+
+    def retrieve(self, query, top_k: int | None = None):
+        return [], {"name": type(self).__name__, "chunks": []}
 
     @property
     def retrieval_top_k(self) -> int:

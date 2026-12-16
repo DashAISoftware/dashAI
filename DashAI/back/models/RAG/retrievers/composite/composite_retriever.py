@@ -4,10 +4,27 @@ from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Tuple
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.exceptions import (
+    RAGReferenceValidationError,
+    RAGRetrieverCompositeValidationError,
+    RAGRetrieverError,
+)
+from DashAI.back.models.RAG.RAG_constants import (
+    CHILDREN_KEY,
+    COMPONENT_KEY,
+    PARAMS_KEY,
+)
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.persistence import CompositePersistence
+from DashAI.back.models.RAG.retrievers.ref_utils import (
+    is_component_ref,
+    resolve_subclass,
+)
 
 if TYPE_CHECKING:
+    from DashAI.back.dependencies.registry.component_registry import (
+        ComponentRegistry,
+    )
     from DashAI.back.models.RAG.documents import SourceDocument
     from DashAI.back.models.RAG.retrievers.retriever_factory import (
         RetrieverFactory,
@@ -19,6 +36,40 @@ if TYPE_CHECKING:
     )
 
 log = logging.getLogger(__name__)
+
+
+def composite_child_configs(params: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return the raw ``children`` configuration of a composite.
+
+    Children are required: a missing key or a non-list value is an error, never
+    an empty default.
+
+    Parameters
+    ----------
+    params : dict[str, Any]
+        Raw composite configuration.
+
+    Returns
+    -------
+    list[dict[str, Any]]
+        The child ``{component, params}`` references, in declaration order.
+
+    Raises
+    ------
+    RAGReferenceValidationError
+        If ``children`` is absent or is not a list.
+    """
+    if CHILDREN_KEY not in params:
+        raise RAGReferenceValidationError(
+            f"A composite retriever requires '{CHILDREN_KEY}'."
+        )
+    children = params[CHILDREN_KEY]
+    if not isinstance(children, list):
+        raise RAGReferenceValidationError(
+            f"'{CHILDREN_KEY}' must be a list of component references, got "
+            f"{type(children).__name__}."
+        )
+    return children
 
 
 class CompositeRetriever(BaseRetriever, ABC):
@@ -38,6 +89,37 @@ class CompositeRetriever(BaseRetriever, ABC):
     )
 
     PERSISTENCE_TYPE: ClassVar[type[CompositePersistence]] = CompositePersistence
+
+    #: Parent class every child of this composite must derive from. Declared by
+    #: each concrete composite (there is no default, so a composite that forgets
+    #: it fails loudly); a composite whose positions differ overrides
+    #: :meth:`child_parent` instead. The schema's ``component_field(parent=...)``
+    #: carries the same class name for the frontend and must match it.
+    CHILD_PARENT: ClassVar[type[BaseRetriever]]
+
+    def __init_subclass__(cls, **kwargs):
+        """Require a concrete composite to declare the parent of its children.
+
+        A class whose ``retrieve`` is still abstract is an intermediate base and
+        is not checked. A concrete one must declare :attr:`CHILD_PARENT`, or
+        override :meth:`child_parent` when its positions differ.
+
+        Raises:
+            TypeError: If the class that defines ``retrieve`` declares neither
+                ``CHILD_PARENT`` nor ``child_parent`` in its own body.
+        """
+        super().__init_subclass__(**kwargs)
+        if getattr(cls.retrieve, "__isabstractmethod__", False):
+            return
+        defining = next(klass for klass in cls.__mro__ if "retrieve" in klass.__dict__)
+        if "CHILD_PARENT" not in defining.__dict__ and (
+            "child_parent" not in defining.__dict__
+        ):
+            raise TypeError(
+                f"{defining.__name__} defines retrieve but declares neither "
+                "CHILD_PARENT nor a child_parent override in its own body: declare "
+                "the class each child must derive from."
+            )
 
     @classmethod
     def build_with(
@@ -130,15 +212,22 @@ class CompositeRetriever(BaseRetriever, ABC):
             raise TypeError(
                 "All elements in 'children' must be BaseRetriever instances"
             )
+        for index, child in enumerate(children_data):
+            type(self).check_child_class(index, type(child))
         self._children: List[BaseRetriever] = children_data
         super().__init__(**kwargs)
 
     def add(self, child: BaseRetriever) -> None:
-        """Add a child retriever.
+        """Add a child retriever, checking it against its position's parent.
 
         Args:
             child: The :class:`BaseRetriever` instance to add.
+
+        Raises:
+            RAGReferenceValidationError: If the child is not of the parent the
+                next position requires.
         """
+        type(self).check_child_class(len(self._children), type(child))
         self._children.append(child)
 
     def remove(self, child: BaseRetriever) -> None:
@@ -187,12 +276,16 @@ class CompositeRetriever(BaseRetriever, ABC):
         super().close()
 
     @abstractmethod
-    def retrieve(self, query, **kwargs) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve chunks by delegating to child retrievers.
 
         Args:
             query: The search query string.
-            **kwargs: Additional retrieval parameters.
+            top_k: Optional override for the number of chunks to return. A
+                composite whose size is fixed by its own budget accepts it as a
+                hint and does not apply it.
 
         Returns:
             A ``(chunks, trace)`` tuple. ``trace`` is a trace node whose
@@ -201,27 +294,134 @@ class CompositeRetriever(BaseRetriever, ABC):
         """
         raise NotImplementedError
 
-    def score_chunks(self, chunk_ids: List[int], query: str) -> list:
-        """Score chunks against a query.
-
-        .. note::
-           The base ``CompositeRetriever`` does not implement chunk scoring —
-           each concrete composite subclass that supports scoring must
-           override this method.  The ``SequentialRetriever``, for instance,
-           delegates ``score_chunks`` to its leaf children.
+    @classmethod
+    def child_parent(cls, index: int) -> type[BaseRetriever]:
+        """Return the parent class the child at *index* must derive from.
 
         Args:
-            chunk_ids: List of chunk IDs to score.
-            query: The search query string.
+            index: Zero-based position of the child in ``children``.
 
         Returns:
-            A list of ``(chunk_id, distance)`` tuples.
+            The class the child must derive from.
+        """
+        return cls.CHILD_PARENT
+
+    @classmethod
+    def check_child_class(cls, index: int, child_class: type) -> None:
+        """Require the class at *index* to derive from the parent that position needs.
+
+        This is the single place the child-parent rule is enforced. The
+        constructor and :meth:`add` check every instance with it, and
+        :meth:`validate_children` checks a configuration with it before anything
+        is built.
+
+        Args:
+            index: Zero-based position of the child.
+            child_class: The class of the child at that position.
 
         Raises:
-            NotImplementedError: Always — subclasses must override.
+            RAGReferenceValidationError: If the class does not derive from the
+                parent the position requires.
         """
-        raise NotImplementedError(
-            f"{type(self).__name__} does not implement score_chunks. "
-            "Concrete composite retrievers that support re-ranking "
-            "must override this method."
-        )
+        expected = cls.child_parent(index)
+        if not issubclass(child_class, expected):
+            raise RAGReferenceValidationError(
+                f"{cls.__name__} child {index} must be a {expected.__name__}, "
+                f"got {child_class.__name__}."
+            )
+
+    @classmethod
+    def validate_children(
+        cls, params: Dict[str, Any], registry: "ComponentRegistry"
+    ) -> List[Dict[str, Any]]:
+        """Check that every direct child of a configuration has the right parent.
+
+        Only the direct children are checked here;
+        :meth:`BaseRetriever.validate_tree` descends into them. The factory calls
+        this before building anything, so a bad configuration fails before any
+        child is constructed; the constructor then checks the built instances.
+        The children are read strictly: a configuration without ``params``,
+        without a ``children`` list, or with a child that is not a component
+        reference is rejected.
+
+        Args:
+            params: Raw configuration of this composite, children included.
+            registry: The application component registry.
+
+        Returns:
+            The child ``{component, params}`` references, in order.
+
+        Raises:
+            RAGReferenceValidationError: If the configuration is malformed, a
+                child is unregistered, or a child is not of the parent its
+                position requires.
+        """
+        if not isinstance(params, dict):
+            raise RAGReferenceValidationError(
+                f"{cls.__name__} requires a 'params' dict, got {type(params).__name__}."
+            )
+        children = composite_child_configs(params)
+        for index, child in enumerate(children):
+            if not is_component_ref(child):
+                raise RAGReferenceValidationError(
+                    f"{cls.__name__} child {index} must be a component reference "
+                    f"with '{COMPONENT_KEY}' and '{PARAMS_KEY}', got {child!r}."
+                )
+            child_class = resolve_subclass(
+                registry,
+                child[COMPONENT_KEY],
+                BaseRetriever,
+                f"{cls.__name__} child {index}",
+            )
+            cls.check_child_class(index, child_class)
+        return children
+
+    def retrieve_child(
+        self, child: BaseRetriever, query: str, top_k: int | None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+        """Retrieve from *child*, refusing a size request it cannot apply.
+
+        This is the refusal rule for composites that forward a size: Parallel and
+        Sequential declare ``HONORS_TOP_K`` False, reject an override themselves,
+        and route child calls here. A request is forwarded only to a child whose
+        ``HONORS_TOP_K`` is True; any other child raises
+        :class:`RAGRetrieverError`, so a size is never dropped silently. The
+        agentic loops do not refuse: they treat their size as a hint, use
+        :meth:`BaseRetriever.effective_size`, and record both values in the trace.
+
+        Args:
+            child: The child to retrieve from.
+            query: The search query string.
+            top_k: The size request, or ``None`` for the child's own size.
+
+        Returns:
+            The child's checked ``(chunks, trace)`` tuple.
+
+        Raises:
+            RAGRetrieverError: If *top_k* is set and *child* does not honor it.
+        """
+        if top_k is None:
+            return child.retrieve_checked(query)
+        if not child.HONORS_TOP_K:
+            raise RAGRetrieverError(
+                f"{type(child).__name__} cannot honor a top_k override, so "
+                f"{type(self).__name__} cannot forward a size request to it."
+            )
+        return child.retrieve_checked(query, top_k=top_k)
+
+    def _single_child(self) -> BaseRetriever:
+        """Return the single child of a composite that takes exactly one.
+
+        Returns:
+            The configured child retriever.
+
+        Raises:
+            RAGRetrieverCompositeValidationError: If the child list does not hold
+                exactly one child.
+        """
+        if len(self._children) != 1:
+            raise RAGRetrieverCompositeValidationError(
+                f"{type(self).__name__} requires exactly one child retriever, "
+                f"got {len(self._children)}."
+            )
+        return self._children[0]
