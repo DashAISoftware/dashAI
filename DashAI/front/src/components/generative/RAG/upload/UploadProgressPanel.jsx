@@ -158,7 +158,7 @@ export default function UploadProgressPanel({
         <Typography
           ref={titleRef}
           tabIndex={-1}
-          variant="subtitle1"
+          variant="body1"
           sx={{ fontWeight: 600 }}
         >
           {t("generative:documentUpload.progressTitle")}

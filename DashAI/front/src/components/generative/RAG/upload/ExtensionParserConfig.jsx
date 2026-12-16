@@ -81,7 +81,7 @@ function LoaderParameters({
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-      <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+      <Typography variant="body1" sx={{ fontWeight: 600 }}>
         {loaderLabel(loader)}
       </Typography>
       <ComponentDownloadControl component={loader} />

@@ -168,7 +168,7 @@ export default function ComponentTreeNodeConfig({
         {selected && (
           <>
             <Divider />
-            <Typography variant="subtitle2">{labels.parameters}</Typography>
+            <Typography variant="body1">{labels.parameters}</Typography>
             <FormSchemaContainer key={`node-config-${nodeId}-${selected.name}`}>
               <FormComponent
                 model={selected.name}

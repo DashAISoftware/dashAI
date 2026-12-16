@@ -510,7 +510,7 @@ export default function PromptEditor({
           alignItems="center"
           justifyContent="space-between"
         >
-          <Typography variant="subtitle2">
+          <Typography variant="body1">
             {t("generative:rag.prompt.editor.template")}
           </Typography>
           <Tooltip title={t("generative:rag.prompt.editor.expand")}>

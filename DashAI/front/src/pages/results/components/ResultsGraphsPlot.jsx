@@ -133,7 +133,7 @@ function SortableCard({
           >
             <DragIndicator fontSize="small" />
           </Box>
-          <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+          <Typography variant="body1" sx={{ fontWeight: 600 }}>
             {title}
           </Typography>
         </Box>

@@ -122,7 +122,7 @@ function PipelineStepCard({
           >
             {t("generative:documentUpload.pipelineStep", { number: position })}
           </Typography>
-          <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
+          <Typography variant="body1" noWrap sx={{ fontWeight: 600 }}>
             {converterLabel(converter)}
           </Typography>
           <Typography variant="caption" color="text.secondary">

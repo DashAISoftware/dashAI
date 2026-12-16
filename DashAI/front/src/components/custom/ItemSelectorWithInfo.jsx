@@ -92,7 +92,7 @@ function ItemSelectorWithInfo({
               </>
             ) : (
               <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle1">
+                <Typography variant="body1">
                   {t("selectAnItemToShowInfo")}
                 </Typography>
               </Grid>

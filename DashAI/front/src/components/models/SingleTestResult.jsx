@@ -134,7 +134,7 @@ const SingleTestResult = forwardRef(function SingleTestResult(
 
       {result.posthoc && result.posthoc.length > 0 && (
         <Box sx={{ mb: 2 }}>
-          <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
+          <Typography variant="body1" sx={{ mb: 1, fontWeight: 600 }}>
             {t(POSTHOC_TEST_LABELS[result.test_name])}
           </Typography>
           <Table size="small">

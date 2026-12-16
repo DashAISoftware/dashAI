@@ -123,7 +123,7 @@ function ArtifactRenderer({ artifact, height = 380 }) {
   return (
     <Box sx={{ width: "100%" }}>
       {artifact.title && (
-        <Typography variant="subtitle2" sx={{ mb: 1 }}>
+        <Typography variant="body1" sx={{ mb: 1 }}>
           {artifact.title}
         </Typography>
       )}

@@ -706,7 +706,7 @@ export default function FoldMetricsChart({ run }) {
                       px: 1,
                     }}
                   >
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                    <Typography variant="body1" sx={{ fontWeight: 600 }}>
                       {metricLabel(panel.metric)}
                     </Typography>
                     <PlotActions

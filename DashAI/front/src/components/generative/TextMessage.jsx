@@ -285,7 +285,7 @@ function ReasoningAccordion({ text, label }) {
         expandIcon={<ExpandMoreIcon fontSize="small" />}
         sx={{ minHeight: 0, "& .MuiAccordionSummary-content": { my: 1 } }}
       >
-        <Typography variant="subtitle2" color="text.secondary">
+        <Typography variant="body1" color="text.secondary">
           {label}
         </Typography>
       </AccordionSummary>

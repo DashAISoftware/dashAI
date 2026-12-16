@@ -158,7 +158,7 @@ export default function RAGSectionHelpDialog({
               <>
                 <Typography
                   component="h3"
-                  variant="subtitle2"
+                  variant="body1"
                   sx={{ fontWeight: 600, mb: 1 }}
                 >
                   {t(`${HELP_BASE}.howItWorks`)}
@@ -182,7 +182,7 @@ export default function RAGSectionHelpDialog({
           <Box>
             <Typography
               component="h3"
-              variant="subtitle2"
+              variant="body1"
               sx={{ fontWeight: 600, mb: 1 }}
             >
               {t(`${HELP_BASE}.recommendations`)}
@@ -202,11 +202,7 @@ export default function RAGSectionHelpDialog({
             <Typography variant="overline" color="text.secondary">
               {t(`${HELP_BASE}.component`)}
             </Typography>
-            <Typography
-              component="h3"
-              variant="subtitle1"
-              sx={{ fontWeight: 600 }}
-            >
+            <Typography component="h3" variant="body1" sx={{ fontWeight: 600 }}>
               {section.display_name}
             </Typography>
             {section.description && (
@@ -224,7 +220,7 @@ export default function RAGSectionHelpDialog({
         <Box>
           <Typography
             component="h3"
-            variant="subtitle2"
+            variant="body1"
             sx={{ fontWeight: 600, mb: 1 }}
           >
             {t(`${HELP_BASE}.parameters`)}

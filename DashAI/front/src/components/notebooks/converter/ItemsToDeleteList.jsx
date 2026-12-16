@@ -25,7 +25,7 @@ const ItemsToDeleteList = React.memo(function ItemsToDeleteList({ items }) {
         border: `1px solid ${theme.palette.ui.border}`,
       }}
     >
-      <Typography variant="subtitle2" sx={{ color: "error.main", mb: 2 }}>
+      <Typography variant="body1" sx={{ color: "error.main", mb: 2 }}>
         {t("common:itemsToBeDeleted")}
       </Typography>
       <Box sx={{ maxHeight: 200, overflow: "auto" }}>
