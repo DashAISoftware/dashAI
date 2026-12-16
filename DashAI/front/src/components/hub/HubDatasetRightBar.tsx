@@ -69,17 +69,19 @@ export function SourceLink({ href }: { href: string }) {
 export function HubRightBarShell({
   children,
   empty,
+  emptyText,
   dataTour,
 }: {
   children?: ReactNode;
   empty: boolean;
+  emptyText?: ReactNode;
   dataTour?: string;
 }) {
   const { t } = useTranslation(["hub"]);
   return (
     <DetailsSideBar
       title={t("hub:datasetDetails")}
-      emptyText={t("hub:selectDatasetToPreview")}
+      emptyText={emptyText ?? t("hub:selectDatasetToPreview")}
       empty={empty}
       dataTour={dataTour}
     >

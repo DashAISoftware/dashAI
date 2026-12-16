@@ -16,19 +16,11 @@ export default function CreateSessionRight() {
 
   if (step === 0) {
     return (
-      <Box
-        data-tour="component-details-panel"
-        sx={{
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        <ComponentDetailsPanel
-          component={selectedModel}
-          categoryKey="task_display_name"
-        />
-      </Box>
+      <ComponentDetailsPanel
+        component={selectedModel}
+        categoryKey="task_display_name"
+        dataTour="component-details-panel"
+      />
     );
   }
 

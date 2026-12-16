@@ -304,7 +304,8 @@ export default function HubImportPage() {
           categoryKey="category"
         />
       );
-    if (!loaderName) return null;
+    if (!loaderName)
+      return <ComponentDetailsPanel component={null} categoryKey="category" />;
     if (isDocumentLoader)
       return (
         <DocumentLoaderConfigBar
@@ -505,7 +506,15 @@ export default function HubImportPage() {
         </LeftPanel>
         <CenterPanel>{renderCenter()}</CenterPanel>
         <RightPanel toggleButtonTop="50%">
-          {datafile && !datafileLoading ? renderRightPanel() : null}
+          {datafile && !datafileLoading ? (
+            renderRightPanel()
+          ) : (
+            <HubDatafileRightBar
+              datafile={null}
+              sourceLabel={sourceLabel}
+              loading={datafileLoading}
+            />
+          )}
         </RightPanel>
       </ModuleContainer>
     </LayoutProvider>

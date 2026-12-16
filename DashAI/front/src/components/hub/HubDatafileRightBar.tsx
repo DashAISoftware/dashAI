@@ -11,19 +11,31 @@ import {
   SourceLink,
 } from "./HubDatasetRightBar";
 import { formatBytes } from "./hubUtils";
+import LoadingText from "../shared/LoadingText";
 
 interface HubDatafileRightBarProps {
   datafile: Datafile | null;
   sourceLabel: string;
+  loading?: boolean;
 }
 
 export default function HubDatafileRightBar({
   datafile,
   sourceLabel,
+  loading = false,
 }: HubDatafileRightBarProps) {
-  const { t } = useTranslation(["hub"]);
+  const { t } = useTranslation(["hub", "common"]);
 
-  if (!datafile) return <HubRightBarShell empty dataTour="hub-datafile-info" />;
+  if (!datafile)
+    return (
+      <HubRightBarShell
+        empty
+        emptyText={
+          loading ? <LoadingText>{t("common:loading")}</LoadingText> : undefined
+        }
+        dataTour="hub-datafile-info"
+      />
+    );
 
   const size = formatBytes(datafile.size_bytes);
   const cells = [

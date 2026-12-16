@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
 import RightBarHeader from "../../threeSectionLayout/panelContainers/RightBarHeader";
+import RightBarEmpty from "../../threeSectionLayout/panelContainers/RightBarEmpty";
 import { getComponents } from "../../../api/component";
 import {
   FormSchema,
@@ -119,19 +120,19 @@ export default function DataloaderConfigBar({
       <SideBar>
         <Box
           sx={{
-            flex: 1,
             display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            p: 6,
+            flexDirection: "column",
+            height: "100%",
+            minHeight: 0,
           }}
         >
-          <Typography
-            variant="body2"
-            sx={{ color: "text.secondary", textAlign: "center" }}
-          >
+          <RightBarHeader
+            title={t("datasets:label.dataloaderConfiguration")}
+            Icon={TuneIcon}
+          />
+          <RightBarEmpty>
             {t("datasets:label.selectDataloaderToConfigure")}
-          </Typography>
+          </RightBarEmpty>
         </Box>
       </SideBar>
     );

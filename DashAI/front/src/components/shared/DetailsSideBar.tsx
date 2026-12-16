@@ -7,7 +7,7 @@ import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 
 interface DetailsSideBarProps {
   title: string;
-  emptyText: string;
+  emptyText: ReactNode;
   empty: boolean;
   dataTour?: string;
   children?: ReactNode;
