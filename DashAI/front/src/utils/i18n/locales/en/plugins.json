@@ -17,7 +17,7 @@
     "install": "Could not install {{name}}",
     "uninstall": "Could not uninstall {{name}}",
     "update": "Could not update {{name}}",
-    "noAnswer": "DashAI did not answer"
+    "noAnswer": "dashAI did not answer"
   },
   "label": {
     "author": "Author",
@@ -32,7 +32,7 @@
     "notInstalled": "Not installed",
     "oldest": "Oldest",
     "pluginDetails": "Plugin details",
-    "pluginsModuleSubtitle": "Browse plugins that add models, tasks, dataloaders and more to DashAI.",
+    "pluginsModuleSubtitle": "Browse plugins that add models, tasks, dataloaders and more to dashAI.",
     "rowHint": "Click a plugin to see its details, double-click to open it.",
     "searchPlugins": "Search plugins",
     "selectPluginHint": "Select a plugin to see its details.",
@@ -78,13 +78,13 @@
     "installing": "Installing {{name}}",
     "uninstalling": "Uninstalling {{name}}",
     "updating": "Updating {{name}}",
-    "workingHelp": "This can take a few minutes. You can close this window and keep working, DashAI tells you when it finishes.",
-    "installNotice": "DashAI installs this plugin from PyPI into its own plugins folder.",
-    "updateNotice": "DashAI replaces version {{from}} with version {{to}} from PyPI.",
-    "noRestart": "Its components are ready to use as soon as it finishes, without restarting DashAI.",
-    "uninstallNotice": "Its components leave DashAI right away.",
+    "workingHelp": "This can take a few minutes. You can close this window and keep working, dashAI tells you when it finishes.",
+    "installNotice": "dashAI installs this plugin from PyPI into its own plugins folder.",
+    "updateNotice": "dashAI replaces version {{from}} with version {{to}} from PyPI.",
+    "noRestart": "Its components are ready to use as soon as it finishes, without restarting dashAI.",
+    "uninstallNotice": "Its components leave dashAI right away.",
     "uninstallHelp": "You can install it again from the plugin list at any time.",
-    "addedComponents": "Added to DashAI",
-    "removedComponents": "Removed from DashAI"
+    "addedComponents": "Added to dashAI",
+    "removedComponents": "Removed from dashAI"
   }
 }

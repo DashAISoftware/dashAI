@@ -17,7 +17,7 @@
     "install": "无法安装 {{name}}",
     "uninstall": "无法卸载 {{name}}",
     "update": "无法更新 {{name}}",
-    "noAnswer": "DashAI 没有响应"
+    "noAnswer": "dashAI 没有响应"
   },
   "label": {
     "author": "作者",
@@ -32,7 +32,7 @@
     "notInstalled": "未安装",
     "oldest": "最旧",
     "pluginDetails": "插件详情",
-    "pluginsModuleSubtitle": "浏览为 DashAI 添加模型、任务、数据加载器等功能的插件。",
+    "pluginsModuleSubtitle": "浏览为 dashAI 添加模型、任务、数据加载器等功能的插件。",
     "rowHint": "单击插件查看详情，双击打开。",
     "searchPlugins": "搜索插件",
     "selectPluginHint": "选择一个插件以查看其详情。",
@@ -78,13 +78,13 @@
     "installing": "正在安装 {{name}}",
     "uninstalling": "正在卸载 {{name}}",
     "updating": "正在更新 {{name}}",
-    "workingHelp": "这可能需要几分钟。您可以关闭此窗口继续工作，完成后 DashAI 会通知您。",
-    "installNotice": "DashAI 从 PyPI 将此插件安装到它自己的插件文件夹中。",
-    "updateNotice": "DashAI 从 PyPI 将版本 {{from}} 替换为版本 {{to}}。",
-    "noRestart": "完成后其组件即可使用，无需重启 DashAI。",
-    "uninstallNotice": "其组件会立即从 DashAI 中移除。",
+    "workingHelp": "这可能需要几分钟。您可以关闭此窗口继续工作，完成后 dashAI 会通知您。",
+    "installNotice": "dashAI 从 PyPI 将此插件安装到它自己的插件文件夹中。",
+    "updateNotice": "dashAI 从 PyPI 将版本 {{from}} 替换为版本 {{to}}。",
+    "noRestart": "完成后其组件即可使用，无需重启 dashAI。",
+    "uninstallNotice": "其组件会立即从 dashAI 中移除。",
     "uninstallHelp": "您可以随时从插件列表中重新安装它。",
-    "addedComponents": "已添加到 DashAI",
-    "removedComponents": "已从 DashAI 移除"
+    "addedComponents": "已添加到 dashAI",
+    "removedComponents": "已从 dashAI 移除"
   }
 }

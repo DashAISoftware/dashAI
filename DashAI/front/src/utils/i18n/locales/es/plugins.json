@@ -17,7 +17,7 @@
     "install": "No se pudo instalar {{name}}",
     "uninstall": "No se pudo desinstalar {{name}}",
     "update": "No se pudo actualizar {{name}}",
-    "noAnswer": "DashAI no respondió"
+    "noAnswer": "dashAI no respondió"
   },
   "label": {
     "author": "Autor",
@@ -32,7 +32,7 @@
     "notInstalled": "No instalado",
     "oldest": "Más antiguos",
     "pluginDetails": "Detalles del plugin",
-    "pluginsModuleSubtitle": "Explora plugins que agregan modelos, tareas, cargadores de datos y más a DashAI.",
+    "pluginsModuleSubtitle": "Explora plugins que agregan modelos, tareas, cargadores de datos y más a dashAI.",
     "rowHint": "Haz clic en un plugin para ver sus detalles y doble clic para abrirlo.",
     "searchPlugins": "Buscar plugins",
     "selectPluginHint": "Selecciona un plugin para ver sus detalles.",
@@ -78,13 +78,13 @@
     "installing": "Instalando {{name}}",
     "uninstalling": "Desinstalando {{name}}",
     "updating": "Actualizando {{name}}",
-    "workingHelp": "Esto puede tardar unos minutos. Puedes cerrar esta ventana y seguir trabajando, DashAI te avisa cuando termine.",
-    "installNotice": "DashAI instala este plugin desde PyPI en su propia carpeta de plugins.",
-    "updateNotice": "DashAI reemplaza la versión {{from}} por la versión {{to}} desde PyPI.",
-    "noRestart": "Sus componentes quedan listos para usar al terminar, sin reiniciar DashAI.",
-    "uninstallNotice": "Sus componentes salen de DashAI de inmediato.",
+    "workingHelp": "Esto puede tardar unos minutos. Puedes cerrar esta ventana y seguir trabajando, dashAI te avisa cuando termine.",
+    "installNotice": "dashAI instala este plugin desde PyPI en su propia carpeta de plugins.",
+    "updateNotice": "dashAI reemplaza la versión {{from}} por la versión {{to}} desde PyPI.",
+    "noRestart": "Sus componentes quedan listos para usar al terminar, sin reiniciar dashAI.",
+    "uninstallNotice": "Sus componentes salen de dashAI de inmediato.",
     "uninstallHelp": "Puedes volver a instalarlo desde la lista de plugins en cualquier momento.",
-    "addedComponents": "Agregado a DashAI",
-    "removedComponents": "Quitado de DashAI"
+    "addedComponents": "Agregado a dashAI",
+    "removedComponents": "Quitado de dashAI"
   }
 }
