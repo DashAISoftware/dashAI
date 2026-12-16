@@ -144,6 +144,7 @@ export default function ModelsRightBar({ onToggle }) {
     tasks,
     openStatisticalTest,
     closeStatisticalTest,
+    triggerStatisticalTestRefresh,
     selectedStatisticalTest,
     statisticalTestsModalOpen,
     getModelsForTask,
@@ -499,6 +500,7 @@ export default function ModelsRightBar({ onToggle }) {
         session={session}
         open={statisticalTestsModalOpen && comparesFolds}
         onClose={closeStatisticalTest}
+        onSaved={triggerStatisticalTestRefresh}
       />
       <CredentialsDialog
         open={credentialsDialogOpen}

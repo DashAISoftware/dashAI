@@ -102,6 +102,8 @@ export function ModelsProvider({ children }) {
   const [explainerToCreate, setExplainerToCreate] = useState(null);
   const [reportRefreshTrigger, setReportRefreshTrigger] = useState(0);
   const [reportToCreate, setReportToCreate] = useState(null);
+  const [statisticalTestRefreshTrigger, setStatisticalTestRefreshTrigger] =
+    useState(0);
   const [openSections, setOpenSections] = useState({});
   const [datasetRowCount, setDatasetRowCount] = useState(null);
   const [selectedStatisticalTest, setSelectedStatisticalTest] = useState(null);
@@ -114,6 +116,10 @@ export function ModelsProvider({ children }) {
 
   const triggerReportRefresh = useCallback(() => {
     setReportRefreshTrigger((prev) => prev + 1);
+  }, []);
+
+  const triggerStatisticalTestRefresh = useCallback(() => {
+    setStatisticalTestRefreshTrigger((prev) => prev + 1);
   }, []);
 
   // Open the report creation dialog for a given component, mirroring how
@@ -288,6 +294,8 @@ export function ModelsProvider({ children }) {
       statisticalTestsModalOpen,
       openStatisticalTest,
       closeStatisticalTest,
+      statisticalTestRefreshTrigger,
+      triggerStatisticalTestRefresh,
     }),
     [
       selectedModel,
@@ -366,6 +374,8 @@ export function ModelsProvider({ children }) {
       statisticalTestsModalOpen,
       openStatisticalTest,
       closeStatisticalTest,
+      statisticalTestRefreshTrigger,
+      triggerStatisticalTestRefresh,
     ],
   );
 

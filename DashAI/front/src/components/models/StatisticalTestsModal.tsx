@@ -106,6 +106,7 @@ interface StatisticalTestsModalProps {
   session?: SessionShape | null;
   open?: boolean;
   onClose: () => void;
+  onSaved?: () => void;
 }
 
 const CORRECTION_METHODS = [
@@ -191,6 +192,7 @@ export default function StatisticalTestsModal({
   session = null,
   open = false,
   onClose,
+  onSaved,
 }: StatisticalTestsModalProps) {
   const theme = useTheme();
   const { t } = useTranslation(["models", "common"]);
@@ -519,6 +521,7 @@ export default function StatisticalTestsModal({
     try {
       await saveStatisticalTestResults(payload);
       setSaved(true);
+      onSaved?.();
     } catch (err) {
       console.error("Error saving statistical test:", err);
       setError(
