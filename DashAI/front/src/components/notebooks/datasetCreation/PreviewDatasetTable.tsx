@@ -302,7 +302,7 @@ function PreviewDatasetTable({
               <Box
                 component="span"
                 sx={{
-                  fontFamily: '"Geist Mono", monospace',
+                  fontFamily: "fontFamilyMono",
                   fontVariantNumeric: "tabular-nums",
                 }}
               >

@@ -25,8 +25,6 @@ export interface Updater {
   cancelConfirm: () => void;
 }
 
-const MONO = '"Geist Mono", monospace';
-
 const formatSize = (bytes?: number | null) => {
   if (bytes == null) return "";
   const mb = bytes / 1024 / 1024;
@@ -86,7 +84,11 @@ export function UpdateInstallStatus({
           {percent != null && (
             <Typography
               component="span"
-              sx={{ fontSize: 12, fontFamily: MONO, color: "text.secondary" }}
+              sx={{
+                fontSize: 12,
+                fontFamily: "fontFamilyMono",
+                color: "text.secondary",
+              }}
             >
               {percent}%
             </Typography>

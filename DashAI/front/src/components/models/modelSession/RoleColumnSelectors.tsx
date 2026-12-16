@@ -133,7 +133,7 @@ export default function RoleColumnSelectors({
                   alignItems: "center",
                   alignSelf: "center",
                   gap: 1,
-                  fontFamily: '"Geist Mono", monospace',
+                  fontFamily: "fontFamilyMono",
                   fontSize: 10.5,
                   color: "text.secondary",
                 }}
@@ -221,7 +221,7 @@ export default function RoleColumnSelectors({
                 {!single && (
                   <Typography
                     sx={{
-                      fontFamily: '"Geist Mono", monospace',
+                      fontFamily: "fontFamilyMono",
                       fontSize: 11,
                       color: "text.secondary",
                     }}

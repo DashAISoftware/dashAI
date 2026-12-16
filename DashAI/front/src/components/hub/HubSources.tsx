@@ -89,7 +89,7 @@ export default function HubSources({
                   mt: 1,
                   fontSize: 12,
                   color: "text.secondary",
-                  fontFamily: '"Geist Mono", monospace',
+                  fontFamily: "fontFamilyMono",
                   overflowWrap: "anywhere",
                 }}
               >

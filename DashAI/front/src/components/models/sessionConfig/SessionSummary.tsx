@@ -273,7 +273,7 @@ export default function SessionSummary({
                 <Box
                   component="span"
                   sx={{
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 11.5,
                     color: "text.secondary",
                     minWidth: 20,

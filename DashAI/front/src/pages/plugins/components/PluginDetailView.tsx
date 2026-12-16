@@ -36,8 +36,6 @@ const iconTileSx = iconTileSxJs as unknown as (
   size?: number,
 ) => SxProps<Theme>;
 
-const MONO = '"Geist Mono", monospace';
-
 const markdownComponents = {
   a: ({
     children,
@@ -73,7 +71,7 @@ function readmeSx(theme: Theme): SxProps<Theme> {
     "& a": { color: "primary.main" },
     "& img": { maxWidth: "100%", verticalAlign: "middle" },
     "& code": {
-      fontFamily: MONO,
+      fontFamily: "fontFamilyMono",
       fontSize: 12.5,
       px: 0.75,
       py: 0.25,
@@ -81,7 +79,7 @@ function readmeSx(theme: Theme): SxProps<Theme> {
       bgcolor: "background.box",
     },
     "& pre": {
-      fontFamily: MONO,
+      fontFamily: "fontFamilyMono",
       fontSize: 12.5,
       p: 3,
       my: 3,
@@ -314,7 +312,7 @@ export default function PluginDetailView({
               sx={{
                 m: 0,
                 whiteSpace: "pre-wrap",
-                fontFamily: MONO,
+                fontFamily: "fontFamilyMono",
                 fontSize: 12.5,
                 lineHeight: 1.6,
               }}

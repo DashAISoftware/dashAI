@@ -32,8 +32,6 @@ const contentTypeLabel = contentTypeLabelJs as unknown as (
   type: string,
 ) => string;
 
-const MONO = '"Geist Mono", monospace';
-
 export default function DocumentComposition({
   columnTypes,
 }: DocumentCompositionProps) {
@@ -67,7 +65,7 @@ export default function DocumentComposition({
               <Typography
                 sx={{
                   fontSize: 12.5,
-                  fontFamily: MONO,
+                  fontFamily: "fontFamilyMono",
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
@@ -127,7 +125,7 @@ export default function DocumentComposition({
                   sx={{
                     fontSize: 12.5,
                     textAlign: "right",
-                    fontFamily: MONO,
+                    fontFamily: "fontFamilyMono",
                     fontVariantNumeric: "tabular-nums",
                   }}
                 >

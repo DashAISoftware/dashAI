@@ -219,7 +219,7 @@ export default function LeftBarSearch({
                         <Typography
                           variant="caption"
                           sx={{
-                            fontFamily: '"Geist Mono", monospace',
+                            fontFamily: "fontFamilyMono",
                             color: "text.secondary",
                           }}
                         >

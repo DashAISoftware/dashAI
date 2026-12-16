@@ -350,7 +350,7 @@ const Composition = memo(function Composition({
             sx={{
               fontSize: 12.5,
               textAlign: "right",
-              fontFamily: '"Geist Mono", monospace',
+              fontFamily: "fontFamilyMono",
               fontVariantNumeric: "tabular-nums",
             }}
           >

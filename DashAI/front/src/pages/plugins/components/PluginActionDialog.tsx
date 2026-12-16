@@ -81,7 +81,7 @@ function ComponentList({
                 flexShrink: 0,
                 fontSize: 11.5,
                 color: "text.secondary",
-                fontFamily: '"Geist Mono", monospace',
+                fontFamily: "fontFamilyMono",
               }}
             >
               {component.type}

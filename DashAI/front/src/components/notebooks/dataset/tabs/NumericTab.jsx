@@ -138,7 +138,7 @@ export const NumericTab = ({
                   gutterBottom
                   sx={{
                     textTransform: "uppercase",
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 11,
                     letterSpacing: "0.12em",
                     fontWeight: 600,
@@ -188,7 +188,7 @@ export const NumericTab = ({
                   gutterBottom
                   sx={{
                     textTransform: "uppercase",
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 11,
                     letterSpacing: "0.12em",
                     fontWeight: 600,

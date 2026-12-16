@@ -78,8 +78,6 @@ import {
 import SubtitleMark from "../../../components/shared/logo/SubtitleMark";
 import LoadingMark from "../../../components/shared/logo/LoadingMark";
 
-const MONO = '"Geist Mono", monospace';
-
 type PromptRow = IRAGPrompt;
 type DeleteMode = "detach" | "cascade";
 type PendingDelete = PromptRow & { sessions: IPromptSession[] };
@@ -145,7 +143,11 @@ function BarSection({
         {count !== undefined && (
           <Typography
             component="span"
-            sx={{ fontFamily: MONO, fontSize: 11, color: "text.secondary" }}
+            sx={{
+              fontFamily: "fontFamilyMono",
+              fontSize: 11,
+              color: "text.secondary",
+            }}
           >
             {count}
           </Typography>
@@ -580,7 +582,7 @@ export default function RAGPromptsPage() {
                 count,
               })}
               sx={{
-                fontFamily: MONO,
+                fontFamily: "fontFamilyMono",
                 fontSize: 12.5,
                 fontWeight: count > 0 ? 600 : 400,
                 color: count > 0 ? "text.primary" : "text.secondary",
@@ -683,7 +685,7 @@ export default function RAGPromptsPage() {
   const headSx = {
     py: 1.5,
     px: 2,
-    fontFamily: MONO,
+    fontFamily: "fontFamilyMono",
     fontSize: 10.5,
     fontWeight: 500,
     letterSpacing: "0.12em",
@@ -955,7 +957,7 @@ export default function RAGPromptsPage() {
                     border: `1px solid ${theme.palette.ui.borderMed}`,
                     borderRadius: `${theme.layout.radius.control}px`,
                     bgcolor: "background.paper",
-                    fontFamily: MONO,
+                    fontFamily: "fontFamilyMono",
                     fontSize: 12.5,
                     whiteSpace: "pre-wrap",
                     wordBreak: "break-word",
@@ -967,7 +969,7 @@ export default function RAGPromptsPage() {
                   {highlightTemplate(
                     visibleTemplate,
                     placeholderColors,
-                    MONO,
+                    "fontFamilyMono",
                   ) ?? (
                     <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
                       {t("generative:rag.prompt.library.noTemplate")}

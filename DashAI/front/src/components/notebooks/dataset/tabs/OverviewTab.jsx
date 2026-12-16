@@ -99,10 +99,7 @@ const OverviewTab = ({
                         bgcolor: tone,
                       }}
                     />
-                    <Box
-                      component="span"
-                      sx={{ fontFamily: '"Geist Mono", monospace' }}
-                    >
+                    <Box component="span" sx={{ fontFamily: "fontFamilyMono" }}>
                       {count}
                     </Box>
                     {getColumnTypeLabel(type, t)}

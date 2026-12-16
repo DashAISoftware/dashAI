@@ -48,7 +48,7 @@ export function SpecCell({
         fontWeight: 600,
         lineHeight: 1.35,
         color: color ?? "text.primary",
-        fontFamily: mono ? '"Geist Mono", monospace' : undefined,
+        fontFamily: mono ? "fontFamilyMono" : undefined,
         wordBreak: wide ? "break-all" : "normal",
       }}
     >

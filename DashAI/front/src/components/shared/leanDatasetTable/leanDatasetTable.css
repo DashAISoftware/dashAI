@@ -137,7 +137,7 @@
 
 .lean-th-type {
   font-size: 10.5px;
-  font-family: "Geist Mono", monospace;
+  font-family: var(--dash-font-mono);
   letter-spacing: 0.02em;
   color: var(--lean-muted, inherit);
 }

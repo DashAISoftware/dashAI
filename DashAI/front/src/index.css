@@ -18,9 +18,7 @@ body {
 }
 
 code {
-  font-family:
-    "Geist Mono", source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
+  font-family: var(--dash-font-mono);
 }
 
 /* Plotly.js hardcodes the hover/active background of its updatemenus

@@ -5,8 +5,6 @@ import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import { SpecCell, type SpecCellData } from "../../shared/SpecSheet";
 import SubtitleMark from "../../shared/logo/SubtitleMark";
 
-const MONO = '"Geist Mono", monospace';
-
 interface NestedComponent {
   component: string;
   params: Record<string, unknown>;
@@ -107,7 +105,12 @@ function NestedParams({
             {label}
           </Typography>
           <Typography
-            sx={{ mt: 0.5, fontSize: 13.5, fontWeight: 600, fontFamily: MONO }}
+            sx={{
+              mt: 0.5,
+              fontSize: 13.5,
+              fontWeight: 600,
+              fontFamily: "fontFamilyMono",
+            }}
             noWrap
           >
             {nested.component}

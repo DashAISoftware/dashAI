@@ -199,7 +199,7 @@ function DocumentRow({
                   borderRadius: "6px",
                   border: `1px solid ${alpha(theme.palette.primary.main, 0.4)}`,
                   bgcolor: alpha(theme.palette.primary.main, 0.06),
-                  fontFamily: '"Geist Mono", monospace',
+                  fontFamily: "fontFamilyMono",
                   fontSize: 11,
                   fontWeight: 500,
                   color: "primary.main",
@@ -556,7 +556,7 @@ export default function DocumentsSection({
                     count: group.documents.length,
                   })}
                   sx={{
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 11,
                     fontWeight: 500,
                     color: "text.secondary",

@@ -444,7 +444,7 @@ function FolderSection<T extends FolderListItem>({
           <Typography
             component="span"
             sx={{
-              fontFamily: '"Geist Mono", monospace',
+              fontFamily: "fontFamilyMono",
               fontSize: 11,
               color: "text.secondary",
               px: 0.5,

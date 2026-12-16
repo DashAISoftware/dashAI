@@ -60,7 +60,6 @@ import { hubSourcePath } from "./hubUtils";
 
 const TOUR_FILE = "Iris.csv";
 const TOUR_DATALOADER = "CSVDataLoader";
-const MONO = '"Geist Mono", monospace';
 const fileBaseName = (file: string) => file.split(/[\\/]/).pop() ?? file;
 const isTourFile = (file: string) => fileBaseName(file) === TOUR_FILE;
 
@@ -148,7 +147,7 @@ function FilePill({ file }: { file: string }) {
         bgcolor: "background.box",
         border: `1px solid ${theme.palette.ui.borderMed}`,
         fontSize: 12.5,
-        fontFamily: MONO,
+        fontFamily: "fontFamilyMono",
         maxWidth: "100%",
         minWidth: 0,
       }}
@@ -282,7 +281,7 @@ function FileRows({
                 sx={{
                   fontSize: 13.5,
                   fontWeight: 600,
-                  fontFamily: MONO,
+                  fontFamily: "fontFamilyMono",
                   color: isSelected ? "primary.main" : "text.primary",
                 }}
               >
@@ -294,7 +293,7 @@ function FileRows({
                   sx={{
                     fontSize: 12,
                     color: "text.secondary",
-                    fontFamily: MONO,
+                    fontFamily: "fontFamilyMono",
                   }}
                 >
                   {folder}

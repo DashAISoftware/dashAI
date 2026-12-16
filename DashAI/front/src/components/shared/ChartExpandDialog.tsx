@@ -142,7 +142,7 @@ export default function ChartExpandDialog({
             </Tooltip>
             <Typography
               sx={{
-                fontFamily: '"Geist Mono", monospace',
+                fontFamily: "fontFamilyMono",
                 fontSize: 12,
                 color: "text.secondary",
                 minWidth: 56,

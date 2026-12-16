@@ -300,7 +300,7 @@ export default function DocumentView({
             <Typography
               sx={{
                 mt: 1.5,
-                fontFamily: '"Geist Mono", monospace',
+                fontFamily: "fontFamilyMono",
                 fontSize: 12,
                 lineHeight: 1.5,
                 color: "text.secondary",

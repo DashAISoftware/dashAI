@@ -201,10 +201,7 @@ export default function ModelsTaskSelection({
                         ? t("models:label.unsupervisedBadge")
                         : t("models:label.supervisedBadge")}
                     </Box>
-                    <Box
-                      component="span"
-                      sx={{ fontFamily: '"Geist Mono", monospace' }}
-                    >
+                    <Box component="span" sx={{ fontFamily: "fontFamilyMono" }}>
                       {t("models:taskSelect.sessionCount", { count })}
                     </Box>
                     {fits != null && (

@@ -51,7 +51,7 @@ export default function KindPill({
         <Box
           component="span"
           sx={{
-            fontFamily: '"Geist Mono", monospace',
+            fontFamily: "fontFamilyMono",
             fontSize: 11,
             opacity: 0.8,
             fontVariantNumeric: "tabular-nums",

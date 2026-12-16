@@ -329,7 +329,7 @@ export default function ModelsTaskGuide() {
               >
                 <Typography
                   sx={{
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 11.5,
                     fontWeight: 600,
                     color: "primary.main",

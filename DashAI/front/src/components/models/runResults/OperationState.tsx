@@ -87,7 +87,7 @@ export default function OperationState({
           component="div"
           sx={{
             maxWidth: 640,
-            fontFamily: '"Geist Mono", monospace',
+            fontFamily: "fontFamilyMono",
             fontSize: 11.5,
             lineHeight: 1.5,
             color: "text.secondary",

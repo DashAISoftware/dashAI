@@ -368,7 +368,7 @@ export default function HubBrowser({
                   color: "primary.main",
                   fontSize: 12,
                   fontWeight: 500,
-                  fontFamily: '"Geist Mono", monospace',
+                  fontFamily: "fontFamilyMono",
                   maxWidth: "100%",
                 }}
               >

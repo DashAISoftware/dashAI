@@ -75,7 +75,7 @@ export default function SectionHeader({
             component="span"
             sx={{
               ml: "auto",
-              fontFamily: '"Geist Mono", monospace',
+              fontFamily: "fontFamilyMono",
               fontSize: 11,
               fontWeight: 500,
               color: "text.secondary",

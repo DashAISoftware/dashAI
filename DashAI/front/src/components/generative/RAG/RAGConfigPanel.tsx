@@ -912,7 +912,7 @@ export default function RAGConfigPanel({
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Geist Mono", monospace',
+              fontFamily: "fontFamilyMono",
               fontSize: 12,
               fontWeight: 500,
               color: budget.is_valid ? "text.secondary" : "error.main",

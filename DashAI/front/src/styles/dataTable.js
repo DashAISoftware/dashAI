@@ -1,7 +1,5 @@
 import { alpha } from "@mui/material/styles";
 
-export const TABLE_MONO = '"Geist Mono", monospace';
-
 export const dataTablePaperProps = (theme) => ({
   elevation: 0,
   sx: {
@@ -17,7 +15,7 @@ export const dataTablePaperProps = (theme) => ({
 export const dataTableHeadSx = (theme) => ({
   py: 1.5,
   px: 2,
-  fontFamily: TABLE_MONO,
+  fontFamily: "fontFamilyMono",
   fontSize: 10.5,
   fontWeight: 500,
   letterSpacing: "0.12em",

@@ -19,8 +19,6 @@ const formatBytes = formatBytesJs as unknown as (
   bytes: number | null | undefined,
 ) => string;
 
-const MONO = '"Geist Mono", monospace';
-
 function formatLastUsed(value: string, locale: string) {
   const iso = /[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`;
   return new Date(iso).toLocaleTimeString(locale);
@@ -179,7 +177,7 @@ export default function LoadedModelsSection({
                       component="dd"
                       sx={{
                         m: 0,
-                        fontFamily: MONO,
+                        fontFamily: "fontFamilyMono",
                         color: "text.primary",
                         overflowWrap: "anywhere",
                       }}
@@ -192,7 +190,7 @@ export default function LoadedModelsSection({
               <Typography
                 sx={{
                   mt: 0.75,
-                  fontFamily: MONO,
+                  fontFamily: "fontFamilyMono",
                   fontSize: 11,
                   color: "text.secondary",
                 }}

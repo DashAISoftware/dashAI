@@ -78,8 +78,6 @@ const DialogHeader = DialogHeaderView as unknown as ComponentType<{
 
 const useJobs = useJobManager as unknown as () => JobManager;
 
-const MONO = '"Geist Mono", monospace';
-
 const ACTIVE_STATUSES = ["started", "not_started"];
 const FAILED_STATUSES = ["error", "killed"];
 
@@ -571,7 +569,7 @@ export default function JobQueueTool() {
                                   flexShrink: 0,
                                   fontSize: 11,
                                   color: "text.secondary",
-                                  fontFamily: MONO,
+                                  fontFamily: "fontFamilyMono",
                                 }}
                               >
                                 {relativeTime(job.last_update)}
@@ -647,7 +645,7 @@ export default function JobQueueTool() {
                                     component="span"
                                     sx={{
                                       fontSize: 11,
-                                      fontFamily: MONO,
+                                      fontFamily: "fontFamilyMono",
                                       color: "text.secondary",
                                       minWidth: 30,
                                       textAlign: "right",
@@ -666,7 +664,7 @@ export default function JobQueueTool() {
                                   px: 2,
                                   py: 1,
                                   fontSize: 11.5,
-                                  fontFamily: MONO,
+                                  fontFamily: "fontFamilyMono",
                                   lineHeight: 1.45,
                                   color: "text.primary",
                                   bgcolor: alpha(

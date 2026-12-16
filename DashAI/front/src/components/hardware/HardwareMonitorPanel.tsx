@@ -49,8 +49,6 @@ interface HardwareMonitorPanelProps {
 
 const PANEL_WIDTH = 380;
 
-const MONO = '"Geist Mono", monospace';
-
 export const loadTone = (theme: Theme, value: number | null | undefined) => {
   if (value == null) return theme.palette.text.disabled;
   if (value >= 90) return theme.palette.error.main;
@@ -84,7 +82,11 @@ function Readout({
         {detail && (
           <Typography
             component="span"
-            sx={{ fontFamily: MONO, fontSize: 11.5, color: "text.secondary" }}
+            sx={{
+              fontFamily: "fontFamilyMono",
+              fontSize: 11.5,
+              color: "text.secondary",
+            }}
           >
             {detail}
           </Typography>
@@ -94,7 +96,7 @@ function Readout({
           sx={{
             minWidth: 52,
             textAlign: "right",
-            fontFamily: MONO,
+            fontFamily: "fontFamilyMono",
             fontSize: 12.5,
             fontWeight: 600,
             color: "text.primary",
@@ -262,7 +264,10 @@ export default function HardwareMonitorPanel({
       <PanelSection title={t("common:hardwareMonitor.ram")}>
         <Readout
           label={
-            <Box component="span" sx={{ fontFamily: MONO, fontSize: 12 }}>
+            <Box
+              component="span"
+              sx={{ fontFamily: "fontFamilyMono", fontSize: 12 }}
+            >
               {`${formatBytes(ram.used)} / ${formatBytes(ram.total)}`}
             </Box>
           }
@@ -297,7 +302,7 @@ export default function HardwareMonitorPanel({
                   <Typography
                     component="span"
                     sx={{
-                      fontFamily: MONO,
+                      fontFamily: "fontFamilyMono",
                       fontSize: 11.5,
                       color: "text.secondary",
                     }}
@@ -317,7 +322,7 @@ export default function HardwareMonitorPanel({
                       {"VRAM "}
                       <Box
                         component="span"
-                        sx={{ fontFamily: MONO, fontSize: 12 }}
+                        sx={{ fontFamily: "fontFamilyMono", fontSize: 12 }}
                       >
                         {`${formatBytes(gpu.memory_used)} / ${formatBytes(
                           gpu.memory_total,

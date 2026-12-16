@@ -21,8 +21,6 @@ interface ParamStripProps {
   params: StripParam[];
 }
 
-const MONO = '"Geist Mono", monospace';
-
 const floatingPanelSx = floatingPanelSxJs as unknown as (
   theme: Theme,
 ) => Record<string, unknown>;
@@ -123,7 +121,7 @@ export default function ParamStrip({ params }: ParamStripProps) {
             <Box
               component="span"
               sx={{
-                fontFamily: MONO,
+                fontFamily: "fontFamilyMono",
                 fontWeight: 600,
                 color: "text.primary",
                 overflow: "hidden",
@@ -148,7 +146,7 @@ export default function ParamStrip({ params }: ParamStripProps) {
               color: "text.primary",
               border: `1px solid ${theme.palette.ui.borderMed}`,
               bgcolor: "background.paper",
-              fontFamily: MONO,
+              fontFamily: "fontFamilyMono",
               fontSize: 12,
             },
           ]}
@@ -210,7 +208,7 @@ export default function ParamStrip({ params }: ParamStripProps) {
                 sx={{
                   m: 0,
                   fontSize: 12.5,
-                  fontFamily: MONO,
+                  fontFamily: "fontFamilyMono",
                   fontWeight: 600,
                   overflowWrap: "anywhere",
                 }}

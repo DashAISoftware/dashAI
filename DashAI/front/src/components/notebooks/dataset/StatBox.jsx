@@ -33,7 +33,7 @@ export const StatBox = ({ label, value }) => {
           onMouseEnter={handleMouseEnter}
           sx={{
             fontSize: 20,
-            fontFamily: '"Geist Mono", monospace',
+            fontFamily: "fontFamilyMono",
             color: theme.palette.text.primary,
             overflow: "hidden",
             textOverflow: "ellipsis",

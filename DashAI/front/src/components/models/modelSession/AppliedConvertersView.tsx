@@ -155,7 +155,7 @@ function ColumnChip({ label, type }: { label: string; type?: string | null }) {
             alignItems: "center",
             alignSelf: "center",
             gap: 1,
-            fontFamily: '"Geist Mono", monospace',
+            fontFamily: "fontFamilyMono",
             fontSize: 10.5,
             color: "text.secondary",
           }}
@@ -290,7 +290,7 @@ function SessionConverterCard({
           aria-label={t("datasets:notebook.stepNumber", { index: index + 1 })}
           sx={{
             minWidth: 22,
-            fontFamily: '"Geist Mono", monospace',
+            fontFamily: "fontFamilyMono",
             fontSize: 11.5,
             fontWeight: 600,
             color: "text.secondary",
@@ -436,7 +436,7 @@ function DatasetStatePanel({
         </Typography>
         <Typography
           sx={{
-            fontFamily: '"Geist Mono", monospace',
+            fontFamily: "fontFamilyMono",
             fontSize: 11.5,
             color: "text.secondary",
           }}

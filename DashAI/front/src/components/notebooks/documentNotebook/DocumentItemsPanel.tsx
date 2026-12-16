@@ -181,7 +181,7 @@ function ItemRow({
       <Typography
         sx={{
           fontSize: 12,
-          fontFamily: '"Geist Mono", monospace',
+          fontFamily: "fontFamilyMono",
           color: "text.secondary",
           textAlign: "right",
           pt: "2px",
@@ -192,7 +192,7 @@ function ItemRow({
       <Typography
         sx={{
           fontSize: 12,
-          fontFamily: '"Geist Mono", monospace',
+          fontFamily: "fontFamilyMono",
           color: "text.secondary",
           pt: "2px",
         }}

@@ -26,7 +26,6 @@ const useTaskDisplayName = useTaskDisplayNameJs as unknown as (
   name?: string | null,
 ) => string;
 
-const MONO = '"Geist Mono", monospace';
 const MODEL_KEY = "model";
 
 interface SessionHistoryModalProps {
@@ -161,7 +160,7 @@ export default function SessionHistoryModal({
                     <Typography
                       sx={{
                         fontSize: 12,
-                        fontFamily: MONO,
+                        fontFamily: "fontFamilyMono",
                         color: "text.secondary",
                       }}
                     >
@@ -205,7 +204,7 @@ export default function SessionHistoryModal({
                             title={t("common:from")}
                             sx={{
                               fontSize: 12.5,
-                              fontFamily: MONO,
+                              fontFamily: "fontFamilyMono",
                               color: "text.secondary",
                               overflowWrap: "anywhere",
                             }}
@@ -219,7 +218,7 @@ export default function SessionHistoryModal({
                           <Typography
                             sx={{
                               fontSize: 12.5,
-                              fontFamily: MONO,
+                              fontFamily: "fontFamilyMono",
                               fontWeight: 600,
                               overflowWrap: "anywhere",
                             }}

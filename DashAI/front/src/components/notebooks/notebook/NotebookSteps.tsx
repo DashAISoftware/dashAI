@@ -120,7 +120,7 @@ function DeleteList({ items }: { items: NotebookStep[] }) {
             <Box
               component="span"
               sx={{
-                fontFamily: '"Geist Mono", monospace',
+                fontFamily: "fontFamilyMono",
                 fontSize: 11.5,
                 color: "text.secondary",
               }}

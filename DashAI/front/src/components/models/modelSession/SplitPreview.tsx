@@ -202,7 +202,7 @@ function SplitPreview({
                     width: LABEL_WIDTH,
                     flexShrink: 0,
                     fontSize: 11,
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     color: "text.secondary",
                   }}
                 >
@@ -277,7 +277,7 @@ function SplitPreview({
                 sx={{
                   fontSize: 11.5,
                   color: "text.secondary",
-                  fontFamily: '"Geist Mono", monospace',
+                  fontFamily: "fontFamilyMono",
                 }}
               >
                 {legendText(entry)}

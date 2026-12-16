@@ -380,7 +380,7 @@ export default function GroupedCollapsibleList<T extends GroupedListItem>({
                   <Typography
                     component="span"
                     sx={{
-                      fontFamily: '"Geist Mono", monospace',
+                      fontFamily: "fontFamilyMono",
                       fontSize: 11,
                       fontWeight: 500,
                       color: "text.secondary",

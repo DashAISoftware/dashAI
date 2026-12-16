@@ -139,7 +139,7 @@ function ColumnList({ rows }: { rows: ColumnRow[] }) {
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               sx={{
-                fontFamily: '"Geist Mono", monospace',
+                fontFamily: "fontFamilyMono",
                 fontSize: 13,
                 fontWeight: 600,
                 overflowWrap: "anywhere",

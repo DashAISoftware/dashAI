@@ -33,8 +33,6 @@ import {
   dataTablePaperProps,
 } from "../../styles/dataTable";
 
-const MONO = '"Geist Mono", monospace';
-
 function EmptyMetric({ label, reason = null }) {
   const content = (
     <Box
@@ -314,7 +312,7 @@ function ModelComparisonTable({
                 flexDirection: "column",
                 alignItems: "flex-start",
                 gap: 0.25,
-                fontFamily: MONO,
+                fontFamily: "fontFamilyMono",
                 fontSize: 12.5,
               }}
             >

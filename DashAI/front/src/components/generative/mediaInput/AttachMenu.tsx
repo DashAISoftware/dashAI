@@ -40,8 +40,6 @@ const parseCardinality = parseCardinalityJs as unknown as (
   value: Cardinality,
 ) => Range;
 
-const MONO = '"Geist Mono", monospace';
-
 export function requirementText({ min, max }: Range, t: TFunction): string {
   if (min === max) return t("generative:attach.exactly", { n: min });
   if (max === Infinity)
@@ -147,7 +145,7 @@ export default function AttachMenu({
                 <Typography
                   component="span"
                   sx={{
-                    fontFamily: MONO,
+                    fontFamily: "fontFamilyMono",
                     fontSize: 12,
                     color: "text.secondary",
                   }}

@@ -43,7 +43,7 @@ export function CodeBlock({ language, children }) {
               p: "1em",
               overflowX: "auto",
               fontSize: "0.85em",
-              fontFamily: "monospace",
+              fontFamily: "fontFamilyMono",
               whiteSpace: "pre",
             }}
           >

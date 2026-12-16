@@ -76,7 +76,7 @@ export default function ExpandableDetail({
             borderRadius: 1.5,
             border: `1px solid ${theme.palette.divider}`,
             bgcolor: alpha(theme.palette.text.primary, 0.03),
-            fontFamily: '"Geist Mono", monospace',
+            fontFamily: "fontFamilyMono",
             fontSize: 11.5,
             lineHeight: 1.5,
             color: "text.secondary",

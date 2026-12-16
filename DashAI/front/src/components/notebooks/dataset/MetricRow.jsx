@@ -19,7 +19,7 @@ export const MetricRow = ({ label, value }) => {
         sx={{
           fontSize: 12.5,
           fontWeight: 600,
-          fontFamily: '"Geist Mono", monospace',
+          fontFamily: "fontFamilyMono",
         }}
       >
         {value}

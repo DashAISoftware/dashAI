@@ -19,8 +19,6 @@ interface ChatHistoryEventProps {
   time?: string | null;
 }
 
-const MONO = '"Geist Mono", monospace';
-
 export default function ChatHistoryEvent({
   isModelChange,
   changes,
@@ -67,7 +65,11 @@ export default function ChatHistoryEvent({
           {time && (
             <Typography
               component="span"
-              sx={{ fontSize: 11.5, fontFamily: MONO, color: "text.secondary" }}
+              sx={{
+                fontSize: 11.5,
+                fontFamily: "fontFamilyMono",
+                color: "text.secondary",
+              }}
             >
               {time}
             </Typography>
@@ -113,7 +115,7 @@ export default function ChatHistoryEvent({
                 alignItems: "center",
                 columnGap: 1.5,
                 rowGap: 0.5,
-                fontFamily: MONO,
+                fontFamily: "fontFamilyMono",
                 fontSize: 12.5,
               }}
             >

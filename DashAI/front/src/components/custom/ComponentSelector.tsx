@@ -388,7 +388,7 @@ export default function ComponentSelector({
                 <Box
                   component="span"
                   sx={{
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 11,
                     opacity: 0.8,
                   }}
@@ -449,7 +449,7 @@ export default function ComponentSelector({
                     <Typography
                       component="span"
                       sx={{
-                        fontFamily: '"Geist Mono", monospace',
+                        fontFamily: "fontFamilyMono",
                         fontSize: 11,
                         color: "inherit",
                       }}

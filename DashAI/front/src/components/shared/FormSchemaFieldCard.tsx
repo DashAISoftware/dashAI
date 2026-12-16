@@ -38,7 +38,7 @@ const markdownComponents = (color: string): Components => ({
     <Box
       component="code"
       sx={{
-        fontFamily: '"Geist Mono", monospace',
+        fontFamily: "fontFamilyMono",
         fontSize: 11,
         bgcolor: "action.hover",
         borderRadius: "4px",
@@ -53,7 +53,7 @@ const markdownComponents = (color: string): Components => ({
     <Box
       component="pre"
       sx={{
-        fontFamily: '"Geist Mono", monospace',
+        fontFamily: "fontFamilyMono",
         fontSize: 11,
         bgcolor: "action.hover",
         borderRadius: "6px",

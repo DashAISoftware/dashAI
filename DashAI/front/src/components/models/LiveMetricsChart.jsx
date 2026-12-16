@@ -459,7 +459,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
                 ) : (
                   <Typography
                     sx={{
-                      fontFamily: '"Geist Mono", monospace',
+                      fontFamily: "fontFamilyMono",
                       fontSize: 14,
                       fontWeight: 600,
                     }}

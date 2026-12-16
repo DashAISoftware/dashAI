@@ -299,7 +299,7 @@ export default function ModelDetailView({
                 mt: 1,
                 maxHeight: 132,
                 overflowY: "auto",
-                fontFamily: '"Geist Mono", monospace',
+                fontFamily: "fontFamilyMono",
                 fontSize: 12,
                 lineHeight: 1.55,
                 color: "text.secondary",

@@ -96,7 +96,7 @@ const RailButton = forwardRef<HTMLButtonElement, RailButtonProps>(
               max={99}
               sx={{
                 "& .MuiBadge-badge": {
-                  fontFamily: '"Geist Mono", monospace',
+                  fontFamily: "fontFamilyMono",
                   fontSize: 10,
                   height: 16,
                   minWidth: 16,
@@ -114,7 +114,7 @@ const RailButton = forwardRef<HTMLButtonElement, RailButtonProps>(
                   position: "absolute",
                   right: 2,
                   bottom: 1,
-                  fontFamily: '"Geist Mono", monospace',
+                  fontFamily: "fontFamilyMono",
                   fontSize: 8.5,
                   fontWeight: 600,
                   lineHeight: 1,

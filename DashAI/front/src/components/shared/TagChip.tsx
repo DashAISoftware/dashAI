@@ -38,7 +38,7 @@ export function TagChip({
       ? alpha(accent, marker ? 0.1 : 0.08)
       : "background.box",
     color: marker ? "text.primary" : highlighted ? accent : "text.secondary",
-    fontFamily: '"Geist Mono", monospace',
+    fontFamily: "fontFamilyMono",
     fontSize: 11,
     fontWeight: 500,
     lineHeight: 1,

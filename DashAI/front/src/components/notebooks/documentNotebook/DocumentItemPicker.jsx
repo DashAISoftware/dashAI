@@ -51,7 +51,7 @@ function PickerRow({ item, checked, onToggle, expanded, onToggleExpanded }) {
         <Typography
           sx={{
             fontSize: 12,
-            fontFamily: '"Geist Mono", monospace',
+            fontFamily: "fontFamilyMono",
             color: "text.secondary",
             textAlign: "right",
           }}

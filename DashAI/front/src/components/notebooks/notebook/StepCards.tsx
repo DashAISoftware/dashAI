@@ -204,7 +204,7 @@ function StepLeading({
         aria-label={t("datasets:notebook.stepNumber", { index })}
         sx={{
           minWidth: 22,
-          fontFamily: '"Geist Mono", monospace',
+          fontFamily: "fontFamilyMono",
           fontSize: 11.5,
           fontWeight: 600,
           color: "text.secondary",

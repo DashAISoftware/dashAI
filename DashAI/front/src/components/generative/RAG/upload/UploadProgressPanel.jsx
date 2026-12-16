@@ -309,7 +309,7 @@ export default function UploadProgressPanel({
                       sx={{
                         display: "block",
                         mt: 0.5,
-                        fontFamily: '"Geist Mono", monospace',
+                        fontFamily: "fontFamilyMono",
                         fontSize: 11.5,
                         lineHeight: 1.5,
                         color: "text.secondary",

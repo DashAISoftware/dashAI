@@ -70,7 +70,7 @@ function ColumnList({ items }: { items: Record<string, string> }) {
           <Box
             component="dt"
             sx={{
-              fontFamily: '"Geist Mono", monospace',
+              fontFamily: "fontFamilyMono",
               fontWeight: 600,
               color: "text.primary",
               overflowWrap: "anywhere",

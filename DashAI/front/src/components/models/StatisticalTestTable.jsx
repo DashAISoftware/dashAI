@@ -38,7 +38,6 @@ import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationMod
 import { getDateLocale } from "../../utils/localize";
 import { useTableLocalization } from "../../utils/useTableLocalization";
 import {
-  TABLE_MONO,
   dataTableBodyCellSx,
   dataTableHeadSx,
   dataTablePaperProps,
@@ -152,7 +151,7 @@ function CreatedDate({ item }) {
         flexDirection: "column",
         alignItems: "flex-start",
         gap: 0.25,
-        fontFamily: TABLE_MONO,
+        fontFamily: "fontFamilyMono",
         fontSize: 12.5,
       }}
     >

@@ -142,7 +142,7 @@ function CodeBlock({ item }) {
         bgcolor: "background.box",
         border: 1,
         borderColor: "divider",
-        fontFamily: '"Geist Mono", monospace',
+        fontFamily: "fontFamilyMono",
         fontSize: "13px",
         lineHeight: 1.6,
       }}

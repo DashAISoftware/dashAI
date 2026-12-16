@@ -108,7 +108,7 @@ const LeanFilterCell = memo(function LeanFilterCell({
                     minWidth: 18,
                     textAlign: "center",
                     opacity: 0.7,
-                    fontFamily: "monospace",
+                    fontFamily: "fontFamilyMono",
                   }}
                 >
                   {op.symbol}

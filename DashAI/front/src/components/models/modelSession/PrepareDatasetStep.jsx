@@ -292,7 +292,7 @@ function PrepareDatasetStep({
                   <Box
                     component="span"
                     sx={{
-                      fontFamily: '"Geist Mono", monospace',
+                      fontFamily: "fontFamilyMono",
                       color: "warning.main",
                       mr: 1,
                     }}

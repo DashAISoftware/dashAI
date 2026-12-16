@@ -253,7 +253,7 @@ export default function UpdatesDialog({
                     mb: 0,
                     px: 3.5,
                     py: 2.5,
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 12.5,
                     whiteSpace: "pre-wrap",
                     bgcolor: "background.box",

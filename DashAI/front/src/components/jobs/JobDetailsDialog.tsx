@@ -66,8 +66,6 @@ const DialogHeader = DialogHeaderView as unknown as ComponentType<{
 
 const formatDate = formatDateView as unknown as (value: unknown) => string;
 
-const MONO = '"Geist Mono", monospace';
-
 const toDate = (value?: string | null) =>
   value
     ? value.includes("T") || /[zZ]|[+-]\d\d:?\d\d$/.test(value)
@@ -239,7 +237,7 @@ export default function JobDetailsDialog({
                       component="span"
                       sx={{
                         fontSize: 12,
-                        fontFamily: MONO,
+                        fontFamily: "fontFamilyMono",
                         color: "text.secondary",
                       }}
                     >
@@ -261,7 +259,7 @@ export default function JobDetailsDialog({
                     mt: 1,
                     maxHeight: 200,
                     overflow: "auto",
-                    fontFamily: MONO,
+                    fontFamily: "fontFamilyMono",
                     fontSize: 12,
                     lineHeight: 1.5,
                     whiteSpace: "pre-wrap",

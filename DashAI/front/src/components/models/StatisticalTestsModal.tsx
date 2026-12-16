@@ -681,7 +681,7 @@ export default function StatisticalTestsModal({
         headerRight={
           <Typography
             sx={{
-              fontFamily: '"Geist Mono", monospace',
+              fontFamily: "fontFamilyMono",
               fontSize: 11.5,
               fontWeight: 600,
               color: countValid ? "success.main" : "text.secondary",
@@ -736,7 +736,7 @@ export default function StatisticalTestsModal({
         headerRight={
           <Typography
             sx={{
-              fontFamily: '"Geist Mono", monospace',
+              fontFamily: "fontFamilyMono",
               fontSize: 12,
               fontWeight: 700,
               color: "primary.main",
@@ -771,7 +771,7 @@ export default function StatisticalTestsModal({
             sx={{
               "& .MuiSlider-markLabel": {
                 fontSize: 11,
-                fontFamily: '"Geist Mono", monospace',
+                fontFamily: "fontFamilyMono",
                 color: "text.secondary",
               },
             }}
@@ -938,7 +938,7 @@ export default function StatisticalTestsModal({
               headerRight={
                 <Typography
                   sx={{
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 11,
                     color: "text.secondary",
                   }}
@@ -970,7 +970,7 @@ export default function StatisticalTestsModal({
               headerRight={
                 <Typography
                   sx={{
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 11,
                     color: "text.secondary",
                   }}

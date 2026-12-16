@@ -143,9 +143,7 @@ export default function TechnicalDetails({
                         fontSize: 12.5,
                         fontWeight: 600,
                         color: "text.primary",
-                        fontFamily: row.mono
-                          ? '"Geist Mono", monospace'
-                          : undefined,
+                        fontFamily: row.mono ? "fontFamilyMono" : undefined,
                         overflowWrap: "anywhere",
                       }}
                     >

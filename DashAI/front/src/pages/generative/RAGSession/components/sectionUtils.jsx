@@ -27,7 +27,7 @@ export const getDescription = (desc, i18n) => {
 export const renderTemplateWithHighlights = (
   template,
   highlightColors = {},
-  fontFamily = "monospace",
+  fontFamily = "fontFamilyMono",
 ) => {
   if (!template) return null;
 

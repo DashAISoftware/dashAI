@@ -110,7 +110,7 @@ function PluginLeftRow({
             sx={{
               flexShrink: 0,
               fontSize: 11.5,
-              fontFamily: '"Geist Mono", monospace',
+              fontFamily: "fontFamilyMono",
             }}
           >
             {`v${plugin.installed_version}`}

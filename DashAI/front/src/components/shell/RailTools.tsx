@@ -55,8 +55,6 @@ export const LANGUAGES = [
   { code: "zh", name: "中文" },
 ] as const;
 
-const MONO = '"Geist Mono", monospace';
-
 const besideRail = {
   anchorOrigin: { vertical: "bottom", horizontal: "right" },
   transformOrigin: { vertical: "bottom", horizontal: "left" },
@@ -270,7 +268,7 @@ export function LanguageTool() {
                 component="span"
                 aria-hidden
                 sx={{
-                  fontFamily: MONO,
+                  fontFamily: "fontFamilyMono",
                   fontSize: 11,
                   letterSpacing: "0.06em",
                   textTransform: "uppercase",

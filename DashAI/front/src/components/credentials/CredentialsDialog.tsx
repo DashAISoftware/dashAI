@@ -214,7 +214,7 @@ function CredentialRow({
             },
           }}
           sx={{
-            "& input": { fontFamily: '"Geist Mono", monospace', fontSize: 13 },
+            "& input": { fontFamily: "fontFamilyMono", fontSize: 13 },
           }}
         />
         <DashButton

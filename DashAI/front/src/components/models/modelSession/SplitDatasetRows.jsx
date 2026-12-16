@@ -421,7 +421,7 @@ function SplitDatasetRows({
           mt: 0.5,
           fontSize: 13.5,
           fontWeight: 600,
-          fontFamily: '"Geist Mono", monospace',
+          fontFamily: "fontFamilyMono",
         }}
       >
         {predefinedShare(id)}

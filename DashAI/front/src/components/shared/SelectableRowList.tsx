@@ -2,8 +2,6 @@ import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { Box, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 
-const MONO = '"Geist Mono", monospace';
-
 type RowKey = string | number;
 
 interface SelectableRowListProps<T> {
@@ -69,7 +67,11 @@ export function RowListMono({ text }: { text?: string | null }) {
     <Typography
       role="gridcell"
       noWrap
-      sx={{ fontSize: 12, color: "text.secondary", fontFamily: MONO }}
+      sx={{
+        fontSize: 12,
+        color: "text.secondary",
+        fontFamily: "fontFamilyMono",
+      }}
     >
       {text ?? ""}
     </Typography>

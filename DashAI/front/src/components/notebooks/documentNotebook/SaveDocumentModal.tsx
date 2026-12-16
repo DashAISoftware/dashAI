@@ -159,7 +159,7 @@ export default function SaveDocumentModal({
                   sx={{
                     minWidth: 20,
                     pt: 0.75,
-                    fontFamily: '"Geist Mono", monospace',
+                    fontFamily: "fontFamilyMono",
                     fontSize: 11.5,
                     fontWeight: 600,
                     color: "text.secondary",

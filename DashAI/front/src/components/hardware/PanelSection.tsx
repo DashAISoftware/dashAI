@@ -3,8 +3,6 @@ import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import SubtitleMark from "../shared/logo/SubtitleMark";
 
-const MONO = '"Geist Mono", monospace';
-
 export default function PanelSection({
   title,
   meta,
@@ -41,7 +39,11 @@ export default function PanelSection({
         {meta && (
           <Typography
             component="span"
-            sx={{ fontFamily: MONO, fontSize: 11.5, color: "text.secondary" }}
+            sx={{
+              fontFamily: "fontFamilyMono",
+              fontSize: 11.5,
+              color: "text.secondary",
+            }}
           >
             {meta}
           </Typography>
