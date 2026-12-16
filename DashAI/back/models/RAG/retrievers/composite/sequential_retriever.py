@@ -1,7 +1,6 @@
 from typing import Any, Dict, List, Tuple
 
 from DashAI.back.core.schema_fields import (
-    BaseSchema,
     component_field,
     list_field,
     schema_field,
@@ -9,13 +8,24 @@ from DashAI.back.core.schema_fields import (
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
+from DashAI.back.models.RAG.retrievers.capabilities import (
+    ChunkScorer,
+    ScoringChild,
+)
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
+from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
+    unpack_retrieval_result,
+)
+from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
+    RetrievalExpansionSchema,
+)
+from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 
-class SequentialRetrieverSchema(BaseSchema):
+class SequentialRetrieverSchema(RetrievalExpansionSchema):
     """Schema for :class:`SequentialRetriever`.
 
     Attributes:
@@ -27,7 +37,7 @@ class SequentialRetrieverSchema(BaseSchema):
         placeholder=[],
         description=MultilingualString(
             en="Ordered list of child retrievers. The first child retrieves"
-            " broadly; each subsequent child re-ranks and tightens the"
+            " broadly; each subsequent child reranks and tightens the"
             " results.",
             es="Lista ordenada de recuperadores hijos. El primero recupera"
             " ampliamente; cada hijo subsiguiente reordena y ajusta los"
@@ -41,10 +51,17 @@ class SequentialRetrieverSchema(BaseSchema):
             zh="子检索器的有序列表。第一个检索器广泛检索；"
             "每个后续子检索器重新排序并收窄结果。",
         ),
+        alias=MultilingualString(
+            en="Child retrievers",
+            es="Recuperadores hijos",
+            pt="Recuperadores filhos",
+            de="Untergeordnete Retriever",
+            zh="子检索器",
+        ),
     )  # type: ignore
 
 
-class SequentialRetriever(CompositeRetriever):
+class SequentialRetriever(CompositeRetriever, ChunkScorer):
     """Queries multiple retrievers in sequence, re-ranking at each step.
 
     Each stage narrows the result set by requiring strictly decreasing
@@ -52,6 +69,7 @@ class SequentialRetriever(CompositeRetriever):
     """
 
     SCHEMA = SequentialRetrieverSchema
+    SCORING_CHILD = ScoringChild.LAST
     DISPLAY_NAME: str = MultilingualString(
         en="Sequential Retriever",
         es="Recuperador Secuencial",
@@ -60,21 +78,13 @@ class SequentialRetriever(CompositeRetriever):
         zh="顺序检索器",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Queries multiple retrievers in sequence, re-ranking at each step.",
+        en="Queries multiple retrievers in sequence, reranking at each step.",
         es="Consulta múltiples recuperadores en secuencia, reordenando en cada paso.",
         pt="Consulta vários recuperadores em sequência, reordenando em cada etapa.",
         de="Fragt mehrere Retriever nacheinander ab und bewertet bei jedem"
         " Schritt neu.",
         zh="按顺序查询多个检索器，并在每一步重新排序。",
     )
-
-    @classmethod
-    def get_metadata(cls) -> Dict[str, Any]:
-        """Return UI metadata including the declarative operation summary."""
-        return {
-            **super().get_metadata(),
-            "operation_summary": {"kind": "fusion", "fields": []},
-        }
 
     def __init__(self, **kwargs):
         """Initialize and validate the sequential cascade.
@@ -115,11 +125,14 @@ class SequentialRetriever(CompositeRetriever):
                     f"child {i - 1} top_k={children_k[i - 1]}"
                 )
 
-    def retrieve(self, query, **kwargs) -> List[Chunk]:
+    def retrieve(self, query, **kwargs) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve chunks through the sequential cascade.
 
         The first child performs a broad retrieval; each subsequent child
-        re-ranks the results and narrows to its ``top_k``.
+        re-ranks the results and narrows to its ``top_k``. Only the first child
+        actually retrieves, so the trace node's ``children`` list holds that
+        single child's trace node (re-rank stages use ``score_chunks`` and
+        produce no retrieval trace).
 
         Args:
             query: The search query string.
@@ -127,13 +140,14 @@ class SequentialRetriever(CompositeRetriever):
                 first child.
 
         Returns:
-            A list of :class:`Chunk` instances after all stages.
+            A ``(chunks, trace)`` tuple of the chunks after all stages and the
+            cascade's trace node.
 
         Raises:
             RAGRetrieverError: If any chunk has a ``None`` ID.
         """
         first = self._children[0]
-        results = first.retrieve(query, **kwargs)
+        results, first_node = unpack_retrieval_result(first.retrieve(query, **kwargs))
 
         for c in results:
             if c.id is None:
@@ -149,7 +163,8 @@ class SequentialRetriever(CompositeRetriever):
             id_to_chunk = {c.id: c for c in results}
             results = [id_to_chunk[cid] for cid, _ in scored]
 
-        return results
+        results = self._apply_retrieval_expansion(results)
+        return results, retriever_trace(self, results, children=[first_node])
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score chunks by delegating to the last child in the cascade.

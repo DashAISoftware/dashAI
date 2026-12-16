@@ -1,6 +1,8 @@
 {
   "actions": "Aktionen",
+  "copyFailed": "Kopieren fehlgeschlagen: {{reason}}",
   "copy": "Kopieren",
+  "copied": "Kopiert",
   "holdout": "Zurückgehalten",
   "hub": "Hub",
   "add": "Hinzufügen",
@@ -15,6 +17,7 @@
   "availableItems": "Verfügbare Elemente",
   "back": "Zurück",
   "cancel": "Abbrechen",
+  "cancelled": "Abgebrochen",
   "changeEncoder": "Kodierer ändern",
   "clear": "Löschen",
   "close": "Schließen",
@@ -89,6 +92,19 @@
     "connecting": "Verbindung zum Hardware-Monitor wird hergestellt...",
     "cpu": "CPU",
     "gpu": "GPU",
+    "loadedModels": {
+      "empty": "Keine Modelle geladen",
+      "error": "Das Modell konnte nicht entladen werden",
+      "inUse": "In Verwendung",
+      "lastUsed": "Zuletzt verwendet: {{time}}",
+      "params": {
+        "context_window": "Kontextfenster",
+        "device": "Gerät"
+      },
+      "title": "Geladene Modelle",
+      "unload": "Entladen",
+      "unloading": "Wird entladen..."
+    },
     "overall": "Gesamt",
     "ram": "RAM",
     "title": "Hardware-Monitor",
@@ -183,7 +199,7 @@
   "missing": "Fehlend",
   "model": "Modell",
   "modelName": "Modellname",
-  "modelParameters": "Modellparameter",
+  "modelParameters": "Modellhyperparameter",
   "models": "Modelle",
   "modelToConfig": "{{model}}-Konfiguration",
   "moreOptions": "Weitere Optionen",
@@ -202,11 +218,11 @@
   "notStarted": "Nicht gestartet",
   "optimize": "Optimieren",
   "optimizer": "Optimierer",
-  "optimizerParameters": "Optimiererparameter",
+  "optimizerParameters": "Hyperparameter des Optimierers",
   "or": "oder",
   "other": "Andere",
-  "parameter": "Parameter",
-  "parameters": "Parameter",
+  "parameter": "Hyperparameter",
+  "parameters": "Hyperparameter",
   "pipelines": "Pipelines",
   "plugins": "Plugins",
   "processing": "Wird verarbeitet...",
@@ -286,5 +302,21 @@
     "document": "Dokument",
     "localExplainer": "Erklaerung_lokal",
     "globalExplainer": "Erklaerung_global"
-  }
+  },
+  "componentTree": {
+    "configureNode": "Komponente konfigurieren",
+    "addChild": "Kindkomponente hinzufügen",
+    "removeNode": "Komponente entfernen",
+    "selectComponent": "Komponente",
+    "parameters": "Hyperparameter",
+    "containerNote": "Diese Komponente enthält andere Komponenten. Ihre Kindkomponenten werden im Baum außerhalb dieses Dialogs konfiguriert.",
+    "loadFailed": "Die Komponenten konnten nicht geladen werden: {{reason}}",
+    "unknownComponent": "Die Komponente {{component}} ist nicht verfügbar, daher kann ihr Baum nicht angezeigt werden.",
+    "unknownChild": "Die Komponente {{component}} ist nicht verfügbar. Ersetze oder entferne sie vor dem Speichern.",
+    "configureNodeNamed": "Komponente {{name}} konfigurieren",
+    "noSchema": "Die Komponente {{component}} hat kein Konfigurationsschema und kann nicht ausgewählt werden.",
+    "formUnavailable": "Das Einstellungsformular ist noch nicht bereit. Versuche es gleich noch einmal."
+  },
+  "component": "Komponente",
+  "null": "Null"
 }

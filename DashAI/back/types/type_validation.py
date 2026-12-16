@@ -112,7 +112,7 @@ def _validate_numeric_conversion(
         # Check if all values are numeric
         if pd.api.types.is_numeric_dtype(data):
             return True, "", data
-        return False, "Column contains non-numeric values", None
+        return False, "Column contains values that are not numbers", None
     except Exception as e:
         return False, f"Numeric conversion failed: {str(e)}", None
 
@@ -122,7 +122,7 @@ def _validate_float_to_int(data: pd.Series) -> Tuple[bool, str, Optional[pd.Seri
     try:
         # Check if values are effectively integers
         if not pd.api.types.is_numeric_dtype(data):
-            return False, "Column contains non-numeric values", None
+            return False, "Column contains values that are not numbers", None
 
         # Check if there's decimal information that would be lost
         has_decimals = (data != data.astype(int)).any()
@@ -378,64 +378,3 @@ def validate_multiple_type_changes(
             resolved_dtypes[column_name] = new_dtype
 
     return len(errors) == 0, errors, resolved_dtypes
-
-
-def validate_categorical_suitability(
-    data: pd.Series, max_unique_ratio: float = 0.5, max_unique_count: int = 100
-) -> Tuple[bool, str, Dict]:
-    """
-    Check if a column is suitable to be categorical.
-
-    Parameters
-    ----------
-    data : pd.Series
-        The column data
-    max_unique_ratio : float
-        Maximum ratio of unique values to total values
-    max_unique_count : int
-        Maximum number of unique values
-
-    Returns
-    -------
-    Tuple[bool, str, Dict]
-        - is_suitable: Whether the column should be categorical
-        - message: Explanation or warning
-        - stats: Statistics about the column
-    """
-    str_data = data.astype(str)
-    unique_count = str_data.nunique()
-    total_count = len(str_data)
-    unique_ratio = unique_count / total_count if total_count > 0 else 0
-
-    stats = {
-        "unique_count": unique_count,
-        "total_count": total_count,
-        "unique_ratio": round(unique_ratio, 3),
-        "most_common": str_data.value_counts().head(5).to_dict(),
-    }
-
-    if unique_count > max_unique_count:
-        return (
-            False,
-            (
-                f"Too many unique values ({unique_count}). "
-                "Consider using Text type instead."
-            ),
-            stats,
-        )
-
-    if unique_ratio > max_unique_ratio:
-        return (
-            False,
-            (
-                f"High unique ratio ({unique_ratio:.1%}). "
-                "This might not be truly categorical."
-            ),
-            stats,
-        )
-
-    return (
-        True,
-        f"Column appears suitable for categorical type ({unique_count} categories)",
-        stats,
-    )

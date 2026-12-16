@@ -23,6 +23,8 @@ class FriedmanTest(BaseStatisticalTest):
     - Friedman, M. (1937). The use of ranks to avoid the assumption of
       normality implicit in the analysis of variance. Journal of the American
       Statistical Association, 32(200), 675-701.
+    - Demšar, J. (2006). Statistical Comparisons of Classifiers over
+      Multiple Data Sets. Journal of Machine Learning Research, 7, 1-30.
     """
 
     DISPLAY_NAME: str = MultilingualString(
@@ -34,25 +36,22 @@ class FriedmanTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Non-parametric test for comparing multiple models on the same folds. ",
-            "Does not assume normality.",
+            "Nonparametric test for comparing multiple models on the same folds. "
+            "Does not assume normality."
         ),
         es=(
-            "Prueba no paramétrica para comparar múltiples modelos sobre ",
-            "los mismos folds. No asume normalidad.",
+            "Prueba no paramétrica para comparar múltiples modelos sobre "
+            "los mismos folds. No asume normalidad."
         ),
         pt=(
-            "Teste não-paramétrico para comparar múltiplos modelos sobre ",
-            "as mesmas folds. Não assume normalidade.",
+            "Teste não paramétrico para comparar múltiplos modelos sobre "
+            "as mesmas folds. Não assume normalidade."
         ),
         de=(
-            "Nichtparametrischer Test zum Vergleich mehrerer Modelle auf denselben",
-            " Folds. Setzt keine Normalverteilung voraus.",
+            "Nichtparametrischer Test zum Vergleich mehrerer Modelle auf denselben"
+            " Folds. Setzt keine Normalverteilung voraus."
         ),
-        zh=(
-            "用于比较多个模型在相同折上的非参数检验。",
-            "不要求正态性。",
-        ),
+        zh=("用于比较多个模型在相同折上的非参数检验。不要求正态性。"),
     )
     ICON: str = "Leaderboard"
     COLOR: str = "#FFD54F"
@@ -73,7 +72,7 @@ class FriedmanTest(BaseStatisticalTest):
                 en={
                     "significant": (
                         "There are significant differences between the models. "
-                        "Post-hoc pairwise comparisons (Nemenyi) identify which "
+                        "Post hoc pairwise comparisons (Nemenyi) identify which "
                         "pairs differ."
                     ),
                     "not_significant": (
@@ -84,7 +83,7 @@ class FriedmanTest(BaseStatisticalTest):
                 es={
                     "significant": (
                         "Hay diferencias significativas entre los modelos. "
-                        "Las comparaciones post-hoc (Nemenyi) identifican qué "
+                        "Las comparaciones post hoc (Nemenyi) identifican qué "
                         "pares difieren."
                     ),
                     "not_significant": (
@@ -95,7 +94,7 @@ class FriedmanTest(BaseStatisticalTest):
                 pt={
                     "significant": (
                         "Há diferenças significativas entre os modelos. "
-                        "Comparações post-hoc (Nemenyi) identificam quais "
+                        "Comparações post hoc (Nemenyi) identificam quais "
                         "pares diferem."
                     ),
                     "not_significant": (

@@ -1,13 +1,18 @@
 import importlib
 import json
 import logging
+import pathlib
 import sys
-from typing import TYPE_CHECKING, List, Optional
+from email.utils import getaddresses
+from typing import TYPE_CHECKING, Iterable, List, Optional
 
 import requests
 
 from DashAI.back.core.enums.plugin_tags import PluginTag
-from DashAI.back.plugins.environment import activate_plugins_directory
+from DashAI.back.plugins.environment import (
+    activate_plugins_directory,
+    get_plugins_directory,
+)
 from DashAI.back.plugins.installer import (
     PluginInstallError,
     install_requirement,
@@ -26,6 +31,7 @@ logger = logging.getLogger(__name__)
 
 __all__ = [
     "PluginInstallError",
+    "forget_plugin_modules",
     "get_available_plugins",
     "get_plugin_by_name_from_pypi",
     "get_plugins_from_pypi",
@@ -38,6 +44,10 @@ __all__ = [
 _PYPI_SIMPLE_JSON_ACCEPT = "application/vnd.pypi.simple.v1+json"
 _PYPI_SIMPLE_URL = "https://pypi.org/simple/"
 _REQUEST_TIMEOUT_SECONDS = 15
+_MAX_LICENSE_NAME_LENGTH = 80
+
+_UNKNOWN_AUTHOR = "Unknown author"
+_UNKNOWN_LICENSE = "Unknown"
 
 # Author metadata that identifies a plugin as published by the official
 # DashAI account (PyPI user "dashai.nocode"). PyPI does not expose the
@@ -45,11 +55,14 @@ _REQUEST_TIMEOUT_SECONDS = 15
 # matching the package's declared author metadata.
 _VERIFIED_AUTHOR_EMAIL = "dashaisoftware@gmail.com"
 _VERIFIED_AUTHOR_NAME = "dashai team"
+_VERIFIED_PYPI_USERS = frozenset({"sirnasti", "emdiaz"})
 
 
-def _is_verified_author(author: str, author_email: str) -> bool:
+def _is_verified_author(
+    author: str, author_email: str, pypi_users: Iterable[str] = ()
+) -> bool:
     """Check whether a plugin's author metadata matches the official DashAI
-    account.
+    account or the project is held by a verified PyPI account.
 
     Parameters
     ----------
@@ -58,15 +71,24 @@ def _is_verified_author(author: str, author_email: str) -> bool:
     author_email : str
         The author email declared in the package metadata. PyPI may format
         this as a bare address or as "Name <address>".
+    pypi_users : Iterable[str], optional
+        The PyPI usernames holding a role on the project, as listed in the
+        "ownership" field of the PyPI JSON API. Compared case insensitively.
 
     Returns
     -------
     bool
-        True if the metadata matches the official DashAI author, else False.
+        True if the metadata matches the official DashAI author or any of the
+        PyPI users is verified, else False.
     """
     email = (author_email or "").lower()
     name = (author or "").lower()
-    return _VERIFIED_AUTHOR_EMAIL in email or name == _VERIFIED_AUTHOR_NAME
+    users = {(user or "").lower() for user in pypi_users}
+    return (
+        _VERIFIED_AUTHOR_EMAIL in email
+        or name == _VERIFIED_AUTHOR_NAME
+        or not users.isdisjoint(_VERIFIED_PYPI_USERS)
+    )
 
 
 def _get_pypi_project_status(plugin_name: str) -> str:
@@ -154,6 +176,116 @@ def pypi_project_exists(plugin_name: str) -> Optional[bool]:
     return None
 
 
+def _display_author(author: Optional[str], author_email: Optional[str]) -> str:
+    """Build the author shown for a plugin from the metadata the verified
+    check reads.
+
+    Parameters
+    ----------
+    author : str or None
+        The author name declared in the package metadata. When it is not
+        empty it is returned unchanged.
+    author_email : str or None
+        The author email declared in the package metadata. PEP 621 tools
+        write an author given with both name and email only here, as
+        "Name <address>", possibly several separated by commas.
+
+    Returns
+    -------
+    str
+        The author name, the names found in ``author_email`` joined with
+        ", ", or "Unknown author" when neither holds a name.
+    """
+    if isinstance(author, str) and author.strip():
+        return author
+    if not isinstance(author_email, str):
+        return _UNKNOWN_AUTHOR
+    names = []
+    for name, _ in getaddresses([author_email]):
+        name = name.strip()
+        if name and name not in names:
+            names.append(name)
+    return ", ".join(names) if names else _UNKNOWN_AUTHOR
+
+
+def _is_license_name(text: str) -> bool:
+    """Tell whether a license field holds a short license name.
+
+    Parameters
+    ----------
+    text : str
+        The stripped value of the ``license`` field.
+
+    Returns
+    -------
+    bool
+        False for an empty value, the "UNKNOWN" placeholder of old setuptools
+        releases, and a whole license text (several lines or too long).
+    """
+    return (
+        bool(text)
+        and text.upper() != "UNKNOWN"
+        and "\n" not in text
+        and len(text) <= _MAX_LICENSE_NAME_LENGTH
+    )
+
+
+def _license_from_classifiers(classifiers) -> List[str]:
+    """Read the license names of the "License ::" trove classifiers.
+
+    Parameters
+    ----------
+    classifiers : list of str or None
+        The ``classifiers`` field of the PyPI metadata.
+
+    Returns
+    -------
+    List[str]
+        The last segment of each license classifier, without duplicates and
+        skipping the bare "License :: OSI Approved" classifier.
+    """
+    if not isinstance(classifiers, list):
+        return []
+    names = []
+    for classifier in classifiers:
+        if not isinstance(classifier, str):
+            continue
+        parts = [part.strip() for part in classifier.split("::")]
+        if len(parts) < 2 or parts[0] != "License":
+            continue
+        if parts[1:] == ["OSI Approved"]:
+            continue
+        name = parts[-1]
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def _license_name(info: dict) -> str:
+    """Pick the license shown for a plugin from its PyPI metadata.
+
+    Parameters
+    ----------
+    info : dict
+        The ``info`` object of the PyPI JSON API for the project.
+
+    Returns
+    -------
+    str
+        The ``license_expression`` (PEP 639) when present, else the
+        ``license`` field when it is a short name, else the names of the
+        "License ::" classifiers joined with ", ", else "Unknown".
+    """
+    expression = info.get("license_expression")
+    if isinstance(expression, str) and expression.strip():
+        return expression.strip()
+    license_field = info.get("license")
+    if isinstance(license_field, str) and _is_license_name(license_field.strip()):
+        return license_field.strip()
+    names = _license_from_classifiers(info.get("classifiers"))
+    return ", ".join(names) if names else _UNKNOWN_LICENSE
+
+
 def get_plugin_by_name_from_pypi(plugin_name: str) -> dict:
     """
     Get a plugin json data from PyPI by its name.
@@ -199,12 +331,17 @@ def get_plugin_by_name_from_pypi(plugin_name: str) -> dict:
 
     raw_plugin["tags"] = [{"name": keyword} for keyword in keywords]
 
+    ownership = response_data.get("ownership") or {}
     raw_plugin["verified"] = _is_verified_author(
-        raw_plugin.get("author"), raw_plugin.get("author_email")
+        raw_plugin.get("author"),
+        raw_plugin.get("author_email"),
+        [role.get("user") for role in ownership.get("roles") or []],
     )
 
-    if raw_plugin["author"] is None or raw_plugin["author"] == "":
-        raw_plugin["author"] = "Unknown author"
+    raw_plugin["author"] = _display_author(
+        raw_plugin.get("author"), raw_plugin.get("author_email")
+    )
+    raw_plugin["license"] = _license_name(raw_plugin)
 
     raw_plugin["installed_version"] = raw_plugin["version"]
     raw_plugin["lastest_version"] = raw_plugin["version"]
@@ -344,7 +481,36 @@ def uninstall_plugin(
     uninstalled_components: List[type] = set(available_plugins) - set(
         get_available_plugins()
     )
+    forget_plugin_modules(uninstalled_components)
     return uninstalled_components
+
+
+def forget_plugin_modules(components: Iterable[type]) -> None:
+    """Drop the modules of uninstalled plugin components from ``sys.modules``.
+
+    Python caches imported modules, so without this a plugin that is
+    reinstalled or upgraded while DashAI runs keeps its old code, and entry
+    points that name classes added by the new version fail to load until
+    DashAI is restarted. Only modules loaded from the plugins directory are
+    dropped, never DashAI's own modules or other packages.
+
+    Parameters
+    ----------
+    components : Iterable[type]
+        The plugin classes that were uninstalled.
+    """
+    top_levels = {component.__module__.split(".")[0] for component in components}
+    if not top_levels:
+        return
+    plugins_directory = get_plugins_directory()
+    for module_name in list(sys.modules):
+        if module_name.split(".")[0] not in top_levels:
+            continue
+        module_file = getattr(sys.modules[module_name], "__file__", None)
+        if module_file and pathlib.Path(module_file).absolute().is_relative_to(
+            plugins_directory
+        ):
+            del sys.modules[module_name]
 
 
 def unregister_plugin_components(

@@ -30,8 +30,6 @@ from DashAI.back.core.enums.status import (
     DocumentStatus,
     ExplainerStatus,
     ExplorerStatus,
-    NodeRunStatus,
-    PipelineRunStatus,
     PluginStatus,
     PredictionStatus,
     ReportStatus,
@@ -134,6 +132,12 @@ class Dataset(Base):
         """
         self.status = DatasetStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """
+        Update the status of the dataset to cancelled.
+        """
+        self.status = DatasetStatus.CANCELLED
+
 
 class DataDocument(Base):
     __tablename__ = "data_document"
@@ -151,6 +155,9 @@ class DataDocument(Base):
     file_path: Mapped[str] = mapped_column(String, nullable=False, default="")
     dataloader: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     dataloader_params: Mapped[Optional[Dict[str, Any]]] = mapped_column(
+        JSON, nullable=True
+    )
+    converter_pipeline: Mapped[Optional[List[Dict[str, Any]]]] = mapped_column(
         JSON, nullable=True
     )
     content_counts: Mapped[Optional[Dict[str, int]]] = mapped_column(
@@ -194,6 +201,11 @@ class DataDocument(Base):
     def set_status_as_error(self) -> None:
         """Mark the document as failed."""
         self.status = DocumentStatus.ERROR
+        self.last_modified = datetime.now()
+
+    def set_status_as_cancelled(self) -> None:
+        """Mark the document as cancelled."""
+        self.status = DocumentStatus.CANCELLED
         self.last_modified = datetime.now()
 
 
@@ -267,14 +279,15 @@ class Run(Base):
     # {"used", "columns": [{"name", "type"}], "reason"}, the raw columns a
     # prediction has to bring. NULL for a session without them.
     exogenous: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    # What a forecasting run's parameters left empty resolved to when it
+    # trained, and where from: {name: {"value", "reason": {"key", "values"}}}.
+    # The parameters keep the empty value, so a retrain resolves it again.
+    # NULL until a forecasting run trains.
+    resolved_parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
     # optimizer
     optimizer_name: Mapped[str] = mapped_column(String)
     optimizer_parameters: Mapped[JSON] = mapped_column(JSON)
     nested: Mapped[JSON] = mapped_column(JSON, nullable=True)
-    plot_history_path: Mapped[str] = mapped_column(String, nullable=True)
-    plot_slice_path: Mapped[str] = mapped_column(String, nullable=True)
-    plot_contour_path: Mapped[str] = mapped_column(String, nullable=True)
-    plot_importance_path: Mapped[str] = mapped_column(String, nullable=True)
     # goal metrics
     goal_metric: Mapped[str] = mapped_column(String)
     # artifacts
@@ -294,6 +307,7 @@ class Run(Base):
         "Prediction", cascade="all, delete-orphan", back_populates="run"
     )
     metrics = relationship("Metric", cascade="all, delete-orphan", back_populates="run")
+    plots = relationship("RunPlot", cascade="all, delete-orphan")
 
     def set_status_as_delivered(self) -> None:
         """Update the status of the run to delivered and set delivery_time to now."""
@@ -313,6 +327,30 @@ class Run(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the run to error."""
         self.status = RunStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the run to cancelled."""
+        self.status = RunStatus.CANCELLED
+
+
+class RunPlot(Base):
+    __tablename__ = "run_plot"
+    """
+    The saved plots of one view of a run (``"hyperparameter"`` or
+    ``"forecasts"``): a pickled artifact list and the user's edits to it.
+    """
+    __table_args__ = (UniqueConstraint("run_id", "view", name="uq_run_plot_view"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    run_id: Mapped[int] = mapped_column(
+        ForeignKey("run.id", ondelete="CASCADE"), nullable=False
+    )
+    view: Mapped[str] = mapped_column(String, nullable=False)
+    artifacts_path: Mapped[str] = mapped_column(String, nullable=False)
+    plot_overrides: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    created: Mapped[DateTime] = mapped_column(
+        DateTime, default=datetime.now, nullable=True
+    )
 
 
 class Prediction(Base):
@@ -371,6 +409,10 @@ class Prediction(Base):
         """Update the status of the prediction to error."""
         self.status = PredictionStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the prediction to cancelled."""
+        self.status = PredictionStatus.CANCELLED
+
 
 class Metric(Base):
     __tablename__ = "metric"
@@ -412,6 +454,9 @@ class Plugin(Base):
     author: Mapped[str] = mapped_column(String, nullable=False)
     verified: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="0"
+    )
+    license: Mapped[str] = mapped_column(
+        String, nullable=False, default="Unknown", server_default="Unknown"
     )
     installed_version: Mapped[str] = mapped_column(String, nullable=False)
     lastest_version: Mapped[str] = mapped_column(String, nullable=False)
@@ -484,6 +529,10 @@ class GlobalExplainer(Base):
         """Update the status of the global explainer to error."""
         self.status = ExplainerStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the global explainer to cancelled."""
+        self.status = ExplainerStatus.CANCELLED
+
 
 class Report(Base):
     __tablename__ = "report"
@@ -522,6 +571,10 @@ class Report(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the report to error."""
         self.status = ReportStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the report to cancelled."""
+        self.status = ReportStatus.CANCELLED
 
 
 class LocalExplainer(Base):
@@ -572,6 +625,10 @@ class LocalExplainer(Base):
         """Update the status of the local explainer to error."""
         self.status = ExplainerStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the local explainer to cancelled."""
+        self.status = ExplainerStatus.CANCELLED
+
 
 class GenerativeProcess(Base):
     __tablename__ = "generative_process"
@@ -595,6 +652,11 @@ class GenerativeProcess(Base):
     delivery_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
     start_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
     end_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
+    # Live pipeline stage payload while the process runs (see RAG_constants);
+    # set back to None when the process finishes or errors.
+    progress: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    # Usage, finish reason and non-text parts of the reply (see generation_result.py).
+    generation_metadata: Mapped[JSON] = mapped_column(JSON, nullable=True)
 
     session = relationship("GenerativeSession", back_populates="processes")
     input = relationship(
@@ -642,6 +704,22 @@ class GenerativeProcess(Base):
         """Update the status of the process to error."""
         self.status = RunStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the process to cancelled."""
+        self.status = RunStatus.CANCELLED
+
+    def set_progress(self, progress: Optional[Dict[str, Any]]) -> None:
+        """Set the live pipeline stage payload on the process.
+
+        Parameters
+        ----------
+        progress : dict or None
+            The current stage payload (see ``RAG_constants`` for the exact
+            shapes) while the process runs, or None to clear it once the
+            process finishes or errors.
+        """
+        self.progress = progress
+
 
 class ProcessData(Base):
     __tablename__ = "process_data"
@@ -680,6 +758,9 @@ class GenerativeSession(Base):
     # model and parameters
     model_name: Mapped[str] = mapped_column(String)
     parameters: Mapped[JSON] = mapped_column(JSON)
+    workflow_name: Mapped[str] = mapped_column(
+        String, nullable=False, server_default="InferenceWorkflow"
+    )
     # metadata
     name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     description: Mapped[str] = mapped_column(String, nullable=True)
@@ -717,181 +798,6 @@ class GenerativeSession(Base):
         cascade="all, delete-orphan",
         order_by="RAGSessionDocument.id",
     )
-
-
-class Pipeline(Base):
-    __tablename__ = "pipeline"
-    """
-    Table to store all the information about a pipeline.
-    """
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String, nullable=False)
-    steps: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
-    edges: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
-    # Dead columns, kept for compatibility. Results live in NodeArtifact now,
-    # keyed by a PROVIDES key rather than by node type. They are still read by
-    # the pipelines endpoints (dataexploration/results, filter_models) and by
-    # the results view in the front, so dropping them is a change to those.
-    exploration: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-    train: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-    prediction: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-
-    pipeline_runs: Mapped[List["PipelineRun"]] = relationship(
-        "PipelineRun", cascade="all, delete-orphan", back_populates="pipeline"
-    )
-
-
-class PipelineRun(Base):
-    __tablename__ = "pipeline_run"
-    """
-    Table to store one execution of a pipeline.
-
-    The definition of a graph lives in ``Pipeline`` and changes as the user
-    edits it; a run freezes the ``steps`` and ``edges`` it actually executed,
-    so a past execution stays readable after the pipeline it came from was
-    rewritten.
-    """
-    id: Mapped[int] = mapped_column(primary_key=True)
-    pipeline_id: Mapped[int] = mapped_column(
-        ForeignKey("pipeline.id", ondelete="CASCADE"), nullable=False
-    )
-    steps: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
-    edges: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
-    last_modified: Mapped[DateTime] = mapped_column(
-        DateTime, default=datetime.now, onupdate=datetime.now
-    )
-    delivery_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
-    start_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
-    end_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
-    status: Mapped[Enum] = mapped_column(
-        Enum(PipelineRunStatus),
-        nullable=False,
-        default=PipelineRunStatus.NOT_STARTED,
-    )
-    error_message: Mapped[str] = mapped_column(String, nullable=True)
-
-    pipeline: Mapped["Pipeline"] = relationship(
-        "Pipeline", back_populates="pipeline_runs"
-    )
-    node_runs: Mapped[List["NodeRun"]] = relationship(
-        "NodeRun", cascade="all, delete-orphan", back_populates="pipeline_run"
-    )
-
-    def set_status_as_delivered(self) -> None:
-        """Update the status of the pipeline run to delivered."""
-        self.status = PipelineRunStatus.DELIVERED
-        self.delivery_time = datetime.now()
-
-    def set_status_as_started(self) -> None:
-        """Update the status of the pipeline run to started."""
-        self.status = PipelineRunStatus.STARTED
-        self.start_time = datetime.now()
-
-    def set_status_as_finished(self) -> None:
-        """Update the status of the pipeline run to finished."""
-        self.status = PipelineRunStatus.FINISHED
-        self.end_time = datetime.now()
-
-    def set_status_as_error(self, error_message: Optional[str] = None) -> None:
-        """Update the status of the pipeline run to error."""
-        self.status = PipelineRunStatus.ERROR
-        self.error_message = error_message
-        self.end_time = datetime.now()
-
-
-class NodeRun(Base):
-    __tablename__ = "pipeline_node_run"
-    """
-    Table to store the execution of one node of a pipeline run.
-
-    A node is one unit. ``block_id`` is the visual block the node belongs to:
-    an editor groups several units into one block on the canvas, so a block
-    maps to N node runs and its status is an aggregate of theirs. In the first
-    version every block holds exactly one unit and ``block_id`` equals
-    ``node_id``, but the column is here from the start so growing to N never
-    needs a migration.
-    """
-    id: Mapped[int] = mapped_column(primary_key=True)
-    pipeline_run_id: Mapped[int] = mapped_column(
-        ForeignKey("pipeline_run.id", ondelete="CASCADE"), nullable=False
-    )
-    node_id: Mapped[str] = mapped_column(String, nullable=False)
-    block_id: Mapped[str] = mapped_column(String, nullable=False)
-    #: Class name of the unit this node runs, as the component registry knows it.
-    node_type: Mapped[str] = mapped_column(String, nullable=False)
-    config: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-    input: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-    output: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
-    last_modified: Mapped[DateTime] = mapped_column(
-        DateTime, default=datetime.now, onupdate=datetime.now
-    )
-    delivery_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
-    start_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
-    end_time: Mapped[DateTime] = mapped_column(DateTime, nullable=True)
-    status: Mapped[Enum] = mapped_column(
-        Enum(NodeRunStatus),
-        nullable=False,
-        default=NodeRunStatus.NOT_STARTED,
-    )
-    error_message: Mapped[str] = mapped_column(String, nullable=True)
-
-    pipeline_run: Mapped["PipelineRun"] = relationship(
-        "PipelineRun", back_populates="node_runs"
-    )
-    artifacts: Mapped[List["NodeArtifact"]] = relationship(
-        "NodeArtifact", cascade="all, delete-orphan", back_populates="node_run"
-    )
-
-    def set_status_as_delivered(self) -> None:
-        """Update the status of the node run to delivered."""
-        self.status = NodeRunStatus.DELIVERED
-        self.delivery_time = datetime.now()
-
-    def set_status_as_started(self) -> None:
-        """Update the status of the node run to started."""
-        self.status = NodeRunStatus.STARTED
-        self.start_time = datetime.now()
-
-    def set_status_as_finished(self) -> None:
-        """Update the status of the node run to finished."""
-        self.status = NodeRunStatus.FINISHED
-        self.end_time = datetime.now()
-
-    def set_status_as_error(self, error_message: Optional[str] = None) -> None:
-        """Update the status of the node run to error."""
-        self.status = NodeRunStatus.ERROR
-        self.error_message = error_message
-        self.end_time = datetime.now()
-
-    def set_status_as_cancelled(self) -> None:
-        """Update the status of the node run to cancelled.
-
-        A node that never ran because an earlier one failed, as opposed to one
-        still waiting its turn.
-        """
-        self.status = NodeRunStatus.CANCELLED
-        self.end_time = datetime.now()
-
-
-class NodeArtifact(Base):
-    __tablename__ = "pipeline_node_artifact"
-    """
-    Table to store one output of a node run.
-
-    ``key`` is a key from the unit's ``PROVIDES``, so what a node emits is
-    named by its own declared contract rather than by a column per node type.
-    """
-    id: Mapped[int] = mapped_column(primary_key=True)
-    node_run_id: Mapped[int] = mapped_column(
-        ForeignKey("pipeline_node_run.id", ondelete="CASCADE"), nullable=False
-    )
-    key: Mapped[str] = mapped_column(String, nullable=False)
-    value: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=True)
-    created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
-
-    node_run: Mapped["NodeRun"] = relationship("NodeRun", back_populates="artifacts")
 
 
 class Converter(Base):
@@ -948,6 +854,10 @@ class Converter(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the list to error."""
         self.status = ConverterStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the list to cancelled."""
+        self.status = ConverterStatus.CANCELLED
 
 
 class Notebook(Base):
@@ -1017,6 +927,12 @@ class GenerativeSessionParameterHistory(Base):
         nullable=False,
     )
     parameters: Mapped[JSON] = mapped_column(JSON, nullable=False)
+    # Snapshot of every prompt slot binding at the time of the snapshot, keyed
+    # by slot path. Nullable because rows written before the prompt redesign
+    # stored prompts inside ``parameters`` and have no snapshot.
+    prompt_bindings: Mapped[Optional[dict[str, Any]]] = mapped_column(
+        JSON, nullable=True
+    )
     # Model active when this snapshot was taken. Nullable so pre-migration rows
     # remain valid; the parameters-history derivation only emits a model-change
     # event when two consecutive snapshots both carry a model name that differs.
@@ -1092,6 +1008,10 @@ class Explorer(Base):
     def set_status_as_error(self) -> None:
         """Update the status to error."""
         self.status = ExplorerStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status to cancelled."""
+        self.status = ExplorerStatus.CANCELLED
 
     def delete_result(self) -> None:
         """Delete the result of the explorer."""
@@ -1280,6 +1200,22 @@ class RAGPrompt(Base):
     name: Mapped[str] = mapped_column(String, nullable=True)
     parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
     parameters_hash: Mapped[str] = mapped_column(String, nullable=False)
+    #: Whether this row was created by a user from the prompt library. Rows
+    #: created by ``get_or_create`` for a session's pipeline, and the built-in
+    #: defaults, are internal and must not be deleted from the library UI.
+    is_library: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
+    #: Whether this row is a code-owned default. Defaults are immutable: the
+    #: service refuses to edit or delete them, and forks create custom rows.
+    is_default: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
+    )
+    #: Prompt this row was forked from, kept for lineage. Null for new prompts.
+    #: A soft reference on purpose: a self-referential FK makes SQLite batch
+    #: table rebuilds fail with a circular dependency, and deletion already
+    #: clears the column explicitly.
+    based_on_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     created: Mapped[DateTime] = mapped_column(DateTime, default=datetime.now)
     last_modified: Mapped[DateTime] = mapped_column(
         DateTime,
@@ -1296,7 +1232,35 @@ class RAGPrompt(Base):
 
     __table_args__ = (
         UniqueConstraint("parameters_hash", name="uq_rag_prompt_params_hash"),
+        # Prompt ids are referenced by session bindings and pipeline snapshots.
+        # Without AUTOINCREMENT, SQLite reuses the id of a deleted row, so a
+        # stale reference could silently resolve to an unrelated prompt.
+        {"sqlite_autoincrement": True},
     )
+
+
+class RAGSessionPrompt(Base):
+    """Table mapping each prompt slot of a RAG session to the prompt row it uses.
+
+    The pairs ``(session_id, slot_path)`` are the primary key: a slot holds one
+    prompt at a time, and reassigning it replaces the link. ``slot_path`` names
+    the pipeline location (for example ``generation`` or
+    ``query_transformation.prompt``), so a session can reference prompts that
+    live outside its top-level ``parameters.prompt`` entry.
+    """
+
+    __tablename__ = "rag_session_prompt"
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey("generative_session.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    slot_path: Mapped[str] = mapped_column(String, primary_key=True)
+    prompt_id: Mapped[int] = mapped_column(
+        ForeignKey("rag_prompt.id", ondelete="RESTRICT"), nullable=False
+    )
+    #: Language selected on the binding. Only meaningful for default prompts,
+    #: whose parameters carry one template per language.
+    language: Mapped[Optional[str]] = mapped_column(String, nullable=True)
 
 
 class RAGGenerationModel(Base):
@@ -1319,6 +1283,24 @@ class RAGGenerationModel(Base):
     )
 
 
+class RAGRetrievalModel(Base):
+    __tablename__ = "rag_retrieval_model"
+    """
+    Table to store the LLM used by the agentic composite retrievers to
+    judge retrieval sufficiency. Kept separate from the generation model table:
+    a retrieval-evaluation model is a distinct role and must be deduplicated on
+    its own.
+    """
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    class_name: Mapped[str] = mapped_column(String, nullable=False)
+    parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    parameters_hash: Mapped[str] = mapped_column(String, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("parameters_hash", name="uq_rag_retrieval_model_params_hash"),
+    )
+
+
 class RAGPipeline(Base):
     __tablename__ = "rag_pipeline"
     """
@@ -1336,7 +1318,7 @@ class RAGPipeline(Base):
         ForeignKey("rag_chunking_model.id", ondelete="CASCADE"), nullable=True
     )
     prompt_id: Mapped[Optional[int]] = mapped_column(
-        ForeignKey("rag_prompt.id", ondelete="CASCADE"), nullable=True
+        ForeignKey("rag_prompt.id", ondelete="SET NULL"), nullable=True
     )
     generation_model_id: Mapped[Optional[int]] = mapped_column(
         ForeignKey("rag_generation_model.id", ondelete="CASCADE"), nullable=True
@@ -1497,6 +1479,10 @@ class RAGDenseRetriever(Base):
     embedding_model_id: Mapped[int] = mapped_column(
         ForeignKey("rag_embedding_model.id", ondelete="CASCADE"), nullable=False
     )
+    # Folder of the saved vector index. Unlike an embedding matrix it belongs to
+    # this row alone, so it goes when the row does. NULL when the vector database
+    # keeps no index on disk (the in-memory one).
+    vector_index_folder: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     bridge: Mapped["RAGRetriever"] = relationship(
         "RAGRetriever",
         back_populates="dense_detail",
@@ -1705,4 +1691,29 @@ class Credential(Base):
         DateTime,
         default=datetime.now,
         onupdate=datetime.now,
+    )
+
+
+class LoadedModel(Base):
+    """A model the job worker currently keeps loaded in memory.
+
+    The worker writes one row per cached model and the API reads them, since
+    both live in different processes.
+    """
+
+    __tablename__ = "loaded_model"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    worker_pid: Mapped[int] = mapped_column(Integer, nullable=False)
+    slot: Mapped[str] = mapped_column(String, nullable=False)
+    key: Mapped[str] = mapped_column(String, nullable=False, unique=True)
+    label: Mapped[str] = mapped_column(String, nullable=False)
+    load_params: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    ram_bytes: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    gpu_bytes: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    loaded_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    last_used_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    in_use: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    unload_requested: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0"
     )

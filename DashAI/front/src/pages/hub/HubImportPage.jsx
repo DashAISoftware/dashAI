@@ -214,7 +214,8 @@ export default function HubImportPage() {
                 </Typography>
               )}
             </Box>
-          ) : datafile?.status === "error" ? (
+          ) : datafile?.status === "error" ||
+            datafile?.status === "cancelled" ? (
             <Box
               sx={{
                 display: "flex",
@@ -223,7 +224,13 @@ export default function HubImportPage() {
                 height: "100%",
               }}
             >
-              <Typography color="error">{t("hub:downloadError")}</Typography>
+              {datafile.status === "cancelled" ? (
+                <Typography color="text.secondary">
+                  {t("hub:downloadCancelled")}
+                </Typography>
+              ) : (
+                <Typography color="error">{t("hub:downloadError")}</Typography>
+              )}
             </Box>
           ) : (
             // Mounted only once the datafile is ready, so the tour auto-starts

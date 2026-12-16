@@ -10,6 +10,7 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, Optional
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
 from fastapi.encoders import jsonable_encoder
@@ -949,10 +950,18 @@ async def copy_dataset(
     -------
     Dataset
         The newly created dataset.
+
+    Raises
+    ------
+    HTTPException
+        404 for an unknown dataset; 422 when it is not finished or has no
+        stored files; 409 when the copy name is taken; 500 when the copy or
+        the database write fails.
     """
     import shutil
 
     from DashAI.back.core.enums.status import DatasetStatus
+    from DashAI.back.core.stored_paths import copy_stored_tree, is_stored_directory
 
     dataset_id = dataset["dataset_id"]
     logger.debug(f"Copying dataset with ID {dataset_id}.")
@@ -970,12 +979,17 @@ async def copy_dataset(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Original dataset is not in finished state",
             )
+        if not is_stored_directory(original_dataset.file_path):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Original dataset has no stored files",
+            )
 
         # Create a new folder for the copied dataset
         new_name = f"{original_dataset.name}_copy"
         new_folder_path = config["DATASETS_PATH"] / new_name
         try:
-            shutil.copytree(original_dataset.file_path, new_folder_path)
+            copy_stored_tree(original_dataset.file_path, new_folder_path)
         except FileExistsError:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -1719,6 +1733,11 @@ def _iter_buffer(buf: io.BytesIO, chunk_size: int = 65536):
         yield chunk
 
 
+def _attachment(filename: str) -> Dict[str, str]:
+    """Download header for any file name (RFC 5987, header values are latin-1)."""
+    return {"Content-Disposition": f"attachment; filename*=utf-8''{quote(filename)}"}
+
+
 async def _build_export_response(
     table: "pa.Table", dataset_name: str
 ) -> StreamingResponse:
@@ -1758,7 +1777,7 @@ async def _build_export_response(
         return StreamingResponse(
             _iter_buffer(zip_buffer),
             media_type="application/zip",
-            headers={"Content-Disposition": f"attachment; filename={dataset_name}.zip"},
+            headers=_attachment(f"{dataset_name}.zip"),
         )
     else:
         drop_cols = [
@@ -1780,7 +1799,7 @@ async def _build_export_response(
         return StreamingResponse(
             _iter_buffer(csv_buffer),
             media_type="text/csv",
-            headers={"Content-Disposition": f"attachment; filename={dataset_name}.csv"},
+            headers=_attachment(f"{dataset_name}.csv"),
         )
 
 

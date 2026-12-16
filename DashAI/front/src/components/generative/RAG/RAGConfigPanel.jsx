@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
@@ -22,13 +22,18 @@ import { useTheme } from "@mui/material/styles";
 import EditIcon from "@mui/icons-material/Edit";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
 import PresetCardList from "./PresetCardList";
+import AdvancedAppliedCard from "./AdvancedAppliedCard";
+import TopKControl from "./TopKControl";
+import { clampTopK, effectiveTopK, hasOwnTopK } from "./retrieverTopK";
+import RAGSectionHelpDialog from "./RAGSectionHelpDialog";
 import PromptEditor from "./PromptEditor";
 import GeneratorPicker from "./GeneratorPicker";
+import QueryTransformationPicker from "./QueryTransformationPicker";
 import ChunkingAdvancedModal from "../../../pages/generative/RAGSession/advanced/ChunkingAdvancedModal";
 import RetrieverAdvancedModal from "../../../pages/generative/RAGSession/advanced/RetrieverAdvancedModal";
-import { loadRetrieverKinds } from "../../../pages/generative/RAGSession/retrieverKinds";
 import {
   getChunkingPresets,
   getRAGSession,
@@ -41,18 +46,134 @@ import { updateGenerativeSession } from "../../../api/session";
 import { getRequiredDownloads } from "../../../api/component";
 import { subscribeAnyDownloadState } from "../../models/model/ComponentDownloadControl";
 import { getApiErrorMessage } from "../../../utils/apiError";
+import { useTourContext } from "../../tour/TourProvider";
+import { NO_IGNORED_KEYS, deepEqual } from "./configEquality";
+import {
+  RETRIEVER_MATCH_IGNORED_KEYS,
+  findMatchingPreset,
+  isPresetReference,
+} from "./presetMatching";
 
 /**
  * Section keys, matching the RAG parameter keys the backend uses, in the order
- * the pipeline applies them: split the documents, retrieve from them, answer
- * with a model, phrase it with a prompt.
+ * the pipeline applies them: split the documents, transform the query, retrieve
+ * from them, answer with a model, phrase it with a prompt.
  */
 const SECTIONS = [
   "chunking_model",
+  "query_transformation",
   "retriever_model",
   "generation_model",
   "prompt",
 ];
+
+/**
+ * How long a section takes to open (MUI's collapse transition), after which
+ * the tour re-measures its target.
+ */
+const TOUR_SECTION_SETTLE_MS = 400;
+
+/**
+ * Value of `expandedSection` when every accordion is collapsed. The panel
+ * starts in this state so the session opens with a compact summary of each
+ * section instead of one of them unfolded.
+ */
+const NO_EXPANDED_SECTION = null;
+
+/**
+ * Parameter keys each preset-matched section ignores when comparing its draft
+ * with a preset recipe. The retriever ignores `top_k`, a slider, so moving it
+ * keeps the preset. Chunking ignores no keys, so every parameter must match
+ * exactly.
+ */
+const PRESET_MATCH_IGNORED_KEYS = {
+  chunking_model: NO_IGNORED_KEYS,
+  retriever_model: RETRIEVER_MATCH_IGNORED_KEYS,
+};
+
+/**
+ * Whether a draft section is the unfinished reference an advanced dialog leaves
+ * when the user clears its selection: an empty component with an object
+ * `params`. No preset matches it. Any other malformed section is not cleared,
+ * and the preset matcher rejects it.
+ *
+ * @param {unknown} value - One section of the draft.
+ * @returns {boolean} True for a cleared selection.
+ */
+function isClearedReference(value) {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    value.component === "" &&
+    value.params !== null &&
+    typeof value.params === "object" &&
+    !Array.isArray(value.params)
+  );
+}
+
+/**
+ * Whether two draft values hold the same configuration.
+ *
+ * A draft value is a property of the draft, so `undefined` is absent: it equals
+ * only another absent value, as it would on the wire. Anything else is decided
+ * by the configuration contract in `configEquality.js`.
+ *
+ * @param {unknown} left - A draft, or one section of it.
+ * @param {unknown} right - The value to compare it with.
+ * @returns {boolean} True when the two hold the same configuration.
+ */
+function sameDraftValue(left, right) {
+  if (left === undefined || right === undefined) return left === right;
+  return deepEqual(left, right);
+}
+
+/**
+ * Return the earlier object while it stays deep-equal to the current value.
+ *
+ * An effect that depends on the result re-runs only when the configuration
+ * really changes, not when an equal object is rebuilt on each render.
+ *
+ * @param {unknown} value - A configuration value within the contract.
+ * @returns {unknown} The stored object while deep-equal to `value`, else `value`.
+ */
+function useStableConfig(value) {
+  const [stable, setStable] = useState(value);
+  if (!deepEqual(stable, value)) {
+    setStable(value);
+    return value;
+  }
+  return stable;
+}
+
+/**
+ * Merge the parameters a save returned into the draft the panel keeps.
+ *
+ * Saving normalizes the payload backend-side -- nested LLM params the user
+ * left untouched are written with the RAG defaults, for instance -- so the
+ * response, not the request, is what the panel must display afterwards.
+ * Only the five RAG sections are taken from it; a key the response omits
+ * keeps the draft's current value.
+ *
+ * `query_transformation` is copied even when it is null: an absent optional
+ * stage is a value the endpoint round-trips, not a missing key, so it must be
+ * able to clear whatever the draft held.
+ *
+ * @param {object} current - The current draft.
+ * @param {object} [parameters] - The `parameters` returned by the update.
+ * @returns {object} The draft to treat as saved.
+ */
+function mergeSavedParameters(current, parameters) {
+  if (!parameters) return current;
+
+  const next = { ...current };
+  for (const key of SECTIONS) {
+    if (!Object.prototype.hasOwnProperty.call(parameters, key)) continue;
+    // The presence check already decided the key is part of the response, so
+    // copy the value verbatim: a falsy value is a real value, not "missing".
+    next[key] = parameters[key];
+  }
+  return next;
+}
 
 /**
  * The single place a RAG session is configured.
@@ -71,6 +192,8 @@ const SECTIONS = [
  * @param {Function} [props.onSessionRenamed] - Called with the new name.
  * @param {Function} [props.onGeneratorChange] - Called with the generator
  *   selected in the draft, saved or not, so the chat can gate on it.
+ * @param {string}   [props.sessionName] - Title shown while the
+ *   configuration loads or after it fails to load.
  * @returns {JSX.Element} The configuration panel.
  */
 export default function RAGConfigPanel({
@@ -80,6 +203,7 @@ export default function RAGConfigPanel({
   onRetryIndexing,
   onSessionRenamed,
   onGeneratorChange,
+  sessionName,
 }) {
   const { t, i18n } = useTranslation(["generative", "common"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -87,9 +211,30 @@ export default function RAGConfigPanel({
 
   const [configuration, setConfiguration] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [expandedSection, setExpandedSection] = useState(SECTIONS[0]);
+  const [expandedSection, setExpandedSection] = useState(NO_EXPANDED_SECTION);
   const [promptValid, setPromptValid] = useState(true);
+
+  // While the tour explains a section, that section is the open one, so its
+  // contents are on screen when the tooltip points at them. The sections
+  // animate open and the tour scrolls to its target before they settle: the
+  // section folding above can carry the target out of the panel's view, and
+  // on a short screen the tooltip with it. Once the move has settled, the
+  // target is scrolled back into view and the layout re-measured.
+  const tour = useTourContext();
+  const tourStep = tour?.run ? tour.steps[tour.stepIndex] : null;
+  const tourSection = tourStep?.section ?? null;
+  const tourTarget = tourSection ? tourStep.target : null;
+  useEffect(() => {
+    if (!tourSection) return undefined;
+    setExpandedSection(tourSection);
+    const timer = setTimeout(() => {
+      document.querySelector(tourTarget)?.scrollIntoView({ block: "nearest" });
+      window.dispatchEvent(new Event("resize"));
+    }, TOUR_SECTION_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [tourSection, tourTarget]);
 
   // Editable working copy of the parameters, seeded from the session.
   const [draft, setDraft] = useState(null);
@@ -106,24 +251,41 @@ export default function RAGConfigPanel({
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
 
+  // Which section's help modal is open, if any.
+  const [helpSection, setHelpSection] = useState(null);
+
+  /**
+   * Load the session and its resolved configuration into the panel.
+   *
+   * The chunking and retriever references are preset-matched, so a session
+   * without a named reference in either fails the load: the panel does not
+   * guess a fallback, and the error names the invalid sections.
+   */
   const load = useCallback(async () => {
     if (!sessionId) return;
+    // A help modal left open belongs to the section of the session being left.
+    setHelpSection(null);
     setLoading(true);
+    setLoadFailed(false);
     try {
       const [session, resolved] = await Promise.all([
         getRAGSession(sessionId),
         getSessionConfiguration(sessionId),
       ]);
       const parameters = session.parameters || {};
+      const invalidSections = ["chunking_model", "retriever_model"].filter(
+        (key) => !isPresetReference(parameters[key]),
+      );
+      if (invalidSections.length > 0) {
+        const names = invalidSections.join(", ");
+        throw new Error(`RAG session has no valid reference in: ${names}`);
+      }
       const next = {
-        chunking_model: parameters.chunking_model || {
-          component: "",
-          params: {},
-        },
-        retriever_model: parameters.retriever_model || {
-          component: "",
-          params: {},
-        },
+        chunking_model: parameters.chunking_model,
+        // Null, not `{component: ""}`: the stage is optional and its absent
+        // form is the null the endpoint expects back.
+        query_transformation: parameters.query_transformation ?? null,
+        retriever_model: parameters.retriever_model,
         prompt: parameters.prompt || { component: "", params: {} },
         generation_model: parameters.generation_model || {
           component: "",
@@ -137,6 +299,7 @@ export default function RAGConfigPanel({
       setDescription(session.description || "");
     } catch (error) {
       console.error("Failed to load RAG configuration:", error);
+      setLoadFailed(true);
       enqueueSnackbar(t("generative:rag.paramsPanel.failedToLoad"), {
         variant: "error",
       });
@@ -149,8 +312,6 @@ export default function RAGConfigPanel({
     load();
   }, [load]);
 
-  // Preset recipes come resolved from the backend; the Top-K currently in use
-  // keeps the retriever recipes comparable with what the session already has.
   useEffect(() => {
     getChunkingPresets()
       .then(setChunkingPresets)
@@ -159,37 +320,40 @@ export default function RAGConfigPanel({
       );
   }, []);
 
-  // The advanced retriever builder needs the full component list, and its
-  // grouping needs the retriever taxonomy the backend exposes.
   useEffect(() => {
-    loadRetrieverKinds()
-      .then(() => getRetrieverComponents("BaseRetriever"))
+    getRetrieverComponents("BaseRetriever")
       .then(setRetrieverComponents)
       .catch((error) =>
         console.error("Failed to load retriever components:", error),
       );
   }, []);
 
-  const topK = configuration?.retriever_model?.top_k;
+  // The recipes carry a Top K, so they are asked for the one the draft has:
+  // picking a preset after moving the slider must keep the user's choice. A
+  // value the slider cannot show is brought into its range, so picking a preset
+  // after setting a larger one in the advanced dialog returns to the slider.
+  const presetTopK = clampTopK(
+    effectiveTopK(draft?.retriever_model) ??
+      configuration?.retriever_model?.top_k,
+  );
   useEffect(() => {
-    getRetrieverPresets(topK || 10)
+    getRetrieverPresets(presetTopK)
       .then(setRetrieverPresets)
       .catch((error) =>
         console.error("Failed to load retriever presets:", error),
       );
-  }, [topK]);
+  }, [presetTopK]);
 
   const generatorName = draft?.generation_model?.component;
   useEffect(() => {
     if (generatorName !== undefined) onGeneratorChange?.(generatorName);
   }, [generatorName, onGeneratorChange]);
 
-  const retrieverKey = JSON.stringify(draft?.retriever_model ?? null);
+  const retrieverModel = useStableConfig(draft?.retriever_model ?? null);
   const [missingRetrieverDownloads, setMissingRetrieverDownloads] = useState(
     [],
   );
   useEffect(() => {
-    const retrieverModel = JSON.parse(retrieverKey);
     if (!retrieverModel?.component) {
       setMissingRetrieverDownloads([]);
       return undefined;
@@ -210,7 +374,7 @@ export default function RAGConfigPanel({
       clearTimeout(timer);
       unsubscribe();
     };
-  }, [retrieverKey]);
+  }, [retrieverModel]);
   const retrieverDownloadMessage =
     missingRetrieverDownloads.length > 0
       ? t("common:componentDownload.mustDownloadNested", {
@@ -221,7 +385,7 @@ export default function RAGConfigPanel({
       : null;
 
   const dirty = useMemo(
-    () => JSON.stringify(draft) !== JSON.stringify(savedDraft),
+    () => !sameDraftValue(draft, savedDraft),
     [draft, savedDraft],
   );
 
@@ -231,7 +395,7 @@ export default function RAGConfigPanel({
   const dirtySections = useMemo(() => {
     if (!draft || !savedDraft) return [];
     return SECTIONS.filter(
-      (key) => JSON.stringify(draft[key]) !== JSON.stringify(savedDraft[key]),
+      (key) => !sameDraftValue(draft[key], savedDraft[key]),
     );
   }, [draft, savedDraft]);
 
@@ -239,12 +403,40 @@ export default function RAGConfigPanel({
     setDraft((prev) => ({ ...prev, [key]: value }));
   }, []);
 
+  // Identifies the latest Top K change, so a slow answer for an earlier one
+  // cannot overwrite a later choice.
+  const topKRequestRef = useRef(0);
+
   const handleSave = async () => {
     if (!dirty || saving) return;
     setSaving(true);
+    const requestDraft = draft;
     try {
-      await updateGenerativeSessionParams(sessionId, draft);
-      setSavedDraft(draft);
+      const updated = await updateGenerativeSessionParams(
+        sessionId,
+        requestDraft,
+      );
+      // Show what was stored rather than what was sent: the endpoint fills in
+      // the RAG defaults for untouched nested params, so keeping the request
+      // would leave the forms displaying values the backend just replaced.
+      const saved = mergeSavedParameters(requestDraft, updated?.parameters);
+      // Edits made while the PUT was pending must survive. For sections the
+      // user did not touch, adopt the normalized stored value; for the ones
+      // they did touch, keep the newer draft and leave it dirty for the next
+      // save (which will normalize it in turn). The functional updater reads
+      // the latest state atomically, without a ref that can lag a render.
+      setDraft((prev) => {
+        const next = { ...prev };
+        for (const key of SECTIONS) {
+          const unchangedWhileSaving = sameDraftValue(
+            prev?.[key],
+            requestDraft?.[key],
+          );
+          if (unchangedWhileSaving) next[key] = saved[key];
+        }
+        return next;
+      });
+      setSavedDraft(saved);
       const resolved = await getSessionConfiguration(sessionId);
       setConfiguration(resolved);
       enqueueSnackbar(t("generative:rag.paramsPanel.updated"), {
@@ -293,18 +485,63 @@ export default function RAGConfigPanel({
     }
   };
 
-  if (loading || !configuration || !draft) {
+  const fallbackTitleRow = (
+    <Box
+      sx={{
+        p: 4,
+        borderBottom: `1px solid ${theme.palette.ui.border}`,
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        height: 64,
+      }}
+    >
+      <Typography variant="h6" color="text.primary" noWrap>
+        {sessionName || t("models:label.sessionConfiguration")}
+      </Typography>
+    </Box>
+  );
+
+  if (loading) {
     return (
       <SideBar>
+        {fallbackTitleRow}
         <Box
           sx={{
             flex: 1,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            p: 4,
           }}
         >
-          <CircularProgress size={32} />
+          <CircularProgress
+            size={32}
+            aria-label={t("generative:rag.common.loading")}
+          />
+        </Box>
+      </SideBar>
+    );
+  }
+
+  // A failed load used to leave the spinner up forever: `configuration` stayed
+  // null and the guard below never let the panel through. Offer the one action
+  // that can still help instead of a permanent loading state.
+  if (loadFailed || !configuration || !draft) {
+    return (
+      <SideBar>
+        {fallbackTitleRow}
+        <Box sx={{ flex: 1, p: 4 }}>
+          <Alert
+            severity="error"
+            action={
+              <Button size="small" color="inherit" onClick={load}>
+                {t("generative:rag.index.retryIndexing")}
+              </Button>
+            }
+          >
+            {t("generative:rag.paramsPanel.failedToLoad")}
+          </Alert>
         </Box>
       </SideBar>
     );
@@ -326,23 +563,26 @@ export default function RAGConfigPanel({
   /**
    * The preset recipe the unsaved draft currently matches, if any.
    *
-   * Clicking a chip applies that recipe verbatim, so an exact comparison
-   * against the recipe is enough to keep the panel in step with the draft — no
-   * waiting for a save round-trip, and no domain knowledge here.
+   * Clicking a chip applies that recipe verbatim, so comparing the draft with
+   * the recipe, after dropping the section's ignored keys, keeps the panel in
+   * step with the draft without waiting for a save round-trip.
+   *
+   * A cleared selection (an empty component left by an advanced dialog) is an
+   * unfinished draft, not a malformed one: no preset matches it, so it yields
+   * null. Any other malformed reference reaches the matcher, which throws.
    *
    * @param {string} key - The configuration section key.
    * @param {Array} presets - The preset recipes for that section.
    * @returns {object|null} The matching recipe, or null for a custom config.
+   * @throws {Error} When the section has no preset match rule.
    */
   const matchedPreset = (key, presets) => {
-    const ref = draft[key];
-    return (
-      presets.find(
-        (preset) =>
-          preset.component === ref?.component &&
-          JSON.stringify(preset.params) === JSON.stringify(ref?.params),
-      ) ?? null
-    );
+    const ignoredKeys = PRESET_MATCH_IGNORED_KEYS[key];
+    if (!ignoredKeys) {
+      throw new Error(`No preset match rule for section "${key}"`);
+    }
+    if (isClearedReference(draft[key])) return null;
+    return findMatchingPreset(draft[key], presets, ignoredKeys);
   };
 
   /**
@@ -358,13 +598,70 @@ export default function RAGConfigPanel({
   };
 
   /**
-   * One-line description of a section, shown while it is collapsed.
-   *
-   * Prefers the preset the *draft* matches so an unsaved change is reflected
-   * right away; falls back to the backend's resolved answer otherwise.
+   * Whether a section holds a configuration set in its advanced dialog: one
+   * that matches none of the presets. Nothing is claimed until the presets have
+   * loaded, nor for the unfinished draft an advanced dialog leaves when its
+   * selection is cleared.
    *
    * @param {string} key - The configuration section key.
-   * @returns {string} The summary line.
+   * @param {Array} presets - The preset recipes for that section.
+   * @returns {boolean} True when the card announcing it should show.
+   */
+  const hasAdvancedConfiguration = (key, presets) =>
+    presets.length > 0 &&
+    !isClearedReference(draft[key]) &&
+    activePresetKey(key, presets) === null;
+
+  /**
+   * Apply a Top K chosen on the slider to the retriever.
+   *
+   * A preset's recipe is asked of the backend for the new value, because only
+   * it knows how a composite retriever splits the total between its children.
+   * An advanced configuration that carries its own `top_k` is edited in place.
+   *
+   * @param {number} nextTopK - The Top K the user settled on.
+   */
+  const handleTopKCommit = (nextTopK) => {
+    const ref = draft.retriever_model;
+    const preset = matchedPreset("retriever_model", retrieverPresets);
+    if (!preset) {
+      if (!hasOwnTopK(ref)) {
+        throw new Error(
+          "The retriever has no top_k of its own to set; the slider must not be shown for it.",
+        );
+      }
+      updateSection("retriever_model", {
+        ...ref,
+        params: { ...ref.params, top_k: nextTopK },
+      });
+      return;
+    }
+    topKRequestRef.current += 1;
+    const requestId = topKRequestRef.current;
+    getRetrieverPresets(nextTopK)
+      .then((recipes) => {
+        if (requestId !== topKRequestRef.current) return;
+        const recipe = recipes.find((item) => item.key === preset.key);
+        if (!recipe) {
+          throw new Error(
+            `The backend returned no "${preset.key}" retriever preset.`,
+          );
+        }
+        updateSection("retriever_model", {
+          component: recipe.component,
+          params: recipe.params,
+        });
+      })
+      .catch((error) => {
+        console.error("Failed to apply the Top K:", error);
+        enqueueSnackbar(getApiErrorMessage(error), { variant: "error" });
+      });
+  };
+
+  /**
+   * Translated display name of a retriever component.
+   * @param {string|undefined} component - The retriever component name.
+   * @returns {string|null} The display name, the raw name as fallback, or null.
    */
   const retrieverDisplayName = (component) => {
     if (!component) return null;
@@ -378,6 +675,15 @@ export default function RAGConfigPanel({
     return displayName[i18n.language] || displayName.en || component;
   };
 
+  /**
+   * One-line description of a section, shown while it is collapsed.
+   *
+   * Prefers the preset the *draft* matches so an unsaved change is reflected
+   * right away; falls back to the backend's resolved answer otherwise.
+   *
+   * @param {string} key - The configuration section key.
+   * @returns {string} The summary line.
+   */
   const sectionSummary = (key) => {
     const section = configuration[key];
     if (!section) return "";
@@ -396,14 +702,13 @@ export default function RAGConfigPanel({
 
     if (key === "retriever_model") {
       const ref = draft.retriever_model;
-      const unchanged =
-        JSON.stringify(ref) === JSON.stringify(savedDraft?.retriever_model);
+      const unchanged = sameDraftValue(ref, savedDraft?.retriever_model);
       const preset = matchedPreset(key, retrieverPresets);
       const presetLabel =
         preset?.display_name ||
         (unchanged ? section.preset_display_name : null);
       const retrieverLabel = retrieverDisplayName(ref?.component);
-      const topK = ref?.params?.top_k ?? section.top_k;
+      const topK = effectiveTopK(ref) ?? section.top_k;
       return [
         presetLabel,
         retrieverLabel !== presetLabel ? retrieverLabel : null,
@@ -411,6 +716,13 @@ export default function RAGConfigPanel({
       ]
         .filter(Boolean)
         .join(", ");
+    }
+
+    if (key === "query_transformation") {
+      if (!draft.query_transformation) {
+        return t("generative:rag.config.queryTransformation.off");
+      }
+      return section.display_name || "";
     }
 
     return section.display_name || "";
@@ -430,6 +742,9 @@ export default function RAGConfigPanel({
               })
             }
           />
+          {hasAdvancedConfiguration("chunking_model", chunkingPresets) && (
+            <AdvancedAppliedCard />
+          )}
           <Button
             variant="outlined"
             size="small"
@@ -449,24 +764,43 @@ export default function RAGConfigPanel({
     }
 
     if (key === "retriever_model") {
+      const retrieverTopK = effectiveTopK(draft.retriever_model);
       return (
         <Stack spacing={1.5}>
-          <PresetCardList
-            presets={retrieverPresets}
-            activeKey={activePresetKey("retriever_model", retrieverPresets)}
-            onSelect={(preset) =>
-              updateSection("retriever_model", {
-                component: preset.component,
-                params: preset.params,
-              })
-            }
-          />
+          <Box data-tour="rag-retrieval-presets">
+            <PresetCardList
+              presets={retrieverPresets}
+              activeKey={activePresetKey("retriever_model", retrieverPresets)}
+              onSelect={(preset) =>
+                updateSection("retriever_model", {
+                  component: preset.component,
+                  params: preset.params,
+                })
+              }
+            />
+          </Box>
+          {hasAdvancedConfiguration("retriever_model", retrieverPresets) && (
+            <AdvancedAppliedCard />
+          )}
           {retrieverDownloadMessage && (
             <Alert severity="warning" sx={{ py: 0.5 }}>
               {retrieverDownloadMessage}
             </Alert>
           )}
+          {retrieverTopK !== null && (
+            <Box data-tour="rag-top-k">
+              <TopKControl
+                value={retrieverTopK}
+                adjustable={
+                  matchedPreset("retriever_model", retrieverPresets) !== null ||
+                  hasOwnTopK(draft.retriever_model)
+                }
+                onCommit={handleTopKCommit}
+              />
+            </Box>
+          )}
           <Button
+            data-tour="rag-retrieval-advanced"
             variant="outlined"
             size="small"
             fullWidth
@@ -486,6 +820,16 @@ export default function RAGConfigPanel({
             downloadMessage={retrieverDownloadMessage}
           />
         </Stack>
+      );
+    }
+
+    if (key === "query_transformation") {
+      return (
+        <QueryTransformationPicker
+          value={draft.query_transformation}
+          onChange={(value) => updateSection("query_transformation", value)}
+          section={configuration.query_transformation}
+        />
       );
     }
 
@@ -625,6 +969,7 @@ export default function RAGConfigPanel({
           }}
         >
           <TextField
+            autoFocus
             size="small"
             label={t("generative:rag.summary.sessionName")}
             value={name}
@@ -659,7 +1004,14 @@ export default function RAGConfigPanel({
         </Stack>
       )}
 
-      <Box sx={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
+      <Box
+        sx={{
+          flex: 1,
+          overflowY: "auto",
+          overscrollBehavior: "contain",
+          minHeight: 0,
+        }}
+      >
         {SECTIONS.map((key) => {
           const section = configuration[key];
           const invalid = key === "prompt" && !promptValid;
@@ -667,7 +1019,9 @@ export default function RAGConfigPanel({
             <Accordion
               key={key}
               expanded={expandedSection === key}
-              onChange={(_event, open) => setExpandedSection(open ? key : null)}
+              onChange={(_event, open) =>
+                setExpandedSection(open ? key : NO_EXPANDED_SECTION)
+              }
               disableGutters
               square
               elevation={0}
@@ -677,39 +1031,68 @@ export default function RAGConfigPanel({
                 "&::before": { display: "none" },
               }}
             >
-              <AccordionSummary
-                expandIcon={<ExpandMoreIcon sx={{ color: "text.secondary" }} />}
-                sx={{
-                  px: 4,
-                  "& .MuiAccordionSummary-content": { my: 2, minWidth: 0 },
-                }}
-              >
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Stack direction="row" alignItems="center" spacing={1}>
+              <Box sx={{ display: "flex", alignItems: "center" }}>
+                <AccordionSummary
+                  data-tour={`rag-section-${key}`}
+                  expandIcon={
+                    <ExpandMoreIcon sx={{ color: "text.secondary" }} />
+                  }
+                  sx={{
+                    flex: 1,
+                    minWidth: 0,
+                    pl: 4,
+                    pr: 0,
+                    "& .MuiAccordionSummary-content": { my: 2, minWidth: 0 },
+                  }}
+                >
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <Typography
+                        id={`rag-section-title-${key}`}
+                        variant="subtitle2"
+                        color={invalid ? "error.main" : "text.primary"}
+                        sx={{ fontWeight: 600 }}
+                      >
+                        {section.section_name}
+                      </Typography>
+                      {dirtySections.includes(key) && (
+                        <FiberManualRecordIcon
+                          sx={{ fontSize: 8 }}
+                          color="warning"
+                        />
+                      )}
+                    </Stack>
                     <Typography
-                      variant="subtitle2"
-                      color={invalid ? "error.main" : "text.primary"}
-                      sx={{ fontWeight: 600 }}
+                      variant="caption"
+                      color="text.secondary"
+                      noWrap
+                      sx={{ display: "block" }}
                     >
-                      {section.section_name}
+                      {sectionSummary(key)}
                     </Typography>
-                    {dirtySections.includes(key) && (
-                      <FiberManualRecordIcon
-                        sx={{ fontSize: 8 }}
-                        color="warning"
-                      />
-                    )}
-                  </Stack>
-                  <Typography
-                    variant="caption"
-                    color="text.secondary"
-                    noWrap
-                    sx={{ display: "block" }}
+                  </Box>
+                </AccordionSummary>
+                <Tooltip
+                  title={t("generative:rag.help.title", {
+                    section: section.section_name,
+                  })}
+                >
+                  <IconButton
+                    size="small"
+                    aria-label={t("generative:rag.help.button")}
+                    aria-describedby={`rag-section-title-${key}`}
+                    onClick={() => setHelpSection(key)}
+                    sx={{
+                      ml: 1,
+                      mr: 4,
+                      color: "text.secondary",
+                      flexShrink: 0,
+                    }}
                   >
-                    {sectionSummary(key)}
-                  </Typography>
-                </Box>
-              </AccordionSummary>
+                    <HelpOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Box>
               <AccordionDetails sx={{ px: 4, pt: 0, pb: 4 }}>
                 {section.description && (
                   <Typography
@@ -727,6 +1110,14 @@ export default function RAGConfigPanel({
         })}
       </Box>
 
+      <RAGSectionHelpDialog
+        open={Boolean(helpSection)}
+        onClose={() => setHelpSection(null)}
+        sectionKey={helpSection}
+        section={helpSection ? configuration[helpSection] : null}
+        dirty={helpSection ? dirtySections.includes(helpSection) : false}
+      />
+
       <Box
         sx={{
           flexShrink: 0,
@@ -742,7 +1133,11 @@ export default function RAGConfigPanel({
           justifyContent="space-between"
           spacing={1}
         >
-          <Typography variant="subtitle2">
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+          >
             {t("generative:rag.config.contextBudget")}
           </Typography>
           <Typography
@@ -799,6 +1194,7 @@ export default function RAGConfigPanel({
           <Button
             variant="contained"
             onClick={handleSave}
+            loading={saving}
             disabled={
               !dirty ||
               saving ||
@@ -823,4 +1219,5 @@ RAGConfigPanel.propTypes = {
   onRetryIndexing: PropTypes.func,
   onSessionRenamed: PropTypes.func,
   onGeneratorChange: PropTypes.func,
+  sessionName: PropTypes.string,
 };

@@ -141,17 +141,17 @@ class CNNImageClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of convolutional blocks. Each block applies a "
-                "convolution, ReLU activation, and max-pooling that halves "
+                "convolution, ReLU activation, and max pooling that halves "
                 "the spatial dimensions."
             ),
             es=(
                 "Número de bloques convolucionales. Cada bloque aplica una "
-                "convolución, activación ReLU y max-pooling que reduce a la "
+                "convolución, activación ReLU y max pooling que reduce a la "
                 "mitad las dimensiones espaciales."
             ),
             pt=(
                 "Número de blocos convolucionais. Cada bloco aplica uma "
-                "convolução, ativação ReLU e max-pooling que reduz à metade "
+                "convolução, ativação ReLU e max pooling que reduz à metade "
                 "as dimensões espaciais."
             ),
             de=(
@@ -246,6 +246,7 @@ class CNNImageClassifierSchema(BaseSchema):
     weight_decay: schema_field(
         float_field(ge=0.0),
         placeholder=0.0,
+        step=0.0001,
         description=MultilingualString(
             en=(
                 "L2 regularization coefficient for the Adam optimizer. "

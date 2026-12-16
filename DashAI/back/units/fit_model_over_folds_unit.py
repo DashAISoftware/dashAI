@@ -7,7 +7,8 @@ import numpy as np
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
-from DashAI.back.job.base_job import JobError
+from DashAI.back.core.utils import MultilingualString
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.fit_scope import (
@@ -63,7 +64,30 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
     required component field, and a component field cannot be made optional
     without leaving the user without a selector, so it is a further sibling
     rather than a flag on this one.
+
+    References
+    ----------
+    - Kohavi, R. (1995). A Study of Cross-Validation and Bootstrap for
+      Accuracy Estimation and Model Selection. Proceedings of the 14th
+      International Joint Conference on Artificial Intelligence (IJCAI),
+      1137-1143.
+    - Raschka, S. (2020). Model Evaluation, Model Selection, and Algorithm
+      Selection in Machine Learning. arXiv:1811.12808.
+    - Hastie, T., Tibshirani, R., & Friedman, J. (2009). The Elements of
+      Statistical Learning (2nd ed.), ch. 7: Model Assessment and Selection.
+      Springer.
+    - James, G., Witten, D., Hastie, T., & Tibshirani, R. (2021). An
+      Introduction to Statistical Learning (2nd ed.), ch. 5: Resampling
+      Methods. Springer.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Fit Model over Folds",
+        es="Entrenar Modelo por Pliegues",
+        pt="Treinar Modelo por Partições",
+        de="Modell über Folds trainieren",
+        zh="按折训练模型",
+    )
 
     SCHEMA = FitModelOverFoldsSchema
 
@@ -75,7 +99,7 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
         "x_folds",
         "y_folds",
     )
-    PROVIDES = ("model", "plot_paths", "fold_metrics")
+    PROVIDES = ("model", "hyperparameter_plots_path", "fold_metrics")
     RUNTIME_PARAMS = ("run_id", "artifact_prefix")
 
     def __init__(self, **config) -> None:
@@ -95,13 +119,13 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
         y_folds = ctx.require("y_folds")
         optimizable_parameters = ctx.require("optimizable_parameters")
 
-        plot_paths = []
+        plots_path = None
         try:
             if self._will_search(optimizable_parameters):
                 # Every read of the context happens in this file rather than in
                 # the shared helper: the contract audit parses it, so a require
                 # moved out makes a declared key look unread.
-                model, best_parameters, plot_paths = self._search(
+                model, best_parameters, plots_path = self._search(
                     model,
                     x_folds,
                     y_folds,
@@ -125,11 +149,11 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Model training failed {e}",
+                join_error_messages("Model training failed", e),
             ) from e
 
         ctx.put("model", model)
-        ctx.put_ref("plot_paths", plot_paths)
+        ctx.put_ref("hyperparameter_plots_path", plots_path)
         ctx.put_ref("fold_metrics", fold_metrics)
 
     # ----------------------------------------------------------------- #
@@ -196,7 +220,7 @@ class FitModelOverFoldsUnit(BaseUnit, ModelFitScopeMixin):
             # The inner trials of a nested search score through here too.
             if not math.isfinite(score):
                 raise RuntimeError(
-                    f"Fold {index} scored a non-finite value ({score}) for the "
+                    f"Fold {index} scored a value that is not finite ({score}) for the "
                     f"optimization metric '{metric.__name__}'. Check that the "
                     "metric is defined for the fold's data (a classification "
                     "metric on a fold with a single class, say)."

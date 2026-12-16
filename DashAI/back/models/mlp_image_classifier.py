@@ -211,6 +211,7 @@ class MLPImageClassifierSchema(BaseSchema):
     weight_decay: schema_field(
         float_field(ge=0.0),
         placeholder=0.0,
+        step=0.0001,
         description=MultilingualString(
             en=(
                 "L2 regularization coefficient for the Adam optimizer. Penalizes large "
@@ -370,8 +371,8 @@ class MLPImageClassifier(SupervisedModel, OcclusionSaliencyCompatibleModel):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "A Multi-Layer Perceptron (MLP) image classifier that flattens "
-            "image pixels and passes them through configurable fully-connected "
+            "A Multilayer Perceptron (MLP) image classifier that flattens "
+            "image pixels and passes them through configurable fully connected "
             "hidden layers with ReLU activation for classification."
         ),
         es=(

@@ -1,9 +1,8 @@
 import { Box, Divider } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
 import FolderIcon from "@mui/icons-material/Folder";
 import SearchBar from "../threeSectionLayout/SearchBar";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import InfoSessionModal from "./InfoSessionModal";
 import GroupedCollapsibleList from "../threeSectionLayout/GroupedCollapsibleList";
 import Footer from "../threeSectionLayout/Footer";
@@ -11,7 +10,10 @@ import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import GenerativeHubHeader from "./GenerativeHubHeader";
 import { useTranslation } from "react-i18next";
 import { useGenerative } from "./GenerativeContext";
-import { standaloneRouteFor } from "./standaloneEntryPoints";
+import { sessionRouteFor } from "./workflowEntryPoints";
+import { INFERENCE_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
+import ImportGenerativeSessionButton from "./ImportGenerativeSessionButton";
+import ExportGenerativeSessionDialog from "./ExportGenerativeSessionDialog";
 
 /**
  * The generative module's session list.
@@ -24,6 +26,8 @@ import { standaloneRouteFor } from "./standaloneEntryPoints";
  * @param {Function} [props.handleNewSessionButton] - Overrides the new-session action.
  * @param {Function} [props.handleSessionDelete] - Overrides delete behaviour.
  * @param {boolean} [props.showSearch=true] - Whether to show the search field.
+ * @param {string} [props.searchQuery] - Filters the sessions from outside, for
+ *   a view that draws one search field above several lists.
  * @param {boolean} [props.showHeader=true] - Whether to render the hub header.
  *   A view that already puts the header above its own layout turns this off, so
  *   the row is not repeated part-way down the panel.
@@ -39,18 +43,20 @@ export default function SessionBar({
   handleNewSessionButton: handleNewSessionButtonProp,
   handleSessionDelete: handleSessionDeleteProp,
   showSearch = true,
+  searchQuery: searchQueryProp,
   showHeader = true,
   title,
 }) {
-  const theme = useTheme();
   const navigate = useNavigate();
   const {
     tasks,
+    workflows,
     sessions: sessionsCtx,
     selectedSessionId: selectedSessionIdCtx,
     deleteSessionById,
     deleteSessionsByIds,
     editSession,
+    fetchSessions,
     openSections,
     setOpenSections,
   } = useGenerative();
@@ -61,6 +67,7 @@ export default function SessionBar({
   const [filteredSessions, setFilteredSessions] = useState(sessions);
   const [selectedInfoSession, setSelectedInfoSession] = useState(null);
   const { t } = useTranslation(["generative", "common"]);
+  const [exportSessionId, setExportSessionId] = useState(null);
 
   const SEARCH_THRESHOLD = 10;
 
@@ -78,41 +85,56 @@ export default function SessionBar({
     [tasks],
   );
 
+  const workflowsByName = useMemo(
+    () =>
+      (workflows ?? []).reduce((map, workflow) => {
+        map[workflow.name] = workflow;
+        return map;
+      }, {}),
+    [workflows],
+  );
+
+  const groupLabelFor = useCallback(
+    (session) => {
+      if (session.workflow_name !== INFERENCE_WORKFLOW_NAME) {
+        const workflow = workflowsByName[session.workflow_name];
+        return workflow?.display_name || t("common:other");
+      }
+      return taskDisplayNameMap[session.task_name] || t("common:other");
+    },
+    [workflowsByName, taskDisplayNameMap, t],
+  );
+
   useEffect(() => {
     // Initialize all sections as closed based on unique task display names
-    const uniqueDisplayNames = [
-      ...new Set(
-        sessions.map(
-          (session) =>
-            taskDisplayNameMap[session.task_name] || t("common:other"),
-        ),
-      ),
-    ];
+    const uniqueDisplayNames = [...new Set(sessions.map(groupLabelFor))];
     setOpenSections((prev) => {
       const prevKeys = Object.keys(prev).sort().join(",");
       const newKeys = uniqueDisplayNames.slice().sort().join(",");
       if (prevKeys === newKeys) return prev;
       // Preserve existing open/close state; initialize new keys as open, so
-      // every task's sessions -- the shared ones and a standalone task's, such
-      // as RAG -- are visible on arrival rather than behind a closed header.
+      // every group's sessions, the shared ones and a workflow's own such as
+      // RAG, are visible on arrival rather than behind a closed header.
       const merged = {};
       uniqueDisplayNames.forEach((displayName) => {
         merged[displayName] = displayName in prev ? prev[displayName] : true;
       });
       return merged;
     });
-  }, [sessions, tasks, taskDisplayNameMap, t]);
+  }, [sessions, groupLabelFor]);
+
+  const activeQuery = searchQueryProp ?? searchQuery;
 
   useEffect(() => {
-    if (searchQuery.trim() === "") {
+    if (activeQuery.trim() === "") {
       setFilteredSessions(sessions);
     } else {
       const filtered = sessions.filter((session) =>
-        session.name.toLowerCase().includes(searchQuery.toLowerCase()),
+        session.name.toLowerCase().includes(activeQuery.toLowerCase()),
       );
       setFilteredSessions(filtered);
     }
-  }, [searchQuery, sessions]);
+  }, [activeQuery, sessions]);
 
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
@@ -139,18 +161,15 @@ export default function SessionBar({
     if (!session) return;
 
     if (handleSessionClickProp) {
-      const displayName =
-        taskDisplayNameMap[session.task_name] || t("common:other");
-      handleSessionClickProp(sessionId, session.task_name, displayName);
+      handleSessionClickProp(
+        sessionId,
+        session.task_name,
+        groupLabelFor(session),
+      );
       return;
     }
 
-    const standaloneRoute = standaloneRouteFor(session.task_name);
-    navigate(
-      standaloneRoute
-        ? `${standaloneRoute}/sessions/${sessionId}`
-        : `/app/generative/sessions/${sessionId}`,
-    );
+    navigate(sessionRouteFor(session.workflow_name, sessionId));
   };
 
   const handleSessionDelete = async (id) => {
@@ -195,9 +214,7 @@ export default function SessionBar({
   // effect dependency, so a fresh literal every render would re-run it.
   const sortedGroupedSessions = useMemo(() => {
     const groupedSessions = filteredSessions?.reduce((groups, session) => {
-      // Get the display name from the task using the session's task_name
-      const displayName =
-        taskDisplayNameMap[session.task_name] || t("common:other");
+      const displayName = groupLabelFor(session);
 
       if (!groups[displayName]) {
         groups[displayName] = [];
@@ -214,7 +231,7 @@ export default function SessionBar({
             return sorted;
           }, {})
       : {};
-  }, [filteredSessions, taskDisplayNameMap, t]);
+  }, [filteredSessions, groupLabelFor]);
 
   return (
     <SideBar>
@@ -234,7 +251,7 @@ export default function SessionBar({
 
         {/* Search Bar */}
         {showSearch && sessions.length > SEARCH_THRESHOLD && (
-          <Box px={2} pb={2} flex={"0 0 auto"}>
+          <Box px={4} pb={4} flex={"0 0 auto"}>
             <SearchBar
               placeholder={t("generative:label.searchSessions")}
               value={searchQuery}
@@ -253,6 +270,10 @@ export default function SessionBar({
           onItemDelete={handleSessionDelete}
           onItemEdit={editSession}
           onItemInfo={handleSessionInfo}
+          onItemExport={setExportSessionId}
+          headerActions={
+            <ImportGenerativeSessionButton onImported={fetchSessions} />
+          }
           title={title ?? t("common:generative")}
           Icon={FolderIcon}
           openGroups={openSections}
@@ -272,6 +293,11 @@ export default function SessionBar({
 
       {/* Footer */}
       <Footer />
+      <ExportGenerativeSessionDialog
+        open={exportSessionId != null}
+        sessionId={exportSessionId}
+        onClose={() => setExportSessionId(null)}
+      />
       {/* Session Info Modal */}
       {selectedInfoSession && (
         <InfoSessionModal

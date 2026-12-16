@@ -12,9 +12,11 @@ from urllib.parse import unquote
 from kink import di, inject
 from sqlalchemy import exc
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dataloaders.classes.document_dataloader import redact_params
 from DashAI.back.dependencies.database.models import DataDocument
 from DashAI.back.job.base_job import BaseJob, JobError
+from DashAI.back.units.apply_document_pipeline_unit import ApplyDocumentPipelineUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.parse_document_unit import ParseDocumentUnit
 from DashAI.back.units.save_document_to_path_unit import SaveDocumentToPathUnit
@@ -43,6 +45,10 @@ class DocumentJob(BaseJob):
     Each has its own unit to store it, and both publish the same keys, so the
     parsing and saving units are shared.
 
+    When the row carries a ``converter_pipeline``, the job applies it after
+    parsing and before saving, so the stored document and its counts are the
+    converted result.
+
     Parameters
     ----------
     kwargs : Dict[str, Any]
@@ -52,6 +58,14 @@ class DocumentJob(BaseJob):
         ``datafile_id`` and optionally ``selected_file``, the file inside the
         download relative to its root.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Document Parsing",
+        es="Procesamiento de Documento",
+        pt="Processamento de Documento",
+        de="Dokumentverarbeitung",
+        zh="文档解析",
+    )
 
     @inject
     def set_status_as_delivered(
@@ -89,26 +103,61 @@ class DocumentJob(BaseJob):
         JobError
             If the row does not exist or cannot be updated.
         """
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the document as cancelled.
+
+        Raises
+        ------
+        JobError
+            If the row does not exist or cannot be updated.
+        """
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the document in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+
+        Raises
+        ------
+        JobError
+            If the row does not exist or cannot be updated.
+        """
+        status = "cancelled" if cancelled else "error"
         document_id = self.kwargs["document_id"]
         with session_factory() as db:
             document = db.get(DataDocument, document_id)
             if document is None:
                 raise JobError(f"Document with id {document_id} not found.")
             try:
-                document.set_status_as_error()
+                if cancelled:
+                    document.set_status_as_cancelled()
+                else:
+                    document.set_status_as_error()
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
                 raise JobError(
-                    "Error while setting the status of the document as error."
+                    f"Error while setting the status of the document as {status}."
                 ) from e
 
     @inject
     def on_cancel(
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
-        """Remove what a killed job left behind and mark the row as error.
+        """Remove what a killed job left behind.
 
+        The row keeps the status the queue left it in, cancelled or error.
         Failures are logged and never raised again.
         """
         temp_dir = self.kwargs.get("temp_dir")
@@ -126,7 +175,6 @@ class DocumentJob(BaseJob):
                 if document.file_path:
                     shutil.rmtree(document.file_path, ignore_errors=True)
                 document.file_path = ""
-                document.set_status_as_error()
                 db.commit()
         except Exception:
             log.exception(
@@ -201,6 +249,7 @@ class DocumentJob(BaseJob):
                     raise JobError(f"Document with id {document_id} not found.")
                 dataloader_name = document.dataloader
                 dataloader_params = dict(document.dataloader_params or {})
+                pipeline = list(document.converter_pipeline or []) or None
                 folder_path = Path(config["DOCUMENTS_PATH"]) / str(uuid.uuid4())
                 folder_path.mkdir(parents=True)
                 document.file_path = os.path.realpath(folder_path)
@@ -230,6 +279,10 @@ class DocumentJob(BaseJob):
 
             self.report_progress(0.3, "Parsing document")
             parse_document(ctx)
+
+            if pipeline:
+                self.report_progress(0.5, "Applying converter pipeline")
+                ApplyDocumentPipelineUnit(pipeline=pipeline)(ctx)
 
             self.report_progress(0.8, "Saving document")
             SaveDocumentToPathUnit(path=str(folder_path / "document"))(ctx)

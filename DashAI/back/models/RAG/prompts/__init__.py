@@ -1,9 +1,12 @@
-from DashAI.back.models.RAG.prompts.augmentation import (
-    AugmentationPrompt,
-    CustomAugmentationPrompt,
-    DefaultAugmentationPrompt,
-)
 from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
+from DashAI.back.models.RAG.prompts.evaluation import (
+    AgenticRerankerPrompt,
+    AgenticRetrieverPrompt,
+    CustomAgenticRerankerPrompt,
+    CustomAgenticRetrieverPrompt,
+    DefaultAgenticRerankerPrompt,
+    DefaultAgenticRetrieverPrompt,
+)
 from DashAI.back.models.RAG.prompts.generation import (
     CustomRAGGenerationPrompt,
     DefaultQARAGGenerationPrompt,
@@ -12,11 +15,14 @@ from DashAI.back.models.RAG.prompts.generation import (
 )
 
 __all__ = [
-    "AugmentationPrompt",
+    "AgenticRerankerPrompt",
+    "AgenticRetrieverPrompt",
     "BasePrompt",
-    "CustomAugmentationPrompt",
+    "CustomAgenticRerankerPrompt",
+    "CustomAgenticRetrieverPrompt",
     "CustomRAGGenerationPrompt",
-    "DefaultAugmentationPrompt",
+    "DefaultAgenticRerankerPrompt",
+    "DefaultAgenticRetrieverPrompt",
     "DefaultQARAGGenerationPrompt",
     "DefaultRAGGenerationPrompt",
     "RAGGenerationPrompt",

@@ -20,6 +20,8 @@ class AnovaTest(BaseStatisticalTest):
     ----------
     - https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html
     - Fisher, R. A. (1925). Statistical Methods for Research Workers.
+    - Montgomery, D. C. (2017). Design and Analysis of Experiments
+      (9th ed.). Wiley.
     """
 
     DISPLAY_NAME: str = MultilingualString(
@@ -31,25 +33,22 @@ class AnovaTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Parametric test for comparing the means of three or more groups. ",
-            "Requires normality and homoscedasticity.",
+            "Parametric test for comparing the means of three or more groups. "
+            "Requires normality and homoscedasticity."
         ),
         es=(
-            "Prueba paramétrica para comparar las medias de tres o más grupos. ",
-            "Requiere normalidad y homocedasticidad.",
+            "Prueba paramétrica para comparar las medias de tres o más grupos. "
+            "Requiere normalidad y homocedasticidad."
         ),
         pt=(
-            "Teste paramétrico para comparar as médias de três ou mais grupos. ",
-            "Requer normalidade e homocedasticidade.",
+            "Teste paramétrico para comparar as médias de três ou mais grupos. "
+            "Requer normalidade e homocedasticidade."
         ),
         de=(
-            "Parametrischer Test zum Vergleich der Mittelwerte von drei oder mehr ",
-            "Gruppen. Erfordert Normalverteilung und Varianzhomogenität.",
+            "Parametrischer Test zum Vergleich der Mittelwerte von drei oder mehr "
+            "Gruppen. Erfordert Normalverteilung und Varianzhomogenität."
         ),
-        zh=(
-            "用于比较三个或更多组均值的参数检验。",
-            "要求正态性和方差齐性。",
-        ),
+        zh=("用于比较三个或更多组均值的参数检验。要求正态性和方差齐性。"),
     )
     ICON: str = "BarChart"
     COLOR: str = "#64B5F6"
@@ -70,7 +69,7 @@ class AnovaTest(BaseStatisticalTest):
                 en={
                     "significant": (
                         "There are significant differences between the models. "
-                        "Post-hoc pairwise comparisons (Tukey HSD) identify which "
+                        "Post hoc pairwise comparisons (Tukey HSD) identify which "
                         "pairs differ."
                     ),
                     "not_significant": (
@@ -81,7 +80,7 @@ class AnovaTest(BaseStatisticalTest):
                 es={
                     "significant": (
                         "Hay diferencias significativas entre los modelos. "
-                        "Las comparaciones post-hoc (Tukey HSD) identifican qué "
+                        "Las comparaciones post hoc (Tukey HSD) identifican qué "
                         "pares difieren."
                     ),
                     "not_significant": (
@@ -92,7 +91,7 @@ class AnovaTest(BaseStatisticalTest):
                 pt={
                     "significant": (
                         "Há diferenças significativas entre os modelos. "
-                        "Comparações post-hoc (Tukey HSD) identificam quais "
+                        "Comparações post hoc (Tukey HSD) identificam quais "
                         "pares diferem."
                     ),
                     "not_significant": (

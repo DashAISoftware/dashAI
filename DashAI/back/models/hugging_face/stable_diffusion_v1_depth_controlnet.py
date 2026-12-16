@@ -12,6 +12,13 @@ from DashAI.back.dependencies.downloads.downloadable import (
     HFDownloadableMixin,
 )
 from DashAI.back.models.controlnet_model import ControlNetModel as BaseControlNetModel
+from DashAI.back.models.hugging_face.controlnet_fields import (
+    SDXL_CONTROLNET_GUIDANCE_SCALE,
+    ControlNetSeedField,
+    SDXLControlNetGuidanceField,
+    negative_prompt_field,
+    seeded_generator,
+)
 from DashAI.back.models.hugging_face.diffusion_memory import (
     GpuMemoryModeField,
     place_pipeline,
@@ -28,31 +35,33 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
     ``StableDiffusionXLV1ControlNet``.
     """
 
+    negative_prompt: negative_prompt_field("") = None
+
     num_inference_steps: schema_field(
         int_field(ge=1),
-        placeholder=15,
+        placeholder=30,
         description=MultilingualString(
             en=(
                 "Number of denoising steps to run. More steps refine the image but "
-                "increase generation time. Typical range: 20-30 for fast results, "
-                "40-50 for higher quality. Values above 100 rarely improve output."
+                "increase generation time. Typical range: 20 to 30 for fast results, "
+                "40 to 50 for higher quality. Values above 100 rarely improve output."
             ),
             es=(
                 "Número de pasos de eliminación de ruido a ejecutar. Más pasos "
                 "refinan la imagen pero aumentan el tiempo de generación. Rango "
-                "típico: 20-30 para resultados rápidos, 40-50 para mayor calidad. "
+                "típico: 20 a 30 para resultados rápidos, 40 a 50 para mayor calidad. "
                 "Valores superiores a 100 raramente mejoran el resultado."
             ),
             pt=(
                 "Número de passos de eliminação de ruído a executar. Mais passos "
                 "refinam a imagem mas aumentam o tempo de geração. Intervalo típico: "
-                "20-30 para resultados rápidos, 40-50 para maior qualidade. "
+                "20 a 30 para resultados rápidos, 40 a 50 para maior qualidade. "
                 "Valores acima de 100 raramente melhoram o resultado."
             ),
             de=(
                 "Anzahl der Entrauschungsschritte. Mehr Schritte verfeinern das Bild, "
-                "erhöhen aber die Generierungszeit. Typischer Bereich: 20-30 für "
-                "schnelle Ergebnisse, 40-50 für höhere Qualität. Werte über 100 "
+                "erhöhen aber die Generierungszeit. Typischer Bereich: 20 bis 30 für "
+                "schnelle Ergebnisse, 40 bis 50 für höhere Qualität. Werte über 100 "
                 "verbessern das Ergebnis kaum."
             ),
             zh=(
@@ -72,39 +81,47 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
 
     controlnet_conditioning_scale: schema_field(
         float_field(ge=0.0),
-        placeholder=1.0,
+        placeholder=0.5,
         description=MultilingualString(
             en=(
                 "Weight of the ControlNet depth conditioning relative to the base "
-                "diffusion pipeline. Valid range is 0.0-2.0. At 0.0 the depth map "
-                "has no effect; at 1.0 (default) the output closely follows the "
-                "input image structure; above 1.5 the depth constraint dominates "
-                "and may produce overly rigid results."
+                "diffusion pipeline. Valid range is 0.0 to 2.0. At 0.0 the depth map "
+                "has no effect; 0.5 (default) is the value the model card "
+                "recommends for good generalization; at 1.0 the output closely "
+                "follows the input image structure; above 1.5 the depth "
+                "constraint dominates and may produce overly rigid results."
             ),
             es=(
                 "Peso del condicionamiento de profundidad ControlNet relativo al "
-                "pipeline de difusión base. Rango válido: 0.0-2.0. En 0.0 el mapa "
-                "de profundidad no tiene efecto; en 1.0 (por defecto) la salida "
-                "sigue de cerca la estructura de la imagen de entrada; por encima "
-                "de 1.5 la restricción de profundidad domina y puede producir "
-                "resultados demasiado rígidos."
+                "pipeline de difusión base. Rango válido: 0.0 a 2.0. En 0.0 el mapa "
+                "de profundidad no tiene efecto; 0.5 (por defecto) es el valor que "
+                "la ficha del modelo recomienda para generalizar bien; en 1.0 la "
+                "salida sigue de cerca la estructura de la imagen de entrada; por "
+                "encima de 1.5 la restricción de profundidad domina y puede "
+                "producir resultados demasiado rígidos."
             ),
             pt=(
                 "Peso do condicionamento de profundidade do ControlNet relativo ao "
-                "pipeline de difusão base. Intervalo válido: 0.0-2.0. Em 0.0 o mapa "
-                "de profundidade não tem efeito; em 1.0 (padrão) a saída segue de "
-                "perto a estrutura da imagem de entrada; acima de 1.5 a restrição de "
-                "profundidade domina e pode produzir resultados excessivamente rígidos."
+                "pipeline de difusão base. Intervalo válido: 0.0 a 2.0. Em 0.0 o mapa "
+                "de profundidade não tem efeito; 0.5 (padrão) é o valor que a "
+                "ficha do modelo recomenda para generalizar bem; em 1.0 a saída "
+                "segue de perto a estrutura da imagem de entrada; acima de 1.5 a "
+                "restrição de profundidade domina e pode produzir resultados "
+                "excessivamente rígidos."
             ),
             de=(
-                "Gewichtung des ControlNet-Tiefenkonditionierens (Bereich 0.0-2.0). "
-                "Bei 0.0 hat die Tiefenkarte keinen Effekt; bei 1.0 (Standard) folgt "
-                "die Ausgabe eng der Eingangsbildstruktur; über 1.5 dominiert die "
-                "Tiefenbeschränkung und kann zu übermäßig starren Ergebnissen führen."
+                "Gewichtung des ControlNet-Tiefenkonditionierens (Bereich 0.0 bis "
+                "2.0). "
+                "Bei 0.0 hat die Tiefenkarte keinen Effekt; 0.5 (Standard) ist der "
+                "Wert, den die Modellkarte für gute Generalisierung empfiehlt; bei "
+                "1.0 folgt die Ausgabe eng der Eingangsbildstruktur; über 1.5 "
+                "dominiert die Tiefenbeschränkung und kann zu übermäßig starren "
+                "Ergebnissen führen."
             ),
             zh=(
                 "ControlNet深度条件权重（范围0.0-2.0）。"
-                "0.0时深度图无效果；1.0（默认）时输出紧密跟随输入图像结构；"
+                "0.0时深度图无效果；0.5（默认）是模型卡为良好泛化推荐的值；"
+                "1.0时输出紧密跟随输入图像结构；"
                 "超过1.5时深度约束主导，可能产生过于刚硬的结果。"
             ),
         ),
@@ -116,6 +133,8 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
             zh="ControlNet条件强度",
         ),
     )  # type: ignore
+
+    guidance_scale: SDXLControlNetGuidanceField = SDXL_CONTROLNET_GUIDANCE_SCALE
 
     device: schema_field(
         enum_field(enum=DEVICE_ENUM),
@@ -160,6 +179,8 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
     )  # type: ignore
 
     gpu_memory_mode: GpuMemoryModeField = "auto"  # type: ignore
+
+    seed: ControlNetSeedField = -1
 
 
 def get_depth_map(image, device, model_source="Intel/dpt-hybrid-midas"):
@@ -310,6 +331,12 @@ class StableDiffusionXLV1ControlNet(HFDownloadableMixin, BaseControlNetModel):
             gpu_memory_mode : str
                 How much of the pipeline stays on the GPU; see
                 ``place_pipeline``. Defaults to ``"auto"``.
+            negative_prompt : str, optional
+                What to keep out of the image; empty or ``None`` skips it.
+            seed : int
+                Generation seed; -1 draws new random noise on each run.
+            guidance_scale : float
+                Classifier-free guidance scale, 5.0 by default.
             num_inference_steps : int
                 Number of denoising steps during generation.
             controlnet_conditioning_scale : float
@@ -351,6 +378,9 @@ class StableDiffusionXLV1ControlNet(HFDownloadableMixin, BaseControlNetModel):
 
         self.controlnet_conditioning_scale = kwargs.get("controlnet_conditioning_scale")
         self.num_inference_steps = kwargs.get("num_inference_steps")
+        self.negative_prompt = kwargs.get("negative_prompt")
+        self.seed = kwargs.get("seed")
+        self.guidance_scale = kwargs.get("guidance_scale")
 
         self.pipe = place_pipeline(
             self.pipe, self.device, kwargs.get("gpu_memory_mode")
@@ -379,6 +409,9 @@ class StableDiffusionXLV1ControlNet(HFDownloadableMixin, BaseControlNetModel):
             prompt=prompt,
             image=depth_map,
             num_inference_steps=self.num_inference_steps,
+            negative_prompt=self.negative_prompt or None,
+            generator=seeded_generator(self.seed, self.device),
+            guidance_scale=self.guidance_scale,
             controlnet_conditioning_scale=self.controlnet_conditioning_scale,
             height=image.size[1],
             width=image.size[0],

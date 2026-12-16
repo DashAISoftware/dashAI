@@ -19,9 +19,11 @@ class BartlettTest(BaseStatisticalTest):
 
     References
     ----------
-    Bartlett, M. S. (1937). Properties of Sufficiency and Statistical Tests.
-    Proceedings of the Royal Society of London. Series A, Mathematical and
-    Physical Sciences, 160(901), 268-282.
+    - Bartlett, M. S. (1937). Properties of Sufficiency and Statistical
+      Tests. Proceedings of the Royal Society of London. Series A,
+      Mathematical and Physical Sciences, 160(901), 268-282.
+    - Montgomery, D. C. (2017). Design and Analysis of Experiments
+      (9th ed.). Wiley.
     """
 
     DISPLAY_NAME: str = MultilingualString(
@@ -45,10 +47,10 @@ class BartlettTest(BaseStatisticalTest):
             "adequado quando os dados seguem uma distribuição normal."
         ),
         de=(
-            "Test auf Varianzhomogenität zwischen Gruppen (Homoskedastizität), ",
-            "geeignet, wenn die Daten einer Normalverteilung folgen.",
+            "Test auf Varianzhomogenität zwischen Gruppen (Homoskedastizität), "
+            "geeignet, wenn die Daten einer Normalverteilung folgen."
         ),
-        zh=("用于检验组间方差齐性（同方差性）的检验，适用于数据服从正态分布的情况。",),
+        zh=("用于检验组间方差齐性（同方差性）的检验，适用于数据服从正态分布的情况。"),
     )
     ICON: str = "Balance"
     COLOR: str = "#4CAF50"

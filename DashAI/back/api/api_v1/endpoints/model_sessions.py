@@ -59,7 +59,6 @@ if TYPE_CHECKING:
     from DashAI.back.tasks.base_task import BaseTask
 
 
-logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
 
 router = APIRouter()
@@ -291,6 +290,10 @@ def _roles_problem(
             return f"Column {e.args[0]!r} is not in the dataset."
         except (TypeError, ValueError) as e:
             return str(e)
+    try:
+        task.validate_inputs_given(roles)
+    except ValueError as e:
+        return str(e)
     return None
 
 

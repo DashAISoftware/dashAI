@@ -25,7 +25,7 @@ from DashAI.back.types.categorical import Categorical
 class PartialDependenceSchema(BaseSchema):
     """Schema for PartialDependence explainer hyperparameters.
 
-    Configures the grid resolution (number of evenly-spaced evaluation points per
+    Configures the grid resolution (number of evenly spaced evaluation points per
     feature) and the fraction of training samples used to compute the marginal
     averages. Higher grid resolution gives smoother curves at the cost of more
     model evaluations.
@@ -83,6 +83,7 @@ class PartialDependenceSchema(BaseSchema):
     upper_percentile: schema_field(
         float_field(ge=0.01, le=1),
         placeholder=0.95,
+        step=0.01,
         description=MultilingualString(
             en=("Upper percentile used to limit the feature values."),
             es=("Percentil superior para limitar los valores de la característica."),
@@ -356,7 +357,7 @@ class PartialDependence(BaseGlobalExplainer):
                 target_names = [target_names[1]]
 
             for target, values in zip(target_names, average):  # noqa B905
-                column_name = f"Feature: {feature} - Class: {target}"
+                column_name = f"Feature: {feature}, Class: {target}"
                 data = pd.DataFrame({column_name: values})
                 data["grid_values"] = grid_values
                 dfs.append(data)
@@ -378,7 +379,7 @@ class PartialDependence(BaseGlobalExplainer):
             Output of :meth:`explain`.
         explainer_output : Union[Artifact, ArtifactGroup]
             One of the groups previously returned by :meth:`plot`, titled
-            ``"Feature: {feature} - Class: {target}"``.
+            ``"Feature: {feature}, Class: {target}"``.
 
         Returns
         -------
@@ -388,7 +389,9 @@ class PartialDependence(BaseGlobalExplainer):
         """
         if not isinstance(explainer_output, ArtifactGroup):
             return None
-        match = re.match(r"Feature: (.+) - Class: (.+)", explainer_output.title or "")
+        match = re.match(
+            r"Feature: (.+)(?:, | - )Class: (.+)", explainer_output.title or ""
+        )
         if match is None:
             return None
         feature, target = match.group(1), match.group(2)

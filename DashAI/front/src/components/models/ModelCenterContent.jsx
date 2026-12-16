@@ -1,6 +1,6 @@
 import { useModels } from "./ModelsContext";
 import { useTranslation } from "react-i18next";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import CreateSessionSteps from "./CreateSessionSteps";
 import DatasetVisualization from "../DatasetVisualization";
 import SelectOptionMenu from "../threeSectionLayout/SelectOptionMenu";
@@ -20,6 +20,7 @@ export default function ModelsCenterContent() {
     tasks,
     loadingTasks,
     datasets,
+    datasetsLoaded,
     selectedDatasetId,
     step,
   } = useModels();
@@ -136,7 +137,9 @@ export default function ModelsCenterContent() {
           }))}
           searchBar={false}
           goToPrevStep={selectedDatasetId ? handleBackToDataset : null}
-          showNoDatasetAlert={!selectedDatasetId && datasets.length === 0}
+          showNoDatasetAlert={
+            !selectedDatasetId && datasetsLoaded && datasets.length === 0
+          }
           onGoToDatasets={handleGoToDatasets}
           goToNextStep={goToNextStep}
           dataTour="task-selection"

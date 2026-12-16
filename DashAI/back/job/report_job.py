@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, List, Optional
 from kink import inject
 from sqlalchemy import exc
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     Dataset,
     ModelSession,
@@ -42,7 +43,6 @@ from DashAI.back.units.apply_session_preprocessing_unit import (
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
 
-logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
 
 
@@ -83,6 +83,14 @@ class ReportJob(BaseJob):
     nothing else, which is what separates it from an explainer.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Report",
+        es="Reporte",
+        pt="Relatório",
+        de="Bericht",
+        zh="报告",
+    )
+
     @inject
     def set_status_as_delivered(
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
@@ -122,6 +130,31 @@ class ReportJob(BaseJob):
         session_factory : sessionmaker
             Factory producing a SQLAlchemy session.
         """
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Mark the report as cancelled.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        """
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the report in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         report_id: Optional[int] = self.kwargs.get("report_id")
         if report_id is None:
             return
@@ -129,7 +162,10 @@ class ReportJob(BaseJob):
             try:
                 report: Report = db.get(Report, report_id)
                 if report:
-                    report.set_status_as_error()
+                    if cancelled:
+                        report.set_status_as_cancelled()
+                    else:
+                        report.set_status_as_error()
                     db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)

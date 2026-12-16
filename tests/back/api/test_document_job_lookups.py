@@ -38,9 +38,17 @@ def test_find_entity_by_huey_id_reports_a_document(client):
     assert info["status"] == DocumentStatus.STARTED
 
 
-def test_mark_entity_error_marks_a_document(client):
+def test_mark_entity_marks_a_document_as_error(client):
     huey_id = f"huey-{uuid.uuid4().hex}"
     document_id, _ = _create_row(client, huey_id)
-    HueyJobQueue._mark_entity_error(huey_id)
+    HueyJobQueue._mark_entity(huey_id)
     with client.app.container["session_factory"]() as db:
         assert db.get(DataDocument, document_id).status == DocumentStatus.ERROR
+
+
+def test_mark_entity_marks_a_document_as_cancelled(client):
+    huey_id = f"huey-{uuid.uuid4().hex}"
+    document_id, _ = _create_row(client, huey_id)
+    HueyJobQueue._mark_entity(huey_id, cancelled=True)
+    with client.app.container["session_factory"]() as db:
+        assert db.get(DataDocument, document_id).status == DocumentStatus.CANCELLED

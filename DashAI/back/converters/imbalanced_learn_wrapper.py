@@ -91,7 +91,8 @@ class ImbalancedLearnWrapper(BaseConverter, metaclass=ABCMeta):
 
         if y is None or len(y) == 0:
             raise ValueError(
-                "Imbalanced-learn samplers require a non-empty target dataset (y)."
+                "Imbalanced-learn samplers require a target dataset (y) with at least "
+                "one row."
             )
 
         self._input_types = dict(x.types)

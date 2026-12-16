@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from DashAI.back.api.api_v1.endpoints.app_config import router as app_config
+from DashAI.back.api.api_v1.endpoints.auth import router as auth
 from DashAI.back.api.api_v1.endpoints.components import router as components
 from DashAI.back.api.api_v1.endpoints.converters import router as converters
 from DashAI.back.api.api_v1.endpoints.credentials import router as credentials
@@ -19,10 +20,10 @@ from DashAI.back.api.api_v1.endpoints.generative_session import (
 )
 from DashAI.back.api.api_v1.endpoints.hardware import router as hardware
 from DashAI.back.api.api_v1.endpoints.jobs import router as jobs
+from DashAI.back.api.api_v1.endpoints.loaded_models import router as loaded_models
 from DashAI.back.api.api_v1.endpoints.metrics import router as metrics
 from DashAI.back.api.api_v1.endpoints.model_sessions import router as model_sessions
 from DashAI.back.api.api_v1.endpoints.notebook import router as notebook
-from DashAI.back.api.api_v1.endpoints.pipelines import router as pipelines
 from DashAI.back.api.api_v1.endpoints.plugins import router as plugins
 from DashAI.back.api.api_v1.endpoints.predict import router as predict
 from DashAI.back.api.api_v1.endpoints.prompts import router as prompts
@@ -50,7 +51,6 @@ api_router_v1.include_router(predict, prefix="/predict")
 api_router_v1.include_router(splitters, prefix="/splitter")
 api_router_v1.include_router(generative_session, prefix="/generative-session")
 api_router_v1.include_router(generative_process, prefix="/generative-process")
-api_router_v1.include_router(pipelines, prefix="/pipelines")
 api_router_v1.include_router(plugins, prefix="/plugin")
 api_router_v1.include_router(prompts, prefix="/prompt")
 api_router_v1.include_router(notebook, prefix="/notebook")
@@ -64,3 +64,5 @@ api_router_v1.include_router(credentials, prefix="/credential")
 api_router_v1.include_router(rag, prefix="/rag")
 api_router_v1.include_router(system, prefix="/system")
 api_router_v1.include_router(app_config, prefix="/app-config")
+api_router_v1.include_router(loaded_models, prefix="/loaded-models")
+api_router_v1.include_router(auth, prefix="/auth")

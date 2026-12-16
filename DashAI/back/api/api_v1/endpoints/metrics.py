@@ -11,7 +11,6 @@ from DashAI.back.dependencies.database.models import Metric, Run
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
 
-logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
@@ -85,7 +84,11 @@ async def live_metrics_websocket(
 
             first_send = False
 
-            if run and run.status in {RunStatus.FINISHED, RunStatus.ERROR}:
+            if run and run.status in {
+                RunStatus.FINISHED,
+                RunStatus.ERROR,
+                RunStatus.CANCELLED,
+            }:
                 await websocket.close(code=1000)
                 break
 

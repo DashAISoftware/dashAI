@@ -1,10 +1,37 @@
 """Base Job abstract class."""
 
 import logging
+import traceback
 from abc import ABCMeta, abstractmethod
 from typing import Final, Optional
 
 logger = logging.getLogger(__name__)
+
+
+def _release_frames(error: BaseException) -> None:
+    """Drop the local variables that an exception chain's tracebacks pin.
+
+    A model that fails inside ``from_pretrained`` or ``generate`` leaves its
+    weights reachable from the traceback frames (``self`` in ``generate``, the
+    half-moved pipeline in ``.to()``). The job worker is persistent, so those
+    weights would keep their VRAM until the exception object dies. File and
+    line information is kept, so the traceback still logs normally.
+
+    Parameters
+    ----------
+    error : BaseException
+        The failure (typically captured in a job's ``except BaseException``)
+        whose ``__cause__`` / ``__context__`` chain should be released.
+    """
+    pending = [error]
+    seen = set()
+    while pending:
+        current = pending.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        traceback.clear_frames(current.__traceback__)
+        pending.extend([current.__cause__, current.__context__])
 
 
 class BaseJob(metaclass=ABCMeta):
@@ -72,6 +99,15 @@ class BaseJob(metaclass=ABCMeta):
         """Set the status of the job as error."""
         raise NotImplementedError
 
+    def set_status_as_cancelled(self) -> None:
+        """Set the status of the job as cancelled.
+
+        The queue calls this instead of ``set_status_as_error`` when the user
+        cancels the job. Jobs whose entity has no cancelled status keep this
+        default, which leaves it in error.
+        """
+        self.set_status_as_error()
+
     @abstractmethod
     def get_job_name(self) -> str:
         """Get a descriptive name for the job."""
@@ -94,3 +130,29 @@ class BaseJob(metaclass=ABCMeta):
 
 class JobError(Exception):
     """Exception raised when the job proccess fails."""
+
+
+def join_error_messages(*messages: object) -> str:
+    """Join error messages so that each one reads as its own sentence.
+
+    Parameters
+    ----------
+    *messages : object
+        The messages to join, the outermost context first and the underlying
+        cause last. Exceptions are read through ``str``.
+
+    Returns
+    -------
+    str
+        The non empty messages, stripped and separated by a space, each ending
+        with a full stop unless it already ends with ``.``, ``!`` or ``?``.
+    """
+    sentences = []
+    for message in messages:
+        text = str(message).strip()
+        if not text:
+            continue
+        if not text.endswith((".", "!", "?")):
+            text = f"{text}."
+        sentences.append(text)
+    return " ".join(sentences)

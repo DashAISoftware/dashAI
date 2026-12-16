@@ -7,10 +7,12 @@ from typing import Literal, Union
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from kink import di
 
 from DashAI.back.api.api_v1.api import api_router_v1
 from DashAI.back.api.front_api import router as app_router
+from DashAI.back.api.launch_secret import LaunchSecretMiddleware, new_launch_secret
 from DashAI.back.container import build_container
 from DashAI.back.dependencies.config_builder import build_config_dict
 from DashAI.back.dependencies.database.backfill import (
@@ -20,6 +22,7 @@ from DashAI.back.dependencies.database.backfill import (
     backfill_rag_retrievers,
 )
 from DashAI.back.dependencies.database.migrate import migrate_on_startup
+from DashAI.back.dependencies.model_cache_status import clear_loaded_models
 from DashAI.back.plugins.environment import activate_plugins_directory
 from DashAI.back.seeds import seed_datasets_if_first_run
 
@@ -107,6 +110,12 @@ def create_app(
         sqlite_file_path=pathlib.Path(config["SQLITE_DB_PATH"]),
     )
 
+    # No worker is alive yet, so rows left by a previous run are stale
+    try:
+        clear_loaded_models(di["session_factory"])
+    except Exception:
+        logger.exception("Could not clear stale loaded model rows")
+
     logger.debug("4b. Backfilling dataset row/column counts.")
     backfill_dataset_counts(di["session_factory"])
 
@@ -138,13 +147,34 @@ def create_app(
 
     app.include_router(app_router)
 
+    # Middleware added first runs last (innermost). The launch secret check
+    # goes innermost so CORSMiddleware still answers preflights and adds its
+    # headers to the 401, letting the dev frontend see the status.
+    di["launch_secret"] = new_launch_secret(config["API_TOKEN"])
+    app.add_middleware(
+        LaunchSecretMiddleware,
+        protected_prefix="/api/",
+        exempt_paths=[f"{config['API_V1_STR']}/auth/launch"],
+    )
+
+    allowed_origins = [
+        origin.strip()
+        for origin in config["CORS_ALLOWED_ORIGINS"].split(",")
+        if origin.strip()
+    ]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=allowed_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    # Added last so it runs first: a request whose Host is not one of ours is
+    # refused before any other middleware or endpoint sees it.
+    allowed_hosts = [
+        host.strip() for host in config["ALLOWED_HOSTS"].split(",") if host.strip()
+    ]
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
     app.container = container
     logger.debug("Application successfully created.")
 

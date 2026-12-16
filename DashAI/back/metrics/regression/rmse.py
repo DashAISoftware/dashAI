@@ -32,6 +32,13 @@ class RMSE(RegressionMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.root_mean_squared_error.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Root Mean Squared Error (RMSE)",
+        es="Raíz del Error Cuadrático Medio (RMSE)",
+        pt="Raiz do Erro Quadrático Médio (RMSE)",
+        de="Wurzel des mittleren quadratischen Fehlers (RMSE)",
+        zh="均方根误差（RMSE）",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Square root of the average of squared differences between "

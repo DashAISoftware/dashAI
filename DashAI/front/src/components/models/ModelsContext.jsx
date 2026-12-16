@@ -26,6 +26,7 @@ export function ModelsProvider({ children }) {
 
   const {
     datasets,
+    datasetsLoaded,
     createDataset,
     selectedDatasetId,
     fetchDatasets,
@@ -92,7 +93,6 @@ export function ModelsProvider({ children }) {
   const [configOpen, setConfigOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [activeRunId, setActiveRunId] = useState(null);
-  const [selectedOption, setSelectedOption] = useState(OptionsEnum.NEW);
   const [datasetInfo, setDatasetInfo] = useState(null);
   const [datasetTab, setDatasetTab] = useState(0);
   const [sessionRightContent, setSessionRightContent] = useState(null);
@@ -198,6 +198,7 @@ export function ModelsProvider({ children }) {
       setSelectedModel,
       setConfigOpen,
       datasets,
+      datasetsLoaded,
       createDataset,
       selectedDatasetId,
       fetchDatasets,
@@ -291,6 +292,7 @@ export function ModelsProvider({ children }) {
       selectModel,
       closeConfig,
       datasets,
+      datasetsLoaded,
       createDataset,
       selectedDatasetId,
       fetchDatasets,

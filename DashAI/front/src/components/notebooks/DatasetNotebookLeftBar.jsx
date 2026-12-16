@@ -147,6 +147,7 @@ export default function DatasetsNotebooksLeftBar({
     textClassification: () => t("datasets:task.textClassification"),
     translation: () => t("datasets:task.translation"),
     regression: () => t("datasets:task.regression"),
+    forecasting: () => t("datasets:task.forecasting"),
     eda: () => t("datasets:task.eda"),
   };
 
@@ -156,6 +157,7 @@ export default function DatasetsNotebooksLeftBar({
     "Text Classification": "textClassification",
     Translation: "translation",
     Regression: "regression",
+    Forecasting: "forecasting",
     EDA: "eda",
   };
 
@@ -201,6 +203,9 @@ export default function DatasetsNotebooksLeftBar({
     if (item.status === DOCUMENT_STATUS.ERROR) {
       return t("datasets:document.statusError");
     }
+    if (item.status === DOCUMENT_STATUS.CANCELLED) {
+      return t("datasets:document.statusCancelled");
+    }
     if (item.status !== DOCUMENT_STATUS.FINISHED) {
       return t("datasets:document.statusProcessing");
     }
@@ -213,6 +218,20 @@ export default function DatasetsNotebooksLeftBar({
 
   const getDocumentDeleteConfirmationContent = (item) =>
     t("datasets:document.confirmDelete", { name: item.name });
+
+  const getDocumentCascadeWarning = (items) => {
+    const names = [
+      ...new Set(
+        items.flatMap((item) =>
+          (item.sessions ?? []).map((session) => session.name),
+        ),
+      ),
+    ];
+    if (names.length === 0) return undefined;
+    return t("datasets:document.cascadeWarning", {
+      sessions: names.join(", "),
+    });
+  };
 
   const dataItems = useMemo(
     () => [
@@ -248,7 +267,7 @@ export default function DatasetsNotebooksLeftBar({
 
   const getDataDeleteConfirmationWarning = (item) =>
     item.dataKind === DOCUMENT_KIND
-      ? undefined
+      ? getDocumentCascadeWarning([item])
       : getDatasetDeleteConfirmationWarning();
 
   const onDataItemClick = (itemId) => {
@@ -338,10 +357,20 @@ export default function DatasetsNotebooksLeftBar({
         "Are you sure you want to delete the {{count}} selected items? This action cannot be undone.",
     });
 
-  const getBulkDataDeleteConfirmationWarning = (itemIds) =>
-    itemIds.some((itemId) => parseDataItemId(itemId).kind === DATASET_KIND)
-      ? getDatasetDeleteConfirmationWarning()
-      : undefined;
+  const getBulkDataDeleteConfirmationWarning = (itemIds) => {
+    const parsed = itemIds.map(parseDataItemId);
+    const warnings = [];
+    if (parsed.some((item) => item.kind === DATASET_KIND)) {
+      warnings.push(getDatasetDeleteConfirmationWarning());
+    }
+    const selectedDocuments = parsed
+      .filter((item) => item.kind === DOCUMENT_KIND)
+      .map((item) => documents.find((document) => document.id === item.id))
+      .filter(Boolean);
+    const documentWarning = getDocumentCascadeWarning(selectedDocuments);
+    if (documentWarning) warnings.push(documentWarning);
+    return warnings.length > 0 ? warnings.join(" ") : undefined;
+  };
 
   const onNotebookClick = (id) => {
     navigate(`/app/data/notebooks/${id}`);
@@ -368,22 +397,27 @@ export default function DatasetsNotebooksLeftBar({
     navigate("/app/data");
   };
 
+  const hasSelectedItem = Boolean(
+    selectedDatasetId || selectedNotebookId || selectedDocumentId,
+  );
+
   return (
     <SideBar>
-      {/* Create new item button */}
       <Box p={4} sx={{ height: "64px", display: "flex", alignItems: "center" }}>
-        {selectedDatasetId || selectedNotebookId || selectedDocumentId ? (
+        <Typography variant="body1" color="textSecondary">
+          {t("datasets:label.datasetModule")}
+        </Typography>
+      </Box>
+
+      {hasSelectedItem && (
+        <Box px={4} pb={4} sx={{ height: "48px", flexShrink: 0 }}>
           <NewItemButton
             onClick={handleNewSessionButton}
             title={t("datasets:button.datasetHub")}
             EndIcon={ViewModuleIcon}
           />
-        ) : (
-          <Typography variant="body1" color="textSecondary">
-            {t("datasets:label.datasetModule")}
-          </Typography>
-        )}
-      </Box>
+        </Box>
+      )}
 
       {/* Search bar global */}
       {totalItems > SEARCH_THRESHOLD && (

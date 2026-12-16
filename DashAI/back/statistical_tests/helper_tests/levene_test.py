@@ -19,9 +19,11 @@ class LeveneTest(BaseStatisticalTest):
 
     References
     ----------
-    Levene, H. (1960). Robust Tests for Equality of Variances. In Olkin, I.
-    et al. (eds.), Contributions to Probability and Statistics: Essays in
-    Honor of Harold Hotelling, Stanford University Press.
+    - Levene, H. (1960). Robust Tests for Equality of Variances. In Olkin,
+      I. et al. (eds.), Contributions to Probability and Statistics: Essays
+      in Honor of Harold Hotelling, Stanford University Press.
+    - Montgomery, D. C. (2017). Design and Analysis of Experiments
+      (9th ed.). Wiley.
     """
 
     DISPLAY_NAME: str = MultilingualString(
@@ -45,10 +47,10 @@ class LeveneTest(BaseStatisticalTest):
             "robusto contra desvios da normalidade."
         ),
         de=(
-            "Test auf Varianzhomogenität zwischen Gruppen (Homoskedastizität), ",
-            "robust gegenüber Abweichungen von der Normalverteilung.",
+            "Test auf Varianzhomogenität zwischen Gruppen (Homoskedastizität), "
+            "robust gegenüber Abweichungen von der Normalverteilung."
         ),
-        zh=("用于检验组间方差齐性（同方差性）的检验，对偏离正态性的情况具有鲁棒性。",),
+        zh=("用于检验组间方差齐性（同方差性）的检验，对偏离正态性的情况具有鲁棒性。"),
     )
     ICON: str = "Balance"
     COLOR: str = "#4CAF50"

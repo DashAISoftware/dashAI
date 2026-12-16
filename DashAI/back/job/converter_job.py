@@ -7,6 +7,7 @@ from sqlalchemy import exc
 from DashAI.back.converters.converter_report import save_converter_report
 from DashAI.back.converters.drop_source_columns import split_converter_params
 from DashAI.back.core.data_kinds import DOCUMENT
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Converter
 from DashAI.back.dependencies.database.models import Dataset as DatasetModel
 from DashAI.back.job.base_job import BaseJob, JobError
@@ -18,13 +19,20 @@ from DashAI.back.units.save_dataset_unit import SaveDatasetUnit
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
 
-logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
 
 
 class ConverterJob(BaseJob):
     """ConverterJob class to modify a dataset by applying a
     sequence of converters."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Conversion",
+        es="Conversión",
+        pt="Conversão",
+        de="Konvertierung",
+        zh="转换",
+    )
 
     @inject
     def set_status_as_delivered(
@@ -52,6 +60,25 @@ class ConverterJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the status of the converter as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the converter as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the converter in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         converter_id = self.kwargs.get("converter_id")
         if converter_id is None:
             return
@@ -62,7 +89,10 @@ class ConverterJob(BaseJob):
                 return
 
             try:
-                converter.set_status_as_error()
+                if cancelled:
+                    converter.set_status_as_cancelled()
+                else:
+                    converter.set_status_as_error()
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
@@ -123,6 +153,7 @@ class ConverterJob(BaseJob):
                     raise JobError(f"Converter with id {converter_id} not found")
 
                 converter.set_status_as_started()
+                converter.huey_id = self.kwargs.get("huey_id", None)
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)

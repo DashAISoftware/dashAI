@@ -1,7 +1,7 @@
 export enum PluginStatus {
   REGISTERED = 1,
   INSTALLED = 2,
-  ERROR = 3,
+  ERROR = 99,
 }
 
 interface ITag {
@@ -14,6 +14,7 @@ export interface IPlugin {
   name: string;
   author: string;
   verified: boolean;
+  license: string;
   installed_version: string;
   lastest_version: string;
   tags: ITag[];

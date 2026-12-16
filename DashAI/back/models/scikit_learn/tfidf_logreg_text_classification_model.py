@@ -64,9 +64,9 @@ class TfIdfLogRegTextClassificationModelSchema(BaseSchema):
         bool_field(),
         placeholder=True,
         description=MultilingualString(
-            en="Enable inverse-document-frequency re-weighting.",
-            es="Activar re-ponderación por frecuencia inversa de documento.",
-            pt="Ativar re-ponderação por frequência inversa de documento.",
+            en="Enable inverse-document-frequency reweighting.",
+            es="Activar reponderación por frecuencia inversa de documento.",
+            pt="Ativar reponderação por frequência inversa de documento.",
             de="Inverse-Dokumenten-Häufigkeits-Neugewichtung aktivieren.",
             zh="启用逆文档频率重加权。",
         ),

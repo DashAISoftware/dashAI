@@ -19,7 +19,9 @@ class PairedTTest(BaseStatisticalTest):
     References
     ----------
     - https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_rel.html
-    - Student. (1908). The probable error of a mean. Biometrika, 6(1), 1-25.
+    - Dietterich, T. G. (1998). Approximate Statistical Tests for Comparing
+      Supervised Classification Learning Algorithms. Neural Computation,
+      10(7), 1895-1923.
     """
 
     DISPLAY_NAME: str = MultilingualString(
@@ -33,26 +35,26 @@ class PairedTTest(BaseStatisticalTest):
         en=(
             "Parametric test for comparing two related groups. Requires "
             "normality of pairwise differences and independence between "
-            "observations.",
+            "observations."
         ),
         es=(
-            "Prueba paramétrica para comparar dos grupos relacionados. Requiere ",
-            "normalidad de las diferencias entre pares e independencia entre ",
-            "observaciones.",
+            "Prueba paramétrica para comparar dos grupos relacionados. Requiere "
+            "normalidad de las diferencias entre pares e independencia entre "
+            "observaciones."
         ),
         pt=(
-            "Teste paramétrico para comparar dois grupos relacionados. Requer ",
-            "normalidade das diferenças entre pares e independência entre ",
-            "observações.",
+            "Teste paramétrico para comparar dois grupos relacionados. Requer "
+            "normalidade das diferenças entre pares e independência entre "
+            "observações."
         ),
         de=(
-            "Parametrischer Test zum Vergleich zweier verbundener Gruppen. ",
-            "Erfordert Normalverteilung der paarweisen Differenzen und Unabhängigkeit ",
-            "zwischen den Beobachtungen.",
+            "Parametrischer Test zum Vergleich zweier verbundener Gruppen. "
+            "Erfordert Normalverteilung der paarweisen Differenzen und Unabhängigkeit "
+            "zwischen den Beobachtungen."
         ),
         zh=(
-            "用于比较两个相关组的参数检验。要求配对差值服从正态分布，",
-            "并且观测值之间相互独立。",
+            "用于比较两个相关组的参数检验。要求配对差值服从正态分布，"
+            "并且观测值之间相互独立。"
         ),
     )
     ICON: str = "CompareArrows"

@@ -10,12 +10,17 @@ pickled model no longer opens.
 import hashlib
 import json
 import re
-import shutil
 import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
+from DashAI.back.core.stored_paths import (
+    copy_stored_entry,
+    copy_stored_tree,
+    is_stored_directory,
+    is_stored_path,
+)
 from DashAI.back.model_package.export import _zip_directory
 from DashAI.back.model_package.manifest import (
     MANIFEST_ENTRY,
@@ -34,7 +39,10 @@ SESSION_EXTENSION = ".dashai"
 # DashAI that reads format 2 would refuse the null at the database instead of
 # the file, so the version moves; formats 1 and 2 still import. A run of 3 may
 # also carry its backtest forecasts (``forecasts_entry``); a package without
-# the key, or with it null, imports the run without them.
+# the key, or with it null, imports the run without them. It may also carry
+# its saved plots and their edits (``run_plots``); a package without the key
+# imports its HPO plots from the legacy ``plots`` entries, which every
+# package keeps writing so older installs still read them.
 SESSION_FORMAT_VERSION = 3
 KIND_SESSION = "session"
 SESSION_ENTRY = "session.json"
@@ -75,7 +83,7 @@ RUN_FIELDS = (
 )
 # Run fields a file may leave out: written since format 3 had shipped, so a
 # file without them still imports, as NULL.
-OPTIONAL_RUN_FIELDS = ("exogenous",)
+OPTIONAL_RUN_FIELDS = ("exogenous", "resolved_parameters")
 # Encoders whose stored steps meant sklearn's "error" when they left
 # ``handle_unknown`` out, before sessions treated a category unseen in fit by
 # default. A file always says which one a step uses (``with_session_params``),
@@ -161,7 +169,7 @@ def _finished(run) -> bool:
 
 
 def _has_model_file(run) -> bool:
-    return bool(run.run_path) and Path(run.run_path).exists()
+    return is_stored_path(run.run_path)
 
 
 def _forecasts_path(run) -> Optional[Path]:
@@ -203,10 +211,7 @@ def _sha256(path: Path) -> str:
 def _copy(source: Path, target: Path) -> None:
     """Copy a file or a folder (HuggingFace models save folders)."""
     target.parent.mkdir(parents=True, exist_ok=True)
-    if source.is_dir():
-        shutil.copytree(source, target)
-    else:
-        shutil.copy2(source, target)
+    copy_stored_entry(source, target)
 
 
 def _metric_row(metric) -> Dict[str, Any]:
@@ -222,6 +227,59 @@ def _metric_row(metric) -> Dict[str, Any]:
         "inner_fold_index": metric.inner_fold_index,
         "timestamp": _iso(metric.timestamp),
     }
+
+
+def legacy_hpo_fields(count: int) -> tuple:
+    """The legacy ``plots`` keys of a search that produced ``count`` plots.
+
+    The optimizer lists history, slice, contour and importance, and skips the
+    contour plot when fewer than two searched parameters are numeric, so the
+    count says which plots are there.
+
+    Parameters
+    ----------
+    count : int
+        How many plots the search saved.
+
+    Returns
+    -------
+    tuple of str
+        The ``PLOT_FIELDS`` names of those plots, in order.
+    """
+    history, slice_, contour, importance = PLOT_FIELDS
+    if count == 2:
+        return (history, slice_)
+    if count == 3:
+        return (history, slice_, importance)
+    return PLOT_FIELDS[:count]
+
+
+def _legacy_plots(path: Path, staging: Path, run_dir: str) -> Dict[str, str]:
+    """Write a run's HPO plots one pickle per plot, as format 3 first did.
+
+    A DashAI that predates ``run_plots`` reads only these, one figure per
+    file, so a plot saved as a group goes as its first figure.
+
+    Returns
+    -------
+    dict
+        The legacy ``plots`` entry: field name to its path in the package.
+    """
+    import pickle
+
+    from DashAI.back.core.run_plots import read_run_plot_file
+
+    leaves = [
+        item["groups"][0]["artifacts"][0] if item.get("type") == "grouped" else item
+        for item in read_run_plot_file(path)
+    ]
+    plots = {}
+    for field, leaf in zip(legacy_hpo_fields(len(leaves)), leaves, strict=False):
+        plots[field] = f"{run_dir}/{field}.pickle"
+        target = staging / plots[field]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(pickle.dumps(leaf))
+    return plots
 
 
 def export_preview(session_id: int, session_factory: "sessionmaker") -> Dict[str, Any]:
@@ -265,7 +323,7 @@ def export_preview(session_id: int, session_factory: "sessionmaker") -> Dict[str
                 forecasts = _forecasts_path(run)
                 models_size += (
                     _size(run.run_path)
-                    + sum(_size(getattr(run, field)) for field in PLOT_FIELDS)
+                    + sum(_size(plot.artifacts_path) for plot in run.plots)
                     + _size(str(forecasts) if forecasts else None)
                 )
             runs.append(
@@ -316,8 +374,8 @@ def build_session_package(
     SessionNotFoundError
         If the session does not exist.
     SessionNotExportableError
-        If no run is chosen, or a chosen run belongs to another session or is
-        still training.
+        If no run is chosen, a chosen run belongs to another session or is
+        still training, or the session's dataset has no stored files.
     """
     from DashAI.back.dependencies.database.models import (
         Dataset,
@@ -346,7 +404,11 @@ def build_session_package(
             runs.append(run)
 
         dataset = db.get(Dataset, session.dataset_id)
-        dataset_dir = Path(dataset.file_path) / DATASET_ENTRY
+        dataset_dir = Path(dataset.file_path or "") / DATASET_ENTRY
+        if not is_stored_directory(dataset_dir):
+            raise SessionNotExportableError(
+                f"The dataset '{dataset.name}' of this session has no stored files."
+            )
         artifacts_path = session.preprocessing_artifacts_path
         recipe_session = {field: getattr(session, field) for field in SESSION_FIELDS}
         # A step left without a session default runs with it, and the file
@@ -381,7 +443,14 @@ def build_session_package(
                     },
                     "with_model": with_model,
                     "run_path": run.run_path,
-                    "plots": {field: getattr(run, field) for field in PLOT_FIELDS},
+                    "run_plots": [
+                        {
+                            "view": plot.view,
+                            "path": plot.artifacts_path,
+                            "plot_overrides": plot.plot_overrides,
+                        }
+                        for plot in run.plots
+                    ],
                     "forecasts": _forecasts_path(run) if with_model else None,
                     "created": _iso(run.created),
                     "start_time": _iso(run.start_time),
@@ -402,9 +471,9 @@ def build_session_package(
 
     with tempfile.TemporaryDirectory(prefix="dashai-session-") as staging_dir:
         staging = Path(staging_dir)
-        shutil.copytree(dataset_dir, staging / DATASET_ENTRY)
-        if include_trained_models and artifacts_path and Path(artifacts_path).exists():
-            shutil.copytree(artifacts_path, staging / PREPROCESSING_ENTRY)
+        copy_stored_tree(dataset_dir, staging / DATASET_ENTRY)
+        if include_trained_models and is_stored_directory(artifacts_path):
+            copy_stored_tree(artifacts_path, staging / PREPROCESSING_ENTRY)
 
         recipe_runs = []
         for index, run in enumerate(exported_runs):
@@ -416,6 +485,7 @@ def build_session_package(
                 "end_time": run["end_time"] if run["with_model"] else None,
                 "model_entry": None,
                 "plots": {},
+                "run_plots": [],
                 "forecasts_entry": None,
                 "metrics": run["metrics"],
             }
@@ -423,10 +493,22 @@ def build_session_package(
                 run_dir = f"{RUNS_ENTRY}/{index}"
                 entry["model_entry"] = f"{run_dir}/model"
                 _copy(Path(run["run_path"]), staging / entry["model_entry"])
-                for field, path in run["plots"].items():
-                    if path and Path(path).is_file():
-                        entry["plots"][field] = f"{run_dir}/{field}.pickle"
-                        _copy(Path(path), staging / entry["plots"][field])
+                for plot in run["run_plots"]:
+                    if not Path(plot["path"]).is_file():
+                        continue
+                    artifacts_entry = f"{run_dir}/{plot['view']}_plots.pickle"
+                    _copy(Path(plot["path"]), staging / artifacts_entry)
+                    entry["run_plots"].append(
+                        {
+                            "view": plot["view"],
+                            "artifacts_entry": artifacts_entry,
+                            "plot_overrides": plot["plot_overrides"],
+                        }
+                    )
+                    if plot["view"] == "hyperparameter":
+                        entry["plots"] = _legacy_plots(
+                            Path(plot["path"]), staging, run_dir
+                        )
                 if run["forecasts"]:
                     entry["forecasts_entry"] = f"{run_dir}/forecasts.json"
                     _copy(run["forecasts"], staging / entry["forecasts_entry"])

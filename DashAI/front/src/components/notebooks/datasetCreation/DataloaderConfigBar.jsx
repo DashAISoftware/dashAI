@@ -1,12 +1,10 @@
-import { Box, Switch, TextField, Typography } from "@mui/material";
+import { Box, Switch, Typography } from "@mui/material";
 import PropTypes from "prop-types";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import FormSchema from "../../shared/FormSchema";
 import FormSchemaContainer from "../../shared/FormSchemaContainer";
-import FormInputWrapper from "../../configurableObject/Inputs/FormInputWrapper";
 import InputWithDebounce from "../../shared/InputWithDebounce";
-import { generateSequentialName } from "../../../utils/nameGenerator";
 import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import { useTranslation } from "react-i18next";
 import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
@@ -131,47 +129,52 @@ export default function DataloaderConfigBar({
     [onComputeMetadataChange],
   );
 
+  const titleRow = (
+    <Box
+      sx={{
+        p: 4,
+        borderBottom: `1px solid ${theme.palette.ui.border}`,
+        flexShrink: 0,
+        height: 64,
+        display: "flex",
+        alignItems: "center",
+      }}
+    >
+      <Typography variant="h6" color="text.primary">
+        {t("datasets:label.dataloaderConfiguration")}
+      </Typography>
+    </Box>
+  );
+
   if (!selectedDataloader) {
     return (
-      <Box
-        display="flex"
-        height="100%"
-        width="100%"
-        flexDirection="column"
-        justifyContent="center"
-        alignItems="center"
-        bgcolor="background.box"
-        borderBottom={`0.1px solid ${(theme) => theme.palette.divider}`}
-        p={6}
-      >
-        <Typography
-          variant="body2"
-          sx={{ color: "text.secondary", textAlign: "center" }}
+      <SideBar>
+        {titleRow}
+        <Box
+          sx={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            p: 4,
+          }}
         >
-          {t("datasets:label.selectDataloaderToConfigure")}
-        </Typography>
-      </Box>
+          <Typography
+            variant="body2"
+            sx={{ color: "text.secondary", textAlign: "center" }}
+          >
+            {t("datasets:label.selectDataloaderToConfigure")}
+          </Typography>
+        </Box>
+      </SideBar>
     );
   }
 
   return (
     <SideBar data-tour="dataloader-config">
-      <Box
-        sx={{
-          p: 4,
-          borderBottom: `1px solid ${theme.palette.ui.border}`,
-          flexShrink: 0,
-          height: 64,
-          display: "flex",
-          alignItems: "center",
-        }}
-      >
-        <Typography variant="h6" color="text.primary">
-          {t("datasets:label.dataloaderConfiguration")}
-        </Typography>
-      </Box>
+      {titleRow}
 
-      <Box sx={{ flex: 1, overflowY: "auto", px: 4, pt: 2, pb: 4 }}>
+      <Box sx={{ flex: 1, overflowY: "auto", p: 4 }}>
         {showInferenceRows && (
           <Box
             sx={{

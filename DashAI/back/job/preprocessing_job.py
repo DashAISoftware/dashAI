@@ -21,7 +21,6 @@ from DashAI.back.tasks.session_roles import session_io, session_roles
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
 
-logging.basicConfig(level=logging.DEBUG)
 log = logging.getLogger(__name__)
 
 
@@ -68,6 +67,30 @@ class PreprocessingJob(BaseJob):
             if model_session is None:
                 return
             model_session.preprocessing_status = "failed"
+            try:
+                db.commit()
+            except exc.SQLAlchemyError as e:
+                log.exception(e)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the preprocessing status of the session as cancelled.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        """
+        model_session_id = self.kwargs.get("model_session_id")
+        if model_session_id is None:
+            return
+        with session_factory() as db:
+            model_session = db.get(ModelSession, model_session_id)
+            if model_session is None:
+                return
+            model_session.preprocessing_status = "cancelled"
             try:
                 db.commit()
             except exc.SQLAlchemyError as e:

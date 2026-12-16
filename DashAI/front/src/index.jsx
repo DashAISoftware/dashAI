@@ -4,31 +4,33 @@ import "./styles/geist-font.css";
 import "./index.css";
 import CssBaseline from "@mui/material/CssBaseline";
 import App from "./App";
-import reportWebVitals from "./reportWebVitals";
 import { SnackbarProvider } from "notistack";
 import { CustomThemeProvider } from "./contexts/ThemeContext";
+import { i18nReady } from "./utils/i18n";
+import { startLaunchSession } from "./api/api";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
-import "./utils/i18n";
 
-root.render(
-  <React.StrictMode>
-    <CustomThemeProvider>
-      <SnackbarProvider
-        anchorOrigin={{
-          vertical: "top",
-          horizontal: "right",
-        }}
-        variant="error"
-      >
-        <CssBaseline />
-        <App />
-      </SnackbarProvider>
-    </CustomThemeProvider>
-  </React.StrictMode>,
-);
+const renderApp = () =>
+  root.render(
+    <React.StrictMode>
+      <CustomThemeProvider>
+        <SnackbarProvider
+          anchorOrigin={{
+            vertical: "top",
+            horizontal: "right",
+          }}
+          variant="error"
+        >
+          <CssBaseline />
+          <App />
+        </SnackbarProvider>
+      </CustomThemeProvider>
+    </React.StrictMode>,
+  );
 
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
+// Render once the active language's translations are loaded and this launch's
+// API secret cookie is set, so nothing (including <img> tags pointing at the
+// API) calls the backend without it. Either may fail (e.g. the backend is not
+// reachable yet): render anyway, the app already reports backend errors.
+Promise.allSettled([i18nReady, startLaunchSession()]).then(renderApp);

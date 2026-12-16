@@ -121,7 +121,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "根据数据自动选择",
         ),
         "ball_tree": _m("Ball tree", "Ball tree", "Ball tree", "Ball-Baum", "球树"),
-        "kd_tree": _m("k-d tree", "Árbol k-d", "Árvore k-d", "k-d-Baum", "k-d 树"),
+        "kd_tree": _m("k-d tree", "Árbol kd", "Árvore k-d", "k-d-Baum", "k-d 树"),
         "brute": _m(
             "Brute force", "Fuerza bruta", "Força bruta", "Brute Force", "暴力搜索"
         ),
@@ -131,51 +131,6 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
         "en": _m("English", "Inglés", "Inglês", "Englisch", "英语"),
         "es": _m("Spanish", "Español", "Espanhol", "Spanisch", "西班牙语"),
         "pt": _m("Portuguese", "Portugués", "Português", "Portugiesisch", "葡萄牙语"),
-    },
-    # -- distance metrics, where three names mean the same thing ----------- #
-    ("cityblock", "cosine", "euclidean", "l1", "l2", "manhattan"): {
-        "cityblock": _m(
-            "Manhattan distance",
-            "Distancia Manhattan",
-            "Distância de Manhattan",
-            "Manhattan-Distanz",
-            "曼哈顿距离",
-        ),
-        "cosine": _m(
-            "Cosine distance",
-            "Distancia del coseno",
-            "Distância do cosseno",
-            "Kosinus-Distanz",
-            "余弦距离",
-        ),
-        "euclidean": _m(
-            "Euclidean distance",
-            "Distancia euclidiana",
-            "Distância euclidiana",
-            "Euklidische Distanz",
-            "欧几里得距离",
-        ),
-        "l1": _m(
-            "Manhattan distance (L1)",
-            "Distancia Manhattan (L1)",
-            "Distância de Manhattan (L1)",
-            "Manhattan-Distanz (L1)",
-            "曼哈顿距离 (L1)",
-        ),
-        "l2": _m(
-            "Euclidean distance (L2)",
-            "Distancia euclidiana (L2)",
-            "Distância euclidiana (L2)",
-            "Euklidische Distanz (L2)",
-            "欧几里得距离 (L2)",
-        ),
-        "manhattan": _m(
-            "Manhattan distance",
-            "Distancia Manhattan",
-            "Distância de Manhattan",
-            "Manhattan-Distanz",
-            "曼哈顿距离",
-        ),
     },
     # -- time series components -------------------------------------------- #
     ("none", "add", "mul"): {
@@ -481,7 +436,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "Log loss",
             "Pérdida logarítmica",
             "Perda logarítmica",
-            "Log-Loss",
+            "Log Loss",
             "对数损失",
         ),
         "exponential": _m(
@@ -545,7 +500,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "Log loss",
             "Pérdida logarítmica",
             "Perda logarítmica",
-            "Log-Loss",
+            "Log Loss",
             "对数损失",
         ),
     },
@@ -748,7 +703,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "Log loss (logistic regression)",
             "Pérdida logarítmica (regresión logística)",
             "Perda logarítmica (regressão logística)",
-            "Log-Loss (logistische Regression)",
+            "Log Loss (logistische Regression)",
             "对数损失（逻辑回归）",
         ),
         "modified_huber": _m(

@@ -104,8 +104,6 @@ export const DatasetsAndNotebooksProvider = ({ children }) => {
   const [selectedOption, setSelectedOption] = useState(initialSelectedOption); // "datasets" or "notebooks"
 
   const [rightBarContent, setRightBarContent] = useState(null);
-  const [availableConverters, setAvailableConverters] = useState([]);
-  const [availableExplorers, setAvailableExplorers] = useState([]);
   const [uploadDataloader, setUploadDataloader] = useState(null);
   const [datasetInfo, setDatasetInfo] = useState(null);
   const [datasetTab, setDatasetTab] = useState(0);
@@ -114,6 +112,16 @@ export const DatasetsAndNotebooksProvider = ({ children }) => {
   useEffect(() => {
     fetchNotebooks();
   }, []);
+
+  // Folders live in the app-level DatasetsProvider and are fetched once there.
+  // A batch upload creates a folder after that, so entering the Data module
+  // must refresh them; otherwise DatasetFolderList drops every document whose
+  // folder is still missing from the list.
+  useEffect(() => {
+    fetchFolders().catch((error) => {
+      console.error("Error refreshing folders:", error);
+    });
+  }, [fetchFolders]);
 
   const value = {
     downloads,

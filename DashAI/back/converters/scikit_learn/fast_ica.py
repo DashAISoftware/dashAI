@@ -43,6 +43,13 @@ class FastICASchema(BaseSchema):
             de="Anzahl der zu extrahierenden Komponenten.",
             zh="要提取的成分数量。",
         ),
+        alias=MultilingualString(
+            en="Number of components",
+            es="Número de componentes",
+            pt="Número de componentes",
+            de="Anzahl der Komponenten",
+            zh="成分数",
+        ),
     )  # type: ignore
     algorithm: schema_field(
         enum_field(["parallel", "deflation"]),
@@ -54,12 +61,38 @@ class FastICASchema(BaseSchema):
             de="Parallelen oder deflationären Algorithmus für FastICA anwenden.",
             zh="为 FastICA 应用并行或紧缩算法。",
         ),
+        alias=MultilingualString(
+            en="Algorithm",
+            es="Algoritmo",
+            pt="Algoritmo",
+            de="Algorithmus",
+            zh="算法",
+        ),
     )  # type: ignore
     # Deprecated since version 1.1
     whiten: schema_field(
         none_type(
             union_type(
-                enum_field(["arbitrary-variance", "unit-variance"]), bool_field()
+                enum_field(
+                    ["arbitrary-variance", "unit-variance"],
+                    labels={
+                        "arbitrary-variance": MultilingualString(
+                            en="Arbitrary variance",
+                            es="Varianza arbitraria",
+                            pt="Variância arbitrária",
+                            de="Beliebige Varianz",
+                            zh="任意方差",
+                        ),
+                        "unit-variance": MultilingualString(
+                            en="Unit variance",
+                            es="Varianza unitaria",
+                            pt="Variância unitária",
+                            de="Einheitsvarianz",
+                            zh="单位方差",
+                        ),
+                    },
+                ),
+                bool_field(),
             )
         ),
         "unit-variance",
@@ -69,6 +102,13 @@ class FastICASchema(BaseSchema):
             pt="Se True, os dados são branqueados.",
             de="Wenn True, werden die Daten geweißt.",
             zh="如果为 True，则对数据进行白化处理。",
+        ),
+        alias=MultilingualString(
+            en="Whiten",
+            es="Blanquear",
+            pt="Branquear",
+            de="Whitening anwenden",
+            zh="白化",
         ),
     )  # type: ignore
     fun: schema_field(
@@ -81,14 +121,21 @@ class FastICASchema(BaseSchema):
             ),
             es=(
                 "Forma funcional de la función G utilizada en la aproximación "
-                "a la neg-entropía."
+                "a la neguentropía."
             ),
-            pt=("Forma funcional da função G usada na aproximação da neg-entropia."),
+            pt=("Forma funcional da função G usada na aproximação da negentropia."),
             de=(
                 "Funktionale Form der G-Funktion, die bei der Annäherung an "
-                "Neg-Entropie verwendet wird."
+                "Negentropie verwendet wird."
             ),
             zh="用于近似负熵的 G 函数的函数形式。",
+        ),
+        alias=MultilingualString(
+            en="Function",
+            es="Función",
+            pt="Função",
+            de="Funktion",
+            zh="函数",
         ),
     )  # type: ignore
     fun_args: schema_field(
@@ -101,6 +148,13 @@ class FastICASchema(BaseSchema):
             de="Argumente für die G-Funktion.",
             zh="G 函数的参数。",
         ),
+        alias=MultilingualString(
+            en="Function arguments",
+            es="Argumentos de la función",
+            pt="Argumentos da função",
+            de="Funktionsargumente",
+            zh="函数参数",
+        ),
     )  # type: ignore
     max_iter: schema_field(
         int_field(ge=1),
@@ -111,6 +165,13 @@ class FastICASchema(BaseSchema):
             pt="Número máximo de iterações a realizar.",
             de="Maximale Anzahl der durchzuführenden Iterationen.",
             zh="执行的最大迭代次数。",
+        ),
+        alias=MultilingualString(
+            en="Max iterations",
+            es="Iteraciones máximas",
+            pt="Iterações máximas",
+            de="Maximale Iterationen",
+            zh="最大迭代次数",
         ),
     )  # type: ignore
     tol: schema_field(
@@ -123,6 +184,13 @@ class FastICASchema(BaseSchema):
             de="Toleranz bei der Aktualisierung in jeder Iteration.",
             zh="每次迭代更新的容差。",
         ),
+        alias=MultilingualString(
+            en="Tolerance",
+            es="Tolerancia",
+            pt="Tolerância",
+            de="Toleranz",
+            zh="容差",
+        ),
     )  # type: ignore
     w_init: schema_field(
         none_type(string_field()),
@@ -134,6 +202,13 @@ class FastICASchema(BaseSchema):
             de="Anfangsschätzung für die Trennungsmatrix.",
             zh="分离矩阵的初始猜测值。",
         ),
+        alias=MultilingualString(
+            en="Initial unmixing matrix",
+            es="Matriz de separación inicial",
+            pt="Matriz de separação inicial",
+            de="Anfängliche Entmischungsmatrix",
+            zh="初始解混矩阵",
+        ),
     )  # type: ignore
     whiten_solver: schema_field(
         enum_field(["eigh", "svd"]),
@@ -144,6 +219,13 @@ class FastICASchema(BaseSchema):
             pt="O solucionador a usar para o branqueamento.",
             de="Der zu verwendende Löser für die Weißung.",
             zh="用于白化的求解器。",
+        ),
+        alias=MultilingualString(
+            en="Whitening solver",
+            es="Solucionador de blanqueo",
+            pt="Solucionador de branqueamento",
+            de="Löser für das Whitening",
+            zh="白化求解器",
         ),
     )  # type: ignore
     random_state: schema_field(
@@ -170,6 +252,13 @@ class FastICASchema(BaseSchema):
                 "Ergebnisse."
             ),
             zh="未指定时用正态分布初始化 w_init。传入整数以获得可重现的结果。",
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 

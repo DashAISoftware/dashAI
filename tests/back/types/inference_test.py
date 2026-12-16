@@ -29,6 +29,8 @@ def _infer(client, file_path: Path, mime: str, params: dict):
 def client(tmp_path: Path):
     app = create_app(local_path=tmp_path, logging_level="ERROR", enable_seeding=False)
     with TestClient(app) as c:
+        # Get this launch's API secret cookie, as the frontend does on start.
+        c.get("/api/v1/auth/launch")
         yield c
 
 

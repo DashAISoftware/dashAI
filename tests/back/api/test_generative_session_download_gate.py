@@ -1,4 +1,4 @@
-"""Tests for the generative-session creation download gate."""
+"""Tests for the generative-session creation download and credential gates."""
 
 from kink import di
 
@@ -36,6 +36,9 @@ class _FakeGenerativeRegistry:
     def get_components_by_types(self, select=None, ignore=None):
         return self._real.get_components_by_types(select=select, ignore=ignore)
 
+    def get_related_components(self, name):
+        return self._real.get_related_components(name)
+
     def refresh_download_status(self, name):
         if name == "FakeDownloadableGenerativeModel":
             return _FakeDownloadableGenerativeModel.is_downloaded()
@@ -43,6 +46,24 @@ class _FakeGenerativeRegistry:
 
     def __contains__(self, name):
         return name == "FakeDownloadableGenerativeModel" or name in self._real
+
+
+class _FakeCredentialedGenerativeModel:
+    """Minimal stub of a generative model that requires a HuggingFace credential."""
+
+    REQUIRED_CREDENTIALS = ["HuggingFaceCredential"]
+
+
+class _FakeCredentialRegistry(_FakeGenerativeRegistry):
+    """Registry wrapper that also exposes FakeCredentialedGenerativeModel."""
+
+    def __getitem__(self, name):
+        if name == "FakeCredentialedGenerativeModel":
+            return {"class": _FakeCredentialedGenerativeModel}
+        return super().__getitem__(name)
+
+    def __contains__(self, name):
+        return name == "FakeCredentialedGenerativeModel" or super().__contains__(name)
 
 
 def test_upload_generative_session_rejects_undownloaded_model(client):
@@ -63,6 +84,26 @@ def test_upload_generative_session_rejects_undownloaded_model(client):
 
     assert resp.status_code == 409
     assert "download" in resp.json()["detail"].lower()
+
+
+def test_upload_generative_session_rejects_model_without_its_credential(client):
+    """A model whose required credential is not stored must return HTTP 409."""
+    old = di["component_registry"]
+    di["component_registry"] = _FakeCredentialRegistry(old)
+    try:
+        resp = client.post(
+            "/api/v1/generative-session/",
+            json={
+                "model_name": "FakeCredentialedGenerativeModel",
+                "task_name": "TextToTextGenerationTask",
+                **_SESSION_PAYLOAD_BASE,
+            },
+        )
+    finally:
+        di["component_registry"] = old
+
+    assert resp.status_code == 409
+    assert "requires authenticating HuggingFace" in resp.json()["detail"]
 
 
 def test_upload_generative_session_unknown_model_400(client):

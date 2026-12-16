@@ -17,7 +17,7 @@ from DashAI.back.models.scikit_learn.sklearn_like_regressor import SklearnLikeRe
 class AdaBoostRegressionSchema(BaseSchema):
     """Schema that configures the AdaBoost Regressor.
 
-    AdaBoost Regressor fits a sequence of weak regressors on re-weighted versions
+    AdaBoost Regressor fits a sequence of weak regressors on reweighted versions
     of the training data, concentrating on samples with high residuals. The
     underlying implementation is ``sklearn.ensemble.AdaBoostRegressor``.
     """
@@ -124,7 +124,7 @@ class AdaBoostRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator. Pass an int for "
+                "The seed of the pseudorandom number generator. Pass an int for "
                 "reproducible output, or None to not set a specific seed."
             ),
             es=(

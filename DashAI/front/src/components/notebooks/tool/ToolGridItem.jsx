@@ -162,6 +162,7 @@ export default function ToolGridItem({
             <img
               src={`${api.defaults.baseURL}/v1/component/image/${tool.name}/`}
               alt={tool.display_name}
+              loading="lazy"
               style={{
                 width: "100%",
                 height: "100%",

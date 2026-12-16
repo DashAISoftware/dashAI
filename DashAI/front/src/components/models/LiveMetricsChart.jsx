@@ -7,7 +7,7 @@ import {
   ButtonGroup,
 } from "@mui/material";
 import { useTheme, alpha } from "@mui/material/styles";
-import Plot from "react-plotly.js";
+import Plot from "../shared/LazyPlot";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ResultsGraphsParameters from "../../pages/results/components/ResultsGraphsParameters";
@@ -105,7 +105,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
 
   useEffect(() => {
     const wsOrigin = new URL(
-      process.env.REACT_APP_API_URL || "/",
+      import.meta.env.VITE_API_URL || "/",
       window.location.origin,
     ).origin;
     let wsUrl;

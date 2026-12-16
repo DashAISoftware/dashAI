@@ -7,10 +7,6 @@ import DescriptionText from "../shared/DescriptionText";
 import TagBadges from "../shared/TagBadges";
 import { useTheme } from "@mui/material/styles";
 
-function getLabel(component) {
-  return component.display_name || component.name;
-}
-
 function getDescription(component) {
   return component.description ?? component.schema?.description ?? "";
 }
@@ -91,7 +87,7 @@ function ComponentDetailsPanel({
                   </Box>
                 )}
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography variant="subtitle1" fontWeight={600} noWrap>
+                  <Typography variant="h5" sx={{ fontWeight: 700 }} noWrap>
                     {component.display_name || component.name}
                   </Typography>
                   {component[categoryKey] && (
@@ -104,9 +100,9 @@ function ComponentDetailsPanel({
 
               <Box>
                 <Typography
-                  variant="overline"
+                  variant="sectionLabel"
+                  component="div"
                   color="text.secondary"
-                  sx={{ letterSpacing: 1 }}
                 >
                   {t("description")}
                 </Typography>
@@ -123,9 +119,9 @@ function ComponentDetailsPanel({
                 .length > 0 && (
                 <Box>
                   <Typography
-                    variant="overline"
+                    variant="sectionLabel"
+                    component="div"
                     color="text.secondary"
-                    sx={{ letterSpacing: 1 }}
                   >
                     {t("tags")}
                   </Typography>
@@ -141,9 +137,9 @@ function ComponentDetailsPanel({
                   <Box key={section.title}>
                     <Divider sx={{ mb: 4 }} />
                     <Typography
-                      variant="overline"
+                      variant="sectionLabel"
+                      component="div"
                       color="text.secondary"
-                      sx={{ letterSpacing: 1 }}
                     >
                       {section.title}
                     </Typography>

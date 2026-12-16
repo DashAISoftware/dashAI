@@ -1,10 +1,9 @@
 import logging
-from typing import TYPE_CHECKING, Any, Dict, List
+from typing import TYPE_CHECKING, Any, Dict, Final, List
 
 import numpy as np
 
 from DashAI.back.core.schema_fields import (
-    BaseSchema,
     component_field,
     enum_field,
     int_field,
@@ -12,10 +11,13 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
 from DashAI.back.models.RAG.retrievers.cross_encoder.cross_encoder_retriever import (
     CrossEncoderRetriever,
+)
+from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
+    RetrievalExpansionSchema,
 )
 
 if TYPE_CHECKING:
@@ -154,27 +156,38 @@ CROSS_ENCODER_MODEL_NAMES = list(CROSS_ENCODER_MODELS.keys())
 # ── Schema ────────────────────────────────────────────────────────────────────
 
 
-class SentenceTransformerCrossEncoderRetrieverSchema(BaseSchema):
+#: Schema param name of the cross-encoder model used for re-ranking.
+MODEL_NAME_FIELD: Final[str] = "model_name"
+
+
+class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
     """Schema for :class:`SentenceTransformerCrossEncoderRetriever`.
 
     Attributes:
-        model_name: Identifier of the pre-trained cross-encoder model.
-        top_k: Final number of chunks to return after re-ranking. The
+        model_name: Identifier of the pretrained cross-encoder model.
+        top_k: Final number of chunks to return after reranking. The
             candidate set size is determined by the child retriever's own
             ``top_k``.
-        children: Exactly one child retriever whose candidates are re-ranked.
+        children: Exactly one child retriever whose candidates are reranked.
     """
 
     model_name: schema_field(
         enum_field(enum=CROSS_ENCODER_MODEL_NAMES),
         placeholder="cross-encoder/ms-marco-MiniLM-L-6-v2",
         description=MultilingualString(
-            en="Pre-trained SentenceTransformer cross-encoder model to use.",
-            es="Modelo cross-encoder pre-entrenado de SentenceTransformer a usar.",
+            en="Pretrained SentenceTransformer cross-encoder model to use.",
+            es="Modelo cross-encoder preentrenado de SentenceTransformer a usar.",
             pt="Modelo cross-encoder pré-treinado de SentenceTransformer a usar.",
             de="Vorab trainiertes SentenceTransformer-Cross-Encoder-Modell,"
             " das verwendet werden soll.",
             zh="要使用的预训练 SentenceTransformer 交叉编码器模型。",
+        ),
+        alias=MultilingualString(
+            en="Model name",
+            es="Nombre del modelo",
+            pt="Nome do modelo",
+            de="Modellname",
+            zh="模型名称",
         ),
     )  # type: ignore
 
@@ -182,10 +195,10 @@ class SentenceTransformerCrossEncoderRetrieverSchema(BaseSchema):
         int_field(gt=0),
         placeholder=5,
         description=MultilingualString(
-            en="Final number of chunks to return after re-ranking. The "
+            en="Final number of chunks to return after reranking. The "
             "candidate set size is determined by the child retriever's "
             "own top_k.",
-            es="Número final de fragmentos a devolver tras el reordenamiento. "
+            es="Número final de segmentos a devolver tras el reordenamiento. "
             "El tamaño del conjunto candidato lo define el top_k propio "
             "del recuperador hijo.",
             pt="Número final de fragmentos a devolver após o reordenamento. "
@@ -196,17 +209,31 @@ class SentenceTransformerCrossEncoderRetrieverSchema(BaseSchema):
             " top_k des Kind-Retrievers bestimmt.",
             zh="重新排序后最终要返回的块数量。候选集大小由子检索器自身的 top_k 决定。",
         ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
+        ),
     )  # type: ignore
 
     children: schema_field(
         list_field(component_field(parent="BaseRetriever"), min_items=1, max_items=1),
         placeholder=[],
         description=MultilingualString(
-            en="The child retriever whose candidates will be re-ranked.",
+            en="The child retriever whose candidates will be reranked.",
             es="El recuperador hijo cuyos candidatos serán reordenados.",
             pt="O recuperador filho cujos candidatos serão reordenados.",
             de="Der Kind-Retriever, dessen Kandidaten neu bewertet werden.",
             zh="其候选将被重新排序的子检索器。",
+        ),
+        alias=MultilingualString(
+            en="Child retriever",
+            es="Recuperador hijo",
+            pt="Recuperador filho",
+            de="Untergeordneter Retriever",
+            zh="子检索器",
         ),
     )  # type: ignore
 
@@ -252,8 +279,8 @@ class SentenceTransformerCrossEncoderRetriever(CrossEncoderRetriever):
         zh="SentenceTransformer 交叉编码器",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Cross-encoder re-ranker using SentenceTransformer models. "
-        "Re-scores candidates from a child retriever for improved accuracy.",
+        en="Cross-encoder reranker using SentenceTransformer models. "
+        "Rescores candidates from a child retriever for improved accuracy.",
         es="Reordenador cross-encoder usando modelos de SentenceTransformer. "
         "Reevalúa candidatos de un recuperador hijo para mejorar la precisión.",
         pt="Reordenador cross-encoder usando modelos de SentenceTransformer. "
@@ -266,17 +293,23 @@ class SentenceTransformerCrossEncoderRetriever(CrossEncoderRetriever):
     )
     COLOR: str = "#FF5722"
     ICON: str = "Shuffle"
+    REPRESENTATION = MultilingualString(
+        en="model {model_name}, top-k {top_k}",
+        es="modelo {model_name}, top-k {top_k}",
+        pt="modelo {model_name}, top-k {top_k}",
+        de="Modell {model_name}, top-k {top_k}",
+        zh="模型 {model_name}，top-k {top_k}",
+    )
+
+    #: The cross-encoder only scores chunks at query time and persists nothing.
+    NON_PERSISTENT_PARAMS = CrossEncoderRetriever.NON_PERSISTENT_PARAMS + (
+        MODEL_NAME_FIELD,
+    )
 
     @classmethod
-    def get_metadata(cls) -> Dict[str, Any]:
-        """Return UI metadata including the declarative operation summary."""
-        return {
-            **super().get_metadata(),
-            "operation_summary": {
-                "kind": "rerank",
-                "fields": [{"param": "model_name", "label": ""}],
-            },
-        }
+    def _get_main_parameters(cls) -> Dict[str, str]:
+        """Return the cross-encoder model name and final top-k paths."""
+        return {"model_name": "model_name", "top_k": "top_k"}
 
     def __init__(self, **kwargs):
         """Initialize the SentenceTransformer cross-encoder retriever.
@@ -367,7 +400,7 @@ class SentenceTransformerCrossEncoderRetriever(CrossEncoderRetriever):
             if scores.ndim == 2:
                 if score_index is None:
                     raise RAGRetrieverError(
-                        f"Model '{self.model_name}' returned multi-column scores but "
+                        f"Model '{self.model_name}' returned several score columns but "
                         "no score_index is configured."
                     )
                 scores = scores[:, score_index]
@@ -380,6 +413,7 @@ class SentenceTransformerCrossEncoderRetriever(CrossEncoderRetriever):
         env_RAG_path: str,  # noqa: N803
         chunks: Dict[int, Dict[int, Chunk]],
         persistence: Any,
+        documents: Dict[int, SourceDocument] | None = None,
     ) -> None:
         """Inject runtime infrastructure and load the cross-encoder model.
 
@@ -392,6 +426,7 @@ class SentenceTransformerCrossEncoderRetriever(CrossEncoderRetriever):
             chunks: Nested dictionary mapping document IDs to chunk IDs to
                 :class:`Chunk` instances.
             persistence: Persistence object.
+            documents: Optional document mapping forwarded to the base.
         """
-        super().inject_infra(env_RAG_path, chunks, persistence)
+        super().inject_infra(env_RAG_path, chunks, persistence, documents)
         self.load()

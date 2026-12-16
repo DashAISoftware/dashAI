@@ -4,7 +4,8 @@ import logging
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
-from DashAI.back.job.base_job import JobError
+from DashAI.back.core.utils import MultilingualString
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.fit_model_over_folds_unit import FitModelOverFoldsUnit
 from DashAI.back.units.fit_scope import (
@@ -68,11 +69,34 @@ class FitModelOverNestedFoldsUnit(FitModelOverFoldsUnit):
     That also means the inner trials record nothing: their partitions belong to
     one outer fold, and rows from them would sit alongside rows describing the
     kept model as if they were comparable.
+
+    References
+    ----------
+    - Varma, S., & Simon, R. (2006). Bias in Error Estimation When Using
+      Cross-Validation for Model Selection. BMC Bioinformatics, 7, 91.
+    - Cawley, G. C., & Talbot, N. L. C. (2010). On Over-fitting in Model
+      Selection and Subsequent Selection Bias in Performance Evaluation.
+      Journal of Machine Learning Research, 11, 2079-2107.
+    - Raschka, S. (2020). Model Evaluation, Model Selection, and Algorithm
+      Selection in Machine Learning. arXiv:1811.12808.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Fit Model over Nested Folds",
+        es="Entrenar Modelo por Pliegues Anidados",
+        pt="Treinar Modelo por Partições Aninhadas",
+        de="Modell über verschachtelte Folds trainieren",
+        zh="按嵌套折训练模型",
+    )
 
     SCHEMA = FitModelOverNestedFoldsSchema
 
-    PROVIDES = ("model", "plot_paths", "fold_metrics", "outer_fold_metrics")
+    PROVIDES = (
+        "model",
+        "hyperparameter_plots_path",
+        "fold_metrics",
+        "outer_fold_metrics",
+    )
 
     def __init__(self, **config) -> None:
         super().__init__(**config)
@@ -120,7 +144,7 @@ class FitModelOverNestedFoldsUnit(FitModelOverFoldsUnit):
             except Exception as e:
                 log.exception(e)
                 raise JobError(
-                    f"Model training failed {e}",
+                    join_error_messages("Model training failed", e),
                 ) from e
         else:
             # Nothing to search means nothing for the nested loop to measure:

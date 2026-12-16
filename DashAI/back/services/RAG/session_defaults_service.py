@@ -24,19 +24,6 @@ from DashAI.back.services.RAG.retriever_presets import get_default_retriever
 #: Prompt used when the client does not choose one.
 DEFAULT_PROMPT = "DefaultRAGGenerationPrompt"
 
-#: Context window a RAG session assumes when the caller does not set one.
-#:
-#: Every text-generation model ships the same conservative ``context_window``
-#: placeholder (512), which is far too small once retrieved chunks and a prompt
-#: template are in play — no usable RAG configuration fits. The frontend used to
-#: paper over this by overriding the value on model selection; the override
-#: belongs here, where it applies to every client and is visible in the stored
-#: configuration.
-RAG_CONTEXT_WINDOW = 10000
-
-#: Room a RAG session reserves for the answer itself, for the same reason.
-RAG_MAX_TOKENS = 1000
-
 #: Languages the default prompt ships templates for.
 _PROMPT_LANGUAGES = ("en", "es", "pt")
 
@@ -80,21 +67,4 @@ def build_default_parameters(
         RAG_PARAM_CHUNKING_MODEL: get_default_chunking(registry),
         RAG_PARAM_RETRIEVER_MODEL: get_default_retriever(registry),
         RAG_PARAM_PROMPT: {"component": DEFAULT_PROMPT, "params": prompt_params},
-    }
-
-
-def generation_model_overrides() -> Dict[str, Any]:
-    """Return the generation parameters a RAG session needs room for.
-
-    Applied under anything the caller sends explicitly, so a user who sets
-    their own context window keeps it.
-
-    Returns
-    -------
-    dict
-        ``{context_window, max_tokens}``.
-    """
-    return {
-        "context_window": RAG_CONTEXT_WINDOW,
-        "max_tokens": RAG_MAX_TOKENS,
     }

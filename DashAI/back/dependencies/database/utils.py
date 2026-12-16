@@ -49,6 +49,7 @@ def add_plugin_to_db(
                 plugin = existing_plugins[0]
                 setattr(plugin, "author", raw_plugin.author)
                 setattr(plugin, "verified", raw_plugin.verified)
+                setattr(plugin, "license", raw_plugin.license)
                 setattr(plugin, "lastest_version", raw_plugin.lastest_version)
                 setattr(plugin, "summary", raw_plugin.summary)
                 setattr(plugin, "description", raw_plugin.description)
@@ -63,6 +64,7 @@ def add_plugin_to_db(
                     name=raw_plugin.name,
                     author=raw_plugin.author,
                     verified=raw_plugin.verified,
+                    license=raw_plugin.license,
                     installed_version=raw_plugin.installed_version,
                     lastest_version=raw_plugin.lastest_version,
                     summary=raw_plugin.summary,
@@ -109,6 +111,7 @@ def add_plugin_to_db(
             raise exc.SQLAlchemyError("Error storing plugin.") from e
 
 
+@inject
 def upgrade_plugin_info_in_db(
     raw_plugin: PluginParams,
     session_factory: sessionmaker = Depends(lambda: di["session_factory"]),
@@ -143,7 +146,9 @@ def upgrade_plugin_info_in_db(
                 logger.debug("Plugin found, updating the info.")
                 plugin = existing_plugins[0]
                 setattr(plugin, "installed_version", raw_plugin.lastest_version)
+                setattr(plugin, "author", raw_plugin.author)
                 setattr(plugin, "verified", raw_plugin.verified)
+                setattr(plugin, "license", raw_plugin.license)
                 setattr(plugin, "lastest_version", raw_plugin.lastest_version)
                 setattr(plugin, "summary", raw_plugin.summary)
                 setattr(plugin, "description", raw_plugin.description)
@@ -206,6 +211,7 @@ def find_entity_by_huey_id(huey_id: str) -> dict:
         Explorer,
         GlobalExplainer,
         LocalExplainer,
+        ModelSession,
         Run,
     )
 
@@ -286,9 +292,23 @@ def find_entity_by_huey_id(huey_id: str) -> dict:
             return {
                 "entity_type": "converter",
                 "entity_id": converter.id,
-                "entity_name": converter.name,
+                "entity_name": converter.converter,
                 "created_at": converter.created,
                 "last_modified": converter.last_modified,
+            }
+
+        model_session = (
+            db.query(ModelSession)
+            .filter(ModelSession.preprocessing_job_id == huey_id)
+            .first()
+        )
+        if model_session:
+            return {
+                "entity_type": "model_session",
+                "entity_id": model_session.id,
+                "entity_name": model_session.name,
+                "created_at": model_session.created,
+                "last_modified": model_session.last_modified,
             }
 
         return None

@@ -183,7 +183,7 @@ class DecisionTreeRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator. Pass an int for "
+                "The seed of the pseudorandom number generator. Pass an int for "
                 "reproducible output, or None to not set a specific seed."
             ),
             es=(
@@ -195,7 +195,7 @@ class DecisionTreeRegressionSchema(BaseSchema):
                 "saída reproduzível, ou None para não definir uma semente específica."
             ),
             de=(
-                "Der Startwert des Pseudo-Zufallszahlengenerators. Übergeben Sie eine "
+                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
                 "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
                 "bestimmten Startwert."
             ),

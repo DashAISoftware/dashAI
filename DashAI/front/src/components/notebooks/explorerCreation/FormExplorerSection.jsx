@@ -19,6 +19,7 @@ export default function FormExplorerSection({
 }) {
   const [classColumnInitialValue, setClassColumnInitialValue] = useState(null);
   const [scopeColumns, setScopeColumns] = useState([]);
+  const [documentScope, setDocumentScope] = useState(null);
   const [formValues, setFormValues] = useState({
     notebook_id: notebook.id,
     explorer: tool.name,
@@ -33,11 +34,8 @@ export default function FormExplorerSection({
     },
   });
 
-  const {
-    explorersAndConverters,
-    setExplorersAndConverters,
-    setLastAddedItemId,
-  } = useExplorersAndConverters();
+  const { setExplorersAndConverters, setLastAddedItemId } =
+    useExplorersAndConverters();
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["datasets", "common"]);
 
@@ -145,7 +143,10 @@ export default function FormExplorerSection({
           setClassColumnInitialValue={setClassColumnInitialValue}
           notebook={notebook}
           tool={tool}
+          scopeColumns={scopeColumns}
           setScopeColumns={setScopeColumns}
+          documentScope={documentScope}
+          setDocumentScope={setDocumentScope}
           nextStep={
             Object.values(tool.schema.properties).length > 0
               ? () => setStep((s) => s + 1)

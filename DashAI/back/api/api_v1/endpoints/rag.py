@@ -15,20 +15,27 @@ from pydantic import BaseModel, Field
 from DashAI.back.core.utils import localize
 from DashAI.back.dependencies.database.models import GenerativeSession
 from DashAI.back.job.RAG_index_job import RAGIndexJob
+from DashAI.back.models.RAG.exceptions import RAGPipelineConfigError
 from DashAI.back.models.RAG.RAG_constants import RAG_PARAM_KEYS
 from DashAI.back.services.RAG.chunking_presets import (
     get_chunking_presets as resolve_chunking_presets,
 )
+from DashAI.back.services.RAG.exceptions import RAGPromptValidationError
 from DashAI.back.services.RAG.index_status_service import (
     STATUS_INDEXED,
     STATUS_INDEXING,
     STATUS_NO_DOCUMENTS,
     IndexStatusService,
 )
+from DashAI.back.services.RAG.prompt_service import PromptService
+from DashAI.back.services.RAG.query_transformation_presets import (
+    get_query_transformation_presets as resolve_query_transformation_presets,
+)
 from DashAI.back.services.RAG.retriever_presets import (
     get_retriever_presets as resolve_retriever_presets,
 )
 from DashAI.back.services.RAG.session_configuration_service import (
+    RAGSessionNotFoundError,
     SessionConfigurationService,
 )
 from DashAI.back.services.RAG.session_defaults_service import build_default_parameters
@@ -74,6 +81,34 @@ def retriever_presets(
         params}``.
     """
     presets = resolve_retriever_presets(top_k, component_registry)
+    return localize(presets, accept_language)
+
+
+@router.get("/query-transformation-presets")
+def query_transformation_presets(
+    accept_language: str | None = Header(default=None),
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
+):
+    """Return one resolved query transformation preset per technique.
+
+    The recipes have the shape a session stores for the stage, minus the nested
+    language model, which the user picks separately.
+
+    Parameters
+    ----------
+    accept_language : str | None
+        The 'Accept-Language' header, used to localize names and texts.
+    component_registry : ComponentRegistry
+        Registry used to resolve each technique's transformer, prompt and
+        schema defaults.
+
+    Returns
+    -------
+    list[dict]
+        One dict per preset: ``{key, display_name, description, what_it_does,
+        recommended_for, component, params}``.
+    """
+    presets = resolve_query_transformation_presets(component_registry)
     return localize(presets, accept_language)
 
 
@@ -163,16 +198,21 @@ def session_configuration(
     Raises
     ------
     HTTPException
-        404 if the session does not exist.
+        404 if the session does not exist, 422 if its stored configuration is
+        malformed.
     """
     with session_factory() as db:
         try:
             configuration = SessionConfigurationService(
                 db, component_registry
             ).get_configuration(session_id)
-        except ValueError as e:
+        except RAGSessionNotFoundError as e:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail=str(e)
+            ) from e
+        except (ValueError, RAGPipelineConfigError) as e:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(e)
             ) from e
     return localize(configuration, accept_language)
 
@@ -206,8 +246,8 @@ def session_index_status(
     Returns
     -------
     dict
-        ``{status, chunk_set_id, total_chunks, retriever_ready, documents,
-        message, job_id, job}``.
+        ``{status, reindexing, chunk_set_id, total_chunks, retriever_ready,
+        documents, message, job_id, job}``.
 
     Raises
     ------
@@ -282,7 +322,19 @@ def start_session_indexing(
             return localize(state, accept_language)
 
         session = db.get(GenerativeSession, session_id)
-        missing = RAG_PARAM_KEYS - set(session.parameters or {})
+        # Prompts live in their own table; materialize them so the completeness
+        # check still sees a full pipeline before the job is enqueued.
+        try:
+            parameters = PromptService(
+                db, component_registry
+            ).materialize_session_parameters(session_id, dict(session.parameters or {}))
+        except RAGPromptValidationError as e:
+            # An unusable stored prompt is a state conflict the user can fix by
+            # choosing another prompt, not an internal server error.
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail=str(e)
+            ) from e
+        missing = RAG_PARAM_KEYS - set(parameters)
         if missing:
             # Unreachable for sessions created through the API, which always
             # get every key; a legacy row would otherwise fail deep inside the
@@ -296,7 +348,7 @@ def start_session_indexing(
 
         try:
             SessionValidationService(db, component_registry).validate_stored_retriever(
-                session.parameters or {}
+                parameters
             )
         except ValueError as e:
             raise HTTPException(
@@ -331,7 +383,8 @@ def _session_document_row(document) -> Dict[str, Any]:
     -------
     dict
         ``{id, name, file_name, file_type, status, total_pages,
-        content_counts, created}``; ``status`` is the integer value.
+        content_counts, folder_id, folder_name, created}``; ``status`` is the
+        integer value and ``folder_name`` is None for a loose document.
     """
     return {
         "id": document.id,
@@ -341,6 +394,8 @@ def _session_document_row(document) -> Dict[str, Any]:
         "status": document.status.value,
         "total_pages": document.total_pages,
         "content_counts": document.content_counts,
+        "folder_id": document.folder_id,
+        "folder_name": document.folder.name if document.folder is not None else None,
         "created": document.created,
     }
 

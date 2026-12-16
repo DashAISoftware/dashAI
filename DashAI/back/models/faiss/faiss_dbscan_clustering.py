@@ -117,11 +117,11 @@ class FaissDBSCANClustering(FaissLikeClusterer):
 
     SCHEMA = FaissDBSCANClusteringSchema
     DISPLAY_NAME = MultilingualString(
-        en="FAISS-DBSCAN",
-        es="FAISS-DBSCAN",
-        pt="FAISS-DBSCAN",
-        de="FAISS-DBSCAN",
-        zh="FAISS-DBSCAN",
+        en="FAISS DBSCAN",
+        es="FAISS DBSCAN",
+        pt="FAISS DBSCAN",
+        de="FAISS DBSCAN",
+        zh="FAISS DBSCAN",
     )
     DESCRIPTION = MultilingualString(
         en="DBSCAN with FAISS-accelerated neighbourhood search for large datasets.",

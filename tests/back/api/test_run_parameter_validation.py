@@ -1,0 +1,172 @@
+"""A run's parameters are checked against its model's schema.
+
+A run seeded with Decision tree ``max_features`` fixed at ``"bogus"`` used to
+be stored with 201 and then crash inside the fit with "cannot access local
+variable 'max_features'", because nothing checked run parameters and the
+sklearn wrapper skips sklearn's own check. The run API now refuses such a run
+with a 422 naming the parameter, on create and on update.
+"""
+
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+from kink import di
+
+from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.dependencies.database.models import Dataset
+from DashAI.back.models.parameter_validation import run_parameter_errors
+
+IRIS_FEATURES = ["SepalLengthCm", "SepalWidthCm", "PetalLengthCm", "PetalWidthCm"]
+
+OPTIMIZED_MAX_DEPTH = {
+    "optimize": True,
+    "fixed_value": 3,
+    "lower_bound": 2,
+    "upper_bound": 8,
+}
+
+
+@pytest.fixture(scope="module", name="session_id")
+def classification_session(client: TestClient, dataset_1: Dataset) -> int:
+    response = client.post(
+        "/api/v1/model-session/",
+        json={
+            "dataset_id": dataset_1.id,
+            "task_name": "TabularClassificationTask",
+            "name": "run parameter validation",
+            "column_roles": {
+                "features": [
+                    {"kind": "raw", "name": column} for column in IRIS_FEATURES
+                ],
+                "target": [{"kind": "raw", "name": "Species"}],
+            },
+            "train_metrics": [],
+            "validation_metrics": [],
+            "test_metrics": [],
+            "evaluation_strategy": "HoldoutEvaluationStrategy",
+            "splits": json.dumps(
+                {
+                    "splitter_name": "HoldoutSplitter",
+                    "train": 0.6,
+                    "validation": 0.2,
+                    "test": 0.2,
+                }
+            ),
+            "preprocessing": [],
+        },
+    )
+    assert response.status_code == 201, response.text
+    return response.json()["id"]
+
+
+def _create_run(client, session_id, parameters, name):
+    return client.post(
+        "/api/v1/run/",
+        json={
+            "model_session_id": session_id,
+            "model_name": "DecisionTreeClassifier",
+            "name": name,
+            "parameters": parameters,
+            "optimizer_name": "OptunaOptimizer",
+            "optimizer_parameters": {
+                "n_trials": 1,
+                "sampler": "TPESampler",
+                "pruner": "None",
+            },
+            "goal_metric": "Accuracy",
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    ("parameters", "reason"),
+    [
+        (
+            {"max_features": {"optimize": False, "fixed_value": "bogus"}},
+            "max_features.fixed_value: bogus is not in the enum",
+        ),
+        (
+            {"max_depth": {**OPTIMIZED_MAX_DEPTH, "lower_bound": 8, "upper_bound": 2}},
+            "max_depth: lower_bound must be at or below upper_bound, got 8 and 2",
+        ),
+    ],
+    ids=["bogus_fixed_value", "inverted_search_range"],
+)
+def test_invalid_parameter_is_refused_naming_it(client, session_id, parameters, reason):
+    response = _create_run(client, session_id, parameters, "refused")
+
+    assert response.status_code == 422, response.text
+    detail = response.json()["detail"]
+    assert detail.startswith("Invalid parameters for model 'DecisionTreeClassifier'")
+    assert reason in detail
+
+
+def test_valid_run_with_search_range_and_omitted_defaults_is_stored(client, session_id):
+    parameters = {
+        "max_features": {"optimize": False, "fixed_value": "sqrt"},
+        "max_depth": OPTIMIZED_MAX_DEPTH,
+        "criterion": "entropy",
+    }
+
+    response = _create_run(client, session_id, parameters, "accepted")
+
+    assert response.status_code == 201, response.text
+    assert response.json()["parameters"] == parameters
+
+
+def test_update_with_invalid_parameter_is_refused_and_keeps_the_run(client, session_id):
+    created = _create_run(client, session_id, {"criterion": "gini"}, "to update")
+    assert created.status_code == 201, created.text
+    run_id = created.json()["id"]
+
+    refused = client.patch(
+        f"/api/v1/run/{run_id}", json={"parameters": {"min_samples_leaf": 0}}
+    )
+
+    assert refused.status_code == 422, refused.text
+    assert "min_samples_leaf" in refused.json()["detail"]
+    stored = client.get(f"/api/v1/run/{run_id}").json()
+    assert stored["parameters"] == {"criterion": "gini"}
+
+
+@pytest.mark.parametrize(
+    ("parameters", "reason"),
+    [
+        (
+            {
+                "tabular_classifier": {
+                    "properties": {
+                        "component": "TabularClassificationModel",
+                        "params": {"comp": {"component": "SVC", "params": {"C": -1}}},
+                    }
+                }
+            },
+            "tabular_classifier.C: Input should be greater than 0",
+        ),
+        (
+            {"ngram_min_n": 3, "ngram_max_n": 1},
+            "ngram_min_n, ngram_max_n: The minimum n-gram size cannot be greater",
+        ),
+    ],
+    ids=["nested_component_in_form_wrapper", "cross_field_rule"],
+)
+def test_nested_and_cross_field_errors_are_reported(parameters, reason):
+    errors = run_parameter_errors(
+        "BagOfWordsTextClassificationModel", parameters, di["component_registry"]
+    )
+
+    assert len(errors) == 1
+    assert errors[0].startswith(reason)
+
+
+def test_every_registered_model_accepts_its_own_defaults():
+    registry = di["component_registry"]
+    rejected = {}
+    for entry in registry.get_components_by_types(select="Model"):
+        defaults = resolve_component_defaults(entry["name"], registry)
+        errors = run_parameter_errors(entry["name"], defaults, registry)
+        if errors:
+            rejected[entry["name"]] = errors
+
+    assert rejected == {}

@@ -37,7 +37,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { useTourContext } from "../tour/TourProvider";
 import { checkIfHaveOptimazers } from "../../utils/schema";
-import { getDatasetInfo } from "../../api/datasets";
 import { useModels } from "./ModelsContext";
 import { getApiErrorMessage } from "../../utils/apiError";
 
@@ -73,15 +72,18 @@ function AddModelDialog({
   const [name, setName] = useState("");
   const [selectedModel, setSelectedModel] = useState(preselectedModel || "");
   const [modelParameters, setModelParameters] = useState({});
+  const [formInitialParameters, setFormInitialParameters] = useState({});
+  const [modelParametersError, setModelParametersError] = useState(false);
   const [selectedOptimizer, setSelectedOptimizer] = useState("");
   const [optimizerParameters, setOptimizerParameters] = useState({});
+  const [optimizerParametersError, setOptimizerParametersError] =
+    useState(false);
   const [loading, setLoading] = useState(false);
   const [hasUserTouchedName, setHasUserTouchedName] = useState(false);
   const [goalMetric, setGoalMetric] = useState("");
   const [hasLoadedInitialParams, setHasLoadedInitialParams] = useState(false);
   const [useNestedCV, setUseNestedCV] = useState(false);
   const [innerConfig, setInnerConfig] = useState(DEFAULT_INNER_CONFIG);
-  const [totalRows, setTotalRows] = useState(null);
   const [modelDownloaded, setModelDownloaded] = useState(true);
   const [missingNested, setMissingNested] = useState([]);
   const { datasetRowCount } = useModels();
@@ -144,6 +146,7 @@ function AddModelDialog({
     if (preselectedModel && preselectedModel !== selectedModel) {
       setSelectedModel(preselectedModel);
       setModelParameters({});
+      setFormInitialParameters({});
       setHasUserTouchedName(false);
       setHasLoadedInitialParams(false);
     }
@@ -205,6 +208,7 @@ function AddModelDialog({
       setName("");
       setSelectedModel("");
       setModelParameters({});
+      setFormInitialParameters({});
       setSelectedOptimizer("");
       setOptimizerParameters({});
       setGoalMetric("");
@@ -257,6 +261,7 @@ function AddModelDialog({
   const handleBack = () => {
     if (activeStep > 0) {
       setActiveStep(activeStep - 1);
+      setFormInitialParameters(modelParameters);
       setSelectedOptimizer("");
       setOptimizerParameters({});
       setGoalMetric("");
@@ -288,10 +293,6 @@ function AddModelDialog({
         supportsOptimization
           ? { ...defaultOptimizerParams, ...optimizerParameters }
           : {},
-        "",
-        "",
-        "",
-        "",
         supportsOptimization ? goalMetric || "" : "",
         "",
         nestedConfig,
@@ -444,9 +445,10 @@ function AddModelDialog({
                 <FormSchemaContainer key={selectedModel}>
                   <FormSchemaWithSelectedModel
                     modelToConfigure={selectedModel}
-                    initialValues={modelParameters}
+                    initialValues={formInitialParameters}
                     onFormSubmit={() => {}}
                     onValuesChange={setModelParameters}
+                    onErrorChange={setModelParametersError}
                     onCancel={() => {}}
                     hideButtons
                   />
@@ -514,6 +516,7 @@ function AddModelDialog({
                     initialValues={defaultOptimizerParams}
                     onFormSubmit={() => {}}
                     onValuesChange={setOptimizerParameters}
+                    onErrorChange={setOptimizerParametersError}
                     onCancel={() => {}}
                     hideButtons
                   />
@@ -560,7 +563,9 @@ function AddModelDialog({
               disabled={
                 loading ||
                 (activeStep === 0 && !isStep1Valid) ||
+                (activeStep === 0 && modelParametersError) ||
                 (activeStep === 1 && !isStep2Valid) ||
+                (activeStep === 1 && optimizerParametersError) ||
                 (activeStep === 0 && credentialsLocked) ||
                 (activeStep === 0 &&
                   Boolean(

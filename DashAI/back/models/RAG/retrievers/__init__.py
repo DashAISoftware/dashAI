@@ -2,6 +2,9 @@
 
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite import (
+    AgenticEnsembleRetriever,
+    AgenticRerankerRetriever,
+    AgenticSingleRetriever,
     CompositeRetriever,
     MMRRerankerRetriever,
     ParallelRetriever,
@@ -37,6 +40,9 @@ __all__ = [
     "DenseEmbeddingRetriever",
     "MergeStrategy",
     "MissingParameterError",
+    "AgenticEnsembleRetriever",
+    "AgenticRerankerRetriever",
+    "AgenticSingleRetriever",
     "MMRRerankerRetriever",
     "ParallelRetriever",
     "RetrieverError",

@@ -25,7 +25,7 @@ class SDXLTurboSchema(BaseSchema):
     """Configuration schema for SDXL Turbo text-to-image generation.
 
     Configures the prompt conditioning (``negative_prompt``), number of
-    denoising steps (``num_inference_steps``; 1-4 is optimal for this
+    denoising steps (``num_inference_steps``; 1 to 4 is optimal for this
     distilled model), output dimensions (``width``, ``height``),
     reproducibility (``seed``), hardware target (``device``), and batch size
     (``num_images_per_prompt``) for ``SDXLTurboModel``.
@@ -90,33 +90,36 @@ class SDXLTurboSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of denoising steps. SDXL Turbo is a distilled model that "
-                "generates high quality images in just 1-4 steps. Using 1 step is "
-                "fastest; 2-4 steps improve quality slightly. Values above 4 provide "
+                "generates high quality images in just 1 to 4 steps. Using 1 step is "
+                "fastest; 2 to 4 steps improve quality slightly. Values above 4 "
+                "provide "
                 "diminishing returns for this model."
             ),
             es=(
                 "Número de pasos de eliminación de ruido. SDXL Turbo es un modelo "
-                "destilado que genera imágenes de alta calidad en solo 1-4 pasos. "
-                "Usar 1 paso es lo más rápido; 2-4 pasos mejoran la calidad "
+                "destilado que genera imágenes de alta calidad en solo 1 a 4 pasos. "
+                "Usar 1 paso es lo más rápido; 2 a 4 pasos mejoran la calidad "
                 "ligeramente. Valores superiores a 4 tienen rendimientos "
                 "decrecientes para este modelo."
             ),
             pt=(
                 "Número de etapas de inferência. SDXL Turbo é um modelo destilado "
-                "que gera imagens de alta qualidade em apenas 1-4 etapas. Usar "
-                "1 etapa é o mais rápido; 2-4 etapas melhoram ligeiramente a "
+                "que gera imagens de alta qualidade em apenas 1 a 4 etapas. Usar "
+                "1 etapa é o mais rápido; 2 a 4 etapas melhoram ligeiramente a "
                 "qualidade. Valores acima de 4 têm retornos decrescentes para "
                 "este modelo."
             ),
             de=(
                 "Anzahl der Inferenzschritte. SDXL Turbo ist ein destilliertes Modell, "
-                "das hochwertige Bilder in nur 1-4 Schritten generiert. 1 Schritt ist "
-                "am schnellsten; 2-4 Schritte verbessern die Qualität leicht. "
+                "das hochwertige Bilder in nur 1 bis 4 Schritten generiert. 1 Schritt "
+                "ist "
+                "am schnellsten; 2 bis 4 Schritte verbessern die Qualität leicht. "
                 "Werte über 4 bieten für dieses Modell abnehmende Erträge."
             ),
             zh=(
-                "去噪步骤数。SDXL Turbo 是一个蒸馏模型，仅需 1-4 步即可生成高质量图像。"
-                "1 步最快；2-4 步可略微提升质量。超过 4 步对此模型收益递减。"
+                "去噪步骤数。SDXL Turbo 是一个蒸馏模型，仅需 1至4 "
+                "步即可生成高质量图像。"
+                "1 步最快；2至4 步可略微提升质量。超过 4 步对此模型收益递减。"
             ),
         ),
         alias=MultilingualString(
@@ -134,28 +137,28 @@ class SDXLTurboSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Hardware device for inference. SDXL Turbo is fast enough that CPU "
-                "inference is feasible (30-60 seconds per image). GPU is still "
+                "inference is feasible (30 to 60 seconds per image). GPU is still "
                 "recommended for real time or batch generation."
             ),
             es=(
                 "Dispositivo de hardware para inferencia. SDXL Turbo es lo "
                 "suficientemente rápido como para que la inferencia en CPU sea "
-                "factible (30-60 segundos por imagen). La GPU sigue siendo "
+                "factible (30 a 60 segundos por imagen). La GPU sigue siendo "
                 "recomendada para generación en tiempo real o por lotes."
             ),
             pt=(
                 "Dispositivo de hardware para inferência. SDXL Turbo é rápido o "
-                "suficiente para que a inferência em CPU seja viável (30-60 segundos "
+                "suficiente para que a inferência em CPU seja viável (30 a 60 segundos "
                 "por imagem). GPU ainda é recomendada para geração em tempo real "
                 "ou em lote."
             ),
             de=(
                 "Hardware-Gerät für die Inferenz. SDXL Turbo ist schnell genug, "
-                "dass CPU-Inferenz machbar ist (30-60 Sekunden pro Bild). GPU wird "
+                "dass CPU-Inferenz machbar ist (30 bis 60 Sekunden pro Bild). GPU wird "
                 "für Echtzeit- oder Stapelgenerierung dennoch empfohlen."
             ),
             zh=(
-                "推理硬件设备。SDXL Turbo 足够快，CPU 推理可行（每张图约 30-60 秒）。"
+                "推理硬件设备。SDXL Turbo 足够快，CPU 推理可行（每张图约 30至60 秒）。"
                 "实时或批量生成仍推荐使用 GPU。"
             ),
         ),
@@ -188,7 +191,8 @@ class SDXLTurboSchema(BaseSchema):
                 "cada execução."
             ),
             de=(
-                "Zufalls-Seed für reproduzierbare Generierung. Ein fester positiver "
+                "Zufallsstartwert für reproduzierbare Generierung. Ein fester "
+                "positiver "
                 "Integer erzeugt stets dasselbe Bild bei identischen Einstellungen. "
                 "Verwenden Sie einen negativen Wert (z.B. -1) für einen zufälligen "
                 "Seed bei jedem Durchlauf."
@@ -382,7 +386,7 @@ class SDXLTurboModel(HFPretrainedDownloadMixin, TextToImageGenerationTaskModel):
             "mithilfe von Adversarial Diffusion Distillation (ADD) generiert. Erzeugt "
             "fotorealistische Bilder bei 512x512 px bis zu 30x schneller als "
             "Standard-SDXL. "
-            "Ideal für interaktive und Echtzeit-Anwendungen. Hinweis: verwendet keine "
+            "Ideal für interaktive und Echtzeitanwendungen. Hinweis: verwendet keine "
             "classifier-free guidance (guidance_scale=0 intern). Modell verfügbar unter"
             "https://huggingface.co/stabilityai/sdxl-turbo."
         ),

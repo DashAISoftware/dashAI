@@ -36,7 +36,7 @@ always were.
 
 Here the search space becomes the field's type. The four-key envelope that is
 already in the database stays exactly as it is, so nothing has to be migrated,
-but now it is validated: ``lower_bound < upper_bound`` is enforced where the
+but now it is validated: ``lower_bound <= upper_bound`` is enforced where the
 value lives rather than in a yup test, the bounds are checked against the
 field's own constraints, and a misspelled key is rejected instead of ignored.
 
@@ -162,9 +162,9 @@ class SearchSpace(BaseModel, Generic[T]):
                 raise ValueError(
                     "an interval search needs both lower_bound and upper_bound"
                 )
-            if self.lower_bound >= self.upper_bound:
+            if self.lower_bound > self.upper_bound:
                 raise ValueError(
-                    f"lower_bound must be below upper_bound, got "
+                    f"lower_bound must be at or below upper_bound, got "
                     f"{self.lower_bound} and {self.upper_bound}"
                 )
         return self
@@ -248,6 +248,7 @@ def search_space(
     choices: Optional[List[Any]] = None,
     description: Union[str, MultilingualString],
     alias: Union[str, MultilingualString, None] = None,
+    step: Optional[float] = None,
 ) -> Type:
     """Declare a hyperparameter the user may fix or hand to the optimizer.
 
@@ -271,7 +272,7 @@ def search_space(
     choices
         The options to search, for an enum or boolean field. Defaults to every
         option the field declares, which is usually what is wanted.
-    description, alias
+    description, alias, step
         As in ``schema_field``.
 
     Raises
@@ -360,6 +361,7 @@ def search_space(
                 "display_name": alias,
                 SEARCH_DTYPE_KEY: dtype,
                 "placeholder": placeholder,
+                **({"step": step} if step is not None else {}),
             },
         ),
     ]

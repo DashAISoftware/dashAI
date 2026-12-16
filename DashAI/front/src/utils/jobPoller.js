@@ -1,6 +1,8 @@
-import { getJobs, getJobStatus, isQueueEmpty, getJobChanges } from "../api/job";
+import { getJobs, isQueueEmpty, getJobChanges } from "../api/job";
 
 const POLL_INTERVAL = 1000; // Default polling interval (2 seconds)
+const HIDDEN_POLL_INTERVAL = 10000;
+const STALLED_POLL_TIMEOUT = 10000;
 
 // Central state
 const state = {
@@ -11,9 +13,14 @@ const state = {
   lastFetchTime: null, // Last successful fetch time
   lastCursor: null, // Last cursor for job changes
   lastCompletionTime: null, // Last time a job was completed
+  inFlight: 0,
+  lastPollStart: 0,
 };
 
 export const FAILED_JOB_STATUSES = ["error", "cancelled", "killed"];
+
+/** Failures caused by stopping a job rather than by an error in it. */
+export const CANCELLED_JOB_STATUSES = ["cancelled", "killed"];
 
 export const TERMINAL_JOB_STATUSES = ["finished", ...FAILED_JOB_STATUSES];
 
@@ -31,8 +38,21 @@ export function startJobPoller() {
 
   // Poll immediately and then at regular intervals
   pollJobs();
-  state.intervalId = setInterval(pollJobs, POLL_INTERVAL);
+  state.intervalId = setInterval(pollOnTick, POLL_INTERVAL);
 }
+
+function pollOnTick() {
+  const sinceLastPoll = Date.now() - state.lastPollStart;
+  if (state.inFlight > 0 && sinceLastPoll < STALLED_POLL_TIMEOUT) return;
+  if (document.hidden && sinceLastPoll < HIDDEN_POLL_INTERVAL) return;
+  pollJobs();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.active && state.inFlight === 0) {
+    pollJobs();
+  }
+});
 
 /**
  * Stop the global job polling system
@@ -60,6 +80,8 @@ function hasActiveJobs(jobs) {
  * Main polling function that checks all jobs
  */
 async function pollJobs() {
+  state.inFlight += 1;
+  state.lastPollStart = Date.now();
   try {
     if (state.subscribers.size === 0 && state.jobWatchers.size === 0) {
       const isEmpty = await isQueueEmpty();
@@ -153,6 +175,8 @@ async function pollJobs() {
     }
   } catch (error) {
     console.error("[JobPoller] Error polling jobs:", error);
+  } finally {
+    state.inFlight -= 1;
   }
 }
 
@@ -265,7 +289,7 @@ export function cleanupJobPoller() {
   }
 
   // Clear all job watcher intervals
-  for (const [jobId, watcher] of state.jobWatchers.entries()) {
+  for (const watcher of state.jobWatchers.values()) {
     if (watcher.intervalId) {
       clearInterval(watcher.intervalId);
     }

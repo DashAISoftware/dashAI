@@ -25,6 +25,7 @@ import ApplyingConvertersOverlay from "../converter/ApplyingConvertersOverlay";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
+import { isRunSettled } from "../../../utils/runStatus";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
 
 export default function DatasetPreviewNotebook({
@@ -60,7 +61,7 @@ export default function DatasetPreviewNotebook({
     [explorersAndConverters],
   );
   const converterRunning = converters.some(
-    (converter) => converter.status !== 3 && converter.status !== 4,
+    (converter) => !isRunSettled(converter.status),
   );
   const converterKey = useMemo(
     () => converters.map((c) => `${c.id}:${c.status}`).join("|"),
@@ -89,8 +90,6 @@ export default function DatasetPreviewNotebook({
 
   const fetchDatasetPage = useCallback(
     async (page, pageSize, filterModel, sortModel) => {
-      const hasFilters =
-        filterModel?.items?.length > 0 || (sortModel && sortModel.length > 0);
       const data = await getDatasetFileFiltered(
         notebook?.file_path,
         page,

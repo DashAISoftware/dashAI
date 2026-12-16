@@ -182,7 +182,7 @@ class SVR(RegressionModel, SklearnLikeRegressor, _SVR):
         en="Support Vector Regression",
         es="Regresión de Vectores de Soporte",
         pt="Regressão de Vetores de Suporte",
-        de="Stützvektor-Regression",
+        de="Stützvektorregression",
         zh="支持向量回归",
     )
     DESCRIPTION: str = MultilingualString(

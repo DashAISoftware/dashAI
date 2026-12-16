@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
 import PropTypes from "prop-types";
 import { useTheme } from "@mui/material/styles";
-import Plot from "react-plotly.js";
+import Plot from "../../../shared/LazyPlot";
 import { Box, IconButton, Tooltip, Menu, MenuItem } from "@mui/material";
 import Dialog from "@mui/material/Dialog";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
@@ -199,7 +199,7 @@ function PlotlyJsonVisualizer({
     },
   };
 
-  const ToolbarButtons = ({
+  const renderToolbar = ({
     plotRefProp,
     showFullscreenExit = false,
     compact = false,
@@ -304,7 +304,7 @@ function PlotlyJsonVisualizer({
           alignItems: "center",
         }}
       >
-        <ToolbarButtons plotRefProp={plotRef} compact={minimalist} />
+        {renderToolbar({ plotRefProp: plotRef, compact: minimalist })}
         {!expanded ? (
           <Plot
             ref={plotRef}
@@ -336,10 +336,10 @@ function PlotlyJsonVisualizer({
             }}
           >
             <Box sx={{ position: "relative", width: "100%", height: "100%" }}>
-              <ToolbarButtons
-                plotRefProp={fullscreenPlotRef}
-                showFullscreenExit
-              />
+              {renderToolbar({
+                plotRefProp: fullscreenPlotRef,
+                showFullscreenExit: true,
+              })}
               <Plot
                 ref={fullscreenPlotRef}
                 data={plotData.data}

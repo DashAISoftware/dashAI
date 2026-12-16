@@ -86,6 +86,7 @@ class SVCSchema(BaseSchema):
     degree: search_space(
         float_field(ge=0.0),
         fixed=1.0,
+        step=1,
         low=1.0,
         high=10.0,
         description=MultilingualString(
@@ -277,7 +278,7 @@ class SVC(TabularClassificationModel, SklearnLikeClassifier, _SVC):
         es="Máquina de Vectores de Soporte (SVM)",
         pt="Máquina de Vetores de Suporte (SVM)",
         zh="支持向量机（SVM）",
-        de="Support-Vektor-Maschine (SVM)",
+        de="Stützvektormaschine (SVM)",
     )
     DESCRIPTION: str = MultilingualString(
         en="Finds the optimal hyperplane that maximises the margin between classes.",

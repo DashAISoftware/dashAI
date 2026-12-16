@@ -4,7 +4,8 @@ import logging
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
-from DashAI.back.job.base_job import JobError
+from DashAI.back.core.utils import MultilingualString
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.fit_scope import (
@@ -43,6 +44,14 @@ class FitModelUnit(BaseUnit, ModelFitScopeMixin):
     search is over, is written here.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Fit Model",
+        es="Entrenar Modelo",
+        pt="Treinar Modelo",
+        de="Modell trainieren",
+        zh="训练模型",
+    )
+
     SCHEMA = FitModelSchema
 
     # run_id and artifact_prefix are configuration, not context: no unit
@@ -56,7 +65,7 @@ class FitModelUnit(BaseUnit, ModelFitScopeMixin):
         "x",
         "y",
     )
-    PROVIDES = ("model", "plot_paths")
+    PROVIDES = ("model", "hyperparameter_plots_path")
     RUNTIME_PARAMS = ("run_id", "artifact_prefix")
 
     def __init__(self, **config) -> None:
@@ -82,13 +91,13 @@ class FitModelUnit(BaseUnit, ModelFitScopeMixin):
         model.x_data = x
         model.y_data = y
 
-        plot_paths = []
+        plots_path = None
         try:
             if self._will_search(optimizable_parameters):
                 # Every read of the context happens here rather than in the
                 # shared helper: the contract audit parses this file, so a
                 # require moved out of it makes a declared key look unread.
-                model, best_parameters, plot_paths = self._search(
+                model, best_parameters, plots_path = self._search(
                     model,
                     x,
                     y,
@@ -116,11 +125,11 @@ class FitModelUnit(BaseUnit, ModelFitScopeMixin):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Model training failed {e}",
+                join_error_messages("Model training failed", e),
             ) from e
 
         ctx.put("model", model)
-        ctx.put_ref("plot_paths", plot_paths)
+        ctx.put_ref("hyperparameter_plots_path", plots_path)
 
     def _fit_kept_model(self, model, x, y) -> None:
         """Fit the model that gets kept, on the partitions it was given."""

@@ -1,28 +1,40 @@
 import logging
 import os
 import pickle
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 import numpy as np
 from scipy.sparse import lil_matrix
-from sklearn.metrics.pairwise import pairwise_distances
 
+from DashAI.back.core.atomic import atomic_open
 from DashAI.back.core.schema_fields import (
-    BaseSchema,
     component_field,
-    enum_field,
     float_field,
     int_field,
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
-from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
+    TOP_K_FIELD,
+    RetrievalExpansionSchema,
+)
+from DashAI.back.models.RAG.retrievers.similarity import (
+    BaseSimilarityMetric,
+    CosineSimilarity,
+    require_similarity_metric,
+)
+from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import (
+    SIMILARITY_FUNCTION_FIELD,
+    SparseRetriever,
+)
+from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 log = logging.getLogger(__name__)
 
 
-class BM25RetrieverSchema(BaseSchema):
+class BM25RetrieverSchema(RetrievalExpansionSchema):
     """Schema for :class:`BM25Retriever`.
 
     Attributes:
@@ -30,7 +42,7 @@ class BM25RetrieverSchema(BaseSchema):
         k1: BM25 term frequency saturation parameter.
         b: BM25 length normalisation parameter.
         delta: BM25 IDF smoothing parameter.
-        similarity_function: Distance metric for vector comparison.
+        similarity_function: Distance metric component for vector comparison.
         top_k: Number of chunks to select.
     """
 
@@ -47,6 +59,13 @@ class BM25RetrieverSchema(BaseSchema):
             de="Wortzähler, dessen Zählungen BM25 gewichtet.",
             zh="由 BM25 加权其计数的词频统计器。",
         ),
+        alias=MultilingualString(
+            en="Vectorizer",
+            es="Vectorizador",
+            pt="Vetorizador",
+            de="Vektorisierer",
+            zh="向量化器",
+        ),
     )  # type: ignore
 
     k1: schema_field(
@@ -58,6 +77,13 @@ class BM25RetrieverSchema(BaseSchema):
             pt="Parâmetro k1 do BM25: saturação de frequência de termo.",
             de="BM25-k1-Parameter: Sättigung der Termhäufigkeit.",
             zh="BM25 k1 参数：词频饱和度。",
+        ),
+        alias=MultilingualString(
+            en="Term saturation (k1)",
+            es="Saturación de términos (k1)",
+            pt="Saturação de termos (k1)",
+            de="Termsättigung (k1)",
+            zh="词频饱和度（k1）",
         ),
     )  # type: ignore
 
@@ -71,6 +97,13 @@ class BM25RetrieverSchema(BaseSchema):
             de="BM25-b-Parameter: Längennormalisierung.",
             zh="BM25 b 参数：长度归一化。",
         ),
+        alias=MultilingualString(
+            en="Length normalization (b)",
+            es="Normalización por longitud (b)",
+            pt="Normalização por comprimento (b)",
+            de="Längennormalisierung (b)",
+            zh="长度归一化（b）",
+        ),
     )  # type: ignore
 
     delta: schema_field(
@@ -83,17 +116,31 @@ class BM25RetrieverSchema(BaseSchema):
             de="BM25-delta-Parameter zur IDF-Glättung.",
             zh="用于 IDF 平滑的 BM25 delta 参数。",
         ),
+        alias=MultilingualString(
+            en="IDF smoothing (delta)",
+            es="Suavizado de IDF (delta)",
+            pt="Suavização do IDF (delta)",
+            de="Glättung der IDF (Delta)",
+            zh="IDF 平滑（delta）",
+        ),
     )  # type: ignore
 
     similarity_function: schema_field(
-        enum_field(["cityblock", "cosine", "euclidean", "l1", "l2", "manhattan"]),
-        placeholder="cosine",
+        component_field(parent=BaseSimilarityMetric.__name__),
+        placeholder={"component": CosineSimilarity.__name__, "params": {}},
         description=MultilingualString(
             en="Distance metric for comparing BM25-weighted vectors.",
             es="Métrica de distancia para comparar vectores ponderados BM25.",
             pt="Métrica de distância para comparar vetores ponderados por BM25.",
             de="Distanzmetrik zum Vergleichen BM25-gewichteter Vektoren.",
             zh="用于比较 BM25 加权向量的距离度量。",
+        ),
+        alias=MultilingualString(
+            en="Similarity function",
+            es="Función de similitud",
+            pt="Função de similaridade",
+            de="Ähnlichkeitsfunktion",
+            zh="相似度函数",
         ),
     )  # type: ignore
 
@@ -102,15 +149,22 @@ class BM25RetrieverSchema(BaseSchema):
         placeholder=5,
         description=MultilingualString(
             en="Number of chunks to select.",
-            es="Número de fragmentos a seleccionar.",
+            es="Número de segmentos a seleccionar.",
             pt="Número de fragmentos a selecionar.",
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
         ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
+        ),
     )  # type: ignore
 
 
-class BM25Retriever(SparseRetriever):
+class BM25Retriever(SparseRetriever, ChunkScorer):
     """Sparse retriever using BM25 (Okapi) ranking for document retrieval.
 
     Computes BM25-weighted term-frequency vectors and retrieves via
@@ -135,7 +189,32 @@ class BM25Retriever(SparseRetriever):
         zh="使用 BM25（Okapi）排序进行文档检索的稀疏检索器。",
     )
 
+    REPRESENTATION = MultilingualString(
+        en="k1 {k1}, b {b}, top-k {top_k}",
+        es="k1 {k1}, b {b}, top-k {top_k}",
+        pt="k1 {k1}, b {b}, top-k {top_k}",
+        de="k1 {k1}, b {b}, top-k {top_k}",
+        zh="k1 {k1}，b {b}，top-k {top_k}",
+    )
+
     SCHEMA = BM25RetrieverSchema
+
+    #: The distance metric and ``top_k`` are applied at query time; the
+    #: vectorizer and the BM25 weights shape the fitted matrix.
+    NON_PERSISTENT_PARAMS = SparseRetriever.NON_PERSISTENT_PARAMS + (
+        SIMILARITY_FUNCTION_FIELD,
+        TOP_K_FIELD,
+    )
+
+    @classmethod
+    def _get_main_parameters(cls) -> Dict[str, str]:
+        """Return the BM25 weighting, similarity function and top-k paths."""
+        return {
+            "k1": "k1",
+            "b": "b",
+            "similarity_function": "similarity_function",
+            "top_k": "top_k",
+        }
 
     def __init__(self, **kwargs):
         """Initialize the BM25 retriever.
@@ -149,10 +228,26 @@ class BM25Retriever(SparseRetriever):
         self.k1 = self.params.pop("k1")
         self.b = self.params.pop("b")
         self.delta = self.params.pop("delta")
-        self.similarity_function_name = self.params.pop("similarity_function")
+        self._similarity_metric = require_similarity_metric(
+            self.params.pop("similarity_function")
+        )
         self._top_k = self.params.pop("top_k")
 
         self._converter = self.params.pop("vectorizer")
+
+    @property
+    def similarity_function(self) -> str:
+        """Return the name of the configured similarity metric component.
+
+        The raw configuration key is ``similarity_function``; the live metric is
+        stored as ``_similarity_metric`` during construction. Exposing its name
+        under the configuration key lets the schema-summary resolver find it on
+        directly constructed instances.
+
+        Returns:
+            Class name of the configured distance metric component.
+        """
+        return type(self._similarity_metric).__name__
 
     def init_model(self) -> None:
         """Restore saved state or fit BM25 from scratch."""
@@ -162,6 +257,11 @@ class BM25Retriever(SparseRetriever):
 
     def load(self) -> bool:
         """Load a previously saved BM25 state from disk.
+
+        The storage folder is content-addressed, so the state may have been
+        fitted by another session over the same corpus. The persisted map holds
+        chunk ids, which this session resolves through its own chunks, so the
+        state is reused as-is.
 
         Returns:
             ``True`` if state was loaded successfully, ``False`` if
@@ -179,12 +279,24 @@ class BM25Retriever(SparseRetriever):
                 bm25_matrix = pickle.load(f)
             with open(os.path.join(model_dir, "bm25_row_to_chunk_id.pkl"), "rb") as f:
                 matrix_row_to_chunk_id = pickle.load(f)
+            if not self._row_map_matches_corpus(matrix_row_to_chunk_id):
+                log.warning(
+                    "Persisted BM25 state does not describe the current corpus; "
+                    "refitting from the injected chunks."
+                )
+                return False
             self._converter.vectorizer = vectorizer
             self._converter.fitted = True
             self._tf_matrix = tf_matrix
             self._bm25_matrix = bm25_matrix
             self.matrix_row_to_chunk_id = matrix_row_to_chunk_id
+            self._state_loaded = True
             return True
+        except FileNotFoundError:
+            # Nothing saved yet is the normal first run, not a failure: the
+            # caller fits the retriever from the corpus instead.
+            log.debug("No saved BM25 state in %s; it will be fitted.", model_dir)
+            return False
         except Exception as e:
             log.error("Error loading BM25 state: %s", e)
             return False
@@ -208,21 +320,14 @@ class BM25Retriever(SparseRetriever):
             "bm25_row_to_chunk_id.pkl": self.matrix_row_to_chunk_id,
         }
         for fname, obj in to_save.items():
-            with open(os.path.join(model_dir, fname), "wb") as f:
+            with atomic_open(os.path.join(model_dir, fname), "wb") as f:
                 pickle.dump(obj, f)
 
     def _fit(self):
         """Count the words of every chunk and compute the BM25-weighted matrix."""
-        chunk_texts = []
-        current_idx = 0
-        self.matrix_row_to_chunk_id: Dict[int, int] = {}
-
-        for doc_chunks in self.chunks.values():
-            for chunk in doc_chunks.values():
-                chunk_texts.append(chunk.text)
-                self.matrix_row_to_chunk_id[current_idx] = chunk.id
-                current_idx += 1
-
+        self._state_loaded = False
+        self.matrix_row_to_chunk_id: Dict[int, int] = self.row_map_for_corpus()
+        chunk_texts = [chunk.text for chunk in self._ordered_chunks()]
         self._tf_matrix = self._converter.fit_matrix(chunk_texts)
 
         tf = self._tf_matrix.copy()
@@ -257,7 +362,9 @@ class BM25Retriever(SparseRetriever):
         """
         return self._top_k
 
-    def retrieve(self, query: str, top_k: int | None = None) -> List[Chunk]:
+    def retrieve(
+        self, query: str, top_k: int | None = None
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Retrieve the top-k chunks by BM25-weighted similarity.
 
         Args:
@@ -266,20 +373,21 @@ class BM25Retriever(SparseRetriever):
                 configured value if ``None``.
 
         Returns:
-            A list of :class:`Chunk` instances ordered by distance.
+            A ``(chunks, trace)`` tuple, where ``chunks`` is ordered by
+            distance and ``trace`` is this retriever's trace node.
         """
         self._check_infra()
         k = top_k if top_k is not None else self._top_k
         query_vec = self._converter.transform_matrix([query])
-        distances = pairwise_distances(
-            query_vec,
-            self._bm25_matrix,
-            metric=self.similarity_function_name,
+        distances = self._similarity_metric.distances(
+            query_vec, self._bm25_matrix
         ).flatten()
         top_indices = np.argsort(distances)[:k]
-        return [
+        results = [
             self._chunk_lookup[self.matrix_row_to_chunk_id[idx]] for idx in top_indices
         ]
+        results = self._apply_retrieval_expansion(results)
+        return results, retriever_trace(self, results)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score a set of chunk IDs against the query.
@@ -305,10 +413,8 @@ class BM25Retriever(SparseRetriever):
         if not rows:
             return []
         chunk_vectors = self._bm25_matrix[rows]
-        distances = pairwise_distances(
-            query_vec,
-            chunk_vectors,
-            metric=self.similarity_function_name,
+        distances = self._similarity_metric.distances(
+            query_vec, chunk_vectors
         ).flatten()
         scored = list(zip(valid_ids, distances.tolist(), strict=True))
         scored.sort(key=lambda x: x[1])

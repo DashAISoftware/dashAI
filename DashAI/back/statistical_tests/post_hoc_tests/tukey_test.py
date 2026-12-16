@@ -25,6 +25,8 @@ class TukeyHSDTest(BaseStatisticalTest):
     ----------
     - Tukey, J. W. (1949). Comparing individual means in the analysis of
       variance. Biometrics, 5(2), 99-114.
+    - Montgomery, D. C. (2017). Design and Analysis of Experiments
+      (9th ed.). Wiley.
     """
 
     DISPLAY_NAME: str = MultilingualString(
@@ -36,28 +38,28 @@ class TukeyHSDTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Parametric post-hoc test for pairwise comparisons between groups. ",
-            "Requires normality and homoscedasticity. Usually applied after a ",
-            "significant ANOVA.",
+            "Parametric post hoc test for pairwise comparisons between groups. "
+            "Requires normality and homoscedasticity. Usually applied after a "
+            "significant ANOVA."
         ),
         es=(
-            "Prueba post-hoc paramétrica para comparaciones por pares entre grupos. ",
-            "Requiere normalidad y homocedasticidad. Suele aplicarse después de un ",
-            "ANOVA significativo.",
+            "Prueba post hoc paramétrica para comparaciones por pares entre grupos. "
+            "Requiere normalidad y homocedasticidad. Suele aplicarse después de un "
+            "ANOVA significativo."
         ),
         de=(
-            "Parametrischer Post-hoc-Test für paarweise Vergleiche zwischen Gruppen. ",
-            "Erfordert Normalverteilung und Varianzhomogenität. Wird üblicherweise ",
-            "nach einer signifikanten ANOVA angewendet.",
+            "Parametrischer Post-hoc-Test für paarweise Vergleiche zwischen Gruppen. "
+            "Erfordert Normalverteilung und Varianzhomogenität. Wird üblicherweise "
+            "nach einer signifikanten ANOVA angewendet."
         ),
         zh=(
-            "用于组间两两比较的参数事后检验。",
-            "要求正态性和方差齐性。通常在显著的 ANOVA 之后使用。",
+            "用于组间两两比较的参数事后检验。"
+            "要求正态性和方差齐性。通常在显著的 ANOVA 之后使用。"
         ),
         pt=(
-            "Teste post-hoc paramétrico para comparações pareadas de modelos. ",
-            "Requer normalidade e homocedasticidade. Geralmente aplicado após um ",
-            "ANOVA significativo.",
+            "Teste post hoc paramétrico para comparações pareadas de modelos. "
+            "Requer normalidade e homocedasticidade. Geralmente aplicado após um "
+            "ANOVA significativo."
         ),
     )
     ICON: str = "CompareArrows"
@@ -80,7 +82,7 @@ class TukeyHSDTest(BaseStatisticalTest):
                         "p < α indicate significant differences."
                     ),
                     "not_significant": (
-                        "This is a post-hoc test automatically run after ANOVA. "
+                        "This is a post hoc test automatically run after ANOVA. "
                         "Results appear only when ANOVA is significant."
                     ),
                 },
@@ -90,7 +92,7 @@ class TukeyHSDTest(BaseStatisticalTest):
                         "pares con p < α indican diferencias significativas."
                     ),
                     "not_significant": (
-                        "Esta es una prueba post-hoc ejecutada automáticamente "
+                        "Esta es una prueba post hoc ejecutada automáticamente "
                         "después de ANOVA. Los resultados aparecen solo cuando "
                         "ANOVA es significativo."
                     ),
@@ -101,7 +103,7 @@ class TukeyHSDTest(BaseStatisticalTest):
                         "com p < α indicam diferenças significativas."
                     ),
                     "not_significant": (
-                        "Este é um teste post-hoc executado automaticamente "
+                        "Este é um teste post hoc executado automaticamente "
                         "após ANOVA. Os resultados aparecem apenas quando ANOVA "
                         "é significativo."
                     ),

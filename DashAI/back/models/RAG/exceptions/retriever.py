@@ -17,3 +17,11 @@ class RAGRetrieverCompositeValidationError(RAGRetrieverError):
 
 class RAGRetrieverEmptyChildrenError(RAGRetrieverError):
     """A composite retriever was configured with no children."""
+
+
+class RAGRetrieverEvaluationError(RAGRetrieverError):
+    """An LLM retrieval evaluation was malformed or could not be parsed."""
+
+
+class RAGRetrieverRerankError(RAGRetrieverError):
+    """A chunk scorer could not rank any chunk of the pool it was given."""
