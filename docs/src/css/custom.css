@@ -695,6 +695,13 @@ a:focus-visible {
   letter-spacing: 0.05em;
 }
 
+/* Category arrows: match the size of the label */
+.menu__link--sublist-caret::after,
+.menu__caret::before {
+  background-size: 1.15rem 1.15rem;
+  background-repeat: no-repeat;
+}
+
 /* ── Swizzled sidebar - hamburger in header row ── */
 
 .dashai-sidebar-desktop {
