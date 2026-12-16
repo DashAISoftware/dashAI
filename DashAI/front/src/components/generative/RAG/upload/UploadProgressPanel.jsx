@@ -24,6 +24,7 @@ import {
 import LoadingText from "../../../shared/LoadingText";
 import Callout from "../../../shared/Callout";
 import DashButton from "../../../shared/DashButton";
+import StatusMark from "../../../shared/logo/StatusMark";
 
 const ITEM_LIST_MAX_HEIGHT = 320;
 
@@ -45,8 +46,17 @@ function statusTone(theme, item) {
       ? theme.palette.cancelled.main
       : theme.palette.error.main;
   if (item.status === FILE_STATUS.READY) return theme.palette.success.main;
-  if (item.status === FILE_STATUS.PENDING) return theme.palette.text.disabled;
+  if (item.status === FILE_STATUS.PENDING) return theme.palette.text.secondary;
   return theme.palette.info.main;
+}
+
+function statusMarkState(item) {
+  if (item.status === FILE_STATUS.ERROR)
+    return item.failure?.code === FAILURE_CODE.CANCELLED ? "partial" : "done";
+  if (item.status === FILE_STATUS.READY) return "done";
+  if (item.status === FILE_STATUS.PENDING || item.status === FILE_STATUS.QUEUED)
+    return "waiting";
+  return "active";
 }
 
 const STATUS_LABEL_KEY = Object.freeze({
@@ -328,14 +338,9 @@ export default function UploadProgressPanel({
                   pt: 0.25,
                 }}
               >
-                <Box
-                  component="span"
-                  sx={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: "50%",
-                    bgcolor: statusTone(theme, item),
-                  }}
+                <StatusMark
+                  color={statusTone(theme, item)}
+                  state={statusMarkState(item)}
                 />
                 <Typography
                   component="span"
