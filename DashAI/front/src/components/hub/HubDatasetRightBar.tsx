@@ -1,40 +1,26 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Box, CircularProgress, Link, Typography } from "@mui/material";
+import type { ReactNode } from "react";
+import { Box, Link, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import CloudDownloadOutlinedIcon from "@mui/icons-material/CloudDownloadOutlined";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
-import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
-import DoNotDisturbOnOutlinedIcon from "@mui/icons-material/DoNotDisturbOnOutlined";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
+import ArrowOutwardRoundedIcon from "@mui/icons-material/ArrowOutwardRounded";
 import { useTranslation } from "react-i18next";
 import DetailsSideBar, { DetailsTitle } from "../shared/DetailsSideBar";
 import { SpecStatus } from "../shared/SpecSheet";
 import TagChipList from "../shared/TagChip";
-import Callout from "../shared/Callout";
 import DashButton from "../shared/DashButton";
 import LoadingText from "../shared/LoadingText";
-import ExpandableDetail from "../shared/ExpandableDetail";
 import { InfoGrid, InfoHeading } from "../models/session/InfoSheet";
-import {
-  getDatasetInfo,
-  type Datafile,
-  type DatasetEntry,
-} from "../../api/hub";
+import type { Datafile, DatasetEntry } from "../../api/hub";
 import HubDownloadStatus from "./HubDownloadStatus";
+import { HubDatasetButtons, HubDownloadCallout } from "./HubDatasetActions";
+import type { HubDatasetInfo } from "./useHubDatasetInfo";
 import { formatBytes, licenseFromTags } from "./hubUtils";
-
-interface DatasetInfo {
-  description?: string;
-  tags?: string[];
-  size_bytes?: number | null;
-}
 
 interface HubDatasetRightBarProps {
   dataset: DatasetEntry | null;
-  sourceName: string;
   sourceLabel: string;
+  info: HubDatasetInfo | null;
+  infoLoading: boolean;
   download: Datafile | null;
   downloadLoading: boolean;
   onStartDownload: () => void;
@@ -43,6 +29,7 @@ interface HubDatasetRightBarProps {
   activeTags: string[];
   onTagClick: (tag: string) => void;
   onStartImport: () => void;
+  onOpen?: () => void;
 }
 
 export function HubDetailText({ text }: { text: string }) {
@@ -117,8 +104,9 @@ export function HubItemTitle({ name }: { name: string }) {
 
 export default function HubDatasetRightBar({
   dataset,
-  sourceName,
   sourceLabel,
+  info,
+  infoLoading,
   download,
   downloadLoading,
   onStartDownload,
@@ -127,35 +115,10 @@ export default function HubDatasetRightBar({
   activeTags,
   onTagClick,
   onStartImport,
+  onOpen,
 }: HubDatasetRightBarProps) {
   const theme = useTheme();
   const { t } = useTranslation(["hub", "common"]);
-  const [info, setInfo] = useState<DatasetInfo | null>(null);
-  const [infoLoading, setInfoLoading] = useState(false);
-
-  useEffect(() => {
-    if (!dataset) {
-      setInfo(null);
-      setInfoLoading(false);
-      return undefined;
-    }
-    let active = true;
-    setInfo(null);
-    setInfoLoading(true);
-    getDatasetInfo(sourceName, dataset.id)
-      .then((value) => {
-        if (active) setInfo(value as DatasetInfo);
-      })
-      .catch(() => {
-        if (active) setInfo({});
-      })
-      .finally(() => {
-        if (active) setInfoLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [dataset?.id, sourceName]);
 
   if (!dataset) return <HubRightBarShell empty />;
 
@@ -164,107 +127,6 @@ export default function HubDatasetRightBar({
   const sizeBytes = info?.size_bytes ?? dataset.size_bytes;
   const status = download?.status ?? null;
   const license = licenseFromTags(tags);
-
-  const renderAction = () => {
-    if (downloadLoading) {
-      return (
-        <DashButton tone="primary" disabled>
-          <CircularProgress size={14} color="inherit" />
-          <LoadingText>{t("hub:startingDownload")}</LoadingText>
-        </DashButton>
-      );
-    }
-    if (!download) {
-      return (
-        <DashButton
-          tone="primary"
-          startIcon={<CloudDownloadOutlinedIcon />}
-          onClick={onStartDownload}
-        >
-          {t("hub:downloadToDashAI")}
-        </DashButton>
-      );
-    }
-    if (status === "downloading") {
-      return (
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
-          <DashButton tone="primary" disabled>
-            <CircularProgress size={14} color="inherit" />
-            <LoadingText>{t("hub:downloading")}</LoadingText>
-          </DashButton>
-          {download.job_id && (
-            <DashButton
-              tone="secondary"
-              startIcon={<CloseRoundedIcon />}
-              onClick={onCancelDownload}
-              disabled={cancelling}
-            >
-              {t("hub:cancelDownload")}
-            </DashButton>
-          )}
-        </Box>
-      );
-    }
-    if (status === "error" || status === "cancelled") {
-      const cancelled = status === "cancelled";
-      return (
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <Callout
-            tone={
-              cancelled
-                ? theme.palette.cancelled.text
-                : theme.palette.error.main
-            }
-            Icon={
-              cancelled ? DoNotDisturbOnOutlinedIcon : ErrorOutlineRoundedIcon
-            }
-            title={
-              cancelled ? t("hub:downloadCancelled") : t("hub:downloadFailed")
-            }
-          >
-            {!cancelled && (
-              <Box
-                sx={{
-                  mt: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 1,
-                }}
-              >
-                <Typography
-                  sx={{
-                    fontSize: 12,
-                    lineHeight: 1.5,
-                    color: "text.secondary",
-                  }}
-                >
-                  {t("hub:downloadError")}
-                </Typography>
-                <ExpandableDetail text={download.error_message} />
-              </Box>
-            )}
-          </Callout>
-          <Box>
-            <DashButton
-              startIcon={<ReplayRoundedIcon />}
-              onClick={onStartDownload}
-            >
-              {t("hub:retry")}
-            </DashButton>
-          </Box>
-        </Box>
-      );
-    }
-    return (
-      <DashButton
-        tone="primary"
-        startIcon={<AddRoundedIcon />}
-        onClick={onStartImport}
-      >
-        {t("hub:addToDashAI")}
-      </DashButton>
-    );
-  };
 
   const cells = [
     {
@@ -318,7 +180,38 @@ export default function HubDatasetRightBar({
               data-tour="hub-dataset-add"
               sx={{ mt: 3, display: "flex", flexDirection: "column", gap: 3 }}
             >
-              <Box data-tour="hub-dataset-action">{renderAction()}</Box>
+              <HubDownloadCallout download={download} />
+              <Box
+                sx={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: 1.5,
+                }}
+              >
+                <Box
+                  data-tour="hub-dataset-action"
+                  sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}
+                >
+                  <HubDatasetButtons
+                    download={download}
+                    starting={downloadLoading}
+                    cancelling={cancelling}
+                    onStartDownload={onStartDownload}
+                    onCancelDownload={onCancelDownload}
+                    onStartImport={onStartImport}
+                  />
+                </Box>
+                {onOpen && (
+                  <DashButton
+                    tone="secondary"
+                    startIcon={<ArrowOutwardRoundedIcon />}
+                    onClick={onOpen}
+                  >
+                    {t("hub:openDatafile")}
+                  </DashButton>
+                )}
+              </Box>
             </Box>
             {dataset.url && (
               <Box sx={{ mt: 3 }}>
@@ -328,7 +221,7 @@ export default function HubDatasetRightBar({
           </>
         }
       />
-      {description && (
+      {onOpen && description && (
         <Box component="section">
           <InfoHeading>{t("hub:description")}</InfoHeading>
           <HubDetailText text={description} />
