@@ -100,6 +100,7 @@ interface DatasetVisualizationProps {
   tourContextType?: string | null;
   onItemCreated?: unknown;
   existingItems?: unknown;
+  crumb?: ReactNode;
 }
 
 export default function DatasetVisualization({
@@ -107,6 +108,7 @@ export default function DatasetVisualization({
   onNewItem,
   newItemButtonText = "New Item",
   tourContextType = null,
+  crumb: moduleCrumb = null,
 }: DatasetVisualizationProps) {
   const { t } = useTranslation(["datasets", "common"]);
   const theme = useTheme();
@@ -310,10 +312,13 @@ export default function DatasetVisualization({
         ...(dataset ? [{ label: dataset.name }] : []),
       ]}
     />
-  ) : null;
+  ) : (
+    moduleCrumb
+  );
+  const framed = Boolean(crumb);
 
   const frame = (children: ReactNode) => (
-    <Box sx={{ px: inDataModule ? 5 : 2, pt: inDataModule ? 3 : 4, pb: 6 }}>
+    <Box sx={{ px: framed ? 5 : 2, pt: framed ? 3 : 4, pb: 6 }}>
       {crumb}
       {children}
     </Box>

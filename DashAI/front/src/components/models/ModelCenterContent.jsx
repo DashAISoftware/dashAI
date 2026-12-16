@@ -69,6 +69,7 @@ export default function ModelsCenterContent() {
             onNewItem={handleNewSessionFromDataset}
             existingItems={sessions}
             newItemButtonText={t("models:button.createSession")}
+            crumb={<ModelsBreadcrumbs />}
           />
         </Suspense>
       ) : step === 0 ? (
