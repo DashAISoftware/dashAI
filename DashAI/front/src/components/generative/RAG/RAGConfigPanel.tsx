@@ -817,6 +817,7 @@ export default function RAGConfigPanel({
                           color="warning.main"
                           title={unsavedText}
                           label={unsavedText}
+                          sx={{ width: 9 }}
                         />
                       )}
                     </Box>
