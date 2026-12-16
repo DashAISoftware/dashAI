@@ -49,6 +49,8 @@ import { ThreePanelLayoutContext } from "../../../components/threeSectionLayout/
 import Callout from "../../../components/shared/Callout";
 import DashButton from "../../../components/shared/DashButton";
 import LoadingText from "../../../components/shared/LoadingText";
+import EmptyStateMark from "../../../components/shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../../../components/shared/logo/logoPatternSx";
 import { TagChip } from "../../../components/shared/TagChip";
 import { FormSchemaProvider } from "../../../contexts/schema";
 import { useTaskDisplayName } from "../../../hooks/generative/useTaskDisplayName";
@@ -780,12 +782,24 @@ export default function RAGPromptsPage() {
     enableHiding: false,
     muiPaginationProps: { rowsPerPageOptions: [5, 10, 25] },
     renderEmptyRowsFallback: () => (
-      <Box sx={{ px: 2, py: 6, textAlign: "center" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 2,
+          px: 2,
+          py: 6,
+          textAlign: "center",
+          ...logoPatternSx(theme),
+        }}
+      >
+        <EmptyStateMark />
         <Typography
           sx={{
             fontSize: 13.5,
             color: "text.secondary",
-            mb: prompts.length === 0 ? 3 : 0,
+            mb: prompts.length === 0 ? 1 : 0,
           }}
         >
           {prompts.length === 0

@@ -14,6 +14,8 @@ import type { PluginAction } from "../pluginUtils";
 import PluginRowList from "./PluginRowList";
 import LoadingMark from "../../../components/shared/logo/LoadingMark";
 import ModuleTitle from "../../../components/shared/logo/ModuleTitle";
+import EmptyStateMark from "../../../components/shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../../../components/shared/logo/logoPatternSx";
 
 export type PluginCategory = "browse" | "installed";
 type SortOrder = "latest" | "oldest";
@@ -151,9 +153,10 @@ function CenterState({
         textAlign: "center",
         border: `1px dashed ${theme.palette.ui.borderMed}`,
         borderRadius: `${theme.layout.radius.surface}px`,
+        ...(!busy && logoPatternSx(theme)),
       }}
     >
-      {busy && <LoadingMark />}
+      {busy ? <LoadingMark /> : <EmptyStateMark sx={{ mb: 0.5 }} />}
       <Typography sx={{ fontSize: 15, fontWeight: 600 }}>{title}</Typography>
       {text && (
         <Typography sx={{ fontSize: 13, color: "text.secondary" }}>
