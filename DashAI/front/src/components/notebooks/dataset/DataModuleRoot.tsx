@@ -1,8 +1,9 @@
 import type { ComponentType } from "react";
-import { Box, Typography } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { Box, ButtonBase, Typography } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
-import EntryCard from "../../shared/EntryCard";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import { iconTileSx } from "../../../styles/surfaces";
 import ModuleTitle from "../../shared/logo/ModuleTitle";
 
 export interface DataRootOption {
@@ -27,6 +28,8 @@ export default function DataModuleRoot({
   onSelect,
 }: DataModuleRootProps) {
   const theme = useTheme();
+  const tone = theme.palette.accent.brown;
+  const { radius, motion } = theme.layout;
 
   return (
     <Box sx={{ px: 6, pt: 6, pb: 8 }}>
@@ -46,16 +49,51 @@ export default function DataModuleRoot({
         }}
       >
         {options.map(({ name, displayName, description, Icon, dataTour }) => (
-          <EntryCard
+          <ButtonBase
             key={name}
-            dataTour={dataTour}
+            data-tour={dataTour}
             onClick={() => onSelect(name)}
-            Icon={Icon}
-            iconColor={theme.palette.accent.brown}
-            title={displayName}
-            description={description}
-            descriptionLines={null}
-          />
+            sx={{
+              display: "grid",
+              gridTemplateColumns: "auto minmax(0, 1fr) auto",
+              alignItems: "center",
+              gap: 4,
+              textAlign: "left",
+              p: 5,
+              borderRadius: `${radius.sheet - 2}px`,
+              border: `1px solid ${theme.palette.ui.borderMed}`,
+              bgcolor: "background.paper",
+              transition: `border-color ${motion.base} ${motion.easing}, transform ${motion.base} ${motion.easing}`,
+              "&:hover": {
+                borderColor: alpha(theme.palette.primary.main, 0.5),
+                transform: "translateY(-2px)",
+              },
+              "&:hover .root-chevron": { color: "primary.main" },
+              "&:focus-visible": {
+                outline: `2px solid ${theme.palette.primary.main}`,
+                outlineOffset: 2,
+              },
+            }}
+          >
+            <Box sx={iconTileSx(theme, tone, 42)}>
+              <Icon sx={{ fontSize: 22 }} />
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h5" component="p">
+                {displayName}
+              </Typography>
+              <Typography
+                variant="subtitle2"
+                sx={{ color: "text.secondary", mt: 0.5 }}
+              >
+                {description}
+              </Typography>
+            </Box>
+            <ChevronRightIcon
+              className="root-chevron"
+              sx={{ color: "text.disabled" }}
+            />
+          </ButtonBase>
         ))}
       </Box>
     </Box>
