@@ -1,12 +1,30 @@
-from typing import Dict, Final, List
+import os
+from typing import TYPE_CHECKING, Any, Dict, Final, List
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.persistence import SparsePersistence
+from DashAI.back.models.RAG.retrievers.persistence_signature import (
+    persistence_signature,
+)
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
+from DashAI.back.models.RAG.utils import identity_token
+from DashAI.back.services.RAG.storage_layout import SPARSE_RETRIEVERS_DIRNAME
+from DashAI.back.services.RAG.utils import build_corpus_content_hash
+
+if TYPE_CHECKING:
+    from DashAI.back.dependencies.database.models import RAGSparseRetriever
+    from DashAI.back.services.RAG.retriever_db_service import RetrieverDBService
+    from DashAI.back.services.RAG.retriever_setup_service import (
+        RetrieverSetupResult,
+        RetrieverSetupService,
+    )
 
 #: Schema param name of the distance function applied to the fitted matrix.
 SIMILARITY_FUNCTION_FIELD: Final[str] = "similarity_function"
+
+#: Prefix of the content-addressed folder that holds one fitted sparse retriever.
+SPARSE_FOLDER_PREFIX: Final[str] = "sparse_retriever_id-"
 
 
 class SparseRetriever(UnitRetriever):
@@ -47,6 +65,154 @@ class SparseRetriever(UnitRetriever):
         """Initialize the sparse retriever and its load-state flag."""
         super().__init__(**kwargs)
         self._state_loaded = False
+
+    # ── Persistence family (sparse rows and content-addressed folders) ─
+
+    @classmethod
+    def find_cached(
+        cls,
+        db: "RetrieverDBService",
+        identity_params: Dict[str, Any],
+        chunk_set_id: int,
+    ) -> "RAGSparseRetriever | None":
+        """Return the stored sparse row of this class for a configuration.
+
+        Args:
+            db: The retriever database service.
+            identity_params: The persistence signature of the configuration.
+            chunk_set_id: The chunk set the retriever was fitted on.
+
+        Returns:
+            The matching sparse row, or ``None`` when it is not fitted.
+        """
+        return db.find_sparse(cls.__name__, identity_params, chunk_set_id)
+
+    @classmethod
+    def load_cached(
+        cls,
+        service: "RetrieverSetupService",
+        identity_params: Dict[str, Any],
+        model_params: Dict[str, Any],
+    ) -> "RetrieverSetupResult | None":
+        """Restore this class's fitted state from its stored folder.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            identity_params: The persistence signature of the configuration.
+            model_params: Full configuration, used to build the live model.
+
+        Returns:
+            The initialized retriever with its bridge id, or ``None`` if the
+            configuration is not fitted yet.
+        """
+        record = cls.find_cached(
+            service.db_service, identity_params, service.chunk_set_id
+        )
+        if record is None:
+            return None
+        persistence = SparsePersistence(model_dir=record.storage_folder)
+        return service.restore_unit(cls, record, persistence, model_params)
+
+    @classmethod
+    def build_persistence(
+        cls,
+        service: "RetrieverSetupService",
+        params: Dict[str, Any],
+    ) -> SparsePersistence:
+        """Return a persistence whose folder is addressed by the fitted content.
+
+        The folder is derived from the retriever class, the parameters that
+        actually shape the fitted matrix, and a hash of the corpus content. No
+        session id, chunk-set id or chunk-set signature participates: two
+        sessions over the same corpus with the same configuration share one
+        fitted state, while a different corpus produces a different folder.
+
+        The identity is the retriever's persistence signature: the query-time
+        parameters the class declares in ``NON_PERSISTENT_PARAMS`` (the
+        retrieve-then-expand options, ``top_k``, the distance metric) are
+        left out, while everything that changes the fitted matrix stays,
+        including the parameters of nested components such as the vectorizer.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            params: Raw configuration parameters.
+
+        Returns:
+            A SparsePersistence instance pointing to the computed folder.
+        """
+        artifact_params = persistence_signature(cls, params, service.registry)
+        identity = identity_token(
+            {
+                "class_name": cls.__name__,
+                "params": dict(sorted(artifact_params.items())),
+                "corpus": build_corpus_content_hash(service.chunks),
+                "chunking": service.chunking_key,
+            }
+        )
+        return SparsePersistence(
+            model_dir=service.artifact_folder(
+                SPARSE_RETRIEVERS_DIRNAME, f"{SPARSE_FOLDER_PREFIX}{identity}"
+            )
+        )
+
+    @classmethod
+    def prepare_save(
+        cls,
+        service: "RetrieverSetupService",
+        model: "SparseRetriever",
+    ) -> None:
+        """Write the fitted state to its folder unless it was just loaded from it.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            model: The initialized sparse retriever being saved.
+        """
+        model_dir = model.persistence.model_dir
+        if model.needs_save() or not model_dir or not os.path.isdir(model_dir):
+            model.save()
+
+    @classmethod
+    def save_rows(
+        cls,
+        service: "RetrieverSetupService",
+        model: "SparseRetriever",
+        sorted_params: Dict[str, Any],
+        bridge_id: int,
+    ) -> None:
+        """Write this class's sparse row, pointing at the fitted folder.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            model: The initialized sparse retriever being saved.
+            sorted_params: Deterministically sorted parameters, the cache key.
+            bridge_id: Primary key of the bridge record of *model*.
+        """
+        service.db_service.save_sparse(
+            cls.__name__,
+            sorted_params,
+            model.persistence.model_dir,
+            bridge_id,
+            service.chunk_set_id,
+            commit=False,
+        )
+
+    @classmethod
+    def discard_unsaved(
+        cls,
+        service: "RetrieverSetupService",
+        model: "SparseRetriever",
+    ) -> None:
+        """Keep the fitted folder after a failed save.
+
+        The folder is content-addressed and may be shared with another session
+        over the same corpus, so a failed row does not justify deleting it.
+
+        Args:
+            service: The setup service that owns the infrastructure.
+            model: The retriever whose persistence failed.
+        """
+
+    # ── Fitted state ──────────────────────────────────────────────────
 
     def _chunks_by_id(self) -> Dict[int, Chunk]:
         """Return the chunks the retriever was given, keyed by chunk id.

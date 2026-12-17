@@ -57,7 +57,7 @@ Core (core/)
 |---------------------------------------------|---------------------------------------------------------------|
 | `RAG_constants.py`                          | Canonical parameter key constants, shared across all layers   |
 | `services/RAG/utils.py`                     | normalize_params(), build_parameters_hash() (SHA-256)         |
-| `models/RAG/utils.py`                       | Utility functions (`hash_function` for SHA-256 hashing)       |
+| `models/RAG/utils.py`                       | Utility functions (`hash_function` for SHA-256 hashing, `identity_token` for the short hash that names fitted folders) |
 | `exceptions/`                               | Unified exception hierarchy (RAGWorkflowError + 10 sub-trees) |
 | `retrievers/enums.py`                       | `MergeStrategy` enum for parallel retriever merge behavior    |
 | `retrievers/persistence.py`                 | `SparsePersistence` / `DensePersistence` / `CompositePersistence` dataclasses |
@@ -294,6 +294,29 @@ Uses `RetrieverDBService` for DB operations and `numpy` for files.
 Full retriever lifecycle: DB lookup → factory invocation → embedding computation
 → persistence. Handles unit (dense/sparse) and composite retrievers with
 recursive child setup.
+
+The service holds no per-family branches. Each unit family declares its own
+persistence operations on `UnitRetriever`: `find_cached` (its stored row),
+`load_cached` (rebuilds the fitted model from that row), `build_persistence`
+(the content-addressed folders of a fresh fit), and `prepare_save`,
+`save_rows` and `discard_unsaved` (what it writes inside the transaction and
+what it removes when that fails). The service owns the transaction, the bridge
+row, and a SAVEPOINT around each setup's or save's writes, so a failure rolls
+back only those rows. `IndexStatusService` asks the same `find_cached` whether a
+configuration is fitted. A family that omits one of these operations cannot be
+instantiated.
+
+Dependency direction (a known trade-off): the family classes receive the
+setup service only as a `TYPE_CHECKING`-typed collaborator and write through its
+`db_service`, so the models layer performs DB writes for persistence. The
+alternative, a separate persistence adapter per family, was not taken in this
+refactor. The models never import the service or the database layer at runtime;
+they import only the pure storage-layout constants and the corpus hash.
+
+A failed unit setup is undone in full: the transaction is rolled back, and the
+family removes what it computed and no row records (for a dense retriever, the
+vector index folder and the matrix folders that attempt wrote). A cleanup
+failure is logged with its context and never replaces the original error.
 
 ### CleanupService
 
@@ -884,7 +907,9 @@ surfaces a database error instead.
 
 The chunk-set signature identifies *rows* (it includes `session_id`, so two
 sessions never share a chunk set). Fitted artifacts use a different, content-only
-identity so they *are* shared:
+identity so they *are* shared. Each folder name is an `identity_token`
+(`models/RAG/utils.py`): the first 16 hex characters of the SHA-256 of the
+key-sorted payload listed below.
 
 - `services/RAG/utils.build_corpus_content_hash` hashes the corpus content:
   documents sorted by id, chunks sorted by position, each contributing its

@@ -13,6 +13,7 @@ from DashAI.back.dependencies.registry import ComponentRegistry
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGEmbeddingLoadError,
+    RAGRetrieverError,
     RAGVectorDatabaseError,
     RAGVectorIndexLoadError,
 )
@@ -42,6 +43,7 @@ from DashAI.back.models.RAG.retrievers.vector_database.index_storage import (
     load_vector_index,
     save_vector_index,
 )
+from DashAI.back.services.RAG.retriever_setup_service import RetrieverSetupService
 from tests.back.RAG.test_dense_retriever_id_space import _KeywordEmbedding
 from tests.back.RAG.vector_database_refs import (
     in_memory_database,
@@ -573,7 +575,7 @@ def test_the_retriever_rejects_something_that_is_not_a_vector_database():
 def test_retrieving_before_the_index_exists_raises(tmp_path):
     retriever = _retriever(tmp_path, in_memory_database())
 
-    with pytest.raises(ValueError, match="not initialized"):
+    with pytest.raises(RAGRetrieverError, match="not initialized"):
         retriever.retrieve("two")
 
 
@@ -676,7 +678,7 @@ def test_closing_a_retriever_that_never_indexed_does_not_hide_the_error(tmp_path
 
     retriever.close()
 
-    with pytest.raises(ValueError, match="not initialized"):
+    with pytest.raises(RAGRetrieverError, match="not initialized"):
         retriever.retrieve("two")
 
 
@@ -766,6 +768,73 @@ def test_ids_stay_aligned_across_documents(tmp_path):
 
     results, _ = retriever.retrieve("three")
 
-    assert {chunk.text for chunk in results} >= {"three text"}
-    assert retriever.chunk_id_to_doc_id[100] == 1
-    assert retriever.chunk_id_to_doc_id[104] == 2
+    assert {(chunk.id, chunk.document_id) for chunk in results} >= {
+        (103, 1),
+        (107, 2),
+    }
+
+
+def test_a_failed_save_removes_the_matrices_the_retriever_computed(tmp_path):
+    """Matrices computed by this attempt are removed; no row records them."""
+    retriever = _retriever(tmp_path, in_memory_database())
+    retriever.init_model()
+    matrix_dir = tmp_path / "matrix_1"
+    assert (matrix_dir / "embeddings.npy").exists()
+    service = RetrieverSetupService(
+        db=None,
+        registry={},
+        env_RAG_path=str(tmp_path),
+        chunks={},
+        chunk_set_id=1,
+        pipeline_id=1,
+        chunking_key="test-chunking",
+    )
+
+    DenseEmbeddingRetriever.discard_unsaved(service, retriever)
+
+    assert not matrix_dir.exists()
+
+
+def test_a_failed_save_keeps_a_matrix_that_was_already_on_disk(tmp_path):
+    """A matrix another session wrote is shared, so a failure never removes it."""
+    matrix_dir = tmp_path / "matrix_1"
+    matrix_dir.mkdir()
+    np.save(matrix_dir / "embeddings.npy", np.eye(len(WORDS)))
+    retriever = _retriever(tmp_path, in_memory_database())
+    retriever.init_model()
+    service = RetrieverSetupService(
+        db=None,
+        registry={},
+        env_RAG_path=str(tmp_path),
+        chunks={},
+        chunk_set_id=1,
+        pipeline_id=1,
+        chunking_key="test-chunking",
+    )
+
+    DenseEmbeddingRetriever.discard_unsaved(service, retriever)
+
+    assert (matrix_dir / "embeddings.npy").exists()
+
+
+def test_a_failed_save_removes_only_the_matrices_this_attempt_wrote(tmp_path):
+    """A matrix in the same root that this attempt did not write is never removed."""
+    unrelated_dir = tmp_path / "matrix_9"
+    unrelated_dir.mkdir()
+    np.save(unrelated_dir / "embeddings.npy", np.eye(len(WORDS)))
+    retriever = _retriever(tmp_path, in_memory_database())
+    retriever.init_model()
+    service = RetrieverSetupService(
+        db=None,
+        registry={},
+        env_RAG_path=str(tmp_path),
+        chunks={},
+        chunk_set_id=1,
+        pipeline_id=1,
+        chunking_key="test-chunking",
+    )
+
+    DenseEmbeddingRetriever.discard_unsaved(service, retriever)
+
+    assert not (tmp_path / "matrix_1").exists()
+    assert (unrelated_dir / "embeddings.npy").exists()

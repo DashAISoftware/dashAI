@@ -78,7 +78,6 @@ class BaseQueryTransformation(ConfigObject):
 
     TYPE: Final[str] = "QueryTransformation"
     SCHEMA = QueryTransformationSchema
-    REQUIRED_EXTRA_KWARGS = []
 
     DESCRIPTION: str = MultilingualString(
         en=(

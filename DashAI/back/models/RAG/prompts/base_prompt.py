@@ -30,7 +30,6 @@ class BasePrompt(ConfigObject):
     SCHEMA = PromptSchema
     DESCRIPTION: str = "Base class for RAG prompts."
     DISPLAY_NAME: str = "Base RAG Prompt"
-    REQUIRED_EXTRA_KWARGS = []
 
     #: Whether a configuration may omit or blank this prompt's ``template``: the
     #: language-driven template is then injected from ``metadata["templates"]``

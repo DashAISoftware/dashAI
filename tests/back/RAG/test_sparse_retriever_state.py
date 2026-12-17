@@ -306,7 +306,7 @@ def test_an_unreadable_state_is_logged_as_an_error_and_refitted(
 def test_a_reused_folder_is_not_rewritten(builder, retriever_class, tmp_path) -> None:
     """A loaded folder reports that it needs no save; a fitted one does.
 
-    ``RetrieverSetupService._save_sparse`` persists only when ``needs_save()``
+    ``RetrieverSetupService._save_unit`` persists only when ``needs_save()``
     is true, so this predicate is what keeps a shared folder from being rewritten
     on every session that reuses it.
     """

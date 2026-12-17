@@ -75,7 +75,6 @@ class CompositeRetriever(BaseRetriever, ABC):
     Implements the Composite role in the Composite design pattern (GoF).
     """
 
-    REQUIRED_EXTRA_KWARGS: list = []
     CATEGORY: MultilingualString = MultilingualString(
         en="Composite retrievers",
         es="Recuperadores compuestos",

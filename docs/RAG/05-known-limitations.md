@@ -520,3 +520,46 @@ there is no fallback:
 
 Reinstall the plugin, or change the session's configuration, before these paths
 can succeed.
+
+## Loud failures in the retriever persistence path
+
+These paths used to fill in a value and carry on. They now raise, and nothing
+falls back to the old value:
+
+- A dense retriever whose `embedding_model` reference is missing or malformed
+  raises `RAGRetrieverMissingParameterError`. Before, it was given an embedding
+  model id of `0`.
+- A cached retriever whose bridge record is missing raises `RAGRetrieverError`.
+  Before, it was returned with no record id.
+- `IndexStatusService` raises `RAGPipelineConfigError` when a session's
+  `documents` entry is missing or is not a list, or when the chosen chunking
+  model has no `params`. Before, the documents were read as empty and the
+  chunking params as `{}`.
+- `IndexStatusService` raises `RAGReferenceValidationError` for a present but
+  malformed stored retriever reference, and `RAGComponentNotFoundError` for an
+  unregistered component, nested ones included. Before, both were reported as
+  not ready. An absent configuration (no retriever chosen, or an empty
+  reference) is still not ready. A reference with only a component or only
+  params is malformed and raises, and so does a composite whose children are
+  missing or empty, since its schema requires at least one child. A failed
+  lookup of a fitted row propagates instead of being reported as not ready.
+- The `documents` key is not guaranteed on every stored session. Sessions
+  created through the validation path always carry it (an empty list when no
+  documents are attached). No migration adds it to sessions stored before that
+  path, and the legacy-document backfill rebuilds it only for sessions that had
+  legacy documents. A stored session without the key now makes its index status
+  raise `RAGPipelineConfigError`; it is not read as empty. Such a session needs
+  its `documents` entry written, or it must be recreated.
+- A failed dense setup removes the matrix folders it computed, since no row
+  records them. Sparse fitted folders are content-addressed and may be shared,
+  so a failed sparse save keeps its folder; a folder no row references is not
+  reclaimed by this path.
+- Dense matrix folders are content-addressed and written by path, so the
+  existence check and the write are not atomic. Two sessions that write the
+  same folder at the same moment can race. The window is narrow because a
+  document belongs to one session, so sharing is rare. No lock is taken. A
+  failed setup removes only the folders it wrote, so in that race it could
+  remove a folder another writer has just started using.
+- A dense retriever queried before its index exists, or without injected
+  infrastructure, raises `RAGRetrieverError`. Before, it raised `ValueError`
+  or `RuntimeError`, so callers handle one type.

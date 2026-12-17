@@ -753,44 +753,6 @@ def test_setup_service_rejects_an_invalid_composite_before_persisting_children(
             )
 
 
-def test_setup_service_rejects_a_composite_persistence_of_another_family(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-):
-    """The setup path enforces PERSISTENCE_TYPE before any child is persisted."""
-    from DashAI.back.models.RAG.retrievers.persistence import SparsePersistence
-
-    registry = client.app.container["component_registry"]
-    registry.register_component(_StubSparseRetriever)
-    session_factory = client.app.container["session_factory"]
-    rag_path = str(client.app.container["config"]["RAG_PATH"])
-    monkeypatch.setattr(
-        RetrieverSetupService,
-        "_build_composite_persistence_for",
-        lambda self, model_class, params: SparsePersistence(model_dir=None),
-    )
-
-    with session_factory() as db:
-        pipeline = _create_pipeline(db)
-        service = RetrieverSetupService(
-            db,
-            registry,
-            rag_path,
-            {},
-            chunk_set_id=1,
-            pipeline_id=pipeline.id,
-            chunking_key="test-chunking",
-        )
-        rows_before = db.query(RAGRetriever).count()
-        params = {
-            "children": [_leaf_ref(pure=False), _leaf_ref(pure=False)],
-            "merge_strategy": "round_robin",
-        }
-
-        with pytest.raises(TypeError, match="CompositePersistence"):
-            service.setup("ParallelRetriever", params)
-        assert db.query(RAGRetriever).count() == rows_before
-
-
 def test_setup_service_missing_children_fails_loudly(client: TestClient):
     """A composite without a children key is an error, never an empty default."""
     from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
