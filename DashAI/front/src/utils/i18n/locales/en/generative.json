@@ -696,6 +696,7 @@
     "modelChanged": "Model changed",
     "parametersUpdated": "Hyperparameters updated",
     "changedTo": "changed to",
+    "settingOf": "{{component}}: {{setting}}",
     "ragParameters": {
       "chunkingModel": "Chunking",
       "queryTransformation": "Query transformation",

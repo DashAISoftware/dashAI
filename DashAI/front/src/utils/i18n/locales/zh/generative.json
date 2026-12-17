@@ -686,6 +686,7 @@
     "modelChanged": "模型已更改",
     "parametersUpdated": "超参数已更新",
     "changedTo": "改为",
+    "settingOf": "{{component}}：{{setting}}",
     "ragParameters": {
       "chunkingModel": "切分",
       "queryTransformation": "查询转换",

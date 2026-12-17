@@ -704,6 +704,7 @@
     "modelChanged": "Modelo cambiado",
     "parametersUpdated": "Hiperparámetros actualizados",
     "changedTo": "cambió a",
+    "settingOf": "{{component}}: {{setting}}",
     "ragParameters": {
       "chunkingModel": "Segmentación",
       "queryTransformation": "Transformación de consultas",

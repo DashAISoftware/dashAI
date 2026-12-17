@@ -77,33 +77,64 @@ const isComponentValue = (value) =>
   !Array.isArray(value) &&
   typeof value.component === "string";
 
-const isScalarValue = (value) =>
-  value === null ||
-  value === undefined ||
-  typeof value === "number" ||
-  typeof value === "boolean" ||
-  (typeof value === "string" && !value.includes("\n"));
+const isPlainObject = (value) =>
+  Boolean(value) &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  !isComponentValue(value);
 
-const nestedParamChanges = (oldValue, newValue) => {
-  if (!isComponentValue(oldValue) || !isComponentValue(newValue)) return null;
-  if (oldValue.component !== newValue.component) return null;
-  const oldParams = oldValue.params ?? {};
-  const newParams = newValue.params ?? {};
-  const changed = [
-    ...new Set([...Object.keys(oldParams), ...Object.keys(newParams)]),
-  ].filter(
-    (key) => JSON.stringify(oldParams[key]) !== JSON.stringify(newParams[key]),
-  );
-  if (changed.length === 0) return null;
-  const scalar = changed.every(
-    (key) => isScalarValue(oldParams[key]) && isScalarValue(newParams[key]),
-  );
-  if (!scalar) return null;
-  return changed.map((key) => ({
-    key,
-    from: oldParams[key],
-    to: newParams[key],
-  }));
+const isMultilineText = (value) =>
+  typeof value === "string" && value.includes("\n");
+
+const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const collectComponentNames = (value, names = new Set()) => {
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectComponentNames(item, names));
+  } else if (isComponentValue(value)) {
+    names.add(value.component);
+    collectComponentNames(value.params ?? {}, names);
+  } else if (isPlainObject(value)) {
+    Object.values(value).forEach((item) => collectComponentNames(item, names));
+  }
+  return names;
+};
+
+const EXCERPT_LENGTH = 40;
+const EXCERPT_LEAD = 14;
+
+const excerpt = (line, start) => {
+  const text = line ?? "";
+  const body = text.slice(start, start + EXCERPT_LENGTH).trim();
+  if (!body) return "";
+  const lead = start > 0 ? "…" : "";
+  const tail = start + EXCERPT_LENGTH < text.length ? "…" : "";
+  return `${lead}${body}${tail}`;
+};
+
+const changedLines = (oldText, newText) => {
+  const oldLines = String(oldText ?? "").split("\n");
+  const newLines = String(newText ?? "").split("\n");
+  const length = Math.max(oldLines.length, newLines.length);
+  for (let index = 0; index < length; index += 1) {
+    const oldLine = oldLines[index] ?? "";
+    const newLine = newLines[index] ?? "";
+    if (oldLine !== newLine) {
+      let prefix = 0;
+      while (
+        prefix < oldLine.length &&
+        prefix < newLine.length &&
+        oldLine[prefix] === newLine[prefix]
+      ) {
+        prefix += 1;
+      }
+      const target = Math.max(0, prefix - EXCERPT_LEAD);
+      const space = oldLine.lastIndexOf(" ", target);
+      const start = target > 0 && space >= 0 ? space + 1 : 0;
+      return [excerpt(oldLine, start), excerpt(newLine, start)];
+    }
+  }
+  return ["", ""];
 };
 
 /**
@@ -184,6 +215,8 @@ export default function GenerativeChat({
   const [componentPropertiesByName, setComponentPropertiesByName] = useState(
     {},
   );
+  const [nestedComponentNames, setNestedComponentNames] = useState({});
+  const requestedComponentsRef = useRef(new Set());
   const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
   const { t, i18n } = useTranslation(["generative", "credentials"]);
@@ -659,19 +692,20 @@ export default function GenerativeChat({
         isModelChange,
         changes: entry.changes.flatMap((change) => {
           const isModel = change.parameter === "model";
-          const nested = isRAGSession
-            ? nestedParamChanges(change.oldValue, change.newValue)
-            : null;
-          if (nested) {
-            const properties =
-              componentPropertiesByName[change.newValue.component] ?? {};
-            return nested.map((param) => ({
-              key: `${change.parameter}.${param.key}`,
-              label: propertyLabel(param.key, properties[param.key]),
-              from: formatParamScalar(param.from),
-              to: formatParamScalar(param.to),
-            }));
-          }
+          const nested =
+            !isModel &&
+            isComponentValue(change.oldValue) &&
+            isComponentValue(change.newValue) &&
+            change.oldValue.component === change.newValue.component
+              ? nestedChangeRows(
+                  change.oldValue,
+                  change.newValue,
+                  change.parameter,
+                  null,
+                  0,
+                )
+              : [];
+          if (nested.length > 0) return nested;
           const property =
             modelComponent?.schema?.properties?.[change.parameter];
           const ragLabel = isRAGSession
@@ -713,8 +747,49 @@ export default function GenerativeChat({
     modelComponent,
     ragComponentsByName,
     componentPropertiesByName,
+    nestedComponentNames,
     documentNamesById,
   ]);
+
+  useEffect(() => {
+    const names = new Set();
+    history.forEach((entry) =>
+      (entry.changes ?? []).forEach((change) => {
+        collectComponentNames(change.oldValue, names);
+        collectComponentNames(change.newValue, names);
+      }),
+    );
+    const language = i18n.language;
+    const missing = [...names].filter(
+      (name) => !requestedComponentsRef.current.has(`${language}:${name}`),
+    );
+    if (missing.length === 0) return;
+    missing.forEach((name) =>
+      requestedComponentsRef.current.add(`${language}:${name}`),
+    );
+    let cancelled = false;
+    Promise.allSettled(missing.map((name) => getComponentById(name))).then(
+      (results) => {
+        if (cancelled) return;
+        const labels = {};
+        const properties = {};
+        results.forEach((result, index) => {
+          if (result.status !== "fulfilled" || !result.value) return;
+          const component = result.value;
+          labels[missing[index]] = component.display_name || missing[index];
+          properties[missing[index]] = component.schema?.properties ?? {};
+        });
+        setNestedComponentNames((previous) => ({ ...previous, ...labels }));
+        setComponentPropertiesByName((previous) => ({
+          ...previous,
+          ...properties,
+        }));
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [history, i18n.language]);
 
   const ragParameterLabel = (parameter) => {
     switch (parameter) {
@@ -735,16 +810,108 @@ export default function GenerativeChat({
     }
   };
 
-  const formatParamScalar = (value) => {
+  const componentLabel = (name) =>
+    modelsByName[name] ||
+    ragComponentsByName[name] ||
+    nestedComponentNames[name] ||
+    name;
+
+  const formatNestedValue = (value) => {
     if (value === null || value === undefined || value === "")
       return t("common:none");
     if (typeof value === "boolean")
-      return t(value ? "common:yes" : "common:no");
+      return t(value ? "common:on" : "common:off");
+    if (isComponentValue(value)) return componentLabel(value.component);
+    if (Array.isArray(value)) {
+      if (value.length === 0) return t("common:none");
+      return value
+        .map((item) => formatNestedValue(item))
+        .join(t("common:listSeparator"));
+    }
+    if (isPlainObject(value)) {
+      try {
+        return JSON.stringify(value);
+      } catch {
+        return String(value);
+      }
+    }
     return String(value);
   };
 
-  const componentLabel = (name) =>
-    modelsByName[name] || ragComponentsByName[name] || name;
+  const nestedChangeRows = (oldValue, newValue, key, label, depth, owner) => {
+    if (sameValue(oldValue, newValue)) return [];
+    if (
+      isComponentValue(oldValue) &&
+      isComponentValue(newValue) &&
+      oldValue.component === newValue.component
+    ) {
+      const properties = componentPropertiesByName[newValue.component] ?? {};
+      const oldParams = oldValue.params ?? {};
+      const newParams = newValue.params ?? {};
+      return [
+        ...new Set([...Object.keys(oldParams), ...Object.keys(newParams)]),
+      ].flatMap((param) =>
+        nestedChangeRows(
+          oldParams[param],
+          newParams[param],
+          `${key}.${param}`,
+          propertyLabel(param, properties[param]),
+          depth + 1,
+          depth > 0 ? componentLabel(newValue.component) : null,
+        ),
+      );
+    }
+    if (
+      Array.isArray(oldValue) &&
+      Array.isArray(newValue) &&
+      oldValue.length === newValue.length &&
+      oldValue.every(
+        (item, index) =>
+          isComponentValue(item) &&
+          isComponentValue(newValue[index]) &&
+          item.component === newValue[index].component,
+      )
+    ) {
+      return oldValue.flatMap((item, index) =>
+        nestedChangeRows(
+          item,
+          newValue[index],
+          `${key}.${index}`,
+          label,
+          depth,
+        ),
+      );
+    }
+    if (isPlainObject(oldValue) && isPlainObject(newValue)) {
+      return [
+        ...new Set([...Object.keys(oldValue), ...Object.keys(newValue)]),
+      ].flatMap((param) =>
+        nestedChangeRows(
+          oldValue[param],
+          newValue[param],
+          `${key}.${param}`,
+          propertyLabel(param, undefined),
+          depth + 1,
+          owner,
+        ),
+      );
+    }
+    const setting = label ?? key;
+    const [from, to] =
+      isMultilineText(oldValue) || isMultilineText(newValue)
+        ? changedLines(oldValue, newValue)
+        : [formatNestedValue(oldValue), formatNestedValue(newValue)];
+    return [
+      {
+        key,
+        label: owner
+          ? t("generative:history.settingOf", { setting, component: owner })
+          : setting,
+        from: from || t("common:none"),
+        to: to || t("common:none"),
+      },
+    ];
+  };
 
   const formatDocumentList = (ids) => {
     if (ids.length === 0) return t("common:none");
@@ -774,7 +941,11 @@ export default function GenerativeChat({
       return value;
     }
 
-    if (typeof value === "number" || typeof value === "boolean") {
+    if (typeof value === "boolean") {
+      return t(value ? "common:on" : "common:off");
+    }
+
+    if (typeof value === "number") {
       return String(value);
     }
 
