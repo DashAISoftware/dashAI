@@ -14,7 +14,7 @@ POPOVER_PATH = (
     / "components"
     / "notebooks"
     / "dataset"
-    / "InferenceReasonPopover.jsx"
+    / "InferenceReasonPopover.tsx"
 )
 EN_DATASETS_PATH = (
     REPO_ROOT
@@ -62,7 +62,9 @@ def _frontend_rule_keys():
         Backend rule name mapped to its key path in the datasets namespace.
     """
     source = POPOVER_PATH.read_text(encoding="utf-8")
-    block = re.search(r"const RULE_DESCRIPTIONS = \{(.*?)\n\};", source, re.DOTALL)
+    block = re.search(
+        r"const RULE_DESCRIPTIONS(?:: [^=]+)? = \{(.*?)\n\};", source, re.DOTALL
+    )
     assert block is not None, "RULE_DESCRIPTIONS not found in the popover"
     pairs = re.findall(r'([a-z_]+):\s*"datasets:([^"]+)"', block.group(1))
     return dict(pairs)
