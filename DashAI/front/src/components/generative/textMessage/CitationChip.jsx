@@ -51,8 +51,9 @@ export function CitationChip({ citationNumber, chunk, onOpen }) {
           minWidth: 18,
           ml: 0.25,
           verticalAlign: "super",
-          fontSize: "0.7rem",
-          fontWeight: "bold",
+          fontFamily: "fontFamilyMono",
+          fontSize: "caption.fontSize",
+          fontWeight: 600,
           lineHeight: 1,
           "& .MuiChip-label": { px: 0.5 },
         }}
