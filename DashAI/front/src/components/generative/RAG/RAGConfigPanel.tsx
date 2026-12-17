@@ -199,7 +199,7 @@ export default function RAGConfigPanel({
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [expandedSection, setExpandedSection] = useState<SectionKey | null>(
-    null,
+    SECTIONS[0],
   );
   const [promptValid, setPromptValid] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
