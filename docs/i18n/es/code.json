@@ -310,5 +310,14 @@
   },
   "diagram.map.internal": {
     "message": "Componentes internos"
+  },
+  "notFound.title": {
+    "message": "Página no encontrada"
+  },
+  "notFound.text": {
+    "message": "Es posible que la dirección tenga un error o que la página se haya movido."
+  },
+  "notFound.link": {
+    "message": "Ir al inicio de la documentación"
   }
 }

@@ -818,12 +818,114 @@ article {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--dashai-text-muted);
+  line-height: 16px;
   margin-bottom: 12px;
-  padding-left: 12px;
+  padding-left: 34px;
 }
 
 html[lang^="es"] .theme-doc-toc-desktop::before {
   content: "EN ESTA PÁGINA";
+}
+
+/* ── Logo line before titles, as in the app ── */
+.theme-doc-toc-desktop::after,
+.theme-doc-markdown > header h1::before,
+.theme-doc-sidebar-item-category-level-1
+  > .menu__list-item-collapsible
+  > .menu__link::before {
+  --logo-line: url("../../static/img/dashai-line-tile.svg") 0 0 / 150% 100%
+    no-repeat;
+}
+
+.theme-doc-toc-desktop::after,
+.theme-doc-markdown > header h1::before,
+.theme-doc-sidebar-item-category-level-1
+  > .menu__list-item-collapsible
+  > .menu__link::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  aspect-ratio: 112.16 / 60.77;
+  margin-right: 8px;
+  background: var(--dashai-section-accent);
+  -webkit-mask: var(--logo-line);
+  mask: var(--logo-line);
+}
+
+.theme-doc-markdown > header h1::before {
+  width: 0.58em;
+  margin-right: 0.36em;
+  vertical-align: 0.2em;
+}
+
+/* The label already uses ::before for its text */
+.theme-doc-toc-desktop::after {
+  position: absolute;
+  top: 4px;
+  left: 12px;
+}
+
+/* ── Page not found ── */
+.not-found {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 48px 16px;
+}
+
+.not-found__box {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  padding: 56px 24px;
+  border: 1px dashed var(--dashai-border-hover);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.not-found__box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dashai-accent);
+  -webkit-mask: url("../../static/img/dashai-line-pattern.svg") 0 0 / 120px
+    37.77px;
+  mask: url("../../static/img/dashai-line-pattern.svg") 0 0 / 120px 37.77px;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.not-found__box > * {
+  position: relative;
+}
+
+.not-found__mark {
+  display: block;
+  width: 72px;
+  aspect-ratio: 219 / 237;
+  margin: 0 auto 20px;
+  background: #a7c7ff;
+  -webkit-mask: url("../../static/img/dashai-isotype.svg") center / contain
+    no-repeat;
+  mask: url("../../static/img/dashai-isotype.svg") center / contain no-repeat;
+}
+
+[data-theme="dark"] .not-found__mark {
+  background: #3a3f48;
+}
+
+.not-found h1 {
+  margin-bottom: 8px;
+  font-size: 24px;
+}
+
+.not-found p {
+  margin-bottom: 16px;
+  font-size: 16px;
+  color: var(--dashai-text-secondary);
 }
 
 /* ── Code blocks ── */

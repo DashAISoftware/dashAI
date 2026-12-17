@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { useThemeConfig } from "@docusaurus/theme-common";
 import Content from "@theme/DocSidebar/Desktop/Content";
+import getSectionFromPath from "@site/src/utils/getSectionFromPath";
 
 function HamburgerIcon() {
   return (
@@ -20,23 +21,6 @@ function HamburgerIcon() {
       <line x1="3" y1="18" x2="21" y2="18" />
     </svg>
   );
-}
-
-function getSectionFromPath(pathname) {
-  if (!pathname) {
-    return undefined;
-  }
-
-  // Strip locale prefix e.g. /es/, /fr/
-  const path = `${pathname}/`.replace(/^\/[a-z]{2}(-[A-Z]{2})?\//, "/");
-
-  if (path.startsWith("/discover/")) return "discover";
-  if (path.startsWith("/learn/")) return "learn";
-  if (path.startsWith("/deep-dive/")) return "deep-dive";
-  if (path.startsWith("/build/")) return "build";
-  if (path.startsWith("/components/")) return "components";
-
-  return undefined;
 }
 
 // Space left above the current item after scrolling to it, in pixels.
@@ -80,25 +64,6 @@ export default function DocSidebarDesktop({
   const containerRef = useRef(null);
   const wasVisible = useRef(false);
   const section = getSectionFromPath(path);
-
-  useEffect(() => {
-    if (typeof document === "undefined") {
-      return undefined;
-    }
-
-    const root = document.documentElement;
-    if (section) {
-      root.setAttribute("data-section", section);
-    } else {
-      root.removeAttribute("data-section");
-    }
-
-    return () => {
-      if (root.getAttribute("data-section") === section) {
-        root.removeAttribute("data-section");
-      }
-    };
-  }, [section]);
 
   useEffect(() => {
     // No animation on the first load or when the sidebar is shown again.
