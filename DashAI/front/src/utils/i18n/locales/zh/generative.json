@@ -681,7 +681,7 @@
     "empty": "暂无参数更改",
     "changes_other": "{{count}} 项更改",
     "modelChanged": "模型已更改",
-    "parametersUpdated": "参数已更新",
+    "parametersUpdated": "超参数已更新",
     "changedTo": "改为"
   },
   "attach": {

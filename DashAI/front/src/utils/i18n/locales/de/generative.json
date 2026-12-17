@@ -691,7 +691,7 @@
     "changes_one": "{{count}} Änderung",
     "changes_other": "{{count}} Änderungen",
     "modelChanged": "Modell geändert",
-    "parametersUpdated": "Parameter aktualisiert",
+    "parametersUpdated": "Hyperparameter aktualisiert",
     "changedTo": "geändert zu"
   },
   "attach": {
