@@ -1,8 +1,9 @@
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Dict, List, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
 from DashAI.back.core.schema_fields import (
+    column_field,
     enum_field,
     int_field,
     none_type,
@@ -53,8 +54,8 @@ class HistogramPlotSchema(BaseExplorerSchema):
     ``"percent"`` and ``"probability"`` normalise to 100 and 1 respectively;
     ``"density"`` and ``"probability density"`` divide by the bin width so that
     the area under the histogram integrates to the total count or 1.
-    ``color_group`` and ``pattern_group`` split bars by the values of an
-    additional column, producing grouped or stacked histograms.
+    ``color_column`` (a column field) and ``pattern_group`` split bars by the
+    values of an additional column, producing grouped or stacked histograms.
     """
 
     nbins: schema_field(
@@ -145,22 +146,34 @@ class HistogramPlotSchema(BaseExplorerSchema):
             zh="归一化",
         ),
     )  # type: ignore
-    color_group: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+    color_column: schema_field(
+        column_field(required=False, scope="any"),
         None,
         description=MultilingualString(
-            en=("Column name or index used to group colored points."),
-            es=("Nombre o índice de columna para agrupar puntos por color."),
-            pt=("Nome ou índice de coluna para agrupar pontos por cor."),
-            de=("Spaltenname oder -index zur Farbgruppierung der Punkte."),
-            zh="用于按颜色分组数据点的列名或索引。",
+            en=(
+                "Optional. The column that splits the bars by its values, one color "
+                "per value. It may also be the plotted column."
+            ),
+            es=(
+                "Opcional. La columna que divide las barras según sus valores, un "
+                "color por valor. Puede ser también la columna graficada."
+            ),
+            pt=(
+                "Opcional. A coluna que divide as barras pelos seus valores, uma cor "
+                "por valor. Também pode ser a coluna representada."
+            ),
+            de=(
+                "Optional. Die Spalte, die die Balken nach ihren Werten aufteilt, eine "
+                "Farbe pro Wert. Sie kann auch die dargestellte Spalte sein."
+            ),
+            zh="可选。按其取值拆分柱形的列，每个值一种颜色。它也可以是所绘制的列。",
         ),
         alias=MultilingualString(
-            en="Color group column",
-            es="Columna para grupo de color",
-            pt="Coluna para grupo de cor",
-            de="Farbgruppenspalte",
-            zh="颜色分组列",
+            en="Bar color",
+            es="Color de las barras",
+            pt="Cor das barras",
+            de="Balkenfarbe",
+            zh="柱形颜色",
         ),
     )  # type: ignore
     pattern_group: schema_field(
@@ -252,27 +265,27 @@ class HistogramPlotExplorer(DistributionExplorer):
             histnorm (str, optional): Normalization method. One of ``""``
             (counts), ``"percent"``, ``"probability"``, ``"density"``,
             or ``"probability density"``. Defaults to ``""`` (counts).
-            color_group (str or int, optional): Column name or zero-based index
-            used to color-group histogram bars. Defaults to None.
+            color_column (str, optional): Name of the column that colours
+            the bars. Defaults to None.
             pattern_group (str or int, optional): Column name or zero-based
             index used to pattern-group histogram bars. Defaults to None.
         """
         self.nbins: Union[int, None] = kwargs.get("nbins")
         self.histfunc: HistFunc = HistFunc(kwargs.get("histfunc"))
         self.histnorm: HistNorm = HistNorm(kwargs.get("histnorm"))
-        self.color_column: Union[str, int, None] = kwargs.get("color_group")
+        self.color_column: Optional[str] = kwargs.get("color_column")
         self.pattern_column: Union[str, int, None] = kwargs.get("pattern_group")
         super().__init__(**kwargs)
 
     def prepare_dataset(
         self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
     ) -> "DashAIDataset":
-        """Extend the column list to include color and pattern grouping columns.
+        """Extend the column list to include the pattern grouping column.
 
-        If ``color_group`` or ``pattern_group`` was given as an integer index,
-        each is resolved to the corresponding column name. Resolved columns are
-        appended to ``columns`` when not already present, so the base class loads
-        them alongside the primary selected column.
+        If ``pattern_group`` was given as an integer index, it is resolved to
+        the corresponding column name. The resolved column is appended to
+        ``columns`` when not already present, so the base class loads it
+        alongside the primary selected column.
 
         Parameters
         ----------
@@ -290,18 +303,6 @@ class HistogramPlotExplorer(DistributionExplorer):
         """
         explorer_columns = [col["columnName"] for col in columns]
         dataset_columns = loaded_dataset.column_names
-
-        if self.color_column is not None:
-            if isinstance(self.color_column, int):
-                idx = self.color_column
-                col = dataset_columns[idx]
-                if col not in explorer_columns:
-                    columns.append({"id": idx, "columnName": col})
-            else:
-                col = self.color_column
-                if col not in explorer_columns:
-                    columns.append({"columnName": col})
-            self.color_column = col
 
         if self.pattern_column is not None:
             if isinstance(self.pattern_column, int):

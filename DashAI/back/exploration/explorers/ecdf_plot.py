@@ -1,8 +1,9 @@
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Dict, List, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
 from DashAI.back.core.schema_fields import (
+    column_field,
     enum_field,
     int_field,
     none_type,
@@ -49,21 +50,36 @@ class ECDFPlotSchema(BaseExplorerSchema):
     """
 
     color_column: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+        column_field(required=False, scope="any"),
         None,
         description=MultilingualString(
-            en=("Column used to color the ECDF plot."),
-            es=("Columna usada para colorear el gráfico ECDF."),
-            pt=("Coluna usada para colorir o gráfico ECDF."),
-            de=("Spalte zur Einfärbung des ECDF-Diagramms."),
-            zh="用于为ECDF图着色的列。",
+            en=(
+                "Optional. The column that splits each curve by its values, one "
+                "colored curve per value. It may also be one of the selected columns."
+            ),
+            es=(
+                "Opcional. La columna que divide cada curva según sus valores, una "
+                "curva de un color por valor. Puede ser también una de las columnas "
+                "seleccionadas."
+            ),
+            pt=(
+                "Opcional. A coluna que divide cada curva pelos seus valores, uma "
+                "curva de uma cor por valor. Também pode ser uma das colunas "
+                "selecionadas."
+            ),
+            de=(
+                "Optional. Die Spalte, die jede Kurve nach ihren Werten aufteilt, eine "
+                "farbige Kurve pro Wert. Sie kann auch eine der ausgewählten Spalten "
+                "sein."
+            ),
+            zh="可选。按其取值拆分每条曲线的列，每个值一条不同颜色的曲线。它也可以是所选列之一。",
         ),
         alias=MultilingualString(
-            en="Color column",
-            es="Columna de color",
-            pt="Coluna de cor",
-            de="Farbspalte",
-            zh="颜色列",
+            en="Curve color",
+            es="Color de las curvas",
+            pt="Cor das curvas",
+            de="Kurvenfarbe",
+            zh="曲线颜色",
         ),
     )  # type: ignore
     facet_col: schema_field(
@@ -185,8 +201,8 @@ class ECDFPlotExplorer(DistributionExplorer):
         ----------
         **kwargs
             Configuration keyword arguments. Recognized keys:
-            color_column (str or int, optional): Column name or zero-based index
-            used to split the ECDF into color-coded traces. Defaults to None.
+            color_column (str, optional): Name of the column that splits the
+            ECDF into color-coded traces. Defaults to None.
             facet_col (str or int, optional): Column name or zero-based index used
             to create column wise subplot facets. Defaults to None.
             facet_row (str or int, optional): Column name or zero-based index used
@@ -195,7 +211,7 @@ class ECDFPlotExplorer(DistributionExplorer):
             (cumulative count), ``"percent"``, or ``"probability"``.
             Defaults to ``"probability"``.
         """
-        self.color_column: Union[str, int, None] = kwargs.get("color_column")
+        self.color_column: Optional[str] = kwargs.get("color_column")
         self.facet_col: Union[str, int, None] = kwargs.get("facet_col")
         self.facet_row: Union[str, int, None] = kwargs.get("facet_row")
         self.ecdf_norm: ECDFNorm = ECDFNorm(kwargs.get("ecdf_norm"))
@@ -204,12 +220,12 @@ class ECDFPlotExplorer(DistributionExplorer):
     def prepare_dataset(
         self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
     ) -> "DashAIDataset":
-        """Extend the column list to include color and facet grouping columns.
+        """Extend the column list to include the facet grouping columns.
 
-        If ``color_column``, ``facet_col``, or ``facet_row`` was given as an
-        integer index, each is resolved to the corresponding column name. Resolved
-        columns are appended to ``columns`` when not already present, so the base
-        class loads them alongside the primary selected columns.
+        If ``facet_col`` or ``facet_row`` was given as an integer index, each is
+        resolved to the corresponding column name. Resolved columns are appended
+        to ``columns`` when not already present, so the base class loads them
+        alongside the primary selected columns.
 
         Parameters
         ----------
@@ -227,18 +243,6 @@ class ECDFPlotExplorer(DistributionExplorer):
         """
         explorer_columns = [col["columnName"] for col in columns]
         dataset_columns = loaded_dataset.column_names
-
-        if self.color_column is not None:
-            if isinstance(self.color_column, int):
-                idx = self.color_column
-                col = dataset_columns[idx]
-                if col not in explorer_columns:
-                    columns.append({"id": idx, "columnName": col})
-            else:
-                col = self.color_column
-                if col not in explorer_columns:
-                    columns.append({"columnName": col})
-            self.color_column = col
 
         if self.facet_col is not None:
             if isinstance(self.facet_col, int):

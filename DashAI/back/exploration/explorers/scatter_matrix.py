@@ -2,6 +2,7 @@ from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
 from DashAI.back.core.schema_fields import (
+    column_field,
     int_field,
     none_type,
     schema_field,
@@ -32,22 +33,38 @@ class ScatterMatrixSchema(BaseExplorerSchema):
     columns to display on the axes are selected via the base schema.
     """
 
-    color_group: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+    color_column: schema_field(
+        column_field(required=False, scope="any"),
         None,
         description=MultilingualString(
-            en=("Column name or index used to group colored points."),
-            es=("Nombre o índice de columna para agrupar puntos por color."),
-            pt=("Nome ou índice de coluna para agrupar pontos por cor."),
-            de=("Spaltenname oder -index zur Farbgruppierung der Punkte."),
-            zh="用于按颜色分组数据点的列名或索引。",
+            en=(
+                "Optional. The column that colors the points: one color per value for "
+                "a categorical column, a color scale for a numeric one. It may also be "
+                "one of the selected columns."
+            ),
+            es=(
+                "Opcional. La columna que colorea los puntos: un color por valor si es "
+                "categórica, una escala de color si es numérica. Puede ser también una "
+                "de las columnas seleccionadas."
+            ),
+            pt=(
+                "Opcional. A coluna que colore os pontos: uma cor por valor se for "
+                "categórica, uma escala de cor se for numérica. Também pode ser uma "
+                "das colunas selecionadas."
+            ),
+            de=(
+                "Optional. Die Spalte, die die Punkte einfärbt: eine Farbe pro Wert "
+                "bei einer kategorischen Spalte, eine Farbskala bei einer numerischen. "
+                "Sie kann auch eine der ausgewählten Spalten sein."
+            ),
+            zh="可选。为数据点着色的列：类别列每个值一种颜色，数值列使用色阶。它也可以是所选列之一。",
         ),
         alias=MultilingualString(
-            en="Color group column",
-            es="Columna para grupo de color",
-            pt="Coluna para grupo de cor",
-            de="Farbgruppenspalte",
-            zh="颜色分组列",
+            en="Point color",
+            es="Color de los puntos",
+            pt="Cor dos pontos",
+            de="Punktfarbe",
+            zh="点颜色",
         ),
     )  # type: ignore
     simbol_group: schema_field(
@@ -138,12 +155,12 @@ class ScatterMatrixExplorer(RelationshipExplorer):
         ----------
         **kwargs
             Configuration keyword arguments. Recognized keys:
-            color_group (str or int, optional): Column name or index to
-            color-code data points. Defaults to None.
+            color_column (str, optional): Name of the column that colours
+            the points. Defaults to None.
             simbol_group (str or int, optional): Column name or index to
             assign point symbols. Defaults to None.
         """
-        self.color_column = kwargs.get("color_group")
+        self.color_column = kwargs.get("color_column")
         self.simbol_column = kwargs.get("simbol_group")
         super().__init__(**kwargs)
 
@@ -168,18 +185,6 @@ class ScatterMatrixExplorer(RelationshipExplorer):
         """
         explorer_columns = [col["columnName"] for col in columns]
         dataset_columns = loaded_dataset.column_names
-
-        if self.color_column is not None:
-            if isinstance(self.color_column, int):
-                idx = self.color_column
-                col = dataset_columns[idx]
-                if col not in explorer_columns:
-                    columns.append({"id": idx, "columnName": col})
-            else:
-                col = self.color_column
-                if col not in explorer_columns:
-                    columns.append({"columnName": col})
-            self.color_column = col
 
         if self.simbol_column is not None:
             if isinstance(self.simbol_column, int):

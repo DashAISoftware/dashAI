@@ -1,18 +1,16 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
 from DashAI.back.core.schema_fields import (
-    int_field,
-    none_type,
+    column_field,
     schema_field,
-    string_field,
-    union_type,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.multidimensional_explorer import MultidimensionalExplorer
 from DashAI.back.types.categorical import Categorical
+from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -29,21 +27,34 @@ class ParallelCategoriesSchema(BaseExplorerSchema):
     """
 
     color_column: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+        column_field(allowed_types=(Float, Integer), required=False, scope="any"),
         None,
         description=MultilingualString(
-            en=("Column used to color the data points."),
-            es=("Columna usada para colorear los puntos."),
-            pt=("Coluna usada para colorir os pontos de dados."),
-            de=("Spalte zur Einfärbung der Datenpunkte."),
-            zh="用于为数据点着色的列。",
+            en=(
+                "Optional. A numeric column that colors each line with its value on a "
+                "color scale. Without it, every line has the same color."
+            ),
+            es=(
+                "Opcional. Una columna numérica que colorea cada línea con su valor en "
+                "una escala de color. Sin ella, todas las líneas tienen el mismo "
+                "color."
+            ),
+            pt=(
+                "Opcional. Uma coluna numérica que colore cada linha com o seu valor "
+                "numa escala de cor. Sem ela, todas as linhas têm a mesma cor."
+            ),
+            de=(
+                "Optional. Eine numerische Spalte, die jede Linie mit ihrem Wert auf "
+                "einer Farbskala einfärbt. Ohne sie haben alle Linien dieselbe Farbe."
+            ),
+            zh="可选。一个数值列，按其数值在色阶上为每条线着色。不设置时，所有线条颜色相同。",
         ),
         alias=MultilingualString(
-            en="Color column",
-            es="Columna de color",
-            pt="Coluna de cor",
-            de="Farbspalte",
-            zh="颜色列",
+            en="Line color",
+            es="Color de las líneas",
+            pt="Cor das linhas",
+            de="Linienfarbe",
+            zh="线条颜色",
         ),
     )  # type: ignore
 
@@ -107,46 +118,11 @@ class ParallelCategoriesExplorer(MultidimensionalExplorer):
         ----------
         **kwargs
             Configuration keyword arguments. Recognized keys:
-            color_column (str or int, optional): Column name or index used
-            to color each line. Defaults to None.
+            color_column (str, optional): Name of the numeric column that
+            colors each line. Defaults to None.
         """
-        self.color_column: Union[str, int, None] = kwargs.get("color_column")
+        self.color_column: Optional[str] = kwargs.get("color_column")
         super().__init__(**kwargs)
-
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Extend column selection to include the optional color column.
-
-        Parameters
-        ----------
-        loaded_dataset : DashAIDataset
-            The full dataset.
-        columns : List[Dict[str, Any]]
-            Explicitly selected column descriptors.
-
-        Returns
-        -------
-        DashAIDataset
-            Dataset containing the selected columns plus the
-            optional color column.
-        """
-        explorer_columns = [col["columnName"] for col in columns]
-        dataset_columns = loaded_dataset.column_names
-
-        if self.color_column is not None:
-            if isinstance(self.color_column, int):
-                idx = self.color_column
-                col = dataset_columns[idx]
-                if col not in explorer_columns:
-                    columns.append({"id": idx, "columnName": col})
-            else:
-                col = self.color_column
-                if col not in explorer_columns:
-                    columns.append({"columnName": col})
-            self.color_column = col
-
-        return super().prepare_dataset(loaded_dataset, columns)
 
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
         """Generate a Plotly parallel categories plot for the selected columns.
