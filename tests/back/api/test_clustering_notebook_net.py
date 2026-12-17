@@ -266,12 +266,8 @@ def test_a_clustering_explorer_draws_from_the_label_column(client, notebook):
         notebook["id"],
         "ClusteringScatterExplorer",
         IRIS_NUMERIC,
-        {"reduction_method": "pca"},
+        {"reduction_method": "pca", "cluster_column": "cluster"},
     )
-    session_factory = client.app.container["session_factory"]
-    with session_factory() as db:
-        db.get(Explorer, explorer_id).target = {"idx": 6, "columnName": "cluster"}
-        db.commit()
 
     ExplorerJob(explorer_id=explorer_id).run()
 

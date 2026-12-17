@@ -9,9 +9,9 @@ class ClusteringExplorer(BaseExplorer):
     """Base class for explorers that interpret clustering results.
 
     Gives the clustering explorers their category, icon and colour. Most of
-    them read the cluster of each row from a column the user sets apart from
-    the scope (``clustering_labels.CLUSTER_LABELS``); the scope holds the
-    features.
+    them read the cluster of each row from the column the user chooses in
+    their ``cluster_column`` parameter (``clustering_labels.ClusterLabelsSchema``);
+    the scope holds the features.
 
     Subclass this and implement `launch_exploration`, `save_notebook`, and
     `get_results` to create a new clustering explorer.

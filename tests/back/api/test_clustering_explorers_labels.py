@@ -1,10 +1,9 @@
 """The clustering explorers read the cluster of each row from a label column.
 
-The column is set apart from the scope, as the target of a supervised
-converter is, and holds the label of each row: the column the ``Clustering``
-converter adds, or one the dataset already had. No converter has to run
-first, and nothing about the notebook's last converter matters. A label of
-``-1`` is noise.
+The explorers' ``cluster_column`` parameter names the column with the label
+of each row: the column the ``Clustering`` converter adds, or one the dataset
+already had. No converter has to run first, and nothing about the notebook's
+last converter matters. A label of ``-1`` is noise.
 
 The numbers each explorer draws are pinned in
 ``test_clustering_explorers_net.py``; this file covers what the label column
@@ -23,7 +22,7 @@ from DashAI.back.job.base_job import JobError
 from DashAI.back.job.converter_job import ConverterJob
 from DashAI.back.job.explorer_job import ExplorerJob
 from tests.back.api.test_clustering_explorers_net import (
-    CLUSTER_TARGET,
+    CLUSTER_COLUMN,
     _figure,
     _iris,
 )
@@ -46,12 +45,7 @@ LABEL_EXPLORERS = {
     "SilhouettePlotExplorer": {},
 }
 
-SPECIES_TARGET = {
-    "idx": 5,
-    "columnName": "Species",
-    "valueType": "Categorical",
-    "dataType": "string",
-}
+SPECIES = "Species"
 
 #: Leaves 17 of the 150 iris rows as noise (checked against sklearn below).
 DBSCAN_PARAMS = {
@@ -61,20 +55,20 @@ DBSCAN_PARAMS = {
 }
 
 
-def _post(client, notebook, exploration_type, columns, params, target):
+def _post(client, notebook, exploration_type, columns, params, labels):
+    if labels is not None:
+        params = {**params, "cluster_column": labels}
     body = {
         "notebook_id": notebook["id"],
         "exploration_type": exploration_type,
         "columns": [{"columnName": name} for name in columns],
         "parameters": params,
     }
-    if target is not None:
-        body["target"] = target
     return client.post("/api/v1/explorer/", json=body)
 
 
-def _explore(client, notebook, exploration_type, params, target) -> int:
-    response = _post(client, notebook, exploration_type, IRIS_NUMERIC, params, target)
+def _explore(client, notebook, exploration_type, params, labels) -> int:
+    response = _post(client, notebook, exploration_type, IRIS_NUMERIC, params, labels)
     assert response.status_code == 201, response.text
     explorer_id = response.json()["id"]
     ExplorerJob(explorer_id=explorer_id).run()
@@ -94,14 +88,12 @@ def test_a_label_column_of_the_dataset_is_enough(client, notebook, exploration_t
         notebook,
         exploration_type,
         LABEL_EXPLORERS[exploration_type],
-        SPECIES_TARGET,
+        SPECIES,
     )
 
 
 def test_categorical_labels_are_scored_as_clusters(client, notebook, dataset_1):
-    explorer_id = _explore(
-        client, notebook, "SilhouettePlotExplorer", {}, SPECIES_TARGET
-    )
+    explorer_id = _explore(client, notebook, "SilhouettePlotExplorer", {}, SPECIES)
 
     figure = _figure(client, explorer_id)
 
@@ -134,8 +126,8 @@ def test_another_converter_after_the_clustering_changes_nothing(
         notebook,
         exploration_type,
         LABEL_EXPLORERS[exploration_type],
-        # Species is gone, so the cluster column moved up one place.
-        {**CLUSTER_TARGET, "idx": 5},
+        # Species is gone; the cluster column is still named the same.
+        CLUSTER_COLUMN,
     )
 
 
@@ -156,10 +148,7 @@ def test_the_label_column_is_required(client, notebook, exploration_type):
     )
 
     assert response.status_code == 400
-    assert response.json()["detail"] == (
-        f"Explorer {exploration_type} requires a target column, set apart from "
-        "the selected columns"
-    )
+    assert response.json()["detail"] == "Parameter 'cluster_column' requires a column"
 
 
 def test_a_float_column_is_not_a_label_column(client, notebook):
@@ -169,13 +158,30 @@ def test_a_float_column_is_not_a_label_column(client, notebook):
         "ClusteringScatterExplorer",
         IRIS_NUMERIC[:2],
         {"reduction_method": "pca"},
-        {"idx": 4, "columnName": "PetalWidthCm"},
+        "PetalWidthCm",
     )
 
     assert response.status_code == 400
     assert response.json()["detail"] == (
-        "The target column 'PetalWidthCm' is Float, and explorer "
-        "ClusteringScatterExplorer takes a target of type Integer, Categorical"
+        "The column 'PetalWidthCm' of parameter 'cluster_column' is Float, and the "
+        "parameter takes a column of type Integer, Categorical"
+    )
+
+
+def test_the_label_column_cannot_be_a_selected_column(client, notebook):
+    response = _post(
+        client,
+        notebook,
+        "ClusteringScatterExplorer",
+        [*IRIS_NUMERIC, "Species"],
+        {"reduction_method": "pca"},
+        SPECIES,
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == (
+        "The column 'Species' of parameter 'cluster_column' is also among the "
+        "selected columns"
     )
 
 
@@ -186,7 +192,7 @@ def test_the_heatmap_now_averages_the_selected_columns(client, notebook):
         "ClusteringHeatmapExplorer",
         [],
         {"normalize": True},
-        SPECIES_TARGET,
+        SPECIES,
     )
 
     assert response.status_code == 400
@@ -200,12 +206,20 @@ def test_the_heatmap_now_averages_the_selected_columns(client, notebook):
 # --------------------------------------------------------------------------- #
 
 
+STORED_BEFORE_MESSAGE = (
+    "This exploration has no 'Cluster labels' column, which explorer {} "
+    "requires: it was created before the explorer asked for that column. "
+    "Create the exploration again to choose it."
+)
+
+
 @pytest.mark.parametrize("exploration_type", sorted(LABEL_EXPLORERS))
 def test_an_exploration_stored_before_must_be_created_again(
     client, notebook, exploration_type
 ):
     _run_clustering(client, notebook)
-    # Written as every clustering exploration was before: no target.
+    # Written as every clustering exploration was on develop: its parameters
+    # have no cluster_column.
     explorer_id = _create_explorer(
         client,
         notebook["id"],
@@ -217,13 +231,38 @@ def test_an_exploration_stored_before_must_be_created_again(
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
 
-    assert str(raised.value) == (
-        f"This exploration has no 'Cluster labels' column, which explorer "
-        f"{exploration_type} requires: it was created before the explorer took "
-        "that column apart from the selected columns. Create the exploration "
-        "again to set it."
-    )
+    assert str(raised.value) == STORED_BEFORE_MESSAGE.format(exploration_type)
     assert _explorer(client, explorer_id).status == ExplorerStatus.ERROR
+
+
+@pytest.mark.parametrize("exploration_type", sorted(LABEL_EXPLORERS))
+def test_a_finished_exploration_stored_before_keeps_its_results(
+    client, notebook, exploration_type
+):
+    """Its stored results load; only running it again asks for the column."""
+    from DashAI.back.dependencies.database.models import Explorer
+
+    _run_clustering(client, notebook)
+    explorer_id = _explore(
+        client,
+        notebook,
+        exploration_type,
+        LABEL_EXPLORERS[exploration_type],
+        CLUSTER_COLUMN,
+    )
+    with client.app.container["session_factory"]() as db:
+        db.get(Explorer, explorer_id).parameters = LABEL_EXPLORERS[exploration_type]
+        db.commit()
+
+    response = client.post(
+        f"/api/v1/explorer/{explorer_id}/results/", json={"options": {}}
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()
+
+    with pytest.raises(JobError) as raised:
+        ExplorerJob(explorer_id=explorer_id).run()
+    assert str(raised.value) == STORED_BEFORE_MESSAGE.format(exploration_type)
 
 
 # --------------------------------------------------------------------------- #
@@ -249,7 +288,7 @@ def test_noise_is_drawn_last_in_the_distribution(client, notebook, dbscan_labels
         notebook,
         "ClusterDistributionExplorer",
         {"plot_type": "box"},
-        CLUSTER_TARGET,
+        CLUSTER_COLUMN,
     )
 
     figure = _figure(client, explorer_id)
@@ -265,7 +304,7 @@ def test_noise_gets_no_row_in_the_heatmap(client, notebook, dbscan_labels):
         notebook,
         "ClusteringHeatmapExplorer",
         {"normalize": False},
-        CLUSTER_TARGET,
+        CLUSTER_COLUMN,
     )
 
     (heatmap,) = _figure(client, explorer_id).data
@@ -279,7 +318,7 @@ def test_noise_gets_no_row_in_the_heatmap(client, notebook, dbscan_labels):
 
 def test_noise_has_its_own_silhouette_band(client, notebook, dbscan_labels):
     explorer_id = _explore(
-        client, notebook, "SilhouettePlotExplorer", {}, CLUSTER_TARGET
+        client, notebook, "SilhouettePlotExplorer", {}, CLUSTER_COLUMN
     )
 
     figure = _figure(client, explorer_id)
@@ -295,7 +334,7 @@ def test_noise_has_no_mean_in_the_scatter(client, notebook, dbscan_labels):
         notebook,
         "ClusteringScatterExplorer",
         {"reduction_method": "pca"},
-        CLUSTER_TARGET,
+        CLUSTER_COLUMN,
     )
 
     figure = _figure(client, explorer_id)
@@ -310,7 +349,7 @@ def test_noise_has_no_mean_in_the_scatter(client, notebook, dbscan_labels):
 
 def test_noise_has_its_own_row_in_the_profile(client, notebook, dbscan_labels):
     explorer_id = _explore(
-        client, notebook, "ClusteringProfileExplorer", {}, CLUSTER_TARGET
+        client, notebook, "ClusteringProfileExplorer", {}, CLUSTER_COLUMN
     )
 
     (artifact,) = client.post(
@@ -369,7 +408,7 @@ def test_the_results_name_no_algorithm(client, notebook):
         "SilhouettePlotExplorer",
         IRIS_NUMERIC,
         {},
-        CLUSTER_TARGET,
+        CLUSTER_COLUMN,
     )
     explorer_id = response.json()["id"]
     ExplorerJob(explorer_id=explorer_id).run()
@@ -428,7 +467,7 @@ FEATURES_SCHEMA = {
     "a": {"type": "Float", "dtype": "float64"},
     "b": {"type": "Float", "dtype": "float64"},
 }
-GROUP_TARGET = {"idx": 3, "columnName": "group", "valueType": "Categorical"}
+GROUP_COLUMN = "group"
 
 
 @pytest.fixture(name="notebook_with_gaps")
@@ -455,13 +494,12 @@ def create_notebook_with_gaps(client, tmp_path):
     return _notebook_from_frame(client, tmp_path, frame, schema, "labels with gaps")
 
 
-def _explore_ab(client, notebook, exploration_type, params, target=GROUP_TARGET):
+def _explore_ab(client, notebook, exploration_type, params, labels=GROUP_COLUMN):
     body = {
         "notebook_id": notebook["id"],
         "exploration_type": exploration_type,
         "columns": [{"columnName": "a"}, {"columnName": "b"}],
-        "parameters": params,
-        "target": target,
+        "parameters": {**params, "cluster_column": labels},
     }
     response = client.post("/api/v1/explorer/", json=body)
     assert response.status_code == 201, response.text

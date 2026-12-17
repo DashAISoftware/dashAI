@@ -4,12 +4,11 @@ from DashAI.back.core.artifacts import PlotlyArtifact
 from DashAI.back.core.schema_fields import enum_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
-from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
 from DashAI.back.exploration.clustering_labels import (
-    CLUSTER_LABELS,
     NOISE_COLOR,
     NOISE_LABEL,
+    ClusterLabelsSchema,
     cluster_color,
     label_names,
     labelled_rows,
@@ -23,7 +22,7 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
-class ClusterDistributionSchema(BaseExplorerSchema):
+class ClusterDistributionSchema(ClusterLabelsSchema):
     """Schema for ClusterDistributionExplorer."""
 
     plot_type: schema_field(
@@ -77,9 +76,9 @@ class ClusterDistributionExplorer(ClusteringExplorer):
     the heatmap means: it reveals differences in spread, skewness, and
     outliers between clusters for each feature.
 
-    The cluster labels come from the column set apart from the scope
-    (``CLUSTER_LABELS``), not from the column selection.  Noise points
-    (cluster ``-1``) are shown as a separate "Noise" group with a neutral colour.
+    The cluster labels come from the column the ``cluster_column`` parameter
+    names, not from the column selection.  Noise points (cluster ``-1``) are
+    shown as a separate "Noise" group with a neutral colour.
 
     Select one or more numeric features to compare across clusters.  For the
     most informative view, choose features that appear in the top distinctive
@@ -133,7 +132,6 @@ class ClusterDistributionExplorer(ClusteringExplorer):
     )
     IMAGE_PREVIEW = "cluster_distribution.png"
     SCHEMA = ClusterDistributionSchema
-    TARGET_COLUMN = CLUSTER_LABELS
     metadata: Dict[str, Any] = {
         "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
@@ -152,6 +150,7 @@ class ClusterDistributionExplorer(ClusteringExplorer):
             Defaults to ``"violin"``.
         """
         self.plot_type: str = kwargs.get("plot_type", "violin")
+        self.cluster_column: str = kwargs.get("cluster_column")
         super().__init__(**kwargs)
 
     def launch_exploration(
@@ -185,13 +184,13 @@ class ClusterDistributionExplorer(ClusteringExplorer):
         import plotly.graph_objects as go
         from plotly.subplots import make_subplots
 
-        data = labelled_rows(dataset.to_pandas(), self.declared_column)
+        data = labelled_rows(dataset.to_pandas(), self.cluster_column)
         feature_cols = [c["columnName"] for c in explorer_info.columns]
 
         if not feature_cols:
             raise ValueError("At least one numeric feature column must be selected.")
 
-        names = label_names(data[self.declared_column])
+        names = label_names(data[self.cluster_column])
         unique_clusters = ordered_names(names)
         clusters = [c for c in unique_clusters if c != NOISE_LABEL]
         colors = {c: cluster_color(i) for i, c in enumerate(clusters)}

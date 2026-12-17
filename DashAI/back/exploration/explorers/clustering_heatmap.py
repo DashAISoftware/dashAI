@@ -4,9 +4,11 @@ from DashAI.back.core.artifacts import PlotlyArtifact
 from DashAI.back.core.schema_fields import bool_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
-from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
-from DashAI.back.exploration.clustering_labels import CLUSTER_LABELS, cluster_means
+from DashAI.back.exploration.clustering_labels import (
+    ClusterLabelsSchema,
+    cluster_means,
+)
 from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
@@ -15,7 +17,7 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
-class ClusteringHeatmapSchema(BaseExplorerSchema):
+class ClusteringHeatmapSchema(ClusterLabelsSchema):
     """Schema for ClusteringHeatmapExplorer."""
 
     normalize: schema_field(
@@ -87,7 +89,7 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
     above the global mean, blue cells indicate values well below it.
 
     Select the numeric features to average; the cluster labels come from the
-    column set apart from the scope (``CLUSTER_LABELS``).
+    column the ``cluster_column`` parameter names.
     """
 
     DISPLAY_NAME = MultilingualString(
@@ -146,7 +148,6 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
     IMAGE_PREVIEW = "clustering_heatmap.png"
 
     SCHEMA = ClusteringHeatmapSchema
-    TARGET_COLUMN = CLUSTER_LABELS
     metadata: Dict[str, Any] = {
         "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
@@ -165,6 +166,7 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
             Defaults to True.
         """
         self.normalize: bool = kwargs.get("normalize", True)
+        self.cluster_column: str = kwargs.get("cluster_column")
         super().__init__(**kwargs)
 
     def launch_exploration(
@@ -200,9 +202,7 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
         import plotly.express as px
 
         feature_cols = [c["columnName"] for c in explorer_info.columns]
-        means_df = cluster_means(
-            dataset.to_pandas(), feature_cols, self.declared_column
-        )
+        means_df = cluster_means(dataset.to_pandas(), feature_cols, self.cluster_column)
 
         if means_df.empty:
             raise ValueError(

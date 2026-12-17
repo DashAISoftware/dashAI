@@ -3,12 +3,11 @@ from typing import TYPE_CHECKING, Any, Dict, List
 from DashAI.back.core.artifacts import PlotlyArtifact
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
-from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
 from DashAI.back.exploration.clustering_labels import (
-    CLUSTER_LABELS,
     NOISE_COLOR,
     NOISE_LABEL,
+    ClusterLabelsSchema,
     cluster_color,
     label_names,
     labelled_rows,
@@ -22,7 +21,7 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
-class SilhouettePlotSchema(BaseExplorerSchema):
+class SilhouettePlotSchema(ClusterLabelsSchema):
     """Schema for SilhouettePlotExplorer.
 
     Select the same numeric feature columns that were passed to the clustering
@@ -96,12 +95,23 @@ class SilhouettePlotExplorer(ClusteringExplorer):
     )
     IMAGE_PREVIEW = "silhouette_plot.png"
     SCHEMA = SilhouettePlotSchema
-    TARGET_COLUMN = CLUSTER_LABELS
     metadata: Dict[str, Any] = {
         "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
         "input_cardinality": {"min": 1},
     }
+
+    def __init__(self, **kwargs) -> None:
+        """Initialize the explorer.
+
+        Parameters
+        ----------
+        **kwargs
+            Configuration keyword arguments. Recognized keys:
+            cluster_column (str): the column with the cluster of each row.
+        """
+        self.cluster_column: str = kwargs.get("cluster_column")
+        super().__init__(**kwargs)
 
     def launch_exploration(
         self, dataset: "DashAIDataset", explorer_info: Explorer
@@ -139,11 +149,11 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         import plotly.graph_objects as go
         from sklearn.metrics import silhouette_samples
 
-        data = labelled_rows(dataset.to_pandas(), self.declared_column)
+        data = labelled_rows(dataset.to_pandas(), self.cluster_column)
         feature_cols = [c["columnName"] for c in explorer_info.columns]
 
         X = data[feature_cols].dropna()
-        names = label_names(data.loc[X.index, self.declared_column])
+        names = label_names(data.loc[X.index, self.cluster_column])
         clusters = [c for c in ordered_names(names) if c != NOISE_LABEL]
 
         if len(clusters) < 2:

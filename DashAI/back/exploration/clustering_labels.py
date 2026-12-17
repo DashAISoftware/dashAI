@@ -1,18 +1,20 @@
 """Cluster labels as the clustering explorers read them.
 
 The clustering explorers take the label of each row from a column the user
-sets apart from the scope (``CLUSTER_LABELS``), such as the one the
-``Clustering`` converter adds, or one the dataset already had. A label of
-``-1`` marks noise, as DBSCAN and HDBSCAN write it: the explorers show it as
-its own "Noise" group and leave it out of the per-cluster summaries.
+chooses in their ``cluster_column`` parameter (``ClusterLabelsSchema``), such
+as the one the ``Clustering`` converter adds, or one the dataset already had.
+A label of ``-1`` marks noise, as DBSCAN and HDBSCAN write it: the explorers
+show it as its own "Noise" group and leave it out of the per-cluster
+summaries.
 """
 
 from typing import List
 
 import pandas as pd
 
+from DashAI.back.core.schema_fields import column_field, schema_field
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.exploration.base_explorer import TargetColumn
+from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.value_types import Integer
 
@@ -31,35 +33,45 @@ CLUSTER_COLORS = [
     "#9DC3E6",
 ]
 
-CLUSTER_LABELS = TargetColumn(
-    label=MultilingualString(
-        en="Cluster labels",
-        es="Etiquetas de clúster",
-        pt="Rótulos de cluster",
-        de="Clusterzuordnung",
-        zh="聚类标签",
-    ),
-    description=MultilingualString(
-        en=(
-            "The column with the cluster of each row, such as the one the "
-            "Clustering converter adds. A label of -1 marks noise."
+
+class ClusterLabelsSchema(BaseExplorerSchema):
+    """Schema of the explorers that read the cluster of each row from a column.
+
+    ``cluster_column`` comes first in their forms: the column with the
+    labels, of type Integer or Categorical, and not one of the selected
+    columns, which hold the features.
+    """
+
+    cluster_column: schema_field(
+        column_field(allowed_types=(Integer, Categorical)),
+        None,
+        description=MultilingualString(
+            en=(
+                "The column with the cluster of each row, such as the one the "
+                "Clustering converter adds. A label of -1 marks noise."
+            ),
+            es=(
+                "La columna con el clúster de cada fila, como la que agrega el "
+                "convertidor Clustering. La etiqueta -1 marca ruido."
+            ),
+            pt=(
+                "A coluna com o cluster de cada linha, como a que o conversor de "
+                "Clustering adiciona. O rótulo -1 marca ruído."
+            ),
+            de=(
+                "Die Spalte mit dem Cluster jeder Zeile, etwa die, die der "
+                "Clustering-Konverter hinzufügt. Das Label -1 kennzeichnet Rauschen."
+            ),
+            zh="包含每行所属聚类的列，例如聚类转换器添加的列。标签 -1 表示噪声。",
         ),
-        es=(
-            "La columna con el clúster de cada fila, como la que agrega el "
-            "convertidor Clustering. La etiqueta -1 marca ruido."
+        alias=MultilingualString(
+            en="Cluster labels",
+            es="Etiquetas de clúster",
+            pt="Rótulos de cluster",
+            de="Clusterzuordnung",
+            zh="聚类标签",
         ),
-        pt=(
-            "A coluna com o cluster de cada linha, como a que o conversor de "
-            "Clustering adiciona. O rótulo -1 marca ruído."
-        ),
-        de=(
-            "Die Spalte mit dem Cluster jeder Zeile, etwa die, die der "
-            "Clustering-Konverter hinzufügt. Das Label -1 kennzeichnet Rauschen."
-        ),
-        zh="包含每行所属聚类的列，例如聚类转换器添加的列。标签 -1 表示噪声。",
-    ),
-    allowed_types=(Integer, Categorical),
-)
+    )  # type: ignore
 
 
 def labelled_rows(frame: pd.DataFrame, labels: str) -> pd.DataFrame:

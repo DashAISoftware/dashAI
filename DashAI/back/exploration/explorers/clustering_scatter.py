@@ -6,10 +6,9 @@ from DashAI.back.core.artifacts import PlotlyArtifact
 from DashAI.back.core.schema_fields import enum_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
-from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
 from DashAI.back.exploration.clustering_labels import (
-    CLUSTER_LABELS,
+    ClusterLabelsSchema,
     cluster_means,
     label_names,
     labelled_rows,
@@ -20,7 +19,7 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
-class ClusteringScatterSchema(BaseExplorerSchema):
+class ClusteringScatterSchema(ClusterLabelsSchema):
     """Schema for ClusteringScatterExplorer."""
 
     reduction_method: schema_field(
@@ -81,8 +80,8 @@ class ClusteringScatterExplorer(ClusteringExplorer):
     label ``-1``) receive the dedicated label ``"Noise"`` and a neutral colour.
 
     Select at least two numeric columns that were used to fit the clustering
-    algorithm.  The cluster labels come from the column set apart from the
-    scope (``CLUSTER_LABELS``), not from the selection.
+    algorithm.  The cluster labels come from the column the ``cluster_column``
+    parameter names, not from the selection.
     """
 
     DISPLAY_NAME = MultilingualString(
@@ -128,7 +127,6 @@ class ClusteringScatterExplorer(ClusteringExplorer):
     )
     IMAGE_PREVIEW = "clustering_scatter.png"
     SCHEMA = ClusteringScatterSchema
-    TARGET_COLUMN = CLUSTER_LABELS
     metadata: Dict[str, Any] = {
         "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
@@ -148,6 +146,7 @@ class ClusteringScatterExplorer(ClusteringExplorer):
             stochastic). Defaults to ``"pca"``.
         """
         self.reduction_method: str = kwargs.get("reduction_method", "pca")
+        self.cluster_column: str = kwargs.get("cluster_column")
         super().__init__(**kwargs)
 
     def launch_exploration(
@@ -191,10 +190,10 @@ class ClusteringScatterExplorer(ClusteringExplorer):
                 "At least 2 feature columns are required for dimensionality reduction."
             )
 
-        data = labelled_rows(dataset.to_pandas(), self.declared_column)
+        data = labelled_rows(dataset.to_pandas(), self.cluster_column)
 
         X = data[feature_cols].dropna()
-        cluster_labels = label_names(data.loc[X.index, self.declared_column])
+        cluster_labels = label_names(data.loc[X.index, self.cluster_column])
 
         if self.reduction_method == "pca":
             reducer = PCA(n_components=2, random_state=42)
@@ -223,7 +222,7 @@ class ClusteringScatterExplorer(ClusteringExplorer):
         # Overlay the cluster means only when PCA is used (t-SNE has no
         # transform). Noise is not a cluster and has no mean.
         means = (
-            cluster_means(data.loc[X.index], feature_cols, self.declared_column)
+            cluster_means(data.loc[X.index], feature_cols, self.cluster_column)
             if self.reduction_method == "pca"
             else None
         )

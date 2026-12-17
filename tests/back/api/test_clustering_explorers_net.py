@@ -26,6 +26,7 @@ from sklearn.decomposition import PCA
 from sklearn.metrics import silhouette_samples
 
 from DashAI.back.core.enums.status import ExplorerStatus
+from DashAI.back.core.schema_fields import column_fields
 from DashAI.back.dataloaders.classes.dashai_dataset import load_dataset
 from DashAI.back.dependencies.database.models import Explorer
 from DashAI.back.exploration.artifact_store import write_artifacts
@@ -58,25 +59,19 @@ def _kmeans_labels(dataset_1) -> np.ndarray:
     return KMeans(n_clusters=3, random_state=0).fit_predict(_iris(dataset_1))
 
 
-#: The label column the converter adds, set apart from the scope.
-CLUSTER_TARGET = {
-    "idx": 6,
-    "columnName": "cluster",
-    "valueType": "Integer",
-    "dataType": "int64",
-}
+#: The label column the converter adds, which the explorers' ``cluster_column``
+#: parameter names.
+CLUSTER_COLUMN = "cluster"
 
 
 def _explore(
-    client, notebook_id, exploration_type, columns, params, target=None
+    client, notebook_id, exploration_type, columns, params, labels=None
 ) -> int:
+    if labels is not None:
+        params = {**params, "cluster_column": labels}
     explorer_id = _create_explorer(
         client, notebook_id, exploration_type, columns, params
     )
-    if target is not None:
-        with client.app.container["session_factory"]() as db:
-            db.get(Explorer, explorer_id).target = target
-            db.commit()
     ExplorerJob(explorer_id=explorer_id).run()
     assert _explorer(client, explorer_id).status == ExplorerStatus.FINISHED
     return explorer_id
@@ -130,7 +125,7 @@ def test_the_silhouette_plot_draws_sklearn_samples(client, notebook, dataset_1):
         "SilhouettePlotExplorer",
         IRIS_NUMERIC,
         {},
-        CLUSTER_TARGET,
+        CLUSTER_COLUMN,
     )
 
     figure = _figure(client, explorer_id)
@@ -159,7 +154,7 @@ def test_the_distribution_draws_each_feature_per_cluster(
         "ClusterDistributionExplorer",
         IRIS_NUMERIC,
         {"plot_type": plot_type},
-        CLUSTER_TARGET,
+        CLUSTER_COLUMN,
     )
 
     figure = _figure(client, explorer_id)
@@ -186,7 +181,7 @@ def test_the_heatmap_draws_the_mean_of_each_cluster(
         "ClusteringHeatmapExplorer",
         IRIS_NUMERIC,
         {"normalize": normalize},
-        CLUSTER_TARGET,
+        CLUSTER_COLUMN,
     )
 
     figure = _figure(client, explorer_id)
@@ -210,7 +205,7 @@ def test_the_scatter_projects_the_rows_and_the_cluster_means(
         "ClusteringScatterExplorer",
         IRIS_NUMERIC,
         {"reduction_method": "pca"},
-        CLUSTER_TARGET,
+        CLUSTER_COLUMN,
     )
 
     figure = _figure(client, explorer_id)
@@ -248,7 +243,7 @@ def test_the_profile_is_a_table_of_the_clusters(client, notebook, dataset_1):
         "ClusteringProfileExplorer",
         IRIS_NUMERIC,
         {},
-        CLUSTER_TARGET,
+        CLUSTER_COLUMN,
     )
 
     (artifact,) = _artifacts(client, explorer_id)
@@ -339,18 +334,18 @@ def test_the_clustering_explorers_declare_their_inputs(client):
     for name in CLUSTERING_EXPLORERS:
         explorer = registry[name]["class"]
         metadata = explorer.get_metadata()
-        target = metadata["target_column"]
+        labels = column_fields(explorer.SCHEMA).get("cluster_column")
         declared[name] = {
             "report_keys": [key for key in REPORT_KEYS if key in metadata],
             "input_cardinality": metadata["input_cardinality"],
             "allowed_types": metadata["allowed_types"],
-            "target_column": target and (target["allowed_types"], target["required"]),
+            "cluster_column": labels and (list(labels.allowed_types), labels.required),
             "parameters": sorted(explorer.SCHEMA.model_json_schema()["properties"]),
         }
 
     labelled = {
         "report_keys": [],
-        "target_column": (["Integer", "Categorical"], True),
+        "cluster_column": (["Integer", "Categorical"], True),
     }
     numeric = ["Float", "Integer"]
     assert declared == {
@@ -358,29 +353,29 @@ def test_the_clustering_explorers_declare_their_inputs(client):
             **labelled,
             "input_cardinality": {"min": 1},
             "allowed_types": numeric,
-            "parameters": ["plot_type"],
+            "parameters": ["cluster_column", "plot_type"],
         },
         "ClusteringHeatmapExplorer": {
             **labelled,
             "input_cardinality": {"min": 1},
             "allowed_types": numeric,
-            "parameters": ["normalize"],
+            "parameters": ["cluster_column", "normalize"],
         },
         "ClusteringProfileExplorer": {
             **labelled,
             "input_cardinality": {"min": 1},
             "allowed_types": numeric,
-            "parameters": [],
+            "parameters": ["cluster_column"],
         },
         "ClusteringScatterExplorer": {
             **labelled,
             "input_cardinality": {"min": 2},
             "allowed_types": numeric,
-            "parameters": ["reduction_method"],
+            "parameters": ["cluster_column", "reduction_method"],
         },
         "DendrogramExplorer": {
             **labelled,
-            "target_column": None,
+            "cluster_column": None,
             "input_cardinality": {"min": 1},
             "allowed_types": numeric,
             "parameters": ["linkage", "max_samples", "metric", "random_state"],
@@ -389,7 +384,7 @@ def test_the_clustering_explorers_declare_their_inputs(client):
             **labelled,
             "input_cardinality": {"min": 1},
             "allowed_types": numeric,
-            "parameters": [],
+            "parameters": ["cluster_column"],
         },
     }
 

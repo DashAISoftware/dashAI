@@ -4,10 +4,9 @@ from typing import TYPE_CHECKING, Any, Dict, List
 from DashAI.back.core.artifacts import TableArtifact, TablePayload, TextArtifact
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
-from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
 from DashAI.back.exploration.clustering_labels import (
-    CLUSTER_LABELS,
+    ClusterLabelsSchema,
     cluster_profiles,
     labelled_rows,
 )
@@ -21,7 +20,7 @@ if TYPE_CHECKING:
 COLUMNS = ["Cluster", "Size", "Share (%)", "Distinctive features"]
 
 
-class ClusteringProfileSchema(BaseExplorerSchema):
+class ClusteringProfileSchema(ClusterLabelsSchema):
     """Schema for ClusteringProfileExplorer, which needs no parameters."""
 
 
@@ -77,7 +76,6 @@ class ClusteringProfileExplorer(ClusteringExplorer):
     IMAGE_PREVIEW = "clustering_profile.png"
 
     SCHEMA = ClusteringProfileSchema
-    TARGET_COLUMN = CLUSTER_LABELS
     metadata: Dict[str, Any] = {
         "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
@@ -92,6 +90,7 @@ class ClusteringProfileExplorer(ClusteringExplorer):
         **kwargs
             No schema parameters are defined for this explorer.
         """
+        self.cluster_column: str = kwargs.get("cluster_column")
         super().__init__(**kwargs)
 
     def launch_exploration(
@@ -112,12 +111,12 @@ class ClusteringProfileExplorer(ClusteringExplorer):
         Dict[str, Any]
             The table as a ``TablePayload`` dump: ``columns`` and ``rows``.
         """
-        frame = labelled_rows(dataset.to_pandas(), self.declared_column)
+        frame = labelled_rows(dataset.to_pandas(), self.cluster_column)
         features = [c["columnName"] for c in explorer_info.columns]
         total = len(frame)
 
         rows: List[List[Any]] = []
-        for profile in cluster_profiles(frame, features, self.declared_column):
+        for profile in cluster_profiles(frame, features, self.cluster_column):
             distinctive = "; ".join(
                 f"{feature} {'above' if mean > global_mean else 'below'} average "
                 f"(z = {z_score:.2f})"
