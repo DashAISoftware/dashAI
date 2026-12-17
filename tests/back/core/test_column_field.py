@@ -27,7 +27,7 @@ class ColumnsSchema(BaseSchema):
         description="The labels.",
     )  # type: ignore
     color: schema_field(
-        column_field(required=False, may_be_in_scope=True),
+        column_field(required=False, scope="any"),
         None,
         description="The colour.",
     )  # type: ignore
@@ -54,9 +54,9 @@ def test_column_fields_lists_only_the_column_fields_in_order():
     assert fields["labels"] == ColumnSpec(
         allowed_types=("Integer", "Categorical"),
         required=True,
-        may_be_in_scope=False,
+        scope="outside",
     )
-    assert fields["color"] == ColumnSpec(required=False, may_be_in_scope=True)
+    assert fields["color"] == ColumnSpec(required=False, scope="any")
 
 
 def test_the_json_schema_carries_the_declaration():
@@ -65,15 +65,21 @@ def test_the_json_schema_carries_the_declaration():
     assert properties["labels"][COLUMN_KEY] == {
         "allowed_types": ["Integer", "Categorical"],
         "required": True,
-        "may_be_in_scope": False,
+        "scope": "outside",
     }
     assert properties["color"][COLUMN_KEY] == {
         "allowed_types": [],
         "required": False,
-        "may_be_in_scope": True,
+        "scope": "any",
     }
     assert properties["labels"]["placeholder"] is None
     assert COLUMN_KEY not in properties["bins"]
+
+
+@pytest.mark.parametrize("scope", ["inside", "", None, True])
+def test_a_scope_other_than_outside_or_any_is_refused(scope):
+    with pytest.raises(ValueError, match="scope"):
+        column_field(scope=scope)
 
 
 def test_pydantic_takes_a_name_or_none_defaults_to_none_and_refuses_an_index():

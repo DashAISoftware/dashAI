@@ -38,7 +38,7 @@ class _GroupSchema(BaseExplorerSchema):
 
 class _ColourSchema(BaseExplorerSchema):
     colour_column: schema_field(
-        column_field(required=False, may_be_in_scope=True),
+        column_field(required=False, scope="any"),
         None,
         description=MultilingualString(en="Colours the rows."),
         alias=MultilingualString(en="Colour"),
@@ -152,7 +152,7 @@ def test_the_components_endpoint_serves_the_declaration(client):
     assert field["x-dashai-column"] == {
         "allowed_types": ["Integer", "Categorical"],
         "required": True,
-        "may_be_in_scope": False,
+        "scope": "outside",
     }
 
 

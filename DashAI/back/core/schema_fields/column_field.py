@@ -26,6 +26,10 @@ from DashAI.back.core.data_kinds import type_names
 #: Root key of a column field in the JSON schema the form reads.
 COLUMN_KEY = "x-dashai-column"
 
+#: The values of a column field's ``scope``: the column must be outside the
+#: columns selected in the scope, or it may be any column of the dataset.
+COLUMN_SCOPES = ("outside", "any")
+
 
 def _empty_as_none(value: Any) -> Any:
     """Turn an empty column name into None, and leave any other value as is."""
@@ -43,14 +47,27 @@ class ColumnSpec:
         columns report them. Empty means any type.
     required : bool
         Whether the component cannot run without the column.
-    may_be_in_scope : bool
-        Whether the column may also be one of the columns selected in the
-        scope.
+    scope : str
+        Where the column may be with respect to the columns selected in the
+        scope: ``outside`` them, the default, or ``any`` column, one of them
+        included.
+
+    Raises
+    ------
+    ValueError
+        If ``scope`` is not one of :data:`COLUMN_SCOPES`.
     """
 
     allowed_types: Tuple[str, ...] = ()
     required: bool = True
-    may_be_in_scope: bool = False
+    scope: str = "outside"
+
+    def __post_init__(self) -> None:
+        if self.scope not in COLUMN_SCOPES:
+            raise ValueError(
+                f"A column field's scope is one of {', '.join(COLUMN_SCOPES)}, "
+                f"not {self.scope!r}"
+            )
 
     def to_wire(self) -> Dict[str, Any]:
         """Serialize the declaration for the form.
@@ -58,12 +75,12 @@ class ColumnSpec:
         Returns
         -------
         Dict[str, Any]
-            ``allowed_types``, ``required`` and ``may_be_in_scope``.
+            ``allowed_types``, ``required`` and ``scope``.
         """
         return {
             "allowed_types": list(self.allowed_types),
             "required": self.required,
-            "may_be_in_scope": self.may_be_in_scope,
+            "scope": self.scope,
         }
 
     def __get_pydantic_json_schema__(
@@ -77,14 +94,14 @@ class ColumnSpec:
 def column_field(
     allowed_types: Iterable[Any] = (),
     required: bool = True,
-    may_be_in_scope: bool = False,
+    scope: str = "outside",
 ) -> Type[Optional[str]]:
     """Create the type of a parameter whose value is a column of the dataset.
 
     Use it inside ``schema_field``, with None as the placeholder::
 
         color_column: schema_field(
-            column_field(required=False, may_be_in_scope=True),
+            column_field(required=False, scope="any"),
             None,
             description=...,
             alias=...,
@@ -102,19 +119,24 @@ def column_field(
         default, means any type.
     required : bool, optional
         Whether the component cannot run without the column, True by default.
-    may_be_in_scope : bool, optional
-        Whether the column may also be selected in the scope, False by
-        default.
+    scope : str, optional
+        ``outside``, the default, when the column may not be one of the
+        columns selected in the scope, or ``any`` when it may.
 
     Returns
     -------
     Type[Optional[str]]
         A pydantic-like type holding a column name or None.
+
+    Raises
+    ------
+    ValueError
+        If ``scope`` is not one of :data:`COLUMN_SCOPES`.
     """
     spec = ColumnSpec(
         allowed_types=tuple(type_names(allowed_types)),
         required=required,
-        may_be_in_scope=may_be_in_scope,
+        scope=scope,
     )
     return Annotated[
         Optional[str], BeforeValidator(_empty_as_none), Field(default=None), spec
@@ -293,7 +315,7 @@ def find_column_problems(
                 )
             )
             continue
-        if scope is not None and not spec.may_be_in_scope and column in scope:
+        if scope is not None and spec.scope == "outside" and column in scope:
             problems.append(
                 ColumnProblem(
                     name,
