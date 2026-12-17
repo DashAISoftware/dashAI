@@ -7,7 +7,6 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { useTranslation } from "react-i18next";
 import BackCrumb from "../shared/BackCrumb";
 import Callout from "../shared/Callout";
-import CardGrid from "../shared/CardGrid";
 import ModuleCard from "../shared/ModuleCard";
 import SearchField from "../threeSectionLayout/SearchField";
 import { dashButtonSx } from "../../styles/dashButton";
@@ -163,9 +162,14 @@ export default function ModelsTaskSelection({
         </Typography>
       )}
 
-      <CardGrid
-        busy={loading}
-        sx={{ mt: !loading && tasks.length > 0 ? 2 : 6 }}
+      <Box
+        aria-busy={loading}
+        sx={{
+          mt: !loading && tasks.length > 0 ? 2 : 6,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+          gap: 3,
+        }}
       >
         {loading &&
           Array.from({ length: 6 }).map((_, index) => (
@@ -231,7 +235,7 @@ export default function ModelsTaskSelection({
               />
             );
           })}
-      </CardGrid>
+      </Box>
     </Box>
   );
 }
