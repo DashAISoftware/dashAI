@@ -127,6 +127,7 @@ export default function QueryTransformationPicker({
           />
         }
         label={t("generative:rag.config.queryTransformation.enable")}
+        slotProps={{ typography: { variant: "subtitle2" } }}
       />
 
       {loading && (
