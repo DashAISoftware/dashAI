@@ -10,7 +10,7 @@ cumulative contributed size and only identities it had not contributed before
 enter the pool.
 
 The schema placeholders come from :mod:`DashAI.back.models.RAG.RAG_defaults`:
-``children`` seeds the default semantic retriever and ``llm_model`` seeds the
+``children`` seeds the default hybrid retriever and ``llm_model`` seeds the
 default RAG function-calling LLM. Both are ordinary, fully modifiable values.
 """
 
@@ -40,7 +40,7 @@ from DashAI.back.models.RAG.RAG_defaults import (
     MAX_FUNCTION_CALL_TRIALS,
     default_agentic_retriever_prompt,
     default_function_calling_llm,
-    default_semantic_retriever,
+    default_hybrid_retriever,
 )
 from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
     CALL_RETRIEVERS_KEY,
@@ -49,7 +49,6 @@ from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
     SUFFICIENT_KEY,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever import (
     AgenticRetriever,
     IncrementalFetch,
@@ -77,7 +76,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
 
     Attributes:
         children: Exactly one child retriever that is delegated to. Defaults to
-            the default semantic retriever; the value is fully modifiable.
+            the default hybrid retriever; the value is fully modifiable.
         max_chunks: Maximum number of chunks the pool may hold.
         max_iters: Maximum number of retrieval rounds (judgements = iters - 1).
         prompt: The agentic retriever prompt component.
@@ -89,26 +88,26 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
 
     children: schema_field(
         list_field(
-            component_field(parent=ChunkScorer.__name__), min_items=1, max_items=1
+            component_field(parent=BaseRetriever.__name__), min_items=1, max_items=1
         ),
-        placeholder=[default_semantic_retriever()],
+        placeholder=[default_hybrid_retriever()],
         description=MultilingualString(
             en="The single child retriever that is delegated to. The retriever"
             " is blind to its identity: the prompt never names it. Defaults to"
-            " the default semantic retriever; you can change it.",
+            " the default hybrid retriever; you can change it.",
             es="El único recuperador hijo al que se delega. El recuperador es"
             " ciego a su identidad: el prompt nunca lo nombra. Por defecto usa"
-            " el recuperador semántico predeterminado; puedes cambiarlo.",
+            " el recuperador híbrido predeterminado; puedes cambiarlo.",
             pt="O único recuperador filho ao qual se delega. O recuperador é"
             " cego à sua identidade: o prompt nunca o nomeia. Por padrão usa o"
-            " recuperador semântico padrão; você pode alterá-lo.",
+            " recuperador híbrido padrão; você pode alterá-lo.",
             de="Der einzige Kind-Retriever, an den delegiert wird. Der"
             " Retriever ist blind gegenüber seiner Identität: der Prompt nennt"
-            " ihn nie. Standardmäßig wird der semantische Standard-Retriever"
+            " ihn nie. Standardmäßig wird der hybride Standard-Retriever"
             " verwendet; er ist änderbar.",
             zh=(
                 "被委派的唯一子检索器。该检索器对其身份不可见：提示词从不提及它。"
-                "默认为默认语义检索器，可随时修改。"
+                "默认为默认混合检索器，可随时修改。"
             ),
         ),
     )  # type: ignore
@@ -208,7 +207,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
 
-class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
+class AgenticSingleRetriever(AgenticRetriever):
     """Iteratively deepens a single child's retrieval under LLM supervision.
 
     Round 1 delegates to the child with no size override (its own configuration
@@ -223,14 +222,14 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
     starved; a response without unseen identities adds nothing, and the bounded
     ``max_iters`` still ends the loop.
 
-    A composite child interprets that size under its own contract. Such a child
-    keeps its configured budget and may therefore fill the pool
+    A composite child interprets that size under its own contract. The default
+    hybrid child keeps its configured budget and may therefore fill the pool
     before the first judgement; raise ``max_chunks`` or choose a child that
     honours the requested cumulative size when deeper rounds are required.
     """
 
     SCHEMA = AgenticSingleRetrieverSchema
-    CHILD_PARENT: ClassVar[type[BaseRetriever]] = ChunkScorer
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
     HONORS_TOP_K: ClassVar[bool] = False
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Single Retriever",
@@ -580,20 +579,3 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
             returned=0,
             added=0,
         )
-
-    def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
-        """Score chunks by delegating to the single child.
-
-        Parameters
-        ----------
-        chunk_ids : List[int]
-            List of chunk IDs to score.
-        query : str
-            The search query string.
-
-        Returns
-        -------
-        List[Tuple[int, float]]
-            A list of ``(chunk_id, distance)`` tuples from the child.
-        """
-        return self._single_child().score_chunks(chunk_ids, query)

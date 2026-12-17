@@ -37,6 +37,9 @@ from DashAI.back.models.RAG.RAG_defaults import (
     MAX_FUNCTION_CALL_TRIALS,
     default_function_calling_llm,
 )
+from DashAI.back.models.RAG.retrievers.composite.agentic_single_retriever import (
+    AgenticSingleRetriever,
+)
 from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
     MMRRerankerRetriever,
 )
@@ -1487,6 +1490,7 @@ def _validator_registry() -> _FakeRegistry:
             "StubTransformationLLM": StubTransformationLLM,
             "DenseEmbeddingRetriever": DenseEmbeddingRetriever,
             "ParallelRetriever": ParallelRetriever,
+            "AgenticSingleRetriever": AgenticSingleRetriever,
             "SequentialRetriever": SequentialRetriever,
             "MMRRerankerRetriever": MMRRerankerRetriever,
             "BM25Retriever": BM25Retriever,
@@ -1596,6 +1600,16 @@ class TestTransformationRerankerValidation:
                 )
             )
         assert "ParallelRetriever" in str(exc_info.value)
+
+    def test_agentic_single_without_the_scorer_capability_rejected(self):
+        """AgenticSingle delegates to its child but declares no scores."""
+        with pytest.raises(ValueError, match="ChunkScorer") as exc_info:
+            _validate_transformation(
+                self._ref_with_reranker(
+                    {"component": "AgenticSingleRetriever", "params": {}}
+                )
+            )
+        assert "AgenticSingleRetriever" in str(exc_info.value)
 
     def test_non_retriever_component_rejected(self):
         with pytest.raises(ValueError, match="ChunkScorer") as exc_info:

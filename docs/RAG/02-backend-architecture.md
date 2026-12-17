@@ -689,6 +689,7 @@ BaseRetriever (ABC, DashAI Component)
   └── CompositeRetriever (ABC, composite node)
         ├── SequentialRetriever            (ChunkScorer)
         ├── ParallelRetriever
+        ├── AgenticSingleRetriever         (not a scorer; any child)
         ├── MMRRerankerRetriever           (ChunkScorer)
         └── CrossEncoderRetriever (ABC)    (ChunkScorer) ← re-ranker over child retriever
               └── SentenceTransformerCrossEncoderRetriever (17 SBERT models)
@@ -699,7 +700,9 @@ in addition to its family base, and the class hierarchy is the only way a
 scorer is recognized. It declares the abstract `score_chunks` and
 `retrieval_top_k`, and provides `rerank_chunks`. `ParallelRetriever` and
 `AgenticEnsembleRetriever` are not scorers: they fuse children whose scores need
-not cover the same chunks. Schema fields that need a scorer declare it with
+not cover the same chunks. `AgenticSingleRetriever` is not one either: its pool
+is built across rounds from the model's verdicts, not from its child's ranking
+alone. Schema fields that need a scorer declare it with
 `component_field(parent="ChunkScorer")`. Each composite declares the class its
 children must derive from (`CHILD_PARENT`, read through
 `CompositeRetriever.child_parent`). The rule is enforced once, in

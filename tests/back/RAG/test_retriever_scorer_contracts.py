@@ -17,6 +17,10 @@ from DashAI.back.models.RAG.exceptions import (
     RAGReferenceValidationError,
     RAGRetrieverError,
 )
+from DashAI.back.models.RAG.RAG_defaults import (
+    default_hybrid_retriever,
+    default_semantic_retriever,
+)
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (
@@ -120,13 +124,16 @@ class TestChunkScorerIsARetrieverSubtype:
         for klass in (
             SequentialRetriever,
             MMRRerankerRetriever,
-            AgenticSingleRetriever,
             AgenticRerankerRetriever,
             SentenceTransformerCrossEncoderRetriever,
             DenseEmbeddingRetriever,
             BM25Retriever,
         ):
             assert issubclass(klass, ChunkScorer), klass.__name__
+
+    def test_agentic_single_is_not_a_scorer(self):
+        assert not issubclass(AgenticSingleRetriever, ChunkScorer)
+        assert not hasattr(AgenticSingleRetriever, "score_chunks")
 
     def test_retrieve_declares_top_k_on_the_base(self):
         import inspect
@@ -193,13 +200,34 @@ class TestChildParentsAtValidation:
                 _composite("MMRRerankerRetriever", BM25), REGISTRY
             )
 
-    def test_agentic_single_requires_a_scorer_child(self):
+    def test_agentic_single_accepts_any_retriever_child(self):
         BaseRetriever.validate_tree(
             _composite("AgenticSingleRetriever", DENSE), REGISTRY
         )
+        BaseRetriever.validate_tree(
+            _composite("AgenticSingleRetriever", PARALLEL), REGISTRY
+        )
+        BaseRetriever.validate_tree(
+            _composite("AgenticSingleRetriever", default_hybrid_retriever()),
+            REGISTRY,
+        )
+
+    def test_agentic_single_is_refused_where_a_scorer_is_required(self):
+        agentic_single = _composite("AgenticSingleRetriever", DENSE)
         with pytest.raises(RAGReferenceValidationError, match="ChunkScorer"):
             BaseRetriever.validate_tree(
-                _composite("AgenticSingleRetriever", PARALLEL), REGISTRY
+                _composite("AgenticRerankerRetriever", agentic_single), REGISTRY
+            )
+        with pytest.raises(RAGReferenceValidationError, match="ChunkScorer"):
+            BaseRetriever.validate_tree(
+                _composite("SequentialRetriever", DENSE, agentic_single),
+                REGISTRY,
+            )
+        with pytest.raises(
+            RAGReferenceValidationError, match="DenseEmbeddingRetriever"
+        ):
+            BaseRetriever.validate_tree(
+                _composite("MMRRerankerRetriever", agentic_single), REGISTRY
             )
 
     def test_agentic_reranker_requires_a_scorer_child(self):
@@ -273,7 +301,7 @@ class TestChildParentDeclarations:
             declared_component_parent(
                 AgenticSingleRetriever.SCHEMA.model_fields["children"].annotation
             )
-            == "ChunkScorer"
+            == "BaseRetriever"
         )
 
     def test_sequential_positions_have_their_own_parent(self):
@@ -321,7 +349,8 @@ class TestChildParentDeclarations:
         with pytest.raises(ValueError, match="exactly one component field"):
             declared_component_parent(int)
 
-    def test_the_default_child_is_a_scorer_for_the_agentic_composites(self):
-        for klass in (AgenticSingleRetriever, AgenticRerankerRetriever):
-            placeholder = klass.get_schema()["properties"]["children"]["placeholder"]
-            assert placeholder[0]["component"] == "DenseEmbeddingRetriever"
+    def test_the_default_children_of_the_agentic_composites(self):
+        single = AgenticSingleRetriever.get_schema()["properties"]["children"]
+        reranker = AgenticRerankerRetriever.get_schema()["properties"]["children"]
+        assert single["placeholder"] == [default_hybrid_retriever()]
+        assert reranker["placeholder"] == [default_semantic_retriever()]

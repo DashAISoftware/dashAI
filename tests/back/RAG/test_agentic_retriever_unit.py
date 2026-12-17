@@ -2550,12 +2550,13 @@ def test_invalid_function_call_max_trials_rejected(value: Any):
         )
 
 
-def test_depth_delegates_scoring_and_ensemble_is_not_a_scorer():
-    """Depth delegates scoring; the ensemble fuses children, so it cannot score."""
+def test_depth_and_ensemble_are_not_scorers():
+    """Neither the agentic single nor the ensemble is a chunk scorer."""
     child = _FakeChild(_chunks(5), top_k=5, default_size=2)
     prompt = _RecordingPrompt()
     depth = _depth(child, _ScriptedLLM([]), prompt, 2, 5)
-    assert depth.score_chunks([1, 2], "q") == [(1, 0.5), (2, 0.5)]
+    assert not isinstance(depth, ChunkScorer)
+    assert not hasattr(depth, "score_chunks")
 
     ensemble = _ensemble(
         [_FakeChild(_chunks(5), top_k=2), _FakeChild(_chunks(5), top_k=2)],

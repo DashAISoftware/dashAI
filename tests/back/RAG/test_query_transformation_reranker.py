@@ -27,6 +27,12 @@ from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (
     AgenticEnsembleRetriever,
 )
+from DashAI.back.models.RAG.retrievers.composite.agentic_reranker_retriever import (
+    AgenticRerankerRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.agentic_single_retriever import (
+    AgenticSingleRetriever,
+)
 from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
     MMRRerankerRetriever,
 )
@@ -506,7 +512,7 @@ class TestSetupBuildsTheRerankerWithTheIndex:
 class TestChunkScorerCapabilityIsResolvedFromTheRegistry:
     """The offered rerankers come from class inheritance, not a list of names."""
 
-    def test_registry_offers_the_scoring_retrievers_and_not_the_fusion_ones(self):
+    def test_registry_offers_the_scoring_retrievers_and_not_the_others(self):
         registry = ComponentRegistry(
             [
                 DenseEmbeddingRetriever,
@@ -514,6 +520,8 @@ class TestChunkScorerCapabilityIsResolvedFromTheRegistry:
                 MMRRerankerRetriever,
                 ParallelRetriever,
                 AgenticEnsembleRetriever,
+                AgenticRerankerRetriever,
+                AgenticSingleRetriever,
             ]
         )
 
@@ -526,9 +534,11 @@ class TestChunkScorerCapabilityIsResolvedFromTheRegistry:
             "DenseEmbeddingRetriever",
             "BM25Retriever",
             "MMRRerankerRetriever",
+            "AgenticRerankerRetriever",
         } <= offered
         assert "ParallelRetriever" not in offered
         assert "AgenticEnsembleRetriever" not in offered
+        assert "AgenticSingleRetriever" not in offered
 
 
 class TestRerankTraceFailure:

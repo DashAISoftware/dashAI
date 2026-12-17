@@ -194,10 +194,9 @@
   `retrieval_top_k`; the cascade returns the last child's size). Nothing in the
   pipeline passes a `top_k`; only the agentic loops do.
 
-- **Agentic loops treat the size as a hint, not a refusal.** An agentic slot
-  accepts any chunk scorer, and several of those are fixed-size (MMR, the agentic
-  reranker, the agentic single, Sequential). A strict rule would forbid them, so
-  the loops never refuse. The semantics are: the requested size (`requested_top_k`)
+- **Agentic loops treat the size as a hint, not a refusal.** An agentic loop's
+  child can be fixed-size (MMR, the agentic reranker, Sequential, Parallel). A
+  strict rule would forbid them, so the loops never refuse. The semantics are: the requested size (`requested_top_k`)
   is a hint; a child that honors `top_k` applies it, so `applied_top_k` equals the
   request; a fixed-size child applies its own configured size, so `applied_top_k`
   is `null`. Both values are written to the trace for every call. The loop does
@@ -214,9 +213,10 @@
 The query-transformation stage has an optional `reranker` parameter. It is a
 component field whose parent is the `ChunkScorer` subtype, so the offered
 components are the retrievers whose class derives from it (the dense,
-sparse, cross-encoder, MMR, sequential and agentic-single/reranker retrievers).
+sparse, cross-encoder, MMR, sequential and agentic reranker retrievers).
 The parallel and agentic-ensemble retrievers do not inherit it: they average
 children that may score different chunks, so their scores are not comparable.
+The agentic single retriever does not inherit it either, so it is not offered.
 Scoring is declared on `ChunkScorer`, a `BaseRetriever` subtype that declares
 `score_chunks` and `retrieval_top_k`; no non-scorer declares scoring.
 The default is the semantic retriever (multilingual paraphrase MiniLM L12 v2),
@@ -278,8 +278,9 @@ index infrastructure. Known limitations of the current implementation:
   `CompositeRetriever.child_parent`). The schema's `component_field(parent=...)`
   carries the same class name for the frontend pickers, and a test keeps the two
   in step. The children of a sequential retriever after the first, and the single
-  child of the agentic single and reranker retrievers, must be chunk scorers; the
-  single child of the MMR reranker must be a dense embedding retriever.
+  child of the agentic reranker retriever, must be chunk scorers; the single child
+  of the MMR reranker must be a dense embedding retriever. The single child of the
+  agentic single retriever may be any retriever.
   `BaseRetriever.validate_tree` checks this at every level of the tree. It runs
   in the session validation (once, after the defaults are applied), in the
   transformation reranker check and in the retriever factory's composite check,
@@ -298,11 +299,18 @@ index infrastructure. Known limitations of the current implementation:
   for the first child and for the later ones alike. The later children must be
   chunk scorers, and a configuration that breaks that rule is rejected on save.
 
-- **Default child of the agentic single and reranker retrievers.** The default
-  child changed from the hybrid retriever (a parallel composite, which is not a
-  chunk scorer) to the semantic retriever. A stored configuration that still has
-  the hybrid default fails validation the next time it is saved or updated; set
-  its child to a chunk scorer, such as the semantic retriever, to fix it.
+- **Default child of the agentic reranker retriever.** The default child changed
+  from the hybrid retriever (a parallel composite, which is not a chunk scorer)
+  to the semantic retriever. A stored configuration that still has the hybrid
+  default fails validation the next time it is saved or updated; set its child
+  to a chunk scorer, such as the semantic retriever, to fix it.
+
+- **The agentic single retriever is not a scorer.** It declares no
+  `score_chunks`, so it is refused as a query-transformation reranker, as the
+  child of an agentic reranker and as a sequential child after the first. A
+  stored configuration that uses it in one of those slots fails validation the
+  next time it is saved or updated; set that slot to a chunk scorer to fix it.
+  Its default child is the hybrid retriever.
 
 - **The rewriter has no reranker.** The `reranker` field lives on
   `MultiQueryTransformationSchema`, shared by decomposition and expansion. A

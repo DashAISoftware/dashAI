@@ -358,7 +358,7 @@ class TestAgenticRetrieverPlaceholders:
 
     def test_single_retriever_placeholders(self):
         assert self._placeholder(AgenticSingleRetriever, "children") == [
-            default_semantic_retriever()
+            default_hybrid_retriever()
         ]
         assert (
             self._placeholder(AgenticSingleRetriever, "llm_model")
@@ -463,7 +463,7 @@ class TestAgenticRetrieverPlaceholders:
         )
 
         assert self._placeholder(AgenticSingleRetriever, "children") == [
-            default_semantic_retriever()
+            default_hybrid_retriever()
         ]
 
 
