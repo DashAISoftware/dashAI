@@ -157,8 +157,8 @@ Arrow files), `test_add_rag_prompt_library_flag.py`, and
 ## Frontend verification
 
 The frontend has **no test runner**. `DashAI/front/package.json` declares
-`start`, `build`, `preview`, `lint` and `typecheck`; the Jest suite was removed
-with the Vite migration, and the RAG components never had automated coverage.
+`start`, `build`, `preview`, `lint` and `typecheck`; no Jest suite is configured, and
+the RAG components have no automated coverage.
 
 ```bash
 cd DashAI/front
@@ -189,7 +189,7 @@ panel, documents bar or trace panel are listed in the manual checklist below.
 | Symptom | Likely cause |
 | --- | --- |
 | `409` "must be downloaded first" on session create/update | The selected LLM/embedding/cross-encoder has no local artefacts. Download it from the component manager, or use the placeholder helper in tests. |
-| `400` on `PUT /parameters` with a component name | The stored reference names a component that is no longer registered, or a nested `params` fails its `SCHEMA`. The message names the path. |
+| `400` on `PUT /parameters` with a component name | The stored reference names a component that is not registered, or a nested `params` fails its `SCHEMA`. The message names the path. |
 | `422` on `POST /sessions/{id}/index` | The stored retriever cannot be validated (usually a legacy or hand-edited configuration). Re-select the retriever in the panel. |
 | `409` on index start with a prompt/config message | The session's prompt slot or a required model key cannot be resolved. Open the panel once and save. |
 | Chat turn fails with "Failed during retrieval" | Retriever construction or `retrieve()` raised; the job error row carries the original message. Check the index status first. |

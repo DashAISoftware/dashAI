@@ -448,9 +448,9 @@ Per-section extras:
 
 ### 4.4 Context budget
 
-The budget is computed server-side because the frontend used to compute it in
-two duplicated components, one of which was fed zeroes and therefore always
-reported "valid":
+The budget is computed server-side because computing it in the frontend would take
+two duplicated components, and one of them, if fed zeroes, would always
+report "valid":
 
 ```
 chunk_count    = _retrieval_chunk_count(retriever, transformation)
@@ -533,7 +533,7 @@ That validator is also the one used to check stored configurations:
 stored retriever and converts any failure into the stable message
 
 ```
-This session's retriever configuration uses components that no longer exist or
+This session's retriever configuration uses components that do not exist or
 have changed. Choose a retriever again.
 ```
 
@@ -712,7 +712,7 @@ truth, the list is a projection.
 
 The history entry is what lets the index status tell "changed the documents of a
 working session" from "brand new session" (8.2): the old entry still names the
-old document ids, which is enough to find the chunk set that used to exist.
+old document ids, which is enough to find the chunk set that existed.
 
 ---
 

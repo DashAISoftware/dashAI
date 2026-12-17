@@ -160,8 +160,7 @@
   clear the prompt template (or reselect the default agentic retriever prompt)
   to receive it.
 
-- **Sessions created before the additional-chunk semantics keep their stored
-  prompt template.** `call_retrievers` now means "fetch this many *additional*
+- **Sessions with a stored prompt template keep it.** `call_retrievers` means "fetch this many *additional*
   chunks from that retriever", not an absolute `top_k`; the default template
   states it, but a session that stored the older wording (or a forked
   `CustomAgenticRetrieverPrompt` with its own text) still asks the model for an
@@ -204,15 +203,20 @@
   override: `CompositeRetriever.retrieve_child` raises `RAGRetrieverError` for a
   child that cannot apply a size, and their output is set by the children's own
   configured sizes (the merge budget is the sum of the children's
-  `retrieval_top_k`; the cascade returns the last child's size). Nothing in the
-  pipeline passes a `top_k`; only the agentic loops do.
+  `retrieval_top_k`; the cascade returns the last child's size). The pipeline calls
+  `retrieve(query)` without a size. Within composites, only the agentic loops and the
+  agentic reranker send a size, through `effective_size`, so a child that cannot apply
+  it receives none.
 
 - **Agentic loops treat the size as a hint, not a refusal.** An agentic loop's
   child can be fixed-size (MMR, the agentic reranker, Sequential, Parallel). A
-  strict rule would forbid them, so the loops never refuse. The semantics are: the requested size (`requested_top_k`)
+  strict rule would forbid them, so the loops never refuse a child for lacking
+  `HONORS_TOP_K`; they send a size only to a child that declares it. The semantics are:
+  the requested size (`requested_top_k`)
   is a hint; a child that honors `top_k` applies it, so `applied_top_k` equals the
   request; a fixed-size child applies its own configured size, so `applied_top_k`
-  is `null`. Both values are written to the trace for every call. The loop does
+  is `null`. The agentic single and ensemble loops write both values for every call; the
+  agentic reranker writes only `applied_top_k`. The loop does
   not stop on a round that adds nothing by itself: it ends when the evaluator
   reports the pool sufficient or after `max_iters` rounds, so a fixed-size child
   that returns no new chunks keeps the loop running until one of those happens.
@@ -275,7 +279,7 @@ index infrastructure. Known limitations of the current implementation:
   identity match the retrieval stage. A reranker with a different embedding is
   indexed again. It is built together with the retriever stage, by the indexing
   run (`SetupService.build_index`, "Building the reranker" progress step), so
-  the first chat turn after indexing no longer embeds the corpus silently.
+  the first chat turn after indexing does not embed the corpus silently.
   Composite rerankers reuse their stored composite row when the children are
   unchanged. If the reranker step fails, `build_index` releases the retriever
   and the reranker it had built before the error propagates, and the indexing
@@ -349,9 +353,8 @@ index infrastructure. Known limitations of the current implementation:
   reranker's rows are removed when only its configuration changes, and rows
   are matched by their stored parameters: a unit by its parameters, a
   composite by its ordered children. Class name alone is only the fallback,
-  used when nothing matches exactly (rows whose stored children no longer equal
-  the saved reference, such as the duplicates composite setup used to insert
-  every turn); it never selects a protected row, but it cannot tell such a row
+  used when nothing matches exactly (rows whose stored children do not equal
+  the saved reference, such as duplicate composite rows already in the database); it never selects a protected row, but it cannot tell such a row
   from another stage's row of the same class. Embedding matrices are keyed by
   chunk set, embedding model and document, not by retriever, so dropping a
   dense reranker keeps the matrices a retained dense retriever with the same
@@ -423,15 +426,14 @@ index infrastructure. Known limitations of the current implementation:
 
 ## Deprecated Patterns
 
-- The old `notebooks/`, `images/`, `explanations/` directories listed in the
-  runtime data layout are no longer actively used by the RAG module.
+- The `notebooks/`, `images/` and `explanations/` directories listed in the runtime data
+  layout are not used by the RAG module.
 
 - **The RAG embedding classes are gone (historical note).**
   `models/RAG/embeddings/` and its `DenseEmbedding` subclasses (`BERTEmbedding`,
   `DistilBERTEmbedding`, `E5Embedding`, `InstructorEmbedding`, `LaBSEmbedding`,
-  `RoBERTaEmbedding`, `SentenceTransformerEmbedding`, `FastTextEmbedding`) were
-  replaced by the text embedding converters in
-  `converters/hugging_face/text_embedding/`. Dense retrieval now takes a
+  `RoBERTaEmbedding`, `SentenceTransformerEmbedding`, `FastTextEmbedding`) are not
+  registered; the text embedding converters in `converters/hugging_face/text_embedding/` take their role. Dense retrieval takes a
   `TextEmbeddingConverter` through `DenseEmbeddingRetriever.embedding_model`, and
   the sparse retrievers take a `BagOfWordsConverter` / `TFIDFConverter` through
   their `vectorizer` field. FastText/static embeddings have no replacement.
@@ -510,12 +512,10 @@ an empty `documents` list:
 ## Unregistered component references
 
 A stored reference that names a component the registry does not hold, such as
-one provided by a plugin that was uninstalled, now fails loudly instead of being
-skipped or reported as not ready. This is a deliberate behavior change, and
-there is no fallback:
+one provided by a plugin that was uninstalled, fails loudly. It is never skipped or reported as not ready, and there is no fallback:
 
 - `IndexStatusService` raises `RAGComponentNotFoundError` while it reports a
-  session's index status. Before, the retriever was reported as not ready.
+  session's index status.
 - `RetrieverEvaluationValidationService.validate_recursive` raises
   `RAGReferenceValidationError` (a `ValueError`, so the API answers with a
   validation failure) for a nested language-model-judged `component` name that
@@ -529,28 +529,24 @@ can succeed.
 
 ## Loud failures in the retriever persistence path
 
-These paths used to fill in a value and carry on. They now raise, and nothing
-falls back to the old value:
+These paths raise; none of them falls back to a default value:
 
 - A dense retriever whose `embedding_model` reference is missing or malformed
-  raises `RAGRetrieverMissingParameterError`. Before, it was given an embedding
-  model id of `0`.
+  raises `RAGRetrieverMissingParameterError`.
 - A cached retriever whose bridge record is missing raises `RAGRetrieverError`.
-  Before, it was returned with no record id.
 - `SequentialRetriever` with no children raises `RAGRetrieverEmptyChildrenError`
-  from `score_chunks` and `retrieval_top_k`. Before, it answered with an empty
-  ranking and a `top_k` of `1`. The schema requires at least two children, so
+  from `score_chunks` and `retrieval_top_k`. The schema requires at least two children, so
   this only reaches a configuration built outside the schema.
 - The base `BaseRetriever` raises `NotImplementedError` from `init_model`,
-  `save` and `load`. A composite declares explicit no-ops for them because it
-  owns no state; a retriever family that persists implements them.
+  `save` and `load`. Every unit retriever implements `init_model`; the sparse
+  family implements `save` and `load` as well.
 - `IndexStatusService` raises `RAGPipelineConfigError` when a session's
   `documents` entry is missing or is not a list, or when the chosen chunking
-  model has no `params`. Before, the documents were read as empty and the
-  chunking params as `{}`.
+  model has no `params`. It never reads the documents as empty or the chunking
+  params as `{}`.
 - `IndexStatusService` raises `RAGReferenceValidationError` for a present but
   malformed stored retriever reference, and `RAGComponentNotFoundError` for an
-  unregistered component, nested ones included. Before, both were reported as
+  unregistered component, nested ones included. Neither is reported as
   not ready. An absent configuration (no retriever chosen, or an empty
   reference) is still not ready. A reference with only a component or only
   params is malformed and raises, and so does a composite whose children are
@@ -560,7 +556,7 @@ falls back to the old value:
   created through the validation path always carry it (an empty list when no
   documents are attached). No migration adds it to sessions stored before that
   path, and the legacy-document backfill rebuilds it only for sessions that had
-  legacy documents. A stored session without the key now makes its index status
+  legacy documents. A stored session without the key makes its index status
   raise `RAGPipelineConfigError`; it is not read as empty. Such a session needs
   its `documents` entry written, or it must be recreated.
 - A failed dense setup removes the matrix folders it computed, since no row
@@ -574,5 +570,4 @@ falls back to the old value:
   failed setup removes only the folders it wrote, so in that race it could
   remove a folder another writer has just started using.
 - A dense retriever queried before its index exists, or without injected
-  infrastructure, raises `RAGRetrieverError`. Before, it raised `ValueError`
-  or `RuntimeError`, so callers handle one type.
+  infrastructure, raises `RAGRetrieverError`, so callers handle one type.

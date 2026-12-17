@@ -78,13 +78,11 @@ Where the anchors are used as parents:
 - `component_field(parent="AgenticRerankerPrompt")` on the agentic reranker
   (`agentic_reranker_retriever.py:203`).
 
-Construction also enforces the family, independently of the UI: the retriever
-factory compares the resolved class against the outer component's
-`EVALUATION_PROMPT_BASE`
-(`models/RAG/retrievers/retriever_factory.py:91-129`, `:165`) and raises
-`RAGRetrieverEvaluationError(f"Component '{component}' for 'prompt' must be a "
-f"{prompt_base.__name__}.")`; the transformation validator enforces
-`TRANSFORMATION_PROMPT_BASE` (`services/RAG/query_transformation_validation.py`).
+Construction also enforces the family, independently of the UI: each prompt reference
+is checked by the `PromptStrategy` of its family (`models/RAG/nested_components.py`).
+The strategy checks the template through the prompt class's `validate_nested_template`,
+which requires the class's `required_placeholders`, and a component outside the family
+fails in `resolve_subclass`.
 
 ### 1.3 How a prompt becomes a live object
 
@@ -223,8 +221,8 @@ selects between them automatically; the session default is
 
 **The `CUSTOM_CLASS` quirk.** `DefaultQARAGGenerationPrompt.CUSTOM_CLASS` is
 `"CustomRAGGenerationPrompt"` (`:112`), the *same* class the general default
-forks into. Forking a QA prompt therefore produces a row whose class no longer
-signals "QA"; the behaviour survives only because the fork copies the template
+forks into. Forking a QA prompt therefore produces a row whose class does not
+signal "QA"; the behaviour survives only because the fork copies the template
 text into the new row (`PromptService.fork_prompt`, `:945-1045`). If you need a
 QA-specific class, changing `CUSTOM_CLASS` here is the only lever.
 
@@ -747,14 +745,14 @@ flowchart TD
   C --> G[upsert rag_session_prompt row, flush]
   E --> G
   F --> G
-  G --> H[delete bindings for slots that no longer exist]
+  G --> H[delete bindings for slots that do not exist]
 ```
 
 At **read** time (`inject_prompt_slots`) the order is: explicit `overrides`
 (legacy sessions) → a caller-supplied id map → the stored binding → the slot
 default. Nothing is written.
 
-A session may therefore never hold a prompt that its slot no longer accepts: the
+A session may therefore never hold a prompt that its slot does not accept: the
 existing binding is re-validated on every save, and an invalid one raises
 `"Prompt {id} bound to slot {slot} is not valid for that slot."` rather than
 being silently kept.

@@ -516,10 +516,9 @@ after merging. It is optional, and `null` disables it.
 
 ### 6.1 Component family
 
-`reranker` is a component field whose parent is the `ChunkScorer` capability, so
-the offered components are the retrievers that inherit that interface: dense,
-sparse, cross-encoder, MMR, sequential, and the agentic single and reranker
-retrievers.
+`reranker` is a component field whose parent is the `ChunkScorer` subtype, so the
+offered components are the retrievers that derive from it: dense, sparse,
+cross-encoder, MMR, sequential, and the agentic reranker.
 
 `ParallelRetriever` and `AgenticEnsembleRetriever` do **not** inherit it. They
 average children that may score different chunks, so their scores are not
@@ -561,24 +560,15 @@ flowchart LR
   and the reranker limitations in
   [`05-known-limitations.md`](./05-known-limitations.md#query-transformation-reranker).
 
-### 6.3 Validation of the scorer chain
+### 6.3 Validation of the reranker reference
 
-A composite scorer reports the scores of **one child**
-(`ChunkScorer.SCORING_CHILD`), so that child must be a chunk scorer too: a
-parallel or ensemble retriever there would hand back averages that are not
-comparable across the pool. `_validate_scorer_chain` follows that chain
-recursively:
-
-| Rule | Error |
-| --- | --- |
-| component must be a registered `ChunkScorer` | `"Component '{name}' at {where} is not registered."` / `"... must be a ChunkScorer."` |
-| a composite scorer needs `params.children` as a non-empty list | `"Component '{name}' at {where} scores through one of its children, so it needs at least one child."` |
-| that child must be a component reference | `"The child '{name}' scores through at {where} must be a component reference."` |
-| recurse into the child | `where` grows to `"{where} > {name}"` |
-
-The selected child is `children[-1]` for `ScoringChild.LAST`, otherwise
-`children[0]`. A reference without `params` is the minimal
-`{"component": name}` and takes the schema defaults.
+The `reranker` reference is checked by the nested-component strategy of the
+`ChunkScorer` family (`nested_components.py`): the component must be registered and
+must derive from `ChunkScorer`, and its params are merged over the class defaults. The
+scoring rules of composite scorers are enforced by the retriever classes and their
+schemas, not by the transformation validator: a `SequentialRetriever` scores through
+its last child, its later children must be `ChunkScorer`s (doc [`11`](./11-composite-and-agentic-retrievers.md) §2.1),
+and a `ParallelRetriever` is not a scorer at all (doc 11 §3.6).
 
 ### 6.4 Lifecycle and cleanup
 
@@ -624,7 +614,7 @@ create, `validate_update_payload` for update).
 | 8 | `params.prompt` not a ref dict | `"'prompt' is required in 'query_transformation' and must be a component reference."` |
 | 9 | prompt `component` not a string | `"'component' of 'query_transformation.params.prompt' must be a string, got {type}."` |
 | 10 | prompt unregistered / not a `QueryTransformationPrompt` | `"Component '{p}' at 'query_transformation.params.prompt' is not registered."` / `"... must be a QueryTransformationPrompt."` |
-| 11 | **prompt family mismatch** vs `TRANSFORMATION_PROMPT_BASE` | `"Transformer '{name}' requires a prompt of type {family} family, got {class}."` |
+| 11 | **prompt family mismatch** (the family's `PromptStrategy`) | `"Transformer '{name}' requires a prompt of type {family} family, got {class}."` |
 | 12 | `prompt.params` present but not a dict | `"'params' of 'query_transformation.params.prompt' must be a dict, got {type}."` |
 | 13 | template blank/absent on a **default** prompt | accepted; the language template is injected later |
 | 14 | template blank/absent on a **custom** prompt | `"'query_transformation.params.prompt.params.template' must not be blank; provide a template containing the required placeholders."` |
@@ -823,7 +813,9 @@ The general performance caveats live in
 The anchors are `QueryRewritingPrompt` (required `{input}`, `{history}`),
 `QueryExpansionPrompt` (plus `{n}`) and `QueryDecompositionPrompt` (plus optional
 `{n_max}`). Each technique validates the configured prompt against its own anchor
-via `TRANSFORMATION_PROMPT_BASE`, at the validation boundary (§7.1 rule 11).
+through the family's `PromptStrategy` (`nested_components.py`): each template must contain
+the class's `required_placeholders`, checked by `validate_nested_template`, at the
+validation boundary (§7.1 rule 11).
 
 ### 10.2 Rendering rules
 

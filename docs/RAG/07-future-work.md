@@ -69,9 +69,7 @@ When chatting, the user might want a given response to use only a specific subse
 
 ## Static (FastText) Embeddings
 
-The old `FastTextEmbedding` (in the now removed
-`models/RAG/embeddings/dense/fasttext_embedding.py`) has **no equivalent** among
-the current embedding converters: every registered one loads a Sentence
+`FastTextEmbedding` is not part of the current code, and no converter replaces it: every registered one loads a Sentence
 Transformers checkpoint. Supporting static word vectors would need a new
 `TextEmbeddingConverter` subclass for a `facebook/fasttext-*-vectors` checkpoint,
 added to `TEXT_EMBEDDING_CONVERTERS` in

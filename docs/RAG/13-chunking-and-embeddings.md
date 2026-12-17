@@ -354,7 +354,7 @@ for start in range(0, len(offsets), step):
   not guaranteed, and a whitespace-only document yields zero chunks.
 - Chunks are verbatim slices of the input. The docstring explains why decoding
   is avoided: decoding loses original casing and spacing, and the pieces could
-  no longer be located in the source, which is how pages and sources are
+  not be located in the source, which is how pages and sources are
   derived.
 
 A tokenizer that cannot report offsets makes the model unusable:
@@ -752,7 +752,7 @@ written by another session over the same corpus lines up row for row.
 
 ### 5.3 Building the index
 
-`init_model()` = `compute_missing_embeddings()` then `init_similarity_matrix()`.
+`init_model()` = `compute_missing_embeddings()` then `init_vector_index()`.
 
 `compute_missing_embeddings()`:
 
@@ -774,12 +774,13 @@ prefix=".tmp_")` file and `os.replace`s it on clean exit, unlinking on any
 `BaseException`. `np.save` on an open file object does not append a second
 `.npy` suffix.
 
-`init_similarity_matrix()` resets its maps and, per document in sorted order:
-appends `np.load(matrix_path)` and maps each row to the chunk's `id` and
-`(doc_id, dict_key)`. It then `np.vstack`s everything. A document whose matrix
-is missing contributes **no rows at all**, silently; a reused matrix with the
-wrong row count shifts the row→chunk mapping without any check (width
-mismatches do raise from `np.vstack`).
+`init_vector_index()` collects the rows through `_collect_index_rows`: for each document
+in sorted order it loads `np.load(matrix_path)` and maps each row to the chunk's `id`
+and `(doc_id, dict_key)`. It then builds the index through the configured vector
+database. A database that persists its index (FAISS) first tries `load_vector_index`,
+which returns false when no completed index exists and raises `RAGVectorIndexLoadError`
+when the stored keys do not match. A document whose matrix is missing contributes no
+rows to the index.
 
 ### 5.4 Query time
 
@@ -815,7 +816,7 @@ its own methods) and exposes:
 ```python
 EMBEDDINGS_FILENAME = "embeddings.npy"
 
-build_matrix_dir_name(doc_id, content_key, embedding_model_id) -> str
+DenseEmbeddingRetriever.matrix_dir_name(doc_id, content_key, embedding_model_id) -> str
     f"doc_id-{doc_id}__content-{content_key}__embedding_model_id-{embedding_model_id}"
 
 _matrix_dir(...)  -> <RAG_PATH>/embeddings/<dir name>
@@ -827,14 +828,14 @@ delete_storage(storage_folder) -> None      # shutil.rmtree, warns on OSError
 `delete_storage` is not used by the cleanup path, which queues folders with
 `remove_after_commit` instead (so a rollback keeps the files).
 
-The folder name is computed in
-`RetrieverSetupService._build_dense_persistence`:
+The folder name is computed in `DenseEmbeddingRetriever._matrix_dir_for` through
+`matrix_dir_name`:
 
 ```python
-content_key = hash_function(json.dumps({
+content_key = identity_token({
     "corpus":   build_corpus_content_hash({doc_id: document_chunks}),
-    "chunking": self._chunking_key,
-}, sort_keys=True))[:16]
+    "chunking": service.chunking_key,
+})
 ```
 
 so it depends on **that document's** chunks, the chunking configuration and the
@@ -859,7 +860,7 @@ signature** (`reference_signature(...)[PARAMS_KEY]`), i.e. its params minus
 `batch_size`/`device`. Two sessions using the same converter with different
 batch sizes share one row and one set of matrices.
 
-`RetrieverSetupService._save_dense` records matrices in the same transaction as
+`DenseEmbeddingRetriever.save_rows` records matrices in the same transaction as
 the retriever rows:
 
 1. for each `(doc_id, matrix_dir)` whose `embeddings.npy` exists:
@@ -879,7 +880,7 @@ rows, each with its own chunk set.
 
 A session indexed before folders were content-addressed keeps matrices under
 `doc_id-{doc}__chunk_set_id-{set}__embedding_model_id-{emb}`.
-`RetrieverSetupService._existing_matrix_dir` resolves in this order:
+`DenseEmbeddingRetriever._matrix_dir_for` resolves in this order:
 
 1. content folder, if it holds `embeddings.npy`, wins;
 2. else the legacy folder for **this** chunk set, if it holds
@@ -918,7 +919,7 @@ an old matrix.
 ### 6.2 `SparsePersistence`
 
 `SparsePersistence(model_dir=...)` is the only infrastructure a sparse
-retriever needs. It is built by `RetrieverSetupService._build_sparse_persistence_for`
+retriever needs. It is built by `SparseRetriever.build_persistence`
 before the model exists, and the model never decides its own path.
 
 ### 6.3 Row-map validation and rebinding
@@ -970,9 +971,9 @@ the chunking key.
 
 ### 6.5 When a refit happens
 
-On setup, `_load_sparse` tries `load()` first; `False` (no folder, unpicklable,
+On setup, `load_cached` tries `load()` first; `False` (no folder, unpicklable,
 row map mismatch) means `_fit()`. When saving,
-`RetrieverSetupService._save_sparse` calls `model.save()` only if
+`SparseRetriever.prepare_save` calls `model.save()` only if
 `model.needs_save()` (i.e. `not self._state_loaded`) or the folder is missing:
 a folder that was just loaded is not rewritten.
 
@@ -1194,9 +1195,9 @@ persistence signature plus the content hash decide *folders*. A change inside
 | Change cache granularity or reuse | `chunking_service.py::create` / `get_or_create_chunk_set` |
 | Add or retune a preset | `chunking_presets.py::_PRESETS` and `preset_info.py::CHUNKING_PRESET_INFO` (keep the frontend's `presetMatching.js` contract) |
 | Add an embedding model | New converter in `converters/hugging_face/text_embedding/` with `MODEL_NAME` (and prompts), registered with the other converters |
-| Change the matrix folder layout | `embedding_storage_service.py::build_matrix_dir_name` + `retriever_setup_service.py::_build_dense_persistence` + `_existing_matrix_dir` |
+| Change the matrix folder layout | `dense_embedding_retriever.py::matrix_dir_name` and `_matrix_dir_for`, and `embedding_storage_service.py` |
 | Change sparse persisted state | The retriever's `save()`/`load()` and `SparsePersistence` |
-| Change sharing/invalidation | `build_corpus_content_hash`, `_build_sparse_persistence_for`, `_build_dense_persistence`, and the folder-in-use tests in `cleanup_service.py` |
+| Change sharing/invalidation | `build_corpus_content_hash`, `SparseRetriever.build_persistence`, `DenseEmbeddingRetriever.persistence_for`, and the folder-in-use tests in `cleanup_service.py` |
 | Change what cleanup may delete | `cleanup_service.py::_queue_removal`, `_invalidate_chunk_set`, `_drop_chunking_model_if_unused` |
 
 ---

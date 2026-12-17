@@ -336,7 +336,7 @@ covers everything from enqueue to terminal.
    with `FAILURE_CODE.FOLDER_NAME`; any extension without a parser fails with
    `FAILURE_CODE.PARSER`. `failSelection` marks every item `error` and jumps to
    `done`.
-3. `createBatchWithRetry` (1.6.2). If the run is no longer current when it
+3. `createBatchWithRetry` (1.6.2). If the run is not current when it
    returns, the whole batch (documents and folder) is discarded.
 4. `enqueueAll` (1.6.3). If aborted meanwhile, documents that were created but
    never enqueued are deleted, and the folder is deleted only if **no** job was
@@ -814,7 +814,7 @@ The trace is a **list**, built by `multi_query_retrieval`:
   query-transformation stage has a reranker **and** there are at least two
   queries (a single query keeps the retriever's own order). `TRACE_STAGE_RERANK =
   "rerank"` is mirrored in `constants/rag.js` and in the backend `RAG_constants.py`.
-  The reranker node is built as `retriever_trace(reranker, reranked, pool=pool_refs)`.
+  The reranker node is built as `reranker.build_trace_node(reranked, {TRACE_POOL: pool_refs})`.
 
 #### Node keys
 
@@ -832,7 +832,7 @@ The trace is a **list**, built by `multi_query_retrieval`:
 | `pool` | rerank entry's node only | Refs of every candidate the pool reranker received. |
 
 Extras can never shadow the canonical keys `name, chunks, description,
-representation, schema_summary` (`retriever_trace` raises `ValueError`).
+representation, schema_summary` (`build_trace_node` raises `ValueError`).
 
 #### Reference strings and the references map
 
@@ -1095,7 +1095,7 @@ The mechanism:
    the trace but are **not keys** of `references`.
 4. Case B: a leaf expands and a parent expands again over the leaf's
    output: the parent's unit is anchored on the first chunk of its own windows,
-   so a child's unit ref that starts elsewhere is no longer a key.
+   so a child's unit ref that starts elsewhere is not a key.
 
 `computeDiscardedRefs` only tests `hasOwnProperty(references, ref)` and never
 consults `source_positions`, so in both cases those raw refs appear in the
@@ -1130,7 +1130,7 @@ for the same document.
 
 | I want to... | Touch |
 | --- | --- |
-| Add a new key to a trace node | Backend `retriever_trace` extras (never a canonical key), then render it in `RetrieverTraceTree`; document it in the table in 2.3. |
+| Add a new key to a trace node | Backend `build_trace_node` extensions (never a canonical key), then render it in `RetrieverTraceTree`; document it in the table in 2.3. |
 | Show agentic rounds/verdicts | New renderer fed by `node.rounds` / `node.selection`; today nothing reads them. |
 | Change what counts as discarded | `computeDiscardedRefs` in `RAG/traceUtils.js` (and see the verified bug above). |
 | Change chunk labels | `resolveChunkLabel` and the `generative:traceChunks.*` keys in all five locales. |

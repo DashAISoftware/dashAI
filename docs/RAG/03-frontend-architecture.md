@@ -25,7 +25,7 @@ for what a session row contains.
 | `/app/generative/rag/documents`    | redirect         | → `/app/generative/rag`         |
 | `/app/generative/rag/prompts`      | `RAGPromptsPage` | Prompt library (create/delete)  |
 
-**The entry point is the creation form.** Picking RAG in the hub used to land on
+**The entry point is the creation form.** Picking RAG in the hub lands on
 a menu whose only remaining card was "new session", a leftover from when
 documents and prompts sat beside it, so starting a session took two clicks.
 Existing sessions are listed in the left panel of that same screen.
@@ -61,12 +61,11 @@ RightPanel
 
 Two things about this shape are deliberate:
 
-- **The header sits above the split.** It used to live inside `SessionBar`,
-  which RAG mounted in the lower 40% of the column inside an `overflow: auto`
-  box, so the way back to the hub rendered half-way down and scrolled out of
-  sight. `GenerativeHubHeader` is now its own component, `SessionBar` takes
-  `showHeader={false}` here, and both halves may shrink (`1 1 X%`, not `0 0 X%`)
-  rather than forcing an outer scroll.
+- **The header sits above the split.** `GenerativeHubHeader` is its own component,
+  `SessionBar` takes `showHeader={false}` here, and both halves may shrink (`1 1 X%`,
+  not `0 0 X%`) rather than forcing an outer scroll. The way back to the hub stays at
+  the top of the column.
+
 - **The chat is the only centre content.** Opening a session lands straight in
   the conversation, and adjusting retrieval or the model never takes it off
   screen. Reading a document happens in a modal for the same reason.
@@ -192,7 +191,7 @@ own option loading, so the panel only wires the section.
   the first downloaded generator) and the technique's `default` prompt with
   `language: "en"`. Both are seeded because the backend validates them when the
   stage is enabled; everything else is left to the server.
-- If the saved component is no longer registered, an info alert names it and
+- If the saved component is not registered, an info alert names it and
   the remaining technique cards stay available to pick a replacement.
 - The Advanced button (disabled while the stage is off) opens
   `QueryTransformationAdvancedModal`, which renders the nested LLM parameters
@@ -313,7 +312,7 @@ stages load from the backend's resolved configuration in the session view, with
 query transformation starting off.
 
 "Back" on this page leaves RAG for the generative hub, because this page is the
-RAG root, since there is no longer a menu above it to return to.
+RAG root, since there is no menu above it to return to.
 
 ## Advanced configuration
 
@@ -388,10 +387,9 @@ the richer prompt editor without per-schema prompt code.
 
 The frontend is built with **Vite** and has **no test runner**: `package.json`
 declares `start`, `build`, `preview`, `lint` and `typecheck` only, there is no
-`test` script, no test file and no `src/test-utils`. The Jest suite that used to
-cover `SourcesDisplay`, `GenerativeChat`, `TraceChunksPanel` and `traceUtils`
-was removed with the Vite migration, and the document manager and upload
-components never had automated coverage.
+`test` script, no test file and no `src/test-utils`. No Jest suite covers `SourcesDisplay`, `GenerativeChat`, `TraceChunksPanel` and
+`traceUtils`, and the document manager and upload components have no automated
+coverage.
 
 A frontend change is verified with:
 

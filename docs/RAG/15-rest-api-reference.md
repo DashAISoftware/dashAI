@@ -1034,7 +1034,7 @@ Content-Type: application/json
 {"document_ids": [3, 4]}
 ```
 
-The response lists every document the session now uses. The call cancels a
+The response lists every document the session uses. The call cancels a
 live index job, discards the old index and updates
 `parameters["documents"]` with a history entry. The session page then fires
 `POST /api/v1/rag/sessions/1/index`.

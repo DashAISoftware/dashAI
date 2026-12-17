@@ -245,7 +245,7 @@ removes the link, never the document.
 
 ### ChunkingService
 
-Chunk set identity via SHA-256 signature (migrated from `chunk_set_utils.py`)
+Chunk set identity via SHA-256 signature
 
 - lookup-or-create chunking model + chunk persistence (migrated DB logic from
   `ChunkingModelFactory`).
@@ -283,7 +283,7 @@ persisting into its own `rag_retrieval_model` table.
 
 ### RetrieverDBService
 
-All retriever SQL operations (migrated from `RetrieverRepository`).
+All retriever SQL operations.
 Covers bridge records, sparse/dense details, composite children,
 embedding models, and embedding matrices.
 
@@ -341,7 +341,7 @@ guard:
 
 - **Per chunk set**: retrievers, embedding matrices, chunks. A chunk set
   belongs to one session, so its *rows* are deleted outright. The storage
-  folders behind them are no longer per chunk set: sparse state and embedding
+  folders behind them are shared across chunk sets: sparse state and embedding
   matrices are content-addressed and shared, so `_sparse_folder_in_use()` /
   `_embedding_folder_in_use()` keep a folder while any other row still points at
   it and delete it with the last reference.
@@ -355,7 +355,7 @@ guard:
 
 ## Pure Factories (no DB or FS)
 
-After the refactor, all sub-factories are **pure**: they only construct
+All sub-factories are **pure**: they only construct
 domain objects.
 
 ### PromptFactory
@@ -756,13 +756,14 @@ guards the built instances. `BaseRetriever.validate_tree` walks a whole
 reference tree with the same rule. A concrete composite without `CHILD_PARENT`
 fails at class definition.
 
-Each concrete retriever declares `HONORS_TOP_K` in its own class body: `True`
+Each concrete retriever declares `HONORS_TOP_K` in its own class body (the full table is
+in [10-retrievers.md](10-retrievers.md) §2.4): `True`
 when its `retrieve` applies a `top_k` override, `False` when it does not (a
 `False` retriever raises `RAGRetrieverError` on an override). A class that
 defines `retrieve` without declaring it fails at class definition.
 `CompositeRetriever.retrieve_child` refuses a size its child cannot apply. The
 agentic loops use `BaseRetriever.effective_size`, which gives the size a child applies,
-and record it as `applied_top_k` in their trace.
+and record it in their trace as `applied_top_k`.
 
 Third-party retrievers (plugins) follow the same contract: they must declare
 `HONORS_TOP_K` in their own body, and a composite must declare `CHILD_PARENT` (or override `child_parent`) in
@@ -775,10 +776,9 @@ are declared once, in the schema: a field built with `component_field(parent="<F
 names the family its components must derive from. The family selects a strategy
 in `DashAI/back/models/RAG/nested_components.py` that validates and defaults the
 reference. The retriever factory builds it through `build_component_fields`
-(`DashAI/back/core/schema_fields/utils.py`). Retriever classes do not declare `COMPONENT_PARAMS` or
-`EVALUATION_PROMPT_BASE` any more, and a prompt's template rules live on the
-prompt class. Third-party retrievers (plugins) migrate by declaring each nested
-component as a schema field with its family as the parent. A field whose family
+(`DashAI/back/core/schema_fields/utils.py`). A prompt's template rules live on the
+prompt class. Third-party retrievers declare each nested component as a schema field
+with its family as the parent. A field whose family
 has no registered strategy fails when the retriever is validated or built; it is
 not skipped.
 
@@ -789,10 +789,12 @@ parallel retriever merging) and `retrievers/persistence.py` for
 `SparsePersistence` / `DensePersistence` dataclasses.
 
 - **Unit retrievers** are leaf nodes — they perform actual retrieval against
-  their index. Every unit retriever, built-in or from a plugin, must implement
-  `init_model`, `save` and `load`: the base class raises `NotImplementedError`
-  for them, and the setup service reaches them during setup. A retriever that
-  owns no state declares explicit no-ops, as `CompositeRetriever` does.
+  their index. Every unit retriever, built-in or from a plugin, implements
+  `init_model`, which the setup service calls during setup; the base class raises
+  `NotImplementedError` for it. `save` and `load` belong to the families that persist
+  through them: the sparse retrievers implement both, the base class raises
+  `NotImplementedError` for both, and the dense retriever persists through
+  `DensePersistence` and `save_rows` instead.
 - **Composite retrievers** wrap one or more child retrievers and combine their
   results via a strategy (sequential cascade, parallel merge, MMR re-ranking).
 - **Cross-encoder retrievers** are re-rankers: a first-stage child retriever
@@ -898,9 +900,7 @@ The dense retriever separates concerns into two layers:
    (`component_field(parent="TextEmbeddingConverter")`), so the embedding model
    is selected at configuration time. It encodes chunks with the `passage` role
    and queries with the `query` role. There is no separate dense base class:
-   `DenseRetriever` and `HuggingFaceDenseRetriever` were removed together with
-   the embedding classes. `dense/_hf_language_utils.py` and
-   `dense/_hf_metadata_utils.py` still exist but nothing imports them.
+   `DenseEmbeddingRetriever` derives from `UnitRetriever` and `ChunkScorer` directly.
 
 ### Retriever Persistence
 

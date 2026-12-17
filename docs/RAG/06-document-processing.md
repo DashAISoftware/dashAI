@@ -342,9 +342,9 @@ RAG session-document endpoints (`api_v1/endpoints/rag.py`, prefix `/api/v1/rag`)
 | POST   | `/api/v1/rag/sessions/{session_id}/documents`              | Attach documents (`{"document_ids": [...]}`)      |
 | DELETE | `/api/v1/rag/sessions/{session_id}/documents/{document_id}`| Detach (204)                                      |
 
-The old session-scoped `/api/v1/document` router (upload, per-document
-extractor and `related-sessions`) was removed when documents moved to the Data
-module. There is no global RAG document list any more.
+The session-scoped `/api/v1/document` router (upload, per-document
+extractor and `related-sessions`) is not part of the API; documents are handled by the Data
+module. There is no global RAG document list.
 
 ## Frontend
 

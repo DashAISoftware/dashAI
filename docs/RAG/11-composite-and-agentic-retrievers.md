@@ -10,9 +10,9 @@ This page is the reference for the retrievers that **contain other retrievers**:
   model either *whether the retrieved pool is sufficient* or *which candidates
   are best*, and act on that answer.
 
-The base retriever contract (`retrieve` returning `(chunks, trace)`, the trace
+The base retriever contract (`retrieve` returning a `RetrievalResult`, the trace
 node shape, `inject_infra`, the persistence signature, unit retrievers and the
-`ChunkScorer` capability) is documented in [10-retrievers.md](10-retrievers.md);
+`ChunkScorer` subtype) is documented in [10-retrievers.md](10-retrievers.md);
 this page assumes it. Trace rendering on the frontend is in
 [19-frontend-documents-and-trace.md](19-frontend-documents-and-trace.md); the
 optional reranker that consumes `ChunkScorer` is in
@@ -29,10 +29,10 @@ in `DashAI/back/models/RAG/retrievers/composite/`.
 
 | Class | Children | Combines by | LLM | `retrieval_top_k` | `ChunkScorer` |
 | --- | --- | --- | --- | --- | --- |
-| `SequentialRetriever` | ≥ 2, strictly decreasing `top_k` | cascade: first retrieves, the rest re-rank and trim | no | last child's | yes (`LAST`) |
+| `SequentialRetriever` | ≥ 2, strictly decreasing `top_k` | cascade: first retrieves, the rest re-rank and trim | no | last child's | yes (delegates to the last child) |
 | `ParallelRetriever` | ≥ 2 | merge of the ranked lists (`round_robin` / `interleave`) | no | Σ children's | no |
-| `MMRRerankerRetriever` | exactly 1 | MMR diversity selection over the child's candidates | no | `top_k` | yes (`FIRST`) |
-| `AgenticSingleRetriever` | exactly 1 | iteratively deepens one child under LLM sufficiency verdicts | yes | `max_chunks` | yes (`FIRST`) |
+| `MMRRerankerRetriever` | exactly 1 | MMR diversity selection over the child's candidates | no | `top_k` | yes (delegates to the child) |
+| `AgenticSingleRetriever` | exactly 1 | iteratively deepens one child under LLM sufficiency verdicts | yes | `max_chunks` | no |
 | `AgenticEnsembleRetriever` | ≥ 2 | LLM-chosen children, per-child incremental fetches | yes | `max_chunks` | no |
 | `AgenticRerankerRetriever` | exactly 1 | one LLM selection of the best `top_k` candidates | yes | `top_k` | yes (`FIRST`) |
 
@@ -49,132 +49,97 @@ child call and at most one model call.
 ### 1.1 What `CompositeRetriever` owns
 
 `CompositeRetriever` (`composite_retriever.py`) is the Composite role of the GoF
-Composite pattern: a `BaseRetriever` that also contains `BaseRetriever`s.
+Composite pattern: a `BaseRetriever` that also contains `BaseRetriever`s. It is
+abstract, and it declares no schema: every concrete class below brings its own
+`SCHEMA` and declares its own `children` field.
 
-```python
-class CompositeRetriever(BaseRetriever, ABC):
-    REQUIRED_EXTRA_KWARGS: list = []
-    CATEGORY = MultilingualString(
-        en="Composite retrievers", es="Recuperadores compuestos",
-        pt="Recuperadores compostos", de="Zusammengesetzte Retriever",
-        zh="组合检索器",
-    )
-```
+It owns four things:
 
-It owns exactly four things:
+1. **Child construction and storage.** `__init__` pops `children` from the keyword
+   arguments, validates that it is a list of `BaseRetriever` instances and that each
+   child satisfies the parent rule (§1.2), stores it as `self._children`, and then
+   delegates to `BaseRetriever.__init__`.
+2. **Child access.** `add(child)` appends, `remove(child)` calls `list.remove` (a
+   `ValueError` when the child is absent), and `get_children()` returns a **new
+   list** holding the same instances.
+3. **Child teardown.** `close()` calls `_close_resources` over the children. Each
+   child that exposes `close()` is closed in order, and a failing child is logged
+   with `"Error closing %s of %s."`. Every child is tried before the first error is
+   raised again, and the base `close()` runs after that. The pipeline calls this at
+   the end of the retrieval stage.
+4. **The result.** Every composite ends `retrieve` through `_result(chunks,
+   child_nodes, extension)` (§1.5).
 
-1. **Child construction and storage.** `__init__` pops `children` from the
-   keyword arguments, validates that it is a list of `BaseRetriever` instances,
-   stores it as `self._children`, and then delegates to
-   `BaseRetriever.__init__` (which pops the retrieve-then-expand options and
-   keeps the remaining keyword arguments in `self.params`).
-2. **Child access.** `add(child)` appends, `remove(child)` removes (list
-   semantics: `ValueError` if the child is absent), and `get_children()` returns
-   a **new list** holding the same instances.
-3. **Child teardown.** `close()` closes every child, in order, that exposes a
-   callable `close`; a failing child is logged
-   (`"Error closing %s child retriever %s."`, with `exc_info=True`) and does not
-   prevent the remaining children or the base `close()` from running. The
-   pipeline calls this at the end of the retrieval stage, so teardown never masks
-   a retrieval failure.
-4. **A negative statement about scoring.** `score_chunks` is abstract in
-   practice: the base raises `NotImplementedError` with
-   `"<Class> does not implement score_chunks. Concrete composite retrievers that
-   support re-ranking must override this method."` A composite that averages
-   incomparable child distances simply does not override it usefully; see
-   `ParallelRetriever` in §3.6.
-
-`CompositeRetriever` declares **no schema**. Every concrete class below brings
-its own `SCHEMA`, and each declares `children` itself.
+Scoring is not part of the base class. A composite that can rerank is a
+`ChunkScorer` subtype (doc [`10`](./10-retrievers.md) §9) and implements
+`score_chunks` by delegating to a child. `ParallelRetriever` is not a scorer, for the
+reason in §3.6.
 
 ### 1.2 `children`, child construction, and where validation happens
 
-`CompositeRetriever.__init__` enforces only two things:
+`CompositeRetriever.__init__` checks the following. Each failure has its own
+exception.
 
 | Condition | Exception and message |
 | --- | --- |
 | `children` not a `list` | `TypeError("'children' must be a list, got <type>")` |
 | a non-empty list with a non-retriever element | `TypeError("All elements in 'children' must be BaseRetriever instances")` |
+| a child whose class does not derive from the parent its position requires | `RAGReferenceValidationError` from `check_child_class` (`"<Class> child <index> must be a <Parent>, got <Child>."`) |
 
-An **empty list is accepted** (the guard is `if children_data and not all(...)`),
-and no subclass enforces a child count in `CompositeRetriever` itself. Counting
-is done per class: `SequentialRetriever` validates `retrieval_top_k`, the agentic
-single and reranker validate "exactly one child", and the rest rely on the
-schema's `min_items`/`max_items`.
+An empty list passes the constructor. The number of children is declared by each
+class's schema (`list_field(..., min_items=…, max_items=…)`). The child rule is
+enforced by `check_child_class`, which the constructor, `add()` and
+`validate_children` all call, so every construction path is checked.
 
-Child instances are produced by `RetrieverFactory._create_composite`
-(`retrievers/retriever_factory.py`):
+Child instances are produced by the factory's `create_composite`
+(`retrievers/retriever_factory.py`), in this order:
 
-```python
-children_configs = params.pop("children", [])
-children_instances = [self.create(c["component"], c["params"]).model
-                      for c in children_configs]
-params["children"] = children_instances
-params = resolve_component_params(model_class, params, self._registry)
-model = model_class(**params)
-```
+1. `validate_composite` validates the configuration against the composite's own
+   schema and runs `validate_children` (the child rule). This happens before any
+   child is built, and its result is the only validated object the rest of the path
+   uses.
+2. `_create_child` builds each child from its `{component, params}` reference, in
+   list order. Each child is built recursively by the same dispatch.
+3. `assemble_composite` builds the nested `llm_model` and `prompt` references with
+   `build_component_fields` (§11 of doc [`10`](./10-retrievers.md)), constructs the
+   composite with the built children, and injects the infrastructure.
 
-Three properties of that snippet matter:
+The setup service follows the same steps in `setup_composite`, with each child set
+up through `setup()` (§1.4).
 
-- Children are built **recursively**, in list order, before the parent exists.
-- `resolve_component_params` replaces the `llm_model` and `prompt`
-  `{component, params}` references with live instances for classes that declare
-  `COMPONENT_PARAMS` (only the LLM-backed ones do). It is a no-op for the
-  fixed-strategy composites.
-- **The composite's own `SCHEMA` is never validated on this path.** The factory
-  validates *unit* (leaf) schemas in `_create_unit`
-  (`model_class.SCHEMA.model_validate(params)`), but `_create_composite` calls
-  the constructor directly. `RetrieverSetupService._setup_composite` behaves the
-  same way.
+Direct construction skips the schema, because only the factory and the setup service
+validate it. The constructor's own checks still apply, and a missing or invalid
+constructor argument fails there. For example, `ParallelRetriever(merge_strategy="bogus")`
+raises `ValueError` from `MergeStrategy`, and a `ParallelRetriever` without
+`merge_strategy` raises `KeyError`.
 
-Consequences of that gap (all reachable in code):
-
-| Configuration | Factory/setup behaviour | Failure point |
-| --- | --- | --- |
-| `ParallelRetriever(children=[])` | constructs; `total_k = 0` | returns `[]` forever |
-| `SequentialRetriever` with 1 child | constructs (`_validate` returns early) | `IndexError` only if zero children |
-| `MMRRerankerRetriever` with 3 children | constructs | extra children ignored; only `_children[0]` is used |
-| `MMRRerankerRetriever(top_k=-3)` | constructs; the value is never range-checked in `__init__` | nonsense: a single MMR pick, or a negative-index slice in a fallback |
-| `ParallelRetriever(merge_strategy="bogus")` | constructs? **no**: `MergeStrategy(...)` raises `ValueError` | constructor |
-| `ParallelRetriever` without `merge_strategy` | **no**: `KeyError('merge_strategy')` | constructor |
-
-Schema enforcement therefore lives in the API path:
+The session API validates the whole tree before anything is saved:
 `SessionValidationService._validate_component_params` walks every nested
-`{component, params}` reference (children included) and calls
-`SCHEMA.model_validate`, so `min_items=2`, `max_items=1`, `float_field(ge=0,
-le=1)` and the enum are enforced there and answered with HTTP 400. Anything that
-bypasses session validation (a plugin, a test, a direct factory call) bypasses
-those bounds too.
-
-For the three agentic classes, session creation/update additionally resolves
-**schema placeholders into parameters** (`RetrieverEvaluationValidationService.
-apply_defaults_recursive`, `services/RAG/retriever_evaluation_validation.py`):
-`resolve_component_defaults()` turns each `placeholder` into a value, so an
-agentic retriever persisted by the API carries explicit `max_iters`,
-`max_chunks`, `prompt` and `llm_model`. The fixed-strategy composites get no such
-treatment; their required fields must be sent by the client (the panel seeds
-them from the placeholder).
+`{component, params}` reference, children included, and validates each against its
+schema. For the agentic classes, session creation and update also fill the missing
+values from the schema placeholders through
+`RetrieverEvaluationValidationService.apply_defaults_recursive`. The fixed-strategy
+composites get no such fill, so their required fields must come from the client.
 
 ### 1.3 `NON_PERSISTENT_PARAMS` and what it is for
 
 `NON_PERSISTENT_PARAMS` is a class-level tuple of parameter names that act only
-at query time. It is consumed by
-`retrievers/persistence_signature.py`, which removes those keys (recursively,
-for nested component references) before a configuration is used as an identity:
-the dense/sparse natural key, the sparse artifact folder hash, the index-status
-check and the cleanup matching.
+at query time. `retrievers/persistence_signature.py` removes those keys, recursively
+for nested component references, before a configuration is used as an identity:
+the natural keys and the folder identities of the family's persistence.
 
-| Class | `NON_PERSISTENT_PARAMS` |
+| Class | `NON_PERSISTENT_PARAMS` declares (in addition to the inherited tuple) |
 | --- | --- |
-| `CompositeRetriever` / `SequentialRetriever` | `("enable_retrieve_then_expand", "expand_window")` |
-| `ParallelRetriever` | `+ ("merge_strategy",)` |
-| `MMRRerankerRetriever` | `+ ("mmr_lambda", "top_k")` |
-| `AgenticRetriever` (single/ensemble) | `+ ("max_iters", "max_chunks", "prompt", "llm_model", "function_call_max_trials")` |
-| `AgenticRerankerRetriever` | `+ ("k1", "top_k", "prompt", "llm_model", "function_call_max_trials")` |
+| `CompositeRetriever` and `SequentialRetriever` | `enable_retrieve_then_expand`, `expand_window` only (the base tuple) |
+| `ParallelRetriever` | `merge_strategy` |
+| `MMRRerankerRetriever` | `mmr_lambda`, `top_k` |
+| `LLMJudgedComposite` (the base of the agentic classes) | `function_call_max_trials`, `prompt`, `llm_model` |
+| `AgenticRetriever` (single and ensemble) | `max_iters`, `max_chunks`, plus the `LLMJudgedComposite` keys |
+| `AgenticRerankerRetriever` | `k1`, `top_k`, plus the `LLMJudgedComposite` keys |
 
-The comments above those tuples state the invariant: *"the children are the only
-persisted state"* for the agentic family, and merging/selection "acts at query
-time" for the fixed ones. Two practical consequences:
+The comments above those tuples state the invariant: the children are the only
+persisted state for the agentic family, and merging and selection act at query
+time for the fixed composites. Two practical consequences:
 
 - Tuning `merge_strategy`, `mmr_lambda`, `top_k`, `max_iters`, `max_chunks`, the
   prompt, the judging LLM or the retry budget **never forces a re-index** and
@@ -184,58 +149,53 @@ time" for the fixed ones. Two practical consequences:
 
 ### 1.4 Bridge rows: composites are never cached as objects
 
-`RetrieverSetupService` (`services/RAG/retriever_setup_service.py`) documents and
-implements the rule:
+`RetrieverSetupService` (`services/RAG/retriever_setup_service.py`) implements the
+rule that composites are never cached in the database. Their live object is always
+reconstructed, because building one is cheap, and their children are cached
+individually. A composite's bridge row is reused when the same children are wired
+again in the same order, so a rebuild with an unchanged composite creates no new
+root.
 
-> Composite retrievers are never cached in the DB. Their live object is always
-> reconstructed fresh because it is lightweight to build (their children are
-> individually cached). Their bridge row is reused when the same children are
-> wired again in the same order, so a rebuild with an unchanged composite creates
-> no new root.
+For a composite, `setup_composite` does the following:
 
-Concretely, for a composite the setup service:
-
-1. sets each child up **recursively** through `setup()`; this is where dense and
-   sparse children hit their natural-key cache and their fitted artifacts;
-2. builds the composite with `model_class(children=[...], **resolved_params)`;
-3. calls `model.inject_infra(env_RAG_path, chunks, None, documents)`. Note the
-   `persistence=None`, because a composite owns no fitted state;
-4. does **not** call `init_model()` on the composite;
-5. asks `RetrieverDBService.save_composite(class_name, pipeline_id,
-   child_bridge_ids)` for a bridge row and stamps its id with `model.set_id(...)`.
+1. sets each child up **recursively** through `setup()`. This is where dense and
+   sparse children hit their cache and their fitted artifacts;
+2. builds the composite through `assemble_composite`, which injects the infrastructure
+   with `persistence=None`, because a composite owns no fitted state;
+3. does **not** call `init_model()` on the composite;
+4. calls `RetrieverDBService.save_composite(class_name, pipeline_id, child_bridge_ids)`
+   and stamps the returned id with `model.set_id(...)`.
 
 `save_composite` first looks for an existing bridge with the same **class name,
-pipeline and ordered child bridge ids**; only when none matches does it insert a
-new `rag_retriever` row plus one `rag_retriever_child` row per child, recording
-`child_order`. The consequences:
+pipeline and ordered child bridge ids** (`find_composite`). Only when none matches does
+it insert a new `rag_retriever` row plus one `rag_retriever_child` row per child,
+recording `child_order`. The consequences:
 
 - Rebuilding the same composite every turn adds no rows.
 - Changing only `merge_strategy`, `mmr_lambda`, `top_k`, `max_iters`,
-  `max_chunks`, prompt or LLM reuses the same bridge row.
-- Adding, removing or **reordering** children produces a different bridge; the
-  previous one becomes stale and is what `CleanupService` later reclaims
-  (composites are matched by the persistence signature of their ordered children;
-  see [05-known-limitations.md](05-known-limitations.md) and
+  `max_chunks`, the prompt or the LLM reuses the same bridge row.
+- Adding, removing or **reordering** children produces a different bridge. The
+  previous one becomes stale and is what `CleanupService` later reclaims (see
+  [05-known-limitations.md](05-known-limitations.md) and
   [09-session-lifecycle-and-indexing.md](09-session-lifecycle-and-indexing.md)).
 - `_trace_params` (the raw construction snapshot, stored by the factory before
-  `children` is popped) is the only place where a composite's own parameter
-  values survive construction, because the constructors `pop` them out of
-  `self.params`. Trace representation rendering reads that snapshot.
+  `children` is popped) is where a composite's own parameter values survive
+  construction, because the constructors pop them out of `self.params`. Trace
+  representation rendering reads that snapshot.
 
 ### 1.5 What every composite returns
 
-Every `retrieve()` returns `(chunks, trace)` and every composite guards its
-children's returns with
-`retrieval_contracts.unpack_retrieval_result`, which rejects anything that is not
-a `(list, dict)` 2-tuple with
-`RAGRetrieverError("retrieve() must return a (List[Chunk], Dict) tuple, got
-...")`. The guard exists because a bare list of exactly two chunks would unpack
-silently into `(chunks, trace)` and corrupt the trace; plugins included.
+Every `retrieve()` returns a `RetrievalResult` (`chunks` and a `trace`, see doc
+[`10`](./10-retrievers.md) §1.3). A composite reads each child through
+`retrieve_child`, which raises `RAGRetrieverError` when the child does not return a
+`RetrievalResult`, so a child cannot corrupt the trace.
 
-All composites also call `self._finalize_retrieval(...)` exactly once, on
-their **final** output, so the retrieve-then-expand window is applied after merge
-or selection, never per child. See [10-retrievers.md](10-retrievers.md) for the
-window semantics.
+Every composite calls `self._finalize_retrieval(...)` exactly once, through
+`_result`, on its **final** output. The retrieve-then-expand window is therefore
+applied after merge or selection, never per child. See doc
+[`10`](./10-retrievers.md) §5 for the window semantics.
+
+---
 
 ---
 
@@ -261,18 +221,22 @@ class SequentialRetrieverSchema(RetrievalExpansionSchema):
 Only `children` is added to the two inherited expansion options. The full field
 table is in §11.1.
 
+The child rule is positional (`child_parent`): the first child may be any
+`BaseRetriever` (`FIRST_CHILD_PARENT`), and every later child must be a `ChunkScorer`
+(`LATER_CHILDREN_PARENT`), because each later stage re-ranks through `score_chunks`.
+The schema shows `BaseRetriever` for every position, since a positional rule cannot
+be expressed there. The rule is enforced when the configuration is validated (§1.2).
+
 `SequentialRetriever` declares no `REPRESENTATION`, so the frontend caption falls
 back to the component description.
 
 ### 2.2 The cascade invariant and its exact error
 
-`__init__` runs `super().__init__(**kwargs)` and then `self._validate()`:
+`__init__` runs `super().__init__(**kwargs)` and then `self._validate()`, which checks
+the child sizes:
 
 ```python
-children = getattr(self, "_children", [])
-if len(children) < 2:
-    return
-children_k = [c.retrieval_top_k for c in children]
+children_k = [c.retrieval_top_k for c in self._children]
 for i in range(1, len(children_k)):
     if children_k[i] >= children_k[i - 1]:
         raise CompositeValidationError(
@@ -282,21 +246,22 @@ for i in range(1, len(children_k)):
         )
 ```
 
-`CompositeValidationError` is the alias exported by
-`retrievers/exceptions.py` for `RAGRetrieverCompositeValidationError`.
+`CompositeValidationError` is the alias that `retrievers/exceptions.py` exports for
+`RAGRetrieverCompositeValidationError`. With fewer than two children, `_validate`
+returns without checking anything.
 
 Three properties worth knowing:
 
-- The comparison uses the **child's** `retrieval_top_k`, not the declared
-  `top_k`. For a `ParallelRetriever` child that is the sum of its own children;
-  for an `MMRRerankerRetriever` it is its `top_k`; for an agentic child it is
-  `max_chunks`. Cascade arithmetic is therefore defined over *output sizes*, not
-  over a shared parameter.
-- A child whose class never implemented `retrieval_top_k` raises
-  `NotImplementedError` from the base property, straight out of the constructor.
-- `add()`/`remove()` do **not** re-run `_validate`, so the invariant can be
-  broken after construction. With fewer than two children the cascade silently
-  degenerates into single-child delegation.
+- The comparison uses the **child's** `retrieval_top_k`, not a declared `top_k`. For a
+  `ParallelRetriever` child that is the sum of its own children; for an
+  `MMRRerankerRetriever` it is its `top_k`; for an agentic child it is `max_chunks`.
+  Cascade arithmetic is therefore defined over *output sizes*, not over a shared
+  parameter.
+- A child whose class does not override `retrieval_top_k` raises `NotImplementedError`
+  from the base property, during the constructor.
+- `add()` and `remove()` do **not** re-run `_validate`, so the invariant can be broken
+  after construction. With fewer than two children the cascade degenerates into
+  single-child delegation.
 
 ### 2.3 Why it requires `Chunk.id`
 
@@ -316,9 +281,10 @@ That is why a sequential cascade only works against an indexed corpus, unlike
 ### 2.4 Retrieval flow
 
 ```text
-retrieve(query, **kwargs):
-    first = self._children[0]
-    results, first_node = unpack_retrieval_result(first.retrieve(query, **kwargs))
+retrieve(query, top_k=None):
+    self._check_top_k_honored(top_k)                         # refuses an override
+    first_result = self.retrieve_child(self._first_child(), query, None)
+    results = first_result.chunks
     for chunk in results:
         if chunk.id is None: raise RAGRetrieverError(<None-id message>)
     for child in self._children[1:]:
@@ -327,56 +293,37 @@ retrieve(query, **kwargs):
         scored = scored[: child.retrieval_top_k]               # positional trim
         id_to_chunk = {c.id: c for c in results}               # rebuilt per stage
         results = [id_to_chunk[cid] for cid, _ in scored]
-    results = self._finalize_retrieval(results)
-    return results, retriever_trace(self, results, children=[first_node])
+    return self._result(results, [first_result.trace])         # finalizes the output once
 ```
 
-- `**kwargs` (for example a `top_k` hint from an agentic parent) is forwarded
-  **only to the first child**. Re-rank stages receive `(chunk_ids, query)`.
-- Each stage's output order is exactly the order of `scored`, so the final order
-  is the **last** child's ranking of the survivors.
+- The size is refused, not forwarded: `HONORS_TOP_K` is `False` (§2.4 of doc
+  [`10`](./10-retrievers.md)). The cascade's output size is the last child's
+  configured size.
+- Only the first child retrieves. Re-rank stages receive `(chunk_ids, query)` and
+  nothing else.
+- Each stage's output order is exactly the order of `scored`, so the final order is
+  the **last** child's ranking of the survivors.
 - Trimming is positional (`scored[:k]`), which is "best k" only because
-  `score_chunks` is contracted to return ascending distance. A scorer that
-  returns unsorted tuples, or that returns ids outside `chunk_ids`, produces a
-  wrong order or a `KeyError` from `id_to_chunk[cid]`.
-- No deduplication happens here. Identity is `Chunk.id`; two chunks with the same
-  `(document_id, document_position)` but different ids would both survive.
-- If the first child returns nothing, every later stage scores an empty list and
-  the cascade returns `[]` without error. If a stage scores nothing usable, the
-  cascade is emptied permanently.
+  `score_chunks` is contracted to return ascending distance. A scorer that returns
+  unsorted tuples, or ids outside `chunk_ids`, produces a wrong order or a `KeyError`
+  from `id_to_chunk[cid]`.
 
-### 2.5 `SCORING_CHILD = ScoringChild.LAST`
+### 2.5 Scoring
 
-`SequentialRetriever` inherits `ChunkScorer` and declares `SCORING_CHILD =
-ScoringChild.LAST`, because the last stage produces the final ranking. Therefore:
-
-- `score_chunks(chunk_ids, query)` simply returns
-  `self._children[-1].score_chunks(...)` (or `[]` with no children).
-- When a sequential retriever is selected as the query-transformation
-  **reranker**, `ChunkScorer.rerank_chunks` orders the merged pool with that last
-  child's distances and truncates to `retrieval_top_k`, which is the last child's
-  `top_k`.
-- The reranker validator follows this chain through the nested references and
-  rejects a sequential reranker whose last child cannot score (for example a
-  `ParallelRetriever`), see [05-known-limitations.md](05-known-limitations.md)
-  and [12-query-transformation.md](12-query-transformation.md).
+`SequentialRetriever` is a `ChunkScorer`. Its `score_chunks` delegates to its **last**
+child, because the last stage produces the final ranking, and its `retrieval_top_k`
+is that child's value. The last child must therefore be a scorer (§2.1).
 
 ### 2.6 Trace
 
-`children` holds **exactly one node, the first child's**, because only the
-first child retrieves. The re-rank stages call `score_chunks`, which produces no
-trace node. The comment in `retrieve` says so explicitly.
+The node carries `name`, `chunks`, `schema_summary`, and `children`. `children` holds
+only the first child's node, because the re-rank stages produce no retrieval trace.
+Example, with the first child's subtree nested:
 
 ```json
-{
-  "name": "SequentialRetriever",
-  "chunks": ["12_3", "7_0"],
-  "description": {"en": "Queries multiple retrievers in sequence, ..."},
-  "schema_summary": {"class": "SequentialRetriever", "params": {},
-                     "children": [{"class": "BM25Retriever", "params": {...}},
-                                  {"class": "DenseEmbeddingRetriever", "params": {...}}]},
-  "children": [ { "name": "BM25Retriever", "chunks": [...], "...": "..." } ]
-}
+{ "name": "SequentialRetriever", "chunks": ["12_3", "12_4"],
+  "schema_summary": {"class": "SequentialRetriever", "params": {}, "children": [...]},
+  "children": [ { "name": "BM25Retriever", "chunks": [...], "schema_summary": {...} } ] }
 ```
 
 The frontend renders this as a purple card with the first-stage subtree
@@ -427,15 +374,16 @@ the implementation is an ordered loop:
 
 ```python
 for child in self._children:
-    child_chunks, child_node = unpack_retrieval_result(child.retrieve(query, **kwargs))
+    child_result = self.retrieve_child(child, query, None)
 ```
 
 There are no threads, no executor and no `asyncio`. The word describes *queries
 that are independent of each other*, not concurrency. A caller measuring latency
 should assume the sum of the children's retrieval times, in child order.
 
-Unlike `SequentialRetriever`, `**kwargs` is forwarded to **every** child and
-`Chunk.id` is never read.
+Unlike `SequentialRetriever`, `Chunk.id` is never read. The parallel retriever refuses
+a size override (`HONORS_TOP_K` is `False`), so every child is retrieved with its
+own configured size.
 
 ### 3.3 Merge and dedupe
 
@@ -470,8 +418,7 @@ result  : a0, a1, a2, b0, b1
 
 Shared properties of both:
 
-- The surviving slot keeps the position of its **first** appearance; a later,
-  wider chunk replaces the object, not the rank.
+- The surviving slot keeps the position of its **first** appearance.
 - The loop stops as soon as the merged list reaches `total_k`, in the middle of a
   round-robin pass if necessary.
 - Because dedupe collapses keys, the result may be shorter than `total_k`.
@@ -485,8 +432,8 @@ output sizes, and `retrieve` recomputes the same sum as `total_k` for the merge
 cap. So the parallel retriever can return up to the sum even though each child
 still honours its own `top_k`. Nothing here truncates to a single configured
 number: the pipeline passes every returned chunk to the prompt (subject to the
-context budget), an agentic parent asks the parallel retriever for a size it may
-ignore, and a reranker downstream decides what survives.
+context budget), an agentic parent sends it no size (`effective_size` is `None` for a class whose
+`HONORS_TOP_K` is `False`), and a reranker downstream decides what survives.
 
 With the default hybrid recipe and `top_k=10`, each child is configured with `5`
 and the hybrid can return up to `10` chunks.
@@ -508,35 +455,19 @@ missing key raises `KeyError('merge_strategy')`; an unknown value raises the
 compare with `MergeStrategy.ROUND_ROBIN` and why the reorder decision is
 exhaustive: the `else` branch *is* `interleave`.
 
-### 3.6 `score_chunks` and why `ParallelRetriever` is not a `ChunkScorer`
+### 3.6 Why `ParallelRetriever` is not a `ChunkScorer`
 
-```text
-score_chunks(chunk_ids, query):
-    if not chunk_ids or not self._children: return []
-    accumulator = {cid: [] for cid in chunk_ids}
-    for child in self._children:
-        for cid, distance in child.score_chunks(chunk_ids, query):
-            accumulator[cid].append(distance)
-    merged = [(cid, mean(dists)) for cid, dists in accumulator.items() if dists]
-    merged.sort(key=distances)                 # ascending, stable
-    return merged
-```
+`ParallelRetriever` has no `score_chunks`, and it does not inherit `ChunkScorer`. The
+reason is written in `retrievers/capabilities.py`: a retriever that fuses several
+children by averaging their scores "is not a scorer: each child may score a different
+subset of the candidates, so the averages are not comparable and a chunk no child
+scored has no score at all. Such a retriever does not inherit this interface." The
+practical effects:
 
-The fusion is an **unweighted arithmetic mean of the children's distances** per
-chunk id; chunks no child scored are omitted.
-
-`ParallelRetriever` deliberately does **not** inherit `ChunkScorer`. The reason
-is written in `retrievers/capabilities.py`: a retriever that fuses several
-children by averaging their scores "is not a scorer: each child may score a
-different subset of the candidates, so the averages are not comparable and a
-chunk no child scored has no score at all. Such a retriever does not inherit
-this interface." The practical effects:
-
-- it never appears in a `component_field(parent="ChunkScorer")` picker, so it
-  cannot be chosen as the query-transformation reranker;
-- `SequentialRetriever` can still call its `score_chunks` (the method exists),
-  but a sequential reranker ending in a parallel child is rejected by the
-  reranker validator.
+- it never appears in a `component_field(parent="ChunkScorer")` picker, so it cannot
+  be used where a scorer is required;
+- a `SequentialRetriever` cannot use it as a later stage, because every later child
+  must be a `ChunkScorer` (§2.1).
 
 ### 3.7 Trace
 
@@ -561,36 +492,39 @@ merged refs in merge order.
 
 ## 4. `MMRRerankerRetriever`
 
-`mmr_reranker_retriever.py`: Maximum Marginal Relevance over one child's
-candidates. It trades relevance for diversity: the child decides the candidate
-set (its own `top_k`), the reranker picks `top_k` of them.
+`mmr_reranker_retriever.py`: Maximum Marginal Relevance over the candidates of one
+dense embedding child. The child decides the candidate set through its own `top_k`;
+the reranker selects `top_k` of them, trading relevance for diversity. It is a
+`ChunkScorer` (§2.5).
 
 ### 4.1 Schema
 
 ```python
 class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
-    mmr_lambda: float_field(ge=0.0, le=1.0)          # placeholder 0.5
-    top_k:      int_field(gt=0)                       # placeholder 5
-    children:   list_field(component_field(parent="BaseRetriever"),
-                           min_items=1, max_items=1)  # placeholder []
+    mmr_lambda: float_field(ge=0.0, le=1.0)                   # placeholder 0.5
+    top_k:      int_field(gt=0)                               # placeholder 5
+    children:   list_field(component_field(parent="DenseEmbeddingRetriever"),
+                           min_items=1, max_items=1)          # placeholder []
 ```
 
-`mmr_lambda` and `top_k` have **no constructor defaults**:
-`self.mmr_lambda = self.params.pop("mmr_lambda")` and
-`self._top_k = self.params.pop("top_k")` raise `KeyError` when absent, and no
-range check is repeated in `__init__`; the pydantic bounds are the only
-enforcement, and the factory path skips schema validation for composites. The
-description is the contract: *"Trade-off between relevance (1.0) and diversity
-(0.0)"* and *"Final number of chunks to select. The candidate set size is
-determined by the child retriever's own top_k."*
+- `CHILD_PARENT` is `DenseEmbeddingRetriever`. `BaseRetriever.validate_tree` rejects
+  any other child class with `RAGReferenceValidationError` before the factory or the
+  setup service builds the composite. The `min_items=1, max_items=1` bounds enforce
+  exactly one child in the same validation.
+- `mmr_lambda` and `top_k` have **no constructor defaults**: `__init__` pops them
+  with `self.params.pop(...)`, so a missing value raises `KeyError`. The schema bounds
+  are the only range check; `__init__` does not repeat them.
+- `HONORS_TOP_K` is `False`. A `top_k` override passed to `retrieve` raises through
+  `_check_top_k_honored`; the final size is always the configured `top_k` (§2.4).
+- Descriptions: `mmr_lambda` is *"Trade-off between relevance (1.0) and diversity
+  (0.0)."*; `top_k` is *"Final number of chunks to select. The candidate set size is
+  determined by the child retriever's own top_k."*
+- `NON_PERSISTENT_PARAMS` is the composite default plus `mmr_lambda` and `top_k`:
+  only the child is persisted; the trade-off and the final size apply at query time.
+- `REPRESENTATION` is `"MMR λ {mmr_lambda}, top-k {top_k}"` in every language.
 
-`REPRESENTATION` is `"MMR λ {mmr_lambda} · top-k {top_k}"`; `top_k` resolves from
-the private `_top_k` through `BaseRetriever._resolve_first_segment`'s
-`_<segment>` fallback.
-
-Note the deliberate contrast with `AgenticRerankerRetriever`: MMR does **not**
-validate that it has exactly one child (`max_items=1` is schema-only) and never
-passes a size hint to the child.
+Contrast with `AgenticRerankerRetriever`: MMR never sends a size to its child. The
+child is called as `retrieve_child(child, query, None)`.
 
 ### 4.2 The exact formula
 
@@ -601,105 +535,81 @@ score(c) = λ · relevance(c) − (1 − λ) · max_{s ∈ S} cosine(c, s)
 relevance(c) = 1 − distance(c)
 ```
 
-- `distance(c)` is the child's `score_chunks` distance, assumed ascending (lower
-  is better). `1 − distance` turns it into a relevance.
+- `distance(c)` is the child's `score_chunks` distance, where lower is better.
+  `1 − distance` turns it into a relevance.
 - `cosine(c, s)` is `sklearn.metrics.pairwise.cosine_similarity` over the child's
   `get_chunk_vectors` rows.
-- The first pick ignores similarity entirely: `argmax(relevance)`.
-- The loop then picks the candidate maximising the score, until `top_k` items are
-  selected or candidates run out (`np.argmax` ties go to the earliest index, so
-  ties follow the child's candidate order).
+- The first pick ignores similarity: `argmax(relevance)`.
+- The loop then picks the candidate with the highest score until `top_k` items are
+  selected or candidates run out. `np.argmax` ties go to the earliest index, so ties
+  follow the child's candidate order.
 
 ### 4.3 Retrieval flow
 
 ```text
-retrieve(query, **kwargs):                 # kwargs are ignored, not forwarded
-    child = self._children[0]
-    candidates, child_node = unpack_retrieval_result(child.retrieve(query))
+retrieve(query, top_k):
+    _check_top_k_honored(top_k)                        # refuses any override
+    child_result = retrieve_child(child, query, None)  # no size hint
+    candidates = child_result.chunks
+    if len(candidates) <= self._top_k:                 # early return, §4.4 row 1
+        return _top_k_fallback(candidates, child_node)
 
-    if len(candidates) <= self._top_k:                         # nothing to do
-        return expansion(candidates), trace(children=[child_node])
+    scored = child.score_chunks(ids, query)
+    ordered = [c for c in candidates if c.id in scored]  # child order kept
+    if len(ordered) <= self._top_k:                    # §4.4 row 2
+        return _top_k_fallback(ordered, child_node)
 
-    scored = child.score_chunks([c.id for c in candidates], query)
-    id_to_dist = dict(scored)
-    ordered = [c for c in candidates if c.id in id_to_dist]     # child order kept
-    if len(ordered) <= self._top_k:                             # fallback 1
-        return expansion(ordered[:self._top_k]), trace(...)
-
-    relevance = [1.0 - id_to_dist[c.id] for c in ordered]
-    try:
-        vectors = child.get_chunk_vectors([c.id for c in ordered])
-    except (ValueError, RAGRetrieverError):                     # fallback 2
-        return expansion(ordered[:self._top_k]), trace(...)
-
-    if len(vectors) != len(ordered):                            # fallback 3
-        log.warning("MMRRerankerRetriever: vector count (%d) != ordered chunk "
-                    "count (%d). Falling back to top-k without MMR.", ...)
-        return expansion(ordered[:self._top_k]), trace(...)
+    relevance = 1 - distance per ordered candidate
+    vectors = child.get_chunk_vectors(ordered ids)     # §4.4 row 3
+    if len(vectors) != len(ordered):                   # §4.4 row 4
+        return _top_k_fallback(ordered, child_node)
 
     pairwise = cosine_similarity(vectors)
-    results = [ordered[i] for i in self._mmr_select(relevance, pairwise)]
-    return expansion(results), trace(children=[child_node])
+    selected = _mmr_select(relevance, pairwise)
+    return _result([ordered[i] for i in selected], [child_node])
 ```
 
 Properties:
 
-- **Candidate order** is the child's order, filtered to the ids the child could
-  score; it is *not* re-sorted by distance. `relevance` is computed per candidate
-  and MMR alone decides order.
-- **Output order** is selection order (most relevant first, then descending MMR
-  score), not the child's order.
-- **No `top_k` hint** is passed to the child: `child.retrieve(query)` only.
-  Contrast `AgenticRerankerRetriever`, which passes `top_k=k1`.
-- Chunks with `id is None` disappear from `ordered`, so a candidate set larger
-  than `top_k` whose chunks have no ids silently yields `[]`.
+- **Candidate order** is the child's order, filtered to the ids the child scored. It is
+  not re-sorted by distance; MMR alone decides the order of the selection.
+- **Output order** is selection order: the most relevant candidate first, then the
+  remaining picks in descending MMR score.
+- **Finalization**: `_result` runs the chunks through `_finalize_retrieval`, so
+  retrieval expansion and overlap collapsing apply to the selection (§5.3, §5.4).
+- **Ids**: chunks with `id is None` drop out of `ordered`. A candidate set larger than
+  `top_k` whose chunks have no ids yields `[]` through row 2.
 
-### 4.4 The three silent fallbacks
+### 4.4 The fallbacks
 
-All three return "the child's first `top_k` candidates, in child order" and
-never raise:
+Every fallback returns the child's first `top_k` candidates, in child order, through
+`_top_k_fallback`. None of them raises.
 
-| # | Trigger | Why it can happen |
-| --- | --- | --- |
-| 1 | `len(ordered) <= top_k` after filtering to scored candidates | the child scored fewer chunks than it returned, or ids were `None` |
-| 2 | `child.get_chunk_vectors(...)` raises `ValueError` or `RAGRetrieverError` | dense: "Similarity matrix not initialized" or "None of the provided chunk_ids … were found" |
-| 3 | `len(vectors) != len(ordered)` | the child returns only the rows it holds, so a partial id space yields fewer vectors |
+| # | Trigger | Why it happens | Logged |
+| --- | --- | --- | --- |
+| 1 | `len(candidates) <= top_k` before scoring | nothing to select | no |
+| 2 | `len(ordered) <= top_k` after filtering to scored candidates | the child scored fewer chunks than it returned, or ids are `None` | no |
+| 3 | `get_chunk_vectors` raises `ValueError` or `RAGRetrieverError` | the child's index is not initialized or does not hold the ids | warning with traceback |
+| 4 | `len(vectors) != len(ordered)` | the child returned fewer rows than requested | warning |
 
-The early `len(candidates) <= top_k` return is not a fallback; it is the
-"nothing to select" path and is documented as such.
+Row 1 is the designed "nothing to select" path. Rows 3 and 4 are degraded modes: the
+query still answers, and the cause is logged.
 
-### 4.5 `get_chunk_vectors` and the uncaught `AttributeError`
+### 4.5 Scoring
 
-`get_chunk_vectors(List[int]) -> np.ndarray` exists on the in-tree retrievers
-that hold an index: `DenseEmbeddingRetriever`, `BM25Retriever`, `TFIDFRetriever`
-and `SentenceTransformerCrossEncoderRetriever`. It does **not** exist on
-`ParallelRetriever`, `SequentialRetriever`, `MMRRerankerRetriever` or any
-`Agentic*` retriever.
+`score_chunks` delegates to the child unchanged, so the reranker's scores are the
+child's distances. `retrieval_top_k` returns the configured `top_k`, not the candidate
+size, so `ChunkScorer.rerank_chunks` truncates the pool to the final size. The child is
+always a `DenseEmbeddingRetriever`, so `score_chunks` and `get_chunk_vectors` are always
+available on it.
 
-The schema accepts **any** `BaseRetriever` as the child, but the code only
-catches `ValueError` and `RAGRetrieverError`. Configuring MMR over a composite
-child therefore raises an **uncaught `AttributeError`** at query time, unless
-the candidate set is small enough (`len(candidates) <= top_k`) or the ids were
-filtered out, in which case the fallbacks hide it. This is a real sharp edge, not
-a designed behaviour: there is no message and no trace entry for it.
-
-### 4.6 `SCORING_CHILD = ScoringChild.FIRST` and scoring
-
-MMR inherits `ChunkScorer` and reports the single child's scores:
-
-- `SCORING_CHILD = ScoringChild.FIRST` (the only child).
-- `score_chunks` returns `self._children[0].score_chunks(chunk_ids, query)`
-  unchanged.
-- `retrieval_top_k` returns `top_k` (the final selection size, not the candidate
-  size), so `ChunkScorer.rerank_chunks` truncates to `top_k`.
-
-### 4.7 Trace
+### 4.6 Trace
 
 ```json
 {
   "name": "MMRRerankerRetriever",
   "chunks": ["12_3", "7_0", "3_15"],
-  "representation": {"en": "MMR λ 0.5 · top-k 5", "...": "..."},
+  "representation": {"en": "MMR λ 0.5, top-k 5", "...": "..."},
   "schema_summary": {"class": "MMRRerankerRetriever",
                      "params": {"mmr_lambda": 0.5, "top_k": 5},
                      "children": [ { "class": "DenseEmbeddingRetriever", "...": "..." } ]},
@@ -707,15 +617,15 @@ MMR inherits `ChunkScorer` and reports the single child's scores:
 }
 ```
 
-No scores and no selection metadata are recorded; the chosen order is only
-visible in `chunks`.
+The node carries no scores and no selection metadata. The chosen order is visible only
+in `chunks`, and the child's node appears once in `children`.
 
-### 4.8 Cost
+### 4.7 Cost
 
-`cosine_similarity` on `n` candidates costs O(n²·d) time and O(n²) memory, and
-the greedy loop adds O(top_k²·n). With `n` bounded by the child's `top_k` this is
-small, but a child configured with `top_k=500` allocates a 500×500 float64
-matrix (about 2 MB) on every query.
+`cosine_similarity` on `n` candidates costs O(n²·d) time and O(n²) memory, and the
+greedy loop adds O(top_k²·n). With `n` bounded by the child's `top_k` this stays small,
+but a child configured with `top_k=500` allocates a 500×500 float64 matrix (about 2 MB)
+on every query.
 
 ---
 
@@ -725,10 +635,11 @@ matrix (about 2 MB) on every query.
 
 ```text
 CompositeRetriever
-├── AgenticRetriever (ABC)                 agentic_retriever.py
-│   ├── AgenticSingleRetriever  (+ ChunkScorer)
-│   └── AgenticEnsembleRetriever
-└── AgenticRerankerRetriever    (+ ChunkScorer)   agentic_reranker_retriever.py
+└── LLMJudgedComposite (ABC)               llm_judged_composite.py
+    ├── AgenticRetriever (ABC)         agentic_retriever.py
+    │   ├── AgenticSingleRetriever
+    │   └── AgenticEnsembleRetriever
+    └── AgenticRerankerRetriever  (+ ChunkScorer)   agentic_reranker_retriever.py
 ```
 
 `AgenticRetriever` is the shared base for the two **pool-based, multi-round**
@@ -768,11 +679,13 @@ The prompt is a component reference too:
 | Retriever | `prompt` parent | Default |
 | --- | --- | --- |
 | Single / Ensemble | `AgenticRetrieverPrompt` | `DefaultAgenticRetrieverPrompt` |
-| Reranker | `AgenticRerankerPrompt` (`EVALUATION_PROMPT_BASE`) | `DefaultAgenticRerankerPrompt` |
+| Reranker | `AgenticRerankerPrompt` | `DefaultAgenticRerankerPrompt` |
 
-`RetrieverFactory.resolve_component_params` instantiates both references before
-construction and type-checks the family, raising a
-`RAGRetrieverEvaluationError` for the wrong one. In production the nested LLM is
+Each prompt reference is checked by a `PromptStrategy` in `nested_components.py`:
+the reference's params are merged over the prompt class defaults through its
+`merge_defaults`, and the template is checked by the prompt class's
+`validate_nested_template`. A component outside the declared family fails in
+`resolve_subclass`. In production the nested LLM is
 resolved through `RetrievalLLMService` as a `LazyLLM`: its configuration is
 validated during assembly, its weights load on first use, and
 `retriever.close()` releases them. See
@@ -908,7 +821,7 @@ the prose differs (`call_retrievers` keys are "only 1" for the single retriever,
 | `message` | no | one short user-facing sentence |
 | `justification` | no | one short rationale |
 
-The keys are the constants in `retrievers/retrieval_contracts.py`
+The keys are the constants in `retrievers/agentic_evaluation_contract.py`
 (`SUFFICIENT_KEY`, `CALL_RETRIEVERS_KEY`, `REQUEST_CHUNKS_KEY`, `DISCARD_KEY`) and
 `RAG_constants.RAG_PROGRESS_MESSAGE_KEY`/`RAG_PROGRESS_JUSTIFICATION_KEY`.
 
@@ -1184,7 +1097,7 @@ entry["returned"] = len(chunks)            # raw child response length
 entry["added"]    = pool.size() - before   # actual pool growth
 ```
 
-They are not interchangeable. If the model previously `request`ed a chunk that
+They are not interchangeable. If the model requests a chunk that
 the child later returns, `contributed` grows by one while `added` grows by zero.
 
 ### 7.5 Stopping rules
@@ -1385,13 +1298,11 @@ the planning call map.
 | Per-round trace | `name`, `requested_top_k`, `returned`, `added` at round level | `calls: [{index, name, requested_top_k, returned, added}]` |
 | Budget clamp | per round via `call_limit` | per child via `min(requested, budget)` |
 | Capacity recovery | available | disabled for planning, available for judgements |
-| `ChunkScorer` | yes (`FIRST`) | **no** (averaged distances are not comparable) |
+| `ChunkScorer` | no | no |
 
-`AgenticEnsembleRetriever` still defines `score_chunks` (mean of the children's
-distances, like `ParallelRetriever`), but it does not inherit the capability, so
-it is never offered where a `ChunkScorer` is required. Its `score_chunks` can
-also raise `KeyError` for an id a child returns beyond the requested ids, because
-the accumulator is pre-seeded only with `chunk_ids`.
+Neither agentic retriever is a `ChunkScorer`: `AgenticSingleRetriever` and
+`AgenticEnsembleRetriever` do not declare the capability and define no `score_chunks`.
+Only `AgenticRerankerRetriever` (§9) delegates `score_chunks` to its single child.
 
 ---
 
@@ -1407,7 +1318,7 @@ the accumulator is pre-seeded only with `chunk_ids`.
 | `k1` | `int_field(gt=0)` | `10` | candidate budget |
 | `top_k` | `int_field(gt=0)` | `5` | final selection size; must be ≤ `k1` |
 | `function_call_max_trials` | `int_field(ge=1, le=10, strict=True)` | `3` | 1..10 |
-| `prompt` | `component_field(parent="AgenticRerankerPrompt")` | `DefaultAgenticRerankerPrompt` | family-checked via `EVALUATION_PROMPT_BASE` |
+| `prompt` | `component_field(parent="AgenticRerankerPrompt")` | `DefaultAgenticRerankerPrompt` | family-checked by `PromptStrategy` (`nested_components.py`) |
 | `llm_model` | `component_field(parent="TextToTextGenerationTaskModel")` | `Qwen3_8B` + RAG params | function calling required |
 
 Constructor order and errors:
@@ -1425,8 +1336,7 @@ Constructor order and errors:
 `add()` and `remove()` are disabled after construction, raising
 `"AgenticRerankerRetriever requires exactly one child retriever configured via
 the constructor; add() is not supported."` (respectively `remove()`), so the
-invariant cannot be broken through the composite API, unlike MMR, which accepts
-extra children silently.
+invariant cannot be broken through the composite API.
 
 `REPRESENTATION` is `"k1 {k1} · top-k {top_k} · {prompt}"`.
 
@@ -1434,7 +1344,8 @@ extra children silently.
 
 ```text
 child = self._single_child()
-child_chunks, child_node = unpack_retrieval_result(child.retrieve(query, top_k=self._k1))
+child_result = self.retrieve_child(child, query, child.effective_size(self._k1))
+child_chunks = child_result.chunks
 candidates = self._dedupe_candidates(child_chunks)      # unique + cap at k1
 selection = None
 if not candidates:
@@ -1447,9 +1358,12 @@ else:
     self._report_selection_progress(selection)
     selected = [candidates[i - 1] for i in selection.selected_indices]
 summary = self._selection_summary(candidates, selected, selection)
-results = self._finalize_retrieval(selected)
-return results, retriever_trace(self, results, children=[child_node],
-                                 selection=summary)
+return self._result(
+    selected,
+    [child_result.trace],
+    {TRACE_APPLIED_TOP_K: child.effective_size(self._k1), TRACE_SELECTION: summary},
+)
+
 ```
 
 - The child is called with `top_k=k1` as a **hint**; a child that ignores it
@@ -1541,7 +1455,7 @@ duplicates cannot make the set look larger than it is.
 | missing `prompt`/`llm_model` | `RAGRetrieverMissingParameterError` | `'<key>' is required to build an agentic reranker retriever; no default is assumed.` |
 | LLM without function calling | `RAGRetrieverCompositeValidationError` | `AgenticRerankerRetriever requires an llm_model with function calling support; …` |
 | unusable selection | `RAGRetrieverEvaluationError` | the last attempt's message |
-| child returns a bad shape | `RAGRetrieverError` | `retrieve() must return a (List[Chunk], Dict) tuple, got …` |
+| child returns a bad shape | `RAGRetrieverError` | `<Child>.retrieve() must return a RetrievalResult, got …` |
 | `add`/`remove` | `RAGRetrieverCompositeValidationError` | see §9.1 |
 
 An empty candidate set is not an error: the result is `[]` with
@@ -1575,8 +1489,7 @@ adjustment). It raises nothing: unknown positions come back as drop messages.
 ### 10.2 `retrieval_context`
 
 Built with `RetrievalContext.from_retriever(retriever)`. It copies the
-retriever's `documents` and `chunks`, recursing into children up to
-`_MAX_CONTEXT_DEPTH = 32`; the parent's own entries win, and corpus collection
+retriever's `documents` and `chunks`, recursing into children; the parent's own entries win, and corpus collection
 stops at the first level that already has chunks (so an agentic retriever's
 injected corpus is the whole corpus). It never formats text.
 
@@ -1663,7 +1576,7 @@ Two mechanisms supply values, and the column names below keep them apart:
 
 | Name | Type | Default / seed | Range and constraints |
 | --- | --- | --- | --- |
-| `children` | `list[{component, params}]` | placeholder `[]` | `min_items=2`; ordered; `retrieval_top_k` strictly decreasing; each child must implement `retrieval_top_k` and `score_chunks` |
+| `children` | `list[{component, params}]` | placeholder `[]` | `min_items=2`; ordered; the first child is any `BaseRetriever`, every later child is a `ChunkScorer`; `retrieval_top_k` strictly decreasing (checked in `__init__`) |
 | `enable_retrieve_then_expand` | `bool` | field default `False` | real `bool` only (no coercion) |
 | `expand_window` | `int` | field default `3` | 1..32, real `int` only |
 
@@ -1680,7 +1593,7 @@ Two mechanisms supply values, and the column names below keep them apart:
 
 | Name | Type | Default / seed | Range and constraints |
 | --- | --- | --- | --- |
-| `children` | `list[{component, params}]` | placeholder `[]` | `min_items=1, max_items=1`; only the first is used; needs `score_chunks` and `get_chunk_vectors` |
+| `children` | `list[{component, params}]` | placeholder `[]` | `min_items=1, max_items=1`; a `DenseEmbeddingRetriever` (`CHILD_PARENT`) |
 | `mmr_lambda` | `float` | placeholder `0.5` | `ge=0.0, le=1.0`; **required** |
 | `top_k` | `int` | placeholder `5` | `> 0`; **required**; final selection size |
 | `enable_retrieve_then_expand` | `bool` | `False` | real `bool` |
@@ -1727,6 +1640,9 @@ Two mechanisms supply values, and the column names below keep them apart:
 
 ### 11.7 Constants
 
+The defaults live in `RAG_defaults.py`; the other rows are module-level constants of the
+composite modules that declare them.
+
 | Constant | Value | Used by |
 | --- | --- | --- |
 | `DEFAULT_MAX_CHUNKS` | 10 | `max_chunks` seed |
@@ -1737,7 +1653,6 @@ Two mechanisms supply values, and the column names below keep them apart:
 | `DEFAULT_RERANKER_TOP_K` | 5 | `top_k` seed |
 | `DEFAULT_TOP_K` | 10 | children of the default recipes |
 | `MAX_EXPAND_WINDOW` | 32 | `expand_window` bound |
-| `_MAX_CONTEXT_DEPTH` | 32 | `RetrievalContext` recursion |
 | `PREVIEW_LIMIT` / `ERROR_LIMIT` / `_MAX_DROPPED_OPERATIONS` / `_MAX_RETRY_LOG_CHARS` | 200 / 50 / 50 / 300 | message truncation |
 
 ---
@@ -1799,9 +1714,9 @@ the current UI; they are transported for future work; see
 | Composites are rebuilt every setup, never cached | lightweight, and their children are already cached | `retriever_setup_service.py` |
 | The bridge is matched on class + pipeline + **ordered** child ids | an unchanged composite must not look rebuilt | `retriever_db_service.save_composite` |
 | Query-time knobs are excluded from the persistence signature | tuning them must not re-index | `persistence_signature.py`, `NON_PERSISTENT_PARAMS` |
-| The factory does not validate composite schemas | leaves the constructor as the only authority; the API validates | `retriever_factory._create_composite` |
+| Composite schemas are checked by `validate_composite` before assembly | direct construction of a composite skips that check | `retriever_factory.py` |
 | Sequential is a filter, not a re-retrieval | keeps expensive stages cheap | `sequential_retriever.py` docstrings |
-| Parallel averages distances but is not a `ChunkScorer` | averages of different subsets are not comparable | `capabilities.py` |
+| Parallel merges ranked lists and is not a `ChunkScorer` | merged rankings have no comparable distance | `capabilities.py` |
 | MMR never calls the child with a size hint | the child owns its candidate budget | `mmr_reranker_retriever.py` |
 | The LLM belongs to the retriever, not the pipeline | each retriever family can choose its judge | `agentic_retriever.py` docstring |
 | Verdicts are transactional via `pool.clone()` | a rejected decision must not mutate the pool | `_prepare_insufficient_verdict` |
@@ -1821,14 +1736,11 @@ the current UI; they are transported for future work; see
    after `add`/`remove`.
 4. **`SequentialRetriever` only traces its first child.** Re-rank stages are
    invisible in the trace by design.
-5. **`MMRRerankerRetriever` over a composite child raises `AttributeError`**
-   (`get_chunk_vectors` missing) unless a fallback short-circuits it.
-6. **`MMRRerankerRetriever` ignores extra children** and does not validate the
-   count; `AgenticRerankerRetriever` does both.
-7. **`ParallelRetriever.score_chunks` is not a comparable score** across
-   retrievers; do not use it as a reranker signal; the capability system already
-   prevents it.
-8. **A discarded pool chunk does not necessarily free a slot** (the pool keeps
+5. **MMR degrades silently to the child's first `top_k` candidates** when the child's
+   vectors are unavailable or mismatched; only a log warning records it (§4.4).
+6. **`ParallelRetriever` has no `score_chunks`**; it cannot serve as a reranker signal
+   or as a later stage of a `SequentialRetriever` (§3.6).
+7. **A discarded pool chunk does not necessarily free a slot** (the pool keeps
    fetched chunks beyond the visible cap), so discard-and-refill can be rejected
    for capacity. Keep the child's count at or below `max_chunks`.
 9. **A retriever call with a full pool is retried, then dropped** for single and
