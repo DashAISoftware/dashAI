@@ -543,18 +543,44 @@ def test_with_the_column_also_selected(client, notebook, case):
     GOLDEN.pin(f"{_key(case)}/also_selected", figure)
 
 
-@pytest.mark.parametrize("case", OTHER_ALSO_SELECTED, ids=_key)
+#: The cases whose explorer still adds the column to the selected ones, so
+#: leaving it out of the scope draws what selecting it after the scope draws.
+STILL_DRAWN = [
+    ("ECDFPlotExplorer", "facet_col"),
+    ("ECDFPlotExplorer", "facet_row"),
+    ("MultiColumnBoxPlotExplorer", "opposite_axis"),
+]
+
+
+@pytest.mark.parametrize("case", STILL_DRAWN, ids=_key)
 def test_a_column_not_selected_is_drawn_as_selected(client, notebook, case):
-    """The explorer adds the column to the selected ones, so leaving it out of
-    the scope draws what selecting it after the scope draws."""
     scope, _, column = OTHER_PARAMS[case]
     not_selected = _other_figure(client, notebook, case, column)
     also_selected = _other_figure(client, notebook, case, column, [*scope, column])
     assert not_selected == also_selected
 
 
+#: Changed on purpose when the parameter became a column field: the column
+#: only plays its role, and is no longer drawn as one more selected column.
+#: Their ``/column`` pins were recorded again then; ``/also_selected`` keeps
+#: the figure they drew before.
+NO_LONGER_DRAWN = [("ScatterMatrixExplorer", "simbol_group")]
+
+
+@pytest.mark.parametrize("case", NO_LONGER_DRAWN, ids=_key)
+def test_a_column_not_selected_is_no_longer_drawn(client, notebook, case):
+    scope, _, column = OTHER_PARAMS[case]
+    not_selected = _other_figure(client, notebook, case, column)
+    also_selected = _other_figure(client, notebook, case, column, [*scope, column])
+    assert not_selected != also_selected
+
+
 def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook):
-    """Plotly sizes points only by numbers, and the exploration ends in ERROR."""
+    """Plotly sizes points only by numbers. It used to fail in plotly ("Error
+    launching the exploration ScatterPlotExplorer."); now the size field takes
+    only numeric columns, so a saved exploration with one fails before plotly
+    runs, and the API refuses to create it. Changed on purpose when the size
+    became a column field."""
     case = ("ScatterPlotExplorer", "point_size")
     scope, others, _ = OTHER_PARAMS[case]
     explorer_id = _create(
@@ -562,5 +588,19 @@ def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook)
     )
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
-    assert str(raised.value) == "Error launching the exploration ScatterPlotExplorer."
+    assert str(raised.value).startswith(
+        "The column 'Species' of parameter 'size_column' is Categorical, and the "
+        "parameter takes a column of type Float, Integer."
+    )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
+
+    response = client.post(
+        "/api/v1/explorer/",
+        json={
+            "notebook_id": notebook["id"],
+            "exploration_type": case[0],
+            "columns": [{"columnName": name} for name in scope],
+            "parameters": {"size_column": "Species"},
+        },
+    )
+    assert response.status_code == 400

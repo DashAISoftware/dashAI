@@ -34,8 +34,15 @@ LEGACY_COLUMN_PARAMS: Dict[str, Dict[str, str]] = {
     "HistogramPlotExplorer": {"color_group": "color_column"},
     "ParallelCategoriesExplorer": {"color_column": "color_column"},
     "ParallelCordinatesExplorer": {"color_column": "color_column"},
-    "ScatterMatrixExplorer": {"color_group": "color_column"},
-    "ScatterPlotExplorer": {"color_group": "color_column"},
+    "ScatterMatrixExplorer": {
+        "color_group": "color_column",
+        "simbol_group": "symbol_column",
+    },
+    "ScatterPlotExplorer": {
+        "color_group": "color_column",
+        "simbol_group": "symbol_column",
+        "point_size": "size_column",
+    },
 }
 
 
