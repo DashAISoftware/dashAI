@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List
+from typing import Any, ClassVar, Dict, List
 
 from DashAI.back.core.schema_fields import (
     int_field,
@@ -18,6 +18,7 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PRESET_RECOMMENDED_FOR_KEY,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
+    RERANKER_KEY,
 )
 from DashAI.back.models.RAG.transformation.llm_query_transformation import (
     LLMQueryTransformation,
@@ -68,6 +69,7 @@ class LLMQueryExpander(LLMQueryTransformation):
     """
 
     SCHEMA = LLMQueryExpanderSchema
+    DEFERRED_COMPONENT_FIELDS: ClassVar[frozenset[str]] = frozenset({RERANKER_KEY})
     DISPLAY_NAME: str = MultilingualString(
         en="LLM Query Expander",
         es="Expansor de Consulta con LLM",

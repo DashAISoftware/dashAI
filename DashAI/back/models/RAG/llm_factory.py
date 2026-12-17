@@ -6,13 +6,20 @@ DB concerns are handled by LLMService.
 """
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Final
 
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
-from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
+from DashAI.back.models.RAG.exceptions import RAGGenerationModelError
+from DashAI.back.models.RAG.retrievers.ref_utils import build_rag_component
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
+
+#: The family every LLM component derives from.
+_LLM_FAMILY: Final[str] = TextToTextGenerationTaskModel.__name__
+
+#: Location of an LLM component, used in the error messages.
+_LLM_WHERE: Final[str] = "the LLM factory"
 
 
 @dataclass(frozen=True)
@@ -47,10 +54,15 @@ class LLMFactory:
         Raises:
             RAGComponentNotFoundError: If the component_name is not found
                 in the registry.
+            RAGGenerationModelError: If the registered class is not a
+                text-to-text generation model.
         """
-        model_class = resolve_component_class(self._registry, component_name)
-
-        model_class.SCHEMA.model_validate(params)
-
-        model = model_class(**params)
+        model: TextToTextGenerationTaskModel = build_rag_component(
+            self._registry,
+            component_name,
+            params,
+            family=_LLM_FAMILY,
+            where=_LLM_WHERE,
+            family_error=RAGGenerationModelError,
+        )
         return LLMFactoryResult(model=model)

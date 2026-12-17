@@ -17,6 +17,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Callable
 
 from DashAI.back.core.schema_fields.component_field import is_component_ref
+from DashAI.back.core.schema_fields.utils import (
+    ComponentFamilyError,
+    ComponentNotRegisteredError,
+    build_component,
+)
 from DashAI.back.dependencies.registry.component_registry import REGISTRY_CLASS_KEY
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
@@ -40,6 +45,7 @@ __all__ = [
     "COMPONENT_KEY",
     "PARAMS_KEY",
     "ParamsRecurse",
+    "build_rag_component",
     "component_is_subclass_of",
     "map_params",
     "resolve_component_class",
@@ -150,6 +156,58 @@ def resolve_component_class(registry: ComponentRegistry, name: str) -> type:
     if name not in registry:
         raise RAGComponentNotFoundError(f"Component '{name}' not found in registry")
     return registry[name][REGISTRY_CLASS_KEY]
+
+
+def build_rag_component(
+    registry: ComponentRegistry,
+    name: str,
+    params: dict[str, Any],
+    *,
+    family: str,
+    where: str,
+    family_error: type[Exception],
+) -> Any:
+    """Build a registered component of a family, reporting failures as RAG errors.
+
+    Delegates the lookup, the family check, the schema validation and the
+    construction to :func:`build_component`, and maps its errors in one place.
+
+    Parameters
+    ----------
+    registry : ComponentRegistry
+        The application component registry.
+    name : str
+        Registered component name.
+    params : dict[str, Any]
+        Parameters of the component, validated against its class schema.
+    family : str
+        Name of the class the component must derive from.
+    where : str
+        Human-readable location of the component, used in the error messages.
+    family_error : type[Exception]
+        Error raised when the registered class does not derive from *family*.
+        It is the error the caller's contract documents for that case.
+
+    Returns
+    -------
+    Any
+        The built component.
+
+    Raises
+    ------
+    RAGComponentNotFoundError
+        If the component is not registered.
+    Exception
+        *family_error*, if the registered class does not derive from *family*.
+    pydantic.ValidationError
+        If *params* do not satisfy the component's schema.
+    """
+    try:
+        return build_component(registry, name, params, family=family, where=where)
+    except ComponentNotRegisteredError as error:
+        raise RAGComponentNotFoundError(str(error)) from error
+    except ComponentFamilyError as error:
+        raise family_error(str(error)) from error
 
 
 def component_is_subclass_of(
