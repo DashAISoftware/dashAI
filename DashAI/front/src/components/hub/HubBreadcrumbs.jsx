@@ -64,7 +64,7 @@ export default function HubBreadcrumbs({ sourceDisplayName, crumbs, onBack }) {
           color: "text.secondary",
           "&:hover": { color: "primary.main", backgroundColor: "action.hover" },
         }}
-        aria-label="Go back"
+        aria-label={t("common:back")}
       >
         <ArrowBackIcon fontSize="small" />
       </IconButton>

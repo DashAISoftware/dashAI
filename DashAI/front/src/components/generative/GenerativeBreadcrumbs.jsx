@@ -88,7 +88,7 @@ export default function GenerativeBreadcrumbs() {
               backgroundColor: "action.hover",
             },
           }}
-          aria-label="Go back"
+          aria-label={t("common:back")}
         >
           <ArrowBackIcon fontSize="small" />
         </IconButton>

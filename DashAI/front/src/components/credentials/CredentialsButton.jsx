@@ -26,11 +26,7 @@ export default function CredentialsButton() {
   return (
     <>
       <Tooltip title={t("title")}>
-        <IconButton
-          onClick={() => setOpen(true)}
-          aria-label="credentials"
-          sx={iconBtnSx}
-        >
+        <IconButton onClick={() => setOpen(true)} sx={iconBtnSx}>
           <VpnKeyOutlinedIcon sx={{ fontSize: 18 }} />
         </IconButton>
       </Tooltip>

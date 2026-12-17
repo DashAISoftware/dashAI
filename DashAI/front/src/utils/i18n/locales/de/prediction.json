@@ -32,7 +32,7 @@
     "confirmDeletion": "Sind Sie sicher, dass Sie diese Vorhersage löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "datasetSplit": "Datensatzaufteilung",
     "datasetSplitDescription": "Dies ist der Datensatz, mit dem das Modell trainiert wurde, daher kann statt aller Zeilen eine einzelne Teilmenge vorhergesagt werden.",
-    "datasetSplitForwardOnly": "Dieses Modell sagt nur vorwaerts voraus, es kann also nur zu den Zeilen nach den Daten befragt werden, mit denen es angepasst wurde.",
+    "datasetSplitForwardOnly": "Dieses Modell sagt nur vorwärts voraus, es kann also nur zu den Zeilen nach den Daten befragt werden, mit denen es angepasst wurde.",
     "enterValuesManually": "Werte manuell eingeben",
     "inputColumns": "Eingabespalten",
     "manualInput": "Manuelle Eingabe",

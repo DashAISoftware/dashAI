@@ -289,7 +289,7 @@ export default function FoldMetricsChart({ run }) {
           return;
         }
         if (err.name === "CanceledError" || err.name === "AbortError") return;
-        setError(err.response?.data?.detail || "Failed to load fold metrics");
+        setError({ detail: err.response?.data?.detail });
         console.error("Error fetching fold metrics:", err);
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -437,8 +437,8 @@ export default function FoldMetricsChart({ run }) {
   if (!run) {
     return (
       <Alert severity="info">
-        <AlertTitle>No Run Selected</AlertTitle>
-        Select a run to view fold-level metrics.
+        <AlertTitle>{t("models:label.noRunSelected")}</AlertTitle>
+        {t("models:label.selectRunForFoldMetrics")}
       </Alert>
     );
   }
@@ -455,8 +455,8 @@ export default function FoldMetricsChart({ run }) {
   if (error) {
     message = (
       <Alert severity="warning">
-        <AlertTitle>No Fold Data Available</AlertTitle>
-        {error}
+        <AlertTitle>{t("models:label.noFoldData")}</AlertTitle>
+        {error.detail || t("models:error.loadingFoldMetrics")}
       </Alert>
     );
   }
@@ -464,8 +464,8 @@ export default function FoldMetricsChart({ run }) {
   if (!error && (!allRepetitionsData || !selectedRepetition)) {
     message = (
       <Alert severity="info">
-        <AlertTitle>No Fold Metrics</AlertTitle>
-        No fold-level metrics available for this run.
+        <AlertTitle>{t("models:label.noFoldMetrics")}</AlertTitle>
+        {t("models:label.noFoldMetricsForRun")}
       </Alert>
     );
   }
@@ -550,7 +550,7 @@ export default function FoldMetricsChart({ run }) {
             {[
               {
                 value: "boxplot",
-                label: "Boxplot",
+                label: t("models:label.boxplot"),
               },
               {
                 value: "line",
