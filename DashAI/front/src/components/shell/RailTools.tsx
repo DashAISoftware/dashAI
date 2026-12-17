@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -19,12 +21,13 @@ import { useTranslation } from "react-i18next";
 import RailButton from "./RailButton";
 import HardwareMonitorPanel from "../hardware/HardwareMonitorPanel";
 import CredentialsDialog from "../credentials/CredentialsDialog";
-import UpdatesDialog from "../updates/UpdatesDialog";
 import { useHardwareMonitor } from "../../hooks/useHardwareMonitor";
 import { useTourRegistry } from "../../contexts/TourRegistryContext";
 import { ColorModeContext } from "../../contexts/ThemeContext";
 import { getUpdateCheck, type UpdateInfo } from "../../api/system";
 import { floatingPanelSx as floatingPanelSxJs } from "../../styles/surfaces";
+
+const UpdatesDialog = lazy(() => import("../updates/UpdatesDialog"));
 
 const floatingPanelSx = floatingPanelSxJs as unknown as (
   theme: Theme,
@@ -131,13 +134,15 @@ export function UpdatesTool() {
         badge={updateAvailable}
         active={open}
       />
-      <UpdatesDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        info={info}
-        checking={checking}
-        onCheck={check}
-      />
+      <Suspense fallback={null}>
+        <UpdatesDialog
+          open={open}
+          onClose={() => setOpen(false)}
+          info={info}
+          checking={checking}
+          onCheck={check}
+        />
+      </Suspense>
     </>
   );
 }
