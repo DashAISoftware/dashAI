@@ -159,7 +159,11 @@ export default function ToolGridItem({
               filter: gate.blocked ? "grayscale(0.6)" : "none",
             }}
           >
-            <ToolImage tool={tool} opacity={gate.blocked ? 0.4 : 1} />
+            <ToolImage
+              tool={tool}
+              opacity={gate.blocked ? 0.4 : 1}
+              loading="lazy"
+            />
           </Box>
 
           {/* Content */}

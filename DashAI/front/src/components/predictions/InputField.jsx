@@ -7,6 +7,30 @@ import {
   INPUT_PADDING_PX,
 } from "./inputFieldConstants";
 
+function ImagePreview({ file }) {
+  const [url, setUrl] = React.useState(null);
+
+  React.useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  if (!url) return null;
+  return (
+    <img
+      src={url}
+      alt="preview"
+      style={{
+        maxHeight: 40,
+        maxWidth: 40,
+        objectFit: "contain",
+        borderRadius: 4,
+      }}
+    />
+  );
+}
+
 function computeWidth(val, placeholder) {
   const len = Math.max(
     String(val ?? "").length,
@@ -108,18 +132,7 @@ function InputField({
   if (effectiveType === "Image" || dtype === "image") {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        {value instanceof File && (
-          <img
-            src={URL.createObjectURL(value)}
-            alt="preview"
-            style={{
-              maxHeight: 40,
-              maxWidth: 40,
-              objectFit: "contain",
-              borderRadius: 4,
-            }}
-          />
-        )}
+        {value instanceof File && <ImagePreview file={value} />}
         <label
           style={{
             ...inputStyle,

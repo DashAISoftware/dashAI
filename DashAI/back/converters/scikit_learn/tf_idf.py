@@ -30,6 +30,13 @@ class TFIDFConverterSchema(TextVectorizerSchema):
             de="Norm zum Normalisieren der Termvektoren.",
             zh="用于归一化词向量的范数。",
         ),
+        alias=MultilingualString(
+            en="Norm",
+            es="Norma",
+            pt="Norma",
+            de="Norm",
+            zh="范数",
+        ),
     )  # type: ignore
 
     use_idf: schema_field(
@@ -41,6 +48,13 @@ class TFIDFConverterSchema(TextVectorizerSchema):
             pt="Ativar reponderação por frequência inversa de documento.",
             de="Neugewichtung über die inverse Dokumentfrequenz aktivieren.",
             zh="启用逆文档频率加权。",
+        ),
+        alias=MultilingualString(
+            en="Use IDF",
+            es="Usar IDF",
+            pt="Usar IDF",
+            de="IDF verwenden",
+            zh="使用 IDF",
         ),
     )  # type: ignore
 
@@ -54,6 +68,13 @@ class TFIDFConverterSchema(TextVectorizerSchema):
             de="IDF-Gewichte glätten, um Divisionen durch Null zu vermeiden.",
             zh="平滑 IDF 权重以防止除零。",
         ),
+        alias=MultilingualString(
+            en="Smooth IDF",
+            es="Suavizar IDF",
+            pt="Suavizar IDF",
+            de="IDF glätten",
+            zh="平滑 IDF",
+        ),
     )  # type: ignore
 
     sublinear_tf: schema_field(
@@ -65,6 +86,13 @@ class TFIDFConverterSchema(TextVectorizerSchema):
             pt="Aplicar escalonamento sublinear de TF (1 + log(tf)).",
             de="Sublineare TF-Skalierung anwenden (1 + log(tf)).",
             zh="应用亚线性 TF 缩放（1 + log(tf)）。",
+        ),
+        alias=MultilingualString(
+            en="Sublinear TF",
+            es="TF sublineal",
+            pt="TF sublinear",
+            de="Sublineares TF",
+            zh="次线性 TF",
         ),
     )  # type: ignore
 

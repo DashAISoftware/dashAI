@@ -102,7 +102,12 @@ export default function RunInfoSidebar({
             <ModelConfigurationContent run={run} model={model} />
 
             <Box>
-              <Typography variant="subtitle2" gutterBottom>
+              <Typography
+                variant="sectionLabel"
+                component="div"
+                color="text.secondary"
+                sx={{ mb: 2 }}
+              >
                 {t("common:metadata")}
               </Typography>
               <ParamInfoList rows={rows} />

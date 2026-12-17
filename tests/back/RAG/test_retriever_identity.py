@@ -66,6 +66,7 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
 )
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
+from DashAI.back.models.RAG.retrievers.vector_database import InMemoryVectorDatabase
 from DashAI.back.models.RAG.transformation import (
     LLMQueryDecomposer,
     LLMQueryExpander,
@@ -79,6 +80,7 @@ from DashAI.back.services.RAG.session_configuration_service import (
     SessionConfigurationService,
 )
 from tests.back.RAG.conftest import _insert_rag_session, bm25_retriever_params
+from tests.back.RAG.vector_database_refs import vector_database_ref
 
 ENABLED_PARAMS = {ENABLE_FIELD: True, WINDOW_FIELD: 5}
 
@@ -102,6 +104,7 @@ _REGISTRY = {
     "BagOfWordsConverter": {"class": BagOfWordsConverter},
     "CosineSimilarity": {"class": CosineSimilarity},
     "BM25Retriever": {"class": BM25Retriever},
+    "InMemoryVectorDatabase": {"class": InMemoryVectorDatabase},
 }
 
 
@@ -245,8 +248,10 @@ def test_dense_matrix_dirs_are_shared_across_chunk_sets(orm_db):
     second = _setup_service(orm_db, chunks=chunks, chunk_set_id=41)
 
     assert (
-        first._build_dense_persistence(5).matrix_dirs
-        == second._build_dense_persistence(5).matrix_dirs
+        first._build_dense_persistence(5, _dense_params(_EMBEDDING_PARAMS)).matrix_dirs
+        == second._build_dense_persistence(
+            5, _dense_params(_EMBEDDING_PARAMS)
+        ).matrix_dirs
     )
 
 
@@ -258,8 +263,10 @@ def test_dense_matrix_dirs_change_with_the_chunking_configuration(orm_db):
     second = _setup_service(orm_db, chunks=chunks, chunking_key="chunking-b")
 
     assert (
-        first._build_dense_persistence(5).matrix_dirs
-        != second._build_dense_persistence(5).matrix_dirs
+        first._build_dense_persistence(5, _dense_params(_EMBEDDING_PARAMS)).matrix_dirs
+        != second._build_dense_persistence(
+            5, _dense_params(_EMBEDDING_PARAMS)
+        ).matrix_dirs
     )
 
 
@@ -269,8 +276,10 @@ def test_dense_matrix_dirs_change_with_the_document_content(orm_db):
     second = _setup_service(orm_db, chunks=_artifact_corpus("gamma delta"))
 
     assert (
-        first._build_dense_persistence(5).matrix_dirs
-        != second._build_dense_persistence(5).matrix_dirs
+        first._build_dense_persistence(5, _dense_params(_EMBEDDING_PARAMS)).matrix_dirs
+        != second._build_dense_persistence(
+            5, _dense_params(_EMBEDDING_PARAMS)
+        ).matrix_dirs
     )
 
 
@@ -295,9 +304,9 @@ def test_a_matrix_indexed_before_content_folders_is_reused(orm_db, tmp_path):
         orm_db, chunks=_artifact_corpus(), env_rag_path=str(tmp_path)
     )
 
-    assert service._build_dense_persistence(5).matrix_dirs[1] == str(
-        _legacy_dir(tmp_path)
-    )
+    assert service._build_dense_persistence(
+        5, _dense_params(_EMBEDDING_PARAMS)
+    ).matrix_dirs[1] == str(_legacy_dir(tmp_path))
 
 
 def test_the_content_folder_wins_over_an_older_one(orm_db, tmp_path):
@@ -305,11 +314,18 @@ def test_the_content_folder_wins_over_an_older_one(orm_db, tmp_path):
     service = _setup_service(
         orm_db, chunks=_artifact_corpus(), env_rag_path=str(tmp_path)
     )
-    content_dir = service._build_dense_persistence(5).matrix_dirs[1]
+    content_dir = service._build_dense_persistence(
+        5, _dense_params(_EMBEDDING_PARAMS)
+    ).matrix_dirs[1]
     _write_matrix(Path(content_dir))
     _write_matrix(_legacy_dir(tmp_path))
 
-    assert service._build_dense_persistence(5).matrix_dirs[1] == content_dir
+    assert (
+        service._build_dense_persistence(
+            5, _dense_params(_EMBEDDING_PARAMS)
+        ).matrix_dirs[1]
+        == content_dir
+    )
 
 
 def test_an_older_matrix_of_another_chunk_set_is_not_reused(orm_db, tmp_path):
@@ -319,7 +335,12 @@ def test_an_older_matrix_of_another_chunk_set_is_not_reused(orm_db, tmp_path):
         orm_db, chunks=_artifact_corpus(), chunk_set_id=7, env_rag_path=str(tmp_path)
     )
 
-    assert "__content-" in service._build_dense_persistence(5).matrix_dirs[1]
+    assert (
+        "__content-"
+        in service._build_dense_persistence(
+            5, _dense_params(_EMBEDDING_PARAMS)
+        ).matrix_dirs[1]
+    )
 
 
 # ── Cleanup decision ─────────────────────────────────────────────────────────
@@ -620,7 +641,7 @@ def test_a_different_similarity_metric_makes_the_semantic_config_custom(
     preset = _preset(client, retriever_presets.SEMANTIC_PRESET_KEY)
     euclidean = {
         **preset["params"],
-        "similarity_metric": {"component": "EuclideanSimilarity", "params": {}},
+        "vector_database": vector_database_ref(metric="EuclideanSimilarity"),
     }
 
     assert (
@@ -1183,7 +1204,10 @@ _EMBEDDING_PARAMS: Dict[str, Any] = {
     "normalize": True,
     "overflow_strategy": "truncate",
 }
-_EMBEDDING_REGISTRY = {"AllMiniLML6V2Embedding": {"class": AllMiniLML6V2Embedding}}
+_EMBEDDING_REGISTRY = {
+    "AllMiniLML6V2Embedding": {"class": AllMiniLML6V2Embedding},
+    "InMemoryVectorDatabase": {"class": InMemoryVectorDatabase},
+}
 #: A device other than the CPU label, used to show the device never keys a row.
 _GPU_DEVICE = "cuda:0"
 
@@ -1195,7 +1219,7 @@ def _dense_params(embedding_params: Dict[str, Any]) -> Dict[str, Any]:
             "component": "AllMiniLML6V2Embedding",
             "params": embedding_params,
         },
-        "similarity_metric": {"component": "CosineSimilarity", "params": {}},
+        "vector_database": vector_database_ref(),
         "top_k": 5,
     }
 

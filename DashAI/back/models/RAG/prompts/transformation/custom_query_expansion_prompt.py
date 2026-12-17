@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import (
     QueryExpansionPrompt,
 )
@@ -11,6 +12,14 @@ from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import 
 
 class CustomQueryExpansionPrompt(QueryExpansionPrompt):
     """User-defined prompt template for 1-to-n query expansion."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Custom Query Expansion Prompt",
+        es="Prompt de Expansión de Consulta Personalizado",
+        pt="Prompt de Expansão de Consulta Personalizado",
+        de="Benutzerdefinierter Prompt für Abfrageerweiterung",
+        zh="自定义查询扩展提示词",
+    )
 
     metadata = {
         "name": "Custom Query Expansion Prompt",

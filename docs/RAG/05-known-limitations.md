@@ -16,8 +16,15 @@
 - **No streaming.** The frontend waits for the full LLM response before
   displaying it. Streaming support is not implemented.
 
-- **No FAISS or HNSW indexing.** Dense retrieval performs O(n*dim) brute-force
-  similarity search per query. Large document collections will be slow.
+- **Exact in-memory search is the default.** The dense retriever stores its
+  vectors in a configurable vector database. The default, `InMemoryVectorDatabase`,
+  performs O(n*dim) brute-force similarity search per query and is slow on large
+  document collections; the FAISS databases (`FAISSFlatVectorDatabase`,
+  `FAISSHNSWVectorDatabase`, `FAISSIVFVectorDatabase`) index the vectors and save
+  the index. HNSW and IVF are approximate and can miss a true nearest chunk, and
+  IVF needs at least `nlist` chunks to train. A vector index is not shared between
+  sessions, and a job killed between saving an index and recording it leaves its
+  folder behind until the same configuration is indexed again.
 
 - **Cross-encoder retrievers** perform O(n) pair scoring per query over
   candidate chunks from the child retriever. With large candidate sets

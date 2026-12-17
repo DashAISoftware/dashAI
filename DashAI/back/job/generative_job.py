@@ -5,6 +5,7 @@ from kink import inject
 from sqlalchemy import exc
 
 from DashAI.back.core.enums.status import RunStatus
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     GenerativeProcess,
     GenerativeSession,
@@ -34,6 +35,14 @@ log = logging.getLogger(__name__)
 
 class GenerativeJob(BaseJob):
     """GenerativeJob class to infer with generative models ."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Generation",
+        es="Generación",
+        pt="Geração",
+        de="Generierung",
+        zh="生成",
+    )
 
     USES_MODEL_CACHE = True
 
@@ -67,6 +76,25 @@ class GenerativeJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the status of the job as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the job as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the process in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         generative_process_id: int = self.kwargs.get("generative_process_id")
         if generative_process_id is None:
             return
@@ -79,7 +107,10 @@ class GenerativeJob(BaseJob):
                 return
 
             try:
-                process.set_status_as_error()
+                if cancelled:
+                    process.set_status_as_cancelled()
+                else:
+                    process.set_status_as_error()
                 process.set_progress(None)
                 db.commit()
             except exc.SQLAlchemyError as e:

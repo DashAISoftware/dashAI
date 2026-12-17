@@ -36,6 +36,13 @@ class GenericUnivariateSelectSchema(BaseSchema):
             de="Merkmale gemäß einem Perzentil der höchsten Bewertungen auswählen.",
             zh="根据最高得分的百分位数选择特征。",
         ),
+        alias=MultilingualString(
+            en="Mode",
+            es="Modo",
+            pt="Modo",
+            de="Modus",
+            zh="模式",
+        ),
     )  # type: ignore
     param: schema_field(
         none_type(
@@ -48,6 +55,13 @@ class GenericUnivariateSelectSchema(BaseSchema):
             pt="Parâmetro do modo.",
             de="Parameter des Modus.",
             zh="模式的参数。",
+        ),
+        alias=MultilingualString(
+            en="Mode parameter",
+            es="Parámetro del modo",
+            pt="Parâmetro do modo",
+            de="Modusparameter",
+            zh="模式参数",
         ),
     )  # type: ignore
 

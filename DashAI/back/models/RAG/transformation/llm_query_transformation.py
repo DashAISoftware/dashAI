@@ -139,6 +139,13 @@ class LLMQueryTransformationSchema(BaseSchema):
             de="Der Prompt, der das Transformationsmodell anweist.",
             zh="用于指示转换模型的提示词。",
         ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
+        ),
     )
     llm_model: schema_field(
         component_field(parent="TextToTextGenerationTaskModel"),
@@ -149,6 +156,13 @@ class LLMQueryTransformationSchema(BaseSchema):
             pt="O modelo de linguagem que transforma a mensagem do usuário.",
             de="Das Sprachmodell, das die Benutzernachricht umwandelt.",
             zh="用于转换用户消息的语言模型。",
+        ),
+        alias=MultilingualString(
+            en="Language model",
+            es="Modelo de lenguaje",
+            pt="Modelo de linguagem",
+            de="Sprachmodell",
+            zh="语言模型",
         ),
     )
     history_window: schema_field(
@@ -236,7 +250,7 @@ class MultiQueryTransformationSchema(LLMQueryTransformationSchema):
             " transformed query against the original user message and keeps its"
             " top-k. Only retrievers that can score chunks are offered; choose"
             " null to disable reranking.",
-            es="Recuperador opcional que reordena los fragmentos fusionados de cada"
+            es="Recuperador opcional que reordena los segmentos fusionados de cada"
             " consulta transformada según el mensaje original del usuario y conserva"
             " su top-k. Puede ser cualquier recuperador; elige null para desactivar"
             " el reordenamiento.",

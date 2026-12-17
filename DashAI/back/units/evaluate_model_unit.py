@@ -11,7 +11,7 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Metric
-from DashAI.back.job.base_job import JobError
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 
@@ -66,6 +66,14 @@ class EvaluateModelUnit(BaseUnit):
     unit, one that returns them instead of persisting them.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Evaluate Model",
+        es="Evaluar Modelo",
+        pt="Avaliar Modelo",
+        de="Modell evaluieren",
+        zh="评估模型",
+    )
+
     SCHEMA = EvaluateModelSchema
 
     # run_id is configuration, not context: no unit publishes it.
@@ -107,5 +115,5 @@ class EvaluateModelUnit(BaseUnit):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Metric calculation failed {e}",
+                join_error_messages("Metric calculation failed", e),
             ) from e

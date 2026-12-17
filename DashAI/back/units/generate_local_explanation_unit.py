@@ -232,6 +232,14 @@ class GenerateLocalExplanationUnit(BaseUnit):
     way, so both sides of the explanation meet in the model's feature space.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Generate Local Explanation",
+        es="Generar Explicación Local",
+        pt="Gerar Explicação Local",
+        de="Lokale Erklärung erzeugen",
+        zh="生成局部解释",
+    )
+
     SCHEMA = GenerateLocalExplanationSchema
 
     REQUIRES = ("explainer", "data_x", "data_y", "task", "split_indexes")
@@ -429,8 +437,8 @@ class GenerateLocalExplanationUnit(BaseUnit):
             except Exception as e:
                 log.exception(e)
                 raise JobError(
-                    f"""Can not prepare Dataset with {instance_id}
-                        to generate the local explanation.""",
+                    f"Can not prepare Dataset with {instance_id} "
+                    "to generate the local explanation.",
                 ) from e
 
         try:

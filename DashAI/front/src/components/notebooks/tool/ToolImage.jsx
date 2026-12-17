@@ -9,6 +9,7 @@ export default function ToolImage({
   opacity = 1,
   style,
   fallbackSx,
+  loading,
   onError,
 }) {
   const theme = useTheme();
@@ -38,6 +39,7 @@ export default function ToolImage({
 
   return (
     <img
+      loading={loading}
       src={src}
       alt={tool.display_name}
       onError={() => {

@@ -9,6 +9,7 @@ The generate() tests use MagicMock for all dependencies.
 
 from __future__ import annotations
 
+import logging
 import time
 from unittest.mock import MagicMock
 
@@ -609,7 +610,20 @@ class TestChunkReferenceToDict:
             "text": "some text",
             "page": None,
             "source_positions": None,
+            "citation_number": None,
         }
+
+    def test_citation_number_is_carried_and_serialized(self):
+        """A citation number set on the reference appears in to_dict()."""
+        ref = ChunkReference(
+            document_id=5,
+            document_name="test.pdf",
+            document_position=3,
+            text="some text",
+            citation_number=2,
+        )
+        assert ref.citation_number == 2
+        assert ref.to_dict()["citation_number"] == 2
 
     def test_page_is_carried_into_the_reference(self):
         """A retrieved chunk's page reaches the stored reference."""
@@ -665,3 +679,151 @@ def test_chunk_label_lists_non_contiguous_positions():
     )
 
     assert _chunk_label(chunk) == "chunks nº 1, 2, 10"
+
+
+# ===================================================================
+# RAGPipeline.generate() — inline citations
+# ===================================================================
+
+
+PIPELINE_LOGGER = "DashAI.back.models.RAG.RAG_pipeline"
+
+
+@pytest.fixture
+def pipeline_warnings(caplog, monkeypatch):
+    """Capture the pipeline's warnings, even if an earlier test disabled its logger.
+
+    The Alembic migration tests run ``fileConfig``, which disables every
+    logger that already exists, so the pipeline logger is re-enabled here.
+    """
+    monkeypatch.setattr(logging.getLogger(PIPELINE_LOGGER), "disabled", False)
+    with caplog.at_level(logging.WARNING, logger=PIPELINE_LOGGER):
+        yield caplog
+
+
+class TestRAGPipelineCitations:
+    """Verify citation numbering, prompt numbering and unmatched citations."""
+
+    @staticmethod
+    def _two_chunk_pipeline(answer: str, prompt_model=None) -> RAGPipeline:
+        """Build a pipeline that retrieves two chunks and returns ``answer``."""
+        chunk1 = Chunk(id=1, document_id=1, document_position=0, text="chunk A")
+        chunk2 = Chunk(id=2, document_id=2, document_position=1, text="chunk B")
+        retriever = MagicMock()
+        retriever.retrieve.return_value = _retriever_stub([chunk1, chunk2])
+        llm = MagicMock()
+        llm.generate.return_value = [answer]
+        return _make_pipeline(
+            retriever=retriever,
+            prompt_model=prompt_model,
+            llm_model=llm,
+        )
+
+    def test_chunks_are_numbered_in_retrieval_order(self):
+        """Each reference gets a 1-based citation number in retrieval order."""
+        pipeline = self._two_chunk_pipeline("answer [1]")
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.chunks["1_0"].citation_number == 1
+        assert result.chunks["2_1"].citation_number == 2
+
+    def test_prompt_shows_citation_numbers(self):
+        """The chunks text given to the prompt is numbered [1], [2], ..."""
+        prompt_model = MagicMock()
+        prompt_model.format.return_value = "formatted"
+        pipeline = self._two_chunk_pipeline("answer [1]", prompt_model=prompt_model)
+        pipeline.generate(({"role": "user", "content": "q"},))
+        chunks_text = prompt_model.format.call_args.kwargs["chunks"]
+        assert chunks_text.startswith("[1] Document doc1.txt, chunk nº 0, text:")
+        assert "\n\n[2] Document doc2.txt, chunk nº 1, text:" in chunks_text
+
+    def test_valid_citations_are_kept_in_message(self):
+        """An answer citing retrieved numbers is returned unchanged."""
+        pipeline = self._two_chunk_pipeline("Fact one [1] and fact two [2][1].")
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == "Fact one [1] and fact two [2][1]."
+
+    def test_out_of_range_citation_keeps_the_answer(self, pipeline_warnings):
+        """Citing [5] with 2 chunks retrieved returns the answer and warns."""
+        answer = "The footnote [5] says so."
+        pipeline = self._two_chunk_pipeline(answer)
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == answer
+        assert "[5]" in pipeline_warnings.text
+        assert "1 to 2" in pipeline_warnings.text
+
+    def test_citation_without_retrieved_chunks_keeps_the_answer(
+        self, pipeline_warnings
+    ):
+        """A citation when retrieval returned nothing returns the answer."""
+        retriever = MagicMock()
+        retriever.retrieve.return_value = _retriever_stub([])
+        llm = MagicMock()
+        llm.generate.return_value = ["claim [1]"]
+        pipeline = _make_pipeline(retriever=retriever, llm_model=llm)
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == "claim [1]"
+        assert "no chunks" in pipeline_warnings.text
+
+    def test_valid_citations_log_no_warning(self, pipeline_warnings):
+        """Citations that all match a retrieved chunk log nothing."""
+        pipeline = self._two_chunk_pipeline("Fact [1] and fact [2].")
+        pipeline.generate(({"role": "user", "content": "q"},))
+        assert "Answer cites" not in pipeline_warnings.text
+
+    def test_answer_without_markers_succeeds(self):
+        """An answer with no citation markers is returned as-is."""
+        pipeline = self._two_chunk_pipeline("Plain answer without sources.")
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == "Plain answer without sources."
+
+    def test_duplicate_retrieved_chunk_is_numbered_once(self, pipeline_warnings):
+        """A chunk returned twice gets one number and cannot be mis-cited."""
+        chunk = Chunk(id=1, document_id=1, document_position=0, text="chunk A")
+        other = Chunk(id=2, document_id=2, document_position=1, text="chunk B")
+        retriever = MagicMock()
+        retriever.retrieve.return_value = _retriever_stub([chunk, chunk, other])
+        prompt_model = MagicMock()
+        prompt_model.format.return_value = "formatted"
+        llm = MagicMock()
+        llm.generate.return_value = ["B is here [2]"]
+        pipeline = _make_pipeline(
+            retriever=retriever, prompt_model=prompt_model, llm_model=llm
+        )
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.chunks["1_0"].citation_number == 1
+        assert result.chunks["2_1"].citation_number == 2
+        assert "[3]" not in prompt_model.format.call_args.kwargs["chunks"]
+
+        llm.generate.return_value = ["phantom third chunk [3]"]
+        pipeline.generate(({"role": "user", "content": "q"},))
+        assert "[3]" in pipeline_warnings.text
+
+    def test_bracketed_number_in_code_is_not_a_citation(self):
+        """A code sample such as ``x = [9]`` does not fail the answer."""
+        answer = "Use `a = [9]` or:\n```python\nx = [7]\n```\nsee [1]."
+        pipeline = self._two_chunk_pipeline(answer)
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.message == answer
+
+    def test_expanded_unit_is_numbered_like_a_stored_chunk(self):
+        """A retrieve-then-expand unit gets one number and keeps its range label."""
+        expanded = Chunk(
+            id=1,
+            document_id=1,
+            document_position=3,
+            text="c3 c4 c5",
+            source_positions=(3, 4, 5),
+        )
+        retriever = MagicMock()
+        retriever.retrieve.return_value = _retriever_stub([expanded])
+        prompt_model = MagicMock()
+        prompt_model.format.return_value = "formatted"
+        llm = MagicMock()
+        llm.generate.return_value = ["claim [1]"]
+        pipeline = _make_pipeline(
+            retriever=retriever, prompt_model=prompt_model, llm_model=llm
+        )
+        result = pipeline.generate(({"role": "user", "content": "q"},))
+        assert result.chunks["1_3"].citation_number == 1
+        chunks_text = prompt_model.format.call_args.kwargs["chunks"]
+        assert chunks_text.startswith("[1] Document doc1.txt, chunks nº 3 to 5, text:")

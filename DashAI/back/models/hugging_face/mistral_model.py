@@ -3,8 +3,32 @@
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.hugging_face.gguf_text_generation_base import (
     GGUFTextGenerationModel,
-    GGUFTextGenerationSchema,
+    gguf_text_generation_schema,
 )
+
+
+class Mistral7BInstructSchema(
+    gguf_text_generation_schema(max_context_window=32_768, temperature=0.7)
+):
+    """Hyperparameters of the Mistral 7B Instruct v0.3 GGUF checkpoint.
+
+    The model was trained with a 32768-token window, which bounds the
+    context window. Mistral publishes no sampling values for this checkpoint;
+    the default temperature, 0.7, is the top of the 0.0 to 0.7 range Mistral's
+    chat API recommends, since the Nemo card notes that earlier Mistral models
+    take higher temperatures than Nemo's 0.3.
+    """
+
+
+class MistralNemoInstructSchema(
+    gguf_text_generation_schema(max_context_window=131_072, temperature=0.3)
+):
+    """Hyperparameters of the Mistral Nemo Instruct GGUF checkpoint.
+
+    Mistral Nemo supports a 128K-token window, which bounds the context
+    window. The default temperature, 0.3, is Mistral's recommendation: Nemo
+    needs a lower temperature than the earlier Mistral models.
+    """
 
 
 class Mistral7BInstructV03(GGUFTextGenerationModel):
@@ -22,7 +46,7 @@ class Mistral7BInstructV03(GGUFTextGenerationModel):
     REPO_ID = "bartowski/Mistral-7B-Instruct-v0.3-GGUF"
     GGUF_PATTERN = "*Q4_K_M.gguf"
     DOWNLOAD_SIZE_BYTES = 4372812000
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Mistral7BInstructSchema
     COLOR: str = "#ff6f00"
     DISPLAY_NAME = MultilingualString(
         en="Mistral 7B Instruct v0.3",
@@ -80,7 +104,7 @@ class MistralNemoInstruct2407(GGUFTextGenerationModel):
     REPO_ID = "bartowski/Mistral-Nemo-Instruct-2407-GGUF"
     GGUF_PATTERN = "*Q4_K_M.gguf"
     DOWNLOAD_SIZE_BYTES = 7477208192
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = MistralNemoInstructSchema
     COLOR: str = "#ff6f00"
     DISPLAY_NAME = MultilingualString(
         en="Mistral Nemo Instruct 2407",

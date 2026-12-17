@@ -271,7 +271,11 @@ export default function ToolListItem({
               flexShrink: 0,
             }}
           >
-            <ToolImage tool={tool} opacity={gate.blocked ? 0.4 : 1} />
+            <ToolImage
+              tool={tool}
+              opacity={gate.blocked ? 0.4 : 1}
+              loading="lazy"
+            />
           </Box>
         </Box>
       </Tooltip>

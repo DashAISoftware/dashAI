@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.prompts.evaluation.agentic_retriever_prompt import (
     AgenticRetrieverPrompt,
 )
@@ -11,6 +12,14 @@ from DashAI.back.models.RAG.prompts.evaluation.agentic_retriever_prompt import (
 
 class CustomAgenticRetrieverPrompt(AgenticRetrieverPrompt):
     """User-defined prompt template for an agentic retriever."""
+
+    DISPLAY_NAME = MultilingualString(
+        en="Custom Agentic Retriever Prompt",
+        es="Prompt Agéntico de Recuperación Personalizado",
+        pt="Prompt Agêntico de Recuperação Personalizado",
+        de="Benutzerdefinierter Prompt für den agentischen Retriever",
+        zh="自定义智能体检索提示词",
+    )
 
     metadata = {
         "name": "Custom Agentic Retriever Prompt",

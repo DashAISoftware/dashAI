@@ -64,6 +64,14 @@ class LoadRunModelUnit(BaseUnit):
     collapse them into one with a flag without deciding that first.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Load Run Model",
+        es="Cargar Modelo de la Ejecución",
+        pt="Carregar Modelo da Execução",
+        de="Modell des Laufs laden",
+        zh="加载运行模型",
+    )
+
     SCHEMA = LoadRunModelSchema
 
     PROVIDES = ("model",)

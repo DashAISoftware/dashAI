@@ -42,6 +42,7 @@ import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import { deleteAllJobs } from "../../api/job";
 import { useJobManager, forceRefreshNow } from "../../hooks/useJobPolling";
+import { stripFolders } from "../../utils/pathText";
 import { useTranslation } from "react-i18next";
 import { getStatusText } from "../../utils/jobStatusText";
 
@@ -599,7 +600,7 @@ const JobQueueWidget = () => {
                                     job.status === "killed") && (
                                     <Tooltip
                                       title={
-                                        job.error_msg ||
+                                        stripFolders(job.error_msg) ||
                                         t("common:unknownError")
                                       }
                                     >

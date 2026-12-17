@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from kink import inject
 from sqlalchemy import exc
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     Dataset,
     GlobalExplainer,
@@ -39,6 +40,14 @@ log = logging.getLogger(__name__)
 class ExplainerJob(BaseJob):
     """ExplainerJob class to calculate explanations."""
 
+    DISPLAY_NAME = MultilingualString(
+        en="Explanation",
+        es="Explicación",
+        pt="Explicação",
+        de="Erklärung",
+        zh="解释",
+    )
+
     @inject
     def set_status_as_delivered(
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
@@ -73,6 +82,25 @@ class ExplainerJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the status of the explainer as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the explainer as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the explainer in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         explainer_id: int = self.kwargs.get("explainer_id")
         explainer_scope: str = self.kwargs.get("explainer_scope", "")
 
@@ -89,7 +117,10 @@ class ExplainerJob(BaseJob):
                     return
 
                 if explainer:
-                    explainer.set_status_as_error()
+                    if cancelled:
+                        explainer.set_status_as_cancelled()
+                    else:
+                        explainer.set_status_as_error()
                     db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
