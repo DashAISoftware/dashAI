@@ -1552,3 +1552,13 @@ tbody tr:hover {
   font-size: 0.8125rem;
   padding-bottom: 7px;
 }
+
+/* Component reference overview: its tables share the same column widths */
+.docs-doc-id-components-overview .markdown table {
+  display: table;
+  width: 100%;
+}
+
+.docs-doc-id-components-overview .markdown th:first-child {
+  width: 30%;
+}

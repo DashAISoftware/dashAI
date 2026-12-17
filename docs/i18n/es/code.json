@@ -235,5 +235,35 @@
   },
   "diagram.schemaForm.save": {
     "message": "Guardar"
+  },
+  "diagram.map.caption": {
+    "message": "Dónde participa cada tipo de componente. Cada nombre lleva a su categoría."
+  },
+  "diagram.map.load": {
+    "message": "Cargar datos"
+  },
+  "diagram.map.prepare": {
+    "message": "Explorar y preparar"
+  },
+  "diagram.map.train": {
+    "message": "Entrenar"
+  },
+  "diagram.map.evaluate": {
+    "message": "Evaluar"
+  },
+  "diagram.map.explain": {
+    "message": "Explicar"
+  },
+  "diagram.map.workflow": {
+    "message": "Flujo de aprendizaje automático"
+  },
+  "diagram.map.generative": {
+    "message": "IA generativa"
+  },
+  "diagram.map.rag": {
+    "message": "Consulta de documentos (RAG)"
+  },
+  "diagram.map.internal": {
+    "message": "Componentes internos"
   }
 }

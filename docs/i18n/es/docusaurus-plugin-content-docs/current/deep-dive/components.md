@@ -29,6 +29,8 @@ Cada clase de componente declara un atributo de clase `TYPE` que determina su ca
 | `Optimizer`       | `BaseOptimizer`       | Optimización de hiperparámetros                  | Optimizadores basados en Optuna                                     |
 | `Job`             | `BaseJob`             | Ejecución de tareas en segundo plano             | ModelJob, ExplorerJob, PredictJob                                   |
 
+La tabla muestra los tipos principales. Para ver la lista completa, con una ficha de cada componente, consulta la [Referencia de componentes](/components).
+
 ## Metadatos de los Componentes
 
 Cada componente puede exponer metadatos utilizados por el frontend para visualización y filtrado:

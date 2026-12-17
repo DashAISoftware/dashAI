@@ -63,7 +63,7 @@ const SECTIONS = [
 // and has no level.
 const REFERENCE = {
   id: "components",
-  to: "/components/tasks",
+  to: "/components",
   title: <Translate id="home.section.components.title">Components</Translate>,
   desc: (
     <Translate id="home.section.components.desc">

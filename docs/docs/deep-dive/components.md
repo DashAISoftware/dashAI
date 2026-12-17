@@ -31,6 +31,9 @@ Each component class declares a `TYPE` class attribute that determines its categ
 | `Optimizer`       | `BaseOptimizer`       | Hyperparameter optimization          | Optuna based optimizers                                             |
 | `Job`             | `BaseJob`             | Background task execution            | ModelJob, ExplorerJob, PredictJob                                   |
 
+The table shows the main types. For the complete list, with an entry for each
+component, see the [Component Reference](/components).
+
 ## Component Metadata
 
 Every component can expose metadata used by the frontend for display and filtering:

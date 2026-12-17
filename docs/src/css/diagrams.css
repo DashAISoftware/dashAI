@@ -387,7 +387,92 @@
   color: #fefeff;
 }
 
+/* Component map */
+.component-map__workflow {
+  padding: 14px;
+  border: 1px solid var(--dashai-blue-border);
+  border-radius: 12px;
+  background: var(--dashai-bg-elevated);
+}
+
+.component-map__stages {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr)
+    20px minmax(0, 1fr) 20px minmax(0, 1fr);
+  margin-top: 10px;
+}
+
+.component-map__stages .diagram-arrow {
+  justify-content: center;
+}
+
+.component-map__stages .diagram-arrow__label {
+  display: none;
+}
+
+.component-map__group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px;
+  border: 1px solid var(--dashai-blue-border);
+  border-radius: var(--diagram-radius);
+  background: var(--dashai-bg-surface);
+  text-align: center;
+}
+
+.component-map__stages strong {
+  display: flex;
+  align-items: center;
+  min-height: 2.7em;
+}
+
+.component-map__group ul {
+  padding: 0;
+  font-size: 12px;
+}
+
+.component-map__others {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.component-map__others li + li {
+  margin-top: 0;
+}
+
+.component-map__others ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+}
+
 @container (max-width: 600px) {
+  .component-map__stages,
+  .component-map__others {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .component-map__stages strong {
+    min-height: 0;
+  }
+
+  .component-map__stages ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+  }
+
+  .component-map__stages li + li {
+    margin-top: 0;
+  }
+
   .client-server {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:

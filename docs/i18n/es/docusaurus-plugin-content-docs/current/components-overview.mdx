@@ -1,0 +1,74 @@
+---
+title: Referencia de componentes
+sidebar_label: Descripción general
+slug: /components
+---
+
+import ComponentMapDiagram from "@site/src/components/diagrams/ComponentMapDiagram";
+
+# Referencia de componentes
+
+Un **componente** es el bloque de construcción fundamental de dashAI. Toda pieza de
+funcionalidad conectable es un componente: modelos, tareas, métricas, exploradores,
+explicadores, converters, cargadores de datos, optimizadores y trabajos.
+
+Para saber cómo se definen, registran y configuran los componentes, consulta
+[Componentes](/deep-dive/components) en la sección de arquitectura.
+
+## Componentes por etapa {#components-by-stage}
+
+El diagrama muestra qué categorías participan en cada paso.
+
+<ComponentMapDiagram />
+
+## Categorías {#categories}
+
+### Flujo de aprendizaje automático {#machine-learning-workflow}
+
+| Categoría                                                | Descripción                                                                                       |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [Data Loaders](/components/dataloaders)                  | Leen un archivo y lo convierten en un dataset.                                                    |
+| [Dataset Sources](/components/datasetsources)            | Buscan y descargan datasets públicos desde repositorios externos.                                 |
+| [Explorers](/components/explorers)                       | Describen y visualizan un dataset antes de entrenar.                                              |
+| [Converters](/components/converters)                     | Transforman columnas: escalado, codificación, imputación, embeddings y otras operaciones.         |
+| [Tasks](/components/tasks)                               | Definen el problema por resolver, como clasificación, regresión o traducción.                     |
+| [Models](/components/models)                             | Algoritmos que se entrenan para resolver una tarea.                                               |
+| [Splitters](/components/splitters)                       | Dividen los datos en entrenamiento, validación y prueba, o en particiones (folds).                |
+| [Optimizers](/components/optimizers)                     | Buscan los mejores hiperparámetros de un modelo.                                                  |
+| [Evaluation Strategies](/components/evaluationstrategys) | Definen cómo se evalúa un modelo, por ejemplo con holdout o validación cruzada.                   |
+| [Metrics](/components/metrics)                           | Resumen la calidad de un modelo en un número.                                                     |
+| [Reports](/components/reports)                           | Muestran los resultados en detalle, como una matriz de confusión o una curva ROC.                 |
+| [Statistical Tests](/components/statisticaltests)        | Comprueban si las diferencias entre modelos son significativas y los supuestos de la comparación. |
+| [Global Explainers](/components/globalexplainers)        | Explican cómo se comporta un modelo en todo un dataset.                                           |
+| [Local Explainers](/components/localexplainers)          | Explican una predicción en particular.                                                            |
+
+### IA generativa {#generative-ai}
+
+| Categoría                                               | Descripción                                                                                  |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [Generative Tasks](/components/generativetasks)         | Definen qué se genera y a partir de qué entrada, como texto o imágenes.                      |
+| [Generative Models](/components/generativemodels)       | Modelos preentrenados que generan el contenido.                                              |
+| [Generative Workflows](/components/generativeworkflows) | Definen cómo responde una sesión: directamente con el modelo o consultando documentos (RAG). |
+
+### Consulta de documentos (RAG) {#document-retrieval-rag}
+
+Los usan las sesiones generativas que consultan documentos.
+
+| Categoría                                                 | Descripción                                                        |
+| --------------------------------------------------------- | ------------------------------------------------------------------ |
+| [Chunking Models](/components/chunkingmodels)             | Dividen los documentos en fragmentos más pequeños.                 |
+| [Vector Databases](/components/vectordatabases)           | Guardan los vectores de los fragmentos y buscan entre ellos.       |
+| [Similarity Metrics](/components/similaritymetrics)       | Miden qué tan cercanos son dos vectores.                           |
+| [Retrievers](/components/retrievers)                      | Seleccionan los fragmentos más relevantes para una pregunta.       |
+| [Query Transformations](/components/querytransformations) | Reescriben, amplían o dividen la pregunta antes de buscar.         |
+| [Prompts](/components/prompts)                            | Plantillas con las instrucciones que recibe el modelo de lenguaje. |
+
+### Componentes internos {#internal-components}
+
+dashAI los usa para funcionar. Son útiles sobre todo para quienes lo desarrollan.
+
+| Categoría                              | Descripción                                                                   |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| [Jobs](/components/jobs)               | Operaciones largas que se ejecutan en segundo plano, como entrenar un modelo. |
+| [Units](/components/units)             | Pasos reutilizables que componen los trabajos.                                |
+| [Credentials](/components/credentials) | Claves para acceder a plataformas externas, como Hugging Face o Kaggle.       |
