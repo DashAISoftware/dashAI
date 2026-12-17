@@ -591,8 +591,8 @@ remaining resources still close, and the first failure is raised afterwards.
    always non-empty and is what retrieval runs over. The transformer is closed
    after its timing is taken.
 3. Per-query retrieve through the single `multi_query_retrieval` path. Every
-   retriever's `retrieve()` returns a `(chunks, trace)` tuple, so this step
-   collects one trace node per query (`{"query", "retriever"}`), appends a
+   retriever's `retrieve()` returns a `RetrievalResult` (`chunks` and `trace`), so
+   this step collects one trace node per query (`{"query", "retriever"}`), appends a
    `{"stage": "rerank", "reranker"}` entry when the pool is reranked, and merges the
    per-query chunk lists round-robin by `merge_round_robin`, de-duplicating by
    `(document_id, document_position)`; a one-element list is effectively a
@@ -801,19 +801,22 @@ so no caller inspects the class hierarchy. Each family declares
 `CompositePersistence` for composites. A composite persists nothing yet and
 receives `None`; any persistence of another type is rejected when it is injected.
 
-Every retriever's `retrieve(query, top_k=None, **kwargs)` returns a
-`(chunks, trace)` tuple; there is no optional/parallel API. Callers that consume
-a child's output go through `retrieve_checked`, which rejects any other shape. The trace is a
+Every retriever's `retrieve(query, top_k=None)` returns a `RetrievalResult`
+(a frozen dataclass with `chunks: List[Chunk]` and `trace: TraceNode`); there is
+no optional/parallel API and callers read `.chunks` and `.trace`. The trace is a
 JSON-serializable node `{"name": <class name>, "chunks": [<refs in retrieval
-order>], "children": [<child nodes>], ...}` built by
-`BaseRetriever.build_trace_node`, which renders the class's own description and
-representation and its schema summary. Composites finish through
-`CompositeRetriever._result`, which finalizes the chunks once and builds the
-node. Chunk refs use
+order>], "children": [<child nodes>], ...}`, typed as `TraceNode` in
+`retrieval_result.py` and built by `BaseRetriever.build_trace_node(chunks,
+extension=None)`, which renders the class's own description and representation
+and its schema summary. Composites finish through `CompositeRetriever._result`,
+which finalizes the chunks once and builds the node. Chunk refs use
 `trace_utils.chunk_ref` — the single source of the `"<document_id>_<position>"`
 format that also keys the pipeline's `Dict` row. `children` is always a list
-(even for single-child composites) and is omitted for unit retrievers;
-techniques may add extras (the cross-encoder adds `scores` when it re-ranks).
+(even for single-child composites) and is omitted for unit retrievers. Techniques
+add their keys through `TraceExtension` (a `TypedDict` with `total=False`):
+`children`, `applied_top_k` (agentic reranker), `rounds` (agentic loops),
+`scores` (cross-encoder), `selection` (agentic reranker) and `pool` (pool
+reranker).
 Schema summaries and representations are resolved only from the factory's raw
 construction snapshot, stored by `set_trace_params`. A retriever built without
 the factory (a direct constructor or a plugin) has no snapshot: its

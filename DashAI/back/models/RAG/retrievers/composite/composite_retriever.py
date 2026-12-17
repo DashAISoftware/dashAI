@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Tuple
+from typing import TYPE_CHECKING, Any, ClassVar, Dict, List
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
@@ -18,6 +18,12 @@ from DashAI.back.models.RAG.retrievers.persistence import CompositePersistence
 from DashAI.back.models.RAG.retrievers.ref_utils import (
     is_component_ref,
     resolve_subclass,
+)
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    TRACE_CHILDREN,
+    RetrievalResult,
+    TraceExtension,
+    TraceNode,
 )
 
 if TYPE_CHECKING:
@@ -319,10 +325,10 @@ class CompositeRetriever(BaseRetriever, ABC):
     def _result(
         self,
         chunks: List[Chunk],
-        child_nodes: List[Dict[str, Any]],
-        **extras: Any,
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
-        """Finalize this composite's chunks and build its trace node.
+        child_nodes: List[TraceNode],
+        extension: TraceExtension | None = None,
+    ) -> RetrievalResult:
+        """Finalize this composite's chunks and build its result.
 
         Every composite ends ``retrieve`` through this method: the chunks are
         finalized once by :meth:`BaseRetriever._finalize_retrieval`, then the
@@ -332,23 +338,25 @@ class CompositeRetriever(BaseRetriever, ABC):
         ----------
         chunks : List[Chunk]
             The composite's output before finalization. Never mutated.
-        child_nodes : List[Dict[str, Any]]
+        child_nodes : List[TraceNode]
             The trace nodes of the children consulted, in execution order.
-        **extras : Any
-            Technique-specific trace keys (e.g. ``scores``) merged into the node.
+        extension : TraceExtension | None
+            Technique-specific trace keys (e.g. ``rounds``) added after
+            ``children``.
 
         Returns
         -------
-        Tuple[List[Chunk], Dict[str, Any]]
+        RetrievalResult
             The finalized chunks and this composite's trace node.
         """
         results = self._finalize_retrieval(chunks)
-        return results, self.build_trace_node(results, children=child_nodes, **extras)
+        node = self.build_trace_node(
+            results, {TRACE_CHILDREN: child_nodes, **(extension or {})}
+        )
+        return RetrievalResult(results, node)
 
     @abstractmethod
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve chunks by delegating to child retrievers.
 
         Args:
@@ -358,9 +366,8 @@ class CompositeRetriever(BaseRetriever, ABC):
                 hint and does not apply it.
 
         Returns:
-            A ``(chunks, trace)`` tuple. ``trace`` is a trace node whose
-            ``children`` list holds the child retrievers' own trace nodes (in
-            execution order).
+            A :class:`RetrievalResult` whose trace node has a ``children`` list
+            holding the child retrievers' own trace nodes (in execution order).
         """
         raise NotImplementedError
 
@@ -448,7 +455,7 @@ class CompositeRetriever(BaseRetriever, ABC):
 
     def retrieve_child(
         self, child: BaseRetriever, query: str, top_k: int | None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    ) -> RetrievalResult:
         """Retrieve from *child*, refusing a size request it cannot apply.
 
         This is the refusal rule for composites that forward a size: Parallel and
@@ -465,19 +472,27 @@ class CompositeRetriever(BaseRetriever, ABC):
             top_k: The size request, or ``None`` for the child's own size.
 
         Returns:
-            The child's checked ``(chunks, trace)`` tuple.
+            The child's :class:`RetrievalResult`.
 
         Raises:
-            RAGRetrieverError: If *top_k* is set and *child* does not honor it.
+            RAGRetrieverError: If *top_k* is set and *child* does not honor it, or
+                if *child* does not return a :class:`RetrievalResult`.
         """
         if top_k is None:
-            return child.retrieve_checked(query)
-        if not child.HONORS_TOP_K:
+            result = child.retrieve(query)
+        else:
+            if not child.HONORS_TOP_K:
+                raise RAGRetrieverError(
+                    f"{type(child).__name__} cannot honor a top_k override, so "
+                    f"{type(self).__name__} cannot forward a size request to it."
+                )
+            result = child.retrieve(query, top_k=top_k)
+        if not isinstance(result, RetrievalResult):
             raise RAGRetrieverError(
-                f"{type(child).__name__} cannot honor a top_k override, so "
-                f"{type(self).__name__} cannot forward a size request to it."
+                f"{type(child).__name__}.retrieve() must return a RetrievalResult, "
+                f"got {type(result).__name__}."
             )
-        return child.retrieve_checked(query, top_k=top_k)
+        return result
 
     def _single_child(self) -> BaseRetriever:
         """Return the single child of a composite that takes exactly one.

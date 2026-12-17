@@ -25,7 +25,6 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions.retriever import (
     RAGRetrieverEvaluationError,
 )
@@ -68,6 +67,12 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
+)
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    TRACE_ROUNDS,
+    AgenticRound,
+    RetrievalResult,
+    TraceNode,
 )
 
 
@@ -363,9 +368,7 @@ class AgenticSingleRetriever(AgenticRetriever):
                 f"got {len(self._children)}."
             )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve by delegating to the child and iteratively deepening.
 
         Parameters
@@ -378,7 +381,7 @@ class AgenticSingleRetriever(AgenticRetriever):
 
         Returns
         -------
-        Tuple[List[Chunk], Dict[str, Any]]
+        RetrievalResult
             The final pool (at most ``max_chunks`` chunks) and this retriever's
             trace node, whose ``children`` holds every delegated child node and
             whose ``rounds`` holds one summary per retrieval round.
@@ -394,8 +397,8 @@ class AgenticSingleRetriever(AgenticRetriever):
         child = self._single_child()
         context = RetrievalContext.from_retriever(self)
         pool = RetrievalPool(self.max_chunks, context)
-        child_nodes: List[Dict[str, Any]] = []
-        rounds: List[Dict[str, Any]] = []
+        child_nodes: List[TraceNode] = []
+        rounds: List[AgenticRound] = []
         contributed: Set[ChunkKey] = set()
         pending_fetch: IncrementalFetch | None = None
         should_delegate = True
@@ -444,7 +447,7 @@ class AgenticSingleRetriever(AgenticRetriever):
                 verdict, pool, contributed
             )
 
-        return self._result(pool.materialize(), child_nodes, rounds=rounds)
+        return self._result(pool.materialize(), child_nodes, {TRACE_ROUNDS: rounds})
 
     def _delegate_round(
         self,
@@ -453,8 +456,8 @@ class AgenticSingleRetriever(AgenticRetriever):
         pool: RetrievalPool,
         fetch: IncrementalFetch | None,
         contributed: Set[ChunkKey],
-        entry: Dict[str, Any],
-        child_nodes: List[Dict[str, Any]],
+        entry: AgenticRound,
+        child_nodes: List[TraceNode],
     ) -> None:
         """Delegate one depth round and merge only unseen chunk identities.
 
@@ -480,9 +483,9 @@ class AgenticSingleRetriever(AgenticRetriever):
             The planned cumulative fetch, or ``None`` for the initial round.
         contributed : Set[ChunkKey]
             Identities already contributed by the child. Updated in place.
-        entry : Dict[str, Any]
+        entry : AgenticRound
             The round trace entry to update.
-        child_nodes : List[Dict[str, Any]]
+        child_nodes : List[TraceNode]
             The accumulated child trace nodes.
 
         Returns
@@ -491,8 +494,9 @@ class AgenticSingleRetriever(AgenticRetriever):
             The pool, the identity history and the trace entry are updated.
         """
         top_k = None if fetch is None else fetch.top_k
-        chunks, node = self._delegate(child, query, top_k)
-        child_nodes.append(node)
+        delegated = self._delegate(child, query, top_k)
+        chunks = delegated.chunks
+        child_nodes.append(delegated.trace)
         before = pool.size()
         new_chunks = chunks if fetch is None else fetch.select_new(chunks, contributed)
         pool.add(new_chunks)
@@ -548,7 +552,7 @@ class AgenticSingleRetriever(AgenticRetriever):
         round_index: int,
         fetch: IncrementalFetch | None,
         delegating: bool,
-    ) -> Dict[str, Any]:
+    ) -> AgenticRound:
         """Build the trace entry for one depth round.
 
         Parameters
@@ -564,7 +568,7 @@ class AgenticSingleRetriever(AgenticRetriever):
 
         Returns
         -------
-        Dict[str, Any]
+        AgenticRound
             A JSON-serializable round summary with the action maps initialized.
             ``requested_top_k`` is the actual cumulative call size, ``returned``
             is the raw child response count and ``added`` is the number of

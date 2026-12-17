@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import json
 from types import SimpleNamespace
-from typing import Dict, List, Tuple
+from typing import Dict
 
 from DashAI.back.converters.hugging_face.text_embedding import (
     ParaphraseMultilingualMiniLML12V2Embedding,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
     ParallelRetriever,
@@ -18,6 +17,7 @@ from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
 from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
 from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import TFIDFRetriever
@@ -67,10 +67,8 @@ class _Unit(BaseRetriever):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, object]]:
-        return [], {}
+    def retrieve(self, query, top_k: int | None = None) -> RetrievalResult:
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids, query):
         return []
@@ -110,7 +108,7 @@ def test_nested_component_path_is_resolved():
         )
 
         def retrieve(self, query, top_k: int | None = None):
-            return [], {}
+            return RetrievalResult([], self.build_trace_node([]))
 
         def score_chunks(self, chunk_ids, query):
             return []
@@ -152,7 +150,7 @@ def test_nested_path_resolves_from_factory_trace_params():
         )
 
         def retrieve(self, query, top_k: int | None = None):
-            return [], {}
+            return RetrievalResult([], self.build_trace_node([]))
 
         def score_chunks(self, chunk_ids, query):
             return []
@@ -193,7 +191,7 @@ def test_component_ref_path_renders_the_nested_class_name():
         )
 
         def retrieve(self, query, top_k: int | None = None):
-            return [], {}
+            return RetrievalResult([], self.build_trace_node([]))
 
         def score_chunks(self, chunk_ids, query):
             return []
@@ -237,7 +235,7 @@ def test_unresolvable_path_is_omitted():
         )
 
         def retrieve(self, query, top_k: int | None = None):
-            return [], {}
+            return RetrievalResult([], self.build_trace_node([]))
 
         def score_chunks(self, chunk_ids, query):
             return []

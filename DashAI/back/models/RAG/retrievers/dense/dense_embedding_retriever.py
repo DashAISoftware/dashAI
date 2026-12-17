@@ -35,6 +35,7 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.models.RAG.retrievers.vector_database import (
@@ -864,9 +865,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         """
         return self._top_k
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve the top-k chunks by embedding similarity.
 
         Args:
@@ -892,7 +891,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
             doc_id, chunk_key = self._chunk_key_by_id[chunk_id]
             results.append(self._require_chunks()[doc_id][chunk_key])
         results = self._finalize_retrieval(results)
-        return results, self.build_trace_node(results)
+        return RetrievalResult(results, self.build_trace_node(results))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score a set of chunk IDs against the query.

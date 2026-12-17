@@ -72,6 +72,7 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     WINDOW_FIELD,
     RetrievalExpansionSchema,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import (
     BM25Retriever,
@@ -144,11 +145,9 @@ class _ExpansionRetriever(BaseRetriever):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, object]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return no chunks; the tests call the expansion helper directly."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return no scores."""
@@ -178,11 +177,11 @@ class _FixedRetriever(BaseRetriever):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, object]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return the fixed chunks and their trace node."""
-        return list(self._fixed_chunks), self.build_trace_node(self._fixed_chunks)
+        return RetrievalResult(
+            list(self._fixed_chunks), self.build_trace_node(self._fixed_chunks)
+        )
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return a zero distance for every requested chunk."""
@@ -625,7 +624,9 @@ def test_bm25_retrieve_expands_the_final_result_and_trace():
         expand_window=3,
     )
 
-    retrieved, trace = retriever.retrieve("c3")
+    outcome = retriever.retrieve("c3")
+    retrieved = outcome.chunks
+    trace = outcome.trace
 
     assert len(retrieved) == 1
     assert retrieved[0].document_position == 2
@@ -647,7 +648,9 @@ def test_parallel_retriever_merges_child_windows_into_one_unit():
     )
     retriever.inject_infra(".", corpus, None)
 
-    retrieved, trace = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
+    trace = outcome.trace
 
     assert len(retrieved) == 1
     assert retrieved[0].document_position == 1
@@ -678,7 +681,8 @@ def test_parallel_retriever_collapses_overlapping_child_units_with_expansion_off
     )
     retriever.inject_infra(".", corpus, None)
 
-    retrieved, _ = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
 
     assert len(retrieved) == 1
     assert retrieved[0].source_positions == (1, 2, 3, 4)
@@ -694,7 +698,8 @@ def test_parallel_retriever_keeps_disjoint_child_units_separate():
     )
     retriever.inject_infra(".", corpus, None)
 
-    retrieved, _ = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
 
     assert [chunk.source_positions for chunk in retrieved] == [(1, 2), (5, 6)]
 
@@ -713,7 +718,8 @@ def test_parallel_retriever_has_no_overlap_for_non_adjacent_selection():
     )
     retriever.inject_infra(".", corpus, None)
 
-    retrieved, _ = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
 
     assert len(retrieved) == 1
     assert retrieved[0].source_positions == (3, 4, 5, 6, 7, 8)
@@ -787,7 +793,9 @@ def test_cross_encoder_score_trace_lists_the_scored_candidates():
     """The trace scores every candidate; the unit is built around the best one."""
     retriever = _cross_encoder_retriever(_corpus(), (3, 4), top_k=1)
 
-    retrieved, trace = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
+    trace = outcome.trace
 
     assert len(retrieved) == 1
     assert retrieved[0].source_positions == (2, 3, 4)
@@ -858,11 +866,14 @@ def _dense_retriever(
 def test_dense_retriever_widens_its_chunks_when_expansion_is_on(tmp_path):
     """The dense retriever applies retrieve-then-expand like every other leaf."""
     plain = _dense_retriever(tmp_path / "plain", enabled=False, window=3)
-    plain_chunks, _ = plain.retrieve(DENSE_QUERY)
+    retrieved = plain.retrieve(DENSE_QUERY)
+    plain_chunks = retrieved.chunks
     centre = plain_chunks[0].document_position
 
     expanded = _dense_retriever(tmp_path / "expanded", enabled=True, window=3)
-    chunks, trace = expanded.retrieve(DENSE_QUERY)
+    retrieved = expanded.retrieve(DENSE_QUERY)
+    chunks = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(chunks) == 1
     covered = chunks[0].source_positions
@@ -876,7 +887,8 @@ def test_dense_retriever_returns_the_stored_chunk_when_expansion_is_off(tmp_path
     """With the stage off the dense retriever keeps the stored chunk whole."""
     retriever = _dense_retriever(tmp_path, enabled=False, window=3)
 
-    chunks, _ = retriever.retrieve(DENSE_QUERY)
+    retrieved = retriever.retrieve(DENSE_QUERY)
+    chunks = retrieved.chunks
 
     assert len(chunks) == 1
     assert chunks[0].source_positions is None

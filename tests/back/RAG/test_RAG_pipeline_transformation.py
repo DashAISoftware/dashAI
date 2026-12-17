@@ -28,6 +28,7 @@ from DashAI.back.models.RAG.RAG_pipeline import (
     RAGPipelineConfig,
     merge_round_robin,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 from DashAI.back.models.RAG.transformation.base_query_transformation import (
     QueryTransformationResult,
@@ -40,11 +41,6 @@ from DashAI.back.models.RAG.transformation.base_query_transformation import (
 
 class _RetrieverDouble(MagicMock):
     """Retriever mock whose checked call goes through its ``retrieve`` mock."""
-
-    def retrieve_checked(self, query: str, top_k: int | None = None):
-        if top_k is None:
-            return self.retrieve(query)
-        return self.retrieve(query, top_k=top_k)
 
 
 def _valid_kwargs(**overrides) -> dict:
@@ -70,8 +66,15 @@ def _valid_kwargs(**overrides) -> dict:
 
 
 def _retriever_stub(chunks, name="MockRetriever"):
-    """A ``(chunks, trace)`` tuple, the shape every retriever now returns."""
-    return (chunks, {"name": name, "chunks": [chunk_ref(c) for c in chunks]})
+    """A :class:`RetrievalResult`, the shape every retriever now returns."""
+    return RetrievalResult(
+        chunks,
+        {
+            "name": name,
+            "chunks": [chunk_ref(c) for c in chunks],
+            "schema_summary": {"class": name, "params": {}},
+        },
+    )
 
 
 def _make_pipeline(
@@ -196,11 +199,11 @@ class _RecordingReranker:
     def get_representation(cls):
         return None
 
-    def build_trace_node(self, chunks, **extras):
+    def build_trace_node(self, chunks, extension=None):
         return {
             "name": type(self).__name__,
             "chunks": [chunk_ref(chunk) for chunk in chunks],
-            **extras,
+            **(extension or {}),
         }
 
     def rerank_chunks(self, chunks, query):
@@ -346,6 +349,7 @@ class TestUniformRetrievalPath:
                 "retriever": {
                     "name": "MockRetriever",
                     "chunks": ["1_0", "2_5"],
+                    "schema_summary": {"class": "MockRetriever", "params": {}},
                 },
             }
         ]

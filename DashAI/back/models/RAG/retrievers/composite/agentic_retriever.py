@@ -75,6 +75,10 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
 from DashAI.back.models.RAG.retrievers.composite.structured_output import (
     cap_errors,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    AgenticRound,
+    RetrievalResult,
+)
 
 log = logging.getLogger(__name__)
 
@@ -85,6 +89,13 @@ _PARAM_MAX_CHUNKS = "max_chunks"
 #: Trace round-entry keys hoisted to avoid magic strings.
 _ENTRY_VERDICT_KEY = "verdict"
 _ENTRY_APPLIED_KEY = "applied"
+
+#: Round-entry keys of the ensemble's planning verdict, recorded on its first
+#: round so a later post-round verdict cannot overwrite them.
+PLANNING_MESSAGE_KEY = f"planning_{RAG_PROGRESS_MESSAGE_KEY}"
+PLANNING_JUSTIFICATION_KEY = f"planning_{RAG_PROGRESS_JUSTIFICATION_KEY}"
+PLANNING_CALL_RETRIEVERS_KEY = f"planning_{CALL_RETRIEVERS_KEY}"
+PLANNING_DROPPED_OPERATIONS_KEY = f"planning_{DROPPED_OPERATIONS_KEY}"
 
 
 class _NoCapacityForRetrieverCallError(RAGRetrieverEvaluationError):
@@ -283,9 +294,7 @@ class AgenticRetriever(LLMJudgedComposite, ABC):
         """Return the pool cap (``max_chunks``)."""
         return self.max_chunks
 
-    def _delegate(
-        self, child: Any, query: str, top_k: int | None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def _delegate(self, child: Any, query: str, top_k: int | None) -> RetrievalResult:
         """Retrieve from a child retriever under the shared delegation contract.
 
         ``top_k`` is the cumulative size the loop asks this child for. It is a
@@ -314,8 +323,8 @@ class AgenticRetriever(LLMJudgedComposite, ABC):
 
         Returns
         -------
-        Tuple[List[Chunk], Dict[str, Any]]
-            The child's ``(chunks, trace node)``.
+        RetrievalResult
+            The child's result.
         """
         return self.retrieve_child(child, query, child.effective_size(top_k))
 
@@ -465,35 +474,37 @@ class AgenticRetriever(LLMJudgedComposite, ABC):
 
     @staticmethod
     def _record_round_narrative(
-        entry: Dict[str, Any],
+        entry: AgenticRound,
         verdict: RetrievalVerdict,
         *,
-        key_prefix: str = "",
+        planning: bool = False,
     ) -> None:
         """Attach a verdict's optional narrative to a trace round entry.
 
         Parameters
         ----------
-        entry : Dict[str, Any]
+        entry : AgenticRound
             The JSON-serializable round summary.
         verdict : RetrievalVerdict
             The validated verdict whose narrative is recorded.
-        key_prefix : str, optional
-            Prefix applied to the recorded keys. The ensemble uses
-            ``"planning_"`` for its pre-round planning verdict so a later
-            post-round verdict cannot overwrite it.
+        planning : bool, optional
+            Record under the ``planning_*`` keys. The ensemble uses this for its
+            pre-round planning verdict so a later post-round verdict cannot
+            overwrite it.
 
         Returns
         -------
         None
             ``message``/``justification`` are added only when non-empty.
         """
+        message_key = PLANNING_MESSAGE_KEY if planning else RAG_PROGRESS_MESSAGE_KEY
+        justification_key = (
+            PLANNING_JUSTIFICATION_KEY if planning else RAG_PROGRESS_JUSTIFICATION_KEY
+        )
         if verdict.message:
-            entry[f"{key_prefix}{RAG_PROGRESS_MESSAGE_KEY}"] = verdict.message
+            entry[message_key] = verdict.message
         if verdict.justification:
-            entry[f"{key_prefix}{RAG_PROGRESS_JUSTIFICATION_KEY}"] = (
-                verdict.justification
-            )
+            entry[justification_key] = verdict.justification
 
     def _evaluate(
         self,
@@ -633,12 +644,12 @@ class AgenticRetriever(LLMJudgedComposite, ABC):
         return verdict, prepared[0]
 
     @staticmethod
-    def _record_verdict(entry: Dict[str, Any], verdict: RetrievalVerdict) -> None:
+    def _record_verdict(entry: AgenticRound, verdict: RetrievalVerdict) -> None:
         """Record a finalized verdict's proposal and application state.
 
         Parameters
         ----------
-        entry : Dict[str, Any]
+        entry : AgenticRound
             The JSON-serializable round summary.
         verdict : RetrievalVerdict
             The successfully finalized verdict.
@@ -658,14 +669,14 @@ class AgenticRetriever(LLMJudgedComposite, ABC):
 
     def _emit_verdict(
         self,
-        entry: Dict[str, Any],
+        entry: AgenticRound,
         verdict: RetrievalVerdict,
     ) -> None:
         """Report and record a finalized verdict's narrative.
 
         Parameters
         ----------
-        entry : Dict[str, Any]
+        entry : AgenticRound
             The JSON-serializable round summary.
         verdict : RetrievalVerdict
             The successfully finalized verdict.
@@ -679,7 +690,7 @@ class AgenticRetriever(LLMJudgedComposite, ABC):
         self._record_round_narrative(entry, verdict)
 
     @staticmethod
-    def _round_entry(round_index: int, **fields: Any) -> Dict[str, Any]:
+    def _round_entry(round_index: int, **fields: Any) -> AgenticRound:
         """Build the trace entry of one retrieval round with its action maps.
 
         Every round records the verdict and the action maps, initialized empty
@@ -694,7 +705,7 @@ class AgenticRetriever(LLMJudgedComposite, ABC):
 
         Returns
         -------
-        Dict[str, Any]
+        AgenticRound
             A JSON-serializable round summary.
         """
         return {

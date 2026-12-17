@@ -27,6 +27,7 @@ from DashAI.back.models.RAG.retrievers.persistence import (
     DensePersistence,
     SparsePersistence,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.services.RAG.index_status_service import IndexStatusService
 
@@ -76,9 +77,9 @@ class _DenseStub(UnitRetriever):
         """Look up the dense row of this class."""
         return db.find_dense(cls.__name__, identity_params, chunk_set_id)
 
-    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return nothing; only the lookup is under test."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -106,9 +107,9 @@ class _SparseStub(UnitRetriever):
         """Look up the sparse row of this class."""
         return db.find_sparse(cls.__name__, identity_params, chunk_set_id)
 
-    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return nothing; only the lookup is under test."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -132,9 +133,9 @@ class _CompositeStub(CompositeRetriever):
         zh="测试检索器。",
     )
 
-    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return nothing; only the lookup is under test."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -161,9 +162,9 @@ class _OutsideFamilies(BaseRetriever):
         zh="测试检索器。",
     )
 
-    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return nothing; only the lookup is under test."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
 
 class _FailingRetrievers:
@@ -321,7 +322,7 @@ def test_a_unit_family_must_declare_its_persistence_operations():
         )
 
         def retrieve(self, query: str, top_k: int | None = None):
-            return [], self.build_trace_node([])
+            return RetrievalResult([], self.build_trace_node([]))
 
         def score_chunks(self, chunk_ids: list[int], query: str) -> list:
             return []

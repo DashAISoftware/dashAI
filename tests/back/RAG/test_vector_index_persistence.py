@@ -126,7 +126,7 @@ def test_a_faiss_retriever_saves_its_index_and_records_the_folder(
         assert folder.parent == tmp_path / VECTOR_INDEXES_DIRNAME
         assert (folder / KEYS_FILENAME).is_file()
         assert _dense_row(db, result.db_record_id).vector_index_folder == str(folder)
-        assert [chunk.id for chunk in result.model.retrieve("chunk number 3")[0]]
+        assert [chunk.id for chunk in result.model.retrieve("chunk number 3").chunks]
 
 
 def test_an_in_memory_retriever_keeps_no_index_on_disk(
@@ -152,7 +152,7 @@ def test_a_cached_faiss_retriever_loads_the_saved_index(
         service = _service(client, db, tmp_path)
         params = _params(vector_database_ref(FLAT))
         first = service.setup("DenseEmbeddingRetriever", params)
-        expected = [c.id for c in first.model.retrieve("chunk number 2")[0]]
+        expected = [c.id for c in first.model.retrieve("chunk number 2").chunks]
         folder = Path(first.model.persistence.vector_index_dir)
         modified = (folder / "index.faiss").stat().st_mtime_ns
 
@@ -160,7 +160,9 @@ def test_a_cached_faiss_retriever_loads_the_saved_index(
 
         assert second.db_record_id == first.db_record_id
         assert (folder / "index.faiss").stat().st_mtime_ns == modified
-        assert [c.id for c in second.model.retrieve("chunk number 2")[0]] == expected
+        assert [
+            c.id for c in second.model.retrieve("chunk number 2").chunks
+        ] == expected
 
 
 def test_query_time_knobs_reuse_the_folder_and_index_knobs_move_it(

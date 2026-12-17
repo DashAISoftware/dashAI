@@ -10,7 +10,7 @@ failure with its context instead of stopping at it.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 from unittest.mock import MagicMock
 
 import pytest
@@ -28,6 +28,7 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
 from DashAI.back.models.RAG.retrievers.cross_encoder.cross_encoder_retriever import (
     CrossEncoderRetriever,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 
 _BASE_LOGGER = "DashAI.back.models.RAG.retrievers.base_retriever"
 
@@ -68,9 +69,9 @@ class _Leaf(BaseRetriever):
         super().__init__()
         self.inject_infra("", _chunk_map(chunks), None, documents)
 
-    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[List, Dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Not used by these tests."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
 
 class _Parent(CompositeRetriever):
@@ -83,9 +84,9 @@ class _Parent(CompositeRetriever):
     def __init__(self, children: List[BaseRetriever]) -> None:
         super().__init__(children=children)
 
-    def retrieve(self, query: str, top_k: int | None = None) -> Tuple[List, Dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Not used by these tests."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
 
 class _Closable(_Leaf):

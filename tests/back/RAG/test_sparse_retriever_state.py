@@ -234,7 +234,9 @@ def test_a_reload_returns_the_current_sessions_chunk_objects(builder, tmp_path) 
     current = _session_corpus("alpha beta", "gamma delta")
     reloaded = builder(current, tmp_path)
 
-    results, trace = reloaded.retrieve("gamma")
+    retrieved = reloaded.retrieve("gamma")
+    results = retrieved.chunks
+    trace = retrieved.trace
 
     assert results[0] is current[2][0]
     assert trace["chunks"] == ["2_0", "1_0"]
@@ -256,7 +258,8 @@ def test_rows_follow_document_position_not_insertion_order(builder, tmp_path) ->
         0: OFFSET_CHUNK_ID,
         1: OFFSET_CHUNK_ID + 1,
     }
-    results, _ = retriever.retrieve("gamma")
+    retrieved = retriever.retrieve("gamma")
+    results = retrieved.chunks
     assert results[0] is corpus[1][1]
 
 
@@ -270,7 +273,8 @@ def test_a_folder_without_state_is_fitted_from_scratch(
     retriever = builder(_session_corpus("gamma delta"), tmp_path / "unsaved")
 
     assert refits == [1]
-    results, _ = retriever.retrieve("gamma")
+    retrieved = retriever.retrieve("gamma")
+    results = retrieved.chunks
     assert results[0].text == "gamma delta"
 
 
@@ -338,5 +342,6 @@ def test_a_row_map_from_another_corpus_is_rejected(
 
     assert refits == [1]
     assert retriever.matrix_row_to_chunk_id == {0: 0, 1: 1}
-    results, _ = retriever.retrieve("gamma")
+    retrieved = retriever.retrieve("gamma")
+    results = retrieved.chunks
     assert results[0].text == "gamma delta"

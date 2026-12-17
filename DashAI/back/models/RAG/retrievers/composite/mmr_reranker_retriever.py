@@ -1,5 +1,5 @@
 import logging
-from typing import Any, ClassVar, Dict, Final, List, Tuple, cast
+from typing import ClassVar, Dict, Final, List, Tuple, cast
 
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
@@ -25,6 +25,10 @@ from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
+)
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    RetrievalResult,
+    TraceNode,
 )
 
 log = logging.getLogger(__name__)
@@ -175,9 +179,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         """
         return self._top_k
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve and re-rank chunks using MMR diversity.
 
         Fetches the candidate set from the child retriever (whose own
@@ -191,7 +193,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
                 configured ``top_k``.
 
         Returns:
-            A ``(chunks, trace)`` tuple of the chunks selected for relevance
+            A :class:`RetrievalResult` of the chunks selected for relevance
             and diversity and this reranker's trace node. The node's
             ``children`` list holds the single child retriever's trace node.
 
@@ -201,7 +203,9 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         """
         self._check_top_k_honored(top_k)
         child = self._dense_child
-        candidates, child_node = child.retrieve_checked(query)
+        child_result = self.retrieve_child(child, query, None)
+        candidates = child_result.chunks
+        child_node = child_result.trace
         if len(candidates) <= self._top_k:
             return self._top_k_fallback(candidates, child_node)
 
@@ -245,8 +249,8 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         return self._result(results, [child_node])
 
     def _top_k_fallback(
-        self, candidates: List[Chunk], child_node: Dict[str, Any]
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+        self, candidates: List[Chunk], child_node: TraceNode
+    ) -> RetrievalResult:
         """Return the first ``top_k`` candidates in child order, without MMR.
 
         Used whenever MMR cannot run: the candidates already fit the budget, the
@@ -256,12 +260,12 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         ----------
         candidates : List[Chunk]
             The candidates in the child's order.
-        child_node : Dict[str, Any]
+        child_node : TraceNode
             The child's trace node.
 
         Returns
         -------
-        Tuple[List[Chunk], Dict[str, Any]]
+        RetrievalResult
             The finalized leading candidates and this reranker's trace node.
         """
         return self._result(candidates[: self._top_k], [child_node])

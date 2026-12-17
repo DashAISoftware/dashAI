@@ -23,6 +23,7 @@ from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.transformation.base_query_transformation import (
     QueryTransformationResult,
 )
@@ -130,10 +131,14 @@ class _ProxyRetriever:
         self.llm_model.generate([{"role": "user", "content": query}])
         if self.fail:
             raise RuntimeError("retrieval exploded")
-        return [], {"name": "ProxyRetriever", "chunks": []}
-
-    def retrieve_checked(self, query: str):
-        return self.retrieve(query)
+        return RetrievalResult(
+            [],
+            {
+                "name": "ProxyRetriever",
+                "chunks": [],
+                "schema_summary": {"class": "ProxyRetriever", "params": {}},
+            },
+        )
 
     def close(self) -> None:
         self.llm_model.close()
@@ -408,7 +413,14 @@ class _CloseTrackingRetriever(BaseRetriever):
     )
 
     def retrieve(self, query, top_k: int | None = None):
-        return [], {"name": self.name, "chunks": []}
+        return RetrievalResult(
+            [],
+            {
+                "name": self.name,
+                "chunks": [],
+                "schema_summary": {"class": self.name, "params": {}},
+            },
+        )
 
     @property
     def retrieval_top_k(self) -> int:
@@ -436,7 +448,14 @@ class _TestComposite(CompositeRetriever):
     )
 
     def retrieve(self, query, top_k: int | None = None):
-        return [], {"name": type(self).__name__, "chunks": []}
+        return RetrievalResult(
+            [],
+            {
+                "name": type(self).__name__,
+                "chunks": [],
+                "schema_summary": {"class": type(self).__name__, "params": {}},
+            },
+        )
 
     @property
     def retrieval_top_k(self) -> int:

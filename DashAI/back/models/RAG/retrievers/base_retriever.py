@@ -14,10 +14,9 @@ from typing import (
     Final,
     Iterable,
     List,
-    NotRequired,
     Protocol,
     Tuple,
-    TypedDict,
+    cast,
     runtime_checkable,
 )
 
@@ -43,6 +42,20 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     EXPANDED_CHUNK_SEPARATOR,
     WINDOW_FIELD,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    SCHEMA_CHILDREN,
+    SCHEMA_CLASS,
+    SCHEMA_PARAMS,
+    TRACE_CHUNKS,
+    TRACE_DESCRIPTION,
+    TRACE_NAME,
+    TRACE_REPRESENTATION,
+    TRACE_SCHEMA_SUMMARY,
+    RetrievalResult,
+    SchemaSummary,
+    TraceExtension,
+    TraceNode,
+)
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 if TYPE_CHECKING:
@@ -67,18 +80,8 @@ _UNRESOLVED: Final = object()
 #: Maximum number of nested composite levels summarized before stopping.
 _MAX_SCHEMA_SUMMARY_DEPTH: Final = 32
 
-#: Schema summary field names.
-SCHEMA_CLASS = "class"
-SCHEMA_PARAMS = "params"
-SCHEMA_CHILDREN = "children"
-
-#: Trace node keys populated from the retriever itself; extras may never shadow
-#: them.
-TRACE_NAME = "name"
-TRACE_CHUNKS = "chunks"
-TRACE_DESCRIPTION = "description"
-TRACE_REPRESENTATION = "representation"
-TRACE_SCHEMA_SUMMARY = "schema_summary"
+#: Trace node keys populated from the retriever itself; an extension may never
+#: shadow them.
 _CANONICAL_TRACE_KEYS: Final = (
     TRACE_NAME,
     TRACE_CHUNKS,
@@ -107,17 +110,6 @@ class Closeable(Protocol):
     def close(self) -> None:
         """Release the resource."""
         ...
-
-
-#: Recursive, JSON-serializable summary of a configured retriever.
-SchemaSummary = TypedDict(
-    "SchemaSummary",
-    {
-        SCHEMA_CLASS: str,
-        SCHEMA_PARAMS: Dict[str, Any],
-        SCHEMA_CHILDREN: NotRequired[List["SchemaSummary"]],
-    },
-)
 
 
 def _json_safe_leaf(value: Any, recurse: ParamsRecurse) -> Any:
@@ -585,7 +577,11 @@ class BaseRetriever(ConfigObject, ABC):
                 rendered[language] = line
         return rendered or None
 
-    def build_trace_node(self, chunks: List[Chunk], **extras: Any) -> Dict[str, Any]:
+    def build_trace_node(
+        self,
+        chunks: List[Chunk],
+        extension: TraceExtension | None = None,
+    ) -> TraceNode:
         """Build the trace node describing one run of this retriever.
 
         Parameters
@@ -593,15 +589,15 @@ class BaseRetriever(ConfigObject, ABC):
         chunks : List[Chunk]
             The chunks this retriever returned, in retrieval order. Their
             references become the node's ``chunks`` list.
-        **extras : Any
-            Technique-specific keys merged into the node (e.g. ``children`` for
-            composites, ``scores`` for the cross-encoder). They cannot shadow the
-            canonical keys (``name``, ``chunks``, ``description``,
-            ``representation``, ``schema_summary``).
+        extension : TraceExtension | None
+            The technique-specific keys to add after the canonical ones (e.g.
+            ``children`` for composites, ``scores`` for the cross-encoder). Leaves
+            pass none. An extension cannot name a canonical key (``name``,
+            ``chunks``, ``description``, ``representation``, ``schema_summary``).
 
         Returns
         -------
-        Dict[str, Any]
+        TraceNode
             A JSON-serializable trace node. ``description`` and
             ``representation`` are present when available; ``schema_summary``
             is always present.
@@ -609,14 +605,15 @@ class BaseRetriever(ConfigObject, ABC):
         Raises
         ------
         ValueError
-            If *extras* names a canonical key.
+            If *extension* names a canonical key.
         """
-        canonical = [key for key in _CANONICAL_TRACE_KEYS if key in extras]
+        extension = extension or {}
+        canonical = [key for key in _CANONICAL_TRACE_KEYS if key in extension]
         if canonical:
             raise ValueError(
                 "Trace node keys "
                 + ", ".join(f"'{key}'" for key in canonical)
-                + " are canonical and cannot be overridden by extras."
+                + " are canonical and cannot be overridden by an extension."
             )
 
         node: Dict[str, Any] = {
@@ -630,8 +627,8 @@ class BaseRetriever(ConfigObject, ABC):
         if representation is not None:
             node[TRACE_REPRESENTATION] = representation
         node[TRACE_SCHEMA_SUMMARY] = self.get_schema_summary()
-        node.update(extras)
-        return node
+        node.update(extension)
+        return cast(TraceNode, node)
 
     def _require_chunks(self) -> Dict[int, Dict[int, Chunk]]:
         """Return the injected chunk store, or raise when none was injected.
@@ -1084,9 +1081,7 @@ class BaseRetriever(ConfigObject, ABC):
         return requested
 
     @abstractmethod
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve the top-k chunks most relevant to the query.
 
         Args:
@@ -1097,54 +1092,13 @@ class BaseRetriever(ConfigObject, ABC):
                 :class:`RAGRetrieverError` when it is given one.
 
         Returns:
-            A ``(chunks, trace)`` tuple. ``chunks`` is a list of
-            :class:`Chunk` instances ordered by relevance. ``trace`` is a
-            JSON-serializable trace node describing this retriever's run:
-            ``{"name": <component class name>, "chunks": [<chunk refs>],
-            "children": [<child trace nodes>], ...}`` where the chunk refs use
-            the ``"<document_id>_<position>"`` format (the join key with the
-            pipeline's Dict output row). Composites nest their children's nodes
-            under ``children``; unit retrievers omit ``children``. Techniques
-            may add extra keys (e.g. the cross-encoder adds ``scores``).
+            A :class:`RetrievalResult`: the chunks ordered by relevance and the
+            :class:`TraceNode` describing this retriever's run. Composites nest
+            their children's nodes under ``children``; unit retrievers omit it.
+            Techniques add their own keys through a :class:`TraceExtension`
+            (e.g. the cross-encoder adds ``scores``).
         """
         raise NotImplementedError
-
-    def retrieve_checked(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
-        """Call :meth:`retrieve` and reject any result that is not a pair.
-
-        Every caller that consumes a retriever's output (composites, the
-        pipeline) goes through this method. A bare list of exactly two chunks
-        would unpack silently into ``(chunks, trace)`` and corrupt the trace,
-        so the shape is checked here instead of unpacking the result directly.
-
-        Args:
-            query: The search query string.
-            top_k: Forwarded unchanged to :meth:`retrieve`.
-
-        Returns:
-            The checked ``(chunks, trace)`` tuple.
-
-        Raises:
-            RAGRetrieverError: If the result is not a ``(list, dict)`` two-tuple.
-        """
-        result = self.retrieve(query, top_k=top_k)
-        if (
-            not isinstance(result, tuple)
-            or len(result) != 2
-            or not isinstance(result[0], list)
-            or not isinstance(result[1], dict)
-        ):
-            shape = (
-                f"a {len(result)}-tuple"
-                if isinstance(result, tuple)
-                else type(result).__name__
-            )
-            raise RAGRetrieverError(
-                f"retrieve() must return a (List[Chunk], Dict) tuple, got {shape}."
-            )
-        return result
 
     @property
     def retrieval_top_k(self) -> int:

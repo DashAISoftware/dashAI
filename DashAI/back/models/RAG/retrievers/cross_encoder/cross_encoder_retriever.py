@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Any, ClassVar, Dict, List, Tuple
+from typing import ClassVar, Dict, List, Tuple
 
 from scipy.special import expit
 
@@ -15,6 +15,11 @@ from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import TOP_K_FIELD
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    TRACE_SCORES,
+    RetrievalResult,
+    ScoreEntry,
+)
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 
@@ -149,9 +154,7 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
         """
         raise NotImplementedError
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve and re-rank chunks using the cross-encoder.
 
         Fetches a candidate set from the single child retriever (whose own
@@ -166,7 +169,7 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
                 K selected by the reranker).
 
         Returns:
-            A ``(chunks, trace)`` tuple of the chunks re-ranked by
+            A :class:`RetrievalResult` of the chunks re-ranked by
             cross-encoder relevance (up to ``top_k`` items) and this
             reranker's trace node. When the candidate count does not exceed
             the effective top-k, the chunks are returned in child order
@@ -190,7 +193,9 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
             raise RAGRetrieverError(
                 f"top_k must be an integer >= 1, got {effective_k!r}."
             )
-        candidates, child_node = child.retrieve_checked(query)
+        child_result = self.retrieve_child(child, query, None)
+        candidates = child_result.chunks
+        child_node = child_result.trace
 
         if len(candidates) <= effective_k:
             return self._result(candidates, [child_node])
@@ -199,9 +204,11 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
         scored = list(zip(candidates, scores, strict=True))
         scored.sort(key=lambda x: x[1], reverse=True)
         results = [chunk for chunk, _ in scored[:effective_k]]
-        return self._result(results, [child_node], scores=self._score_trace(scored))
+        return self._result(
+            results, [child_node], {TRACE_SCORES: self._score_trace(scored)}
+        )
 
-    def _score_trace(self, scored: List[Tuple[Chunk, float]]) -> List[Dict[str, Any]]:
+    def _score_trace(self, scored: List[Tuple[Chunk, float]]) -> List[ScoreEntry]:
         """Build the trace score entries for the returned chunks.
 
         Every scored candidate is kept under its own reference. A returned
@@ -216,7 +223,7 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
 
         Returns
         -------
-        List[Dict[str, Any]]
+        List[ScoreEntry]
             ``{"ref", "score"}`` entries in score order.
         """
         return [{"ref": chunk_ref(chunk), "score": score} for chunk, score in scored]

@@ -42,6 +42,7 @@ from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
 from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 from DashAI.back.models.RAG.transformation import (
@@ -173,11 +174,9 @@ class _FixedRetriever:
         return chunks
 
     def retrieve(self, query: str):
-        return list(self._chunks), {"component": "Fixed", "query": query}
-
-    def retrieve_checked(self, query: str):
-        """Stub: the pipeline's checked call, returning the same pair."""
-        return self.retrieve(query)
+        return RetrievalResult(
+            list(self._chunks), {"component": "Fixed", "query": query}
+        )
 
 
 class _RecordingReranker:
@@ -194,11 +193,11 @@ class _RecordingReranker:
         self.calls.append(query)
         return list(reversed(chunks))
 
-    def build_trace_node(self, chunks: List[Chunk], **extras):
+    def build_trace_node(self, chunks: List[Chunk], extension=None):
         return {
             "name": type(self).__name__,
             "chunks": [chunk_ref(chunk) for chunk in chunks],
-            **extras,
+            **(extension or {}),
         }
 
 

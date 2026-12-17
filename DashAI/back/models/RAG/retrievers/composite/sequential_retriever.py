@@ -1,4 +1,4 @@
-from typing import Any, ClassVar, Dict, List, Tuple
+from typing import ClassVar, List, Tuple
 
 from DashAI.back.core.schema_fields import (
     component_field,
@@ -6,7 +6,6 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverEmptyChildrenError,
     RAGRetrieverError,
@@ -20,6 +19,7 @@ from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationErro
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 
 
 class SequentialRetrieverSchema(RetrievalExpansionSchema):
@@ -140,9 +140,7 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
             return cls.FIRST_CHILD_PARENT
         return cls.LATER_CHILDREN_PARENT
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve chunks through the sequential cascade.
 
         The first child performs a broad retrieval; each subsequent child
@@ -157,15 +155,15 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
                 configured size, so an override raises RAGRetrieverError.
 
         Returns:
-            A ``(chunks, trace)`` tuple of the chunks after all stages and the
+            A :class:`RetrievalResult` of the chunks after all stages and the
             cascade's trace node.
 
         Raises:
             RAGRetrieverError: If any chunk has a ``None`` ID.
         """
         self._check_top_k_honored(top_k)
-        first = self._children[0]
-        results, first_node = self.retrieve_child(first, query, top_k)
+        first_result = self.retrieve_child(self._first_child(), query, top_k)
+        results = first_result.chunks
 
         for c in results:
             if c.id is None:
@@ -181,7 +179,7 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
             id_to_chunk = {c.id: c for c in results}
             results = [id_to_chunk[cid] for cid, _ in scored]
 
-        return self._result(results, [first_node])
+        return self._result(results, [first_result.trace])
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score chunks by delegating to the last child in the cascade.
@@ -212,6 +210,20 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
             RAGRetrieverEmptyChildrenError: If the cascade has no children.
         """
         return self._last_child().retrieval_top_k
+
+    def _first_child(self) -> BaseRetriever:
+        """Return the first child, the stage that performs the broad retrieval.
+
+        Raises:
+            RAGRetrieverEmptyChildrenError: If the cascade has no children. The
+                schema requires at least two, so an empty cascade is a broken
+                configuration and is never answered with a default.
+        """
+        if not self._children:
+            raise RAGRetrieverEmptyChildrenError(
+                f"{type(self).__name__} has no children; it needs at least one."
+            )
+        return self._children[0]
 
     def _last_child(self) -> BaseRetriever:
         """Return the last child, the cascade's authoritative stage.

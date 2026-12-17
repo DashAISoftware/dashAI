@@ -21,6 +21,7 @@ from typing import (
     Optional,
     Set,
     Tuple,
+    TypedDict,
 )
 
 from sqlalchemy.orm import Session
@@ -60,6 +61,11 @@ from DashAI.back.models.RAG.RAG_constants import (
     TRACE_STAGE_RERANK,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever, Closeable
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    TRACE_POOL,
+    RetrievalResult,
+    TraceNode,
+)
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
@@ -298,6 +304,40 @@ class ResolvedQueries:
     justification: str = ""
 
 
+class QueryTraceEntry(TypedDict):
+    """The trace entry of one retrieval query.
+
+    Attributes
+    ----------
+    query : str
+        The query that was retrieved.
+    retriever : TraceNode
+        The retriever's trace node for that query.
+    """
+
+    query: str
+    retriever: TraceNode
+
+
+class RerankStageTraceEntry(TypedDict):
+    """The trace entry of the pool-reranking stage.
+
+    Attributes
+    ----------
+    stage : str
+        The stage name, ``TRACE_STAGE_RERANK``.
+    reranker : TraceNode
+        The reranker's trace node. Its ``pool`` lists every candidate it received.
+    """
+
+    stage: str
+    reranker: TraceNode
+
+
+#: One entry of the pipeline's trace: a query, or the reranking stage.
+PipelineTraceEntry = QueryTraceEntry | RerankStageTraceEntry
+
+
 @dataclass(frozen=True)
 class RAGGenerationOutput:
     """Typed output from RAGPipeline.generate().
@@ -312,7 +352,7 @@ class RAGGenerationOutput:
         The queries used for retrieval (always a list; one element when the
         query transformation stage is disabled or when rewriting produces a
         single query).
-    trace : List[Dict[str, Any]]
+    trace : List[PipelineTraceEntry]
         One trace node per query, in query order, each
         ``{"query": <query>, "retriever": <retriever trace node>}``, followed by
         an optional ``{"stage": "rerank", "reranker": <node>}`` entry when the
@@ -327,7 +367,7 @@ class RAGGenerationOutput:
     message: str
     chunks: Dict[str, "ChunkReference"]
     queries: List[str]
-    trace: List[Dict[str, Any]]
+    trace: List[PipelineTraceEntry]
     timings: PipelineStageTimings
 
 
@@ -535,7 +575,7 @@ class RAGPipeline(BaseGenerativeModel):
 
     def multi_query_retrieval(
         self, queries: List[str], original_message: str
-    ) -> Tuple[List[Chunk], List[Dict[str, Any]]]:
+    ) -> Tuple[List[Chunk], List[PipelineTraceEntry]]:
         """Retrieve for every query, merge the results and optionally rerank.
 
         This is the pipeline's ONLY retrieval path: a plain one-element query
@@ -566,7 +606,7 @@ class RAGPipeline(BaseGenerativeModel):
 
         Returns
         -------
-        Tuple[List[Chunk], List[Dict[str, Any]]]
+        Tuple[List[Chunk], List[PipelineTraceEntry]]
             The round-robin merged, de-duplicated (and, when a reranker is
             configured, reranked) chunks and one trace entry per query (plus a
             final rerank entry when a reranker ran) —
@@ -578,19 +618,21 @@ class RAGPipeline(BaseGenerativeModel):
             If any underlying retrieval or the pool reranking fails.
         """
         retrieved_lists: List[List[Chunk]] = []
-        trace: List[Dict[str, Any]] = []
+        trace: List[PipelineTraceEntry] = []
         for query in queries:
             try:
-                # A legacy or plugin retriever returning a bare list instead
-                # of the (chunks, trace) tuple must fail loudly instead of
-                # silently mis-unpacking chunk data as the trace node.
-                query_chunks, query_node = self.retriever.retrieve_checked(query)
+                result = self.retriever.retrieve(query)
+                if not isinstance(result, RetrievalResult):
+                    raise TypeError(
+                        "retrieve() must return a RetrievalResult, got "
+                        f"{type(result).__name__}."
+                    )
             except Exception as e:
                 raise RAGPipelineRuntimeError(
                     f"Document retrieval failed: {str(e)}"
                 ) from e
-            retrieved_lists.append(query_chunks)
-            trace.append({"query": query, "retriever": query_node})
+            retrieved_lists.append(result.chunks)
+            trace.append({"query": query, "retriever": result.trace})
         merged = self.retriever.collapse_overlapping_chunks(
             merge_round_robin(retrieved_lists)
         )
@@ -601,23 +643,23 @@ class RAGPipeline(BaseGenerativeModel):
     def _rerank_pool(
         self,
         pool: List[Chunk],
-        trace: List[Dict[str, Any]],
+        trace: List[PipelineTraceEntry],
         original_message: str,
-    ) -> Tuple[List[Chunk], List[Dict[str, Any]]]:
+    ) -> Tuple[List[Chunk], List[PipelineTraceEntry]]:
         """Order the merged pool with the stage's reranker, when configured.
 
         Parameters
         ----------
         pool : List[Chunk]
             The merged, de-duplicated chunks of every query.
-        trace : List[Dict[str, Any]]
+        trace : List[PipelineTraceEntry]
             The per-query trace entries, kept in front of the reranking entry.
         original_message : str
             The current user message the reranker ranks against.
 
         Returns
         -------
-        Tuple[List[Chunk], List[Dict[str, Any]]]
+        Tuple[List[Chunk], List[PipelineTraceEntry]]
             The pool and the trace unchanged when no reranker is configured;
             otherwise the reranked pool and the trace followed by one
             ``{"stage": "rerank", "reranker": <node>}`` entry. The node is a
@@ -642,12 +684,13 @@ class RAGPipeline(BaseGenerativeModel):
             ) from e
         pool_refs = [chunk_ref(chunk) for chunk in pool]
         try:
-            node = reranker.build_trace_node(reranked, pool=pool_refs)
+            node = reranker.build_trace_node(reranked, {TRACE_POOL: pool_refs})
         except Exception as e:
             raise RAGPipelineRuntimeError(
                 f"Failed to describe the pool reranker in the trace: {str(e)}"
             ) from e
-        return reranked, [*trace, {"stage": TRACE_STAGE_RERANK, "reranker": node}]
+        stage: RerankStageTraceEntry = {"stage": TRACE_STAGE_RERANK, "reranker": node}
+        return reranked, [*trace, stage]
 
     def _build_chunk_references(
         self,
@@ -795,7 +838,7 @@ class RAGPipeline(BaseGenerativeModel):
 
     def _retrieve(
         self, queries: List[str], original_message: str
-    ) -> Tuple[List[Chunk], List[Dict[str, Any]]]:
+    ) -> Tuple[List[Chunk], List[PipelineTraceEntry]]:
         """Retrieve chunks through the pipeline's single retrieval path.
 
         Parameters
@@ -807,7 +850,7 @@ class RAGPipeline(BaseGenerativeModel):
 
         Returns
         -------
-        Tuple[List[Chunk], List[Dict[str, Any]]]
+        Tuple[List[Chunk], List[PipelineTraceEntry]]
             Merged, de-duplicated (and possibly reranked) chunks and the
             per-query trace entries.
 

@@ -28,6 +28,7 @@ from DashAI.back.models.RAG.retrievers.cross_encoder.cross_encoder_retriever imp
 from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 
 
 def _make_chunk(chunk_id: int, doc_id: int = 1) -> Chunk:
@@ -73,7 +74,7 @@ class _FakeChildRetriever(BaseRetriever):
         if top_k is None:
             top_k = self._default_top_k
         chunks = list(self._chunks) if top_k is None else list(self._chunks[:top_k])
-        return chunks, self.build_trace_node(chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
     def score_chunks(self, chunk_ids, query):
         """Return a constant distance for every requested chunk."""
@@ -144,13 +145,16 @@ def test_retrieve_uses_configured_top_k_and_honors_override():
         scores={c.id: float(10 - c.id) for c in chunks},
     )
 
-    default_chunks, default_trace = retriever.retrieve("query")
+    retrieved = retriever.retrieve("query")
+    default_chunks = retrieved.chunks
+    default_trace = retrieved.trace
     assert len(default_chunks) == 3
     assert child.retrieve_calls[-1] == ("query", None)
     assert default_trace["name"] == "_FakeCrossEncoderRetriever"
     assert default_trace["children"][0]["name"] == "_FakeChildRetriever"
 
-    override_chunks, _ = retriever.retrieve("query", top_k=2)
+    retrieved = retriever.retrieve("query", top_k=2)
+    override_chunks = retrieved.chunks
     assert len(override_chunks) == 2
     assert child.retrieve_calls[-1] == ("query", None)
 
@@ -165,7 +169,9 @@ def test_retrieve_trace_records_rerank_scores():
         scores={c.id: float(c.id) for c in chunks},
     )
 
-    result, trace = retriever.retrieve("query")
+    retrieved = retriever.retrieve("query")
+    result = retrieved.chunks
+    trace = retrieved.trace
 
     assert [c.id for c in result] == [3, 2]
     assert trace["chunks"] == ["1_3", "1_2"]
@@ -187,7 +193,9 @@ def test_retrieve_returns_candidates_in_child_order_below_top_k():
         top_k=5,
     )
 
-    result, trace = retriever.retrieve("query")
+    retrieved = retriever.retrieve("query")
+    result = retrieved.chunks
+    trace = retrieved.trace
     assert result == chunks
     assert child.retrieve_calls[-1] == ("query", None)
     # No re-scoring happened, so the node carries no cross-encoder scores.
@@ -210,7 +218,8 @@ def test_retrieve_candidate_set_capped_by_child_own_top_k():
         top_k=5,
     )
 
-    result, _ = retriever.retrieve("query")
+    retrieved = retriever.retrieve("query")
+    result = retrieved.chunks
 
     assert child.retrieve_calls[-1] == ("query", None)
     assert len(result) == 2
@@ -406,7 +415,9 @@ def test_mmr_falls_back_when_child_vectors_unavailable():
         top_k=3,
     )
 
-    result, trace = mmr.retrieve("query")
+    retrieved = mmr.retrieve("query")
+    result = retrieved.chunks
+    trace = retrieved.trace
 
     assert [c.id for c in result] == [0, 1, 2]
     assert trace["name"] == "MMRRerankerRetriever"

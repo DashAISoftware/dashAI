@@ -65,6 +65,12 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    TRACE_APPLIED_TOP_K,
+    TRACE_SELECTION,
+    RerankSelection,
+    RetrievalResult,
+)
 
 #: Schema/param key names hoisted to avoid magic strings.
 _PARAM_K1 = "k1"
@@ -74,7 +80,6 @@ _PARAM_TOP_K = "top_k"
 SELECT_BEST_CHUNKS_FUNCTION = "select_best_chunks"
 
 #: Trace summary keys.
-_SELECTION_TRACE_KEY = "selection"
 _SELECTION_CANDIDATES_KEY = "candidates"
 _SELECTION_TOP_K_KEY = "top_k"
 _SELECTION_SELECTED_KEY = "selected"
@@ -360,9 +365,7 @@ class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
         """Return the number of selected chunks (``top_k``)."""
         return self._top_k
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve candidates from the child and select the best ones.
 
         Parameters
@@ -376,7 +379,7 @@ class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
 
         Returns
         -------
-        Tuple[List[Chunk], Dict[str, Any]]
+        RetrievalResult
             The selected chunks and this retriever's trace node, whose
             ``children`` holds the child node and whose ``selection`` holds a
             JSON-serializable summary of the filter decision. The result holds
@@ -391,10 +394,8 @@ class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
         """
         self._check_top_k_honored(top_k)
         child = self._single_child()
-        child_chunks, child_node = self.retrieve_child(
-            child, query, child.effective_size(self._k1)
-        )
-        candidates = self._dedupe_candidates(child_chunks)
+        child_result = self.retrieve_child(child, query, child.effective_size(self._k1))
+        candidates = self._dedupe_candidates(child_result.chunks)
         selection: Optional[ChunkSelection] = None
         if not candidates:
             selected: List[Chunk] = []
@@ -414,9 +415,11 @@ class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
         summary = self._selection_summary(candidates, selected, selection)
         return self._result(
             selected,
-            [child_node],
-            applied_top_k=child.effective_size(self._k1),
-            **{_SELECTION_TRACE_KEY: summary},
+            [child_result.trace],
+            {
+                TRACE_APPLIED_TOP_K: child.effective_size(self._k1),
+                TRACE_SELECTION: summary,
+            },
         )
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
@@ -505,7 +508,7 @@ class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
         candidates: List[Chunk],
         selected: List[Chunk],
         selection: Optional[ChunkSelection],
-    ) -> Dict[str, Any]:
+    ) -> RerankSelection:
         """Build the JSON-serializable selection summary for the trace.
 
         Parameters
@@ -519,7 +522,7 @@ class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
 
         Returns
         -------
-        Dict[str, Any]
+        RerankSelection
             Candidate count, requested top-k, selected 1-based indices,
             ``llm_used``, the optional narrative and the dropped operations.
         """

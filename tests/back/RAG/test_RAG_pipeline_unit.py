@@ -35,6 +35,7 @@ from DashAI.back.models.RAG.RAG_pipeline import (
     RAGPipelineConfig,
     _chunk_label,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 # ---------------------------------------------------------------------------
@@ -44,11 +45,6 @@ from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 class _RetrieverDouble(MagicMock):
     """Retriever mock whose checked call goes through its ``retrieve`` mock."""
-
-    def retrieve_checked(self, query: str, top_k: int | None = None):
-        if top_k is None:
-            return self.retrieve(query)
-        return self.retrieve(query, top_k=top_k)
 
 
 def _valid_kwargs(**overrides) -> dict:
@@ -75,8 +71,15 @@ def _valid_kwargs(**overrides) -> dict:
 
 
 def _retriever_stub(chunks):
-    """A ``(chunks, trace)`` tuple, the shape every retriever now returns."""
-    return (chunks, {"name": "MockRetriever", "chunks": [chunk_ref(c) for c in chunks]})
+    """A :class:`RetrievalResult`, the shape every retriever now returns."""
+    return RetrievalResult(
+        chunks,
+        {
+            "name": "MockRetriever",
+            "chunks": [chunk_ref(c) for c in chunks],
+            "schema_summary": {"class": "MockRetriever", "params": {}},
+        },
+    )
 
 
 def _make_pipeline(
@@ -147,9 +150,6 @@ class _SleepingRetriever:
     def retrieve(self, query):
         time.sleep(self.sleep_seconds)
         return _retriever_stub(self.chunks)
-
-    def retrieve_checked(self, query):
-        return self.retrieve(query)
 
 
 # ===================================================================
@@ -478,7 +478,11 @@ class TestRAGPipelineGenerateHappyPath:
         assert result.trace == [
             {
                 "query": "what is DashAI?",
-                "retriever": {"name": "MockRetriever", "chunks": ["1_0"]},
+                "retriever": {
+                    "name": "MockRetriever",
+                    "chunks": ["1_0"],
+                    "schema_summary": {"class": "MockRetriever", "params": {}},
+                },
             }
         ]
 

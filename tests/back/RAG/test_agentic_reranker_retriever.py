@@ -43,6 +43,7 @@ from DashAI.back.models.RAG.retrievers.composite.filter_selection import (
     parse_filter_output,
 )
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.text_to_text_generation_model import (
     FunctionCallResult,
     TextToTextGenerationTaskModel,
@@ -98,9 +99,7 @@ class _FakeChild(ChunkScorer):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: Optional[int] = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: Optional[int] = None) -> RetrievalResult:
         """Return the corpus prefix for the effective size."""
         self.top_k_hints.append(top_k)
         if self._honor_hint:
@@ -108,7 +107,7 @@ class _FakeChild(ChunkScorer):
             chunks = list(self._available[:effective])
         else:
             chunks = list(self._available)
-        return chunks, self.build_trace_node(chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return a constant distance per requested chunk."""
@@ -252,7 +251,9 @@ def test_delegates_with_k1_and_returns_selected_in_model_order():
     llm = _FunctionCallingLLM([_selection(4, 1, 3)])
     retriever = _filter(child, llm, k1=6, top_k=3)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.top_k_hints == [6]
     assert [c.document_position for c in pool] == [3, 0, 2]
@@ -271,7 +272,9 @@ def test_short_circuits_when_candidates_fit_top_k_without_llm():
     llm = _FunctionCallingLLM([])
     retriever = _filter(child, llm, k1=10, top_k=5)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert [c.document_position for c in pool] == [0, 1, 2]
     assert child.top_k_hints == [10]
@@ -288,7 +291,9 @@ def test_empty_candidates_returns_empty_and_keeps_child_trace():
     llm = _FunctionCallingLLM([])
     retriever = _filter(child, llm, top_k=5)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert pool == []
     assert llm.fc_calls == []
@@ -362,7 +367,9 @@ def test_invalid_selection_is_retried_not_partially_applied():
     )
     retriever = _filter(child, llm, k1=6, top_k=3, function_call_max_trials=2)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.fc_calls) == 2
     assert [c.document_position for c in pool] == [0, 2]
@@ -388,7 +395,9 @@ def test_duplicate_or_over_budget_selection_is_retried():
     llm = _FunctionCallingLLM([_selection(2, 2, 4, 5), _selection(2, 4)])
     retriever = _filter(child, llm, k1=6, top_k=2, function_call_max_trials=2)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.fc_calls) == 2
     assert [c.document_position for c in pool] == [1, 3]
@@ -407,7 +416,8 @@ def test_wrong_function_name_is_rejected_and_retried():
     )
     retriever = _filter(child, llm, k1=6, top_k=2, function_call_max_trials=2)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert [c.document_position for c in pool] == [0, 1]
     assert len(llm.fc_calls) == 2
@@ -436,7 +446,8 @@ def test_function_calling_json_string_arguments_are_resolved():
     )
     retriever = _filter(child, llm, k1=6, top_k=3)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert [c.document_position for c in pool] == [1, 0]
     assert len(llm.fc_calls) == 1
@@ -453,7 +464,8 @@ def test_malformed_json_string_arguments_are_retried():
     )
     retriever = _filter(child, llm, k1=6, top_k=2, function_call_max_trials=2)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert [c.document_position for c in pool] == [0, 1]
     assert len(llm.fc_calls) == 2
@@ -543,7 +555,8 @@ def test_trace_includes_children_and_json_serializable_selection():
     )
     retriever = _filter(child, llm, k1=6, top_k=3)
 
-    _, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    trace = retrieved.trace
 
     assert trace["children"][0]["name"] == "_FakeChild"
     selection = trace["selection"]

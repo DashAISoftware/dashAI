@@ -8,7 +8,7 @@ composite children.
 from __future__ import annotations
 
 import json
-from typing import Dict, List, Tuple
+from typing import List
 from unittest.mock import MagicMock
 
 import pytest
@@ -22,6 +22,7 @@ from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
 from DashAI.back.models.RAG.retrievers.composite.sequential_retriever import (
     SequentialRetriever,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 
@@ -54,12 +55,10 @@ class _StubRetriever(ChunkScorer):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, object]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return the fixed chunks and their trace node."""
         chunks = list(self._chunks)
-        return chunks, self.build_trace_node(chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
     def score_chunks(self, chunk_ids: List[int], query: str):
         """Return a constant distance for every requested chunk, in order."""
@@ -152,7 +151,7 @@ def test_retriever_trace_canonical_schema_summary_cannot_be_overridden():
     """Extras may not shadow the schema summary."""
     stub = _StubRetriever([], top_k=1)
     with pytest.raises(ValueError, match="canonical"):
-        stub.build_trace_node([], schema_summary={"class": "nope"})
+        stub.build_trace_node([], {"schema_summary": {"class": "nope"}})
 
 
 def test_retriever_trace_canonical_keys_cannot_be_overridden():
@@ -160,11 +159,11 @@ def test_retriever_trace_canonical_keys_cannot_be_overridden():
 
     ``chunks`` cannot collide from callers at all (a positional binding raises
     a plain ``TypeError`` from Python, reachable only through a positional
-    argument), so only the ``name``-via-``**extras`` spread path is covered.
+    argument), so only the ``name``-through-an-extension path is covered.
     """
     stub = _StubRetriever([], top_k=1)
     with pytest.raises(ValueError, match="canonical"):
-        stub.build_trace_node([], name="_StubRetriever")
+        stub.build_trace_node([], {"name": "_StubRetriever"})
 
 
 def test_retriever_trace_includes_description_and_representation():
@@ -227,7 +226,7 @@ def test_retriever_trace_canonical_description_cannot_be_overridden():
     """Extras may not shadow the rendered ``description``."""
     stub = _DescribedRetriever([], top_k=1)
     with pytest.raises(ValueError, match="canonical"):
-        stub.build_trace_node([], description={"en": "nope"})
+        stub.build_trace_node([], {"description": {"en": "nope"}})
 
 
 def test_trace_refs_are_the_pipeline_dict_keys():
@@ -249,7 +248,9 @@ def test_parallel_trace_nests_children_in_query_order():
     right = _StubRetriever([_chunk(2, 1)], top_k=1)
     parallel = ParallelRetriever(children=[left, right], merge_strategy="round_robin")
 
-    chunks, trace = parallel.retrieve("q")
+    retrieved = parallel.retrieve("q")
+    chunks = retrieved.chunks
+    trace = retrieved.trace
 
     assert [chunk_ref(c) for c in chunks] == ["1_0", "2_1"]
     assert trace["name"] == "ParallelRetriever"
@@ -264,7 +265,9 @@ def test_sequential_trace_nests_first_child_node():
     reranker = _StubRetriever([], top_k=1)
     sequential = SequentialRetriever(children=[parallel, reranker])
 
-    chunks, trace = sequential.retrieve("q")
+    retrieved = sequential.retrieve("q")
+    chunks = retrieved.chunks
+    trace = retrieved.trace
 
     assert trace["name"] == "SequentialRetriever"
     assert len(trace["children"]) == 1

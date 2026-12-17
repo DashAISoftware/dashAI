@@ -19,6 +19,7 @@ from unittest.mock import MagicMock
 
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.RAG_pipeline import RAGPipeline, RAGPipelineConfig
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 from DashAI.back.models.RAG.transformation.base_query_transformation import (
     QueryTransformationResult,
@@ -32,15 +33,17 @@ from DashAI.back.models.RAG.transformation.base_query_transformation import (
 class _RetrieverDouble(MagicMock):
     """Retriever mock whose checked call goes through its ``retrieve`` mock."""
 
-    def retrieve_checked(self, query: str, top_k: int | None = None):
-        if top_k is None:
-            return self.retrieve(query)
-        return self.retrieve(query, top_k=top_k)
-
 
 def _retriever_stub(chunks):
-    """A ``(chunks, trace)`` tuple, the shape every retriever now returns."""
-    return (chunks, {"name": "MockRetriever", "chunks": [chunk_ref(c) for c in chunks]})
+    """A :class:`RetrievalResult`, the shape every retriever now returns."""
+    return RetrievalResult(
+        chunks,
+        {
+            "name": "MockRetriever",
+            "chunks": [chunk_ref(c) for c in chunks],
+            "schema_summary": {"class": "MockRetriever", "params": {}},
+        },
+    )
 
 
 def _transformer(queries, message="", justification=""):

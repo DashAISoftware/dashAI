@@ -1,7 +1,7 @@
 import logging
 import os
 import pickle
-from typing import Any, ClassVar, Dict, List, Tuple
+from typing import ClassVar, Dict, List, Tuple
 
 import numpy as np
 
@@ -12,12 +12,12 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.similarity import (
     BaseSimilarityMetric,
     CosineSimilarity,
@@ -246,9 +246,7 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
         """
         return self._top_k
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve the top-k chunks by TF-IDF similarity.
 
         Args:
@@ -271,7 +269,7 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
             self._chunk_lookup[self.matrix_row_to_chunk_id[idx]] for idx in top_indices
         ]
         results = self._finalize_retrieval(results)
-        return results, self.build_trace_node(results)
+        return RetrievalResult(results, self.build_trace_node(results))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score a set of chunk IDs against the query.

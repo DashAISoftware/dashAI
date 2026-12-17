@@ -56,7 +56,7 @@ User query
 │     • Dense retrievers     — embedding-based similarity  │
 │     • Composite retrievers — Sequential, Parallel, MMR   │
 │   (Composite pattern: leaf + composite nodes)            │
-│   Every retriever returns (chunks, trace).               │
+│   Every retriever returns a RetrievalResult.             │
 └──────────────────────────────────────────────────────────┘
      │
      ▼

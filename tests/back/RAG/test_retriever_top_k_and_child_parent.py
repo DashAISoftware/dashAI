@@ -11,6 +11,7 @@ import pytest
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.exceptions import (
     RAGReferenceValidationError,
+    RAGRetrieverEmptyChildrenError,
     RAGRetrieverError,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
@@ -33,6 +34,7 @@ from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
 from DashAI.back.models.RAG.retrievers.composite.sequential_retriever import (
     SequentialRetriever,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 
 
 class _HonoringLeaf(BaseRetriever):
@@ -54,7 +56,7 @@ class _HonoringLeaf(BaseRetriever):
 
     def retrieve(self, query: str, top_k: int | None = None):
         self.received.append(top_k)
-        return [], {}
+        return RetrievalResult([], self.build_trace_node([]))
 
 
 class _IgnoringLeaf(BaseRetriever):
@@ -77,7 +79,7 @@ class _IgnoringLeaf(BaseRetriever):
     def retrieve(self, query: str, top_k: int | None = None):
         self._check_top_k_honored(top_k)
         self.received.append(top_k)
-        return [], {}
+        return RetrievalResult([], self.build_trace_node([]))
 
 
 class _Parent(CompositeRetriever):
@@ -95,7 +97,7 @@ class _Parent(CompositeRetriever):
     )
 
     def retrieve(self, query: str, top_k: int | None = None):
-        return [], {}
+        return RetrievalResult([], self.build_trace_node([]))
 
 
 class _IgnoringScorer(_IgnoringLeaf, ChunkScorer):
@@ -124,7 +126,7 @@ class _ScorerParent(CompositeRetriever):
     )
 
     def retrieve(self, query: str, top_k: int | None = None):
-        return [], {}
+        return RetrievalResult([], self.build_trace_node([]))
 
 
 class _Scorer(_HonoringLeaf, ChunkScorer):
@@ -160,18 +162,18 @@ class TestHonorsTopKDeclaration:
                 )
 
                 def retrieve(self, query: str, top_k: int | None = None):
-                    return [], {}
+                    return RetrievalResult([], self.build_trace_node([]))
 
     def test_a_retriever_that_ignores_top_k_rejects_an_override(self):
         leaf = _IgnoringLeaf()
 
         with pytest.raises(RAGRetrieverError):
-            leaf.retrieve_checked("q", top_k=3)
+            leaf.retrieve("q", top_k=3)
 
     def test_a_retriever_that_ignores_top_k_accepts_no_override(self):
         leaf = _IgnoringLeaf()
 
-        leaf.retrieve_checked("q")
+        leaf.retrieve("q")
 
         assert leaf.received == [None]
 
@@ -227,7 +229,7 @@ class TestCHILDPARENTDeclaration:
                 )
 
                 def retrieve(self, query: str, top_k: int | None = None):
-                    return [], {}
+                    return RetrievalResult([], self.build_trace_node([]))
 
 
 class TestChildParentRuleInConstructorAndAdd:
@@ -305,7 +307,7 @@ class TestHonorsTopKMustBeDeclaredByTheDefiner:
 
             class _Overrides(_HonoringLeaf):
                 def retrieve(self, query: str, top_k: int | None = None):
-                    return [], {}
+                    return RetrievalResult([], self.build_trace_node([]))
 
 
 class TestAgenticLoopsRecordTheAppliedSize:
@@ -319,3 +321,43 @@ class TestAgenticLoopsRecordTheAppliedSize:
     def test_an_agentic_child_that_ignores_top_k_is_accepted_at_construction(self):
         AgenticSingleRetriever.check_child_class(0, _IgnoringScorer)
         AgenticRerankerRetriever.check_child_class(0, _IgnoringScorer)
+
+
+class _TupleLeaf(BaseRetriever):
+    """Leaf that breaks the retrieve contract by returning a bare tuple."""
+
+    HONORS_TOP_K = False
+
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
+    def retrieve(self, query: str, top_k: int | None = None):
+        return [], {}
+
+
+class TestRetrieveChildValidatesResult:
+    def test_a_child_returning_a_tuple_is_rejected_with_its_class_and_type(self):
+        parent = _Parent(children=[_HonoringLeaf()])
+
+        with pytest.raises(
+            RAGRetrieverError,
+            match=r"_TupleLeaf\.retrieve\(\) must return a RetrievalResult, got tuple",
+        ):
+            parent.retrieve_child(_TupleLeaf(), "q", None)
+
+
+class TestSequentialFirstChild:
+    def test_retrieve_with_no_children_raises_empty_children_error(self):
+        retriever = SequentialRetriever(children=[_BroadScorer(), _Scorer()])
+        retriever._children.clear()
+
+        with pytest.raises(
+            RAGRetrieverEmptyChildrenError,
+            match="has no children",
+        ):
+            retriever.retrieve("q")

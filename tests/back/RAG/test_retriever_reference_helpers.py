@@ -24,6 +24,7 @@ from DashAI.back.models.RAG.retrievers.ref_utils import (
     resolve_component_class,
     resolve_subclass,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.utils import require_bool, require_int
 
 
@@ -40,7 +41,7 @@ class _BareRetriever(BaseRetriever):
     )
 
     def retrieve(self, query, top_k=None):
-        return [], {}
+        return RetrievalResult([], self.build_trace_node([]))
 
 
 class _OtherClass:

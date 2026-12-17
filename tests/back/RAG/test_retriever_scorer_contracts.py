@@ -15,7 +15,6 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGReferenceValidationError,
-    RAGRetrieverError,
 )
 from DashAI.back.models.RAG.RAG_defaults import (
     default_hybrid_retriever,
@@ -50,6 +49,7 @@ from DashAI.back.models.RAG.retrievers.cross_encoder import (
 from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.retriever_factory import RetrieverFactory
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
 
@@ -81,13 +81,9 @@ def _composite(component: str, *children: Dict[str, Any]) -> Dict[str, Any]:
 
 
 class _Leaf(BaseRetriever):
-    """A retriever that returns whatever its ``retrieve`` is given."""
+    """A retriever that returns one chunk and its trace node."""
 
     HONORS_TOP_K = True
-
-    def __init__(self, result: Any = None) -> None:
-        BaseRetriever.__init__(self)
-        self._result = result
 
     DESCRIPTION = MultilingualString(
         en="Test retriever.",
@@ -98,10 +94,8 @@ class _Leaf(BaseRetriever):
     )
 
     def retrieve(self, query: str, top_k: int | None = None):
-        if self._result is not None:
-            return self._result
         chunk = Chunk(id=1, document_id=1, document_position=0, text="t")
-        return [chunk], self.build_trace_node([chunk])
+        return RetrievalResult([chunk], self.build_trace_node([chunk]))
 
 
 class TestChunkScorerIsARetrieverSubtype:
@@ -149,20 +143,13 @@ class TestChunkScorerIsARetrieverSubtype:
         )
 
 
-class TestRetrieveChecked:
-    def test_returns_the_chunk_and_trace_pair(self):
-        chunks, trace = _Leaf().retrieve_checked("query")
+class TestRetrieve:
+    def test_returns_a_retrieval_result(self):
+        result = _Leaf().retrieve("query")
 
-        assert [chunk.id for chunk in chunks] == [1]
-        assert trace["name"] == "_Leaf"
-
-    def test_rejects_a_bare_list(self):
-        with pytest.raises(RAGRetrieverError, match="must return a"):
-            _Leaf(result=[]).retrieve_checked("query")
-
-    def test_rejects_a_pair_with_the_wrong_element_types(self):
-        with pytest.raises(RAGRetrieverError, match="must return a"):
-            _Leaf(result=({"not": "a list"}, {})).retrieve_checked("query")
+        assert isinstance(result, RetrievalResult)
+        assert [chunk.id for chunk in result.chunks] == [1]
+        assert result.trace["name"] == "_Leaf"
 
     def test_forwards_keyword_arguments_to_retrieve(self):
         seen: List[Tuple[str, Any]] = []
@@ -172,9 +159,9 @@ class TestRetrieveChecked:
 
             def retrieve(self, query, top_k=None):
                 seen.append((query, top_k))
-                return [], self.build_trace_node([])
+                return RetrievalResult([], self.build_trace_node([]))
 
-        _Recording().retrieve_checked("query", top_k=3)
+        _Recording().retrieve("query", top_k=3)
 
         assert seen == [("query", 3)]
 

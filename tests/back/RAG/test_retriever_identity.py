@@ -1097,7 +1097,9 @@ def test_cache_hit_keeps_the_expansion_options_on_the_live_model(
         assert expanded.model.expand_window == 3
         assert expanded.model.persistence.model_dir == plain.model.persistence.model_dir
 
-        retrieved, trace = expanded.model.retrieve("c3")
+        outcome = expanded.model.retrieve("c3")
+        retrieved = outcome.chunks
+        trace = outcome.trace
 
         assert len(retrieved) == 1
         assert retrieved[0].document_position == 2

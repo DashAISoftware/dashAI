@@ -7,7 +7,7 @@ no schema or persistence family.
 """
 
 import copy
-from typing import Any, Tuple
+from typing import Any
 
 import pytest
 
@@ -19,7 +19,6 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
-from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGReferenceValidationError,
@@ -39,6 +38,7 @@ from DashAI.back.models.RAG.retrievers.persistence import (
     DensePersistence,
     SparsePersistence,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.retriever_factory import (
     RetrieverFactory,
     resolve_component_params,
@@ -82,11 +82,9 @@ class _LeafComposite(CompositeRetriever):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[list[Chunk], dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return nothing; only construction is under test."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -112,11 +110,9 @@ class _SchemalessComposite(CompositeRetriever):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[list[Chunk], dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return nothing; only construction is under test."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -191,11 +187,9 @@ class _UnitWithoutPersistence(UnitRetriever):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[list[Chunk], dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return nothing; only construction is under test."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -217,11 +211,9 @@ class _UnitWithoutSchema(UnitRetriever):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[list[Chunk], dict]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return nothing; only construction is under test."""
-        return [], self.build_trace_node([])
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""

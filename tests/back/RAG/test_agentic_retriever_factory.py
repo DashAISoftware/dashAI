@@ -64,6 +64,7 @@ from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
 from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
     RetrievalContext,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.retriever_factory import RetrieverFactory
 from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
 from DashAI.back.models.text_to_text_generation_model import (
@@ -141,12 +142,10 @@ class _LeafRetriever(CompositeRetriever, ChunkScorer):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return one deterministic chunk so the pool is valid."""
         chunks = [_stub_chunk()]
-        return chunks, self.build_trace_node(chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return no scores."""
@@ -252,12 +251,10 @@ class _StubSparseRetriever(SparseRetriever, ChunkScorer):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return one deterministic chunk so the pool is valid."""
         chunks = [_stub_chunk()]
-        return chunks, self.build_trace_node(chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return no scores."""

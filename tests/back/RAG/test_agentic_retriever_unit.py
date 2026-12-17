@@ -62,6 +62,7 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
     chunk_key,
 )
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.text_to_text_generation_model import (
     FunctionCallResult,
     TextToTextGenerationTaskModel,
@@ -127,9 +128,7 @@ class _FakeChild(ChunkScorer):
         zh="测试检索器。",
     )
 
-    def retrieve(
-        self, query: str, top_k: Optional[int] = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: Optional[int] = None) -> RetrievalResult:
         """Return the corpus prefix for the effective size."""
         self.retrieve_calls.append(top_k)
         effective = top_k if top_k is not None else self._default_size
@@ -138,7 +137,7 @@ class _FakeChild(ChunkScorer):
             if effective is None
             else list(self._available[:effective])
         )
-        return chunks, self.build_trace_node(chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return a constant distance per requested chunk."""
@@ -172,14 +171,12 @@ class _ScriptedChild(_FakeChild):
         super().__init__(first, top_k=top_k, corpus=corpus)
         self._responses = [list(response) for response in responses]
 
-    def retrieve(
-        self, query: str, top_k: Optional[int] = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: Optional[int] = None) -> RetrievalResult:
         """Return the next scripted result, ignoring the requested size."""
         self.retrieve_calls.append(top_k)
         index = min(len(self.retrieve_calls) - 1, len(self._responses) - 1)
         chunks = list(self._responses[index])
-        return chunks, self.build_trace_node(chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
 
 class _ScriptedLLM(TextToTextGenerationTaskModel):
@@ -367,7 +364,9 @@ def test_depth_sufficient_after_first_round():
     prompt = _RecordingPrompt()
     retriever = _depth(child, llm, prompt, max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(pool) == 3
     assert child.retrieve_calls == [None]
@@ -420,7 +419,9 @@ def test_depth_sufficient_unknown_position_without_corpus_is_retried():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 2
     assert [c.document_position for c in pool] == [0, 1]
@@ -441,7 +442,9 @@ def test_depth_sufficient_position_in_pool_is_accepted_and_ignored():
         function_call_max_trials=1,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 1
     assert [c.document_position for c in pool] == [0, 1]
@@ -463,7 +466,9 @@ def test_depth_sufficient_pool_chunk_absent_from_partial_corpus_is_accepted():
         function_call_max_trials=1,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 1
     assert [c.document_position for c in pool] == [0, 1]
@@ -483,7 +488,9 @@ def test_depth_insufficient_chain_requests_additional_chunks_cumulatively():
     prompt = _RecordingPrompt()
     retriever = _depth(child, llm, prompt, max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # 2 chunks come from the initial call, then 4 more (cumulative 6) and 4 more
     # (capped by max_chunks at 10), so the physical top_k grows cumulatively.
@@ -506,7 +513,9 @@ def test_depth_repeat_request_is_bounded_by_pool_and_discard_capacity():
     llm = _ScriptedLLM(['{"sufficient": false, "call_retrievers": {"1": 5}}'])
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=2, max_chunks=8)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # 6 chunks were fetched and 5 more are requested, so 11 in total would be
     # fetched; max_chunks bounds the effective cumulative top_k at 8.
@@ -521,7 +530,9 @@ def test_depth_short_child_result_adds_only_the_available_suffix():
     llm = _ScriptedLLM(['{"sufficient": false, "call_retrievers": {"1": 10}}'])
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=2, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.retrieve_calls == [None, 10]
     assert [c.document_position for c in pool] == [0, 1, 2, 3, 4]
@@ -548,7 +559,8 @@ def test_failed_application_attempt_does_not_mutate_the_pool():
         function_call_max_trials=2,
     )
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert [c.document_position for c in pool] == [0, 1]
     assert len(pool) == 2
@@ -566,7 +578,9 @@ def test_depth_insufficient_with_only_requests_consumes_an_iteration():
     prompt = _RecordingPrompt()
     retriever = _depth(child, llm, prompt, max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.retrieve_calls == [None]
     assert [entry["round"] for entry in trace["rounds"]] == [1, 2]
@@ -581,7 +595,9 @@ def test_depth_single_additional_chunk_request_fetches_one_more():
     prompt = _RecordingPrompt()
     retriever = _depth(child, llm, prompt, max_iters=2, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.retrieve_calls == [None, 3]
     assert len(pool) == 3
@@ -595,7 +611,7 @@ def test_depth_pool_dedup_and_cap():
     prompt = _RecordingPrompt()
     retriever = _depth(child, llm, prompt, max_iters=1, max_chunks=3)
 
-    pool, trace = retriever.retrieve("q")
+    pool = retriever.retrieve("q").chunks
 
     assert len(pool) == 3
     assert len({(c.document_id, c.document_position) for c in pool}) == 3
@@ -640,7 +656,9 @@ def test_depth_call_with_full_pool_is_retried_then_sufficient():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.retrieve_calls == [None]
     assert len(llm.calls) == 2
@@ -693,7 +711,9 @@ def test_depth_mixed_invalid_and_valid_call_is_retried_not_partially_applied():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 2
     assert child.retrieve_calls == [None]
@@ -722,7 +742,9 @@ def test_depth_discard_all_without_refill_is_retried_then_sufficient():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 2
     assert [c.document_position for c in pool] == [0, 1]
@@ -867,7 +889,8 @@ def test_depth_trace_round_includes_empty_dropped_operations():
     llm = _ScriptedLLM(['{"sufficient": true}'])
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=2, max_chunks=10)
 
-    _, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    trace = retrieved.trace
 
     assert trace["rounds"][0][DROPPED_OPERATIONS_KEY] == []
 
@@ -908,7 +931,8 @@ def test_depth_request_specific_chunks_includes_unreturned_chunk():
     )
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=3, max_chunks=10)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert [c.document_position for c in pool] == [4, 0, 1]
 
@@ -933,7 +957,9 @@ def test_depth_unknown_chunk_position_is_rejected_and_retried():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 3
     assert [c.document_position for c in pool] == [4, 0, 1]
@@ -967,7 +993,9 @@ def test_unknown_chunk_position_without_corpus_is_rejected_and_retried(caplog):
             logger="DashAI.back.models.RAG.retrievers.composite.agentic_retriever",
         ),
     ):
-        pool, trace = retriever.retrieve("q")
+        retrieved = retriever.retrieve("q")
+        pool = retrieved.chunks
+        trace = retrieved.trace
 
     messages = [record.getMessage() for record in caplog.records]
     assert any(
@@ -991,7 +1019,9 @@ def test_depth_discard_persists_across_rounds():
     )
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=2, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # 3 fetched initially, then 5 more requested: the cumulative top_k is 8 but
     # the corpus only holds 6 chunks, so positions 3, 4 and 5 are the new tail.
@@ -1013,7 +1043,9 @@ def test_depth_full_pool_discard_refills_on_next_round():
     )
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=3, max_chunks=5)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.retrieve_calls == [None, 6]
     assert trace["rounds"][1]["requested_top_k"] == 6
@@ -1036,7 +1068,9 @@ def test_depth_discard_then_single_chunk_request_fetches_past_the_old_prefix():
     )
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=3, max_chunks=5)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # 5 chunks were fetched before, so asking for 1 more must fetch the
     # cumulative prefix of 6; only the new position 5 enters the pool.
@@ -1060,7 +1094,8 @@ def test_depth_request_discard_request_across_rounds():
     )
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=5, max_chunks=10)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     # The call asks for 3 additional chunks after the initial 2, so the child is
     # consulted at cumulative top_k 5 and adds positions 2, 3 and 4.
@@ -1080,7 +1115,8 @@ def test_depth_newest_request_batch_is_materialized():
     )
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=4, max_chunks=2)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert [c.document_position for c in pool] == [3, 4]
 
@@ -1091,7 +1127,9 @@ def test_depth_sufficient_discard_does_not_mutate_pool():
     llm = _ScriptedLLM(['{"sufficient": true, "discard_specific_chunks": {"1": [0]}}'])
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=2, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert [c.document_position for c in pool] == [0, 1]
     assert trace["rounds"][0][DISCARD_KEY] == {1: [0]}
@@ -1137,7 +1175,9 @@ def test_depth_sufficient_verdict_with_bad_call_index_is_retried():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 2
     assert [c.document_position for c in pool] == [0, 1]
@@ -1156,7 +1196,8 @@ def test_depth_trace_includes_schema_summary():
         max_chunks=5,
     )
 
-    _, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    trace = retrieved.trace
 
     assert trace["schema_summary"]["class"] == "AgenticSingleRetriever"
     assert trace["children"][0]["schema_summary"]["class"] == "_FakeChild"
@@ -1176,7 +1217,9 @@ def test_depth_function_calling_sufficient_stops_after_one_delegation():
     prompt = _RecordingPrompt()
     retriever = _depth(child, llm, prompt, max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(pool) == 3
     assert child.retrieve_calls == [None]
@@ -1225,7 +1268,9 @@ def test_depth_function_calling_insufficient_drives_next_top_k():
     prompt = _RecordingPrompt()
     retriever = _depth(child, llm, prompt, max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.retrieve_calls == [None, 6, 10]
     assert len(pool) == 10
@@ -1243,7 +1288,9 @@ def test_depth_function_calling_resolves_json_string_arguments():
     prompt = _RecordingPrompt()
     retriever = _depth(child, llm, prompt, max_iters=2, max_chunks=5)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(pool) == 2
     assert trace["rounds"][0]["verdict"] is True
@@ -1268,7 +1315,9 @@ def test_ensemble_planning_chooses_children_and_catalog_rendered():
     prompt = _RecordingPrompt()
     retriever = _ensemble([child0, child1], llm, prompt, max_iters=2, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(pool) == 3
     assert child0.retrieve_calls == []
@@ -1342,7 +1391,8 @@ def test_ensemble_invalid_planning_is_retried_with_empty_planning_drops():
         function_call_max_trials=2,
     )
 
-    _, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    trace = retrieved.trace
 
     planning_drops = trace["rounds"][0][f"planning_{DROPPED_OPERATIONS_KEY}"]
     assert planning_drops == []
@@ -1371,7 +1421,9 @@ def test_ensemble_planning_with_only_chunk_actions_is_retried():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 3
     assert child0.retrieve_calls == [2]
@@ -1394,7 +1446,9 @@ def test_ensemble_call_retrievers_sizes_are_explicit():
     prompt = _RecordingPrompt()
     retriever = _ensemble([child0, child1], llm, prompt, max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child0.retrieve_calls == [3]
     assert child1.retrieve_calls == [4]
@@ -1441,7 +1495,8 @@ def test_ensemble_pool_never_exceeds_max_chunks():
     prompt = _RecordingPrompt()
     retriever = _ensemble([child0, child1], llm, prompt, max_iters=2, max_chunks=4)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert len(pool) == 4
 
@@ -1463,7 +1518,9 @@ def test_ensemble_full_pool_discard_refills_on_next_round():
         [child0, child1], llm, _RecordingPrompt(), max_iters=3, max_chunks=5
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child0.retrieve_calls == [5, 6]
     assert child1.retrieve_calls == []
@@ -1489,7 +1546,9 @@ def test_ensemble_round_with_only_chunk_actions_skips_consultation():
         [child0, child1], llm, _RecordingPrompt(), max_iters=3, max_chunks=10
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child0.retrieve_calls == [2]
     assert child1.retrieve_calls == []
@@ -1511,7 +1570,9 @@ def test_ensemble_does_not_consult_when_pool_is_full():
         [child0, child1], llm, _RecordingPrompt(), max_iters=2, max_chunks=2
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child0.retrieve_calls == [2]
     assert child1.retrieve_calls == []
@@ -1534,7 +1595,9 @@ def test_ensemble_repeat_call_adds_new_chunks_and_consumes_budget():
         [child0, child1], llm, _RecordingPrompt(), max_iters=3, max_chunks=4
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # The repeat asks for 2 more chunks from child 1: cumulative top_k 4, which
     # fills the pool, so child 2 is never consulted.
@@ -1561,7 +1624,9 @@ def test_ensemble_repeated_child_call_uses_cumulative_top_k_and_suffix():
         [child0, child1], llm, _RecordingPrompt(), max_iters=3, max_chunks=10
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # 2 chunks first, then 3 more: the child is called at 2 and then at 5, and
     # only positions 2, 3 and 4 are new.
@@ -1592,7 +1657,9 @@ def test_ensemble_children_keep_independent_fetch_histories():
         [child0, child1], llm, _RecordingPrompt(), max_iters=4, max_chunks=10
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child0.retrieve_calls == [2, 3]
     assert child1.retrieve_calls == [1, 3]
@@ -1639,7 +1706,9 @@ def test_ensemble_overlapping_children_report_pool_growth_not_selection():
         [child0, child1], llm, _RecordingPrompt(), max_iters=3, max_chunks=10
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # Child 2 is consulted at its own cumulative size and returns two chunks,
     # but child 1 already contributed those identities, so the pool is unchanged.
@@ -1674,7 +1743,9 @@ def test_ensemble_short_child_result_does_not_invent_chunks():
         [child0, child1], llm, _RecordingPrompt(), max_iters=4, max_chunks=10
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # Child 1 only holds 3 chunks: the third call asks for cumulative top_k 4,
     # still returns 3, and adds nothing without inventing new chunks.
@@ -1703,7 +1774,9 @@ def test_ensemble_sufficient_verdict_with_bad_call_index_is_retried():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 3
     assert len(pool) == 2
@@ -1733,7 +1806,9 @@ def test_ensemble_planning_that_fills_pool_is_retried_then_valid():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 3
     assert child0.retrieve_calls == [1]
@@ -1763,7 +1838,9 @@ def test_ensemble_planning_seven_of_seven_capacity_is_retried_then_valid():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 3
     assert child0.retrieve_calls == [1]
@@ -1791,7 +1868,9 @@ def test_ensemble_call_with_full_pool_is_retried_then_sufficient():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 3
     assert child0.retrieve_calls == [2]
@@ -1833,7 +1912,9 @@ def test_depth_call_with_full_pool_on_every_attempt_continues_without_it():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.retrieve_calls == [None]
     assert len(llm.calls) == 3
@@ -1863,7 +1944,9 @@ def test_ensemble_call_with_full_pool_on_every_attempt_continues_without_it():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.calls) == 4
     assert child0.retrieve_calls == [2]
@@ -1937,7 +2020,9 @@ def test_ensemble_function_calling_planning_selects_child():
     prompt = _RecordingPrompt()
     retriever = _ensemble([child0, child1], llm, prompt, max_iters=2, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(pool) == 3
     assert child0.retrieve_calls == []
@@ -1985,7 +2070,9 @@ def test_ensemble_function_calling_post_round_insufficient_selects_new_children(
     prompt = _RecordingPrompt()
     retriever = _ensemble([child0, child1], llm, prompt, max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child0.retrieve_calls == [2]
     assert child1.retrieve_calls == [3]
@@ -2052,7 +2139,8 @@ def test_both_retrievers_trace_has_children_and_rounds():
     llm = _ScriptedLLM(['{"sufficient": true}'])
     prompt = _RecordingPrompt()
     depth = _depth(_FakeChild(_chunks(5), top_k=5, default_size=2), llm, prompt, 2, 5)
-    _, depth_trace = depth.retrieve("q")
+    retrieved = depth.retrieve("q")
+    depth_trace = retrieved.trace
     assert "children" in depth_trace
     assert "rounds" in depth_trace
 
@@ -2067,7 +2155,8 @@ def test_both_retrievers_trace_has_children_and_rounds():
         2,
         5,
     )
-    _, ensemble_trace = ensemble.retrieve("q")
+    retrieved = ensemble.retrieve("q")
+    ensemble_trace = retrieved.trace
     assert "children" in ensemble_trace
     assert "rounds" in ensemble_trace
     assert ensemble_trace["name"] == "AgenticEnsembleRetriever"
@@ -2288,7 +2377,9 @@ def test_depth_retries_function_call_after_backend_error():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(pool) == 2
     assert trace["rounds"][0]["verdict"] is True
@@ -2383,7 +2474,9 @@ def test_depth_retries_function_call_after_malformed_arguments():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(pool) == 2
     assert trace["rounds"][0]["verdict"] is True
@@ -2411,7 +2504,9 @@ def test_depth_retries_function_call_when_all_operations_are_invalid():
         function_call_max_trials=2,
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(pool) == 2
     assert trace["rounds"][0]["verdict"] is True
@@ -2464,7 +2559,8 @@ def test_ensemble_retries_planning_function_call():
         function_call_max_trials=2,
     )
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert len(pool) == 2
     assert child0.retrieve_calls == [2]
@@ -2615,7 +2711,9 @@ def test_ensemble_over_returning_child_is_not_skipped_and_adds_leading_n():
         [child0, child1], llm, _RecordingPrompt(), max_iters=5, max_chunks=10
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # Every call grows the cumulative size by the requested two chunks even
     # though the child always answers with all ten: raw lengths never skip.
@@ -2647,7 +2745,9 @@ def test_depth_over_returning_child_keeps_advancing_without_starvation():
     )
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # Two chunks seed the pool, then requests of four and six grow the prefix
     # to six and ten; the raw responses are always ten but only the leading new
@@ -2671,7 +2771,9 @@ def test_depth_reordered_child_adds_only_highest_ranked_unseen_chunks():
     )
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.retrieve_calls == [None, 4]
     assert [chunk.document_position for chunk in pool] == [0, 1, 4, 3]
@@ -2688,7 +2790,9 @@ def test_ensemble_duplicate_ids_within_response_are_counted_once():
         [child0, child1], llm, _RecordingPrompt(), max_iters=1, max_chunks=5
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert [chunk.document_position for chunk in pool] == [0, 1, 2]
     assert trace["rounds"][0]["calls"][0]["returned"] == 5
@@ -2711,7 +2815,9 @@ def test_ensemble_reordered_child_adds_only_unseen_identities():
         [child0, child1], llm, _RecordingPrompt(), max_iters=3, max_chunks=10
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # The first response contributes positions 0 and 1; the reversed second
     # response is ranked 4, 3, 2, 1, 0, so its highest-ranked unseen identities
@@ -2728,7 +2834,9 @@ def test_depth_over_return_is_bounded_by_pool_capacity():
     llm = _ScriptedLLM(['{"sufficient": false, "call_retrievers": {"1": 10}}'])
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=2, max_chunks=5)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.retrieve_calls == [None, 5]
     assert trace["rounds"][1]["requested_top_k"] == 5
@@ -2754,7 +2862,9 @@ def test_ensemble_over_return_respects_pool_capacity():
         [child0, child1], llm, _RecordingPrompt(), max_iters=3, max_chunks=4
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child0.retrieve_calls == [2, 4]
     assert child1.retrieve_calls == []
@@ -2775,7 +2885,9 @@ def test_depth_child_returning_only_known_identities_adds_nothing():
     )
     retriever = _depth(child, llm, _RecordingPrompt(), max_iters=3, max_chunks=10)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # Every later call returns only identities the child already contributed,
     # so it adds nothing; the retriever neither retries nor invents chunks and
@@ -2799,7 +2911,9 @@ def test_ensemble_last_slot_caps_the_next_child_call():
         [child0, child1], llm, _RecordingPrompt(), max_iters=2, max_chunks=3
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     # Child 1 fills two of the three slots, so only one slot remains: child 2 is
     # called with a physical top_k of one instead of the requested three.
@@ -3086,7 +3200,8 @@ def test_depth_emits_and_records_narrative():
     events: List[Dict[str, Any]] = []
 
     with progress_scope(events.append):
-        _, trace = retriever.retrieve("q")
+        retrieved = retriever.retrieve("q")
+        trace = retrieved.trace
 
     assert events == [
         {
@@ -3107,7 +3222,8 @@ def test_depth_empty_narrative_emits_no_extra_event():
     events: List[Dict[str, Any]] = []
 
     with progress_scope(events.append):
-        _, trace = retriever.retrieve("q")
+        retrieved = retriever.retrieve("q")
+        trace = retrieved.trace
 
     assert events == []
     assert "message" not in trace["rounds"][0]
@@ -3132,7 +3248,8 @@ def test_ensemble_planning_emits_and_records_narrative():
     events: List[Dict[str, Any]] = []
 
     with progress_scope(events.append):
-        _, trace = retriever.retrieve("q")
+        retrieved = retriever.retrieve("q")
+        trace = retrieved.trace
 
     assert events == [
         {
@@ -3164,7 +3281,8 @@ def test_ensemble_post_round_narrative_is_reported():
     events: List[Dict[str, Any]] = []
 
     with progress_scope(events.append):
-        _, trace = retriever.retrieve("q")
+        retrieved = retriever.retrieve("q")
+        trace = retrieved.trace
 
     assert events == [
         {
@@ -3234,7 +3352,8 @@ def test_ensemble_empty_narrative_emits_no_extra_event():
     events: List[Dict[str, Any]] = []
 
     with progress_scope(events.append):
-        _, trace = retriever.retrieve("q")
+        retrieved = retriever.retrieve("q")
+        trace = retrieved.trace
 
     assert events == []
     assert "planning_message" not in trace["rounds"][0]
@@ -3257,7 +3376,8 @@ def test_ensemble_max_iters_one_records_planning_narrative():
     events: List[Dict[str, Any]] = []
 
     with progress_scope(events.append):
-        _, trace = retriever.retrieve("q")
+        retrieved = retriever.retrieve("q")
+        trace = retrieved.trace
 
     assert events == [{"stage": "retrieving", "message": "Consultando una fuente"}]
     assert trace["rounds"][0]["planning_message"] == "Consultando una fuente"
@@ -3282,7 +3402,8 @@ def test_ensemble_planning_and_post_round_narratives_are_both_recorded():
     events: List[Dict[str, Any]] = []
 
     with progress_scope(events.append):
-        _, trace = retriever.retrieve("q")
+        retrieved = retriever.retrieve("q")
+        trace = retrieved.trace
 
     assert [event["message"] for event in events] == ["Planificando", "Listo"]
     round_entry = trace["rounds"][0]
@@ -3343,7 +3464,9 @@ def test_a_fixed_size_child_is_traced_with_its_own_size():
         [fixed, honoring], llm, _RecordingPrompt(), max_iters=3, max_chunks=10
     )
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert fixed.retrieve_calls, "the fixed-size child was never consulted"
     assert all(size is None for size in fixed.retrieve_calls)

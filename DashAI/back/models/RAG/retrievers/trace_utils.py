@@ -1,7 +1,7 @@
 """Trace reference helpers shared by every retriever.
 
-A retriever's ``retrieve()`` returns ``(chunks, trace)``: the retrieved chunks
-and a JSON-serializable *trace node* built by
+A retriever's ``retrieve()`` returns a :class:`RetrievalResult`: the retrieved
+chunks and a JSON-serializable *trace node* (:class:`TraceNode`) built by
 :meth:`BaseRetriever.build_trace_node`. A trace node describes which chunks this
 retriever returned and, for composite retrievers, which child nodes produced
 them. Trace nodes always carry ``name`` and ``chunks`` and may carry the optional
