@@ -2,8 +2,10 @@ import { useState } from "react";
 import { IconButton, Tooltip } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import { useTranslation } from "react-i18next";
 
 export function CopyButton({ text }) {
+  const { t } = useTranslation(["common"]);
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -14,7 +16,7 @@ export function CopyButton({ text }) {
   };
 
   return (
-    <Tooltip title={copied ? "Copied!" : "Copy"}>
+    <Tooltip title={copied ? t("common:copied") : t("common:copy")}>
       <IconButton
         size="small"
         onClick={handleCopy}

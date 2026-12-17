@@ -576,7 +576,7 @@ export default function DatasetFolderList({
         ) : (
           <>
             <StorageIcon
-              sx={{ color: theme.palette.primary.main, mr: 2, fontSize: 20 }}
+              sx={{ color: theme.palette.primary.main, mr: 4, fontSize: 20 }}
             />
             <Typography
               sx={{

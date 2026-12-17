@@ -51,6 +51,13 @@ class NumericExpansionSchema(AddColumnsConverterSchema):
             zh="应用于每个所选列的一元数值扩展："
             "'log1p'（ln(1+x)）、'square'（x^2）或 'sqrt'（x 的平方根）。",
         ),
+        alias=MultilingualString(
+            en="Operation",
+            es="Operación",
+            pt="Operação",
+            de="Operation",
+            zh="运算",
+        ),
     )  # type: ignore
 
 

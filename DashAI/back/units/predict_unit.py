@@ -154,6 +154,14 @@ class PredictUnit(BaseUnit):
     their input columns with derived features.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Predict",
+        es="Predecir",
+        pt="Prever",
+        de="Vorhersagen",
+        zh="预测",
+    )
+
     SCHEMA = PredictSchema
 
     REQUIRES = ("model_input", "model", "train_dataset")

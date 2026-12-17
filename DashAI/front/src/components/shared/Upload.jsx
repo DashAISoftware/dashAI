@@ -91,8 +91,8 @@ function Upload({ onFileUpload, emptyUploadText, multiple = false }) {
       {/* state text */}
       <Box sx={{ textAlign: "center", mb: 2 }}>
         <DialogContentText>
-          {datasetState === LOADING && "Loading..."}
-          {datasetState === LOADED && "Loaded"}
+          {datasetState === LOADING && t("common:loading")}
+          {datasetState === LOADED && t("common:loaded")}
           {datasetState === EMPTY && emptyUploadText}
         </DialogContentText>
       </Box>
@@ -140,14 +140,20 @@ function Upload({ onFileUpload, emptyUploadText, multiple = false }) {
           {datasetState === EMPTY &&
             (dragActive ? (
               <Typography variant="subtitle1">
-                Drop the file{multiple ? "s" : ""} here.
+                {multiple
+                  ? t("datasets:label.dropFilesHere")
+                  : t("datasets:label.dropFileHere")}
               </Typography>
             ) : (
               <>
                 <Typography variant="subtitle1" sx={{ mb: 2 }}>
-                  Drag and drop {multiple ? "your files" : "a file"} here, or
+                  {multiple
+                    ? t("datasets:label.dragAndDropFiles")
+                    : t("datasets:label.dragAndDropFile")}
                 </Typography>
-                <Button variant="contained">Upload a file</Button>
+                <Button variant="contained">
+                  {t("datasets:button.uploadFile")}
+                </Button>
               </>
             ))}
 

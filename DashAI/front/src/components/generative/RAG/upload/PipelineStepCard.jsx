@@ -11,8 +11,8 @@ import ComponentDownloadControl, {
 import DescriptionText from "../../../shared/DescriptionText";
 import FormSchema from "../../../shared/FormSchema";
 import FormSchemaContainer from "../../../shared/FormSchemaContainer";
-import { getColumnTypeLabel } from "../../../../utils/typesLists";
 import { documentConverterTypes } from "./uploadConstants";
+import { getColumnTypeListLabel } from "../../../../utils/typesLists";
 
 /** Height cap for one step's parameter form, so the dialog keeps one scroll. */
 const PARAMETERS_MAX_HEIGHT = 240;
@@ -98,7 +98,7 @@ function PipelineStepCard({
     types.length === 0
       ? t("generative:documentUpload.pipelineRunsOnAll")
       : t("generative:documentUpload.pipelineRunsOn", {
-          types: types.map((type) => getColumnTypeLabel(type, t)).join(", "),
+          types: getColumnTypeListLabel(types, t),
         });
 
   return (

@@ -29,6 +29,7 @@ import { TIMESTAMP_KEYS } from "../../constants/timestamp";
 import ConfigureExplainerStep from "./ConfigureExplainerStep";
 import SelectDatasetStep from "./SelectDatasetStep";
 import SetNameAndExplainerStep from "./SetNameAndExplainerStep";
+import { stripFolders } from "../../utils/pathText";
 
 const SNACKBAR_AUTO_HIDE_MS = 5000;
 export default function InlineExplainerCreator({
@@ -151,8 +152,7 @@ export default function InlineExplainerCreator({
                     : "explainers:error.globalExplainerJobFailed",
                   {
                     error:
-                      result?.error_msg ||
-                      result?.error ||
+                      stripFolders(result?.error_msg || result?.error) ||
                       t("common:unknownError"),
                   },
                 ),

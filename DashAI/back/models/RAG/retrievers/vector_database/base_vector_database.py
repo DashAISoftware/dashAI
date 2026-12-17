@@ -59,15 +59,15 @@ class BaseVectorDatabase(ConfigObject, ABC):
     NON_PERSISTENT_PARAMS: ClassVar[Tuple[str, ...]] = ()
 
     DISPLAY_NAME: MultilingualString = MultilingualString(
-        en="Vector database",
-        es="Base de datos vectorial",
-        pt="Banco de dados vetorial",
+        en="Vector Database",
+        es="Base de Datos Vectorial",
+        pt="Banco de Dados Vetorial",
         de="Vektordatenbank",
         zh="向量数据库",
     )
     DESCRIPTION: MultilingualString = MultilingualString(
         en="Store that holds the chunk vectors and finds the nearest ones to a query.",
-        es="Almacén que guarda los vectores de los fragmentos y encuentra los más "
+        es="Almacén que guarda los vectores de los segmentos y encuentra los más "
         "cercanos a una consulta.",
         pt="Armazenamento que guarda os vetores dos fragmentos e encontra os mais "
         "próximos de uma consulta.",

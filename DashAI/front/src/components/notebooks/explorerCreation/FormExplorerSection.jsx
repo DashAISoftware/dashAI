@@ -7,6 +7,7 @@ import ScopeStepExplorer from "./ScopeStepExplorer";
 import { createNotebookExplorer, getExplorerById } from "../../../api/explorer";
 import { enqueueExplorerJob } from "../../../api/job";
 import { startJobPolling } from "../../../utils/jobPoller";
+import { stripFolders } from "../../../utils/pathText";
 import { useTranslation } from "react-i18next";
 
 export default function FormExplorerSection({
@@ -19,6 +20,7 @@ export default function FormExplorerSection({
 }) {
   const [classColumnInitialValue, setClassColumnInitialValue] = useState(null);
   const [scopeColumns, setScopeColumns] = useState([]);
+  const [documentScope, setDocumentScope] = useState(null);
   const [formValues, setFormValues] = useState({
     notebook_id: notebook.id,
     explorer: tool.name,
@@ -100,7 +102,8 @@ export default function FormExplorerSection({
             } else {
               enqueueSnackbar(
                 t("datasets:error.errorProcessingExplorer", {
-                  error: result?.error_msg || t("common:unknownError"),
+                  error:
+                    stripFolders(result?.error_msg) || t("common:unknownError"),
                 }),
                 { variant: "error" },
               );
@@ -142,7 +145,10 @@ export default function FormExplorerSection({
           setClassColumnInitialValue={setClassColumnInitialValue}
           notebook={notebook}
           tool={tool}
+          scopeColumns={scopeColumns}
           setScopeColumns={setScopeColumns}
+          documentScope={documentScope}
+          setDocumentScope={setDocumentScope}
           nextStep={
             Object.values(tool.schema.properties).length > 0
               ? () => setStep((s) => s + 1)

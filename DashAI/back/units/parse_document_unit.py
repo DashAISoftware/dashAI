@@ -50,6 +50,14 @@ class ParseDocumentUnit(BaseUnit):
     reject the request before it copies or writes a file.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Parse Document",
+        es="Analizar Documento",
+        pt="Analisar Documento",
+        de="Dokument parsen",
+        zh="解析文档",
+    )
+
     SCHEMA = ParseDocumentSchema
 
     REQUIRES = ("source_path",)

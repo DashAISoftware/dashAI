@@ -26,7 +26,6 @@ from DashAI.back.models.RAG.prompts.transformation import (
     DefaultQueryDecompositionPrompt,
 )
 from DashAI.back.models.RAG.RAG_defaults import (
-    DEFAULT_DEVICE,
     DEFAULT_TOP_K,
     PARAPHRASE_MULTILINGUAL_EMBEDDING_COMPONENT,
     default_query_reranker,
@@ -41,6 +40,7 @@ from DashAI.back.models.RAG.transformation import (
 from DashAI.back.models.RAG.transformation.decomposition import (
     DEFAULT_MAX_SUBQUERIES,
 )
+from DashAI.back.models.utils import DEVICE_PLACEHOLDER
 from DashAI.back.services.RAG.query_transformation_validation import (
     QueryTransformationValidationService,
 )
@@ -127,7 +127,8 @@ class TestRerankerDefaults:
             == PARAPHRASE_MULTILINGUAL_EMBEDDING_COMPONENT
         )
         assert (
-            reference["params"]["embedding_model"]["params"]["device"] == DEFAULT_DEVICE
+            reference["params"]["embedding_model"]["params"]["device"]
+            == DEVICE_PLACEHOLDER
         )
 
     def test_empty_params_resolve_to_the_retriever_schema_defaults(self):

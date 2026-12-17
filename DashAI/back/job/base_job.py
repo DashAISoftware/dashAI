@@ -99,6 +99,15 @@ class BaseJob(metaclass=ABCMeta):
         """Set the status of the job as error."""
         raise NotImplementedError
 
+    def set_status_as_cancelled(self) -> None:
+        """Set the status of the job as cancelled.
+
+        The queue calls this instead of ``set_status_as_error`` when the user
+        cancels the job. Jobs whose entity has no cancelled status keep this
+        default, which leaves it in error.
+        """
+        self.set_status_as_error()
+
     @abstractmethod
     def get_job_name(self) -> str:
         """Get a descriptive name for the job."""

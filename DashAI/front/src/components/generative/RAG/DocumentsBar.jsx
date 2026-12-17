@@ -53,7 +53,7 @@ export default function DocumentsBar({
   sessionId,
   indexStatus,
   onDocumentChange,
-  showSearch = true,
+  searchQuery = "",
 }) {
   const { t } = useTranslation("generative");
   const { enqueueSnackbar } = useSnackbar();
@@ -63,7 +63,6 @@ export default function DocumentsBar({
 
   const [documents, setDocuments] = useState([]);
   const [status, setStatus] = useState(LOAD_STATUS.LOADING);
-  const [searchQuery] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [previewDoc, setPreviewDoc] = useState(null);
@@ -238,17 +237,6 @@ export default function DocumentsBar({
         </Stack>
       </Box>
 
-      {/* {showSearch && documents.length > 1 && (
-        <Box sx={{ px: 4, pb: 2, flexShrink: 0 }}>
-          <SearchBar
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            onClear={() => setSearchQuery("")}
-            placeholder={t("documentsBar.searchPlaceholder")}
-          />
-        </Box>
-      )} */}
-
       <Box
         sx={{
           flex: 1,
@@ -394,5 +382,5 @@ DocumentsBar.propTypes = {
     .isRequired,
   indexStatus: PropTypes.object,
   onDocumentChange: PropTypes.func,
-  showSearch: PropTypes.bool,
+  searchQuery: PropTypes.string,
 };
