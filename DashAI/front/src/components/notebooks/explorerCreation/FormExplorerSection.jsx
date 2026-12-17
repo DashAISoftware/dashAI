@@ -22,8 +22,6 @@ export default function FormExplorerSection({
   hideButtons = false,
 }) {
   const [scopeColumns, setScopeColumns] = useState([]);
-  // The column set apart from the scope, for an explorer that declares one.
-  const [targetColumn, setTargetColumn] = useState(null);
   const [documentScope, setDocumentScope] = useState(null);
   // The dataset's columns, for the parameters whose value is a column. Null
   // until they arrive, and on a document, which has none.
@@ -83,7 +81,6 @@ export default function FormExplorerSection({
         selectedColumns,
         tool.name,
         params,
-        { target: targetColumn },
       );
       const data = { ...created, type: "explorer" };
       setExplorersAndConverters((prev) => [...prev, data]);
@@ -166,8 +163,6 @@ export default function FormExplorerSection({
           tool={tool}
           scopeColumns={scopeColumns}
           setScopeColumns={setScopeColumns}
-          targetColumn={targetColumn}
-          setTargetColumn={setTargetColumn}
           documentScope={documentScope}
           setDocumentScope={setDocumentScope}
           nextStep={

@@ -1,13 +1,11 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Dict, Final, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, Final, List
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.artifacts import Artifact
 from DashAI.back.core.column_constraints import columns_satisfy_metadata
 from DashAI.back.core.data_kinds import normalize_data_kinds, type_names
 from DashAI.back.core.schema_fields import BaseSchema, column_fields, column_value
-from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.static.icons import Icon
 from DashAI.back.types.utils import NON_NUMERIC_DTYPES  # noqa: F401
@@ -16,50 +14,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
-
-
-@dataclass(frozen=True)
-class TargetColumn:
-    """A column an explorer takes apart from its scope.
-
-    The counterpart of ``SUPERVISED`` in converters: the user sets the column
-    with SET COLUMN, outside the scope, and the backend checks it when the
-    explorer is created. The explorer receives its name in
-    ``declared_column`` and ``prepare_dataset`` adds it to the selected
-    columns.
-
-    Attributes
-    ----------
-    label : MultilingualString
-        Name of the column's role, shown as the title of the column picker.
-    description : MultilingualString
-        What the explorer does with the column, shown under the title.
-    allowed_types : Tuple[Any, ...]
-        DashAI types the column may have. Empty means any type.
-    required : bool
-        Whether the explorer cannot run without the column.
-    """
-
-    label: MultilingualString
-    description: MultilingualString
-    allowed_types: Tuple[Any, ...] = ()
-    required: bool = True
-
-    def to_metadata(self) -> Dict[str, Any]:
-        """Serialize the declaration for the frontend.
-
-        Returns
-        -------
-        Dict[str, Any]
-            ``label``, ``description``, ``allowed_types`` as type names, and
-            ``required``.
-        """
-        return {
-            "label": self.label,
-            "description": self.description,
-            "allowed_types": type_names(self.allowed_types),
-            "required": self.required,
-        }
 
 
 class BaseExplorerSchema(BaseSchema):
@@ -93,11 +47,9 @@ class BaseExplorer(ConfigObject, ABC):
         name in the frontend.
     - Add a description to the `DESCRIPTION` attribute to show a custom
         description in the frontend.
-    - Set ``TARGET_COLUMN`` to take a column apart from the scope, such as
-        the cluster labels. Its name reaches the explorer in
-        ``declared_column``, a name kept apart from the explorers' own
-        attributes: an explorer that stores a parameter of its own as
-        ``target_column`` keeps it.
+    - Declare a parameter whose value is a column, such as the cluster
+        labels, with ``column_field`` in the schema. The API checks the column
+        and ``prepare_dataset`` loads it.
     """
 
     TYPE: Final[str] = "Explorer"
@@ -108,7 +60,6 @@ class BaseExplorer(ConfigObject, ABC):
     CATEGORY: Final[str] = "Other"
     ICON: Final[str] = Icon.Extension.value
     COLOR: Final[str] = "rgb(255, 255, 255)"
-    TARGET_COLUMN: Optional[TargetColumn] = None
     SCHEMA: BaseExplorerSchema
     metadata: Dict[str, Any] = {}
 
@@ -122,11 +73,6 @@ class BaseExplorer(ConfigObject, ABC):
             explorer's SCHEMA.
         """
         self.kwargs = kwargs
-        # Name of the column set apart from the scope, resolved by the unit
-        # that runs the exploration. None when the explorer takes none. Not
-        # called target_column: explorers, plugins among them, use that name
-        # for parameters of their own, and this assignment would erase them.
-        self.declared_column: Optional[str] = None
 
     @classmethod
     def get_metadata(cls) -> Dict[str, Any]:
@@ -149,9 +95,6 @@ class BaseExplorer(ConfigObject, ABC):
         meta["category"] = cls.CATEGORY if cls.CATEGORY else "Other"
         meta["icon"] = cls.ICON if cls.ICON else Icon.Extension.value
         meta["color"] = cls.COLOR if cls.COLOR else "rgb(255, 255, 255)"
-        meta["target_column"] = (
-            cls.TARGET_COLUMN.to_metadata() if cls.TARGET_COLUMN else None
-        )
         meta["requires_download"] = bool(getattr(cls, "REQUIRES_DOWNLOAD", False))
         meta["download_size_bytes"] = getattr(cls, "DOWNLOAD_SIZE_BYTES", None)
         meta["data_kinds"] = normalize_data_kinds(meta.get("data_kinds"))
@@ -242,10 +185,10 @@ class BaseExplorer(ConfigObject, ABC):
         """Prepare the dataset by selecting only the columns
         needed for this exploration.
 
-        The scope columns keep their order, without repeats. The target
-        column, if the explorer has one, and then the columns its column
-        fields name come after them. ``columns`` is not changed: a column a
-        parameter names is loaded, not drawn as one more selected column.
+        The scope columns keep their order, without repeats, and the columns
+        the explorer's column fields name come after them. ``columns`` is not
+        changed: a column a parameter names is loaded, not drawn as one more
+        selected column.
 
         Parameters
         ----------
@@ -262,8 +205,6 @@ class BaseExplorer(ConfigObject, ABC):
             Dataset restricted to the requested columns.
         """
         names = [col["columnName"] for col in columns]
-        if self.declared_column is not None:
-            names.append(self.declared_column)
         for name in column_fields(self.SCHEMA):
             column = column_value(self.kwargs, name)
             if column is not None:

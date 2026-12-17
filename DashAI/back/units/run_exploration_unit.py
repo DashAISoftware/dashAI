@@ -23,58 +23,6 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-def _target_column_name(
-    explorer_class: Type["BaseExplorer"],
-    explorer_info: Explorer,
-    dataset: Any,
-) -> str | None:
-    """Resolve the target column an explorer runs with.
-
-    Parameters
-    ----------
-    explorer_class : Type[BaseExplorer]
-        The explorer class, whose ``TARGET_COLUMN`` declares the column.
-    explorer_info : Explorer
-        The explorer record, with the ``target`` the user set.
-    dataset : Any
-        The dataset the exploration runs on. Its columns are read only when
-        there is a target to look for.
-
-    Returns
-    -------
-    str | None
-        The name of the target column, or None when the explorer takes none
-        and when an optional one was not set.
-
-    Raises
-    ------
-    JobError
-        If the explorer requires a target and the record has none, which
-        happens to explorations created before the explorer took it, or if
-        the column is no longer in the dataset.
-    """
-    declared = explorer_class.TARGET_COLUMN
-    if declared is None:
-        return None
-    target = explorer_info.target
-    if target is None:
-        if declared.required:
-            raise JobError(
-                f"This exploration has no '{declared.label.en}' column, which "
-                f"explorer {explorer_info.exploration_type} requires: it was "
-                "created before the explorer took that column apart from the "
-                "selected columns. Create the exploration again to set it."
-            )
-        return None
-    name = target.get("columnName")
-    if name not in dataset.column_names:
-        raise JobError(
-            f"The target column '{name}' is no longer in the notebook's "
-            "dataset. Create the exploration again with a column it has."
-        )
-    return name
-
-
 def _column_label(explorer_class: Type["BaseExplorer"], name: str) -> str:
     """Name a column field as the form shows it, in English.
 
@@ -297,12 +245,6 @@ class RunExplorationUnit(BaseUnit):
                 explorer_component_class,
                 explorer_info,
                 self.parameters,
-                loaded_dataset,
-            )
-
-            explorer_instance.declared_column = _target_column_name(
-                explorer_component_class,
-                explorer_info,
                 loaded_dataset,
             )
 

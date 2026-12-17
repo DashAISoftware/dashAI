@@ -1,9 +1,7 @@
-import { useState, useMemo, useCallback } from "react";
-import { Box, IconButton, Tooltip, Typography } from "@mui/material";
+import { useState } from "react";
+import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import HelpIcon from "@mui/icons-material/Help";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
-import TargetColumnModal from "../../shared/TargetColumnModal";
 import ColumnSelector from "../ColumnSelector";
 import DocumentItemScope from "../documentNotebook/DocumentItemScope";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
@@ -15,8 +13,6 @@ export default function ScopeStepExplorer({
   tool,
   scopeColumns,
   setScopeColumns,
-  targetColumn = null,
-  setTargetColumn = () => {},
   documentScope,
   setDocumentScope,
   nextStep,
@@ -34,27 +30,6 @@ export default function ScopeStepExplorer({
     (isDocument && tool?.metadata?.document_allowed_types) ||
     tool?.metadata?.allowed_types ||
     [];
-  // A column the explorer takes apart from the scope, declared by the
-  // backend with its own name and description. Documents take none.
-  const targetDeclaration = isDocument
-    ? null
-    : tool?.metadata?.target_column || null;
-  const missingTarget = Boolean(targetDeclaration?.required && !targetColumn);
-  const excludedColumnIds = useMemo(
-    () => (targetColumn ? [targetColumn.idx - 1] : []),
-    [targetColumn],
-  );
-
-  const handleTargetColumn = useCallback(
-    (column) =>
-      setTargetColumn({
-        idx: column.id + 1,
-        columnName: column.columnName,
-        valueType: column.valueType,
-        dataType: column.dataType,
-      }),
-    [setTargetColumn],
-  );
 
   const handleSubmit = () => {
     nextStep();
@@ -104,7 +79,6 @@ export default function ScopeStepExplorer({
             allowedTypes={allowedTypes}
             allowedDtypes={allowedDtypes}
             nonAllowedDtypes={nonAllowedDtypes}
-            excludedColumnIds={excludedColumnIds}
             // Read once, when the selector mounts: the scope chosen before
             // going back.
             initialSelection={scopeColumns.map((col) => col.id)}
@@ -119,44 +93,16 @@ export default function ScopeStepExplorer({
 
       {/* Buttons */}
       {!hideButtons && (
-        <Box
-          sx={{
-            flexShrink: 0,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-          }}
-        >
-          {targetDeclaration && (
-            <>
-              <TargetColumnModal
-                updateTargetColumn={handleTargetColumn}
-                targetColumnInitialValue={targetColumn?.idx ?? null}
-                notebook={notebook}
-                title={targetDeclaration.label}
-                description={targetDeclaration.description}
-                allowedTypes={targetDeclaration.allowed_types || []}
-              />
-              <Tooltip title={targetDeclaration.description} placement="top">
-                <IconButton>
-                  <HelpIcon />
-                </IconButton>
-              </Tooltip>
-            </>
-          )}
-          <Box sx={{ flexGrow: 1 }}>
-            <FormSchemaButtonGroup
-              onFormSubmit={handleSubmit}
-              error={!isSelectionValid || missingTarget}
-              saveButtonText={
-                Object.values(tool.schema.properties).length > 0
-                  ? t("common:next")
-                  : t("common:save")
-              }
-              data-tour="explorer-scope-next-button"
-            />
-          </Box>
-        </Box>
+        <FormSchemaButtonGroup
+          onFormSubmit={handleSubmit}
+          error={!isSelectionValid}
+          saveButtonText={
+            Object.values(tool.schema.properties).length > 0
+              ? t("common:next")
+              : t("common:save")
+          }
+          data-tour="explorer-scope-next-button"
+        />
       )}
     </Box>
   );

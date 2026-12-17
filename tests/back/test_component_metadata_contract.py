@@ -45,7 +45,7 @@ KEYS_THE_FRONTEND_READS = (
 RETIRED_KEYS = (
     "restricted_dtypes",
     # The clustering explorers' tie to the report of the notebook's last
-    # converter; they take their label column apart from the scope instead.
+    # converter; they take their label column as a parameter instead.
     "requires_converter_report",
     "requires_converter_class",
     "requires_algorithm",
