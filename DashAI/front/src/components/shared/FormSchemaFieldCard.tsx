@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
 import { Box, Link, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
@@ -100,7 +100,7 @@ interface DescriptionBlockProps {
   isError?: boolean;
 }
 
-export function DescriptionBlock({
+export const DescriptionBlock = memo(function DescriptionBlock({
   text,
   isError = false,
 }: DescriptionBlockProps) {
@@ -137,7 +137,7 @@ export function DescriptionBlock({
       )}
     </Box>
   );
-}
+});
 
 interface FormSchemaFieldCardProps {
   label?: string;
