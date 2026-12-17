@@ -20,6 +20,9 @@ from DashAI.back.core.schema_fields.utils import (
     normalize_payload,
 )
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import (
+    resolve_component_class,
+)
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.documents.source_document import SourceDocument
 from DashAI.back.models.RAG.exceptions import (
@@ -44,9 +47,6 @@ from DashAI.back.models.RAG.retrievers.persistence import (
     DensePersistence,
     RetrieverPersistence,
     SparsePersistence,
-)
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    resolve_component_class,
 )
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.models.text_to_text_generation_model import (

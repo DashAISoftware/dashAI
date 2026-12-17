@@ -29,6 +29,7 @@ from DashAI.back.core.component_validation import (
 from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.core.schema_fields.utils import normalize_payload
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import resolve_component_class
 from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
 from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
 from DashAI.back.models.RAG.RAG_constants import (
@@ -40,7 +41,6 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PARAM_RETRIEVER_MODEL,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
-from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.services.RAG.exceptions import RAGPromptValidationError
 from DashAI.back.services.RAG.prompt_service import PromptService
 from DashAI.back.services.RAG.query_transformation_validation import (

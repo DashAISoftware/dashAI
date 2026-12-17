@@ -24,11 +24,11 @@ from DashAI.back.dependencies.model_cache import (
 )
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.lazy_llm import LazyLLM
+from DashAI.back.models.RAG.component_references import resolve_component_class
 from DashAI.back.models.RAG.exceptions import (
     RAGGenerationModelError,
 )
 from DashAI.back.models.RAG.RAG_models_factory import RAGModelsFactory
-from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )

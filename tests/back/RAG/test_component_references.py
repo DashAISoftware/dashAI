@@ -10,6 +10,11 @@ must refuse instead of silently doing nothing.
 import pytest
 
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.RAG.component_references import (
+    map_params,
+    resolve_component_class,
+    resolve_subclass,
+)
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGReferenceValidationError,
@@ -18,11 +23,6 @@ from DashAI.back.models.RAG.exceptions import (
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.sequential_retriever import (
     SequentialRetriever,
-)
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    map_params,
-    resolve_component_class,
-    resolve_subclass,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.utils import require_bool, require_int

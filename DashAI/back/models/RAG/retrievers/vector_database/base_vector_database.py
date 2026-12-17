@@ -9,7 +9,7 @@ from kink import di
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.retrievers.ref_utils import (
+from DashAI.back.models.RAG.component_references import (
     COMPONENT_KEY,
     PARAMS_KEY,
     resolve_component_class,

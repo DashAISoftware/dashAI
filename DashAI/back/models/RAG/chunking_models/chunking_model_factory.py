@@ -10,9 +10,9 @@ from DashAI.back.dependencies.registry.component_registry import ComponentRegist
 from DashAI.back.models.RAG.chunking_models.base_chunking_model import (
     BaseChunkingModel,
 )
+from DashAI.back.models.RAG.component_references import build_rag_component
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
-from DashAI.back.models.RAG.retrievers.ref_utils import build_rag_component
 
 #: The family every chunking model derives from.
 _CHUNKING_FAMILY: Final[str] = BaseChunkingModel.__name__

@@ -21,7 +21,7 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.retrievers.ref_utils import ParamsRecurse, map_params
+from DashAI.back.models.RAG.component_references import ParamsRecurse, map_params
 from DashAI.back.models.RAG.utils import require_bool, require_int
 
 #: Schema param name of the retrieve-then-expand switch.

@@ -4,9 +4,9 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import build_rag_component
 from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
 from DashAI.back.models.RAG.prompts import BasePrompt
-from DashAI.back.models.RAG.retrievers.ref_utils import build_rag_component
 
 #: The family every prompt component derives from.
 _PROMPT_FAMILY: Final[str] = BasePrompt.__name__

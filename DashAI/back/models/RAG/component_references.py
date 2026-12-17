@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     )
 
 #: The key constants are defined once in ``RAG_constants``; they are re-exported
-#: here for the modules that import the reference helpers from this package.
+#: here for the modules that import the reference helpers from this module.
 __all__ = [
     "CHILDREN_KEY",
     "COMPONENT_KEY",

@@ -9,8 +9,8 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import build_rag_component
 from DashAI.back.models.RAG.exceptions import RAGGenerationModelError
-from DashAI.back.models.RAG.retrievers.ref_utils import build_rag_component
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )

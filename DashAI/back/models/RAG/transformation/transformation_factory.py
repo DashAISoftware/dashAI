@@ -19,11 +19,11 @@ from DashAI.back.core.schema_fields.utils import (
 )
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.lazy_llm import LazyLLM
+from DashAI.back.models.RAG.component_references import resolve_component_class
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGTransformationConfigError,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.models.RAG.transformation.base_query_transformation import (
     BaseQueryTransformation,
 )

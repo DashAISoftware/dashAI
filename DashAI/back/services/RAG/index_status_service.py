@@ -28,6 +28,7 @@ from DashAI.back.dependencies.database.models import (
 )
 from DashAI.back.dependencies.job_queues.base_job_queue import BaseJobQueue
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import resolve_component_class
 from DashAI.back.models.RAG.exceptions import (
     RAGPipelineConfigError,
     RAGReferenceValidationError,
@@ -47,7 +48,6 @@ from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
 from DashAI.back.models.RAG.retrievers.persistence_signature import (
     persistence_signature,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.services.RAG.chunking_service import ChunkingService
 from DashAI.back.services.RAG.config_equality import configs_equal
