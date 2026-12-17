@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useThemeConfig } from "@docusaurus/theme-common";
 import Content from "@theme/DocSidebar/Desktop/Content";
 
@@ -28,7 +28,7 @@ function getSectionFromPath(pathname) {
   }
 
   // Strip locale prefix e.g. /es/, /fr/
-  const path = pathname.replace(/^\/[a-z]{2}(-[A-Z]{2})?\//, "/");
+  const path = `${pathname}/`.replace(/^\/[a-z]{2}(-[A-Z]{2})?\//, "/");
 
   if (path.startsWith("/discover/")) return "discover";
   if (path.startsWith("/learn/")) return "learn";
@@ -37,6 +37,32 @@ function getSectionFromPath(pathname) {
   if (path.startsWith("/components/")) return "components";
 
   return undefined;
+}
+
+// Space left above the current item after scrolling to it, in pixels.
+const SCROLL_MARGIN = 48;
+
+/** Scroll the menu to the current page, only when its item is out of view. */
+function scrollToCurrentItem(container, smooth) {
+  const menu = container?.querySelector(".menu");
+  const item = menu?.querySelector('.menu__link[aria-current="page"]');
+  if (!item) {
+    return;
+  }
+
+  const menuRect = menu.getBoundingClientRect();
+  const itemRect = item.getBoundingClientRect();
+  if (itemRect.top >= menuRect.top && itemRect.bottom <= menuRect.bottom) {
+    return;
+  }
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  menu.scrollTo({
+    top: menu.scrollTop + itemRect.top - menuRect.top - SCROLL_MARGIN,
+    behavior: smooth && !reducedMotion ? "smooth" : "auto",
+  });
 }
 
 export default function DocSidebarDesktop({
@@ -51,10 +77,8 @@ export default function DocSidebarDesktop({
     },
   } = useThemeConfig();
 
-  if (isHidden) {
-    return null;
-  }
-
+  const containerRef = useRef(null);
+  const wasVisible = useRef(false);
   const section = getSectionFromPath(path);
 
   useEffect(() => {
@@ -76,8 +100,22 @@ export default function DocSidebarDesktop({
     };
   }, [section]);
 
+  useEffect(() => {
+    // No animation on the first load or when the sidebar is shown again.
+    scrollToCurrentItem(containerRef.current, wasVisible.current);
+    wasVisible.current = !isHidden;
+  }, [path, isHidden]);
+
+  if (isHidden) {
+    return null;
+  }
+
   return (
-    <div className="dashai-sidebar-desktop" data-section={section}>
+    <div
+      ref={containerRef}
+      className="dashai-sidebar-desktop"
+      data-section={section}
+    >
       {/* Navbar-height header row - matches the top bar visually */}
       {hideable && (
         <div className="dashai-sidebar-header-row">
