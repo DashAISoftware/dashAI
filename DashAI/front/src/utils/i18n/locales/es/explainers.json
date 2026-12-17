@@ -83,6 +83,7 @@
   },
   "message": {
     "explainerJobCompleted": "Explicador {{name}} completado exitosamente",
+    "explainerCancelled": "El explicador fue cancelado.",
     "globalExplainerJobCreated": "Trabajo del explicador global creado exitosamente.",
     "localExplainerJobCreated": "Trabajo del explicador local creado exitosamente."
   }

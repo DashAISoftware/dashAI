@@ -31,6 +31,13 @@ class MAE(RegressionMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Mean Absolute Error (MAE)",
+        es="Error Absoluto Medio (MAE)",
+        pt="Erro Absoluto Médio (MAE)",
+        de="Mittlerer absoluter Fehler (MAE)",
+        zh="平均绝对误差（MAE）",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Average of absolute differences between predicted and actual values, "

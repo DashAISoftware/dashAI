@@ -32,6 +32,7 @@
     "noDocumentsInSession": "Keine Dokumente in dieser Sitzung",
     "preview": "Vorschau",
     "searchPlaceholder": "Dokumente suchen",
+    "searchDocumentsAndSessions": "Dokumente und Sitzungen suchen",
     "selectToSeeDetails": "Wählen Sie ein Dokument aus, um seine Details zu sehen",
     "title": "Dokumente",
     "untitledFolder": "Unbenannter Ordner",
@@ -223,7 +224,8 @@
   "message": {
     "sessionCreatedSuccess": "Sitzung erfolgreich erstellt.",
     "sessionDeleted": "Sitzung erfolgreich gelöscht",
-    "sessionUpdated": "Sitzung erfolgreich aktualisiert"
+    "sessionUpdated": "Sitzung erfolgreich aktualisiert",
+    "replyCancelled": "Die Antwort wurde abgebrochen"
   },
   "rag": {
     "advanced": {
@@ -272,13 +274,21 @@
       "selectModel": "Retriever-Modell auswählen"
     },
     "config": {
-      "advanced": "Erweiterte Konfiguration",
+      "advanced": "Erweiterte Konfiguration öffnen",
+      "advancedApplied": "Erweiterte Konfiguration angewendet",
       "chunkCount_one": "{{count}} Chunk",
       "chunkCount_other": "{{count}} Chunks",
       "contextBudget": "Kontextbudget",
       "discard": "Verwerfen",
+      "presetInfo": {
+        "missing": "Diesem Preset fehlt der Text „{{field}}“.",
+        "open": "Mehr Informationen zu {{name}}",
+        "recommendedFor": "Wann es empfohlen wird",
+        "whatItDoes": "Was es macht"
+      },
       "queryTransformation": {
-        "advanced": "Erweiterte Konfiguration",
+        "advanced": "Erweiterte Konfiguration öffnen",
+        "chooseType": "Wählen Sie zuerst die Art der Abfragetransformation; danach können Sie sie konfigurieren.",
         "enable": "Abfragetransformation aktivieren",
         "historyWindow": "Verlaufsfenster",
         "incomplete": "Wählen Sie vor dem Speichern einen Prompt und ein Sprachmodell.",
@@ -292,15 +302,21 @@
         "off": "Deaktiviert",
         "prompt": "Prompt",
         "promptRequired": "Für diese Technik gibt es keinen Standard-Prompt, daher kann sie nicht aktiviert werden.",
+        "type": "Art der Transformation",
         "unknownComponent": "{{component}}: dieser Transformierer ist nicht registriert; wählen Sie einen Prompt und ein Modell, um fortzufahren.",
         "compositeIncomplete": "Fügen Sie jeder zusammengesetzten Komponente mindestens ein Kind hinzu, bevor Sie speichern."
+      },
+      "topK": {
+        "description": "Anzahl der Chunks, die aus den Dokumenten abgerufen werden, um jede Frage zu beantworten.",
+        "label": "Top K",
+        "selected": "Ausgewähltes Top K: {{value}}"
       },
       "unsavedIn": "Nicht gespeicherte Änderungen in: {{sections}}"
     },
     "create": {
       "newSession": "Neue RAG-Sitzung",
       "selectModel": "Sprachmodell",
-      "subtitle": "Ein Name und ein Modell. F?gen Sie Ihre Dokumente hinzu, sobald die Sitzung besteht; alles andere hat einen sinnvollen Standardwert, den Sie sp?ter ?ndern k?nnen.",
+      "subtitle": "Ein Name und ein Modell. Fügen Sie Ihre Dokumente hinzu, sobald die Sitzung besteht; alles andere hat einen sinnvollen Standardwert, den Sie später ändern können.",
       "title": "Neue RAG-Sitzung"
     },
     "documentPreview": {
@@ -401,8 +417,9 @@
       "indexCancelled": "Die Indexierung wurde vor dem Abschluss abgebrochen",
       "indexFailed": "Indexierung fehlgeschlagen",
       "indexing": "Wird indexiert…",
-      "indexingInProgress": "Dokumente werden indexiert…",
+      "indexingChatBlocked": "Die Dokumente werden indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
       "notIndexed": "Nicht indexiert",
+      "reindexingChatBlocked": "Die Dokumente werden neu indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
       "retryIndexing": "Wiederholen"
     },
     "messages": {
@@ -523,7 +540,8 @@
         "noTemplate": "Dieser Prompt hat keine Vorlage.",
         "usedBy": "Verwendet von",
         "notUsed": "Keine RAG-Sitzung verwendet diesen Prompt.",
-        "selectPrompt": "Wählen Sie einen Prompt aus, um seine Vorlage und Sitzungen zu sehen."
+        "selectPrompt": "Wählen Sie einen Prompt aus, um seine Vorlage und Sitzungen zu sehen.",
+        "details": "Prompt-Details"
       }
     },
     "retrieverConfig": {

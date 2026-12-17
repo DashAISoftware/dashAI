@@ -5,12 +5,14 @@ import { ImageMessage } from "./ImageMessage";
 import { AudioMessage } from "./AudioMessage";
 import { VideoMessage } from "./VideoMessage";
 import LoadingDots from "../shared/LoadingDots";
+import { stripFolders } from "../../utils/pathText";
 
 export function MessageContent({
   messages,
   isUser,
   isWaiting,
   isError,
+  isCancelled,
   references = null,
 }) {
   const theme = useTheme();
@@ -39,13 +41,23 @@ export function MessageContent({
               {t("generative:error.replyFailed")}
             </Typography>
           )}
+          {isCancelled && (
+            <Typography
+              variant="body1"
+              sx={{ fontWeight: 600, color: "text.secondary" }}
+            >
+              {t("generative:message.replyCancelled")}
+            </Typography>
+          )}
           {messages?.map((message) => {
             const type = message["data_type"];
             return (
               <Box key={message.id}>
                 {type === "str" && (
                   <TextMessage
-                    message={message.data}
+                    message={
+                      isError ? stripFolders(message.data) : message.data
+                    }
                     isUser={isUser}
                     isError={isError}
                     references={references}

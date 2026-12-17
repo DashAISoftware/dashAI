@@ -32,6 +32,7 @@
     "noDocumentsInSession": "此会话中没有文档",
     "preview": "预览",
     "searchPlaceholder": "搜索文档",
+    "searchDocumentsAndSessions": "搜索文档和会话",
     "selectToSeeDetails": "选择一个文档以查看其详细信息",
     "title": "文档",
     "untitledFolder": "未命名文件夹",
@@ -218,7 +219,8 @@
   "message": {
     "sessionCreatedSuccess": "会话创建成功。",
     "sessionDeleted": "会话删除成功",
-    "sessionUpdated": "会话更新成功"
+    "sessionUpdated": "会话更新成功",
+    "replyCancelled": "回复已取消"
   },
   "rag": {
     "advanced": {
@@ -267,12 +269,20 @@
       "selectModel": "选择检索模型"
     },
     "config": {
-      "advanced": "高级配置",
+      "advanced": "打开高级配置",
+      "advancedApplied": "已应用高级配置",
       "chunkCount_other": "{{count}} 个块",
       "contextBudget": "上下文预算",
       "discard": "放弃更改",
+      "presetInfo": {
+        "missing": "此预设缺少“{{field}}”文本。",
+        "open": "关于 {{name}} 的更多信息",
+        "recommendedFor": "推荐场景",
+        "whatItDoes": "功能说明"
+      },
       "queryTransformation": {
-        "advanced": "高级配置",
+        "advanced": "打开高级配置",
+        "chooseType": "请先选择查询转换的类型，然后即可对其进行配置。",
         "enable": "启用查询转换",
         "historyWindow": "历史窗口",
         "language": "语言",
@@ -286,15 +296,21 @@
         "incomplete": "保存前请选择提示词和语言模型。",
         "loadFailed": "无法加载查询转换选项：{{reason}}",
         "promptRequired": "该技术没有默认提示词，无法启用。",
+        "type": "转换类型",
         "unknownComponent": "{{component}}: 此转换器未注册；请选择提示词和模型以继续。",
         "compositeIncomplete": "保存前，请为每个复合组件至少添加一个子组件。"
+      },
+      "topK": {
+        "description": "为回答每个问题而从文档中检索的片段数量。",
+        "label": "Top K",
+        "selected": "已选 Top K：{{value}}"
       },
       "unsavedIn": "以下部分有未保存的更改：{{sections}}"
     },
     "create": {
       "newSession": "新建 RAG 会话",
       "selectModel": "语言模型",
-      "subtitle": "?????????????????????????????????????????",
+      "subtitle": "一个名称和一个模型。创建会话后再添加文档；其余设置都有合理的默认值，之后可以更改。",
       "title": "新建 RAG 会话"
     },
     "documentPreview": {
@@ -394,8 +410,9 @@
       "indexCancelled": "索引在完成前已停止",
       "indexFailed": "索引失败",
       "indexing": "正在建立索引…",
-      "indexingInProgress": "正在为文档建立索引…",
+      "indexingChatBlocked": "正在为文档建立索引，完成后将启用聊天。",
       "notIndexed": "未建立索引",
+      "reindexingChatBlocked": "正在为文档重新建立索引，完成后将启用聊天。",
       "retryIndexing": "重试"
     },
     "messages": {
@@ -516,7 +533,8 @@
         "noTemplate": "此提示词没有模板。",
         "usedBy": "使用者",
         "notUsed": "没有 RAG 会话使用此提示词。",
-        "selectPrompt": "选择一个提示词以查看其模板和会话。"
+        "selectPrompt": "选择一个提示词以查看其模板和会话。",
+        "details": "提示词详情"
       }
     },
     "retrieverConfig": {

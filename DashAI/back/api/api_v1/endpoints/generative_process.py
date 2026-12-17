@@ -250,7 +250,7 @@ async def retry_generative_process(
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
-    """Reset a failed turn so it can run again with the same input.
+    """Reset a failed or cancelled turn so it can run again with the same input.
 
     The turn keeps its id, its place in the conversation and its input, so a
     turn with files does not need them uploaded again. Its error detail is
@@ -260,7 +260,7 @@ async def retry_generative_process(
     Parameters
     ----------
     process_id : int
-        The ID of the failed generative process.
+        The ID of the failed or cancelled generative process.
     session_factory : Callable[..., ContextManager[Session]]
         A factory that creates a context manager that handles a SQLAlchemy session.
     component_registry : ComponentRegistry
@@ -274,8 +274,8 @@ async def retry_generative_process(
     Raises
     ------
     HTTPException
-        404 if the process does not exist, 409 if it has not failed, 500 on
-        an internal database error.
+        404 if the process does not exist, 409 if it has neither failed nor
+        been cancelled, 500 on an internal database error.
     """
     with session_factory() as db:
         try:
@@ -285,10 +285,12 @@ async def retry_generative_process(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail=f"Generative process with ID {process_id} does not exist.",
                 )
-            if process.status != RunStatus.ERROR:
+            if process.status not in (RunStatus.ERROR, RunStatus.CANCELLED):
                 raise HTTPException(
                     status_code=status.HTTP_409_CONFLICT,
-                    detail="Only a failed generative process can be retried.",
+                    detail=(
+                        "Only a failed or cancelled generative process can be retried."
+                    ),
                 )
             db.query(ProcessData).filter_by(
                 process_id=process.id, is_input=False

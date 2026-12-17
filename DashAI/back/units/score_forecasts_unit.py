@@ -86,6 +86,14 @@ class ScoreForecastsUnit(BaseUnit):
     graph (FORECASTING U9).
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Score Forecasts",
+        es="Evaluar Pronósticos",
+        pt="Avaliar Previsões",
+        de="Prognosen bewerten",
+        zh="评估预测",
+    )
+
     SCHEMA = ScoreForecastsSchema
 
     REQUIRES = ("forecasts", "series")

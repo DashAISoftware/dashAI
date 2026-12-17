@@ -70,16 +70,16 @@ def _status_payload(
     name: str,
     component_dict: Dict[str, Any],
     is_authenticated: bool,
-    key: Union[str, None],
     language: Union[str, None] = None,
 ) -> Dict[str, Any]:
     """Build the status payload for a credential.
 
     The payload bundles the catalog fields (display name, description) with the
-    authentication state in a single object so the configuration modal can be
-    populated with one request. The stored key is included so the modal can
-    display it, which is acceptable for DashAI's local-first, single-user
-    desktop model where the database already lives on the user's machine.
+    authentication state. The stored key is deliberately NOT returned: with
+    ``is_authenticated`` the frontend already knows whether a key is saved, and
+    an unauthenticated API served to any origin (CORS) would otherwise hand the
+    decrypted key to a web page the user merely visits, undoing the Fernet
+    encryption at rest.
 
     Parameters
     ----------
@@ -89,15 +89,13 @@ def _status_payload(
         The registry component dict.
     is_authenticated : bool
         Whether the credential is currently verified.
-    key : Union[str, None]
-        The stored decrypted key, or None if nothing is stored.
     language : Union[str, None]
         The ``Accept-Language`` header used to localize text fields.
 
     Returns
     -------
     Dict[str, Any]
-        Status payload including localized display name, description and key.
+        Status payload with localized display name and description.
     """
     display_name = _localize(component_dict.get("display_name"), language)
     description = _localize(component_dict.get("description"), language)
@@ -106,7 +104,6 @@ def _status_payload(
         "display_name": display_name or name,
         "description": description or "",
         "is_authenticated": is_authenticated,
-        "key": key,
     }
 
 
@@ -136,9 +133,7 @@ async def list_credentials(
     store = di["credential_store"]
     statuses = store.all_statuses()
     return [
-        _status_payload(
-            name, cdict, statuses.get(name, False), store.load(name), accept_language
-        )
+        _status_payload(name, cdict, statuses.get(name, False), accept_language)
         for name, cdict in creds.items()
     ]
 
@@ -177,9 +172,7 @@ async def get_credential_status(
             detail=f"Credential '{name}' not found.",
         )
     store = di["credential_store"]
-    return _status_payload(
-        name, creds[name], store.is_verified(name), store.load(name), accept_language
-    )
+    return _status_payload(name, creds[name], store.is_verified(name), accept_language)
 
 
 @router.post("/{name}/auth")

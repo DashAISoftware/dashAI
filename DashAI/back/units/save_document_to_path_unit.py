@@ -42,6 +42,14 @@ class SaveDocumentToPathUnit(BaseUnit):
     message of the outermost error reaches the user.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Save Document to Path",
+        es="Guardar Documento en Ruta",
+        pt="Salvar Documento no Caminho",
+        de="Dokument unter Pfad speichern",
+        zh="保存文档到路径",
+    )
+
     SCHEMA = SaveDocumentToPathSchema
 
     REQUIRES = ("document",)

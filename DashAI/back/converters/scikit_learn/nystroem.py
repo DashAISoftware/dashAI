@@ -38,6 +38,13 @@ class NystroemSchema(BaseSchema):
             de="Der für die Approximation zu verwendende Kernel.",
             zh="用于近似的核函数。",
         ),
+        alias=MultilingualString(
+            en="Kernel",
+            es="Kernel",
+            pt="Kernel",
+            de="Kernel",
+            zh="核函数",
+        ),
     )  # type: ignore
     gamma: schema_field(
         none_type(float_field(gt=0)),
@@ -61,6 +68,13 @@ class NystroemSchema(BaseSchema):
             ),
             zh="RBF、拉普拉斯、多项式、指数卡方和 sigmoid 核的 gamma 参数。",
         ),
+        alias=MultilingualString(
+            en="Gamma",
+            es="Gamma",
+            pt="Gamma",
+            de="Gamma",
+            zh="Gamma",
+        ),
     )  # type: ignore
     coef0: schema_field(
         none_type(float_field()),
@@ -71,6 +85,13 @@ class NystroemSchema(BaseSchema):
             pt="O parâmetro coef0 para kernels polinomial e sigmoide.",
             de="Der coef0-Parameter für Polynom- und Sigmoid-Kernel.",
             zh="多项式和 sigmoid 核的 coef0 参数。",
+        ),
+        alias=MultilingualString(
+            en="Coef0",
+            es="Coef0",
+            pt="Coef0",
+            de="Coef0",
+            zh="Coef0",
         ),
     )  # type: ignore
     degree: schema_field(
@@ -84,6 +105,13 @@ class NystroemSchema(BaseSchema):
             de="Der Grad des Polynom-Kernels.",
             zh="多项式核的次数。",
         ),
+        alias=MultilingualString(
+            en="Degree",
+            es="Grado",
+            pt="Grau",
+            de="Grad",
+            zh="次数",
+        ),
     )  # type: ignore
     kernel_params: schema_field(
         none_type(string_field()),
@@ -95,6 +123,13 @@ class NystroemSchema(BaseSchema):
             de="Zusätzliche Parameter (kwargs) für die Kernelfunktion.",
             zh="核函数的附加参数（kwargs）。",
         ),
+        alias=MultilingualString(
+            en="Kernel parameters",
+            es="Parámetros del kernel",
+            pt="Parâmetros do kernel",
+            de="Kernelparameter",
+            zh="核函数参数",
+        ),
     )  # type: ignore
     n_components: schema_field(
         int_field(ge=1),
@@ -105,6 +140,13 @@ class NystroemSchema(BaseSchema):
             pt="O número de características a construir.",
             de="Die Anzahl der zu konstruierenden Merkmale.",
             zh="要构建的特征数量。",
+        ),
+        alias=MultilingualString(
+            en="Number of components",
+            es="Número de componentes",
+            pt="Número de componentes",
+            de="Anzahl der Komponenten",
+            zh="成分数",
         ),
     )  # type: ignore
     random_state: schema_field(
@@ -120,6 +162,13 @@ class NystroemSchema(BaseSchema):
             de="Startwert des Pseudozufallszahlengenerators beim Mischen der Daten.",
             zh="混洗数据时使用的伪随机数生成器的种子。",
         ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
+        ),
     )  # type: ignore
     n_jobs: schema_field(
         none_type(int_field()),
@@ -130,6 +179,13 @@ class NystroemSchema(BaseSchema):
             pt="Número de tarefas paralelas a executar.",
             de="Anzahl der parallel auszuführenden Jobs.",
             zh="要运行的并行作业数。",
+        ),
+        alias=MultilingualString(
+            en="Parallel jobs",
+            es="Trabajos en paralelo",
+            pt="Tarefas em paralelo",
+            de="Parallele Jobs",
+            zh="并行作业数",
         ),
     )  # type: ignore
 

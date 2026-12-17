@@ -87,10 +87,17 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
         },
         description=MultilingualString(
             en="Embedding model to use for encoding chunks.",
-            es="Modelo de embedding a usar para codificar fragmentos.",
+            es="Modelo de embedding a usar para codificar segmentos.",
             pt="Modelo de embedding a usar para codificar fragmentos.",
             de="Embedding-Modell zum Kodieren von Chunks.",
             zh="用于对块进行编码的嵌入模型。",
+        ),
+        alias=MultilingualString(
+            en="Embedding model",
+            es="Modelo de embedding",
+            pt="Modelo de embedding",
+            de="Einbettungsmodell",
+            zh="嵌入模型",
         ),
     )  # type: ignore
 
@@ -108,13 +115,20 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
         description=MultilingualString(
             en="Vector database that stores the chunk vectors and searches them, "
             "with the distance metric it ranks by.",
-            es="Base de datos vectorial que guarda los vectores de los fragmentos "
+            es="Base de datos vectorial que guarda los vectores de los segmentos "
             "y busca en ellos, con la métrica de distancia que usa para ordenar.",
             pt="Banco de dados vetorial que guarda os vetores dos fragmentos e "
             "pesquisa neles, com a métrica de distância usada para ordenar.",
             de="Vektordatenbank, die die Chunk-Vektoren speichert und durchsucht, "
             "mit der Distanzmetrik, nach der sie sortiert.",
             zh="存储并搜索文本块向量的向量数据库，以及其排序所用的距离度量。",
+        ),
+        alias=MultilingualString(
+            en="Vector database",
+            es="Base de datos vectorial",
+            pt="Banco de dados vetorial",
+            de="Vektordatenbank",
+            zh="向量数据库",
         ),
     )  # type: ignore
 
@@ -123,10 +137,17 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Number of chunks to select.",
-            es="Número de fragmentos a seleccionar.",
+            es="Número de segmentos a seleccionar.",
             pt="Número de fragmentos a selecionar.",
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
+        ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
         ),
     )  # type: ignore
 

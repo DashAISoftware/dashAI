@@ -386,6 +386,13 @@ class HoldoutSplitter(PartitionSplitter):
     """
 
     SCHEMA = HoldoutSplitterSchema
+    DISPLAY_NAME = MultilingualString(
+        en="Holdout",
+        es="Holdout",
+        pt="Holdout",
+        de="Holdout",
+        zh="留出法",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Cuts the dataset into train, validation and test in the "

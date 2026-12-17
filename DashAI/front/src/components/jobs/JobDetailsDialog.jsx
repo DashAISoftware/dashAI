@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import { getJobDetails } from "../../api/job";
 import { formatDate } from "../../utils";
 import { getStatusText } from "../../utils/jobStatusText";
+import { stripFolders } from "../../utils/pathText";
 
 const JobDetailsDialog = ({ job, open, onClose }) => {
   const { t } = useTranslation(["common"]);
@@ -253,7 +254,7 @@ const JobDetailsDialog = ({ job, open, onClose }) => {
                     }}
                   >
                     <Typography variant="body1">
-                      {displayJob.error_msg}
+                      {stripFolders(displayJob.error_msg)}
                     </Typography>
                   </Paper>
                 </Box>
