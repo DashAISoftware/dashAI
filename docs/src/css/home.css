@@ -2,7 +2,7 @@
 .home {
   --home-max: 960px;
   --home-pad: clamp(16px, 4vw, 40px);
-  --home-radius: 4px;
+  --home-radius: 14px;
   --home-muted: rgba(25, 24, 23, 0.68);
   --home-card: #ffffff;
   --home-heading: #1f66e5;
@@ -99,8 +99,14 @@
   padding: 40px 0 48px;
 }
 
-.home__section + .home__section {
-  border-top: 1px solid var(--dashai-border);
+/* Row of logo lines, as in the Home of the app. 8px wide and 4px apart. */
+.home__divider {
+  height: 4.33px;
+  background: var(--dashai-border-hover);
+  -webkit-mask: url("../../static/img/dashai-line-tile.svg") 0 0 / 12px 4.33px
+    space no-repeat;
+  mask: url("../../static/img/dashai-line-tile.svg") 0 0 / 12px 4.33px space
+    no-repeat;
 }
 
 .home__section h2 {
@@ -115,37 +121,27 @@
   max-width: 720px;
 }
 
-/* Section cards. Same design as DocCard on www.dash-ai.com: every tint comes
+/* Section cards. Same design as the Home cards of the app: every tint comes
    from the section color, given as an RGB triplet. */
 .home-cards {
-  --card-tint: 0.12;
-  --card-line: 0.22;
-  --card-glow: 0.04;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
-[data-theme="dark"] .home-cards {
-  --card-line: 0.28;
-  --card-glow: 0.06;
-}
-
 .doc-card {
   --card-rgb: 44, 122, 255;
-  position: relative;
+  --card-tint: 0.1;
   display: flex;
   flex-direction: column;
-  padding: 22px 24px;
-  overflow: hidden;
-  border: 1px solid var(--dashai-border);
+  padding: 22px 22px 20px;
+  border: 1px solid var(--dashai-border-hover);
   border-radius: var(--home-radius);
   background: var(--home-card);
   color: inherit;
   transition:
-    border-color 0.2s,
-    background 0.2s,
-    transform 0.15s;
+    border-color 180ms,
+    transform 180ms;
 }
 
 .doc-card--learn {
@@ -161,40 +157,20 @@
 }
 
 [data-theme="dark"] .doc-card {
-  --card-rgb: 111, 165, 255;
+  --card-rgb: 167, 199, 255;
+  --card-tint: 0.14;
 }
 
 [data-theme="dark"] .doc-card--learn {
-  --card-rgb: 95, 211, 196;
+  --card-rgb: 144, 241, 196;
 }
 
 [data-theme="dark"] .doc-card--deep-dive {
-  --card-rgb: 233, 169, 236;
+  --card-rgb: 254, 232, 255;
 }
 
 [data-theme="dark"] .doc-card--build {
   --card-rgb: 255, 165, 120;
-}
-
-.doc-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 10%;
-  right: 10%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(var(--card-rgb)),
-    transparent
-  );
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-
-.doc-card--components {
-  grid-column: 1 / -1;
 }
 
 .doc-card:focus {
@@ -202,65 +178,141 @@
 }
 
 .doc-card:hover {
-  transform: translateY(-1px);
-  border-color: rgba(var(--card-rgb), var(--card-line));
-  background: rgba(var(--card-rgb), var(--card-glow));
+  transform: translateY(-2px);
+  border-color: rgba(var(--card-rgb), 0.5);
   color: inherit;
 }
 
-.doc-card:hover::before {
-  opacity: 1;
+.doc-card:focus-visible {
+  outline: 2px solid var(--dashai-accent);
+  outline-offset: 2px;
 }
 
 .doc-card__top {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 14px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
 }
 
 .doc-card__icon {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgba(var(--card-rgb), var(--card-tint));
+  box-shadow: inset 0 0 0 1px rgba(var(--card-rgb), 0.16);
   color: rgb(var(--card-rgb));
 }
 
 .doc-card__icon svg {
-  width: 22px;
-  height: 22px;
-}
-
-.doc-card__tag {
-  padding: 3px 8px;
-  border: 1px solid rgba(var(--card-rgb), var(--card-line));
-  border-radius: 2px;
-  background: rgba(var(--card-rgb), var(--card-tint));
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 10px;
-  line-height: 1.5;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgb(var(--card-rgb));
+  width: 21px;
+  height: 21px;
 }
 
 .doc-card h2 {
-  margin: 0 0 5px;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.3;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
   letter-spacing: -0.01em;
   color: var(--ifm-heading-color);
 }
 
+.doc-card__level {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--home-muted);
+}
+
+.doc-card__lines {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: rgb(var(--card-rgb));
+}
+
+.doc-card__lines svg {
+  width: 48px;
+}
+
+.doc-card__lines svg:nth-child(2) {
+  width: 28px;
+  opacity: 0.55;
+}
+
+.doc-card__lines svg:nth-child(3) {
+  width: 16px;
+  opacity: 0.3;
+}
+
 .doc-card p {
   font-size: 15px;
-  font-weight: 300;
-  line-height: 1.65;
+  line-height: 1.6;
+  color: var(--dashai-text-primary);
+}
+
+.doc-card__bottom {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.doc-card ul {
+  flex: 1;
+  align-self: flex-start;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doc-card li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--home-muted);
+}
+
+.doc-card li svg {
+  flex: none;
+  width: 10px;
+  color: rgb(var(--card-rgb));
+}
+
+.doc-card__arrow {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: rgb(var(--card-rgb));
+  transition: transform 180ms;
+}
+
+.doc-card:hover .doc-card__arrow,
+.doc-card:focus-visible .doc-card__arrow {
+  transform: translateX(3px);
+}
+
+.doc-card--wide {
+  grid-column: 1 / -1;
+}
+
+.doc-card--wide ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
 }
 
 /* Institutions. Same design as InstitutionsGrid on www.dash-ai.com. */
@@ -406,9 +458,30 @@ a.institution:hover {
   }
 }
 
+/* The title row gets narrow, so the lines shrink and then go away */
+@media (max-width: 900px) {
+  .doc-card__lines svg {
+    width: 26px;
+  }
+
+  .doc-card__lines svg:nth-child(2) {
+    width: 15px;
+  }
+
+  .doc-card__lines svg:nth-child(3) {
+    width: 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  .doc-card__lines {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .doc-card,
-  .doc-card::before,
+  .doc-card__arrow,
   .institution,
   .institution__unit {
     transition: none;

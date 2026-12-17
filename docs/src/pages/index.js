@@ -19,9 +19,20 @@ const SECTIONS = [
     title: <Translate id="home.section.discover.title">Introduction</Translate>,
     desc: (
       <Translate id="home.section.discover.desc">
-        What dashAI is, key concepts, use cases, and a tour of the interface.
+        What dashAI is and how to get started.
       </Translate>
     ),
+    topics: [
+      <Translate id="home.section.discover.topic.concepts">
+        Key concepts
+      </Translate>,
+      <Translate id="home.section.discover.topic.tour">
+        Interface tour
+      </Translate>,
+      <Translate id="home.section.discover.topic.installation">
+        Installation
+      </Translate>,
+    ],
   },
   {
     id: "learn",
@@ -30,10 +41,20 @@ const SECTIONS = [
     title: <Translate id="home.section.learn.title">Tutorials</Translate>,
     desc: (
       <Translate id="home.section.learn.desc">
-        Step by step guides to load datasets, train models, and use the
-        generative modules.
+        Step by step guides for each module.
       </Translate>
     ),
+    topics: [
+      <Translate id="home.section.learn.topic.data">
+        Loading and preparing data
+      </Translate>,
+      <Translate id="home.section.learn.topic.models">
+        Training and comparing models
+      </Translate>,
+      <Translate id="home.section.learn.topic.generative">
+        Generative models
+      </Translate>,
+    ],
   },
   {
     id: "deep-dive",
@@ -42,9 +63,20 @@ const SECTIONS = [
     title: <Translate id="home.section.deepDive.title">Architecture</Translate>,
     desc: (
       <Translate id="home.section.deepDive.desc">
-        System design, REST API, database, background jobs, and replicability.
+        How dashAI works internally.
       </Translate>
     ),
+    topics: [
+      <Translate id="home.section.deepDive.topic.system">
+        System design
+      </Translate>,
+      <Translate id="home.section.deepDive.topic.api">
+        REST API and database
+      </Translate>,
+      <Translate id="home.section.deepDive.topic.replicability">
+        Replicability
+      </Translate>,
+    ],
   },
   {
     id: "build",
@@ -53,9 +85,20 @@ const SECTIONS = [
     title: <Translate id="home.section.build.title">Development</Translate>,
     desc: (
       <Translate id="home.section.build.desc">
-        Environment setup, testing, contributing, and plugin creation.
+        How to modify and extend dashAI.
       </Translate>
     ),
+    topics: [
+      <Translate id="home.section.build.topic.setup">
+        Development environment
+      </Translate>,
+      <Translate id="home.section.build.topic.contributing">
+        Testing and contributing
+      </Translate>,
+      <Translate id="home.section.build.topic.plugins">
+        Plugin creation
+      </Translate>,
+    ],
   },
 ];
 
@@ -67,10 +110,20 @@ const REFERENCE = {
   title: <Translate id="home.section.components.title">Components</Translate>,
   desc: (
     <Translate id="home.section.components.desc">
-      An entry for each model, metric, converter, and other component, with its
-      parameters. Generated from the code.
+      An entry for each component, with its parameters. Generated from the code.
     </Translate>
   ),
+  topics: [
+    <Translate id="home.section.components.topic.ml">
+      Machine learning workflow
+    </Translate>,
+    <Translate id="home.section.components.topic.generative">
+      Generative AI
+    </Translate>,
+    <Translate id="home.section.components.topic.rag">
+      Document retrieval (RAG)
+    </Translate>,
+  ],
 };
 
 export default function Home() {
@@ -122,9 +175,11 @@ export default function Home() {
               {SECTIONS.map((section) => (
                 <DocCard key={section.id} {...section} />
               ))}
-              <DocCard {...REFERENCE} />
+              <DocCard wide {...REFERENCE} />
             </div>
           </section>
+
+          <div className="home__divider" />
 
           <section className="home__section">
             <h2>
