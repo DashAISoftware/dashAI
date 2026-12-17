@@ -1,10 +1,8 @@
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
-import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import { useTranslation } from "react-i18next";
-import { iconTileSx } from "../../styles/surfaces";
+import SubtitleMark from "../shared/logo/SubtitleMark";
 
 export interface HistoryChangeRow {
   key: string;
@@ -29,7 +27,6 @@ export default function ChatHistoryEvent({
   const title = isModelChange
     ? t("generative:history.modelChanged")
     : t("generative:history.parametersUpdated");
-  const Icon = isModelChange ? SwapHorizRoundedIcon : TuneRoundedIcon;
   const rule = (
     <Box
       aria-hidden
@@ -41,7 +38,7 @@ export default function ChatHistoryEvent({
     <Box
       component="section"
       aria-label={title}
-      sx={{ width: "100%", maxWidth: 640, mx: "auto", py: 1.5 }}
+      sx={{ width: "100%", py: 1, mb: 4 }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: 2.5 }}>
         {rule}
@@ -53,9 +50,7 @@ export default function ChatHistoryEvent({
             minWidth: 0,
           }}
         >
-          <Box sx={iconTileSx(theme, theme.palette.primary.main, 22)}>
-            <Icon sx={{ fontSize: 14 }} />
-          </Box>
+          <SubtitleMark color={theme.palette.primary.main} />
           <Typography
             variant="subtitle2"
             component="h3"
@@ -85,24 +80,31 @@ export default function ChatHistoryEvent({
           mx: "auto",
           width: "fit-content",
           maxWidth: "100%",
-          display: "grid",
-          gridTemplateColumns: "auto minmax(0, auto)",
-          alignItems: "baseline",
-          columnGap: 4,
-          rowGap: 1.25,
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          columnGap: 5,
+          rowGap: 1,
           px: 3.5,
-          py: 2.5,
-          borderRadius: `${theme.layout.radius.control + 2}px`,
+          py: 2,
+          borderRadius: `${theme.layout.radius.control}px`,
           border: `1px solid ${theme.palette.ui.borderMed}`,
           bgcolor: "background.box",
         }}
       >
         {changes.map((change) => (
-          <Box key={change.key} sx={{ display: "contents" }}>
-            <Box
-              component="dt"
-              sx={{ fontSize: "subtitle2.fontSize", color: "text.secondary" }}
-            >
+          <Box
+            key={change.key}
+            sx={{
+              display: "inline-flex",
+              alignItems: "baseline",
+              flexWrap: "wrap",
+              columnGap: 1.25,
+              minWidth: 0,
+              fontSize: "subtitle2.fontSize",
+            }}
+          >
+            <Box component="dt" sx={{ color: "text.secondary" }}>
               {change.label}
             </Box>
             <Box
@@ -110,13 +112,11 @@ export default function ChatHistoryEvent({
               sx={{
                 m: 0,
                 minWidth: 0,
-                display: "flex",
+                display: "inline-flex",
                 flexWrap: "wrap",
-                alignItems: "center",
-                columnGap: 1.5,
-                rowGap: 0.5,
+                alignItems: "baseline",
+                columnGap: 1.25,
                 fontFamily: "fontFamilyMono",
-                fontSize: "subtitle2.fontSize",
               }}
             >
               <Box
@@ -127,7 +127,12 @@ export default function ChatHistoryEvent({
               </Box>
               <ArrowForwardRoundedIcon
                 titleAccess={t("generative:history.changedTo")}
-                sx={{ fontSize: 14, color: "primary.main", flexShrink: 0 }}
+                sx={{
+                  fontSize: 13,
+                  color: "primary.main",
+                  flexShrink: 0,
+                  alignSelf: "center",
+                }}
               />
               <Box
                 component="span"

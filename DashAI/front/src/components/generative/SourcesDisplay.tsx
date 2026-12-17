@@ -13,11 +13,16 @@ import { Box, Tooltip, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
-import SourceOutlinedIcon from "@mui/icons-material/SourceOutlined";
 import ViewListOutlinedIcon from "@mui/icons-material/ViewListOutlined";
 import TraceChunksPanel from "./RAG/TraceChunksPanel";
 import { filterRenderableEntries, referenceGroupKey } from "./RAG/traceUtils";
 import { TRACE_VIEW_CHUNKS, TRACE_VIEW_PIPELINE } from "../../constants/rag";
+import SubtitleMark from "../shared/logo/SubtitleMark";
+import {
+  SEGMENTED_TRACK_SPACING,
+  segmentSx,
+  segmentedTrackSx,
+} from "../../styles/segmentedTrack";
 
 type References = Record<string, unknown> | null | undefined;
 type TraceView = typeof TRACE_VIEW_CHUNKS | typeof TRACE_VIEW_PIPELINE;
@@ -63,7 +68,6 @@ const ViewToggle = forwardRef<HTMLButtonElement, ViewToggleProps>(
     ref,
   ) {
     const theme = useTheme();
-    const accent = theme.palette.primary.main;
     return (
       <Box
         ref={ref}
@@ -75,29 +79,21 @@ const ViewToggle = forwardRef<HTMLButtonElement, ViewToggleProps>(
         aria-describedby={describedBy}
         onClick={onClick}
         sx={{
+          ...segmentSx(theme, active),
           display: "inline-flex",
           alignItems: "center",
-          gap: 1.25,
-          height: 28,
-          px: 2.25,
-          borderRadius: `${theme.layout.radius.control}px`,
-          border: `1px solid ${active ? alpha(accent, 0.5) : theme.palette.ui.borderMed}`,
-          bgcolor: active ? alpha(accent, 0.1) : "background.paper",
-          color: unavailable
-            ? "text.disabled"
-            : active
-              ? "primary.main"
-              : "text.primary",
+          gap: 1,
+          height: 26,
+          px: 2,
+          border: 0,
           fontFamily: theme.typography.fontFamily,
-          fontSize: "subtitle2.fontSize",
-          fontWeight: 500,
           whiteSpace: "nowrap",
           cursor: unavailable ? "not-allowed" : "pointer",
-          transition: `background-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}, border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
-          "& svg": { fontSize: 16 },
-          "&:hover": unavailable ? {} : { borderColor: alpha(accent, 0.5) },
+          transition: `background-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}, color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
+          ...(unavailable ? { color: "text.disabled" } : {}),
+          "& svg": { fontSize: 15 },
           "&:focus-visible": {
-            outline: `2px solid ${accent}`,
+            outline: `2px solid ${theme.palette.primary.main}`,
             outlineOffset: 2,
           },
         }}
@@ -175,10 +171,8 @@ export default function SourcesDisplay({
     <Box
       onKeyDown={handleKeyDown}
       sx={{
-        mt: 1,
-        ml: "40px",
-        maxWidth: "calc(80% - 40px)",
-        border: `1px solid ${theme.palette.divider}`,
+        mt: 1.5,
+        border: `1px solid ${theme.palette.ui.borderMed}`,
         borderRadius: `${theme.layout.radius.surface}px`,
         bgcolor: "background.paper",
         overflow: "hidden",
@@ -193,19 +187,16 @@ export default function SourcesDisplay({
           flexWrap: "wrap",
           gap: 2,
           px: 3,
-          py: 2,
-          bgcolor: "background.box",
+          py: 1.5,
           borderBottom: activeView
             ? `1px solid ${theme.palette.divider}`
             : "none",
         }}
       >
         <Box
-          sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}
+          sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}
         >
-          <SourceOutlinedIcon
-            sx={{ fontSize: 18, color: "primary.main", flexShrink: 0 }}
-          />
+          <SubtitleMark color={theme.palette.primary.main} />
           <Typography
             variant="subtitle2"
             sx={{
@@ -236,7 +227,11 @@ export default function SourcesDisplay({
         <Box
           role="group"
           aria-label={t("traceChunks.sectionsLabel")}
-          sx={{ display: "flex", gap: 1 }}
+          sx={{
+            display: "inline-flex",
+            ...SEGMENTED_TRACK_SPACING,
+            ...segmentedTrackSx(theme),
+          }}
         >
           <ViewToggle
             ref={chunksButtonRef}
