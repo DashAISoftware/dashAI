@@ -354,9 +354,11 @@ def _counts(db: Session) -> _Counts:
     )
 
 
-def _cleanup(db: Session, index: _Index) -> IndexCleanupSummary:
+def _cleanup(db: Session, index: _Index, client) -> IndexCleanupSummary:
     """Run the cleanup for an index built by :func:`_build_index`."""
-    service = CleanupService(db, rag_path=index.rag_path)
+    service = CleanupService(
+        db, client.app.container["component_registry"], rag_path=index.rag_path
+    )
     return service.cleanup_after_reindex(index.session_id, index.root_id, None)
 
 
@@ -366,7 +368,7 @@ def _cleanup(db: Session, index: _Index) -> IndexCleanupSummary:
 
 
 def test_stale_rows_and_folders_are_released_after_commit(
-    orm_db, tmp_path, monkeypatch
+    orm_db, tmp_path, monkeypatch, client
 ):
     """Old sparse and dense rows go with their folders, and only after commit."""
     session = _insert_rag_session(orm_db, "reindex_release")
@@ -384,7 +386,7 @@ def test_stale_rows_and_folders_are_released_after_commit(
 
     monkeypatch.setattr(orm_db, "commit", commit_and_record)
 
-    result = _cleanup(orm_db, index)
+    result = _cleanup(orm_db, index, client)
 
     assert seen_at_commit == [(True, True)], "folders must outlive the transaction"
     assert orm_db.get(RAGRetriever, index.stale_sparse_id) is None
@@ -404,7 +406,9 @@ def test_stale_rows_and_folders_are_released_after_commit(
     assert result.chunk_sets == 0
 
 
-def test_stale_composite_is_removed_and_the_live_tree_survives(orm_db, tmp_path):
+def test_stale_composite_is_removed_and_the_live_tree_survives(
+    orm_db, tmp_path, client
+):
     """A composite left by an earlier index goes; the live tree keeps its links."""
     session = _insert_rag_session(orm_db, "reindex_composite")
     document = _insert_data_document(orm_db, tmp_path / "docs", "composite.txt", ["c"])
@@ -414,7 +418,7 @@ def test_stale_composite_is_removed_and_the_live_tree_survives(orm_db, tmp_path)
     )
     orm_db.commit()
 
-    _cleanup(orm_db, index)
+    _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGRetriever, stale_composite) is None
     assert orm_db.get(RAGRetriever, index.stale_sparse_id) is None
@@ -429,7 +433,7 @@ def test_stale_composite_is_removed_and_the_live_tree_survives(orm_db, tmp_path)
     assert index.live_sparse_folder.exists()
 
 
-def test_stale_chunk_set_of_the_same_session_is_invalidated(orm_db, tmp_path):
+def test_stale_chunk_set_of_the_same_session_is_invalidated(orm_db, tmp_path, client):
     """A chunk set the session no longer uses goes with what was fitted on it."""
     session = _insert_rag_session(orm_db, "reindex_chunks")
     document = _insert_data_document(orm_db, tmp_path / "docs", "chunks.txt", ["k"])
@@ -440,7 +444,7 @@ def test_stale_chunk_set_of_the_same_session_is_invalidated(orm_db, tmp_path):
     orm_db.commit()
     old_chunk_folder = index.rag_path / CHUNK_SETS_DIR / str(old_set)
 
-    result = _cleanup(orm_db, index)
+    result = _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGChunkSet, old_set) is None
     assert orm_db.get(RAGRetriever, old_sparse) is None
@@ -455,7 +459,7 @@ def test_stale_chunk_set_of_the_same_session_is_invalidated(orm_db, tmp_path):
 # ===================================================================
 
 
-def test_artifacts_another_session_references_are_kept(orm_db, tmp_path):
+def test_artifacts_another_session_references_are_kept(orm_db, tmp_path, client):
     """A folder or model another session still uses survives the cleanup."""
     session = _insert_rag_session(orm_db, "reindex_shared_owner")
     document = _insert_data_document(orm_db, tmp_path / "docs", "shared.txt", ["s"])
@@ -475,7 +479,7 @@ def test_artifacts_another_session_references_are_kept(orm_db, tmp_path):
     )
     orm_db.commit()
 
-    result = _cleanup(orm_db, index)
+    result = _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGRetriever, index.stale_sparse_id) is None
     assert (
@@ -494,7 +498,7 @@ def test_artifacts_another_session_references_are_kept(orm_db, tmp_path):
 
 @pytest.mark.parametrize("spelling", SPELLINGS)
 def test_sparse_folder_another_row_spells_differently_is_kept(
-    orm_db, tmp_path, spelling
+    orm_db, tmp_path, spelling, client
 ):
     """A folder a live row reaches under another spelling still counts as used."""
     session = _insert_rag_session(orm_db, f"spelling_sparse_{spelling}")
@@ -512,7 +516,7 @@ def test_sparse_folder_another_row_spells_differently_is_kept(
     other_row.storage_folder = _spell(index.stale_sparse_folder, spelling)
     orm_db.commit()
 
-    _cleanup(orm_db, index)
+    _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGRetriever, index.stale_sparse_id) is None
     assert index.stale_sparse_folder.exists(), "a live row still reaches the folder"
@@ -520,7 +524,7 @@ def test_sparse_folder_another_row_spells_differently_is_kept(
 
 @pytest.mark.parametrize("spelling", SPELLINGS)
 def test_embedding_folder_another_row_spells_differently_is_kept(
-    orm_db, tmp_path, spelling
+    orm_db, tmp_path, spelling, client
 ):
     """A matrix folder another row reaches under another spelling is kept."""
     session = _insert_rag_session(orm_db, f"spelling_matrix_{spelling}")
@@ -537,7 +541,7 @@ def test_embedding_folder_another_row_spells_differently_is_kept(
     other_row.storage_folder = _spell(index.stale_matrix_folder, spelling)
     orm_db.commit()
 
-    _cleanup(orm_db, index)
+    _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGEmbeddingMatrix, matrix_id) is not None
     assert index.stale_matrix_folder.exists(), "another row still reaches the folder"
@@ -581,7 +585,7 @@ def _make_folder_link(link: Path, target: Path) -> None:
 
 
 def test_folder_reached_through_a_junction_is_kept(
-    orm_db, tmp_path, monkeypatch, folder_link
+    orm_db, tmp_path, monkeypatch, folder_link, client
 ):
     """A folder a row reaches through a junction is in use, whatever the spelling."""
     session = _insert_rag_session(orm_db, "spelling_junction")
@@ -604,14 +608,16 @@ def test_folder_reached_through_a_junction_is_kept(
     orm_db.commit()
     monkeypatch.chdir(tmp_path)
 
-    _cleanup(orm_db, index)
+    _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGRetriever, index.stale_sparse_id) is None
     assert index.stale_sparse_folder.exists(), "a live row still reaches the folder"
     assert alias.is_dir(), "the live row's junction is untouched"
 
 
-def test_cleanup_leaves_artifacts_no_row_of_the_session_points_at(orm_db, tmp_path):
+def test_cleanup_leaves_artifacts_no_row_of_the_session_points_at(
+    orm_db, tmp_path, client
+):
     """Scope is the session: a model another session committed is not a candidate."""
     session = _insert_rag_session(orm_db, "reindex_scope")
     document = _insert_data_document(orm_db, tmp_path / "docs", "scope.txt", ["x"])
@@ -621,7 +627,7 @@ def test_cleanup_leaves_artifacts_no_row_of_the_session_points_at(orm_db, tmp_pa
     unreferenced_folder.mkdir(parents=True)
     orm_db.commit()
 
-    result = _cleanup(orm_db, index)
+    result = _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGEmbeddingModel, in_flight_model) is not None
     assert unreferenced_folder.exists(), "no global sweep of the disk"
@@ -633,7 +639,9 @@ def test_cleanup_leaves_artifacts_no_row_of_the_session_points_at(orm_db, tmp_pa
 # ===================================================================
 
 
-def test_stale_chunk_set_matrix_without_a_dense_retriever_is_released(orm_db, tmp_path):
+def test_stale_chunk_set_matrix_without_a_dense_retriever_is_released(
+    orm_db, tmp_path, client
+):
     """A matrix with no dense link must not block deleting its chunk set."""
     session = _insert_rag_session(orm_db, "orphan_matrix")
     document = _insert_data_document(orm_db, tmp_path / "docs", "orphan.txt", ["o"])
@@ -644,7 +652,7 @@ def test_stale_chunk_set_matrix_without_a_dense_retriever_is_released(orm_db, tm
     orphan_matrix = _matrix(orm_db, document.id, old_set, orphan_model, orphan_folder)
     orm_db.commit()
 
-    result = _cleanup(orm_db, index)
+    result = _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGChunkSet, old_set) is None
     assert orm_db.get(RAGEmbeddingMatrix, orphan_matrix) is None
@@ -653,7 +661,7 @@ def test_stale_chunk_set_matrix_without_a_dense_retriever_is_released(orm_db, tm
     assert result.chunk_sets == 1
 
 
-def test_orphan_matrix_keeps_a_folder_another_row_uses(orm_db, tmp_path):
+def test_orphan_matrix_keeps_a_folder_another_row_uses(orm_db, tmp_path, client):
     """An orphan's folder and model survive while another session's row uses them."""
     session = _insert_rag_session(orm_db, "orphan_shared")
     document = _insert_data_document(orm_db, tmp_path / "docs", "orphan_s.txt", ["t"])
@@ -667,7 +675,7 @@ def test_orphan_matrix_keeps_a_folder_another_row_uses(orm_db, tmp_path):
     other_matrix = _matrix(orm_db, document.id, other_set, shared_model, shared_folder)
     orm_db.commit()
 
-    _cleanup(orm_db, index)
+    _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGChunkSet, old_set) is None
     assert shared_folder.exists(), "the other session's matrix still uses it"
@@ -681,7 +689,7 @@ def test_orphan_matrix_keeps_a_folder_another_row_uses(orm_db, tmp_path):
 
 
 def test_sparse_row_outside_the_rag_root_is_deleted_and_its_folder_kept(
-    orm_db, tmp_path, caplog
+    orm_db, tmp_path, caplog, client
 ):
     """A stale row pointing outside the RAG root goes; the folder is not touched."""
     session = _insert_rag_session(orm_db, "contain_sparse")
@@ -694,7 +702,7 @@ def test_sparse_row_outside_the_rag_root_is_deleted_and_its_folder_kept(
     orm_db.commit()
 
     with caplog.at_level(logging.WARNING, logger=cleanup_service.__name__):
-        _cleanup(orm_db, index)
+        _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGRetriever, stale) is None
     assert (precious / "precious.txt").read_text(encoding="utf-8") == "keep me"
@@ -704,7 +712,9 @@ def test_sparse_row_outside_the_rag_root_is_deleted_and_its_folder_kept(
     )
 
 
-def test_chunk_path_outside_its_chunk_set_is_not_removed(orm_db, tmp_path, caplog):
+def test_chunk_path_outside_its_chunk_set_is_not_removed(
+    orm_db, tmp_path, caplog, client
+):
     """A chunk row whose parent is an unrelated folder never removes that folder."""
     session = _insert_rag_session(orm_db, "contain_chunk")
     document = _insert_data_document(orm_db, tmp_path / "docs", "chunk_c.txt", ["c"])
@@ -718,7 +728,7 @@ def test_chunk_path_outside_its_chunk_set_is_not_removed(orm_db, tmp_path, caplo
     orm_db.commit()
 
     with caplog.at_level(logging.WARNING, logger=cleanup_service.__name__):
-        _cleanup(orm_db, index)
+        _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGChunkSet, old_set) is None
     assert (unrelated / "doc.arrow").exists()
@@ -729,7 +739,7 @@ def test_chunk_path_outside_its_chunk_set_is_not_removed(orm_db, tmp_path, caplo
 
 
 def test_chunk_folder_is_kept_with_a_warning_when_no_stored_path_is_inside_it(
-    orm_db, tmp_path, caplog
+    orm_db, tmp_path, caplog, client
 ):
     """With a RAG root, a chunk set whose paths all lie elsewhere keeps its folder."""
     session = _insert_rag_session(orm_db, f"keep_chunk_{uuid.uuid4().hex[:6]}")
@@ -744,7 +754,7 @@ def test_chunk_folder_is_kept_with_a_warning_when_no_stored_path_is_inside_it(
     orm_db.commit()
 
     with caplog.at_level(logging.WARNING, logger=cleanup_service.__name__):
-        _cleanup(orm_db, index)
+        _cleanup(orm_db, index, client)
 
     assert orm_db.get(RAGChunkSet, old_set) is None
     assert chunk_folder.exists()
@@ -754,7 +764,7 @@ def test_chunk_folder_is_kept_with_a_warning_when_no_stored_path_is_inside_it(
     )
 
 
-def test_cleanup_without_a_rag_path_is_refused(orm_db, tmp_path):
+def test_cleanup_without_a_rag_path_is_refused(orm_db, tmp_path, client):
     """Without the storage root the removals cannot be checked, so nothing runs."""
     session = _insert_rag_session(orm_db, "contain_refused")
     document = _insert_data_document(orm_db, tmp_path / "docs", "refused.txt", ["r"])
@@ -762,9 +772,9 @@ def test_cleanup_without_a_rag_path_is_refused(orm_db, tmp_path):
     before = _counts(orm_db)
 
     with pytest.raises(ValueError, match="rag_path"):
-        CleanupService(orm_db).cleanup_after_reindex(
-            index.session_id, index.root_id, None
-        )
+        CleanupService(
+            orm_db, client.app.container["component_registry"]
+        ).cleanup_after_reindex(index.session_id, index.root_id, None)
 
     assert _counts(orm_db) == before
     assert index.stale_sparse_folder.exists()
@@ -775,12 +785,14 @@ def test_cleanup_without_a_rag_path_is_refused(orm_db, tmp_path):
 # ===================================================================
 
 
-def test_a_second_cleanup_changes_nothing(orm_db, tmp_path):
+def test_a_second_cleanup_changes_nothing(orm_db, tmp_path, client):
     """Once the stale rows are gone, running the cleanup again is a no-op."""
     session = _insert_rag_session(orm_db, "reindex_idempotent")
     document = _insert_data_document(orm_db, tmp_path / "docs", "idem.txt", ["i"])
     index = _build_index(orm_db, tmp_path, session.id, document.id)
-    service = CleanupService(orm_db, rag_path=index.rag_path)
+    service = CleanupService(
+        orm_db, client.app.container["component_registry"], rag_path=index.rag_path
+    )
     service.cleanup_after_reindex(index.session_id, index.root_id, None)
     state = _counts(orm_db)
 
@@ -805,7 +817,7 @@ def test_a_second_cleanup_changes_nothing(orm_db, tmp_path):
     ],
 )
 def test_malformed_live_root_raises_and_deletes_nothing(
-    orm_db, tmp_path, case, message
+    orm_db, tmp_path, case, message, client
 ):
     """A root that cannot describe this session's live index is refused outright."""
     session = _insert_rag_session(orm_db, f"malformed_{case}")
@@ -830,23 +842,23 @@ def test_malformed_live_root_raises_and_deletes_nothing(
     before = _counts(orm_db)
 
     with pytest.raises(ValueError, match=message):
-        CleanupService(orm_db, rag_path=index.rag_path).cleanup_after_reindex(
-            index.session_id, root_id, None
-        )
+        CleanupService(
+            orm_db, client.app.container["component_registry"], rag_path=index.rag_path
+        ).cleanup_after_reindex(index.session_id, root_id, None)
 
     assert _counts(orm_db) == before
     assert index.stale_sparse_folder.exists()
     assert index.stale_matrix_folder.exists()
 
 
-def test_a_session_without_a_pipeline_is_rejected(orm_db, tmp_path):
+def test_a_session_without_a_pipeline_is_rejected(orm_db, tmp_path, client):
     """Without a pipeline there is no live index to protect, so nothing is guessed."""
     session = _insert_rag_session(orm_db, "reindex_no_pipeline")
 
     with pytest.raises(ValueError, match="has no pipeline"):
-        CleanupService(orm_db, rag_path=_rag(tmp_path)).cleanup_after_reindex(
-            session.id, UNKNOWN_BRIDGE_ID, None
-        )
+        CleanupService(
+            orm_db, client.app.container["component_registry"], rag_path=_rag(tmp_path)
+        ).cleanup_after_reindex(session.id, UNKNOWN_BRIDGE_ID, None)
 
 
 # ===================================================================
@@ -856,7 +868,7 @@ def test_a_session_without_a_pipeline_is_rejected(orm_db, tmp_path):
 
 @pytest.mark.parametrize("failure", ["commit", "mid_run"])
 def test_a_failed_cleanup_keeps_rows_and_folders(
-    orm_db, tmp_path, monkeypatch, failure
+    orm_db, tmp_path, monkeypatch, failure, client
 ):
     """Any failure rolls back the rows and drops the queued folder removals."""
     session = _insert_rag_session(orm_db, f"failing_{failure}")
@@ -879,7 +891,7 @@ def test_a_failed_cleanup_keeps_rows_and_folders(
         monkeypatch.setattr(CleanupService, "_embedding_folder_in_use", fail_guard)
 
     with pytest.raises(RuntimeError):
-        _cleanup(orm_db, index)
+        _cleanup(orm_db, index, client)
 
     assert _counts(orm_db) == before
     assert index.stale_sparse_folder.exists(), "a queued removal must be dropped"
@@ -1416,7 +1428,7 @@ def test_stale_row_probe_sees_leftovers_only(client: TestClient, orm_db, tmp_pat
     index = _build_index(orm_db, tmp_path, session.id, document.id)
     assert cleanup_service.has_stale_index_rows(orm_db, session.id, registry) is True
 
-    _cleanup(orm_db, index)
+    _cleanup(orm_db, index, client)
     assert cleanup_service.has_stale_index_rows(orm_db, session.id, registry) is False
 
     _chunk_set(orm_db, session.id, document.id, index.rag_path)

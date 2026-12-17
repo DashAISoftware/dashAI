@@ -35,6 +35,7 @@ __all__ = [
     "CHILDREN_KEY",
     "COMPONENT_KEY",
     "PARAMS_KEY",
+    "component_is_subclass_of",
     "is_component_ref",
     "resolve_component_class",
     "resolve_subclass",
@@ -90,6 +91,37 @@ def resolve_component_class(
     if name not in registry:
         raise RAGComponentNotFoundError(f"Component '{name}' not found in registry")
     return registry[name][REGISTRY_CLASS_KEY]
+
+
+def component_is_subclass_of(
+    registry: ComponentRegistry, name: str, base: type
+) -> bool:
+    """Return whether a registered component's class derives from ``base``.
+
+    Used where a registered name selects behavior, such as composite
+    bookkeeping or judged-retriever validation. An unknown name is an error
+    rather than a ``False`` answer: the caller must know the component exists.
+
+    Parameters
+    ----------
+    registry : ComponentRegistry
+        The application component registry.
+    name : str
+        Registered component name.
+    base : type
+        Ancestor class to test for.
+
+    Returns
+    -------
+    bool
+        ``True`` when the registered class is a subclass of ``base``.
+
+    Raises
+    ------
+    RAGComponentNotFoundError
+        If the component is not registered.
+    """
+    return issubclass(resolve_component_class(registry, name), base)
 
 
 def resolve_subclass(

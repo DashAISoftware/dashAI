@@ -16,11 +16,13 @@ from typing import Any, Dict, List, Optional, Tuple
 import pytest
 from pydantic import ValidationError
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dataloaders.classes.dashai_document import DashAIDocument
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverCompositeValidationError,
     RAGRetrieverEvaluationError,
+    RAGRetrieverMissingParameterError,
 )
 from DashAI.back.models.RAG.progress_utils import progress_scope
 from DashAI.back.models.RAG.RAG_constants import (
@@ -60,7 +62,6 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import (
     chunk_key,
 )
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from DashAI.back.models.text_to_text_generation_model import (
     FunctionCallResult,
     TextToTextGenerationTaskModel,
@@ -118,6 +119,14 @@ class _FakeChild(ChunkScorer):
         if corpus is not None:
             self.chunks = _chunk_map(corpus)
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query: str, top_k: Optional[int] = None
     ) -> Tuple[List[Chunk], Dict[str, Any]]:
@@ -129,7 +138,7 @@ class _FakeChild(ChunkScorer):
             if effective is None
             else list(self._available[:effective])
         )
-        return chunks, retriever_trace(self, chunks)
+        return chunks, self.build_trace_node(chunks)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return a constant distance per requested chunk."""
@@ -170,7 +179,7 @@ class _ScriptedChild(_FakeChild):
         self.retrieve_calls.append(top_k)
         index = min(len(self.retrieve_calls) - 1, len(self._responses) - 1)
         chunks = list(self._responses[index])
-        return chunks, retriever_trace(self, chunks)
+        return chunks, self.build_trace_node(chunks)
 
 
 class _ScriptedLLM(TextToTextGenerationTaskModel):
@@ -299,6 +308,13 @@ class _RecordingPrompt:
         return f"EVAL pool={pool_size} catalog={retrievers}"
 
 
+def _injected(node: Any) -> Any:
+    """Give a directly built node the empty chunk store production always injects."""
+    if node.chunks is None:
+        node.inject_infra("", {}, None, {})
+    return node
+
+
 def _depth(
     child: _FakeChild,
     llm: TextToTextGenerationTaskModel,
@@ -308,14 +324,15 @@ def _depth(
     function_call_max_trials: int = 1,
 ) -> AgenticSingleRetriever:
     """Construct a single retriever directly."""
-    return AgenticSingleRetriever(
-        children=[child],
+    retriever = AgenticSingleRetriever(
+        children=[_injected(child)],
         max_iters=max_iters,
         max_chunks=max_chunks,
         prompt=prompt,
         llm_model=llm,
         function_call_max_trials=function_call_max_trials,
     )
+    return _injected(retriever)
 
 
 def _ensemble(
@@ -327,14 +344,15 @@ def _ensemble(
     function_call_max_trials: int = 1,
 ) -> AgenticEnsembleRetriever:
     """Construct an ensemble retriever directly."""
-    return AgenticEnsembleRetriever(
-        children=children,
+    retriever = AgenticEnsembleRetriever(
+        children=[_injected(child) for child in children],
         max_iters=max_iters,
         max_chunks=max_chunks,
         prompt=prompt,
         llm_model=llm,
         function_call_max_trials=function_call_max_trials,
     )
+    return _injected(retriever)
 
 
 # ---------------------------------------------------------------------------
@@ -723,6 +741,7 @@ def test_depth_requires_exactly_one_child():
             max_chunks=5,
             prompt=prompt,
             llm_model=llm,
+            function_call_max_trials=1,
         )
 
 
@@ -760,6 +779,7 @@ def test_retriever_prompt_receives_structured_catalog_and_documents():
     document = SourceDocument(
         id=1, file_name="alpha", content=DashAIDocument(contents={})
     )
+    child.set_trace_params({"top_k": 5})
     retriever.inject_infra("path", _chunk_map(_chunks(5)), None, {1: document})
 
     retriever.retrieve("q")
@@ -862,6 +882,8 @@ def test_depth_schema_summary_is_recursive():
         max_chunks=5,
     )
 
+    retriever.set_trace_params({"max_iters": 2, "max_chunks": 5})
+    retriever.get_children()[0].set_trace_params({"top_k": 3})
     summary = retriever.get_schema_summary()
 
     assert summary["class"] == "AgenticSingleRetriever"
@@ -2189,9 +2211,12 @@ def test_function_calling_missing_spec_is_actionable():
         children=[child],
         max_iters=2,
         max_chunks=10,
+        function_call_max_trials=1,
         prompt=_RecordingPrompt(),
         llm_model=llm,
     )
+    child.inject_infra("", {}, None, {})
+    retriever.inject_infra("", {}, None, {})
 
     with pytest.raises(
         RAGRetrieverEvaluationError,
@@ -2270,26 +2295,29 @@ def test_depth_retries_function_call_after_backend_error():
     assert len(llm.fc_calls) == 2
 
 
-def test_retriever_function_call_max_trials_defaults_to_three():
-    """Direct construction defaults to three and both schemas expose it."""
+def test_retriever_function_call_max_trials_is_required_by_direct_construction():
+    """The schema supplies the default; a direct construction without it raises."""
     child = _FakeChild(_chunks(3), top_k=3)
-    depth = AgenticSingleRetriever(
-        children=[child],
-        max_iters=2,
-        max_chunks=5,
-        prompt=_RecordingPrompt(),
-        llm_model=_ScriptedLLM([]),
-    )
-    ensemble = AgenticEnsembleRetriever(
-        children=[child, _FakeChild(_chunks(3), top_k=3)],
-        max_iters=2,
-        max_chunks=5,
-        prompt=_RecordingPrompt(),
-        llm_model=_ScriptedLLM([]),
-    )
-
-    assert depth.function_call_max_trials == DEFAULT_FUNCTION_CALL_MAX_TRIALS == 3
-    assert ensemble.function_call_max_trials == 3
+    with pytest.raises(
+        RAGRetrieverMissingParameterError, match="function_call_max_trials"
+    ):
+        AgenticSingleRetriever(
+            children=[child],
+            max_iters=2,
+            max_chunks=5,
+            prompt=_RecordingPrompt(),
+            llm_model=_ScriptedLLM([]),
+        )
+    with pytest.raises(
+        RAGRetrieverMissingParameterError, match="function_call_max_trials"
+    ):
+        AgenticEnsembleRetriever(
+            children=[child, _FakeChild(_chunks(3), top_k=3)],
+            max_iters=2,
+            max_chunks=5,
+            prompt=_RecordingPrompt(),
+            llm_model=_ScriptedLLM([]),
+        )
     for retriever in (AgenticSingleRetriever, AgenticEnsembleRetriever):
         prop = retriever.get_schema()["properties"]["function_call_max_trials"]
         assert prop["placeholder"] == 3
@@ -2555,11 +2583,19 @@ def test_required_parameters_raise_when_missing():
         )
     with pytest.raises(Exception, match="prompt"):
         AgenticSingleRetriever(
-            children=[child], max_iters=2, max_chunks=5, llm_model=_ScriptedLLM([])
+            children=[child],
+            max_iters=2,
+            max_chunks=5,
+            llm_model=_ScriptedLLM([]),
+            function_call_max_trials=1,
         )
     with pytest.raises(Exception, match="llm_model"):
         AgenticSingleRetriever(
-            children=[child], max_iters=2, max_chunks=5, prompt=_RecordingPrompt()
+            children=[child],
+            max_iters=2,
+            max_chunks=5,
+            prompt=_RecordingPrompt(),
+            function_call_max_trials=1,
         )
 
 

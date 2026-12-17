@@ -9,6 +9,7 @@ SQLAlchemy ``filter`` bug fixed in
 import numpy as np
 import pytest
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverEmptyChildrenError,
@@ -27,7 +28,6 @@ from DashAI.back.models.RAG.retrievers.cross_encoder.cross_encoder_retriever imp
 from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 
 def _make_chunk(chunk_id: int, doc_id: int = 1) -> Chunk:
@@ -59,13 +59,21 @@ class _FakeChildRetriever(BaseRetriever):
         self._default_top_k = default_top_k
         self.retrieve_calls = []
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query: str, top_k: int | None = None):
         """Return the configured chunks, trimmed to the effective top_k."""
         self.retrieve_calls.append((query, top_k))
         if top_k is None:
             top_k = self._default_top_k
         chunks = list(self._chunks) if top_k is None else list(self._chunks[:top_k])
-        return chunks, retriever_trace(self, chunks)
+        return chunks, self.build_trace_node(chunks)
 
     def score_chunks(self, chunk_ids, query):
         """Return a constant distance for every requested chunk."""

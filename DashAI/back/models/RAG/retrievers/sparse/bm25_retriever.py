@@ -29,7 +29,6 @@ from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import (
     SIMILARITY_FUNCTION_FIELD,
     SparseRetriever,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 log = logging.getLogger(__name__)
 
@@ -346,7 +345,7 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
             self._chunk_lookup[self.matrix_row_to_chunk_id[idx]] for idx in top_indices
         ]
         results = self._finalize_retrieval(results)
-        return results, retriever_trace(self, results)
+        return results, self.build_trace_node(results)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score a set of chunk IDs against the query.

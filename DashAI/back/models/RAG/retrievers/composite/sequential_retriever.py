@@ -17,7 +17,6 @@ from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationErro
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 
 class SequentialRetrieverSchema(RetrievalExpansionSchema):
@@ -106,11 +105,10 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
             CompositeValidationError: If child ``top_k`` values are not
                 strictly decreasing.
         """
-        children = getattr(self, "_children", [])
-        if len(children) < 2:
+        if len(self._children) < 2:
             return
 
-        children_k = [c.retrieval_top_k for c in children]
+        children_k = [c.retrieval_top_k for c in self._children]
         for i in range(1, len(children_k)):
             if children_k[i] >= children_k[i - 1]:
                 raise CompositeValidationError(
@@ -180,8 +178,7 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
             id_to_chunk = {c.id: c for c in results}
             results = [id_to_chunk[cid] for cid, _ in scored]
 
-        results = self._finalize_retrieval(results)
-        return results, retriever_trace(self, results, children=[first_node])
+        return self._result(results, [first_node])
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score chunks by delegating to the last child in the cascade.

@@ -13,7 +13,6 @@ ignores the size hint can never grow the candidate set beyond its budget.
 
 from __future__ import annotations
 
-import logging
 from typing import Any, ClassVar, Dict, List, Optional, Tuple
 
 from DashAI.back.core.schema_fields import (
@@ -30,8 +29,6 @@ from DashAI.back.models.RAG.exceptions import (
 from DashAI.back.models.RAG.progress_utils import report_progress
 from DashAI.back.models.RAG.prompts.evaluation import AgenticRerankerPrompt
 from DashAI.back.models.RAG.RAG_constants import (
-    RAG_LLM_MODEL_KEY,
-    RAG_PARAM_PROMPT,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
     RAG_PROGRESS_STAGE_RETRIEVING,
@@ -52,13 +49,7 @@ from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
-    LLM_RETRIEVER_CATEGORY,
-    close_llm,
     pop_positive_int,
-    pop_required,
-)
-from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
-    CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.composite.filter_evaluator import (
     FilterEvaluator,
@@ -66,23 +57,22 @@ from DashAI.back.models.RAG.retrievers.composite.filter_evaluator import (
 from DashAI.back.models.RAG.retrievers.composite.filter_selection import (
     ChunkSelection,
 )
+from DashAI.back.models.RAG.retrievers.composite.llm_judged_composite import (
+    LLMJudgedComposite,
+)
 from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
     RetrievalContext,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 #: Schema/param key names hoisted to avoid magic strings.
 _PARAM_K1 = "k1"
 _PARAM_TOP_K = "top_k"
-_PARAM_FUNCTION_CALL_MAX_TRIALS = "function_call_max_trials"
 
 #: Function name the model must call.
 SELECT_BEST_CHUNKS_FUNCTION = "select_best_chunks"
-
-logger = logging.getLogger(__name__)
 
 #: Trace summary keys.
 _SELECTION_TRACE_KEY = "selection"
@@ -229,7 +219,7 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
 
-class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
+class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
     """Selects the best ``top_k`` candidates from a child with an LLM.
 
     The child is queried with ``k1`` as a retrieval-size hint. Its output is
@@ -243,7 +233,6 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
     SCHEMA = AgenticRerankerRetrieverSchema
     CHILD_PARENT: ClassVar[type[BaseRetriever]] = ChunkScorer
     HONORS_TOP_K: ClassVar[bool] = False
-    CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Reranker Retriever",
         es="Recuperador Agéntico de Reranking",
@@ -277,11 +266,9 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         zh="k1 {k1}，前 k {top_k}，{prompt}",
     )
 
-    #: Nested component references the factories must resolve before construction.
-    COMPONENT_PARAMS: tuple[str, ...] = (RAG_LLM_MODEL_KEY, RAG_PARAM_PROMPT)
-
     #: Prompt family this retriever accepts.
     EVALUATION_PROMPT_BASE = AgenticRerankerPrompt
+    EVALUATOR_TYPE = FilterEvaluator
 
     EXPECTED_FUNCTION: ClassVar[str] = SELECT_BEST_CHUNKS_FUNCTION
     FUNCTION_DESCRIPTION: ClassVar[str] = (
@@ -320,14 +307,12 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         "required": [SELECTED_CHUNKS_KEY],
     }
 
-    #: The candidate size, the selection size, prompt, language model and retry
-    #: budget act at query time; the child is the only persisted state.
-    NON_PERSISTENT_PARAMS = CompositeRetriever.NON_PERSISTENT_PARAMS + (
+    #: The candidate size and the selection size act at query time, as do the
+    #: shared judge parameters of :class:`LLMJudgedComposite`; the child is the
+    #: only persisted state.
+    NON_PERSISTENT_PARAMS = LLMJudgedComposite.NON_PERSISTENT_PARAMS + (
         _PARAM_K1,
         _PARAM_TOP_K,
-        RAG_PARAM_PROMPT,
-        RAG_LLM_MODEL_KEY,
-        _PARAM_FUNCTION_CALL_MAX_TRIALS,
     )
 
     @classmethod
@@ -342,9 +327,8 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         ----------
         **kwargs
             Must contain ``children`` (handled by the composite base), ``k1``,
-            ``top_k``, ``prompt`` and ``llm_model``. ``function_call_max_trials``
-            is optional and defaults to
-            :data:`DEFAULT_FUNCTION_CALL_MAX_TRIALS`.
+            ``top_k``, ``function_call_max_trials``, ``prompt`` and
+            ``llm_model``; the schema supplies the defaults.
 
         Raises
         ------
@@ -372,37 +356,7 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
                 f"'{_PARAM_TOP_K}' must not exceed '{_PARAM_K1}', got "
                 f"top_k={self._top_k} and k1={self._k1}."
             )
-        self.function_call_max_trials = pop_positive_int(
-            self.params,
-            _PARAM_FUNCTION_CALL_MAX_TRIALS,
-            component_label="agentic reranker retriever",
-            default=DEFAULT_FUNCTION_CALL_MAX_TRIALS,
-            maximum=MAX_FUNCTION_CALL_TRIALS,
-        )
-        self.prompt = pop_required(
-            self.params,
-            RAG_PARAM_PROMPT,
-            component_label="agentic reranker retriever",
-        )
-        self.llm_model = pop_required(
-            self.params,
-            RAG_LLM_MODEL_KEY,
-            component_label="agentic reranker retriever",
-        )
-        if not self.llm_model.supports_function_calling():
-            raise RAGRetrieverCompositeValidationError(
-                f"{type(self).__name__} requires an llm_model with function "
-                f"calling support; {type(self.llm_model).__name__} does not "
-                "support function calling."
-            )
-        self._evaluator = FilterEvaluator(
-            self.prompt,
-            self.llm_model,
-            self.EXPECTED_FUNCTION,
-            self.FUNCTION_DESCRIPTION,
-            self.FUNCTION_PARAMETERS,
-            self.function_call_max_trials,
-        )
+        self._init_llm_judge(component_label="agentic reranker retriever")
 
     @property
     def retrieval_top_k(self) -> int:
@@ -461,11 +415,9 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
             selected = [candidates[index - 1] for index in selection.selected_indices]
 
         summary = self._selection_summary(candidates, selected, selection)
-        results = self._finalize_retrieval(selected)
-        return results, retriever_trace(
-            self,
-            results,
-            children=[child_node],
+        return self._result(
+            selected,
+            [child_node],
             applied_top_k=child.effective_size(self._k1),
             **{_SELECTION_TRACE_KEY: summary},
         )
@@ -524,21 +476,6 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
             "AgenticRerankerRetriever requires exactly one child retriever configured"
             " via the constructor; remove() is not supported."
         )
-
-    def close(self) -> None:
-        """Release the selection LLM and then the child retriever.
-
-        A failure while closing the LLM is logged rather than raised so cleanup
-        never masks the retrieval failure that ended the stage; the children are
-        still released through the composite base.
-
-        Returns
-        -------
-        None
-            Nothing.
-        """
-        close_llm(self.llm_model, type(self).__name__, "filter LLM", logger)
-        super().close()
 
     def _dedupe_candidates(self, chunks: List[Chunk]) -> List[Chunk]:
         """Deduplicate and cap the child's output to ``k1``.

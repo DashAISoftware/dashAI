@@ -18,13 +18,10 @@ from DashAI.back.models.RAG.exceptions.retriever import (
 )
 from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
     CALL_RETRIEVERS_KEY,
-    CHUNK_POSITION,
-    CHUNK_TEXT,
     DISCARD_KEY,
-    DOCUMENT_ID,
     REQUEST_CHUNKS_KEY,
-    ChunkPayload,
     RetrieverCatalog,
+    chunk_payloads,
 )
 from DashAI.back.models.RAG.retrievers.composite.evaluation_output import (
     RetrievalVerdict,
@@ -93,31 +90,6 @@ class RetrievalEvaluator:
             function_call_max_trials,
             logger,
         )
-
-    @staticmethod
-    def _chunk_payload(chunks: Sequence[Chunk]) -> List[ChunkPayload]:
-        """Return structured chunk payloads for the prompt.
-
-        Parameters
-        ----------
-        chunks : Sequence[Chunk]
-            Materialized pool chunks.
-
-        Returns
-        -------
-        List[ChunkPayload]
-            One payload per chunk with its document id, position and raw text.
-        """
-        payload: List[ChunkPayload] = []
-        for chunk in chunks:
-            payload.append(
-                {
-                    DOCUMENT_ID: chunk.document_id,
-                    CHUNK_POSITION: chunk.document_position,
-                    CHUNK_TEXT: chunk.text,
-                }
-            )
-        return payload
 
     def _retriever_catalog(self, children: Sequence[Any]) -> RetrieverCatalog:
         """Return the 1-based retriever index -> schema summary mapping.
@@ -199,7 +171,7 @@ class RetrievalEvaluator:
         """
         prompt_text = self._prompt.format(
             input=query,
-            chunks=self._chunk_payload(chunks),
+            chunks=chunk_payloads(chunks),
             pool_size=pool_size,
             top_k=top_k,
             retrievers=self._retriever_catalog(children),

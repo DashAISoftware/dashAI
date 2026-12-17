@@ -3,6 +3,7 @@ from typing import Any, ClassVar, Dict, List, Tuple
 
 from scipy.special import expit
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverEmptyChildrenError,
@@ -14,7 +15,7 @@ from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import TOP_K_FIELD
-from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref, retriever_trace
+from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 
 class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
@@ -39,10 +40,23 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
     relevance.
     """
 
-    DISPLAY_NAME: str = "Cross-Encoder Retriever"
-    DESCRIPTION: str = (
-        "Abstract re-ranker that uses a cross-encoder model to re-score "
-        "candidates retrieved by a child retriever."
+    DISPLAY_NAME: MultilingualString = MultilingualString(
+        en="Cross-Encoder Retriever",
+        es="Recuperador Cross-Encoder",
+        pt="Recuperador Cross-Encoder",
+        de="Cross-Encoder-Retriever",
+        zh="交叉编码器检索器",
+    )
+    DESCRIPTION: MultilingualString = MultilingualString(
+        en="Abstract re-ranker that uses a cross-encoder model to re-score "
+        "candidates retrieved by a child retriever.",
+        es="Reordenador abstracto que usa un modelo cross-encoder para reevaluar "
+        "los candidatos recuperados por un recuperador hijo.",
+        pt="Reordenador abstrato que usa um modelo cross-encoder para reavaliar "
+        "os candidatos recuperados por um recuperador filho.",
+        de="Abstrakter Reranker, der ein Cross-Encoder-Modell verwendet, um die "
+        "von einem Kind-Retriever abgerufenen Kandidaten neu zu bewerten.",
+        zh="抽象重排序器，使用交叉编码器模型重新评分子检索器检索到的候选结果。",
     )
 
     #: Re-ranking selects the final ``top_k`` at query time; the cross-encoder
@@ -179,18 +193,13 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
         candidates, child_node = child.retrieve_checked(query)
 
         if len(candidates) <= effective_k:
-            results = self._finalize_retrieval(candidates)
-            return results, retriever_trace(self, results, children=[child_node])
+            return self._result(candidates, [child_node])
 
         scores = self._cross_score(query, candidates)
         scored = list(zip(candidates, scores, strict=True))
         scored.sort(key=lambda x: x[1], reverse=True)
         results = [chunk for chunk, _ in scored[:effective_k]]
-        results = self._finalize_retrieval(results)
-        score_trace = self._score_trace(scored)
-        return results, retriever_trace(
-            self, results, children=[child_node], scores=score_trace
-        )
+        return self._result(results, [child_node], scores=self._score_trace(scored))
 
     def _score_trace(self, scored: List[Tuple[Chunk, float]]) -> List[Dict[str, Any]]:
         """Build the trace score entries for the returned chunks.
@@ -232,14 +241,14 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
             RAGRetrieverError: If the infrastructure has not been
                 injected.
         """
-        chunks = getattr(self, "chunks", None)
-        if chunks is None:
+        store = self._require_chunks()
+        if not store:
             raise RAGRetrieverError(
-                "Cross-encoder infrastructure not injected. "
-                "Call inject_infra() before score_chunks()."
+                "Cross-encoder corpus holds no chunks. Call inject_infra() with "
+                "the chunk store before score_chunks()."
             )
         chunk_map = {}
-        for doc_chunks in chunks.values():
+        for doc_chunks in store.values():
             for chunk in doc_chunks.values():
                 chunk_map[chunk.id] = chunk
 

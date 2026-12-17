@@ -55,9 +55,6 @@ from DashAI.back.models.RAG.retrievers.composite.agentic_retriever import (
     IncrementalFetch,
     plan_incremental_fetch,
 )
-from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
-    LLM_RETRIEVER_CATEGORY,
-)
 from DashAI.back.models.RAG.retrievers.composite.evaluation_output import (
     RetrievalVerdict,
 )
@@ -235,7 +232,6 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
     SCHEMA = AgenticSingleRetrieverSchema
     CHILD_PARENT: ClassVar[type[BaseRetriever]] = ChunkScorer
     HONORS_TOP_K: ClassVar[bool] = False
-    CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Single Retriever",
         es="Recuperador Agéntico Único",
@@ -449,8 +445,7 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
                 verdict, pool, contributed
             )
 
-        pool_chunks = self._finalize_retrieval(pool.materialize())
-        return pool_chunks, self._build_trace(pool_chunks, child_nodes, rounds)
+        return self._result(pool.materialize(), child_nodes, rounds=rounds)
 
     def _delegate_round(
         self,
@@ -577,18 +572,14 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
             chunks the pool gained from this call.
         """
         requested_top_k = fetch.top_k if fetch is not None and delegating else None
-        return {
-            "round": round_index + 1,
-            "name": type(child).__name__,
-            "requested_top_k": requested_top_k,
-            "applied_top_k": child.effective_size(requested_top_k),
-            "returned": 0,
-            "added": 0,
-            "verdict": None,
-            CALL_RETRIEVERS_KEY: {},
-            REQUEST_CHUNKS_KEY: {},
-            DISCARD_KEY: {},
-        }
+        return self._round_entry(
+            round_index,
+            name=type(child).__name__,
+            requested_top_k=requested_top_k,
+            applied_top_k=child.effective_size(requested_top_k),
+            returned=0,
+            added=0,
+        )
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score chunks by delegating to the single child.

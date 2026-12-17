@@ -1657,7 +1657,9 @@ def test_a_component_ref_with_non_dict_params_names_the_component():
 # ── Cleanup needs the registry only when it must compare ─────────────────────
 
 
-def test_cleanup_without_a_registry_works_when_the_retriever_is_unchanged(orm_db):
+def test_cleanup_without_a_registry_works_when_the_retriever_is_unchanged(
+    orm_db, client
+):
     """An unchanged retriever is compared raw, so no registry is needed."""
     parameters = {
         "documents": [],
@@ -1667,42 +1669,30 @@ def test_cleanup_without_a_registry_works_when_the_retriever_is_unchanged(orm_db
         },
     }
 
-    CleanupService(orm_db).cleanup_orphaned_resources(
-        999, parameters, copy.deepcopy(parameters)
-    )
+    CleanupService(
+        orm_db, client.app.container["component_registry"]
+    ).cleanup_orphaned_resources(999, parameters, copy.deepcopy(parameters))
 
 
-def test_unchanged_retriever_with_a_missing_plugin_does_not_raise(orm_db):
+def test_unchanged_retriever_with_a_missing_plugin_does_not_raise(orm_db, client):
     """A retriever whose plugin is gone is left alone while it is unchanged."""
     parameters = {
         "documents": [],
         "retriever_model": {"component": "PluginOnlyRetriever", "params": {"x": 1}},
     }
 
-    CleanupService(orm_db).cleanup_orphaned_resources(
-        999, parameters, copy.deepcopy(parameters)
-    )
+    CleanupService(
+        orm_db, client.app.container["component_registry"]
+    ).cleanup_orphaned_resources(999, parameters, copy.deepcopy(parameters))
     CleanupService(orm_db, {}).cleanup_orphaned_resources(
         999, parameters, copy.deepcopy(parameters)
     )
 
 
-def test_changed_retriever_without_a_registry_raises_a_clear_error(orm_db):
-    """A real change must be compared, which needs a registry."""
-    old_parameters = {
-        "documents": [],
-        "retriever_model": {
-            "component": "BM25Retriever",
-            "params": bm25_retriever_params(),
-        },
-    }
-    new_parameters = copy.deepcopy(old_parameters)
-    new_parameters["retriever_model"]["params"]["k1"] = 2.0
-
-    with pytest.raises(ValueError, match="registry"):
-        CleanupService(orm_db).cleanup_orphaned_resources(
-            999, old_parameters, new_parameters
-        )
+def test_cleanup_service_requires_a_component_registry(orm_db):
+    """The registry is a required argument, so a service without one is refused."""
+    with pytest.raises(TypeError):
+        CleanupService(orm_db)  # type: ignore[call-arg]
 
 
 def test_changed_retriever_whose_old_plugin_is_gone_is_treated_as_changed(

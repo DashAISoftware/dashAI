@@ -17,6 +17,7 @@ from DashAI.back.core.schema_fields import (
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGEmbeddingLoadError
+from DashAI.back.models.RAG.retrievers.base_retriever import Closeable
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.persistence import DensePersistence
 from DashAI.back.models.RAG.retrievers.ref_utils import COMPONENT_KEY, PARAMS_KEY
@@ -25,7 +26,6 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.models.RAG.retrievers.vector_database import (
     BaseVectorDatabase,
@@ -268,9 +268,8 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         The call is idempotent and safe when the converter has no ``close``
         hook of its own.
         """
-        close_embedding = getattr(self.embedding_model, "close", None)
-        if callable(close_embedding):
-            close_embedding()
+        if isinstance(self.embedding_model, Closeable):
+            self.embedding_model.close()
         self.vector_database.close()
         self._released = self._released or self._indexed
         self._indexed = False
@@ -291,8 +290,8 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         ``np.save`` writes to the open temporary file, so it does not append
         a second ``.npy`` suffix to the final name.
         """
-        for doc_id in sorted(self.chunks):
-            doc_chunks = self.chunks[doc_id]
+        for doc_id in sorted(self._require_chunks()):
+            doc_chunks = self._require_chunks()[doc_id]
             matrix_dir = self._persistence.matrix_dirs.get(doc_id)
             if matrix_dir is None or not doc_chunks:
                 continue
@@ -372,8 +371,8 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         self.chunk_id_to_doc_id: Dict[int, int] = {}
         self._chunk_key_by_id: Dict[int, Tuple[int, int]] = {}
         rows = _IndexRows()
-        for doc_id in sorted(self.chunks):
-            chunks = self.chunks[doc_id]
+        for doc_id in sorted(self._require_chunks()):
+            chunks = self._require_chunks()[doc_id]
             if not chunks:
                 continue
             matrix_dir = self._persistence.matrix_dirs.get(doc_id)
@@ -515,9 +514,9 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         results = []
         for chunk_id, _ in self.vector_database.search(query_embedding, k):
             doc_id, chunk_key = self._chunk_key_by_id[chunk_id]
-            results.append(self.chunks[doc_id][chunk_key])
+            results.append(self._require_chunks()[doc_id][chunk_key])
         results = self._finalize_retrieval(results)
-        return results, retriever_trace(self, results)
+        return results, self.build_trace_node(results)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score a set of chunk IDs against the query.

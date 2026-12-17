@@ -8,6 +8,7 @@ child-parent check that runs in the constructor and in ``add``.
 
 import pytest
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.exceptions import (
     RAGReferenceValidationError,
     RAGRetrieverError,
@@ -43,6 +44,14 @@ class _HonoringLeaf(BaseRetriever):
         super().__init__(**kwargs)
         self.received: list = []
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query: str, top_k: int | None = None):
         self.received.append(top_k)
         return [], {}
@@ -57,6 +66,14 @@ class _IgnoringLeaf(BaseRetriever):
         super().__init__(**kwargs)
         self.received: list = []
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query: str, top_k: int | None = None):
         self._check_top_k_honored(top_k)
         self.received.append(top_k)
@@ -68,6 +85,14 @@ class _Parent(CompositeRetriever):
 
     CHILD_PARENT = BaseRetriever
     HONORS_TOP_K = True
+
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
 
     def retrieve(self, query: str, top_k: int | None = None):
         return [], {}
@@ -89,6 +114,14 @@ class _ScorerParent(CompositeRetriever):
 
     CHILD_PARENT = ChunkScorer
     HONORS_TOP_K = False
+
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
 
     def retrieve(self, query: str, top_k: int | None = None):
         return [], {}
@@ -118,6 +151,14 @@ class TestHonorsTopKDeclaration:
         with pytest.raises(TypeError, match="HONORS_TOP_K"):
 
             class _Undeclared(BaseRetriever):
+                DESCRIPTION = MultilingualString(
+                    en="Test retriever.",
+                    es="Recuperador de prueba.",
+                    pt="Recuperador de teste.",
+                    de="Testabrufer.",
+                    zh="测试检索器。",
+                )
+
                 def retrieve(self, query: str, top_k: int | None = None):
                     return [], {}
 
@@ -176,6 +217,14 @@ class TestCHILDPARENTDeclaration:
 
             class _NoParent(CompositeRetriever):
                 HONORS_TOP_K = True
+
+                DESCRIPTION = MultilingualString(
+                    en="Test retriever.",
+                    es="Recuperador de prueba.",
+                    pt="Recuperador de teste.",
+                    de="Testabrufer.",
+                    zh="测试检索器。",
+                )
 
                 def retrieve(self, query: str, top_k: int | None = None):
                     return [], {}

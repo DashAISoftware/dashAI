@@ -60,7 +60,7 @@ from DashAI.back.models.RAG.RAG_constants import (
     TRACE_STAGE_RERANK,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
-from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref, retriever_trace
+from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
@@ -642,7 +642,7 @@ class RAGPipeline(BaseGenerativeModel):
             ) from e
         pool_refs = [chunk_ref(chunk) for chunk in pool]
         try:
-            node = retriever_trace(reranker, reranked, pool=pool_refs)
+            node = reranker.build_trace_node(reranked, pool=pool_refs)
         except Exception as e:
             raise RAGPipelineRuntimeError(
                 f"Failed to describe the pool reranker in the trace: {str(e)}"

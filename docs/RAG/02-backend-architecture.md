@@ -535,9 +535,12 @@ include the first-use model construction inside that stage and exclude that
 stage's teardown; `total_ms` includes all teardowns.
 
 The hooks live on `BaseRetriever` / `CompositeRetriever` /
-`AgenticRetriever` and `BaseQueryTransformation` /
-`LLMQueryTransformation`. Their defaults are no-ops; subclasses holding a model
-extend them.
+`LLMJudgedComposite` (the base of the agentic retrievers and the agentic
+reranker, which owns the close of its judge model) and `BaseQueryTransformation`
+/ `LLMQueryTransformation`. Their defaults are no-ops; subclasses holding a model
+extend them. A retriever's close closes every owned resource that exposes a
+`close` hook: a failure is logged with its owner and resource class, the
+remaining resources still close, and the first failure is raised afterwards.
 
 ### Generation Flow
 
@@ -751,11 +754,22 @@ Every retriever's `retrieve(query, top_k=None, **kwargs)` returns a
 a child's output go through `retrieve_checked`, which rejects any other shape. The trace is a
 JSON-serializable node `{"name": <class name>, "chunks": [<refs in retrieval
 order>], "children": [<child nodes>], ...}` built by
-`retrievers/trace_utils.py::retriever_trace`. Chunk refs use
+`BaseRetriever.build_trace_node`, which renders the class's own description and
+representation and its schema summary. Composites finish through
+`CompositeRetriever._result`, which finalizes the chunks once and builds the
+node. Chunk refs use
 `trace_utils.chunk_ref` — the single source of the `"<document_id>_<position>"`
 format that also keys the pipeline's `Dict` row. `children` is always a list
 (even for single-child composites) and is omitted for unit retrievers;
 techniques may add extras (the cross-encoder adds `scores` when it re-ranks).
+Schema summaries and representations are resolved only from the factory's raw
+construction snapshot, stored by `set_trace_params`. A retriever built without
+the factory (a direct constructor or a plugin) has no snapshot: its
+representation is `None` and its summary omits every parameter. A summary label
+whose value is unresolved or `None` is omitted, never filled with a default.
+Before `inject_infra`, a retriever's chunk store is `None`; reading the corpus
+(`collect_corpus`) or retrieving raises `RAGRetrieverError`. Concrete retrievers
+must declare `DESCRIPTION`, which `__init_subclass__` enforces.
 Composites capture their children's nodes while keeping their merge/rerank
 mathematics unchanged. The agentic retrievers add a `rounds` list. A
 post-round verdict entry carries the canonical `call_retrievers`,

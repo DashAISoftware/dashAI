@@ -25,6 +25,7 @@ from DashAI.back.converters.hugging_face.text_embedding import (
     MultilingualE5SmallEmbedding,
 )
 from DashAI.back.converters.scikit_learn.bag_of_words import BagOfWordsConverter
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
 from DashAI.back.models.RAG.RAG_pipeline import _chunk_label, merge_round_robin
@@ -79,7 +80,6 @@ from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import (
 from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import (
     TFIDFRetrieverSchema,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from tests.back.converters.text_embedding_stub import with_fake_model
 from tests.back.RAG.conftest import BOW_PARAMS
 from tests.back.RAG.vector_database_refs import in_memory_database
@@ -136,11 +136,19 @@ class _ExpansionRetriever(BaseRetriever):
         """Forward the configuration to the base retriever."""
         super().__init__(**kwargs)
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query: str, top_k: int | None = None
     ) -> Tuple[List[Chunk], Dict[str, object]]:
         """Return no chunks; the tests call the expansion helper directly."""
-        return [], retriever_trace(self, [])
+        return [], self.build_trace_node([])
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return no scores."""
@@ -162,11 +170,19 @@ class _FixedRetriever(BaseRetriever):
         super().__init__()
         self._fixed_chunks = chunks
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query: str, top_k: int | None = None
     ) -> Tuple[List[Chunk], Dict[str, object]]:
         """Return the fixed chunks and their trace node."""
-        return list(self._fixed_chunks), retriever_trace(self, self._fixed_chunks)
+        return list(self._fixed_chunks), self.build_trace_node(self._fixed_chunks)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return a zero distance for every requested chunk."""

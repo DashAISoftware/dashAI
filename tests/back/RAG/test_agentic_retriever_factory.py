@@ -23,6 +23,7 @@ from DashAI.back.core.schema_fields import (
     int_field,
     schema_field,
 )
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dataloaders.classes.dashai_document import DashAIDocument
 from DashAI.back.dependencies.database.models import (
     GenerativeSession,
@@ -65,7 +66,6 @@ from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
 )
 from DashAI.back.models.RAG.retrievers.retriever_factory import RetrieverFactory
 from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from DashAI.back.models.text_to_text_generation_model import (
     FunctionCallResult,
     TextToTextGenerationTaskModel,
@@ -133,12 +133,20 @@ class _LeafRetriever(CompositeRetriever, ChunkScorer):
 
     SCHEMA = _LeafSchema
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query: str, top_k: int | None = None
     ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Return one deterministic chunk so the pool is valid."""
         chunks = [_stub_chunk()]
-        return chunks, retriever_trace(self, chunks)
+        return chunks, self.build_trace_node(chunks)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return no scores."""
@@ -236,12 +244,20 @@ class _StubSparseRetriever(SparseRetriever, ChunkScorer):
     def save(self, filename: str = "") -> None:
         """No-op: the stub persists no state."""
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query: str, top_k: int | None = None
     ) -> Tuple[List[Chunk], Dict[str, Any]]:
         """Return one deterministic chunk so the pool is valid."""
         chunks = [_stub_chunk()]
-        return chunks, retriever_trace(self, chunks)
+        return chunks, self.build_trace_node(chunks)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return no scores."""

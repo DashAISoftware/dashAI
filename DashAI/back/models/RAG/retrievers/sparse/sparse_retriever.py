@@ -61,7 +61,7 @@ class SparseRetriever(UnitRetriever):
         """
         return {
             chunk.id: chunk
-            for document_chunks in self.chunks.values()
+            for document_chunks in self._require_chunks().values()
             for chunk in document_chunks.values()
         }
 
@@ -80,8 +80,8 @@ class SparseRetriever(UnitRetriever):
         """
         return [
             chunk
-            for document_id in sorted(self.chunks)
-            for _, chunk in sorted(self.chunks[document_id].items())
+            for document_id in sorted(self._require_chunks())
+            for _, chunk in sorted(self._require_chunks()[document_id].items())
         ]
 
     def row_map_for_corpus(self) -> Dict[int, int]:

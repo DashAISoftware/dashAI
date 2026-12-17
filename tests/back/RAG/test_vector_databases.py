@@ -555,6 +555,7 @@ def test_the_retriever_reports_its_vector_database_in_its_params():
             "similarity_metric": {"component": "EuclideanSimilarity", "params": {}},
         },
     }
+    retriever.set_trace_params({"vector_database": retriever.params["vector_database"]})
     assert retriever.get_schema_summary()["params"]["similarity_metric"] == (
         "EuclideanSimilarity"
     )

@@ -37,11 +37,13 @@ from DashAI.back.models.RAG.exceptions import (
 from DashAI.back.models.RAG.RAG_constants import (
     CHILDREN_KEY,
     COMPONENT_KEY,
-    COMPOSITE_RETRIEVER_NAMES,
     PARAMS_KEY,
     RAG_PARAM_CHUNKING_MODEL,
     RAG_PARAM_DOCUMENTS,
     RAG_PARAM_RETRIEVER_MODEL,
+)
+from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
+    CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.persistence import (
     CompositePersistence,
@@ -50,6 +52,10 @@ from DashAI.back.models.RAG.retrievers.persistence import (
 )
 from DashAI.back.models.RAG.retrievers.persistence_signature import (
     persistence_signature,
+)
+from DashAI.back.models.RAG.retrievers.ref_utils import (
+    component_is_subclass_of,
+    resolve_component_class,
 )
 from DashAI.back.services.RAG.chunking_service import ChunkingService
 from DashAI.back.services.RAG.config_equality import configs_equal
@@ -411,6 +417,11 @@ class IndexStatusService:
         -------
         bool
             ``True`` when the retriever and all of its children are fitted.
+
+        Raises
+        ------
+        RAGComponentNotFoundError
+            If a referenced component is not registered.
         """
         if not isinstance(retriever, dict):
             return False
@@ -423,7 +434,7 @@ class IndexStatusService:
         params = canonical.get(PARAMS_KEY)
         if not isinstance(params, dict):
             return False
-        if component in COMPOSITE_RETRIEVER_NAMES or CHILDREN_KEY in params:
+        if component_is_subclass_of(self._registry, component, CompositeRetriever):
             return self._composite_children_ready(
                 params.get(CHILDREN_KEY), chunk_set_id
             )
@@ -470,12 +481,15 @@ class IndexStatusService:
         Returns
         -------
         bool
-            ``False`` when the component is unregistered, its configuration is
-            unresolvable, or no matching dense or sparse row exists.
+            ``False`` when its configuration is unresolvable, or no matching
+            dense or sparse row exists.
+
+        Raises
+        ------
+        RAGComponentNotFoundError
+            If the component is not registered.
         """
-        if component not in self._registry:
-            return False
-        model_class = self._registry[component]["class"]
+        model_class = resolve_component_class(self._registry, component)
         persistence_type = model_class.PERSISTENCE_TYPE
         # A composite persists nothing of its own: its children are checked one
         # by one, so the composite itself is never a blocker.

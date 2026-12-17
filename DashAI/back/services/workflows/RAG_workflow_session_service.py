@@ -540,6 +540,6 @@ class RAGWorkflowSessionService(WorkflowSessionService):
         session : GenerativeSession
             Session to delete.
         """
-        SessionDocumentService(self.db, self.job_queue).delete_session(
-            session.id, commit=False
-        )
+        SessionDocumentService(
+            self.db, self.job_queue, component_registry=self.component_registry
+        ).delete_session(session.id, commit=False)

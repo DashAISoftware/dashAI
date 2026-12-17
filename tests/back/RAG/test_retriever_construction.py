@@ -12,6 +12,7 @@ from typing import Any, Tuple
 import pytest
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
@@ -38,7 +39,6 @@ from DashAI.back.models.RAG.retrievers.retriever_factory import (
     resolve_component_params,
 )
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 
 RAG_PATH = "C:/tmp/rag"
@@ -69,11 +69,19 @@ class _LeafComposite(CompositeRetriever):
 
     SCHEMA = _EmptySchema
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query: str, top_k: int | None = None
     ) -> Tuple[list[Chunk], dict]:
         """Return nothing; only construction is under test."""
-        return [], retriever_trace(self, [])
+        return [], self.build_trace_node([])
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -91,11 +99,19 @@ class _SchemalessComposite(CompositeRetriever):
     CHILD_PARENT = BaseRetriever
     HONORS_TOP_K = True
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query: str, top_k: int | None = None
     ) -> Tuple[list[Chunk], dict]:
         """Return nothing; only construction is under test."""
-        return [], retriever_trace(self, [])
+        return [], self.build_trace_node([])
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -133,11 +149,19 @@ class _UnitWithoutPersistence(UnitRetriever):
 
     SCHEMA = _EmptySchema
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query: str, top_k: int | None = None
     ) -> Tuple[list[Chunk], dict]:
         """Return nothing; only construction is under test."""
-        return [], retriever_trace(self, [])
+        return [], self.build_trace_node([])
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -151,11 +175,19 @@ class _UnitWithoutSchema(UnitRetriever):
 
     PERSISTENCE_TYPE = SparsePersistence
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query: str, top_k: int | None = None
     ) -> Tuple[list[Chunk], dict]:
         """Return nothing; only construction is under test."""
-        return [], retriever_trace(self, [])
+        return [], self.build_trace_node([])
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""

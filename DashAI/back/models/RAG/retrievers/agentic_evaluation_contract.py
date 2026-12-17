@@ -8,8 +8,9 @@ produces it.
 
 from __future__ import annotations
 
-from typing import Dict, TypedDict
+from typing import Dict, List, Sequence, TypedDict
 
+from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.base_retriever import SchemaSummary
 
 #: Structured chunk payload field names. The document id key is shared by chunk
@@ -42,6 +43,32 @@ class ChunkPayload(TypedDict):
     document_id: int
     position: int
     text: str
+
+
+def chunk_payloads(chunks: Sequence[Chunk]) -> List[ChunkPayload]:
+    """Return the structured prompt payload of each chunk, in order.
+
+    This is the single builder of chunk payloads: the retrieval evaluator and
+    the filter evaluator both show chunks to the model through it.
+
+    Parameters
+    ----------
+    chunks : Sequence[Chunk]
+        The chunks to describe.
+
+    Returns
+    -------
+    List[ChunkPayload]
+        One payload per chunk with its document id, position and raw text.
+    """
+    return [
+        {
+            DOCUMENT_ID: chunk.document_id,
+            CHUNK_POSITION: chunk.document_position,
+            CHUNK_TEXT: chunk.text,
+        }
+        for chunk in chunks
+    ]
 
 
 class DocumentSummary(TypedDict):

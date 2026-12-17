@@ -1,9 +1,8 @@
-import logging
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any, ClassVar, Dict, List, Tuple
 
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import (
     RAGReferenceValidationError,
     RAGRetrieverCompositeValidationError,
@@ -25,7 +24,6 @@ if TYPE_CHECKING:
     from DashAI.back.dependencies.registry.component_registry import (
         ComponentRegistry,
     )
-    from DashAI.back.models.RAG.documents import SourceDocument
     from DashAI.back.models.RAG.retrievers.retriever_factory import (
         RetrieverFactory,
         RetrieverFactoryResult,
@@ -34,8 +32,6 @@ if TYPE_CHECKING:
         RetrieverSetupResult,
         RetrieverSetupService,
     )
-
-log = logging.getLogger(__name__)
 
 
 def composite_child_configs(params: dict[str, Any]) -> list[dict[str, Any]]:
@@ -116,9 +112,9 @@ class CompositeRetriever(BaseRetriever, ABC):
             "child_parent" not in defining.__dict__
         ):
             raise TypeError(
-                f"{defining.__name__} defines retrieve but declares neither "
-                "CHILD_PARENT nor a child_parent override in its own body: declare "
-                "the class each child must derive from."
+                f"{defining.__name__} defines retrieve but declares neither the "
+                "attribute CHILD_PARENT nor a child_parent override in its own body: "
+                "declare CHILD_PARENT as the class each child must derive from."
             )
 
     @classmethod
@@ -250,30 +246,81 @@ class CompositeRetriever(BaseRetriever, ABC):
     def close(self) -> None:
         """Release every child's resources and this composite's own.
 
-        Each child is closed in order when it exposes a ``close`` hook. A
-        child's close failure is logged as a warning and isolated: the
-        remaining children and the base ``close`` still run, so one broken
-        child cannot leave the others holding resources.
+        The children are closed through :meth:`BaseRetriever._close_resources`,
+        so one broken child cannot leave the others holding resources.
 
         Returns
         -------
         None
             Nothing.
         """
-        for child in self._children:
-            close = getattr(child, "close", None)
-            if not callable(close):
-                continue
-            try:
-                close()
-            except Exception:
-                log.warning(
-                    "Error closing %s child retriever %s.",
-                    type(self).__name__,
-                    type(child).__name__,
-                    exc_info=True,
-                )
+        self._close_resources(self._children)
         super().close()
+
+    def collect_documents(self) -> Dict[int, SourceDocument]:
+        """Return this composite's documents merged with its children's.
+
+        Entries owned by this composite win over a child's entry with the same
+        document id.
+
+        Returns
+        -------
+        Dict[int, SourceDocument]
+            The merged document mapping keyed by document id.
+        """
+        collected = super().collect_documents()
+        for child in self._children:
+            for document_id, document in child.collect_documents().items():
+                collected.setdefault(document_id, document)
+        return collected
+
+    def collect_corpus(self) -> Dict[int, Dict[int, Chunk]]:
+        """Return this composite's chunk corpus merged with its children's.
+
+        Chunks owned by this composite win over a child's chunk with the same
+        document and chunk id.
+
+        Returns
+        -------
+        Dict[int, Dict[int, Chunk]]
+            The merged corpus keyed by document id and chunk id.
+        """
+        corpus = super().collect_corpus()
+        for child in self._children:
+            for document_id, document_chunks in child.collect_corpus().items():
+                merged = corpus.setdefault(document_id, {})
+                for chunk_id, chunk in document_chunks.items():
+                    merged.setdefault(chunk_id, chunk)
+        return corpus
+
+    def _result(
+        self,
+        chunks: List[Chunk],
+        child_nodes: List[Dict[str, Any]],
+        **extras: Any,
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+        """Finalize this composite's chunks and build its trace node.
+
+        Every composite ends ``retrieve`` through this method: the chunks are
+        finalized once by :meth:`BaseRetriever._finalize_retrieval`, then the
+        trace node lists them with the children's nodes under ``children``.
+
+        Parameters
+        ----------
+        chunks : List[Chunk]
+            The composite's output before finalization. Never mutated.
+        child_nodes : List[Dict[str, Any]]
+            The trace nodes of the children consulted, in execution order.
+        **extras : Any
+            Technique-specific trace keys (e.g. ``scores``) merged into the node.
+
+        Returns
+        -------
+        Tuple[List[Chunk], Dict[str, Any]]
+            The finalized chunks and this composite's trace node.
+        """
+        results = self._finalize_retrieval(chunks)
+        return results, self.build_trace_node(results, children=child_nodes, **extras)
 
     @abstractmethod
     def retrieve(

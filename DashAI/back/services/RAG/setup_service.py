@@ -105,7 +105,7 @@ class SetupService:
         self._registry = registry
         self._RAG_path = RAG_path
 
-        self._documents = DocumentService(db)
+        self._documents = DocumentService(db, component_registry=registry)
         self._chunking = ChunkingService(db, registry, RAG_path)
         self._prompts = PromptService(db, registry)
         self._llm = LLMService(db, registry)

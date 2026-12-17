@@ -487,3 +487,21 @@ an empty `documents` list:
   guard is load-bearing: without it `SetupService.build_pipeline` would create a
   chunk set over zero documents and fit a retriever on nothing, failing opaquely
   inside the vectorizer.
+
+## Unregistered component references
+
+A stored reference that names a component the registry does not hold, such as
+one provided by a plugin that was uninstalled, now fails loudly instead of being
+skipped or reported as not ready. This is a deliberate behavior change, and
+there is no fallback:
+
+- `IndexStatusService` raises `RAGComponentNotFoundError` while it reports a
+  session's index status. Before, the retriever was reported as not ready.
+- `RetrieverEvaluationValidationService.validate_recursive` and
+  `apply_defaults_recursive` raise `RAGComponentNotFoundError` for a nested
+  `component` name that is not registered. Before, that reference was skipped.
+- `CleanupService` raises `RAGComponentNotFoundError` when it must classify a
+  stored reference whose component is not registered.
+
+Reinstall the plugin, or change the session's configuration, before these paths
+can succeed.

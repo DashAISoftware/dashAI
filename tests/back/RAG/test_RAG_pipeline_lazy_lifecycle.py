@@ -16,6 +16,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.lazy_llm import LazyLLM
 from DashAI.back.models.RAG.exceptions import RAGPipelineRuntimeError
 from DashAI.back.models.RAG.RAG_pipeline import RAGPipeline, RAGPipelineConfig
@@ -391,6 +392,14 @@ class _CloseTrackingRetriever(BaseRetriever):
         self.fail_close = fail_close
         self.close_calls = 0
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query, top_k: int | None = None):
         return [], {"name": self.name, "chunks": []}
 
@@ -411,6 +420,14 @@ class _TestComposite(CompositeRetriever):
 
     HONORS_TOP_K = True
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query, top_k: int | None = None):
         return [], {"name": type(self).__name__, "chunks": []}
 
@@ -425,7 +442,8 @@ def test_composite_close_isolates_a_failing_child() -> None:
     healthy = _CloseTrackingRetriever("healthy")
     composite = _TestComposite(children=[failing, healthy])
 
-    composite.close()
+    with pytest.raises(RuntimeError, match="failing close exploded"):
+        composite.close()
 
     assert failing.close_calls == 1
     assert healthy.close_calls == 1

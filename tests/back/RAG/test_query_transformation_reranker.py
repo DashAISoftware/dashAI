@@ -14,6 +14,7 @@ from typing import Dict, List
 
 import pytest
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
@@ -65,6 +66,14 @@ class _Scorer(ChunkScorer):
         self._scores = scores
         self._top_k = top_k
         self.chunks = chunks
+
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
 
     def retrieve(self, query: str, top_k: int | None = None):
         raise NotImplementedError("a scorer stub is only ever asked to score")
@@ -178,6 +187,13 @@ class _RecordingReranker:
     def rerank_chunks(self, chunks: List[Chunk], query: str) -> List[Chunk]:
         self.calls.append(query)
         return list(reversed(chunks))
+
+    def build_trace_node(self, chunks: List[Chunk], **extras):
+        return {
+            "name": type(self).__name__,
+            "chunks": [chunk_ref(chunk) for chunk in chunks],
+            **extras,
+        }
 
 
 def _pipeline(retriever, reranker) -> RAGPipeline:
@@ -313,6 +329,14 @@ class _FakeScorer(ChunkScorer):
 
     def __init__(self, name: str) -> None:
         self.name = name
+
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
 
     def retrieve(self, query: str, top_k: int | None = None):
         raise NotImplementedError("a scorer stub is only ever asked to score")
@@ -511,15 +535,12 @@ class TestRerankTraceFailure:
     """A reranker whose trace node cannot be built fails the stage explicitly."""
 
     def test_undescribable_reranker_is_a_pipeline_error(self, monkeypatch):
-        import DashAI.back.models.RAG.RAG_pipeline as pipeline_module
-
         def _boom(*args, **kwargs):
             raise RuntimeError("cannot describe")
 
-        monkeypatch.setattr(pipeline_module, "retriever_trace", _boom)
-        pipeline = _pipeline(
-            _FixedRetriever([_chunk(0), _chunk(1)]), _RecordingReranker()
-        )
+        reranker = _RecordingReranker()
+        monkeypatch.setattr(reranker, "build_trace_node", _boom)
+        pipeline = _pipeline(_FixedRetriever([_chunk(0), _chunk(1)]), reranker)
 
         with pytest.raises(RAGPipelineRuntimeError, match="describe the pool reranker"):
             pipeline.multi_query_retrieval(["a", "b"], "original")

@@ -1,5 +1,7 @@
 import copy
+import logging
 import os
+import re
 from abc import ABC, abstractmethod
 from bisect import bisect_left
 from enum import Enum
@@ -10,10 +12,13 @@ from typing import (
     ClassVar,
     Dict,
     Final,
+    Iterable,
     List,
     NotRequired,
+    Protocol,
     Tuple,
     TypedDict,
+    runtime_checkable,
 )
 
 from DashAI.back.config_object import ConfigObject
@@ -36,6 +41,7 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     EXPANDED_CHUNK_SEPARATOR,
     WINDOW_FIELD,
 )
+from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 if TYPE_CHECKING:
     from DashAI.back.dependencies.registry.component_registry import (
@@ -52,7 +58,9 @@ if TYPE_CHECKING:
         RetrieverSetupService,
     )
 
-#: Sentinel returned when a schema-summary path cannot be resolved.
+log = logging.getLogger(__name__)
+
+#: Sentinel returned when a parameter path cannot be resolved.
 _UNRESOLVED: Final = object()
 
 #: Maximum number of nested composite levels summarized before stopping.
@@ -62,6 +70,43 @@ _MAX_SCHEMA_SUMMARY_DEPTH: Final = 32
 SCHEMA_CLASS = "class"
 SCHEMA_PARAMS = "params"
 SCHEMA_CHILDREN = "children"
+
+#: Trace node keys populated from the retriever itself; extras may never shadow
+#: them.
+TRACE_NAME = "name"
+TRACE_CHUNKS = "chunks"
+TRACE_DESCRIPTION = "description"
+TRACE_REPRESENTATION = "representation"
+TRACE_SCHEMA_SUMMARY = "schema_summary"
+_CANONICAL_TRACE_KEYS: Final = (
+    TRACE_NAME,
+    TRACE_CHUNKS,
+    TRACE_DESCRIPTION,
+    TRACE_REPRESENTATION,
+    TRACE_SCHEMA_SUMMARY,
+)
+
+#: Text rendered when a representation placeholder cannot be resolved.
+_MISSING_VALUE: Final = MultilingualString(
+    en="not set",
+    es="sin definir",
+    pt="não definido",
+    de="nicht gesetzt",
+    zh="未设置",
+)
+
+#: ``{name}`` placeholder of a representation template.
+_PLACEHOLDER_RE: Final = re.compile(r"\{([^{}]+)\}")
+
+
+@runtime_checkable
+class Closeable(Protocol):
+    """A resource that releases itself through a ``close()`` hook."""
+
+    def close(self) -> None:
+        """Release the resource."""
+        ...
+
 
 #: Recursive, JSON-serializable summary of a configured retriever.
 SchemaSummary = TypedDict(
@@ -129,20 +174,16 @@ class BaseRetriever(ConfigObject, ABC):
     #: no default, so an undeclared family fails instead of being guessed.
     EVALUATION_PROMPT_BASE: ClassVar[type["BasePrompt"]]
 
-    DISPLAY_NAME: str = MultilingualString(
+    DISPLAY_NAME: MultilingualString = MultilingualString(
         en="Retriever",
         es="Recuperador",
         pt="Recuperador",
         de="Retriever",
         zh="检索器",
     )
-    DESCRIPTION: str = MultilingualString(
-        en="Document retrieval component.",
-        es="Componente de recuperación de documentos.",
-        pt="Componente de recuperação de documentos.",
-        de="Komponente zur Dokumentabfrage.",
-        zh="文档检索组件。",
-    )
+    #: Localized description shown by the component picker. There is no default:
+    #: every concrete retriever declares its own (enforced by ``__init_subclass__``).
+    DESCRIPTION: ClassVar[MultilingualString]
     COLOR: str = "#9C27B0"
     ICON: str = "Search"
     CATEGORY: MultilingualString = MultilingualString(
@@ -213,14 +254,15 @@ class BaseRetriever(ConfigObject, ABC):
         return metadata
 
     def __init_subclass__(cls, **kwargs):
-        """Require a concrete retriever to declare whether it honors ``top_k``.
+        """Require a concrete retriever to declare ``HONORS_TOP_K`` and ``DESCRIPTION``.
 
         A class whose ``retrieve`` is still abstract is an intermediate base and
         is not checked; the concrete subclass that implements ``retrieve`` is.
 
         Raises:
             TypeError: If the class that defines ``retrieve`` does not declare
-                ``HONORS_TOP_K`` in its own body.
+                ``HONORS_TOP_K`` in its own body, or if no class in the hierarchy
+                below :class:`BaseRetriever` declares ``DESCRIPTION``.
         """
         super().__init_subclass__(**kwargs)
         if getattr(cls.retrieve, "__isabstractmethod__", False):
@@ -228,9 +270,19 @@ class BaseRetriever(ConfigObject, ABC):
         defining = next(klass for klass in cls.__mro__ if "retrieve" in klass.__dict__)
         if "HONORS_TOP_K" not in defining.__dict__:
             raise TypeError(
-                f"{defining.__name__} defines retrieve but does not declare "
-                "HONORS_TOP_K in its own body: set True when retrieve applies the "
-                "top_k override, False when it does not."
+                f"{defining.__name__} defines retrieve but does not declare the "
+                "attribute HONORS_TOP_K in its own body: set HONORS_TOP_K = True "
+                "when retrieve applies the top_k override, False when it does not."
+            )
+        if not any(
+            "DESCRIPTION" in klass.__dict__
+            for klass in cls.__mro__
+            if issubclass(klass, BaseRetriever) and klass is not BaseRetriever
+        ):
+            raise TypeError(
+                f"{cls.__name__} defines retrieve but no class in its hierarchy "
+                "below BaseRetriever declares the attribute DESCRIPTION: declare "
+                "DESCRIPTION = MultilingualString(...) on it or on a base class."
             )
 
     def __init__(self, **kwargs):
@@ -249,6 +301,9 @@ class BaseRetriever(ConfigObject, ABC):
         """
         self._db_id: int | None = None
         self._trace_params: Dict[str, Any] = {}
+        #: ``None`` until :meth:`inject_infra` supplies the chunk store. Every
+        #: reader goes through :meth:`_require_chunks`, which raises instead.
+        self.chunks: Dict[int, Dict[int, Chunk]] | None = None
         self.documents: Dict[int, SourceDocument] = {}
         self.enable_retrieve_then_expand: bool = kwargs.pop(
             ENABLE_FIELD, DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND
@@ -278,33 +333,27 @@ class BaseRetriever(ConfigObject, ABC):
         return dict(cls._get_main_parameters())
 
     def _resolve_first_segment(self, segment: str) -> Any:
-        """Resolve a first path segment from trace params, params or attributes.
+        """Resolve a first path segment from the construction snapshot.
 
-        ``_top_k`` is the one summary value stored under a private attribute
-        (the public ``top_k`` is popped during construction), so it is resolved
-        as a fallback when no raw configuration snapshot is available.
+        The schema summary and the representation read only the raw snapshot
+        stored by :meth:`set_trace_params`. A retriever built without the factory
+        has no snapshot, so every placeholder of it is unresolved.
 
         Parameters
         ----------
         segment : str
-            First segment of a dotted summary path.
+            First segment of a dotted path.
 
         Returns
         -------
         Any
-            The resolved value, or ``_UNRESOLVED`` when the segment is unknown.
+            The snapshot value, or ``_UNRESOLVED`` when the segment is absent.
         """
-        for source in (self._trace_params, self.params):
-            if segment in source:
-                return source[segment]
-        value = getattr(self, segment, _UNRESOLVED)
-        if value is _UNRESOLVED:
-            value = getattr(self, f"_{segment}", _UNRESOLVED)
-        return value
+        return self._trace_params.get(segment, _UNRESOLVED)
 
     @staticmethod
     def _resolve_next_segment(value: Any, segment: str) -> Any:
-        """Resolve a nested segment through component refs, dicts or attributes.
+        """Resolve a nested segment through a component reference or a dict.
 
         Parameters
         ----------
@@ -322,10 +371,13 @@ class BaseRetriever(ConfigObject, ABC):
             value = value.get("params") or {}
         if isinstance(value, dict):
             return value.get(segment, _UNRESOLVED)
-        return getattr(value, segment, _UNRESOLVED)
+        return _UNRESOLVED
 
     def _resolve_parameter(self, path: str) -> Any:
-        """Resolve a dotted parameter path against the live instance.
+        """Resolve a dotted parameter path against the construction snapshot.
+
+        The schema summary and the representation both resolve their
+        placeholders through this method, so the path contract is defined once.
 
         Parameters
         ----------
@@ -337,10 +389,7 @@ class BaseRetriever(ConfigObject, ABC):
         Any
             The resolved value, or ``_UNRESOLVED`` when any segment is unknown.
         """
-        segments: List[str] = []
-        for segment in path.split("."):
-            if segment:
-                segments.append(segment)
+        segments = [segment for segment in path.split(".") if segment]
         if not segments:
             return _UNRESOLVED
         value = self._resolve_first_segment(segments[0])
@@ -385,10 +434,7 @@ class BaseRetriever(ConfigObject, ABC):
         }
         if depth >= _MAX_SCHEMA_SUMMARY_DEPTH:
             return summary
-        try:
-            children = self.get_children()
-        except NotImplementedError:
-            children = []
+        children = self.get_children()
         if children:
             child_summaries: List[SchemaSummary] = []
             for child in children:
@@ -422,6 +468,225 @@ class BaseRetriever(ConfigObject, ABC):
             rendering.
         """
         self._trace_params = copy.deepcopy(params)
+
+    def get_trace_params(self) -> Dict[str, Any]:
+        """Return the raw construction snapshot used for trace rendering.
+
+        Returns
+        -------
+        Dict[str, Any]
+            The snapshot stored by :meth:`set_trace_params`, or an empty mapping
+            when the retriever was built without the factory.
+        """
+        return self._trace_params
+
+    @staticmethod
+    def _localized_texts(text: MultilingualString) -> Dict[str, str]:
+        """Return the non-empty language entries of a localized text.
+
+        Parameters
+        ----------
+        text : MultilingualString
+            The localized text to read. Its fields are read directly, so a
+            missing translation is dropped rather than replaced by English.
+
+        Returns
+        -------
+        Dict[str, str]
+            One entry per declared, non-empty language.
+        """
+        declared = {
+            "en": text.en,
+            "es": text.es,
+            "pt": text.pt,
+            "de": text.de,
+            "zh": text.zh,
+        }
+        return {language: value for language, value in declared.items() if value}
+
+    def get_description(self) -> Dict[str, str] | None:
+        """Return this retriever's description per language, if declared.
+
+        Returns
+        -------
+        Dict[str, str] | None
+            The localized ``DESCRIPTION`` this class inherits or declares, or
+            ``None`` when no language carries a text.
+        """
+        description = self._localized_texts(type(self).DESCRIPTION)
+        return description or None
+
+    def _render_placeholder(self, path: str) -> str | None:
+        """Render one representation placeholder as text.
+
+        Parameters
+        ----------
+        path : str
+            Dotted parameter path named by the placeholder.
+
+        Returns
+        -------
+        str | None
+            The scalar value, the nested component's class name for a component
+            reference, or ``None`` when the path does not resolve to either.
+        """
+        value = self._resolve_parameter(path)
+        if value is _UNRESOLVED or value is None:
+            return None
+        if is_component_ref(value):
+            return value[COMPONENT_KEY] or None
+        if isinstance(value, (str, int, float, bool)):
+            return str(value) or None
+        return None
+
+    def _render_template(self, template: str, missing: str) -> str | None:
+        """Interpolate one language of a representation template.
+
+        A template without placeholders is returned as is. A template whose
+        placeholders all fail to resolve returns ``None`` so the frontend can
+        fall back to the component description.
+
+        Parameters
+        ----------
+        template : str
+            The representation template in one language.
+        missing : str
+            The text shown, in the template's language, for a placeholder that
+            does not resolve.
+
+        Returns
+        -------
+        str | None
+            The rendered template, or ``None`` when no placeholder resolves.
+        """
+        saw_placeholder = False
+        resolved_placeholder = False
+
+        def replace(match: re.Match) -> str:
+            nonlocal saw_placeholder, resolved_placeholder
+            saw_placeholder = True
+            value = self._render_placeholder(match.group(1).strip())
+            if value is None:
+                return missing
+            resolved_placeholder = True
+            return value
+
+        rendered = _PLACEHOLDER_RE.sub(replace, template)
+        if saw_placeholder and not resolved_placeholder:
+            return None
+        return rendered
+
+    def render_representation(self) -> Dict[str, str] | None:
+        """Render this retriever's representation template per language.
+
+        Returns
+        -------
+        Dict[str, str] | None
+            The rendered template per language, or ``None`` when the class
+            declares no representation or no language renders.
+        """
+        template = type(self).get_representation()
+        if template is None:
+            return None
+        rendered: Dict[str, str] = {}
+        for language, text in self._localized_texts(template).items():
+            line = self._render_template(text, _MISSING_VALUE.get(language))
+            if line is not None:
+                rendered[language] = line
+        return rendered or None
+
+    def build_trace_node(self, chunks: List[Chunk], **extras: Any) -> Dict[str, Any]:
+        """Build the trace node describing one run of this retriever.
+
+        Parameters
+        ----------
+        chunks : List[Chunk]
+            The chunks this retriever returned, in retrieval order. Their
+            references become the node's ``chunks`` list.
+        **extras : Any
+            Technique-specific keys merged into the node (e.g. ``children`` for
+            composites, ``scores`` for the cross-encoder). They cannot shadow the
+            canonical keys (``name``, ``chunks``, ``description``,
+            ``representation``, ``schema_summary``).
+
+        Returns
+        -------
+        Dict[str, Any]
+            A JSON-serializable trace node. ``description`` and
+            ``representation`` are present when available; ``schema_summary``
+            is always present.
+
+        Raises
+        ------
+        ValueError
+            If *extras* names a canonical key.
+        """
+        canonical = [key for key in _CANONICAL_TRACE_KEYS if key in extras]
+        if canonical:
+            raise ValueError(
+                "Trace node keys "
+                + ", ".join(f"'{key}'" for key in canonical)
+                + " are canonical and cannot be overridden by extras."
+            )
+
+        node: Dict[str, Any] = {
+            TRACE_NAME: type(self).__name__,
+            TRACE_CHUNKS: [chunk_ref(chunk) for chunk in chunks],
+        }
+        description = self.get_description()
+        if description is not None:
+            node[TRACE_DESCRIPTION] = description
+        representation = self.render_representation()
+        if representation is not None:
+            node[TRACE_REPRESENTATION] = representation
+        node[TRACE_SCHEMA_SUMMARY] = self.get_schema_summary()
+        node.update(extras)
+        return node
+
+    def _require_chunks(self) -> Dict[int, Dict[int, Chunk]]:
+        """Return the injected chunk store, or raise when none was injected.
+
+        Returns
+        -------
+        Dict[int, Dict[int, Chunk]]
+            The chunk store set by :meth:`inject_infra`.
+
+        Raises
+        ------
+        RAGRetrieverError
+            If :meth:`inject_infra` has not supplied a chunk store.
+        """
+        if self.chunks is None:
+            raise RAGRetrieverError(
+                f"{type(self).__name__} has no chunk store; inject the "
+                "infrastructure (inject_infra) before reading or retrieving chunks."
+            )
+        return self.chunks
+
+    def collect_documents(self) -> Dict[int, SourceDocument]:
+        """Return the documents this retriever knows, keyed by document id.
+
+        Returns
+        -------
+        Dict[int, SourceDocument]
+            A copy of the injected document mapping. Composites merge their
+            children's documents into it.
+        """
+        return dict(self.documents)
+
+    def collect_corpus(self) -> Dict[int, Dict[int, Chunk]]:
+        """Return the chunk corpus this retriever holds, by document and chunk id.
+
+        Returns
+        -------
+        Dict[int, Dict[int, Chunk]]
+            A copy of the injected chunk store. Composites merge their
+            children's corpora into it.
+        """
+        return {
+            document_id: dict(document_chunks)
+            for document_id, document_chunks in self._require_chunks().items()
+        }
 
     def get_id(self) -> int | None:
         """Return the database ID of this retriever, or ``None``.
@@ -592,17 +857,11 @@ class BaseRetriever(ConfigObject, ABC):
         """
         if not chunks:
             return chunks
-        corpus = getattr(self, "chunks", None)
-        if not corpus:
-            raise RAGRetrieverError(
-                f"{type(self).__name__} has no chunk store, so it cannot merge "
-                f"{len(chunks)} retrieved chunks by position; inject the "
-                "infrastructure (inject_infra) before retrieving."
-            )
+        store = self._require_chunks()
 
         positions_by_document: Dict[int, List[int]] = {}
         chunk_by_position: Dict[int, Dict[int, Chunk]] = {}
-        for document_id, document_chunks in corpus.items():
+        for document_id, document_chunks in store.items():
             by_position = {c.document_position: c for c in document_chunks.values()}
             chunk_by_position[document_id] = by_position
             positions_by_document[document_id] = sorted(by_position)
@@ -747,6 +1006,48 @@ class BaseRetriever(ConfigObject, ABC):
         None
             Nothing.
         """
+
+    def _close_resources(self, resources: Iterable[object]) -> None:
+        """Close every resource that exposes a ``close()`` hook.
+
+        Resources are closed in order, and a failing resource never prevents the
+        others from closing. Each failure is logged with the owning retriever and
+        the resource's class. After every resource has been tried, the first
+        failure is raised, so the caller still sees that a close failed.
+
+        Parameters
+        ----------
+        resources : Iterable[object]
+            The resources this retriever owns, such as its children or its
+            language model.
+
+        Returns
+        -------
+        None
+            Nothing.
+
+        Raises
+        ------
+        Exception
+            The first error raised by a resource's ``close()``.
+        """
+        first_error: Exception | None = None
+        for resource in resources:
+            if not isinstance(resource, Closeable):
+                continue
+            try:
+                resource.close()
+            except Exception as error:
+                log.warning(
+                    "Error closing %s of %s.",
+                    type(resource).__name__,
+                    type(self).__name__,
+                    exc_info=True,
+                )
+                if first_error is None:
+                    first_error = error
+        if first_error is not None:
+            raise first_error
 
     def _check_top_k_honored(self, top_k: int | None) -> None:
         """Reject a ``top_k`` override on a retriever that does not apply one.
@@ -990,13 +1291,13 @@ class BaseRetriever(ConfigObject, ABC):
     def get_children(self) -> List["BaseRetriever"]:
         """Return the list of child retrievers (Composite pattern).
 
+        A retriever without children (a leaf) returns an empty list. Composites
+        must override this method to return their children.
+
         Returns:
             A list of :class:`BaseRetriever` children.
-
-        Raises:
-            NotImplementedError: If the subclass does not support children.
         """
-        raise NotImplementedError
+        return []
 
     def save(self, filename: str = "") -> None:
         """Persist the retriever's state to disk.

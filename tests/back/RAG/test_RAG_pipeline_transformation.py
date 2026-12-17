@@ -188,6 +188,13 @@ class _RecordingReranker:
     def get_representation(cls):
         return None
 
+    def build_trace_node(self, chunks, **extras):
+        return {
+            "name": type(self).__name__,
+            "chunks": [chunk_ref(chunk) for chunk in chunks],
+            **extras,
+        }
+
     def rerank_chunks(self, chunks, query):
         if self.error is not None:
             raise self.error

@@ -26,7 +26,6 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 log = logging.getLogger(__name__)
 
@@ -204,8 +203,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         child = self._dense_child
         candidates, child_node = child.retrieve_checked(query)
         if len(candidates) <= self._top_k:
-            results = self._finalize_retrieval(candidates)
-            return results, retriever_trace(self, results, children=[child_node])
+            return self._top_k_fallback(candidates, child_node)
 
         chunk_ids: List[int] = [c.id for c in candidates]
         scored: List[Tuple[int, float]] = child.score_chunks(chunk_ids, query)
@@ -216,16 +214,14 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
             if c.id in id_to_dist:
                 ordered.append(c)
         if len(ordered) <= self._top_k:
-            selected = self._finalize_retrieval(ordered[: self._top_k])
-            return selected, retriever_trace(self, selected, children=[child_node])
+            return self._top_k_fallback(ordered, child_node)
 
         relevance = np.array([1.0 - id_to_dist[c.id] for c in ordered])
         ordered_ids: List[int] = [c.id for c in ordered]
         try:
             vectors = child.get_chunk_vectors(ordered_ids)
         except (ValueError, RAGRetrieverError):
-            selected = self._finalize_retrieval(ordered[: self._top_k])
-            return selected, retriever_trace(self, selected, children=[child_node])
+            return self._top_k_fallback(ordered, child_node)
 
         if len(vectors) != len(ordered):
             log.warning(
@@ -234,14 +230,34 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
                 len(vectors),
                 len(ordered),
             )
-            selected = self._finalize_retrieval(ordered[: self._top_k])
-            return selected, retriever_trace(self, selected, children=[child_node])
+            return self._top_k_fallback(ordered, child_node)
 
         pairwise = cosine_similarity(vectors)
         selected_indices = self._mmr_select(relevance, pairwise)
         results = [ordered[i] for i in selected_indices]
-        results = self._finalize_retrieval(results)
-        return results, retriever_trace(self, results, children=[child_node])
+        return self._result(results, [child_node])
+
+    def _top_k_fallback(
+        self, candidates: List[Chunk], child_node: Dict[str, Any]
+    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+        """Return the first ``top_k`` candidates in child order, without MMR.
+
+        Used whenever MMR cannot run: the candidates already fit the budget, the
+        vectors are unavailable, or their count does not match the candidates.
+
+        Parameters
+        ----------
+        candidates : List[Chunk]
+            The candidates in the child's order.
+        child_node : Dict[str, Any]
+            The child's trace node.
+
+        Returns
+        -------
+        Tuple[List[Chunk], Dict[str, Any]]
+            The finalized leading candidates and this reranker's trace node.
+        """
+        return self._result(candidates[: self._top_k], [child_node])
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score chunks by delegating to the child retriever.

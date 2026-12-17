@@ -9,6 +9,7 @@ from typing import Dict, List, Tuple
 from DashAI.back.converters.hugging_face.text_embedding import (
     ParaphraseMultilingualMiniLML12V2Embedding,
 )
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
@@ -58,6 +59,14 @@ class _Unit(BaseRetriever):
     def _get_main_parameters(cls) -> Dict[str, str]:
         return {"top_k": "top_k"}
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(
         self, query, top_k: int | None = None
     ) -> Tuple[List[Chunk], Dict[str, object]]:
@@ -74,6 +83,7 @@ class _Unit(BaseRetriever):
 def test_unit_summary_resolves_params_and_omits_children():
     """A unit summary resolves its path and has no ``children`` key."""
     retriever = _Unit(top_k=5)
+    retriever.set_trace_params({"top_k": 5})
 
     summary = retriever.get_schema_summary()
 
@@ -91,6 +101,14 @@ def test_nested_component_path_is_resolved():
         def _get_main_parameters(cls) -> Dict[str, str]:
             return {"embedding_model": "embedding_model.batch_size"}
 
+        DESCRIPTION = MultilingualString(
+            en="Test retriever.",
+            es="Recuperador de prueba.",
+            pt="Recuperador de teste.",
+            de="Testabrufer.",
+            zh="测试检索器。",
+        )
+
         def retrieve(self, query, top_k: int | None = None):
             return [], {}
 
@@ -104,6 +122,14 @@ def test_nested_component_path_is_resolved():
         }
     )
 
+    retriever.set_trace_params(
+        {
+            "embedding_model": {
+                "component": "ParaphraseMultilingualMiniLML12V2Embedding",
+                "params": {"batch_size": 16},
+            }
+        }
+    )
     assert retriever.get_schema_summary()["params"] == {"embedding_model": 16}
 
 
@@ -116,6 +142,14 @@ def test_nested_path_resolves_from_factory_trace_params():
         @classmethod
         def _get_main_parameters(cls) -> Dict[str, str]:
             return {"embedding_model": "embedding_model.batch_size"}
+
+        DESCRIPTION = MultilingualString(
+            en="Test retriever.",
+            es="Recuperador de prueba.",
+            pt="Recuperador de teste.",
+            de="Testabrufer.",
+            zh="测试检索器。",
+        )
 
         def retrieve(self, query, top_k: int | None = None):
             return [], {}
@@ -150,6 +184,14 @@ def test_component_ref_path_renders_the_nested_class_name():
         def _get_main_parameters(cls) -> Dict[str, str]:
             return {"embedding_model": "embedding_model"}
 
+        DESCRIPTION = MultilingualString(
+            en="Test retriever.",
+            es="Recuperador de prueba.",
+            pt="Recuperador de teste.",
+            de="Testabrufer.",
+            zh="测试检索器。",
+        )
+
         def retrieve(self, query, top_k: int | None = None):
             return [], {}
 
@@ -163,6 +205,14 @@ def test_component_ref_path_renders_the_nested_class_name():
         }
     )
 
+    retriever.set_trace_params(
+        {
+            "embedding_model": {
+                "component": "BagOfWordsConverter",
+                "params": {"max_features": None},
+            }
+        }
+    )
     assert retriever.get_schema_summary()["params"] == {
         "embedding_model": "BagOfWordsConverter"
     }
@@ -178,13 +228,23 @@ def test_unresolvable_path_is_omitted():
         def _get_main_parameters(cls) -> Dict[str, str]:
             return {"missing": "does.not.exist", "top_k": "top_k"}
 
+        DESCRIPTION = MultilingualString(
+            en="Test retriever.",
+            es="Recuperador de prueba.",
+            pt="Recuperador de teste.",
+            de="Testabrufer.",
+            zh="测试检索器。",
+        )
+
         def retrieve(self, query, top_k: int | None = None):
             return [], {}
 
         def score_chunks(self, chunk_ids, query):
             return []
 
-    summary = _Missing(top_k=3).get_schema_summary()
+    retriever = _Missing(top_k=3)
+    retriever.set_trace_params({"top_k": 3})
+    summary = retriever.get_schema_summary()
 
     assert summary["params"] == {"top_k": 3}
 
@@ -200,6 +260,14 @@ def test_direct_bm25_summary_includes_similarity_and_top_k():
         top_k=5,
     )
 
+    retriever.set_trace_params(
+        {
+            "k1": 1.5,
+            "b": 0.75,
+            "similarity_function": {"component": "CosineSimilarity", "params": {}},
+            "top_k": 5,
+        }
+    )
     summary = retriever.get_schema_summary()
 
     assert summary["params"] == {
@@ -219,6 +287,12 @@ def test_direct_tfidf_summary_resolves_similarity_and_top_k():
         top_k=7,
     )
 
+    retriever.set_trace_params(
+        {
+            "similarity_function": {"component": "CosineSimilarity", "params": {}},
+            "top_k": 7,
+        }
+    )
     summary = retriever.get_schema_summary()
 
     assert summary["params"] == {"similarity_function": "CosineSimilarity", "top_k": 7}
@@ -236,6 +310,21 @@ def test_direct_dense_embedding_summary_resolves_nested_and_top_k():
         top_k=3,
     )
 
+    retriever.set_trace_params(
+        {
+            "embedding_model": {
+                "component": "ParaphraseMultilingualMiniLML12V2Embedding",
+                "params": {},
+            },
+            "vector_database": {
+                "component": "InMemoryVectorDatabase",
+                "params": {
+                    "similarity_metric": {"component": "CosineSimilarity", "params": {}}
+                },
+            },
+            "top_k": 3,
+        }
+    )
     summary = retriever.get_schema_summary()
 
     assert summary["params"] == {
@@ -251,6 +340,9 @@ def test_composite_summary_recurses_and_serializes_enums():
     parallel = ParallelRetriever(
         children=[_Unit(top_k=1), _Unit(top_k=2)], merge_strategy="round_robin"
     )
+    parallel.set_trace_params({"merge_strategy": "round_robin"})
+    for child, top_k in zip(parallel.get_children(), (1, 2), strict=True):
+        child.set_trace_params({"top_k": top_k})
 
     summary = parallel.get_schema_summary()
 
@@ -259,3 +351,11 @@ def test_composite_summary_recurses_and_serializes_enums():
     assert [child["class"] for child in summary["children"]] == ["_Unit", "_Unit"]
     assert summary["children"][1]["params"] == {"top_k": 2}
     assert json.dumps(summary)
+
+
+def test_direct_construction_without_a_snapshot_has_an_empty_summary():
+    """Without the factory there is no snapshot, so no parameter resolves."""
+    retriever = _Unit(top_k=5)
+
+    assert retriever.get_schema_summary() == {"class": "_Unit", "params": {}}
+    assert retriever.render_representation() is None

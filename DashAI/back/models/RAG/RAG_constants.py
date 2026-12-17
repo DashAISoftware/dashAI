@@ -1,6 +1,5 @@
 """Canonical RAG pipeline parameter keys.
 Single source of truth shared across models, services, and API layers.
-Also covers composite retriever names.
 
 Output rows
 -----------
@@ -130,29 +129,6 @@ RAG_INFRA_KEYS = frozenset({"session_id", "db", "component_registry", ENV_RAG_PA
 # All known pipeline keys combined (for the "unknown keys" guard)
 RAG_PARAM_KEYS_ALL = frozenset(
     RAG_INFRA_KEYS | RAG_PARAM_KEYS | set(RAG_MODEL_KEYS) | set(RAG_OPTIONAL_MODEL_KEYS)
-)
-
-COMPOSITE_RETRIEVER_NAMES = frozenset(
-    {
-        "SequentialRetriever",
-        "ParallelRetriever",
-        "MMRRerankerRetriever",
-        "SentenceTransformerCrossEncoderRetriever",
-        "AgenticSingleRetriever",
-        "AgenticEnsembleRetriever",
-        "AgenticRerankerRetriever",
-    }
-)
-
-#: LLM-backed composite retrievers whose nested ``llm_model``/``prompt`` refs
-#: need special validation and default resolution. It covers every LLM-backed
-#: retriever family.
-AGENTIC_RETRIEVER_NAMES = frozenset(
-    {
-        "AgenticSingleRetriever",
-        "AgenticEnsembleRetriever",
-        "AgenticRerankerRetriever",
-    }
 )
 
 # Keys of the explanatory texts a preset card shows in its info dialog: what the

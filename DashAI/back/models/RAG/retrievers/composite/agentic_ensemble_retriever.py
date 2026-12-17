@@ -55,9 +55,6 @@ from DashAI.back.models.RAG.retrievers.composite.agentic_retriever import (
     AgenticRetriever,
     plan_incremental_fetch,
 )
-from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
-    LLM_RETRIEVER_CATEGORY,
-)
 from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
     RetrievalContext,
 )
@@ -231,7 +228,6 @@ class AgenticEnsembleRetriever(AgenticRetriever):
     SCHEMA = AgenticEnsembleRetrieverSchema
     CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
     HONORS_TOP_K: ClassVar[bool] = False
-    CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Ensemble Retriever",
         es="Recuperador Agéntico de Conjunto",
@@ -442,8 +438,7 @@ class AgenticEnsembleRetriever(AgenticRetriever):
             pool = prepared
             self._emit_verdict(entry, verdict)
 
-        pool_chunks = self._finalize_retrieval(pool.materialize())
-        return pool_chunks, self._build_trace(pool_chunks, child_nodes, rounds)
+        return self._result(pool.materialize(), child_nodes, rounds=rounds)
 
     def _build_entry(
         self,
@@ -464,14 +459,7 @@ class AgenticEnsembleRetriever(AgenticRetriever):
         Dict[str, Any]
             A JSON-serializable round summary with the action maps initialized.
         """
-        return {
-            "round": round_index + 1,
-            "calls": call_entries,
-            "verdict": None,
-            CALL_RETRIEVERS_KEY: {},
-            REQUEST_CHUNKS_KEY: {},
-            DISCARD_KEY: {},
-        }
+        return self._round_entry(round_index, calls=call_entries)
 
     def _consult(
         self,

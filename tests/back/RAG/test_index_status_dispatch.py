@@ -5,6 +5,7 @@ from typing import Any, Tuple
 import pytest
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
@@ -14,7 +15,6 @@ from DashAI.back.models.RAG.retrievers.persistence import (
     DensePersistence,
     SparsePersistence,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.services.RAG.index_status_service import IndexStatusService
 
@@ -33,9 +33,17 @@ class _DenseStub(UnitRetriever):
     SCHEMA = _EmptySchema
     PERSISTENCE_TYPE = DensePersistence
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
         """Return nothing; only the lookup is under test."""
-        return [], retriever_trace(self, [])
+        return [], self.build_trace_node([])
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -50,9 +58,17 @@ class _SparseStub(UnitRetriever):
     SCHEMA = _EmptySchema
     PERSISTENCE_TYPE = SparsePersistence
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
         """Return nothing; only the lookup is under test."""
-        return [], retriever_trace(self, [])
+        return [], self.build_trace_node([])
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -71,9 +87,17 @@ class _UnknownStub(UnitRetriever):
     SCHEMA = _EmptySchema
     PERSISTENCE_TYPE = _UnknownPersistence
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
         """Return nothing; only the lookup is under test."""
-        return [], retriever_trace(self, [])
+        return [], self.build_trace_node([])
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""
@@ -89,9 +113,17 @@ class _CompositeStub(CompositeRetriever):
 
     SCHEMA = _EmptySchema
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query: str, top_k: int | None = None) -> Tuple[list, dict]:
         """Return nothing; only the lookup is under test."""
-        return [], retriever_trace(self, [])
+        return [], self.build_trace_node([])
 
     def score_chunks(self, chunk_ids: list[int], query: str) -> list:
         """Return no scores."""

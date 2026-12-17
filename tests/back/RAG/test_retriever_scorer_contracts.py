@@ -11,6 +11,7 @@ from typing import Any, Dict, List, Tuple
 import pytest
 
 from DashAI.back.core.schema_fields.component_field import declared_component_parent
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGReferenceValidationError,
@@ -47,7 +48,6 @@ from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
 )
 from DashAI.back.models.RAG.retrievers.retriever_factory import RetrieverFactory
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 REGISTERED = [
     AgenticEnsembleRetriever,
@@ -85,11 +85,19 @@ class _Leaf(BaseRetriever):
         BaseRetriever.__init__(self)
         self._result = result
 
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
     def retrieve(self, query: str, top_k: int | None = None):
         if self._result is not None:
             return self._result
         chunk = Chunk(id=1, document_id=1, document_position=0, text="t")
-        return [chunk], retriever_trace(self, [chunk])
+        return [chunk], self.build_trace_node([chunk])
 
 
 class TestChunkScorerIsARetrieverSubtype:
@@ -157,7 +165,7 @@ class TestRetrieveChecked:
 
             def retrieve(self, query, top_k=None):
                 seen.append((query, top_k))
-                return [], retriever_trace(self, [])
+                return [], self.build_trace_node([])
 
         _Recording().retrieve_checked("query", top_k=3)
 

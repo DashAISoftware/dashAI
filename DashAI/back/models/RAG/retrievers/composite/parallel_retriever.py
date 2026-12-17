@@ -12,11 +12,11 @@ from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
+from DashAI.back.models.RAG.retrievers.composite.retrieval_pool import chunk_key
 from DashAI.back.models.RAG.retrievers.enums import MergeStrategy
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 #: Schema param name of the strategy used to merge the children's results.
 MERGE_STRATEGY_FIELD: Final[str] = "merge_strategy"
@@ -154,22 +154,7 @@ class ParallelRetriever(CompositeRetriever):
             merged = self._merge_round_robin(all_child_results, total_k)
         else:
             merged = self._merge_interleave(all_child_results, total_k)
-        merged = self._finalize_retrieval(merged)
-        return merged, retriever_trace(self, merged, children=child_nodes)
-
-    @staticmethod
-    def _chunk_key(chunk: Chunk) -> Tuple[int, int]:
-        """Build a hashable dedup key from document_id and position.
-
-        Both values are ints — see Chunk model definition.
-
-        Args:
-            chunk: The chunk to generate a key for.
-
-        Returns:
-            A ``(document_id, document_position)`` tuple.
-        """
-        return (chunk.document_id, chunk.document_position)
+        return self._result(merged, child_nodes)
 
     def _merge_round_robin(
         self, child_results_list: List[List[Chunk]], total_k: int
@@ -194,7 +179,7 @@ class ParallelRetriever(CompositeRetriever):
             for child_results in child_results_list:
                 if i < len(child_results):
                     chunk = child_results[i]
-                    key = self._chunk_key(chunk)
+                    key = chunk_key(chunk)
                     if key in seen_keys:
                         continue
                     seen_keys.add(key)
@@ -223,7 +208,7 @@ class ParallelRetriever(CompositeRetriever):
 
         for child_results in child_results_list:
             for chunk in child_results:
-                key = self._chunk_key(chunk)
+                key = chunk_key(chunk)
                 if key in seen_keys:
                     continue
                 seen_keys.add(key)

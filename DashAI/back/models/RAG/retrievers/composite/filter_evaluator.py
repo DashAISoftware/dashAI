@@ -10,14 +10,11 @@ prompt component owns all rendering.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, Sequence
 
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
-    CHUNK_POSITION,
-    CHUNK_TEXT,
-    DOCUMENT_ID,
-    ChunkPayload,
+    chunk_payloads,
 )
 from DashAI.back.models.RAG.retrievers.composite.filter_selection import (
     ChunkSelection,
@@ -73,31 +70,6 @@ class FilterEvaluator:
             logger,
         )
 
-    @staticmethod
-    def _chunk_payloads(chunks: Sequence[Chunk]) -> List[ChunkPayload]:
-        """Return structured chunk payloads for the prompt.
-
-        Parameters
-        ----------
-        chunks : Sequence[Chunk]
-            The candidate chunks to select from.
-
-        Returns
-        -------
-        List[ChunkPayload]
-            One payload per chunk with its document id, position and raw text.
-        """
-        payload: List[ChunkPayload] = []
-        for chunk in chunks:
-            payload.append(
-                {
-                    DOCUMENT_ID: chunk.document_id,
-                    CHUNK_POSITION: chunk.document_position,
-                    CHUNK_TEXT: chunk.text,
-                }
-            )
-        return payload
-
     def evaluate(
         self,
         query: str,
@@ -131,7 +103,7 @@ class FilterEvaluator:
         """
         prompt_text = self._prompt.format(
             input=query,
-            chunks=self._chunk_payloads(chunks),
+            chunks=chunk_payloads(chunks),
             top_k=top_k,
             documents=context.document_payload(),
         )

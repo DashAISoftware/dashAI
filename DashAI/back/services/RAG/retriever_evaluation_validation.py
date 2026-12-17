@@ -15,16 +15,19 @@ from typing import Any, Callable, Dict, List
 
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
-from DashAI.back.models.RAG.RAG_constants import (
-    AGENTIC_RETRIEVER_NAMES,
-    RAG_PARAM_RETRIEVER_MODEL,
-)
+from DashAI.back.models.RAG.RAG_constants import RAG_PARAM_RETRIEVER_MODEL
 from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_AGENTIC_RERANKER_PROMPT_COMPONENT,
     DEFAULT_AGENTIC_RETRIEVER_PROMPT_COMPONENT,
     merge_rag_helper_llm_params,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import resolve_subclass
+from DashAI.back.models.RAG.retrievers.composite.llm_judged_composite import (
+    LLMJudgedComposite,
+)
+from DashAI.back.models.RAG.retrievers.ref_utils import (
+    component_is_subclass_of,
+    resolve_subclass,
+)
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
@@ -180,8 +183,7 @@ class RetrieverEvaluationValidationService:
             If any nested agentic reference is malformed.
         """
         if isinstance(value, dict):
-            component = value.get("component")
-            if isinstance(component, str) and component in AGENTIC_RETRIEVER_NAMES:
+            if self._is_llm_judged(value.get("component")):
                 self.validate(value)
             for child in value.values():
                 self.validate_recursive(child)
@@ -204,8 +206,7 @@ class RetrieverEvaluationValidationService:
             of either. Mutated in place when an agentic ref is found.
         """
         if isinstance(value, dict):
-            component = value.get("component")
-            if isinstance(component, str) and component in AGENTIC_RETRIEVER_NAMES:
+            if self._is_llm_judged(value.get("component")):
                 self.apply_defaults(value)
             for child in value.values():
                 self.apply_defaults_recursive(child)
@@ -216,6 +217,29 @@ class RetrieverEvaluationValidationService:
     # ------------------------------------------------------------------
     # Private helpers
     # ------------------------------------------------------------------
+
+    def _is_llm_judged(self, component: Any) -> bool:
+        """Whether a component name is a language-model-judged composite.
+
+        Such components carry a nested ``llm_model`` and ``prompt`` reference
+        that need validation and default resolution. The decision follows the
+        registered class, so a new judged retriever needs no name list.
+
+        Parameters
+        ----------
+        component : Any
+            The ``component`` value of a reference; a value that is not a string
+            is not judged.
+
+        Returns
+        -------
+        bool
+            ``True`` when the registered class derives from
+            :class:`LLMJudgedComposite`.
+        """
+        if not isinstance(component, str):
+            return False
+        return component_is_subclass_of(self._registry, component, LLMJudgedComposite)
 
     def _apply_llm_defaults(self, llm_ref: Dict[str, Any]) -> None:
         """Resolve the nested LLM's omitted params.
@@ -407,6 +431,5 @@ __all__: List[str] = [
     "DEFAULT_AGENTIC_RERANKER_PROMPT_NAMES",
     "DEFAULT_AGENTIC_PROMPT_NAMES",
     "DEFAULT_AGENTIC_RETRIEVER_PROMPT_NAMES",
-    "AGENTIC_RETRIEVER_NAMES",
     "RetrieverEvaluationValidationService",
 ]
