@@ -3,11 +3,7 @@ from typing import TYPE_CHECKING, Any, Dict, List
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
 from DashAI.back.core.schema_fields import (
     column_field,
-    int_field,
-    none_type,
     schema_field,
-    string_field,
-    union_type,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
@@ -28,8 +24,8 @@ if TYPE_CHECKING:
 class ScatterMatrixSchema(BaseExplorerSchema):
     """Schema for ScatterMatrixExplorer hyperparameters.
 
-    Configures the optional colour-group and symbol-group columns used to
-    differentiate sample clusters in the pairwise scatter matrix. All numeric
+    Configures the optional colour and symbol columns, both column fields,
+    used to differentiate sample clusters in the pairwise scatter matrix. All numeric
     columns to display on the axes are selected via the base schema.
     """
 
@@ -67,22 +63,34 @@ class ScatterMatrixSchema(BaseExplorerSchema):
             zh="点颜色",
         ),
     )  # type: ignore
-    simbol_group: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+    symbol_column: schema_field(
+        column_field(required=False, scope="any"),
         None,
         description=MultilingualString(
-            en=("Column name or index used to group point symbols."),
-            es=("Nombre o índice de columna para agrupar símbolos de puntos."),
-            pt=("Nome ou índice de coluna para agrupar símbolos de pontos."),
-            de=("Spaltenname oder -index zur Symbolgruppierung der Punkte."),
-            zh="用于按符号分组数据点的列名或索引。",
+            en=(
+                "Optional. The column that gives the points their symbol: one symbol "
+                "per value. It may also be one of the selected columns."
+            ),
+            es=(
+                "Opcional. La columna que da a los puntos su símbolo: un símbolo por "
+                "valor. Puede ser también una de las columnas seleccionadas."
+            ),
+            pt=(
+                "Opcional. A coluna que dá aos pontos o seu símbolo: um símbolo por "
+                "valor. Também pode ser uma das colunas selecionadas."
+            ),
+            de=(
+                "Optional. Die Spalte, die den Punkten ihr Symbol gibt: ein Symbol pro "
+                "Wert. Sie kann auch eine der ausgewählten Spalten sein."
+            ),
+            zh="可选。决定数据点符号的列：每个值一个符号。它也可以是所选列之一。",
         ),
         alias=MultilingualString(
-            en="Symbol group column",
-            es="Columna para grupo de símbolo",
-            pt="Coluna para grupo de símbolo",
-            de="Symbolgruppenspalte",
-            zh="符号分组列",
+            en="Point symbol",
+            es="Símbolo de los puntos",
+            pt="Símbolo dos pontos",
+            de="Punktsymbol",
+            zh="点符号",
         ),
     )  # type: ignore
 
@@ -157,48 +165,12 @@ class ScatterMatrixExplorer(RelationshipExplorer):
             Configuration keyword arguments. Recognized keys:
             color_column (str, optional): Name of the column that colours
             the points. Defaults to None.
-            simbol_group (str or int, optional): Column name or index to
-            assign point symbols. Defaults to None.
+            symbol_column (str, optional): Name of the column that gives
+            the points their symbol. Defaults to None.
         """
         self.color_column = kwargs.get("color_column")
-        self.simbol_column = kwargs.get("simbol_group")
+        self.symbol_column = kwargs.get("symbol_column")
         super().__init__(**kwargs)
-
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Extend column selection to include optional color
-        and symbol grouping columns.
-
-        Parameters
-        ----------
-        loaded_dataset : DashAIDataset
-            The full dataset.
-        columns : List[Dict[str, Any]]
-            Explicitly selected column descriptors.
-
-        Returns
-        -------
-        DashAIDataset
-            Dataset containing the selected columns plus any
-            optional grouping columns.
-        """
-        explorer_columns = [col["columnName"] for col in columns]
-        dataset_columns = loaded_dataset.column_names
-
-        if self.simbol_column is not None:
-            if isinstance(self.simbol_column, int):
-                idx = self.simbol_column
-                col = dataset_columns[idx]
-                if col not in explorer_columns:
-                    columns.append({"id": idx, "columnName": col})
-            else:
-                col = self.simbol_column
-                if col not in explorer_columns:
-                    columns.append({"columnName": col})
-            self.simbol_column = col
-
-        return super().prepare_dataset(loaded_dataset, columns)
 
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
         """Generate a Plotly scatter matrix for N selected columns.
@@ -225,13 +197,13 @@ class ScatterMatrixExplorer(RelationshipExplorer):
         dimensions = [col["columnName"] for col in explorer_info.columns]
 
         colorColumn = self.color_column if self.color_column in _df.columns else None
-        simbolColumn = self.simbol_column if self.simbol_column in _df.columns else None
+        symbolColumn = self.symbol_column if self.symbol_column in _df.columns else None
 
         fig = px.scatter_matrix(
             _df,
             dimensions=dimensions,
             color=colorColumn,
-            symbol=simbolColumn,
+            symbol=symbolColumn,
             title=f"Scatter Matrix of {len(dimensions)} columns",
         )
 
