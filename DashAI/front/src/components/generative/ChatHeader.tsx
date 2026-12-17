@@ -202,7 +202,7 @@ export default function ChatHeader({
           minWidth: 0,
         }}
       >
-        <Box sx={iconTileSx(theme, theme.palette.primary.main, 38)}>
+        <Box sx={iconTileSx(theme, theme.palette.accent.teal, 38)}>
           <TileIcon sx={{ fontSize: 20 }} />
         </Box>
         <Box sx={{ flex: 1, minWidth: 0, containerType: "inline-size" }}>

@@ -111,7 +111,7 @@ export default function InfoSessionModal({
         <SpecSheet
           title={sessionData.name}
           Icon={workflowIcon(sessionData.workflow_name)}
-          iconColor={theme.palette.primary.main}
+          iconColor={theme.palette.accent.teal}
           status={
             <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               {taskLabel}
