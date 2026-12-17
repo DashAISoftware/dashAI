@@ -27,6 +27,7 @@ from DashAI.back.core.schema_fields.utils import (
     build_component,
     build_component_fields,
     resolve_component_family,
+    validate_component,
 )
 
 
@@ -306,6 +307,58 @@ def test_build_component_rejects_a_builder_result_outside_the_family():
             where="the test",
             builder=build,
         )
+
+
+def test_validate_component_returns_the_class_and_the_validated_schema():
+    _ValidatedMember.construction_count = 0
+
+    component_class, validated = validate_component(
+        _registry(),
+        "_ValidatedMember",
+        {"context_window": 3},
+        family=_Family.__name__,
+        where="the test",
+    )
+
+    assert component_class is _ValidatedMember
+    assert isinstance(validated, _ContextSchema)
+    assert validated.context_window == 3
+    assert _ValidatedMember.construction_count == 0
+
+
+def test_validate_component_reports_an_unregistered_name_with_its_location():
+    with pytest.raises(
+        ComponentNotRegisteredError, match="_Missing' for the test is not registered"
+    ):
+        validate_component(
+            _registry(), "_Missing", {}, family=_Family.__name__, where="the test"
+        )
+
+
+def test_validate_component_rejects_a_wrong_family_before_validating():
+    _Outsider.construction_count = 0
+
+    with pytest.raises(ComponentFamilyError, match="must be a _Family"):
+        validate_component(
+            _registry(), "_Outsider", {}, family=_Family.__name__, where="the test"
+        )
+
+    assert _Outsider.construction_count == 0
+
+
+def test_validate_component_rejects_invalid_params_without_constructing():
+    _ValidatedMember.construction_count = 0
+
+    with pytest.raises(ValidationError):
+        validate_component(
+            _registry(),
+            "_ValidatedMember",
+            {"context_window": 0},
+            family=_Family.__name__,
+            where="the test",
+        )
+
+    assert _ValidatedMember.construction_count == 0
 
 
 def test_resolve_component_family_returns_the_registered_class():

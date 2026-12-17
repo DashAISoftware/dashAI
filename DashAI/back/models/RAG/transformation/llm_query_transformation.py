@@ -357,8 +357,7 @@ class LLMQueryTransformation(BaseQueryTransformation):
         Raises
         ------
         RAGTransformationConfigError
-            If ``prompt`` or ``llm_model`` is missing, or
-            ``function_call_max_trials`` is not a positive integer.
+            If ``prompt`` or ``llm_model`` is missing.
         """
         self.prompt = self._pop_required(kwargs, "prompt", "a prompt instance")
         self.llm_model = self._pop_required(
@@ -369,15 +368,6 @@ class LLMQueryTransformation(BaseQueryTransformation):
             "function_call_max_trials", DEFAULT_FUNCTION_CALL_MAX_TRIALS
         )
         self.reranker = kwargs.pop(RERANKER_KEY, None)
-        if (
-            isinstance(self.function_call_max_trials, bool)
-            or not isinstance(self.function_call_max_trials, int)
-            or not 1 <= self.function_call_max_trials <= MAX_FUNCTION_CALL_TRIALS
-        ):
-            raise RAGTransformationConfigError(
-                "'function_call_max_trials' must be an integer between 1 and "
-                f"{MAX_FUNCTION_CALL_TRIALS}, got {self.function_call_max_trials!r}."
-            )
 
     @staticmethod
     def _pop_required(kwargs: Dict[str, Any], key: str, description: str) -> Any:

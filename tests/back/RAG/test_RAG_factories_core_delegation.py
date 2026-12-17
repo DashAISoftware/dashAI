@@ -7,6 +7,8 @@ params against the class schema before it constructs the class.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 import pytest
@@ -32,6 +34,7 @@ from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGGenerationModelError,
     RAGReferenceValidationError,
+    RAGRetrieverEvaluationError,
     RAGTransformationConfigError,
 )
 from DashAI.back.models.RAG.llm_factory import LLMFactory
@@ -44,6 +47,10 @@ from DashAI.back.models.RAG.prompts.transformation import (
     default_query_rewriting_prompt,
 )
 from DashAI.back.models.RAG.RAG_constants import RERANKER_KEY
+from DashAI.back.models.RAG.retrievers.persistence import SparsePersistence
+from DashAI.back.models.RAG.retrievers.retriever_factory import RetrieverFactory
+from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
+from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import TFIDFRetriever
 from DashAI.back.models.RAG.transformation import (
     LLMQueryDecomposer,
     LLMQueryRewriter,
@@ -55,6 +62,7 @@ from DashAI.back.models.text_to_text_generation_model import (
 
 _MISSING = "_Missing"
 _CHARACTER_PARAMS: dict[str, Any] = {"chunk_size": 500, "chunk_overlap": 50}
+_RAG_PATH = "rag"
 
 
 class _StubLLMSchema(BaseSchema):
@@ -75,6 +83,25 @@ class _StubPrompt(BasePrompt):
     """Prompt stub the prompt factory builds through the core function."""
 
     SCHEMA = _StubPromptSchema
+
+    def __init__(self, **kwargs: Any) -> None:
+        self.kwargs = kwargs
+
+
+class _SizedPromptSchema(BaseSchema):
+    """Schema of a prompt stub with one parameter that must be positive."""
+
+    size: schema_field(
+        int_field(gt=0),
+        placeholder=1,
+        description="Size of the stub prompt.",
+    )  # type: ignore
+
+
+class _SizedPrompt(BasePrompt):
+    """Prompt stub whose schema rejects a non-positive size."""
+
+    SCHEMA = _SizedPromptSchema
 
     def __init__(self, **kwargs: Any) -> None:
         self.kwargs = kwargs
@@ -287,3 +314,139 @@ def test_transformer_without_a_reranker_is_built_unaffected():
     assert frozenset() == LLMQueryRewriter.DEFERRED_COMPONENT_FIELDS
     assert model.reranker is None
     assert model.history_window == 2
+
+
+def _retriever_create(
+    registry: ComponentRegistry,
+) -> Callable[[str, dict[str, Any]], Any]:
+    """Create through the retriever factory, with the sparse persistence it needs."""
+    factory = RetrieverFactory(registry, _RAG_PATH, {})
+    return lambda name, params: factory.create(
+        name, params, SparsePersistence(model_dir=None)
+    )
+
+
+@dataclass(frozen=True)
+class _FlowCase:
+    """One factory, the classes its checks run on, and the error of each check.
+
+    Attributes
+    ----------
+    make_create : Callable
+        Builds the factory's ``create(name, params)`` from a registry.
+    target : type
+        The class the factory builds, registered under its own name.
+    wrong_family : type
+        A registered class that is not of the factory's family.
+    registered : tuple of type
+        Every class the registry holds for the case.
+    family_error : type
+        The error the factory raises for a class outside its family.
+    invalid_params : dict
+        Params of *target* that its schema rejects.
+    """
+
+    make_create: Callable[[ComponentRegistry], Callable[[str, dict[str, Any]], Any]]
+    target: type
+    wrong_family: type
+    registered: tuple[type, ...]
+    family_error: type[Exception]
+    invalid_params: dict[str, Any]
+
+
+_FLOW_CASES: dict[str, _FlowCase] = {
+    "llm": _FlowCase(
+        make_create=lambda registry: LLMFactory(registry).create,
+        target=_StubLLM,
+        wrong_family=DefaultQueryRewritingPrompt,
+        registered=(_StubLLM, DefaultQueryRewritingPrompt),
+        family_error=RAGGenerationModelError,
+        invalid_params={"context_window": 0},
+    ),
+    "prompt": _FlowCase(
+        make_create=lambda registry: PromptFactory(registry).create,
+        target=_SizedPrompt,
+        wrong_family=_StubLLM,
+        registered=(_SizedPrompt, _StubLLM),
+        family_error=RAGReferenceValidationError,
+        invalid_params={"size": 0},
+    ),
+    "chunking": _FlowCase(
+        make_create=lambda registry: ChunkingModelFactory(registry).create,
+        target=CharacterChunkModel,
+        wrong_family=DefaultQueryRewritingPrompt,
+        registered=(CharacterChunkModel, DefaultQueryRewritingPrompt),
+        family_error=RAGReferenceValidationError,
+        invalid_params={"chunk_size": 1, "chunk_overlap": 1},
+    ),
+    "transformation": _FlowCase(
+        make_create=lambda registry: TransformationFactory(registry).create,
+        target=LLMQueryRewriter,
+        wrong_family=CharacterChunkModel,
+        registered=(LLMQueryRewriter, CharacterChunkModel),
+        family_error=RAGTransformationConfigError,
+        invalid_params={"function_call_max_trials": 0},
+    ),
+    "retriever": _FlowCase(
+        make_create=_retriever_create,
+        target=TFIDFRetriever,
+        wrong_family=CharacterChunkModel,
+        registered=(TFIDFRetriever, CharacterChunkModel),
+        family_error=RAGRetrieverEvaluationError,
+        invalid_params={"top_k": 0},
+    ),
+}
+
+
+def _recording_init(constructed: list[str]) -> Callable[..., None]:
+    """Return an ``__init__`` that records the class built instead of building it."""
+
+    def record(self: Any, **kwargs: Any) -> None:
+        constructed.append(type(self).__name__)
+
+    return record
+
+
+@pytest.mark.parametrize("case_name", list(_FLOW_CASES))
+def test_every_rag_factory_checks_name_then_family_then_schema_before_building(
+    case_name, monkeypatch
+):
+    """The shared flow: an unknown name, a wrong family and an invalid schema.
+
+    The family is checked before the params, so a wrong-family class is refused
+    even with params its schema would reject, and nothing is constructed on
+    any of the three failures.
+    """
+    case = _FLOW_CASES[case_name]
+    constructed: list[str] = []
+    for klass in (case.target, case.wrong_family):
+        monkeypatch.setattr(klass, "__init__", _recording_init(constructed))
+    create = case.make_create(ComponentRegistry(list(case.registered)))
+
+    with pytest.raises(RAGComponentNotFoundError, match=_MISSING):
+        create(_MISSING, {})
+    with pytest.raises(case.family_error):
+        create(case.wrong_family.__name__, case.invalid_params)
+    with pytest.raises(ValidationError):
+        create(case.target.__name__, case.invalid_params)
+
+    assert constructed == []
+
+
+def test_create_unit_refuses_a_nested_component_outside_its_family(monkeypatch):
+    """A unit retriever checks its nested components like a composite does."""
+    constructed: list[str] = []
+    monkeypatch.setattr(TFIDFRetriever, "__init__", _recording_init(constructed))
+    registry = ComponentRegistry([TFIDFRetriever, CosineSimilarity])
+    params = {
+        "vectorizer": {"component": "CosineSimilarity", "params": {}},
+        "similarity_function": {"component": "CosineSimilarity", "params": {}},
+        "top_k": 5,
+    }
+
+    with pytest.raises(RAGRetrieverEvaluationError, match="must be a TFIDFConverter"):
+        RetrieverFactory(registry, _RAG_PATH, {}).create_unit(
+            TFIDFRetriever, params, SparsePersistence(model_dir=None)
+        )
+
+    assert constructed == []

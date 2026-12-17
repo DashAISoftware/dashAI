@@ -12,12 +12,23 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.component_references import (
     COMPONENT_KEY,
     PARAMS_KEY,
-    resolve_component_class,
+    CoreErrorTypes,
+    build_rag_component,
 )
+from DashAI.back.models.RAG.exceptions import RAGComponentNotFoundError
 from DashAI.back.models.RAG.retrievers.similarity import BaseSimilarityMetric
 
 #: Schema param name of the distance metric a vector database ranks vectors with.
 SIMILARITY_METRIC_FIELD: Final[str] = "similarity_metric"
+
+#: Error types of a metric reference the database resolves itself. A metric of
+#: the wrong family is a ``TypeError``, as :func:`require_compatible_metric`
+#: has always reported it to the constructor's callers.
+_METRIC_ERRORS: Final[CoreErrorTypes] = CoreErrorTypes(
+    not_registered=RAGComponentNotFoundError,
+    family=TypeError,
+    field=None,
+)
 
 
 class BaseVectorDatabase(ConfigObject, ABC):
@@ -95,10 +106,16 @@ class BaseVectorDatabase(ConfigObject, ABC):
         """
         metric = kwargs.pop(SIMILARITY_METRIC_FIELD, None)
         if is_component_ref(metric):
-            metric_class = resolve_component_class(
-                di["component_registry"], metric[COMPONENT_KEY]
+            # Built through the core, as a factory builds a nested component: the
+            # family is checked, the params validated, then the metric constructed.
+            metric = build_rag_component(
+                di["component_registry"],
+                metric[COMPONENT_KEY],
+                metric[PARAMS_KEY],
+                family=self.METRIC_CAPABILITY.__name__,
+                where=f"'{SIMILARITY_METRIC_FIELD}' of {type(self).__name__}",
+                errors=_METRIC_ERRORS,
             )
-            metric = metric_class(**metric[PARAMS_KEY])
         self._similarity_metric: BaseSimilarityMetric = require_compatible_metric(
             metric, self.METRIC_CAPABILITY
         )

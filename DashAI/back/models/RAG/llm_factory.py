@@ -9,8 +9,14 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
-from DashAI.back.models.RAG.component_references import build_rag_component
-from DashAI.back.models.RAG.exceptions import RAGGenerationModelError
+from DashAI.back.models.RAG.component_references import (
+    CoreErrorTypes,
+    build_rag_component,
+)
+from DashAI.back.models.RAG.exceptions import (
+    RAGComponentNotFoundError,
+    RAGGenerationModelError,
+)
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
@@ -20,6 +26,13 @@ _LLM_FAMILY: Final[str] = TextToTextGenerationTaskModel.__name__
 
 #: Location of an LLM component, used in the error messages.
 _LLM_WHERE: Final[str] = "the LLM factory"
+
+#: RAG error types the core's component errors are reported as.
+_LLM_ERRORS: Final[CoreErrorTypes] = CoreErrorTypes(
+    not_registered=RAGComponentNotFoundError,
+    family=RAGGenerationModelError,
+    field=None,
+)
 
 
 @dataclass(frozen=True)
@@ -63,6 +76,6 @@ class LLMFactory:
             params,
             family=_LLM_FAMILY,
             where=_LLM_WHERE,
-            family_error=RAGGenerationModelError,
+            errors=_LLM_ERRORS,
         )
         return LLMFactoryResult(model=model)

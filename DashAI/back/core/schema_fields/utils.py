@@ -314,15 +314,63 @@ def build_component(
     pydantic.ValidationError
         If *params* do not satisfy the component's schema.
     """
-    component_class = resolve_component_family(
-        component_registry, component_name, family=family, where=where
+    component_class, _ = validate_component(
+        component_registry, component_name, params, family=family, where=where
     )
-    component_class.SCHEMA.model_validate(params)
     if builder is None:
         return component_class(**params)
     instance = builder(component_name, params)
     _require_family(where, family, component_name, type(instance))
     return instance
+
+
+def validate_component(
+    component_registry: "ComponentRegistry",
+    component_name: str,
+    params: dict[str, Any],
+    *,
+    family: str,
+    where: str,
+) -> tuple[type, "BaseSchema"]:
+    """Resolve a registered component, check its family and validate its params.
+
+    The steps that come before anything is built, in order: the name is looked
+    up, the registered class is checked against *family*, and *params* are
+    validated against the class ``SCHEMA``. :func:`build_component` runs this
+    sequence and then constructs the component; a caller that builds the
+    component itself runs it alone.
+
+    Parameters
+    ----------
+    component_registry : ComponentRegistry
+        Registry used to resolve the component name to its class.
+    component_name : str
+        Registered name of the component.
+    params : dict[str, Any]
+        Parameters of the component, validated against its class schema.
+    family : str
+        Name of the class the component must derive from.
+    where : str
+        Human-readable location of the component, used in the error messages.
+
+    Returns
+    -------
+    tuple[type, BaseSchema]
+        The registered class and the validated schema instance of *params*.
+
+    Raises
+    ------
+    ComponentNotRegisteredError
+        If the registry does not hold *component_name*.
+    ComponentFamilyError
+        If the registered class does not derive from *family*.
+    pydantic.ValidationError
+        If *params* do not satisfy the component's schema.
+    """
+    component_class = resolve_component_family(
+        component_registry, component_name, family=family, where=where
+    )
+    return component_class, component_class.SCHEMA.model_validate(params)
 
 
 def resolve_component_family(

@@ -10,17 +10,48 @@ an unknown or misplaced component as :class:`RAGReferenceValidationError` (a
 Every recursive walk over a params tree goes through :func:`map_params`, which
 owns the dict / list / leaf recursion and the recognition of component
 references. Each walk supplies only the callbacks that differ.
+
+Every core call a factory makes (:func:`validate_component` through
+:func:`validate_rag_component`, :func:`build_component` through
+:func:`build_rag_component`, and :func:`build_component_fields` in
+:func:`build_rag_component_fields`) runs inside :func:`core_errors_as`, the one
+place that translates the core's errors into the RAG exception types of the
+factory. A factory passes its own :class:`CoreErrorTypes`. The error types per
+factory are:
+
+* ``LLMFactory``: not registered ``RAGComponentNotFoundError``; wrong family
+  ``RAGGenerationModelError``; other field errors not mapped.
+* ``PromptFactory``: not registered ``RAGComponentNotFoundError``; wrong family
+  ``RAGReferenceValidationError``; other field errors not mapped.
+* ``ChunkingModelFactory``: not registered ``RAGComponentNotFoundError``; wrong
+  family ``RAGReferenceValidationError``; other field errors not mapped.
+* ``TransformationFactory``: not registered ``RAGComponentNotFoundError``; wrong
+  family and other field errors ``RAGTransformationConfigError``.
+* ``RetrieverFactory`` (every path): not registered
+  ``RAGComponentNotFoundError``; wrong family ``RAGRetrieverEvaluationError``;
+  other field errors ``RAGReferenceValidationError``.
+
+``resolve_subclass`` is the validation-time check, which reports its own
+failures as ``RAGReferenceValidationError`` and is not a core translation.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Callable
 
 from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.schema_fields.utils import (
+    ComponentBuilder,
     ComponentFamilyError,
+    ComponentFieldError,
     ComponentNotRegisteredError,
     build_component,
+    build_component_fields,
+    resolve_component_family,
+    validate_component,
 )
 from DashAI.back.dependencies.registry.component_registry import REGISTRY_CLASS_KEY
 from DashAI.back.models.RAG.exceptions import (
@@ -34,6 +65,7 @@ from DashAI.back.models.RAG.RAG_constants import (
 )
 
 if TYPE_CHECKING:
+    from DashAI.back.core.schema_fields.base_schema import BaseSchema
     from DashAI.back.dependencies.registry.component_registry import (
         ComponentRegistry,
     )
@@ -44,12 +76,16 @@ __all__ = [
     "CHILDREN_KEY",
     "COMPONENT_KEY",
     "PARAMS_KEY",
+    "CoreErrorTypes",
     "ParamsRecurse",
     "build_rag_component",
+    "build_rag_component_fields",
     "component_is_subclass_of",
+    "core_errors_as",
     "map_params",
     "resolve_component_class",
     "resolve_subclass",
+    "validate_rag_component",
 ]
 
 #: Continuation a :func:`map_params` callback calls to walk a child value.
@@ -158,19 +194,116 @@ def resolve_component_class(registry: ComponentRegistry, name: str) -> type:
     return registry[name][REGISTRY_CLASS_KEY]
 
 
-def build_rag_component(
+@dataclass(frozen=True)
+class CoreErrorTypes:
+    """The RAG exception types a factory raises for the core's errors.
+
+    Attributes
+    ----------
+    not_registered : type[Exception]
+        Raised when a referenced name is not in the registry.
+    family : type[Exception]
+        Raised when a registered class does not derive from the family its
+        field or factory declares.
+    field : type[Exception] | None
+        Raised for any other component field error, such as a value that is
+        not a reference. ``None`` leaves such an error unmapped, so it
+        propagates as the core raised it.
+    """
+
+    not_registered: type[Exception]
+    family: type[Exception]
+    field: type[Exception] | None
+
+
+@contextmanager
+def core_errors_as(errors: CoreErrorTypes) -> Iterator[None]:
+    """Translate the core's component errors into a factory's RAG error types.
+
+    The family and not-registered errors are both :class:`ComponentFieldError`
+    subclasses, so they are matched first and the field error last.
+
+    Parameters
+    ----------
+    errors : CoreErrorTypes
+        The error types of the factory that wraps the core call.
+
+    Raises
+    ------
+    Exception
+        The RAG error type of the core error that was raised inside the block.
+    """
+    try:
+        yield
+    except ComponentNotRegisteredError as error:
+        raise errors.not_registered(str(error)) from error
+    except ComponentFamilyError as error:
+        raise errors.family(str(error)) from error
+    except ComponentFieldError as error:
+        if errors.field is None:
+            raise
+        raise errors.field(str(error)) from error
+
+
+def resolve_rag_component_class(
+    registry: ComponentRegistry,
+    name: str,
+    *,
+    family: str,
+    where: str,
+    errors: CoreErrorTypes,
+) -> type:
+    """Resolve a registered class of a family without validating or building it.
+
+    The lookup and the family check of :func:`validate_rag_component`, for a
+    caller that needs the class before it has any params, such as a factory
+    that dispatches on the class.
+
+    Parameters
+    ----------
+    registry : ComponentRegistry
+        The application component registry.
+    name : str
+        Registered component name.
+    family : str
+        Name of the class the component must derive from.
+    where : str
+        Human-readable location of the component, used in the error messages.
+    errors : CoreErrorTypes
+        The error types of the calling factory.
+
+    Returns
+    -------
+    type
+        The registered class.
+
+    Raises
+    ------
+    Exception
+        The factory's not-registered error, if the component is not registered,
+        or its family error, if the registered class does not derive from
+        *family*.
+    """
+    with core_errors_as(errors):
+        return resolve_component_family(registry, name, family=family, where=where)
+
+
+def validate_rag_component(
     registry: ComponentRegistry,
     name: str,
     params: dict[str, Any],
     *,
     family: str,
     where: str,
-    family_error: type[Exception],
-) -> Any:
-    """Build a registered component of a family, reporting failures as RAG errors.
+    errors: CoreErrorTypes,
+) -> tuple[type, BaseSchema]:
+    """Resolve a registered class of a family and validate its params, before any build.
 
-    Delegates the lookup, the family check, the schema validation and the
-    construction to :func:`build_component`, and maps its errors in one place.
+    This is the one sequence every RAG construction shares ahead of building the
+    class: the name is resolved, the class is checked against *family*, and the
+    params are validated against its ``SCHEMA``. The lookup and the family check
+    run inside :func:`core_errors_as`; a schema failure is a
+    :class:`pydantic.ValidationError` and is not mapped.
 
     Parameters
     ----------
@@ -184,9 +317,55 @@ def build_rag_component(
         Name of the class the component must derive from.
     where : str
         Human-readable location of the component, used in the error messages.
-    family_error : type[Exception]
-        Error raised when the registered class does not derive from *family*.
-        It is the error the caller's contract documents for that case.
+    errors : CoreErrorTypes
+        The error types of the calling factory.
+
+    Returns
+    -------
+    tuple[type, BaseSchema]
+        The registered class and the validated schema instance of *params*.
+
+    Raises
+    ------
+    Exception
+        The factory's not-registered error, if the component is not registered,
+        or its family error, if the registered class does not derive from
+        *family*.
+    pydantic.ValidationError
+        If *params* do not satisfy the component's schema.
+    """
+    with core_errors_as(errors):
+        return validate_component(registry, name, params, family=family, where=where)
+
+
+def build_rag_component(
+    registry: ComponentRegistry,
+    name: str,
+    params: dict[str, Any],
+    *,
+    family: str,
+    where: str,
+    errors: CoreErrorTypes,
+) -> Any:
+    """Build a registered component of a family, reporting failures as RAG errors.
+
+    Delegates the whole sequence to the core :func:`build_component`, inside
+    :func:`core_errors_as`.
+
+    Parameters
+    ----------
+    registry : ComponentRegistry
+        The application component registry.
+    name : str
+        Registered component name.
+    params : dict[str, Any]
+        Parameters of the component, validated against its class schema.
+    family : str
+        Name of the class the component must derive from.
+    where : str
+        Human-readable location of the component, used in the error messages.
+    errors : CoreErrorTypes
+        The error types of the calling factory.
 
     Returns
     -------
@@ -195,19 +374,60 @@ def build_rag_component(
 
     Raises
     ------
-    RAGComponentNotFoundError
-        If the component is not registered.
     Exception
-        *family_error*, if the registered class does not derive from *family*.
+        The factory's not-registered error, if the component is not registered,
+        or its family error, if the registered class does not derive from
+        *family*.
     pydantic.ValidationError
         If *params* do not satisfy the component's schema.
     """
-    try:
+    with core_errors_as(errors):
         return build_component(registry, name, params, family=family, where=where)
-    except ComponentNotRegisteredError as error:
-        raise RAGComponentNotFoundError(str(error)) from error
-    except ComponentFamilyError as error:
-        raise family_error(str(error)) from error
+
+
+def build_rag_component_fields(
+    validated: BaseSchema,
+    registry: ComponentRegistry,
+    *,
+    errors: CoreErrorTypes,
+    exclude: frozenset[str] = frozenset(),
+    builders: dict[str, ComponentBuilder] | None = None,
+) -> dict[str, Any]:
+    """Dump a validated schema with its component fields built, as RAG errors.
+
+    The one step that builds the nested components of a RAG configuration: it
+    delegates to :func:`build_component_fields` inside :func:`core_errors_as`.
+
+    Parameters
+    ----------
+    validated : BaseSchema
+        The schema instance of an already validated configuration.
+    registry : ComponentRegistry
+        The application component registry.
+    errors : CoreErrorTypes
+        The error types of the calling factory.
+    exclude : frozenset[str], optional
+        Schema fields the caller builds itself.
+    builders : dict[str, ComponentBuilder] | None, optional
+        Builder per family, as :func:`build_component_fields` takes them.
+
+    Returns
+    -------
+    dict[str, Any]
+        The dumped schema, with each declared component field built.
+
+    Raises
+    ------
+    Exception
+        The factory's error for a component the core rejected, as
+        :func:`core_errors_as` maps it.
+    pydantic.ValidationError
+        If the params of a nested component do not satisfy its schema.
+    """
+    with core_errors_as(errors):
+        return build_component_fields(
+            validated, registry, exclude=exclude, builders=builders
+        )
 
 
 def component_is_subclass_of(

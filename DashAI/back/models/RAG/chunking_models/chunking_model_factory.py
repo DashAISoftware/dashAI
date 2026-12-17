@@ -10,15 +10,28 @@ from DashAI.back.dependencies.registry.component_registry import ComponentRegist
 from DashAI.back.models.RAG.chunking_models.base_chunking_model import (
     BaseChunkingModel,
 )
-from DashAI.back.models.RAG.component_references import build_rag_component
+from DashAI.back.models.RAG.component_references import (
+    CoreErrorTypes,
+    build_rag_component,
+)
 from DashAI.back.models.RAG.documents.chunk import Chunk
-from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
+from DashAI.back.models.RAG.exceptions import (
+    RAGComponentNotFoundError,
+    RAGReferenceValidationError,
+)
 
 #: The family every chunking model derives from.
 _CHUNKING_FAMILY: Final[str] = BaseChunkingModel.__name__
 
 #: Location of a chunking model, used in the error messages.
 _CHUNKING_WHERE: Final[str] = "the chunking model factory"
+
+#: RAG error types the core's component errors are reported as.
+_CHUNKING_ERRORS: Final[CoreErrorTypes] = CoreErrorTypes(
+    not_registered=RAGComponentNotFoundError,
+    family=RAGReferenceValidationError,
+    field=None,
+)
 
 
 @dataclass(frozen=True)
@@ -80,6 +93,6 @@ class ChunkingModelFactory:
             params,
             family=_CHUNKING_FAMILY,
             where=_CHUNKING_WHERE,
-            family_error=RAGReferenceValidationError,
+            errors=_CHUNKING_ERRORS,
         )
         return model

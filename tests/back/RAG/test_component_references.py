@@ -2,23 +2,33 @@
 
 These tests cover the one lookup of a referenced component
 (``resolve_component_class`` and its validation wrapper ``resolve_subclass``),
-the one params-tree walker (``map_params``), the one lenient integer parser
+the one params-tree walker (``map_params``), the one translation of the core's
+component errors (``core_errors_as``), the one lenient integer parser
 (``coerce_int``), and the retriever lifecycle hooks that must refuse instead of
 silently doing nothing.
 """
 
 import pytest
 
+from DashAI.back.core.schema_fields.utils import (
+    ComponentFamilyError,
+    ComponentFieldError,
+    ComponentNotRegisteredError,
+)
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.component_references import (
+    CoreErrorTypes,
+    core_errors_as,
     map_params,
     resolve_component_class,
+    resolve_rag_component_class,
     resolve_subclass,
 )
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGReferenceValidationError,
     RAGRetrieverEmptyChildrenError,
+    RAGRetrieverEvaluationError,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.sequential_retriever import (
@@ -192,3 +202,93 @@ def test_coerce_int_treats_an_oversized_digit_string_as_malformed():
     # Beyond the interpreter's integer-string limit ``int()`` raises; model
     # output that long is malformed like any other, so the result is ``None``.
     assert coerce_int("9" * 5000, 1) is None
+
+
+# ── Core error translation ─────────────────────────────────────────────
+
+_CORE_ERRORS = CoreErrorTypes(
+    not_registered=RAGComponentNotFoundError,
+    family=RAGRetrieverEvaluationError,
+    field=RAGReferenceValidationError,
+)
+
+
+def test_core_errors_as_passes_a_clean_block_through():
+    with core_errors_as(_CORE_ERRORS):
+        pass
+
+
+def test_core_errors_as_maps_an_unregistered_name_and_keeps_the_cause():
+    with (
+        pytest.raises(RAGComponentNotFoundError, match="missing") as raised,
+        core_errors_as(_CORE_ERRORS),
+    ):
+        raise ComponentNotRegisteredError("Component 'missing' is not registered.")
+
+    assert isinstance(raised.value.__cause__, ComponentNotRegisteredError)
+
+
+def test_core_errors_as_maps_a_wrong_family_to_the_family_type():
+    with (
+        pytest.raises(RAGRetrieverEvaluationError, match="must be a Base"),
+        core_errors_as(_CORE_ERRORS),
+    ):
+        raise ComponentFamilyError("Component 'x' must be a Base.")
+
+
+def test_core_errors_as_maps_other_field_errors_to_the_field_type():
+    with (
+        pytest.raises(RAGReferenceValidationError, match="reference"),
+        core_errors_as(_CORE_ERRORS),
+    ):
+        raise ComponentFieldError("'vectorizer' must be a component reference.")
+
+
+def test_core_errors_as_lets_an_unmapped_field_error_propagate_unchanged():
+    errors = CoreErrorTypes(
+        not_registered=RAGComponentNotFoundError,
+        family=RAGRetrieverEvaluationError,
+        field=None,
+    )
+
+    with (
+        pytest.raises(ComponentFieldError) as raised,
+        core_errors_as(errors),
+    ):
+        raise ComponentFieldError("'vectorizer' must be a component reference.")
+
+    assert type(raised.value) is ComponentFieldError
+
+
+def test_resolve_rag_component_class_returns_a_class_of_the_family():
+    resolved = resolve_rag_component_class(
+        _registry(),
+        "Bare",
+        family="BaseRetriever",
+        where="the test",
+        errors=_CORE_ERRORS,
+    )
+
+    assert resolved is _BareRetriever
+
+
+def test_resolve_rag_component_class_maps_an_unregistered_name():
+    with pytest.raises(RAGComponentNotFoundError, match="missing"):
+        resolve_rag_component_class(
+            _registry(),
+            "missing",
+            family="BaseRetriever",
+            where="the test",
+            errors=_CORE_ERRORS,
+        )
+
+
+def test_resolve_rag_component_class_maps_a_class_outside_the_family():
+    with pytest.raises(RAGRetrieverEvaluationError, match="BaseRetriever"):
+        resolve_rag_component_class(
+            _registry(),
+            "Other",
+            family="BaseRetriever",
+            where="the test",
+            errors=_CORE_ERRORS,
+        )

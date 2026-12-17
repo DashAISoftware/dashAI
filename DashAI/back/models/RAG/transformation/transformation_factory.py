@@ -10,16 +10,15 @@ from dataclasses import dataclass
 from functools import partial
 from typing import Any, Final
 
-from DashAI.back.core.schema_fields.utils import (
-    ComponentFieldError,
-    ComponentNotRegisteredError,
-    build_component_fields,
-    normalize_payload,
-    resolve_component_family,
-)
+from DashAI.back.core.schema_fields.utils import normalize_payload
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.lazy_llm import LazyLLM
-from DashAI.back.models.RAG.component_references import resolve_component_class
+from DashAI.back.models.RAG.component_references import (
+    CoreErrorTypes,
+    build_rag_component_fields,
+    resolve_component_class,
+    validate_rag_component,
+)
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGTransformationConfigError,
@@ -39,6 +38,13 @@ _LLM_FAMILY: Final[str] = TextToTextGenerationTaskModel.__name__
 
 #: Location of a transformer, used in the error messages.
 _TRANSFORMATION_WHERE: Final[str] = "the query transformation factory"
+
+#: RAG error types the core's component errors are reported as.
+_TRANSFORMATION_ERRORS: Final[CoreErrorTypes] = CoreErrorTypes(
+    not_registered=RAGComponentNotFoundError,
+    family=RAGTransformationConfigError,
+    field=RAGTransformationConfigError,
+)
 
 
 def _build_lazy_llm(
@@ -136,33 +142,30 @@ class TransformationFactory:
             schema of the class they configure.
         """
         params = normalize_payload(params)
-        try:
-            model_class = resolve_component_family(
-                self._registry,
-                component_name,
-                family=_TRANSFORMATION_FAMILY,
-                where=_TRANSFORMATION_WHERE,
-            )
-            # The top-level transformer is not built through ``build_component``:
-            # its validated schema is needed to build the nested fields and to
-            # read ``model_fields_set`` for ``STORED_ABSENT_VALUES`` below.
-            validated = model_class.SCHEMA.model_validate(params)
-            # ``validated`` fills an omitted parameter with its schema default, but
-            # a stored configuration that omits some keys means something else
-            # (see ``STORED_ABSENT_VALUES``), so those are restored below.
-            # Deferred fields (the reranker, a retriever that needs the index
-            # infrastructure) are attached by the index setup, not built here. They
-            # are excluded from the build and handed to the constructor as None.
-            resolved = build_component_fields(
-                validated,
-                self._registry,
-                exclude=model_class.DEFERRED_COMPONENT_FIELDS,
-                builders={_LLM_FAMILY: partial(_build_lazy_llm, self._registry)},
-            )
-        except ComponentNotRegisteredError as error:
-            raise RAGComponentNotFoundError(str(error)) from error
-        except ComponentFieldError as error:
-            raise RAGTransformationConfigError(str(error)) from error
+        # The top-level transformer is not built through ``build_rag_component``:
+        # its validated schema is needed to build the nested fields and to
+        # read ``model_fields_set`` for ``STORED_ABSENT_VALUES`` below.
+        model_class, validated = validate_rag_component(
+            self._registry,
+            component_name,
+            params,
+            family=_TRANSFORMATION_FAMILY,
+            where=_TRANSFORMATION_WHERE,
+            errors=_TRANSFORMATION_ERRORS,
+        )
+        # ``validated`` fills an omitted parameter with its schema default, but
+        # a stored configuration that omits some keys means something else
+        # (see ``STORED_ABSENT_VALUES``), so those are restored below.
+        # Deferred fields (the reranker, a retriever that needs the index
+        # infrastructure) are attached by the index setup, not built here. They
+        # are excluded from the build and handed to the constructor as None.
+        resolved = build_rag_component_fields(
+            validated,
+            self._registry,
+            errors=_TRANSFORMATION_ERRORS,
+            exclude=model_class.DEFERRED_COMPONENT_FIELDS,
+            builders={_LLM_FAMILY: partial(_build_lazy_llm, self._registry)},
+        )
         for name in model_class.DEFERRED_COMPONENT_FIELDS:
             resolved[name] = None
         for key, absent_value in model_class.STORED_ABSENT_VALUES.items():

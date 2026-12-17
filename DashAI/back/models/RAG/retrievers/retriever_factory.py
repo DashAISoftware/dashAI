@@ -12,16 +12,13 @@ from DashAI.back.core.schema_fields import BaseSchema
 from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.schema_fields.utils import (
     ComponentBuilder,
-    ComponentFamilyError,
-    ComponentFieldError,
-    ComponentNotRegisteredError,
-    build_component_fields,
-    fill_objects,
     normalize_payload,
 )
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.component_references import (
-    resolve_component_class,
+    CoreErrorTypes,
+    build_rag_component_fields,
+    resolve_rag_component_class,
 )
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.documents.source_document import SourceDocument
@@ -128,6 +125,19 @@ def unit_persistence_type(
 #: The family whose nested components the setup service's LLM resolver builds.
 _LLM_FAMILY: Final[str] = TextToTextGenerationTaskModel.__name__
 
+#: The family every retriever derives from.
+_RETRIEVER_FAMILY: Final[str] = BaseRetriever.__name__
+
+#: Location of a retriever, used in the error messages.
+_RETRIEVER_WHERE: Final[str] = "the retriever factory"
+
+#: RAG error types the core's component errors are reported as.
+_RETRIEVER_ERRORS: Final[CoreErrorTypes] = CoreErrorTypes(
+    not_registered=RAGComponentNotFoundError,
+    family=RAGRetrieverEvaluationError,
+    field=RAGReferenceValidationError,
+)
+
 
 def _family_builders(llm_resolver: LLMResolver | None) -> dict[str, ComponentBuilder]:
     """Return the family builders a composite's nested references are built with.
@@ -223,6 +233,8 @@ class RetrieverFactory:
         ------
         RAGComponentNotFoundError
             If the component is not registered.
+        RAGRetrieverEvaluationError
+            If the registered class is not a retriever.
         """
         params = normalize_payload(params)
         trace_params = copy.deepcopy(params)
@@ -314,19 +326,11 @@ class RetrieverFactory:
             If *persistence* is not an instance of the class's
             ``PERSISTENCE_TYPE``.
         """
-        try:
-            own_params = build_component_fields(
-                validated,
-                self._registry,
-                exclude=frozenset({CHILDREN_KEY}),
-                builders=_family_builders(llm_resolver),
-            )
-        except ComponentNotRegisteredError as error:
-            raise RAGComponentNotFoundError(str(error)) from error
-        except ComponentFamilyError as error:
-            raise RAGRetrieverEvaluationError(str(error)) from error
-        except ComponentFieldError as error:
-            raise RAGReferenceValidationError(str(error)) from error
+        own_params = self._build_own_fields(
+            validated,
+            exclude=frozenset({CHILDREN_KEY}),
+            llm_resolver=llm_resolver,
+        )
         model = model_class(**own_params, children=children)
         model.inject_infra(self._RAG_path, self._chunks, persistence, self._documents)
         return RetrieverFactoryResult(model=model)
@@ -388,6 +392,11 @@ class RetrieverFactory:
                 ``PERSISTENCE_TYPE``.
             RAGRetrieverMissingParameterError: If the required persistence
                 type is not provided for the retriever class.
+            RAGComponentNotFoundError: If a nested component is not registered.
+            RAGRetrieverEvaluationError: If a nested component is not of the
+                family its field declares.
+            RAGReferenceValidationError: If a nested field does not hold a
+                component reference.
             pydantic.ValidationError: If *params* do not satisfy the schema.
         """
         persistence_type = unit_persistence_type(model_class)
@@ -397,19 +406,62 @@ class RetrieverFactory:
                 f"{model_class.__name__} but none was provided."
             )
         validated = _schema_of(model_class).model_validate(params)
-        resolved = fill_objects(validated, self._registry)
-        model = model_class(**resolved)
+        own_params = self._build_own_fields(
+            validated, exclude=frozenset(), llm_resolver=None
+        )
+        model = model_class(**own_params)
         model.inject_infra(self._RAG_path, self._chunks, persistence, self._documents)
 
         return RetrieverFactoryResult(model=model)
 
+    def _build_own_fields(
+        self,
+        validated: BaseSchema,
+        *,
+        exclude: frozenset[str],
+        llm_resolver: LLMResolver | None,
+    ) -> dict[str, Any]:
+        """Build the component fields of a validated retriever configuration.
+
+        The one nested-field step for unit and composite retrievers. Each nested
+        reference is family-checked and validated before it is built, and its
+        error is reported as :data:`_RETRIEVER_ERRORS` maps it.
+
+        Args:
+            validated: The schema instance of an already validated configuration.
+            exclude: Schema fields the caller builds itself, such as children.
+            llm_resolver: Optional DB-backed resolver for nested ``llm_model``
+                references.
+
+        Returns:
+            The dumped configuration with each component field built.
+        """
+        return build_rag_component_fields(
+            validated,
+            self._registry,
+            errors=_RETRIEVER_ERRORS,
+            exclude=exclude,
+            builders=_family_builders(llm_resolver),
+        )
+
     def _class_of(self, component_name: str) -> type[BaseRetriever]:
-        """Return the registered class of a component name.
+        """Return the registered class of a retriever name, after its family check.
 
         Raises:
             RAGComponentNotFoundError: If the component is not registered.
+            RAGRetrieverEvaluationError: If the registered class is not a
+                retriever.
         """
-        return resolve_component_class(self._registry, component_name)
+        return cast(
+            type[BaseRetriever],
+            resolve_rag_component_class(
+                self._registry,
+                component_name,
+                family=_RETRIEVER_FAMILY,
+                where=_RETRIEVER_WHERE,
+                errors=_RETRIEVER_ERRORS,
+            ),
+        )
 
     def _create_child(self, config: dict[str, Any]) -> BaseRetriever:
         """Build one child of a composite from its ``{component, params}`` ref.
