@@ -92,7 +92,7 @@ export function propertyLabel(
 export function formatParamValue(value: unknown, t: TFunction): string {
   if (value === null || value === undefined || value === "")
     return t("common:none");
-  if (typeof value === "boolean") return t(value ? "common:yes" : "common:no");
+  if (typeof value === "boolean") return t(value ? "common:on" : "common:off");
   if (Array.isArray(value)) return value.map(String).join(", ");
   if (typeof value === "object") {
     const component = (value as { component?: unknown }).component;
