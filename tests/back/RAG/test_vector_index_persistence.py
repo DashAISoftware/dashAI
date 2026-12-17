@@ -222,13 +222,13 @@ def _record_index_folder(db, bridge_id, folder: Path) -> None:
     db.commit()
 
 
-def test_a_released_dense_leaf_takes_its_index_folder(orm_db, tmp_path):
+def test_a_released_dense_leaf_takes_its_index_folder(orm_db, tmp_path, client):
     scenario = _two_chunk_sets(orm_db, tmp_path)
     leaf = _dense_leaf(orm_db, scenario, scenario.doomed_set, "indexed")
     folder = scenario.rag / VECTOR_INDEXES_DIRNAME / "vector_index-abc"
     _record_index_folder(orm_db, leaf.bridge_id, folder)
 
-    _invalidate(orm_db, scenario, scenario.doomed_set)
+    _invalidate(orm_db, scenario, scenario.doomed_set, client)
     assert folder.exists(), "folders must outlive the transaction"
     orm_db.commit()
 
@@ -236,13 +236,15 @@ def test_a_released_dense_leaf_takes_its_index_folder(orm_db, tmp_path):
     assert scenario.sibling_folder.exists()
 
 
-def test_an_index_folder_outside_the_storage_roots_is_never_removed(orm_db, tmp_path):
+def test_an_index_folder_outside_the_storage_roots_is_never_removed(
+    orm_db, tmp_path, client
+):
     scenario = _two_chunk_sets(orm_db, tmp_path)
     leaf = _dense_leaf(orm_db, scenario, scenario.doomed_set, "elsewhere")
     folder = tmp_path / "somewhere_else" / "vector_index-abc"
     _record_index_folder(orm_db, leaf.bridge_id, folder)
 
-    _invalidate(orm_db, scenario, scenario.doomed_set)
+    _invalidate(orm_db, scenario, scenario.doomed_set, client)
     orm_db.commit()
 
     assert folder.exists()
