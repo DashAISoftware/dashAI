@@ -272,6 +272,41 @@ def test_with_a_colour_column_that_is_also_selected(client, notebook, exploratio
     GOLDEN.pin(f"{exploration_type}/in_scope", figure)
 
 
+#: The explorers that drew a colour column they were given but that was not
+#: selected as one more selected column. Changed on purpose when the colour
+#: became a column field: now the colour only colours. Their ``/column`` pins
+#: were recorded again then; the figure they had before is the one selecting
+#: the column too draws, pinned as ``/also_selected`` from the base.
+COLOR_WAS_DRAWN = [
+    "ECDFPlotExplorer",
+    "ParallelCategoriesExplorer",
+    "ParallelCordinatesExplorer",
+    "ScatterMatrixExplorer",
+]
+
+
+@pytest.mark.parametrize("exploration_type", COLOR_WAS_DRAWN)
+def test_selecting_the_colour_column_too_draws_the_old_figure(
+    client, notebook, exploration_type
+):
+    param, scope, others = COLOR_EXPLORERS[exploration_type]
+    color = COLOR_BY[exploration_type]
+    explorer_id = _run(
+        client, notebook, exploration_type, [*scope, color], {**others, param: color}
+    )
+    GOLDEN.pin(f"{exploration_type}/also_selected", _figure(client, explorer_id))
+
+
+def test_the_colour_is_no_longer_a_dimension_of_the_matrix(client, notebook):
+    figure = _color_figure(client, notebook, "ScatterMatrixExplorer", "Species")
+    labels = {
+        dimension["label"]
+        for trace in figure["data"]
+        for dimension in trace["dimensions"]
+    }
+    assert labels == set(IRIS_NUMERIC)
+
+
 @pytest.mark.parametrize(
     "exploration_type", ["ScatterPlotExplorer", "HistogramPlotExplorer"]
 )
@@ -301,15 +336,32 @@ def test_a_numeric_colour_paints_each_line_with_its_value(client, notebook):
 def test_the_parallel_plots_fail_on_a_colour_that_is_not_a_number(
     client, notebook, exploration_type
 ):
-    """Their lines only take numbers: plotly refuses a text colour, and the
-    exploration ends in ERROR."""
+    """Their lines only take numbers. Plotly used to refuse a text colour
+    ("Invalid element"); now the colour field takes only numeric columns, so a
+    saved exploration with one fails before plotly runs, and the API refuses
+    to create it. Changed on purpose when the colour became a column field."""
     param, scope, others = COLOR_EXPLORERS[exploration_type]
     explorer_id = _create(
         client, notebook, exploration_type, scope, {**others, param: "Species"}
     )
-    with pytest.raises(JobError, match="Invalid element"):
+    with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
+    assert str(raised.value).startswith(
+        "The column 'Species' of parameter 'color_column' is Categorical, and "
+        "the parameter takes a column of type Float, Integer."
+    )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
+
+    response = client.post(
+        "/api/v1/explorer/",
+        json={
+            "notebook_id": notebook["id"],
+            "exploration_type": exploration_type,
+            "columns": [{"columnName": name} for name in scope],
+            "parameters": {**others, "color_column": "Species"},
+        },
+    )
+    assert response.status_code == 400
 
 
 # --------------------------------------------------------------------------- #

@@ -30,6 +30,12 @@ if TYPE_CHECKING:
 #: held each column before, and its key now.
 LEGACY_COLUMN_PARAMS: Dict[str, Dict[str, str]] = {
     "ClassOverlapExplorer": {"target_column": "target_column"},
+    "ECDFPlotExplorer": {"color_column": "color_column"},
+    "HistogramPlotExplorer": {"color_group": "color_column"},
+    "ParallelCategoriesExplorer": {"color_column": "color_column"},
+    "ParallelCordinatesExplorer": {"color_column": "color_column"},
+    "ScatterMatrixExplorer": {"color_group": "color_column"},
+    "ScatterPlotExplorer": {"color_group": "color_column"},
 }
 
 
