@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import SectionHeader from "../../threeSectionLayout/SectionHeader";
 import DatasetTableView from "../dataset/DatasetTable";
 import DocumentCompositionView from "../documentNotebook/DocumentComposition";
+import { CategoryIcon as CategoryIconView } from "./CategoryIcon";
 import api from "../../../api/api";
 import { getDatasetFile, getDatasetFileFiltered } from "../../../api/datasets";
 import { isDocumentNotebook as isDocumentNotebookJs } from "../notebookColumns";
@@ -32,6 +33,7 @@ interface ToolShape {
   display_name?: string;
   description?: string;
   schema?: { properties?: Record<string, unknown> };
+  metadata?: { icon?: string; color?: string };
   [key: string]: unknown;
 }
 
@@ -80,6 +82,11 @@ const DocumentComposition =
 const isDocumentNotebook = isDocumentNotebookJs as unknown as (
   notebook: NotebookShape,
 ) => boolean;
+
+const CategoryIcon = CategoryIconView as unknown as ComponentType<{
+  icon?: string;
+  color?: string;
+}>;
 
 export function StepChip({
   index,
@@ -153,6 +160,7 @@ export default function ConfigureToolModal({
   const { t } = useTranslation(["datasets", "common"]);
   const [step, setStep] = useState(0);
   const [imageOpen, setImageOpen] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const { columnTypes: contextColumnTypes } =
     useExplorersAndConverters() as unknown as {
       columnTypes: Record<string, unknown>;
@@ -201,6 +209,9 @@ export default function ConfigureToolModal({
   const totalColumns = Object.keys(columnTypes ?? {}).length;
   const isDocument = isDocumentNotebook(notebook);
   const imageUrl = `${api.defaults.baseURL}/v1/component/image/${tool.name}/`;
+  const imageFailed = failedImageUrl === imageUrl;
+  const imageTone = tool.metadata?.color || theme.palette.primary.main;
+  const dark = theme.palette.mode === "dark";
   const toolName = tool.display_name || tool.name;
   const isConverter = tool.type === "Converter";
 
@@ -356,48 +367,83 @@ export default function ConfigureToolModal({
               >
                 {tool.description || t("common:noDescription")}
               </Typography>
-              <ButtonBase
-                onClick={() => setImageOpen(true)}
-                aria-label={t("datasets:notebook.enlargeImage")}
-                sx={{
-                  position: "relative",
-                  width: "100%",
-                  display: "block",
-                  p: 2,
-                  borderRadius: `${theme.layout.radius.surface}px`,
-                  bgcolor: "background.paper",
-                  border: `1px solid ${theme.palette.ui.borderMed}`,
-                  "&:hover .zoom": { opacity: 1 },
-                  "&.Mui-focusVisible": {
-                    outline: `2px solid ${theme.palette.primary.main}`,
-                  },
-                }}
-              >
+              {imageFailed ? (
                 <Box
-                  component="img"
-                  src={imageUrl}
-                  alt={toolName}
                   sx={{
+                    height: 160,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: `${theme.layout.radius.surface}px`,
+                    bgcolor: alpha(imageTone, dark ? 0.08 : 0.05),
+                    border: `1px solid ${theme.palette.ui.borderMed}`,
+                  }}
+                >
+                  <Box
+                    aria-hidden
+                    sx={{
+                      width: 64,
+                      height: 64,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      borderRadius: `${theme.layout.radius.sheet}px`,
+                      bgcolor: alpha(imageTone, dark ? 0.2 : 0.12),
+                      boxShadow: `inset 0 0 0 1px ${alpha(imageTone, 0.16)}`,
+                      "& svg": { fontSize: "32px !important" },
+                    }}
+                  >
+                    <CategoryIcon
+                      icon={tool.metadata?.icon}
+                      color={imageTone}
+                    />
+                  </Box>
+                </Box>
+              ) : (
+                <ButtonBase
+                  onClick={() => setImageOpen(true)}
+                  aria-label={t("datasets:notebook.enlargeImage")}
+                  sx={{
+                    position: "relative",
                     width: "100%",
-                    height: "auto",
-                    maxHeight: 200,
-                    objectFit: "contain",
                     display: "block",
+                    p: 2,
+                    borderRadius: `${theme.layout.radius.surface}px`,
+                    bgcolor: "background.paper",
+                    border: `1px solid ${theme.palette.ui.borderMed}`,
+                    "&:hover .zoom": { opacity: 1 },
+                    "&.Mui-focusVisible": {
+                      outline: `2px solid ${theme.palette.primary.main}`,
+                    },
                   }}
-                />
-                <ZoomInIcon
-                  className="zoom"
-                  sx={{
-                    position: "absolute",
-                    right: 8,
-                    bottom: 8,
-                    fontSize: 20,
-                    color: "text.secondary",
-                    opacity: 0,
-                    transition: "opacity 0.2s",
-                  }}
-                />
-              </ButtonBase>
+                >
+                  <Box
+                    component="img"
+                    src={imageUrl}
+                    alt={toolName}
+                    onError={() => setFailedImageUrl(imageUrl)}
+                    sx={{
+                      width: "100%",
+                      height: "auto",
+                      maxHeight: 200,
+                      objectFit: "contain",
+                      display: "block",
+                    }}
+                  />
+                  <ZoomInIcon
+                    className="zoom"
+                    sx={{
+                      position: "absolute",
+                      right: 8,
+                      bottom: 8,
+                      fontSize: 20,
+                      color: "text.secondary",
+                      opacity: 0,
+                      transition: "opacity 0.2s",
+                    }}
+                  />
+                </ButtonBase>
+              )}
             </Box>
           </Box>
 
@@ -475,7 +521,7 @@ export default function ConfigureToolModal({
       </Box>
 
       <Dialog
-        open={imageOpen}
+        open={imageOpen && !imageFailed}
         onClose={() => setImageOpen(false)}
         maxWidth={false}
         slotProps={{
