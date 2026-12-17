@@ -370,8 +370,13 @@ def test_class_overlap_without_its_class_column_fails(client, notebook):
     )
     with pytest.raises(JobError) as error:
         ExplorerJob(explorer_id=explorer_id).run()
+    # Changed on purpose when target_column became a column field: the old
+    # empty value is read by the compatibility code, which says what is wrong
+    # instead of "Error preparing the dataset for the exploration ...".
     assert str(error.value) == (
-        "Error preparing the dataset for the exploration ClassOverlapExplorer."
+        "Parameter 'target_column' of exploration ClassOverlapExplorer names no "
+        "column, and the explorer requires one. Create the exploration again to "
+        "choose it."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
 

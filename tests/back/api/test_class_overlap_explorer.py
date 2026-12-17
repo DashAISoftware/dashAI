@@ -58,3 +58,46 @@ def test_class_overlap_measures_the_class_column_it_is_given(
         assert table.loc[measure, "value"] == round(expected["measures"][measure], 6)
     assert table.loc["Classes", "value"] == 3
     assert table.loc["Samples", "value"] == 150
+
+
+def _post(client, notebook, columns, parameters):
+    return client.post(
+        "/api/v1/explorer/",
+        json={
+            "notebook_id": notebook["id"],
+            "exploration_type": "ClassOverlapExplorer",
+            "columns": [{"columnName": name} for name in columns],
+            "parameters": {"max_samples": 2000, "random_state": 0, **parameters},
+        },
+    )
+
+
+def test_the_class_column_is_a_required_column_field(client):
+    response = client.get("/api/v1/component/ClassOverlapExplorer/")
+    assert response.status_code == 200, response.text
+
+    field = response.json()["schema"]["properties"]["target_column"]
+    assert field["x-dashai-column"] == {
+        "allowed_types": [],
+        "required": True,
+        "scope": "outside",
+    }
+
+
+def test_the_api_refuses_an_exploration_without_its_class_column(client, notebook):
+    response = _post(client, notebook, IRIS_NUMERIC, {})
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Parameter 'target_column' requires a column"
+
+
+def test_the_api_refuses_the_class_column_among_the_features(client, notebook):
+    response = _post(
+        client, notebook, [*IRIS_NUMERIC, "Species"], {"target_column": "Species"}
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == (
+        "The column 'Species' of parameter 'target_column' is also among the "
+        "selected columns"
+    )
