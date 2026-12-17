@@ -83,6 +83,7 @@
     "loadExportPreview": "Could not load the session runs",
     "hyperparameterPlots": "Error while trying to obtain hyperparameter plots",
     "loadingFoldMetrics": "Could not load the fold metrics",
+    "fetchingHyperparameterPlots": "Error while trying to obtain the hyperparameter plots",
     "fetchingCompatibleMetrics": "Error while trying to obtain the compatible metrics",
     "fetchingCompatibleOptimizers": "Error while trying to obtain the compatible optimizers"
   },
@@ -350,6 +351,8 @@
     "selectColumnsAfterPreprocessingDescription": "Choose which of the preprocessed columns go into the model. The target is already set.",
     "sessionFromDataset": "from {{name}} dataset",
     "noDataset": "No dataset",
+    "noRunSelected": "No run selected",
+    "selectRunForFoldMetrics": "Select a run to view its metrics per fold.",
     "compatibleModels": "Compatible models",
     "rightBarView": "Right bar content",
     "hyperparameterPlotsTraining": "Training in progress. Hyperparameter plots will be available when training completes.",
@@ -371,6 +374,8 @@
     "noFoldData": "No fold data available",
     "noFoldMetrics": "No fold metrics",
     "noFoldMetricsForRun": "This run has no metrics per fold.",
+    "boxplot": "Boxplot",
+    "hyperparameterPlotsInProgress": "Training in progress. Hyperparameter plots will be available when training completes.",
     "run": "Run"
   },
   "importError": {

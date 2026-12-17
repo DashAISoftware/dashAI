@@ -83,6 +83,7 @@
     "loadExportPreview": "Die Läufe der Sitzung konnten nicht geladen werden",
     "hyperparameterPlots": "Fehler beim Laden der Hyperparameter-Plots",
     "loadingFoldMetrics": "Die Fold-Metriken konnten nicht geladen werden",
+    "fetchingHyperparameterPlots": "Fehler beim Abrufen der Hyperparameter-Plots",
     "fetchingCompatibleMetrics": "Fehler beim Abrufen der kompatiblen Metriken",
     "fetchingCompatibleOptimizers": "Fehler beim Abrufen der kompatiblen Optimierer"
   },
@@ -350,6 +351,8 @@
     "selectColumnsAfterPreprocessingDescription": "Wählen Sie, welche der vorverarbeiteten Spalten in das Modell eingehen. Die Zielgröße ist bereits festgelegt.",
     "sessionFromDataset": "aus Datensatz {{name}}",
     "noDataset": "Kein Datensatz",
+    "noRunSelected": "Kein Durchlauf ausgewählt",
+    "selectRunForFoldMetrics": "Wählen Sie einen Durchlauf aus, um seine Metriken pro Fold zu sehen.",
     "compatibleModels": "Kompatible Modelle",
     "rightBarView": "Inhalt der rechten Leiste",
     "hyperparameterPlotsTraining": "Training läuft. Hyperparameter-Plots sind verfügbar, sobald das Training abgeschlossen ist.",
@@ -371,6 +374,8 @@
     "noFoldData": "Keine Fold-Daten verfügbar",
     "noFoldMetrics": "Keine Fold-Metriken",
     "noFoldMetricsForRun": "Dieser Durchlauf hat keine Metriken pro Fold.",
+    "boxplot": "Boxplot",
+    "hyperparameterPlotsInProgress": "Training läuft. Hyperparameter-Plots sind verfügbar, sobald das Training abgeschlossen ist.",
     "run": "Durchlauf"
   },
   "importError": {

@@ -83,6 +83,7 @@
     "loadExportPreview": "无法加载会话的运行",
     "hyperparameterPlots": "获取超参数图表时出错",
     "loadingFoldMetrics": "无法加载各折指标",
+    "fetchingHyperparameterPlots": "获取超参数图表时出错",
     "fetchingCompatibleMetrics": "获取兼容指标时出错",
     "fetchingCompatibleOptimizers": "获取兼容优化器时出错"
   },
@@ -347,6 +348,8 @@
     "selectColumnsAfterPreprocessingDescription": "选择哪些预处理后的列进入模型。目标已经确定。",
     "sessionFromDataset": "来自数据集 {{name}}",
     "noDataset": "无数据集",
+    "noRunSelected": "未选择运行",
+    "selectRunForFoldMetrics": "选择一个运行以查看其各折指标。",
     "compatibleModels": "兼容模型",
     "rightBarView": "右侧栏内容",
     "hyperparameterPlotsTraining": "训练进行中。训练完成后即可查看超参数图表。",
@@ -368,6 +371,8 @@
     "noFoldData": "没有可用的折数据",
     "noFoldMetrics": "无各折指标",
     "noFoldMetricsForRun": "此运行没有各折指标。",
+    "boxplot": "箱线图",
+    "hyperparameterPlotsInProgress": "训练进行中。训练完成后即可查看超参数图表。",
     "run": "运行"
   },
   "importError": {

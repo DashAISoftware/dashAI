@@ -83,6 +83,7 @@
     "loadExportPreview": "Não foi possível carregar as execuções da sessão",
     "hyperparameterPlots": "Erro ao obter os gráficos de hiperparâmetros",
     "loadingFoldMetrics": "Não foi possível carregar as métricas por fold",
+    "fetchingHyperparameterPlots": "Erro ao tentar obter os gráficos de hiperparâmetros",
     "fetchingCompatibleMetrics": "Erro ao tentar obter as métricas compatíveis",
     "fetchingCompatibleOptimizers": "Erro ao tentar obter os otimizadores compatíveis"
   },
@@ -357,6 +358,8 @@
     "selectColumnsAfterPreprocessingDescription": "Escolha quais das colunas pré-processadas entram no modelo. O alvo já foi definido.",
     "sessionFromDataset": "do conjunto de dados {{name}}",
     "noDataset": "Sem conjunto de dados",
+    "noRunSelected": "Nenhuma execução selecionada",
+    "selectRunForFoldMetrics": "Selecione uma execução para ver suas métricas por fold.",
     "compatibleModels": "Modelos compatíveis",
     "rightBarView": "Conteúdo da barra direita",
     "hyperparameterPlotsTraining": "Treinamento em andamento. Os gráficos de hiperparâmetros estarão disponíveis quando o treinamento terminar.",
@@ -378,6 +381,8 @@
     "noFoldData": "Não há dados de folds disponíveis",
     "noFoldMetrics": "Sem métricas por fold",
     "noFoldMetricsForRun": "Esta execução não tem métricas por fold.",
+    "boxplot": "Diagrama de caixa",
+    "hyperparameterPlotsInProgress": "Treinamento em andamento. Os gráficos de hiperparâmetros estarão disponíveis quando o treinamento terminar.",
     "run": "Execução"
   },
   "importError": {

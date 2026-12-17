@@ -83,6 +83,7 @@
     "loadExportPreview": "No se pudieron cargar las ejecuciones de la sesión",
     "hyperparameterPlots": "Error al obtener los gráficos de hiperparámetros",
     "loadingFoldMetrics": "No se pudieron cargar las métricas por pliegue",
+    "fetchingHyperparameterPlots": "Error al intentar obtener los gráficos de hiperparámetros",
     "fetchingCompatibleMetrics": "Error al intentar obtener las métricas compatibles",
     "fetchingCompatibleOptimizers": "Error al intentar obtener los optimizadores compatibles"
   },
@@ -357,6 +358,8 @@
     "selectColumnsAfterPreprocessingDescription": "Elige cuáles de las columnas preprocesadas entran al modelo. El objetivo ya quedó definido.",
     "sessionFromDataset": "del dataset {{name}}",
     "noDataset": "Sin dataset",
+    "noRunSelected": "Ninguna ejecución seleccionada",
+    "selectRunForFoldMetrics": "Selecciona una ejecución para ver sus métricas por pliegue.",
     "compatibleModels": "Modelos compatibles",
     "rightBarView": "Contenido de la barra derecha",
     "hyperparameterPlotsTraining": "Entrenamiento en curso. Los gráficos de hiperparámetros estarán disponibles cuando termine el entrenamiento.",
@@ -378,6 +381,8 @@
     "noFoldData": "No hay datos de pliegues disponibles",
     "noFoldMetrics": "Sin métricas por pliegue",
     "noFoldMetricsForRun": "Esta ejecución no tiene métricas por pliegue.",
+    "boxplot": "Diagrama de caja",
+    "hyperparameterPlotsInProgress": "Entrenamiento en curso. Los gráficos de hiperparámetros estarán disponibles cuando termine el entrenamiento.",
     "run": "Ejecución"
   },
   "importError": {
