@@ -10,9 +10,11 @@ from DashAI.back.core.schema_fields import (
     column_field,
     column_fields,
     column_problems,
+    find_column_problems,
     int_field,
     missing_columns,
     schema_field,
+    with_column_values,
 )
 from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.value_types import Float, Integer
@@ -83,6 +85,23 @@ def test_pydantic_takes_a_name_or_none_defaults_to_none_and_refuses_an_index():
         ColumnsSchema.model_validate({"labels": 2, "bins": 3})
 
 
+def test_an_empty_column_validates_as_none():
+    validated = ColumnsSchema.model_validate({"labels": "", "color": "", "bins": 3})
+
+    assert validated.labels is None
+    assert validated.color is None
+
+
+def test_with_column_values_turns_only_empty_column_fields_into_none():
+    params = {"labels": "", "color": "x", "bins": 3, "other": ""}
+
+    cleaned = with_column_values(ColumnsSchema, params)
+
+    assert cleaned == {"labels": None, "color": "x", "bins": 3, "other": ""}
+    assert params["labels"] == ""
+    assert "size" not in cleaned
+
+
 def test_valid_columns_have_no_problems():
     params = {"labels": "cluster", "color": "x", "size": "y"}
 
@@ -108,7 +127,7 @@ def test_a_column_outside_the_dataset_is_a_problem():
     problems = column_problems(ColumnsSchema, {"labels": "gone"}, COLUMNS)
 
     assert problems == [
-        "The column 'gone' of parameter 'labels' is not a column of the notebook"
+        "The column 'gone' of parameter 'labels' is not a column of the dataset"
     ]
 
 
@@ -141,3 +160,20 @@ def test_a_document_takes_no_column():
         "Parameter 'labels' takes a column, and documents have no columns",
         "Parameter 'color' takes a column, and documents have no columns",
     ]
+
+
+def test_each_problem_names_its_field_and_kind():
+    params = {"labels": "gone", "size": "name"}
+
+    problems = find_column_problems(ColumnsSchema, params, COLUMNS)
+
+    assert [(problem.field, problem.kind) for problem in problems] == [
+        ("labels", "absent"),
+        ("size", "type"),
+    ]
+    assert [problem.message for problem in problems] == column_problems(
+        ColumnsSchema, params, COLUMNS
+    )
+    assert [
+        problem.kind for problem in find_column_problems(ColumnsSchema, {}, COLUMNS)
+    ] == ["unset"]

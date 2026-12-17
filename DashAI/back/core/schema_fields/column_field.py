@@ -3,7 +3,8 @@
 A component parameter that names a column, such as the column that colours a
 scatter plot or the cluster labels a clustering explorer reads, is declared
 with :func:`column_field`. The value is the column's name, or None when an
-optional column is left unset.
+optional column is left unset. An empty name is None too: the field turns it
+into None when it validates, so a component never receives an empty column.
 
 The declaration travels to the browser under :data:`COLUMN_KEY`, which the
 generic form draws as a selector over the dataset's columns. The schema alone
@@ -15,7 +16,7 @@ does, such as the endpoint that creates an exploration, checks the values with
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple, Type
 
-from pydantic import Field, GetJsonSchemaHandler
+from pydantic import BeforeValidator, Field, GetJsonSchemaHandler
 from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import core_schema
 from typing_extensions import Annotated
@@ -24,6 +25,11 @@ from DashAI.back.core.data_kinds import type_names
 
 #: Root key of a column field in the JSON schema the form reads.
 COLUMN_KEY = "x-dashai-column"
+
+
+def _empty_as_none(value: Any) -> Any:
+    """Turn an empty column name into None, and leave any other value as is."""
+    return None if value == "" else value
 
 
 @dataclass(frozen=True)
@@ -86,7 +92,8 @@ def column_field(
 
     The value is always optional for pydantic: whether the column is required
     is checked by :func:`column_problems`, which says which column is missing,
-    instead of the generic error of a missing parameter.
+    instead of the generic error of a missing parameter. An empty name
+    validates as None.
 
     Parameters
     ----------
@@ -109,7 +116,9 @@ def column_field(
         required=required,
         may_be_in_scope=may_be_in_scope,
     )
-    return Annotated[Optional[str], Field(default=None), spec]
+    return Annotated[
+        Optional[str], BeforeValidator(_empty_as_none), Field(default=None), spec
+    ]
 
 
 def column_fields(schema_cls: type) -> Dict[str, ColumnSpec]:
@@ -149,10 +158,33 @@ def column_value(params: Mapping[str, Any], name: str) -> Optional[str]:
     Optional[str]
         The column name, or None when the field is missing, None or empty.
     """
-    value = params.get(name)
-    if value is None or value == "":
-        return None
-    return value
+    return _empty_as_none(params.get(name))
+
+
+def with_column_values(schema_cls: type, params: Mapping[str, Any]) -> Dict[str, Any]:
+    """Copy a component's parameters with its column fields as they validate.
+
+    The parameters are stored and handed to the component as they came, not
+    as the schema validated them. This puts each column field the parameters
+    carry back as the field reads it, so an empty one is None.
+
+    Parameters
+    ----------
+    schema_cls : type
+        A ``BaseSchema`` subclass.
+    params : Mapping[str, Any]
+        The component's parameters.
+
+    Returns
+    -------
+    Dict[str, Any]
+        A new dict with the same keys. The parameters are not changed.
+    """
+    cleaned = dict(params)
+    for name in column_fields(schema_cls):
+        if name in cleaned:
+            cleaned[name] = column_value(cleaned, name)
+    return cleaned
 
 
 def missing_columns(schema_cls: type, params: Mapping[str, Any]) -> List[str]:
@@ -175,6 +207,102 @@ def missing_columns(schema_cls: type, params: Mapping[str, Any]) -> List[str]:
         for name, spec in column_fields(schema_cls).items()
         if spec.required and column_value(params, name) is None
     ]
+
+
+@dataclass(frozen=True)
+class ColumnProblem:
+    """One thing wrong with the column a column field names.
+
+    Attributes
+    ----------
+    field : str
+        The column field.
+    kind : str
+        ``unset`` when a required field has no column, ``document`` when the
+        data has no columns, ``absent`` when the column is not in the data,
+        ``type`` when the column's type is not allowed, and ``in_scope`` when
+        the column is also selected in the scope and the field does not allow
+        it.
+    message : str
+        The problem, written for the user.
+    """
+
+    field: str
+    kind: str
+    message: str
+
+
+def find_column_problems(
+    schema_cls: type,
+    params: Mapping[str, Any],
+    columns_spec: Mapping[str, Mapping[str, Any]],
+    scope_names: Optional[Iterable[str]] = None,
+    is_document: bool = False,
+) -> List[ColumnProblem]:
+    """Find what is wrong with the columns a component's parameters name.
+
+    Takes the same arguments as :func:`column_problems`, and returns each
+    problem with its field and kind, for a caller whose advice depends on
+    them.
+
+    Returns
+    -------
+    List[ColumnProblem]
+        One per problem, at most one per field, in the schema's order.
+    """
+    scope = set(scope_names) if scope_names is not None else None
+    problems: List[ColumnProblem] = []
+    for name, spec in column_fields(schema_cls).items():
+        column = column_value(params, name)
+        if column is None:
+            if spec.required:
+                problems.append(
+                    ColumnProblem(
+                        name, "unset", f"Parameter '{name}' requires a column"
+                    )
+                )
+            continue
+        if is_document:
+            problems.append(
+                ColumnProblem(
+                    name,
+                    "document",
+                    f"Parameter '{name}' takes a column, and documents have no columns",
+                )
+            )
+            continue
+        if column not in columns_spec:
+            problems.append(
+                ColumnProblem(
+                    name,
+                    "absent",
+                    f"The column {column!r} of parameter '{name}' is not a column "
+                    "of the dataset",
+                )
+            )
+            continue
+        column_type = columns_spec[column].get("type", "")
+        if spec.allowed_types and column_type not in spec.allowed_types:
+            problems.append(
+                ColumnProblem(
+                    name,
+                    "type",
+                    f"The column {column!r} of parameter '{name}' is "
+                    f"{column_type}, and the parameter takes a column of type "
+                    f"{', '.join(spec.allowed_types)}",
+                )
+            )
+            continue
+        if scope is not None and not spec.may_be_in_scope and column in scope:
+            problems.append(
+                ColumnProblem(
+                    name,
+                    "in_scope",
+                    f"The column {column!r} of parameter '{name}' is also among "
+                    "the selected columns",
+                )
+            )
+    return problems
 
 
 def column_problems(
@@ -204,36 +332,9 @@ def column_problems(
     List[str]
         One message per problem, empty when every column is fine.
     """
-    scope = set(scope_names) if scope_names is not None else None
-    problems: List[str] = []
-    for name, spec in column_fields(schema_cls).items():
-        column = column_value(params, name)
-        if column is None:
-            if spec.required:
-                problems.append(f"Parameter '{name}' requires a column")
-            continue
-        if is_document:
-            problems.append(
-                f"Parameter '{name}' takes a column, and documents have no columns"
-            )
-            continue
-        if column not in columns_spec:
-            problems.append(
-                f"The column {column!r} of parameter '{name}' is not a column "
-                "of the notebook"
-            )
-            continue
-        column_type = columns_spec[column].get("type", "")
-        if spec.allowed_types and column_type not in spec.allowed_types:
-            problems.append(
-                f"The column {column!r} of parameter '{name}' is {column_type}, "
-                f"and the parameter takes a column of type "
-                f"{', '.join(spec.allowed_types)}"
-            )
-            continue
-        if scope is not None and not spec.may_be_in_scope and column in scope:
-            problems.append(
-                f"The column {column!r} of parameter '{name}' is also among the "
-                "selected columns"
-            )
-    return problems
+    return [
+        problem.message
+        for problem in find_column_problems(
+            schema_cls, params, columns_spec, scope_names, is_document
+        )
+    ]

@@ -5,11 +5,12 @@ from typing import TYPE_CHECKING, Any, Type
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
-    column_problems,
     component_field,
+    find_column_problems,
     int_field,
     missing_columns,
     schema_field,
+    with_column_values,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer
@@ -86,12 +87,18 @@ def _check_column_fields(
         name: {"type": types[name].to_string().get("type") if name in types else ""}
         for name in dataset.column_names
     }
-    problems = column_problems(explorer_class.SCHEMA, parameters, columns_spec)
+    problems = find_column_problems(explorer_class.SCHEMA, parameters, columns_spec)
     if problems:
-        raise JobError(
-            f"{problems[0]}. Create the exploration again with a column the "
-            "notebook's dataset has."
+        problem = problems[0]
+        # Choosing another column only helps when the column is gone: a column
+        # whose type changed is still there, and its message names the types
+        # the parameter takes.
+        advice = (
+            " Create the exploration again with a column the dataset has."
+            if problem.kind == "absent"
+            else ""
         )
+        raise JobError(f"{problem.message}.{advice}")
 
 
 class RunExplorationSchema(BaseSchema):
@@ -186,7 +193,14 @@ class RunExplorationUnit(BaseUnit):
 
     @property
     def parameters(self) -> dict:
-        return self.config["explorer"]["params"]
+        """The exploration's parameters, with its column fields as they validate.
+
+        An exploration stored with an empty column, such as one saved before
+        the API stored the column fields as they validate, reaches the
+        explorer with None instead.
+        """
+        params = self.config["explorer"]["params"] or {}
+        return with_column_values(self._resolve_explorer_class().SCHEMA, params)
 
     def _resolve_explorer_class(self) -> Type["BaseExplorer"]:
         """Resolve the explorer class from the registry, memoized on this unit.
@@ -231,9 +245,10 @@ class RunExplorationUnit(BaseUnit):
             explorer_info: Explorer = db.get(Explorer, explorer_id)
             if explorer_info is None:
                 raise JobError(f"Explorer with id {explorer_id} not found.")
+            parameters = self.parameters
 
             try:
-                explorer_instance = explorer_component_class(**self.parameters)
+                explorer_instance = explorer_component_class(**parameters)
                 assert isinstance(explorer_instance, BaseExplorer)
             except Exception as e:
                 log.exception(e)
@@ -244,7 +259,7 @@ class RunExplorationUnit(BaseUnit):
             _check_column_fields(
                 explorer_component_class,
                 explorer_info,
-                self.parameters,
+                parameters,
                 loaded_dataset,
             )
 

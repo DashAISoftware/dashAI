@@ -71,12 +71,21 @@ class _ColourExplorer(_GroupExplorer):
     SCHEMA = _ColourSchema
 
 
+class _EchoColourExplorer(_ColourExplorer):
+    """Reports the colour column it receives."""
+
+    def launch_exploration(self, dataset, explorer_info):
+        return {"colour_column": self.kwargs.get("colour_column", "missing")}
+
+
 @pytest.fixture(name="registered", autouse=True)
 def register_column_explorers(client: TestClient):
     registry = client.app.container["component_registry"]
     registry.register_component(_GroupExplorer)
     registry.register_component(_ColourExplorer)
+    registry.register_component(_EchoColourExplorer)
     yield
+    registry.unregister_component(_EchoColourExplorer)
     registry.unregister_component(_ColourExplorer)
     registry.unregister_component(_GroupExplorer)
 
@@ -179,6 +188,25 @@ def test_an_optional_column_can_be_left_out(client, notebook):
     assert response.status_code == 201, response.text
 
 
+def test_an_empty_optional_column_is_stored_as_none(client, notebook):
+    response = _post(
+        client, notebook, "_ColourExplorer", ["SepalLengthCm"], {"colour_column": ""}
+    )
+
+    assert response.status_code == 201, response.text
+    assert response.json()["parameters"] == {"colour_column": None}
+    assert _row(client, response.json()["id"]).parameters == {"colour_column": None}
+
+
+def test_an_empty_required_column_is_refused_as_unset(client, notebook):
+    response = _post(
+        client, notebook, "_GroupExplorer", ["SepalLengthCm"], {"group_column": ""}
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Parameter 'group_column' requires a column"
+
+
 def test_a_column_that_is_not_in_the_dataset_is_refused(client, notebook):
     response = _post(
         client, notebook, "_GroupExplorer", ["SepalLengthCm"], {"group_column": "Genus"}
@@ -186,7 +214,7 @@ def test_a_column_that_is_not_in_the_dataset_is_refused(client, notebook):
 
     assert response.status_code == 400
     assert response.json()["detail"] == (
-        "The column 'Genus' of parameter 'group_column' is not a column of the notebook"
+        "The column 'Genus' of parameter 'group_column' is not a column of the dataset"
     )
 
 
@@ -296,6 +324,16 @@ def test_an_optional_column_left_out_loads_only_the_scope(client, notebook):
     assert result == {"loaded": ["SepalLengthCm"], "selected": ["SepalLengthCm"]}
 
 
+@pytest.mark.parametrize("stored", ["", None])
+def test_the_explorer_receives_an_empty_column_as_none(client, notebook, stored):
+    response = _post(client, notebook, "_EchoColourExplorer", ["SepalLengthCm"], {})
+    explorer_id = response.json()["id"]
+    # As an exploration stored before the API cleaned the column fields.
+    _set_parameters(client, explorer_id, {"colour_column": stored})
+
+    assert _explore(client, explorer_id) == {"colour_column": None}
+
+
 @pytest.mark.parametrize("parameters", [{}, {"group_column": None}])
 def test_an_exploration_saved_before_its_column_must_be_created_again(
     client, notebook, parameters
@@ -338,8 +376,7 @@ def test_a_column_no_longer_in_the_dataset_is_refused(client, notebook):
 
     assert str(raised.value) == (
         "The column 'Removed' of parameter 'group_column' is not a column of the "
-        "notebook. Create the exploration again with a column the notebook's "
-        "dataset has."
+        "dataset. Create the exploration again with a column the dataset has."
     )
     assert _row(client, explorer_id).status == ExplorerStatus.ERROR
 
@@ -358,6 +395,9 @@ def test_a_column_whose_type_changed_is_refused(client, notebook):
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
 
-    assert str(raised.value).startswith(
-        "The column 'SepalWidthCm' of parameter 'group_column' is Float"
+    # The column is still there: the advice to choose a column the dataset
+    # has would be wrong, and the message already names the allowed types.
+    assert str(raised.value) == (
+        "The column 'SepalWidthCm' of parameter 'group_column' is Float, and the "
+        "parameter takes a column of type Integer, Categorical."
     )

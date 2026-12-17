@@ -7,12 +7,15 @@ from DashAI.back.core.schema_fields.base_schema import (
 from DashAI.back.core.schema_fields.bool_field import bool_field
 from DashAI.back.core.schema_fields.column_field import (
     COLUMN_KEY,
+    ColumnProblem,
     ColumnSpec,
     column_field,
     column_fields,
     column_problems,
     column_value,
+    find_column_problems,
     missing_columns,
+    with_column_values,
 )
 from DashAI.back.core.schema_fields.component_field import component_field
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults

@@ -14,7 +14,12 @@ from DashAI.back.api.api_v1.schemas.explorers_params import (
 )
 from DashAI.back.core.artifacts import PlotOverrideBody, apply_plot_overrides
 from DashAI.back.core.enums.status import ExplorerStatus
-from DashAI.back.core.schema_fields import column_fields, column_problems, column_value
+from DashAI.back.core.schema_fields import (
+    column_fields,
+    column_problems,
+    column_value,
+    with_column_values,
+)
 from DashAI.back.dependencies.database.models import Dataset, Explorer, Notebook
 
 if TYPE_CHECKING:
@@ -36,6 +41,9 @@ def validate_explorer_params(
     validate_columns: bool = True,
 ):
     """Validate an explorer against the registry and its notebook.
+
+    The explorer's column fields are left as they validate: an empty column
+    is stored as None.
 
     Parameters
     ----------
@@ -125,7 +133,11 @@ def validate_explorer_params(
                 detail="Dataset not found",
             )
 
-    parameters = explorer.parameters or {}
+    # Stored as the column fields validate, so the explorer never reads an
+    # empty column where the field means None.
+    parameters = with_column_values(explorer_class.SCHEMA, explorer.parameters or {})
+    if explorer.parameters is not None:
+        explorer.parameters = parameters
     names_columns = any(
         column_value(parameters, name) is not None
         for name in column_fields(explorer_class.SCHEMA)
