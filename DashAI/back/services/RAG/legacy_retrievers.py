@@ -14,7 +14,7 @@ import copy
 from typing import Any, Dict, Final, Optional
 
 from DashAI.back.core.schema_fields.component_field import is_component_ref
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.models.RAG.retrievers.similarity import (
     CosineSimilarity,
     EuclideanSimilarity,
@@ -353,8 +353,8 @@ def _with_defaults(name: Any, params: Dict[str, Any], registry) -> Dict[str, Any
     fields = set(schema.get("properties", {}))
     if not fields:
         return params
-    defaults = resolve_component_defaults(name, registry)
-    return {
-        **defaults,
-        **{key: value for key, value in params.items() if key in fields},
-    }
+    return complete_component_params(
+        name,
+        {key: value for key, value in params.items() if key in fields},
+        registry,
+    )

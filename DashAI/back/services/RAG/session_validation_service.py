@@ -26,7 +26,7 @@ from DashAI.back.core.component_validation import (
     find_component_refs,
     validate_component_refs,
 )
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.core.schema_fields.utils import normalize_payload
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
@@ -393,10 +393,11 @@ class SessionValidationService:
             return
         name = ref.get("component")
         params = ref.get("params")
-        if not name or not isinstance(params, dict):
+        # An unregistered name is not an error here: validate() reports it, and
+        # the defaults are applied only to a reference that can be resolved.
+        if not name or not isinstance(params, dict) or name not in self._registry:
             return
-        defaults = resolve_component_defaults(name, self._registry)
-        ref["params"] = {**defaults, **params}
+        ref["params"] = complete_component_params(name, params, self._registry)
 
     def _validate_retriever_evaluation(self, normalized: dict[str, Any]) -> None:
         """Validate the nested refs of every agentic retriever, when used.

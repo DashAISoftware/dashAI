@@ -10,11 +10,10 @@ retriever.
 
 from __future__ import annotations
 
-import copy
 import logging
 from typing import Any, Callable, Dict, List
 
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.RAG_constants import (
     COMPONENT_KEY,
@@ -121,14 +120,7 @@ class RetrieverEvaluationValidationService:
         if not name or not isinstance(params, dict) or name not in self._registry:
             return
 
-        # Copy the resolved defaults: list-valued placeholders (notably
-        # ``children``) are assigned by reference by the shared resolver, so
-        # mutating this payload would otherwise mutate the registry schema for
-        # every later session.
-        merged = {
-            **copy.deepcopy(resolve_component_defaults(name, self._registry)),
-            **params,
-        }
+        merged = complete_component_params(name, params, self._registry)
         component_class = resolve_component_class(self._registry, name)
         self._nested.apply_nested_defaults(
             component_class, merged, f"{RAG_PARAM_RETRIEVER_MODEL}.{PARAMS_KEY}"

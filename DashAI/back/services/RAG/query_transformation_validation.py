@@ -11,11 +11,10 @@ fields of each transformer.
 
 from __future__ import annotations
 
-import copy
 import logging
 from typing import Any, Dict, List
 
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.RAG_constants import (
     COMPONENT_KEY,
@@ -223,10 +222,7 @@ class QueryTransformationValidationService:
             return
 
         component_class = resolve_component_class(self._registry, name)
-        merged = {
-            **copy.deepcopy(resolve_component_defaults(name, self._registry)),
-            **params,
-        }
+        merged = complete_component_params(name, params, self._registry)
         if not is_new:
             for key in STORED_OPTIONAL_KEYS:
                 if key in merged and key not in params:

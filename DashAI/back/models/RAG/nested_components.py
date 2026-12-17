@@ -14,7 +14,6 @@ leaves them out.
 
 from __future__ import annotations
 
-import copy
 from typing import TYPE_CHECKING, Any, Final
 
 from pydantic import BaseModel
@@ -23,7 +22,10 @@ from DashAI.back.core.schema_fields.component_field import (
     ComponentFieldSpec,
     declared_component_fields,
 )
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import (
+    complete_component_params,
+    fresh_component_defaults,
+)
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
 from DashAI.back.models.RAG.prompts.evaluation.agentic_reranker_prompt import (
     AgenticRerankerPrompt,
@@ -142,8 +144,7 @@ class NestedComponentStrategy:
         dict[str, Any]
             The merged params.
         """
-        defaults = copy.deepcopy(resolve_component_defaults(component, registry))
-        return {**defaults, **caller_params}
+        return complete_component_params(component, caller_params, registry)
 
 
 class LLMStrategy(NestedComponentStrategy):
@@ -160,7 +161,7 @@ class LLMStrategy(NestedComponentStrategy):
         The temperature is the RAG helper temperature, see
         :func:`~DashAI.back.models.RAG.RAG_defaults.merge_rag_helper_llm_params`.
         """
-        defaults = copy.deepcopy(resolve_component_defaults(component, registry))
+        defaults = fresh_component_defaults(component, registry)
         return merge_rag_helper_llm_params(defaults, caller_params)
 
 
@@ -178,7 +179,7 @@ class PromptStrategy(NestedComponentStrategy):
         caller_params: dict[str, Any],
     ) -> dict[str, Any]:
         """Return the prompt's params through its own :meth:`merge_defaults`."""
-        defaults = copy.deepcopy(resolve_component_defaults(component, registry))
+        defaults = fresh_component_defaults(component, registry)
         prompt_class = resolve_component_class(registry, component)
         return prompt_class.merge_defaults(defaults, caller_params)
 
