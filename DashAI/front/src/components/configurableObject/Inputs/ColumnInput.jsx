@@ -14,8 +14,10 @@ import { useSchemaColumns } from "../../shared/SchemaColumnsContext";
  * column also be one of the selected ones. An optional column may be cleared,
  * which submits null.
  *
- * Without a `SchemaColumnsProvider` around the form there are no columns to
- * offer, and the field is a text box for the column's name.
+ * Without a `SchemaColumnsProvider` around the form, or when the provider does
+ * not know the columns, there are no columns to offer, and the field is a text
+ * box for the column's name. While the
+ * provider is loading the columns the selector waits, disabled.
  *
  * @param {object} column the field's declaration: `allowed_types`,
  *   `required` and `may_be_in_scope`
@@ -35,7 +37,7 @@ function ColumnInput({
   const required = column?.required !== false;
 
   const options = useMemo(() => {
-    if (context === null) return [];
+    if (context?.columns == null) return [];
     const allowed = column?.allowed_types ?? [];
     const scope = new Set(context.scopeColumnNames);
     return context.columns.filter(
@@ -45,7 +47,7 @@ function ColumnInput({
     );
   }, [context, column]);
 
-  if (context === null) {
+  if (context?.columns == null && !context?.loading) {
     return (
       <TextInput
         name={name}
@@ -60,12 +62,20 @@ function ColumnInput({
     );
   }
 
+  const loading = context.loading === true;
   const isEmpty = value === null || value === undefined || value === "";
-  const shownError =
-    error ??
-    (isEmpty && required && !disabled
-      ? t("error.requiredField", { field: label || name })
-      : undefined);
+  const shownError = loading
+    ? undefined
+    : (error ??
+      (isEmpty && required && !disabled
+        ? t("error.requiredField", { field: label || name })
+        : undefined));
+  let helperText = shownError;
+  if (loading) {
+    helperText = t("loadingColumns");
+  } else if (shownError === undefined && options.length === 0) {
+    helperText = t("noColumnAvailable");
+  }
   // A value the options leave out, such as a column that is now in the scope,
   // is still shown, so the user sees what is set and the error that follows.
   const kept =
@@ -78,7 +88,7 @@ function ColumnInput({
       <Input
         select
         size="small"
-        disabled={disabled}
+        disabled={disabled || loading}
         name={name}
         label={label}
         value={isEmpty ? "" : value}
@@ -86,10 +96,7 @@ function ColumnInput({
           onChange(event.target.value === "" ? null : event.target.value)
         }
         error={shownError !== undefined}
-        helperText={
-          shownError ??
-          (options.length === 0 ? t("noColumnAvailable") : undefined)
-        }
+        helperText={helperText}
       >
         {!required && (
           <MenuItem value="">

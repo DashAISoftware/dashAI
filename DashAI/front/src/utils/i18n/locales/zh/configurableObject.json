@@ -17,6 +17,7 @@
     "tooFewValues": "“{{field}}”的值太少，最少为 {{limit}}",
     "tooManyValues": "“{{field}}”的值太多，最多为 {{limit}}"
   },
+  "loadingColumns": "正在加载数据集的列…",
   "lowerBound": "搜索空间下界",
   "mustBeGreaterThan": "“{{field}}”必须大于 {{limit}}",
   "mustBeLessThan": "“{{field}}”必须小于 {{limit}}",

@@ -26,7 +26,11 @@ export default function FormExplorerSection({
   // The dataset's columns, for the parameters whose value is a column. Null
   // until they arrive, and on a document, which has none.
   const [datasetColumns, setDatasetColumns] = useState(null);
+  // Whether the columns could not be fetched: the column fields then take the
+  // column's name as text instead of offering columns that never arrive.
+  const [columnsFailed, setColumnsFailed] = useState(false);
   const isDocument = isDocumentNotebook(notebook);
+  const fetchesColumns = !isDocument && Boolean(notebook?.file_path);
 
   const { setExplorersAndConverters, setLastAddedItemId } =
     useExplorersAndConverters();
@@ -34,8 +38,10 @@ export default function FormExplorerSection({
   const { t } = useTranslation(["datasets", "common"]);
 
   useEffect(() => {
-    if (isDocument || !notebook?.file_path) return undefined;
+    if (!fetchesColumns) return undefined;
     let cancelled = false;
+    setDatasetColumns(null);
+    setColumnsFailed(false);
     getDatasetTypesByFilePath(notebook.file_path)
       .then((types) => {
         if (cancelled) return;
@@ -50,6 +56,7 @@ export default function FormExplorerSection({
       .catch((error) => {
         console.error("Error fetching the dataset columns:", error);
         if (!cancelled) {
+          setColumnsFailed(true);
           enqueueSnackbar(t("datasets:error.fetchingDatasetColumns"), {
             variant: "error",
           });
@@ -58,7 +65,7 @@ export default function FormExplorerSection({
     return () => {
       cancelled = true;
     };
-  }, [isDocument, notebook?.file_path, enqueueSnackbar, t]);
+  }, [fetchesColumns, notebook?.file_path, enqueueSnackbar, t]);
 
   const scopeColumnNames = useMemo(
     () => scopeColumns.map((column) => column.columnName),
@@ -146,6 +153,13 @@ export default function FormExplorerSection({
     }
   };
 
+  // A document has no columns to offer. Columns that could not be fetched,
+  // or a notebook with no data file to fetch them from, are not known: the
+  // column fields then take the column's name as text.
+  let columnsForForm = datasetColumns;
+  if (isDocument) columnsForForm = [];
+  else if (!fetchesColumns || columnsFailed) columnsForForm = null;
+
   return (
     <Box
       sx={{
@@ -176,8 +190,9 @@ export default function FormExplorerSection({
 
       {step === 1 && (
         <SchemaColumnsProvider
-          columns={datasetColumns ?? []}
+          columns={columnsForForm}
           scopeColumnNames={scopeColumnNames}
+          loading={fetchesColumns && !columnsFailed && datasetColumns === null}
         >
           <ParameterStepExplorer
             explorer={tool.name}

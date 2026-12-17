@@ -17,6 +17,7 @@
     "tooFewValues": "{{field}} tiene muy pocos valores, el mínimo es {{limit}}",
     "tooManyValues": "{{field}} tiene demasiados valores, el máximo es {{limit}}"
   },
+  "loadingColumns": "Cargando las columnas del dataset…",
   "lowerBound": "Límite inferior del espacio de búsqueda",
   "mustBeGreaterThan": "{{field}} debe ser mayor que {{limit}}",
   "mustBeLessThan": "{{field}} debe ser menor que {{limit}}",

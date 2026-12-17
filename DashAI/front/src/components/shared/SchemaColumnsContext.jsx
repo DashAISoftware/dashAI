@@ -6,26 +6,31 @@ import PropTypes from "prop-types";
  *
  * A column field (`x-dashai-column` in the schema) is drawn as a selector
  * over these columns. The schema cannot carry them, so the screen that knows
- * the dataset provides them around its form. Without a provider the field
- * falls back to a text box.
+ * the dataset provides them around its form. Without a provider, or with null
+ * columns because the screen could not get them, the field falls back to a
+ * text box. While they arrive the provider says it is loading, so the field
+ * does not report that no column fits.
  */
 const SchemaColumnsContext = createContext(null);
 
 export const useSchemaColumns = () => useContext(SchemaColumnsContext);
 
 /**
- * @param {Array.<{columnName: string, valueType: string, dataType: string}>} columns
- *   the dataset's columns, in order, with their DashAI type
+ * @param {?Array.<{columnName: string, valueType: string, dataType: string}>} columns
+ *   the dataset's columns, in order, with their DashAI type, or null when
+ *   they are not known
  * @param {Array.<string>} scopeColumnNames the columns selected in the scope
+ * @param {boolean} loading whether the columns are still on their way
  */
 export function SchemaColumnsProvider({
   columns,
   scopeColumnNames = [],
+  loading = false,
   children,
 }) {
   const value = useMemo(
-    () => ({ columns, scopeColumnNames }),
-    [columns, scopeColumnNames],
+    () => ({ columns, scopeColumnNames, loading }),
+    [columns, scopeColumnNames, loading],
   );
   return (
     <SchemaColumnsContext.Provider value={value}>
@@ -41,7 +46,8 @@ SchemaColumnsProvider.propTypes = {
       valueType: PropTypes.string,
       dataType: PropTypes.string,
     }),
-  ).isRequired,
+  ),
   scopeColumnNames: PropTypes.arrayOf(PropTypes.string),
+  loading: PropTypes.bool,
   children: PropTypes.node,
 };
