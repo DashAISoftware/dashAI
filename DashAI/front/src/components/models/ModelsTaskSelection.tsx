@@ -7,7 +7,7 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { useTranslation } from "react-i18next";
 import BackCrumb from "../shared/BackCrumb";
 import Callout from "../shared/Callout";
-import EntryCard from "../shared/EntryCard";
+import ModuleCard from "../shared/ModuleCard";
 import SearchField from "../threeSectionLayout/SearchField";
 import { dashButtonSx } from "../../styles/dashButton";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
@@ -189,7 +189,7 @@ export default function ModelsTaskSelection({
             const description =
               task.description || task.metadata?.short_description || "";
             return (
-              <EntryCard
+              <ModuleCard
                 key={task.name}
                 dataTour="task-selection"
                 onClick={() => onStart(task.name)}
