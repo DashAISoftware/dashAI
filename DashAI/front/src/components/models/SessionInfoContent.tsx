@@ -372,7 +372,7 @@ export default function SessionInfoContent({
         <SpecSheet
           title={session.name}
           Icon={ScienceOutlinedIcon}
-          iconColor={theme.palette.primary.main}
+          iconColor={theme.palette.accent.blue}
           status={
             <Typography variant="subtitle2" sx={{ color: "text.secondary" }}>
               {taskName}

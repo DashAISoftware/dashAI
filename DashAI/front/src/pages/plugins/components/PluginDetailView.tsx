@@ -249,7 +249,7 @@ export default function PluginDetailView({
         <Box
           sx={
             [
-              iconTileSx(theme, theme.palette.primary.main, 44),
+              iconTileSx(theme, theme.palette.accent.purple, 44),
               { "& svg": { fontSize: "23px !important" } },
             ] as SxProps<Theme>
           }

@@ -72,7 +72,7 @@ export default function DatasetSheet({
       <SpecSheet
         title={dataset.name}
         Icon={TableChartOutlinedIcon}
-        iconColor={theme.palette.primary.main}
+        iconColor={theme.palette.accent.brown}
         cells={cells}
         minCellWidth={130}
       />
