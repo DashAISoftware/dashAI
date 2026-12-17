@@ -8,6 +8,7 @@ import ChatTimestamp from "./ChatTimeStamp";
 import MessageContent, { type MessageRow } from "./MessageContent";
 import ModelMark from "./ModelMark";
 import { splitReasoning } from "./TextMessage";
+import { CopyButton } from "./textMessage/CopyButton";
 import type { ReferenceMap } from "./citations";
 import StatusMark, { type StatusMarkState } from "../shared/logo/StatusMark";
 import LoadingText from "../shared/LoadingText";
@@ -122,6 +123,7 @@ export default function ModelReply({
   const failed = status === FAILED;
   const cancelled = status === CANCELLED;
   const settled = done || failed || cancelled;
+  const answer = done ? replyAnswerText(output) : "";
   const errorDetail = failed ? redactPaths(replyAnswerText(output)) : "";
 
   const state: ReplyStateProps | null = done
@@ -207,6 +209,14 @@ export default function ModelReply({
               <ReplyAction onClick={onDismiss}>
                 {t("generative:button.dismissReply")}
               </ReplyAction>
+            </Box>
+          )}
+          {answer && (
+            <Box sx={{ display: "flex", gap: 1, mt: 1 }}>
+              <CopyButton
+                text={answer}
+                label={t("generative:button.copyAnswer")}
+              />
             </Box>
           )}
         </Box>
