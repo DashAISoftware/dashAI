@@ -758,9 +758,20 @@ a:focus-visible {
   max-width: 1400px;
 }
 
+/* The previous and next links are outside the article, so they share its side
+   padding to line up with the text */
+:root {
+  --docs-article-side: 48px;
+}
+
 article {
   max-width: 1200px;
-  padding: 32px 48px;
+  padding: 32px var(--docs-article-side);
+}
+
+.pagination-nav {
+  margin-right: var(--docs-article-side);
+  margin-left: var(--docs-article-side);
 }
 
 /* ── Table of Contents (right) ── */
@@ -929,6 +940,12 @@ html[lang^="es"] .theme-doc-toc-desktop::before {
 }
 
 /* ── Code blocks ── */
+/* Geist Mono joins "==" and "--" into one sign, which is misleading in commands */
+code,
+pre {
+  font-variant-ligatures: none;
+}
+
 .prism-code {
   background: var(--dashai-bg-code) !important;
   border: 1px solid var(--dashai-code-border);
@@ -978,6 +995,15 @@ pre code {
 }
 
 /* ── Admonitions (info / warning / tip) ── */
+.alert--secondary {
+  --ifm-alert-background-color: var(--dashai-bg-code);
+  --ifm-alert-border-color: var(--dashai-text-dim);
+  --ifm-alert-color: var(--dashai-text-primary);
+  border-top: 1px solid var(--dashai-code-border);
+  border-right: 1px solid var(--dashai-code-border);
+  border-bottom: 1px solid var(--dashai-code-border);
+}
+
 .alert--info {
   --ifm-alert-background-color: rgba(33, 150, 243, 0.1);
   --ifm-alert-border-color: rgba(33, 150, 243, 0.24);
@@ -1454,8 +1480,13 @@ tbody tr:hover {
     gap: 4px;
   }
 
+  :root {
+    --docs-article-side: 24px;
+  }
+
   article {
-    padding: 28px 24px;
+    padding-top: 28px;
+    padding-bottom: 28px;
   }
 }
 
@@ -1468,8 +1499,13 @@ tbody tr:hover {
 
 /* ── Responsive ── */
 @media (max-width: 640px) {
+  :root {
+    --docs-article-side: 20px;
+  }
+
   article {
-    padding: 24px 20px;
+    padding-top: 24px;
+    padding-bottom: 24px;
   }
 }
 
