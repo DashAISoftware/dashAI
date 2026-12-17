@@ -6,6 +6,7 @@ export default function ModuleContainer({ children, ...props }: BoxProps) {
       sx={{
         height: "100dvh",
         position: "relative",
+        overflow: "clip",
         p: 3,
         bgcolor: "background.box",
       }}
