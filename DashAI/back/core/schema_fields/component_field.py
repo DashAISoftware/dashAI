@@ -1,9 +1,35 @@
-from typing import Any, ClassVar, NamedTuple, Type, get_args
+from typing import Any, ClassVar, NamedTuple, Type, TypeGuard, get_args
 
 from pydantic import BaseModel, Field, GetCoreSchemaHandler, GetJsonSchemaHandler
 from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import core_schema
 from typing_extensions import Annotated
+
+#: Keys of a ``{component, params}`` reference, the shape of :class:`ComponentType`.
+COMPONENT_KEY = "component"
+PARAMS_KEY = "params"
+
+
+def is_component_ref(value: Any) -> TypeGuard[dict[str, Any]]:
+    """Return whether ``value`` is a ``{component, params}`` reference dict.
+
+    Parameters
+    ----------
+    value : Any
+        Candidate configuration value.
+
+    Returns
+    -------
+    bool
+        ``True`` when ``value`` is a dict carrying a string ``component`` and a
+        ``params`` entry.
+    """
+    return (
+        isinstance(value, dict)
+        and COMPONENT_KEY in value
+        and PARAMS_KEY in value
+        and isinstance(value.get(COMPONENT_KEY), str)
+    )
 
 
 class ComponentType(BaseModel):

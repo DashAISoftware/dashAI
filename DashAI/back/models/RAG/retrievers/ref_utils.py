@@ -14,8 +14,10 @@ references. Each walk supplies only the callbacks that differ.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Callable, TypeGuard
+from typing import TYPE_CHECKING, Any, Callable
 
+from DashAI.back.core.schema_fields.component_field import is_component_ref
+from DashAI.back.dependencies.registry.component_registry import REGISTRY_CLASS_KEY
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGReferenceValidationError,
@@ -31,9 +33,6 @@ if TYPE_CHECKING:
         ComponentRegistry,
     )
 
-#: Registry entry field holding the registered class of a component.
-REGISTRY_CLASS_KEY = "class"
-
 #: The key constants are defined once in ``RAG_constants``; they are re-exported
 #: here for the modules that import the reference helpers from this package.
 __all__ = [
@@ -42,7 +41,6 @@ __all__ = [
     "PARAMS_KEY",
     "ParamsRecurse",
     "component_is_subclass_of",
-    "is_component_ref",
     "map_params",
     "resolve_component_class",
     "resolve_subclass",
@@ -54,28 +52,6 @@ ParamsRecurse = Callable[[Any], Any]
 #: Callback handling one node of a params tree; it receives the node and the
 #: continuation that walks its children with the same callbacks.
 ParamsCallback = Callable[[Any, ParamsRecurse], Any]
-
-
-def is_component_ref(value: Any) -> TypeGuard[dict[str, Any]]:
-    """Return whether ``value`` is a ``{component, params}`` reference dict.
-
-    Parameters
-    ----------
-    value : Any
-        Candidate configuration value.
-
-    Returns
-    -------
-    bool
-        ``True`` when ``value`` is a dict carrying a string ``component`` and a
-        ``params`` entry.
-    """
-    return (
-        isinstance(value, dict)
-        and COMPONENT_KEY in value
-        and PARAMS_KEY in value
-        and isinstance(value.get(COMPONENT_KEY), str)
-    )
 
 
 def _copy_mapping(mapping: dict[Any, Any], recurse: ParamsRecurse) -> dict[Any, Any]:

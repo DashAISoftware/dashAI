@@ -766,8 +766,9 @@ is imported.
 Nested component references (`llm_model`, `prompt`, a transformer's `reranker`)
 are declared once, in the schema: a field built with `component_field(parent="<Family>")`
 names the family its components must derive from. The family selects a strategy
-in `DashAI/back/models/RAG/nested_components.py` that validates, defaults and
-builds the reference. Retriever classes do not declare `COMPONENT_PARAMS` or
+in `DashAI/back/models/RAG/nested_components.py` that validates and defaults the
+reference. The retriever factory builds it through `build_component_fields`
+(`DashAI/back/core/schema_fields/utils.py`). Retriever classes do not declare `COMPONENT_PARAMS` or
 `EVALUATION_PROMPT_BASE` any more, and a prompt's template rules live on the
 prompt class. Third-party retrievers (plugins) migrate by declaring each nested
 component as a schema field with its family as the parent. A field whose family

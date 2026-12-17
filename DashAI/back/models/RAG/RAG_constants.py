@@ -17,6 +17,13 @@ A finished RAG process emits five typed ``ProcessData`` output rows
 5. ``str`` — the LLM answer message.
 """
 
+from DashAI.back.core.schema_fields.component_field import (
+    COMPONENT_KEY as COMPONENT_KEY,
+)
+from DashAI.back.core.schema_fields.component_field import (
+    PARAMS_KEY as PARAMS_KEY,
+)
+
 RAG_PARAM_DOCUMENTS = "documents"
 RAG_PARAM_PROMPT = "prompt"
 RAG_PARAM_CHUNKING_MODEL = "chunking_model"
@@ -76,9 +83,8 @@ N_QUERIES_KEY = "n_queries"
 QUERY_COUNT_KEYS = (N_QUERIES_KEY, MAX_SUBQUERIES_KEY)
 
 # Keys of a component reference (``{"component": name, "params": {...}}``) and
-# of a composite retriever's child list inside its params.
-COMPONENT_KEY = "component"
-PARAMS_KEY = "params"
+# of a composite retriever's child list inside its params. The reference keys
+# are owned by core and re-exported here under the same names.
 CHILDREN_KEY = "children"
 #: Parameter of a prompt component that holds its template text.
 TEMPLATE_KEY = "template"

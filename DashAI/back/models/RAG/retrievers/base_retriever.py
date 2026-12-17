@@ -21,6 +21,7 @@ from typing import (
 )
 
 from DashAI.back.config_object import ConfigObject
+from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import (
@@ -31,7 +32,6 @@ from DashAI.back.models.RAG.exceptions import (
 from DashAI.back.models.RAG.RAG_constants import COMPONENT_KEY, PARAMS_KEY
 from DashAI.back.models.RAG.retrievers.ref_utils import (
     ParamsRecurse,
-    is_component_ref,
     map_params,
     resolve_subclass,
 )

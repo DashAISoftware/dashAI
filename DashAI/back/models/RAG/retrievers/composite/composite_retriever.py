@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any, ClassVar, Dict, List
 
+from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import (
@@ -16,7 +17,6 @@ from DashAI.back.models.RAG.RAG_constants import (
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.persistence import CompositePersistence
 from DashAI.back.models.RAG.retrievers.ref_utils import (
-    is_component_ref,
     resolve_subclass,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_result import (

@@ -4,8 +4,8 @@ A RAG component declares each nested component (a language model, a prompt, a
 reranker) as a schema field built with ``component_field(parent=<Family>)``.
 The schema is the only declaration: the field's parent names the family, and
 the family's strategy decides how a reference to one of its components is
-validated, defaulted and built. No parameter name selects behaviour, so a new
-family is one entry in :data:`_STRATEGIES`.
+validated and defaulted; the retriever factory builds them. No parameter name
+selects behaviour, so a new family is one entry in :data:`_STRATEGIES`.
 
 Composite children are not nested components: they are the composite's
 structure and are built by the retriever factory, so :func:`nested_component_fields`
@@ -15,7 +15,7 @@ leaves them out.
 from __future__ import annotations
 
 import copy
-from typing import TYPE_CHECKING, Any, Callable, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from pydantic import BaseModel
 
@@ -25,15 +25,12 @@ from DashAI.back.core.schema_fields.component_field import (
 )
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
-from DashAI.back.models.RAG.exceptions.retriever import RAGRetrieverEvaluationError
-from DashAI.back.models.RAG.llm_factory import LLMFactory
 from DashAI.back.models.RAG.prompts.evaluation.agentic_reranker_prompt import (
     AgenticRerankerPrompt,
 )
 from DashAI.back.models.RAG.prompts.evaluation.agentic_retriever_prompt import (
     AgenticRetrieverPrompt,
 )
-from DashAI.back.models.RAG.prompts.prompt_factory import PromptFactory
 from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import (
     QueryDecompositionPrompt,
     QueryExpansionPrompt,
@@ -60,20 +57,14 @@ if TYPE_CHECKING:
         ComponentRegistry,
     )
 
-#: Resolves a nested ``llm_model`` reference as ``(component, params)`` to a
-#: result exposing a ``model`` attribute. The setup service supplies a DB-backed
-#: one; without it :class:`LLMFactory` is used.
-LLMResolver = Callable[[str, dict[str, Any]], Any]
-
 
 class NestedComponentStrategy:
-    """How one component family is validated, defaulted and built when nested.
+    """How one component family is validated and defaulted when nested.
 
     The base behaviour is the one every family shares: a reference names a
-    registered component of the family, its params are merged over the schema
-    defaults, and it cannot be built as a nested component. A family that can
-    be built overrides :meth:`instantiate`; a family with checks of its own
-    overrides :meth:`validate_params`.
+    registered component of the family, and its params are merged over the
+    schema defaults. A family with checks of its own overrides
+    :meth:`validate_params`.
 
     Parameters
     ----------
@@ -154,44 +145,6 @@ class NestedComponentStrategy:
         defaults = copy.deepcopy(resolve_component_defaults(component, registry))
         return {**defaults, **caller_params}
 
-    def instantiate(
-        self,
-        field: str,
-        component: str,
-        params: dict[str, Any],
-        registry: ComponentRegistry,
-        llm_resolver: LLMResolver | None,
-    ) -> Any:
-        """Build a live instance of a nested component of this family.
-
-        Parameters
-        ----------
-        field : str
-            The schema field the reference was declared in, used in messages.
-        component : str
-            Registered component name.
-        params : dict[str, Any]
-            Constructor parameters.
-        registry : ComponentRegistry
-            The application component registry.
-        llm_resolver : LLMResolver | None
-            Optional DB-backed resolver for language models.
-
-        Returns
-        -------
-        Any
-            The live instance.
-
-        Raises
-        ------
-        RAGRetrieverError
-            Always, for a family that cannot be built as a nested component.
-        """
-        raise RAGRetrieverError(
-            f"Field '{field}' declares the family '{self.family.__name__}', whose "
-            "components cannot be built as nested components of a composite."
-        )
-
 
 class LLMStrategy(NestedComponentStrategy):
     """Strategy of the language models a composite or transformer calls."""
@@ -209,32 +162,6 @@ class LLMStrategy(NestedComponentStrategy):
         """
         defaults = copy.deepcopy(resolve_component_defaults(component, registry))
         return merge_rag_helper_llm_params(defaults, caller_params)
-
-    def instantiate(
-        self,
-        field: str,
-        component: str,
-        params: dict[str, Any],
-        registry: ComponentRegistry,
-        llm_resolver: LLMResolver | None,
-    ) -> TextToTextGenerationTaskModel:
-        """Instantiate the model through *llm_resolver* or :class:`LLMFactory`.
-
-        Raises
-        ------
-        RAGRetrieverEvaluationError
-            If the built object is not a text-to-text generation model.
-        """
-        if llm_resolver is not None:
-            model = llm_resolver(component, params).model
-        else:
-            model = LLMFactory(registry).create(component, params).model
-        if not isinstance(model, self.family):
-            raise RAGRetrieverEvaluationError(
-                f"Component '{component}' for '{field}' must be a "
-                f"{self.family.__name__}."
-            )
-        return model
 
 
 class PromptStrategy(NestedComponentStrategy):
@@ -269,29 +196,6 @@ class PromptStrategy(NestedComponentStrategy):
         component_class.validate_nested_template(
             template, f"{where}.{PARAMS_KEY}.{TEMPLATE_KEY}"
         )
-
-    def instantiate(
-        self,
-        field: str,
-        component: str,
-        params: dict[str, Any],
-        registry: ComponentRegistry,
-        llm_resolver: LLMResolver | None,
-    ) -> Any:
-        """Instantiate the prompt through :class:`PromptFactory`.
-
-        Raises
-        ------
-        RAGRetrieverEvaluationError
-            If the built prompt is not of the family the field declares.
-        """
-        model = PromptFactory(registry).create(component, params).model
-        if not isinstance(model, self.family):
-            raise RAGRetrieverEvaluationError(
-                f"Component '{component}' for '{field}' must be a "
-                f"{self.family.__name__}."
-            )
-        return model
 
 
 #: One strategy per family a schema field may declare as its parent.

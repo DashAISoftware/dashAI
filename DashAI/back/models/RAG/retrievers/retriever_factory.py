@@ -6,22 +6,28 @@ Phase 1 only -- no I/O (embeddings, similarity matrices).
 
 import copy
 from dataclasses import dataclass
-from typing import Any, Callable, TypeAlias, cast
+from typing import Any, Callable, Final, TypeAlias, cast
 
 from DashAI.back.core.schema_fields import BaseSchema
-from DashAI.back.core.schema_fields.utils import fill_objects, normalize_payload
+from DashAI.back.core.schema_fields.component_field import is_component_ref
+from DashAI.back.core.schema_fields.utils import (
+    ComponentBuilder,
+    ComponentFamilyError,
+    ComponentFieldError,
+    ComponentNotRegisteredError,
+    build_component_fields,
+    fill_objects,
+    normalize_payload,
+)
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.documents.source_document import SourceDocument
 from DashAI.back.models.RAG.exceptions import (
+    RAGComponentNotFoundError,
     RAGReferenceValidationError,
     RAGRetrieverError,
+    RAGRetrieverEvaluationError,
     RAGRetrieverMissingParameterError,
-)
-from DashAI.back.models.RAG.nested_components import (
-    LLMResolver,
-    nested_component_fields,
-    strategy_for,
 )
 from DashAI.back.models.RAG.RAG_constants import (
     CHILDREN_KEY,
@@ -40,10 +46,12 @@ from DashAI.back.models.RAG.retrievers.persistence import (
     SparsePersistence,
 )
 from DashAI.back.models.RAG.retrievers.ref_utils import (
-    is_component_ref,
     resolve_component_class,
 )
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
+from DashAI.back.models.text_to_text_generation_model import (
+    TextToTextGenerationTaskModel,
+)
 
 #: Returns the persistence a child retriever needs, given its class and its
 #: configuration. ``None`` means the child receives no persistence.
@@ -52,66 +60,10 @@ PersistenceResolver: TypeAlias = Callable[
 ]
 
 
-def resolve_component_params(
-    model_class: type[BaseRetriever],
-    params: dict[str, Any],
-    registry: ComponentRegistry,
-    llm_resolver: LLMResolver | None = None,
-) -> dict[str, Any]:
-    """Instantiate the nested component references a composite declares.
-
-    Every nested component field of the class's schema (see
-    :func:`nested_component_fields`) whose value is a ``{component, params}``
-    reference is built by the strategy of the field's family, and the live
-    instance replaces the reference. Other values are left untouched, so a
-    composite without nested components is returned as it was given.
-
-    Parameters
-    ----------
-    model_class : type[BaseRetriever]
-        The retriever class about to be constructed.
-    params : dict[str, Any]
-        Raw construction parameters. Not mutated.
-    registry : ComponentRegistry
-        Application component registry.
-    llm_resolver : LLMResolver | None
-        Optional DB-backed resolver used by the setup service; when omitted the
-        pure :class:`LLMFactory` path is used.
-
-    Returns
-    -------
-    dict[str, Any]
-        A new params mapping with resolved component instances.
-
-    Raises
-    ------
-    RAGReferenceValidationError
-        If a required nested field is missing, or a present value is not a
-        ``{component, params}`` reference (an optional field may be ``None``).
-    RAGRetrieverError
-        If a nested field declares a family without a strategy, or a family
-        that cannot be built as a nested component.
-    """
-    resolved = dict(params)
-    for field, spec in nested_component_fields(_schema_of(model_class)).items():
-        strategy = strategy_for(spec.parent)
-        value = resolved.get(field)
-        if value is None:
-            if spec.optional:
-                continue
-            raise RAGReferenceValidationError(
-                f"'{field}' is required in {model_class.__name__} and must be a "
-                "component reference."
-            )
-        if not is_component_ref(value):
-            raise RAGReferenceValidationError(
-                f"'{field}' of {model_class.__name__} must be a component reference "
-                f"with '{COMPONENT_KEY}' and '{PARAMS_KEY}', got {value!r}."
-            )
-        resolved[field] = strategy.instantiate(
-            field, value[COMPONENT_KEY], value[PARAMS_KEY], registry, llm_resolver
-        )
-    return resolved
+#: Resolves a nested ``llm_model`` reference as ``(component, params)`` to a
+#: result exposing a ``model`` attribute. The setup service supplies a DB-backed
+#: one; without it the registered class is built.
+LLMResolver: TypeAlias = Callable[[str, dict[str, Any]], Any]
 
 
 def _schema_of(model_class: type[BaseRetriever]) -> type[BaseSchema]:
@@ -171,6 +123,34 @@ def unit_persistence_type(
             f"{model_class.__name__} does not declare PERSISTENCE_TYPE; every unit "
             "retriever must name the persistence family it needs."
         ) from err
+
+
+#: The family whose nested components the setup service's LLM resolver builds.
+_LLM_FAMILY: Final[str] = TextToTextGenerationTaskModel.__name__
+
+
+def _family_builders(llm_resolver: LLMResolver | None) -> dict[str, ComponentBuilder]:
+    """Return the family builders a composite's nested references are built with.
+
+    Without a resolver every family is built from its registered class. With
+    one, nested language models are built through it, so the setup service
+    keeps its DB-backed lookup and sharing.
+
+    Parameters
+    ----------
+    llm_resolver : LLMResolver | None
+        Optional DB-backed resolver for nested ``llm_model`` references.
+
+    Returns
+    -------
+    dict[str, ComponentBuilder]
+        The builders keyed by family name; empty without a resolver.
+    """
+    if llm_resolver is None:
+        return {}
+    return {
+        _LLM_FAMILY: lambda component, params: llm_resolver(component, params).model
+    }
 
 
 @dataclass(frozen=True)
@@ -298,8 +278,8 @@ class RetrieverFactory:
 
         This is the single construction path for composites: the factory's own
         :meth:`create_composite` and the setup service both end here. Nested
-        ``llm_model``/``prompt`` references are instantiated, then the infra is
-        injected.
+        ``llm_model``/``prompt`` references are built by
+        :func:`build_component_fields`, then the infra is injected.
 
         Parameters
         ----------
@@ -321,15 +301,33 @@ class RetrieverFactory:
 
         Raises
         ------
+        RAGComponentNotFoundError
+            If a nested reference names an unregistered component.
+        RAGRetrieverEvaluationError
+            If a nested component is not of the family its field declares.
+        RAGReferenceValidationError
+            If a nested field of *validated* does not hold a component
+            reference. Schema failures are raised earlier, by
+            :meth:`validate_composite`, which is the only check of the
+            configuration.
         TypeError
             If *persistence* is not an instance of the class's
             ``PERSISTENCE_TYPE``.
         """
-        own_params = validated.model_dump(exclude={CHILDREN_KEY})
-        resolved = resolve_component_params(
-            model_class, own_params, self._registry, llm_resolver
-        )
-        model = model_class(**resolved, children=children)
+        try:
+            own_params = build_component_fields(
+                validated,
+                self._registry,
+                exclude=frozenset({CHILDREN_KEY}),
+                builders=_family_builders(llm_resolver),
+            )
+        except ComponentNotRegisteredError as error:
+            raise RAGComponentNotFoundError(str(error)) from error
+        except ComponentFamilyError as error:
+            raise RAGRetrieverEvaluationError(str(error)) from error
+        except ComponentFieldError as error:
+            raise RAGReferenceValidationError(str(error)) from error
+        model = model_class(**own_params, children=children)
         model.inject_infra(self._RAG_path, self._chunks, persistence, self._documents)
         return RetrieverFactoryResult(model=model)
 

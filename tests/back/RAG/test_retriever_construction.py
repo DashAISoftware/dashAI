@@ -10,6 +10,7 @@ import copy
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
@@ -41,7 +42,6 @@ from DashAI.back.models.RAG.retrievers.persistence import (
 from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.retriever_factory import (
     RetrieverFactory,
-    resolve_component_params,
 )
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
@@ -424,41 +424,49 @@ def test_unit_without_persistence_type_raises_a_retriever_error():
         )
 
 
-def test_required_nested_field_that_is_missing_fails_loudly():
-    with pytest.raises(RAGReferenceValidationError, match="'prompt' is required"):
-        resolve_component_params(_PromptComposite, {}, _registry())
+def _assemble(model_class: type[CompositeRetriever], params: dict[str, Any]):
+    """Validate a composite configuration and assemble it without children."""
+    factory = RetrieverFactory(_registry(), RAG_PATH, {})
+    validated = factory.validate_composite(model_class, params)
+    return factory.assemble_composite(model_class, validated, [])
 
 
-def test_malformed_nested_reference_fails_loudly():
-    malformed = {"prompt": {"params": {}}}
-
-    with pytest.raises(RAGReferenceValidationError, match="component reference"):
-        resolve_component_params(_PromptComposite, malformed, _registry())
+def test_missing_required_nested_field_is_rejected_by_the_schema():
+    with pytest.raises(ValidationError, match=r"prompt\s+Field required"):
+        _assemble(_PromptComposite, {"children": []})
 
 
-def test_non_dict_nested_value_fails_loudly():
-    with pytest.raises(RAGReferenceValidationError, match="component reference"):
-        resolve_component_params(
-            _PromptComposite, {"prompt": "DefaultAgenticRetrieverPrompt"}, _registry()
-        )
+@pytest.mark.parametrize(
+    ("malformed", "message"),
+    [
+        ({"params": {}}, r"prompt\.component\s+Field required"),
+        (
+            "DefaultAgenticRetrieverPrompt",
+            r"prompt\s+Input should be a valid dictionary",
+        ),
+    ],
+    ids=["without-component", "not-a-reference"],
+)
+def test_malformed_nested_reference_fails_loudly(malformed, message):
+    with pytest.raises(ValidationError, match=message):
+        _assemble(_PromptComposite, {"children": [], "prompt": malformed})
 
 
 def test_optional_nested_field_set_to_none_is_skipped():
-    resolved = resolve_component_params(
-        _OptionalPromptComposite, {"prompt": None}, _registry()
-    )
+    model = _assemble(_OptionalPromptComposite, {"children": [], "prompt": None}).model
 
-    assert resolved == {"prompt": None}
+    assert model.params["prompt"] is None
 
 
-def test_nested_field_of_an_unknown_family_fails_even_when_omitted():
-    with pytest.raises(RAGRetrieverError, match="NoSuchFamily"):
-        resolve_component_params(_UnknownFamilyComposite, {}, _registry())
-
-
-def test_valid_prompt_declaration_reaches_the_ordinary_component_lookup():
+def test_nested_reference_to_an_unregistered_component_is_reported():
     prompt_ref = {"component": "_MissingPrompt", "params": {}}
 
-    # The declaration is valid, so the failure is the ordinary lookup error.
-    with pytest.raises(RAGComponentNotFoundError):
-        resolve_component_params(_PromptComposite, {"prompt": prompt_ref}, _registry())
+    with pytest.raises(RAGComponentNotFoundError, match="_MissingPrompt"):
+        _assemble(_PromptComposite, {"children": [], "prompt": prompt_ref})
+
+
+def test_nested_component_of_an_undeclared_family_is_rejected():
+    judge = {"component": "CosineSimilarity", "params": {}}
+
+    with pytest.raises(RAGRetrieverError, match="NoSuchFamily"):
+        _assemble(_UnknownFamilyComposite, {"children": [], "judge": judge})

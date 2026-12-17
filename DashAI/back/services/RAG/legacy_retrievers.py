@@ -13,8 +13,8 @@ counterpart; the startup backfill saves the result only if it validates.
 import copy
 from typing import Any, Dict, Final, Optional
 
+from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
-from DashAI.back.models.RAG.retrievers.ref_utils import is_component_ref
 from DashAI.back.models.RAG.retrievers.similarity import (
     CosineSimilarity,
     EuclideanSimilarity,

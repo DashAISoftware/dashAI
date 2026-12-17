@@ -7,11 +7,11 @@ import numpy as np
 from kink import di
 
 from DashAI.back.config_object import ConfigObject
+from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.retrievers.ref_utils import (
     COMPONENT_KEY,
     PARAMS_KEY,
-    is_component_ref,
     resolve_component_class,
 )
 from DashAI.back.models.RAG.retrievers.similarity import BaseSimilarityMetric

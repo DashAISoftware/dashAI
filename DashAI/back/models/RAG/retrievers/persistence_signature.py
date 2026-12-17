@@ -24,12 +24,12 @@ identically.
 
 from typing import Any, Dict, Final, Tuple
 
+from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.retrievers.ref_utils import (
     COMPONENT_KEY,
     PARAMS_KEY,
     ParamsRecurse,
-    is_component_ref,
     map_params,
     resolve_component_class,
 )
