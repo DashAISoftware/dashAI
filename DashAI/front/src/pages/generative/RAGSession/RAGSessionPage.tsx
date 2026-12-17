@@ -36,6 +36,8 @@ import { useTaskDisplayName } from "../../../hooks/generative/useTaskDisplayName
 import { useThreePanelLayout } from "../../../hooks/useThreePanelsLayout";
 import { ThreePanelLayoutContext } from "../../../components/threeSectionLayout/panels/ThreePanelLayoutContext";
 import { FormSchemaProvider } from "../../../contexts/schema";
+import { TourProvider } from "../../../components/tour/TourProvider";
+import { TOUR_KEYS } from "../../../constants/tours";
 import type { IRAGIndexStatus } from "../../../types/ragConfiguration";
 
 const SHOW_DOCUMENTS = "documents";
@@ -291,84 +293,93 @@ export default function RAGSessionPage() {
   }
 
   return (
-    <FormSchemaProvider>
-      <LayoutContext.Provider value={threePanelLayout}>
-        <ModuleContainer>
-          <LeftPanel data-tour="sessions-left-panel">
-            <SideBar>
-              <LeftBarSearch
-                placeholder={t("generative:label.searchDocumentsSessions")}
-                value={leftQuery}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                  setLeftQuery(event.target.value)
-                }
-                groups={filterGroups}
-                active={active}
-                onActiveChange={setActive}
+    <TourProvider tourKey={TOUR_KEYS.RAG_SESSION}>
+      <FormSchemaProvider>
+        <LayoutContext.Provider value={threePanelLayout}>
+          <ModuleContainer>
+            <LeftPanel data-tour="sessions-left-panel">
+              <SideBar>
+                <LeftBarSearch
+                  placeholder={t("generative:label.searchDocumentsSessions")}
+                  value={leftQuery}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    setLeftQuery(event.target.value)
+                  }
+                  groups={filterGroups}
+                  active={active}
+                  onActiveChange={setActive}
+                />
+                <Divider />
+                {showDocuments && (
+                  <Box
+                    data-tour="rag-documents"
+                    sx={{
+                      flex: showSessions ? "1 1 55%" : "1 1 100%",
+                      minHeight: 0,
+                      display: "flex",
+                    }}
+                  >
+                    <DocumentsSection
+                      sessionId={sessionId}
+                      indexStatus={indexStatus}
+                      onDocumentChange={startIndexing}
+                      searchQuery={leftQuery}
+                      onCountChange={setDocumentCount}
+                    />
+                  </Box>
+                )}
+                {showDocuments && showSessions && <Divider />}
+                {showSessions && (
+                  <Box
+                    sx={{
+                      flex: showDocuments ? "1 1 45%" : "1 1 100%",
+                      minHeight: 0,
+                      display: "flex",
+                    }}
+                  >
+                    <SessionBar
+                      sessions={visibleSessions}
+                      selectedSessionId={sessionId}
+                      handleSessionClick={handleSessionClick}
+                      handleSessionDelete={handleSessionDelete}
+                      embedded
+                      searchQuery={leftQuery}
+                      title={ragTitle}
+                      homeRoute="/app/generative/rag"
+                    />
+                  </Box>
+                )}
+              </SideBar>
+            </LeftPanel>
+
+            <CenterPanel>
+              <GenerativeChat
+                key={sessionId}
+                indexStatus={indexStatus ?? undefined}
+                generatorName={generatorName ?? undefined}
+                onProcessSettled={refreshIndexStatus}
               />
-              <Divider />
-              {showDocuments && (
-                <Box
-                  sx={{
-                    flex: showSessions ? "1 1 55%" : "1 1 100%",
-                    minHeight: 0,
-                    display: "flex",
-                  }}
-                >
-                  <DocumentsSection
-                    sessionId={sessionId}
-                    indexStatus={indexStatus}
-                    onDocumentChange={startIndexing}
-                    searchQuery={leftQuery}
-                    onCountChange={setDocumentCount}
-                  />
-                </Box>
-              )}
-              {showDocuments && showSessions && <Divider />}
-              {showSessions && (
-                <Box
-                  sx={{
-                    flex: showDocuments ? "1 1 45%" : "1 1 100%",
-                    minHeight: 0,
-                    display: "flex",
-                  }}
-                >
-                  <SessionBar
-                    sessions={visibleSessions}
-                    selectedSessionId={sessionId}
-                    handleSessionClick={handleSessionClick}
-                    handleSessionDelete={handleSessionDelete}
-                    embedded
-                    searchQuery={leftQuery}
-                    title={ragTitle}
-                    homeRoute="/app/generative/rag"
-                  />
-                </Box>
-              )}
-            </SideBar>
-          </LeftPanel>
+            </CenterPanel>
 
-          <CenterPanel>
-            <GenerativeChat
-              key={sessionId}
-              indexStatus={indexStatus ?? undefined}
-              generatorName={generatorName ?? undefined}
-              onProcessSettled={refreshIndexStatus}
-            />
-          </CenterPanel>
-
-          <RightPanel toggleButtonTop="50%" data-tour="parameters-right-panel">
-            <RAGConfigPanel
-              sessionId={sessionId}
-              indexStatus={indexStatus ?? undefined}
-              onSaved={handleConfigurationSaved}
-              onRetryIndexing={startIndexing}
-              onSessionRenamed={handleSessionRenamed}
-              onGeneratorChange={setGeneratorName}
-            />
-          </RightPanel>
-        </ModuleContainer>
-      </LayoutContext.Provider>
-    </FormSchemaProvider>
+            <RightPanel
+              toggleButtonTop="50%"
+              data-tour="parameters-right-panel"
+            >
+              <RAGConfigPanel
+                sessionId={sessionId}
+                indexStatus={indexStatus ?? undefined}
+                onSaved={handleConfigurationSaved}
+                onRetryIndexing={startIndexing}
+                onSessionRenamed={handleSessionRenamed}
+                onGeneratorChange={setGeneratorName}
+                sessionName={
+                  sessions.find((session) => session.id === sessionId)?.name
+                }
+              />
+            </RightPanel>
+          </ModuleContainer>
+        </LayoutContext.Provider>
+      </FormSchemaProvider>
+    </TourProvider>
   );
 }

@@ -54,6 +54,8 @@ import EmptyStateMark from "../../../components/shared/logo/EmptyStateMark";
 import { logoPatternSx } from "../../../components/shared/logo/logoPatternSx";
 import { TagChip } from "../../../components/shared/TagChip";
 import { FormSchemaProvider } from "../../../contexts/schema";
+import { TourProvider } from "../../../components/tour/TourProvider";
+import { TOUR_KEYS } from "../../../constants/tours";
 import { useTaskDisplayName } from "../../../hooks/generative/useTaskDisplayName";
 import { useThreePanelLayout } from "../../../hooks/useThreePanelsLayout";
 import { RAG_WORKFLOW_NAME } from "../../../constants/generativeWorkflows";
@@ -1032,171 +1034,178 @@ export default function RAGPromptsPage() {
   );
 
   return (
-    <FormSchemaProvider>
-      <LayoutContext.Provider value={threePanelLayout}>
-        <ModuleContainer>
-          <LeftPanel data-tour="sessions-left-panel">
-            <SessionBar
-              sessions={sessions}
-              handleSessionClick={(sessionId) =>
-                navigate(`/app/generative/rag/sessions/${sessionId}`)
-              }
-              handleSessionDelete={deleteSessionById}
-              title={ragTitle}
-              homeRoute="/app/generative/rag"
-            />
-          </LeftPanel>
+    <TourProvider tourKey={TOUR_KEYS.RAG_PROMPTS}>
+      <FormSchemaProvider>
+        <LayoutContext.Provider value={threePanelLayout}>
+          <ModuleContainer>
+            <LeftPanel data-tour="sessions-left-panel">
+              <SessionBar
+                sessions={sessions}
+                handleSessionClick={(sessionId) =>
+                  navigate(`/app/generative/rag/sessions/${sessionId}`)
+                }
+                handleSessionDelete={deleteSessionById}
+                title={ragTitle}
+                homeRoute="/app/generative/rag"
+              />
+            </LeftPanel>
 
-          <CenterPanel data-tour="prompts-center-panel">
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-                width: "100%",
-                minHeight: 0,
-                px: 4,
-                pt: 4,
-                pb: 4,
-              }}
-            >
-              <RAGBackCrumb page="prompts" />
+            <CenterPanel data-tour="prompts-center-panel">
               <Box
                 sx={{
                   display: "flex",
-                  alignItems: "flex-start",
-                  flexWrap: "wrap",
-                  gap: 3,
-                  mb: 3,
+                  flexDirection: "column",
+                  height: "100%",
+                  width: "100%",
+                  minHeight: 0,
+                  px: 4,
+                  pt: 4,
+                  pb: 4,
                 }}
               >
-                <Box sx={{ flex: "1 1 280px", minWidth: 0 }}>
-                  <Typography component="h1" variant="h2">
-                    {t("generative:rag.prompt.library.title")}
-                  </Typography>
-                  <Typography
-                    variant="subtitle1"
-                    sx={{ color: "text.secondary", mt: 0.5 }}
+                <RAGBackCrumb page="prompts" />
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    flexWrap: "wrap",
+                    gap: 3,
+                    mb: 3,
+                  }}
+                >
+                  <Box sx={{ flex: "1 1 280px", minWidth: 0 }}>
+                    <Typography component="h1" variant="h2">
+                      {t("generative:rag.prompt.library.title")}
+                    </Typography>
+                    <Typography
+                      variant="subtitle1"
+                      sx={{ color: "text.secondary", mt: 0.5 }}
+                    >
+                      {t("generative:rag.prompt.library.subtitle")}
+                    </Typography>
+                  </Box>
+                  <DashButton
+                    tone="primary"
+                    data-tour="rag-prompts-new"
+                    startIcon={<AddIcon />}
+                    onClick={handleNewPrompt}
                   >
-                    {t("generative:rag.prompt.library.subtitle")}
-                  </Typography>
+                    {t("generative:rag.prompt.library.new")}
+                  </DashButton>
                 </Box>
-                <DashButton
-                  tone="primary"
-                  startIcon={<AddIcon />}
-                  onClick={handleNewPrompt}
-                >
-                  {t("generative:rag.prompt.library.new")}
-                </DashButton>
-              </Box>
 
-              <Box
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: 2,
-                  mb: 3,
-                }}
-              >
-                <TextField
-                  select
-                  size="small"
-                  label={t("generative:rag.prompt.library.filterType")}
-                  value={typeFilter}
-                  onChange={(event) =>
-                    handleTypeFilterChange(event.target.value)
-                  }
-                  sx={{ minWidth: 180 }}
+                <Box
+                  data-tour="rag-prompts-filters"
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 2,
+                    mb: 3,
+                  }}
                 >
-                  <MenuItem value="">
-                    {t("generative:rag.prompt.library.allTypes")}
-                  </MenuItem>
-                  {typeOptions.map((type) => (
-                    <MenuItem key={type} value={type}>
-                      {typeLabel(type)}
-                    </MenuItem>
-                  ))}
-                </TextField>
-                {subtypeOptions.length > 0 && (
                   <TextField
                     select
                     size="small"
-                    label={t("generative:rag.prompt.library.filterSubtype")}
-                    value={subtypeFilter}
-                    onChange={(event) => setSubtypeFilter(event.target.value)}
+                    label={t("generative:rag.prompt.library.filterType")}
+                    value={typeFilter}
+                    onChange={(event) =>
+                      handleTypeFilterChange(event.target.value)
+                    }
                     sx={{ minWidth: 180 }}
                   >
                     <MenuItem value="">
-                      {t("generative:rag.prompt.library.allSubtypes")}
+                      {t("generative:rag.prompt.library.allTypes")}
                     </MenuItem>
-                    {subtypeOptions.map((subtype) => (
-                      <MenuItem key={subtype} value={subtype}>
-                        {subtypeLabel(subtype)}
+                    {typeOptions.map((type) => (
+                      <MenuItem key={type} value={type}>
+                        {typeLabel(type)}
                       </MenuItem>
                     ))}
                   </TextField>
-                )}
+                  {subtypeOptions.length > 0 && (
+                    <TextField
+                      select
+                      size="small"
+                      label={t("generative:rag.prompt.library.filterSubtype")}
+                      value={subtypeFilter}
+                      onChange={(event) => setSubtypeFilter(event.target.value)}
+                      sx={{ minWidth: 180 }}
+                    >
+                      <MenuItem value="">
+                        {t("generative:rag.prompt.library.allSubtypes")}
+                      </MenuItem>
+                      {subtypeOptions.map((subtype) => (
+                        <MenuItem key={subtype} value={subtype}>
+                          {subtypeLabel(subtype)}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  )}
+                </Box>
+
+                <Box
+                  data-tour="rag-prompts-table"
+                  sx={{
+                    flex: 1,
+                    minHeight: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                  }}
+                >
+                  {tableArea}
+                </Box>
               </Box>
+            </CenterPanel>
 
-              <Box
-                sx={{
-                  flex: 1,
-                  minHeight: 0,
-                  display: "flex",
-                  flexDirection: "column",
-                }}
-              >
-                {tableArea}
-              </Box>
-            </Box>
-          </CenterPanel>
+            <RightPanel toggleButtonTop="50%" data-tour="rag-prompts-details">
+              {rightBar}
+            </RightPanel>
+          </ModuleContainer>
 
-          <RightPanel toggleButtonTop="50%">{rightBar}</RightPanel>
-        </ModuleContainer>
+          <PromptLibraryCreateModal
+            open={createOpen}
+            onClose={() => setCreateOpen(false)}
+            onCreated={handleCreated}
+            initialTemplate={createTemplate}
+            initialType={createType}
+            initialSubtype={createSubtype}
+          />
 
-        <PromptLibraryCreateModal
-          open={createOpen}
-          onClose={() => setCreateOpen(false)}
-          onCreated={handleCreated}
-          initialTemplate={createTemplate}
-          initialType={createType}
-          initialSubtype={createSubtype}
-        />
+          <PromptLibraryEditModal
+            open={editOpen}
+            onClose={() => setEditOpen(false)}
+            promptId={editPromptId}
+            onSaved={handleEditSaved}
+            componentLabels={componentLabels}
+          />
 
-        <PromptLibraryEditModal
-          open={editOpen}
-          onClose={() => setEditOpen(false)}
-          promptId={editPromptId}
-          onSaved={handleEditSaved}
-          componentLabels={componentLabels}
-        />
-
-        <DeleteConfirmationModal
-          open={pendingDelete !== null}
-          onClose={() => setPendingDelete(null)}
-          onConfirm={() => handleDelete(hasSessions ? "cascade" : undefined)}
-          confirmLabel={
-            hasSessions
-              ? t("generative:rag.prompt.library.deleteCascadeSessions")
-              : undefined
-          }
-          confirmVariant={hasSessions ? "outlined" : "text"}
-          onSecondary={hasSessions ? () => handleDelete("detach") : undefined}
-          secondaryLabel={
-            hasSessions
-              ? t("generative:rag.prompt.library.deleteKeepSessions")
-              : undefined
-          }
-          secondaryVariant={hasSessions ? "contained" : "outlined"}
-          deleting={deleting}
-          content={t("generative:rag.prompt.library.deleteConfirm", {
-            name: promptName(pendingDelete),
-          })}
-          warning={deleteWarning}
-          warningSeverity={hasSessions ? "warning" : "error"}
-        />
-      </LayoutContext.Provider>
-    </FormSchemaProvider>
+          <DeleteConfirmationModal
+            open={pendingDelete !== null}
+            onClose={() => setPendingDelete(null)}
+            onConfirm={() => handleDelete(hasSessions ? "cascade" : undefined)}
+            confirmLabel={
+              hasSessions
+                ? t("generative:rag.prompt.library.deleteCascadeSessions")
+                : undefined
+            }
+            confirmVariant={hasSessions ? "outlined" : "text"}
+            onSecondary={hasSessions ? () => handleDelete("detach") : undefined}
+            secondaryLabel={
+              hasSessions
+                ? t("generative:rag.prompt.library.deleteKeepSessions")
+                : undefined
+            }
+            secondaryVariant={hasSessions ? "contained" : "outlined"}
+            deleting={deleting}
+            content={t("generative:rag.prompt.library.deleteConfirm", {
+              name: promptName(pendingDelete),
+            })}
+            warning={deleteWarning}
+            warningSeverity={hasSessions ? "warning" : "error"}
+          />
+        </LayoutContext.Provider>
+      </FormSchemaProvider>
+    </TourProvider>
   );
 }

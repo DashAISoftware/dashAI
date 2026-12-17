@@ -31,6 +31,8 @@ import { useTaskDisplayName } from "../../../hooks/generative/useTaskDisplayName
 import { useThreePanelLayout } from "../../../hooks/useThreePanelsLayout";
 import { ThreePanelLayoutContext } from "../../../components/threeSectionLayout/panels/ThreePanelLayoutContext";
 import { FormSchemaProvider } from "../../../contexts/schema";
+import { TourProvider } from "../../../components/tour/TourProvider";
+import { TOUR_KEYS } from "../../../constants/tours";
 import { generateSequentialName } from "../../../utils/nameGenerator";
 import { toSentenceCase } from "../../../utils/naming";
 import { getApiErrorMessage } from "../../../utils/apiError";
@@ -169,166 +171,175 @@ export default function RAGCreatePage() {
   };
 
   return (
-    <FormSchemaProvider>
-      <LayoutContext.Provider value={threePanelLayout}>
-        <ModuleContainer>
-          <LeftPanel data-tour="sessions-left-panel">
-            <SessionBar
-              sessions={sessions}
-              handleSessionClick={(sessionId) =>
-                navigate(`/app/generative/rag/sessions/${sessionId}`)
-              }
-              handleSessionDelete={deleteSessionById}
-              title={ragTitle}
-              homeRoute="/app/generative/rag"
-            />
-          </LeftPanel>
+    <TourProvider tourKey={TOUR_KEYS.RAG_CREATE}>
+      <FormSchemaProvider>
+        <LayoutContext.Provider value={threePanelLayout}>
+          <ModuleContainer>
+            <LeftPanel data-tour="sessions-left-panel">
+              <SessionBar
+                sessions={sessions}
+                handleSessionClick={(sessionId) =>
+                  navigate(`/app/generative/rag/sessions/${sessionId}`)
+                }
+                handleSessionDelete={deleteSessionById}
+                title={ragTitle}
+                homeRoute="/app/generative/rag"
+              />
+            </LeftPanel>
 
-          <CenterPanel>
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-                width: "100%",
-                minHeight: 0,
-                px: 4,
-                pt: 4,
-              }}
-            >
-              <RAGBackCrumb page="create" />
-              <Box sx={{ mb: 4 }}>
-                <Typography component="h1" variant="h2">
-                  {t("generative:rag.create.title")}
-                </Typography>
-                <Typography
-                  variant="subtitle1"
-                  sx={{ color: "text.secondary", mt: 0.5 }}
-                >
-                  {t("generative:rag.create.subtitle")}
-                </Typography>
-              </Box>
-
+            <CenterPanel>
               <Box
                 sx={{
-                  flex: 1,
-                  minHeight: 0,
                   display: "flex",
                   flexDirection: "column",
-                  gap: 3,
-                  overflowY: "auto",
-                  overscrollBehavior: "contain",
-                  pb: 2,
+                  height: "100%",
+                  width: "100%",
+                  minHeight: 0,
+                  px: 4,
+                  pt: 4,
                 }}
               >
-                <FormSchemaFieldCard
-                  label={t("generative:label.sessionName")}
-                  description={t("generative:create.nameHint")}
-                >
-                  <TextField
-                    autoFocus
-                    fullWidth
-                    size="small"
-                    value={name}
-                    required
-                    onChange={(event) => {
-                      setIsNameTouched(true);
-                      setName(event.target.value);
-                    }}
-                    error={isNameTouched && nameMissing}
-                    helperText={
-                      isNameTouched && nameMissing
-                        ? t("common:nameRequired")
-                        : ""
-                    }
-                    disabled={submitting}
-                    slotProps={{
-                      htmlInput: {
-                        "aria-label": t("generative:label.sessionName"),
-                      },
-                    }}
-                  />
-                </FormSchemaFieldCard>
+                <RAGBackCrumb page="create" />
+                <Box sx={{ mb: 4 }}>
+                  <Typography component="h1" variant="h2">
+                    {t("generative:rag.create.title")}
+                  </Typography>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ color: "text.secondary", mt: 0.5 }}
+                  >
+                    {t("generative:rag.create.subtitle")}
+                  </Typography>
+                </Box>
 
                 <Box
                   sx={{
+                    flex: 1,
+                    minHeight: 0,
                     display: "flex",
                     flexDirection: "column",
-                    flex: "1 0 auto",
-                    minHeight: 320,
+                    gap: 3,
+                    overflowY: "auto",
+                    overscrollBehavior: "contain",
+                    pb: 2,
                   }}
                 >
-                  <Typography
-                    variant="sectionLabel"
-                    component="h2"
-                    color="text.secondary"
-                    sx={{ mb: 1.5 }}
+                  <FormSchemaFieldCard
+                    label={t("generative:label.sessionName")}
+                    description={t("generative:create.nameHint")}
                   >
-                    <SubtitleMark inline />
-                    {t("generative:rag.create.selectModel")}
-                  </Typography>
-                  {loadingModels ? (
-                    <Box
-                      role="status"
-                      sx={{
-                        flex: 1,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexDirection: "column",
-                        gap: 2,
-                        py: 6,
-                        color: "text.secondary",
+                    <TextField
+                      data-tour="rag-session-name"
+                      autoFocus
+                      fullWidth
+                      size="small"
+                      value={name}
+                      required
+                      onChange={(event) => {
+                        setIsNameTouched(true);
+                        setName(event.target.value);
                       }}
-                    >
-                      <LoadingMark />
-                      <Typography variant="subtitle2">
-                        <LoadingText>{t("common:loading")}</LoadingText>
-                      </Typography>
-                    </Box>
-                  ) : (
-                    <ComponentSelector
-                      components={models}
-                      selected={selectedModel}
-                      onSelect={setSelectedModel}
-                      onDownloadChange={handleDownloadChange}
-                      flat
-                      searchPlaceholder={t("generative:label.searchModels")}
+                      error={isNameTouched && nameMissing}
+                      helperText={
+                        isNameTouched && nameMissing
+                          ? t("common:nameRequired")
+                          : ""
+                      }
+                      disabled={submitting}
+                      slotProps={{
+                        htmlInput: {
+                          "aria-label": t("generative:label.sessionName"),
+                        },
+                      }}
                     />
-                  )}
-                </Box>
-              </Box>
+                  </FormSchemaFieldCard>
 
-              <StepperNavigationFooter
-                bottomGap
-                onBack={() => navigate("/app/generative")}
-                onNext={handleCreate}
-                backDisabled={submitting}
-                nextDisabled={!canCreate}
-                nextLabel={t("generative:button.createSession")}
-                loading={submitting}
-                variant="save"
-                leftContent={
                   <Box
-                    component="button"
-                    type="button"
-                    disabled={submitting}
-                    onClick={() => navigate("/app/generative/rag/prompts")}
-                    sx={dashButtonSx(theme, "text")}
+                    data-tour="rag-model-selector"
+                    sx={{
+                      display: "flex",
+                      flexDirection: "column",
+                      flex: "1 0 auto",
+                      minHeight: 320,
+                    }}
                   >
-                    <MenuBookIcon />
-                    {t("generative:rag.prompt.library.title")}
+                    <Typography
+                      variant="sectionLabel"
+                      component="h2"
+                      color="text.secondary"
+                      sx={{ mb: 1.5 }}
+                    >
+                      <SubtitleMark inline />
+                      {t("generative:rag.create.selectModel")}
+                    </Typography>
+                    {loadingModels ? (
+                      <Box
+                        role="status"
+                        sx={{
+                          flex: 1,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexDirection: "column",
+                          gap: 2,
+                          py: 6,
+                          color: "text.secondary",
+                        }}
+                      >
+                        <LoadingMark />
+                        <Typography variant="subtitle2">
+                          <LoadingText>{t("common:loading")}</LoadingText>
+                        </Typography>
+                      </Box>
+                    ) : (
+                      <ComponentSelector
+                        components={models}
+                        selected={selectedModel}
+                        onSelect={setSelectedModel}
+                        onDownloadChange={handleDownloadChange}
+                        flat
+                        searchPlaceholder={t("generative:label.searchModels")}
+                      />
+                    )}
                   </Box>
-                }
-              />
-            </Box>
-          </CenterPanel>
+                </Box>
 
-          <RightPanel toggleButtonTop="50%">
-            <ComponentDetailsPanel component={selectedModelState} />
-          </RightPanel>
-        </ModuleContainer>
-      </LayoutContext.Provider>
-    </FormSchemaProvider>
+                <StepperNavigationFooter
+                  bottomGap
+                  onBack={() => navigate("/app/generative")}
+                  onNext={handleCreate}
+                  backDisabled={submitting}
+                  nextDisabled={!canCreate}
+                  nextLabel={t("generative:button.createSession")}
+                  nextDataTour="rag-create-button"
+                  loading={submitting}
+                  variant="save"
+                  leftContent={
+                    <Box
+                      component="button"
+                      type="button"
+                      data-tour="rag-prompt-library"
+                      disabled={submitting}
+                      onClick={() => navigate("/app/generative/rag/prompts")}
+                      sx={dashButtonSx(theme, "text")}
+                    >
+                      <MenuBookIcon />
+                      {t("generative:rag.prompt.library.title")}
+                    </Box>
+                  }
+                />
+              </Box>
+            </CenterPanel>
+
+            <RightPanel toggleButtonTop="50%">
+              <ComponentDetailsPanel
+                component={selectedModelState}
+                dataTour="rag-model-details"
+              />
+            </RightPanel>
+          </ModuleContainer>
+        </LayoutContext.Provider>
+      </FormSchemaProvider>
+    </TourProvider>
   );
 }
