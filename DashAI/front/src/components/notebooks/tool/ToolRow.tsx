@@ -1,9 +1,4 @@
-import {
-  memo,
-  type ComponentType,
-  type DragEvent,
-  type MouseEvent,
-} from "react";
+import { memo, useState, type ComponentType, type DragEvent } from "react";
 import { Box, Stack, Tooltip, Typography } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import KeyIcon from "@mui/icons-material/VpnKeyOutlined";
@@ -13,6 +8,7 @@ import ModelDownloadStatusIconView from "../../models/model/ModelDownloadStatusI
 import { useToolGate as useToolGateJs } from "./useToolGate";
 import { getToolTourAttribute } from "./toolTourTarget";
 import { setCustomDragImage } from "../../../utils/dragImage";
+import useHoverIntent from "../../shared/useHoverIntent";
 
 export interface NotebookTool {
   name: string;
@@ -82,13 +78,21 @@ function ToolRow({ tool, variant, handlers }: ToolRowProps) {
   const tone = tool.metadata?.color || theme.palette.primary.main;
   const label = tool.display_name || tool.name;
   const grid = variant === "grid";
+  const [tipOpen, setTipOpen] = useState(false);
+  const hover = useHoverIntent((anchor) => {
+    const shown = disabled ? null : anchor;
+    handlers.onHover(shown, shown ? tool : null);
+    setTipOpen(Boolean(anchor) && disabled);
+  });
 
-  const activate = () =>
+  const activate = () => {
+    hover.close();
     gate.resolve({
       onUse: () => handlers.onUse(tool),
       onDownload: () => handlers.onDownload(tool),
       onNeedsCredentials: handlers.onNeedsCredentials,
     });
+  };
 
   const status =
     gate.locked || gate.requiresDownload ? (
@@ -143,14 +147,11 @@ function ToolRow({ tool, variant, handlers }: ToolRowProps) {
           activate();
         }
       }}
-      onMouseEnter={(event: MouseEvent<HTMLLIElement>) =>
-        disabled ? undefined : handlers.onHover(event.currentTarget, tool)
-      }
-      onMouseLeave={() => handlers.onHover(null, null)}
-      onFocus={(event) =>
-        disabled ? undefined : handlers.onHover(event.currentTarget, tool)
-      }
-      onBlur={() => handlers.onHover(null, null)}
+      onPointerMove={hover.onPointerMove}
+      onPointerLeave={hover.onPointerLeave}
+      onPointerDown={hover.dismiss}
+      onFocus={hover.onFocus}
+      onBlur={hover.onBlur}
       sx={{
         position: "relative",
         display: "flex",
@@ -260,6 +261,10 @@ function ToolRow({ tool, variant, handlers }: ToolRowProps) {
         }
         placement="left"
         arrow
+        open={tipOpen}
+        disableHoverListener
+        disableFocusListener
+        disableTouchListener
       >
         {row}
       </Tooltip>
