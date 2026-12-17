@@ -2,7 +2,6 @@ import {
   useState,
   type ComponentType,
   type DragEvent,
-  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -12,6 +11,7 @@ import { alpha, useTheme } from "@mui/material/styles";
 import HoverModelInfo from "./HoverModelInfo";
 import { ModelIcon as ModelIconView } from "./ModelIcon";
 import { setCustomDragImage } from "../../../utils/dragImage";
+import useHoverIntent from "../../shared/useHoverIntent";
 
 export interface ListedComponent {
   name: string;
@@ -57,6 +57,7 @@ export default function ModelListItem({
 }: ModelListItemProps) {
   const theme = useTheme();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const hover = useHoverIntent(setAnchorEl);
   const tone =
     model.color || model.metadata?.color || theme.palette.primary.main;
   const label = model.display_name || model.name;
@@ -64,7 +65,7 @@ export default function ModelListItem({
   const canDrag = !disabled && draggable;
 
   const activate = (event: MouseEvent | KeyboardEvent) => {
-    setAnchorEl(null);
+    hover.close();
     if (disabled) {
       onDisabledClick?.(event);
       return;
@@ -94,19 +95,11 @@ export default function ModelListItem({
               }
             : undefined
         }
-        onMouseEnter={(event: MouseEvent<HTMLLIElement>) =>
-          setAnchorEl(event.currentTarget)
-        }
-        onMouseLeave={() => setAnchorEl(null)}
-        onFocus={(event: FocusEvent<HTMLLIElement>) => {
-          if (
-            event.target === event.currentTarget &&
-            event.currentTarget.matches(":focus-visible")
-          ) {
-            setAnchorEl(event.currentTarget);
-          }
-        }}
-        onBlur={() => setAnchorEl(null)}
+        onPointerMove={hover.onPointerMove}
+        onPointerLeave={hover.onPointerLeave}
+        onPointerDown={hover.dismiss}
+        onFocus={hover.onFocus}
+        onBlur={hover.onBlur}
         onClick={activate}
         onKeyDown={(event: KeyboardEvent<HTMLLIElement>) => {
           if (event.target !== event.currentTarget) return;
