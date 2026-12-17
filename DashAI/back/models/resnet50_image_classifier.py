@@ -29,7 +29,7 @@ class ResNet50ImageClassifier(TorchvisionDownloadMixin, TorchvisionImageClassifi
     DESCRIPTION: str = MultilingualString(
         en=(
             "ResNet-50 (He et al., 2015). A 50-layer residual network with "
-            "bottleneck blocks and skip connections. The most-cited CNN variant "
+            "bottleneck blocks and skip connections. The most cited CNN variant "
             "in academic papers; supports ImageNet pretrained weights."
         ),
         es=(

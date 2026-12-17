@@ -47,7 +47,7 @@ class CorrelationMatrixExplorerSchema(BaseExplorerSchema):
     ``"spearman"`` measures monotonic association using rank-transformed data
     and is more robust to nonlinear relationships and outliers; ``"kendall"``
     uses concordance/discordance counts and is preferred for small samples or
-    heavily tied data.  Use ``"numeric_only"`` to exclude non-numeric columns
+    heavily tied data.  Use ``"numeric_only"`` to exclude nonnumeric columns
     from the calculation automatically.
     """
 

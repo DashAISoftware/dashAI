@@ -83,7 +83,11 @@ export function useDownloads() {
   const addDownload = useCallback(
     (dl) => {
       const next = withCancelled(dl);
-      setDownloads((prev) => [...prev, next]);
+      setDownloads((prev) =>
+        prev.some((d) => d.id === next.id)
+          ? prev.map((d) => (d.id === next.id ? next : d))
+          : [...prev, next],
+      );
     },
     [withCancelled],
   );

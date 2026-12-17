@@ -168,7 +168,7 @@
     "columnTypesDistribution": "Distribuição dos tipos de coluna",
     "configureAndUpload": "Configurar e enviar",
     "configureDataset": "Configure seu conjunto de dados",
-    "configureParameters": "Configurar parâmetros",
+    "configureParameters": "Configurar hiperparâmetros",
     "configureParametersStep": "Etapa {{step}}: Configurar parâmetros",
     "configureScope": "Configurar escopo",
     "confirmBulkDeleteDatasets_many": "Tem certeza de que deseja excluir os {{count}} conjuntos de dados selecionados? Esta ação não pode ser desfeita.",
@@ -369,7 +369,7 @@
     "selectColorscale": "Selecionar escala de cores",
     "selectColumnsForExplorerScope": "Selecione as colunas a serem utilizadas pelo explorador.",
     "selectDataloader": "Selecionar carregador de dados",
-    "selectDataloaderToConfigure": "Selecione um dataloader para configurar parâmetros",
+    "selectDataloaderToConfigure": "Selecione um dataloader para configurar hiperparâmetros",
     "selectDataset": "Selecionar um conjunto de dados",
     "selectDatasetFirst": "Selecione primeiro um conjunto de dados",
     "selectDatasetForNotebook": "Selecione um conjunto de dados para o caderno",
@@ -430,7 +430,7 @@
     "uniqueValues": "Valores únicos",
     "uniquenessFormula": "Unicidade = (único ÷ total) x 100",
     "unknownDataset": "Conjunto de dados desconhecido",
-    "uploadAndConfigure": "Envie seu conjunto de dados e configure os parâmetros",
+    "uploadAndConfigure": "Envie seu conjunto de dados e configure os hiperparâmetros",
     "uploadDataset": "Conjunto de dados",
     "uploadDatasetBeforeCreatingSession": "Você precisa enviar um conjunto de dados antes de criar uma sessão. Por favor, vá ao módulo de Dados para enviar seus dados.",
     "uploadData": "Dados",
@@ -547,7 +547,8 @@
     "textClassification": "Classificação de Texto",
     "translation": "Tradução",
     "regression": "Regressão",
-    "eda": "EDA"
+    "eda": "EDA",
+    "forecasting": "Previsão"
   },
   "unknownComponent": "Componente desconhecido",
   "document": {

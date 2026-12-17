@@ -32,6 +32,13 @@ class CharacterReplacerSchema(BaseSchema):
             ),
             zh="要替换的字符或子字符串。不能为空。",
         ),
+        alias=MultilingualString(
+            en="Character to replace",
+            es="Carácter a reemplazar",
+            pt="Caractere a substituir",
+            de="Zu ersetzendes Zeichen",
+            zh="要替换的字符",
+        ),
     )  # type: ignore
     replacement_char: schema_field(
         none_type(string_field()),
@@ -43,7 +50,7 @@ class CharacterReplacerSchema(BaseSchema):
             ),
             es=(
                 "El carácter o subcadena con el que reemplazar. Si es nulo, "
-                "se eliminará 'char_to_replace'.",
+                "se eliminará 'char_to_replace'."
             ),
             pt=(
                 "O caractere ou substring com o qual substituir. Se nulo, "
@@ -54,6 +61,13 @@ class CharacterReplacerSchema(BaseSchema):
                 "wird 'char_to_replace' entfernt."
             ),
             zh="用于替换的字符或子字符串。如果为空，则删除'char_to_replace'。",
+        ),
+        alias=MultilingualString(
+            en="Replacement character",
+            es="Carácter de reemplazo",
+            pt="Caractere de substituição",
+            de="Ersatzzeichen",
+            zh="替换字符",
         ),
     )  # type: ignore
 
@@ -87,7 +101,7 @@ class CharacterReplacer(BasicPreprocessingConverter, BaseConverter):
         ),
         de=(
             "Ersetzt oder entfernt angegebene Zeichen/Teilzeichenketten in "
-            "ausgewählten Text-Spalten."
+            "ausgewählten Textspalten."
         ),
         zh="替换或删除所选字符串列中指定的字符/子字符串。",
     )
@@ -124,7 +138,9 @@ class CharacterReplacer(BasicPreprocessingConverter, BaseConverter):
         """
         super().__init__()
         if not isinstance(char_to_replace, str) or not char_to_replace:
-            raise ValueError("'char_to_replace' must be a non-empty string.")
+            raise ValueError(
+                "'char_to_replace' must be a string with at least one character."
+            )
 
         self.char_to_replace = char_to_replace
         if replacement_char is None or not isinstance(replacement_char, str):

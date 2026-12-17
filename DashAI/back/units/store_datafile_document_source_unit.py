@@ -74,6 +74,14 @@ class StoreDatafileDocumentSourceUnit(BaseUnit):
     so whatever parses the source does not care where it came from.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Store Downloaded Document",
+        es="Almacenar Documento Descargado",
+        pt="Armazenar Documento Baixado",
+        de="Heruntergeladenes Dokument ablegen",
+        zh="存储下载的文档",
+    )
+
     SCHEMA = StoreDatafileDocumentSourceSchema
 
     PROVIDES = ("source_path", "file_hash")

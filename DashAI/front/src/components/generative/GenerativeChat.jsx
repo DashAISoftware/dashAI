@@ -2,6 +2,7 @@ import { Box, Button, IconButton, Tooltip, Typography } from "@mui/material";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { ChatBubble } from "./ChatBubble";
 import RAGChatProgress from "./RAGChatProgress";
+import PlatformMessage from "./PlatformMessage";
 import {
   cancelProcessById,
   deleteProcessById,
@@ -424,6 +425,10 @@ export default function GenerativeChat({
   }, [messagesWithHistory]);
 
   useEffect(() => {
+    if (isIndexing) scrollToBottom();
+  }, [isIndexing]);
+
+  useEffect(() => {
     if (messages.length === 0) return;
 
     // Finished (3) and failed (4) turns are done: a failed turn stays in
@@ -731,6 +736,7 @@ export default function GenerativeChat({
                     messages={message.output}
                     sender={t("common:model")}
                     timestamp={null} // We'll handle timestamp separately
+                    references={message.referenceOutput}
                   />
                   <SourcesDisplay
                     references={message.referenceOutput}
@@ -816,15 +822,15 @@ export default function GenerativeChat({
                             "no_documents" never indexes at all. */}
               {(indexStatus?.status === "not_indexed" ||
                 indexStatus?.status === "stale") && (
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ ml: "40px" }}
-                >
-                  <LoadingText>
-                    {t("generative:rag.index.indexingInProgress")}
-                  </LoadingText>
-                </Typography>
+                <PlatformMessage showSpinner={true}>
+                  <Typography variant="body1">
+                    <LoadingText>
+                      {indexStatus.status === "stale"
+                        ? t("generative:rag.index.reindexingChatBlocked")
+                        : t("generative:rag.index.indexingChatBlocked")}
+                    </LoadingText>
+                  </Typography>
+                </PlatformMessage>
               )}
             </>
           )}
@@ -898,6 +904,19 @@ export default function GenerativeChat({
                 {renderEntry(message)}
               </Fragment>
             ))
+          )}
+          {isIndexing && (
+            <Box width="100%" mt={1}>
+              <PlatformMessage showSpinner={true}>
+                <Typography variant="body1">
+                  <LoadingText>
+                    {indexStatus.reindexing
+                      ? t("generative:rag.index.reindexingChatBlocked")
+                      : t("generative:rag.index.indexingChatBlocked")}
+                  </LoadingText>
+                </Typography>
+              </PlatformMessage>
+            </Box>
           )}
         </Box>
 
@@ -975,17 +994,6 @@ export default function GenerativeChat({
               stopping={stopping}
               onStop={handleStopReplies}
             />
-            {isIndexing && (
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{ display: "block", mt: 0.5, textAlign: "center" }}
-              >
-                <LoadingText>
-                  {t("generative:rag.index.indexingInProgress")}
-                </LoadingText>
-              </Typography>
-            )}
           </>
         )}
       </Box>

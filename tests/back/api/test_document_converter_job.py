@@ -144,6 +144,28 @@ def test_deleting_the_only_converter_restores_the_original_document(
     assert working_document(client, notebook_id)[Text] == ["a_b"]
 
 
+def test_deleting_a_converter_keeps_the_working_copy_when_the_source_is_gone(
+    client: TestClient, tmp_path, monkeypatch
+):
+    (tmp_path / "document").mkdir()
+    monkeypatch.chdir(tmp_path)
+    notebook_id = create_document_notebook(client, "delete_orphan", ["a_b"])
+    converter_id = add_converter(
+        client, notebook_id, "CharacterReplacer", UNDERSCORES, [{"columnName": "Text"}]
+    )
+    ConverterJob(converter_id=converter_id).run()
+    with client.app.container["session_factory"]() as db:
+        db.get(Notebook, notebook_id).document.file_path = ""
+        db.commit()
+
+    response = client.delete(f"/api/v1/converter/{converter_id}")
+
+    assert response.status_code == 409, response.text
+    assert response.json()["detail"] == "Notebook source data is missing"
+    assert working_document(client, notebook_id)[Text] == ["a b"]
+    assert converter_status(client, converter_id) == ConverterStatus.FINISHED
+
+
 def test_deleting_a_later_converter_replays_the_earlier_one(client: TestClient):
     notebook_id = create_document_notebook(client, "delete_replay", ["a_b_c"])
     first = add_converter(

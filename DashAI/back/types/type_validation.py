@@ -112,7 +112,7 @@ def _validate_numeric_conversion(
         # Check if all values are numeric
         if pd.api.types.is_numeric_dtype(data):
             return True, "", data
-        return False, "Column contains non-numeric values", None
+        return False, "Column contains values that are not numbers", None
     except Exception as e:
         return False, f"Numeric conversion failed: {str(e)}", None
 
@@ -122,7 +122,7 @@ def _validate_float_to_int(data: pd.Series) -> Tuple[bool, str, Optional[pd.Seri
     try:
         # Check if values are effectively integers
         if not pd.api.types.is_numeric_dtype(data):
-            return False, "Column contains non-numeric values", None
+            return False, "Column contains values that are not numbers", None
 
         # Check if there's decimal information that would be lost
         has_decimals = (data != data.astype(int)).any()

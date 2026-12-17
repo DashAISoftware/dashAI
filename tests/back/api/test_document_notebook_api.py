@@ -2,6 +2,7 @@
 
 import inspect
 import io
+import shutil
 import uuid
 from pathlib import Path
 from typing import Tuple
@@ -186,6 +187,35 @@ def test_create_notebook_rejects_unfinished_document(client: TestClient) -> None
 
     assert response.status_code == 422, response.text
     assert response.json()["detail"] == "Document is not ready"
+
+
+@pytest.mark.parametrize("stored", ["empty", "missing"])
+def test_create_notebook_rejects_a_finished_document_without_stored_files(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    stored: str,
+) -> None:
+    (tmp_path / "document").mkdir()
+    (tmp_path / "document" / "document.json").write_text("{}", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    document_id, document_dir = _create_data_document(client, f"stored_files_{stored}")
+    if stored == "empty":
+        with client.app.container["session_factory"]() as db:
+            db.get(DataDocument, document_id).file_path = ""
+            db.commit()
+    else:
+        shutil.rmtree(document_dir)
+    notebooks_path = Path(client.app.container["config"]["NOTEBOOK_PATH"])
+    before = set(notebooks_path.rglob("*"))
+
+    response = client.post(
+        "/api/v1/notebook/", json={"name": "orphan", "document_id": document_id}
+    )
+
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"] == "Document is not ready"
+    assert set(notebooks_path.rglob("*")) == before
 
 
 def test_create_notebook_unknown_sources(client: TestClient) -> None:

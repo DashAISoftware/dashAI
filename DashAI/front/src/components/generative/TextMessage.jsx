@@ -13,11 +13,19 @@ import {
   Typography,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CodeBlock } from "./textMessage/CodeBlock";
 import { InlineCode } from "./textMessage/InlineCode";
+import { CitationChip } from "./textMessage/CitationChip";
+import { CitedChunkDialog } from "./textMessage/CitedChunkDialog";
+import {
+  CITATION_NODE_NAME,
+  buildCitationTargets,
+  remarkCitations,
+} from "./citations";
 
 // A complete reasoning block: an opening <think ...> or <thinking ...> tag
 // paired with its own closing tag. Only complete pairs are recognised, so a
@@ -302,13 +310,59 @@ function ReasoningAccordion({ text, label }) {
   );
 }
 
-export function TextMessage({ message, isError = false, isUser = false }) {
+/**
+ * One chat text message rendered as markdown.
+ *
+ * For RAG answers, ``references`` (the message's referenceOutput) turns the
+ * "[n]" markers that match a chunk into citation chips. Without it, or for
+ * markers with no matching chunk, the text renders as plain markdown.
+ *
+ * @param {object} props
+ * @param {string} props.message - The markdown text.
+ * @param {boolean} [props.isError] - Renders the text in the error color.
+ * @param {boolean} [props.isUser] - Keeps the text as written.
+ * @param {object|null} [props.references] - The RAG referenceOutput dictionary.
+ * @returns {JSX.Element} The message.
+ */
+export function TextMessage({
+  message,
+  isError = false,
+  isUser = false,
+  references = null,
+}) {
   const { t } = useTranslation("generative");
+  const [activeChunk, setActiveChunk] = useState(null);
   // Reasoning tags only come from the model, so a user message is kept as
   // written. Segments render in their original order.
   const segments = (
     isUser ? [{ type: "answer", text: message }] : splitReasoning(message)
   ).filter(hasVisibleContent);
+
+  const targets = useMemo(() => buildCitationTargets(references), [references]);
+  const answerPlugins = useMemo(
+    () =>
+      targets.size > 0
+        ? [...remarkPlugins, remarkCitations(new Set(targets.keys()))]
+        : remarkPlugins,
+    [targets],
+  );
+  const answerComponents = useMemo(
+    () => ({
+      ...markdownComponents,
+      [CITATION_NODE_NAME]: ({ citationNumber }) => {
+        const target = targets.get(citationNumber);
+        if (!target) return `[${citationNumber}]`;
+        return (
+          <CitationChip
+            citationNumber={citationNumber}
+            chunk={target.chunk}
+            onOpen={() => setActiveChunk(target.chunk)}
+          />
+        );
+      },
+    }),
+    [targets],
+  );
 
   return (
     <Box>
@@ -328,14 +382,19 @@ export function TextMessage({ message, isError = false, isUser = false }) {
             sx={{ overflowWrap: "anywhere" }}
           >
             <Markdown
-              remarkPlugins={remarkPlugins}
-              components={markdownComponents}
+              remarkPlugins={answerPlugins}
+              components={answerComponents}
             >
               {segment.text}
             </Markdown>
           </Typography>
         ),
       )}
+      <CitedChunkDialog
+        open={activeChunk !== null}
+        onClose={() => setActiveChunk(null)}
+        chunk={activeChunk}
+      />
     </Box>
   );
 }

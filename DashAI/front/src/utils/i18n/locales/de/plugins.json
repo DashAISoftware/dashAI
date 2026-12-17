@@ -20,6 +20,7 @@
     "noAnswer": "dashAI hat nicht geantwortet"
   },
   "label": {
+    "authorValue": "Autor: {{value}}",
     "author": "Autor",
     "browse": "Durchsuchen",
     "community": "Community",
@@ -28,6 +29,7 @@
     "installedState": "Installiert",
     "installedVersion": "Installierte Version",
     "latest": "Neueste",
+    "licenseValue": "Lizenz: {{value}}",
     "latestVersion": "Neueste Version",
     "noInstalledPlugins": "Noch keine Plugins installiert.",
     "notInstalled": "Nicht installiert",
@@ -40,6 +42,7 @@
     "status": "Status",
     "summary": "Zusammenfassung",
     "tags": "Schlagwörter",
+    "unknownAuthor": "Unbekannter Autor",
     "unknownVersion": "Unbekannt",
     "verified": "Verifiziertes Plugin von dashAI",
     "verifiedShort": "Verifiziert",

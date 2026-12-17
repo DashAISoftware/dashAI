@@ -41,6 +41,13 @@ class RUSchema(BaseSchema):
             ),
             zh="采样策略（浮点数或'auto'），用于减少多数类。",
         ),
+        alias=MultilingualString(
+            en="Sampling strategy",
+            es="Estrategia de muestreo",
+            pt="Estratégia de amostragem",
+            de="Abtaststrategie",
+            zh="采样策略",
+        ),
     )  # type: ignore
     random_state: schema_field(
         none_type(int_field()),
@@ -51,6 +58,13 @@ class RUSchema(BaseSchema):
             pt="Semente para reprodutibilidade.",
             de="Startwert für die Reproduzierbarkeit.",
             zh="用于可重复性的随机种子。",
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 
@@ -99,7 +113,7 @@ class RandomUnderSamplerConverter(
     DISPLAY_NAME = MultilingualString(
         en="Random Under-Sampler",
         es="Submuestreador Aleatorio",
-        pt="Sub-amostrador Aleatório",
+        pt="Subamostrador Aleatório",
         de="Zufälliger Unterabtaster",
         zh="随机欠采样器",
     )

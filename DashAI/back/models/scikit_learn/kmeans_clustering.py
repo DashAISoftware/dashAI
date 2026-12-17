@@ -66,7 +66,7 @@ class KMeansClusteringSchema(BaseSchema):
             en="Init method",
             es="Método de inicio",
             pt="Método de inicialização",
-            de="Init-Methode",
+            de="Initialisierungsmethode",
             zh="初始化方法",
         ),
     )  # type: ignore

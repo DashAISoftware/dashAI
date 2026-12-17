@@ -37,6 +37,13 @@ class SkewedChi2SamplerSchema(BaseSchema):
             de="Der Schiefheitsparameter des Chi-Quadrat-Kernels.",
             zh="卡方核的偏斜参数。",
         ),
+        alias=MultilingualString(
+            en="Skewedness",
+            es="Asimetría",
+            pt="Assimetria",
+            de="Schiefe",
+            zh="偏度",
+        ),
     )  # type: ignore
     n_components: schema_field(
         int_field(ge=1),
@@ -61,13 +68,20 @@ class SkewedChi2SamplerSchema(BaseSchema):
             ),
             zh="每个原始特征的蒙特卡罗样本数，等于计算出的特征空间的维度。",
         ),
+        alias=MultilingualString(
+            en="Number of components",
+            es="Número de componentes",
+            pt="Número de componentes",
+            de="Anzahl der Komponenten",
+            zh="成分数",
+        ),
     )  # type: ignore
     random_state: schema_field(
         none_type(union_type(int_field(), enum_field(["RandomState"]))),
         None,
         description=MultilingualString(
             en=(
-                "Pseudo-random number generator to control the generation of the "
+                "Pseudorandom number generator to control the generation of the "
                 "random weights and random offset when fitting the training data. "
                 "Pass an int for reproducible output across multiple function calls."
             ),
@@ -90,6 +104,13 @@ class SkewedChi2SamplerSchema(BaseSchema):
                 "用于控制拟合训练数据时随机权重和随机偏移生成的伪随机数生成器。"
                 "传入整数以获得可重现的输出。"
             ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 
@@ -154,7 +175,7 @@ class SkewedChi2Sampler(
     DISPLAY_NAME = MultilingualString(
         en="Skewed Chi² Sampler",
         es="Muestreador Chi² Sesgado",
-        pt="Amostrador Qui-2 Enviesado",
+        pt="Amostrador Qui² Enviesado",
         de="Schiefer Chi²-Stichprobennehmer",
         zh="偏斜卡方采样器",
     )

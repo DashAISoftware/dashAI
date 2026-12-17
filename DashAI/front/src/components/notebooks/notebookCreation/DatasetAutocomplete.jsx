@@ -10,6 +10,7 @@ const TASK_KEY_MAP = {
   "Text Classification": "textClassification",
   Translation: "translation",
   Regression: "regression",
+  Forecasting: "forecasting",
   EDA: "eda",
 };
 
@@ -28,6 +29,7 @@ export default function DatasetAutocomplete({
     textClassification: () => t("datasets:task.textClassification"),
     translation: () => t("datasets:task.translation"),
     regression: () => t("datasets:task.regression"),
+    forecasting: () => t("datasets:task.forecasting"),
     eda: () => t("datasets:task.eda"),
   };
 

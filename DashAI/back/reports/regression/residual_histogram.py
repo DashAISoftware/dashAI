@@ -43,7 +43,7 @@ class ResidualHistogram(BaseReport):
         en="Residual Histogram",
         es="Histograma de Residuos",
         pt="Histograma de Resíduos",
-        de="Residuen-Histogramm",
+        de="Residuenhistogramm",
         zh="残差直方图",
     )
     DESCRIPTION: str = MultilingualString(

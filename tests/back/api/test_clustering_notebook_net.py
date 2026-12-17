@@ -352,7 +352,7 @@ def test_an_explorer_after_another_converter_is_refused(client, notebook):
     assert message == (
         "This explorer requires a report from the most recently finished "
         "converter in the notebook, but the last converter was 'ColumnRemover', "
-        "not 'Clustering'. Re-run the 'Clustering' converter before creating "
+        "not 'Clustering'. Run the 'Clustering' converter again before creating "
         "this explorer so its report reflects the current dataset."
     )
 
@@ -366,8 +366,8 @@ def test_an_explorer_for_another_algorithm_is_refused(client, notebook):
 
     assert message == (
         "This explorer requires the 'agglomerative' clustering algorithm, but the "
-        "last Clustering converter ran 'kmeans'. Re-run the Clustering converter "
-        "selecting the 'agglomerative' algorithm."
+        "last Clustering converter ran 'kmeans'. Run the Clustering converter "
+        "again selecting the 'agglomerative' algorithm."
     )
 
 

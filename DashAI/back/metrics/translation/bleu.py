@@ -24,6 +24,13 @@ class Bleu(TranslationMetric):
     """
 
     MAXIMIZE: bool = True
+    DISPLAY_NAME = MultilingualString(
+        en="BLEU",
+        es="BLEU",
+        pt="BLEU",
+        de="BLEU",
+        zh="BLEU",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "BLEU (bilingual evaluation understudy) "

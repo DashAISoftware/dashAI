@@ -20,6 +20,7 @@
     "noAnswer": "dashAI 没有响应"
   },
   "label": {
+    "authorValue": "作者：{{value}}",
     "author": "作者",
     "browse": "浏览",
     "community": "社区",
@@ -28,6 +29,7 @@
     "installedState": "已安装",
     "installedVersion": "已安装版本",
     "latest": "最新",
+    "licenseValue": "许可证：{{value}}",
     "latestVersion": "最新版本",
     "noInstalledPlugins": "尚未安装插件。",
     "notInstalled": "未安装",
@@ -40,6 +42,7 @@
     "status": "状态",
     "summary": "摘要",
     "tags": "标签",
+    "unknownAuthor": "未知作者",
     "unknownVersion": "未知",
     "verified": "来自 dashAI 的已验证插件",
     "verifiedShort": "已验证",

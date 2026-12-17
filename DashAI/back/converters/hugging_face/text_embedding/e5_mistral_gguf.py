@@ -59,6 +59,13 @@ class E5MistralGGUFSchema(TextEmbeddingSchema):
             de="Gerät, auf dem llama.cpp läuft. Eine GPU lädt alle Schichten aus.",
             zh="llama.cpp 运行的设备。GPU 会卸载所有层。",
         ),
+        alias=MultilingualString(
+            en="Device",
+            es="Dispositivo",
+            pt="Dispositivo",
+            de="Gerät",
+            zh="设备",
+        ),
     )  # type: ignore
 
 
@@ -169,7 +176,7 @@ class E5MistralGGUFEmbedding(TextEmbeddingConverter):
                 f"{cls.__name__} could not find a downloaded GGUF file for repo "
                 f"{cls.MODEL_NAME!r} in '{repo_dir}' matching GGUF_PATTERN "
                 f"{cls.GGUF_PATTERN!r}. The download is missing or incomplete; "
-                "re-download the component before using it."
+                "download the component again before using it."
             )
         return matches[0]
 

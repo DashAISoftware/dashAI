@@ -55,7 +55,7 @@ class DocumentDataLoader(BaseDataLoader):
         en="Document Extractor",
         es="Extractor de Documentos",
         pt="Extrator de Documentos",
-        de="Dokument-Extraktor",
+        de="Dokumentextraktor",
         zh="文档提取器",
     )
 

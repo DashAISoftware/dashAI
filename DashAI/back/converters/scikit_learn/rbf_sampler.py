@@ -37,6 +37,13 @@ class RBFSamplerSchema(BaseSchema):
             de="Parameter des RBF-Kernels.",
             zh="RBF 核的参数。",
         ),
+        alias=MultilingualString(
+            en="Gamma",
+            es="Gamma",
+            pt="Gamma",
+            de="Gamma",
+            zh="Gamma",
+        ),
     )  # type: ignore
     n_components: schema_field(
         int_field(ge=1),
@@ -48,13 +55,20 @@ class RBFSamplerSchema(BaseSchema):
             de="Die Anzahl der zu konstruierenden Merkmale.",
             zh="要构建的特征数量。",
         ),
+        alias=MultilingualString(
+            en="Number of components",
+            es="Número de componentes",
+            pt="Número de componentes",
+            de="Anzahl der Komponenten",
+            zh="成分数",
+        ),
     )  # type: ignore
     random_state: schema_field(
         none_type(union_type(int_field(), enum_field(["RandomState"]))),
         0,
         description=MultilingualString(
             en=(
-                "Pseudo-random number generator to control the generation of the "
+                "Pseudorandom number generator to control the generation of the "
                 "random weights and random offset when fitting the training data. "
                 "Pass an int for reproducible output across multiple function calls."
             ),
@@ -77,6 +91,13 @@ class RBFSamplerSchema(BaseSchema):
                 "用于控制拟合训练数据时随机权重和随机偏移生成的伪随机数生成器。"
                 "传入整数以获得可重现的输出。"
             ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 

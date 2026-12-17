@@ -372,6 +372,26 @@ export const deleteRAGPrompt = async (
 };
 
 /**
+ * Fetches one resolved preset recipe per query transformation technique.
+ * Names and texts are localized by the backend. A recipe leaves out the nested
+ * language model, which the user picks separately.
+ * @returns List of query transformation presets, keyed by transformer name.
+ */
+export const getQueryTransformationPresets = async (): Promise<
+  IRAGPreset[]
+> => {
+  const response = await api.get<IRAGPreset[]>(
+    "/v1/rag/query-transformation-presets",
+  );
+  if (response.status !== 200) {
+    throw new Error(
+      `Failed to fetch query transformation presets: ${response.statusText}`,
+    );
+  }
+  return response.data;
+};
+
+/**
  * Fetches query transformation components (children of BaseQueryTransformation).
  * @returns List of transformer components, each carrying `metadata.technique`
  *   ("rewriting" | "expansion" | "decomposition") and `metadata.prompt_parent`.

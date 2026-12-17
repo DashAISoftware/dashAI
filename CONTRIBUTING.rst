@@ -122,7 +122,8 @@ To run the tests with a coverage report::
 
     uv run pytest tests/ --cov=DashAI
 
-Backend tests use an in-memory SQLite database, so no database setup is needed.
+Backend tests use a SQLite file under a relative ``tmp/`` folder, copied from a
+template migrated once per session, so no database setup is needed.
 
 To add or remove a dependency (this updates both ``pyproject.toml`` and
 ``uv.lock``)::

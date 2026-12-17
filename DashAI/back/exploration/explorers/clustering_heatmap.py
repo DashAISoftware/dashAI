@@ -89,7 +89,7 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
         en="Cluster Feature Heatmap",
         es="Mapa de Calor de Características por Clúster",
         pt="Mapa de Calor de Características por Cluster",
-        de="Cluster-Merkmals-Heatmap",
+        de="Heatmap der Clustermerkmale",
         zh="聚类特征热力图",
     )
     DESCRIPTION = MultilingualString(
@@ -249,7 +249,7 @@ class ClusteringHeatmapExplorer(ClusteringExplorer):
             aspect="auto",
             color_continuous_scale="RdBu_r",
             color_continuous_midpoint=0 if self.normalize else None,
-            title=f"Cluster Feature Heatmap — {algorithm}",
+            title=f"Cluster Feature Heatmap ({algorithm})",
             labels={"x": "Feature", "y": "Cluster", "color": color_label},
         )
 

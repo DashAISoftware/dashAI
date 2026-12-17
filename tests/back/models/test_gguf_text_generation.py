@@ -10,6 +10,9 @@ from kink import di
 from DashAI.back.dependencies.downloads.downloadable import HFDownloadableMixin
 from DashAI.back.initial_components import get_initial_components
 from DashAI.back.models.hugging_face import llama_utils
+from DashAI.back.models.hugging_face.gguf_text_generation_base import (
+    llama_sampling_arguments,
+)
 from DashAI.back.models.hugging_face.llama_model import (
     Llama31_8BInstruct,
     Llama32_1BInstruct,
@@ -86,6 +89,237 @@ def test_checkpoint_is_downloadable(cls):
     assert cls.GGUF_PATTERN
 
 
+NATIVE_CONTEXT_WINDOWS = {
+    Qwen25_05BInstruct: 32_768,
+    Qwen25_15BInstruct: 32_768,
+    Qwen25_3BInstruct: 32_768,
+    Qwen25_7BInstruct: 32_768,
+    Qwen3_8B: 32_768,
+    SmolLM2_360MInstruct: 8192,
+    SmolLM2_17BInstruct: 8192,
+    Llama31_8BInstruct: 131_072,
+    Llama32_1BInstruct: 131_072,
+    Llama32_3BInstruct: 131_072,
+    Mistral7BInstructV03: 32_768,
+    MistralNemoInstruct2407: 131_072,
+    Mixtral8x7BInstructQ4KM: 32_768,
+    Mixtral8x7BInstructQ2K: 32_768,
+    Phi4MiniInstructModel: 131_072,
+}
+
+VENDOR_TEMPERATURES = {
+    Qwen25_05BInstruct: 0.7,
+    Qwen25_15BInstruct: 0.7,
+    Qwen25_3BInstruct: 0.7,
+    Qwen25_7BInstruct: 0.7,
+    Qwen3_8B: 0.7,
+    SmolLM2_360MInstruct: 0.2,
+    SmolLM2_17BInstruct: 0.2,
+    Llama31_8BInstruct: 0.6,
+    Llama32_1BInstruct: 0.6,
+    Llama32_3BInstruct: 0.6,
+    Mistral7BInstructV03: 0.7,
+    MistralNemoInstruct2407: 0.3,
+    Mixtral8x7BInstructQ4KM: 0.7,
+    Mixtral8x7BInstructQ2K: 0.7,
+    Phi4MiniInstructModel: 0.0,
+}
+
+
+def _properties(cls):
+    return cls.SCHEMA.model_json_schema()["properties"]
+
+
+def _valid_params(cls, **overrides):
+    params = {key: prop["placeholder"] for key, prop in _properties(cls).items()}
+    return {**params, **overrides}
+
+
+@pytest.mark.parametrize(("cls", "limit"), NATIVE_CONTEXT_WINDOWS.items(), ids=str)
+def test_context_window_and_max_tokens_are_bounded_by_the_native_window(cls, limit):
+    """Each checkpoint rejects a window longer than the one it was trained on."""
+    properties = _properties(cls)
+    assert limit == cls.SCHEMA.MAX_CONTEXT_WINDOW
+    assert properties["context_window"]["maximum"] == limit
+    assert properties["max_tokens"]["maximum"] == limit
+    assert str(limit) in properties["context_window"]["description"].get("en")
+
+
+@pytest.mark.parametrize("cls", list(NATIVE_CONTEXT_WINDOWS))
+def test_defaults_fit_a_document_question(cls):
+    """The placeholders hold a passage plus its answer and validate as given."""
+    properties = _properties(cls)
+    assert properties["context_window"]["placeholder"] == 8192
+    assert properties["max_tokens"]["placeholder"] == 1024
+    assert properties["frequency_penalty"]["placeholder"] == 0.0
+    cls.SCHEMA.model_validate(_valid_params(cls))
+
+
+@pytest.mark.parametrize(("cls", "temperature"), VENDOR_TEMPERATURES.items(), ids=str)
+def test_default_temperature_is_the_vendor_recommendation(cls, temperature):
+    """The temperature placeholder comes from the model card or vendor docs."""
+    assert _properties(cls)["temperature"]["placeholder"] == temperature
+
+
+def test_a_context_window_past_the_native_window_is_rejected():
+    """SmolLM2 accepts its whole 8192-token window and nothing beyond it."""
+    cls = SmolLM2_17BInstruct
+    cls.SCHEMA.model_validate(_valid_params(cls, context_window=8192))
+    with pytest.raises(ValueError, match="less than or equal to 8192"):
+        cls.SCHEMA.model_validate(_valid_params(cls, context_window=8193))
+
+
+def test_phi_keeps_its_checkpoint_fields_first():
+    """The family schema keeps Phi's checkpoint choices at the top of the form."""
+    assert list(_properties(Phi4MiniInstructModel))[:2] == [
+        "model_name",
+        "quantization",
+    ]
+
+
+LLAMA_CPP_SAMPLING = {"top_p": 0.95, "top_k": 40, "min_p": 0.05, "repeat_penalty": 1.0}
+
+QWEN_SAMPLING = {"top_p": 0.8, "top_k": 20, "min_p": 0.0, "repeat_penalty": 1.05}
+
+VENDOR_SAMPLING = {
+    Qwen25_05BInstruct: {**QWEN_SAMPLING, "repeat_penalty": 1.1},
+    Qwen25_15BInstruct: {**QWEN_SAMPLING, "repeat_penalty": 1.1},
+    Qwen25_3BInstruct: QWEN_SAMPLING,
+    Qwen25_7BInstruct: QWEN_SAMPLING,
+    Qwen3_8B: QWEN_SAMPLING,
+    SmolLM2_360MInstruct: {**LLAMA_CPP_SAMPLING, "top_p": 0.9},
+    SmolLM2_17BInstruct: {**LLAMA_CPP_SAMPLING, "top_p": 0.9},
+    Llama31_8BInstruct: {**LLAMA_CPP_SAMPLING, "top_p": 0.9},
+    Llama32_1BInstruct: {**LLAMA_CPP_SAMPLING, "top_p": 0.9},
+    Llama32_3BInstruct: {**LLAMA_CPP_SAMPLING, "top_p": 0.9},
+    Mistral7BInstructV03: LLAMA_CPP_SAMPLING,
+    MistralNemoInstruct2407: LLAMA_CPP_SAMPLING,
+    Mixtral8x7BInstructQ4KM: LLAMA_CPP_SAMPLING,
+    Mixtral8x7BInstructQ2K: LLAMA_CPP_SAMPLING,
+    Phi4MiniInstructModel: LLAMA_CPP_SAMPLING,
+}
+
+
+@pytest.mark.parametrize(("cls", "sampling"), VENDOR_SAMPLING.items(), ids=str)
+def test_sampling_defaults_are_the_vendor_values(cls, sampling):
+    """Vendor sampling values, or llama.cpp's when the vendor publishes none."""
+    properties = _properties(cls)
+    assert {key: properties[key]["placeholder"] for key in sampling} == sampling
+    assert properties["presence_penalty"]["placeholder"] == 0.0
+    assert properties["seed"]["placeholder"] == -1
+
+
+@pytest.mark.parametrize("cls", list(NATIVE_CONTEXT_WINDOWS))
+def test_stored_params_without_the_sampling_fields_still_validate(cls):
+    """A configuration saved before the sampling fields gets their defaults."""
+    new_fields = ("top_p", "top_k", "min_p", "repeat_penalty", "presence_penalty")
+    stored = {
+        key: value
+        for key, value in _valid_params(cls).items()
+        if key not in (*new_fields, "seed")
+    }
+
+    validated = cls.SCHEMA.model_validate(stored)
+
+    properties = _properties(cls)
+    for key in new_fields:
+        assert getattr(validated, key) == properties[key]["placeholder"]
+    assert validated.seed == -1
+
+
+def _sampling_model(**overrides):
+    values = {
+        "max_tokens": 64,
+        "temperature": 0.2,
+        "top_p": 0.8,
+        "top_k": 20,
+        "min_p": 0.0,
+        "repeat_penalty": 1.1,
+        "presence_penalty": 0.5,
+        "frequency_penalty": 0.0,
+        "seed": 7,
+    }
+    return SimpleNamespace(**{**values, **overrides})
+
+
+def test_sampling_arguments_pass_every_value():
+    """Nothing is left for llama-cpp-python to fill with its own defaults."""
+    arguments = llama_sampling_arguments(_sampling_model())
+
+    assert arguments == {
+        "max_tokens": 64,
+        "temperature": 0.2,
+        "top_p": 0.8,
+        "top_k": 20,
+        "min_p": 0.0,
+        "repeat_penalty": 1.1,
+        "presence_penalty": 0.5,
+        "frequency_penalty": 0.0,
+        "seed": 7,
+    }
+
+
+def test_a_model_without_the_sampling_attributes_gets_the_shared_defaults():
+    """A subclass whose own __init__ sets only the original three values."""
+    model = SimpleNamespace(max_tokens=64, temperature=0.5, frequency_penalty=0.0)
+
+    arguments = llama_sampling_arguments(model)
+
+    assert {
+        key: arguments[key]
+        for key in ("top_p", "top_k", "min_p", "repeat_penalty", "presence_penalty")
+    } == {
+        "top_p": 0.95,
+        "top_k": 40,
+        "min_p": 0.05,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+    }
+    assert 0 <= arguments["seed"] < 0xFFFFFFFF
+
+
+def test_seed_zero_is_a_fixed_seed():
+    assert llama_sampling_arguments(_sampling_model(seed=0))["seed"] == 0
+
+
+def test_negative_seed_draws_a_fresh_random_seed():
+    """-1 gives a new seed per call, never llama.cpp's reserved 0xFFFFFFFF."""
+    seeds = {
+        llama_sampling_arguments(_sampling_model(seed=-1))["seed"] for _ in range(20)
+    }
+
+    assert len(seeds) > 1
+    assert all(0 <= seed < 0xFFFFFFFF for seed in seeds)
+
+
+@pytest.mark.parametrize("cls", list(NATIVE_CONTEXT_WINDOWS))
+def test_sampling_fields_reuse_the_loaded_model(cls):
+    """Changing a sampling value updates the cached model instead of reloading."""
+    sampling = set(llama_sampling_arguments(_sampling_model()))
+
+    assert sampling <= cls.GENERATION_PARAMS
+    assert sampling <= set(_properties(cls))
+    assert "context_window" not in cls.GENERATION_PARAMS
+
+
+def test_generate_passes_the_sampling_arguments():
+    received = {}
+
+    class _Backend:
+        def create_chat_completion(self, **kwargs):
+            received.update(kwargs)
+            return {"choices": [{"message": {"content": "ok"}}]}
+
+    wrapper = Qwen3_8B.__new__(Qwen3_8B)
+    wrapper.__dict__.update(vars(_sampling_model()))
+    wrapper.model = _Backend()
+
+    assert wrapper.generate([{"role": "user", "content": "hi"}]) == ["ok"]
+    assert received["top_k"] == 20
+    assert received["repeat_penalty"] == 1.1
+    assert received["seed"] == 7
+
+
 @pytest.mark.parametrize("cls", ALL_CHECKPOINTS)
 def test_hf_repos_single_file_entry(cls):
     assert cls.hf_repos() == [(cls.REPO_ID, "model", [cls.GGUF_PATTERN])]
@@ -136,7 +370,7 @@ def test_partial_download_is_not_downloaded_and_error_is_actionable(component_ro
     assert cls.REPO_ID in message
     assert cls.GGUF_PATTERN in message
     assert "missing or incomplete" in message
-    assert "re-download" in message
+    assert "download the component again" in message
 
 
 def test_matching_gguf_is_downloaded_and_path_resolves(component_root):

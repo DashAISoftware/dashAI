@@ -231,7 +231,7 @@ class RecursiveRegressionForecasterSchema(BaseSchema):
             ),
             de=(
                 "Wie viele Schritte eine Saison bilden. Nur für die "
-                "Standard-Verzögerungen verwendet: legt fest, wie viele "
+                "Standardverzögerungen verwendet: legt fest, wie viele "
                 "Verzögerungen gelesen werden, wenn Verzögerungen leer bleibt; "
                 "die Saisonalität modelliert sie nicht. "
                 f"{SEASON_FROM_FREQUENCY.de}"

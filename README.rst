@@ -1,3 +1,6 @@
+**Languages:** English | `Español <https://github.com/DashAISoftware/dashAI/blob/develop/docs/readme/README.es.rst>`_ |
+`Português <https://github.com/DashAISoftware/dashAI/blob/develop/docs/readme/README.pt.rst>`_
+
 ============
 dashAI
 ============
@@ -291,6 +294,50 @@ runtime depends on your setup:
 * **Docker Engine inside a WSL 2 distro (without Docker Desktop):** install the
   NVIDIA Container Toolkit inside the WSL distro, following the
   `CUDA on WSL guide <https://docs.nvidia.com/cuda/wsl-user-guide/index.html>`_.
+
+Security
+--------
+
+The dashAI API has no login of its own. The desktop app only listens on
+``127.0.0.1``, but inside a container dashAI listens on every interface
+(``DASHAI_HOST=0.0.0.0``), so anyone who can reach the published port has full
+control of that instance: its datasets, models and stored credentials.
+
+* **Local use:** publish the port on your own machine only, so nothing else on
+  the network can reach it:
+
+  .. code:: bash
+
+      $ docker run -p 127.0.0.1:8000:8000 dashai
+
+* **Access from other machines:** dashAI only answers requests addressed to
+  ``localhost`` or ``127.0.0.1``. Add the name or IP you use to reach the
+  server with ``ALLOWED_HOSTS``, and put the container behind a reverse proxy
+  that requires authentication:
+
+  .. code:: bash
+
+      $ docker run -p 8000:8000 -e ALLOWED_HOSTS=localhost,dashai.example.org dashai
+
+  ``docker-compose.demo.yml`` reads the same list from the
+  ``DASHAI_ALLOWED_HOSTS`` variable:
+
+  .. code:: bash
+
+      $ DASHAI_ALLOWED_HOSTS=localhost,dashai.example.org docker compose -f docker-compose.demo.yml up
+
+* **Calling the API from scripts:** every API request must carry a secret that
+  dashAI generates on each launch. Browsers get it automatically in a cookie
+  when they open the app, so nothing changes for people using the interface.
+  Scripts and other non-browser clients need a fixed value: set ``API_TOKEN``
+  and send it in an ``Authorization`` header:
+
+  .. code:: bash
+
+      $ docker run -p 127.0.0.1:8000:8000 -e API_TOKEN=change-me dashai
+      $ curl -H "Authorization: Bearer change-me" http://localhost:8000/api/v1/dataset/
+
+  Treat ``API_TOKEN`` like a password: anyone who has it can use the API.
 
 
 Test datasets
@@ -617,14 +664,42 @@ This project is developed in collaboration with:
 
 * `University of Chile <https://uchile.cl/>`_ - Leading Institution
 * `Fcfm <https://www.fcfm.uchile.cl/>`_ - Leading Institution
+* `IDIA <https://idia.uchile.cl/>`_ - Associated Institution
 * `CENIA <https://www.cenia.cl/>`_ - Associated Institution
 * `IMFD <https://imfd.cl/en/>`_ - Collaborator
 * `Unholster <https://unholster.com/>`_ - Industry Partner
 
 Supported by ANID through Fondef IDEA ID25I10330, Fondef VIU23P 0110, and grants supporting the centers CENIA (FB210017) and IMFD (ICN17_002). Developed by students of DCC UChile and UTFSM.
 
-.. image:: images/logos.png
-   :alt: Logos of collaborating institutions
+|logo-uchile| |logo-fcfm| |logo-idia| |logo-cenia| |logo-imfd| |logo-unholster| |logo-anid|
+
+.. |logo-uchile| image:: images/institutions/uchile.png
+   :target: https://uchile.cl/
+   :alt: Universidad de Chile
+
+.. |logo-fcfm| image:: images/institutions/fcfm.png
+   :target: https://www.fcfm.uchile.cl/
+   :alt: Facultad de Ciencias Físicas y Matemáticas Universidad de Chile
+
+.. |logo-idia| image:: images/institutions/idia.png
+   :target: https://idia.uchile.cl/
+   :alt: Iniciativa de Datos e Inteligencia Artificial
+
+.. |logo-cenia| image:: images/institutions/cenia.png
+   :target: https://www.cenia.cl/
+   :alt: National Center for Artificial Intelligence
+
+.. |logo-imfd| image:: images/institutions/imfd.png
+   :target: https://imfd.cl/en/
+   :alt: Millennium Institute for Foundational Data Research
+
+.. |logo-unholster| image:: images/institutions/unholster.png
+   :target: https://unholster.com/
+   :alt: Unholster
+
+.. |logo-anid| image:: images/institutions/anid.png
+   :target: https://anid.cl/
+   :alt: Agencia Nacional de Investigación y Desarrollo
 
 .. INSTITUTIONS-BLOCK:END
 

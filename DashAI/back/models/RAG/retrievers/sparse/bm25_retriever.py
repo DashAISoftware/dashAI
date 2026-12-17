@@ -17,6 +17,7 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
+    TOP_K_FIELD,
     RetrievalExpansionSchema,
 )
 from DashAI.back.models.RAG.retrievers.similarity import (
@@ -24,7 +25,10 @@ from DashAI.back.models.RAG.retrievers.similarity import (
     CosineSimilarity,
     require_similarity_metric,
 )
-from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
+from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import (
+    SIMILARITY_FUNCTION_FIELD,
+    SparseRetriever,
+)
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 log = logging.getLogger(__name__)
@@ -55,6 +59,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             de="Wortzähler, dessen Zählungen BM25 gewichtet.",
             zh="由 BM25 加权其计数的词频统计器。",
         ),
+        alias=MultilingualString(
+            en="Vectorizer",
+            es="Vectorizador",
+            pt="Vetorizador",
+            de="Vektorisierer",
+            zh="向量化器",
+        ),
     )  # type: ignore
 
     k1: schema_field(
@@ -66,6 +77,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             pt="Parâmetro k1 do BM25: saturação de frequência de termo.",
             de="BM25-k1-Parameter: Sättigung der Termhäufigkeit.",
             zh="BM25 k1 参数：词频饱和度。",
+        ),
+        alias=MultilingualString(
+            en="Term saturation (k1)",
+            es="Saturación de términos (k1)",
+            pt="Saturação de termos (k1)",
+            de="Termsättigung (k1)",
+            zh="词频饱和度（k1）",
         ),
     )  # type: ignore
 
@@ -79,6 +97,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             de="BM25-b-Parameter: Längennormalisierung.",
             zh="BM25 b 参数：长度归一化。",
         ),
+        alias=MultilingualString(
+            en="Length normalization (b)",
+            es="Normalización por longitud (b)",
+            pt="Normalização por comprimento (b)",
+            de="Längennormalisierung (b)",
+            zh="长度归一化（b）",
+        ),
     )  # type: ignore
 
     delta: schema_field(
@@ -90,6 +115,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             pt="Parâmetro delta do BM25 para suavização de IDF.",
             de="BM25-delta-Parameter zur IDF-Glättung.",
             zh="用于 IDF 平滑的 BM25 delta 参数。",
+        ),
+        alias=MultilingualString(
+            en="IDF smoothing (delta)",
+            es="Suavizado de IDF (delta)",
+            pt="Suavização do IDF (delta)",
+            de="Glättung der IDF (Delta)",
+            zh="IDF 平滑（delta）",
         ),
     )  # type: ignore
 
@@ -103,6 +135,13 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
             de="Distanzmetrik zum Vergleichen BM25-gewichteter Vektoren.",
             zh="用于比较 BM25 加权向量的距离度量。",
         ),
+        alias=MultilingualString(
+            en="Similarity function",
+            es="Función de similitud",
+            pt="Função de similaridade",
+            de="Ähnlichkeitsfunktion",
+            zh="相似度函数",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -110,10 +149,17 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Number of chunks to select.",
-            es="Número de fragmentos a seleccionar.",
+            es="Número de segmentos a seleccionar.",
             pt="Número de fragmentos a selecionar.",
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
+        ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
         ),
     )  # type: ignore
 
@@ -144,14 +190,21 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="k1 {k1} · b {b} · top-k {top_k}",
-        es="k1 {k1} · b {b} · top-k {top_k}",
-        pt="k1 {k1} · b {b} · top-k {top_k}",
-        de="k1 {k1} · b {b} · top-k {top_k}",
-        zh="k1 {k1} · b {b} · top-k {top_k}",
+        en="k1 {k1}, b {b}, top-k {top_k}",
+        es="k1 {k1}, b {b}, top-k {top_k}",
+        pt="k1 {k1}, b {b}, top-k {top_k}",
+        de="k1 {k1}, b {b}, top-k {top_k}",
+        zh="k1 {k1}，b {b}，top-k {top_k}",
     )
 
     SCHEMA = BM25RetrieverSchema
+
+    #: The distance metric and ``top_k`` are applied at query time; the
+    #: vectorizer and the BM25 weights shape the fitted matrix.
+    NON_PERSISTENT_PARAMS = SparseRetriever.NON_PERSISTENT_PARAMS + (
+        SIMILARITY_FUNCTION_FIELD,
+        TOP_K_FIELD,
+    )
 
     @classmethod
     def _get_main_parameters(cls) -> Dict[str, str]:
@@ -239,6 +292,11 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
             self.matrix_row_to_chunk_id = matrix_row_to_chunk_id
             self._state_loaded = True
             return True
+        except FileNotFoundError:
+            # Nothing saved yet is the normal first run, not a failure: the
+            # caller fits the retriever from the corpus instead.
+            log.debug("No saved BM25 state in %s; it will be fitted.", model_dir)
+            return False
         except Exception as e:
             log.error("Error loading BM25 state: %s", e)
             return False

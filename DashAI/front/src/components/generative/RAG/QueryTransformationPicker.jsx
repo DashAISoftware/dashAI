@@ -11,22 +11,30 @@ import {
 import { useTranslation } from "react-i18next";
 import DashButton from "../../shared/DashButton";
 import PresetList from "./PresetList";
+import AdvancedAppliedCard from "./AdvancedAppliedCard";
 import QueryTransformationAdvancedModal from "../../../pages/generative/RAGSession/advanced/QueryTransformationAdvancedModal";
 import useQueryTransformationOptions from "../../../hooks/useQueryTransformationOptions";
 import {
+  QUERY_TRANSFORMATION_MATCH_IGNORED_KEYS,
+  findMatchingPreset,
+  isPresetReference,
+} from "./presetMatching";
+import {
   canPersistQueryTransformationRef,
-  prepareEnableRef,
+  prepareStageFromPreset,
   resolveDefaultGeneratorName,
-  resolveLabel,
 } from "../../../utils/ragQueryTransformation";
 import LoadingText from "../../shared/LoadingText";
+import { LLM_MODEL_KEY } from "../../../constants/rag";
 
 /**
  * The optional query transformation stage, edited as a `{component, params}`
  * reference or `null` when disabled.
  *
- * Wears the retrieval card's shape: a technique card list over the resolution
- * API, with an advanced modal for the full reference. The options come from
+ * Wears the other sections' shape: a preset card list, one preset per
+ * transformation type, and an advanced dialog for the full reference. A stage
+ * that matches no preset, because it was edited in the advanced dialog, is
+ * announced by a card under the presets. The options come from
  * `useQueryTransformationOptions`, so the panel only has to wire the section.
  *
  * @param {object}   props
@@ -42,7 +50,7 @@ export default function QueryTransformationPicker({
   section,
 }) {
   const { t } = useTranslation(["generative"]);
-  const { transformers, generators, prompts, loading, loadError } =
+  const { transformers, generators, presets, loading, loadError } =
     useQueryTransformationOptions();
   const [blockMessage, setBlockMessage] = useState(null);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -54,41 +62,28 @@ export default function QueryTransformationPicker({
     [transformers],
   );
 
-  const technique = useMemo(
+  const matchedPreset = useMemo(
     () =>
-      transformers.find((component) => component.name === value?.component)
-        ?.metadata?.technique,
-    [transformers, value?.component],
-  );
-
-  const presets = useMemo(
-    () =>
-      transformers.map((component) => ({
-        key: component.name,
-        display_name: resolveLabel(component.display_name, component.name),
-        description: resolveLabel(component.description),
-        component: component.name,
-        params: {},
-      })),
-    [transformers],
+      enabled && isPresetReference(value)
+        ? findMatchingPreset(
+            value,
+            presets,
+            QUERY_TRANSFORMATION_MATCH_IGNORED_KEYS,
+          )
+        : null,
+    [enabled, value, presets],
   );
 
   /**
-   * Enables the stage with a transformer, or explains why it cannot be.
-   * @param {object} transformer - The transformer component to enable.
+   * Applies a preset to the stage, or explains why it cannot be.
+   * @param {object} preset - The preset to apply.
    */
-  const enableWith = (transformer) => {
-    if (!transformer) {
-      setBlockMessage(
-        t("generative:rag.config.queryTransformation.noneAvailable"),
-      );
-      return;
-    }
-    const { ref, blockedBy } = prepareEnableRef({
-      transformer,
+  const applyPreset = (preset) => {
+    const { ref, blockedBy } = prepareStageFromPreset({
+      preset,
+      currentModel: value?.params?.[LLM_MODEL_KEY] ?? null,
       generators,
       defaultGeneratorName,
-      prompts,
     });
     if (blockedBy) {
       setBlockMessage(
@@ -110,25 +105,6 @@ export default function QueryTransformationPicker({
     onChange(ref);
   };
 
-  /**
-   * Enables the stage with the technique a card stands for.
-   * @param {object} preset - The selected technique card.
-   */
-  const handleSelect = (preset) => {
-    const transformer = transformers.find(
-      (component) => component.name === preset.component,
-    );
-    if (!transformer) {
-      setBlockMessage(
-        t("generative:rag.config.queryTransformation.unknownComponent", {
-          component: preset.component,
-        }),
-      );
-      return;
-    }
-    enableWith(transformer);
-  };
-
   const unregistered =
     enabled &&
     section?.registered !== true &&
@@ -143,12 +119,10 @@ export default function QueryTransformationPicker({
             checked={enabled}
             disabled={
               !enabled &&
-              (loading || Boolean(loadError) || transformers.length === 0)
+              (loading || Boolean(loadError) || presets.length === 0)
             }
             onChange={(event) =>
-              event.target.checked
-                ? enableWith(transformers[0])
-                : onChange(null)
+              event.target.checked ? applyPreset(presets[0]) : onChange(null)
             }
           />
         }
@@ -178,7 +152,7 @@ export default function QueryTransformationPicker({
         </Alert>
       )}
 
-      {!loading && !loadError && transformers.length === 0 && (
+      {!loading && !loadError && presets.length === 0 && (
         <Typography variant="caption" color="text.secondary">
           {t("generative:rag.config.queryTransformation.noneAvailable")}
         </Typography>
@@ -186,10 +160,14 @@ export default function QueryTransformationPicker({
 
       <PresetList
         presets={presets}
-        activeKey={enabled ? value?.component : null}
-        onSelect={handleSelect}
+        activeKey={matchedPreset?.key ?? null}
+        onSelect={applyPreset}
         disabled={loading || Boolean(loadError)}
       />
+
+      {enabled && presets.length > 0 && matchedPreset === null && (
+        <AdvancedAppliedCard />
+      )}
 
       {unregistered && (
         <Alert severity="info" sx={{ py: 0.5 }}>
@@ -201,22 +179,22 @@ export default function QueryTransformationPicker({
 
       <DashButton
         fullWidth
-        disabled={!enabled}
+        disabled={loading || Boolean(loadError)}
         onClick={() => setShowAdvanced(true)}
       >
         {t("generative:rag.config.queryTransformation.advanced")}
       </DashButton>
 
-      {enabled && (
-        <QueryTransformationAdvancedModal
-          open={showAdvanced}
-          onClose={() => setShowAdvanced(false)}
-          model={value}
-          setModel={commitStage}
-          technique={technique}
-          generators={generators}
-        />
-      )}
+      <QueryTransformationAdvancedModal
+        open={showAdvanced}
+        onClose={() => setShowAdvanced(false)}
+        model={value}
+        setModel={commitStage}
+        transformers={transformers}
+        presets={presets}
+        generators={generators}
+        defaultGeneratorName={defaultGeneratorName}
+      />
     </Stack>
   );
 }

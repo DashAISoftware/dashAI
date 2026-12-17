@@ -190,7 +190,7 @@
     "columnTypesDistribution": "Distribución de tipos de columna",
     "configureAndUpload": "Configurar y subir",
     "configureDataset": "Configura tu dataset",
-    "configureParameters": "Configurar parámetros",
+    "configureParameters": "Configurar hiperparámetros",
     "configureParametersStep": "Paso {{step}}: Configurar parámetros",
     "configureScope": "Configurar alcance",
     "columnInsights": "Observaciones por columna",
@@ -373,7 +373,7 @@
     "selectColorscale": "Seleccionar escala de colores",
     "selectColumnsForExplorerScope": "Selecciona las columnas a ser utilizadas por el explorador.",
     "selectDataloader": "Seleccionar cargador de datos",
-    "selectDataloaderToConfigure": "Selecciona un dataloader para configurar parámetros",
+    "selectDataloaderToConfigure": "Selecciona un dataloader para configurar hiperparámetros",
     "selectDataset": "Seleccionar un dataset",
     "selectDatasetFirst": "Selecciona primero un dataset",
     "selectDatasetForNotebook": "Selecciona un dataset para el cuaderno",
@@ -428,7 +428,7 @@
     "uniquePercentage": "{{percentage}}% único",
     "uniqueValues": "Valores únicos",
     "unknownDataset": "Dataset desconocido",
-    "uploadAndConfigure": "Sube tu dataset y configura parámetros",
+    "uploadAndConfigure": "Sube tu dataset y configura hiperparámetros",
     "importFromHub": "Datafile Hub",
     "importFromHubDescription": "Explora y descarga datasets desde fuentes externas como HuggingFace y OpenML",
     "uploadDataset": "Dataset",
@@ -547,7 +547,8 @@
     "textClassification": "Clasificación de Texto",
     "translation": "Traducción",
     "regression": "Regresión",
-    "eda": "EDA"
+    "eda": "EDA",
+    "forecasting": "Pronóstico"
   },
   "unknownComponent": "Componente desconocido",
   "document": {
