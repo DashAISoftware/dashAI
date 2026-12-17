@@ -38,6 +38,7 @@ import { useTranslation } from "react-i18next";
 import { useDatasetsAndNotebooks } from "./custom/contexts/DatasetsAndNotebooksContext";
 import { isRunSettled } from "../utils/runStatus";
 import { useModels } from "./models/ModelsContext";
+import { safeSessionStorage } from "../utils/storage";
 /**
  * Component to visualize dataset information including quality metrics, statistics, and data preview.
  * Can be used across different modules (Notebooks, Models) with customizable action buttons.
@@ -91,8 +92,8 @@ export default function DatasetVisualization({
 
   useEffect(() => {
     if (!datasetReady) return;
-    if (sessionStorage.getItem("startDatasetViewTour") === "true") {
-      sessionStorage.removeItem("startDatasetViewTour");
+    if (safeSessionStorage.getItem("startDatasetViewTour") === "true") {
+      safeSessionStorage.removeItem("startDatasetViewTour");
       // Esperar más tiempo para que termine todo el ajuste de scroll
       setTimeout(() => {
         const context = tourContextRef.current;
