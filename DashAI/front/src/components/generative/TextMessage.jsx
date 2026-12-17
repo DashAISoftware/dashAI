@@ -338,7 +338,11 @@ export function TextMessage({
     isUser ? [{ type: "answer", text: message }] : splitReasoning(message)
   ).filter(hasVisibleContent);
 
-  const targets = useMemo(() => buildCitationTargets(references), [references]);
+  const referencesKey = JSON.stringify(references ?? null);
+  const targets = useMemo(
+    () => buildCitationTargets(JSON.parse(referencesKey)),
+    [referencesKey],
+  );
   const answerPlugins = useMemo(
     () =>
       targets.size > 0
