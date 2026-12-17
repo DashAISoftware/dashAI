@@ -5,7 +5,7 @@ import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useTourContext as useTourContextJs } from "../tour/TourProvider";
-import ModuleCard from "../shared/ModuleCard";
+import EntryCard from "../shared/EntryCard";
 import ModuleTitle from "../shared/logo/ModuleTitle";
 import {
   WORKFLOW_ENTRY_POINTS as WORKFLOW_ENTRY_POINTS_JS,
@@ -77,7 +77,7 @@ export default function CreateSessionLanding() {
         }}
       >
         {options.map((option) => (
-          <ModuleCard
+          <EntryCard
             key={option.name}
             dataTour={
               option.name === INFERENCE_WORKFLOW_NAME
@@ -89,6 +89,7 @@ export default function CreateSessionLanding() {
             iconColor={theme.palette.accent.teal}
             title={option.label}
             description={option.description}
+            descriptionLines={null}
           />
         ))}
       </Box>
