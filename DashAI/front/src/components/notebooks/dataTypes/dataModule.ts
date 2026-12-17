@@ -86,5 +86,6 @@ export const TASK_KEYS: Record<string, string> = {
   "Text Classification": "textClassification",
   Translation: "translation",
   Regression: "regression",
+  Forecasting: "forecasting",
   EDA: "eda",
 };
