@@ -14,6 +14,7 @@ from DashAI.back.api.api_v1.schemas.explorers_params import (
 )
 from DashAI.back.core.artifacts import PlotOverrideBody, apply_plot_overrides
 from DashAI.back.core.enums.status import ExplorerStatus
+from DashAI.back.core.schema_fields import column_fields, column_problems, column_value
 from DashAI.back.dependencies.database.models import Dataset, Explorer, Notebook
 
 if TYPE_CHECKING:
@@ -114,8 +115,9 @@ def validate_explorer_params(
         explorer does not run on the notebook's data kind, and 400 for
         invalid parameters, columns or target column. On a document notebook
         the columns name content types, may narrow them to element kinds, and
-        exactly one content type must be selected. The target column is
-        checked on every call, also when the columns are not.
+        exactly one content type must be selected. The target column and
+        the columns the parameters name are checked on every call, also when
+        the selected columns are not.
     """
     from DashAI.back.core.data_kinds import (
         DOCUMENT,
@@ -179,9 +181,15 @@ def validate_explorer_params(
                 detail="Dataset not found",
             )
 
+    parameters = explorer.parameters or {}
+    names_columns = any(
+        column_value(parameters, name) is not None
+        for name in column_fields(explorer_class.SCHEMA)
+    )
     columns_spec: Dict[str, Dict[str, Any]] = {}
     needs_spec = validate_columns or (
-        explorer.target is not None and notebook.data_kind != DOCUMENT
+        (explorer.target is not None or names_columns)
+        and notebook.data_kind != DOCUMENT
     )
     if needs_spec:
         try:
@@ -198,6 +206,18 @@ def validate_explorer_params(
     if target_problem:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail=target_problem
+        )
+
+    column_problem = column_problems(
+        explorer_class.SCHEMA,
+        parameters,
+        columns_spec,
+        [column.get("columnName") for column in explorer.columns or []],
+        is_document=notebook.data_kind == DOCUMENT,
+    )
+    if column_problem:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=column_problem[0]
         )
 
     if validate_columns:

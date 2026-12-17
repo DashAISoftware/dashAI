@@ -5,8 +5,10 @@ from typing import TYPE_CHECKING, Any, Type
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
+    column_problems,
     component_field,
     int_field,
+    missing_columns,
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
@@ -71,6 +73,77 @@ def _target_column_name(
             "dataset. Create the exploration again with a column it has."
         )
     return name
+
+
+def _column_label(explorer_class: Type["BaseExplorer"], name: str) -> str:
+    """Name a column field as the form shows it, in English.
+
+    Parameters
+    ----------
+    explorer_class : Type[BaseExplorer]
+        The explorer class.
+    name : str
+        The column field.
+
+    Returns
+    -------
+    str
+        The field's English title, or its name when it has none.
+    """
+    extra = explorer_class.SCHEMA.model_fields[name].json_schema_extra or {}
+    label = extra.get("display_name") if isinstance(extra, dict) else None
+    return getattr(label, "en", None) or (label if isinstance(label, str) else name)
+
+
+def _check_column_fields(
+    explorer_class: Type["BaseExplorer"],
+    explorer_info: Explorer,
+    parameters: dict,
+    dataset: Any,
+) -> None:
+    """Check the columns an exploration's parameters name before it runs.
+
+    The API checked them when the exploration was created. This catches what
+    changed since: a column a converter removed or retyped, and an
+    exploration saved before its explorer asked for a column.
+
+    Parameters
+    ----------
+    explorer_class : Type[BaseExplorer]
+        The explorer class, whose schema declares the column fields.
+    explorer_info : Explorer
+        The explorer record, named in the messages.
+    parameters : dict
+        The parameters the exploration runs with.
+    dataset : Any
+        The dataset the exploration runs on.
+
+    Raises
+    ------
+    JobError
+        If a required column field has no column, which happens to
+        explorations created before the explorer asked for it, or if a column
+        is no longer in the dataset or no longer has an allowed type.
+    """
+    missing = missing_columns(explorer_class.SCHEMA, parameters)
+    if missing:
+        raise JobError(
+            f"This exploration has no '{_column_label(explorer_class, missing[0])}'"
+            f" column, which explorer {explorer_info.exploration_type} requires: "
+            "it was created before the explorer asked for that column. Create "
+            "the exploration again to choose it."
+        )
+    types = getattr(dataset, "types", None) or {}
+    columns_spec = {
+        name: {"type": types[name].to_string().get("type") if name in types else ""}
+        for name in dataset.column_names
+    }
+    problems = column_problems(explorer_class.SCHEMA, parameters, columns_spec)
+    if problems:
+        raise JobError(
+            f"{problems[0]}. Create the exploration again with a column the "
+            "notebook's dataset has."
+        )
 
 
 class RunExplorationSchema(BaseSchema):
@@ -219,6 +292,13 @@ class RunExplorationUnit(BaseUnit):
                 raise JobError(
                     f"Error instancing the explorer {exploration_type}."
                 ) from e
+
+            _check_column_fields(
+                explorer_component_class,
+                explorer_info,
+                self.parameters,
+                loaded_dataset,
+            )
 
             explorer_instance.declared_column = _target_column_name(
                 explorer_component_class,

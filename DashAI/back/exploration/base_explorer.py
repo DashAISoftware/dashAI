@@ -6,7 +6,7 @@ from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.artifacts import Artifact
 from DashAI.back.core.column_constraints import columns_satisfy_metadata
 from DashAI.back.core.data_kinds import normalize_data_kinds, type_names
-from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.schema_fields import BaseSchema, column_fields, column_value
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.static.icons import Icon
@@ -242,11 +242,10 @@ class BaseExplorer(ConfigObject, ABC):
         """Prepare the dataset by selecting only the columns
         needed for this exploration.
 
-        The scope columns keep their order, without repeats, and the target
-        column, if the explorer has one, comes last.
-
-        Override this method in subclasses that need to load additional columns
-        beyond those explicitly selected (e.g. a color-grouping column).
+        The scope columns keep their order, without repeats. The target
+        column, if the explorer has one, and then the columns its column
+        fields name come after them. ``columns`` is not changed: a column a
+        parameter names is loaded, not drawn as one more selected column.
 
         Parameters
         ----------
@@ -265,6 +264,10 @@ class BaseExplorer(ConfigObject, ABC):
         names = [col["columnName"] for col in columns]
         if self.declared_column is not None:
             names.append(self.declared_column)
+        for name in column_fields(self.SCHEMA):
+            column = column_value(self.kwargs, name)
+            if column is not None:
+                names.append(column)
         return loaded_dataset.select_columns(list(dict.fromkeys(names)))
 
     @abstractmethod
