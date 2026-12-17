@@ -57,7 +57,7 @@ export default function CreateSessionLanding() {
   };
 
   return (
-    <Box sx={{ px: 6, pt: 6, pb: 8, maxWidth: 1240 }}>
+    <Box sx={{ px: 6, pt: 6, pb: 8 }}>
       <ModuleTitle accent="teal">
         {t("generative:label.generativeModule")}
       </ModuleTitle>

@@ -29,7 +29,7 @@ export default function DataModuleRoot({
   const theme = useTheme();
 
   return (
-    <Box sx={{ px: 6, pt: 6, pb: 8, maxWidth: 980 }}>
+    <Box sx={{ px: 6, pt: 6, pb: 8 }}>
       <ModuleTitle accent="brown">{title}</ModuleTitle>
       <Typography
         variant="subtitle1"
@@ -41,8 +41,8 @@ export default function DataModuleRoot({
         sx={{
           mt: 6,
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
-          gap: 4,
+          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+          gap: 3,
         }}
       >
         {options.map(({ name, displayName, description, Icon, dataTour }) => (

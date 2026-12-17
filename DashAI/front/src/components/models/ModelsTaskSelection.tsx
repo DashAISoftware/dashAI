@@ -84,7 +84,7 @@ export default function ModelsTaskSelection({
   }, [tasks, query]);
 
   return (
-    <Box sx={{ px: 6, pt: crumb ? 3 : 6, pb: 8, maxWidth: 1240 }}>
+    <Box sx={{ px: 6, pt: crumb ? 3 : 6, pb: 8 }}>
       {crumb && <BackCrumb items={crumb.items} onBack={crumb.onBack} />}
       <ModuleTitle accent="blue" sx={{ mt: crumb ? 3 : 0 }}>
         {title}

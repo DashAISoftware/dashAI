@@ -480,10 +480,7 @@ export default function Home() {
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: {
-                xs: "1fr",
-                md: "repeat(3, minmax(0, 1fr))",
-              },
+              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
               gap: 4,
             }}
           >
