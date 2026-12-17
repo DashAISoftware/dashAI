@@ -8,13 +8,18 @@ ScatterPlot and ScatterMatrix (``simbol_group``, ``point_size``); the pattern
 column of Histogram (``pattern_group``); ECDF's facets (``facet_col``,
 ``facet_row``); and the group column of MultiColumnBoxPlot
 (``opposite_axis``). Each explorer is run without its column and with it, by
-name, by index and, where the scope allows, as one of the selected columns
-too. A change to what they draw has to be deliberate. What the card renders
+name and, where the scope allows, as one of the selected columns too. A change
+to what they draw has to be deliberate. What the card renders
 is recorded once on the base, with ``DASHAI_RECORD_EXPLORER_COLUMN_PARAMS_NET``
 set to ``1``, and compared on every slice after.
 
 The explorers are written straight to the database and run through
-``ExplorerJob``, the only way a saved exploration runs.
+``ExplorerJob``, the only way a saved exploration runs. They use the keys of
+the column fields (``color_column``, ``symbol_column``, ``size_column``,
+``pattern_column``, ``group_column``), so the net does not depend on the
+compatibility module: the old keys and the old indexes are tested only in
+``test_legacy_column_params.py``. The pins keep the names they were recorded
+with, under the new keys.
 """
 
 import base64
@@ -169,23 +174,23 @@ def _figure(client, explorer_id) -> dict:
 #: (explorer, its colour parameter, scope, other parameters)
 COLOR_EXPLORERS = {
     "ScatterPlotExplorer": (
-        "color_group",
+        "color_column",
         ["SepalLengthCm", "SepalWidthCm"],
-        {"simbol_group": None, "point_size": None},
+        {"symbol_column": None, "size_column": None},
     ),
     "ScatterMatrixExplorer": (
-        "color_group",
+        "color_column",
         IRIS_NUMERIC,
-        {"simbol_group": None},
+        {"symbol_column": None},
     ),
     "HistogramPlotExplorer": (
-        "color_group",
+        "color_column",
         ["SepalLengthCm"],
         {
             "nbins": None,
             "histfunc": "count",
             "histnorm": "",
-            "pattern_group": None,
+            "pattern_column": None,
         },
     ),
     "ECDFPlotExplorer": (
@@ -248,20 +253,6 @@ def test_with_a_colour_column_by_name(client, notebook, exploration_type):
         client, notebook, exploration_type, COLOR_BY[exploration_type]
     )
     GOLDEN.pin(f"{exploration_type}/column", figure)
-
-
-@pytest.mark.parametrize("exploration_type", sorted(COLOR_EXPLORERS))
-def test_a_colour_column_by_index_draws_the_same(client, notebook, exploration_type):
-    by_name = _color_figure(
-        client, notebook, exploration_type, COLOR_BY[exploration_type]
-    )
-    by_index = _color_figure(
-        client,
-        notebook,
-        exploration_type,
-        COLUMNS.index(COLOR_BY[exploration_type]),
-    )
-    assert by_index == by_name
 
 
 @pytest.mark.parametrize("exploration_type", sorted(COLOR_IN_SCOPE))
@@ -399,12 +390,6 @@ def test_class_overlap_with_its_class_column(client, notebook):
     GOLDEN.pin("ClassOverlapExplorer/column", table)
 
 
-def test_class_overlap_by_index_measures_the_same(client, notebook):
-    by_name = _overlap_table(client, notebook, IRIS_NUMERIC, "Species")
-    by_index = _overlap_table(client, notebook, IRIS_NUMERIC, COLUMNS.index("Species"))
-    assert by_index == by_name
-
-
 def test_class_overlap_with_its_class_column_also_selected(client, notebook):
     """The class column is dropped from the features: same table."""
     by_name = _overlap_table(client, notebook, IRIS_NUMERIC, "Species")
@@ -413,22 +398,17 @@ def test_class_overlap_with_its_class_column_also_selected(client, notebook):
 
 
 def test_class_overlap_without_its_class_column_fails(client, notebook):
+    """Without its class column, ClassOverlap fails with the message of a
+    required column field left unset. The empty value an old exploration
+    carries is read by the compatibility module, and tested with it."""
     explorer_id = _create(
-        client,
-        notebook,
-        "ClassOverlapExplorer",
-        IRIS_NUMERIC,
-        {**CLASS_OVERLAP_PARAMS, "target_column": ""},
+        client, notebook, "ClassOverlapExplorer", IRIS_NUMERIC, CLASS_OVERLAP_PARAMS
     )
     with pytest.raises(JobError) as error:
         ExplorerJob(explorer_id=explorer_id).run()
-    # Changed on purpose when target_column became a column field: the old
-    # empty value is read by the compatibility code, which says what is wrong
-    # instead of "Error preparing the dataset for the exploration ...".
-    assert str(error.value) == (
-        "Parameter 'target_column' of exploration ClassOverlapExplorer names no "
-        "column, and the explorer requires one. Create the exploration again to "
-        "choose it."
+    assert str(error.value).startswith(
+        "This exploration has no 'Class column' column, which explorer "
+        "ClassOverlapExplorer requires"
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
 
@@ -440,24 +420,24 @@ def test_class_overlap_without_its_class_column_fails(client, notebook):
 #: (explorer, its column parameter): scope, other parameters, the column it is
 #: drawn with. The other column parameters of the explorer are left unset.
 OTHER_PARAMS = {
-    ("ScatterPlotExplorer", "simbol_group"): (
+    ("ScatterPlotExplorer", "symbol_column"): (
         ["SepalLengthCm", "SepalWidthCm"],
-        {"color_group": None, "point_size": None},
+        {"color_column": None, "size_column": None},
         "Species",
     ),
-    ("ScatterPlotExplorer", "point_size"): (
+    ("ScatterPlotExplorer", "size_column"): (
         ["SepalLengthCm", "SepalWidthCm"],
-        {"color_group": None, "simbol_group": None},
+        {"color_column": None, "symbol_column": None},
         "PetalLengthCm",
     ),
-    ("ScatterMatrixExplorer", "simbol_group"): (
+    ("ScatterMatrixExplorer", "symbol_column"): (
         IRIS_NUMERIC,
-        {"color_group": None},
+        {"color_column": None},
         "Species",
     ),
-    ("HistogramPlotExplorer", "pattern_group"): (
+    ("HistogramPlotExplorer", "pattern_column"): (
         ["SepalLengthCm"],
-        {"nbins": None, "histfunc": "count", "histnorm": "", "color_group": None},
+        {"nbins": None, "histfunc": "count", "histnorm": "", "color_column": None},
         "Species",
     ),
     ("ECDFPlotExplorer", "facet_col"): (
@@ -470,7 +450,7 @@ OTHER_PARAMS = {
         {"color_column": None, "facet_col": None, "ecdf_norm": "probability"},
         "Species",
     ),
-    ("MultiColumnBoxPlotExplorer", "opposite_axis"): (
+    ("MultiColumnBoxPlotExplorer", "group_column"): (
         ["SepalLengthCm", "SepalWidthCm"],
         {"horizontal": False, "points": "outliers"},
         "Species",
@@ -480,9 +460,9 @@ OTHER_PARAMS = {
 #: A column of the scope for the parameter, for the explorers whose scope has a
 #: fixed size: the column then plays its role and is drawn as selected.
 OTHER_IN_SCOPE = {
-    ("ScatterPlotExplorer", "simbol_group"): "SepalWidthCm",
-    ("ScatterPlotExplorer", "point_size"): "SepalWidthCm",
-    ("HistogramPlotExplorer", "pattern_group"): "SepalLengthCm",
+    ("ScatterPlotExplorer", "symbol_column"): "SepalWidthCm",
+    ("ScatterPlotExplorer", "size_column"): "SepalWidthCm",
+    ("HistogramPlotExplorer", "pattern_column"): "SepalLengthCm",
 }
 
 #: The explorers whose scope takes one more column: there the column is also
@@ -490,15 +470,25 @@ OTHER_IN_SCOPE = {
 #: but that was not selected as one more selected column, the same figure as
 #: selecting it too, which ``/also_selected`` keeps.
 OTHER_ALSO_SELECTED = [
-    ("ScatterMatrixExplorer", "simbol_group"),
+    ("ScatterMatrixExplorer", "symbol_column"),
     ("ECDFPlotExplorer", "facet_col"),
     ("ECDFPlotExplorer", "facet_row"),
-    ("MultiColumnBoxPlotExplorer", "opposite_axis"),
+    ("MultiColumnBoxPlotExplorer", "group_column"),
 ]
 
 
+#: The parameter each pin was recorded under, on the base, before it became a
+#: column field: the pins keep their names.
+PIN_NAMES = {
+    "symbol_column": "simbol_group",
+    "size_column": "point_size",
+    "pattern_column": "pattern_group",
+    "group_column": "opposite_axis",
+}
+
+
 def _key(case) -> str:
-    return f"{case[0]}/{case[1]}"
+    return f"{case[0]}/{PIN_NAMES.get(case[1], case[1])}"
 
 
 def _other_figure(client, notebook, case, column, scope=None) -> dict:
@@ -514,22 +504,57 @@ def _other_figure(client, notebook, case, column, scope=None) -> dict:
 
 
 def test_the_box_plot_without_a_group_column(client, notebook):
-    case = ("MultiColumnBoxPlotExplorer", "opposite_axis")
+    case = ("MultiColumnBoxPlotExplorer", "group_column")
     GOLDEN.pin(f"{_key(case)}/none", _other_figure(client, notebook, case, None))
+
+
+#: An optional column field left empty, as the text box the form falls back
+#: to submits it, and the pin of the explorer without the column. Before the
+#: column field, the box plot turned an empty group into None itself, and the
+#: others passed it to plotly; now the field turns it into None.
+EMPTY_CASES = {
+    ("MultiColumnBoxPlotExplorer", "group_column"): (
+        "MultiColumnBoxPlotExplorer/opposite_axis/none"
+    ),
+    ("HistogramPlotExplorer", "color_column"): "HistogramPlotExplorer/none",
+}
+
+
+def _scope_and_others(case):
+    if case in OTHER_PARAMS:
+        scope, others, _ = OTHER_PARAMS[case]
+    else:
+        _, scope, others = COLOR_EXPLORERS[case[0]]
+    return scope, others
+
+
+@pytest.mark.parametrize("case", list(EMPTY_CASES), ids=_key)
+def test_an_empty_optional_column_draws_as_without_it(client, notebook, case):
+    scope, others = _scope_and_others(case)
+    explorer_id = _run(client, notebook, case[0], scope, {**others, case[1]: ""})
+    GOLDEN.pin(EMPTY_CASES[case], _figure(client, explorer_id))
+
+
+@pytest.mark.parametrize("case", list(EMPTY_CASES), ids=_key)
+def test_the_api_stores_an_empty_optional_column_as_none(client, notebook, case):
+    scope, others = _scope_and_others(case)
+    response = client.post(
+        "/api/v1/explorer/",
+        json={
+            "notebook_id": notebook["id"],
+            "exploration_type": case[0],
+            "columns": [{"columnName": name} for name in scope],
+            "parameters": {**others, case[1]: ""},
+        },
+    )
+    assert response.status_code == 201, response.text
+    assert response.json()["parameters"][case[1]] is None
 
 
 @pytest.mark.parametrize("case", list(OTHER_PARAMS), ids=_key)
 def test_with_the_column_by_name(client, notebook, case):
     figure = _other_figure(client, notebook, case, OTHER_PARAMS[case][2])
     GOLDEN.pin(f"{_key(case)}/column", figure)
-
-
-@pytest.mark.parametrize("case", list(OTHER_PARAMS), ids=_key)
-def test_the_column_by_index_draws_the_same(client, notebook, case):
-    column = OTHER_PARAMS[case][2]
-    by_name = _other_figure(client, notebook, case, column)
-    by_index = _other_figure(client, notebook, case, COLUMNS.index(column))
-    assert by_index == by_name
 
 
 @pytest.mark.parametrize("case", list(OTHER_IN_SCOPE), ids=_key)
@@ -566,7 +591,7 @@ def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook)
     only numeric columns, so a saved exploration with one fails before plotly
     runs, and the API refuses to create it. Changed on purpose when the size
     became a column field."""
-    case = ("ScatterPlotExplorer", "point_size")
+    case = ("ScatterPlotExplorer", "size_column")
     scope, others, _ = OTHER_PARAMS[case]
     explorer_id = _create(
         client, notebook, case[0], scope, {**others, case[1]: "Species"}

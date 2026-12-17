@@ -8,14 +8,18 @@ again, ``ExplorerJob`` calls :func:`upgrade_legacy_column_params`, which
 moves the value to its new key, turns an old index into the column's name and
 an empty value into None, and lets the run go on as for any exploration. An
 empty value where the explorer requires a column fails with a message that
-says so.
+says so. When an exploration carries both the old key and the new one, the
+new one wins and the old one is dropped.
 
 Everything this needs lives in this module and in its one call, tagged
 ``LEGACY_EXPLORER_COLUMN_PARAMS`` in ``job/explorer_job.py``. To remove it,
-delete both and ``tests/back/api/test_legacy_column_params.py``. Explorations
-not run again by then keep their old key, which the explorers ignore: an
-optional column is then left out, and a required one fails with the message
-of an exploration created before its explorer asked for the column.
+delete both and ``tests/back/api/test_legacy_column_params.py``, the only
+tests that use an old key or an index: the regression net,
+``test_explorer_column_params_net.py``, creates its explorations with the new
+keys and does not depend on this module. Explorations not run again by then
+keep their old key, which the explorers ignore: an optional column is then
+left out, and a required one fails with the message of an exploration created
+before its explorer asked for the column.
 """
 
 from typing import TYPE_CHECKING, Any, Dict, List
@@ -103,7 +107,9 @@ def upgrade_legacy_column_params(
     """Move an exploration's old column parameters to their column fields.
 
     Nothing happens when the explorer never took one, or when the exploration
-    carries none of the old keys.
+    carries none of the old keys. An old key whose new key is also there, under
+    another name, is dropped: the new key was written for the column field and
+    is the one the API checked.
 
     Parameters
     ----------
@@ -135,6 +141,9 @@ def upgrade_legacy_column_params(
     parameters = dict(original)
     for old, new in renames.items():
         if old not in parameters:
+            continue
+        if new != old and new in parameters:
+            parameters.pop(old)
             continue
         column = _column_name(explorer, old, parameters.pop(old), dataset_columns)
         if column is None and new in fields and fields[new].required:
