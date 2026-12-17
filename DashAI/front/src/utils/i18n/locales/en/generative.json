@@ -4,6 +4,7 @@
   },
   "button": {
     "backToTaskSelection": "Back to task selection",
+    "copyAnswer": "Copy answer",
     "createSession": "Create a session",
     "dismissReply": "Dismiss",
     "generativeHub": "Generative hub",
@@ -225,7 +226,8 @@
     "sessionCreatedSuccess": "Session successfully created.",
     "sessionDeleted": "Session deleted successfully",
     "sessionUpdated": "Session updated successfully",
-    "replyCancelled": "The reply was cancelled"
+    "replyCancelled": "The reply was cancelled",
+    "generatingReply": "Generating reply"
   },
   "rag": {
     "advanced": {

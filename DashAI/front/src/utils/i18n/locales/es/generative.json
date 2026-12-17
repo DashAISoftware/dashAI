@@ -4,6 +4,7 @@
   },
   "button": {
     "backToTaskSelection": "Volver a selección de tarea",
+    "copyAnswer": "Copiar respuesta",
     "createSession": "Crear una sesión",
     "dismissReply": "Descartar",
     "generativeHub": "Centro generativo",
@@ -227,7 +228,8 @@
     "sessionCreatedSuccess": "Sesión creada exitosamente.",
     "sessionDeleted": "Sesión eliminada exitosamente",
     "sessionUpdated": "Sesión actualizada exitosamente",
-    "replyCancelled": "La respuesta fue cancelada"
+    "replyCancelled": "La respuesta fue cancelada",
+    "generatingReply": "Generando respuesta"
   },
   "rag": {
     "advanced": {

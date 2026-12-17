@@ -4,6 +4,7 @@
   },
   "button": {
     "backToTaskSelection": "返回任务选择",
+    "copyAnswer": "复制回答",
     "createSession": "创建会话",
     "dismissReply": "忽略",
     "generativeHub": "生成式中心",
@@ -220,7 +221,8 @@
     "sessionCreatedSuccess": "会话创建成功。",
     "sessionDeleted": "会话删除成功",
     "sessionUpdated": "会话更新成功",
-    "replyCancelled": "回复已取消"
+    "replyCancelled": "回复已取消",
+    "generatingReply": "正在生成回复"
   },
   "rag": {
     "advanced": {
