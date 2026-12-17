@@ -486,7 +486,9 @@ OTHER_IN_SCOPE = {
 }
 
 #: The explorers whose scope takes one more column: there the column is also
-#: selected, after the scope.
+#: selected, after the scope. On the base they drew a column they were given
+#: but that was not selected as one more selected column, the same figure as
+#: selecting it too, which ``/also_selected`` keeps.
 OTHER_ALSO_SELECTED = [
     ("ScatterMatrixExplorer", "simbol_group"),
     ("ECDFPlotExplorer", "facet_col"),
@@ -543,28 +545,11 @@ def test_with_the_column_also_selected(client, notebook, case):
     GOLDEN.pin(f"{_key(case)}/also_selected", figure)
 
 
-#: The cases whose explorer still adds the column to the selected ones, so
-#: leaving it out of the scope draws what selecting it after the scope draws.
-STILL_DRAWN = [
-    ("ECDFPlotExplorer", "facet_col"),
-    ("ECDFPlotExplorer", "facet_row"),
-    ("MultiColumnBoxPlotExplorer", "opposite_axis"),
-]
-
-
-@pytest.mark.parametrize("case", STILL_DRAWN, ids=_key)
-def test_a_column_not_selected_is_drawn_as_selected(client, notebook, case):
-    scope, _, column = OTHER_PARAMS[case]
-    not_selected = _other_figure(client, notebook, case, column)
-    also_selected = _other_figure(client, notebook, case, column, [*scope, column])
-    assert not_selected == also_selected
-
-
 #: Changed on purpose when the parameter became a column field: the column
 #: only plays its role, and is no longer drawn as one more selected column.
 #: Their ``/column`` pins were recorded again then; ``/also_selected`` keeps
 #: the figure they drew before.
-NO_LONGER_DRAWN = [("ScatterMatrixExplorer", "simbol_group")]
+NO_LONGER_DRAWN = OTHER_ALSO_SELECTED
 
 
 @pytest.mark.parametrize("case", NO_LONGER_DRAWN, ids=_key)

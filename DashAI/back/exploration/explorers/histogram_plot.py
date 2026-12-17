@@ -8,8 +8,6 @@ from DashAI.back.core.schema_fields import (
     int_field,
     none_type,
     schema_field,
-    string_field,
-    union_type,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
@@ -54,7 +52,7 @@ class HistogramPlotSchema(BaseExplorerSchema):
     ``"percent"`` and ``"probability"`` normalise to 100 and 1 respectively;
     ``"density"`` and ``"probability density"`` divide by the bin width so that
     the area under the histogram integrates to the total count or 1.
-    ``color_column`` (a column field) and ``pattern_group`` split bars by the
+    ``color_column`` and ``pattern_column``, both column fields, split bars by the
     values of an additional column, producing grouped or stacked histograms.
     """
 
@@ -176,22 +174,34 @@ class HistogramPlotSchema(BaseExplorerSchema):
             zh="柱形颜色",
         ),
     )  # type: ignore
-    pattern_group: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+    pattern_column: schema_field(
+        column_field(required=False, scope="any"),
         None,
         description=MultilingualString(
-            en=("Column name or index used to group point patterns."),
-            es=("Nombre o índice de columna para agrupar patrones de puntos."),
-            pt=("Nome ou índice de coluna para agrupar padrões de pontos."),
-            de=("Spaltenname oder -index zur Mustergruppierung der Punkte."),
-            zh="用于按图案分组数据点的列名或索引。",
+            en=(
+                "Optional. The column that gives the bars their pattern: one pattern "
+                "per value. It may also be one of the selected columns."
+            ),
+            es=(
+                "Opcional. La columna que da a las barras su patrón: un patrón por "
+                "valor. Puede ser también una de las columnas seleccionadas."
+            ),
+            pt=(
+                "Opcional. A coluna que dá às barras o seu padrão: um padrão por "
+                "valor. Também pode ser uma das colunas selecionadas."
+            ),
+            de=(
+                "Optional. Die Spalte, die den Balken ihr Muster gibt: ein Muster pro "
+                "Wert. Sie kann auch eine der ausgewählten Spalten sein."
+            ),
+            zh="可选。决定柱形图案的列：每个值一种图案。它也可以是所选列之一。",
         ),
         alias=MultilingualString(
-            en="Pattern group column",
-            es="Columna para grupo de patrón",
-            pt="Coluna para grupo de padrão",
-            de="Mustergruppenspalte",
-            zh="图案分组列",
+            en="Bar pattern",
+            es="Patrón de las barras",
+            pt="Padrão das barras",
+            de="Balkenmuster",
+            zh="柱形图案",
         ),
     )  # type: ignore
 
@@ -267,56 +277,15 @@ class HistogramPlotExplorer(DistributionExplorer):
             or ``"probability density"``. Defaults to ``""`` (counts).
             color_column (str, optional): Name of the column that colours
             the bars. Defaults to None.
-            pattern_group (str or int, optional): Column name or zero-based
-            index used to pattern-group histogram bars. Defaults to None.
+            pattern_column (str, optional): Name of the column that gives
+            the bars their pattern. Defaults to None.
         """
         self.nbins: Union[int, None] = kwargs.get("nbins")
         self.histfunc: HistFunc = HistFunc(kwargs.get("histfunc"))
         self.histnorm: HistNorm = HistNorm(kwargs.get("histnorm"))
         self.color_column: Optional[str] = kwargs.get("color_column")
-        self.pattern_column: Union[str, int, None] = kwargs.get("pattern_group")
+        self.pattern_column: Optional[str] = kwargs.get("pattern_column")
         super().__init__(**kwargs)
-
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Extend the column list to include the pattern grouping column.
-
-        If ``pattern_group`` was given as an integer index, it is resolved to
-        the corresponding column name. The resolved column is appended to
-        ``columns`` when not already present, so the base class loads it
-        alongside the primary selected column.
-
-        Parameters
-        ----------
-        loaded_dataset : DashAIDataset
-            The full dataset being explored.
-        columns : List[Dict[str, Any]]
-            List of column descriptors already
-            selected by the user.
-
-        Returns
-        -------
-        DashAIDataset
-            Dataset slice containing all required columns, as
-            returned by the parent ``prepare_dataset`` implementation.
-        """
-        explorer_columns = [col["columnName"] for col in columns]
-        dataset_columns = loaded_dataset.column_names
-
-        if self.pattern_column is not None:
-            if isinstance(self.pattern_column, int):
-                idx = self.pattern_column
-                col = dataset_columns[idx]
-                if col not in explorer_columns:
-                    columns.append({"id": idx, "columnName": col})
-            else:
-                col = self.pattern_column
-                if col not in explorer_columns:
-                    columns.append({"columnName": col})
-            self.pattern_column = col
-
-        return super().prepare_dataset(loaded_dataset, columns)
 
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
         """Generate a Plotly histogram for the selected column.

@@ -1344,8 +1344,8 @@
  "ECDFPlotExplorer/facet_col/column": {
   "data": [
    {
-    "hovertemplate": "variable=SepalLengthCm<br>Species=Iris-setosa<br>value=%{x}<br>probability=%{y}<extra></extra>",
-    "legendgroup": "SepalLengthCm",
+    "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>probability=%{y}<extra></extra>",
+    "legendgroup": "",
     "line": {
      "dash": "solid",
      "shape": "hv"
@@ -1355,9 +1355,9 @@
      "symbol": "circle"
     },
     "mode": "lines",
-    "name": "SepalLengthCm",
+    "name": "",
     "orientation": "v",
-    "showlegend": true,
+    "showlegend": false,
     "type": "scatter",
     "x": [
      4.3,
@@ -1467,8 +1467,8 @@
     "yaxis": "y"
    },
    {
-    "hovertemplate": "variable=SepalLengthCm<br>Species=Iris-versicolor<br>value=%{x}<br>probability=%{y}<extra></extra>",
-    "legendgroup": "SepalLengthCm",
+    "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>probability=%{y}<extra></extra>",
+    "legendgroup": "",
     "line": {
      "dash": "solid",
      "shape": "hv"
@@ -1478,7 +1478,7 @@
      "symbol": "circle"
     },
     "mode": "lines",
-    "name": "SepalLengthCm",
+    "name": "",
     "orientation": "v",
     "showlegend": false,
     "type": "scatter",
@@ -1590,8 +1590,8 @@
     "yaxis": "y2"
    },
    {
-    "hovertemplate": "variable=SepalLengthCm<br>Species=Iris-virginica<br>value=%{x}<br>probability=%{y}<extra></extra>",
-    "legendgroup": "SepalLengthCm",
+    "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>probability=%{y}<extra></extra>",
+    "legendgroup": "",
     "line": {
      "dash": "solid",
      "shape": "hv"
@@ -1601,7 +1601,7 @@
      "symbol": "circle"
     },
     "mode": "lines",
-    "name": "SepalLengthCm",
+    "name": "",
     "orientation": "v",
     "showlegend": false,
     "type": "scatter",
@@ -1750,13 +1750,10 @@
     }
    ],
    "legend": {
-    "title": {
-     "text": "variable"
-    },
     "tracegroupgap": 0
    },
    "title": {
-    "text": "ECDF Plot of 2 columns"
+    "text": "ECDF Plot of SepalLengthCm"
    },
    "xaxis": {
     "anchor": "y",
@@ -1765,7 +1762,7 @@
      0.31999999999999995
     ],
     "title": {
-     "text": "value"
+     "text": "SepalLengthCm"
     }
    },
    "xaxis2": {
@@ -1776,7 +1773,7 @@
     ],
     "matches": "x",
     "title": {
-     "text": "value"
+     "text": "SepalLengthCm"
     }
    },
    "xaxis3": {
@@ -1787,7 +1784,7 @@
     ],
     "matches": "x",
     "title": {
-     "text": "value"
+     "text": "SepalLengthCm"
     }
    },
    "yaxis": {
@@ -2311,8 +2308,8 @@
  "ECDFPlotExplorer/facet_row/column": {
   "data": [
    {
-    "hovertemplate": "variable=SepalLengthCm<br>Species=Iris-setosa<br>value=%{x}<br>probability=%{y}<extra></extra>",
-    "legendgroup": "SepalLengthCm",
+    "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>probability=%{y}<extra></extra>",
+    "legendgroup": "",
     "line": {
      "dash": "solid",
      "shape": "hv"
@@ -2322,9 +2319,9 @@
      "symbol": "circle"
     },
     "mode": "lines",
-    "name": "SepalLengthCm",
+    "name": "",
     "orientation": "v",
-    "showlegend": true,
+    "showlegend": false,
     "type": "scatter",
     "x": [
      4.3,
@@ -2434,8 +2431,8 @@
     "yaxis": "y3"
    },
    {
-    "hovertemplate": "variable=SepalLengthCm<br>Species=Iris-versicolor<br>value=%{x}<br>probability=%{y}<extra></extra>",
-    "legendgroup": "SepalLengthCm",
+    "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>probability=%{y}<extra></extra>",
+    "legendgroup": "",
     "line": {
      "dash": "solid",
      "shape": "hv"
@@ -2445,7 +2442,7 @@
      "symbol": "circle"
     },
     "mode": "lines",
-    "name": "SepalLengthCm",
+    "name": "",
     "orientation": "v",
     "showlegend": false,
     "type": "scatter",
@@ -2557,8 +2554,8 @@
     "yaxis": "y2"
    },
    {
-    "hovertemplate": "variable=SepalLengthCm<br>Species=Iris-virginica<br>value=%{x}<br>probability=%{y}<extra></extra>",
-    "legendgroup": "SepalLengthCm",
+    "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>probability=%{y}<extra></extra>",
+    "legendgroup": "",
     "line": {
      "dash": "solid",
      "shape": "hv"
@@ -2568,7 +2565,7 @@
      "symbol": "circle"
     },
     "mode": "lines",
-    "name": "SepalLengthCm",
+    "name": "",
     "orientation": "v",
     "showlegend": false,
     "type": "scatter",
@@ -2720,13 +2717,10 @@
     }
    ],
    "legend": {
-    "title": {
-     "text": "variable"
-    },
     "tracegroupgap": 0
    },
    "title": {
-    "text": "ECDF Plot of 2 columns"
+    "text": "ECDF Plot of SepalLengthCm"
    },
    "xaxis": {
     "anchor": "y",
@@ -2735,7 +2729,7 @@
      0.98
     ],
     "title": {
-     "text": "value"
+     "text": "SepalLengthCm"
     }
    },
    "xaxis2": {
@@ -8512,321 +8506,12 @@
      3.4,
      3.0
     ]
-   },
-   {
-    "boxpoints": "outliers",
-    "name": "Species",
-    "type": "box",
-    "x": [
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica"
-    ],
-    "y": [
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-setosa",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-versicolor",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica",
-     "Iris-virginica"
-    ]
    }
   ],
   "layout": {
    "boxmode": "group",
    "title": {
-    "text": "Boxplot of 3 columns"
+    "text": "Boxplot of 2 columns"
    },
    "xaxis": {
     "title": {
