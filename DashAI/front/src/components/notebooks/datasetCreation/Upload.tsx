@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Box, CircularProgress, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
-import JSZip from "jszip";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import PreviewDataset from "./PreviewDataset";
@@ -104,6 +103,7 @@ export default function Upload({
     const allowed = allowedExtensions(acceptAttr);
     if (allowed.length === 0) return true;
     try {
+      const { default: JSZip } = await import("jszip");
       const zip = await JSZip.loadAsync(await candidate.arrayBuffer());
       let found = false;
       zip.forEach((relativePath, entry) => {
