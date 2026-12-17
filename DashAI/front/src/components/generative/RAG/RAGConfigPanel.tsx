@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -34,6 +35,15 @@ import DashButton from "../../shared/DashButton";
 import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import LoadingText from "../../shared/LoadingText";
 import PresetList from "./PresetList";
+import AdvancedAppliedCard from "./AdvancedAppliedCard";
+import TopKControl from "./TopKControl";
+import { clampTopK, effectiveTopK, hasOwnTopK } from "./retrieverTopK";
+import { NO_IGNORED_KEYS, deepEqual } from "./configEquality";
+import {
+  RETRIEVER_MATCH_IGNORED_KEYS,
+  findMatchingPreset,
+  isPresetReference,
+} from "./presetMatching";
 import RAGSectionHelpDialog from "./RAGSectionHelpDialog";
 import PromptEditor from "./PromptEditor";
 import GeneratorPicker from "./GeneratorPicker";
@@ -63,6 +73,7 @@ import type { IComponent } from "../../../types/component";
 import redactPaths from "../../../utils/redactPaths";
 import SubtitleMark from "../../shared/logo/SubtitleMark";
 import StatusMark from "../../shared/logo/StatusMark";
+import { useTourContext as useTourContextJs } from "../../tour/TourProvider";
 
 const SECTIONS = [
   "chunking_model",
@@ -105,7 +116,30 @@ interface RAGConfigPanelProps {
   onRetryIndexing?: () => void;
   onSessionRenamed?: (name: string) => void;
   onGeneratorChange?: (name: string) => void;
+  sessionName?: string;
 }
+
+interface TourStep {
+  target?: string;
+  section?: SectionKey;
+}
+
+interface TourSlice {
+  run: boolean;
+  stepIndex: number;
+  steps: TourStep[];
+}
+
+const useTourContext = useTourContextJs as unknown as () => TourSlice | null;
+
+const TOUR_SECTION_SETTLE_MS = 400;
+
+const PRESET_MATCH_IGNORED_KEYS: Partial<
+  Record<SectionKey, ReadonlyArray<string>>
+> = {
+  chunking_model: NO_IGNORED_KEYS,
+  retriever_model: RETRIEVER_MATCH_IGNORED_KEYS,
+};
 
 function mergeSavedParameters(
   current: Draft,
@@ -120,8 +154,30 @@ function mergeSavedParameters(
   return next as Draft;
 }
 
-const same = (left: unknown, right: unknown) =>
-  JSON.stringify(left) === JSON.stringify(right);
+function isClearedReference(value: unknown): boolean {
+  if (value === null || typeof value !== "object") return false;
+  const ref = value as { component?: unknown; params?: unknown };
+  return (
+    ref.component === "" &&
+    ref.params !== null &&
+    typeof ref.params === "object" &&
+    !Array.isArray(ref.params)
+  );
+}
+
+function same(left: unknown, right: unknown): boolean {
+  if (left === undefined || right === undefined) return left === right;
+  return deepEqual(left, right);
+}
+
+function useStableConfig<T>(value: T): T {
+  const [stable, setStable] = useState(value);
+  if (!deepEqual(stable, value)) {
+    setStable(value);
+    return value;
+  }
+  return stable;
+}
 
 export default function RAGConfigPanel({
   sessionId,
@@ -130,6 +186,7 @@ export default function RAGConfigPanel({
   onRetryIndexing,
   onSessionRenamed,
   onGeneratorChange,
+  sessionName,
 }: RAGConfigPanelProps) {
   const { t, i18n } = useTranslation(["generative", "common"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -142,7 +199,7 @@ export default function RAGConfigPanel({
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [expandedSection, setExpandedSection] = useState<SectionKey | null>(
-    SECTIONS[0],
+    null,
   );
   const [promptValid, setPromptValid] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -164,6 +221,24 @@ export default function RAGConfigPanel({
   const [missingRetrieverDownloads, setMissingRetrieverDownloads] = useState<
     MissingDownload[]
   >([]);
+  const topKRequestRef = useRef(0);
+
+  const tour = useTourContext();
+  const tourStep = tour?.run ? tour.steps[tour.stepIndex] : null;
+  const tourSection = tourStep?.section ?? null;
+  const tourTarget = tourSection ? (tourStep?.target ?? null) : null;
+  useEffect(() => {
+    if (!tourSection) return undefined;
+    setExpandedSection(tourSection);
+    const timer = setTimeout(() => {
+      if (tourTarget)
+        document
+          .querySelector(tourTarget)
+          ?.scrollIntoView({ block: "nearest" });
+      window.dispatchEvent(new Event("resize"));
+    }, TOUR_SECTION_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [tourSection, tourTarget]);
 
   const load = useCallback(async () => {
     if (!sessionId) return;
@@ -179,11 +254,18 @@ export default function RAGConfigPanel({
         string,
         ComponentRef | null | undefined
       >;
+      const invalidSections = ["chunking_model", "retriever_model"].filter(
+        (key) => !isPresetReference(parameters[key]),
+      );
+      if (invalidSections.length > 0)
+        throw new Error(
+          `RAG session has no valid reference in: ${invalidSections.join(", ")}`,
+        );
       const empty = (): ComponentRef => ({ component: "", params: {} });
       const next: Draft = {
-        chunking_model: parameters.chunking_model || empty(),
+        chunking_model: parameters.chunking_model as ComponentRef,
         query_transformation: parameters.query_transformation ?? null,
-        retriever_model: parameters.retriever_model || empty(),
+        retriever_model: parameters.retriever_model as ComponentRef,
         prompt: parameters.prompt || empty(),
         generation_model: parameters.generation_model || empty(),
       };
@@ -223,23 +305,28 @@ export default function RAGConfigPanel({
       );
   }, []);
 
-  const topK = configuration?.retriever_model?.top_k;
+  const presetTopK = clampTopK(
+    effectiveTopK(draft?.retriever_model) ??
+      configuration?.retriever_model?.top_k ??
+      null,
+  );
   useEffect(() => {
-    getRetrieverPresets(topK || 10)
+    getRetrieverPresets(presetTopK)
       .then(setRetrieverPresets)
       .catch((error) =>
         console.error("Failed to load retriever presets:", error),
       );
-  }, [topK]);
+  }, [presetTopK]);
 
   const generatorName = draft?.generation_model?.component;
   useEffect(() => {
     if (generatorName !== undefined) onGeneratorChange?.(generatorName);
   }, [generatorName, onGeneratorChange]);
 
-  const retrieverKey = JSON.stringify(draft?.retriever_model ?? null);
+  const retrieverModel = useStableConfig<ComponentRef | null>(
+    draft?.retriever_model ?? null,
+  );
   useEffect(() => {
-    const retrieverModel = JSON.parse(retrieverKey) as ComponentRef | null;
     if (!retrieverModel?.component) {
       setMissingRetrieverDownloads([]);
       return undefined;
@@ -261,7 +348,7 @@ export default function RAGConfigPanel({
       clearTimeout(timer);
       unsubscribe();
     };
-  }, [retrieverKey]);
+  }, [retrieverModel]);
 
   const retrieverDownloadMessage =
     missingRetrieverDownloads.length > 0
@@ -360,7 +447,7 @@ export default function RAGConfigPanel({
 
   const header = (
     <RightBarHeader
-      title={name || t("common:session")}
+      title={name || sessionName || t("common:session")}
       Icon={TuneRoundedIcon}
       actions={
         <Tooltip title={t("generative:rag.summary.edit")}>
@@ -440,20 +527,61 @@ export default function RAGConfigPanel({
       : 0;
 
   const matchedPreset = (key: SectionKey, presets: Preset[]) => {
-    const ref = draft[key];
-    return (
-      presets.find(
-        (preset) =>
-          preset.component === ref?.component &&
-          same(preset.params, ref?.params),
-      ) ?? null
-    );
+    const ignoredKeys = PRESET_MATCH_IGNORED_KEYS[key];
+    if (!ignoredKeys)
+      throw new Error(`No preset match rule for section "${key}"`);
+    if (isClearedReference(draft[key])) return null;
+    return findMatchingPreset(
+      draft[key] as ComponentRef,
+      presets,
+      ignoredKeys,
+    ) as Preset | null;
   };
 
   const activePresetKey = (key: SectionKey, presets: Preset[]) => {
     const match = matchedPreset(key, presets);
     if (match) return match.key;
     return dirty ? null : (configuration[key]?.preset_key ?? null);
+  };
+
+  const hasAdvancedConfiguration = (key: SectionKey, presets: Preset[]) =>
+    presets.length > 0 &&
+    !isClearedReference(draft[key]) &&
+    activePresetKey(key, presets) === null;
+
+  const handleTopKCommit = (nextTopK: number) => {
+    const ref = draft.retriever_model;
+    const preset = matchedPreset("retriever_model", retrieverPresets);
+    if (!preset) {
+      if (!hasOwnTopK(ref))
+        throw new Error(
+          "The retriever has no top_k of its own to set; the slider must not be shown for it.",
+        );
+      updateSection("retriever_model", {
+        ...ref,
+        params: { ...ref.params, top_k: nextTopK },
+      });
+      return;
+    }
+    topKRequestRef.current += 1;
+    const requestId = topKRequestRef.current;
+    getRetrieverPresets(nextTopK)
+      .then((recipes) => {
+        if (requestId !== topKRequestRef.current) return;
+        const recipe = recipes.find((item) => item.key === preset.key);
+        if (!recipe)
+          throw new Error(
+            `The backend returned no "${preset.key}" retriever preset.`,
+          );
+        updateSection("retriever_model", {
+          component: recipe.component,
+          params: recipe.params,
+        });
+      })
+      .catch((error) => {
+        console.error("Failed to apply the Top K:", error);
+        enqueueSnackbar(getApiErrorMessage(error), { variant: "error" });
+      });
   };
 
   const retrieverDisplayName = (component?: string) => {
@@ -489,7 +617,7 @@ export default function RAGConfigPanel({
         preset?.display_name ||
         (unchanged ? section.preset_display_name : null);
       const retrieverLabel = retrieverDisplayName(ref?.component);
-      const k = (ref?.params?.top_k as number | undefined) ?? section.top_k;
+      const k = effectiveTopK(ref) ?? section.top_k;
       return [
         presetLabel,
         retrieverLabel !== presetLabel ? retrieverLabel : null,
@@ -517,6 +645,9 @@ export default function RAGConfigPanel({
               })
             }
           />
+          {hasAdvancedConfiguration("chunking_model", chunkingPresets) && (
+            <AdvancedAppliedCard />
+          )}
           <DashButton fullWidth onClick={() => setShowChunkingAdvanced(true)}>
             {t("generative:rag.config.advanced")}
           </DashButton>
@@ -530,19 +661,25 @@ export default function RAGConfigPanel({
           />
         </Box>
       );
-    if (key === "retriever_model")
+    if (key === "retriever_model") {
+      const retrieverTopK = effectiveTopK(draft.retriever_model);
       return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <PresetList
-            presets={retrieverPresets}
-            activeKey={activePresetKey("retriever_model", retrieverPresets)}
-            onSelect={(preset) =>
-              updateSection("retriever_model", {
-                component: preset.component,
-                params: preset.params,
-              })
-            }
-          />
+          <Box data-tour="rag-retrieval-presets">
+            <PresetList
+              presets={retrieverPresets}
+              activeKey={activePresetKey("retriever_model", retrieverPresets)}
+              onSelect={(preset) =>
+                updateSection("retriever_model", {
+                  component: preset.component,
+                  params: preset.params,
+                })
+              }
+            />
+          </Box>
+          {hasAdvancedConfiguration("retriever_model", retrieverPresets) && (
+            <AdvancedAppliedCard />
+          )}
           {retrieverDownloadMessage && (
             <Callout
               tone={theme.palette.warning.main}
@@ -550,7 +687,23 @@ export default function RAGConfigPanel({
               title={retrieverDownloadMessage}
             />
           )}
-          <DashButton fullWidth onClick={() => setShowRetrieverAdvanced(true)}>
+          {retrieverTopK !== null && (
+            <Box data-tour="rag-top-k">
+              <TopKControl
+                value={retrieverTopK}
+                adjustable={
+                  matchedPreset("retriever_model", retrieverPresets) !== null ||
+                  hasOwnTopK(draft.retriever_model)
+                }
+                onCommit={handleTopKCommit}
+              />
+            </Box>
+          )}
+          <DashButton
+            fullWidth
+            data-tour="rag-retrieval-advanced"
+            onClick={() => setShowRetrieverAdvanced(true)}
+          >
             {t("generative:rag.config.advanced")}
           </DashButton>
           <RetrieverAdvancedModal
@@ -566,6 +719,7 @@ export default function RAGConfigPanel({
           />
         </Box>
       );
+    }
     if (key === "query_transformation")
       return (
         <QueryTransformationPicker
@@ -776,6 +930,7 @@ export default function RAGConfigPanel({
             >
               <Box sx={{ display: "flex", alignItems: "center", pr: 3 }}>
                 <ButtonBase
+                  data-tour={`rag-section-${key}`}
                   onClick={() => setExpandedSection(open ? null : key)}
                   aria-expanded={open}
                   aria-controls={bodyId}
