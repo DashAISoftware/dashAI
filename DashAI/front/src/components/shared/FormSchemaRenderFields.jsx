@@ -251,6 +251,9 @@ function FormSchemaRenderFields({
       const value = formik?.values?.[objName];
       const error = formik?.errors?.[objName];
       const isOptimizable = fieldSchema.placeholder?.optimize !== undefined;
+      // A column of the dataset admits null, so its schema carries `anyOf`;
+      // it is still one control, drawn by FormSchemaField in a plain card.
+      const isColumn = fieldSchema["x-dashai-column"] !== undefined;
 
       const baseField = {
         value,
@@ -275,7 +278,7 @@ function FormSchemaRenderFields({
             field={baseField}
           />,
         );
-      } else if ("anyOf" in fieldSchema) {
+      } else if ("anyOf" in fieldSchema && !isColumn) {
         // FormSchemaFieldWithOptions renders its own card
         fields.push(
           <FormSchemaFieldWithOptions

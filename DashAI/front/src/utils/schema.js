@@ -287,6 +287,15 @@ const generateField = (subSchema) => {
     return field;
   }
 
+  // A column of the dataset: its name, or null when an optional one is unset.
+  // Which columns it may name is the selector's business and the backend's.
+  if (subSchema["x-dashai-column"] !== undefined) {
+    const column = Yup.string().nullable();
+    return subSchema["x-dashai-column"].required
+      ? column.label(subSchema.title).required(requiredMessage)
+      : column;
+  }
+
   // For normal fields (non-optimizable)
   if (subSchema.anyOf) {
     field = Yup.mixed().nullable();

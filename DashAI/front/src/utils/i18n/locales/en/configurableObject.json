@@ -20,6 +20,8 @@
   "lowerBound": "Lower bound of search space",
   "mustBeGreaterThan": "{{field}} must be greater than {{limit}}",
   "mustBeLessThan": "{{field}} must be less than {{limit}}",
+  "noColumn": "No column",
+  "noColumnAvailable": "No column of the dataset fits this parameter",
   "optimize": "Optimize hyperparameter {{name}}",
   "optionFalse": "False",
   "optionNone": "None",

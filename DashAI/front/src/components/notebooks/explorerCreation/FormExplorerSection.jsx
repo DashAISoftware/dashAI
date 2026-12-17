@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Box } from "@mui/material";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useSnackbar } from "notistack";
@@ -6,6 +6,9 @@ import ParameterStepExplorer from "./ParameterStepExplorer";
 import ScopeStepExplorer from "./ScopeStepExplorer";
 import { createNotebookExplorer, getExplorerById } from "../../../api/explorer";
 import { enqueueExplorerJob } from "../../../api/job";
+import { getDatasetTypesByFilePath } from "../../../api/datasets";
+import { SchemaColumnsProvider } from "../../shared/SchemaColumnsContext";
+import { isDocumentNotebook } from "../notebookColumns";
 import { startJobPolling } from "../../../utils/jobPoller";
 import { stripFolders } from "../../../utils/pathText";
 import { useTranslation } from "react-i18next";
@@ -22,11 +25,47 @@ export default function FormExplorerSection({
   // The column set apart from the scope, for an explorer that declares one.
   const [targetColumn, setTargetColumn] = useState(null);
   const [documentScope, setDocumentScope] = useState(null);
+  // The dataset's columns, for the parameters whose value is a column. Null
+  // until they arrive, and on a document, which has none.
+  const [datasetColumns, setDatasetColumns] = useState(null);
+  const isDocument = isDocumentNotebook(notebook);
 
   const { setExplorersAndConverters, setLastAddedItemId } =
     useExplorersAndConverters();
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["datasets", "common"]);
+
+  useEffect(() => {
+    if (isDocument || !notebook?.file_path) return undefined;
+    let cancelled = false;
+    getDatasetTypesByFilePath(notebook.file_path)
+      .then((types) => {
+        if (cancelled) return;
+        setDatasetColumns(
+          Object.keys(types).map((name) => ({
+            columnName: name,
+            valueType: types[name].type,
+            dataType: types[name].dtype,
+          })),
+        );
+      })
+      .catch((error) => {
+        console.error("Error fetching the dataset columns:", error);
+        if (!cancelled) {
+          enqueueSnackbar(t("datasets:error.fetchingDatasetColumns"), {
+            variant: "error",
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDocument, notebook?.file_path, enqueueSnackbar, t]);
+
+  const scopeColumnNames = useMemo(
+    () => scopeColumns.map((column) => column.columnName),
+    [scopeColumns],
+  );
 
   const handleSaveExplorer = async (params) => {
     try {
@@ -141,13 +180,18 @@ export default function FormExplorerSection({
       )}
 
       {step === 1 && (
-        <ParameterStepExplorer
-          explorer={tool.name}
-          initialParams={{}}
-          handleSaveExplorer={handleSaveExplorer}
-          setStep={setStep}
-          hideButtons={hideButtons}
-        />
+        <SchemaColumnsProvider
+          columns={datasetColumns ?? []}
+          scopeColumnNames={scopeColumnNames}
+        >
+          <ParameterStepExplorer
+            explorer={tool.name}
+            initialParams={{}}
+            handleSaveExplorer={handleSaveExplorer}
+            setStep={setStep}
+            hideButtons={hideButtons}
+          />
+        </SchemaColumnsProvider>
       )}
     </Box>
   );

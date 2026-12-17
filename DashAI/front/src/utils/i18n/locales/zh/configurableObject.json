@@ -20,6 +20,8 @@
   "lowerBound": "搜索空间下界",
   "mustBeGreaterThan": "“{{field}}”必须大于 {{limit}}",
   "mustBeLessThan": "“{{field}}”必须小于 {{limit}}",
+  "noColumn": "无列",
+  "noColumnAvailable": "数据集中没有适用于此参数的列",
   "optimize": "优化超参数 {{name}}",
   "optionFalse": "假",
   "optionNone": "无",
