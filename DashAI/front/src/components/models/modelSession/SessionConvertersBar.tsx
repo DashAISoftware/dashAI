@@ -32,6 +32,7 @@ import {
 import { useToolGate as useToolGateJs } from "../../notebooks/tool/useToolGate";
 import { startComponentDownload } from "../model/ComponentDownloadControl";
 import { evaluateColumnEligibility as evaluateJs } from "../../../utils/columnEligibility";
+import { getColumnTypeListLabel as getColumnTypeListLabelJs } from "../../../utils/typesLists";
 import { getComponents } from "../../../api/component";
 import { useExplorersAndConverters } from "../../notebooks/context/ExplorersAndConvertersContext";
 import FormSessionConverterSection from "./FormSessionConverterSection";
@@ -75,6 +76,11 @@ const evaluateColumnEligibility = evaluateJs as unknown as (
   columns: DatasetColumn[],
   options: { unknownLabel: string },
 ) => Eligibility;
+
+const getColumnTypeListLabel = getColumnTypeListLabelJs as unknown as (
+  types: string[],
+  t: TFunction,
+) => string;
 
 const buildStepDisplayNames = buildStepDisplayNamesJs as unknown as (
   steps: SessionStep[],
@@ -262,7 +268,7 @@ export default function SessionConvertersBar({
           disabled = true;
           tooltip += `\n\n${t(
             "datasets:error.noValidColumnsWithDtypesMentioned",
-            { dtypes: restrictions.join(", ") },
+            { dtypes: getColumnTypeListLabel(restrictions, t) },
           )}`;
         }
         return { ...converter, disabled, tooltip, validColumns };

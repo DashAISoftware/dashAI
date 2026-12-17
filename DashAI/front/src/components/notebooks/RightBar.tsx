@@ -25,6 +25,7 @@ import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
 import TransformIcon from "@mui/icons-material/Transform";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import { useSnackbar } from "notistack";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import SearchField from "../threeSectionLayout/SearchField";
@@ -43,6 +44,7 @@ import { isToolTourStep } from "./tool/toolTourTarget";
 import { useToolGate as useToolGateJs } from "./tool/useToolGate";
 import { startComponentDownload } from "../models/model/ComponentDownloadControl";
 import { evaluateColumnEligibility as evaluateJs } from "../../utils/columnEligibility";
+import { getColumnTypeListLabel as getColumnTypeListLabelJs } from "../../utils/typesLists";
 import { getComponents } from "../../api/component";
 import { useTourContext } from "../tour/TourProvider";
 import { useExplorersAndConverters } from "./context/ExplorersAndConvertersContext";
@@ -102,6 +104,11 @@ const evaluateColumnEligibility = evaluateJs as unknown as (
   columns: DatasetColumn[],
   options: { unknownLabel: string },
 ) => Eligibility;
+
+const getColumnTypeListLabel = getColumnTypeListLabelJs as unknown as (
+  types: string[],
+  t: TFunction,
+) => string;
 
 const ConfigureToolModal = ConfigureToolModalView as unknown as ComponentType<{
   open: boolean;
@@ -501,7 +508,7 @@ export default function RightBar({ notebook }: RightBarProps) {
           tooltip += `\n\n${t(
             "datasets:error.noValidColumnsWithDtypesMentioned",
             {
-              dtypes: restrictions.join(", "),
+              dtypes: getColumnTypeListLabel(restrictions, t),
             },
           )}`;
         }
@@ -563,7 +570,7 @@ export default function RightBar({ notebook }: RightBarProps) {
           tooltip += `\n\n${t(
             "datasets:error.noValidColumnsWithDtypesMentioned",
             {
-              dtypes: restrictions.join(", "),
+              dtypes: getColumnTypeListLabel(restrictions, t),
             },
           )}`;
         }
