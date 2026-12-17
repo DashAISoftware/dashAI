@@ -559,7 +559,6 @@
     "noOutput": "没有新列",
     "addConverterHint": "在右侧栏中选择转换器或将其拖到此处。每个转换器都会添加到链的末尾。",
     "convertersTitle": "转换器",
-    "convertersFooter": "将鼠标悬停在转换器上查看说明，点击即可添加",
     "summaryTitle": "会话摘要",
     "summarySession": "会话",
     "summaryEvaluation": "评估",

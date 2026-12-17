@@ -446,18 +446,6 @@ export default function SessionConvertersBar({
           })
         )}
       </Box>
-      <Typography
-        variant="body2"
-        sx={{
-          flexShrink: 0,
-          px: 4,
-          py: 2,
-          color: "text.secondary",
-          borderTop: `1px solid ${theme.palette.divider}`,
-        }}
-      >
-        {t("models:sessionConfig.convertersFooter")}
-      </Typography>
       <HoverToolInfo
         anchorEl={hover.anchor}
         hoveredTool={hover.tool}

@@ -576,7 +576,6 @@
     "noOutput": "Nenhuma coluna nova",
     "addConverterHint": "Escolha um conversor na barra direita ou arraste-o para cá. Cada um é adicionado ao final da cadeia.",
     "convertersTitle": "Conversores",
-    "convertersFooter": "Passe o cursor sobre um conversor para ler sobre ele e clique para adicioná-lo",
     "summaryTitle": "Resumo da sessão",
     "summarySession": "Sessão",
     "summaryEvaluation": "Avaliação",

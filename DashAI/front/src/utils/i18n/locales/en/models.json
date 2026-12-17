@@ -564,7 +564,6 @@
     "noOutput": "No new columns",
     "addConverterHint": "Pick a converter in the right bar or drag it here. Each one is added at the end of the chain.",
     "convertersTitle": "Converters",
-    "convertersFooter": "Hover a converter to read about it, click it to add it",
     "summaryTitle": "Session summary",
     "summarySession": "Session",
     "summaryEvaluation": "Evaluation",
