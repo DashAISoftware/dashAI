@@ -81,7 +81,7 @@ function CredentialRow({
   const errorId = useId();
   const errorRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const [key, setKey] = useState(credential.key ?? "");
+  const [key, setKey] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [action, setAction] = useState<"verify" | "remove" | null>(null);
   const [error, setError] = useState<RowError>(null);
