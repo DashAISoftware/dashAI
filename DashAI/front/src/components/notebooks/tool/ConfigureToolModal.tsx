@@ -14,6 +14,7 @@ import TransformIcon from "@mui/icons-material/Transform";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import { useTranslation } from "react-i18next";
 import SectionHeader from "../../threeSectionLayout/SectionHeader";
+import ImagePreviewDialog from "../../shared/ImagePreviewDialog";
 import DatasetTableView from "../dataset/DatasetTable";
 import DocumentCompositionView from "../documentNotebook/DocumentComposition";
 import { CategoryIcon as CategoryIconView } from "./CategoryIcon";
@@ -520,49 +521,13 @@ export default function ConfigureToolModal({
         </Box>
       </Box>
 
-      <Dialog
+      <ImagePreviewDialog
         open={imageOpen && !imageFailed}
         onClose={() => setImageOpen(false)}
-        maxWidth={false}
-        slotProps={{
-          backdrop: { sx: { backgroundColor: "rgba(0, 0, 0, 0.85)" } },
-          paper: {
-            sx: {
-              bgcolor: "transparent",
-              boxShadow: "none",
-              backgroundImage: "none",
-              overflow: "visible",
-            },
-          },
-        }}
-      >
-        <Box sx={{ position: "relative" }}>
-          <IconButton
-            aria-label={t("common:close")}
-            onClick={() => setImageOpen(false)}
-            sx={{
-              position: "absolute",
-              top: -40,
-              right: -40,
-              color: "common.white",
-            }}
-          >
-            <CloseIcon />
-          </IconButton>
-          <Box
-            component="img"
-            src={imageUrl}
-            alt={toolName}
-            sx={{
-              maxWidth: "90vw",
-              maxHeight: "85vh",
-              objectFit: "contain",
-              display: "block",
-              borderRadius: `${theme.layout.radius.control}px`,
-            }}
-          />
-        </Box>
-      </Dialog>
+        src={imageUrl}
+        alt={toolName}
+        title={toolName}
+      />
     </Dialog>
   );
 }

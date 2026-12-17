@@ -432,7 +432,6 @@
     "zoomOut": "Afastar",
     "resetAxes": "Redefinir eixos",
     "fullscreen": "Tela cheia",
-    "exitFullscreen": "Sair da tela cheia",
-    "fullSizeImage": "Imagem em tamanho completo"
+    "exitFullscreen": "Sair da tela cheia"
   }
 }

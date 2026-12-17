@@ -419,7 +419,6 @@
     "zoomOut": "Zoom out",
     "resetAxes": "Reset axes",
     "fullscreen": "Fullscreen",
-    "exitFullscreen": "Exit fullscreen",
-    "fullSizeImage": "Image at full size"
+    "exitFullscreen": "Exit fullscreen"
   }
 }

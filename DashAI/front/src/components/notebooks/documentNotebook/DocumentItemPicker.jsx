@@ -7,7 +7,7 @@ import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { getNotebookDocumentOutline } from "../../../api/notebook";
 import { normalizeUrl } from "../../../utils/urlUtils";
-import ZoomableImage from "../../documents/ZoomableImage";
+import ZoomableImage from "../../shared/ZoomableImage";
 import { kindColor, kindLabel } from "../../documents/documentKinds";
 import useNotebookItems from "./useNotebookItems";
 import LoadingText from "../../shared/LoadingText";

@@ -26,7 +26,7 @@ import LoadingText from "../../shared/LoadingText";
 import KindPill from "../../documents/KindPill";
 import DashButton from "../../shared/DashButton";
 import { normalizeUrl } from "../../../utils/urlUtils";
-import ZoomableImage from "../../documents/ZoomableImage";
+import ZoomableImage from "../../shared/ZoomableImage";
 import {
   HIDDEN_KINDS as HIDDEN_KINDS_JS,
   KIND_ORDER as KIND_ORDER_JS,

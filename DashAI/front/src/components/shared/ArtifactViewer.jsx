@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 
 import ArtifactRenderer from "./ArtifactRenderer";
 import ChartExpandDialog from "./ChartExpandDialog";
+import ImagePreviewDialog from "./ImagePreviewDialog";
 import DialogHeader from "./DialogHeader";
 import PlotLayoutForm from "../notebooks/explorer/plotLayout/PlotLayoutForm";
 import PlotlyJsonVisualizer from "../notebooks/explorer/visualizations/PlotlyJsonVisualizer";
@@ -84,6 +85,11 @@ export default function ArtifactViewer({
     () => ({ ...fullscreenArtifact, title: null }),
     [fullscreenArtifact],
   );
+
+  const expandedImage =
+    !hasSiblings && fullscreenArtifact?.type === "image"
+      ? (fullscreenArtifact.payload ?? {})
+      : null;
 
   useEffect(() => {
     if (isExpanded) setFullscreenIndex(siblingIndex);
@@ -366,32 +372,46 @@ export default function ArtifactViewer({
         </Box>
       </Dialog>
 
-      <ChartExpandDialog
-        open={isExpanded}
-        onClose={() => setExpanded(false)}
-        title={
-          expandTitle ||
-          artifactTitleNode(fullscreenArtifact?.title) ||
-          t("common:chart")
-        }
-        interactive={fullscreenArtifact?.type === "plotly"}
-        position={
-          hasSiblings
-            ? {
-                index: fullscreenIndex,
-                total: siblingArtifacts.length,
-                onStep: stepFullscreen,
-              }
-            : null
-        }
-      >
-        {(expandedHeight) => (
-          <ArtifactRenderer
-            artifact={expandedArtifact}
-            height={expandedHeight}
-          />
-        )}
-      </ChartExpandDialog>
+      {expandedImage ? (
+        <ImagePreviewDialog
+          open={isExpanded}
+          onClose={() => setExpanded(false)}
+          src={`data:${expandedImage.mime ?? "image/png"};base64,${expandedImage.data ?? ""}`}
+          alt={fullscreenArtifact?.title || t("common:image")}
+          title={
+            expandTitle ||
+            artifactTitleNode(fullscreenArtifact?.title) ||
+            t("common:image")
+          }
+        />
+      ) : (
+        <ChartExpandDialog
+          open={isExpanded}
+          onClose={() => setExpanded(false)}
+          title={
+            expandTitle ||
+            artifactTitleNode(fullscreenArtifact?.title) ||
+            t("common:chart")
+          }
+          interactive={fullscreenArtifact?.type === "plotly"}
+          position={
+            hasSiblings
+              ? {
+                  index: fullscreenIndex,
+                  total: siblingArtifacts.length,
+                  onStep: stepFullscreen,
+                }
+              : null
+          }
+        >
+          {(expandedHeight) => (
+            <ArtifactRenderer
+              artifact={expandedArtifact}
+              height={expandedHeight}
+            />
+          )}
+        </ChartExpandDialog>
+      )}
     </Box>
   );
 }

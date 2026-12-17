@@ -13,7 +13,7 @@ import {
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { normalizeUrl } from "../../utils/urlUtils";
-import ZoomableImage from "./ZoomableImage";
+import ZoomableImage from "../shared/ZoomableImage";
 import { HIDDEN_KINDS, kindColor, kindLabel } from "./documentKinds";
 
 const READING_WIDTH = "68ch";

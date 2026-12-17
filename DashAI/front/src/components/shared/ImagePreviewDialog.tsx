@@ -33,9 +33,10 @@ interface ImagePreviewDialogProps {
   onClose: () => void;
   src: string;
   alt: string;
-  title: string;
+  title: ReactNode;
   subtitle?: string | null;
   secondaryAction?: ReactNode;
+  iconColor?: string;
 }
 
 export default function ImagePreviewDialog({
@@ -46,6 +47,7 @@ export default function ImagePreviewDialog({
   title,
   subtitle = null,
   secondaryAction = null,
+  iconColor,
 }: ImagePreviewDialogProps) {
   const theme = useTheme();
   const { t } = useTranslation(["common"]);
@@ -74,7 +76,9 @@ export default function ImagePreviewDialog({
         title={title}
         subtitle={subtitle ?? undefined}
         icon={
-          <Box sx={iconTileSx(theme, theme.palette.accent.brown, 36)}>
+          <Box
+            sx={iconTileSx(theme, iconColor ?? theme.palette.accent.brown, 36)}
+          >
             <ImageOutlinedIcon sx={{ fontSize: 20 }} />
           </Box>
         }

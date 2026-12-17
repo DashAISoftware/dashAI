@@ -432,7 +432,6 @@
     "zoomOut": "Alejar",
     "resetAxes": "Restablecer ejes",
     "fullscreen": "Pantalla completa",
-    "exitFullscreen": "Salir de pantalla completa",
-    "fullSizeImage": "Imagen a tamaño completo"
+    "exitFullscreen": "Salir de pantalla completa"
   }
 }

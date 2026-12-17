@@ -7,12 +7,13 @@ import {
   type Theme,
 } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import ImagePreviewDialog from "../shared/ImagePreviewDialog";
+import ImagePreviewDialog from "./ImagePreviewDialog";
 
 interface ZoomableImageProps {
   src: string;
   alt: string;
   subtitle?: string | null;
+  iconColor?: string;
   sx?: SxProps<Theme>;
   imgSx?: SxProps<Theme>;
 }
@@ -23,6 +24,7 @@ export default function ZoomableImage({
   src,
   alt,
   subtitle = null,
+  iconColor,
   sx = [],
   imgSx = [],
 }: ZoomableImageProps) {
@@ -85,6 +87,7 @@ export default function ZoomableImage({
           alt={alt}
           title={alt}
           subtitle={subtitle}
+          iconColor={iconColor}
         />
       </Box>
     </>
