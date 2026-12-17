@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
+import CardGrid from "../../shared/CardGrid";
 import ModuleCard from "../../shared/ModuleCard";
 import ModuleTitle from "../../shared/logo/ModuleTitle";
 
@@ -37,14 +38,7 @@ export default function DataModuleRoot({
       >
         {subtitle}
       </Typography>
-      <Box
-        sx={{
-          mt: 6,
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-          gap: 3,
-        }}
-      >
+      <CardGrid sx={{ mt: 6 }}>
         {options.map(({ name, displayName, description, Icon, dataTour }) => (
           <ModuleCard
             key={name}
@@ -56,7 +50,7 @@ export default function DataModuleRoot({
             description={description}
           />
         ))}
-      </Box>
+      </CardGrid>
     </Box>
   );
 }

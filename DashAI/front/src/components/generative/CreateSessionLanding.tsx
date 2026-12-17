@@ -5,6 +5,7 @@ import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useTourContext as useTourContextJs } from "../tour/TourProvider";
+import CardGrid from "../shared/CardGrid";
 import ModuleCard from "../shared/ModuleCard";
 import ModuleTitle from "../shared/logo/ModuleTitle";
 import {
@@ -68,14 +69,7 @@ export default function CreateSessionLanding() {
         {t("generative:label.createNewSessionDescription")}
       </Typography>
 
-      <Box
-        sx={{
-          mt: 6,
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
-          gap: 3,
-        }}
-      >
+      <CardGrid sx={{ mt: 6 }}>
         {options.map((option) => (
           <ModuleCard
             key={option.name}
@@ -91,7 +85,7 @@ export default function CreateSessionLanding() {
             description={option.description}
           />
         ))}
-      </Box>
+      </CardGrid>
     </Box>
   );
 }
