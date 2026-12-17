@@ -703,7 +703,15 @@
     "changes_other": "{{count}} alterações",
     "modelChanged": "Modelo alterado",
     "parametersUpdated": "Hiperparâmetros atualizados",
-    "changedTo": "mudou para"
+    "changedTo": "mudou para",
+    "ragParameters": {
+      "chunkingModel": "Fragmentação",
+      "queryTransformation": "Transformação de consultas",
+      "retrieverModel": "Recuperação",
+      "generationModel": "Modelo",
+      "prompt": "Prompt",
+      "documents": "Documentos"
+    }
   },
   "attach": {
     "notSupported": "Não suportado por este modelo",

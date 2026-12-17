@@ -71,6 +71,41 @@ import ChatHistoryEvent from "./ChatHistoryEvent";
 
 const VIRTUALIZE_AFTER = 60;
 
+const isComponentValue = (value) =>
+  Boolean(value) &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  typeof value.component === "string";
+
+const isScalarValue = (value) =>
+  value === null ||
+  value === undefined ||
+  typeof value === "number" ||
+  typeof value === "boolean" ||
+  (typeof value === "string" && !value.includes("\n"));
+
+const nestedParamChanges = (oldValue, newValue) => {
+  if (!isComponentValue(oldValue) || !isComponentValue(newValue)) return null;
+  if (oldValue.component !== newValue.component) return null;
+  const oldParams = oldValue.params ?? {};
+  const newParams = newValue.params ?? {};
+  const changed = [
+    ...new Set([...Object.keys(oldParams), ...Object.keys(newParams)]),
+  ].filter(
+    (key) => JSON.stringify(oldParams[key]) !== JSON.stringify(newParams[key]),
+  );
+  if (changed.length === 0) return null;
+  const scalar = changed.every(
+    (key) => isScalarValue(oldParams[key]) && isScalarValue(newParams[key]),
+  );
+  if (!scalar) return null;
+  return changed.map((key) => ({
+    key,
+    from: oldParams[key],
+    to: newParams[key],
+  }));
+};
+
 /**
  * Extracts the user's message text from a process's input rows.
  *
@@ -146,6 +181,9 @@ export default function GenerativeChat({
   const [sessionInfo, setSessionInfo] = useState(null);
   const [modelComponent, setModelComponent] = useState(null);
   const [modelsByName, setModelsByName] = useState({});
+  const [componentPropertiesByName, setComponentPropertiesByName] = useState(
+    {},
+  );
   const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
   const { t, i18n } = useTranslation(["generative", "credentials"]);
@@ -224,10 +262,16 @@ export default function GenerativeChat({
     getRelatedComponents(currentTaskName)
       .then((components) => {
         const map = {};
+        const properties = {};
         (components || []).forEach((c) => {
           map[c.name] = c.display_name || c.name;
+          properties[c.name] = c.schema?.properties ?? {};
         });
         setModelsByName(map);
+        setComponentPropertiesByName((previous) => ({
+          ...previous,
+          ...properties,
+        }));
       })
       .catch(() => setModelsByName({}));
   }, [sessionInfo?.task_name]);
@@ -243,13 +287,19 @@ export default function GenerativeChat({
     ]).then((results) => {
       if (cancelled) return;
       const map = {};
+      const properties = {};
       results.forEach((result) => {
         if (result.status !== "fulfilled") return;
         (result.value || []).forEach((c) => {
           map[c.name] = c.display_name || c.name;
+          properties[c.name] = c.schema?.properties ?? {};
         });
       });
       setRagComponentsByName(map);
+      setComponentPropertiesByName((previous) => ({
+        ...previous,
+        ...properties,
+      }));
     });
     return () => {
       cancelled = true;
@@ -607,13 +657,29 @@ export default function GenerativeChat({
         timestamp: entry.timestamp,
         id: entry.id,
         isModelChange,
-        changes: entry.changes.map((change) => {
+        changes: entry.changes.flatMap((change) => {
           const isModel = change.parameter === "model";
+          const nested = isRAGSession
+            ? nestedParamChanges(change.oldValue, change.newValue)
+            : null;
+          if (nested) {
+            const properties =
+              componentPropertiesByName[change.newValue.component] ?? {};
+            return nested.map((param) => ({
+              key: `${change.parameter}.${param.key}`,
+              label: propertyLabel(param.key, properties[param.key]),
+              from: formatParamScalar(param.from),
+              to: formatParamScalar(param.to),
+            }));
+          }
           const property =
             modelComponent?.schema?.properties?.[change.parameter];
+          const ragLabel = isRAGSession
+            ? ragParameterLabel(change.parameter)
+            : null;
           const label = isModel
             ? t("generative:label.sessionModel")
-            : propertyLabel(change.parameter, property);
+            : ragLabel || propertyLabel(change.parameter, property);
           const format = (value) => {
             if (isModel) return modelsByName[value] || value;
             if (
@@ -646,8 +712,36 @@ export default function GenerativeChat({
     isRAGSession,
     modelComponent,
     ragComponentsByName,
+    componentPropertiesByName,
     documentNamesById,
   ]);
+
+  const ragParameterLabel = (parameter) => {
+    switch (parameter) {
+      case "chunking_model":
+        return t("generative:history.ragParameters.chunkingModel");
+      case "query_transformation":
+        return t("generative:history.ragParameters.queryTransformation");
+      case "retriever_model":
+        return t("generative:history.ragParameters.retrieverModel");
+      case "generation_model":
+        return t("generative:history.ragParameters.generationModel");
+      case "prompt":
+        return t("generative:history.ragParameters.prompt");
+      case "documents":
+        return t("generative:history.ragParameters.documents");
+      default:
+        return null;
+    }
+  };
+
+  const formatParamScalar = (value) => {
+    if (value === null || value === undefined || value === "")
+      return t("common:none");
+    if (typeof value === "boolean")
+      return t(value ? "common:yes" : "common:no");
+    return String(value);
+  };
 
   const componentLabel = (name) =>
     modelsByName[name] || ragComponentsByName[name] || name;

@@ -685,7 +685,15 @@
     "changes_other": "{{count}} 项更改",
     "modelChanged": "模型已更改",
     "parametersUpdated": "超参数已更新",
-    "changedTo": "改为"
+    "changedTo": "改为",
+    "ragParameters": {
+      "chunkingModel": "切分",
+      "queryTransformation": "查询转换",
+      "retrieverModel": "检索",
+      "generationModel": "模型",
+      "prompt": "提示词",
+      "documents": "文档"
+    }
   },
   "attach": {
     "notSupported": "此模型不支持",
