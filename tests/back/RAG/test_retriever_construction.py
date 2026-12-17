@@ -11,7 +11,12 @@ from typing import Any, Tuple
 
 import pytest
 
-from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.schema_fields import (
+    BaseSchema,
+    component_field,
+    none_type,
+    schema_field,
+)
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.documents import Chunk
@@ -123,23 +128,52 @@ class _SchemalessComposite(CompositeRetriever):
         return 1
 
 
+class _PromptSchema(BaseSchema):
+    """Schema of a composite whose ``prompt`` belongs to the evaluation family."""
+
+    prompt: schema_field(
+        component_field(parent=AgenticRetrieverPrompt.__name__),
+        placeholder={},
+        description="",
+    )  # type: ignore
+
+
+class _OptionalPromptSchema(BaseSchema):
+    """Schema of a composite whose ``prompt`` is an optional component field."""
+
+    prompt: schema_field(
+        none_type(component_field(parent=AgenticRetrieverPrompt.__name__)),
+        placeholder={},
+        description="",
+    )  # type: ignore
+
+
+class _UnknownFamilySchema(BaseSchema):
+    """Schema of a composite whose nested field declares a family nobody registers."""
+
+    judge: schema_field(
+        component_field(parent="NoSuchFamily"),
+        placeholder={},
+        description="",
+    )  # type: ignore
+
+
 class _PromptComposite(_LeafComposite):
-    """Composite declaring a ``prompt`` reference and its prompt family."""
+    """Composite whose schema declares a ``prompt`` component field."""
 
-    COMPONENT_PARAMS = ("prompt",)
-    EVALUATION_PROMPT_BASE = AgenticRetrieverPrompt
-
-
-class _UnknownComponentParamComposite(_LeafComposite):
-    """Composite listing a nested parameter no resolver exists for."""
-
-    COMPONENT_PARAMS = ("judge",)
+    SCHEMA = _PromptSchema
 
 
-class _PromptWithoutFamilyComposite(_LeafComposite):
-    """Composite listing ``prompt`` without declaring its prompt family."""
+class _OptionalPromptComposite(_LeafComposite):
+    """Composite whose schema declares an optional ``prompt`` component field."""
 
-    COMPONENT_PARAMS = ("prompt",)
+    SCHEMA = _OptionalPromptSchema
+
+
+class _UnknownFamilyComposite(_LeafComposite):
+    """Composite whose schema declares a nested field of an unknown family."""
+
+    SCHEMA = _UnknownFamilySchema
 
 
 class _UnitWithoutPersistence(UnitRetriever):
@@ -398,14 +432,36 @@ def test_unit_without_persistence_type_raises_a_retriever_error():
         )
 
 
-def test_component_param_without_a_resolver_fails_before_any_value_is_read():
-    with pytest.raises(RAGRetrieverError, match="judge"):
-        resolve_component_params(_UnknownComponentParamComposite, {}, _registry())
+def test_required_nested_field_that_is_missing_fails_loudly():
+    with pytest.raises(RAGReferenceValidationError, match="'prompt' is required"):
+        resolve_component_params(_PromptComposite, {}, _registry())
 
 
-def test_prompt_without_a_declared_family_fails_before_any_value_is_read():
-    with pytest.raises(RAGRetrieverError, match="EVALUATION_PROMPT_BASE"):
-        resolve_component_params(_PromptWithoutFamilyComposite, {}, _registry())
+def test_malformed_nested_reference_fails_loudly():
+    malformed = {"prompt": {"params": {}}}
+
+    with pytest.raises(RAGReferenceValidationError, match="component reference"):
+        resolve_component_params(_PromptComposite, malformed, _registry())
+
+
+def test_non_dict_nested_value_fails_loudly():
+    with pytest.raises(RAGReferenceValidationError, match="component reference"):
+        resolve_component_params(
+            _PromptComposite, {"prompt": "DefaultAgenticRetrieverPrompt"}, _registry()
+        )
+
+
+def test_optional_nested_field_set_to_none_is_skipped():
+    resolved = resolve_component_params(
+        _OptionalPromptComposite, {"prompt": None}, _registry()
+    )
+
+    assert resolved == {"prompt": None}
+
+
+def test_nested_field_of_an_unknown_family_fails_even_when_omitted():
+    with pytest.raises(RAGRetrieverError, match="NoSuchFamily"):
+        resolve_component_params(_UnknownFamilyComposite, {}, _registry())
 
 
 def test_valid_prompt_declaration_reaches_the_ordinary_component_lookup():

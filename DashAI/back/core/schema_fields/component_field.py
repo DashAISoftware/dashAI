@@ -1,4 +1,4 @@
-from typing import Any, ClassVar, Type, get_args
+from typing import Any, ClassVar, NamedTuple, Type, get_args
 
 from pydantic import BaseModel, Field, GetCoreSchemaHandler, GetJsonSchemaHandler
 from pydantic.json_schema import JsonSchemaValue
@@ -9,6 +9,21 @@ from typing_extensions import Annotated
 class ComponentType(BaseModel):
     component: str
     params: dict
+
+
+class ComponentFieldSpec(NamedTuple):
+    """The component declared by one schema field.
+
+    Attributes
+    ----------
+    parent : str
+        The family name the field was declared with (``component_field(parent=...)``).
+    optional : bool
+        Whether the field also accepts ``None`` (declared with ``none_type``).
+    """
+
+    parent: str
+    optional: bool
 
 
 def _component_type_factory(parent: str) -> Type[ComponentType]:
@@ -99,14 +114,73 @@ def declared_component_parent(annotation: Any) -> str:
     ValueError
         If the annotation holds no component field or more than one.
     """
-    parents: list[str] = []
-    _collect_parents(annotation, parents)
+    parents = component_parents(annotation)
     if len(parents) != 1:
         raise ValueError(
             f"Expected exactly one component field in {annotation!r}, "
             f"found {len(parents)}."
         )
     return parents[0]
+
+
+def component_parents(annotation: Any) -> list[str]:
+    """Return the parent of every component field found in *annotation*.
+
+    Parameters
+    ----------
+    annotation : Any
+        The annotation of a schema field.
+
+    Returns
+    -------
+    list[str]
+        The ``parent`` of each component type inside the annotation, in order.
+        Empty when the annotation holds no component field.
+    """
+    parents: list[str] = []
+    _collect_parents(annotation, parents)
+    return parents
+
+
+def declared_component_fields(schema: type[BaseModel]) -> dict[str, ComponentFieldSpec]:
+    """Return the component fields a schema declares, keyed by field name.
+
+    The schema is the single source of a component's nested references: a
+    field declared with :func:`component_field` (optionally wrapped in
+    ``none_type``, ``list_field`` and the like) is a nested component whose
+    family is its parent. A field holding two component types is ambiguous and
+    is rejected instead of being guessed.
+
+    Parameters
+    ----------
+    schema : type[BaseModel]
+        The schema class to read.
+
+    Returns
+    -------
+    dict[str, ComponentFieldSpec]
+        Each component field's parent and whether it accepts ``None``, in the
+        schema's field order.
+
+    Raises
+    ------
+    ValueError
+        If a field declares more than one component type.
+    """
+    specs: dict[str, ComponentFieldSpec] = {}
+    for name, field in schema.model_fields.items():
+        parents = component_parents(field.annotation)
+        if len(parents) > 1:
+            raise ValueError(
+                f"Field '{name}' of {schema.__name__} declares {len(parents)} "
+                "component fields; exactly one is allowed."
+            )
+        if parents:
+            specs[name] = ComponentFieldSpec(
+                parent=parents[0],
+                optional=type(None) in get_args(field.annotation),
+            )
+    return specs
 
 
 def _collect_parents(annotation: Any, parents: list[str]) -> None:

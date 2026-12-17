@@ -6,7 +6,6 @@ import logging
 from typing import Any, ClassVar, Dict, List
 
 from DashAI.back.core.schema_fields import (
-    component_field,
     int_field,
     none_type,
     schema_field,
@@ -24,6 +23,7 @@ from DashAI.back.models.RAG.RAG_constants import (
 from DashAI.back.models.RAG.transformation.llm_query_transformation import (
     LLMQueryTransformation,
     MultiQueryTransformationSchema,
+    transformation_prompt_field,
 )
 
 logger = logging.getLogger(__name__)
@@ -45,16 +45,8 @@ class LLMQueryDecomposerSchema(MultiQueryTransformationSchema):
             removes the cap.
     """
 
-    prompt: schema_field(
-        component_field(parent="QueryTransformationPrompt"),
-        placeholder={"component": "DefaultQueryDecompositionPrompt", "params": {}},
-        description=MultilingualString(
-            en="The prompt used to instruct the transformation model.",
-            es="El prompt usado para instruir al modelo de transformación.",
-            pt="O prompt usado para instruir o modelo de transformação.",
-            de="Der Prompt, der das Transformationsmodell anweist.",
-            zh="用于指示转换模型的提示词。",
-        ),
+    prompt: transformation_prompt_field(
+        QueryDecompositionPrompt, "DefaultQueryDecompositionPrompt"
     )
     max_subqueries: schema_field(
         none_type(int_field(ge=1)),
@@ -108,7 +100,6 @@ class LLMQueryDecomposer(LLMQueryTransformation):
 
     EXPECTED_FUNCTION = "decompose_query"
     ARGUMENT_KEY = "queries"
-    TRANSFORMATION_PROMPT_BASE: ClassVar[type] = QueryDecompositionPrompt
     TOLERATE_BARE_LISTS: bool = True
 
     FUNCTION_DESCRIPTION: str = (

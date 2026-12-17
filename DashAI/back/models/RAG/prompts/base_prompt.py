@@ -1,8 +1,9 @@
 import re
-from typing import Any, Dict, Final, List
+from typing import Any, ClassVar, Dict, Final, List
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.schema_fields import BaseSchema, schema_field, string_field
+from DashAI.back.models.RAG.exceptions import RAGPromptValidationError
 
 
 class PromptSchema(BaseSchema):
@@ -30,6 +31,95 @@ class BasePrompt(ConfigObject):
     DESCRIPTION: str = "Base class for RAG prompts."
     DISPLAY_NAME: str = "Base RAG Prompt"
     REQUIRED_EXTRA_KWARGS = []
+
+    #: Whether a configuration may omit or blank this prompt's ``template``: the
+    #: language-driven template is then injected from ``metadata["templates"]``
+    #: before validation. Only the default prompts set it; every other prompt
+    #: must carry its own template.
+    TEMPLATE_INJECTED_FROM_METADATA: ClassVar[bool] = False
+
+    @classmethod
+    def merge_defaults(
+        cls, schema_defaults: Dict[str, Any], caller_params: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """Return the prompt's parameters with the caller's values on top.
+
+        Parameters
+        ----------
+        schema_defaults : Dict[str, Any]
+            The placeholders resolved from the prompt's schema.
+        caller_params : Dict[str, Any]
+            The values the caller sent; they win over the schema defaults.
+
+        Returns
+        -------
+        Dict[str, Any]
+            The merged parameters.
+        """
+        return {**schema_defaults, **caller_params}
+
+    @classmethod
+    def check_template(cls, template: Any, where: str) -> None:
+        """Check a template against the rules every prompt of this class obeys.
+
+        The template must be a non-blank string that carries every required
+        placeholder. This is the single owner of those rules.
+
+        Parameters
+        ----------
+        template : Any
+            The template to check.
+        where : str
+            Human-readable location of the template, used in error messages.
+
+        Raises
+        ------
+        RAGPromptValidationError
+            If the template is blank, not a string, or lacks a required
+            placeholder.
+        """
+        if template is None or (isinstance(template, str) and not template.strip()):
+            raise RAGPromptValidationError(
+                f"'{where}' must not be blank; provide a template containing the "
+                "required placeholders."
+            )
+        if not isinstance(template, str):
+            raise RAGPromptValidationError(
+                f"'{where}' must be a string, got {type(template).__name__}."
+            )
+        if not cls.validate_template(template):
+            raise RAGPromptValidationError(
+                f"Invalid template for prompt {cls.__name__}. "
+                f"Required tokens are: {cls.get_required_placeholders()}"
+            )
+
+    @classmethod
+    def validate_nested_template(cls, template: Any, where: str) -> None:
+        """Validate the ``template`` a configuration sends for this prompt.
+
+        A blank or absent template is accepted only when the prompt has its
+        template injected from metadata (see
+        :attr:`TEMPLATE_INJECTED_FROM_METADATA`); every other value goes through
+        :meth:`check_template`.
+
+        Parameters
+        ----------
+        template : Any
+            The raw ``template`` value, or ``None`` when the key is absent.
+        where : str
+            Human-readable location of the template, used in error messages.
+
+        Raises
+        ------
+        RAGPromptValidationError
+            If the template fails :meth:`check_template`.
+        """
+        is_blank = template is None or (
+            isinstance(template, str) and not template.strip()
+        )
+        if is_blank and cls.TEMPLATE_INJECTED_FROM_METADATA:
+            return
+        cls.check_template(template, where)
 
     @classmethod
     def get_metadata(cls) -> Dict[str, Any]:

@@ -80,6 +80,8 @@ QUERY_COUNT_KEYS = (N_QUERIES_KEY, MAX_SUBQUERIES_KEY)
 COMPONENT_KEY = "component"
 PARAMS_KEY = "params"
 CHILDREN_KEY = "children"
+#: Parameter of a prompt component that holds its template text.
+TEMPLATE_KEY = "template"
 
 # Live stage progress
 # -------------------

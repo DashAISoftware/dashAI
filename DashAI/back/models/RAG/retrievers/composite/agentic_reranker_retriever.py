@@ -27,7 +27,6 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverCompositeValidationError,
 )
 from DashAI.back.models.RAG.progress_utils import report_progress
-from DashAI.back.models.RAG.prompts.evaluation import AgenticRerankerPrompt
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
@@ -266,8 +265,6 @@ class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
         zh="k1 {k1}，前 k {top_k}，{prompt}",
     )
 
-    #: Prompt family this retriever accepts.
-    EVALUATION_PROMPT_BASE = AgenticRerankerPrompt
     EVALUATOR_TYPE = FilterEvaluator
 
     EXPECTED_FUNCTION: ClassVar[str] = SELECT_BEST_CHUNKS_FUNCTION

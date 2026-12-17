@@ -68,9 +68,7 @@ def _registry() -> ComponentRegistry:
 
 def _service() -> QueryTransformationValidationService:
     """Return the validator the API builds, with a no-op prompt checker."""
-    return QueryTransformationValidationService(
-        _registry(), lambda name, template: None
-    )
+    return QueryTransformationValidationService(_registry())
 
 
 def _decomposition_template() -> str:

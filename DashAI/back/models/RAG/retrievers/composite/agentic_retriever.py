@@ -41,7 +41,6 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverEvaluationError
 from DashAI.back.models.RAG.progress_utils import report_progress
-from DashAI.back.models.RAG.prompts.evaluation import AgenticRetrieverPrompt
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
@@ -224,7 +223,6 @@ class AgenticRetriever(LLMJudgedComposite, ABC):
         max_chunks: Maximum number of chunks the pool may hold (``>= 1``).
     """
 
-    EVALUATION_PROMPT_BASE = AgenticRetrieverPrompt
     EVALUATOR_TYPE = RetrievalEvaluator
 
     def __init__(self, **kwargs: Any) -> None:

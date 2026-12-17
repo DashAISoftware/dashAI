@@ -7,6 +7,7 @@ from DashAI.back.dependencies.registry.component_registry import ComponentRegist
 from DashAI.back.initial_components import get_initial_components
 from DashAI.back.models import utils as device_enums
 from DashAI.back.models.hugging_face import gguf_text_generation_base
+from DashAI.back.models.RAG.RAG_constants import RAG_LLM_MODEL_KEY
 from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_TOP_K,
     default_function_calling_llm,
@@ -15,11 +16,12 @@ from DashAI.back.models.RAG.RAG_defaults import (
     default_semantic_retriever,
     merge_rag_helper_llm_params,
 )
-from DashAI.back.services.RAG.query_transformation_validation import (
-    QueryTransformationValidationService,
+from DashAI.back.models.RAG.retrievers.composite.agentic_single_retriever import (
+    AgenticSingleRetriever,
 )
-from DashAI.back.services.RAG.retriever_evaluation_validation import (
-    RetrieverEvaluationValidationService,
+from DashAI.back.models.RAG.transformation.rewriting import LLMQueryRewriter
+from DashAI.back.services.RAG.nested_component_validation import (
+    NestedComponentValidator,
 )
 from DashAI.back.services.RAG.retriever_presets import (
     HYBRID_PRESET_KEY,
@@ -57,22 +59,27 @@ def _embedding_device(ref):
 
 
 def _helper_builders(registry):
-    transformation = QueryTransformationValidationService(
-        registry, lambda name, template: None
-    )
-    evaluation = RetrieverEvaluationValidationService(
-        registry, lambda name, template: None
-    )
+    validator = NestedComponentValidator(registry)
 
     def merge(ref):
         ref["params"] = merge_rag_helper_llm_params(
             resolve_component_defaults(ref["component"], registry), ref["params"]
         )
 
+    def transformation_llm(ref):
+        validator.apply_nested_defaults(
+            LLMQueryRewriter, {RAG_LLM_MODEL_KEY: ref}, "'query_transformation'"
+        )
+
+    def evaluation_llm(ref):
+        validator.apply_nested_defaults(
+            AgenticSingleRetriever, {RAG_LLM_MODEL_KEY: ref}, "'retriever_model'"
+        )
+
     return {
         "merge_rag_helper_llm_params": merge,
-        "query_transformation": transformation._apply_llm_defaults,
-        "retriever_evaluation": evaluation._apply_llm_defaults,
+        "query_transformation": transformation_llm,
+        "retriever_evaluation": evaluation_llm,
     }
 
 

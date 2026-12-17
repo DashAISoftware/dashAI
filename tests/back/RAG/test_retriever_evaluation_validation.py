@@ -7,7 +7,7 @@ templates and the schema-driven default resolution.
 
 The retriever component names are the fixed cross-workstream contract
 strings; the outer classes are lightweight stubs, since the service only
-inspects their ``EVALUATION_PROMPT_BASE`` marker.
+inherits their nested ``prompt`` and ``llm_model`` schema fields.
 """
 
 from __future__ import annotations
@@ -17,7 +17,6 @@ import pytest
 from DashAI.back.core.schema_fields import BaseSchema
 from DashAI.back.models.RAG.exceptions import RAGComponentNotFoundError
 from DashAI.back.models.RAG.prompts.evaluation import (
-    AgenticRerankerPrompt,
     AgenticRetrieverPrompt,
     CustomAgenticRerankerPrompt,
     CustomAgenticRetrieverPrompt,
@@ -45,9 +44,6 @@ from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
 from DashAI.back.services.RAG.retriever_evaluation_validation import (
-    DEFAULT_AGENTIC_PROMPT_NAMES,
-    DEFAULT_AGENTIC_RERANKER_PROMPT_NAMES,
-    DEFAULT_AGENTIC_RETRIEVER_PROMPT_NAMES,
     RetrieverEvaluationValidationService,
 )
 
@@ -88,19 +84,13 @@ class StubNonFunctionCallingLLM(TextToTextGenerationTaskModel):
 class StubDepthRetriever(AgenticSingleRetriever):
     """Stand-in for ``AgenticSingleRetriever``; the class is never instantiated."""
 
-    EVALUATION_PROMPT_BASE = AgenticRetrieverPrompt
-
 
 class StubEnsembleRetriever(AgenticEnsembleRetriever):
     """Stand-in for ``AgenticEnsembleRetriever``; the class is never instantiated."""
 
-    EVALUATION_PROMPT_BASE = AgenticRetrieverPrompt
-
 
 class StubFilterRetriever(AgenticRerankerRetriever):
     """Stand-in for ``AgenticRerankerRetriever``; the class is never instantiated."""
-
-    EVALUATION_PROMPT_BASE = AgenticRerankerPrompt
 
 
 _RETRIEVER_SCHEMA = {
@@ -222,9 +212,7 @@ class _FakeRegistry(dict):
 
 def _service() -> RetrieverEvaluationValidationService:
     """Build a validation service over the fake registry with a no-op validator."""
-    return RetrieverEvaluationValidationService(
-        _FakeRegistry(), lambda name, template: None
-    )
+    return RetrieverEvaluationValidationService(_FakeRegistry())
 
 
 def _ref(
@@ -269,23 +257,11 @@ class TestLLMJudgedClassification:
             service._is_llm_judged("NotRegistered")
         assert not service._is_llm_judged(None)
 
-    def test_default_prompt_names(self):
-        assert (
-            frozenset({"DefaultAgenticRetrieverPrompt"})
-            == DEFAULT_AGENTIC_RETRIEVER_PROMPT_NAMES
-        )
-
-    def test_reranker_prompt_names(self):
-        assert (
-            frozenset({"DefaultAgenticRerankerPrompt"})
-            == DEFAULT_AGENTIC_RERANKER_PROMPT_NAMES
-        )
-
-    def test_combined_default_llm_prompt_names(self):
-        assert DEFAULT_AGENTIC_PROMPT_NAMES == (
-            DEFAULT_AGENTIC_RETRIEVER_PROMPT_NAMES
-            | DEFAULT_AGENTIC_RERANKER_PROMPT_NAMES
-        )
+    def test_only_default_agentic_prompts_have_their_template_injected(self):
+        assert DefaultAgenticRetrieverPrompt.TEMPLATE_INJECTED_FROM_METADATA
+        assert DefaultAgenticRerankerPrompt.TEMPLATE_INJECTED_FROM_METADATA
+        assert not AgenticRetrieverPrompt.TEMPLATE_INJECTED_FROM_METADATA
+        assert not CustomAgenticRetrieverPrompt.TEMPLATE_INJECTED_FROM_METADATA
 
     def test_anchor_is_subclass_target(self):
         assert issubclass(DefaultAgenticRetrieverPrompt, AgenticRetrieverPrompt)

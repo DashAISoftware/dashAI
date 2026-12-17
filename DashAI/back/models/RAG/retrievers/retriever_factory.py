@@ -6,7 +6,7 @@ Phase 1 only -- no I/O (embeddings, similarity matrices).
 
 import copy
 from dataclasses import dataclass
-from typing import Any, Callable, Final, TypeAlias, cast
+from typing import Any, Callable, TypeAlias, cast
 
 from DashAI.back.core.schema_fields import BaseSchema
 from DashAI.back.core.schema_fields.utils import fill_objects, normalize_payload
@@ -14,19 +14,19 @@ from DashAI.back.dependencies.registry.component_registry import ComponentRegist
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.documents.source_document import SourceDocument
 from DashAI.back.models.RAG.exceptions import (
+    RAGReferenceValidationError,
     RAGRetrieverError,
     RAGRetrieverMissingParameterError,
 )
-from DashAI.back.models.RAG.exceptions.retriever import RAGRetrieverEvaluationError
-from DashAI.back.models.RAG.llm_factory import LLMFactory
-from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
-from DashAI.back.models.RAG.prompts.prompt_factory import PromptFactory
+from DashAI.back.models.RAG.nested_components import (
+    LLMResolver,
+    nested_component_fields,
+    strategy_for,
+)
 from DashAI.back.models.RAG.RAG_constants import (
     CHILDREN_KEY,
     COMPONENT_KEY,
     PARAMS_KEY,
-    RAG_LLM_MODEL_KEY,
-    RAG_PARAM_PROMPT,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
@@ -44,14 +44,6 @@ from DashAI.back.models.RAG.retrievers.ref_utils import (
     resolve_component_class,
 )
 from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
-from DashAI.back.models.text_to_text_generation_model import (
-    TextToTextGenerationTaskModel,
-)
-
-#: Resolves a nested ``llm_model`` reference as ``(component, params)`` to a
-#: result exposing a ``model`` attribute. The setup service supplies a DB-backed
-#: one; without it :class:`LLMFactory` is used.
-LLMResolver: TypeAlias = Callable[[str, dict[str, Any]], Any]
 
 #: Returns the persistence a child retriever needs, given its class and its
 #: configuration. ``None`` means the child receives no persistence.
@@ -60,151 +52,19 @@ PersistenceResolver: TypeAlias = Callable[
 ]
 
 
-@dataclass(frozen=True)
-class _RefContext:
-    """What a nested-reference resolver needs besides the reference itself.
-
-    Attributes:
-        model_class: The retriever class about to be constructed.
-        registry: Application component registry.
-        llm_resolver: Optional :data:`LLMResolver`. When ``None``,
-            :class:`LLMFactory` resolves ``llm_model`` references.
-    """
-
-    model_class: type[BaseRetriever]
-    registry: ComponentRegistry
-    llm_resolver: LLMResolver | None
-
-
-def _resolve_llm(
-    component: str, params: dict[str, Any], context: _RefContext
-) -> TextToTextGenerationTaskModel:
-    """Instantiate a nested ``llm_model`` reference and type-check it.
-
-    Parameters
-    ----------
-    component : str
-        Registered LLM component name.
-    params : dict[str, Any]
-        LLM constructor parameters.
-    context : _RefContext
-        Resolution context: its ``llm_resolver`` or, when ``None``, its
-        registry through :class:`LLMFactory`.
-
-    Returns
-    -------
-    TextToTextGenerationTaskModel
-        The instantiated model.
-
-    Raises
-    ------
-    RAGRetrieverEvaluationError
-        If the resolved object is not a text-to-text generation model.
-    """
-    if context.llm_resolver is not None:
-        model = context.llm_resolver(component, params).model
-    else:
-        model = LLMFactory(context.registry).create(component, params).model
-    if not isinstance(model, TextToTextGenerationTaskModel):
-        raise RAGRetrieverEvaluationError(
-            f"Component '{component}' for '{RAG_LLM_MODEL_KEY}' must be a "
-            "TextToTextGenerationTaskModel."
-        )
-    return model
-
-
-def _resolve_prompt(
-    component: str, params: dict[str, Any], context: _RefContext
-) -> BasePrompt:
-    """Instantiate a nested ``prompt`` reference and type-check it.
-
-    Parameters
-    ----------
-    component : str
-        Registered prompt component name.
-    params : dict[str, Any]
-        Prompt constructor parameters.
-    context : _RefContext
-        Resolution context. The required prompt family is the retriever's
-        ``EVALUATION_PROMPT_BASE``.
-
-    Returns
-    -------
-    BasePrompt
-        The instantiated prompt.
-
-    Raises
-    ------
-    RAGRetrieverEvaluationError
-        If the resolved object is not a prompt of the required family.
-    """
-    prompt_base = context.model_class.EVALUATION_PROMPT_BASE
-    model = PromptFactory(context.registry).create(component, params).model
-    if not isinstance(model, prompt_base):
-        raise RAGRetrieverEvaluationError(
-            f"Component '{component}' for '{RAG_PARAM_PROMPT}' must be a "
-            f"{prompt_base.__name__}."
-        )
-    return model
-
-
-#: Resolver of each nested-reference parameter a retriever may declare in
-#: ``COMPONENT_PARAMS``: ``(component, params, context) -> live instance``.
-_REF_RESOLVERS: Final[dict[str, Callable[[str, dict[str, Any], _RefContext], Any]]] = {
-    RAG_LLM_MODEL_KEY: _resolve_llm,
-    RAG_PARAM_PROMPT: _resolve_prompt,
-}
-
-
-def _check_component_params_declaration(model_class: type[BaseRetriever]) -> None:
-    """Fail early when a retriever declares its nested components incompletely.
-
-    Every key in ``COMPONENT_PARAMS`` needs a resolver in ``_REF_RESOLVERS``,
-    and a class listing ``prompt`` must declare the ``EVALUATION_PROMPT_BASE``
-    its resolver checks against.
-
-    Parameters
-    ----------
-    model_class : type[BaseRetriever]
-        The retriever class about to be constructed.
-
-    Raises
-    ------
-    RAGRetrieverError
-        If a ``COMPONENT_PARAMS`` key has no resolver, or ``prompt`` is listed
-        without an ``EVALUATION_PROMPT_BASE``.
-    """
-    for key in model_class.COMPONENT_PARAMS:
-        if key not in _REF_RESOLVERS:
-            raise RAGRetrieverError(
-                f"{model_class.__name__} lists '{key}' in COMPONENT_PARAMS, but "
-                "no resolver is registered for it."
-            )
-        if key == RAG_PARAM_PROMPT and not hasattr(
-            model_class, "EVALUATION_PROMPT_BASE"
-        ):
-            raise RAGRetrieverError(
-                f"{model_class.__name__} lists '{key}' in COMPONENT_PARAMS but "
-                "does not declare EVALUATION_PROMPT_BASE."
-            )
-
-
 def resolve_component_params(
     model_class: type[BaseRetriever],
     params: dict[str, Any],
     registry: ComponentRegistry,
     llm_resolver: LLMResolver | None = None,
 ) -> dict[str, Any]:
-    """Resolve the nested component references declared in ``COMPONENT_PARAMS``.
+    """Instantiate the nested component references a composite declares.
 
-    For every key listed in ``model_class.COMPONENT_PARAMS`` whose value is a
-    ``{component, params}`` reference, the reference is instantiated (through
-    :class:`LLMFactory`/``llm_resolver`` for ``llm_model`` and through
-    :class:`PromptFactory` for ``prompt``) and the resulting live instance
-    replaces the dict. Every other key is left untouched, so composites with an
-    empty ``COMPONENT_PARAMS`` behave exactly as before. A retriever that lists
-    ``prompt`` there must declare ``EVALUATION_PROMPT_BASE``, and every key it
-    lists must have a resolver in ``_REF_RESOLVERS``.
+    Every nested component field of the class's schema (see
+    :func:`nested_component_fields`) whose value is a ``{component, params}``
+    reference is built by the strategy of the field's family, and the live
+    instance replaces the reference. Other values are left untouched, so a
+    composite without nested components is returned as it was given.
 
     Parameters
     ----------
@@ -225,18 +85,31 @@ def resolve_component_params(
 
     Raises
     ------
+    RAGReferenceValidationError
+        If a required nested field is missing, or a present value is not a
+        ``{component, params}`` reference (an optional field may be ``None``).
     RAGRetrieverError
-        If the class declares its ``COMPONENT_PARAMS`` incompletely.
+        If a nested field declares a family without a strategy, or a family
+        that cannot be built as a nested component.
     """
-    _check_component_params_declaration(model_class)
-    context = _RefContext(model_class, registry, llm_resolver)
     resolved = dict(params)
-    for key in model_class.COMPONENT_PARAMS:
-        value = resolved.get(key)
+    for field, spec in nested_component_fields(_schema_of(model_class)).items():
+        strategy = strategy_for(spec.parent)
+        value = resolved.get(field)
+        if value is None:
+            if spec.optional:
+                continue
+            raise RAGReferenceValidationError(
+                f"'{field}' is required in {model_class.__name__} and must be a "
+                "component reference."
+            )
         if not is_component_ref(value):
-            continue
-        resolved[key] = _REF_RESOLVERS[key](
-            value[COMPONENT_KEY], value[PARAMS_KEY], context
+            raise RAGReferenceValidationError(
+                f"'{field}' of {model_class.__name__} must be a component reference "
+                f"with '{COMPONENT_KEY}' and '{PARAMS_KEY}', got {value!r}."
+            )
+        resolved[field] = strategy.instantiate(
+            field, value[COMPONENT_KEY], value[PARAMS_KEY], registry, llm_resolver
         )
     return resolved
 

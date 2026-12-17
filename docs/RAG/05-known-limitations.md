@@ -132,6 +132,13 @@
   wrong function, or the backend raises, the pipeline raises and the chat turn
   errors out.
 
+- **Transformer prompts are checked against their own family.** Each query
+  transformer declares the prompt family it accepts (rewriting, expansion or
+  decomposition), and the validator rejects a prompt of another family. Stored
+  transformer configs that pair a transformer with a prompt from another family
+  therefore fail validation on the next save. There is no migration: the user
+  must select a prompt of the transformer's family again.
+
 - **The nested transformation and retrieval LLMs share the RAG LLM defaults.**
   The server-side override is `context_window=10000`, `max_tokens=300` and
   `temperature=0.1` (see `rag_llm_param_overrides()`). A value equal to the

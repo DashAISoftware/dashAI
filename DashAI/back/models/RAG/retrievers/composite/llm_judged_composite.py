@@ -54,14 +54,11 @@ class LLMJudgedComposite(CompositeRetriever, ABC):
         FUNCTION_DESCRIPTION: Human-readable description of that function.
         FUNCTION_PARAMETERS: JSON schema of the function's arguments.
 
-    Concrete subclasses declare their own ``EVALUATION_PROMPT_BASE``, the
+    Concrete subclasses declare the schema fields of their ``prompt`` and
+    ``llm_model`` (the family of the prompt is its field's parent), their
     function contract and the evaluator type, and call :meth:`_init_llm_judge`
     after their own budget parameters are popped.
     """
-
-    #: Nested ``{component, params}`` reference parameters the factories must
-    #: resolve into live component instances before construction.
-    COMPONENT_PARAMS: tuple[str, ...] = (RAG_LLM_MODEL_KEY, RAG_PARAM_PROMPT)
 
     CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
 

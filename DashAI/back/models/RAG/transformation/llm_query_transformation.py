@@ -35,6 +35,8 @@ from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import 
     QueryTransformationPrompt,
 )
 from DashAI.back.models.RAG.RAG_constants import (
+    COMPONENT_KEY,
+    PARAMS_KEY,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
     RAG_PROGRESS_STAGE_TRANSFORMING,
@@ -118,6 +120,40 @@ def format_history(history: Sequence[Dict[str, str]], window: int) -> str:
     return "\n".join(lines)
 
 
+def transformation_prompt_field(
+    family: type[QueryTransformationPrompt], default_name: str
+) -> Any:
+    """Return the ``prompt`` schema field of a transformer.
+
+    The field's parent is the prompt family the transformer accepts, so the
+    schema is the single place that declares it. The family is the same
+    for the schema, the validation and the construction of the prompt.
+
+    Parameters
+    ----------
+    family : type[QueryTransformationPrompt]
+        The prompt family the transformer requires.
+    default_name : str
+        Registered name of the default prompt the field starts from.
+
+    Returns
+    -------
+    Any
+        The annotation of the field, to be used as ``prompt: ...`` in a schema.
+    """
+    return schema_field(
+        component_field(parent=family.__name__),
+        placeholder={COMPONENT_KEY: default_name, PARAMS_KEY: {}},
+        description=MultilingualString(
+            en="The prompt used to instruct the transformation model.",
+            es="El prompt usado para instruir al modelo de transformación.",
+            pt="O prompt usado para instruir o modelo de transformação.",
+            de="Der Prompt, der das Transformationsmodell anweist.",
+            zh="用于指示转换模型的提示词。",
+        ),
+    )
+
+
 class LLMQueryTransformationSchema(BaseSchema):
     """Schema shared by the LLM-backed transformers.
 
@@ -129,16 +165,8 @@ class LLMQueryTransformationSchema(BaseSchema):
             the first call included.
     """
 
-    prompt: schema_field(
-        component_field(parent="QueryTransformationPrompt"),
-        placeholder={"component": "DefaultQueryRewritingPrompt", "params": {}},
-        description=MultilingualString(
-            en="The prompt used to instruct the transformation model.",
-            es="El prompt usado para instruir al modelo de transformación.",
-            pt="O prompt usado para instruir o modelo de transformação.",
-            de="Der Prompt, der das Transformationsmodell anweist.",
-            zh="用于指示转换模型的提示词。",
-        ),
+    prompt: transformation_prompt_field(
+        QueryTransformationPrompt, "DefaultQueryRewritingPrompt"
     )
     llm_model: schema_field(
         component_field(parent="TextToTextGenerationTaskModel"),
@@ -300,11 +328,6 @@ class LLMQueryTransformation(BaseQueryTransformation):
     EXPECTED_FUNCTION: str = ""
     #: Argument key holding the query (rewriting) or queries (expansion).
     ARGUMENT_KEY: str = ""
-    #: Prompt family this transformer requires. The base tolerates any
-    #: :class:`QueryTransformationPrompt`; each concrete technique tightens it
-    #: to its own anchor so a mismatched prompt is rejected at the validation
-    #: boundary instead of failing at runtime.
-    TRANSFORMATION_PROMPT_BASE: ClassVar[type] = QueryTransformationPrompt
     #: Whether bare top-level JSON arrays are tolerated by the text route.
     TOLERATE_BARE_LISTS: bool = False
     #: Description of the function exposed to function-calling backends.
@@ -337,23 +360,15 @@ class LLMQueryTransformation(BaseQueryTransformation):
             If ``prompt`` or ``llm_model`` is missing, or
             ``function_call_max_trials`` is not a positive integer.
         """
-        self.prompt = kwargs.pop("prompt", None)
-        self.llm_model = kwargs.pop("llm_model", None)
+        self.prompt = self._pop_required(kwargs, "prompt", "a prompt instance")
+        self.llm_model = self._pop_required(
+            kwargs, "llm_model", "an LLM model instance"
+        )
         self.history_window = kwargs.pop("history_window", 2)
         self.function_call_max_trials = kwargs.pop(
             "function_call_max_trials", DEFAULT_FUNCTION_CALL_MAX_TRIALS
         )
         self.reranker = kwargs.pop(RERANKER_KEY, None)
-        if self.prompt is None:
-            raise RAGTransformationConfigError(
-                "A prompt instance is required to build a query transformer; "
-                "no default prompt is assumed."
-            )
-        if self.llm_model is None:
-            raise RAGTransformationConfigError(
-                "An LLM model instance is required to build a query transformer; "
-                "no default model is assumed."
-            )
         if (
             isinstance(self.function_call_max_trials, bool)
             or not isinstance(self.function_call_max_trials, int)
@@ -363,6 +378,36 @@ class LLMQueryTransformation(BaseQueryTransformation):
                 "'function_call_max_trials' must be an integer between 1 and "
                 f"{MAX_FUNCTION_CALL_TRIALS}, got {self.function_call_max_trials!r}."
             )
+
+    @staticmethod
+    def _pop_required(kwargs: Dict[str, Any], key: str, description: str) -> Any:
+        """Remove a required constructor argument, failing when it is absent or None.
+
+        Parameters
+        ----------
+        kwargs : Dict[str, Any]
+            The constructor keyword arguments; the key is removed from it.
+        key : str
+            The required argument's name.
+        description : str
+            What the argument is, for the error message.
+
+        Returns
+        -------
+        Any
+            The argument's value.
+
+        Raises
+        ------
+        RAGTransformationConfigError
+            If the argument is missing or ``None``.
+        """
+        if key not in kwargs or kwargs[key] is None:
+            raise RAGTransformationConfigError(
+                f"{description[0].upper()}{description[1:]} is required to build a "
+                f"query transformer; no default is assumed for '{key}'."
+            )
+        return kwargs.pop(key)
 
     def close(self) -> None:
         """Release the transformation LLM, when it exposes a ``close`` hook.

@@ -112,12 +112,12 @@ callable, so it never reaches into prompt internals.
   can use it to turn an existing stage off); a `dict` enables it and is checked:
   the outer `component` must resolve to a registered
   `BaseQueryTransformation` subclass; `params.prompt` must be present, be a
-  `QueryTransformationPrompt`, and belong to the transformer's
-  `TRANSFORMATION_PROMPT_BASE` family; `params.llm_model` must be present and
+  `QueryTransformationPrompt`, and belong to the family its schema field declares
+  (`component_field(parent=...)`); `params.llm_model` must be present and
   be a `TextToTextGenerationTaskModel`. A caller-provided template for a
   non-default prompt must be a non-blank string with the required placeholders
-  (validated through the injected callable); default transformation prompts may
-  omit or blank theirs.
+  (validated by the prompt class, `validate_nested_template`); default
+  transformation prompts may omit or blank theirs.
 - `apply_defaults(normalized)` — resolves the transformer's own schema
   defaults plus the nested prompt's and LLM's placeholders, sitting under
   whatever the caller sent. The nested LLM receives the shared RAG overrides
@@ -727,6 +727,17 @@ Third-party retrievers (plugins) follow the same contract: they must declare
 the same body.
 Otherwise the class definition raises `TypeError` as soon as the plugin module
 is imported.
+
+Nested component references (`llm_model`, `prompt`, a transformer's `reranker`)
+are declared once, in the schema: a field built with `component_field(parent="<Family>")`
+names the family its components must derive from. The family selects a strategy
+in `DashAI/back/models/RAG/nested_components.py` that validates, defaults and
+builds the reference. Retriever classes do not declare `COMPONENT_PARAMS` or
+`EVALUATION_PROMPT_BASE` any more, and a prompt's template rules live on the
+prompt class. Third-party retrievers (plugins) migrate by declaring each nested
+component as a schema field with its family as the parent. A field whose family
+has no registered strategy fails when the retriever is validated or built; it is
+not skipped.
 
 Files are organized in subdirectories (`dense/`, `sparse/`, `composite/`,
 `cross_encoder/`) within the `retrievers/` package. Utilities include

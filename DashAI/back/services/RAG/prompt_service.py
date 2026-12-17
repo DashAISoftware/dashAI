@@ -3135,11 +3135,7 @@ class PromptService:
                 f"Component {class_name} is not a valid Prompt subclass."
             )
 
-        if not prompt_class.validate_template(template):
-            raise RAGPromptValidationError(
-                f"Invalid template for prompt {class_name}. "
-                f"Required tokens are: {prompt_class.get_required_placeholders()}"
-            )
+        prompt_class.check_template(template, where=f"template of prompt {class_name}")
 
     def _serialize_prompt(
         self,

@@ -14,6 +14,9 @@ import pytest
 from pydantic import ValidationError
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.schema_fields.component_field import (
+    declared_component_fields,
+)
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.models.hugging_face.gguf_text_generation_base import (
     GGUFTextGenerationModel,
@@ -1498,10 +1501,15 @@ def _validator_registry() -> _FakeRegistry:
     )
 
 
+def test_transformer_without_prompt_or_model_is_rejected():
+    with pytest.raises(RAGTransformationConfigError, match="prompt"):
+        LLMQueryRewriter(llm_model=object())
+    with pytest.raises(RAGTransformationConfigError, match="LLM model"):
+        LLMQueryRewriter(prompt=object(), llm_model=None)
+
+
 def _validate_transformation(ref: dict) -> None:
-    service = QueryTransformationValidationService(
-        _validator_registry(), lambda name, template: None
-    )
+    service = QueryTransformationValidationService(_validator_registry())
     service.validate({"query_transformation": ref})
     service.validate_reranker_tree({"query_transformation": ref})
 
@@ -1516,17 +1524,22 @@ def _transformation_ref(component: str, prompt_component: str) -> dict:
     }
 
 
+def _prompt_parent(transformer: type) -> str:
+    """Return the prompt family a transformer's schema declares for its prompt."""
+    return declared_component_fields(transformer.SCHEMA)["prompt"].parent
+
+
 class TestTransformationPromptFamily:
     """Each technique anchors a prompt family; mismatches are rejected."""
 
-    def test_rewriter_prompt_base(self):
-        assert LLMQueryRewriter.TRANSFORMATION_PROMPT_BASE is QueryRewritingPrompt
+    def test_rewriter_prompt_family(self):
+        assert _prompt_parent(LLMQueryRewriter) == QueryRewritingPrompt.__name__
 
-    def test_expander_prompt_base(self):
-        assert LLMQueryExpander.TRANSFORMATION_PROMPT_BASE is QueryExpansionPrompt
+    def test_expander_prompt_family(self):
+        assert _prompt_parent(LLMQueryExpander) == QueryExpansionPrompt.__name__
 
-    def test_decomposer_prompt_base(self):
-        assert LLMQueryDecomposer.TRANSFORMATION_PROMPT_BASE is QueryDecompositionPrompt
+    def test_decomposer_prompt_family(self):
+        assert _prompt_parent(LLMQueryDecomposer) == QueryDecompositionPrompt.__name__
 
     def test_valid_pairing_accepted(self):
         _validate_transformation(
@@ -1534,21 +1547,21 @@ class TestTransformationPromptFamily:
         )
 
     def test_rewriter_with_expansion_prompt_rejected(self):
-        with pytest.raises(ValueError, match="family") as exc_info:
+        with pytest.raises(ValueError, match="QueryRewritingPrompt") as exc_info:
             _validate_transformation(
                 _transformation_ref("LLMQueryRewriter", "DefaultQueryExpansionPrompt")
             )
         message = str(exc_info.value)
-        assert "LLMQueryRewriter" in message
+        assert "query_transformation.params.prompt" in message
         assert "DefaultQueryExpansionPrompt" in message
 
     def test_expander_with_rewriting_prompt_rejected(self):
-        with pytest.raises(ValueError, match="family") as exc_info:
+        with pytest.raises(ValueError, match="QueryExpansionPrompt") as exc_info:
             _validate_transformation(
                 _transformation_ref("LLMQueryExpander", "DefaultQueryRewritingPrompt")
             )
         message = str(exc_info.value)
-        assert "LLMQueryExpander" in message
+        assert "query_transformation.params.prompt" in message
         assert "DefaultQueryRewritingPrompt" in message
 
 
@@ -1770,7 +1783,7 @@ class TestApplyDefaultsTransformationLLM:
 
     def _apply(self, ref: dict) -> dict:
         service = QueryTransformationValidationService(
-            _transformation_defaults_registry(), lambda name, template: None
+            _transformation_defaults_registry()
         )
         normalized = {"query_transformation": ref}
         service.apply_defaults(normalized, is_new=True)
@@ -1833,7 +1846,7 @@ class TestApplyDefaultsTransformationLLM:
     def test_absent_stage_is_untouched(self):
         normalized: dict = {}
         QueryTransformationValidationService(
-            _transformation_defaults_registry(), lambda name, template: None
+            _transformation_defaults_registry()
         ).apply_defaults(normalized, is_new=True)
 
         assert normalized == {}
@@ -1841,7 +1854,7 @@ class TestApplyDefaultsTransformationLLM:
     def test_null_stage_is_untouched(self):
         normalized = {"query_transformation": None}
         QueryTransformationValidationService(
-            _transformation_defaults_registry(), lambda name, template: None
+            _transformation_defaults_registry()
         ).apply_defaults(normalized, is_new=True)
 
         assert normalized == {"query_transformation": None}
@@ -1882,7 +1895,7 @@ class TestApplyDefaultsDecompositionCap:
         }
         normalized = {"query_transformation": ref}
         QueryTransformationValidationService(
-            _decomposition_defaults_registry(), lambda name, template: None
+            _decomposition_defaults_registry()
         ).apply_defaults(normalized, is_new=is_new)
         return normalized["query_transformation"]["params"]
 

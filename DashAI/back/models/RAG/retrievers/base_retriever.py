@@ -47,7 +47,6 @@ if TYPE_CHECKING:
     from DashAI.back.dependencies.registry.component_registry import (
         ComponentRegistry,
     )
-    from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
     from DashAI.back.models.RAG.retrievers.persistence import RetrieverPersistence
     from DashAI.back.models.RAG.retrievers.retriever_factory import (
         RetrieverFactory,
@@ -159,20 +158,11 @@ class BaseRetriever(ConfigObject, ABC):
 
     TYPE: Final[str] = "Retriever"
 
-    #: Parameter names holding nested ``{component, params}`` references that the
-    #: factory instantiates. Empty for a retriever with no nested components.
-    COMPONENT_PARAMS: ClassVar[Tuple[str, ...]] = ()
-
     #: Whether :meth:`retrieve` applies its ``top_k`` override. Every class that
     #: implements ``retrieve`` must declare it, itself or through an ancestor
     #: (enforced by :meth:`__init_subclass__`); there is no default. A parent
     #: composite passes a size only to children that declare ``True``.
     HONORS_TOP_K: ClassVar[bool]
-
-    #: Prompt family accepted by the retriever's ``prompt`` parameter. Declared
-    #: by every retriever that lists ``prompt`` in ``COMPONENT_PARAMS``; there is
-    #: no default, so an undeclared family fails instead of being guessed.
-    EVALUATION_PROMPT_BASE: ClassVar[type["BasePrompt"]]
 
     DISPLAY_NAME: MultilingualString = MultilingualString(
         en="Retriever",

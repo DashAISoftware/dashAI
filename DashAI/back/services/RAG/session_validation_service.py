@@ -30,12 +30,7 @@ from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.core.schema_fields.utils import normalize_payload
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
-from DashAI.back.models.RAG.prompts.generation.default_QA_RAG_generation_prompt import (
-    DefaultQARAGGenerationPrompt,
-)
-from DashAI.back.models.RAG.prompts.generation.default_RAG_generation_prompt import (
-    DefaultRAGGenerationPrompt,
-)
+from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_MODEL_KEYS,
     RAG_OPTIONAL_MODEL_KEYS,
@@ -48,11 +43,9 @@ from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.services.RAG.exceptions import RAGPromptValidationError
 from DashAI.back.services.RAG.prompt_service import PromptService
 from DashAI.back.services.RAG.query_transformation_validation import (
-    DEFAULT_TRANSFORMATION_PROMPT_NAMES,
     QueryTransformationValidationService,
 )
 from DashAI.back.services.RAG.retriever_evaluation_validation import (
-    DEFAULT_AGENTIC_PROMPT_NAMES,
     RetrieverEvaluationValidationService,
 )
 from DashAI.back.services.RAG.session_defaults_service import (
@@ -78,13 +71,6 @@ STALE_RETRIEVER_MESSAGE = (
 #: read by the pipeline.
 _ALLOWED_SESSION_KEYS = frozenset(
     {*RAG_PARAM_KEYS, *RAG_OPTIONAL_MODEL_KEYS, "prompt_id", "prompts"}
-)
-
-DEFAULT_PROMPT_NAMES = frozenset(
-    {
-        DefaultRAGGenerationPrompt.__name__,
-        DefaultQARAGGenerationPrompt.__name__,
-    }
 )
 
 
@@ -119,11 +105,9 @@ class SessionValidationService:
         self._db = db
         self._registry = registry
         self._prompt_service = PromptService(db, registry)
-        self._transformation_validator = QueryTransformationValidationService(
-            registry, self._prompt_service.validate_prompt_template
-        )
+        self._transformation_validator = QueryTransformationValidationService(registry)
         self._retriever_evaluation_validator = RetrieverEvaluationValidationService(
-            registry, self._prompt_service.validate_prompt_template
+            registry
         )
 
     # ------------------------------------------------------------------
@@ -556,10 +540,10 @@ class SessionValidationService:
                 continue
             candidate = dict(params)
             template = candidate.get("template")
+            component_class = component["class"]
             is_default_prompt = (
-                name in DEFAULT_PROMPT_NAMES
-                or name in DEFAULT_TRANSFORMATION_PROMPT_NAMES
-                or name in DEFAULT_AGENTIC_PROMPT_NAMES
+                issubclass(component_class, BasePrompt)
+                and component_class.TEMPLATE_INJECTED_FROM_METADATA
             )
             if is_default_prompt:
                 # A default prompt may leave its template blank so the language
