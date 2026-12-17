@@ -15,6 +15,7 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverCompositeValidationError,
     RAGRetrieverMissingParameterError,
 )
+from DashAI.back.models.RAG.utils import require_int
 
 #: Category that groups the retrievers whose behaviour is decided by a language
 #: model. :class:`LLMJudgedComposite` declares it as ``CATEGORY`` so the
@@ -66,20 +67,13 @@ def pop_positive_int(
             f"'{key}' is required to build an {component_label}."
         )
     value = params.pop(key)
-    if (
-        isinstance(value, bool)
-        or not isinstance(value, int)
-        or value < 1
-        or (maximum is not None and value > maximum)
-    ):
-        if maximum is None:  # noqa: SIM108 - explicit block required by review
-            bounds = ">= 1"
-        else:
-            bounds = f"between 1 and {maximum}"
-        raise RAGRetrieverCompositeValidationError(
-            f"'{key}' must be an integer {bounds}, got {value!r}."
-        )
-    return value
+    return require_int(
+        value,
+        key,
+        minimum=1,
+        maximum=maximum,
+        error=RAGRetrieverCompositeValidationError,
+    )
 
 
 def pop_required(

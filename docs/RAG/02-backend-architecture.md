@@ -438,6 +438,18 @@ delegators. The backend follows a **strict validation contract**: every
 and the optional transformation stage's defaults); it never guesses component
 identity.
 
+### Unregistered component names
+
+One rule covers every helper that looks up a referenced component by name
+(`ref_utils`). The lookup helpers (`resolve_component_class`, and the
+`component_is_subclass_of` predicate built on it) raise
+`RAGComponentNotFoundError`. The validation helper (`resolve_subclass`) reports
+an unknown name, or a class outside the required base, as
+`RAGReferenceValidationError`, a `ValueError`, because the API maps `ValueError`
+to a client-facing validation error. Code that intentionally tolerates an
+unregistered name says so in a comment at the call site; none returns a silent
+`False` or `None`.
+
 ### Generic Component Validation (`core/component_validation.py`)
 
 Two functions that work for ANY parameter structure, not just RAG:
@@ -769,7 +781,10 @@ parallel retriever merging) and `retrievers/persistence.py` for
 `SparsePersistence` / `DensePersistence` dataclasses.
 
 - **Unit retrievers** are leaf nodes — they perform actual retrieval against
-  their index.
+  their index. Every unit retriever, built-in or from a plugin, must implement
+  `init_model`, `save` and `load`: the base class raises `NotImplementedError`
+  for them, and the setup service reaches them during setup. A retriever that
+  owns no state declares explicit no-ops, as `CompositeRetriever` does.
 - **Composite retrievers** wrap one or more child retrievers and combine their
   results via a strategy (sequential cascade, parallel merge, MMR re-ranking).
 - **Cross-encoder retrievers** are re-rankers: a first-stage child retriever

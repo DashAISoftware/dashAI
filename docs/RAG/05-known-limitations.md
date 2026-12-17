@@ -512,9 +512,11 @@ there is no fallback:
 
 - `IndexStatusService` raises `RAGComponentNotFoundError` while it reports a
   session's index status. Before, the retriever was reported as not ready.
-- `RetrieverEvaluationValidationService.validate_recursive` and
-  `apply_defaults_recursive` raise `RAGComponentNotFoundError` for a nested
-  `component` name that is not registered. Before, that reference was skipped.
+- `RetrieverEvaluationValidationService.validate_recursive` raises
+  `RAGReferenceValidationError` (a `ValueError`, so the API answers with a
+  validation failure) for a nested language-model-judged `component` name that
+  is not registered. `apply_defaults_recursive` leaves such a reference
+  untouched, because the validation pass runs first and has already rejected it.
 - `CleanupService` raises `RAGComponentNotFoundError` when it must classify a
   stored reference whose component is not registered.
 
@@ -531,6 +533,13 @@ falls back to the old value:
   model id of `0`.
 - A cached retriever whose bridge record is missing raises `RAGRetrieverError`.
   Before, it was returned with no record id.
+- `SequentialRetriever` with no children raises `RAGRetrieverEmptyChildrenError`
+  from `score_chunks` and `retrieval_top_k`. Before, it answered with an empty
+  ranking and a `top_k` of `1`. The schema requires at least two children, so
+  this only reaches a configuration built outside the schema.
+- The base `BaseRetriever` raises `NotImplementedError` from `init_model`,
+  `save` and `load`. A composite declares explicit no-ops for them because it
+  owns no state; a retriever family that persists implements them.
 - `IndexStatusService` raises `RAGPipelineConfigError` when a session's
   `documents` entry is missing or is not a list, or when the chosen chunking
   model has no `params`. Before, the documents were read as empty and the

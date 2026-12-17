@@ -40,6 +40,7 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PARAM_RETRIEVER_MODEL,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.services.RAG.exceptions import RAGPromptValidationError
 from DashAI.back.services.RAG.prompt_service import PromptService
 from DashAI.back.services.RAG.query_transformation_validation import (
@@ -531,16 +532,14 @@ class SessionValidationService:
         # write-back of a child's normalised types survives the parent's
         # ``model_dump`` (which replaces the nested dict).
         for path, name, params in reversed(find_component_refs(normalized)):
-            try:
-                component = self._registry[name]
-            except KeyError:
+            if name not in self._registry:
                 continue  # already reported by validate_component_refs
-            schema = component["class"].SCHEMA
+            component_class = resolve_component_class(self._registry, name)
+            schema = component_class.SCHEMA
             if schema is None:
                 continue
             candidate = dict(params)
             template = candidate.get("template")
-            component_class = component["class"]
             is_default_prompt = (
                 issubclass(component_class, BasePrompt)
                 and component_class.TEMPLATE_INJECTED_FROM_METADATA
@@ -564,7 +563,7 @@ class SessionValidationService:
                 # inject the language template before validating so an empty,
                 # whitespace-only or absent template can never be persisted
                 # (it would fail at runtime in ``Prompt.format``).
-                templates = getattr(component["class"], "metadata", {}).get("templates")
+                templates = component_class.metadata.get("templates")
                 language = candidate.get("language")
                 if templates and language and language in templates:
                     candidate["template"] = templates[language]

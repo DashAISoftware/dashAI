@@ -421,16 +421,17 @@ class LLMQueryTransformation(BaseQueryTransformation):
         None
             Nothing.
         """
-        close = getattr(self.llm_model, "close", None)
-        if callable(close):
-            try:
-                close()
-            except Exception:
-                logger.warning(
-                    "Error closing %s's transformation LLM.",
-                    type(self).__name__,
-                    exc_info=True,
-                )
+        # Read outside the try: a model without a close() hook is a programming
+        # error and raises AttributeError instead of being logged.
+        close = self.llm_model.close
+        try:
+            close()
+        except Exception:
+            logger.warning(
+                "Error closing %s's transformation LLM.",
+                type(self).__name__,
+                exc_info=True,
+            )
 
     def transform(
         self,

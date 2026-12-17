@@ -8,11 +8,11 @@ from kink import di
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.exceptions import RAGComponentNotFoundError
 from DashAI.back.models.RAG.retrievers.ref_utils import (
     COMPONENT_KEY,
     PARAMS_KEY,
     is_component_ref,
+    resolve_component_class,
 )
 from DashAI.back.models.RAG.retrievers.similarity import BaseSimilarityMetric
 
@@ -95,13 +95,10 @@ class BaseVectorDatabase(ConfigObject, ABC):
         """
         metric = kwargs.pop(SIMILARITY_METRIC_FIELD, None)
         if is_component_ref(metric):
-            registry = di["component_registry"]
-            name = metric[COMPONENT_KEY]
-            if name not in registry:
-                raise RAGComponentNotFoundError(
-                    f"Component '{name}' not found in registry"
-                )
-            metric = registry[name]["class"](**metric[PARAMS_KEY])
+            metric_class = resolve_component_class(
+                di["component_registry"], metric[COMPONENT_KEY]
+            )
+            metric = metric_class(**metric[PARAMS_KEY])
         self._similarity_metric: BaseSimilarityMetric = require_compatible_metric(
             metric, self.METRIC_CAPABILITY
         )

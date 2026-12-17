@@ -48,7 +48,7 @@ from DashAI.back.models.RAG.RAG_constants import (
 from DashAI.back.models.RAG.RAG_defaults import merge_rag_helper_llm_params
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.ref_utils import (
-    REGISTRY_CLASS_KEY,
+    resolve_component_class,
     resolve_subclass,
 )
 from DashAI.back.models.text_to_text_generation_model import (
@@ -252,7 +252,7 @@ class PromptStrategy(NestedComponentStrategy):
     ) -> dict[str, Any]:
         """Return the prompt's params through its own :meth:`merge_defaults`."""
         defaults = copy.deepcopy(resolve_component_defaults(component, registry))
-        prompt_class = registry[component][REGISTRY_CLASS_KEY]
+        prompt_class = resolve_component_class(registry, component)
         return prompt_class.merge_defaults(defaults, caller_params)
 
     def validate_params(

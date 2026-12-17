@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
-from DashAI.back.models.RAG.exceptions import RAGComponentNotFoundError
+from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
@@ -48,12 +48,7 @@ class LLMFactory:
             RAGComponentNotFoundError: If the component_name is not found
                 in the registry.
         """
-        try:
-            model_class = self._registry[component_name]["class"]
-        except KeyError as err:
-            raise RAGComponentNotFoundError(
-                f"Component '{component_name}' not found in registry"
-            ) from err
+        model_class = resolve_component_class(self._registry, component_name)
 
         model_class.SCHEMA.model_validate(params)
 

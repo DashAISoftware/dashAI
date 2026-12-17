@@ -97,6 +97,8 @@ class NestedComponentValidator:
             if not isinstance(ref, dict):
                 continue
             component = ref.get(COMPONENT_KEY)
+            # An unregistered name is not an error here: validate_nested reports
+            # it before the defaults are applied, so the reference is left as is.
             if not component or component not in self._registry:
                 continue
             caller_params = self._caller_params(ref, f"{where}.{field}")

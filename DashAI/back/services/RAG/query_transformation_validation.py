@@ -26,7 +26,7 @@ from DashAI.back.models.RAG.RAG_constants import (
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.ref_utils import (
-    REGISTRY_CLASS_KEY,
+    resolve_component_class,
     resolve_subclass,
 )
 from DashAI.back.models.RAG.transformation import BaseQueryTransformation
@@ -217,10 +217,12 @@ class QueryTransformationValidationService:
             return
         name = ref.get(COMPONENT_KEY)
         params = ref.get(PARAMS_KEY)
+        # An unregistered name is not an error here: the reference validation
+        # reports it before the defaults are applied, so the reference is left as is.
         if not name or not isinstance(params, dict) or name not in self._registry:
             return
 
-        component_class = self._registry[name][REGISTRY_CLASS_KEY]
+        component_class = resolve_component_class(self._registry, name)
         merged = {
             **copy.deepcopy(resolve_component_defaults(name, self._registry)),
             **params,

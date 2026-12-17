@@ -51,6 +51,7 @@ from DashAI.back.models.RAG.retrievers.persistence import (
 from DashAI.back.models.RAG.retrievers.persistence_signature import (
     persistence_signature,
 )
+from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.models.RAG.retrievers.retriever_factory import (
     RetrieverFactory,
     composite_child_configs,
@@ -241,7 +242,7 @@ class RetrieverSetupService:
             Tuple of the database record id and the fully-initialised model.
         """
         params = normalize_payload(params)
-        model_class = self._registry[component_name]["class"]
+        model_class = resolve_component_class(self._registry, component_name)
         return model_class.setup_with(self, params)
 
     # ── Public: family setup paths (reached through setup_with) ──────

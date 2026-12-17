@@ -29,6 +29,9 @@ from DashAI.back.models.RAG.RAG_pipeline import (
     merge_round_robin,
 )
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
+from DashAI.back.models.RAG.transformation.base_query_transformation import (
+    QueryTransformationResult,
+)
 
 # ---------------------------------------------------------------------------
 # helpers
@@ -145,9 +148,10 @@ class _StubTransformer:
 
     def transform(self, message, history):
         self.calls.append({"message": message, "history": history})
-        result = MagicMock()
-        result.queries = list(self.queries)
-        return result
+        return QueryTransformationResult(queries=list(self.queries))
+
+    def close(self) -> None:
+        """Part of the stage contract: nothing to release."""
 
 
 class _SleepingTransformer:
@@ -161,18 +165,22 @@ class _SleepingTransformer:
 
     def transform(self, message, history):
         time.sleep(self.sleep_seconds)
-        result = MagicMock()
-        result.queries = list(self.queries)
-        return result
+        return QueryTransformationResult(queries=list(self.queries))
+
+    def close(self) -> None:
+        """Part of the stage contract: nothing to release."""
 
 
 class _NoQueriesTransformer:
-    """Transformer returning a result object that lacks ``.queries``."""
+    """Transformer returning a well-formed result that carries no queries."""
 
     reranker = None
 
     def transform(self, message, history):
-        return object()
+        return QueryTransformationResult(queries=[])
+
+    def close(self) -> None:
+        """Part of the stage contract: nothing to release."""
 
 
 class _RecordingReranker:

@@ -20,6 +20,9 @@ from unittest.mock import MagicMock
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.RAG_pipeline import RAGPipeline, RAGPipelineConfig
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
+from DashAI.back.models.RAG.transformation.base_query_transformation import (
+    QueryTransformationResult,
+)
 
 # ---------------------------------------------------------------------------
 # helpers
@@ -53,17 +56,10 @@ def _transformer(queries, message="", justification=""):
     return transformer
 
 
-class _LegacyTransformationResult:
-    """A plugin-style result carrying only ``queries`` (no narrative fields)."""
-
-    def __init__(self, queries):
-        self.queries = list(queries)
-
-
 def _legacy_transformer(queries):
-    """A transformer stub whose result predates the narrative fields."""
+    """A transformer stub whose result carries no narrative text."""
     transformer = MagicMock()
-    transformer.transform.return_value = _LegacyTransformationResult(queries)
+    transformer.transform.return_value = QueryTransformationResult(queries=queries)
     # A MagicMock would otherwise expose an auto-created, truthy reranker.
     transformer.reranker = None
     return transformer
@@ -317,8 +313,8 @@ class TestProgressNarrative:
         }
         assert "justification" not in retrieving
 
-    def test_legacy_transformer_without_narrative_fields_still_works(self):
-        """A plugin result with only ``queries`` keeps the existing payload."""
+    def test_result_without_narrative_text_keeps_the_declared_empty_defaults(self):
+        """A result with only ``queries`` keeps the payload; its text stays empty."""
         events = []
         pipeline = _make_pipeline(
             query_transformation=_legacy_transformer(["legacy"]),

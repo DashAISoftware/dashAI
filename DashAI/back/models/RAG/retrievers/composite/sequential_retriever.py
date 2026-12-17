@@ -7,7 +7,10 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
-from DashAI.back.models.RAG.exceptions import RAGRetrieverError
+from DashAI.back.models.RAG.exceptions import (
+    RAGRetrieverEmptyChildrenError,
+    RAGRetrieverError,
+)
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
@@ -192,19 +195,34 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
 
         Returns:
             A list of ``(chunk_id, distance)`` tuples sorted by distance.
+
+        Raises:
+            RAGRetrieverEmptyChildrenError: If the cascade has no children.
         """
-        if not self._children:
-            return []
-        return self._children[-1].score_chunks(chunk_ids, query)
+        return self._last_child().score_chunks(chunk_ids, query)
 
     @property
     def retrieval_top_k(self) -> int:
         """Return the ``top_k`` of the last (most restrictive) child.
 
         Returns:
-            The ``top_k`` of the last child, or ``1`` if there are no
-            children.
+            The ``top_k`` of the last child.
+
+        Raises:
+            RAGRetrieverEmptyChildrenError: If the cascade has no children.
         """
-        if self._children:
-            return self._children[-1].retrieval_top_k
-        return 1
+        return self._last_child().retrieval_top_k
+
+    def _last_child(self) -> BaseRetriever:
+        """Return the last child, the cascade's authoritative stage.
+
+        Raises:
+            RAGRetrieverEmptyChildrenError: If the cascade has no children. The
+                schema requires at least two, so an empty cascade is a broken
+                configuration and is never answered with a default.
+        """
+        if not self._children:
+            raise RAGRetrieverEmptyChildrenError(
+                f"{type(self).__name__} has no children; it needs at least one."
+            )
+        return self._children[-1]

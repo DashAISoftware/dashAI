@@ -37,6 +37,15 @@ class BasePrompt(ConfigObject):
     #: must carry its own template.
     TEMPLATE_INJECTED_FROM_METADATA: ClassVar[bool] = False
 
+    #: Inert technique metadata of the prompt family. Every prompt inherits this
+    #: empty mapping unless its class declares its own.
+    metadata: ClassVar[Dict[str, Any]] = {}
+
+    #: Placeholders every template of the prompt must contain. Each concrete
+    #: prompt declares them, itself or through an ancestor; reading a prompt that
+    #: declares none fails with AttributeError.
+    required_placeholders: ClassVar[List[str]]
+
     @classmethod
     def merge_defaults(
         cls, schema_defaults: Dict[str, Any], caller_params: Dict[str, Any]
@@ -127,10 +136,9 @@ class BasePrompt(ConfigObject):
         Returns
         -------
         Dict[str, Any]
-            A copy of the class ``metadata`` attribute, or an empty dict when
-            the subclass does not declare one.
+            A copy of the class ``metadata`` attribute.
         """
-        return dict(getattr(cls, "metadata", {}))
+        return dict(cls.metadata)
 
     @classmethod
     def get_required_placeholders(cls) -> List[str]:
@@ -141,11 +149,6 @@ class BasePrompt(ConfigObject):
         Raises:
             AttributeError: If the subclass does not define 'required_placeholders'.
         """
-        if not hasattr(cls, "required_placeholders"):
-            raise AttributeError(
-                f"Prompt subclass {cls.__name__} must define "
-                "'required_placeholders' class attribute."
-            )
         return cls.required_placeholders
 
     @classmethod

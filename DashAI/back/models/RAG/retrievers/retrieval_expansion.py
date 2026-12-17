@@ -10,7 +10,7 @@ The options live in this module instead of in each retriever so the semantics,
 the defaults and the user-facing labels stay identical across all retrievers.
 """
 
-from typing import Any, Dict, Final, List, Tuple
+from typing import Any, Dict, Final, Tuple
 
 from pydantic import ConfigDict, field_validator
 
@@ -21,6 +21,8 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.RAG.retrievers.ref_utils import ParamsRecurse, map_params
+from DashAI.back.models.RAG.utils import require_bool, require_int
 
 #: Schema param name of the retrieve-then-expand switch.
 ENABLE_FIELD: Final[str] = "enable_retrieve_then_expand"
@@ -60,19 +62,15 @@ def _strip_ignored_keys(value: Any, ignored_keys: Tuple[str, ...]) -> Any:
     Any
         A deep-enough copy without the ignored keys.
     """
-    if isinstance(value, dict):
-        stripped: Dict[str, Any] = {}
-        for key, item in value.items():
-            if key in ignored_keys:
-                continue
-            stripped[key] = _strip_ignored_keys(item, ignored_keys)
-        return stripped
-    if isinstance(value, list):
-        stripped_list: List[Any] = []
-        for item in value:
-            stripped_list.append(_strip_ignored_keys(item, ignored_keys))
-        return stripped_list
-    return value
+
+    def on_mapping(mapping: Dict[str, Any], recurse: ParamsRecurse) -> Dict[str, Any]:
+        return {
+            key: recurse(item)
+            for key, item in mapping.items()
+            if key not in ignored_keys
+        }
+
+    return map_params(value, on_mapping=on_mapping)
 
 
 def strip_expansion_options(params: Dict[str, Any]) -> Dict[str, Any]:
@@ -205,12 +203,7 @@ class RetrievalExpansionSchema(BaseSchema):
         ValueError
             If the value is not a real ``bool``.
         """
-        if not isinstance(value, bool):
-            raise ValueError(
-                f"'{ENABLE_FIELD}' must be a boolean, got "
-                f"{type(value).__name__} {value!r}."
-            )
-        return value
+        return require_bool(value, ENABLE_FIELD)
 
     @field_validator(WINDOW_FIELD, mode="before")
     @classmethod
@@ -238,14 +231,4 @@ class RetrievalExpansionSchema(BaseSchema):
             If the value is not a real ``int`` or lies outside
             ``[1, MAX_EXPAND_WINDOW]``.
         """
-        if isinstance(value, bool) or not isinstance(value, int):
-            raise ValueError(
-                f"'{WINDOW_FIELD}' must be an integer, got "
-                f"{type(value).__name__} {value!r}."
-            )
-        if value < 1 or value > MAX_EXPAND_WINDOW:
-            raise ValueError(
-                f"'{WINDOW_FIELD}' must be between 1 and {MAX_EXPAND_WINDOW}, "
-                f"got {value}."
-            )
-        return value
+        return require_int(value, WINDOW_FIELD, minimum=1, maximum=MAX_EXPAND_WINDOW)

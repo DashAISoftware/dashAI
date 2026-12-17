@@ -31,7 +31,9 @@ from DashAI.back.models.RAG.exceptions import (
 )
 from DashAI.back.models.RAG.RAG_constants import COMPONENT_KEY, PARAMS_KEY
 from DashAI.back.models.RAG.retrievers.ref_utils import (
+    ParamsRecurse,
     is_component_ref,
+    map_params,
     resolve_subclass,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
@@ -118,11 +120,21 @@ SchemaSummary = TypedDict(
 )
 
 
+def _json_safe_leaf(value: Any, recurse: ParamsRecurse) -> Any:
+    """Make a scalar leaf JSON-serializable; tuples are walked as lists."""
+    if isinstance(value, Enum):
+        return recurse(value.value)
+    if isinstance(value, tuple):
+        return recurse(list(value))
+    return value
+
+
 def _json_safe(value: Any) -> Any:
     """Return a JSON-serializable copy of ``value``.
 
     Enums are replaced by their ``.value``; lists, tuples and dicts are walked
-    recursively; every other value (primitives included) is returned as-is.
+    recursively by :func:`map_params`; every other value (primitives included)
+    is returned as-is.
 
     Parameters
     ----------
@@ -134,19 +146,7 @@ def _json_safe(value: Any) -> Any:
     Any
         A JSON-serializable value with enum instances replaced by their values.
     """
-    if isinstance(value, Enum):
-        return _json_safe(value.value)
-    if isinstance(value, dict):
-        converted: Dict[Any, Any] = {}
-        for key, item in value.items():
-            converted[key] = _json_safe(item)
-        return converted
-    if isinstance(value, (list, tuple)):
-        converted_list: List[Any] = []
-        for item in value:
-            converted_list.append(_json_safe(item))
-        return converted_list
-    return value
+    return map_params(value, on_leaf=_json_safe_leaf)
 
 
 class BaseRetriever(ConfigObject, ABC):
@@ -978,11 +978,22 @@ class BaseRetriever(ConfigObject, ABC):
         return self.collapse_overlapping_chunks(expanded)
 
     def init_model(self) -> None:
-        """Called by the factory **after** ``inject_infra()``.
+        """Called by the setup service **after** ``inject_infra()``.
 
         Subclasses restore saved state (``load()``) or compute initial
-        state (``_fit()``, ``_init_embedding()``).  Default is a no-op.
+        state (``_fit()``, ``_init_embedding()``). The base has no state to
+        initialise, so it raises: a class that owns no state declares that by
+        overriding this method with an explicit no-op (see
+        :class:`CompositeRetriever`).
+
+        Raises
+        ------
+        NotImplementedError
+            Always, in the base class.
         """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not implement init_model()."
+        )
 
     def close(self) -> None:
         """Release resources owned by this retriever.
@@ -1292,15 +1303,29 @@ class BaseRetriever(ConfigObject, ABC):
     def save(self, filename: str = "") -> None:
         """Persist the retriever's state to disk.
 
+        The base has no state to persist, so it raises; retriever families that
+        persist (unit retrievers) implement it, and a composite that owns no
+        state overrides it with an explicit no-op.
+
         Args:
             filename: Optional filename override. Defaults to an empty
                 string (subclasses determine their own default path).
+
+        Raises:
+            NotImplementedError: Always, in the base class.
         """
+        raise NotImplementedError(f"{type(self).__name__} does not implement save().")
 
     def load(self, filename: str = "") -> None:
         """Restore the retriever's state from disk.
 
+        The base has no state to restore, so it raises; see :meth:`save`.
+
         Args:
             filename: Optional filename override. Defaults to an empty
                 string (subclasses determine their own default path).
+
+        Raises:
+            NotImplementedError: Always, in the base class.
         """
+        raise NotImplementedError(f"{type(self).__name__} does not implement load().")

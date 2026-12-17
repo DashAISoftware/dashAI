@@ -10,7 +10,6 @@ proxy rather than through mocks.
 
 from __future__ import annotations
 
-from types import SimpleNamespace
 from typing import Dict, List
 from unittest.mock import MagicMock
 
@@ -23,6 +22,9 @@ from DashAI.back.models.RAG.RAG_pipeline import RAGPipeline, RAGPipelineConfig
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
+)
+from DashAI.back.models.RAG.transformation.base_query_transformation import (
+    QueryTransformationResult,
 )
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
@@ -105,7 +107,7 @@ class _ProxyTransformer:
         if self.fail:
             raise RuntimeError("transformation exploded")
         queries = self.queries or [f"rewritten:{message}"]
-        return SimpleNamespace(queries=list(queries))
+        return QueryTransformationResult(queries=list(queries))
 
     def close(self) -> None:
         self.llm_model.close()
@@ -335,8 +337,8 @@ def test_stage_failure_still_closes_its_model(
     assert _RecordingBackend.max_live == 1
 
 
-def test_release_swallows_cleanup_errors_and_missing_hooks() -> None:
-    """Cleanup must never mask a stage failure."""
+def test_release_swallows_cleanup_errors_and_skips_absent_stages() -> None:
+    """Cleanup must never mask a stage failure; an absent stage is skipped."""
     calls: List[str] = []
 
     class _BrokenClose:
@@ -345,10 +347,15 @@ def test_release_swallows_cleanup_errors_and_missing_hooks() -> None:
             raise RuntimeError("cleanup failed")
 
     RAGPipeline._release(_BrokenClose())
-    RAGPipeline._release(object())
     RAGPipeline._release(None)
 
     assert calls == ["close"]
+
+
+def test_release_of_a_stage_without_a_close_hook_fails_loudly() -> None:
+    """A stage model without ``close`` is a programming error, never skipped."""
+    with pytest.raises(AttributeError):
+        RAGPipeline._release(object())
 
 
 def test_stage_close_failure_cannot_replace_the_stage_error() -> None:

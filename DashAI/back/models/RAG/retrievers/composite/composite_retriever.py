@@ -242,6 +242,30 @@ class CompositeRetriever(BaseRetriever, ABC):
         """
         return list(self._children)
 
+    def init_model(self) -> None:
+        """Initialise nothing: a composite owns no state of its own.
+
+        Each child is initialised by its own setup. The composite states this
+        explicitly, so the base class's refusal never applies to it by accident.
+        """
+
+    def save(self, filename: str = "") -> None:
+        """Persist nothing: a composite owns no state of its own.
+
+        Its children persist themselves; the composite's bridge row is written
+        by the setup service. The base class's refusal does not apply.
+
+        Args:
+            filename: Ignored; a composite has no file of its own.
+        """
+
+    def load(self, filename: str = "") -> None:
+        """Restore nothing: a composite owns no state of its own.
+
+        Args:
+            filename: Ignored; a composite has no file of its own.
+        """
+
     def close(self) -> None:
         """Release every child's resources and this composite's own.
 

@@ -27,6 +27,7 @@ from DashAI.back.models.RAG.RAG_models_factory import RAGModelsFactory
 from DashAI.back.models.RAG.RAG_pipeline import RAGPipeline, RAGPipelineConfig
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
@@ -410,7 +411,7 @@ class SetupService:
         if stage is None:
             return None
         reference = stage.params.get(RERANKER_KEY)
-        transformer_class = self._registry[stage.component]["class"]
+        transformer_class = resolve_component_class(self._registry, stage.component)
         if not reference or RERANKER_KEY not in transformer_class.SCHEMA.model_fields:
             return None
 
@@ -443,11 +444,10 @@ class SetupService:
         result : Optional[RetrieverSetupResult]
             The built retriever, or ``None`` when there is nothing to release.
         """
-        close = getattr(getattr(result, "model", None), "close", None)
-        if not callable(close):
+        if result is None:
             return
         try:
-            close()
+            result.model.close()
         except Exception:
             log.warning("Error closing a retriever after a failure.", exc_info=True)
 

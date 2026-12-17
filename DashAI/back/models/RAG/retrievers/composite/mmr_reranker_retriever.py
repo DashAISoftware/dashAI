@@ -221,6 +221,13 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         try:
             vectors = child.get_chunk_vectors(ordered_ids)
         except (ValueError, RAGRetrieverError):
+            # The fallback is a documented degraded mode, so the query still
+            # answers; the cause is logged in full instead of being dropped.
+            log.warning(
+                "MMRRerankerRetriever: the child's chunk vectors are unavailable. "
+                "Falling back to top-k without MMR.",
+                exc_info=True,
+            )
             return self._top_k_fallback(ordered, child_node)
 
         if len(vectors) != len(ordered):

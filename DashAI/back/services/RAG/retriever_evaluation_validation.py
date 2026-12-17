@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import copy
 import logging
-from typing import Any, Dict, List
+from typing import Any, Callable, Dict, List
 
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
@@ -22,12 +22,16 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_LLM_MODEL_KEY,
     RAG_PARAM_RETRIEVER_MODEL,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.llm_judged_composite import (
     LLMJudgedComposite,
 )
 from DashAI.back.models.RAG.retrievers.ref_utils import (
-    REGISTRY_CLASS_KEY,
+    ParamsRecurse,
     component_is_subclass_of,
+    map_params,
+    resolve_component_class,
+    resolve_subclass,
 )
 from DashAI.back.services.RAG.nested_component_validation import (
     NestedComponentValidator,
@@ -84,11 +88,9 @@ class RetrieverEvaluationValidationService:
         params = retriever_ref.get(PARAMS_KEY)
         if not isinstance(params, dict):
             raise ValueError(f"Missing or invalid 'params' in {where}.")
-        if component_name not in self._registry:
-            raise ValueError(
-                f"Component '{component_name}' at {where} is not registered."
-            )
-        component_class = self._registry[component_name][REGISTRY_CLASS_KEY]
+        component_class = resolve_subclass(
+            self._registry, component_name, BaseRetriever, where
+        )
 
         self._nested.validate_nested(
             component_class, params, f"{RAG_PARAM_RETRIEVER_MODEL}.{PARAMS_KEY}"
@@ -114,6 +116,8 @@ class RetrieverEvaluationValidationService:
             return
         name = retriever_ref.get(COMPONENT_KEY)
         params = retriever_ref.get(PARAMS_KEY)
+        # An unregistered name is not an error here: validate() reports it, and
+        # the defaults are applied only to a reference that can be resolved.
         if not name or not isinstance(params, dict) or name not in self._registry:
             return
 
@@ -125,7 +129,7 @@ class RetrieverEvaluationValidationService:
             **copy.deepcopy(resolve_component_defaults(name, self._registry)),
             **params,
         }
-        component_class = self._registry[name][REGISTRY_CLASS_KEY]
+        component_class = resolve_component_class(self._registry, name)
         self._nested.apply_nested_defaults(
             component_class, merged, f"{RAG_PARAM_RETRIEVER_MODEL}.{PARAMS_KEY}"
         )
@@ -150,14 +154,7 @@ class RetrieverEvaluationValidationService:
         ValueError
             If any nested agentic reference is malformed.
         """
-        if isinstance(value, dict):
-            if self._is_llm_judged(value.get(COMPONENT_KEY)):
-                self.validate(value)
-            for child in value.values():
-                self.validate_recursive(child)
-        elif isinstance(value, list):
-            for child in value:
-                self.validate_recursive(child)
+        self._for_each_judged(value, self.validate)
 
     def apply_defaults_recursive(self, value: Any) -> None:
         """Apply defaults to every agentic retriever found in ``value``.
@@ -173,14 +170,35 @@ class RetrieverEvaluationValidationService:
             A ``{component, params}`` reference, a params container, or a list
             of either. Mutated in place when an agentic ref is found.
         """
-        if isinstance(value, dict):
-            if self._is_llm_judged(value.get(COMPONENT_KEY)):
-                self.apply_defaults(value)
-            for child in value.values():
-                self.apply_defaults_recursive(child)
-        elif isinstance(value, list):
-            for child in value:
-                self.apply_defaults_recursive(child)
+        self._for_each_judged(value, self.apply_defaults)
+
+    def _for_each_judged(
+        self, value: Any, action: Callable[[Dict[str, Any]], None]
+    ) -> None:
+        """Run *action* on every language-model-judged reference under *value*.
+
+        The walk is :func:`map_params`; this method only decides which mappings
+        are judged. The action runs before the walk descends into the mapping,
+        so a defaulted mapping's new params are walked too.
+
+        Parameters
+        ----------
+        value : Any
+            The params tree to search.
+        action : Callable[[Dict[str, Any]], None]
+            Applied to each judged reference, which it may mutate.
+        """
+
+        def on_mapping(
+            mapping: Dict[str, Any], recurse: ParamsRecurse
+        ) -> Dict[str, Any]:
+            if self._is_llm_judged(mapping.get(COMPONENT_KEY)):
+                action(mapping)
+            for child in mapping.values():
+                recurse(child)
+            return mapping
+
+        map_params(value, on_mapping=on_mapping)
 
     # ------------------------------------------------------------------
     # Private helpers
@@ -223,7 +241,7 @@ class RetrieverEvaluationValidationService:
             If the language model does not support function calling.
         """
         llm_name = params[RAG_LLM_MODEL_KEY][COMPONENT_KEY]
-        llm_class = self._registry[llm_name][REGISTRY_CLASS_KEY]
+        llm_class = resolve_component_class(self._registry, llm_name)
         if not llm_class.supports_function_calling():
             raise ValueError(
                 f"Component '{llm_name}' at "

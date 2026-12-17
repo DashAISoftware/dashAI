@@ -59,7 +59,7 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PROGRESS_STAGE_TRANSFORMING,
     TRACE_STAGE_RERANK,
 )
-from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever, Closeable
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
@@ -780,7 +780,7 @@ class RAGPipeline(BaseGenerativeModel):
             raise RAGQueryTransformationError(
                 f"Query transformation failed: {str(e)}"
             ) from e
-        raw_queries = getattr(transformation_result, "queries", None)
+        raw_queries = transformation_result.queries
         if not isinstance(raw_queries, list) or not raw_queries:
             raise RAGQueryTransformationError(
                 "Query transformation returned no queries."
@@ -789,12 +789,8 @@ class RAGPipeline(BaseGenerativeModel):
         return ResolvedQueries(
             queries=transformed_queries,
             transformed_queries=transformed_queries,
-            message=normalize_progress_text(
-                getattr(transformation_result, "message", "")
-            ),
-            justification=normalize_progress_text(
-                getattr(transformation_result, "justification", "")
-            ),
+            message=normalize_progress_text(transformation_result.message),
+            justification=normalize_progress_text(transformation_result.justification),
         )
 
     def _retrieve(
@@ -924,7 +920,7 @@ class RAGPipeline(BaseGenerativeModel):
             ) from e
 
     @staticmethod
-    def _release(stage_model: Any) -> None:
+    def _release(stage_model: Closeable | None) -> None:
         """Release a stage model without letting cleanup mask a failure.
 
         Parameters
@@ -935,12 +931,21 @@ class RAGPipeline(BaseGenerativeModel):
         Returns
         -------
         None
-            Nothing. A missing hook is ignored and a close error is logged as a
-            warning, so teardown never replaces the stage's own failure.
+            Nothing. An absent stage (no reranker configured) is skipped; a
+            close error is logged as a warning, so teardown never replaces the
+            stage's own failure.
+
+        Raises
+        ------
+        AttributeError
+            If the stage model has no ``close`` hook. Every stage model declares
+            one, so a missing hook is a programming error and is not skipped.
         """
-        close = getattr(stage_model, "close", None)
-        if not callable(close):
+        if stage_model is None:
             return
+        # Read outside the try: a stage model without a close() hook is a
+        # programming error and raises AttributeError instead of being logged.
+        close = stage_model.close
         try:
             close()
         except Exception:

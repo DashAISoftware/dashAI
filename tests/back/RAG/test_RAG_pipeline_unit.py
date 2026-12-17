@@ -137,6 +137,9 @@ class _SleepingRetriever:
         self.sleep_seconds = sleep_seconds
         self.chunks = [] if chunks is None else chunks
 
+    def close(self) -> None:
+        """Part of the stage contract: nothing to release."""
+
     def collapse_overlapping_chunks(self, chunks):
         """Stub: this retriever returns no overlapping chunks."""
         return chunks

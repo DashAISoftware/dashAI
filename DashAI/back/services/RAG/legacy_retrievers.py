@@ -344,6 +344,9 @@ def _with_defaults(name: Any, params: Dict[str, Any], registry) -> Dict[str, Any
         ``params`` over the schema defaults, restricted to the schema fields;
         ``params`` unchanged for an unregistered component.
     """
+    # A saved reference to a component that is no longer registered keeps its
+    # parameters as saved: the backfill must not drop them, and the component's
+    # own validation reports the missing name later.
     if not isinstance(name, str) or name not in registry:
         return params
     schema = registry[name]["schema"] or {}
