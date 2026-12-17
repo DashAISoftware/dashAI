@@ -27,7 +27,6 @@ def _create_rag_session(session_factory, prompt_id: int, name: str):
                 },
                 "similarity_function": {"component": "CosineSimilarity", "params": {}},
                 "top_k": 1,
-                "similarity_threshold": None,
             },
         },
         "generation_model": {

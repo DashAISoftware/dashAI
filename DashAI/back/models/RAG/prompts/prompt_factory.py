@@ -4,8 +4,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
-from DashAI.back.models.RAG.exceptions import RAGComponentNotFoundError
 from DashAI.back.models.RAG.prompts import BasePrompt
+from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 
 
 @dataclass(frozen=True)
@@ -42,15 +42,9 @@ class PromptFactory:
             RAGComponentNotFoundError: If the component_name is not found
                 in the registry.
         """
-        try:
-            prompt_class = self._registry[component_name]["class"]
-        except KeyError as err:
-            raise RAGComponentNotFoundError(
-                f"Prompt component '{component_name}' not found in registry"
-            ) from err
+        prompt_class = resolve_component_class(self._registry, component_name)
 
-        if hasattr(prompt_class, "SCHEMA") and prompt_class.SCHEMA is not None:
-            prompt_class.SCHEMA(**params)
+        prompt_class.SCHEMA.model_validate(params)
 
         model = prompt_class(**params)
         return PromptFactoryResult(model=model)

@@ -52,10 +52,6 @@ TEMPLATES_KEY: Final[str] = "templates"
 TECHNIQUE_ORDER: Final[tuple] = ("rewriting", "expansion", "decomposition")
 
 
-def _no_template_check(_component: str, _template: str) -> None:
-    """Stand in for the prompt validator, which defaulting never calls."""
-
-
 def _default_prompt_name(technique: str, registry: ComponentRegistry) -> str:
     """Return the default prompt registered for a technique.
 
@@ -115,7 +111,7 @@ def _build(entry: Dict[str, Any], registry: ComponentRegistry) -> Dict[str, Any]
         }
     }
     # ``is_new=False``: enabling the stage on a stored session is an update.
-    QueryTransformationValidationService(registry, _no_template_check).apply_defaults(
+    QueryTransformationValidationService(registry).apply_defaults(
         normalized, is_new=False
     )
     ref = normalized[RAG_PARAM_QUERY_TRANSFORMATION]

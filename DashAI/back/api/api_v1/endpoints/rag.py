@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from DashAI.back.core.utils import localize
 from DashAI.back.dependencies.database.models import GenerativeSession
+from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.job.RAG_index_job import RAGIndexJob
 from DashAI.back.models.RAG.exceptions import RAGPipelineConfigError
 from DashAI.back.models.RAG.RAG_constants import RAG_PARAM_KEYS
@@ -426,6 +427,7 @@ def _raise_session_documents_error(error: Exception) -> NoReturn:
 def list_session_documents(
     session_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
     """List the Data documents a RAG session uses.
 
@@ -448,7 +450,9 @@ def list_session_documents(
     """
     with session_factory() as db:
         try:
-            documents = SessionDocumentService(db).list_documents(session_id)
+            documents = SessionDocumentService(
+                db, component_registry=component_registry
+            ).list_documents(session_id)
         except (LookupError, ValueError) as e:
             _raise_session_documents_error(e)
         return [_session_document_row(document) for document in documents]
@@ -460,6 +464,7 @@ def attach_session_documents(
     body: AttachDocumentsBody,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
     """Attach Data documents to a RAG session.
 
@@ -491,9 +496,9 @@ def attach_session_documents(
     """
     with session_factory() as db:
         try:
-            documents = SessionDocumentService(db, job_queue).attach(
-                session_id, body.document_ids
-            )
+            documents = SessionDocumentService(
+                db, job_queue, component_registry=component_registry
+            ).attach(session_id, body.document_ids)
         except (LookupError, ValueError) as e:
             _raise_session_documents_error(e)
         return [_session_document_row(document) for document in documents]
@@ -508,6 +513,7 @@ def detach_session_document(
     document_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
     """Detach a document from a RAG session; it stays in the Data module.
 
@@ -534,7 +540,9 @@ def detach_session_document(
     """
     with session_factory() as db:
         try:
-            SessionDocumentService(db, job_queue).detach(session_id, document_id)
+            SessionDocumentService(
+                db, job_queue, component_registry=component_registry
+            ).detach(session_id, document_id)
         except (LookupError, ValueError) as e:
             _raise_session_documents_error(e)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -19,16 +19,31 @@ from unittest.mock import MagicMock
 
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.RAG_pipeline import RAGPipeline, RAGPipelineConfig
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
+from DashAI.back.models.RAG.transformation.base_query_transformation import (
+    QueryTransformationResult,
+)
 
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
 
 
+class _RetrieverDouble(MagicMock):
+    """Retriever mock whose checked call goes through its ``retrieve`` mock."""
+
+
 def _retriever_stub(chunks):
-    """A ``(chunks, trace)`` tuple, the shape every retriever now returns."""
-    return (chunks, {"name": "MockRetriever", "chunks": [chunk_ref(c) for c in chunks]})
+    """A :class:`RetrievalResult`, the shape every retriever now returns."""
+    return RetrievalResult(
+        chunks,
+        {
+            "name": "MockRetriever",
+            "chunks": [chunk_ref(c) for c in chunks],
+            "schema_summary": {"class": "MockRetriever", "params": {}},
+        },
+    )
 
 
 def _transformer(queries, message="", justification=""):
@@ -44,17 +59,10 @@ def _transformer(queries, message="", justification=""):
     return transformer
 
 
-class _LegacyTransformationResult:
-    """A plugin-style result carrying only ``queries`` (no narrative fields)."""
-
-    def __init__(self, queries):
-        self.queries = list(queries)
-
-
 def _legacy_transformer(queries):
-    """A transformer stub whose result predates the narrative fields."""
+    """A transformer stub whose result carries no narrative text."""
     transformer = MagicMock()
-    transformer.transform.return_value = _LegacyTransformationResult(queries)
+    transformer.transform.return_value = QueryTransformationResult(queries=queries)
     # A MagicMock would otherwise expose an auto-created, truthy reranker.
     transformer.reranker = None
     return transformer
@@ -81,7 +89,7 @@ def _make_pipeline(
         documents = {1: doc1, 2: doc2}
 
     if retriever is None:
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
 
     if prompt_model is None:
@@ -118,7 +126,7 @@ class TestProgressWithoutTransformation:
     def test_emits_retrieving_then_generating(self):
         """No transformation stage → exactly retrieving then generating."""
         events = []
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         pipeline = _make_pipeline(retriever=retriever)
 
@@ -151,7 +159,7 @@ class TestProgressWithTransformation:
     def test_emits_transforming_retrieving_generating(self):
         """Enabled transformation → transforming, retrieving, generating."""
         events = []
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         pipeline = _make_pipeline(
             retriever=retriever,
@@ -172,7 +180,7 @@ class TestProgressWithTransformation:
     def test_transforming_recorded_before_retrieve(self):
         """The transforming event precedes the first retriever call."""
         order = []
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.side_effect = lambda query: (
             order.append("retrieve") or _retriever_stub([])
         )
@@ -198,7 +206,7 @@ class TestProgressWithTransformation:
 class TestProgressOptionalCallback:
     def test_generate_without_callback_still_works(self):
         """Omitting the callback leaves the existing behaviour unchanged."""
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         pipeline = _make_pipeline(retriever=retriever)
 
@@ -217,7 +225,7 @@ class TestProgressQueriesPayload:
     def test_queries_payload_matches_retrieved_queries(self):
         """The retrieval payload lists exactly the queries actually retrieved."""
         events = []
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.side_effect = lambda query: _retriever_stub([])
         pipeline = _make_pipeline(
             retriever=retriever,
@@ -239,7 +247,7 @@ class TestProgressQueriesPayload:
     def test_queries_payload_is_plain_list(self):
         """The queries payload is a list (JSON-native), never a tuple/set."""
         events = []
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub(
             [Chunk(id=1, document_id=1, document_position=0, text="t")]
         )
@@ -308,8 +316,8 @@ class TestProgressNarrative:
         }
         assert "justification" not in retrieving
 
-    def test_legacy_transformer_without_narrative_fields_still_works(self):
-        """A plugin result with only ``queries`` keeps the existing payload."""
+    def test_result_without_narrative_text_keeps_the_declared_empty_defaults(self):
+        """A result with only ``queries`` keeps the payload; its text stays empty."""
         events = []
         pipeline = _make_pipeline(
             query_transformation=_legacy_transformer(["legacy"]),

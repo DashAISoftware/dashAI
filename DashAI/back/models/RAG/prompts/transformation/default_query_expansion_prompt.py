@@ -128,6 +128,7 @@ class DefaultQueryExpansionPrompt(QueryExpansionPrompt):
     """Default prompt template for expanding a query into several queries."""
 
     SCHEMA = DefaultQueryExpansionPromptSchema
+    TEMPLATE_INJECTED_FROM_METADATA = True
     #: Registered component used when a user forks this default.
     CUSTOM_CLASS: str = "CustomQueryExpansionPrompt"
     DESCRIPTION: str = MultilingualString(

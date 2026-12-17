@@ -1,7 +1,6 @@
 import sqlalchemy as sa
-from alembic.config import Config
-
 from alembic import command
+from alembic.config import Config
 
 PARENT = "e7a2c5f9b1d3"
 REVISION = "72db19a8ec8d"

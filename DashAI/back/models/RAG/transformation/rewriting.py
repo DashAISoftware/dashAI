@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, ClassVar, Dict, List
+from typing import Any, Dict, List
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.exceptions import RAGTransformationOutputError
@@ -16,7 +16,21 @@ from DashAI.back.models.RAG.RAG_constants import (
 )
 from DashAI.back.models.RAG.transformation.llm_query_transformation import (
     LLMQueryTransformation,
+    LLMQueryTransformationSchema,
+    transformation_prompt_field,
 )
+
+
+class LLMQueryRewriterSchema(LLMQueryTransformationSchema):
+    """Schema for :class:`LLMQueryRewriter`.
+
+    Attributes:
+        prompt: The transformation prompt, which must be a rewriting prompt.
+    """
+
+    prompt: transformation_prompt_field(
+        QueryRewritingPrompt, "DefaultQueryRewritingPrompt"
+    )
 
 
 class LLMQueryRewriter(LLMQueryTransformation):
@@ -25,6 +39,8 @@ class LLMQueryRewriter(LLMQueryTransformation):
     The rewriting transformer is 1-to-1: it always returns a single query that
     folds the conversation context into the current request when needed.
     """
+
+    SCHEMA = LLMQueryRewriterSchema
 
     DISPLAY_NAME: str = MultilingualString(
         en="LLM Query Rewriter",
@@ -46,7 +62,6 @@ class LLMQueryRewriter(LLMQueryTransformation):
 
     EXPECTED_FUNCTION = "rewrite_query"
     ARGUMENT_KEY = "query"
-    TRANSFORMATION_PROMPT_BASE: ClassVar[type] = QueryRewritingPrompt
 
     FUNCTION_DESCRIPTION: str = (
         "Rewrites the user message into one self-contained search query that "

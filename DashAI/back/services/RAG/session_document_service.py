@@ -25,6 +25,7 @@ from DashAI.back.dependencies.database.models import (
     RAGSessionPrompt,
 )
 from DashAI.back.dependencies.job_queues.base_job_queue import BaseJobQueue
+from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_PARAM_DOCUMENTS,
     RAG_WORKFLOW_NAME,
@@ -63,9 +64,16 @@ class SessionDocumentService:
         before the documents it indexes change; ``None`` skips that.
     """
 
-    def __init__(self, db: Session, job_queue: Optional[BaseJobQueue] = None):
+    def __init__(
+        self,
+        db: Session,
+        job_queue: Optional[BaseJobQueue] = None,
+        *,
+        component_registry: ComponentRegistry,
+    ):
         self.db = db
         self._job_queue = job_queue
+        self._component_registry = component_registry
 
     def get_rag_session(self, session_id: int) -> GenerativeSession:
         """Return a RAG session or raise.
@@ -261,9 +269,9 @@ class SessionDocumentService:
             # below. The pointer is cleared with the same transaction.
             cancel_live_index_job(session, self._job_queue)
             self._delete_processes(session_id)
-            CleanupService(self.db).invalidate_session_artifacts(
-                session_id, commit=False
-            )
+            CleanupService(
+                self.db, self._component_registry
+            ).invalidate_session_artifacts(session_id, commit=False)
             self._delete_history(session_id)
             self._delete_document_links(session_id)
             # SQLite foreign keys are not enforced in this application, so the
@@ -279,9 +287,9 @@ class SessionDocumentService:
 
             # Runs while the pipeline still exists: it looks the pipeline up
             # to know which retriever and chunking rows belong to the session.
-            CleanupService(self.db).cleanup_orphaned_resources(
-                session_id, old_parameters, commit=False
-            )
+            CleanupService(
+                self.db, self._component_registry
+            ).cleanup_orphaned_resources(session_id, old_parameters, commit=False)
             # SQLite will not cascade this, and leaving it behind would make
             # the next session that reuses the id inherit a stale pipeline.
             self.db.query(RAGPipeline).filter(
@@ -407,7 +415,9 @@ class SessionDocumentService:
             The session whose documents are about to change.
         """
         cancel_live_index_job(session, self._job_queue)
-        CleanupService(self.db).invalidate_session_artifacts(session.id, commit=False)
+        CleanupService(self.db, self._component_registry).invalidate_session_artifacts(
+            session.id, commit=False
+        )
 
     def _delete_processes(self, session_id: int) -> None:
         """Delete a session's processes and their input/output rows."""

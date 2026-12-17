@@ -208,8 +208,8 @@ class FakePrompts:
 class FakeSessionDocuments:
     """Stands in for ``SessionDocumentService``, recording deletions."""
 
-    def __init__(self, db: Any, job_queue: Any) -> None:
-        """Keep the job queue.
+    def __init__(self, db: Any, job_queue: Any, *, component_registry: Any) -> None:
+        """Keep the job queue and the component registry.
 
         Parameters
         ----------
@@ -217,8 +217,11 @@ class FakeSessionDocuments:
             Database session.
         job_queue : Any
             Job queue.
+        component_registry : Any
+            Component registry.
         """
         self.job_queue = job_queue
+        self.component_registry = component_registry
 
     def delete_session(self, session_id: int, *, commit: bool = True) -> bool:
         """Record a deletion.

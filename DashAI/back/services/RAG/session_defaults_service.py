@@ -12,7 +12,7 @@ session view can always show a friendly label instead of a class name.
 
 from typing import Any, Dict, Optional
 
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_PARAM_CHUNKING_MODEL,
     RAG_PARAM_PROMPT,
@@ -60,8 +60,11 @@ def build_default_parameters(
         ``{chunking_model, retriever_model, prompt}``, each a fully resolved
         ``{"component": str, "params": dict}`` reference.
     """
-    prompt_params = resolve_component_defaults(DEFAULT_PROMPT, registry)
-    prompt_params["language"] = _resolve_prompt_language(accept_language)
+    prompt_params = complete_component_params(
+        DEFAULT_PROMPT,
+        {"language": _resolve_prompt_language(accept_language)},
+        registry,
+    )
 
     return {
         RAG_PARAM_CHUNKING_MODEL: get_default_chunking(registry),

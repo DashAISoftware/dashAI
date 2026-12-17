@@ -18,10 +18,6 @@ from DashAI.back.converters.scikit_learn.bag_of_words import BagOfWordsConverter
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.initial_components import get_initial_components
 from DashAI.back.models.hugging_face.qwen_model import Qwen3_8B
-from DashAI.back.models.RAG.RAG_constants import (
-    AGENTIC_RETRIEVER_NAMES,
-    COMPOSITE_RETRIEVER_NAMES,
-)
 from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_EMBEDDING_BATCH_SIZE,
     DEFAULT_EMBEDDING_OVERFLOW_STRATEGY,
@@ -49,6 +45,12 @@ from DashAI.back.models.RAG.retrievers.composite.agentic_reranker_retriever impo
 )
 from DashAI.back.models.RAG.retrievers.composite.agentic_single_retriever import (
     AgenticSingleRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
+    CompositeRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.llm_judged_composite import (
+    LLMJudgedComposite,
 )
 from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
     ParallelRetriever,
@@ -406,7 +408,7 @@ class TestAgenticRetrieverPlaceholders:
 
     def test_reranker_retriever_placeholders(self):
         assert self._placeholder(AgenticRerankerRetriever, "children") == [
-            default_hybrid_retriever()
+            default_semantic_retriever()
         ]
         assert self._placeholder(AgenticRerankerRetriever, "k1") == DEFAULT_RERANKER_K1
         assert (
@@ -451,14 +453,14 @@ class TestAgenticRetrieverPlaceholders:
         assert "AgenticRerankerRetriever" in registered
         assert "DefaultAgenticRerankerPrompt" in registered
         assert "CustomAgenticRerankerPrompt" in registered
-        assert "AgenticRerankerRetriever" in COMPOSITE_RETRIEVER_NAMES
-        assert "AgenticRerankerRetriever" in AGENTIC_RETRIEVER_NAMES
+        assert issubclass(AgenticRerankerRetriever, CompositeRetriever)
+        assert issubclass(AgenticRerankerRetriever, LLMJudgedComposite)
 
     def test_placeholders_are_independent_copies(self):
         depth_schema = AgenticSingleRetriever.get_schema()
-        depth_schema["properties"]["children"]["placeholder"][0]["params"][
-            "merge_strategy"
-        ] = "interleave"
+        depth_schema["properties"]["children"]["placeholder"][0]["params"]["top_k"] = (
+            999
+        )
 
         assert self._placeholder(AgenticSingleRetriever, "children") == [
             default_hybrid_retriever()

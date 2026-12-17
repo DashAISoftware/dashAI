@@ -21,6 +21,7 @@ from DashAI.back.dependencies.database.models import (
     Notebook,
 )
 from DashAI.back.dependencies.job_queues.base_job_queue import BaseJobQueue
+from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.documents.source_document import SourceDocument
 from DashAI.back.services.RAG.deferred_fs import remove_after_commit
 from DashAI.back.services.RAG.session_document_service import (
@@ -77,9 +78,16 @@ class DocumentService:
         Queue consulted to stop the deleted sessions' indexing jobs.
     """
 
-    def __init__(self, db: Session, job_queue: Optional[BaseJobQueue] = None) -> None:
+    def __init__(
+        self,
+        db: Session,
+        job_queue: Optional[BaseJobQueue] = None,
+        *,
+        component_registry: ComponentRegistry,
+    ) -> None:
         self.db = db
         self._job_queue = job_queue
+        self._component_registry = component_registry
 
     def load(self, document_ids: List[int]) -> Dict[int, SourceDocument]:
         """Load the parsed text of several documents.
@@ -140,7 +148,9 @@ class DocumentService:
         if document is None:
             raise DocumentNotFoundError("Document not found")
 
-        session_service = SessionDocumentService(self.db, self._job_queue)
+        session_service = SessionDocumentService(
+            self.db, self._job_queue, component_registry=self._component_registry
+        )
         sessions = session_service.sessions_using(document_id)
         if sessions and not cascade_sessions:
             raise DocumentInUseError(sessions, list(document.notebooks))

@@ -36,8 +36,6 @@ class TextToTextGenerationTaskModel(BaseGenerativeModel):
 
     COMPATIBLE_COMPONENTS = ["TextToTextGenerationTask"]
 
-    REQUIRED_EXTRA_KWARGS = []
-
     #: Whether the concrete backend can constrain its output to a function's
     #: JSON schema (llama.cpp grammar-constrained sampling, OpenAI tools API...).
     SUPPORTS_FUNCTION_CALLING: ClassVar[bool] = False

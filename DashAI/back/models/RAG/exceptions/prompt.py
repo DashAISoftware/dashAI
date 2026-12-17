@@ -7,8 +7,12 @@ class RAGPromptError(RAGWorkflowError):
     """Error in prompt template handling."""
 
 
-class RAGPromptValidationError(RAGPromptError):
-    """Prompt template validation failed (missing placeholders, etc.)."""
+class RAGPromptValidationError(RAGPromptError, ValueError):
+    """Prompt template validation failed (blank, malformed or missing placeholders).
+
+    A ``ValueError`` too, so that a configuration validator reports it with the
+    same error contract as the other reference checks.
+    """
 
 
 class RAGPromptTemplateError(RAGPromptError):

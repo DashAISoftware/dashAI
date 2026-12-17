@@ -8,7 +8,7 @@ recipe, so the frontend only has to render what it receives.
 import math
 from typing import Any, Dict, List
 
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.services.RAG.config_equality import configs_equal
 from DashAI.back.services.RAG.preset_info import CHUNKING_PRESET_INFO
@@ -98,8 +98,7 @@ def _describe(chunk_size: int) -> MultilingualString:
 
 def _build(preset: Dict[str, Any], registry) -> Dict[str, Any]:
     """Resolve one preset into a full ``{component, params}`` recipe."""
-    params = resolve_component_defaults(DEFAULT_CHUNKER, registry)
-    params.update(preset["config"])
+    params = complete_component_params(DEFAULT_CHUNKER, preset["config"], registry)
     return {
         "key": preset["key"],
         "display_name": preset["display_name"],

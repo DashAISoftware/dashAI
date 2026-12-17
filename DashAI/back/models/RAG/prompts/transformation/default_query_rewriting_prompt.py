@@ -123,6 +123,7 @@ class DefaultQueryRewritingPrompt(QueryRewritingPrompt):
     """Default prompt template for rewriting a query into a single search query."""
 
     SCHEMA = DefaultQueryRewritingPromptSchema
+    TEMPLATE_INJECTED_FROM_METADATA = True
     #: Registered component used when a user forks this default.
     CUSTOM_CLASS: str = "CustomQueryRewritingPrompt"
     DESCRIPTION: str = MultilingualString(

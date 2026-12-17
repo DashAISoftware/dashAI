@@ -39,6 +39,9 @@ from DashAI.back.services.RAG.cleanup_service import (
     has_stale_index_rows,
     run_post_index_cleanup,
 )
+from DashAI.back.services.RAG.session_document_service import (
+    SessionDocumentService,
+)
 from tests.back.RAG.conftest import _insert_data_document, _insert_rag_session
 from tests.back.RAG.test_bridge_tree_cleanup import _assert_sound
 from tests.back.RAG.test_index_cleanup import (
@@ -200,7 +203,7 @@ def _exists(db: Session, bridge_id: int) -> bool:
 
 
 def test_post_index_release_keeps_a_row_shared_by_retriever_and_reranker(
-    orm_db, tmp_path
+    orm_db, tmp_path, client
 ):
     """The live reranker root is kept with the retriever's row it shares."""
     stage = _stage(orm_db, tmp_path, "post_shared")
@@ -220,9 +223,9 @@ def test_post_index_release_keeps_a_row_shared_by_retriever_and_reranker(
         ),
     )
 
-    CleanupService(orm_db, rag_path=stage.rag).cleanup_after_reindex(
-        stage.session_id, live_root, shared
-    )
+    CleanupService(
+        orm_db, client.app.container["component_registry"], rag_path=stage.rag
+    ).cleanup_after_reindex(stage.session_id, live_root, shared)
 
     assert _exists(orm_db, live_root)
     assert _exists(orm_db, shared)
@@ -254,7 +257,9 @@ def test_post_index_release_without_a_built_reranker_protects_nothing(
     _assert_sound(orm_db)
 
 
-def test_post_index_release_refuses_an_unexpected_reranker_root(orm_db, tmp_path):
+def test_post_index_release_refuses_an_unexpected_reranker_root(
+    orm_db, tmp_path, client
+):
     """A reranker root the session's parameters do not name is refused as well."""
     stage = _stage(orm_db, tmp_path, "post_unexpected")
     live_root = _leaf(orm_db, stage, MAIN_K1, "live")
@@ -264,9 +269,9 @@ def test_post_index_release_refuses_an_unexpected_reranker_root(orm_db, tmp_path
     _set_parameters(orm_db, stage.session_id, _parameters(_sparse_ref(MAIN_K1), None))
 
     with pytest.raises(ValueError, match="does not match"):
-        CleanupService(orm_db, rag_path=stage.rag).cleanup_after_reindex(
-            stage.session_id, live_root, reranker_root
-        )
+        CleanupService(
+            orm_db, client.app.container["component_registry"], rag_path=stage.rag
+        ).cleanup_after_reindex(stage.session_id, live_root, reranker_root)
 
     assert _exists(orm_db, stale_root)
 
@@ -700,7 +705,7 @@ def test_saving_the_explicit_form_of_a_minimal_reference_keeps_the_retriever(
     assert _exists(orm_db, leaf)
 
 
-def test_a_boolean_fitted_parameter_does_not_match_a_number(orm_db, tmp_path):
+def test_a_boolean_fitted_parameter_does_not_match_a_number(orm_db, tmp_path, client):
     """Configuration equality is strict, so a fitted ``true`` is not ``1``."""
     stage = _stage(orm_db, tmp_path, "strict_match")
     bridge_id = _leaf(orm_db, stage, MAIN_K1, "flag")
@@ -713,8 +718,34 @@ def test_a_boolean_fitted_parameter_does_not_match_a_number(orm_db, tmp_path):
     orm_db.commit()
     bridge = orm_db.get(RAGRetriever, bridge_id)
 
-    matches = CleanupService(orm_db)._bridge_matches(
+    matches = CleanupService(orm_db, _registry(client))._bridge_matches(
         bridge, {"component": BM25, "params": {"k1": 1}}
     )
 
     assert matches is False
+
+
+def test_deleting_a_session_with_a_reranker_and_a_retriever_releases_both(
+    client: TestClient, orm_db, tmp_path
+):
+    """Deleting a session whose query-transformation reranker and retriever are
+    stored by reference succeeds and releases the rows both of them own."""
+    stage = _stage(orm_db, tmp_path, "delete_reranker")
+    retriever_root = _leaf(orm_db, stage, MAIN_K1, "retriever")
+    reranker_root = _leaf(orm_db, stage, RERANK_A_K1, "reranker")
+    orm_db.commit()
+    _set_parameters(
+        orm_db,
+        stage.session_id,
+        _parameters(_sparse_ref(MAIN_K1), _sparse_ref(RERANK_A_K1)),
+    )
+
+    deleted = SessionDocumentService(
+        orm_db, component_registry=client.app.container["component_registry"]
+    ).delete_session(stage.session_id)
+
+    assert deleted is True
+    assert orm_db.get(GenerativeSession, stage.session_id) is None
+    assert not _exists(orm_db, retriever_root)
+    assert not _exists(orm_db, reranker_root)
+    _assert_sound(orm_db)

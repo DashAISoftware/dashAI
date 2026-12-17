@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import pytest
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverEvaluationError,
@@ -25,12 +26,14 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PROGRESS_MESSAGE_KEY,
 )
 from DashAI.back.models.RAG.RAG_defaults import (
-    DEFAULT_FUNCTION_CALL_MAX_TRIALS,
     DEFAULT_RERANKER_K1,
     DEFAULT_RERANKER_TOP_K,
     MAX_FUNCTION_CALL_TRIALS,
 )
-from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    SELECTED_CHUNKS_KEY,
+)
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_reranker_retriever import (
     AgenticRerankerRetriever,
 )
@@ -40,10 +43,7 @@ from DashAI.back.models.RAG.retrievers.composite.filter_selection import (
     parse_filter_output,
 )
 from DashAI.back.models.RAG.retrievers.exceptions import CompositeValidationError
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    SELECTED_CHUNKS_KEY,
-)
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.text_to_text_generation_model import (
     FunctionCallResult,
     TextToTextGenerationTaskModel,
@@ -67,8 +67,10 @@ def _chunks(count: int, document_id: int = 1) -> List[Chunk]:
     ]
 
 
-class _FakeChild(BaseRetriever):
+class _FakeChild(ChunkScorer):
     """Deterministic child retriever recording its ``top_k`` hint."""
+
+    HONORS_TOP_K = True
 
     @classmethod
     def _get_main_parameters(cls) -> Dict[str, str]:
@@ -89,9 +91,15 @@ class _FakeChild(BaseRetriever):
         self.top_k_hints: List[Optional[int]] = []
         self.closed = 0
 
-    def retrieve(
-        self, query: str, top_k: Optional[int] = None, **kwargs: Any
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
+    def retrieve(self, query: str, top_k: Optional[int] = None) -> RetrievalResult:
         """Return the corpus prefix for the effective size."""
         self.top_k_hints.append(top_k)
         if self._honor_hint:
@@ -99,7 +107,7 @@ class _FakeChild(BaseRetriever):
             chunks = list(self._available[:effective])
         else:
             chunks = list(self._available)
-        return chunks, retriever_trace(self, chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return a constant distance per requested chunk."""
@@ -204,6 +212,13 @@ def _selection(*indices: int, **kwargs: Any) -> FunctionCallResult:
     )
 
 
+def _injected(node: Any) -> Any:
+    """Give a directly built node the empty chunk store production always injects."""
+    if node.chunks is None:
+        node.inject_infra("", {}, None, {})
+    return node
+
+
 def _filter(
     child: _FakeChild,
     llm: TextToTextGenerationTaskModel,
@@ -214,14 +229,15 @@ def _filter(
     function_call_max_trials: int = 1,
 ) -> AgenticRerankerRetriever:
     """Construct a reranker retriever directly."""
-    return AgenticRerankerRetriever(
-        children=[child],
+    retriever = AgenticRerankerRetriever(
+        children=[_injected(child)],
         k1=k1,
         top_k=top_k,
         prompt=_RecordingPrompt() if prompt is None else prompt,
         llm_model=llm,
         function_call_max_trials=function_call_max_trials,
     )
+    return _injected(retriever)
 
 
 # ---------------------------------------------------------------------------
@@ -235,7 +251,9 @@ def test_delegates_with_k1_and_returns_selected_in_model_order():
     llm = _FunctionCallingLLM([_selection(4, 1, 3)])
     retriever = _filter(child, llm, k1=6, top_k=3)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert child.top_k_hints == [6]
     assert [c.document_position for c in pool] == [3, 0, 2]
@@ -254,7 +272,9 @@ def test_short_circuits_when_candidates_fit_top_k_without_llm():
     llm = _FunctionCallingLLM([])
     retriever = _filter(child, llm, k1=10, top_k=5)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert [c.document_position for c in pool] == [0, 1, 2]
     assert child.top_k_hints == [10]
@@ -271,7 +291,9 @@ def test_empty_candidates_returns_empty_and_keeps_child_trace():
     llm = _FunctionCallingLLM([])
     retriever = _filter(child, llm, top_k=5)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert pool == []
     assert llm.fc_calls == []
@@ -345,7 +367,9 @@ def test_invalid_selection_is_retried_not_partially_applied():
     )
     retriever = _filter(child, llm, k1=6, top_k=3, function_call_max_trials=2)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.fc_calls) == 2
     assert [c.document_position for c in pool] == [0, 2]
@@ -371,7 +395,9 @@ def test_duplicate_or_over_budget_selection_is_retried():
     llm = _FunctionCallingLLM([_selection(2, 2, 4, 5), _selection(2, 4)])
     retriever = _filter(child, llm, k1=6, top_k=2, function_call_max_trials=2)
 
-    pool, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(llm.fc_calls) == 2
     assert [c.document_position for c in pool] == [1, 3]
@@ -390,7 +416,8 @@ def test_wrong_function_name_is_rejected_and_retried():
     )
     retriever = _filter(child, llm, k1=6, top_k=2, function_call_max_trials=2)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert [c.document_position for c in pool] == [0, 1]
     assert len(llm.fc_calls) == 2
@@ -419,7 +446,8 @@ def test_function_calling_json_string_arguments_are_resolved():
     )
     retriever = _filter(child, llm, k1=6, top_k=3)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert [c.document_position for c in pool] == [1, 0]
     assert len(llm.fc_calls) == 1
@@ -436,7 +464,8 @@ def test_malformed_json_string_arguments_are_retried():
     )
     retriever = _filter(child, llm, k1=6, top_k=2, function_call_max_trials=2)
 
-    pool, _ = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    pool = retrieved.chunks
 
     assert [c.document_position for c in pool] == [0, 1]
     assert len(llm.fc_calls) == 2
@@ -526,7 +555,8 @@ def test_trace_includes_children_and_json_serializable_selection():
     )
     retriever = _filter(child, llm, k1=6, top_k=3)
 
-    _, trace = retriever.retrieve("q")
+    retrieved = retriever.retrieve("q")
+    trace = retrieved.trace
 
     assert trace["children"][0]["name"] == "_FakeChild"
     selection = trace["selection"]
@@ -658,11 +688,19 @@ def test_required_prompt_and_llm_are_enforced():
 
     with pytest.raises(RAGRetrieverMissingParameterError, match="prompt"):
         AgenticRerankerRetriever(
-            children=[child], k1=5, top_k=2, llm_model=_FunctionCallingLLM([])
+            children=[child],
+            k1=5,
+            top_k=2,
+            llm_model=_FunctionCallingLLM([]),
+            function_call_max_trials=1,
         )
     with pytest.raises(RAGRetrieverMissingParameterError, match="llm_model"):
         AgenticRerankerRetriever(
-            children=[child], k1=5, top_k=2, prompt=_RecordingPrompt()
+            children=[child],
+            k1=5,
+            top_k=2,
+            prompt=_RecordingPrompt(),
+            function_call_max_trials=1,
         )
 
 
@@ -672,17 +710,19 @@ def test_non_function_calling_llm_is_rejected():
         _filter(_FakeChild(_chunks(3)), _NonFunctionCallingLLM())
 
 
-def test_function_call_max_trials_defaults_and_rejects_invalid_values():
-    """Trials default to the shared default and reject non-positive values."""
+def test_function_call_max_trials_is_required_and_rejects_invalid_values():
+    """The schema supplies the default; an absent budget raises and bad values raise."""
     child = _FakeChild(_chunks(3))
-    retriever = AgenticRerankerRetriever(
-        children=[child],
-        k1=5,
-        top_k=2,
-        prompt=_RecordingPrompt(),
-        llm_model=_FunctionCallingLLM([]),
-    )
-    assert retriever.function_call_max_trials == DEFAULT_FUNCTION_CALL_MAX_TRIALS
+    with pytest.raises(
+        RAGRetrieverMissingParameterError, match="function_call_max_trials"
+    ):
+        AgenticRerankerRetriever(
+            children=[child],
+            k1=5,
+            top_k=2,
+            prompt=_RecordingPrompt(),
+            llm_model=_FunctionCallingLLM([]),
+        )
 
     for value in (0, -1, True, MAX_FUNCTION_CALL_TRIALS + 1):
         with pytest.raises(CompositeValidationError, match="function_call_max_trials"):
@@ -704,6 +744,7 @@ def test_retrieval_top_k_score_chunks_schema_summary_and_representation():
     assert retriever.retrieval_top_k == 2
     assert retriever.score_chunks([1, 2], "q") == [(1, 0.5), (2, 0.5)]
 
+    retriever.set_trace_params({"k1": 6, "top_k": 2})
     summary = retriever.get_schema_summary()
     assert summary["class"] == "AgenticRerankerRetriever"
     assert summary["params"] == {"k1": 6, "top_k": 2}
@@ -760,8 +801,8 @@ def test_close_closes_llm_then_children():
     assert child.closed == 1
 
 
-def test_close_logs_a_failing_llm_close_instead_of_raising(caplog):
-    """A broken LLM close is logged and does not skip the child cleanup."""
+def test_close_releases_children_then_raises_a_failing_llm_close(caplog):
+    """A broken LLM close is logged, the children still close, then it is raised."""
     child = _FakeChild(_chunks(3))
 
     class _FailingCloseLLM(_FunctionCallingLLM):
@@ -770,9 +811,12 @@ def test_close_logs_a_failing_llm_close_instead_of_raising(caplog):
 
     retriever = _filter(child, _FailingCloseLLM([]))
 
-    with caplog.at_level(
-        logging.WARNING,
-        logger="DashAI.back.models.RAG.retrievers.composite.agentic_reranker_retriever",
+    with (
+        caplog.at_level(
+            logging.WARNING,
+            logger="DashAI.back.models.RAG.retrievers.base_retriever",
+        ),
+        pytest.raises(RuntimeError, match="boom"),
     ):
         retriever.close()
 

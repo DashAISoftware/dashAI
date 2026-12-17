@@ -3,10 +3,9 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, ClassVar, Dict, List
+from typing import Any, Dict, List
 
 from DashAI.back.core.schema_fields import (
-    component_field,
     int_field,
     schema_field,
 )
@@ -23,6 +22,7 @@ from DashAI.back.models.RAG.RAG_constants import (
 from DashAI.back.models.RAG.transformation.llm_query_transformation import (
     LLMQueryTransformation,
     MultiQueryTransformationSchema,
+    transformation_prompt_field,
 )
 
 logger = logging.getLogger(__name__)
@@ -36,16 +36,8 @@ class LLMQueryExpanderSchema(MultiQueryTransformationSchema):
         n_queries: Number of queries the model must produce.
     """
 
-    prompt: schema_field(
-        component_field(parent="QueryTransformationPrompt"),
-        placeholder={"component": "DefaultQueryExpansionPrompt", "params": {}},
-        description=MultilingualString(
-            en="The prompt used to instruct the transformation model.",
-            es="El prompt usado para instruir al modelo de transformación.",
-            pt="O prompt usado para instruir o modelo de transformação.",
-            de="Der Prompt, der das Transformationsmodell anweist.",
-            zh="用于指示转换模型的提示词。",
-        ),
+    prompt: transformation_prompt_field(
+        QueryExpansionPrompt, "DefaultQueryExpansionPrompt"
     )
     n_queries: schema_field(
         int_field(ge=1),
@@ -97,7 +89,6 @@ class LLMQueryExpander(LLMQueryTransformation):
 
     EXPECTED_FUNCTION = "expand_query"
     ARGUMENT_KEY = "queries"
-    TRANSFORMATION_PROMPT_BASE: ClassVar[type] = QueryExpansionPrompt
     TOLERATE_BARE_LISTS: bool = True
 
     FUNCTION_DESCRIPTION: str = (

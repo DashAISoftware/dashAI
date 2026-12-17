@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import TypeAlias
 
 
 @dataclass
@@ -34,3 +35,23 @@ class DensePersistence:
     # ``None`` is meaningful, not a missing value: the vector database keeps no
     # index on disk, as the in-memory one does.
     vector_index_dir: str | None = None
+
+
+@dataclass
+class CompositePersistence:
+    """References to the persisted state of a composite retriever.
+
+    No composite persists state of its own yet: the children are persisted
+    individually through their own persistence, so a composite is handed
+    ``None`` instead of an instance. The class exists so that a composite that
+    does need persistence (for example a learned re-ranking or a cache of its
+    merged results) declares its fields here and receives them through
+    ``inject_infra`` without any change to the construction flow.
+    """
+
+
+#: Any persistence a retriever family can be handed at construction. Each
+#: family accepts exactly its own type, declared as ``PERSISTENCE_TYPE``.
+RetrieverPersistence: TypeAlias = (
+    DensePersistence | SparsePersistence | CompositePersistence
+)

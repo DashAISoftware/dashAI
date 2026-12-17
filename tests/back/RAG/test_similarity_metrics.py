@@ -325,7 +325,8 @@ def test_the_dense_retriever_scores_with_the_injected_metric(tmp_path):
     retriever.inject_infra(str(tmp_path), chunks, persistence)
     retriever.init_model()
 
-    results, _ = retriever.retrieve("passage number 1")
+    retrieved = retriever.retrieve("passage number 1")
+    results = retrieved.chunks
 
     assert len(results) == 2
     assert calls == [(3, FAKE_DIM)]

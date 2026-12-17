@@ -1,6 +1,5 @@
 """Canonical RAG pipeline parameter keys.
 Single source of truth shared across models, services, and API layers.
-Also covers composite retriever names.
 
 Output rows
 -----------
@@ -17,6 +16,13 @@ A finished RAG process emits five typed ``ProcessData`` output rows
    (``transformation_ms``, ``retrieval_ms``, ``generation_ms``, ``total_ms``).
 5. ``str`` — the LLM answer message.
 """
+
+from DashAI.back.core.schema_fields.component_field import (
+    COMPONENT_KEY as COMPONENT_KEY,
+)
+from DashAI.back.core.schema_fields.component_field import (
+    PARAMS_KEY as PARAMS_KEY,
+)
 
 RAG_PARAM_DOCUMENTS = "documents"
 RAG_PARAM_PROMPT = "prompt"
@@ -77,10 +83,11 @@ N_QUERIES_KEY = "n_queries"
 QUERY_COUNT_KEYS = (N_QUERIES_KEY, MAX_SUBQUERIES_KEY)
 
 # Keys of a component reference (``{"component": name, "params": {...}}``) and
-# of a composite retriever's child list inside its params.
-COMPONENT_KEY = "component"
-PARAMS_KEY = "params"
+# of a composite retriever's child list inside its params. The reference keys
+# are owned by core and re-exported here under the same names.
 CHILDREN_KEY = "children"
+#: Parameter of a prompt component that holds its template text.
+TEMPLATE_KEY = "template"
 
 # Live stage progress
 # -------------------
@@ -130,29 +137,6 @@ RAG_INFRA_KEYS = frozenset({"session_id", "db", "component_registry", ENV_RAG_PA
 # All known pipeline keys combined (for the "unknown keys" guard)
 RAG_PARAM_KEYS_ALL = frozenset(
     RAG_INFRA_KEYS | RAG_PARAM_KEYS | set(RAG_MODEL_KEYS) | set(RAG_OPTIONAL_MODEL_KEYS)
-)
-
-COMPOSITE_RETRIEVER_NAMES = frozenset(
-    {
-        "SequentialRetriever",
-        "ParallelRetriever",
-        "MMRRerankerRetriever",
-        "SentenceTransformerCrossEncoderRetriever",
-        "AgenticSingleRetriever",
-        "AgenticEnsembleRetriever",
-        "AgenticRerankerRetriever",
-    }
-)
-
-#: LLM-backed composite retrievers whose nested ``llm_model``/``prompt`` refs
-#: need special validation and default resolution. It covers every LLM-backed
-#: retriever family.
-AGENTIC_RETRIEVER_NAMES = frozenset(
-    {
-        "AgenticSingleRetriever",
-        "AgenticEnsembleRetriever",
-        "AgenticRerankerRetriever",
-    }
 )
 
 # Keys of the explanatory texts a preset card shows in its info dialog: what the

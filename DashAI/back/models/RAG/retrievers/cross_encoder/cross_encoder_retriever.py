@@ -1,23 +1,26 @@
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, Tuple
+from typing import ClassVar, Dict, List, Tuple
 
-import numpy as np
 from scipy.special import expit
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverEmptyChildrenError,
     RAGRetrieverError,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
 )
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    unpack_retrieval_result,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import TOP_K_FIELD
-from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref, retriever_trace
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    TRACE_SCORES,
+    RetrievalResult,
+    ScoreEntry,
+)
+from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 
 class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
@@ -42,10 +45,23 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
     relevance.
     """
 
-    DISPLAY_NAME: str = "Cross-Encoder Retriever"
-    DESCRIPTION: str = (
-        "Abstract re-ranker that uses a cross-encoder model to re-score "
-        "candidates retrieved by a child retriever."
+    DISPLAY_NAME: MultilingualString = MultilingualString(
+        en="Cross-Encoder Retriever",
+        es="Recuperador Cross-Encoder",
+        pt="Recuperador Cross-Encoder",
+        de="Cross-Encoder-Retriever",
+        zh="交叉编码器检索器",
+    )
+    DESCRIPTION: MultilingualString = MultilingualString(
+        en="Abstract re-ranker that uses a cross-encoder model to re-score "
+        "candidates retrieved by a child retriever.",
+        es="Reordenador abstracto que usa un modelo cross-encoder para reevaluar "
+        "los candidatos recuperados por un recuperador hijo.",
+        pt="Reordenador abstrato que usa um modelo cross-encoder para reavaliar "
+        "os candidatos recuperados por um recuperador filho.",
+        de="Abstrakter Reranker, der ein Cross-Encoder-Modell verwendet, um die "
+        "von einem Kind-Retriever abgerufenen Kandidaten neu zu bewerten.",
+        zh="抽象重排序器，使用交叉编码器模型重新评分子检索器检索到的候选结果。",
     )
 
     #: Re-ranking selects the final ``top_k`` at query time; the cross-encoder
@@ -56,6 +72,11 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
     def _get_main_parameters(cls) -> Dict[str, str]:
         """Return the final top-k path."""
         return {"top_k": "top_k"}
+
+    #: The child only supplies candidates through ``retrieve``; the scoring is
+    #: done by the cross-encoder model itself, so any retriever may be the child.
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = BaseRetriever
+    HONORS_TOP_K: ClassVar[bool] = True
 
     def __init__(self, **kwargs):
         """Initialize the cross-encoder retriever.
@@ -133,9 +154,7 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
         """
         raise NotImplementedError
 
-    def retrieve(
-        self, query: str, top_k: int | None = None, **kwargs
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve and re-rank chunks using the cross-encoder.
 
         Fetches a candidate set from the single child retriever (whose own
@@ -148,10 +167,9 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
                 return. When ``None``, the configured ``top_k`` of this
                 :class:`CrossEncoderRetriever` is used (the default final
                 K selected by the reranker).
-            **kwargs: Additional retrieval parameters.
 
         Returns:
-            A ``(chunks, trace)`` tuple of the chunks re-ranked by
+            A :class:`RetrievalResult` of the chunks re-ranked by
             cross-encoder relevance (up to ``top_k`` items) and this
             reranker's trace node. When the candidate count does not exceed
             the effective top-k, the chunks are returned in child order
@@ -175,67 +193,40 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
             raise RAGRetrieverError(
                 f"top_k must be an integer >= 1, got {effective_k!r}."
             )
-        candidates, child_node = unpack_retrieval_result(child.retrieve(query))
+        child_result = self.retrieve_child(child, query, None)
+        candidates = child_result.chunks
+        child_node = child_result.trace
 
         if len(candidates) <= effective_k:
-            results = self._apply_retrieval_expansion(candidates)
-            return results, retriever_trace(self, results, children=[child_node])
+            return self._result(candidates, [child_node])
 
         scores = self._cross_score(query, candidates)
         scored = list(zip(candidates, scores, strict=True))
         scored.sort(key=lambda x: x[1], reverse=True)
         results = [chunk for chunk, _ in scored[:effective_k]]
-        results = self._apply_retrieval_expansion(results)
-        score_trace = self._score_trace(results, scored)
-        return results, retriever_trace(
-            self, results, children=[child_node], scores=score_trace
+        return self._result(
+            results, [child_node], {TRACE_SCORES: self._score_trace(scored)}
         )
 
-    def _score_trace(
-        self, results: List[Chunk], scored: List[Tuple[Chunk, float]]
-    ) -> List[Dict[str, Any]]:
+    def _score_trace(self, scored: List[Tuple[Chunk, float]]) -> List[ScoreEntry]:
         """Build the trace score entries for the returned chunks.
 
-        Every scored candidate is kept. Each returned chunk also gets an entry
-        under its own reference carrying the best (maximum) score among its
-        covered positions; a unit that shares the reference of a scored
-        candidate (its first covered chunk) therefore upgrades that entry
-        instead of leaving a score that describes only one of its chunks.
-        Without this the frontend could not label the units it renders.
+        Every scored candidate is kept under its own reference. A returned
+        unit that expansion built around a scored candidate shares that
+        candidate's reference (its first covered chunk), so it is labelled
+        with that score.
 
         Parameters
         ----------
-        results : List[Chunk]
-            The chunks this retriever returns, after expansion.
         scored : List[Tuple[Chunk, float]]
             The re-scored candidates, best first.
 
         Returns
         -------
-        List[Dict[str, Any]]
-            ``{"ref", "score"}`` entries: the candidate entries in score order,
-            plus one entry per expanded unit whose reference had no candidate.
+        List[ScoreEntry]
+            ``{"ref", "score"}`` entries in score order.
         """
-        entries: Dict[str, float] = {}
-        by_position: Dict[Tuple[int, int], float] = {}
-        for chunk, score in scored:
-            entries[chunk_ref(chunk)] = score
-            by_position[(chunk.document_id, chunk.document_position)] = score
-        for chunk in results:
-            positions = getattr(chunk, "source_positions", None) or (
-                chunk.document_position,
-            )
-            covered: List[float] = []
-            for position in positions:
-                key = (chunk.document_id, position)
-                if key in by_position:
-                    covered.append(by_position[key])
-            ref = chunk_ref(chunk)
-            if ref in entries:
-                covered.append(entries[ref])
-            if covered:
-                entries[ref] = max(covered)
-        return [{"ref": ref, "score": score} for ref, score in entries.items()]
+        return [{"ref": chunk_ref(chunk), "score": score} for chunk, score in scored]
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score a set of chunk IDs against the query with the cross-encoder.
@@ -257,14 +248,14 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
             RAGRetrieverError: If the infrastructure has not been
                 injected.
         """
-        chunks = getattr(self, "chunks", None)
-        if chunks is None:
+        store = self._require_chunks()
+        if not store:
             raise RAGRetrieverError(
-                "Cross-encoder infrastructure not injected. "
-                "Call inject_infra() before score_chunks()."
+                "Cross-encoder corpus holds no chunks. Call inject_infra() with "
+                "the chunk store before score_chunks()."
             )
         chunk_map = {}
-        for doc_chunks in chunks.values():
+        for doc_chunks in store.values():
             for chunk in doc_chunks.values():
                 chunk_map[chunk.id] = chunk
 
@@ -280,37 +271,6 @@ class CrossEncoderRetriever(CompositeRetriever, ChunkScorer, ABC):
         scored = list(zip([cid for cid, _ in valid], distances, strict=True))
         scored.sort(key=lambda x: x[1])
         return scored
-
-    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
-        """Return chunk vectors from the child retriever.
-
-        Delegates to the child retriever so this cross-encoder can be
-        used as a child of an :class:`MMRRerankerRetriever`.
-
-        Args:
-            chunk_ids: List of chunk IDs whose vectors are needed.
-
-        Returns:
-            A 2D numpy array of chunk vectors from the child retriever.
-
-        Raises:
-            RAGRetrieverEmptyChildrenError: If no child retriever is
-                configured.
-            RAGRetrieverError: If the child retriever does not implement
-                :meth:`get_chunk_vectors`.
-        """
-        if not self._children:
-            raise RAGRetrieverEmptyChildrenError(
-                f"{type(self).__name__} requires exactly one child retriever."
-            )
-        child = self._children[0]
-        get_vectors = getattr(child, "get_chunk_vectors", None)
-        if get_vectors is None:
-            raise RAGRetrieverError(
-                f"Child retriever {type(child).__name__} does not support "
-                "get_chunk_vectors()."
-            )
-        return get_vectors(chunk_ids)
 
     def init_model(self) -> None:
         """Initialize the model by loading it.

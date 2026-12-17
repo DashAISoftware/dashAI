@@ -9,6 +9,9 @@ from DashAI.back.dependencies.registry.relationship_manager import RelationshipM
 
 logger = logging.getLogger(__name__)
 
+#: Registry entry field holding the registered class of a component.
+REGISTRY_CLASS_KEY = "class"
+
 
 class ComponentRegistry:
     """An object that stores all components registered in a execution of DashAI.
@@ -332,7 +335,7 @@ class ComponentRegistry:
         Exceptions from ``is_downloaded()`` are suppressed and treated as
         not-downloaded, so a component may appear not-downloaded without raising.
         """
-        component_class = component_dict["class"]
+        component_class = component_dict[REGISTRY_CLASS_KEY]
         requires = bool(getattr(component_class, "REQUIRES_DOWNLOAD", False))
         if requires:
             try:
@@ -535,9 +538,9 @@ class ComponentRegistry:
         for type_registry in self._registry.values():
             for component_dict in type_registry.values():
                 component_bases = (
-                    component_dict["class"].__mro__
+                    component_dict[REGISTRY_CLASS_KEY].__mro__
                     if recursive
-                    else component_dict["class"].__bases__
+                    else component_dict[REGISTRY_CLASS_KEY].__bases__
                 )
                 component_bases_names = [cls_.__name__ for cls_ in component_bases]
 

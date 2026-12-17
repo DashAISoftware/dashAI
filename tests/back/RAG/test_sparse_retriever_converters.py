@@ -84,7 +84,9 @@ def _top_chunk(retriever, query):
     Chunk
         The best ranked chunk, with the trace node already validated.
     """
-    chunks, trace = retriever.retrieve(query)
+    retrieved = retriever.retrieve(query)
+    chunks = retrieved.chunks
+    trace = retrieved.trace
     assert isinstance(chunks, list)
     assert chunks, "the query matched no chunk"
     assert trace["name"] == type(retriever).__name__

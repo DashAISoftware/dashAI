@@ -32,6 +32,7 @@ from DashAI.back.models.RAG.RAG_constants import (
     PARAMS_KEY,
     RAG_WORKFLOW_NAME,
 )
+from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.services.RAG.exceptions import (
     RAGDatabaseError,
     RAGPromptValidationError,
@@ -1114,12 +1115,11 @@ class PromptService:
         """
         if not source.is_default and not self._is_default_component(source.class_name):
             return source.class_name
-        try:
-            source_class = self._registry[source.class_name]["class"]
-        except KeyError as e:
+        if source.class_name not in self._registry:
             raise RAGPromptValidationError(
                 f"Default prompt {source.class_name} is not registered."
-            ) from e
+            )
+        source_class = resolve_component_class(self._registry, source.class_name)
         custom_class = getattr(source_class, "CUSTOM_CLASS", None)
         if not custom_class:
             raise RAGPromptValidationError(
@@ -3127,19 +3127,14 @@ class PromptService:
                 f"Component {class_name} is not registered in the registry."
             )
 
-        prompt_component = self._registry[class_name]
-        prompt_class = prompt_component["class"]
+        prompt_class = resolve_component_class(self._registry, class_name)
 
         if not issubclass(prompt_class, BasePrompt):
             raise RAGPromptValidationError(
                 f"Component {class_name} is not a valid Prompt subclass."
             )
 
-        if not prompt_class.validate_template(template):
-            raise RAGPromptValidationError(
-                f"Invalid template for prompt {class_name}. "
-                f"Required tokens are: {prompt_class.get_required_placeholders()}"
-            )
+        prompt_class.check_template(template, where=f"template of prompt {class_name}")
 
     def _serialize_prompt(
         self,
@@ -3147,11 +3142,13 @@ class PromptService:
         sessions: Optional[List[dict[str, Any]]] = None,
     ) -> PromptResponse:
         """Convert a RAGPrompt DB model to a PromptResponse."""
-        try:
-            component = self._registry[prompt.class_name]
-        except KeyError:
-            component = {}
-        prompt_class = component.get("class")
+        # A stored prompt whose class is no longer registered is still listed,
+        # just without the class metadata; every other lookup is strict.
+        prompt_class = (
+            resolve_component_class(self._registry, prompt.class_name)
+            if prompt.class_name in self._registry
+            else None
+        )
         metadata = getattr(prompt_class, "metadata", None) or {}
         if prompt.is_default:
             origin = _ORIGIN_DEFAULT
