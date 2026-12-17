@@ -13,6 +13,7 @@ import logging
 from typing import Any, Dict, List, Optional, Tuple
 
 import pytest
+from pydantic import ValidationError
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
@@ -36,6 +37,7 @@ from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_reranker_retriever import (
     AgenticRerankerRetriever,
+    AgenticRerankerRetrieverSchema,
 )
 from DashAI.back.models.RAG.retrievers.composite.filter_selection import (
     ChunkSelection,
@@ -621,22 +623,18 @@ def test_top_k_greater_than_k1_is_rejected():
         ("k1", 0),
         ("k1", -1),
         ("k1", True),
+        ("k1", "3"),
         ("top_k", 0),
         ("top_k", -1),
         ("top_k", True),
+        ("top_k", "3"),
     ],
 )
 def test_non_positive_budgets_are_rejected(field: str, value: Any):
-    """Zero, negative and boolean budgets fail loudly."""
-    kwargs: Dict[str, Any] = {"k1": 5, "top_k": 2}
-    kwargs[field] = value
-
-    with pytest.raises(CompositeValidationError, match=field):
-        AgenticRerankerRetriever(
-            children=[_FakeChild(_chunks(3))],
-            prompt=_RecordingPrompt(),
-            llm_model=_FunctionCallingLLM([]),
-            **kwargs,
+    """Zero, negative and boolean budgets fail the schema before construction."""
+    with pytest.raises(ValidationError, match=field):
+        AgenticRerankerRetrieverSchema.model_validate(
+            {"k1": 5, "top_k": 2, field: value}
         )
 
 
@@ -725,14 +723,9 @@ def test_function_call_max_trials_is_required_and_rejects_invalid_values():
         )
 
     for value in (0, -1, True, MAX_FUNCTION_CALL_TRIALS + 1):
-        with pytest.raises(CompositeValidationError, match="function_call_max_trials"):
-            AgenticRerankerRetriever(
-                children=[child],
-                k1=5,
-                top_k=2,
-                prompt=_RecordingPrompt(),
-                llm_model=_FunctionCallingLLM([]),
-                function_call_max_trials=value,
+        with pytest.raises(ValidationError, match="function_call_max_trials"):
+            AgenticRerankerRetrieverSchema.model_validate(
+                {"function_call_max_trials": value}
             )
 
 

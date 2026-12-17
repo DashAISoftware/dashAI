@@ -20,7 +20,6 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dataloaders.classes.dashai_document import DashAIDocument
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import (
-    RAGRetrieverCompositeValidationError,
     RAGRetrieverEvaluationError,
     RAGRetrieverMissingParameterError,
 )
@@ -36,12 +35,14 @@ from DashAI.back.models.RAG.RAG_defaults import (
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (  # noqa: E501
     AgenticEnsembleRetriever,
+    AgenticEnsembleRetrieverSchema,
 )
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever import (
     plan_incremental_fetch,
 )
 from DashAI.back.models.RAG.retrievers.composite.agentic_single_retriever import (
     AgenticSingleRetriever,
+    AgenticSingleRetrieverSchema,
 )
 from DashAI.back.models.RAG.retrievers.composite.evaluation_output import (
     CALL_RETRIEVERS_KEY,
@@ -2628,22 +2629,22 @@ def test_retry_warning_is_truncated_to_one_short_line(caplog):
     assert all(len(message) < 600 for message in warnings)
 
 
+@pytest.mark.parametrize(
+    "schema_cls", [AgenticSingleRetrieverSchema, AgenticEnsembleRetrieverSchema]
+)
+@pytest.mark.parametrize("field", ["max_iters", "max_chunks"])
+@pytest.mark.parametrize("value", [0, True, "3", 3.0])
+def test_budgets_are_strict_schema_fields(schema_cls, field: str, value: Any):
+    """Budgets are checked by the schema: no bool, digit string or float coercion."""
+    with pytest.raises(ValidationError, match=field):
+        schema_cls.model_validate({field: value})
+
+
 @pytest.mark.parametrize("value", [0, -1, True, "3", 3.5, MAX_FUNCTION_CALL_TRIALS + 1])
 def test_invalid_function_call_max_trials_rejected(value: Any):
-    """Non-positive or non-integer values fail at construction."""
-    child = _FakeChild(_chunks(3), top_k=3)
-
-    with pytest.raises(
-        RAGRetrieverCompositeValidationError, match="function_call_max_trials"
-    ):
-        AgenticSingleRetriever(
-            children=[child],
-            max_iters=2,
-            max_chunks=5,
-            prompt=_RecordingPrompt(),
-            llm_model=_ScriptedLLM([]),
-            function_call_max_trials=value,
-        )
+    """Non-positive or non-integer values fail the schema before construction."""
+    with pytest.raises(ValidationError, match="function_call_max_trials"):
+        AgenticSingleRetrieverSchema.model_validate({"function_call_max_trials": value})
 
 
 def test_depth_and_ensemble_are_not_scorers():

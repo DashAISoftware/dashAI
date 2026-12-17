@@ -53,7 +53,7 @@ from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
     REQUEST_CHUNKS_KEY,
 )
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
-    pop_positive_int,
+    pop_required,
 )
 from DashAI.back.models.RAG.retrievers.composite.evaluation_output import (
     RetrievalVerdict,
@@ -252,17 +252,15 @@ class AgenticRetriever(LLMJudgedComposite, ABC):
             If ``max_iters``, ``max_chunks``, ``prompt`` or ``llm_model`` is
             absent.
         RAGRetrieverCompositeValidationError
-            If ``max_iters``, ``max_chunks`` or ``function_call_max_trials`` is
-            not a positive integer, or if ``llm_model`` does not support
-            function calling.
+            If ``llm_model`` does not support function calling.
         """
         super().__init__(**kwargs)
-        self.max_iters = pop_positive_int(
+        self.max_iters = pop_required(
             self.params,
             _PARAM_MAX_ITERS,
             component_label="agentic retriever",
         )
-        self.max_chunks = pop_positive_int(
+        self.max_chunks = pop_required(
             self.params,
             _PARAM_MAX_CHUNKS,
             component_label="agentic retriever",

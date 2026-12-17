@@ -118,7 +118,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
     max_chunks: schema_field(
-        int_field(gt=0),
+        int_field(gt=0, strict=True),
         placeholder=DEFAULT_MAX_CHUNKS,
         description=MultilingualString(
             en="Maximum number of chunks the accumulated pool may hold.",
@@ -130,7 +130,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
     max_iters: schema_field(
-        int_field(gt=0),
+        int_field(gt=0, strict=True),
         placeholder=DEFAULT_MAX_ITERS,
         description=MultilingualString(
             en="Maximum number of retrieval rounds. The final round is not"

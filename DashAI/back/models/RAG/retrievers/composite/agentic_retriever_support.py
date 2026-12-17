@@ -11,11 +11,7 @@ from __future__ import annotations
 from typing import Any, Dict
 
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.exceptions import (
-    RAGRetrieverCompositeValidationError,
-    RAGRetrieverMissingParameterError,
-)
-from DashAI.back.models.RAG.utils import require_int
+from DashAI.back.models.RAG.exceptions import RAGRetrieverMissingParameterError
 
 #: Category that groups the retrievers whose behaviour is decided by a language
 #: model. :class:`LLMJudgedComposite` declares it as ``CATEGORY`` so the
@@ -28,52 +24,6 @@ LLM_RETRIEVER_CATEGORY = MultilingualString(
     de="LLM-Retriever",
     zh="LLM 检索器",
 )
-
-
-def pop_positive_int(
-    params: Dict[str, Any],
-    key: str,
-    *,
-    component_label: str,
-    maximum: int | None = None,
-) -> int:
-    """Pop a validated positive integer parameter from a params mapping.
-
-    Parameters
-    ----------
-    params : Dict[str, Any]
-        Construction parameters; the key is removed when present.
-    key : str
-        Parameter name.
-    component_label : str
-        Human-readable component label used in the error messages.
-    maximum : int | None, optional
-        Optional inclusive upper bound.
-
-    Returns
-    -------
-    int
-        The validated positive integer.
-
-    Raises
-    ------
-    RAGRetrieverMissingParameterError
-        If the parameter is absent.
-    RAGRetrieverCompositeValidationError
-        If the value is a boolean, a non-integer, below 1 or above ``maximum``.
-    """
-    if key not in params:
-        raise RAGRetrieverMissingParameterError(
-            f"'{key}' is required to build an {component_label}."
-        )
-    value = params.pop(key)
-    return require_int(
-        value,
-        key,
-        minimum=1,
-        maximum=maximum,
-        error=RAGRetrieverCompositeValidationError,
-    )
 
 
 def pop_required(

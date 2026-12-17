@@ -2,9 +2,9 @@
 
 These tests cover the one lookup of a referenced component
 (``resolve_component_class`` and its validation wrapper ``resolve_subclass``),
-the one params-tree walker (``map_params``), the one integer and boolean guard
-(``require_int`` / ``require_bool``), and the retriever lifecycle hooks that
-must refuse instead of silently doing nothing.
+the one params-tree walker (``map_params``), the one lenient integer parser
+(``coerce_int``), and the retriever lifecycle hooks that must refuse instead of
+silently doing nothing.
 """
 
 import pytest
@@ -24,8 +24,8 @@ from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.sequential_retriever import (
     SequentialRetriever,
 )
+from DashAI.back.models.RAG.retrievers.composite.structured_output import coerce_int
 from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
-from DashAI.back.models.RAG.utils import require_bool, require_int
 
 
 class _BareRetriever(BaseRetriever):
@@ -133,44 +133,24 @@ def test_map_params_treats_a_reference_as_a_mapping_without_on_ref():
     assert result is not reference
 
 
-# ── require_int / require_bool ─────────────────────────────────────────
+# ── coerce_int: lenient parsing of decoded LLM output ──────────────────
 
 
-def test_require_int_accepts_an_integer_within_bounds():
-    assert require_int(3, "window", minimum=1, maximum=5) == 3
+def test_coerce_int_returns_a_valid_integer_within_the_minimum():
+    assert coerce_int(3, 1) == 3
 
 
-@pytest.mark.parametrize("value", [True, 2.0, "3", None])
-def test_require_int_rejects_a_non_integer_without_coercing_it(value):
-    with pytest.raises(ValueError, match="'window' must be an integer"):
-        require_int(value, "window", minimum=1, maximum=5)
+@pytest.mark.parametrize("value", [True, 3.0, "٣", 0])
+def test_coerce_int_yields_none_for_non_integers_and_out_of_range_values(value):
+    assert coerce_int(value, 1) is None
 
 
-@pytest.mark.parametrize("value", [0, 6])
-def test_require_int_rejects_a_value_outside_the_bounds(value):
-    with pytest.raises(ValueError, match="'window' must be an integer between 1 and 5"):
-        require_int(value, "window", minimum=1, maximum=5)
+def test_coerce_int_parses_an_ascii_digit_string_by_default():
+    assert coerce_int("3", 1) == 3
 
 
-def test_require_int_without_maximum_only_checks_the_minimum():
-    assert require_int(10**6, "top_k", minimum=1) == 10**6
-    with pytest.raises(ValueError, match="'top_k' must be an integer >= 1"):
-        require_int(0, "top_k", minimum=1)
-
-
-def test_require_int_raises_the_requested_error_type():
-    with pytest.raises(RAGReferenceValidationError):
-        require_int("x", "top_k", minimum=1, error=RAGReferenceValidationError)
-
-
-@pytest.mark.parametrize("value", [0, 1, "false", None])
-def test_require_bool_rejects_anything_but_a_real_bool(value):
-    with pytest.raises(ValueError, match="'switch' must be a boolean"):
-        require_bool(value, "switch")
-
-
-def test_require_bool_returns_a_real_bool_unchanged():
-    assert require_bool(False, "switch") is False
+def test_coerce_int_rejects_a_digit_string_when_strings_are_not_allowed():
+    assert coerce_int("3", 1, allow_digit_string=False) is None
 
 
 # ── Lifecycle hooks: refuse instead of silently doing nothing ──────────
@@ -206,3 +186,9 @@ def test_sequential_retriever_without_children_refuses_retrieval_top_k():
 def test_sequential_retriever_without_children_refuses_score_chunks():
     with pytest.raises(RAGRetrieverEmptyChildrenError):
         SequentialRetriever(children=[]).score_chunks([1], "query")
+
+
+def test_coerce_int_treats_an_oversized_digit_string_as_malformed():
+    # Beyond the interpreter's integer-string limit ``int()`` raises; model
+    # output that long is malformed like any other, so the result is ``None``.
+    assert coerce_int("9" * 5000, 1) is None
