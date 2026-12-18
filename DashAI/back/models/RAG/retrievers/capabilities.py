@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from enum import Enum
-from typing import ClassVar, Dict, List, Optional, Tuple
+from typing import ClassVar, List, Optional, Tuple
 
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverRerankError
@@ -68,10 +68,8 @@ class ChunkScorer(ABC):
     def rerank_chunks(self, chunks: List[Chunk], query: str) -> List[Chunk]:
         """Order an already-retrieved candidate pool by this scorer's distance.
 
-        Every chunk is scored through the stored chunks it covers: a plain
-        chunk through its own id, and a retrieve-then-expand window through the
-        ids of all the chunks it spans, keeping the best (lowest) distance. The
-        best ``retrieval_top_k`` are kept.
+        Every chunk is scored through its own id. The best
+        ``retrieval_top_k`` are kept.
 
         Args:
             chunks: The candidate pool, in its current order. May be empty.
@@ -82,21 +80,21 @@ class ChunkScorer(ABC):
 
         Raises:
             RAGRetrieverRerankError: If any pool chunk could not be scored (no
-                id, or ids the scorer does not hold), which means the scorer's
-                index does not hold the pool.
+                id, or an id the scorer does not hold), which means the
+                scorer's index does not hold the pool.
         """
         if not chunks:
             return []
-        covered = self._covered_ids(chunks)
-        distances = self._distances(covered, query)
+        ids = list(dict.fromkeys(c.id for c in chunks if c.id is not None))
+        distances = dict(self.score_chunks(ids, query)) if ids else {}
         scored: List[Tuple[float, int, Chunk]] = []
         unscorable = 0
         for order, chunk in enumerate(chunks):
-            best = _best_distance(covered[order], distances)
-            if best is None:
+            distance = distances.get(chunk.id)
+            if distance is None:
                 unscorable += 1
             else:
-                scored.append((best, order, chunk))
+                scored.append((distance, order, chunk))
         if unscorable:
             raise RAGRetrieverRerankError(
                 f"{type(self).__name__} could not score {unscorable} of the "
@@ -105,70 +103,6 @@ class ChunkScorer(ABC):
         scored.sort(key=_distance_then_order)
         ranked = [entry[2] for entry in scored]
         return ranked[: self.retrieval_top_k]
-
-    def _covered_ids(self, chunks: List[Chunk]) -> List[List[int]]:
-        """Return, per pool chunk, the stored chunk ids it is scored through.
-
-        Args:
-            chunks: The candidate pool.
-
-        Returns:
-            One id list per chunk: the chunk's own id, or for an expanded
-            window the ids of every stored chunk at its ``source_positions``.
-            A scorer that has no chunk store at all (``chunks`` is ``None`` or
-            absent) cannot resolve a window, so it ranks it by its own id, the
-            id of the first chunk it covers.
-
-        Raises:
-            RAGRetrieverRerankError: If the scorer has a chunk store and none of
-                a window's ``source_positions`` resolves in it.
-        """
-        corpus = getattr(self, "chunks", None)
-        covered: List[List[int]] = []
-        for chunk in chunks:
-            positions = getattr(chunk, "source_positions", None)
-            if not positions or corpus is None:
-                covered.append([] if chunk.id is None else [chunk.id])
-                continue
-            ids: List[int] = []
-            for stored in corpus.get(chunk.document_id, {}).values():
-                if stored.id is not None and stored.document_position in positions:
-                    ids.append(stored.id)
-            if not ids:
-                raise RAGRetrieverRerankError(
-                    f"{type(self).__name__} could not resolve the chunks of a "
-                    f"window of document {chunk.document_id} at positions "
-                    f"{sorted(positions)} in its chunk store."
-                )
-            covered.append(ids)
-        return covered
-
-    def _distances(self, covered: List[List[int]], query: str) -> Dict[int, float]:
-        """Score every distinct covered id once.
-
-        Args:
-            covered: The per-chunk covered id lists.
-            query: The query the ids are scored against.
-
-        Returns:
-            The distance of each id the scorer holds.
-        """
-        unique_ids = list(
-            dict.fromkeys(chunk_id for ids in covered for chunk_id in ids)
-        )
-        if not unique_ids:
-            return {}
-        return dict(self.score_chunks(unique_ids, query))
-
-
-def _best_distance(ids: List[int], distances: Dict[int, float]) -> float | None:
-    """Return the lowest distance among *ids*, or ``None`` if none is scored."""
-    best = None
-    for chunk_id in ids:
-        distance = distances.get(chunk_id)
-        if distance is not None and (best is None or distance < best):
-            best = distance
-    return best
 
 
 def _distance_then_order(entry: Tuple[float, int, Chunk]) -> Tuple[float, int]:

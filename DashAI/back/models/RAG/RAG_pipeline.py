@@ -11,7 +11,17 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Callable, Dict, Final, List, Optional, Tuple
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Callable,
+    Dict,
+    Final,
+    List,
+    Optional,
+    Set,
+    Tuple,
+)
 
 from sqlalchemy.orm import Session
 
@@ -53,7 +63,6 @@ from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
     unpack_retrieval_result,
 )
-from DashAI.back.models.RAG.retrievers.retrieval_expansion import prefer_wider_chunk
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref, retriever_trace
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
@@ -151,11 +160,8 @@ def merge_round_robin(retrieved_lists: List[List[Chunk]]) -> List[Chunk]:
     fairly: the first result of every list, then the second of every list, and
     so on. A chunk already seen is keyed by
     ``(document_id, document_position)`` — the same identity the rest of the
-    pipeline uses. On a repeated key the chunk covering more document positions
-    replaces the earlier one in place (a widened unit beats the plain chunk or
-    narrow window anchored on the same position), so the result keeps the widest
-    context and never grows beyond the number of distinct keys. Otherwise the
-    order of first appearance wins, and empty (or shorter) lists are tolerated.
+    pipeline uses — and a repeated key is skipped, so the order of first
+    appearance wins. Empty (or shorter) lists are tolerated.
 
     Parameters
     ----------
@@ -167,7 +173,7 @@ def merge_round_robin(retrieved_lists: List[List[Chunk]]) -> List[Chunk]:
     List[Chunk]
         The merged, de-duplicated chunks in round-robin order.
     """
-    seen: Dict[Tuple[int, int], int] = {}
+    seen: Set[Tuple[int, int]] = set()
     merged: List[Chunk] = []
     max_length = max((len(chunks) for chunks in retrieved_lists), default=0)
     for index in range(max_length):
@@ -176,12 +182,10 @@ def merge_round_robin(retrieved_lists: List[List[Chunk]]) -> List[Chunk]:
                 continue
             chunk = chunks[index]
             key = (chunk.document_id, chunk.document_position)
-            position = seen.get(key)
-            if position is None:
-                seen[key] = len(merged)
-                merged.append(chunk)
+            if key in seen:
                 continue
-            merged[position] = prefer_wider_chunk(merged[position], chunk)
+            seen.add(key)
+            merged.append(chunk)
     return merged
 
 
@@ -204,7 +208,7 @@ def _chunk_label(chunk: Chunk) -> str:
         ``"chunk nº <position>"`` for a stored chunk, or
         ``"chunks nº <first> to <last>"`` for an expanded unit.
     """
-    covered = getattr(chunk, "source_positions", None)
+    covered = chunk.source_positions
     if not covered:
         return f"chunk nº {chunk.document_position}"
     positions = sorted(set(covered))
@@ -545,12 +549,6 @@ class RAGPipeline(BaseGenerativeModel):
         n-element list is interleaved round-robin and de-duplicated by
         ``(document_id, document_position)``.
 
-        When the retriever expands its results, two queries can return expanded
-        windows that overlap without sharing a chunk key, so the merged list is
-        then collapsed again through
-        :meth:`BaseRetriever.merge_expanded_chunks`; the same happens for the
-        single-query case, where it is a no-op.
-
         When the transformer carries a reranker and there is more than one
         query, the merged pool is then ordered against ``original_message`` and
         trimmed to the reranker's own ``top_k``. A single query merges nothing,
@@ -598,9 +596,9 @@ class RAGPipeline(BaseGenerativeModel):
                 ) from e
             retrieved_lists.append(query_chunks)
             trace.append({"query": query, "retriever": query_node})
-        merged = merge_round_robin(retrieved_lists)
-        if isinstance(self.retriever, BaseRetriever):
-            merged = self.retriever.merge_expanded_chunks(merged)
+        merged = self.retriever.collapse_overlapping_chunks(
+            merge_round_robin(retrieved_lists)
+        )
         if len(queries) < 2:
             return merged, trace
         return self._rerank_pool(merged, trace, original_message)
@@ -693,7 +691,7 @@ class RAGPipeline(BaseGenerativeModel):
                 document_position=chunk_position,
                 text=chunk_text,
                 page=page,
-                source_positions=getattr(retrieved_chunk, "source_positions", None),
+                source_positions=retrieved_chunk.source_positions,
                 citation_number=citation_number,
             )
             location = f", page {page}" if page is not None else ""

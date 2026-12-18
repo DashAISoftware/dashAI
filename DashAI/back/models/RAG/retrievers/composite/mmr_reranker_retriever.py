@@ -203,7 +203,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         child = self._children[0]
         candidates, child_node = unpack_retrieval_result(child.retrieve(query))
         if len(candidates) <= self._top_k:
-            results = self._apply_retrieval_expansion(candidates)
+            results = self._finalize_retrieval(candidates)
             return results, retriever_trace(self, results, children=[child_node])
 
         chunk_ids: List[int] = [c.id for c in candidates]
@@ -215,7 +215,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
             if c.id in id_to_dist:
                 ordered.append(c)
         if len(ordered) <= self._top_k:
-            selected = self._apply_retrieval_expansion(ordered[: self._top_k])
+            selected = self._finalize_retrieval(ordered[: self._top_k])
             return selected, retriever_trace(self, selected, children=[child_node])
 
         relevance = np.array([1.0 - id_to_dist[c.id] for c in ordered])
@@ -223,7 +223,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         try:
             vectors = child.get_chunk_vectors(ordered_ids)
         except (ValueError, RAGRetrieverError):
-            selected = self._apply_retrieval_expansion(ordered[: self._top_k])
+            selected = self._finalize_retrieval(ordered[: self._top_k])
             return selected, retriever_trace(self, selected, children=[child_node])
 
         if len(vectors) != len(ordered):
@@ -233,13 +233,13 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
                 len(vectors),
                 len(ordered),
             )
-            selected = self._apply_retrieval_expansion(ordered[: self._top_k])
+            selected = self._finalize_retrieval(ordered[: self._top_k])
             return selected, retriever_trace(self, selected, children=[child_node])
 
         pairwise = cosine_similarity(vectors)
         selected_indices = self._mmr_select(relevance, pairwise)
         results = [ordered[i] for i in selected_indices]
-        results = self._apply_retrieval_expansion(results)
+        results = self._finalize_retrieval(results)
         return results, retriever_trace(self, results, children=[child_node])
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
