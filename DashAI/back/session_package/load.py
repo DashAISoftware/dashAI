@@ -30,6 +30,7 @@ from DashAI.back.session_package.export import (
     DATASET_ENTRY,
     FORMAT_1_COLUMN_FIELDS,
     KIND_SESSION,
+    OPTIONAL_SESSION_FIELDS,
     PLOT_FIELDS,
     PREPROCESSING_ENTRY,
     RUN_FIELDS,
@@ -233,6 +234,43 @@ def _column_roles(session: Dict[str, Any], component_registry: Any) -> Dict:
     )
 
 
+def _check_derived_preprocessing(
+    session: Dict[str, Any], column_roles: Dict, component_registry: Any
+) -> None:
+    """Refuse a session whose steps are not the ones its strategy's options give.
+
+    For a strategy that derives the session's preprocessing from its options
+    (the scaling of a full-dataset session), the options are the source of
+    truth and the steps follow from them. A file whose two disagree, or one
+    written before options existed that has steps, carries a fitted
+    preprocessing no option stands for, so it is not imported.
+    """
+    from DashAI.back.evaluation.strategy_params import (
+        StrategyParamsError,
+        check_derived_preprocessing,
+    )
+    from DashAI.back.tasks.session_roles import SessionColumnRoles, session_task
+
+    name = session["evaluation_strategy"]
+    if name not in component_registry:
+        return
+    strategy_class = component_registry[name]["class"]
+    if not getattr(strategy_class, "DERIVES_PREPROCESSING", False):
+        return
+    task = session_task(session["task_name"], component_registry)
+    refs = SessionColumnRoles.from_stored(column_roles).refs()
+    try:
+        check_derived_preprocessing(
+            strategy_class,
+            session.get("strategy_params"),
+            session["preprocessing"],
+            list(task.io_columns(refs).inputs),
+            component_registry,
+        )
+    except StrategyParamsError as e:
+        raise ModelPackageError(str(e)) from e
+
+
 def _check_components(recipe: Dict[str, Any], component_registry: Any) -> None:
     session = recipe["session"]
     steps = (session["preprocessing"] or {}).get("steps") or []
@@ -319,7 +357,8 @@ def import_session_package(
     ------
     ModelPackageError
         If the file is not a DashAI session, is unsafe, is newer than this
-        DashAI reads, or needs a plugin or component that is missing.
+        DashAI reads, needs a plugin or component that is missing, or has
+        preprocessing steps its evaluation strategy's options do not give.
     """
     from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
     from DashAI.back.core.enums.status import RunStatus
@@ -348,6 +387,8 @@ def import_session_package(
             recipe_session["preprocessing"], lambda converter: "error"
         )
         has_steps = bool((recipe_session["preprocessing"] or {}).get("steps"))
+        column_roles = _column_roles(recipe_session, component_registry)
+        _check_derived_preprocessing(recipe_session, column_roles, component_registry)
 
         try:
             # Files are copied before the transaction opens: SQLite locks the
@@ -402,7 +443,11 @@ def import_session_package(
                             for field in SESSION_FIELDS
                             if field not in ("name", "column_roles")
                         },
-                        column_roles=_column_roles(recipe_session, component_registry),
+                        **{
+                            field: recipe_session.get(field)
+                            for field in OPTIONAL_SESSION_FIELDS
+                        },
+                        column_roles=column_roles,
                         name=session_name,
                         dataset_id=dataset.id,
                         preprocessing_status="pending" if has_steps else "ready",
@@ -427,6 +472,7 @@ def import_session_package(
                             # as never trained, so it has none.
                             run.exogenous = entry.get("exogenous")
                             run.resolved_parameters = entry.get("resolved_parameters")
+                            run.strategy_params = entry.get("strategy_params")
                         if files is None:
                             recipe_runs.append(entry["name"])
                             db.add(run)

@@ -16,9 +16,11 @@ from DashAI.back.units.context import ExecutionContext
 log = logging.getLogger(__name__)
 
 
-def _columns_field(alias: MultilingualString, description: MultilingualString):
+def _columns_field(
+    alias: MultilingualString, description: MultilingualString, min_items: int = 1
+):
     return schema_field(
-        list_field(string_field(), min_items=1),
+        list_field(string_field(), min_items=min_items),
         placeholder=[],
         description=description,
         alias=alias,
@@ -82,6 +84,7 @@ class SavePredictionSchema(BaseSchema):
         ),
     )  # type: ignore
     output_columns: _columns_field(
+        min_items=0,
         alias=MultilingualString(
             en="Output columns",
             es="Columnas de salida",
@@ -90,15 +93,21 @@ class SavePredictionSchema(BaseSchema):
             zh="输出列",
         ),
         description=MultilingualString(
-            en="Names of the predicted columns. Only the first one is used: it "
-            "names the column the predictions are written to.",
-            es="Nombres de las columnas predichas. Solo se usa la primera: da "
-            "nombre a la columna donde se escriben las predicciones.",
-            pt="Nomes das colunas previstas. Apenas a primeira é usada: dá nome "
-            "à coluna onde as previsões são escritas.",
-            de="Namen der vorhergesagten Spalten. Nur die erste wird verwendet: "
-            "sie benennt die Spalte für die Vorhersagen.",
-            zh="预测列的列名。仅使用第一个：它命名写入预测结果的列。",
+            en="Names of the session's output columns, empty for a task without "
+            "a target. The task names the column the predictions are written "
+            "to from them: a task with a target writes under the first one.",
+            es="Nombres de las columnas de salida de la sesión, vacío para una "
+            "tarea sin objetivo. La tarea nombra desde ellas la columna donde "
+            "se escriben las predicciones: una tarea con objetivo escribe en la "
+            "primera.",
+            pt="Nomes das colunas de saída da sessão, vazio para uma tarefa sem "
+            "alvo. A tarefa nomeia a partir delas a coluna onde as previsões "
+            "são escritas: uma tarefa com alvo escreve na primeira.",
+            de="Namen der Ausgabespalten der Sitzung, leer für eine Aufgabe ohne "
+            "Zielspalte. Die Aufgabe benennt daraus die Spalte für die "
+            "Vorhersagen: eine Aufgabe mit Zielspalte schreibt in die erste.",
+            zh="会话的输出列名，没有目标的任务为空。任务据此命名写入预测结果的列："
+            "有目标的任务写入第一个输出列。",
         ),
     )  # type: ignore
 
@@ -116,11 +125,14 @@ class SavePredictionUnit(BaseUnit):
     column.
 
     The task is configuration, the same way ``PredictUnit`` receives it, and
-    it is consulted for one thing: a regression predicts continuous values
-    whatever type its target was trained as, so the predicted column is
-    declared as a float rather than inheriting the training dataset's type.
-    Inheriting it is not harmless: an integer-typed target makes the save cast
-    ``1.5`` to ``int64``, and Arrow refuses the truncation.
+    it is consulted for two things: the name of the predicted column
+    (``prediction_column``: the target's for a task that has one, ``cluster``
+    for clustering) and its type when the task declares one
+    (``prediction_column_type``). A regression predicts continuous values
+    whatever type its target was trained as, so it declares a float rather
+    than inheriting the training dataset's type. Inheriting it is not
+    harmless: an integer-typed target makes the save cast ``1.5`` to
+    ``int64``, and Arrow refuses the truncation.
     """
 
     DISPLAY_NAME = MultilingualString(
@@ -154,7 +166,14 @@ class SavePredictionUnit(BaseUnit):
         train_dataset_types = ctx.require("train_dataset_types")
 
         input_columns = self.config["input_columns"]
-        output_col = self.config["output_columns"][0]
+        output_columns = self.config["output_columns"]
+        task_class = self._task_class()
+        output_col = task_class.prediction_column(input_columns, output_columns)
+        if output_col is None:
+            raise JobError(
+                f"{self.config['task_name']} declares no column to write "
+                "predictions to."
+            )
 
         path = str(Path(f"{config['DATASETS_PATH']}/predictions/"))
         folder_name = str(uuid.uuid4())
@@ -172,16 +191,15 @@ class SavePredictionUnit(BaseUnit):
         filtered_schema = {
             name: kind
             for name, kind in train_dataset_types.items()
-            if name in input_columns + self.config["output_columns"]
+            if name in input_columns + output_columns
         }
 
-        # Regression models predict continuous values regardless of the
-        # training target's original dtype (a target column that happened to
-        # hold only integer-looking values, say), so the output column's saved
-        # schema must reflect that instead of inheriting the training
-        # dataset's type.
-        if self._predicts_continuous_values():
-            filtered_schema[output_col] = {"type": "Float", "dtype": "float64"}
+        # A task whose predictions are not of its target's type (a regression
+        # predicts continuous values whatever the target's dtype; a clustering
+        # has no target and predicts integer labels) declares the type.
+        declared_type = task_class.prediction_column_type()
+        if declared_type is not None:
+            filtered_schema[output_col] = dict(declared_type)
 
         # Store num of rows, columns, and column names
         dataset_with_prediction.compute_base_metadata()
@@ -194,26 +212,18 @@ class SavePredictionUnit(BaseUnit):
 
         ctx.put_ref("results_path", str(full_path))
 
-    def _predicts_continuous_values(self) -> bool:
-        """Whether the configured task is a regression or a forecast, by its class.
+    def _task_class(self) -> type:
+        """The configured task's class, from the registry by name.
 
-        A forecast is a number on the scale of the series, as continuous as a
-        regression's: an Integer series forecast at 10.4 is not 10.
-
-        Resolved from the registry by name rather than instantiated: nothing
-        here calls the task, so its class is all that is needed, and the check
-        is the same subclass test ``isinstance`` would make on an instance.
+        Not instantiated: nothing here calls the task, and both questions it
+        answers (``prediction_column`` and ``prediction_column_type``) are
+        asked of the class.
         """
         from kink import di
 
-        from DashAI.back.tasks.forecasting_task import ForecastingTask
-        from DashAI.back.tasks.regression_task import RegressionTask
-
         task_name = self.config["task_name"]
         try:
-            task_class = di["component_registry"][task_name]["class"]
+            return di["component_registry"][task_name]["class"]
         except Exception as e:
             log.exception(e)
             raise JobError(f"Task {task_name} not found in the registry") from e
-
-        return issubclass(task_class, (RegressionTask, ForecastingTask))

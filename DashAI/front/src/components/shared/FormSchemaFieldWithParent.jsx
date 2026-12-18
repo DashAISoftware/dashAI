@@ -1,14 +1,4 @@
-import {
-  Box,
-  MenuItem,
-  Tooltip,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-} from "@mui/material";
+import { Box, MenuItem, Tooltip, IconButton, Button } from "@mui/material";
 import PropTypes from "prop-types";
 import { Input } from "../configurableObject/Inputs/InputStyles";
 import React, { useState, useRef } from "react";
@@ -28,6 +18,11 @@ import FormSchema from "./FormSchema";
 import FormSchemaLayout from "./FormSchemaLayout";
 import useSchema from "../../hooks/useSchema";
 import ComponentDownloadControl from "../models/model/ComponentDownloadControl";
+import RAGAdvancedDialog from "./RAGAdvancedDialog";
+import { resolveLocalizedText } from "../../utils/localize";
+
+// The select's value for "None"; never a component name.
+const NONE_VALUE = "__none__";
 
 /**
  * Renders a parent-model selector field as a card. The "configure sub-model"
@@ -47,6 +42,8 @@ import ComponentDownloadControl from "../models/model/ComponentDownloadControl";
  * @param {object} props.field current field state: `value` plus `onChange`
  * @param {string} [props.description] card description
  * @param {string} [props.errorMessage] validation message shown on the card
+ * @param {boolean} [props.nullable] whether "None" is offered next to the
+ *   components; choosing it writes null
  * @returns {JSX.Element} the selector card and its sub-model configuration dialog
  */
 function FormSchemaFieldWithParent({
@@ -56,18 +53,20 @@ function FormSchemaFieldWithParent({
   field,
   description,
   errorMessage,
+  nullable = false,
 }) {
   const parentComponent = parent;
   const { models, markDownloaded } = useModelParents({
     parent: parentComponent,
   });
-  const { t } = useTranslation(["common"]);
+  const { t, i18n } = useTranslation(["common"]);
 
   // State for handling the sub-modal
   const [openSubModal, setOpenSubModal] = useState(false);
   const formikRef = useRef(null);
 
   const selectedModelName = getModelFromSubform(field?.value);
+  const isNone = nullable && field?.value === null;
 
   // Get default values for the sub-model
   const { defaultValues: subModelDefaultValues } = useSchema({
@@ -77,9 +76,20 @@ function FormSchemaFieldWithParent({
   const selectedComponent = models?.find(
     (model) => model.name === selectedModelName,
   );
+  // A component whose schema declares no parameters has nothing to
+  // configure, so it gets no configuration button.
+  const hasParameters =
+    Object.keys(selectedComponent?.schema?.properties ?? {}).length > 0;
+  const selectedDisplayName =
+    resolveLocalizedText(selectedComponent?.display_name, i18n) ||
+    selectedModelName;
 
   const handleOnChange = async (event) => {
     if (!parentComponent) {
+      return;
+    }
+    if (nullable && event.target.value === NONE_VALUE) {
+      field.onChange(null);
       return;
     }
 
@@ -148,9 +158,12 @@ function FormSchemaFieldWithParent({
 
   const configureButton = (
     <Tooltip title={t("common:configureSubmodel")}>
-      <IconButton size="small" onClick={handleClick}>
-        <Settings fontSize="small" />
-      </IconButton>
+      {/* A span, so the tooltip still listens while "None" disables it. */}
+      <span>
+        <IconButton size="small" onClick={handleClick} disabled={isNone}>
+          <Settings fontSize="small" />
+        </IconButton>
+      </span>
     </Tooltip>
   );
 
@@ -161,15 +174,18 @@ function FormSchemaFieldWithParent({
         paramKey={name}
         description={description}
         errorMessage={errorMessage}
-        headerRight={configureButton}
+        headerRight={hasParameters ? configureButton : null}
       >
         <Input
           select
-          value={selectedModelName ?? ""}
+          value={isNone ? NONE_VALUE : (selectedModelName ?? "")}
           onChange={handleOnChange}
           size="small"
           sx={{ width: "100%" }}
         >
+          {nullable && (
+            <MenuItem value={NONE_VALUE}>{t("common:none")}</MenuItem>
+          )}
           {models?.map((model) => (
             <MenuItem key={model.name} value={model.name}>
               {model.display_name || model.name}
@@ -188,60 +204,53 @@ function FormSchemaFieldWithParent({
         )}
       </FormSchemaFieldCard>
 
-      <Dialog
+      <RAGAdvancedDialog
         open={openSubModal}
         onClose={() => setOpenSubModal(false)}
+        title={t("common:componentTree.configureNodeNamed", {
+          name: selectedDisplayName ?? "",
+        })}
         maxWidth="sm"
-        fullWidth
-        PaperProps={{
-          sx: {
-            maxHeight: "80vh",
-            zIndex: 1400,
-          },
-        }}
-        BackdropProps={{
-          sx: {
-            zIndex: 1399,
-          },
-        }}
+        minHeight={300}
+        contentSx={{ maxHeight: "80vh" }}
+        // It opens from forms that may already sit in a dialog.
+        dialogProps={{ sx: { zIndex: 1400 } }}
+        actions={
+          <>
+            <Button onClick={() => setOpenSubModal(false)} variant="outlined">
+              {t("common:cancel")}
+            </Button>
+            <Button
+              onClick={() => {
+                if (formikRef.current && formikRef.current.values) {
+                  handleSubModelSave(formikRef.current.values);
+                } else {
+                  handleSubModelSave(getSubModelInitialValues());
+                }
+              }}
+              variant="contained"
+            >
+              {t("common:save")}
+            </Button>
+          </>
+        }
       >
-        <DialogTitle>{`${selectedModelName} Configuration`}</DialogTitle>
         <FormSchemaProvider key={`subform-provider-${selectedModelName}`}>
-          <DialogContent dividers sx={{ minHeight: 200 }}>
-            {selectedModelName && (
-              <FormSchemaLayout>
-                <FormSchema
-                  model={selectedModelName}
-                  initialValues={getSubModelInitialValues()}
-                  onFormSubmit={handleSubModelSave}
-                  autoSave={false}
-                  onCancel={() => setOpenSubModal(false)}
-                  formSubmitRef={formikRef}
-                  hideButtons={true}
-                />
-              </FormSchemaLayout>
-            )}
-          </DialogContent>
+          {selectedModelName && (
+            <FormSchemaLayout>
+              <FormSchema
+                model={selectedModelName}
+                initialValues={getSubModelInitialValues()}
+                onFormSubmit={handleSubModelSave}
+                autoSave={false}
+                onCancel={() => setOpenSubModal(false)}
+                formSubmitRef={formikRef}
+                hideButtons={true}
+              />
+            </FormSchemaLayout>
+          )}
         </FormSchemaProvider>
-        <DialogActions>
-          <Button onClick={() => setOpenSubModal(false)} color="inherit">
-            {t("common:cancel")}
-          </Button>
-          <Button
-            onClick={() => {
-              if (formikRef.current && formikRef.current.values) {
-                handleSubModelSave(formikRef.current.values);
-              } else {
-                handleSubModelSave(getSubModelInitialValues());
-              }
-            }}
-            variant="contained"
-            color="primary"
-          >
-            {t("common:save")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      </RAGAdvancedDialog>
     </>
   );
 }
@@ -257,6 +266,7 @@ FormSchemaFieldWithParent.propTypes = {
   }).isRequired,
   description: PropTypes.string,
   errorMessage: PropTypes.string,
+  nullable: PropTypes.bool,
 };
 
 export default FormSchemaFieldWithParent;

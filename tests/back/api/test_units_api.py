@@ -120,12 +120,15 @@ def test_unit_schemas_describe_their_configuration(units):
         "input_column_refs",
     }
     # The target-free counterparts. Preparing has no output columns and no
-    # splitter to pick, fitting has nothing to configure, and scoring only
-    # names the metrics: the labels come from the model it is handed.
+    # splitter to pick, and takes the same optional pair for the session's
+    # fitted preprocessing (its scaling); it no longer scales by itself.
+    # Fitting has nothing to configure, and scoring only names the metrics:
+    # the labels come from the model it is handed.
     assert set(units["PrepareWithoutTargetUnit"]["schema"]["properties"]) == {
         "task_name",
         "input_columns",
-        "standardise",
+        "input_column_refs",
+        "preprocessing_artifacts_path",
     }
     assert units["FitWithoutTargetUnit"]["schema"]["properties"] == {}
     assert set(units["ScoreClustersUnit"]["schema"]["properties"]) == {"metrics"}
