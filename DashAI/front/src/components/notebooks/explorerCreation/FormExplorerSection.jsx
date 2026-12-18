@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Box } from "@mui/material";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useSnackbar } from "notistack";
@@ -6,6 +6,8 @@ import ParameterStepExplorer from "./ParameterStepExplorer";
 import ScopeStepExplorer from "./ScopeStepExplorer";
 import { createNotebookExplorer, getExplorerById } from "../../../api/explorer";
 import { enqueueExplorerJob } from "../../../api/job";
+import { SchemaColumnsProvider } from "../../../contexts/SchemaColumnsContext";
+import { useNotebookColumns } from "../notebookColumns";
 import { startJobPolling } from "../../../utils/jobPoller";
 import { stripFolders } from "../../../utils/pathText";
 import { useTranslation } from "react-i18next";
@@ -18,27 +20,20 @@ export default function FormExplorerSection({
   notebook,
   hideButtons = false,
 }) {
-  const [classColumnInitialValue, setClassColumnInitialValue] = useState(null);
   const [scopeColumns, setScopeColumns] = useState([]);
   const [documentScope, setDocumentScope] = useState(null);
-  const [formValues, setFormValues] = useState({
-    notebook_id: notebook.id,
-    explorer: tool.name,
-    parameters: {
-      params: {},
-      scope: {
-        columns: [],
-        rows: [],
-      },
-      order: 1,
-      target_index: null,
-    },
-  });
+  const { columns: datasetColumns, loading: loadingColumns } =
+    useNotebookColumns(notebook);
 
   const { setExplorersAndConverters, setLastAddedItemId } =
     useExplorersAndConverters();
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["datasets", "common"]);
+
+  const scopeColumnNames = useMemo(
+    () => scopeColumns.map((column) => column.columnName),
+    [scopeColumns],
+  );
 
   const handleSaveExplorer = async (params) => {
     try {
@@ -121,13 +116,6 @@ export default function FormExplorerSection({
     }
   };
 
-  useEffect(() => {
-    const copyValues = structuredClone(formValues);
-    copyValues.parameters.target_index = classColumnInitialValue;
-    copyValues.parameters.scope.columns = scopeColumns.map((c) => c.columnName);
-    setFormValues(copyValues);
-  }, [classColumnInitialValue, scopeColumns]);
-
   return (
     <Box
       sx={{
@@ -141,8 +129,6 @@ export default function FormExplorerSection({
     >
       {step === 0 && (
         <ScopeStepExplorer
-          classColumnInitialValue={classColumnInitialValue}
-          setClassColumnInitialValue={setClassColumnInitialValue}
           notebook={notebook}
           tool={tool}
           scopeColumns={scopeColumns}
@@ -159,13 +145,19 @@ export default function FormExplorerSection({
       )}
 
       {step === 1 && (
-        <ParameterStepExplorer
-          explorer={tool.name}
-          initialParams={{}}
-          handleSaveExplorer={handleSaveExplorer}
-          setStep={setStep}
-          hideButtons={hideButtons}
-        />
+        <SchemaColumnsProvider
+          columns={datasetColumns}
+          scopeColumnNames={scopeColumnNames}
+          loading={loadingColumns}
+        >
+          <ParameterStepExplorer
+            explorer={tool.name}
+            initialParams={{}}
+            handleSaveExplorer={handleSaveExplorer}
+            setStep={setStep}
+            hideButtons={hideButtons}
+          />
+        </SchemaColumnsProvider>
       )}
     </Box>
   );

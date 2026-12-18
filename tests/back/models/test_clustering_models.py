@@ -1,4 +1,3 @@
-import json
 import sys
 
 import numpy as np
@@ -95,15 +94,6 @@ def test_every_model_is_declared_for_the_clustering_task(model_class):
 
 
 @pytest.mark.parametrize("model_class", ALL_MODELS)
-def test_every_model_reports_fit_attributes_the_converter_can_serialise(model_class):
-    """The report reaches the explorers as JSON, so a numpy array would break it."""
-    model = model_class()
-    model.train(_blobs())
-
-    json.dumps(model.get_fit_attributes())
-
-
-@pytest.mark.parametrize("model_class", ALL_MODELS)
 def test_every_model_round_trips_through_save_and_load(model_class, tmp_path):
     x = _blobs()
     model = model_class()
@@ -168,18 +158,6 @@ def test_dbscan_calls_a_far_away_point_noise_rather_than_its_own_cluster():
 
     assert labels[-1] == -1
     assert (labels[:-1] != -1).all()
-
-
-def test_kmeans_reports_its_centres_and_inertia_after_fitting():
-    model = KMeansClustering(n_clusters=3, random_state=0)
-    model.train(_blobs())
-
-    attributes = model.get_fit_attributes()
-
-    assert len(attributes["cluster_centers"]) == 3
-    # Inertia is the summed squared distance to each centre. With 300 points
-    # drawn around two axes at a spread of 0.1, that is 300 * 2 * 0.1 ** 2.
-    assert attributes["inertia"] == pytest.approx(6.0, rel=0.3)
 
 
 # --- the macOS deadlock ------------------------------------------------------

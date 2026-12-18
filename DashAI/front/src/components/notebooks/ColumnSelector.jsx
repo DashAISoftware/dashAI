@@ -47,7 +47,6 @@ function ColumnSelector({
   allowedDtypes = [],
   allowedTypes = [],
   nonAllowedDtypes = [],
-  allowedColumnNames = null,
   excludedColumnIds = [],
   onSelectionChange = () => {},
   onValidationChange = () => {},
@@ -213,12 +212,6 @@ function ColumnSelector({
     if (inputCardinality.exact === 0) return [];
     return rows
       .filter((row) => {
-        if (
-          allowedColumnNames !== null &&
-          !allowedColumnNames.has(row.columnName)
-        ) {
-          return false;
-        }
         if (excludedColumnIds.includes(row.id)) {
           return false;
         }
@@ -236,14 +229,7 @@ function ColumnSelector({
         return true;
       })
       .map((row) => row.id);
-  }, [
-    rows,
-    allowedDtypes,
-    allowedTypes,
-    nonAllowedDtypes,
-    allowedColumnNames,
-    excludedColumnIds,
-  ]);
+  }, [rows, allowedDtypes, allowedTypes, nonAllowedDtypes, excludedColumnIds]);
 
   // Deselect any already-selected column that becomes excluded (e.g. it was
   // picked as scope and then also set as the target column)
