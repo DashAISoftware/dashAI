@@ -53,6 +53,9 @@ class BaseExplorer(ConfigObject, ABC):
     """
 
     TYPE: Final[str] = "Explorer"
+    # The family admits column fields: an explorer's columns are its own
+    # parameters. Declared here for every explorer, never by one of them.
+    COLUMN_FIELDS_ALLOWED: Final[bool] = True
     DISPLAY_NAME: Final[str] = ""
     DESCRIPTION: Final[str] = ""
     SHORT_DESCRIPTION: Final[str] = ""

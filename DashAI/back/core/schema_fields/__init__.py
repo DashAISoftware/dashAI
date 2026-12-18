@@ -15,6 +15,7 @@ from DashAI.back.core.schema_fields.column_field import (
     column_value,
     find_column_problems,
     missing_columns,
+    schema_column_paths,
     with_column_values,
 )
 from DashAI.back.core.schema_fields.component_field import component_field

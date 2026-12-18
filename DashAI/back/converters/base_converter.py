@@ -47,6 +47,12 @@ class BaseConverter(ConfigObject, ABC):
     """
 
     TYPE: Final[str] = "Converter"
+    # Not for now: a converter works on the columns selected in its scope.
+    COLUMN_FIELDS_ALLOWED: Final[bool] = False
+    COLUMN_FIELDS_REFUSAL: Final[str] = (
+        "Converters do not take column fields yet; they work on the columns "
+        "selected in their scope."
+    )
     DISPLAY_NAME: Final[str] = ""
     DESCRIPTION: Final[str] = ""
     SHORT_DESCRIPTION: Final[str] = ""

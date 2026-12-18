@@ -11,10 +11,15 @@ generic form draws as a selector over the dataset's columns. The schema alone
 cannot check a column, because it does not know the dataset: the caller that
 does, such as the endpoint that creates an exploration, checks the values with
 :func:`column_problems`.
+
+Only the component families that admit column fields may declare one, such as
+the explorers: a family says so with ``COLUMN_FIELDS_ALLOWED`` on its base
+class, and the component registry refuses any other component whose schema
+holds one (see :func:`schema_column_paths`).
 """
 
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple, Type
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Set, Tuple, Type
 
 from pydantic import BeforeValidator, Field, GetJsonSchemaHandler
 from pydantic.json_schema import JsonSchemaValue
@@ -163,6 +168,51 @@ def column_fields(schema_cls: type) -> Dict[str, ColumnSpec]:
                 found[name] = item
                 break
     return found
+
+
+def _holds_column_key(node: Any, defs: Mapping[str, Any], seen: Set[str]) -> bool:
+    """Say whether a piece of a JSON schema declares a column field anywhere."""
+    if isinstance(node, Mapping):
+        if COLUMN_KEY in node:
+            return True
+        ref = node.get("$ref")
+        if isinstance(ref, str) and ref.startswith("#/$defs/"):
+            def_name = ref.rsplit("/", 1)[-1]
+            if def_name not in seen and def_name in defs:
+                seen.add(def_name)
+                if _holds_column_key(defs[def_name], defs, seen):
+                    return True
+        return any(_holds_column_key(value, defs, seen) for value in node.values())
+    if isinstance(node, (list, tuple)):
+        return any(_holds_column_key(item, defs, seen) for item in node)
+    return False
+
+
+def schema_column_paths(json_schema: Mapping[str, Any]) -> List[str]:
+    """Find the parameters of a JSON schema that declare a column field.
+
+    Unlike :func:`column_fields`, which reads a schema class's own fields,
+    this reads the JSON schema the form gets, so a column field anywhere
+    inside a parameter counts: in a union, in a list's items, in a nested
+    schema or in the schemas a parameter's choices bring.
+
+    Parameters
+    ----------
+    json_schema : Mapping[str, Any]
+        A component's JSON schema, with or without ``$defs``.
+
+    Returns
+    -------
+    List[str]
+        The top-level parameters holding a column field, in the schema's
+        order.
+    """
+    defs = json_schema.get("$defs") or {}
+    return [
+        name
+        for name, prop in (json_schema.get("properties") or {}).items()
+        if _holds_column_key(prop, defs, set())
+    ]
 
 
 def column_value(params: Mapping[str, Any], name: str) -> Optional[str]:
