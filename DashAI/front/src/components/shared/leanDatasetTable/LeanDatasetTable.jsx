@@ -199,6 +199,17 @@ function LeanDatasetTable({
 
   const highlightQuery = debouncedSearchValue.trim();
 
+  const imageAlts = useMemo(
+    () =>
+      Object.fromEntries(
+        visibleColumnKeys.map((key) => [
+          key,
+          t("common:columnImage", { column: key }),
+        ]),
+      ),
+    [visibleColumnKeys, t],
+  );
+
   const toggleColumn = (key) => {
     setHiddenColumns((prev) => {
       const next = new Set(prev);
@@ -569,6 +580,7 @@ function LeanDatasetTable({
                       query={highlightQuery}
                       isPinned={key === targetColumn}
                       pinnedOffset={rowActions ? ACTIONS_COLUMN_WIDTH : 0}
+                      imageAlt={imageAlts[key]}
                     />
                   ))}
                   {rowActions && (

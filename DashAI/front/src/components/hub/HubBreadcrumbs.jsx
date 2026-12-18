@@ -69,7 +69,7 @@ export default function HubBreadcrumbs({ sourceDisplayName, crumbs, onBack }) {
         <ArrowBackIcon fontSize="small" />
       </IconButton>
       <Breadcrumbs
-        aria-label="breadcrumb"
+        aria-label={t("common:breadcrumb")}
         sx={{ minHeight: "24px", display: "flex", alignItems: "center" }}
       >
         {resolvedCrumbs.map((crumb, index) => {

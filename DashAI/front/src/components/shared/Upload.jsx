@@ -176,6 +176,7 @@ function Upload({ onFileUpload, emptyUploadText, multiple = false }) {
               ))}
               <IconButton
                 onClick={handleDeleteDataset}
+                aria-label={t("common:clear")}
                 sx={{ position: "absolute", right: 0, top: 0 }}
               >
                 <ClearIcon />
