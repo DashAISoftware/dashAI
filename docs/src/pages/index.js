@@ -167,6 +167,7 @@ export default function Home() {
 
           <section className="home__section">
             <h2>
+              <LogoLine />
               <Translate id="home.institutions.title">
                 Institutions and funding
               </Translate>

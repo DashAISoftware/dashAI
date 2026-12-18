@@ -338,13 +338,18 @@ a:focus-visible {
   margin: 0 8px;
 }
 
-/* The logo file has a fixed blue. Used as a mask, it takes the accent of each
-   color mode. The image stays for its size and alternative text. */
+/* The logo in the blue of the website, light blue on hover. It is drawn as a
+   mask so its color can change; the image stays for its size and alt text. */
 .navbar__logo {
-  background: var(--dashai-accent);
+  background: rgb(44, 122, 255);
   -webkit-mask: url("../../static/img/dashai-logo.svg") center / contain
     no-repeat;
   mask: url("../../static/img/dashai-logo.svg") center / contain no-repeat;
+  transition: background-color 180ms;
+}
+
+.navbar__brand:hover .navbar__logo {
+  background: #a7c7ff;
 }
 
 .navbar__logo img {
