@@ -28,13 +28,14 @@ function SelectInput({
   helperText = undefined,
   disabled = false,
 }) {
+  // "" means "nothing selected" only when it is not itself an option. Plotly's
+  // histnorm offers it as a real value meaning raw counts, and coercing it to
+  // null made that option unselectable: the backend rejected the null for a
+  // field that does not admit one, so the default could never be restored.
+  const emptyIsAnOption = Array.isArray(options) && options.includes("");
+
   const handleChange = (event) => {
     const inputValue = event.target.value;
-    // "" means "nothing selected" only when it is not itself an option. Plotly's
-    // histnorm offers it as a real value meaning raw counts, and coercing it to
-    // null made that option unselectable: the backend rejected the null for a
-    // field that does not admit one, so the default could never be restored.
-    const emptyIsAnOption = Array.isArray(options) && options.includes("");
     const newValue = inputValue === "" && !emptyIsAnOption ? null : inputValue;
     onChange(newValue);
   };
@@ -65,7 +66,12 @@ function SelectInput({
         onChange={handleChange}
         error={error !== undefined}
         helperText={error ?? helperText}
-        slotProps={{ select: { renderValue } }}
+        // MUI takes "" for no value: it would show nothing and leave the label
+        // over the box. When "" is an option, that option is what is chosen.
+        slotProps={{
+          select: { renderValue, displayEmpty: emptyIsAnOption },
+          inputLabel: emptyIsAnOption ? { shrink: true } : undefined,
+        }}
       >
         {allOptions.map((option, index) => (
           <MenuItem key={option} value={option}>

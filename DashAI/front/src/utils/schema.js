@@ -382,11 +382,19 @@ export const tooFewValuesMessage = ({ path, min }) =>
 export const tooManyValuesMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.tooManyValues", { field: path, limit: max });
 
-const applyRequired = (validator, required) => {
-  if (required) {
-    return validator.required(requiredMessage);
+const applyRequired = (validator, required, enumValues) => {
+  if (!required) return validator;
+  // "" is a value when the options offer it, as `emptyValueFor` says: a
+  // required field holding it is filled. Formik hands every "" to yup as
+  // undefined, so here undefined is that option, and only null is missing.
+  if (Array.isArray(enumValues) && enumValues.includes("")) {
+    return validator.test(
+      "required",
+      requiredMessage,
+      (value) => value !== null,
+    );
   }
-  return validator;
+  return validator.required(requiredMessage);
 };
 
 const applyEnum = (validator, enumValues) => {
@@ -495,7 +503,7 @@ export const getValidator = (option) => {
     option.exclusiveMaximum,
   );
   validator = applyMultipleOf(validator, option.multipleOf);
-  validator = applyRequired(validator, option.required);
+  validator = applyRequired(validator, option.required, option.enum);
 
   return validator;
 };
