@@ -2,7 +2,8 @@
 
 import logging
 
-from DashAI.back.job.base_job import JobError
+from DashAI.back.core.utils import MultilingualString
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 
@@ -26,6 +27,14 @@ class FitWithoutTargetUnit(BaseUnit):
     saved graphs persist it.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Fit without Target",
+        es="Entrenar sin Objetivo",
+        pt="Treinar sem Alvo",
+        de="Ohne Zielvariable trainieren",
+        zh="无目标训练",
+    )
+
     REQUIRES = ("model", "features")
     PROVIDES = ("model",)
 
@@ -47,6 +56,6 @@ class FitWithoutTargetUnit(BaseUnit):
             model.train(features)
         except Exception as e:
             log.exception(e)
-            raise JobError(f"Model training failed {e}") from e
+            raise JobError(join_error_messages("Model training failed", e)) from e
 
         ctx.put("model", model)

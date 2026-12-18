@@ -1,11 +1,11 @@
 {
   "label": {
-    "availableReports": "Relatórios Disponíveis",
+    "availableReports": "Relatórios disponíveis",
     "searchReports": "Buscar relatórios",
     "noReportsMatchSearch": "Nenhum relatório corresponde à busca",
     "noCompatibleReportsFound": "Nenhum relatório compatível encontrado",
-    "parameters": "Parâmetros",
-    "newReport": "Novo Relatório",
+    "parameters": "Hiperparâmetros",
+    "newReport": "Novo relatório",
     "configureParameters": "Configurar parâmetros"
   },
   "button": {
@@ -16,6 +16,7 @@
     "created": "Relatório criado",
     "computing": "Calculando",
     "failed": "Este relatório falhou ao calcular",
+    "cancelled": "Este relatório foi cancelado",
     "noData": "Este relatório não produziu resultados",
     "empty": "Ainda não há relatórios. Adicione um pelo painel à direita.",
     "noParameters": "Este relatório não tem parâmetros para configurar.",

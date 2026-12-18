@@ -19,7 +19,7 @@ from DashAI.back.models.tabular_classification_model import TabularClassificatio
 class DecisionTreeClassifierSchema(BaseSchema):
     """Schema that configures the Decision Tree Classifier.
 
-    Decision Trees are a non-parametric supervised classification method that
+    Decision Trees are a nonparametric supervised classification method that
     recursively partitions the feature space by learning axis-aligned decision rules
     inferred from training data. The tree structure is built using the CART algorithm.
     The underlying implementation is ``sklearn.tree.DecisionTreeClassifier``.

@@ -97,6 +97,13 @@ class SuryaOCRSchema(BaseSchema):
                 "而不是保存不完整的文本。"
             ),
         ),
+        alias=MultilingualString(
+            en="Maximum tokens per page",
+            es="Máximo de tokens por página",
+            pt="Máximo de tokens por página",
+            de="Maximale Tokens pro Seite",
+            zh="每页最大词元数",
+        ),
     )  # type: ignore
     device: device_field()  # type: ignore
 

@@ -137,7 +137,7 @@ class GaussianMixtureClustering(SklearnLikeClusterer, _GaussianMixture):
         en="Gaussian Mixture",
         es="Mezcla Gaussiana",
         pt="Mistura Gaussiana",
-        de="Gauß-Mischmodell",
+        de="Gaußsches Mischmodell",
         zh="高斯混合模型",
     )
     DESCRIPTION = MultilingualString(

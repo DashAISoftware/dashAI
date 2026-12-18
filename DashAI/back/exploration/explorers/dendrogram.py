@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 
 class DendrogramSchema(BaseExplorerSchema):
-    """Schema for DendrogramExplorer — no parameters needed."""
+    """Schema for DendrogramExplorer, which needs no parameters."""
 
 
 class DendrogramExplorer(ClusteringExplorer):
@@ -158,8 +158,9 @@ class DendrogramExplorer(ClusteringExplorer):
             raise ValueError(
                 f"Dendrogram requires Agglomerative clustering with 'Compute "
                 f"distances' enabled, but the last converter ran '{algorithm}' and "
-                f"produced no linkage data. Re-run the Clustering converter with the "
-                f"Agglomerative algorithm and enable the 'Compute distances' option."
+                f"produced no linkage data. Run the Clustering converter again with "
+                f"the Agglomerative algorithm and enable the 'Compute distances' "
+                f"option."
             )
 
         linkage_data = fit_attributes["linkage_data"]
@@ -186,7 +187,7 @@ class DendrogramExplorer(ClusteringExplorer):
         title = (
             explorer_info.name
             if explorer_info.name
-            else f"Dendrogram — Agglomerative ({n_leaves} samples)"
+            else f"Agglomerative Dendrogram ({n_leaves} samples)"
         )
         fig = go.Figure(traces)
         fig.update_layout(

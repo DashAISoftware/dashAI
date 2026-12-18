@@ -33,6 +33,13 @@ class SelectKBestSchema(BaseSchema):
             de="Anzahl der besten auszuwählenden Merkmale.",
             zh="要选择的最高得分特征数量。",
         ),
+        alias=MultilingualString(
+            en="Number of features",
+            es="Número de características",
+            pt="Número de características",
+            de="Anzahl der Merkmale",
+            zh="特征数量",
+        ),
     )  # type: ignore
 
 
@@ -79,7 +86,7 @@ class SelectKBest(FeatureSelectionConverter, SklearnWrapper, SelectKBestOperatio
         en="Select K Best",
         es="Seleccionar K Mejores",
         pt="Seleção K Melhores",
-        de="K-Beste Auswahl",
+        de="Auswahl der K besten",
         zh="K 最优特征选择",
     )
     IMAGE_PREVIEW = "select_k_best.png"

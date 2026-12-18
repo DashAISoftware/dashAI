@@ -15,6 +15,7 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
+    TOP_K_FIELD,
     RetrievalExpansionSchema,
 )
 from DashAI.back.models.RAG.retrievers.similarity import (
@@ -22,7 +23,10 @@ from DashAI.back.models.RAG.retrievers.similarity import (
     CosineSimilarity,
     require_similarity_metric,
 )
-from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
+from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import (
+    SIMILARITY_FUNCTION_FIELD,
+    SparseRetriever,
+)
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 log = logging.getLogger(__name__)
@@ -42,10 +46,17 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
         placeholder={"component": "TFIDFConverter", "params": {"max_features": None}},
         description=MultilingualString(
             en="TF-IDF vectorizer fitted on the chunks.",
-            es="Vectorizador TF-IDF ajustado sobre los fragmentos.",
+            es="Vectorizador TF-IDF ajustado sobre los segmentos.",
             pt="Vetorizador TF-IDF ajustado sobre os fragmentos.",
             de="TF-IDF-Vektorisierer, der auf die Chunks angepasst wird.",
             zh="在文本块上拟合的 TF-IDF 向量化器。",
+        ),
+        alias=MultilingualString(
+            en="Vectorizer",
+            es="Vectorizador",
+            pt="Vetorizador",
+            de="Vektorisierer",
+            zh="向量化器",
         ),
     )  # type: ignore
 
@@ -59,6 +70,13 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
             de="Distanzmetrik zum Vergleichen von TF-IDF-Vektoren.",
             zh="用于比较 TF-IDF 向量的距离度量。",
         ),
+        alias=MultilingualString(
+            en="Similarity function",
+            es="Función de similitud",
+            pt="Função de similaridade",
+            de="Ähnlichkeitsfunktion",
+            zh="相似度函数",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -66,10 +84,17 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Number of chunks to select.",
-            es="Número de fragmentos a seleccionar.",
+            es="Número de segmentos a seleccionar.",
             pt="Número de fragmentos a selecionar.",
             de="Anzahl der auszuwählenden Chunks.",
             zh="要选择的块数量。",
+        ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
         ),
     )  # type: ignore
 
@@ -80,6 +105,13 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
     Fits a :class:`sklearn.feature_extraction.text.TfidfVectorizer` on
     the injected chunks and retrieves via pairwise distance.
     """
+
+    #: The distance metric and ``top_k`` are applied at query time; only the
+    #: vectorizer shapes the fitted matrix.
+    NON_PERSISTENT_PARAMS = SparseRetriever.NON_PERSISTENT_PARAMS + (
+        SIMILARITY_FUNCTION_FIELD,
+        TOP_K_FIELD,
+    )
 
     DISPLAY_NAME: str = MultilingualString(
         en="TF-IDF Retriever",
@@ -99,11 +131,11 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
     )
 
     REPRESENTATION = MultilingualString(
-        en="similarity {similarity_function} · top-k {top_k}",
-        es="similitud {similarity_function} · top-k {top_k}",
-        pt="similaridade {similarity_function} · top-k {top_k}",
-        de="Ähnlichkeit {similarity_function} · top-k {top_k}",
-        zh="相似度 {similarity_function} · top-k {top_k}",
+        en="similarity {similarity_function}, top-k {top_k}",
+        es="similitud {similarity_function}, top-k {top_k}",
+        pt="similaridade {similarity_function}, top-k {top_k}",
+        de="Ähnlichkeit {similarity_function}, top-k {top_k}",
+        zh="相似度 {similarity_function}，top-k {top_k}",
     )
 
     SCHEMA = TFIDFRetrieverSchema
@@ -175,6 +207,11 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
             self.matrix_row_to_chunk_id = matrix_row_to_chunk_id
             self._state_loaded = True
             return True
+        except FileNotFoundError:
+            # Nothing saved yet is the normal first run, not a failure: the
+            # caller fits the retriever from the corpus instead.
+            log.debug("No saved TF-IDF state in %s; it will be fitted.", model_dir)
+            return False
         except Exception as e:
             log.error("Error loading TFIDF state: %s", e)
             return False

@@ -3,6 +3,7 @@ import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { ChatBubble } from "./ChatBubble";
 import RAGChatProgress from "./RAGChatProgress";
+import PlatformMessage from "./PlatformMessage";
 import {
   deleteProcessById,
   getProcessById,
@@ -310,15 +311,21 @@ export default function GenerativeChat({
     scrollToBottom(isNewMessage || isAtBottomRef.current);
   }, [messagesWithHistory]);
 
+  // The indexing message is rendered after the history, so reveal it when it
+  // appears (a non-forced scroll only follows a user already near the bottom).
+  useEffect(() => {
+    if (isIndexing) scrollToBottom();
+  }, [isIndexing]);
+
   useEffect(() => {
     if (messages.length === 0) return;
 
     const POLL_INTERVAL = 1500;
 
     const intervalId = setInterval(() => {
-      // Finished (3) and failed (4) turns are done: a failed turn stays in
-      // the conversation with its error, and is not polled again (#969).
-      const isDone = (m) => m.status === 3 || m.status === 4;
+      // Finished (3), failed (4) and cancelled (5) turns are done: a failed
+      // or cancelled turn stays in the conversation and is not polled again.
+      const isDone = (m) => m.status === 3 || m.status === 4 || m.status === 5;
       const unfinished = messages.filter(
         (m) => !isDone(m) && !pollingProcessIdsRef.current.has(m.id),
       );
@@ -336,7 +343,11 @@ export default function GenerativeChat({
         getProcessById(msg.id)
           .then((process) => {
             // A settled turn may have reindexed the session (RAG).
-            if (process.status === 3 || process.status === 4) {
+            if (
+              process.status === 3 ||
+              process.status === 4 ||
+              process.status === 5
+            ) {
               onProcessSettled?.();
             }
             // Update progress, the final result or the error: a failed turn
@@ -627,7 +638,7 @@ export default function GenerativeChat({
                     >
                       {message.isModelChange
                         ? "Model changed: "
-                        : "Parameters updated: "}
+                        : "Hyperparameters updated: "}
                       <span>{message.changedMessage}</span>
                     </Trans>
                   </Typography>
@@ -649,8 +660,9 @@ export default function GenerativeChat({
                           <>
                             <ChatBubble
                               messages={message.output}
-                              sender={"Model"}
+                              sender={t("common:model")}
                               timestamp={null} // We'll handle timestamp separately
+                              references={message.referenceOutput}
                             />
                             <SourcesDisplay
                               references={message.referenceOutput}
@@ -684,18 +696,19 @@ export default function GenerativeChat({
                           // For non-RAG messages, use normal ChatBubble with timestamp
                           <ChatBubble
                             messages={message.output}
-                            sender={"Model"}
+                            sender={t("common:model")}
                             timestamp={new Date(
                               message.end_time,
                             ).toLocaleTimeString()}
                           />
                         )}
                       </>
-                    ) : message.status === 4 ? (
+                    ) : message.status === 4 || message.status === 5 ? (
                       <ChatBubble
-                        messages={message.output}
-                        sender={"Model"}
-                        isError={true}
+                        messages={message.status === 4 ? message.output : null}
+                        sender={t("common:model")}
+                        isError={message.status === 4}
+                        isCancelled={message.status === 5}
                         actions={
                           <Box sx={{ display: "flex", gap: 1, mt: 1, ml: 2 }}>
                             <Button
@@ -728,20 +741,25 @@ export default function GenerativeChat({
                         {resolveRAGProgressText(message.progress) ? (
                           <RAGChatProgress progress={message.progress} />
                         ) : (
-                          <ChatBubble isWaiting={true} sender="Model" />
+                          <ChatBubble
+                            isWaiting={true}
+                            sender={t("common:model")}
+                          />
                         )}
                         {/* Only where the chat job still has to index: with
                             eager indexing this is the fallback path, and
                             "no_documents" never indexes at all. */}
                         {(indexStatus?.status === "not_indexed" ||
                           indexStatus?.status === "stale") && (
-                          <Typography
-                            variant="caption"
-                            color="text.secondary"
-                            sx={{ ml: "40px" }}
-                          >
-                            {t("generative:rag.index.indexingInProgress")}
-                          </Typography>
+                          <PlatformMessage showSpinner={true}>
+                            <Typography variant="body1">
+                              {indexStatus.status === "stale"
+                                ? t(
+                                    "generative:rag.index.reindexingChatBlocked",
+                                  )
+                                : t("generative:rag.index.indexingChatBlocked")}
+                            </Typography>
+                          </PlatformMessage>
                         )}
                       </>
                     )}
@@ -750,11 +768,27 @@ export default function GenerativeChat({
               </Box>
             );
           })}
+
+          {/* Says why the composer is disabled. It lives in the thread, where
+              the user is looking, and unmounts when the run ends. */}
+          {/* Same top margin as each history entry, so it is spaced like them. */}
+          {isIndexing && (
+            <Box width="100%" mt={1}>
+              <PlatformMessage showSpinner={true}>
+                <Typography variant="body1">
+                  {indexStatus.reindexing
+                    ? t("generative:rag.index.reindexingChatBlocked")
+                    : t("generative:rag.index.indexingChatBlocked")}
+                </Typography>
+              </PlatformMessage>
+            </Box>
+          )}
         </Box>
 
         {showScrollButton && (
           <IconButton
             onClick={() => scrollToBottom(true)}
+            aria-label={t("generative:label.scrollToBottom")}
             sx={{
               position: "absolute",
               bottom: 16,
@@ -818,17 +852,6 @@ export default function GenerativeChat({
             isLoading={isLoadingMessage || isIndexing}
             inputsCardinality={inputsCardinality}
           />
-          {/* Says why the composer is disabled, rather than leaving it looking
-              broken. The message is localized by the backend. */}
-          {isIndexing && (
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ display: "block", mt: 0.5, textAlign: "center" }}
-            >
-              {indexStatus.message}
-            </Typography>
-          )}
         </>
       )}
 

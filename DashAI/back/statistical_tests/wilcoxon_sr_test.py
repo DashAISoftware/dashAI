@@ -35,22 +35,22 @@ class WilcoxonSRTest(BaseStatisticalTest):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "Non-parametric test for comparing two related groups. ",
-            "Requires paired observations and does not assume normality.",
+            "Nonparametric test for comparing two related groups. "
+            "Requires paired observations and does not assume normality."
         ),
         es=(
             "Prueba no paramétrica para comparar dos grupos relacionados. "
             "Requiere observaciones emparejadas y no asume normalidad."
         ),
         pt=(
-            "Alternativa não-paramétrica ao teste t pareado para dois modelos. "
+            "Alternativa não paramétrica ao teste t pareado para dois modelos. "
             "Requer observações emparejadas e não assume normalidade."
         ),
         de=(
-            "Nichtparametrische Alternative zum gepaarten t-Test für zwei Modelle. ",
-            "Erfordert gepaarte Beobachtungen und setzt keine Normalverteilung voraus.",
+            "Nichtparametrische Alternative zum gepaarten t-Test für zwei Modelle. "
+            "Erfordert gepaarte Beobachtungen und setzt keine Normalverteilung voraus."
         ),
-        zh=("用于比较两个相关组的非参数检验。要求配对观测值，且不假设正态性。",),
+        zh=("用于比较两个相关组的非参数检验。要求配对观测值，且不假设正态性。"),
     )
     ICON: str = "CompareArrows"
     COLOR: str = "#FFD54F"

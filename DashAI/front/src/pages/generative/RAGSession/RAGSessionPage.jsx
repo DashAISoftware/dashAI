@@ -8,6 +8,8 @@ import CenterPanel from "../../../components/threeSectionLayout/panels/CenterPan
 import RightPanel from "../../../components/threeSectionLayout/panels/RightPanel";
 import SessionBar from "../../../components/generative/SessionBar";
 import GenerativeHubHeader from "../../../components/generative/GenerativeHubHeader";
+import SearchBar from "../../../components/threeSectionLayout/SearchBar";
+import SideBar from "../../../components/threeSectionLayout/panelContainers/SideBar";
 import GenerativeChat from "../../../components/generative/GenerativeChat";
 import DocumentsBar from "../../../components/generative/RAG/DocumentsBar";
 import RAGConfigPanel from "../../../components/generative/RAG/RAGConfigPanel";
@@ -19,6 +21,10 @@ import { useTaskDisplayName } from "../../../hooks/generative/useTaskDisplayName
 import { useThreePanelLayout } from "../../../hooks/useThreePanelsLayout";
 import { ThreePanelLayoutContext } from "../../../components/threeSectionLayout/panels/ThreePanelLayoutContext";
 import { FormSchemaProvider } from "../../../contexts/schema";
+import { TourProvider } from "../../../components/tour/TourProvider";
+import { TOUR_KEYS } from "../../../constants/tours";
+
+const SEARCH_THRESHOLD = 10;
 
 /**
  * A RAG session: documents on the left, the chat in the centre, configuration
@@ -53,6 +59,14 @@ export default function RAGSessionPage() {
   const [notFound, setNotFound] = useState(false);
   const [indexStatus, setIndexStatus] = useState(null);
   const [generatorName, setGeneratorName] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const totalItems = sessions.length + (indexStatus?.documents?.length ?? 0);
+  const showSearch = totalItems > SEARCH_THRESHOLD;
+
+  useEffect(() => {
+    if (!showSearch) setSearchQuery("");
+  }, [showSearch]);
 
   const sessionId = Number(urlSessionId);
   const isValidId = Number.isFinite(sessionId) && sessionId > 0;
@@ -194,73 +208,88 @@ export default function RAGSessionPage() {
   }
 
   return (
-    <FormSchemaProvider>
-      <ThreePanelLayoutContext.Provider value={threePanelLayout}>
-        <ModuleContainer>
-          <LeftPanel data-tour="sessions-left-panel">
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-                minHeight: 0,
-                bgcolor: "background.box",
-              }}
-            >
-              {/* Above the split, so the way out of a session sits where it
+    <TourProvider tourKey={TOUR_KEYS.RAG_SESSION}>
+      <FormSchemaProvider>
+        <ThreePanelLayoutContext.Provider value={threePanelLayout}>
+          <ModuleContainer>
+            <LeftPanel data-tour="sessions-left-panel">
+              <SideBar>
+                {/* Above the split, so the way out of a session sits where it
                   does on every other screen in the module. */}
-              <GenerativeHubHeader
-                showHubButton
-                onHubClick={() => navigate("/app/generative")}
-              />
-              <Divider sx={{ width: "90%", bgcolor: "divider", mx: "auto" }} />
-              {/* Both halves may shrink, and each scrolls its own content:
+                <GenerativeHubHeader
+                  showHubButton
+                  onHubClick={() => navigate("/app/generative")}
+                />
+                {showSearch && (
+                  <Box px={4} pb={4} flex={"0 0 auto"}>
+                    <SearchBar
+                      placeholder={t(
+                        "generative:documentsBar.searchDocumentsAndSessions",
+                      )}
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                    />
+                  </Box>
+                )}
+                <Divider
+                  sx={{ width: "90%", bgcolor: "divider", mx: "auto" }}
+                />
+                {/* Both halves may shrink, and each scrolls its own content:
                   a fixed basis with an outer scroll pushed the header out of
                   view as the lists grew. */}
-              <Box sx={{ flex: "1 1 55%", minHeight: 0, display: "flex" }}>
-                <DocumentsBar
-                  sessionId={sessionId}
-                  indexStatus={indexStatus}
-                  onDocumentChange={startIndexing}
-                  showSearch
-                />
-              </Box>
-              <Box sx={{ flex: "1 1 45%", minHeight: 0, display: "flex" }}>
-                <SessionBar
-                  sessions={sessions}
-                  selectedSessionId={sessionId}
-                  handleSessionClick={handleSessionClick}
-                  handleSessionDelete={handleSessionDelete}
-                  onToggle={threePanelLayout.handleToggleLeft}
-                  showSearch={false}
-                  showHeader={false}
-                  title={ragTitle}
-                />
-              </Box>
-            </Box>
-          </LeftPanel>
+                <Box
+                  data-tour="rag-documents"
+                  sx={{ flex: "1 1 55%", minHeight: 0, display: "flex" }}
+                >
+                  <DocumentsBar
+                    sessionId={sessionId}
+                    indexStatus={indexStatus}
+                    onDocumentChange={startIndexing}
+                    searchQuery={searchQuery}
+                  />
+                </Box>
+                <Box sx={{ flex: "1 1 45%", minHeight: 0, display: "flex" }}>
+                  <SessionBar
+                    sessions={sessions}
+                    selectedSessionId={sessionId}
+                    handleSessionClick={handleSessionClick}
+                    handleSessionDelete={handleSessionDelete}
+                    onToggle={threePanelLayout.handleToggleLeft}
+                    showSearch={false}
+                    searchQuery={searchQuery}
+                    showHeader={false}
+                    title={ragTitle}
+                  />
+                </Box>
+              </SideBar>
+            </LeftPanel>
 
-          <CenterPanel>
-            <GenerativeChat
-              key={sessionId}
-              indexStatus={indexStatus}
-              generatorName={generatorName}
-              onProcessSettled={refreshIndexStatus}
-            />
-          </CenterPanel>
+            <CenterPanel>
+              <GenerativeChat
+                key={sessionId}
+                indexStatus={indexStatus}
+                generatorName={generatorName}
+                onProcessSettled={refreshIndexStatus}
+              />
+            </CenterPanel>
 
-          <RightPanel toggleButtonTop="50%" data-tour="parameters-right-panel">
-            <RAGConfigPanel
-              sessionId={sessionId}
-              indexStatus={indexStatus}
-              onSaved={handleConfigurationSaved}
-              onRetryIndexing={startIndexing}
-              onSessionRenamed={handleSessionRenamed}
-              onGeneratorChange={setGeneratorName}
-            />
-          </RightPanel>
-        </ModuleContainer>
-      </ThreePanelLayoutContext.Provider>
-    </FormSchemaProvider>
+            <RightPanel
+              toggleButtonTop="50%"
+              data-tour="parameters-right-panel"
+            >
+              <RAGConfigPanel
+                sessionId={sessionId}
+                indexStatus={indexStatus}
+                onSaved={handleConfigurationSaved}
+                onRetryIndexing={startIndexing}
+                onSessionRenamed={handleSessionRenamed}
+                onGeneratorChange={setGeneratorName}
+                sessionName={sessions.find((s) => s.id === sessionId)?.name}
+              />
+            </RightPanel>
+          </ModuleContainer>
+        </ThreePanelLayoutContext.Provider>
+      </FormSchemaProvider>
+    </TourProvider>
   );
 }

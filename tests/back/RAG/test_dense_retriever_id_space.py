@@ -29,8 +29,8 @@ from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
 from DashAI.back.models.RAG.retrievers.persistence import DensePersistence
-from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from tests.back.converters.text_embedding_stub import with_fake_model
+from tests.back.RAG.vector_database_refs import in_memory_database
 
 
 def _fake_embedding():
@@ -69,12 +69,12 @@ def _build_dense_retriever(n_chunks: int):
         )
         retriever = DenseEmbeddingRetriever(
             embedding_model=embedding,
-            similarity_metric=CosineSimilarity(),
+            vector_database=in_memory_database(),
             top_k=10,
         )
         retriever.inject_infra(os.path.dirname(matrix_dir), chunks, persistence)
         retriever.embedding_model = embedding
-        retriever.init_similarity_matrix()
+        retriever.init_vector_index()
         return retriever, chunks
     finally:
         os.remove(os.path.join(matrix_dir, "embeddings.npy"))
@@ -152,16 +152,16 @@ def test_dense_rows_follow_document_position_not_dict_order(tmp_path):
     )
     retriever = DenseEmbeddingRetriever(
         embedding_model=embedding,
-        similarity_metric=CosineSimilarity(),
+        vector_database=in_memory_database(),
         top_k=1,
     )
     retriever.inject_infra(str(tmp_path), chunks, persistence)
     retriever.embedding_model = embedding
-    retriever.init_similarity_matrix()
+    retriever.init_vector_index()
 
     results, trace = retriever.retrieve("two")
 
-    assert retriever.matrix_row_to_chunk_id == {0: 100, 1: 101, 2: 102}
+    assert retriever.vector_database._ids.tolist() == [100, 101, 102]
     assert results[0].text == "two"
     assert results[0].id == 102
     assert trace["chunks"] == ["1_2"]

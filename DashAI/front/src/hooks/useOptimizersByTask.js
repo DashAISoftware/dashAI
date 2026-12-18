@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { getComponents as getComponentsRequest } from "../api/component";
 import { useSnackbar } from "notistack";
+import { useTranslation } from "react-i18next";
 
 export default function useOptimizersByTask({ taskName }) {
   const [compatibleModels, setCompatibleOptimizers] = useState([]);
@@ -8,6 +9,7 @@ export default function useOptimizersByTask({ taskName }) {
   const [error, setError] = useState(null);
 
   const { enqueueSnackbar } = useSnackbar();
+  const { t } = useTranslation(["models"]);
 
   const getCompatibleOptimizers = async () => {
     setLoading(true);
@@ -19,7 +21,7 @@ export default function useOptimizersByTask({ taskName }) {
       setCompatibleOptimizers(optimizers);
       setError(null);
     } catch (error) {
-      enqueueSnackbar("Error while trying to obtain compatible optimizers");
+      enqueueSnackbar(t("models:error.fetchingCompatibleOptimizers"));
       if (error.response) {
         console.error("Response error:", error.message);
       } else if (error.request) {

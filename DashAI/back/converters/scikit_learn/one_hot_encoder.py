@@ -43,6 +43,13 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
             de="Die Kategorien jedes Merkmals.",
             zh="每个特征的类别。",
         ),
+        alias=MultilingualString(
+            en="Categories",
+            es="Categorías",
+            pt="Categorias",
+            de="Kategorien",
+            zh="类别",
+        ),
     )  # type: ignore
     drop: schema_field(
         none_type(string_field()),
@@ -63,6 +70,13 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
             ),
             zh="指定每个特征删除一个类别的方法。",
         ),
+        alias=MultilingualString(
+            en="Drop category",
+            es="Eliminar categoría",
+            pt="Remover categoria",
+            de="Kategorie entfernen",
+            zh="删除类别",
+        ),
     )  # type: ignore
     dtype: schema_field(
         enum_field(["int32", "int64"]),
@@ -73,6 +87,13 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
             pt="Tipo de dado de saída desejado.",
             de="Gewünschter Datentyp der Ausgabe.",
             zh="所需的输出数据类型。",
+        ),
+        alias=MultilingualString(
+            en="Output data type",
+            es="Tipo de datos de salida",
+            pt="Tipo de dados de saída",
+            de="Ausgabedatentyp",
+            zh="输出数据类型",
         ),
     )  # type: ignore
     handle_unknown: schema_field(
@@ -88,6 +109,13 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
             de="Wie unbekannte Kategorien während der Transformation behandelt werden.",
             zh="转换过程中如何处理未知类别。",
         ),
+        alias=MultilingualString(
+            en="Unknown category handling",
+            es="Manejo de categorías desconocidas",
+            pt="Tratamento de categorias desconhecidas",
+            de="Umgang mit unbekannten Kategorien",
+            zh="未知类别处理方式",
+        ),
     )  # type: ignore
     min_frequency: schema_field(
         none_type(union_type(int_field(ge=0), float_field(ge=0.0, le=1.0))),
@@ -98,6 +126,13 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
             pt="Frequência mínima para considerar uma categoria como frequente.",
             de="Mindesthäufigkeit einer Kategorie, um als häufig betrachtet zu werden.",
             zh="将类别视为频繁类别的最低频率。",
+        ),
+        alias=MultilingualString(
+            en="Minimum frequency",
+            es="Frecuencia mínima",
+            pt="Frequência mínima",
+            de="Mindesthäufigkeit",
+            zh="最小频率",
         ),
     )  # type: ignore
     max_categories: schema_field(
@@ -110,6 +145,13 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
             de="Maximale Anzahl der zu kodierenden Kategorien.",
             zh="要编码的最大类别数。",
         ),
+        alias=MultilingualString(
+            en="Maximum categories",
+            es="Máximo de categorías",
+            pt="Máximo de categorias",
+            de="Maximale Kategorienanzahl",
+            zh="最大类别数",
+        ),
     )  # type: ignore
     feature_name_combiner: schema_field(
         enum_field(["concat"]),
@@ -120,6 +162,13 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
             pt="Método usado para combinar nomes de características.",
             de="Methode zur Kombination von Merkmalsnamen.",
             zh="用于组合特征名称的方法。",
+        ),
+        alias=MultilingualString(
+            en="Feature name combiner",
+            es="Combinador de nombres de características",
+            pt="Combinador de nomes de características",
+            de="Kombination der Merkmalsnamen",
+            zh="特征名组合方式",
         ),
     )  # type: ignore
 

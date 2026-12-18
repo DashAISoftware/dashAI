@@ -9,6 +9,10 @@
     "generativeHub": "Generative Zentrale",
     "retryReply": "Erneut versuchen"
   },
+  "citation": {
+    "chipLabel": "Quelle für Zitat {{number}} anzeigen",
+    "page": "Seite {{page}}"
+  },
   "documentsBar": {
     "addFromData": "Aus Daten hinzufügen",
     "addFromDataTitle": "Dokumente aus Daten hinzufügen",
@@ -28,6 +32,7 @@
     "noDocumentsInSession": "Keine Dokumente in dieser Sitzung",
     "preview": "Vorschau",
     "searchPlaceholder": "Dokumente suchen",
+    "searchDocumentsAndSessions": "Dokumente und Sitzungen suchen",
     "selectToSeeDetails": "Wählen Sie ein Dokument aus, um seine Details zu sehen",
     "title": "Dokumente",
     "untitledFolder": "Unbenannter Ordner",
@@ -59,7 +64,7 @@
     "modeFolder": "Ordner",
     "parseFailedReason": "die Datei konnte nicht verarbeitet werden",
     "parserForExtension": "Parser",
-    "parserParametersHint": "Diese Parameter gelten für alle Dateien, die dieser Parser verarbeitet.",
+    "parserParametersHint": "Diese Hyperparameter gelten für alle Dateien, die dieser Parser verarbeitet.",
     "parserPerExtension": "Parser pro Erweiterung",
     "parserRequired": "Wählen Sie für jede Erweiterung einen Parser",
     "processingNotice": "Lassen Sie dieses Fenster offen, während die Dateien verarbeitet werden.",
@@ -110,7 +115,7 @@
     "renamedSummary_other": "{{count}} Dokumente wurden umbenannt, weil ihre Namen bereits vergeben waren.",
     "parserAriaLabel": "Parser für {{extension}}",
     "pipelineTitle": "Verarbeitungspipeline",
-    "pipelineHint": "Führe optional Dokumentkonverter in Reihenfolge auf jeder hochgeladenen Datei aus. Konfiguriere OCR hier, bevor du den Ordner auswählst.",
+    "pipelineHint": "Führen Sie optional Dokumentkonverter in Reihenfolge auf jeder hochgeladenen Datei aus. Konfigurieren Sie OCR hier, bevor Sie den Ordner auswählen.",
     "pipelineAdd": "Konverter hinzufügen",
     "pipelineEmpty": "Keine Konverter hinzugefügt. Die Dateien werden ohne Nachbearbeitung hochgeladen.",
     "pipelineStep": "Schritt {{number}}",
@@ -120,8 +125,8 @@
     "pipelineRunsOn": "Läuft auf Elementen vom Typ {{types}}",
     "pipelineRunsOnAll": "Läuft auf allen Inhaltstypen",
     "pipelineSkipHint": "Jeder Konverter läuft nur auf den Inhaltstypen, die er deklariert; ein Dokument ohne passende Elemente überspringt diesen Schritt.",
-    "pipelineImageHint": "Bildkonverter wie OCR benötigen einen Parser, der Bilder extrahiert. Wenn deine PDFs gescannt sind, aktiviere \"Bilder extrahieren\" im PDF-Parser.",
-    "pipelineImageParserMismatch": "Bildkonverter wie OCR benötigen einen Parser, der Bilder extrahiert. Aktiviere \"Bilder extrahieren\" für {{extensions}} oder entferne den Bildkonverter.",
+    "pipelineImageHint": "Bildkonverter wie OCR benötigen einen Parser, der Bilder extrahiert. Wenn Ihre PDFs gescannt sind, aktivieren Sie \"Bilder extrahieren\" im PDF-Parser.",
+    "pipelineImageParserMismatch": "Bildkonverter wie OCR benötigen einen Parser, der Bilder extrahiert. Aktivieren Sie \"Bilder extrahieren\" für {{extensions}} oder entfernen Sie den Bildkonverter.",
     "pipelineLoadersFailed": "Die Dokumentkonverter konnten nicht geladen werden",
     "pipelineRetry": "Erneut versuchen",
     "pipelineDownloadHint": "Konverter, die einen Download erfordern, müssen vor dem Hochladen heruntergeladen werden.",
@@ -154,16 +159,17 @@
     "attachMedia": "Medien anhängen",
     "attachMediaToContinue": "Medien anhängen, um fortzufahren",
     "attachVideo": "Video anhängen",
+    "changeHistory": "Änderungsverlauf",
     "configureSession": "Sitzung konfigurieren",
     "confirmBulkDeleteSessions_one": "Sind Sie sicher, dass Sie die ausgewählte Sitzung löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "confirmBulkDeleteSessions_other": "Sind Sie sicher, dass Sie die {{count}} ausgewählten Sitzungen löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "confirmDeleteSession": "Sind Sie sicher, dass Sie die Sitzung \"{{name}}\" löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "createNewSession": "Neue Sitzung erstellen",
-    "createNewSessionDescription": "Wählen Sie ein Modell, konfigurieren Sie dessen Parameter und beginnen Sie zu chatten.",
+    "createNewSessionDescription": "Wählen Sie ein Modell, konfigurieren Sie dessen Hyperparameter und beginnen Sie zu chatten.",
     "deleteSessionConfirmation": "Sind Sie sicher, dass Sie diese Sitzung löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.",
     "downloadRequired": "Download erforderlich",
     "exportIncludes": "Die Datei enthält:",
-    "exportItemConfiguration": "Konfiguration: Aufgabe, Modell und Parameter",
+    "exportItemConfiguration": "Konfiguration: Aufgabe, Modell und Hyperparameter",
     "exportItemDocuments_one": "{{count}} Dokument",
     "exportItemDocuments_other": "{{count}} Dokumente",
     "generativeModule": "Generativ-Modul",
@@ -173,32 +179,33 @@
     "importedNeedsDownload": "Diese Modelle müssen heruntergeladen werden, bevor die Sitzung verwendet werden kann: {{names}}",
     "importedReusedDocuments_one": "{{count}} Dokument war bereits im Modul Data und wurde wiederverwendet.",
     "importedReusedDocuments_other": "{{count}} Dokumente waren bereits im Modul Data und wurden wiederverwendet.",
-    "includeConversationHelp": "Prüfe, dass die Unterhaltung nichts enthält, das du nicht teilen möchtest.",
+    "includeConversationHelp": "Prüfen Sie, dass die Unterhaltung nichts enthält, das Sie nicht teilen möchten.",
     "includeConversationImages": "Bilder aus dem Chat werden ebenfalls eingeschlossen.",
     "includeConversation_one": "Unterhaltung ({{count}} Nachricht)",
     "includeConversation_other": "Unterhaltung ({{count}} Nachrichten)",
     "modelChangeEvent": "Modell geändert: <1></1>",
-    "modelHasNoParameters": "Dieses Modell hat keine konfigurierbaren Parameter.",
+    "modelHasNoParameters": "Dieses Modell hat keine konfigurierbaren Hyperparameter.",
     "modelNotDownloaded": "Das Modell dieser Sitzung ist noch nicht heruntergeladen. Laden Sie es herunter, um fortzufahren.",
     "modelRequiresCredentials": "Dieses Modell erfordert die Authentifizierung von {{platform}}, bevor Sie es verwenden können.",
-    "nameAndDescribeYourSession": "Benennen Sie Ihre Sitzung. Passen Sie Parameter rechts an. Sie können diese jederzeit während der Sitzung ändern.",
+    "nameAndDescribeYourSession": "Benennen Sie Ihre Sitzung. Passen Sie Hyperparameter rechts an. Sie können diese jederzeit während der Sitzung ändern.",
     "nameYourSession": "Sitzung benennen",
     "newSession": "Neue Sitzung",
     "noConversation": "Diese Sitzung hat noch keine abgeschlossenen Nachrichten.",
     "noDescriptionAvailable": "Keine Beschreibung verfügbar",
     "noInputAvailable": "Keine Eingabe für diese Aufgabe verfügbar",
     "noSessionsFound": "Keine Sitzungen gefunden",
-    "parameterChangeEvent": "Parameter aktualisiert: <1></1>",
-    "parameterChangeHistory": "Parameteränderungsverlauf für die aktuelle Sitzung",
+    "parameterChangeEvent": "Hyperparameter aktualisiert: <1></1>",
+    "parameterChangeHistory": "Hyperparameteränderungsverlauf für die aktuelle Sitzung",
     "pickAModelGroupedByTask": "Wählen Sie ein Modell. Modelle sind nach Aufgabe gruppiert.",
     "readMore": "Mehr lesen",
+    "scrollToBottom": "Zum Ende scrollen",
     "searchModels": "Modelle suchen...",
     "searchSessions": "Sitzungen suchen",
     "selectGenerativeTask": "Generative Aufgabe für neue Sitzung auswählen",
     "selectModel": "Modell auswählen",
     "selectModelAndConfigureParameters": "Modell auswählen und Parameter konfigurieren.",
     "selectModelCrumb": "Modell auswählen",
-    "selectSessionToViewParameters": "Sitzung auswählen, um Parameter anzuzeigen und zu bearbeiten.",
+    "selectSessionToViewParameters": "Sitzung auswählen, um Hyperparameter anzuzeigen und zu bearbeiten.",
     "selectSessionsToDelete": "Sitzungen zum Löschen auswählen",
     "sessionDescription": "Sitzungsbeschreibung",
     "sessionImported": "Sitzung als \"{{session}}\" importiert",
@@ -217,7 +224,8 @@
   "message": {
     "sessionCreatedSuccess": "Sitzung erfolgreich erstellt.",
     "sessionDeleted": "Sitzung erfolgreich gelöscht",
-    "sessionUpdated": "Sitzung erfolgreich aktualisiert"
+    "sessionUpdated": "Sitzung erfolgreich aktualisiert",
+    "replyCancelled": "Die Antwort wurde abgebrochen"
   },
   "rag": {
     "advanced": {
@@ -246,7 +254,8 @@
     "chunkingConfig": {
       "configureTitle": "Chunking-Modell konfigurieren",
       "modelLabel": "Chunking-Modell",
-      "overlapError": "Die Überlappung ({{overlap}}) muss kleiner als die Chunk-Größe ({{size}}) sein."
+      "overlapError": "Die Überlappung ({{overlap}}) muss kleiner als die Chunk-Größe ({{size}}) sein.",
+      "validationError": "Validierungsfehler"
     },
     "common": {
       "loading": "Wird geladen..."
@@ -254,25 +263,33 @@
     "composite": {
       "addChild": "Retriever-Knoten hinzufügen",
       "chunkFusion": "Chunk-Fusion",
-      "compositeInstructions": "Klicken Sie auf die +-Schaltfläche, um diesem Composite einen Kind-Retriever hinzuzufügen. Klicken Sie auf eine Retriever-Karte, um dessen Parameter zu bearbeiten oder ein anderes Modell zu wählen.",
+      "compositeInstructions": "Klicken Sie auf die +-Schaltfläche, um diesem Composite einen Kind-Retriever hinzuzufügen. Klicken Sie auf eine Retriever-Karte, um dessen Hyperparameter zu bearbeiten oder ein anderes Modell zu wählen.",
       "configureNode": "Knoten konfigurieren",
       "mergeStrategyInterleave": "Verketten",
       "mergeStrategyRoundRobin": "Round robin",
       "nestedCompositeNote": "Dies ist ein zusammengesetzter Retriever. Seine Kindknoten werden im Baum außerhalb dieses Dialogs konfiguriert.",
-      "parameters": "Parameter",
+      "parameters": "Hyperparameter",
       "removeNode": "Knoten entfernen",
       "reranking": "Reranking",
-      "retrieverDescription": "Wählen Sie einen Retriever, um seine Parameter zu konfigurieren. Stichwort-Retriever (BM25, TF-IDF) finden Dokumente nach Termhäufigkeit. Embedding-Retriever erfassen semantische Bedeutung mit dichten Vektoren. Zusammengesetzte Retriever verketten mehrere Retriever, sequenziell oder parallel.",
+      "retrieverDescription": "Wählen Sie einen Retriever, um seine Hyperparameter zu konfigurieren. Stichwort-Retriever (BM25, TF-IDF) finden Dokumente nach Termhäufigkeit. Embedding-Retriever erfassen semantische Bedeutung mit dichten Vektoren. Zusammengesetzte Retriever verketten mehrere Retriever, sequenziell oder parallel.",
       "selectModel": "Retriever-Modell auswählen"
     },
     "config": {
-      "advanced": "Erweiterte Konfiguration",
+      "advanced": "Erweiterte Konfiguration öffnen",
+      "advancedApplied": "Erweiterte Konfiguration angewendet",
       "chunkCount_one": "{{count}} Chunk",
       "chunkCount_other": "{{count}} Chunks",
       "contextBudget": "Kontextbudget",
       "discard": "Verwerfen",
+      "presetInfo": {
+        "missing": "Diesem Preset fehlt der Text „{{field}}“.",
+        "open": "Mehr Informationen zu {{name}}",
+        "recommendedFor": "Wann es empfohlen wird",
+        "whatItDoes": "Was es macht"
+      },
       "queryTransformation": {
-        "advanced": "Erweiterte Konfiguration",
+        "advanced": "Erweiterte Konfiguration öffnen",
+        "chooseType": "Wählen Sie zuerst die Art der Abfragetransformation; danach können Sie sie konfigurieren.",
         "enable": "Abfragetransformation aktivieren",
         "historyWindow": "Verlaufsfenster",
         "incomplete": "Wählen Sie vor dem Speichern einen Prompt und ein Sprachmodell.",
@@ -286,15 +303,21 @@
         "off": "Deaktiviert",
         "prompt": "Prompt",
         "promptRequired": "Für diese Technik gibt es keinen Standard-Prompt, daher kann sie nicht aktiviert werden.",
+        "type": "Art der Transformation",
         "unknownComponent": "{{component}}: dieser Transformierer ist nicht registriert; wählen Sie einen Prompt und ein Modell, um fortzufahren.",
         "compositeIncomplete": "Fügen Sie jeder zusammengesetzten Komponente mindestens ein Kind hinzu, bevor Sie speichern."
+      },
+      "topK": {
+        "description": "Anzahl der Chunks, die aus den Dokumenten abgerufen werden, um jede Frage zu beantworten.",
+        "label": "Top K",
+        "selected": "Ausgewähltes Top K: {{value}}"
       },
       "unsavedIn": "Nicht gespeicherte Änderungen in: {{sections}}"
     },
     "create": {
       "newSession": "Neue RAG-Sitzung",
       "selectModel": "Sprachmodell",
-      "subtitle": "Ein Name und ein Modell. F?gen Sie Ihre Dokumente hinzu, sobald die Sitzung besteht; alles andere hat einen sinnvollen Standardwert, den Sie sp?ter ?ndern k?nnen.",
+      "subtitle": "Ein Name und ein Modell. Fügen Sie Ihre Dokumente hinzu, sobald die Sitzung besteht; alles andere hat einen sinnvollen Standardwert, den Sie später ändern können.",
       "title": "Neue RAG-Sitzung"
     },
     "documentPreview": {
@@ -319,9 +342,9 @@
       "recommendations": "Empfehlungen",
       "dismiss": "Verstanden",
       "unsaved": "Dieser Abschnitt enthält ungespeicherte Änderungen. Diese Erklärung beschreibt die gespeicherte Konfiguration; speichern Sie Ihre Änderungen, um sie zu aktualisieren.",
-      "parameters": "Wichtige Parameter",
-      "noParameters": "Diese Stufe hat erst nach der Konfiguration Parameter.",
-      "noDescription": "Für diesen Parameter gibt es im Komponentenschema keine Beschreibung.",
+      "parameters": "Wichtige Hyperparameter",
+      "noParameters": "Diese Stufe hat erst nach der Konfiguration Hyperparameter.",
+      "noDescription": "Für diesen Hyperparameter gibt es im Komponentenschema keine Beschreibung.",
       "parameterHelp": {
         "chunk_size": "Länge jedes Abschnitts. Kleinere Werte verbessern die Präzision; größere Werte erhalten mehr Kontext.",
         "chunk_overlap": "Text, der zwischen aufeinanderfolgenden Abschnitten wiederholt wird. Halten Sie ihn unter der Chunk-Größe, damit keine Sätze übersprungen werden.",
@@ -395,8 +418,9 @@
       "indexCancelled": "Die Indexierung wurde vor dem Abschluss abgebrochen",
       "indexFailed": "Indexierung fehlgeschlagen",
       "indexing": "Wird indexiert…",
-      "indexingInProgress": "Dokumente werden indexiert…",
+      "indexingChatBlocked": "Die Dokumente werden indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
       "notIndexed": "Nicht indexiert",
+      "reindexingChatBlocked": "Die Dokumente werden neu indexiert, der Chat wird aktiviert, sobald der Vorgang abgeschlossen ist.",
       "retryIndexing": "Wiederholen"
     },
     "messages": {
@@ -404,9 +428,9 @@
     },
     "paramsPanel": {
       "failedToLoad": "RAG-Sitzung konnte nicht geladen werden",
-      "failedToUpdate": "RAG-Parameter konnten nicht aktualisiert werden",
+      "failedToUpdate": "RAG-Hyperparameter konnten nicht aktualisiert werden",
       "save": "Speichern",
-      "updated": "RAG-Parameter aktualisiert"
+      "updated": "RAG-Hyperparameter aktualisiert"
     },
     "placeholders": {
       "insert": "{{placeholder}} einfügen",
@@ -517,7 +541,8 @@
         "noTemplate": "Dieser Prompt hat keine Vorlage.",
         "usedBy": "Verwendet von",
         "notUsed": "Keine RAG-Sitzung verwendet diesen Prompt.",
-        "selectPrompt": "Wählen Sie einen Prompt aus, um seine Vorlage und Sitzungen zu sehen."
+        "selectPrompt": "Wählen Sie einen Prompt aus, um seine Vorlage und Sitzungen zu sehen.",
+        "details": "Prompt-Details"
       }
     },
     "retrieverConfig": {
@@ -535,7 +560,8 @@
         "model_name": "Modell",
         "similarity_function": "Ähnlichkeit",
         "similarity_metric": "Ähnlichkeit",
-        "top_k": "top-k"
+        "top_k": "top-k",
+        "vector_database": "Vektordatenbank"
       }
     },
     "session": {
@@ -592,17 +618,17 @@
     "receivedTitle": "Für diese Antwort verwendete Chunks",
     "pipelineTab": "Pipeline",
     "sectionsLabel": "Abschnitte der Nachrichtenquellen",
-    "selectedChunkHint": "Wähle einen Chunk aus dem Baum, um seinen Inhalt hier zu sehen.",
+    "selectedChunkHint": "Wählen Sie einen Chunk aus dem Baum, um seinen Inhalt hier zu sehen.",
     "showLess": "Weniger anzeigen",
     "showMore": "Mehr anzeigen",
-    "storyDirect": "Der Retriever hat direkt mit deiner Nachricht gesucht.",
+    "storyDirect": "Der Retriever hat direkt mit Ihrer Nachricht gesucht.",
     "storyKept": "{{kept}} von {{total}} abgerufenen Chunks haben die Antwort erreicht.",
     "storyKeptAll_one": "Der {{count}} abgerufene Chunk hat die Antwort erreicht.",
     "storyKeptAll_other": "Alle {{count}} abgerufenen Chunks haben die Antwort erreicht.",
-    "storyRewritten_one": "Deine Nachricht wurde in {{count}} Suchabfrage umgeschrieben.",
-    "storyRewritten_other": "Deine Nachricht wurde in {{count}} Suchabfragen umgeschrieben.",
+    "storyRewritten_one": "Ihre Nachricht wurde in {{count}} Suchabfrage umgeschrieben.",
+    "storyRewritten_other": "Ihre Nachricht wurde in {{count}} Suchabfragen umgeschrieben.",
     "title": "Quellen der Nachricht",
-    "yourMessage": "Deine Nachricht war",
+    "yourMessage": "Ihre Nachricht war",
     "rerankMalformed": "Der Reranking-Eintrag dieses Traces ist unvollständig: Kandidaten oder behaltene Chunks fehlen."
   },
   "validation": {

@@ -20,6 +20,7 @@ from tests.back.RAG.conftest import (
     RAG_WORKFLOW_PAYLOAD,
     assert_rag_identity,
 )
+from tests.back.RAG.vector_database_refs import vector_database_ref
 
 
 def test_publication_1_medical_fitness(client: TestClient):
@@ -56,10 +57,7 @@ def test_publication_1_medical_fitness(client: TestClient):
                             "overflow_strategy": "truncate",
                         },
                     },
-                    "similarity_metric": {
-                        "component": "CosineSimilarity",
-                        "params": {},
-                    },
+                    "vector_database": vector_database_ref(),
                     "top_k": 10,
                 },
             },
@@ -141,10 +139,7 @@ def test_publication_2_ehr_summarization(client: TestClient):
                                         "overflow_strategy": "truncate",
                                     },
                                 },
-                                "similarity_metric": {
-                                    "component": "CosineSimilarity",
-                                    "params": {},
-                                },
+                                "vector_database": vector_database_ref(),
                                 "top_k": 60,
                             },
                         }
@@ -236,10 +231,7 @@ def test_publication_3_case_study(client: TestClient):
                             "overflow_strategy": "truncate",
                         },
                     },
-                    "similarity_metric": {
-                        "component": "CosineSimilarity",
-                        "params": {},
-                    },
+                    "vector_database": vector_database_ref(),
                     "top_k": 10,
                 },
             },
@@ -318,10 +310,7 @@ def test_publication_4a_ragchecker_dense(client: TestClient):
                             "overflow_strategy": "truncate",
                         },
                     },
-                    "similarity_metric": {
-                        "component": "CosineSimilarity",
-                        "params": {},
-                    },
+                    "vector_database": vector_database_ref(),
                     "top_k": 20,
                 },
             },

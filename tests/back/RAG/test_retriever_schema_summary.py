@@ -20,6 +20,7 @@ from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
 from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import TFIDFRetriever
+from tests.back.RAG.vector_database_refs import in_memory_database
 
 
 def test_base_retriever_declares_no_schema_summary_parameters():
@@ -42,7 +43,8 @@ def test_dense_embedding_metadata_exposes_nested_parameter_path():
     """The dense embedding retriever points at the nested embedding model."""
     assert DenseEmbeddingRetriever.get_metadata()["schema_summary_parameters"] == {
         "embedding_model": "embedding_model",
-        "similarity_metric": "similarity_metric",
+        "vector_database": "vector_database",
+        "similarity_metric": "vector_database.similarity_metric",
         "top_k": "top_k",
     }
 
@@ -218,7 +220,7 @@ def test_direct_dense_embedding_summary_resolves_nested_and_top_k():
     """
     retriever = DenseEmbeddingRetriever(
         embedding_model=ParaphraseMultilingualMiniLML12V2Embedding(),
-        similarity_metric=CosineSimilarity(),
+        vector_database=in_memory_database(),
         top_k=3,
     )
 
@@ -226,6 +228,7 @@ def test_direct_dense_embedding_summary_resolves_nested_and_top_k():
 
     assert summary["params"] == {
         "embedding_model": "ParaphraseMultilingualMiniLML12V2Embedding",
+        "vector_database": "InMemoryVectorDatabase",
         "similarity_metric": "CosineSimilarity",
         "top_k": 3,
     }

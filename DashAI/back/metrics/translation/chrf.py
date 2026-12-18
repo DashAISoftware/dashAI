@@ -25,6 +25,13 @@ class Chrf(TranslationMetric):
     """
 
     MAXIMIZE: bool = True
+    DISPLAY_NAME = MultilingualString(
+        en="chrF",
+        es="chrF",
+        pt="chrF",
+        de="chrF",
+        zh="chrF",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "CHRF (Character n-gram F-score) evaluates machine translation "

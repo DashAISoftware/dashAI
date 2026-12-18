@@ -184,6 +184,14 @@ class ApplyCutPreprocessingUnit(BaseUnit):
     column and the dates.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Apply Cut Preprocessing",
+        es="Aplicar Preprocesamiento por Corte",
+        pt="Aplicar Preparação por Corte",
+        de="Vorverarbeitung je Schnitt anwenden",
+        zh="应用切分预处理",
+    )
+
     SCHEMA = ApplyCutPreprocessingSchema
 
     REQUIRES = ("dataset", "split_indexes", "grid")

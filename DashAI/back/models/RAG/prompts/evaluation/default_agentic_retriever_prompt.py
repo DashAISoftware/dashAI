@@ -304,11 +304,25 @@ class DefaultAgenticRetrieverPromptSchema(BaseSchema):
             de="Sprache der generierten Anweisungen.",
             zh="生成指令的语言。",
         ),
+        alias=MultilingualString(
+            en="Language",
+            es="Idioma",
+            pt="Idioma",
+            de="Sprache",
+            zh="语言",
+        ),
     )
     template: schema_field(
         string_field(),
         placeholder="",
         description="The prompt template with placeholders.",
+        alias=MultilingualString(
+            en="Prompt template",
+            es="Plantilla de prompt",
+            pt="Modelo de prompt",
+            de="Promptvorlage",
+            zh="提示词模板",
+        ),
     )
 
 
@@ -336,7 +350,7 @@ class DefaultAgenticRetrieverPrompt(AgenticRetrieverPrompt):
         en="Default Agentic Retriever Prompt",
         es="Prompt Agéntico de Recuperación Predeterminado",
         pt="Prompt Agêntico de Recuperação Padrão",
-        de="Standard-Prompt für den agentischen Retriever",
+        de="Standardprompt für den agentischen Retriever",
         zh="默认智能体检索提示词",
     )
 

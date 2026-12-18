@@ -34,7 +34,7 @@ class BaggingClassifierSchema(BaseSchema):
             en="The number of base estimators in the ensemble.",
             es="El número de estimadores base en el conjunto.",
             pt="O número de estimadores base no conjunto.",
-            de="Die Anzahl der Basis-Schätzer im Ensemble.",
+            de="Die Anzahl der Basisschätzer im Ensemble.",
             zh="集成中基础估计器的数量。",
         ),
         alias=MultilingualString(
@@ -65,7 +65,7 @@ class BaggingClassifierSchema(BaseSchema):
                 "(0 < max_samples ≤ 1.0)."
             ),
             de=(
-                "Anteil der Trainingsstichproben für jeden Basis-Schätzer "
+                "Anteil der Trainingsstichproben für jeden Basisschätzer "
                 "(0 < max_samples ≤ 1.0)."
             ),
             zh="每个基础估计器抽取的训练样本比例（0 < max_samples ≤ 1.0）。",
@@ -98,7 +98,7 @@ class BaggingClassifierSchema(BaseSchema):
                 "(0 < max_features ≤ 1.0)."
             ),
             de=(
-                "Anteil der Merkmale für jeden Basis-Schätzer (0 < max_features ≤ 1.0)."
+                "Anteil der Merkmale für jeden Basisschätzer (0 < max_features ≤ 1.0)."
             ),
             zh="每个基础估计器抽取的特征比例（0 < max_features ≤ 1.0）。",
         ),
@@ -150,7 +150,7 @@ class BaggingClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator. Pass an int for "
+                "The seed of the pseudorandom number generator. Pass an int for "
                 "reproducible output, or None to not set a specific seed."
             ),
             es=(

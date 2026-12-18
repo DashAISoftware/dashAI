@@ -37,7 +37,7 @@ class SequentialRetrieverSchema(RetrievalExpansionSchema):
         placeholder=[],
         description=MultilingualString(
             en="Ordered list of child retrievers. The first child retrieves"
-            " broadly; each subsequent child re-ranks and tightens the"
+            " broadly; each subsequent child reranks and tightens the"
             " results.",
             es="Lista ordenada de recuperadores hijos. El primero recupera"
             " ampliamente; cada hijo subsiguiente reordena y ajusta los"
@@ -50,6 +50,13 @@ class SequentialRetrieverSchema(RetrievalExpansionSchema):
             " Ergebnisse.",
             zh="子检索器的有序列表。第一个检索器广泛检索；"
             "每个后续子检索器重新排序并收窄结果。",
+        ),
+        alias=MultilingualString(
+            en="Child retrievers",
+            es="Recuperadores hijos",
+            pt="Recuperadores filhos",
+            de="Untergeordnete Retriever",
+            zh="子检索器",
         ),
     )  # type: ignore
 
@@ -71,7 +78,7 @@ class SequentialRetriever(CompositeRetriever, ChunkScorer):
         zh="顺序检索器",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Queries multiple retrievers in sequence, re-ranking at each step.",
+        en="Queries multiple retrievers in sequence, reranking at each step.",
         es="Consulta múltiples recuperadores en secuencia, reordenando en cada paso.",
         pt="Consulta vários recuperadores em sequência, reordenando em cada etapa.",
         de="Fragt mehrere Retriever nacheinander ab und bewertet bei jedem"

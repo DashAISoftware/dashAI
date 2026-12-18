@@ -111,11 +111,25 @@ class DefaultQueryRewritingPromptSchema(BaseSchema):
             de="Sprache der generierten Anweisungen.",
             zh="生成指令的语言。",
         ),
+        alias=MultilingualString(
+            en="Language",
+            es="Idioma",
+            pt="Idioma",
+            de="Sprache",
+            zh="语言",
+        ),
     )
     template: schema_field(
         string_field(),
         placeholder="",
         description="The prompt template with placeholders.",
+        alias=MultilingualString(
+            en="Prompt template",
+            es="Plantilla de prompt",
+            pt="Modelo de prompt",
+            de="Promptvorlage",
+            zh="提示词模板",
+        ),
     )
 
 
@@ -139,7 +153,7 @@ class DefaultQueryRewritingPrompt(QueryRewritingPrompt):
         en="Default Query Rewriting Prompt",
         es="Prompt de Reescritura de Consulta Predeterminado",
         pt="Prompt de Reescrita de Consulta Padrão",
-        de="Standard-Abfrage-Umschreibungs-Prompt",
+        de="Standardprompt für Abfrageumschreibung",
         zh="默认查询改写提示词",
     )
 

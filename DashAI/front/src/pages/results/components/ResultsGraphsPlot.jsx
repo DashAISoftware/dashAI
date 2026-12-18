@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import Plot from "react-plotly.js";
+import Plot from "../../../components/shared/LazyPlot";
 import { useTranslation } from "react-i18next";
 import { DragIndicator } from "@mui/icons-material";
 import PlotActions from "../../../components/shared/PlotActions";

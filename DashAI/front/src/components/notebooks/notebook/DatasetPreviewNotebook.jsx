@@ -25,7 +25,9 @@ import ApplyingConvertersOverlay from "../converter/ApplyingConvertersOverlay";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
+import { isRunSettled } from "../../../utils/runStatus";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
+import { stripFolders } from "../../../utils/pathText";
 
 export default function DatasetPreviewNotebook({
   notebook,
@@ -60,7 +62,7 @@ export default function DatasetPreviewNotebook({
     [explorersAndConverters],
   );
   const converterRunning = converters.some(
-    (converter) => converter.status !== 3 && converter.status !== 4,
+    (converter) => !isRunSettled(converter.status),
   );
   const converterKey = useMemo(
     () => converters.map((c) => `${c.id}:${c.status}`).join("|"),
@@ -170,7 +172,7 @@ export default function DatasetPreviewNotebook({
 
         enqueueSnackbar(
           t("datasets:error.failedToCreateDataset", {
-            error: result?.error_msg || t("common:unknownError"),
+            error: stripFolders(result?.error_msg) || t("common:unknownError"),
           }),
           { variant: "error" },
         );

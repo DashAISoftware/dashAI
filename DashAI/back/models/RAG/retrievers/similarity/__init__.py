@@ -4,6 +4,11 @@ from DashAI.back.models.RAG.retrievers.similarity.base_similarity_metric import 
     BaseSimilarityMetric,
     require_similarity_metric,
 )
+from DashAI.back.models.RAG.retrievers.similarity.compatibility import (
+    FAISSCompatibleMetric,
+    FAISSMetricKind,
+    InMemoryVectorDBCompatibleMetric,
+)
 from DashAI.back.models.RAG.retrievers.similarity.cosine_similarity import (
     CosineSimilarity,
 )
@@ -18,6 +23,9 @@ __all__ = [
     "BaseSimilarityMetric",
     "CosineSimilarity",
     "EuclideanSimilarity",
+    "FAISSCompatibleMetric",
+    "FAISSMetricKind",
+    "InMemoryVectorDBCompatibleMetric",
     "ManhattanSimilarity",
     "require_similarity_metric",
 ]

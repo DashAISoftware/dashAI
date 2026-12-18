@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, Final, List, Tuple
 
 from DashAI.back.core.schema_fields import (
     component_field,
@@ -21,6 +21,9 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
 )
 from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
+#: Schema param name of the strategy used to merge the children's results.
+MERGE_STRATEGY_FIELD: Final[str] = "merge_strategy"
+
 
 class ParallelRetrieverSchema(RetrievalExpansionSchema):
     """Schema for :class:`ParallelRetriever`.
@@ -41,6 +44,13 @@ class ParallelRetrieverSchema(RetrievalExpansionSchema):
             de="Liste der parallel abgefragten Kind-Retriever.",
             zh="并行查询的子检索器列表。",
         ),
+        alias=MultilingualString(
+            en="Child retrievers",
+            es="Recuperadores hijos",
+            pt="Recuperadores filhos",
+            de="Untergeordnete Retriever",
+            zh="子检索器",
+        ),
     )  # type: ignore
 
     merge_strategy: schema_field(
@@ -59,6 +69,13 @@ class ParallelRetrieverSchema(RetrievalExpansionSchema):
                 f"'{MergeStrategy.INTERLEAVE.value}': fusiona preservando"
                 f" el orden interno."
             ),
+        ),
+        alias=MultilingualString(
+            en="Merge strategy",
+            es="Estrategia de fusión",
+            pt="Estratégia de mesclagem",
+            de="Zusammenführungsstrategie",
+            zh="合并策略",
         ),
     )  # type: ignore
 
@@ -91,6 +108,12 @@ class ParallelRetriever(CompositeRetriever):
         pt="mesclagem {merge_strategy}",
         de="Zusammenführung {merge_strategy}",
         zh="合并 {merge_strategy}",
+    )
+
+    #: Merging combines the children's results at query time; only the children
+    #: are persisted.
+    NON_PERSISTENT_PARAMS = CompositeRetriever.NON_PERSISTENT_PARAMS + (
+        MERGE_STRATEGY_FIELD,
     )
 
     @classmethod

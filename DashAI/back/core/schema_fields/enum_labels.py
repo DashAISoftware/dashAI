@@ -121,7 +121,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "根据数据自动选择",
         ),
         "ball_tree": _m("Ball tree", "Ball tree", "Ball tree", "Ball-Baum", "球树"),
-        "kd_tree": _m("k-d tree", "Árbol k-d", "Árvore k-d", "k-d-Baum", "k-d 树"),
+        "kd_tree": _m("k-d tree", "Árbol kd", "Árvore k-d", "k-d-Baum", "k-d 树"),
         "brute": _m(
             "Brute force", "Fuerza bruta", "Força bruta", "Brute Force", "暴力搜索"
         ),
@@ -182,14 +182,14 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
         ),
     },
     ("count", "sum", "avg", "min", "max"): {
-        "count": _m("Count", "Recuento", "Contagem", "Anzahl", "计数"),
+        "count": _m("Count", "Conteo", "Contagem", "Anzahl", "计数"),
         "sum": _m("Sum", "Suma", "Soma", "Summe", "求和"),
         "avg": _m("Average", "Promedio", "Média", "Durchschnitt", "平均值"),
         "min": _m("Minimum", "Mínimo", "Mínimo", "Minimum", "最小值"),
         "max": _m("Maximum", "Máximo", "Máximo", "Maximum", "最大值"),
     },
     ("none", "percent", "probability"): {
-        "none": _m("Raw counts", "Recuentos", "Contagens", "Rohe Anzahl", "原始计数"),
+        "none": _m("Raw counts", "Conteos", "Contagens", "Rohe Anzahl", "原始计数"),
         "percent": _m("Percent", "Porcentaje", "Porcentagem", "Prozent", "百分比"),
         "probability": _m(
             "Probability", "Probabilidad", "Probabilidade", "Wahrscheinlichkeit", "概率"
@@ -436,7 +436,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "Log loss",
             "Pérdida logarítmica",
             "Perda logarítmica",
-            "Log-Loss",
+            "Log Loss",
             "对数损失",
         ),
         "exponential": _m(
@@ -500,7 +500,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "Log loss",
             "Pérdida logarítmica",
             "Perda logarítmica",
-            "Log-Loss",
+            "Log Loss",
             "对数损失",
         ),
     },
@@ -703,7 +703,7 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "Log loss (logistic regression)",
             "Pérdida logarítmica (regresión logística)",
             "Perda logarítmica (regressão logística)",
-            "Log-Loss (logistische Regression)",
+            "Log Loss (logistische Regression)",
             "对数损失（逻辑回归）",
         ),
         "modified_huber": _m(

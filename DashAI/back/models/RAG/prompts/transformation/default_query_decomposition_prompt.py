@@ -118,11 +118,25 @@ class DefaultQueryDecompositionPromptSchema(BaseSchema):
             de="Sprache der generierten Anweisungen.",
             zh="生成指令的语言。",
         ),
+        alias=MultilingualString(
+            en="Language",
+            es="Idioma",
+            pt="Idioma",
+            de="Sprache",
+            zh="语言",
+        ),
     )
     template: schema_field(
         string_field(),
         placeholder="",
         description="The prompt template with placeholders.",
+        alias=MultilingualString(
+            en="Prompt template",
+            es="Plantilla de prompt",
+            pt="Modelo de prompt",
+            de="Promptvorlage",
+            zh="提示词模板",
+        ),
     )
 
 
@@ -134,7 +148,7 @@ class DefaultQueryDecompositionPrompt(QueryDecompositionPrompt):
     CUSTOM_CLASS: str = "CustomQueryDecompositionPrompt"
     DESCRIPTION: str = MultilingualString(
         en="Default prompt template for decomposing a complex question into"
-        " independently retrievable sub-queries.",
+        " independently retrievable subqueries.",
         es="Plantilla de prompt predeterminada para descomponer una pregunta"
         " compleja en subconsultas recuperables de forma independiente.",
         pt="Modelo de prompt padrão para decompor uma pergunta complexa em"
@@ -147,7 +161,7 @@ class DefaultQueryDecompositionPrompt(QueryDecompositionPrompt):
         en="Default Query Decomposition Prompt",
         es="Prompt de Descomposición de Consulta Predeterminado",
         pt="Prompt de Decomposição de Consulta Padrão",
-        de="Standard-Abfrage-Zerlegungs-Prompt",
+        de="Standardprompt für Abfragezerlegung",
         zh="默认查询分解提示词",
     )
 
@@ -157,7 +171,7 @@ class DefaultQueryDecompositionPrompt(QueryDecompositionPrompt):
     metadata = {
         "name": "Default Query Decomposition Prompt",
         "description": "Default prompt template for decomposing a complex question"
-        " into independently retrievable sub-queries.",
+        " into independently retrievable subqueries.",
         "type": "transformation",
         "technique": "decomposition",
         "variant": "default",
@@ -170,7 +184,7 @@ class DefaultQueryDecompositionPrompt(QueryDecompositionPrompt):
                 "previous messages."
             ),
             "{n_max}": (
-                "Optional upper bound on the number of sub-queries; the whole "
+                "Optional upper bound on the number of subqueries; the whole "
                 "cap sentence disappears when it is not provided."
             ),
         },
