@@ -62,15 +62,22 @@ function ColumnInput({
 
   const loading = context.loading === true;
   const isEmpty = value === null || value === undefined || value === "";
-  const shownError = loading
-    ? undefined
-    : (error ??
+  const noneFits = !loading && options.length === 0;
+  // A required field that no column fits can't be filled: the error says why,
+  // not that a value is missing.
+  const unfillable = noneFits && isEmpty && required && !disabled;
+  let shownError;
+  if (unfillable) shownError = t("configurableObject:noColumnAvailable");
+  else if (!loading) {
+    shownError =
+      error ??
       (isEmpty && required && !disabled
         ? t("configurableObject:error.requiredField", { field: label || name })
-        : undefined));
+        : undefined);
+  }
   let helperText;
   if (loading) helperText = t("configurableObject:loadingColumns");
-  else if (options.length === 0) {
+  else if (noneFits && !unfillable) {
     helperText = t("configurableObject:noColumnAvailable");
   }
 
