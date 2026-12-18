@@ -1,6 +1,8 @@
 {
+  "addItem": "Agregar elemento",
   "advancedConfiguration": "Configuración avanzada",
   "atLeastTwoOptions": "Elige al menos dos opciones",
+  "emptyText": "vacío",
   "enterValue": "Ingresa un valor",
   "error": {
     "lowerAboveUpper": "El límite inferior debe ser menor o igual que el límite superior",
@@ -25,6 +27,8 @@
   "optionFalse": "Falso",
   "optionNone": "Ninguno",
   "optionTrue": "Verdadero",
+  "removeItem": "Quitar elemento",
   "searchedOptions": "Opciones a explorar",
+  "textItemEscapes": "Escribe \\n para un salto de línea, \\t para una tabulación y \\\\ para una barra invertida.",
   "upperBound": "Límite superior del espacio de búsqueda"
 }
