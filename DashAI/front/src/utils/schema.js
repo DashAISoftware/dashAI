@@ -287,6 +287,16 @@ const generateField = (subSchema) => {
     return field;
   }
 
+  // A column of the dataset: its name, or null when an optional one is unset.
+  // Which columns it may name is the selector's business and the backend's.
+  // Required unless the declaration says otherwise, as in ColumnInput.
+  if (subSchema["x-dashai-column"] !== undefined) {
+    const column = Yup.string().nullable();
+    return subSchema["x-dashai-column"].required !== false
+      ? column.label(subSchema.title).required(requiredMessage)
+      : column;
+  }
+
   // For normal fields (non-optimizable)
   if (subSchema.anyOf) {
     field = Yup.mixed().nullable();
@@ -372,11 +382,19 @@ export const tooFewValuesMessage = ({ path, min }) =>
 export const tooManyValuesMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.tooManyValues", { field: path, limit: max });
 
-const applyRequired = (validator, required) => {
-  if (required) {
-    return validator.required(requiredMessage);
+const applyRequired = (validator, required, enumValues) => {
+  if (!required) return validator;
+  // "" is a value when the options offer it, as `emptyValueFor` says: a
+  // required field holding it is filled. Formik hands every "" to yup as
+  // undefined, so here undefined is that option, and only null is missing.
+  if (Array.isArray(enumValues) && enumValues.includes("")) {
+    return validator.test(
+      "required",
+      requiredMessage,
+      (value) => value !== null,
+    );
   }
-  return validator;
+  return validator.required(requiredMessage);
 };
 
 const applyEnum = (validator, enumValues) => {
@@ -485,7 +503,7 @@ export const getValidator = (option) => {
     option.exclusiveMaximum,
   );
   validator = applyMultipleOf(validator, option.multipleOf);
-  validator = applyRequired(validator, option.required);
+  validator = applyRequired(validator, option.required, option.enum);
 
   return validator;
 };

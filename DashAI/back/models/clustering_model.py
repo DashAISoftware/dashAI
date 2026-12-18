@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from typing import TYPE_CHECKING, Any, Dict, Sequence, Type
+from typing import TYPE_CHECKING, Dict, Sequence, Type
 
 from DashAI.back.models.base_model import BaseModel
 
@@ -40,21 +40,6 @@ class ClusteringModel(BaseModel):
 
         _collect(cls)
         return result
-
-    def get_fit_attributes(self) -> Dict[str, Any]:
-        """Return algorithm-specific post-fit attributes for the converter report.
-
-        Override in concrete subclasses to expose attributes that are
-        specific to the clustering algorithm (e.g. cluster centres for K-Means,
-        linkage data for Agglomerative). The converter calls this after ``train``
-        and includes the result in the execution report consumed by explorers.
-
-        Returns
-        -------
-        Dict[str, Any]
-            JSON-serializable dict of algorithm-specific attributes.
-        """
-        return {}
 
     @abstractmethod
     def train(self, x: "DashAIDataset") -> "ClusteringModel":

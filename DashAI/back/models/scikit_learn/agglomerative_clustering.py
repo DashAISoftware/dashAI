@@ -179,18 +179,3 @@ class AgglomerativeClustering(SklearnLikeClusterer, _AgglomerativeClustering):
             the associated schema class for available keys and their defaults.
         """
         super().__init__(**kwargs)
-
-    def get_fit_attributes(self) -> dict:
-        """Return Agglomerative post-fit attributes for the converter report."""
-        distances = (
-            self.distances_.tolist()
-            if hasattr(self, "distances_")
-            else list(range(len(self.children_)))
-        )
-        return {
-            "linkage_data": {
-                "children": self.children_.tolist(),
-                "distances": distances,
-                "n_leaves": len(self._labels),
-            }
-        }

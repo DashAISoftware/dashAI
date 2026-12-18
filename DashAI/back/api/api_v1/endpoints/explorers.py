@@ -14,6 +14,12 @@ from DashAI.back.api.api_v1.schemas.explorers_params import (
 )
 from DashAI.back.core.artifacts import PlotOverrideBody, apply_plot_overrides
 from DashAI.back.core.enums.status import ExplorerStatus
+from DashAI.back.core.schema_fields import (
+    column_fields,
+    column_problems,
+    column_value,
+    with_column_values,
+)
 from DashAI.back.dependencies.database.models import Dataset, Explorer, Notebook
 
 if TYPE_CHECKING:
@@ -35,6 +41,9 @@ def validate_explorer_params(
     validate_columns: bool = True,
 ):
     """Validate an explorer against the registry and its notebook.
+
+    The explorer's column fields are left as they validate: an empty column
+    is stored as None.
 
     Parameters
     ----------
@@ -58,8 +67,9 @@ def validate_explorer_params(
         404 for an unknown notebook, explorer or dataset, 422 when the
         explorer does not run on the notebook's data kind, and 400 for
         invalid parameters or columns. On a document notebook the columns
-        name content types, may narrow them to element kinds, and exactly
-        one content type must be selected.
+        name content types, may narrow them to element kinds, and exactly one
+        content type must be selected. The columns the parameters name are
+        checked on every call, also when the selected columns are not.
     """
     from DashAI.back.core.data_kinds import (
         DOCUMENT,
@@ -123,7 +133,18 @@ def validate_explorer_params(
                 detail="Dataset not found",
             )
 
-    if validate_columns:
+    # Stored as the column fields validate, so the explorer never reads an
+    # empty column where the field means None.
+    parameters = with_column_values(explorer_class.SCHEMA, explorer.parameters or {})
+    if explorer.parameters is not None:
+        explorer.parameters = parameters
+    names_columns = any(
+        column_value(parameters, name) is not None
+        for name in column_fields(explorer_class.SCHEMA)
+    )
+    columns_spec: Dict[str, Dict[str, Any]] = {}
+    needs_spec = validate_columns or (names_columns and notebook.data_kind != DOCUMENT)
+    if needs_spec:
         try:
             columns_spec = get_notebook_columns_spec(notebook)
         except FileNotFoundError as e:
@@ -131,6 +152,20 @@ def validate_explorer_params(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Notebook data not found",
             ) from e
+
+    column_problem = column_problems(
+        explorer_class.SCHEMA,
+        parameters,
+        columns_spec,
+        [column.get("columnName") for column in explorer.columns or []],
+        is_document=notebook.data_kind == DOCUMENT,
+    )
+    if column_problem:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail=column_problem[0]
+        )
+
+    if validate_columns:
         if notebook.data_kind == DOCUMENT:
             selection = selection_from_columns(explorer.columns or [])
             if len(selection) != 1:
@@ -355,7 +390,9 @@ async def update_explorer(
                 detail="Explorer not found",
             )
 
-        params_dict = params.model_dump()
+        # Only what the request sends: an omitted field keeps its value
+        # instead of falling back to the schema default.
+        params_dict = params.model_dump(exclude_unset=True)
         for key, value in params_dict.items():
             setattr(explorer, key, value)
 
