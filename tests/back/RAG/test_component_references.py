@@ -10,12 +10,18 @@ silently doing nothing.
 
 import pytest
 
+from DashAI.back.config_object import ConfigObject
+from DashAI.back.core.schema_fields import BaseSchema
 from DashAI.back.core.schema_fields.utils import (
     ComponentFamilyError,
     ComponentFieldError,
     ComponentNotRegisteredError,
+    ComponentSchemaError,
 )
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.RAG.chunking_models.chunking_model_factory import (
+    _CHUNKING_ERRORS,
+)
 from DashAI.back.models.RAG.component_references import (
     CoreErrorTypes,
     core_errors_as,
@@ -23,19 +29,30 @@ from DashAI.back.models.RAG.component_references import (
     resolve_component_class,
     resolve_rag_component_class,
     resolve_subclass,
+    validate_rag_component_class,
 )
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGReferenceValidationError,
     RAGRetrieverEmptyChildrenError,
     RAGRetrieverEvaluationError,
+    RAGTransformationConfigError,
 )
+from DashAI.back.models.RAG.llm_factory import _LLM_ERRORS
+from DashAI.back.models.RAG.prompts.prompt_factory import _PROMPT_ERRORS
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.sequential_retriever import (
     SequentialRetriever,
 )
 from DashAI.back.models.RAG.retrievers.composite.structured_output import coerce_int
 from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
+from DashAI.back.models.RAG.retrievers.retriever_factory import _RETRIEVER_ERRORS
+from DashAI.back.models.RAG.retrievers.vector_database.base_vector_database import (
+    _METRIC_ERRORS,
+)
+from DashAI.back.models.RAG.transformation.transformation_factory import (
+    _TRANSFORMATION_ERRORS,
+)
 
 
 class _BareRetriever(BaseRetriever):
@@ -292,3 +309,48 @@ def test_resolve_rag_component_class_maps_a_class_outside_the_family():
             where="the test",
             errors=_CORE_ERRORS,
         )
+
+
+# ── Class-based schema validation, for every family's factory ──────────
+
+
+class _DeclaredSchema(BaseSchema):
+    """Schema a test class declares as its own."""
+
+
+class _SchemalessComponent(ConfigObject):
+    """A registered class that keeps the empty base ``SCHEMA``."""
+
+
+@pytest.mark.parametrize(
+    ("errors", "expected"),
+    [
+        (_LLM_ERRORS, ComponentSchemaError),
+        (_PROMPT_ERRORS, ComponentSchemaError),
+        (_CHUNKING_ERRORS, ComponentSchemaError),
+        (_METRIC_ERRORS, ComponentSchemaError),
+        (_TRANSFORMATION_ERRORS, RAGTransformationConfigError),
+        (_RETRIEVER_ERRORS, RAGReferenceValidationError),
+    ],
+    ids=["llm", "prompt", "chunking", "metric", "transformation", "retriever"],
+)
+def test_each_family_factory_rejects_a_class_without_its_own_schema(errors, expected):
+    with pytest.raises(expected, match="does not declare its own SCHEMA") as raised:
+        validate_rag_component_class(
+            _SchemalessComponent, {}, where="the test", errors=errors
+        )
+
+    assert type(raised.value) is expected
+
+
+def test_validate_rag_component_class_returns_the_schema_of_a_declaring_class():
+    class _Declaring(ConfigObject):
+        """A class that declares its own schema."""
+
+        SCHEMA = _DeclaredSchema
+
+    validated = validate_rag_component_class(
+        _Declaring, {}, where="the test", errors=_RETRIEVER_ERRORS
+    )
+
+    assert isinstance(validated, _DeclaredSchema)

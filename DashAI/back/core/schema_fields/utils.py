@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING, Any, Dict, Type, TypeAlias
 
 from kink import inject
 
+from DashAI.back.core.schema_fields.base_schema import BaseSchema
 from DashAI.back.core.schema_fields.component_field import (
     COMPONENT_KEY,
     PARAMS_KEY,
@@ -12,7 +13,6 @@ from DashAI.back.core.schema_fields.component_field import (
 from DashAI.back.dependencies.registry.component_registry import REGISTRY_CLASS_KEY
 
 if TYPE_CHECKING:
-    from DashAI.back.core.schema_fields.base_schema import BaseSchema
     from DashAI.back.dependencies.registry import ComponentRegistry
 
 
@@ -190,6 +190,10 @@ class ComponentFamilyError(ComponentFieldError):
     """A built component does not derive from the family its field declares."""
 
 
+class ComponentSchemaError(ComponentFieldError):
+    """A component class does not declare its own ``SCHEMA``."""
+
+
 def build_component_fields(
     schema_instance: "BaseSchema",
     component_registry: "ComponentRegistry",
@@ -311,6 +315,8 @@ def build_component(
     ComponentFamilyError
         If the registered class, or the instance a builder returns, does not
         derive from *family*.
+    ComponentSchemaError
+        If the registered class does not declare its own ``SCHEMA``.
     pydantic.ValidationError
         If *params* do not satisfy the component's schema.
     """
@@ -336,7 +342,8 @@ def validate_component(
 
     The steps that come before anything is built, in order: the name is looked
     up, the registered class is checked against *family*, and *params* are
-    validated against the class ``SCHEMA``. :func:`build_component` runs this
+    validated against the class ``SCHEMA`` through
+    :func:`validate_component_class`. :func:`build_component` runs this
     sequence and then constructs the component; a caller that builds the
     component itself runs it alone.
 
@@ -364,13 +371,59 @@ def validate_component(
         If the registry does not hold *component_name*.
     ComponentFamilyError
         If the registered class does not derive from *family*.
+    ComponentSchemaError
+        If the registered class does not declare its own ``SCHEMA``.
     pydantic.ValidationError
         If *params* do not satisfy the component's schema.
     """
     component_class = resolve_component_family(
         component_registry, component_name, family=family, where=where
     )
-    return component_class, component_class.SCHEMA.model_validate(params)
+    return component_class, validate_component_class(
+        component_class, params, where=where
+    )
+
+
+def validate_component_class(
+    component_class: type,
+    params: dict[str, Any],
+    *,
+    where: str,
+) -> BaseSchema:
+    """Validate the params of a component class against its own ``SCHEMA``.
+
+    Every component inherits ``SCHEMA`` from its base class, so a class that
+    forgot to declare its own would silently validate against the empty base
+    schema. Such a class is rejected here instead, for every family.
+
+    Parameters
+    ----------
+    component_class : type
+        The component class the params belong to. It must already be checked
+        against its family.
+    params : dict[str, Any]
+        Parameters of the component, validated against its class schema.
+    where : str
+        Human-readable location of the component, used in the error message.
+
+    Returns
+    -------
+    BaseSchema
+        The validated schema instance of *params*.
+
+    Raises
+    ------
+    ComponentSchemaError
+        If *component_class* does not declare its own ``SCHEMA``.
+    pydantic.ValidationError
+        If *params* do not satisfy the class schema.
+    """
+    if component_class.SCHEMA is BaseSchema:
+        raise ComponentSchemaError(
+            f"{component_class.__name__} for {where} does not declare its own "
+            "SCHEMA; every component must validate its parameters against a schema."
+        )
+    return component_class.SCHEMA.model_validate(params)
 
 
 def resolve_component_family(

@@ -12,7 +12,8 @@ owns the dict / list / leaf recursion and the recognition of component
 references. Each walk supplies only the callbacks that differ.
 
 Every core call a factory makes (:func:`validate_component` through
-:func:`validate_rag_component`, :func:`build_component` through
+:func:`validate_rag_component`, :func:`validate_component_class` through
+:func:`validate_rag_component_class`, :func:`build_component` through
 :func:`build_rag_component`, and :func:`build_component_fields` in
 :func:`build_rag_component_fields`) runs inside :func:`core_errors_as`, the one
 place that translates the core's errors into the RAG exception types of the
@@ -29,7 +30,9 @@ factory are:
   family and other field errors ``RAGTransformationConfigError``.
 * ``RetrieverFactory`` (every path): not registered
   ``RAGComponentNotFoundError``; wrong family ``RAGRetrieverEvaluationError``;
-  other field errors ``RAGReferenceValidationError``.
+  other field errors ``RAGReferenceValidationError``. A class without its own
+  ``SCHEMA`` is a :class:`ComponentSchemaError`, a field error, so it reports as
+  ``RAGReferenceValidationError`` like every other field error.
 
 ``resolve_subclass`` is the validation-time check, which reports its own
 failures as ``RAGReferenceValidationError`` and is not a core translation.
@@ -52,6 +55,7 @@ from DashAI.back.core.schema_fields.utils import (
     build_component_fields,
     resolve_component_family,
     validate_component,
+    validate_component_class,
 )
 from DashAI.back.dependencies.registry.component_registry import REGISTRY_CLASS_KEY
 from DashAI.back.models.RAG.exceptions import (
@@ -86,6 +90,7 @@ __all__ = [
     "resolve_component_class",
     "resolve_subclass",
     "validate_rag_component",
+    "validate_rag_component_class",
 ]
 
 #: Continuation a :func:`map_params` callback calls to walk a child value.
@@ -336,6 +341,49 @@ def validate_rag_component(
     """
     with core_errors_as(errors):
         return validate_component(registry, name, params, family=family, where=where)
+
+
+def validate_rag_component_class(
+    component_class: type,
+    params: dict[str, Any],
+    *,
+    where: str,
+    errors: CoreErrorTypes,
+) -> BaseSchema:
+    """Validate the params of an already resolved class against its own schema.
+
+    The class-based twin of :func:`validate_rag_component`, for a factory that
+    dispatches on the class before it has any params. The class must declare its
+    own ``SCHEMA``; a class without one is a :class:`ComponentSchemaError`,
+    reported through the factory's field error type. A schema failure is a
+    :class:`pydantic.ValidationError` and is not mapped.
+
+    Parameters
+    ----------
+    component_class : type
+        The registered class, already checked against its family.
+    params : dict[str, Any]
+        Parameters of the component, validated against its class schema.
+    where : str
+        Human-readable location of the component, used in the error messages.
+    errors : CoreErrorTypes
+        The error types of the calling factory.
+
+    Returns
+    -------
+    BaseSchema
+        The validated schema instance of *params*.
+
+    Raises
+    ------
+    Exception
+        The factory's field error, if the class does not declare its own
+        ``SCHEMA`` and the factory maps field errors.
+    pydantic.ValidationError
+        If *params* do not satisfy the class schema.
+    """
+    with core_errors_as(errors):
+        return validate_component_class(component_class, params, where=where)
 
 
 def build_rag_component(

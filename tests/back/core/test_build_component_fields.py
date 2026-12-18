@@ -24,10 +24,12 @@ from DashAI.back.core.schema_fields.utils import (
     ComponentFamilyError,
     ComponentFieldError,
     ComponentNotRegisteredError,
+    ComponentSchemaError,
     build_component,
     build_component_fields,
     resolve_component_family,
     validate_component,
+    validate_component_class,
 )
 
 
@@ -66,6 +68,17 @@ class _ValidatedMember(_Family):
     SCHEMA = _ContextSchema
 
     def __init__(self, **kwargs: Any) -> None:
+        self.kwargs = kwargs
+
+
+class _SchemalessMember(_Family):
+    """Family member that keeps the empty base ``SCHEMA`` instead of its own."""
+
+    SCHEMA = BaseSchema
+    construction_count = 0
+
+    def __init__(self, **kwargs: Any) -> None:
+        type(self).construction_count += 1
         self.kwargs = kwargs
 
 
@@ -122,6 +135,7 @@ def _registry() -> dict[str, Any]:
         "_Member": {"class": _Member},
         "_ValidatedMember": {"class": _ValidatedMember},
         "_Outsider": {"class": _Outsider},
+        "_SchemalessMember": {"class": _SchemalessMember},
     }
 
 
@@ -379,3 +393,62 @@ def test_resolve_component_family_checks_the_family_without_constructing():
         )
 
     assert _Outsider.construction_count == 0
+
+
+def test_validate_component_class_returns_the_schema_of_a_declaring_class():
+    validated = validate_component_class(
+        _ValidatedMember, {"context_window": 3}, where="the test"
+    )
+
+    assert isinstance(validated, _ContextSchema)
+    assert validated.context_window == 3
+
+
+def test_validate_component_class_rejects_a_class_without_its_own_schema():
+    with pytest.raises(
+        ComponentSchemaError, match="_SchemalessMember for the test does not declare"
+    ):
+        validate_component_class(_SchemalessMember, {}, where="the test")
+
+
+def test_validate_component_rejects_a_class_without_its_own_schema():
+    _SchemalessMember.construction_count = 0
+
+    with pytest.raises(ComponentSchemaError, match="does not declare its own SCHEMA"):
+        validate_component(
+            _registry(),
+            "_SchemalessMember",
+            {},
+            family=_Family.__name__,
+            where="the test",
+        )
+
+    assert _SchemalessMember.construction_count == 0
+
+
+def test_build_component_rejects_a_class_without_its_own_schema():
+    _SchemalessMember.construction_count = 0
+
+    with pytest.raises(ComponentSchemaError, match="does not declare its own SCHEMA"):
+        build_component(
+            _registry(),
+            "_SchemalessMember",
+            {},
+            family=_Family.__name__,
+            where="the test",
+        )
+
+    assert _SchemalessMember.construction_count == 0
+
+
+def test_build_component_fields_rejects_a_nested_class_without_its_own_schema():
+    _SchemalessMember.construction_count = 0
+
+    with pytest.raises(ComponentSchemaError, match="'member' of _MemberSchema"):
+        build_component_fields(_member_instance("_SchemalessMember"), _registry())
+
+    assert _SchemalessMember.construction_count == 0
+
+
+def test_schema_error_is_a_component_field_error():
+    assert issubclass(ComponentSchemaError, ComponentFieldError)

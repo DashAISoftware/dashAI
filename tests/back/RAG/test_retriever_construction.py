@@ -413,14 +413,18 @@ def test_composite_child_with_wrong_persistence_is_rejected():
 def test_composite_without_its_own_schema_is_rejected():
     factory = RetrieverFactory(_registry(), RAG_PATH, {})
 
-    with pytest.raises(RAGRetrieverError, match="does not declare its own SCHEMA"):
+    with pytest.raises(
+        RAGReferenceValidationError, match="does not declare its own SCHEMA"
+    ):
         factory.validate_composite(_SchemalessComposite, {"children": []})
 
 
 def test_unit_without_its_own_schema_is_rejected():
     factory = RetrieverFactory(_registry(), RAG_PATH, {})
 
-    with pytest.raises(RAGRetrieverError, match="does not declare its own SCHEMA"):
+    with pytest.raises(
+        RAGReferenceValidationError, match="does not declare its own SCHEMA"
+    ):
         factory.create_unit(_UnitWithoutSchema, {}, SparsePersistence(model_dir=None))
 
 

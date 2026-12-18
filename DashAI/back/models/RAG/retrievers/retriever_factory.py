@@ -19,6 +19,7 @@ from DashAI.back.models.RAG.component_references import (
     CoreErrorTypes,
     build_rag_component_fields,
     resolve_rag_component_class,
+    validate_rag_component_class,
 )
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.documents.source_document import SourceDocument
@@ -61,36 +62,6 @@ PersistenceResolver: TypeAlias = Callable[
 #: result exposing a ``model`` attribute. The setup service supplies a DB-backed
 #: one; without it the registered class is built.
 LLMResolver: TypeAlias = Callable[[str, dict[str, Any]], Any]
-
-
-def _schema_of(model_class: type[BaseRetriever]) -> type[BaseSchema]:
-    """Return the schema a retriever class validates its configuration against.
-
-    Every retriever inherits ``SCHEMA`` from :class:`ConfigObject`, so a class
-    that forgot to declare its own would silently validate against an empty
-    schema. Such a class is rejected here instead.
-
-    Parameters
-    ----------
-    model_class : type[BaseRetriever]
-        The retriever class about to be validated or constructed.
-
-    Returns
-    -------
-    type[BaseSchema]
-        The class's own schema.
-
-    Raises
-    ------
-    RAGRetrieverError
-        If the class does not declare its own ``SCHEMA``.
-    """
-    if model_class.SCHEMA is BaseSchema:
-        raise RAGRetrieverError(
-            f"{model_class.__name__} does not declare its own SCHEMA; every "
-            "retriever must validate its configuration against a schema."
-        )
-    return cast(type[BaseSchema], model_class.SCHEMA)
 
 
 def unit_persistence_type(
@@ -267,14 +238,16 @@ class RetrieverFactory:
 
         Raises
         ------
-        RAGRetrieverError
+        RAGReferenceValidationError
             If the class does not declare its own ``SCHEMA``.
         RAGRetrieverCompositeValidationError
             If a child does not derive from the parent its position requires.
         pydantic.ValidationError
             If *params* do not satisfy the schema.
         """
-        validated = _schema_of(model_class).model_validate(params)
+        validated = validate_rag_component_class(
+            model_class, params, where=_RETRIEVER_WHERE, errors=_RETRIEVER_ERRORS
+        )
         model_class.validate_children(params, self._registry)
         return validated
 
@@ -388,8 +361,9 @@ class RetrieverFactory:
             A :class:`RetrieverFactoryResult` wrapping the new unit retriever.
 
         Raises:
-            RAGRetrieverError: If the class does not declare its own schema or
-                ``PERSISTENCE_TYPE``.
+            RAGRetrieverError: If the class does not declare ``PERSISTENCE_TYPE``.
+            RAGReferenceValidationError: If the class does not declare its own
+                ``SCHEMA``.
             RAGRetrieverMissingParameterError: If the required persistence
                 type is not provided for the retriever class.
             RAGComponentNotFoundError: If a nested component is not registered.
@@ -405,7 +379,9 @@ class RetrieverFactory:
                 f"A {persistence_type.__name__} is required for "
                 f"{model_class.__name__} but none was provided."
             )
-        validated = _schema_of(model_class).model_validate(params)
+        validated = validate_rag_component_class(
+            model_class, params, where=_RETRIEVER_WHERE, errors=_RETRIEVER_ERRORS
+        )
         own_params = self._build_own_fields(
             validated, exclude=frozenset(), llm_resolver=None
         )
