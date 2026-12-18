@@ -1,6 +1,11 @@
 from unittest.mock import Mock, patch
 
 from fastapi.testclient import TestClient
+from kink import di
+
+from DashAI.back.core.schema_fields import BaseSchema, column_field, schema_field
+from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.base_model import BaseModel
 
 
 def test_post_plugin(client: TestClient):
@@ -241,6 +246,46 @@ def test_upgrade_plugin_stores_the_new_version(client: TestClient):
     assert plugin["installed_version"] == "0.0.9"
     assert plugin["lastest_version"] == "0.0.9"
     assert plugin["status"] == 2
+
+
+class _PluginModelSchema(BaseSchema):
+    target_col: schema_field(
+        column_field(),
+        None,
+        description=MultilingualString(en="A column."),
+        alias=MultilingualString(en="Column"),
+    )  # type: ignore
+
+
+class _PluginColumnModel(BaseModel):
+    """A plugin model that picks a column in its own parameters."""
+
+    SCHEMA = _PluginModelSchema
+
+
+def test_installing_a_plugin_whose_model_takes_a_column_is_refused(
+    client: TestClient,
+):
+    status_before = client.get("/api/v1/plugin/1").json()["status"]
+
+    with (
+        patch(
+            "DashAI.back.plugins.utils.install_plugin",
+            return_value={_PluginColumnModel},
+        ),
+        patch(
+            "DashAI.back.plugins.utils.uninstall_plugin", return_value=set()
+        ) as mock_uninstall,
+    ):
+        response = client.patch("/api/v1/plugin/1", json={"new_status": 2})
+
+    assert response.status_code == 400, response.text
+    detail = response.json()["detail"]
+    assert "_PluginColumnModel (Model)" in detail
+    assert "the columns are chosen with the task's roles" in detail
+    mock_uninstall.assert_called_once_with("dashai-svc-plugin")
+    assert "_PluginColumnModel" not in di["component_registry"]
+    assert client.get("/api/v1/plugin/1").json()["status"] == status_before
 
 
 def test_get_filtered_plugins(client: TestClient):
