@@ -32,6 +32,7 @@ import {
 } from "../../api/statisticalTests";
 import SingleTestResult from "./SingleTestResult";
 import PerRunResults from "./PerRunResults";
+import { getDateLocale } from "../../utils/localize";
 
 export default function StatisticalTestsModal({
   test,
@@ -40,7 +41,8 @@ export default function StatisticalTestsModal({
   open = false,
   onClose,
 }) {
-  const { t } = useTranslation(["models", "common"]);
+  const { t, i18n } = useTranslation(["models", "common"]);
+  const dateLocale = getDateLocale(i18n.language);
 
   const [selectedMetric, setSelectedMetric] = useState("");
   const [selectedSplit, setSelectedSplit] = useState("validation");
@@ -504,7 +506,9 @@ export default function StatisticalTestsModal({
                             color="text.secondary"
                             sx={{ display: "block", mt: 0.25 }}
                           >
-                            {new Date(run.created).toLocaleDateString()}
+                            {new Date(run.created).toLocaleDateString(
+                              dateLocale,
+                            )}
                           </Typography>
                         </Box>
                         {supportsAlternative && selIdx === 0 && (

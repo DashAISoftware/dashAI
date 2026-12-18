@@ -15,6 +15,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useGenerative } from "./GenerativeContext";
 import { useTranslation } from "react-i18next";
+import { getDateLocale } from "../../utils/localize";
 
 export default function SessionHistoryModal({
   historyChanges,
@@ -23,7 +24,8 @@ export default function SessionHistoryModal({
   setOpen,
 }) {
   const [expanded, setExpanded] = useState(false);
-  const { t } = useTranslation(["generative", "common"]);
+  const { t, i18n } = useTranslation(["generative", "common"]);
+  const dateLocale = getDateLocale(i18n.language);
 
   const handleClose = () => setOpen(false);
 
@@ -127,7 +129,7 @@ export default function SessionHistoryModal({
                   }}
                 >
                   <Typography variant="caption" color="text.secondary">
-                    {new Date(event.timestamp).toLocaleString()}
+                    {new Date(event.timestamp).toLocaleString(dateLocale)}
                   </Typography>
                   <Typography variant="body1" sx={{ flexGrow: 1 }}>
                     {event.description}
