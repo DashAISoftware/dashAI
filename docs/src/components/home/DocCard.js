@@ -28,21 +28,52 @@ function StrokeIcon({ path, className }) {
   );
 }
 
+function Topics({ topics }) {
+  return (
+    <ul>
+      {topics.map((topic) => (
+        <li key={topic.props.id}>
+          <LogoLine />
+          {topic}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // Same design as the Home cards of the app. `id` is the docs section and sets
 // the icon and the color. `wide` is the one row version, like the app's Plugins
-// card.
-export default function DocCard({ id, to, level, title, desc, topics, wide }) {
+// card, and can have a `note` under the description.
+export default function DocCard({ id, to, title, desc, note, topics, wide }) {
+  const icon = (
+    <span className="doc-card__icon">
+      <StrokeIcon path={ICON_PATHS[id]} />
+    </span>
+  );
+  const arrow = (
+    <StrokeIcon className="doc-card__arrow" path="M5 12h14M13 6l6 6-6 6" />
+  );
+
+  if (wide) {
+    return (
+      <Link to={to} className={`doc-card doc-card--${id} doc-card--wide`}>
+        {icon}
+        <div className="doc-card__body">
+          <h2>{title}</h2>
+          <p>{desc}</p>
+          {note && <p className="doc-card__note">{note}</p>}
+          <Topics topics={topics} />
+        </div>
+        {arrow}
+      </Link>
+    );
+  }
+
   return (
-    <Link
-      to={to}
-      className={`doc-card doc-card--${id}${wide ? " doc-card--wide" : ""}`}
-    >
+    <Link to={to} className={`doc-card doc-card--${id}`}>
       <div className="doc-card__top">
-        <span className="doc-card__icon">
-          <StrokeIcon path={ICON_PATHS[id]} />
-        </span>
+        {icon}
         <h2>{title}</h2>
-        {level && <span className="doc-card__level">{level}</span>}
         <span className="doc-card__lines">
           <LogoLine />
           <LogoLine />
@@ -51,15 +82,8 @@ export default function DocCard({ id, to, level, title, desc, topics, wide }) {
       </div>
       <p>{desc}</p>
       <div className="doc-card__bottom">
-        <ul>
-          {topics.map((topic) => (
-            <li key={topic.props.id}>
-              <LogoLine />
-              {topic}
-            </li>
-          ))}
-        </ul>
-        <StrokeIcon className="doc-card__arrow" path="M5 12h14M13 6l6 6-6 6" />
+        <Topics topics={topics} />
+        {arrow}
       </div>
     </Link>
   );

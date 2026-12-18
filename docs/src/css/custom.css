@@ -338,21 +338,31 @@ a:focus-visible {
   margin: 0 8px;
 }
 
-/* Reads as part of the logo: same color, stroke and letter height as "dash" */
-.navbar__title {
-  position: relative;
-  top: -0.8px;
-  margin-left: -3px;
-  font-size: 15.6px;
-  font-weight: 300;
-  line-height: 20px;
-  letter-spacing: -0.01em;
-  color: rgb(44, 122, 255);
+/* The logo file has a fixed blue. Used as a mask, it takes the accent of each
+   color mode. The image stays for its size and alternative text. */
+.navbar__logo {
+  background: var(--dashai-accent);
+  -webkit-mask: url("../../static/img/dashai-logo.svg") center / contain
+    no-repeat;
+  mask: url("../../static/img/dashai-logo.svg") center / contain no-repeat;
 }
 
 .navbar__logo img {
   height: 20px;
   width: auto;
+  opacity: 0;
+}
+
+/* Section label of the dashAI design system, as in the home header */
+.navbar__title {
+  margin-left: 4px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dashai-text-secondary);
 }
 
 .navbar__items--right {

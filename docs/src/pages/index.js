@@ -1,21 +1,17 @@
 import React from "react";
 import Translate, { translate } from "@docusaurus/Translate";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
-import useBaseUrl from "@docusaurus/useBaseUrl";
 import Layout from "@theme/Layout";
 import DocCard from "../components/home/DocCard";
 import InstitutionsGrid from "../components/home/InstitutionsGrid";
+import LogoLine from "../components/logo/LogoLine";
 import institutionsData from "@site/static/institutions/institutions.json";
 
 // Texts are translated in i18n/<locale>/code.json.
-const BASIC = <Translate id="home.level.basic">Basic</Translate>;
-const ADVANCED = <Translate id="home.level.advanced">Advanced</Translate>;
-
 const SECTIONS = [
   {
     id: "discover",
     to: "/discover/overview",
-    level: BASIC,
     title: <Translate id="home.section.discover.title">Introduction</Translate>,
     desc: (
       <Translate id="home.section.discover.desc">
@@ -37,7 +33,6 @@ const SECTIONS = [
   {
     id: "learn",
     to: "/learn/tutorials/upload-dataset",
-    level: BASIC,
     title: <Translate id="home.section.learn.title">Tutorials</Translate>,
     desc: (
       <Translate id="home.section.learn.desc">
@@ -59,7 +54,6 @@ const SECTIONS = [
   {
     id: "deep-dive",
     to: "/deep-dive/architecture",
-    level: ADVANCED,
     title: <Translate id="home.section.deepDive.title">Architecture</Translate>,
     desc: (
       <Translate id="home.section.deepDive.desc">
@@ -81,7 +75,6 @@ const SECTIONS = [
   {
     id: "build",
     to: "/build/dev-setup",
-    level: ADVANCED,
     title: <Translate id="home.section.build.title">Development</Translate>,
     desc: (
       <Translate id="home.section.build.desc">
@@ -102,15 +95,19 @@ const SECTIONS = [
   },
 ];
 
-// Generated from the code and consulted entry by entry, so it takes a full row
-// and has no level.
+// Generated from the code and consulted entry by entry, so it takes a full row.
 const REFERENCE = {
   id: "components",
   to: "/components",
   title: <Translate id="home.section.components.title">Components</Translate>,
   desc: (
     <Translate id="home.section.components.desc">
-      An entry for each component, with its parameters. Generated from the code.
+      An entry for each component, with its parameters.
+    </Translate>
+  ),
+  note: (
+    <Translate id="home.section.components.note">
+      Generated from the code.
     </Translate>
   ),
   topics: [
@@ -128,7 +125,6 @@ const REFERENCE = {
 
 export default function Home() {
   const { i18n } = useDocusaurusContext();
-  const symbolUrl = useBaseUrl("/img/dashai-isotype.svg");
   const funding = institutionsData.acknowledgments.text;
 
   return (
@@ -143,27 +139,15 @@ export default function Home() {
       <div className="home">
         <header className="home__header">
           <div className="home__inner">
-            <h1>
-              <img src={symbolUrl} alt="" />
-              <span>
-                <Translate
-                  id="home.heading"
-                  values={{
-                    brand: (
-                      <span className="home__brand">
-                        dash<b>AI</b>
-                      </span>
-                    ),
-                  }}
-                >
-                  {"{brand} documentation"}
-                </Translate>
-              </span>
-            </h1>
-            <p>
+            <p className="home__label">
+              <LogoLine />
+              <Translate id="home.title">Documentation</Translate>
+            </p>
+            <h1>dashAI</h1>
+            <p className="home__lead">
               <Translate id="home.lead">
-                Learn to train, evaluate, and explain machine learning models
-                without writing code.
+                Train, evaluate, and explain machine learning models without
+                writing code.
               </Translate>
             </p>
           </div>

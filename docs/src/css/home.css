@@ -59,38 +59,38 @@
   position: relative;
 }
 
-/* Written like the logo: same color, strokes and proportions */
-.home__header h1 {
+/* Title block of the dashAI design system: label, name and lead */
+.home__header .home__label {
   display: flex;
   align-items: center;
-  gap: 0.27em;
-  margin: 0;
-  font-size: clamp(32px, 4.4vw, 44px);
-  font-weight: 300;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-  color: rgb(44, 122, 255);
-}
-
-.home__header h1 img {
-  flex: none;
-  width: auto;
-  height: 1.28em;
-}
-
-.home__brand {
-  white-space: nowrap;
-}
-
-.home__brand b {
-  font-weight: 600;
-}
-
-.home__header p {
-  max-width: 640px;
-  margin-top: 16px;
-  font-size: 19px;
+  gap: 9px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 12px;
   font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.home__label svg {
+  flex: none;
+  width: 15px;
+  color: var(--dashai-accent);
+}
+
+.home__header h1 {
+  margin: 12px 0 0;
+  font-size: clamp(40px, 5vw, 48px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--dashai-accent);
+}
+
+.home__header .home__lead {
+  max-width: 540px;
+  margin-top: 14px;
+  font-size: 18px;
   line-height: 1.5;
 }
 
@@ -222,14 +222,6 @@
   color: var(--ifm-heading-color);
 }
 
-.doc-card__level {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--home-muted);
-}
-
 .doc-card__lines {
   display: flex;
   flex: none;
@@ -306,7 +298,21 @@
 }
 
 .doc-card--wide {
+  flex-direction: row;
   grid-column: 1 / -1;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+}
+
+.doc-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-card p.doc-card__note {
+  font-size: 14px;
+  color: var(--home-muted);
 }
 
 .doc-card--wide ul {
@@ -458,8 +464,8 @@ a.institution:hover {
   }
 }
 
-/* The title row gets narrow, so the lines shrink and then go away */
-@media (max-width: 900px) {
+/* The title row gets narrow, so the lines shrink */
+@media (max-width: 400px) {
   .doc-card__lines svg {
     width: 26px;
   }
@@ -470,12 +476,6 @@ a.institution:hover {
 
   .doc-card__lines svg:nth-child(3) {
     width: 9px;
-  }
-}
-
-@media (max-width: 380px) {
-  .doc-card__lines {
-    display: none;
   }
 }
 
