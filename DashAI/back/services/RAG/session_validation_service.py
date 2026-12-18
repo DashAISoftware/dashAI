@@ -27,7 +27,11 @@ from DashAI.back.core.component_validation import (
     validate_component_refs,
 )
 from DashAI.back.core.schema_fields.defaults import complete_component_params
-from DashAI.back.core.schema_fields.utils import normalize_payload
+from DashAI.back.core.schema_fields.utils import (
+    ComponentSchemaError,
+    normalize_payload,
+    validate_component_class,
+)
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.component_references import resolve_component_class
 from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
@@ -536,9 +540,6 @@ class SessionValidationService:
             if name not in self._registry:
                 continue  # already reported by validate_component_refs
             component_class = resolve_component_class(self._registry, name)
-            schema = component_class.SCHEMA
-            if schema is None:
-                continue
             candidate = dict(params)
             template = candidate.get("template")
             is_default_prompt = (
@@ -571,8 +572,10 @@ class SessionValidationService:
                     params["template"] = candidate["template"]
                 # A missing/unknown language is left for the schema to reject.
             try:
-                validated = schema.model_validate(candidate)
+                validated = validate_component_class(
+                    component_class, candidate, where=f"'{path}'"
+                )
                 params.update(validated.model_dump(exclude_unset=True))
-            except ValidationError as e:
+            except (ValidationError, ComponentSchemaError) as e:
                 errors.append(f"Invalid parameters for '{name}' at '{path}': {e}")
         return errors
