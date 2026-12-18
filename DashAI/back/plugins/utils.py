@@ -4,7 +4,7 @@ import logging
 import pathlib
 import sys
 from email.utils import getaddresses
-from typing import TYPE_CHECKING, Iterable, List, Optional
+from typing import TYPE_CHECKING, Iterable, List, Optional, Tuple
 
 import requests
 
@@ -444,9 +444,13 @@ def install_plugin(plugin_name: str) -> List[type]:
 
 def register_plugin_components(
     plugins: List[type], component_registry: "ComponentRegistry"
-):
+) -> List[Tuple[type, str]]:
     """
     Register the plugins in the component registry
+
+    A component that declares a column field its family does not admit is not
+    registered: the reason is logged as an error and the component returned,
+    and the others are registered.
 
     Parameters
     ----------
@@ -455,9 +459,24 @@ def register_plugin_components(
         registry
     component_registry : ComponentRegistry
         The current app component registry
+
+    Returns
+    ----------
+    List[Tuple[type, str]]
+        The components refused, each with the reason.
     """
+    from DashAI.back.dependencies.registry.component_registry import (
+        ColumnFieldNotAllowedError,
+    )
+
+    refused: List[Tuple[type, str]] = []
     for plugin in plugins:
-        component_registry.register_component(plugin)
+        try:
+            component_registry.register_component(plugin)
+        except ColumnFieldNotAllowedError as e:
+            logger.error("Plugin component not registered: %s", e)
+            refused.append((plugin, str(e)))
+    return refused
 
 
 def uninstall_plugin(
@@ -534,5 +553,8 @@ def unregister_plugin_components(
         A list of plugins' classes wanted to be removed from the component registry
     """
     for plugin in plugins:
+        # A component refused when it was registered is not in the registry.
+        if plugin.__name__ not in component_registry:
+            continue
         component_registry.unregister_component(plugin)
     return list(plugins)
