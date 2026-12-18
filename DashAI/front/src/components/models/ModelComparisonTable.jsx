@@ -28,10 +28,46 @@ import { canTrainRun, isRunActive } from "../../utils/runStatus";
 import { richTooltipSlotProps } from "../../styles/surfaces";
 import { useModels } from "./ModelsContext";
 import {
+  DATA_TABLE_HEAD_TRACKING,
   dataTableBodyCellSx,
   dataTableHeadSx,
   dataTablePaperProps,
 } from "../../styles/dataTable";
+
+const HEADER_MAX_LINES = 3;
+const HEADER_MIN_LINE_LENGTH = 16;
+
+function countHeaderLines(wordLengths, lineLength) {
+  let lines = 1;
+  let current = 0;
+  wordLengths.forEach((length) => {
+    if (current === 0) {
+      current = length;
+    } else if (current + 1 + length <= lineLength) {
+      current += 1 + length;
+    } else {
+      lines += 1;
+      current = length;
+    }
+  });
+  return lines;
+}
+
+function headerLineLength(wordLengths) {
+  const total = wordLengths.reduce(
+    (sum, length) => sum + length,
+    wordLengths.length - 1,
+  );
+  let lineLength = Math.max(
+    ...wordLengths,
+    Math.ceil(total / HEADER_MAX_LINES),
+    Math.min(total, HEADER_MIN_LINE_LENGTH),
+  );
+  while (countHeaderLines(wordLengths, lineLength) > HEADER_MAX_LINES) {
+    lineLength += 1;
+  }
+  return lineLength;
+}
 
 function EmptyMetric({ label, reason = null }) {
   const content = (
@@ -245,6 +281,13 @@ function ModelComparisonTable({
       const bestVal = bestValues[metricField];
       const metricsKey = `${metricSplit}_metrics`;
 
+      const labelWords = metricLabel.trim().split(/\s+/);
+      const lastWord = labelWords.pop();
+      const lineLength = headerLineLength([
+        ...labelWords.map((word) => word.length),
+        lastWord.length + (directionArrow ? 2 : 0),
+      ]);
+
       return {
         id: metricField,
         accessorFn: (row) => row[metricsKey]?.[metricName],
@@ -260,17 +303,21 @@ function ModelComparisonTable({
             <Box
               sx={{
                 cursor: "help",
-                width: "100%",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
+                width: `calc(${lineLength} * (1ch + ${DATA_TABLE_HEAD_TRACKING}))`,
+                whiteSpace: "normal",
+                textWrap: "balance",
+                lineHeight: 1.5,
               }}
             >
-              {metricLabel}
-              {directionArrow && (
-                <Box component="span" sx={{ ml: 1, opacity: 0.7 }}>
-                  {directionArrow}
-                </Box>
-              )}
+              {labelWords.length > 0 && `${labelWords.join(" ")} `}
+              <Box component="span" sx={{ whiteSpace: "nowrap" }}>
+                {lastWord}
+                {directionArrow && (
+                  <Box component="span" sx={{ ml: 1, opacity: 0.7 }}>
+                    {directionArrow}
+                  </Box>
+                )}
+              </Box>
             </Box>
           </Tooltip>
         ),
@@ -499,7 +546,10 @@ function ModelComparisonTable({
     enableTopToolbar: false,
     enableBottomToolbar: false,
     muiTableBodyCellProps: { sx: dataTableBodyCellSx(theme) },
-    muiTableHeadCellProps: { align: "center", sx: dataTableHeadSx(theme) },
+    muiTableHeadCellProps: {
+      align: "center",
+      sx: { ...dataTableHeadSx(theme), verticalAlign: "middle" },
+    },
     enableColumnPinning: true,
     enableColumnActions: true,
     state: {
@@ -509,6 +559,7 @@ function ModelComparisonTable({
     muiTableBodyRowProps: ({ row }) => {
       const runType = getRunType(row.original);
       const { bg } = runTypeStyles[runType] ?? runTypeStyles.withoutHpo;
+      const tint = alpha(theme.palette.primary.main, 0.05);
       return {
         onClick: () => {
           if (onRowClick) onRowClick(row.original.id);
@@ -522,8 +573,9 @@ function ModelComparisonTable({
             boxShadow: `inset 1px 0 0 ${theme.palette.divider}`,
           },
           "&:last-of-type td": { borderBottom: "none" },
-          "&:hover td": {
-            backgroundColor: alpha(theme.palette.primary.main, 0.05),
+          "&:hover td": { backgroundColor: tint },
+          "&:hover td[data-pinned='true']": {
+            background: `linear-gradient(${tint}, ${tint}), linear-gradient(${bg}, ${bg}), ${theme.palette.background.paper}`,
           },
         },
       };

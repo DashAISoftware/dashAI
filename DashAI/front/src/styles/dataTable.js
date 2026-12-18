@@ -12,17 +12,20 @@ export const dataTablePaperProps = (theme) => ({
   },
 });
 
+export const DATA_TABLE_HEAD_TRACKING = "0.12em";
+
 export const dataTableHeadSx = (theme) => ({
   py: 1.5,
   px: 2,
   fontFamily: "fontFamilyMono",
   fontSize: "sectionLabel.fontSize",
   fontWeight: 500,
-  letterSpacing: "0.12em",
+  letterSpacing: DATA_TABLE_HEAD_TRACKING,
   textTransform: "uppercase",
   color: "text.secondary",
   bgcolor: "background.paper",
   borderBottom: `1px solid ${theme.palette.divider}`,
+  "&[data-pinned='true']": { opacity: 1 },
   "& .Mui-TableHeadCell-Content-Labels": { pl: 0 },
   "& .Mui-TableHeadCell-Content-Wrapper": { minWidth: 0 },
 });
@@ -33,6 +36,7 @@ export const dataTableBodyCellSx = (theme) => ({
   fontSize: "subtitle2.fontSize",
   whiteSpace: "pre",
   borderBottom: `1px solid ${theme.palette.divider}`,
+  "&[data-pinned='true']": { opacity: 1 },
 });
 
 export const dataTableRowSx = (theme) => {
