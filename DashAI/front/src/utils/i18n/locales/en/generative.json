@@ -159,6 +159,7 @@
     "attachMedia": "Attach media",
     "attachMediaToContinue": "Attach media to continue",
     "attachVideo": "Attach video",
+    "changeHistory": "Change history",
     "configureSession": "Configure session",
     "confirmBulkDeleteSessions_one": "Are you sure you want to delete the {{count}} selected session? This action cannot be undone.",
     "confirmBulkDeleteSessions_other": "Are you sure you want to delete the {{count}} selected sessions? This action cannot be undone.",
@@ -197,6 +198,7 @@
     "parameterChangeHistory": "Hyperparameter change history for the current session",
     "pickAModelGroupedByTask": "Pick a model. Models are grouped by task.",
     "readMore": "Read more",
+    "scrollToBottom": "Scroll to bottom",
     "searchModels": "Search models...",
     "searchSessions": "Search sessions",
     "selectGenerativeTask": "Select a generative task to start a new session",
@@ -252,7 +254,8 @@
     "chunkingConfig": {
       "configureTitle": "Configure Chunking Model",
       "modelLabel": "Chunking Model",
-      "overlapError": "Chunk overlap ({{overlap}}) must be smaller than the chunk size ({{size}})."
+      "overlapError": "Chunk overlap ({{overlap}}) must be smaller than the chunk size ({{size}}).",
+      "validationError": "Validation error"
     },
     "common": {
       "loading": "Loading..."

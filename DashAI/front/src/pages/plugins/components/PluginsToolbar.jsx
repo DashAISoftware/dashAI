@@ -93,12 +93,15 @@ function PluginsToolbar({
             value={cardView}
             exclusive
             onChange={handleCardViewChange}
-            aria-label="card view mode"
+            aria-label={t("plugins:label.viewMode")}
           >
-            <ToggleButton value={true} aria-label="grid view">
+            <ToggleButton value={true} aria-label={t("plugins:label.gridView")}>
               <ViewModuleIcon />
             </ToggleButton>
-            <ToggleButton value={false} aria-label="list view">
+            <ToggleButton
+              value={false}
+              aria-label={t("plugins:label.listView")}
+            >
               <ViewListIcon />
             </ToggleButton>
           </ToggleButtonGroup>

@@ -80,6 +80,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "übergeben.",
             zh="描述要在每张图像中查找的对象的文本，例如“牛”。将原样传递给分割器。",
         ),
+        alias=MultilingualString(
+            en="Text prompt",
+            es="Prompt de texto",
+            pt="Prompt de texto",
+            de="Textprompt",
+            zh="文本提示词",
+        ),
     )  # type: ignore
 
     image_column: schema_field(
@@ -95,6 +102,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             de="1 basierter Index, unter den im Geltungsbereich "
             "ausgewählten Spalten, der zu segmentierenden Bildspalte.",
             zh="范围内所选列中，要分割的图像列的索引，从 1 开始。",
+        ),
+        alias=MultilingualString(
+            en="Image column",
+            es="Columna de imagen",
+            pt="Coluna de imagem",
+            de="Bildspalte",
+            zh="图像列",
         ),
     )  # type: ignore
 
@@ -134,6 +148,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "segment_i、seg_score_i 以及在启用 keep_binary_mask 时 "
             "mask_i 列的数量，因此输出模式取决于此配置。",
         ),
+        alias=MultilingualString(
+            en="Maximum masks",
+            es="Máximo de máscaras",
+            pt="Máximo de máscaras",
+            de="Maximale Maskenanzahl",
+            zh="最大掩码数",
+        ),
     )  # type: ignore
 
     min_score: schema_field(
@@ -148,6 +169,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             de="Mindestvertrauenswert, den eine Instanz haben muss, um "
             "beibehalten zu werden.",
             zh="实例被保留所需的最低置信度分数。",
+        ),
+        alias=MultilingualString(
+            en="Minimum score",
+            es="Puntaje mínimo",
+            pt="Pontuação mínima",
+            de="Mindestvertrauenswert",
+            zh="最低置信度分数",
         ),
     )  # type: ignore
 
@@ -177,6 +205,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "码，较高的值会收紧掩码。与 min_score 无关，后者按置信度丢弃"
             "整个实例。",
         ),
+        alias=MultilingualString(
+            en="Mask threshold",
+            es="Umbral de máscara",
+            pt="Limiar da máscara",
+            de="Maskenschwellenwert",
+            zh="掩码阈值",
+        ),
     )  # type: ignore
 
     min_area_fraction: schema_field(
@@ -193,6 +228,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             de="Mindestanteil der Bildfläche, den die Maske einer Instanz "
             "abdecken muss, um beibehalten zu werden.",
             zh="实例掩码必须覆盖的图像面积的最小比例，才能被保留。",
+        ),
+        alias=MultilingualString(
+            en="Minimum area fraction",
+            es="Fracción mínima de área",
+            pt="Fração mínima de área",
+            de="Minimaler Flächenanteil",
+            zh="最小面积比例",
         ),
     )  # type: ignore
 
@@ -215,6 +257,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             zh="启用后，每个生成的分割图像都会被裁剪到检测对象的边界框，"
             "而不是保留完整的原始图像尺寸。",
         ),
+        alias=MultilingualString(
+            en="Crop to bounding box",
+            es="Recortar al cuadro delimitador",
+            pt="Recortar para a caixa delimitadora",
+            de="Auf Begrenzungsrahmen zuschneiden",
+            zh="裁剪到边界框",
+        ),
     )  # type: ignore
 
     background_fill: schema_field(
@@ -234,6 +283,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "'black', 'white' oder 'blur'.",
             zh="应用于生成的分割图像中检测对象之外每个像素的填充方式："
             "'black'、'white' 或 'blur'。",
+        ),
+        alias=MultilingualString(
+            en="Background fill",
+            es="Relleno de fondo",
+            pt="Preenchimento do fundo",
+            de="Hintergrundfüllung",
+            zh="背景填充",
         ),
     )  # type: ignore
 
@@ -255,6 +311,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "eigenes Bild beibehalten.",
             zh="启用后，将为每个检测到的对象保留一个附加列，其中包含作为"
             "独立图像的对象二值掩码。",
+        ),
+        alias=MultilingualString(
+            en="Keep binary mask",
+            es="Conservar máscara binaria",
+            pt="Manter máscara binária",
+            de="Binärmaske behalten",
+            zh="保留二值掩码",
         ),
     )  # type: ignore
 
@@ -287,6 +350,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "segment_1、用 0.0 填充 seg_score_1，其余保持为空，或者 "
             "'error' 停止运行。",
         ),
+        alias=MultilingualString(
+            en="When nothing is detected",
+            es="Si no se detecta nada",
+            pt="Se nada for detectado",
+            de="Wenn nichts erkannt wird",
+            zh="未检测到对象时",
+        ),
     )  # type: ignore
 
     device: schema_field(
@@ -304,6 +374,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             de="Gerät, auf dem das Segmentierungsmodell läuft. SAM 3 ist ein "
             "großes Modell, daher ist eine GPU deutlich schneller als die CPU.",
             zh="运行分割模型的设备。SAM 3 是大模型，GPU 比 CPU 快得多。",
+        ),
+        alias=MultilingualString(
+            en="Device",
+            es="Dispositivo",
+            pt="Dispositivo",
+            de="Gerät",
+            zh="设备",
         ),
     )  # type: ignore
 

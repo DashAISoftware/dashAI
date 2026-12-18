@@ -12,7 +12,10 @@ import { useTranslation } from "react-i18next";
 export default function ScopeStepExplorer({
   notebook,
   tool,
+  scopeColumns,
   setScopeColumns,
+  documentScope,
+  setDocumentScope,
   nextStep,
   hideButtons = false,
 }) {
@@ -82,7 +85,11 @@ export default function ScopeStepExplorer({
             metadata={tool?.metadata}
             single
             initialSelection={itemSelection}
-            onSelectionChange={(selected) => setScopeColumns(selected)}
+            savedState={documentScope}
+            onSelectionChange={(selected, scopeState) => {
+              setScopeColumns(selected);
+              setDocumentScope(scopeState);
+            }}
             onValidationChange={(isValid) => setIsSelectionValid(isValid)}
           />
         ) : (
@@ -93,6 +100,7 @@ export default function ScopeStepExplorer({
             allowedDtypes={allowedDtypes}
             nonAllowedDtypes={nonAllowedDtypes}
             allowedColumnNames={allowedColumnNames}
+            initialSelection={scopeColumns.map((col) => col.id)}
             onSelectionChange={(selected) => setScopeColumns(selected)}
             onValidationChange={(isValid) => setIsSelectionValid(isValid)}
           />

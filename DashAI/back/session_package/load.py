@@ -1,12 +1,17 @@
 """Import a ``.dashai`` file as a new model session.
 
-Importing never opens a pickle: it checks the manifest and the recipe, copies
-files into the DashAI folders and creates new rows. The models only run code
-when they are used. Nothing that already exists is changed: names that clash
-get a number, and a failure halfway removes every row and file it created.
+Importing checks the manifest and the recipe, copies files into the DashAI
+folders and creates new rows. Saved plots are read as plain data only (JSON,
+or a legacy pickle through a reader that refuses every class and function) and
+written back as JSON, so a crafted plot file cannot run code. Trained models
+and preprocessors are pickles by nature and run code when they are used, so
+only files from a trusted source should be imported. Nothing that already
+exists is changed: names that clash get a number, and a failure halfway
+removes every row and file it created.
 """
 
 import json
+import logging
 import os
 import shutil
 import tempfile
@@ -43,13 +48,15 @@ from DashAI.back.units.forecast_scope import forecasts_file
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
 
+logger = logging.getLogger(__name__)
+
 NOT_A_SESSION = "{path} is not a DashAI session file"
 
 
 def _import_run_plots(
     entry: Dict[str, Any], workdir: Path, runs_dir: Path, key: str, created: list
 ) -> List[tuple]:
-    """Copy a run's saved plots out of the package, for its ``run_plot`` rows.
+    """Read a run's saved plots out of the package, for its ``run_plot`` rows.
 
     A package with ``run_plots`` carries every view and its edits; an item
     whose file is not in the archive, whose view is not one of ``VIEWS`` or
@@ -58,6 +65,10 @@ def _import_run_plots(
     only the legacy one-pickle-per-plot HPO entries, combined here into the
     ``hyperparameter`` view.
 
+    Every plot file is read as plain data and written again as JSON, never
+    copied as is, so what lands in the runs folder is always safe to open. A
+    file that is not plain data is skipped with a warning.
+
     Returns
     -------
     list of tuple
@@ -65,7 +76,9 @@ def _import_run_plots(
     """
     from DashAI.back.core.run_plots import (
         VIEWS,
+        UnsafePlotFileError,
         legacy_hpo_leaves,
+        read_run_plot_file,
         run_plot_file,
         write_run_plot_file,
     )
@@ -79,17 +92,26 @@ def _import_run_plots(
                 continue
             if not source.is_file():
                 continue
+            try:
+                items = read_run_plot_file(source)
+            except UnsafePlotFileError as error:
+                logger.warning("Skipped the imported %s plots: %s", item["view"], error)
+                continue
             seen.add(item["view"])
             target = run_plot_file(runs_dir, item["view"], key)
             created.append(target)
-            shutil.copy2(source, target)
+            write_run_plot_file(target, items)
             plots.append((item["view"], target, item.get("plot_overrides")))
         return plots
 
     legacy = entry.get("plots") or {}
-    leaves = legacy_hpo_leaves(
-        [str(workdir / legacy[field]) for field in PLOT_FIELDS if legacy.get(field)]
-    )
+    try:
+        leaves = legacy_hpo_leaves(
+            [str(workdir / legacy[field]) for field in PLOT_FIELDS if legacy.get(field)]
+        )
+    except UnsafePlotFileError as error:
+        logger.warning("Skipped the imported hyperparameter plots: %s", error)
+        leaves = []
     if leaves:
         target = run_plot_file(runs_dir, "hyperparameter", key)
         created.append(target)
@@ -102,6 +124,25 @@ class UnsafePackageError(ModelPackageError):
     """An entry of the zip would be written outside the extraction folder."""
 
     code = "unsafe_file"
+
+
+class UntrustedPackageError(ModelPackageError):
+    """The file carries trained models and the user did not say they trust it."""
+
+    code = "untrusted_package"
+
+
+def carries_code(recipe: Dict[str, Any], workdir: Path) -> bool:
+    """Whether importing the file brings in pickled objects that run code.
+
+    Trained models and fitted preprocessing are saved as pickles (joblib,
+    torch), which run code when they are loaded. A file that only carries the
+    recipe, the dataset and plots brings in plain data only.
+    """
+    if any(entry.get("model_entry") for entry in recipe["runs"]):
+        return True
+    preprocessing = workdir / PREPROCESSING_ENTRY
+    return preprocessing.is_dir() and any(preprocessing.iterdir())
 
 
 def unique_name(base: str, taken: Set[str]) -> str:
@@ -302,8 +343,16 @@ def import_session_package(
     config: Dict[str, Any],
     job_queue: Any,
     language: str = "en",
+    trusted: bool = False,
 ) -> Dict[str, Any]:
     """Create a new session, its dataset and runs from a ``.dashai`` file.
+
+    Parameters
+    ----------
+    trusted : bool
+        Whether the user said they trust the file. A file that carries
+        trained models or fitted preprocessing (see ``carries_code``) is
+        refused without it, since those run code when they are used.
 
     Returns
     -------
@@ -320,6 +369,8 @@ def import_session_package(
     ModelPackageError
         If the file is not a DashAI session, is unsafe, is newer than this
         DashAI reads, or needs a plugin or component that is missing.
+    UntrustedPackageError
+        If the file carries code and ``trusted`` is not set.
     """
     from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
     from DashAI.back.core.enums.status import RunStatus
@@ -339,6 +390,12 @@ def import_session_package(
     try:
         recipe, notes = _read_package(path, workdir)
         _check_components(recipe, component_registry)
+        if not trusted and carries_code(recipe, workdir):
+            raise UntrustedPackageError(
+                "This file carries trained models, which run code when they are "
+                "used. Import it only if you trust where it comes from, and "
+                "confirm that you do."
+            )
         recipe_session = recipe["session"]
         # A file always says how its encoders treat an unseen category, so
         # one that does not was written before they treated it by default,

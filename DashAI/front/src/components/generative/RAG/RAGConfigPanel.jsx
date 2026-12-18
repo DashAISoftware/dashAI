@@ -46,12 +46,14 @@ import { updateGenerativeSession } from "../../../api/session";
 import { getRequiredDownloads } from "../../../api/component";
 import { subscribeAnyDownloadState } from "../../models/model/ComponentDownloadControl";
 import { getApiErrorMessage } from "../../../utils/apiError";
+import { useTourContext } from "../../tour/TourProvider";
 import { NO_IGNORED_KEYS, deepEqual } from "./configEquality";
 import {
   RETRIEVER_MATCH_IGNORED_KEYS,
   findMatchingPreset,
   isPresetReference,
 } from "./presetMatching";
+import { stripFolders } from "../../../utils/pathText";
 
 /**
  * Section keys, matching the RAG parameter keys the backend uses, in the order
@@ -65,6 +67,12 @@ const SECTIONS = [
   "generation_model",
   "prompt",
 ];
+
+/**
+ * How long a section takes to open (MUI's collapse transition), after which
+ * the tour re-measures its target.
+ */
+const TOUR_SECTION_SETTLE_MS = 400;
 
 /**
  * Value of `expandedSection` when every accordion is collapsed. The panel
@@ -208,6 +216,26 @@ export default function RAGConfigPanel({
   const [saving, setSaving] = useState(false);
   const [expandedSection, setExpandedSection] = useState(NO_EXPANDED_SECTION);
   const [promptValid, setPromptValid] = useState(true);
+
+  // While the tour explains a section, that section is the open one, so its
+  // contents are on screen when the tooltip points at them. The sections
+  // animate open and the tour scrolls to its target before they settle: the
+  // section folding above can carry the target out of the panel's view, and
+  // on a short screen the tooltip with it. Once the move has settled, the
+  // target is scrolled back into view and the layout re-measured.
+  const tour = useTourContext();
+  const tourStep = tour?.run ? tour.steps[tour.stepIndex] : null;
+  const tourSection = tourStep?.section ?? null;
+  const tourTarget = tourSection ? tourStep.target : null;
+  useEffect(() => {
+    if (!tourSection) return undefined;
+    setExpandedSection(tourSection);
+    const timer = setTimeout(() => {
+      document.querySelector(tourTarget)?.scrollIntoView({ block: "nearest" });
+      window.dispatchEvent(new Event("resize"));
+    }, TOUR_SECTION_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [tourSection, tourTarget]);
 
   // Editable working copy of the parameters, seeded from the session.
   const [draft, setDraft] = useState(null);
@@ -740,16 +768,18 @@ export default function RAGConfigPanel({
       const retrieverTopK = effectiveTopK(draft.retriever_model);
       return (
         <Stack spacing={1.5}>
-          <PresetCardList
-            presets={retrieverPresets}
-            activeKey={activePresetKey("retriever_model", retrieverPresets)}
-            onSelect={(preset) =>
-              updateSection("retriever_model", {
-                component: preset.component,
-                params: preset.params,
-              })
-            }
-          />
+          <Box data-tour="rag-retrieval-presets">
+            <PresetCardList
+              presets={retrieverPresets}
+              activeKey={activePresetKey("retriever_model", retrieverPresets)}
+              onSelect={(preset) =>
+                updateSection("retriever_model", {
+                  component: preset.component,
+                  params: preset.params,
+                })
+              }
+            />
+          </Box>
           {hasAdvancedConfiguration("retriever_model", retrieverPresets) && (
             <AdvancedAppliedCard />
           )}
@@ -759,16 +789,19 @@ export default function RAGConfigPanel({
             </Alert>
           )}
           {retrieverTopK !== null && (
-            <TopKControl
-              value={retrieverTopK}
-              adjustable={
-                matchedPreset("retriever_model", retrieverPresets) !== null ||
-                hasOwnTopK(draft.retriever_model)
-              }
-              onCommit={handleTopKCommit}
-            />
+            <Box data-tour="rag-top-k">
+              <TopKControl
+                value={retrieverTopK}
+                adjustable={
+                  matchedPreset("retriever_model", retrieverPresets) !== null ||
+                  hasOwnTopK(draft.retriever_model)
+                }
+                onCommit={handleTopKCommit}
+              />
+            </Box>
           )}
           <Button
+            data-tour="rag-retrieval-advanced"
             variant="outlined"
             size="small"
             fullWidth
@@ -865,7 +898,8 @@ export default function RAGConfigPanel({
           )
         }
       >
-        {indexStatus.job.error || t("generative:rag.index.indexFailed")}
+        {stripFolders(indexStatus.job.error) ||
+          t("generative:rag.index.indexFailed")}
       </Alert>,
     );
   }
@@ -1001,6 +1035,7 @@ export default function RAGConfigPanel({
             >
               <Box sx={{ display: "flex", alignItems: "center" }}>
                 <AccordionSummary
+                  data-tour={`rag-section-${key}`}
                   expandIcon={
                     <ExpandMoreIcon sx={{ color: "text.secondary" }} />
                   }
