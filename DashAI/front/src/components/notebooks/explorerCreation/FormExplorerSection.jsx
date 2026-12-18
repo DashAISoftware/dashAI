@@ -7,8 +7,8 @@ import ScopeStepExplorer from "./ScopeStepExplorer";
 import { createNotebookExplorer, getExplorerById } from "../../../api/explorer";
 import { enqueueExplorerJob } from "../../../api/job";
 import { startJobPolling } from "../../../utils/jobPoller";
-import { stripFolders } from "../../../utils/pathText";
 import { useTranslation } from "react-i18next";
+import redactPaths from "../../../utils/redactPaths";
 
 export default function FormExplorerSection({
   step,
@@ -86,7 +86,7 @@ export default function FormExplorerSection({
           () => {
             enqueueSnackbar(
               t("datasets:message.explorerProcessedSuccessfully", {
-                name: tool.name,
+                name: tool.display_name || tool.name,
               }),
               {
                 variant: "success",
@@ -103,7 +103,8 @@ export default function FormExplorerSection({
               enqueueSnackbar(
                 t("datasets:error.errorProcessingExplorer", {
                   error:
-                    stripFolders(result?.error_msg) || t("common:unknownError"),
+                    redactPaths(result?.error_msg || "") ||
+                    t("common:unknownError"),
                 }),
                 { variant: "error" },
               );

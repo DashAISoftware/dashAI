@@ -1,21 +1,17 @@
 {
   "chip": {
-    "contentGeneration": "Inhaltserzeugung",
-    "customIntegrations": "benutzerdefinierte Integrationen",
+    "customIntegrations": "Benutzerdefinierte Integrationen",
     "dataCleaning": "Datenbereinigung",
     "dataImport": "Datenimport",
     "dataTransformation": "Datentransformation",
-    "exploreConvertData": "Datenexploration",
     "extensions": "Erweiterungen",
-    "generativeTasks": "generative Aufgaben",
+    "generativeTasks": "Generative Aufgaben",
     "inference": "Inferenz",
     "installation": "Installation",
     "modelComparison": "Modellvergleich",
-    "parameterConfig": "Hyperparameterkonfiguration",
-    "regression": "Regression",
-    "tabularClassification": "tabellarische Klassifikation",
-    "textClassification": "Textklassifikation",
-    "translation": "Übersetzung"
+    "rag": "RAG mit Ihren Dokumenten",
+    "tabularClassification": "Tabellarische Klassifikation",
+    "textClassification": "Textklassifikation"
   },
   "description": {
     "datasets": "Datensätze und Dokumente der Anwendung hochladen und verwalten.",
@@ -25,6 +21,7 @@
   },
   "label": {
     "community": "Community",
+    "copyright": "© {{year}} dashAI, Lizenz MIT",
     "resources": "Ressourcen",
     "welcomeDashboardAI": "Willkommen bei dashAI!",
     "welcomeSubtitle": "Wählen Sie ein Modul aus, um zu beginnen"
@@ -38,8 +35,16 @@
     "tutorials": "Tutorials",
     "website": "Webseite"
   },
-  "tag": {
-    "advanced": "Fortgeschritten",
-    "beginner": "Erste Schritte"
+  "hero": {
+    "subtitle": "dashAI vereint auf einer einzigen Plattform Werkzeuge, um Daten vorzubereiten, Modelle zu trainieren und mit generativen Modellen zu arbeiten. Beginnen Sie mit dem Ablauf, den Sie brauchen, und erweitern Sie die Funktionen mit Plugins.",
+    "title": "Willkommen bei dashAI"
+  },
+  "path": {
+    "data": "Einen Datensatz vorbereiten",
+    "generative": "Mit einem Modell generieren",
+    "models": "Modelle trainieren und vergleichen"
+  },
+  "plugins": {
+    "title": "Brauchen Sie etwas, das dashAI noch nicht hat?"
   }
 }

@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import {
-  Alert,
-  Box,
-  Button,
-  IconButton,
-  MenuItem,
-  Tooltip,
-} from "@mui/material";
+import { Alert, Box, IconButton, MenuItem, Tooltip } from "@mui/material";
 import { Settings } from "@mui/icons-material";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import { Input } from "../../configurableObject/Inputs/InputStyles";
 import FormSchemaFieldCard from "../../shared/FormSchemaFieldCard";
 import FormSchema from "../../shared/FormSchema";
@@ -339,12 +333,12 @@ export default function RagRetrieverComponentField({
         dialogProps={{ sx: { zIndex: SETTINGS_DIALOG_Z_INDEX } }}
         actions={
           <>
-            <Button onClick={() => setOpenDialog(false)} color="inherit">
+            <DashButton onClick={() => setOpenDialog(false)}>
               {t("common:cancel")}
-            </Button>
-            <Button onClick={handleDialogSave} variant="contained">
+            </DashButton>
+            <DashButton tone="primary" onClick={handleDialogSave}>
               {t("common:save")}
-            </Button>
+            </DashButton>
           </>
         }
       >

@@ -5,7 +5,14 @@ import Plot from "./LazyPlot";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 
+import {
+  hasHeatmap,
+  themeHeatmapLayout,
+  themeHeatmapTraces,
+} from "../../styles/heatmapDesign";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
+import plotlyStackedHeight from "../../utils/plotlyStackedHeight";
+import themeTableTraces from "../../utils/plotlyTableTheme";
 import TableArtifact from "./TableArtifact";
 
 /**
@@ -42,7 +49,19 @@ function ArtifactRenderer({ artifact, height = 380 }) {
       const { width: _w, height: _h, ...rest } = parsedFigure.layout ?? {};
       return rest;
     }
-    return applyThemeToLayout(parsedFigure.layout, theme);
+    const layout = applyThemeToLayout(parsedFigure.layout, theme);
+    return hasHeatmap(parsedFigure.data)
+      ? themeHeatmapLayout(layout, theme)
+      : layout;
+  }, [parsedFigure, theme, artifact.overridden]);
+
+  const themedData = useMemo(() => {
+    if (!parsedFigure) return [];
+    if (artifact.overridden) return parsedFigure.data;
+    return themeHeatmapTraces(
+      themeTableTraces(parsedFigure.data, theme),
+      theme,
+    );
   }, [parsedFigure, theme, artifact.overridden]);
 
   const highlightedCells = useMemo(() => {
@@ -55,9 +74,14 @@ function ArtifactRenderer({ artifact, height = 380 }) {
   // render sends Plotly through a full relayout. Ancestors re-render often
   // (starting a drag is enough), and each one would otherwise relayout every
   // mounted plot at once.
+  const plotHeight = useMemo(() => {
+    const stacked = plotlyStackedHeight(parsedFigure);
+    return stacked ? Math.max(height, stacked) : height;
+  }, [parsedFigure, height]);
+
   const plotLayout = useMemo(
-    () => ({ ...themedLayout, height, autosize: true }),
-    [themedLayout, height],
+    () => ({ ...themedLayout, height: plotHeight, autosize: true }),
+    [themedLayout, plotHeight],
   );
 
   const renderContent = () => {
@@ -66,7 +90,7 @@ function ArtifactRenderer({ artifact, height = 380 }) {
         if (!parsedFigure) return null;
         return (
           <Plot
-            data={parsedFigure.data}
+            data={themedData}
             layout={plotLayout}
             config={{ displayModeBar: false }}
             useResizeHandler
@@ -110,7 +134,7 @@ function ArtifactRenderer({ artifact, height = 380 }) {
   return (
     <Box sx={{ width: "100%" }}>
       {artifact.title && (
-        <Typography variant="subtitle2" sx={{ mb: 1 }}>
+        <Typography variant="body1" sx={{ mb: 1 }}>
           {artifact.title}
         </Typography>
       )}

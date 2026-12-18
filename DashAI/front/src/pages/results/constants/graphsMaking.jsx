@@ -1,4 +1,5 @@
 import { getTraceColors } from "../../../utils/chartColors";
+import { heatmapTrace } from "../../../styles/heatmapDesign";
 
 /**
  * Append one run's bar trace to graphsToView.
@@ -55,6 +56,7 @@ function smallMultiplesMaking(
   metricsKey,
   theme,
   metricsMetadata = {},
+  metricLabels = {},
 ) {
   const MAX_LABEL = 16;
   const truncate = (s) =>
@@ -95,7 +97,9 @@ function smallMultiplesMaking(
 
     return {
       metric,
-      title: isInverse ? `${metric} ↓` : metric,
+      title: isInverse
+        ? `${metricLabels[metric] ?? metric} ↓`
+        : (metricLabels[metric] ?? metric),
       data: [
         {
           type: "bar",
@@ -147,6 +151,9 @@ function heatmapMaking(
   metricsKey,
   theme,
   metricsMetadata = {},
+  metricLabels = {},
+  scaleLabels = [],
+  missingLabel = "N/A",
 ) {
   const MAX_LABEL = 20;
   const truncate = (s) =>
@@ -194,14 +201,17 @@ function heatmapMaking(
   );
 
   const annotationText = zRaw.map((row) =>
-    row.map((v) => (v !== null ? v.toFixed(4) : "N/A")),
+    row.map((v) => (v !== null ? v.toFixed(3) : missingLabel)),
+  );
+  const exactText = zRaw.map((row) =>
+    row.map((v) => (v !== null ? v.toFixed(4) : missingLabel)),
   );
   // A value the run could not compute says why on hover, as the run reports
   // it under {split}_metrics_unavailable.
   const hoverText = visibleRuns.map((run, rIdx) =>
     metrics.map(
       (m, mIdx) =>
-        run[`${metricsKey}_unavailable`]?.[m] ?? annotationText[rIdx][mIdx],
+        run[`${metricsKey}_unavailable`]?.[m] ?? exactText[rIdx][mIdx],
     ),
   );
 
@@ -209,46 +219,28 @@ function heatmapMaking(
   const xLabels = metrics.map((m) =>
     metricsMetadata[m]?.maximize === false &&
     metricsMetadata[m]?.optimizable !== false
-      ? `${m} ↓`
-      : m,
+      ? `${metricLabels[m] ?? m} ↓`
+      : (metricLabels[m] ?? m),
   );
 
-  // error.main dark (#ff8383) / light (#d32f2f); primary.light is #A7C7FF in both modes
-  // To use current-mode colors, change the ternary to just `theme.palette.error.main`
-  const worstColor =
-    theme.palette.mode === "dark" ? theme.palette.error.main : "#ff8383";
-  const bestColor = theme.palette.primary.light;
-
   return [
-    {
-      type: "heatmap",
+    heatmapTrace(theme, {
+      scale: "diverging",
       x: xLabels,
       y: runLabels,
       z: zNorm,
-      text: annotationText,
-      texttemplate: "%{text}",
-      hovertext: hoverText,
-      hovertemplate: "%{y}<br>%{x}: %{hovertext}<extra></extra>",
-      textfont: { size: 11, weight: 700, color: theme.palette.text.primary },
-      // amber (accent) = min/worst, teal/blue (accent) = max/best
-      colorscale: [
-        [0, worstColor],
-        [1, bestColor],
-      ],
-      zauto: false,
       zmin: 0,
       zmax: 1,
-      showscale: true,
+      text: annotationText,
+      hovertext: hoverText,
+      hovertemplate: "%{y}<br>%{x}: %{hovertext}<extra></extra>",
+      hoverongaps: true,
       colorbar: {
         tickmode: "array",
         tickvals: [0, 1],
-        ticktext: ["Worst", "Best"],
-        tickfont: { color: theme.palette.text.primary },
+        ticktext: scaleLabels,
       },
-      hoverongaps: false,
-      xgap: 2,
-      ygap: 2,
-    },
+    }),
   ];
 }
 

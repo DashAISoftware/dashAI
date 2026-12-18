@@ -5,26 +5,26 @@ import {
   IconButton,
   Menu,
   MenuItem,
-  Typography,
   Tooltip,
   Dialog,
-  Divider,
 } from "@mui/material";
 import DownloadIcon from "@mui/icons-material/Download";
 import EditIcon from "@mui/icons-material/Edit";
-import FullscreenIcon from "@mui/icons-material/Fullscreen";
+import OpenInFullIcon from "@mui/icons-material/OpenInFull";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
-import CloseIcon from "@mui/icons-material/Close";
-import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
-import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import { useTheme, alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 
 import ArtifactRenderer from "./ArtifactRenderer";
+import ChartExpandDialog from "./ChartExpandDialog";
+import ImagePreviewDialog from "./ImagePreviewDialog";
+import DialogHeader from "./DialogHeader";
 import PlotLayoutForm from "../notebooks/explorer/plotLayout/PlotLayoutForm";
 import PlotlyJsonVisualizer from "../notebooks/explorer/visualizations/PlotlyJsonVisualizer";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
 import { downloadArtifact } from "../../utils/downloadArtifact";
+import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
+import { artifactTitleNode } from "./FeatureClassLabel";
 
 /**
  * Renders one typed artifact as a self contained bordered block. The actions
@@ -42,14 +42,20 @@ export default function ArtifactViewer({
   siblingArtifacts = null,
   siblingIndex = 0,
   height = null,
+  expandTitle = null,
+  expanded = null,
+  onExpandedChange = null,
 }) {
   const theme = useTheme();
   const { t } = useTranslation(["explainers", "common"]);
   const [downloadAnchor, setDownloadAnchor] = useState(null);
   const [editing, setEditing] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
+  const [localExpanded, setLocalExpanded] = useState(false);
   const [fullscreenIndex, setFullscreenIndex] = useState(siblingIndex);
   const hasSiblings = siblingArtifacts && siblingArtifacts.length > 1;
+  const expandControlled = onExpandedChange != null;
+  const isExpanded = expandControlled ? Boolean(expanded) : localExpanded;
+  const setExpanded = expandControlled ? onExpandedChange : setLocalExpanded;
 
   // The parent list does not refetch after a save, so hold the edited payload
   // locally and render from it, making a save show immediately. Cleared when
@@ -75,11 +81,19 @@ export default function ArtifactViewer({
   const fullscreenArtifact = hasSiblings
     ? siblingArtifacts[fullscreenIndex]
     : shownArtifact;
+  const expandedArtifact = useMemo(
+    () => ({ ...fullscreenArtifact, title: null }),
+    [fullscreenArtifact],
+  );
 
-  const openFullscreen = () => {
-    setFullscreenIndex(siblingIndex);
-    setFullscreen(true);
-  };
+  const expandedImage =
+    !hasSiblings && fullscreenArtifact?.type === "image"
+      ? (fullscreenArtifact.payload ?? {})
+      : null;
+
+  useEffect(() => {
+    if (isExpanded) setFullscreenIndex(siblingIndex);
+  }, [isExpanded, siblingIndex]);
 
   const stepFullscreen = (delta) => {
     if (!hasSiblings) return;
@@ -150,38 +164,6 @@ export default function ArtifactViewer({
     color: "text.secondary",
     "&:hover": { color: "text.primary" },
   };
-
-  // Circular "glass" buttons for the fullscreen lightbox: translucent white
-  // against the dark blurred overlay, regardless of the app's light/dark
-  // theme (the overlay itself is always near black).
-  const lightboxButtonSx = {
-    position: "absolute",
-    top: 16,
-    right: 16,
-    zIndex: 1,
-    width: 36,
-    height: 36,
-    color: "#fff",
-    bgcolor: "rgba(255, 255, 255, 0.12)",
-    border: "1px solid rgba(255, 255, 255, 0.2)",
-    "&:hover": { bgcolor: "rgba(255, 255, 255, 0.25)" },
-  };
-
-  const lightboxArrowSx = {
-    top: "50%",
-    right: "auto",
-    transform: "translateY(-50%)",
-    width: 44,
-    height: 44,
-  };
-
-  // Fill 75% of the viewport in the fullscreen view, minus the card's vertical
-  // padding (p: 4 => 32px top + 32px bottom) so the content fits within the
-  // 75vh card without producing a scrollbar.
-  const fullscreenHeight =
-    typeof window !== "undefined"
-      ? Math.max(360, Math.round(window.innerHeight * 0.75) - 64)
-      : 720;
 
   return (
     <Box
@@ -257,11 +239,21 @@ export default function ArtifactViewer({
             </IconButton>
           </Tooltip>
         )}
-        <Tooltip title={t("explainers:button.fullscreen")}>
-          <IconButton size="small" sx={actionButtonSx} onClick={openFullscreen}>
-            <FullscreenIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
+        {!expandControlled && (
+          <Tooltip title={t("common:openFullWidth")}>
+            <IconButton
+              size="small"
+              sx={actionButtonSx}
+              aria-label={t("common:openFullWidth")}
+              onClick={() => {
+                setFullscreenIndex(siblingIndex);
+                setExpanded(true);
+              }}
+            >
+              <OpenInFullIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
       </Box>
 
       <Menu
@@ -306,36 +298,28 @@ export default function ArtifactViewer({
         maxWidth={false}
         slotProps={{
           paper: {
-            sx: {
-              width: "90vw",
-              maxWidth: "none",
-              height: "85vh",
-              bgcolor: "background.default",
-              backgroundImage: "none",
-            },
+            sx: [
+              dialogSurfaceSx,
+              {
+                width: "90vw",
+                maxWidth: "none",
+                height: "85vh",
+                display: "flex",
+                flexDirection: "column",
+              },
+            ],
           },
         }}
       >
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 2,
-            px: 4,
-            py: 2,
-            flexShrink: 0,
-            bgcolor: "background.default",
-          }}
-        >
-          <Typography variant="h6" component="div" color="text.primary">
-            {t("explainers:button.editPlot")}
-          </Typography>
-          <IconButton onClick={closeEdit} aria-label={t("common:close")}>
-            <CloseIcon />
-          </IconButton>
-        </Box>
-        <Divider sx={{ flexShrink: 0 }} />
+        <DialogHeader
+          title={t("explainers:button.editPlot")}
+          icon={
+            <Box sx={iconTileSx(theme, theme.palette.primary.main, 32)}>
+              <EditIcon sx={{ fontSize: 17 }} />
+            </Box>
+          }
+          onClose={closeEdit}
+        />
         <Box
           sx={{
             display: "flex",
@@ -353,8 +337,8 @@ export default function ArtifactViewer({
               minWidth: 0,
               minHeight: 0,
               overflow: "auto",
-              p: 3,
-              bgcolor: "background.default",
+              p: 4,
+              borderTop: `1px solid ${theme.palette.divider}`,
             }}
           >
             {editData && (
@@ -367,9 +351,10 @@ export default function ArtifactViewer({
           {/* Form layout/trace editor */}
           <Box
             sx={{
-              width: { xs: "100%", md: "15%" },
+              width: { xs: "100%", md: 340 },
               flexShrink: 0,
-              borderLeft: { md: `1px solid ${theme.palette.ui.border}` },
+              borderTop: `1px solid ${theme.palette.divider}`,
+              borderLeft: { md: `1px solid ${theme.palette.divider}` },
               minHeight: 0,
               overflow: "hidden",
             }}
@@ -381,91 +366,52 @@ export default function ArtifactViewer({
                 layout={editLayout}
                 setLayout={setEditLayout}
                 onSave={saveEdit}
-                sx={{ bgcolor: "background.default" }}
               />
             )}
           </Box>
         </Box>
       </Dialog>
 
-      {/* Fullscreen view: dark blurred lightbox overlay, rounded/shadowed
-          content card, and circular glass buttons for close + prev/next. */}
-      <Dialog
-        open={fullscreen}
-        fullScreen
-        onClose={() => setFullscreen(false)}
-        transitionDuration={0}
-        PaperProps={{
-          elevation: 0,
-          sx: {
-            bgcolor: "rgba(0, 0, 0, 0.15)",
-            backgroundImage: "none",
-            backdropFilter: "blur(6px)",
-            willChange: "backdrop-filter",
-            boxShadow: "none",
-          },
-        }}
-      >
-        <Box
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setFullscreen(false);
-          }}
-          sx={{
-            position: "relative",
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
+      {expandedImage ? (
+        <ImagePreviewDialog
+          open={isExpanded}
+          onClose={() => setExpanded(false)}
+          src={`data:${expandedImage.mime ?? "image/png"};base64,${expandedImage.data ?? ""}`}
+          alt={fullscreenArtifact?.title || t("common:image")}
+          title={
+            expandTitle ||
+            artifactTitleNode(fullscreenArtifact?.title) ||
+            t("common:image")
+          }
+        />
+      ) : (
+        <ChartExpandDialog
+          open={isExpanded}
+          onClose={() => setExpanded(false)}
+          title={
+            expandTitle ||
+            artifactTitleNode(fullscreenArtifact?.title) ||
+            t("common:chart")
+          }
+          interactive={fullscreenArtifact?.type === "plotly"}
+          position={
+            hasSiblings
+              ? {
+                  index: fullscreenIndex,
+                  total: siblingArtifacts.length,
+                  onStep: stepFullscreen,
+                }
+              : null
+          }
         >
-          <IconButton
-            onClick={() => setFullscreen(false)}
-            aria-label={t("explainers:button.close", {
-              defaultValue: "Close",
-            })}
-            sx={lightboxButtonSx}
-          >
-            <CloseIcon sx={{ fontSize: 18 }} />
-          </IconButton>
-
-          {hasSiblings && (
-            <IconButton
-              onClick={() => stepFullscreen(-1)}
-              aria-label={t("common:previous")}
-              sx={{ ...lightboxButtonSx, ...lightboxArrowSx, left: 20 }}
-            >
-              <ArrowBackIosNewIcon sx={{ fontSize: 22 }} />
-            </IconButton>
-          )}
-
-          <Box
-            sx={{
-              width: "75vw",
-              maxHeight: "75vh",
-              overflow: "auto",
-              bgcolor: "background.paper",
-              borderRadius: "10px",
-              boxShadow: "0 30px 80px rgba(0, 0, 0, 0.6)",
-              p: 4,
-            }}
-          >
+          {(expandedHeight) => (
             <ArtifactRenderer
-              artifact={{ ...fullscreenArtifact, title: null }}
-              height={fullscreenHeight}
+              artifact={expandedArtifact}
+              height={expandedHeight}
             />
-          </Box>
-
-          {hasSiblings && (
-            <IconButton
-              onClick={() => stepFullscreen(1)}
-              aria-label={t("common:next")}
-              sx={{ ...lightboxButtonSx, ...lightboxArrowSx, right: 20 }}
-            >
-              <ArrowForwardIosIcon sx={{ fontSize: 22 }} />
-            </IconButton>
           )}
-        </Box>
-      </Dialog>
+        </ChartExpandDialog>
+      )}
     </Box>
   );
 }
@@ -483,4 +429,7 @@ ArtifactViewer.propTypes = {
   siblingArtifacts: PropTypes.array,
   siblingIndex: PropTypes.number,
   height: PropTypes.number,
+  expandTitle: PropTypes.node,
+  expanded: PropTypes.bool,
+  onExpandedChange: PropTypes.func,
 };

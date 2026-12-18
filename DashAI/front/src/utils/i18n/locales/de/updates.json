@@ -22,12 +22,11 @@
     "unknown": "Laden Sie die neue Version von GitHub herunter."
   },
   "downloadUpdate": "Update herunterladen ({{size}})",
-  "downloading": "Update wird heruntergeladen... {{percent}}%",
-  "downloadingShort": "Wird heruntergeladen...",
+  "downloadingShort": "Wird heruntergeladen",
   "downloadFailed": "Das Update konnte nicht heruntergeladen werden.",
   "installRestart": "Installieren und neu starten",
   "openInstaller": "Installationsprogramm öffnen",
-  "installing": "Wird installiert...",
+  "installing": "Wird installiert",
   "installFailed": "Das Update konnte nicht installiert werden. {{error}}",
   "jobsRunningWarning": "Es laufen Aufträge. Die Installation schließt dashAI und bricht sie ab.",
   "installAnyway": "Trotzdem installieren",
@@ -37,5 +36,7 @@
     "windows": "Bestätigen Sie die Windows-Abfrage, um fortzufahren. dashAI wird geschlossen und nach der Installation wieder geöffnet.",
     "appimage": "dashAI wird mit der neuen Version neu gestartet.",
     "macos": "Das Installationsprogramm ist geöffnet. Ziehen Sie dashAI in den Ordner Programme, ersetzen Sie die alte Version und öffnen Sie es erneut."
-  }
+  },
+  "checking": "Suche nach Updates",
+  "checkAgain": "Erneut suchen"
 }

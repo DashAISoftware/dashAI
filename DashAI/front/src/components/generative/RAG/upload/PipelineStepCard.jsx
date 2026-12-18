@@ -116,13 +116,13 @@ function PipelineStepCard({
       <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.5 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
-            variant="overline"
+            variant="sectionLabel"
             color="text.secondary"
-            sx={{ display: "block", lineHeight: 1.5 }}
+            sx={{ display: "block", mb: 0.5 }}
           >
             {t("generative:documentUpload.pipelineStep", { number: position })}
           </Typography>
-          <Typography variant="subtitle2" noWrap sx={{ fontWeight: 600 }}>
+          <Typography variant="body1" noWrap sx={{ fontWeight: 600 }}>
             {converterLabel(converter)}
           </Typography>
           <Typography variant="caption" color="text.secondary">

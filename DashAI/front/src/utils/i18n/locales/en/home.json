@@ -1,21 +1,17 @@
 {
   "chip": {
-    "contentGeneration": "content generation",
-    "customIntegrations": "custom integrations",
+    "customIntegrations": "Custom integrations",
     "dataCleaning": "Data cleaning",
     "dataImport": "Data import",
     "dataTransformation": "Data transformation",
-    "exploreConvertData": "Data exploration",
-    "extensions": "extensions",
-    "generativeTasks": "generative tasks",
-    "inference": "inference",
-    "installation": "installation",
-    "modelComparison": "model comparison",
-    "parameterConfig": "hyperparameter configuration",
-    "regression": "regression",
-    "tabularClassification": "tabular classification",
-    "textClassification": "text classification",
-    "translation": "translation"
+    "extensions": "Extensions",
+    "generativeTasks": "Generative tasks",
+    "inference": "Inference",
+    "installation": "Installation",
+    "modelComparison": "Model comparison",
+    "rag": "RAG with your documents",
+    "tabularClassification": "Tabular classification",
+    "textClassification": "Text classification"
   },
   "description": {
     "datasets": "Upload and manage the datasets and documents registered in the application.",
@@ -25,6 +21,7 @@
   },
   "label": {
     "community": "Community",
+    "copyright": "© {{year}} dashAI, MIT License",
     "resources": "Resources",
     "welcomeDashboardAI": "Welcome to dashAI!",
     "welcomeSubtitle": "Select a module to get started"
@@ -38,8 +35,16 @@
     "tutorials": "Tutorials",
     "website": "Website"
   },
-  "tag": {
-    "advanced": "Advanced",
-    "beginner": "Get Started"
+  "hero": {
+    "subtitle": "dashAI brings together tools to prepare data, train models and work with generative models on one platform. Start with the workflow you need and extend its capabilities with plugins.",
+    "title": "Welcome to dashAI"
+  },
+  "path": {
+    "data": "Prepare a dataset",
+    "generative": "Generate with a model",
+    "models": "Train and compare models"
+  },
+  "plugins": {
+    "title": "Need something dashAI does not have yet?"
   }
 }

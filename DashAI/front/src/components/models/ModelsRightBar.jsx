@@ -1,24 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useStrategyMetadata } from "../../hooks/useStrategyKind";
 import PropTypes from "prop-types";
-import {
-  Box,
-  Typography,
-  TextField,
-  CircularProgress,
-  Tabs,
-  Tab,
-  Tooltip,
-  Stack,
-} from "@mui/material";
-import { useTheme } from "@mui/material/styles";
-import {
-  Search as SearchIcon,
-  VpnKeyOutlined as KeyIcon,
-} from "@mui/icons-material";
+import { Box, Typography, Tooltip, Stack } from "@mui/material";
+import { VpnKeyOutlined as KeyIcon } from "@mui/icons-material";
 import { useSnackbar } from "notistack";
 import { useParams } from "react-router-dom";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
+import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
 import ModelListItem from "./model/ModelListItem";
 import {
   startComponentDownload,
@@ -26,6 +14,13 @@ import {
   useComponentDownloadState,
 } from "./model/ComponentDownloadControl";
 import ModelDownloadStatusIcon from "./model/ModelDownloadStatusIcon";
+import RightBarHeader from "../threeSectionLayout/panelContainers/RightBarHeader";
+import RightBarSearch from "../threeSectionLayout/panelContainers/RightBarSearch";
+import SectionHeader from "../threeSectionLayout/SectionHeader";
+import SegmentedControl from "../shared/SegmentedControl";
+import LoadingText from "../shared/LoadingText";
+import ScienceOutlinedIcon from "@mui/icons-material/ScienceOutlined";
+import FunctionsIcon from "@mui/icons-material/Functions";
 import CredentialsDialog from "../credentials/CredentialsDialog";
 import {
   useCredentialStatuses,
@@ -73,7 +68,7 @@ function ModelRow({ model, onUse, onDownload, onNeedsCredentials, dataTour }) {
               platform: requiredPlatforms,
             })}
           >
-            <KeyIcon fontSize="small" color="warning" />
+            <KeyIcon sx={{ fontSize: 16 }} color="warning" />
           </Tooltip>
         )}
         {requiresDownload && (
@@ -105,18 +100,19 @@ import { useTranslation } from "react-i18next";
 import { useTourContext } from "../tour/TourProvider";
 import { useModels } from "./ModelsContext";
 import AddModelDialog from "./AddModelDialog";
-import ColumnInsights from "../notebooks/dataset/ColumnInsights";
 import RunInfoSidebar from "./RunInfoSidebar";
 import ExplainersSidebar from "../explainers/ExplainersSidebar";
 import ReportsSidebar from "../reports/ReportsSidebar";
 import StatisticalTestsList from "./StatisticalTestsList";
 import StatisticalTestsModal from "./StatisticalTestsModal";
 import { REPORTS_TAB } from "./runResults/ResultsTabsHeader";
+import ModelsTaskGuide from "./ModelsTaskGuide";
+import ModelsDatasetRightBar from "./ModelsDatasetRightBar";
+import LoadingMark from "../shared/logo/LoadingMark";
 
 const EXPLAINERS_TAB = 1;
 
-export default function ModelsRightBar({ onToggle }) {
-  const theme = useTheme();
+export default function ModelsRightBar() {
   const params = useParams();
   const isInModelDetail = Boolean(params.runId);
   const [models, setModels] = useState([]);
@@ -137,15 +133,20 @@ export default function ModelsRightBar({ onToggle }) {
     selectedModel,
     closeConfig,
     datasetInfo,
+    datasetInfoFailed,
     setDatasetTab,
     sessionRightContent,
+    step,
+    selectedSessionId,
     runDetailTab,
     triggerExplainerRefresh,
     triggerReportRefresh,
     datasets,
+    selectedDatasetId,
     tasks,
     openStatisticalTest,
     closeStatisticalTest,
+    triggerStatisticalTestRefresh,
     selectedStatisticalTest,
     statisticalTestsModalOpen,
     getModelsForTask,
@@ -304,25 +305,45 @@ export default function ModelsRightBar({ onToggle }) {
     );
   }
 
-  if (sessionRightContent) {
+  const onModelsRoot = !session && !selectedSessionId && !sessionRightContent;
+  const routeOpensItem = Boolean(params.id || params.taskName);
+
+  if (onModelsRoot && step === 0 && !routeOpensItem) {
+    return <ModelsTaskGuide />;
+  }
+
+  if (onModelsRoot && step === 2) {
+    const viewed = datasets.find((dataset) => dataset.id === selectedDatasetId);
+    const barState = !viewed
+      ? datasets.length > 0
+        ? "missing"
+        : "loading"
+      : viewed.status === 5
+        ? "cancelled"
+        : viewed.status === 4 || datasetInfoFailed
+          ? "failed"
+          : viewed.status !== 3
+            ? "processing"
+            : "loading";
     return (
-      <SideBar>
-        <Box
-          sx={{
-            p: 4,
-            borderBottom: `1px solid ${theme.palette.ui.border}`,
-            flexShrink: 0,
-            height: 64,
-            display: "flex",
-            alignItems: "center",
-          }}
-        >
-          <Typography variant="h6" color="text.primary">
-            {t("models:label.configureSession")}
-          </Typography>
-        </Box>
-        <Box sx={{ flex: 1, overflowY: "auto" }}>{sessionRightContent}</Box>
-      </SideBar>
+      <ModelsDatasetRightBar
+        datasetInfo={datasetInfo}
+        state={barState}
+        onNavigateTab={setDatasetTab}
+      />
+    );
+  }
+
+  if (sessionRightContent) {
+    return <SideBar>{sessionRightContent}</SideBar>;
+  }
+
+  if (!session && datasetInfo) {
+    return (
+      <ModelsDatasetRightBar
+        datasetInfo={datasetInfo}
+        onNavigateTab={setDatasetTab}
+      />
     );
   }
 
@@ -337,133 +358,72 @@ export default function ModelsRightBar({ onToggle }) {
           width: "100%",
         }}
       >
-        {/* Header with tabs */}
-        <Box
-          sx={{
-            borderBottom: `1px solid ${theme.palette.ui.border}`,
-            flexShrink: 0,
-          }}
-        >
-          <Box
-            sx={{
-              p: 4,
-              height: 64,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "flex-start",
-            }}
-          >
-            <Typography variant="h6" color="text.primary">
-              {!session && datasetInfo
-                ? t("models:label.datasetInsights")
-                : activeTab === "models"
-                  ? t("models:label.availableModels")
-                  : t("models:label.statisticalTests")}
-            </Typography>
-          </Box>
-          {comparesFolds && (
-            <Tabs
+        <RightBarHeader
+          title={
+            activeTab === "models"
+              ? t("models:label.availableModels")
+              : t("models:label.statisticalTests")
+          }
+          Icon={activeTab === "models" ? ScienceOutlinedIcon : FunctionsIcon}
+        />
+        {comparesFolds && (
+          <Box sx={{ px: 3, pt: 3, flexShrink: 0 }}>
+            <SegmentedControl
+              ariaLabel={t("models:label.rightBarView")}
               value={activeTab}
-              onChange={(e, newValue) => setActiveTab(newValue)}
-              centered
-              sx={{ borderTop: `1px solid ${theme.palette.ui.border}` }}
-            >
-              <Tab label={t("models:label.availableModels")} value="models" />
-              <Tab label={t("models:label.statisticalTests")} value="tests" />
-            </Tabs>
-          )}
-        </Box>
-
-        {/* Content */}
-        {!session ? (
-          datasetInfo ? (
-            <Box sx={{ flex: 1, overflowY: "auto" }}>
-              <ColumnInsights
-                numericStats={datasetInfo?.numeric_stats}
-                textStats={datasetInfo?.text_stats}
-                onNavigateTab={setDatasetTab}
-              />
-            </Box>
-          ) : (
-            <Box
-              sx={{
-                flex: 1,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                p: 4,
-              }}
-            >
-              <Typography
-                variant="body2"
-                sx={{ color: "text.secondary", textAlign: "center" }}
-              >
-                {t("models:label.selectSessionToViewModels")}
-              </Typography>
-            </Box>
-          )
-        ) : isInModelDetail ? (
-          <Box
-            sx={{
-              flex: 1,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              p: 4,
-            }}
-          >
-            <Typography
-              variant="body2"
-              sx={{ color: "text.secondary", textAlign: "center" }}
-            >
-              {t("models:label.exitModelDetailToAddModels")}
-            </Typography>
+              onChange={setActiveTab}
+              options={[
+                { value: "models", label: t("models:label.availableModels") },
+                { value: "tests", label: t("models:label.statisticalTests") },
+              ]}
+            />
           </Box>
+        )}
+
+        {!session ? (
+          <RightBarEmpty>
+            {t("models:label.selectSessionToViewModels")}
+          </RightBarEmpty>
+        ) : isInModelDetail ? (
+          <RightBarEmpty>
+            {t("models:label.exitModelDetailToAddModels")}
+          </RightBarEmpty>
         ) : activeTab === "models" ? (
           <>
-            {/* Search Box */}
-            <Box sx={{ p: 4, flexShrink: 0 }}>
-              <TextField
-                fullWidth
-                size="small"
-                placeholder={t("models:label.searchModels")}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <SearchIcon sx={{ mr: 2, color: "text.secondary" }} />
-                    ),
-                  },
-                }}
-              />
-            </Box>
+            <RightBarSearch
+              value={searchQuery}
+              onChange={setSearchQuery}
+              placeholder={t("models:label.searchModels")}
+            />
 
-            {/* Models List */}
-            <Box sx={{ flex: 1, overflow: "auto", p: 4 }}>
+            <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", py: 1.5 }}>
               {loading ? (
                 <Box
                   sx={{
                     display: "flex",
-                    justifyContent: "center",
+                    flexDirection: "column",
                     alignItems: "center",
-                    height: "100%",
+                    gap: 2,
+                    px: 4,
+                    py: 6,
                   }}
                 >
-                  <CircularProgress size={32} />
+                  <LoadingMark />
+                  <Typography
+                    variant="subtitle2"
+                    sx={{ color: "text.secondary" }}
+                  >
+                    <LoadingText>{t("common:loading")}</LoadingText>
+                  </Typography>
                 </Box>
               ) : filteredModels.length === 0 ? (
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    height: "100%",
-                  }}
-                >
+                <Box sx={{ px: 4, py: 6 }}>
                   <Typography
-                    variant="body2"
-                    sx={{ color: "text.secondary", textAlign: "center" }}
+                    variant="subtitle2"
+                    sx={{
+                      color: "text.secondary",
+                      textAlign: "center",
+                    }}
                   >
                     {searchQuery
                       ? t("models:label.noModelsMatchSearch")
@@ -471,17 +431,36 @@ export default function ModelsRightBar({ onToggle }) {
                   </Typography>
                 </Box>
               ) : (
-                <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                  {filteredModels.map((model, index) => (
-                    <ModelRow
-                      key={model.name}
-                      model={model}
-                      onUse={handleUseModel}
-                      onDownload={handleDownloadModel}
-                      onNeedsCredentials={() => setCredentialsDialogOpen(true)}
-                      dataTour={index === 0 ? "first-model" : undefined}
-                    />
-                  ))}
+                <Box component="section">
+                  <SectionHeader
+                    label={t("models:label.compatibleModels")}
+                    count={filteredModels.length}
+                  />
+                  <Box
+                    component="ul"
+                    sx={{
+                      listStyle: "none",
+                      m: 0,
+                      px: 2,
+                      pt: 0.5,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 0.5,
+                    }}
+                  >
+                    {filteredModels.map((model, index) => (
+                      <ModelRow
+                        key={model.name}
+                        model={model}
+                        onUse={handleUseModel}
+                        onDownload={handleDownloadModel}
+                        onNeedsCredentials={() =>
+                          setCredentialsDialogOpen(true)
+                        }
+                        dataTour={index === 0 ? "first-model" : undefined}
+                      />
+                    ))}
+                  </Box>
                 </Box>
               )}
             </Box>
@@ -505,9 +484,11 @@ export default function ModelsRightBar({ onToggle }) {
       <StatisticalTestsModal
         test={selectedStatisticalTest}
         runs={existingRuns}
+        models={models}
         session={session}
         open={statisticalTestsModalOpen && comparesFolds}
         onClose={closeStatisticalTest}
+        onSaved={triggerStatisticalTestRefresh}
       />
       <CredentialsDialog
         open={credentialsDialogOpen}
@@ -516,7 +497,3 @@ export default function ModelsRightBar({ onToggle }) {
     </SideBar>
   );
 }
-
-ModelsRightBar.propTypes = {
-  onToggle: PropTypes.func.isRequired,
-};

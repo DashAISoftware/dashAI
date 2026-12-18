@@ -1,11 +1,13 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import ColumnSelector from "../../notebooks/ColumnSelector";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
+import RouteFallback from "../../shell/RouteFallback";
 import { keyToRef, refToKey, stateToOptions } from "./sessionColumnRefs";
+
+const ColumnSelector = lazy(() => import("../../notebooks/ColumnSelector"));
 
 /**
  * Scope step for a converter being added to a session's preprocessing
@@ -75,21 +77,32 @@ export default function ScopeStepSessionConverter({
         >
           {t("datasets:label.selectScopeDescriptionColumns")}
         </Typography>
-        <ColumnSelector
-          file_path={filePath}
-          tool={tool}
-          allowedTypes={allowedTypes}
-          allowedDtypes={allowedDtypes}
-          nonAllowedDtypes={nonAllowedDtypes}
-          inputCardinality={inputCardinality}
-          columnTypes={columnTypesForSelector}
-          optionLabels={optionLabels}
-          initialSelection={initialSelection}
-          onSelectionChange={handleSelectionChange}
-          onValidationChange={setIsColumnSelectionValid}
-        />
+        <Suspense fallback={<RouteFallback />}>
+          <ColumnSelector
+            file_path={filePath}
+            tool={tool}
+            allowedTypes={allowedTypes}
+            allowedDtypes={allowedDtypes}
+            nonAllowedDtypes={nonAllowedDtypes}
+            inputCardinality={inputCardinality}
+            columnTypes={columnTypesForSelector}
+            optionLabels={optionLabels}
+            initialSelection={initialSelection}
+            onSelectionChange={handleSelectionChange}
+            onValidationChange={setIsColumnSelectionValid}
+          />
+        </Suspense>
       </Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+          pt: 3,
+          borderTop: 1,
+          borderColor: "divider",
+        }}
+      >
         <Box sx={{ flexGrow: 1 }}>
           <FormSchemaButtonGroup
             onFormSubmit={nextStep}

@@ -4,23 +4,20 @@ import { useTranslation } from "react-i18next";
 import {
   Alert,
   Box,
-  Button,
   ButtonBase,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   Stack,
   TextField,
-  ToggleButton,
   Typography,
 } from "@mui/material";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
-import FolderIcon from "@mui/icons-material/Folder";
-import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
+import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
+import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { useTheme } from "@mui/material/styles";
-import PillToggleButtonGroup from "../../../shared/PillToggleButtonGroup";
+import { alpha, useTheme } from "@mui/material/styles";
+import SegmentedControl from "../../../shared/SegmentedControl";
+import DashButton from "../../../shared/DashButton";
+import { iconTileSx } from "../../../../styles/surfaces";
 import {
   getRootFolderNames,
   readDroppedEntries,
@@ -32,6 +29,7 @@ import {
   SKIP_REASON,
   UPLOAD_MODE,
 } from "./uploadConstants";
+import FilePreviewDialog from "../../../documents/FilePreviewDialog";
 
 const SKIPPED_LIST_MAX_HEIGHT = 120;
 
@@ -250,45 +248,25 @@ export default function DocumentSourcePicker({
   return (
     <>
       <Stack spacing={2} sx={{ minWidth: 0, height: "100%", minHeight: 0 }}>
-        <PillToggleButtonGroup
-          fullWidth
+        <SegmentedControl
+          ariaLabel={t("generative:documentUpload.sourceModeLabel")}
           value={mode}
-          onChange={(_event, value) => value && onModeChange(value)}
-          disabled={disabled}
-          aria-label={t("generative:documentUpload.sourceModeLabel")}
-          sx={{
-            "& .MuiToggleButtonGroup-grouped": {
-              minHeight: 40,
-              flex: 1,
-              gap: 1,
-              px: 2,
-              fontSize: "0.85rem",
-              fontWeight: 400,
-              textTransform: "none",
-              border: "1px solid transparent",
-              borderRadius: "4px !important",
-              color: "text.secondary",
-              "&:hover": { bgcolor: "action.hover" },
-              "&.Mui-selected": {
-                bgcolor: theme.palette.accent.purpleDim,
-                color: theme.palette.accent.purple,
-                fontWeight: 600,
-                borderBottom: "2px solid",
-                borderBottomColor: theme.palette.accent.purple,
-                "&:hover": { bgcolor: theme.palette.accent.purpleDim },
-              },
+          onChange={onModeChange}
+          options={[
+            {
+              value: UPLOAD_MODE.FILE,
+              label: t("generative:documentUpload.modeFile"),
+              Icon: InsertDriveFileOutlinedIcon,
+              disabled,
             },
-          }}
-        >
-          <ToggleButton value={UPLOAD_MODE.FILE}>
-            <InsertDriveFileIcon fontSize="small" />
-            {t("generative:documentUpload.modeFile")}
-          </ToggleButton>
-          <ToggleButton value={UPLOAD_MODE.FOLDER}>
-            <FolderIcon fontSize="small" />
-            {t("generative:documentUpload.modeFolder")}
-          </ToggleButton>
-        </PillToggleButtonGroup>
+            {
+              value: UPLOAD_MODE.FOLDER,
+              label: t("generative:documentUpload.modeFolder"),
+              Icon: FolderOutlinedIcon,
+              disabled,
+            },
+          ]}
+        />
 
         <Box
           role="group"
@@ -303,43 +281,56 @@ export default function DocumentSourcePicker({
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            gap: 1,
-            p: 3,
+            gap: 2.5,
+            px: 4,
+            py: 5,
             minHeight: 180,
-            border: 2,
-            borderStyle: "dashed",
-            borderRadius: 2,
-            borderColor: dragActive ? "primary.main" : "divider",
-            bgcolor: dragActive ? "action.hover" : "background.default",
+            borderRadius: `${theme.layout.radius.sheet - 2}px`,
+            border: `1.5px dashed ${
+              dragActive
+                ? theme.palette.primary.main
+                : theme.palette.ui.borderDark
+            }`,
+            bgcolor: dragActive
+              ? alpha(theme.palette.primary.main, 0.06)
+              : "background.box",
             textAlign: "center",
-            transition:
-              "border-color 150ms ease-out, background-color 150ms ease-out",
+            transition: `border-color ${theme.layout.motion.base} ${theme.layout.motion.easing}, background-color ${theme.layout.motion.base} ${theme.layout.motion.easing}`,
           }}
         >
-          <CloudUploadIcon color="primary" sx={{ fontSize: 36 }} />
-          <Typography id={hintId} variant="body2" color="text.secondary">
+          <Box sx={iconTileSx(theme, theme.palette.primary.main, 44)}>
+            <UploadFileOutlinedIcon sx={{ fontSize: 24 }} />
+          </Box>
+          <Typography
+            variant="subtitle2"
+            id={hintId}
+            sx={{ color: "text.secondary" }}
+          >
             {t("generative:documentUpload.dropzoneHint")}
           </Typography>
-          <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-            <Button
-              variant="outlined"
-              size="small"
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "center",
+              gap: 2,
+            }}
+          >
+            <DashButton
+              startIcon={<UploadFileOutlinedIcon />}
               disabled={disabled}
-              sx={{ minHeight: 44 }}
               onClick={() => filesInputRef.current?.click()}
             >
               {t("generative:documentUpload.selectFiles")}
-            </Button>
-            <Button
-              variant="outlined"
-              size="small"
+            </DashButton>
+            <DashButton
+              startIcon={<FolderOutlinedIcon />}
               disabled={disabled}
-              sx={{ minHeight: 44 }}
               onClick={() => folderInputRef.current?.click()}
             >
               {t("generative:documentUpload.selectFolder")}
-            </Button>
-          </Stack>
+            </DashButton>
+          </Box>
           <input
             ref={filesInputRef}
             type="file"
@@ -479,7 +470,7 @@ export default function DocumentSourcePicker({
                     noWrap
                     title={entry.relativePath}
                   >
-                    {entry.relativePath} — {skipReasonLabel(entry.reason, t)}
+                    {entry.relativePath}: {skipReasonLabel(entry.reason, t)}
                   </Typography>
                 ))}
               </Box>
@@ -487,36 +478,12 @@ export default function DocumentSourcePicker({
           )}
         </Box>
       </Stack>
-      <Dialog
+      <FilePreviewDialog
         open={Boolean(previewFile)}
         onClose={() => setPreviewFile(null)}
-        maxWidth="lg"
-        fullWidth
-      >
-        <DialogTitle>
-          {previewFile?.name ?? t("documentsBar.preview")}
-        </DialogTitle>
-        <DialogContent sx={{ p: 0, height: "75vh", overflow: "hidden" }}>
-          {previewUrl && (
-            <Box
-              component="iframe"
-              title={previewFile.name}
-              src={previewUrl}
-              sx={{
-                display: "block",
-                width: "100%",
-                height: "100%",
-                border: 0,
-              }}
-            />
-          )}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setPreviewFile(null)}>
-            {t("common:close")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        title={previewFile?.name ?? t("documentsBar.preview")}
+        src={previewUrl || null}
+      />
     </>
   );
 }

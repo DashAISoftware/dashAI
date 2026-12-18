@@ -24,6 +24,7 @@
     "horizonDescription": "在序列末尾之后预测多少步。",
     "basedOnDataset": "基于数据集：{{datasetName}}",
     "changeImage": "更换图像",
+    "imagePreview": "{{name}} 的预览",
     "chooseInputMethod": "选择输入方式",
     "clickToViewOrDelete": "单击预测记录查看详情，或使用删除图标将其删除。",
     "confirmBulkDeletion_other": "确定要删除选中的 {{count}} 条预测吗？此操作无法撤销。",
@@ -41,10 +42,10 @@
     "newPrediction": "新建预测",
     "noExperimentDataAvailable": "暂无实验数据。",
     "noPredictionsYet": "暂无预测记录",
-    "predicting": "预测中...",
+    "predicting": "预测中",
     "prediction": "预测",
     "predictionInfo": "预测信息",
-    "predictionInProgress": "预测运行中...",
+    "predictionInProgress": "预测运行中",
     "predictionResults": "预测结果",
     "predictions": "预测",
     "predictionStillRunning": "预测仍在运行中",
@@ -65,7 +66,8 @@
     "futureFromDataset": "来自数据集",
     "futureTypedIn": "手动输入",
     "futureStepsDescription": "要输入的步数",
-    "futureStepsMax": "最多手动输入 {{max}} 行；更多行请使用数据集"
+    "futureStepsMax": "最多手动输入 {{max}} 行；更多行请使用数据集",
+    "selectDatasetHint": "仅列出包含模型训练所用列的数据集"
   },
   "message": {
     "unevaluatedSteps_other": "最后 {{count}} 步超出了回测衡量的 {{evaluated}} 步：它们的误差从未被评估。",
@@ -74,7 +76,9 @@
     "predictionCompleted": "预测成功完成",
     "predictionJobSubmitted": "预测任务提交成功",
     "predictionsDeleted_other": "已成功删除 {{count}} 条预测",
-    "exogenousFuture": "该模型读取了外生变量，因此使用其未来值进行预测：请为每个要预测的步提供 {{columns}}。预测步数即行数。"
+    "exogenousFuture": "该模型读取了外生变量，因此使用其未来值进行预测：请为每个要预测的步提供 {{columns}}。预测步数即行数。",
+    "predictionCancelled": "该预测已取消",
+    "predictionFailedState": "预测失败"
   },
   "unseen": {
     "title": "模型在训练中从未见过的类别",

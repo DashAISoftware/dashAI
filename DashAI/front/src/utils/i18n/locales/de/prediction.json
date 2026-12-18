@@ -25,6 +25,7 @@
     "horizonDescription": "Wie viele Schritte nach dem Ende der Reihe prognostiziert werden.",
     "basedOnDataset": "Basierend auf Datensatz: {{datasetName}}",
     "changeImage": "Bild ändern",
+    "imagePreview": "Vorschau von {{name}}",
     "chooseInputMethod": "Eingabemethode wählen",
     "clickToViewOrDelete": "Klicken Sie auf eine Vorhersage, um Details anzuzeigen oder sie mit dem Lösch-Symbol zu löschen.",
     "confirmBulkDeletion_one": "Möchten Sie die ausgewählte Vorhersage wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -43,10 +44,10 @@
     "newPrediction": "Neue Vorhersage",
     "noExperimentDataAvailable": "Keine Experimentdaten verfügbar.",
     "noPredictionsYet": "Noch keine Vorhersagen",
-    "predicting": "Vorhersage läuft...",
+    "predicting": "Vorhersage läuft",
     "prediction": "Vorhersage",
     "predictionInfo": "Vorhersageinformationen",
-    "predictionInProgress": "Vorhersage wird ausgeführt...",
+    "predictionInProgress": "Vorhersage wird ausgeführt",
     "predictionResults": "Vorhersageergebnisse",
     "predictions": "Vorhersagen",
     "predictionStillRunning": "Vorhersage wird noch ausgeführt",
@@ -68,7 +69,8 @@
     "futureFromDataset": "Aus einem Datensatz",
     "futureTypedIn": "Von Hand eingegeben",
     "futureStepsDescription": "Wie viele Schritte eingegeben werden",
-    "futureStepsMax": "Bis zu {{max}} Zeilen werden von Hand eingegeben; für mehr einen Datensatz verwenden"
+    "futureStepsMax": "Bis zu {{max}} Zeilen werden von Hand eingegeben; für mehr einen Datensatz verwenden",
+    "selectDatasetHint": "Nur Datensätze mit den Spalten, auf denen das Modell trainiert wurde, werden aufgeführt"
   },
   "message": {
     "unevaluatedSteps_one": "Der letzte Schritt geht über die {{evaluated}} hinaus, die der Backtest gemessen hat: sein Fehler wurde nie bewertet.",
@@ -79,7 +81,9 @@
     "predictionJobSubmitted": "Vorhersage-Job erfolgreich eingereicht",
     "predictionsDeleted_one": "{{count}} Vorhersage erfolgreich gelöscht",
     "predictionsDeleted_other": "{{count}} Vorhersagen erfolgreich gelöscht",
-    "exogenousFuture": "Dieses Modell las exogene Variablen und prognostiziert daher mit ihren zukünftigen Werten: Geben Sie {{columns}} für jeden zu prognostizierenden Schritt an. Der Horizont ist die Anzahl der Zeilen."
+    "exogenousFuture": "Dieses Modell las exogene Variablen und prognostiziert daher mit ihren zukünftigen Werten: Geben Sie {{columns}} für jeden zu prognostizierenden Schritt an. Der Horizont ist die Anzahl der Zeilen.",
+    "predictionCancelled": "Diese Vorhersage wurde abgebrochen",
+    "predictionFailedState": "Die Vorhersage ist fehlgeschlagen"
   },
   "unseen": {
     "title": "Kategorien, die das Modell im Training nie gesehen hat",

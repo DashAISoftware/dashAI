@@ -1,7 +1,5 @@
 {
   "componentDetails": "Komponentendetails",
-  "componentsAvailable_one": "{{count}} Komponente verfügbar",
-  "componentsAvailable_other": "{{count}} Komponenten verfügbar",
   "description": "Beschreibung",
   "inferenceMethods": "Inferenzmethoden",
   "modelSize": "Größe: {{size}}",

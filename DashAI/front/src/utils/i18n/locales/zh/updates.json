@@ -22,12 +22,11 @@
     "unknown": "从 GitHub 下载新版本。"
   },
   "downloadUpdate": "下载更新（{{size}}）",
-  "downloading": "正在下载更新... {{percent}}%",
-  "downloadingShort": "正在下载...",
+  "downloadingShort": "正在下载",
   "downloadFailed": "无法下载更新。",
   "installRestart": "安装并重新启动",
   "openInstaller": "打开安装程序",
-  "installing": "正在安装...",
+  "installing": "正在安装",
   "installFailed": "无法安装更新。{{error}}",
   "jobsRunningWarning": "有任务正在运行。安装会关闭 dashAI 并停止这些任务。",
   "installAnyway": "仍然安装",
@@ -37,5 +36,7 @@
     "windows": "请接受 Windows 提示以继续。dashAI 将关闭，并在安装完成后重新打开。",
     "appimage": "dashAI 正在以新版本重新启动。",
     "macos": "安装程序已打开。请将 dashAI 拖到“应用程序”文件夹，替换旧版本后重新打开。"
-  }
+  },
+  "checking": "正在检查更新",
+  "checkAgain": "重新检查"
 }

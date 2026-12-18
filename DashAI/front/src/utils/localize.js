@@ -8,6 +8,18 @@ function normalizeLanguage(language) {
   return language.split(/[-,;]/)[0].trim().toLowerCase();
 }
 
+const DATE_LOCALES = {
+  en: "en-US",
+  es: "es-419-u-hc-h23",
+  pt: "pt-BR",
+  de: "de-DE",
+  zh: "zh-CN",
+};
+
+export function getDateLocale(language) {
+  return DATE_LOCALES[normalizeLanguage(language)] || DATE_LOCALES.en;
+}
+
 /**
  * Resolve a plain string or multilingual object for the active UI language.
  * Falls back to English, then Spanish when the active language is missing.

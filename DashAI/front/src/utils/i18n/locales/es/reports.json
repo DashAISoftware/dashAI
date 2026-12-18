@@ -1,31 +1,39 @@
 {
   "label": {
-    "availableReports": "Reportes Disponibles",
+    "availableReports": "Reportes disponibles",
     "searchReports": "Buscar reportes",
     "noReportsMatchSearch": "Ningún reporte coincide con la búsqueda",
     "noCompatibleReportsFound": "No se encontraron reportes compatibles",
     "parameters": "Hiperparámetros",
-    "newReport": "Nuevo Reporte",
-    "configureParameters": "Configurar parámetros"
+    "newReport": "Nuevo reporte",
+    "configureParameters": "Configurar parámetros",
+    "partitionsNotShown": "Particiones no mostradas"
   },
   "button": {
     "create": "Crear",
-    "delete": "Eliminar reporte"
+    "delete": "Eliminar reporte",
+    "downloadPartitionsNotShown": "Descargar particiones no mostradas"
   },
   "message": {
     "created": "Reporte creado",
     "computing": "Calculando",
     "failed": "Este reporte no se pudo calcular",
-    "cancelled": "Este reporte fue cancelado",
     "noData": "Este reporte no produjo resultados",
     "empty": "Aún no hay reportes. Agrega uno desde el panel de la derecha.",
     "noParameters": "Este reporte no tiene parámetros para configurar.",
     "confirmDelete": "¿Seguro que deseas eliminar este reporte? Esta acción no se puede deshacer.",
-    "coversEveryPartition": "Este reporte cubre todas las particiones de evaluación de la ejecución."
+    "coversEveryPartition": "Este reporte cubre todas las particiones de evaluación de la ejecución.",
+    "cancelled": "Este reporte fue cancelado"
   },
   "error": {
     "fetch": "No se pudieron cargar los reportes",
     "create": "No se pudo crear el reporte",
     "delete": "No se pudo eliminar el reporte"
+  },
+  "partition": {
+    "train": "Entrenamiento",
+    "test": "Prueba",
+    "validation": "Validación",
+    "wholeDataset": "Dataset completo"
   }
 }

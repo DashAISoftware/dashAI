@@ -1,16 +1,25 @@
-import { Box, Button, Divider, IconButton, Typography } from "@mui/material";
-import ArrowRightAltIcon from "@mui/icons-material/ArrowRightAlt";
+import { Box, IconButton, Tooltip, Typography } from "@mui/material";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import { ChatBubble } from "./ChatBubble";
+import UserMessage from "./UserMessage";
+import ModelReply from "./ModelReply";
 import RAGChatProgress from "./RAGChatProgress";
 import PlatformMessage from "./PlatformMessage";
 import {
+  cancelProcessById,
   deleteProcessById,
   getProcessById,
   getProcessesBySessionId,
   retryProcessById,
 } from "../../api/process";
-import { useState, useEffect, useRef, useMemo } from "react";
+import {
+  Fragment,
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+  useCallback,
+} from "react";
+import { Virtuoso } from "react-virtuoso";
 import { postProcess } from "../../api/process";
 import { enqueueGenerativeProcessJob } from "../../api/job";
 import { startJobQueue } from "../../api/job";
@@ -20,8 +29,13 @@ import {
   getComponentDownloadStatus,
 } from "../../api/component";
 import { getRelatedComponents } from "../../api/generativeTask";
-import InfoSessionModal from "./InfoSessionModal";
-import ModelSwitcher from "./ModelSwitcher";
+import {
+  getChunkingComponents,
+  getQueryTransformationComponents,
+  getRetrieverComponents,
+} from "../../api/rag";
+import { useDatasetsAndNotebooks } from "../custom/contexts/DatasetsAndNotebooksContext";
+import ChatHeader from "./ChatHeader";
 import ComponentDownloadControl, {
   useComponentDownloadState,
 } from "../models/model/ComponentDownloadControl";
@@ -29,13 +43,16 @@ import CredentialsDialog from "../credentials/CredentialsDialog";
 import {
   useCredentialStatuses,
   getComponentCredentialState,
+  credentialToFocus,
 } from "../credentials/credentialStatus";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 import { useSnackbar } from "notistack";
 import { getApiErrorMessage } from "../../utils/apiError";
+import { isRunSettled } from "../../utils/runStatus";
+import { getDateLocale } from "../../utils/localize";
 import { MediaInput } from "./MediaInput";
 import SourcesDisplay from "./SourcesDisplay";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import { useGenerative } from "./GenerativeContext";
 import {
   parseRAGTraceRow,
@@ -43,6 +60,82 @@ import {
   splitRAGOutputRows,
 } from "./utils";
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
+import LoadingText from "../shared/LoadingText";
+
+const POLL_INTERVAL_MS = 1500;
+const STOP_POLL_INTERVAL_MS = 300;
+const STOP_POLL_CAP_MS = 35000;
+import DashButton from "../shared/DashButton";
+import { DEVICE_KEY, deviceLabel, propertyLabel } from "./generativeTypes";
+import ChatHistoryEvent from "./ChatHistoryEvent";
+
+const VIRTUALIZE_AFTER = 60;
+
+const isComponentValue = (value) =>
+  Boolean(value) &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  typeof value.component === "string";
+
+const isPlainObject = (value) =>
+  Boolean(value) &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  !isComponentValue(value);
+
+const isMultilineText = (value) =>
+  typeof value === "string" && value.includes("\n");
+
+const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const collectComponentNames = (value, names = new Set()) => {
+  if (Array.isArray(value)) {
+    value.forEach((item) => collectComponentNames(item, names));
+  } else if (isComponentValue(value)) {
+    names.add(value.component);
+    collectComponentNames(value.params ?? {}, names);
+  } else if (isPlainObject(value)) {
+    Object.values(value).forEach((item) => collectComponentNames(item, names));
+  }
+  return names;
+};
+
+const EXCERPT_LENGTH = 40;
+const EXCERPT_LEAD = 14;
+
+const excerpt = (line, start) => {
+  const text = line ?? "";
+  const body = text.slice(start, start + EXCERPT_LENGTH).trim();
+  if (!body) return "";
+  const lead = start > 0 ? "…" : "";
+  const tail = start + EXCERPT_LENGTH < text.length ? "…" : "";
+  return `${lead}${body}${tail}`;
+};
+
+const changedLines = (oldText, newText) => {
+  const oldLines = String(oldText ?? "").split("\n");
+  const newLines = String(newText ?? "").split("\n");
+  const length = Math.max(oldLines.length, newLines.length);
+  for (let index = 0; index < length; index += 1) {
+    const oldLine = oldLines[index] ?? "";
+    const newLine = newLines[index] ?? "";
+    if (oldLine !== newLine) {
+      let prefix = 0;
+      while (
+        prefix < oldLine.length &&
+        prefix < newLine.length &&
+        oldLine[prefix] === newLine[prefix]
+      ) {
+        prefix += 1;
+      }
+      const target = Math.max(0, prefix - EXCERPT_LEAD);
+      const space = oldLine.lastIndexOf(" ", target);
+      const start = target > 0 && space >= 0 ? space + 1 : 0;
+      return [excerpt(oldLine, start), excerpt(newLine, start)];
+    }
+  }
+  return ["", ""];
+};
 
 /**
  * Extracts the user's message text from a process's input rows.
@@ -96,15 +189,20 @@ export default function GenerativeChat({
     fetchSessions,
   } = useGenerative();
 
-  const inputsCardinality = useMemo(() => {
-    const task = tasks?.find((t) => t.name === taskName);
-    return task?.metadata?.inputs ?? { str: 1 };
-  }, [tasks, taskName]);
+  const taskMetadata = useMemo(
+    () => tasks?.find((t) => t.name === taskName)?.metadata,
+    [tasks, taskName],
+  );
+  const inputsCardinality = useMemo(
+    () => taskMetadata?.inputs ?? { str: 1 },
+    [taskMetadata],
+  );
 
   const [history, setHistory] = useState([]);
   const [messages, setMessages] = useState([]);
   const [messagesWithHistory, setMessagesWithHistory] = useState([]);
   const [isLoadingMessage, setIsLoadingMessage] = useState(false);
+  const [stoppingSince, setStoppingSince] = useState(() => new Map());
   // A question asked mid-index would retrieve over chunks that are still being
   // written, so the composer waits for the run to finish.
   const isIndexing = indexStatus?.status === "indexing";
@@ -112,13 +210,25 @@ export default function GenerativeChat({
   const isAtBottomRef = useRef(true);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [sessionInfo, setSessionInfo] = useState(null);
-  const [sessionInfoVisible, setSessionInfoVisible] = useState(false);
   const [modelComponent, setModelComponent] = useState(null);
   const [modelsByName, setModelsByName] = useState({});
+  const [componentPropertiesByName, setComponentPropertiesByName] = useState(
+    {},
+  );
+  const [nestedComponentNames, setNestedComponentNames] = useState({});
+  const requestedComponentsRef = useRef(new Set());
   const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["generative", "credentials"]);
+  const { t, i18n } = useTranslation(["generative", "credentials"]);
+  const dateLocale = getDateLocale(i18n.language);
   const pollingProcessIdsRef = useRef(new Set());
+  const virtuosoRef = useRef(null);
+  const [scrollParent, setScrollParent] = useState(null);
+  const setChatContainer = useCallback((element) => {
+    chatContainerRef.current = element;
+    setScrollParent(element);
+  }, []);
+  const virtualized = messagesWithHistory.length > VIRTUALIZE_AFTER;
 
   const scrollToBottom = (force = false) => {
     const el = chatContainerRef.current;
@@ -128,7 +238,11 @@ export default function GenerativeChat({
     // the bottom, so polling updates don't yank the view down mid read.
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
     if (force || distanceFromBottom <= 100) {
-      el.scrollTop = el.scrollHeight;
+      if (virtualized && virtuosoRef.current) {
+        virtuosoRef.current.scrollToIndex({ index: "LAST", align: "end" });
+      } else {
+        el.scrollTop = el.scrollHeight;
+      }
     }
   };
 
@@ -152,6 +266,7 @@ export default function GenerativeChat({
   // the chat can block input and offer a download when the weights are missing
   // (e.g. after switching to a not downloaded model or deleting its download).
   const isRAGSession = workflowName === RAG_WORKFLOW_NAME;
+  const canStopReplies = !isRAGSession && Boolean(taskMetadata?.outputs?.str);
   const modelName = generatorName || sessionInfo?.model_name;
   const refreshModelStatus = () => {
     if (!modelName) {
@@ -180,13 +295,56 @@ export default function GenerativeChat({
     getRelatedComponents(currentTaskName)
       .then((components) => {
         const map = {};
+        const properties = {};
         (components || []).forEach((c) => {
           map[c.name] = c.display_name || c.name;
+          properties[c.name] = c.schema?.properties ?? {};
         });
         setModelsByName(map);
+        setComponentPropertiesByName((previous) => ({
+          ...previous,
+          ...properties,
+        }));
       })
       .catch(() => setModelsByName({}));
   }, [sessionInfo?.task_name]);
+
+  const [ragComponentsByName, setRagComponentsByName] = useState({});
+  useEffect(() => {
+    if (!isRAGSession) return;
+    let cancelled = false;
+    Promise.allSettled([
+      getChunkingComponents(),
+      getRetrieverComponents("BaseRetriever"),
+      getQueryTransformationComponents(),
+    ]).then((results) => {
+      if (cancelled) return;
+      const map = {};
+      const properties = {};
+      results.forEach((result) => {
+        if (result.status !== "fulfilled") return;
+        (result.value || []).forEach((c) => {
+          map[c.name] = c.display_name || c.name;
+          properties[c.name] = c.schema?.properties ?? {};
+        });
+      });
+      setRagComponentsByName(map);
+      setComponentPropertiesByName((previous) => ({
+        ...previous,
+        ...properties,
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isRAGSession, i18n.language]);
+
+  const { documents: dataDocuments } = useDatasetsAndNotebooks() ?? {};
+  const documentNamesById = useMemo(
+    () =>
+      new Map((dataDocuments ?? []).map((doc) => [String(doc.id), doc.name])),
+    [dataDocuments],
+  );
 
   // Use the live download state so an in-progress download keeps the input
   // blocked even when the backend already reports the (partial) files as
@@ -273,9 +431,48 @@ export default function GenerativeChat({
       );
   };
 
+  const liveReplyIds = useMemo(
+    () => messages.filter((m) => !isRunSettled(m.status)).map((m) => m.id),
+    [messages],
+  );
+  const stopping =
+    liveReplyIds.length > 0 &&
+    liveReplyIds.every((id) => stoppingSince.has(id));
+
+  const setStopping = (processId, value) =>
+    setStoppingSince((prev) => {
+      const next = new Map(prev);
+      if (value) next.set(processId, Date.now());
+      else next.delete(processId);
+      return next;
+    });
+
+  const replaceMessage = (process) =>
+    setMessages((prev) => prev.map((m) => (m.id === process.id ? process : m)));
+
+  const stopReply = (processId) => {
+    setStopping(processId, true);
+    cancelProcessById(processId)
+      .then(replaceMessage)
+      .catch((error) => {
+        setStopping(processId, false);
+        if (error?.response?.status === 409) {
+          getProcessById(processId)
+            .then(replaceMessage)
+            .catch(() => {});
+          return;
+        }
+        enqueueSnackbar(t("generative:error.stopFailed"), { variant: "error" });
+      });
+  };
+
+  const handleStopReplies = () =>
+    liveReplyIds.filter((id) => !stoppingSince.has(id)).forEach(stopReply);
+
   const handleRetryFailed = (processId) => {
     retryProcessById(processId)
       .then((process) => {
+        setStopping(processId, false);
         setMessages((prev) =>
           prev.map((m) => (m.id === processId ? process : m)),
         );
@@ -311,8 +508,6 @@ export default function GenerativeChat({
     scrollToBottom(isNewMessage || isAtBottomRef.current);
   }, [messagesWithHistory]);
 
-  // The indexing message is rendered after the history, so reveal it when it
-  // appears (a non-forced scroll only follows a user already near the bottom).
   useEffect(() => {
     if (isIndexing) scrollToBottom();
   }, [isIndexing]);
@@ -320,12 +515,18 @@ export default function GenerativeChat({
   useEffect(() => {
     if (messages.length === 0) return;
 
-    const POLL_INTERVAL = 1500;
+    // Finished (3) and failed (4) turns are done: a failed turn stays in
+    // the conversation with its error, and is not polled again (#969).
+    const isDone = (m) => isRunSettled(m.status);
+    const stopDeadline = Math.max(
+      0,
+      ...messages
+        .filter((m) => !isDone(m) && stoppingSince.has(m.id))
+        .map((m) => stoppingSince.get(m.id) + STOP_POLL_CAP_MS),
+    );
+    const stopInFlight = stopDeadline > Date.now();
 
-    const intervalId = setInterval(() => {
-      // Finished (3), failed (4) and cancelled (5) turns are done: a failed
-      // or cancelled turn stays in the conversation and is not polled again.
-      const isDone = (m) => m.status === 3 || m.status === 4 || m.status === 5;
+    const poll = () => {
       const unfinished = messages.filter(
         (m) => !isDone(m) && !pollingProcessIdsRef.current.has(m.id),
       );
@@ -343,11 +544,7 @@ export default function GenerativeChat({
         getProcessById(msg.id)
           .then((process) => {
             // A settled turn may have reindexed the session (RAG).
-            if (
-              process.status === 3 ||
-              process.status === 4 ||
-              process.status === 5
-            ) {
+            if (isRunSettled(process.status)) {
               onProcessSettled?.();
             }
             // Update progress, the final result or the error: a failed turn
@@ -367,10 +564,24 @@ export default function GenerativeChat({
             pollingProcessIdsRef.current.delete(msg.id);
           });
       });
-    }, POLL_INTERVAL);
+    };
 
-    return () => clearInterval(intervalId); // cleanup
-  }, [messages]);
+    let intervalId = setInterval(
+      poll,
+      stopInFlight ? STOP_POLL_INTERVAL_MS : POLL_INTERVAL_MS,
+    );
+    const capId = stopInFlight
+      ? setTimeout(() => {
+          clearInterval(intervalId);
+          intervalId = setInterval(poll, POLL_INTERVAL_MS);
+        }, stopDeadline - Date.now())
+      : null;
+
+    return () => {
+      clearInterval(intervalId);
+      clearTimeout(capId);
+    };
+  }, [messages, stoppingSince]);
 
   useEffect(() => {
     let messagesObject = messages.map((process) => {
@@ -479,30 +690,47 @@ export default function GenerativeChat({
         timestamp: entry.timestamp,
         id: entry.id,
         isModelChange,
-        changedMessage: entry.changes.map((change) => {
+        changes: entry.changes.flatMap((change) => {
           const isModel = change.parameter === "model";
+          const nested =
+            !isModel &&
+            isComponentValue(change.oldValue) &&
+            isComponentValue(change.newValue) &&
+            change.oldValue.component === change.newValue.component
+              ? nestedChangeRows(
+                  change.oldValue,
+                  change.newValue,
+                  change.parameter,
+                  null,
+                  0,
+                )
+              : [];
+          if (nested.length > 0) return nested;
+          const property =
+            modelComponent?.schema?.properties?.[change.parameter];
+          const ragLabel = isRAGSession
+            ? ragParameterLabel(change.parameter)
+            : null;
           const label = isModel
             ? t("generative:label.sessionModel")
-            : change.parameter;
-          const oldValue = isModel
-            ? modelsByName[change.oldValue] || change.oldValue
-            : formatHistoryValue(change.oldValue);
-          const newValue = isModel
-            ? modelsByName[change.newValue] || change.newValue
-            : formatHistoryValue(change.newValue);
-          return (
-            <span
-              key={change.parameter}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                whiteSpace: "pre-wrap",
-              }}
-            >
-              {label}: {oldValue} <ArrowRightAltIcon fontSize="small" />{" "}
-              {newValue}{" "}
-            </span>
-          );
+            : ragLabel || propertyLabel(change.parameter, property);
+          const format = (value) => {
+            if (isModel) return modelsByName[value] || value;
+            if (
+              change.parameter === DEVICE_KEY &&
+              value !== null &&
+              value !== undefined &&
+              value !== ""
+            )
+              return deviceLabel(value, property);
+            return formatHistoryValue(value, change.parameter);
+          };
+          return {
+            key: change.parameter,
+            label,
+            from: format(change.oldValue) || t("common:none"),
+            to: format(change.newValue) || t("common:none"),
+          };
         }),
       };
     });
@@ -512,24 +740,218 @@ export default function GenerativeChat({
       (a, b) => new Date(a.timestamp) - new Date(b.timestamp),
     );
     setMessagesWithHistory(combinedMessages);
-  }, [messages, history, isRAGSession]);
+  }, [
+    messages,
+    history,
+    isRAGSession,
+    modelComponent,
+    ragComponentsByName,
+    componentPropertiesByName,
+    nestedComponentNames,
+    documentNamesById,
+  ]);
 
-  const formatHistoryValue = (value) => {
+  useEffect(() => {
+    const names = new Set();
+    history.forEach((entry) =>
+      (entry.changes ?? []).forEach((change) => {
+        collectComponentNames(change.oldValue, names);
+        collectComponentNames(change.newValue, names);
+      }),
+    );
+    const language = i18n.language;
+    const missing = [...names].filter(
+      (name) => !requestedComponentsRef.current.has(`${language}:${name}`),
+    );
+    if (missing.length === 0) return;
+    missing.forEach((name) =>
+      requestedComponentsRef.current.add(`${language}:${name}`),
+    );
+    let cancelled = false;
+    Promise.allSettled(missing.map((name) => getComponentById(name))).then(
+      (results) => {
+        if (cancelled) return;
+        const labels = {};
+        const properties = {};
+        results.forEach((result, index) => {
+          if (result.status !== "fulfilled" || !result.value) return;
+          const component = result.value;
+          labels[missing[index]] = component.display_name || missing[index];
+          properties[missing[index]] = component.schema?.properties ?? {};
+        });
+        setNestedComponentNames((previous) => ({ ...previous, ...labels }));
+        setComponentPropertiesByName((previous) => ({
+          ...previous,
+          ...properties,
+        }));
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [history, i18n.language]);
+
+  const ragParameterLabel = (parameter) => {
+    switch (parameter) {
+      case "chunking_model":
+        return t("generative:history.ragParameters.chunkingModel");
+      case "query_transformation":
+        return t("generative:history.ragParameters.queryTransformation");
+      case "retriever_model":
+        return t("generative:history.ragParameters.retrieverModel");
+      case "generation_model":
+        return t("generative:history.ragParameters.generationModel");
+      case "prompt":
+        return t("generative:history.ragParameters.prompt");
+      case "documents":
+        return t("generative:history.ragParameters.documents");
+      default:
+        return null;
+    }
+  };
+
+  const componentLabel = (name) =>
+    modelsByName[name] ||
+    ragComponentsByName[name] ||
+    nestedComponentNames[name] ||
+    name;
+
+  const formatNestedValue = (value) => {
+    if (value === null || value === undefined || value === "")
+      return t("common:none");
+    if (typeof value === "boolean")
+      return t(value ? "common:on" : "common:off");
+    if (isComponentValue(value)) return componentLabel(value.component);
+    if (Array.isArray(value)) {
+      if (value.length === 0) return t("common:none");
+      return value
+        .map((item) => formatNestedValue(item))
+        .join(t("common:listSeparator"));
+    }
+    if (isPlainObject(value)) {
+      try {
+        return JSON.stringify(value);
+      } catch {
+        return String(value);
+      }
+    }
+    return String(value);
+  };
+
+  const nestedChangeRows = (oldValue, newValue, key, label, depth, owner) => {
+    if (sameValue(oldValue, newValue)) return [];
+    if (
+      isComponentValue(oldValue) &&
+      isComponentValue(newValue) &&
+      oldValue.component === newValue.component
+    ) {
+      const properties = componentPropertiesByName[newValue.component] ?? {};
+      const oldParams = oldValue.params ?? {};
+      const newParams = newValue.params ?? {};
+      return [
+        ...new Set([...Object.keys(oldParams), ...Object.keys(newParams)]),
+      ].flatMap((param) =>
+        nestedChangeRows(
+          oldParams[param],
+          newParams[param],
+          `${key}.${param}`,
+          propertyLabel(param, properties[param]),
+          depth + 1,
+          depth > 0 ? componentLabel(newValue.component) : null,
+        ),
+      );
+    }
+    if (
+      Array.isArray(oldValue) &&
+      Array.isArray(newValue) &&
+      oldValue.length === newValue.length &&
+      oldValue.every(
+        (item, index) =>
+          isComponentValue(item) &&
+          isComponentValue(newValue[index]) &&
+          item.component === newValue[index].component,
+      )
+    ) {
+      return oldValue.flatMap((item, index) =>
+        nestedChangeRows(
+          item,
+          newValue[index],
+          `${key}.${index}`,
+          label,
+          depth,
+        ),
+      );
+    }
+    if (isPlainObject(oldValue) && isPlainObject(newValue)) {
+      return [
+        ...new Set([...Object.keys(oldValue), ...Object.keys(newValue)]),
+      ].flatMap((param) =>
+        nestedChangeRows(
+          oldValue[param],
+          newValue[param],
+          `${key}.${param}`,
+          propertyLabel(param, undefined),
+          depth + 1,
+          owner,
+        ),
+      );
+    }
+    const setting = label ?? key;
+    const [from, to] =
+      isMultilineText(oldValue) || isMultilineText(newValue)
+        ? changedLines(oldValue, newValue)
+        : [formatNestedValue(oldValue), formatNestedValue(newValue)];
+    return [
+      {
+        key,
+        label: owner
+          ? t("generative:history.settingOf", { setting, component: owner })
+          : setting,
+        from: from || t("common:none"),
+        to: to || t("common:none"),
+      },
+    ];
+  };
+
+  const formatDocumentList = (ids) => {
+    if (ids.length === 0) return t("common:none");
+    const names = ids
+      .map((id) => documentNamesById.get(String(id)))
+      .filter(Boolean);
+    const unknown = ids.length - names.length;
+    if (unknown > 0)
+      names.push(
+        t("generative:chat.otherDocuments", {
+          count: unknown,
+        }),
+      );
+    return names.join(", ");
+  };
+
+  const formatHistoryValue = (value, parameter) => {
     if (value === null || value === undefined) {
       return "";
+    }
+
+    if (parameter === "documents" && Array.isArray(value)) {
+      return formatDocumentList(value);
     }
 
     if (typeof value === "string") {
       return value;
     }
 
-    if (typeof value === "number" || typeof value === "boolean") {
+    if (typeof value === "boolean") {
+      return t(value ? "common:on" : "common:off");
+    }
+
+    if (typeof value === "number") {
       return String(value);
     }
 
     if (typeof value === "object") {
       if (value.component) {
-        return value.component;
+        return componentLabel(value.component);
       }
 
       try {
@@ -542,6 +964,71 @@ export default function GenerativeChat({
     return String(value);
   };
 
+  const formatTime = (value) =>
+    value ? new Date(value).toLocaleTimeString(dateLocale) : null;
+
+  const indexingNotice =
+    indexStatus?.status === "not_indexed" || indexStatus?.status === "stale";
+
+  const renderEntry = (message) => (
+    <Box width="100%" mt={virtualized ? 0 : 1} pt={virtualized ? 2 : 0}>
+      {message.type === "history" ? (
+        <ChatHistoryEvent
+          isModelChange={message.isModelChange}
+          changes={message.changes}
+          time={formatTime(message.timestamp)}
+        />
+      ) : (
+        <>
+          <UserMessage
+            input={message.input}
+            time={formatTime(message.timestamp)}
+          />
+          {!isRunSettled(message.status) &&
+          resolveRAGProgressText(message.progress) ? (
+            <Box mb={4}>
+              <RAGChatProgress progress={message.progress} />
+            </Box>
+          ) : (
+            <ModelReply
+              status={message.status}
+              output={message.output}
+              references={message.referenceOutput}
+              endTime={formatTime(message.end_time)}
+              sources={
+                message.status === 3 &&
+                isRAGSession &&
+                (message.referenceOutput || message.traceOutput) ? (
+                  <SourcesDisplay
+                    references={message.referenceOutput}
+                    trace={message.traceOutput}
+                    userMessage={message.userMessage}
+                    sessionId={sessionId}
+                  />
+                ) : null
+              }
+              onRetry={() => handleRetryFailed(message.id)}
+              onDismiss={() => handleDismissFailed(message.id)}
+            />
+          )}
+          {!isRunSettled(message.status) && indexingNotice && (
+            <Box mb={4}>
+              <PlatformMessage>
+                <Typography variant="body1">
+                  <LoadingText>
+                    {indexStatus.status === "stale"
+                      ? t("generative:rag.index.reindexingChatBlocked")
+                      : t("generative:rag.index.indexingChatBlocked")}
+                  </LoadingText>
+                </Typography>
+              </PlatformMessage>
+            </Box>
+          )}
+        </>
+      )}
+    </Box>
+  );
+
   return (
     <Box
       display="flex"
@@ -552,42 +1039,18 @@ export default function GenerativeChat({
       height={"100%"}
       sx={{ overflow: "hidden", minHeight: 0 }}
     >
-      {/* Model display */}
-      <Box
-        sx={{
-          width: "100%",
-          display: "flex",
-          flexDirection: "row",
-          justifyContent: "space-between",
-          alignItems: "center",
-          borderRadius: 1,
-          minHeight: 40,
-          my: 2,
-          px: 1,
+      <ChatHeader
+        session={sessionInfo}
+        isRAG={isRAGSession}
+        history={history}
+        schemaProperties={modelComponent?.schema?.properties}
+        onModelChanged={() => {
+          getSessionInfo();
+          fetchSessions();
+          setParamsVersion((v) => v + 1);
         }}
-      >
-        <Typography>
-          {sessionInfo?.name || t("generative:label.untitledSession")}{" "}
-          {sessionInfo?.description ? ":" : null} {sessionInfo?.description}
-        </Typography>
-
-        {!isRAGSession && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <ModelSwitcher
-              sessionId={sessionId}
-              taskName={sessionInfo?.task_name}
-              currentModelName={sessionInfo?.model_name}
-              onChanged={() => {
-                getSessionInfo();
-                fetchSessions();
-                setParamsVersion((v) => v + 1);
-              }}
-            />
-          </Box>
-        )}
-      </Box>
-
-      <Divider sx={{ width: "100%", bgcolor: "divider" }} />
+        onRenamed={getSessionInfo}
+      />
 
       {/* Chat display */}
       <Box
@@ -611,174 +1074,36 @@ export default function GenerativeChat({
           overflow={"auto"}
           mt={1}
           p={2}
-          ref={chatContainerRef}
+          ref={setChatContainer}
           onScroll={handleScroll}
         >
-          {messagesWithHistory?.map((message) => {
-            return (
-              <Box
-                key={`${message.type}_${message.id}`}
-                display="flex"
-                flexDirection="column"
-                justifyContent="flex-start"
-                flexGrow={0}
-                gap={1}
-                width={"100%"}
-                //height={"100%"}
-                mt={1}
-              >
-                {message.type === "history" ? (
-                  <Typography variant="body1" sx={{ opacity: 0.8 }}>
-                    <Trans
-                      i18nKey={
-                        message.isModelChange
-                          ? "generative:label.modelChangeEvent"
-                          : "generative:label.parameterChangeEvent"
-                      }
-                    >
-                      {message.isModelChange
-                        ? "Model changed: "
-                        : "Hyperparameters updated: "}
-                      <span>{message.changedMessage}</span>
-                    </Trans>
-                  </Typography>
-                ) : (
-                  <>
-                    <ChatBubble
-                      messages={message.input}
-                      sender={"User"}
-                      timestamp={new Date(
-                        message.timestamp,
-                      ).toLocaleTimeString()}
-                      isUser={true}
-                    />
-                    {message.status === 3 ? (
-                      <>
-                        {isRAGSession &&
-                        (message.referenceOutput || message.traceOutput) ? (
-                          // For RAG messages, we need custom layout to insert sources before timestamp
-                          <>
-                            <ChatBubble
-                              messages={message.output}
-                              sender={t("common:model")}
-                              timestamp={null} // We'll handle timestamp separately
-                              references={message.referenceOutput}
-                            />
-                            <SourcesDisplay
-                              references={message.referenceOutput}
-                              trace={message.traceOutput}
-                              userMessage={message.userMessage}
-                              sessionId={sessionId}
-                            />
-                            {/* Add timestamp after sources with proper alignment */}
-                            <Box
-                              sx={{
-                                ml: "40px", // Same alignment as sources and message content
-                                mt: 1,
-                                display: "flex",
-                                justifyContent: "flex-start",
-                              }}
-                            >
-                              <Box
-                                sx={{
-                                  fontSize: "0.75rem",
-                                  color: "text.secondary",
-                                  opacity: 0.7,
-                                }}
-                              >
-                                {new Date(
-                                  message.end_time,
-                                ).toLocaleTimeString()}
-                              </Box>
-                            </Box>
-                          </>
-                        ) : (
-                          // For non-RAG messages, use normal ChatBubble with timestamp
-                          <ChatBubble
-                            messages={message.output}
-                            sender={t("common:model")}
-                            timestamp={new Date(
-                              message.end_time,
-                            ).toLocaleTimeString()}
-                          />
-                        )}
-                      </>
-                    ) : message.status === 4 || message.status === 5 ? (
-                      <ChatBubble
-                        messages={message.status === 4 ? message.output : null}
-                        sender={t("common:model")}
-                        isError={message.status === 4}
-                        isCancelled={message.status === 5}
-                        actions={
-                          <Box sx={{ display: "flex", gap: 1, mt: 1, ml: 2 }}>
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              onClick={() => handleRetryFailed(message.id)}
-                            >
-                              {t("generative:button.retryReply")}
-                            </Button>
-                            <Button
-                              size="small"
-                              onClick={() => handleDismissFailed(message.id)}
-                            >
-                              {t("generative:button.dismissReply")}
-                            </Button>
-                          </Box>
-                        }
-                        timestamp={
-                          message.end_time
-                            ? new Date(message.end_time).toLocaleTimeString()
-                            : null
-                        }
-                      />
-                    ) : (
-                      <>
-                        {/* Resolve here too: a truthy payload the helper
-                            cannot render (unknown stage, missing queries)
-                            must still fall back to the waiting bubble instead
-                            of leaving the in-flight row blank. */}
-                        {resolveRAGProgressText(message.progress) ? (
-                          <RAGChatProgress progress={message.progress} />
-                        ) : (
-                          <ChatBubble
-                            isWaiting={true}
-                            sender={t("common:model")}
-                          />
-                        )}
-                        {/* Only where the chat job still has to index: with
-                            eager indexing this is the fallback path, and
-                            "no_documents" never indexes at all. */}
-                        {(indexStatus?.status === "not_indexed" ||
-                          indexStatus?.status === "stale") && (
-                          <PlatformMessage showSpinner={true}>
-                            <Typography variant="body1">
-                              {indexStatus.status === "stale"
-                                ? t(
-                                    "generative:rag.index.reindexingChatBlocked",
-                                  )
-                                : t("generative:rag.index.indexingChatBlocked")}
-                            </Typography>
-                          </PlatformMessage>
-                        )}
-                      </>
-                    )}
-                  </>
-                )}
-              </Box>
-            );
-          })}
-
-          {/* Says why the composer is disabled. It lives in the thread, where
-              the user is looking, and unmounts when the run ends. */}
-          {/* Same top margin as each history entry, so it is spaced like them. */}
+          {virtualized && scrollParent ? (
+            <Virtuoso
+              ref={virtuosoRef}
+              customScrollParent={scrollParent}
+              data={messagesWithHistory}
+              increaseViewportBy={800}
+              initialTopMostItemIndex={{ index: "LAST", align: "end" }}
+              computeItemKey={(_, message) => `${message.type}_${message.id}`}
+              style={{ width: "100%" }}
+              itemContent={(_, message) => renderEntry(message)}
+            />
+          ) : (
+            messagesWithHistory?.map((message) => (
+              <Fragment key={`${message.type}_${message.id}`}>
+                {renderEntry(message)}
+              </Fragment>
+            ))
+          )}
           {isIndexing && (
-            <Box width="100%" mt={1}>
-              <PlatformMessage showSpinner={true}>
+            <Box width="100%" mt={1} mb={4}>
+              <PlatformMessage>
                 <Typography variant="body1">
-                  {indexStatus.reindexing
-                    ? t("generative:rag.index.reindexingChatBlocked")
-                    : t("generative:rag.index.indexingChatBlocked")}
+                  <LoadingText>
+                    {indexStatus.reindexing
+                      ? t("generative:rag.index.reindexingChatBlocked")
+                      : t("generative:rag.index.indexingChatBlocked")}
+                  </LoadingText>
                 </Typography>
               </PlatformMessage>
             </Box>
@@ -786,87 +1111,87 @@ export default function GenerativeChat({
         </Box>
 
         {showScrollButton && (
-          <IconButton
-            onClick={() => scrollToBottom(true)}
-            aria-label={t("generative:label.scrollToBottom")}
-            sx={{
-              position: "absolute",
-              bottom: 16,
-              right: 16,
-              bgcolor: "background.paper",
-              border: 1,
-              borderColor: "divider",
-              boxShadow: 2,
-              "&:hover": { bgcolor: "background.paper" },
-            }}
+          <Tooltip
+            title={t("generative:label.scrollToBottom")}
+            placement="left"
           >
-            <KeyboardArrowDownIcon />
-          </IconButton>
+            <IconButton
+              onClick={() => scrollToBottom(true)}
+              aria-label={t("generative:label.scrollToBottom")}
+              sx={{
+                position: "absolute",
+                bottom: 16,
+                right: 16,
+                bgcolor: "background.paper",
+                border: 1,
+                borderColor: "divider",
+                boxShadow: 2,
+                "&:hover": { bgcolor: "background.paper" },
+              }}
+            >
+              <KeyboardArrowDownIcon />
+            </IconButton>
+          </Tooltip>
         )}
       </Box>
 
       {/* Chat input, or a download prompt when the model is not available */}
-      {modelBlocked ? (
-        <Box
-          sx={{
-            width: "100%",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 1,
-            p: 3,
-            borderRadius: 1,
-            border: 1,
-            borderColor: "divider",
-            bgcolor: "action.hover",
-          }}
-        >
-          <Typography variant="body2" color="text.secondary">
-            {credentialsLocked
-              ? t("generative:label.modelRequiresCredentials", {
-                  platform: requiredPlatforms,
-                })
-              : t("generative:label.modelNotDownloaded")}
-          </Typography>
-          {credentialsLocked ? (
-            <Button
-              size="small"
-              variant="outlined"
-              startIcon={<VpnKeyOutlinedIcon />}
-              onClick={() => setCredentialsDialogOpen(true)}
-            >
-              {t("credentials:manage")}
-            </Button>
-          ) : (
-            <ComponentDownloadControl
-              component={modelComponent}
-              onStatusChange={() => refreshModelStatus()}
+      <Box sx={{ width: "100%", flexShrink: 0, px: 4, pt: 2, pb: 4 }}>
+        {modelBlocked ? (
+          <Box
+            sx={{
+              width: "100%",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 2,
+              p: 3,
+              borderRadius: (theme) => `${theme.layout.radius.surface}px`,
+              border: (theme) => `1px solid ${theme.palette.ui.borderMed}`,
+              bgcolor: "background.box",
+            }}
+          >
+            <Typography variant="body2" color="text.secondary">
+              {credentialsLocked
+                ? t("generative:label.modelRequiresCredentials", {
+                    platform: requiredPlatforms,
+                  })
+                : t("generative:label.modelNotDownloaded")}
+            </Typography>
+            {credentialsLocked ? (
+              <DashButton
+                tone="secondary"
+                startIcon={<VpnKeyOutlinedIcon />}
+                onClick={() => setCredentialsDialogOpen(true)}
+              >
+                {t("credentials:manage")}
+              </DashButton>
+            ) : (
+              <ComponentDownloadControl
+                component={modelComponent}
+                onStatusChange={() => refreshModelStatus()}
+              />
+            )}
+          </Box>
+        ) : (
+          <>
+            <MediaInput
+              key={sessionId}
+              onSendMessage={handleSendMessage}
+              isLoading={isLoadingMessage || isIndexing}
+              inputsCardinality={inputsCardinality}
+              canStop={canStopReplies && liveReplyIds.length > 0}
+              stopping={stopping}
+              onStop={handleStopReplies}
             />
-          )}
-        </Box>
-      ) : (
-        <>
-          <MediaInput
-            key={sessionId}
-            onSendMessage={handleSendMessage}
-            isLoading={isLoadingMessage || isIndexing}
-            inputsCardinality={inputsCardinality}
-          />
-        </>
-      )}
-
-      {/* Session Info Modal */}
-      {sessionInfo && (
-        <InfoSessionModal
-          sessionData={sessionInfo}
-          open={sessionInfoVisible}
-          onClose={() => setSessionInfoVisible(false)}
-        />
-      )}
+          </>
+        )}
+      </Box>
 
       <CredentialsDialog
         open={credentialsDialogOpen}
         onClose={() => setCredentialsDialogOpen(false)}
+        focusName={credentialToFocus(modelComponent)}
       />
     </Box>
   );

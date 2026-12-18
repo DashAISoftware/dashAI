@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, CircularProgress, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 
 import { getReports, deleteReport } from "../../../api/report";
 import { getComponents } from "../../../api/component";
 import ReportCard from "../../reports/ReportCard";
+import LoadingText from "../../shared/LoadingText";
+import OperationState from "./OperationState";
 
 /** Statuses that mean a report job is still outstanding. */
 const IN_FLIGHT = [1, 2];
@@ -20,7 +22,7 @@ const POLL_INTERVAL_MS = 3000;
  * how explainers are added and ordered.
  */
 export default function ReportResultsTab({ run, session, refreshTrigger }) {
-  const { t } = useTranslation(["reports"]);
+  const { t } = useTranslation(["reports", "common"]);
   const { enqueueSnackbar } = useSnackbar();
 
   const [reports, setReports] = useState([]);
@@ -140,19 +142,17 @@ export default function ReportResultsTab({ run, session, refreshTrigger }) {
 
   if (loading) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
-        <CircularProgress />
-      </Box>
+      <OperationState kind="loading" minHeight={200} loadingMark>
+        <LoadingText>{t("common:loading")}</LoadingText>
+      </OperationState>
     );
   }
 
   if (reports.length === 0) {
     return (
-      <Box sx={{ py: 6, textAlign: "center" }}>
-        <Typography variant="body2" color="text.secondary">
-          {t("reports:message.empty")}
-        </Typography>
-      </Box>
+      <OperationState kind="empty" minHeight={200} emptyMark>
+        {t("reports:message.empty")}
+      </OperationState>
     );
   }
 

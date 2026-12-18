@@ -22,12 +22,11 @@
     "unknown": "Descarga la nueva versión desde GitHub."
   },
   "downloadUpdate": "Descargar actualización ({{size}})",
-  "downloading": "Descargando actualización... {{percent}}%",
-  "downloadingShort": "Descargando...",
+  "downloadingShort": "Descargando",
   "downloadFailed": "No se pudo descargar la actualización.",
   "installRestart": "Instalar y reiniciar",
   "openInstaller": "Abrir instalador",
-  "installing": "Instalando...",
+  "installing": "Instalando",
   "installFailed": "No se pudo instalar la actualización. {{error}}",
   "jobsRunningWarning": "Hay trabajos en curso. Instalar cierra dashAI y los detiene.",
   "installAnyway": "Instalar igualmente",
@@ -37,5 +36,7 @@
     "windows": "Acepta el aviso de Windows para continuar. dashAI se cerrará y se abrirá de nuevo al terminar la instalación.",
     "appimage": "dashAI se está reiniciando con la nueva versión.",
     "macos": "Se abrió el instalador. Arrastra dashAI a Aplicaciones, reemplaza la versión anterior y vuelve a abrirla."
-  }
+  },
+  "checking": "Buscando actualizaciones",
+  "checkAgain": "Volver a buscar"
 }

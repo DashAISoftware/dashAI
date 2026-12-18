@@ -7,8 +7,12 @@ import {
   useMaterialReactTable,
 } from "material-react-table";
 import { useTheme } from "@mui/material/styles";
-import { Box, IconButton, Stack, Tooltip, Typography } from "@mui/material";
-import { PlayArrow, Delete, Visibility } from "@mui/icons-material";
+import { Box, Stack, Tooltip, Typography } from "@mui/material";
+import { alpha } from "@mui/material/styles";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import RunAction from "./session/RunAction";
 import { useTranslation } from "react-i18next";
 import { useTableLocalization } from "../../utils/useTableLocalization";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
@@ -21,7 +25,41 @@ import {
   getComponentCredentialState,
 } from "../credentials/credentialStatus";
 import { canTrainRun, isRunActive } from "../../utils/runStatus";
+import { richTooltipSlotProps } from "../../styles/surfaces";
 import { useModels } from "./ModelsContext";
+import {
+  dataTableBodyCellSx,
+  dataTableHeadSx,
+  dataTablePaperProps,
+} from "../../styles/dataTable";
+
+function EmptyMetric({ label, reason = null }) {
+  const content = (
+    <Box
+      component="span"
+      aria-label={reason ?? label}
+      sx={{
+        fontSize: "body2.fontSize",
+        color: "text.secondary",
+        cursor: reason ? "help" : "default",
+      }}
+    >
+      {label}
+    </Box>
+  );
+  return reason ? (
+    <Tooltip title={reason} arrow placement="top">
+      {content}
+    </Tooltip>
+  ) : (
+    content
+  );
+}
+
+EmptyMetric.propTypes = {
+  label: PropTypes.string.isRequired,
+  reason: PropTypes.string,
+};
 
 /**
  * Compact comparison table showing all runs in a session.
@@ -105,15 +143,12 @@ function ModelComparisonTable({
   const runTypeStyles = {
     withoutHpo: {
       bg: "transparent",
-      label: t("models:label.withoutHpo"),
     },
     withHpo: {
-      bg: theme.palette.accentInverse.purpleDim,
-      label: t("models:label.withHpo"),
+      bg: theme.palette.accentInverse.tealDim,
     },
     nestedCv: {
-      bg: theme.palette.accentInverse.amberDim,
-      label: t("models:label.nestedCv"),
+      bg: theme.palette.accentInverse.brownDim,
     },
   };
 
@@ -176,7 +211,8 @@ function ModelComparisonTable({
     return Array.from(metricsSet).map((metricField) => {
       const metricName = metricField.replace(/^(test|train|val|full)_/, "");
       const metricInfo = metrics.find((m) => m.name === metricName);
-      const metricDescription = metricInfo?.description || metricName;
+      const metricLabel = metricInfo?.display_name || metricName;
+      const metricDescription = metricInfo?.description || metricLabel;
       const maximize = directionOf(metricInfo);
 
       const directionArrow =
@@ -188,9 +224,23 @@ function ModelComparisonTable({
             ? t("models:label.lowerIsBetter")
             : "";
 
-      const tooltipContent = directionLabel
-        ? `${metricDescription} — ${directionLabel}`
-        : metricDescription;
+      const tooltipContent = (
+        <Box>
+          <Box sx={{ fontSize: "subtitle2.fontSize", fontWeight: 700 }}>
+            {metricLabel}
+          </Box>
+          {metricDescription !== metricLabel && (
+            <Box sx={{ mt: 1, color: "text.secondary" }}>
+              {metricDescription}
+            </Box>
+          )}
+          {directionLabel && (
+            <Box sx={{ mt: 2, fontWeight: 600, color: "primary.main" }}>
+              {`${directionArrow} ${directionLabel}`}
+            </Box>
+          )}
+        </Box>
+      );
 
       const bestVal = bestValues[metricField];
       const metricsKey = `${metricSplit}_metrics`;
@@ -198,10 +248,15 @@ function ModelComparisonTable({
       return {
         id: metricField,
         accessorFn: (row) => row[metricsKey]?.[metricName],
-        header: `${metricName} ${directionArrow}`.trim(),
+        header: `${metricLabel} ${directionArrow}`.trim(),
         size: 120,
         Header: () => (
-          <Tooltip title={tooltipContent} arrow placement="top">
+          <Tooltip
+            title={tooltipContent}
+            arrow
+            placement="top"
+            slotProps={richTooltipSlotProps(theme)}
+          >
             <Box
               sx={{
                 cursor: "help",
@@ -210,7 +265,7 @@ function ModelComparisonTable({
                 textOverflow: "ellipsis",
               }}
             >
-              {metricName}
+              {metricLabel}
               {directionArrow && (
                 <Box component="span" sx={{ ml: 1, opacity: 0.7 }}>
                   {directionArrow}
@@ -223,23 +278,19 @@ function ModelComparisonTable({
           const { status } = row.original;
           const isRunning = isRunActive(status);
 
-          if (isRunning) return "-";
+          if (isRunning)
+            return <EmptyMetric label={t("models:compare.training")} />;
+          if (status === 5)
+            return <EmptyMetric label={t("common:cancelled")} />;
           const val = cell.getValue();
           if (val === null || val === undefined) {
             const reason =
               row.original[`${metricSplit}_metrics_unavailable`]?.[metricName];
-            return reason ? (
-              <Tooltip title={reason} arrow placement="top">
-                <Box
-                  component="span"
-                  aria-label={reason}
-                  sx={{ cursor: "help" }}
-                >
-                  -
-                </Box>
-              </Tooltip>
-            ) : (
-              "-"
+            return (
+              <EmptyMetric
+                label={t("models:compare.noValue")}
+                reason={reason}
+              />
             );
           }
 
@@ -261,25 +312,36 @@ function ModelComparisonTable({
               sx={{
                 display: "flex",
                 flexDirection: "column",
-                alignItems: "center",
+                alignItems: "flex-start",
                 gap: 0.25,
+                fontFamily: "fontFamilyMono",
+                fontSize: "subtitle2.fontSize",
               }}
             >
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Box component="span" sx={{ fontWeight: isBest ? 650 : 400 }}>
+                  {formatted}
+                </Box>
                 {isBest && (
                   <Tooltip title={t("models:label.bestModel")} placement="top">
                     <Box
                       component="span"
-                      sx={{ color: "warning.main", lineHeight: 1 }}
+                      aria-label={t("models:label.bestModel")}
+                      sx={{
+                        color: "warning.main",
+                        lineHeight: 1,
+                        fontSize: "body2.fontSize",
+                      }}
                     >
                       ★
                     </Box>
                   </Tooltip>
                 )}
-                <Box>{formatted}</Box>
               </Box>
               {stdValue !== null && (
-                <Box sx={{ fontSize: "0.9em", color: "text.secondary" }}>
+                <Box
+                  sx={{ fontSize: "body2.fontSize", color: "text.secondary" }}
+                >
                   ±{Number(stdValue).toFixed(4)}
                 </Box>
               )}
@@ -297,7 +359,7 @@ function ModelComparisonTable({
       {
         accessorKey: "name",
         header: t("common:modelName"),
-        size: 120,
+        size: 170,
         Cell: ({ cell }) => (
           <Tooltip title={cell.getValue()} placement="top" arrow>
             <Box
@@ -305,7 +367,8 @@ function ModelComparisonTable({
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
-                width: "120px",
+                maxWidth: 170,
+                fontWeight: 600,
               }}
             >
               {cell.getValue()}
@@ -325,10 +388,11 @@ function ModelComparisonTable({
           <Tooltip title={cell.getValue()} placement="top" arrow>
             <Box
               sx={{
-                width: "120px",
+                maxWidth: 160,
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
+                color: "text.secondary",
               }}
             >
               {cell.getValue()}
@@ -342,77 +406,62 @@ function ModelComparisonTable({
         header: t("common:actions"),
         enableSorting: false,
         enableColumnFilter: false,
-        size: 150,
+        size: 112,
+        grow: false,
         Cell: ({ row }) => {
           const canTrain = canTrainRun(row.original.status);
           const isRunning = isRunActive(row.original.status);
           const modelReady = isModelReady(row.original.model_name);
           const modelLocked = isModelLocked(row.original.model_name);
 
+          const trainTooltip = modelLocked
+            ? t("credentials:requiredTooltip", {
+                platform: getComponentCredentialState(
+                  models.find((m) => m.name === row.original.model_name) || {},
+                  credentialStatuses,
+                  credentialsLoaded,
+                ).requiredPlatforms,
+              })
+            : modelReady
+              ? t("common:train")
+              : t("common:componentDownload.mustDownload");
+
           return (
-            <Box sx={{ display: "flex", gap: 1 }}>
-              <Tooltip
-                title={
-                  modelLocked
-                    ? t("credentials:requiredTooltip", {
-                        platform: getComponentCredentialState(
-                          models.find(
-                            (m) => m.name === row.original.model_name,
-                          ) || {},
-                          credentialStatuses,
-                          credentialsLoaded,
-                        ).requiredPlatforms,
-                      })
-                    : modelReady
-                      ? t("common:train")
-                      : t("common:componentDownload.mustDownload")
+            <Box
+              sx={{ display: "flex", gap: 0.5 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <RunAction
+                label={t("common:train")}
+                tooltip={trainTooltip}
+                size={28}
+                disabled={!canTrain || !modelReady || modelLocked}
+                onClick={() =>
+                  onTrain(runs.find((r) => r.id === row.original.id))
                 }
               >
-                <span>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onTrain(runs.find((r) => r.id === row.original.id));
-                    }}
-                    disabled={!canTrain || !modelReady || modelLocked}
-                    color="primary"
-                  >
-                    <PlayArrow fontSize="small" />
-                  </IconButton>
-                </span>
-              </Tooltip>
-
-              <Tooltip title={t("common:viewDetails")}>
-                <IconButton
-                  size="small"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onViewDetails(runs.find((r) => r.id === row.original.id));
-                  }}
-                  color="default"
-                >
-                  <Visibility fontSize="small" />
-                </IconButton>
-              </Tooltip>
-
-              <Tooltip title={t("common:delete")}>
-                <span>
-                  <IconButton
-                    size="small"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setRunToDelete(
-                        runs.find((r) => r.id === row.original.id),
-                      );
-                    }}
-                    disabled={isRunning}
-                    color="error"
-                  >
-                    <Delete fontSize="small" />
-                  </IconButton>
-                </span>
-              </Tooltip>
+                <PlayArrowRoundedIcon />
+              </RunAction>
+              <RunAction
+                label={t("common:viewDetails")}
+                size={28}
+                onClick={() =>
+                  onViewDetails(runs.find((r) => r.id === row.original.id))
+                }
+              >
+                <VisibilityOutlinedIcon />
+              </RunAction>
+              <RunAction
+                label={t("common:delete")}
+                size={28}
+                danger
+                disabled={isRunning}
+                onClick={() =>
+                  setRunToDelete(runs.find((r) => r.id === row.original.id))
+                }
+              >
+                <DeleteRoundedIcon />
+              </RunAction>
             </Box>
           );
         },
@@ -429,6 +478,7 @@ function ModelComparisonTable({
     onDelete,
     credentialStatuses,
     credentialsLoaded,
+    theme,
   ]);
 
   const columnOrder = useMemo(
@@ -439,16 +489,8 @@ function ModelComparisonTable({
   const table = useMaterialReactTable({
     columns,
     data,
-    mrtTheme: { baseBackgroundColor: theme.palette.background.box },
-    muiTablePaperProps: {
-      elevation: 0,
-      sx: {
-        display: "flex",
-        flexDirection: "column",
-        border: "1px solid",
-        borderColor: "divider",
-      },
-    },
+    mrtTheme: { baseBackgroundColor: theme.palette.background.paper },
+    muiTablePaperProps: dataTablePaperProps(theme),
     localization,
     initialState: { density: "compact" },
     enableStickyHeader: false,
@@ -456,9 +498,14 @@ function ModelComparisonTable({
     enablePagination: false,
     enableTopToolbar: false,
     enableBottomToolbar: false,
-    muiTableBodyCellProps: { sx: { py: 1, whiteSpace: "pre" } },
-    muiTableHeadCellProps: { sx: { py: 1 } },
-    state: { columnOrder },
+    muiTableBodyCellProps: { sx: dataTableBodyCellSx(theme) },
+    muiTableHeadCellProps: { align: "center", sx: dataTableHeadSx(theme) },
+    enableColumnPinning: true,
+    enableColumnActions: true,
+    state: {
+      columnOrder,
+      columnPinning: { left: [], right: ["actions"] },
+    },
     muiTableBodyRowProps: ({ row }) => {
       const runType = getRunType(row.original);
       const { bg } = runTypeStyles[runType] ?? runTypeStyles.withoutHpo;
@@ -469,7 +516,15 @@ function ModelComparisonTable({
         sx: {
           cursor: onRowClick ? "pointer" : "default",
           backgroundColor: bg,
-          "&:hover td": { backgroundColor: "transparent" },
+          "& td": { backgroundColor: "transparent" },
+          "& td[data-pinned='true']": {
+            background: `linear-gradient(${bg}, ${bg}), ${theme.palette.background.paper}`,
+            boxShadow: `inset 1px 0 0 ${theme.palette.divider}`,
+          },
+          "&:last-of-type td": { borderBottom: "none" },
+          "&:hover td": {
+            backgroundColor: alpha(theme.palette.primary.main, 0.05),
+          },
         },
       };
     },
@@ -491,8 +546,8 @@ function ModelComparisonTable({
       {/* Legend for run types (default, hpo, nestedCv) */}
       <Stack
         direction="row"
-        spacing={2}
-        sx={{ mt: 1, flexWrap: "wrap", alignItems: "center" }}
+        spacing={4}
+        sx={{ mt: 2, flexWrap: "wrap", alignItems: "center" }}
       >
         {runTypeLegend.map((item) => (
           <Box
@@ -503,12 +558,12 @@ function ModelComparisonTable({
               sx={{
                 width: 12,
                 height: 12,
-                borderRadius: "50%",
+                borderRadius: "3px",
                 backgroundColor: item.bg,
-                border: `1px solid ${theme.palette.ui.border}`,
+                border: `1px solid ${theme.palette.ui.borderMed}`,
               }}
             />
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
               {t(`models:label.${item.key}`)}
             </Typography>
           </Box>

@@ -1,14 +1,10 @@
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Typography,
-} from "@mui/material";
+import { Typography } from "@mui/material";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
+import DashButton from "../../shared/DashButton";
 import { getDocumentTitle, resolveChunkLabel } from "../RAG/traceUtils";
 
 const DOCUMENT_ROUTE_PREFIX = "/app/data/documents/";
@@ -34,30 +30,36 @@ export function CitedChunkDialog({ open, onClose, chunk }) {
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ overflowWrap: "anywhere" }}>
-        {getDocumentTitle(chunk, chunk.document_id, t)}
-      </DialogTitle>
-      <DialogContent dividers>
-        <Typography variant="subtitle2" sx={{ mb: 1 }}>
-          {resolveChunkLabel(chunk, t)}
-        </Typography>
-        <Typography
-          variant="body2"
-          sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
-        >
-          {chunk.text.replace(/\\n/g, "\n")}
-        </Typography>
-      </DialogContent>
-      <DialogActions>
-        {hasDocument && (
-          <Button onClick={openDocument}>
-            {t("generative:traceChunks.openDocument")}
-          </Button>
-        )}
-        <Button onClick={onClose}>{t("common:close")}</Button>
-      </DialogActions>
-    </Dialog>
+    <RAGAdvancedDialog
+      open={open}
+      onClose={onClose}
+      title={getDocumentTitle(chunk, chunk.document_id, t)}
+      subtitle={resolveChunkLabel(chunk, t)}
+      minHeight={0}
+      actions={
+        <>
+          {hasDocument && (
+            <DashButton
+              tone="text"
+              startIcon={<OpenInNewIcon />}
+              onClick={openDocument}
+            >
+              {t("generative:traceChunks.openDocument")}
+            </DashButton>
+          )}
+          <DashButton tone="primary" onClick={onClose}>
+            {t("common:close")}
+          </DashButton>
+        </>
+      }
+    >
+      <Typography
+        variant="subtitle1"
+        sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+      >
+        {chunk.text.replace(/\\n/g, "\n")}
+      </Typography>
+    </RAGAdvancedDialog>
   );
 }
 
