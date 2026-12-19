@@ -57,7 +57,7 @@ function SplitDatasetRows({
   inputColumnNames,
   taskName,
 }) {
-  const { t } = useTranslation(["experiments", "common"]);
+  const { t, i18n } = useTranslation(["experiments", "common"]);
   const { enqueueSnackbar } = useSnackbar();
   const totalRows = datasetInfo.total_rows;
   // The share of each partition the dataset carries of its own, as the
@@ -222,7 +222,7 @@ function SplitDatasetRows({
     };
 
     getSplittersForTask();
-  }, [taskName]);
+  }, [taskName, i18n.language]);
 
   const selectedStrategy = findStrategy(allowedStrategies, evaluationStrategy);
 
@@ -235,7 +235,11 @@ function SplitDatasetRows({
 
   // A strategy starts on the splitter it declares as its default.
   useEffect(() => {
-    setSplitter(defaultSplitterOf(selectedStrategy, allowedSplitters));
+    setSplitter(
+      (current) =>
+        allowedSplitters.find((option) => option.name === current?.name) ??
+        defaultSplitterOf(selectedStrategy, allowedSplitters),
+    );
   }, [allowedSplitters]);
 
   // Publish the split shape so the rest of the session reads it instead of
