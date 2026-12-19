@@ -20,8 +20,8 @@ import PillTabs from "./shared/PillTabs";
 import DeleteConfirmationModal from "./threeSectionLayout/DeleteConfirmationModal";
 import {
   getDatasetInfo,
-  getDatasetFile,
-  getDatasetFileFiltered,
+  getTableRows,
+  getTableRowsFiltered,
   getDatasetTypes,
 } from "../api/datasets";
 import { useTourContext } from "./tour/TourProvider";
@@ -38,6 +38,7 @@ import { useTranslation } from "react-i18next";
 import { useDatasetsAndNotebooks } from "./custom/contexts/DatasetsAndNotebooksContext";
 import { isRunSettled } from "../utils/runStatus";
 import { useModels } from "./models/ModelsContext";
+import { tableOf } from "../utils/tableSource";
 /**
  * Component to visualize dataset information including quality metrics, statistics, and data preview.
  * Can be used across different modules (Notebooks, Models) with customizable action buttons.
@@ -167,15 +168,16 @@ export default function DatasetVisualization({
         const hasFilters =
           filterModel?.items?.length > 0 || (sortModel && sortModel.length > 0);
 
+        const table = tableOf("dataset", dataset.id);
         const data = hasFilters
-          ? await getDatasetFileFiltered(
-              dataset.file_path,
+          ? await getTableRowsFiltered(
+              table,
               page,
               pageSize,
               filterModel,
               sortModel,
             )
-          : await getDatasetFile(dataset.file_path, page, pageSize);
+          : await getTableRows(table, page, pageSize);
 
         return { rows: data.rows ?? [], total: data.total ?? 0 };
       } catch (error) {
