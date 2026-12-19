@@ -5,7 +5,8 @@ from typing import Dict
 
 from kink import Container, di
 
-from DashAI.back.credentials.encryptor import CredentialEncryptor, load_or_create_key
+from DashAI.back.credentials.encryptor import CredentialEncryptor
+from DashAI.back.credentials.key_storage import resolve_credentials_key
 from DashAI.back.credentials.store import CredentialStore
 from DashAI.back.dependencies.database import setup_sqlite_db
 from DashAI.back.dependencies.job_queues.huey_job_queue import HueyJobQueue
@@ -42,8 +43,9 @@ def build_container(config: Dict[str, str]) -> Container:
     di["component_registry"] = ComponentRegistry(
         initial_components=config["INITIAL_COMPONENTS"]
     )
-    credentials_key = load_or_create_key(
+    credentials_key = resolve_credentials_key(
         pathlib.Path(config["CREDENTIALS_KEY_PATH"]),
+        config["LOCAL_PATH"],
         env_value=os.getenv("DASHAI_CREDENTIALS_SECRET"),
     )
     encryptor = CredentialEncryptor(credentials_key)
