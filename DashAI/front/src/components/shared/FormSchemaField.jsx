@@ -15,7 +15,7 @@ import { numberInputAttributes } from "../../utils/numberStep";
  * @param {string} objName name of the configurable object
  * @param {object} paramJsonSchema the json object to map into an input
  * @param {object} field object that contains the value of the parameter and a function to set the value
- * @param {string} error error message to display
+ * @param {string|Array} error error message to display; a list field gets one per item
  * @param {boolean} disabled renders the control inert, which is what a
  *   Relevance rule asks for when a field stops being meaningful (a random seed
  *   with shuffling turned off, say). The value is left untouched, so turning
@@ -88,7 +88,9 @@ function FormSchemaField({
       return (
         <ArrayInput
           {...commonProps}
-          itemType={paramJsonSchema.items?.type || "string"}
+          itemSchema={paramJsonSchema.items ?? { type: "string" }}
+          minItems={paramJsonSchema.minItems}
+          maxItems={paramJsonSchema.maxItems}
         />
       );
     case "null" || "undefined":
@@ -103,7 +105,7 @@ FormSchemaField.propTypes = {
   objName: PropTypes.string,
   paramJsonSchema: PropTypes.object,
   field: PropTypes.object,
-  error: PropTypes.string,
+  error: PropTypes.oneOfType([PropTypes.string, PropTypes.array]),
   disabled: PropTypes.bool,
 };
 

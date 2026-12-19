@@ -1,6 +1,8 @@
 {
+  "addItem": "Element hinzufügen",
   "advancedConfiguration": "Erweiterte Konfiguration",
   "atLeastTwoOptions": "Wählen Sie mindestens zwei Optionen",
+  "emptyText": "leer",
   "enterValue": "Wert eingeben",
   "error": {
     "lowerAboveUpper": "Die untere Grenze muss kleiner oder gleich der oberen Grenze sein",
@@ -25,6 +27,8 @@
   "optionFalse": "Falsch",
   "optionNone": "Keine",
   "optionTrue": "Wahr",
+  "removeItem": "Element entfernen",
   "searchedOptions": "Zu durchsuchende Optionen",
+  "textItemEscapes": "Schreiben Sie \\n für einen Zeilenumbruch, \\t für einen Tabulator und \\\\ für einen Backslash.",
   "upperBound": "Obere Grenze des Suchraums"
 }

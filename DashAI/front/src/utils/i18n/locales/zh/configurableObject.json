@@ -1,6 +1,8 @@
 {
+  "addItem": "添加项",
   "advancedConfiguration": "高级配置",
   "atLeastTwoOptions": "请至少选择两个选项",
+  "emptyText": "空",
   "enterValue": "输入值",
   "error": {
     "lowerAboveUpper": "下界必须小于或等于上界",
@@ -25,6 +27,8 @@
   "optionFalse": "假",
   "optionNone": "无",
   "optionTrue": "真",
+  "removeItem": "删除项",
   "searchedOptions": "要搜索的选项",
+  "textItemEscapes": "用 \\n 表示换行，\\t 表示制表符，\\\\ 表示反斜杠。",
   "upperBound": "搜索空间上界"
 }

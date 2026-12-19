@@ -15,6 +15,11 @@ const getType = (value, options) => {
   if (value === null || value === undefined) {
     return "null";
   }
+  // A list is its own option; read as "string" it matched no option and the
+  // card drew no input for a list that was already set.
+  if (Array.isArray(value)) {
+    return "array";
+  }
   if (typeof value === "number") {
     if (
       Number.isInteger(value) &&
@@ -45,6 +50,7 @@ function FormSchemaFieldWithOptions({
     string: t("common:fieldType.string"),
     integer: t("common:fieldType.integer"),
     number: t("common:fieldType.number"),
+    array: t("common:fieldType.array"),
     null: t("common:null"),
   };
   const [selectedType, setSelectedType] = useState(null);
@@ -73,7 +79,14 @@ function FormSchemaFieldWithOptions({
     if (type === "null") {
       handleSetError(null);
     }
-    field.onChange(type === "null" ? null : placeholder);
+    if (type === "null") {
+      field.onChange(null);
+    } else if (type === "array") {
+      // A list starts from its default when that is a list, else empty.
+      field.onChange(Array.isArray(placeholder) ? placeholder : []);
+    } else {
+      field.onChange(placeholder);
+    }
     setSelectedType(type);
   };
 
