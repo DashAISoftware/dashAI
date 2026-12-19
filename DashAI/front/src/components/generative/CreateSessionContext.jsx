@@ -27,6 +27,8 @@ import { useGenerative } from "./GenerativeContext";
 import { getComponents } from "../../api/component";
 import { INFERENCE_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
 import { useTourContext } from "../tour/TourProvider";
+import { getApiDetail } from "../../utils/apiError";
+import { NAME_CONFLICT_DETAIL } from "./RAG/upload/uploadConstants";
 
 const CreateSessionContext = createContext(null);
 
@@ -139,7 +141,10 @@ export function CreateSessionProvider({ children }) {
             parameters: values,
           });
         } catch (createError) {
-          if (createError?.response?.status === 409) {
+          if (
+            createError?.response?.status === 409 &&
+            getApiDetail(createError).includes(NAME_CONFLICT_DETAIL)
+          ) {
             effectiveName = getNextAvailableName(
               effectiveName,
               existingSessions,
