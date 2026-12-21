@@ -39,7 +39,32 @@ class SpectralClusteringSchema(BaseSchema):
         ),
     )  # type: ignore
     affinity: schema_field(
-        enum_field(["rbf", "nearest_neighbors", "cosine"]),
+        enum_field(
+            ["rbf", "nearest_neighbors", "cosine"],
+            labels={
+                "rbf": MultilingualString(
+                    en="Radial basis function",
+                    es="Función de base radial",
+                    pt="Função de base radial",
+                    de="Radiale Basisfunktion",
+                    zh="径向基函数",
+                ),
+                "nearest_neighbors": MultilingualString(
+                    en="Nearest neighbours graph",
+                    es="Grafo de vecinos más cercanos",
+                    pt="Grafo de vizinhos mais próximos",
+                    de="Graph der nächsten Nachbarn",
+                    zh="最近邻图",
+                ),
+                "cosine": MultilingualString(
+                    en="Cosine similarity",
+                    es="Similitud coseno",
+                    pt="Similaridade cosseno",
+                    de="Kosinus-Ähnlichkeit",
+                    zh="余弦相似度",
+                ),
+            },
+        ),
         "rbf",
         description=MultilingualString(
             en=(

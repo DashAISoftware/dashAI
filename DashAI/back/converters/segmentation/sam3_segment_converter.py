@@ -44,6 +44,52 @@ MASK_COLUMN = "mask"
 
 _BACKGROUND_FILLS = ["black", "white", "blur"]
 _NO_DETECTION_POLICIES = ["empty", "keep_original", "error"]
+_BACKGROUND_FILL_LABELS = {
+    "black": MultilingualString(
+        en="Black",
+        es="Negro",
+        pt="Preto",
+        de="Schwarz",
+        zh="黑色",
+    ),
+    "white": MultilingualString(
+        en="White",
+        es="Blanco",
+        pt="Branco",
+        de="Weiß",
+        zh="白色",
+    ),
+    "blur": MultilingualString(
+        en="Blurred",
+        es="Desenfocado",
+        pt="Desfocado",
+        de="Weichgezeichnet",
+        zh="模糊",
+    ),
+}
+_NO_DETECTION_LABELS = {
+    "empty": MultilingualString(
+        en="Leave the cells empty",
+        es="Dejar las celdas vacías",
+        pt="Deixar as células vazias",
+        de="Zellen leer lassen",
+        zh="单元格留空",
+    ),
+    "keep_original": MultilingualString(
+        en="Keep the original image",
+        es="Conservar la imagen original",
+        pt="Manter a imagem original",
+        de="Originalbild behalten",
+        zh="保留原始图像",
+    ),
+    "error": MultilingualString(
+        en="Stop with an error",
+        es="Detener con un error",
+        pt="Parar com um erro",
+        de="Mit Fehler abbrechen",
+        zh="报错并停止",
+    ),
+}
 
 
 def _segment_column(rank: int) -> str:
@@ -267,7 +313,7 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
     )  # type: ignore
 
     background_fill: schema_field(
-        enum_field(enum=_BACKGROUND_FILLS),
+        enum_field(enum=_BACKGROUND_FILLS, labels=_BACKGROUND_FILL_LABELS),
         "black",
         description=MultilingualString(
             en="Fill applied to every pixel outside the detected object "
@@ -322,7 +368,7 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
     )  # type: ignore
 
     on_no_detection: schema_field(
-        enum_field(enum=_NO_DETECTION_POLICIES),
+        enum_field(enum=_NO_DETECTION_POLICIES, labels=_NO_DETECTION_LABELS),
         "empty",
         description=MultilingualString(
             en="What to do when no instance is detected in an image: "

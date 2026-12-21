@@ -15,15 +15,25 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     string_field,
     union_type,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.core.schema_fields.union_labels import SEED
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Float, Integer
+
+WHITEN_SWITCH = MultilingualString(
+    en="Whiten (older setting)",
+    es="Blanquear (opción antigua)",
+    pt="Branquear (opção antiga)",
+    de="Weißen (ältere Einstellung)",
+    zh="白化（旧选项）",
+)
 
 
 class FastICASchema(BaseSchema):
@@ -92,7 +102,7 @@ class FastICASchema(BaseSchema):
                         ),
                     },
                 ),
-                bool_field(),
+                labeled(bool_field(), WHITEN_SWITCH),
             )
         ),
         "unit-variance",
@@ -229,7 +239,7 @@ class FastICASchema(BaseSchema):
         ),
     )  # type: ignore
     random_state: schema_field(
-        none_type(union_type(int_field(), enum_field(["RandomState"]))),
+        none_type(union_type(labeled(int_field(), SEED), enum_field(["RandomState"]))),
         None,
         description=MultilingualString(
             en=(

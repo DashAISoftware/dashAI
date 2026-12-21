@@ -4,17 +4,22 @@ from DashAI.back.api.utils import create_random_state
 from DashAI.back.converters.category.dimensionality_reduction import (
     DimensionalityReductionConverter,
 )
+from DashAI.back.converters.scikit_learn.pca import (
+    POWER_ITERATION_NORMALIZER_LABELS,
+)
 from DashAI.back.converters.sklearn_wrapper import SklearnWrapper
 from DashAI.back.converters.structure_mixins import ComponentsOutputMixin
 from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     union_type,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.core.schema_fields.union_labels import SEED
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Float, Integer
@@ -109,7 +114,19 @@ class TruncatedSVDSchema(BaseSchema):
         ),
     )  # type: ignore
     power_iteration_normalizer: schema_field(
-        enum_field(["auto", "QR", "LU", "none"]),
+        enum_field(
+            ["auto", "QR", "LU", "none"],
+            labels={
+                **POWER_ITERATION_NORMALIZER_LABELS,
+                "none": MultilingualString(
+                    en="No normalization",
+                    es="Sin normalización",
+                    pt="Sem normalização",
+                    de="Keine Normalisierung",
+                    zh="不归一化",
+                ),
+            },
+        ),
         "auto",
         description=MultilingualString(
             en="Method to normalize the eigenvectors.",
@@ -127,7 +144,7 @@ class TruncatedSVDSchema(BaseSchema):
         ),
     )  # type: ignore
     random_state: schema_field(
-        none_type(union_type(int_field(), enum_field(["RandomState"]))),
+        none_type(union_type(labeled(int_field(), SEED), enum_field(["RandomState"]))),
         None,
         description=MultilingualString(
             en=(

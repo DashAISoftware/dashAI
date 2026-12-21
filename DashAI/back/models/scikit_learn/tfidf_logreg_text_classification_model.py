@@ -147,7 +147,28 @@ class TfIdfLogRegTextClassificationModelSchema(BaseSchema):
         ),
     )  # type: ignore
     solver: schema_field(
-        enum_field(["lbfgs", "liblinear", "saga"]),
+        enum_field(
+            ["lbfgs", "liblinear", "saga"],
+            labels={
+                "lbfgs": MultilingualString(
+                    en="L-BFGS", es="L-BFGS", pt="L-BFGS", de="L-BFGS", zh="L-BFGS"
+                ),
+                "liblinear": MultilingualString(
+                    en="liblinear (small datasets)",
+                    es="liblinear (datos pequeños)",
+                    pt="liblinear (dados pequenos)",
+                    de="liblinear (kleine Datensätze)",
+                    zh="liblinear（小型数据集）",
+                ),
+                "saga": MultilingualString(
+                    en="SAGA (large datasets)",
+                    es="SAGA (datos grandes)",
+                    pt="SAGA (dados grandes)",
+                    de="SAGA (große Datensätze)",
+                    zh="SAGA（大型数据集）",
+                ),
+            },
+        ),
         placeholder="lbfgs",
         description=MultilingualString(
             en="Optimization algorithm for logistic regression.",

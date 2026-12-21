@@ -20,13 +20,17 @@ Two rules for adding an entry:
   ``("auto",)`` is deliberately absent: it is offered by ``iterated_power``,
   where it means "pick the iteration count for me", and by
   ``sampling_strategy``, where it means "resample every class but the largest".
-  One label cannot be right for both, so those keep their raw value and the
-  field's description carries the meaning.
-* **Do not label what already reads as words.** ``["add", "subtract",
-  "multiply", "divide"]`` and ``["black", "white", "blur"]`` are already the
-  clearest thing to show. Device lists and model checkpoints are the same case:
-  ``sentence-transformers/all-MiniLM-L6-v2`` is the identifier a user wants to
-  see, and renaming it would be a loss.
+  One label cannot be right for both, so each of those fields passes its own
+  ``labels``.
+* **Do not rename an identifier.** A model checkpoint such as
+  ``sentence-transformers/all-MiniLM-L6-v2`` is the name a user wants to see,
+  so its label is the identifier itself. Device lists are built from the
+  hardware and named in ``device_labels``.
+
+Options that already read as words, such as ``["add", "subtract"]``, are named
+all the same: the name is what gets translated. Every enum of an explorer, a
+model or a converter has to name its options; see
+``tests/back/test_schema_labels_contract.py``.
 """
 
 from typing import Dict, Tuple
@@ -973,6 +977,61 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "Um item por bloco",
             "Ein Element pro Block",
             "每个文本块一个项",
+        ),
+    },
+    # -- hierarchical clustering --------------------------------------------- #
+    ("ward", "complete", "average", "single"): {
+        "ward": _m(
+            "Ward (minimum variance)",
+            "Ward (mínima varianza)",
+            "Ward (variância mínima)",
+            "Ward (minimale Varianz)",
+            "Ward（最小方差）",
+        ),
+        "complete": _m(
+            "Complete (farthest pair)",
+            "Completo (par más lejano)",
+            "Completo (par mais distante)",
+            "Vollständig (entferntestes Paar)",
+            "全连接（最远点对）",
+        ),
+        "average": _m(
+            "Average (mean of all pairs)",
+            "Promedio (media de todos los pares)",
+            "Média (de todos os pares)",
+            "Durchschnitt (Mittel aller Paare)",
+            "平均连接（所有点对的均值）",
+        ),
+        "single": _m(
+            "Single (closest pair)",
+            "Simple (par más cercano)",
+            "Simples (par mais próximo)",
+            "Einfach (nächstes Paar)",
+            "单连接（最近点对）",
+        ),
+    },
+    # -- distances between rows ---------------------------------------------- #
+    ("euclidean", "manhattan", "cosine"): {
+        "euclidean": _m(
+            "Euclidean, straight-line",
+            "Euclidiana, en línea recta",
+            "Euclidiana, em linha reta",
+            "Euklidisch, Luftlinie",
+            "欧几里得距离（直线）",
+        ),
+        "manhattan": _m(
+            "Manhattan, along the axes",
+            "Manhattan, a lo largo de los ejes",
+            "Manhattan, ao longo dos eixos",
+            "Manhattan, entlang der Achsen",
+            "曼哈顿距离（沿坐标轴）",
+        ),
+        "cosine": _m(
+            "Cosine, angle between rows",
+            "Coseno, ángulo entre filas",
+            "Cosseno, ângulo entre linhas",
+            "Kosinus, Winkel zwischen Zeilen",
+            "余弦距离（行间夹角）",
         ),
     },
 }

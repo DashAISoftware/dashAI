@@ -38,7 +38,25 @@ class KMeansClusteringSchema(BaseSchema):
         ),
     )  # type: ignore
     init: schema_field(
-        enum_field(["k-means++", "random"]),
+        enum_field(
+            ["k-means++", "random"],
+            labels={
+                "k-means++": MultilingualString(
+                    en="k-means++ (spread-out centres)",
+                    es="k-means++ (centros dispersos)",
+                    pt="k-means++ (centros espalhados)",
+                    de="k-means++ (gestreute Zentren)",
+                    zh="k-means++（分散的中心）",
+                ),
+                "random": MultilingualString(
+                    en="Random rows",
+                    es="Filas aleatorias",
+                    pt="Linhas aleatórias",
+                    de="Zufällige Zeilen",
+                    zh="随机行",
+                ),
+            },
+        ),
         "k-means++",
         description=MultilingualString(
             en=(

@@ -52,7 +52,32 @@ class CorrelationMatrixExplorerSchema(BaseExplorerSchema):
     """
 
     method: schema_field(
-        enum_field([e.value for e in Method]),
+        enum_field(
+            [e.value for e in Method],
+            labels={
+                "pearson": MultilingualString(
+                    en="Pearson (linear)",
+                    es="Pearson (lineal)",
+                    pt="Pearson (linear)",
+                    de="Pearson (linear)",
+                    zh="Pearson（线性）",
+                ),
+                "kendall": MultilingualString(
+                    en="Kendall (rank agreement)",
+                    es="Kendall (concordancia de rangos)",
+                    pt="Kendall (concordância de postos)",
+                    de="Kendall (Rangübereinstimmung)",
+                    zh="Kendall（秩一致性）",
+                ),
+                "spearman": MultilingualString(
+                    en="Spearman (rank, monotonic)",
+                    es="Spearman (rangos, monótona)",
+                    pt="Spearman (postos, monotônica)",
+                    de="Spearman (Rang, monoton)",
+                    zh="Spearman（秩、单调）",
+                ),
+            },
+        ),
         Method.pearson.value,
         description=MultilingualString(
             en=("Correlation method to use: 'pearson', 'kendall', or 'spearman'."),

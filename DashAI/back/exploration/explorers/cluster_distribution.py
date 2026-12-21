@@ -26,7 +26,25 @@ class ClusterDistributionSchema(ClusterLabelsSchema):
     """Schema for ClusterDistributionExplorer."""
 
     plot_type: schema_field(
-        enum_field(["violin", "box"]),
+        enum_field(
+            ["violin", "box"],
+            labels={
+                "violin": MultilingualString(
+                    en="Violin plot",
+                    es="Gráfico de violín",
+                    pt="Gráfico de violino",
+                    de="Violinendiagramm",
+                    zh="小提琴图",
+                ),
+                "box": MultilingualString(
+                    en="Box plot",
+                    es="Diagrama de caja",
+                    pt="Diagrama de caixa",
+                    de="Boxplot",
+                    zh="箱线图",
+                ),
+            },
+        ),
         "violin",
         description=MultilingualString(
             en=(

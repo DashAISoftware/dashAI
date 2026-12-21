@@ -46,7 +46,12 @@ class ImageEmbeddingSchema(AddColumnsConverterSchema):
     """Schema for ImageEmbedding converter hyperparameters."""
 
     model_name: schema_field(
-        enum_field(list(IMAGE_ENCODERS)),
+        # The display names already are what a user wants to see, in
+        # every language, so each option is labelled with itself.
+        enum_field(
+            list(IMAGE_ENCODERS),
+            labels={name: name for name in IMAGE_ENCODERS},
+        ),
         DEFAULT_IMAGE_ENCODER,
         description=MultilingualString(
             en="Pretrained vision model used to encode images. All options are "

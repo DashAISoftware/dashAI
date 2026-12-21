@@ -31,13 +31,43 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 OPERATIONS = ["add", "subtract", "multiply", "divide"]
+OPERATION_LABELS = {
+    "add": MultilingualString(
+        en="Add (+)",
+        es="Sumar (+)",
+        pt="Somar (+)",
+        de="Addieren (+)",
+        zh="加 (+)",
+    ),
+    "subtract": MultilingualString(
+        en="Subtract (-)",
+        es="Restar (-)",
+        pt="Subtrair (-)",
+        de="Subtrahieren (-)",
+        zh="减 (-)",
+    ),
+    "multiply": MultilingualString(
+        en="Multiply (*)",
+        es="Multiplicar (*)",
+        pt="Multiplicar (*)",
+        de="Multiplizieren (*)",
+        zh="乘 (*)",
+    ),
+    "divide": MultilingualString(
+        en="Divide (/)",
+        es="Dividir (/)",
+        pt="Dividir (/)",
+        de="Dividieren (/)",
+        zh="除 (/)",
+    ),
+}
 
 
 class ColumnArithmeticSchema(AddColumnsConverterSchema):
     """Schema for ColumnArithmetic hyperparameters."""
 
     operation: schema_field(
-        enum_field(OPERATIONS),
+        enum_field(OPERATIONS, labels=OPERATION_LABELS),
         "add",
         description=MultilingualString(
             en=(

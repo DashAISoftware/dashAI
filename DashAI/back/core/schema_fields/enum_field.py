@@ -5,6 +5,7 @@ from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import core_schema
 from typing_extensions import Annotated
 
+from DashAI.back.core.schema_fields.device_labels import device_labels_for
 from DashAI.back.core.schema_fields.enum_labels import labels_for
 
 
@@ -98,8 +99,9 @@ def enum_field(enum: List[str], labels: Optional[Dict[str, Any]] = None) -> Type
     if labels is None:
         # Nothing declared: fall back to the shared vocabulary, so a component
         # gets the names for an option set everyone shares without repeating
-        # them. Explicit labels always win.
-        labels = labels_for(enum) or None
+        # them. Explicit labels always win. A device list depends on the
+        # hardware, so it is recognised by shape rather than by option set.
+        labels = labels_for(enum) or device_labels_for(enum) or None
 
     resolved = None
     if labels is not None:

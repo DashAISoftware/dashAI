@@ -29,13 +29,50 @@ PRESETS = {
     "Phone numbers": r"(?<!\w)\+?\d[\d ().-]{6,}\d(?!\w)",
     "Numbers": r"(?<!\w)\d+(?:[.,]\d+)*(?!\w)",
 }
+PRESET_LABELS = {
+    CUSTOM: MultilingualString(
+        en="Custom pattern",
+        es="Patrón personalizado",
+        pt="Padrão personalizado",
+        de="Eigenes Muster",
+        zh="自定义模式",
+    ),
+    "Email addresses": MultilingualString(
+        en="Email addresses",
+        es="Correos electrónicos",
+        pt="Endereços de email",
+        de="E-Mail-Adressen",
+        zh="电子邮件地址",
+    ),
+    "URLs": MultilingualString(
+        en="URLs",
+        es="URLs",
+        pt="URLs",
+        de="URLs",
+        zh="网址",
+    ),
+    "Phone numbers": MultilingualString(
+        en="Phone numbers",
+        es="Números de teléfono",
+        pt="Números de telefone",
+        de="Telefonnummern",
+        zh="电话号码",
+    ),
+    "Numbers": MultilingualString(
+        en="Numbers",
+        es="Números",
+        pt="Números",
+        de="Zahlen",
+        zh="数字",
+    ),
+}
 
 
 class RegexReplacerSchema(BaseSchema):
     """Schema for the regex replacer."""
 
     preset: schema_field(
-        enum_field([CUSTOM, *PRESETS]),
+        enum_field([CUSTOM, *PRESETS], labels=PRESET_LABELS),
         CUSTOM,
         description=MultilingualString(
             en=(

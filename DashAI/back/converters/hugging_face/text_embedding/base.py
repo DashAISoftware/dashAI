@@ -36,6 +36,22 @@ if TYPE_CHECKING:
 
 TRUNCATE = "truncate"
 AGGREGATE = "aggregate"
+OVERFLOW_STRATEGY_LABELS = {
+    TRUNCATE: MultilingualString(
+        en="Cut at the limit",
+        es="Cortar en el límite",
+        pt="Cortar no limite",
+        de="Am Limit abschneiden",
+        zh="在上限处截断",
+    ),
+    AGGREGATE: MultilingualString(
+        en="Encode in pieces and average",
+        es="Codificar por partes y promediar",
+        pt="Codificar em partes e tirar a média",
+        de="In Teilen kodieren und mitteln",
+        zh="分段编码后取平均",
+    ),
+}
 #: Schema param name of the number of texts encoded together.
 BATCH_SIZE_FIELD = "batch_size"
 #: Schema param name of the device the checkpoint runs on.
@@ -206,7 +222,7 @@ class TextEmbeddingSchema(BaseSchema):
         ),
     )  # type: ignore
     overflow_strategy: schema_field(
-        enum_field([TRUNCATE, AGGREGATE]),
+        enum_field([TRUNCATE, AGGREGATE], labels=OVERFLOW_STRATEGY_LABELS),
         placeholder=TRUNCATE,
         description=MultilingualString(
             en="What to do with a text longer than the model accepts: cut it "

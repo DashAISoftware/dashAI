@@ -6,10 +6,15 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     search_space,
     union_type,
+)
+from DashAI.back.core.schema_fields.union_labels import (
+    ALL_FEATURES,
+    FRACTION_OF_FEATURES,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.regression_model import RegressionModel
@@ -291,9 +296,10 @@ class GradientBoostingRSchema(BaseSchema):
         # field's own validator, which made this field's default unsubmittable.
         none_type(
             union_type(
-                float_field(gt=0.0, le=1.0),
+                labeled(float_field(gt=0.0, le=1.0), FRACTION_OF_FEATURES),
                 enum_field(enum=["sqrt", "log2"]),
-            )
+            ),
+            none_label=ALL_FEATURES,
         ),
         fixed=None,
         description=MultilingualString(

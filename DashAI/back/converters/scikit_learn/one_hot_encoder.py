@@ -11,10 +11,16 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     string_field,
     union_type,
+)
+from DashAI.back.core.schema_fields.union_labels import (
+    MIN_FREQUENCY_COUNT,
+    MIN_FREQUENCY_FRACTION,
+    NO_MINIMUM,
 )
 from DashAI.back.core.schema_fields.utils import schema_placeholder_defaults
 from DashAI.back.core.utils import MultilingualString
@@ -118,7 +124,13 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
         ),
     )  # type: ignore
     min_frequency: schema_field(
-        none_type(union_type(int_field(ge=0), float_field(ge=0.0, le=1.0))),
+        none_type(
+            union_type(
+                labeled(int_field(ge=0), MIN_FREQUENCY_COUNT),
+                labeled(float_field(ge=0.0, le=1.0), MIN_FREQUENCY_FRACTION),
+            ),
+            none_label=NO_MINIMUM,
+        ),
         None,
         description=MultilingualString(
             en="Minimum frequency of a category to be considered as frequent.",
@@ -154,7 +166,18 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
         ),
     )  # type: ignore
     feature_name_combiner: schema_field(
-        enum_field(["concat"]),
+        enum_field(
+            ["concat"],
+            labels={
+                "concat": MultilingualString(
+                    en="Join with an underscore (color_red)",
+                    es="Unir con guion bajo (color_red)",
+                    pt="Unir com sublinhado (color_red)",
+                    de="Mit Unterstrich verbinden (color_red)",
+                    zh="用下划线连接 (color_red)",
+                ),
+            },
+        ),
         "concat",
         description=MultilingualString(
             en="Method used to combine feature names.",

@@ -34,6 +34,35 @@ TARGET_LANG_TOKENS = {
     "Galician": "glg",
 }
 
+#: What the target language dropdown shows, in each interface language.
+TARGET_LANG_LABELS = {
+    "Portuguese": MultilingualString(
+        en="Portuguese",
+        es="Portugués",
+        pt="Português",
+        de="Portugiesisch",
+        zh="葡萄牙语",
+    ),
+    "Spanish": MultilingualString(
+        en="Spanish", es="Español", pt="Espanhol", de="Spanisch", zh="西班牙语"
+    ),
+    "French": MultilingualString(
+        en="French", es="Francés", pt="Francês", de="Französisch", zh="法语"
+    ),
+    "Italian": MultilingualString(
+        en="Italian", es="Italiano", pt="Italiano", de="Italienisch", zh="意大利语"
+    ),
+    "Romanian": MultilingualString(
+        en="Romanian", es="Rumano", pt="Romeno", de="Rumänisch", zh="罗马尼亚语"
+    ),
+    "Catalan": MultilingualString(
+        en="Catalan", es="Catalán", pt="Catalão", de="Katalanisch", zh="加泰罗尼亚语"
+    ),
+    "Galician": MultilingualString(
+        en="Galician", es="Gallego", pt="Galego", de="Galicisch", zh="加利西亚语"
+    ),
+}
+
 
 class OpusMtEnRoaTransformerSchema(OpusMtEnESTransformerSchema):
     """Schema for the English to Romance Opus-MT model.
@@ -43,7 +72,7 @@ class OpusMtEnRoaTransformerSchema(OpusMtEnESTransformerSchema):
     """
 
     target_language: schema_field(
-        enum_field(enum=list(TARGET_LANG_TOKENS)),
+        enum_field(enum=list(TARGET_LANG_TOKENS), labels=TARGET_LANG_LABELS),
         placeholder="French",
         description=MultilingualString(
             en="Romance language to translate the English input into.",

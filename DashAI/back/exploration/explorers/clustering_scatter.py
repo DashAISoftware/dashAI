@@ -23,7 +23,25 @@ class ClusteringScatterSchema(ClusterLabelsSchema):
     """Schema for ClusteringScatterExplorer."""
 
     reduction_method: schema_field(
-        enum_field(["pca", "tsne"]),
+        enum_field(
+            ["pca", "tsne"],
+            labels={
+                "pca": MultilingualString(
+                    en="PCA (fast, linear)",
+                    es="PCA (rápido, lineal)",
+                    pt="PCA (rápido, linear)",
+                    de="PCA (schnell, linear)",
+                    zh="PCA（快速、线性）",
+                ),
+                "tsne": MultilingualString(
+                    en="t-SNE (nonlinear, slower)",
+                    es="t-SNE (no lineal, más lento)",
+                    pt="t-SNE (não linear, mais lento)",
+                    de="t-SNE (nichtlinear, langsamer)",
+                    zh="t-SNE（非线性、较慢）",
+                ),
+            },
+        ),
         "pca",
         description=MultilingualString(
             en=(

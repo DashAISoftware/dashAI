@@ -6,11 +6,16 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     union_type,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.core.schema_fields.union_labels import (
+    AUTO_NOT_MINORITY,
+    MINORITY_RATIO,
+)
 from DashAI.back.core.utils import MultilingualString
 
 
@@ -23,7 +28,10 @@ class RUSchema(BaseSchema):
     """
 
     sampling_strategy: schema_field(
-        union_type(float_field(gt=0.0, le=1.0), enum_field(["auto"])),
+        union_type(
+            labeled(float_field(gt=0.0, le=1.0), MINORITY_RATIO),
+            enum_field(["auto"], labels={"auto": AUTO_NOT_MINORITY}),
+        ),
         "auto",
         description=MultilingualString(
             en="Sampling strategy (float or 'auto') to reduce majority class.",

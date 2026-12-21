@@ -8,14 +8,31 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     union_type,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.core.schema_fields.union_labels import SEED
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Float, Integer
+
+GAMMA_SCALE = MultilingualString(
+    en="Scaled to the data (1 / (features × variance))",
+    es="Ajustado a los datos (1 / (características × varianza))",
+    pt="Ajustado aos dados (1 / (características × variância))",
+    de="An die Daten angepasst (1 / (Merkmale × Varianz))",
+    zh="按数据缩放（1 /（特征数 × 方差））",
+)
+FIXED_VALUE = MultilingualString(
+    en="Fixed value",
+    es="Valor fijo",
+    pt="Valor fixo",
+    de="Fester Wert",
+    zh="固定值",
+)
 
 
 class RBFSamplerSchema(BaseSchema):
@@ -28,7 +45,10 @@ class RBFSamplerSchema(BaseSchema):
     """
 
     gamma: schema_field(
-        union_type(enum_field(["scale"]), float_field(gt=0)),
+        union_type(
+            enum_field(["scale"], labels={"scale": GAMMA_SCALE}),
+            labeled(float_field(gt=0), FIXED_VALUE),
+        ),
         "scale",
         description=MultilingualString(
             en="Parameter of the RBF kernel.",
@@ -64,7 +84,7 @@ class RBFSamplerSchema(BaseSchema):
         ),
     )  # type: ignore
     random_state: schema_field(
-        none_type(union_type(int_field(), enum_field(["RandomState"]))),
+        none_type(union_type(labeled(int_field(), SEED), enum_field(["RandomState"]))),
         0,
         description=MultilingualString(
             en=(

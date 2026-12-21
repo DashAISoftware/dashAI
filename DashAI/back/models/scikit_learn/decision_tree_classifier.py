@@ -5,9 +5,14 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     search_space,
     union_type,
+)
+from DashAI.back.core.schema_fields.union_labels import (
+    ALL_FEATURES,
+    FRACTION_OF_FEATURES,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.scikit_learn.sklearn_like_classifier import (
@@ -139,7 +144,11 @@ class DecisionTreeClassifierSchema(BaseSchema):
     )  # type: ignore
     max_features: search_space(
         none_type(
-            union_type(enum_field(enum=["sqrt", "log2"]), float_field(gt=0.0, le=1.0))
+            union_type(
+                enum_field(enum=["sqrt", "log2"]),
+                labeled(float_field(gt=0.0, le=1.0), FRACTION_OF_FEATURES),
+            ),
+            none_label=ALL_FEATURES,
         ),
         fixed=None,
         description=MultilingualString(

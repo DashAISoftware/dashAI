@@ -73,7 +73,32 @@ class AutocorrelationPlotSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
     function: schema_field(
-        enum_field(FUNCTIONS),
+        enum_field(
+            FUNCTIONS,
+            labels={
+                "both": MultilingualString(
+                    en="ACF and PACF",
+                    es="ACF y PACF",
+                    pt="ACF e PACF",
+                    de="ACF und PACF",
+                    zh="ACF 和 PACF",
+                ),
+                "acf": MultilingualString(
+                    en="Autocorrelation (ACF)",
+                    es="Autocorrelación (ACF)",
+                    pt="Autocorrelação (ACF)",
+                    de="Autokorrelation (ACF)",
+                    zh="自相关 (ACF)",
+                ),
+                "pacf": MultilingualString(
+                    en="Partial autocorrelation (PACF)",
+                    es="Autocorrelación parcial (PACF)",
+                    pt="Autocorrelação parcial (PACF)",
+                    de="Partielle Autokorrelation (PACF)",
+                    zh="偏自相关 (PACF)",
+                ),
+            },
+        ),
         "both",
         description=MultilingualString(
             en=(

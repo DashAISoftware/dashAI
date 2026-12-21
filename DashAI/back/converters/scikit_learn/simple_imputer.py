@@ -17,6 +17,7 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     string_field,
@@ -36,6 +37,36 @@ from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+
+
+WHOLE_NUMBER = MultilingualString(
+    en="Whole number",
+    es="Número entero",
+    pt="Número inteiro",
+    de="Ganze Zahl",
+    zh="整数",
+)
+DECIMAL_NUMBER = MultilingualString(
+    en="Decimal number",
+    es="Número decimal",
+    pt="Número decimal",
+    de="Dezimalzahl",
+    zh="小数",
+)
+TEXT = MultilingualString(
+    en="Text",
+    es="Texto",
+    pt="Texto",
+    de="Text",
+    zh="文本",
+)
+DEFAULT_FILL = MultilingualString(
+    en='Default (0, or "missing_value" for text)',
+    es='Predeterminado (0, o "missing_value" para texto)',
+    pt='Padrão (0, ou "missing_value" para texto)',
+    de='Standard (0, bei Text "missing_value")',
+    zh='默认（0，文本为 "missing_value"）',
+)
 
 
 class SimpleImputerSchema(BaseSchema):
@@ -73,7 +104,14 @@ class SimpleImputerSchema(BaseSchema):
         ),
     )  # type: ignore
     fill_value: schema_field(
-        none_type(union_type(int_field(), union_type(float_field(), string_field()))),
+        none_type(
+            union_type(
+                labeled(int_field(), WHOLE_NUMBER),
+                labeled(float_field(), DECIMAL_NUMBER),
+                labeled(string_field(), TEXT),
+            ),
+            none_label=DEFAULT_FILL,
+        ),
         None,
         description=MultilingualString(
             en="The value to replace missing values with.",

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Dict
 from DashAI.back.core.schema_fields import (
     bool_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     string_field,
@@ -18,6 +19,22 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
+SHEET_POSITION = MultilingualString(
+    en="Sheet position (the first is 0)",
+    es="Posición de la hoja (la primera es 0)",
+    pt="Posição da planilha (a primeira é 0)",
+    de="Position des Blatts (das erste ist 0)",
+    zh="工作表位置（第一个为 0）",
+)
+SHEET_NAME = MultilingualString(
+    en="Sheet name",
+    es="Nombre de la hoja",
+    pt="Nome da planilha",
+    de="Name des Blatts",
+    zh="工作表名称",
+)
+
+
 class ExcelDataloaderSchema(BaseSchema):
     """Schema for ExcelDataLoader hyperparameters.
 
@@ -28,7 +45,10 @@ class ExcelDataloaderSchema(BaseSchema):
     """
 
     sheet: schema_field(
-        union_type(int_field(ge=0), string_field()),
+        union_type(
+            labeled(int_field(ge=0), SHEET_POSITION),
+            labeled(string_field(), SHEET_NAME),
+        ),
         placeholder=0,
         description=MultilingualString(
             en=(

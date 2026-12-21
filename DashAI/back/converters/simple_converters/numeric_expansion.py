@@ -20,13 +20,36 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 OPERATIONS = ["log1p", "square", "sqrt"]
+OPERATION_LABELS = {
+    "log1p": MultilingualString(
+        en="Logarithm, log(1 + x)",
+        es="Logaritmo, log(1 + x)",
+        pt="Logaritmo, log(1 + x)",
+        de="Logarithmus, log(1 + x)",
+        zh="对数 log(1 + x)",
+    ),
+    "square": MultilingualString(
+        en="Square (x^2)",
+        es="Cuadrado (x^2)",
+        pt="Quadrado (x^2)",
+        de="Quadrat (x^2)",
+        zh="平方 (x^2)",
+    ),
+    "sqrt": MultilingualString(
+        en="Square root, sqrt(x)",
+        es="Raíz cuadrada, sqrt(x)",
+        pt="Raiz quadrada, sqrt(x)",
+        de="Quadratwurzel, sqrt(x)",
+        zh="平方根 sqrt(x)",
+    ),
+}
 
 
 class NumericExpansionSchema(AddColumnsConverterSchema):
     """Schema for NumericExpansion hyperparameters."""
 
     operation: schema_field(
-        enum_field(OPERATIONS),
+        enum_field(OPERATIONS, labels=OPERATION_LABELS),
         "log1p",
         description=MultilingualString(
             en=(

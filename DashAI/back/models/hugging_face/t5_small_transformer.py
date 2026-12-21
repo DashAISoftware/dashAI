@@ -27,6 +27,18 @@ if TYPE_CHECKING:
 
 _T5_SUPPORTED_LANGUAGES = ["German", "French", "Romanian"]
 
+_T5_LANGUAGE_LABELS = {
+    "German": MultilingualString(
+        en="German", es="Alemán", pt="Alemão", de="Deutsch", zh="德语"
+    ),
+    "French": MultilingualString(
+        en="French", es="Francés", pt="Francês", de="Französisch", zh="法语"
+    ),
+    "Romanian": MultilingualString(
+        en="Romanian", es="Rumano", pt="Romeno", de="Rumänisch", zh="罗马尼亚语"
+    ),
+}
+
 
 class T5SmallTransformerSchema(OpusMtEnESTransformerSchema):
     """Schema for the T5-small translation model.
@@ -37,7 +49,7 @@ class T5SmallTransformerSchema(OpusMtEnESTransformerSchema):
     """
 
     target_language: schema_field(
-        enum_field(_T5_SUPPORTED_LANGUAGES),
+        enum_field(_T5_SUPPORTED_LANGUAGES, labels=_T5_LANGUAGE_LABELS),
         placeholder="German",
         description=MultilingualString(
             en=(

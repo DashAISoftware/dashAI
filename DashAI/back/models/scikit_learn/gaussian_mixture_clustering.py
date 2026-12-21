@@ -43,7 +43,39 @@ class GaussianMixtureClusteringSchema(BaseSchema):
         ),
     )  # type: ignore
     covariance_type: schema_field(
-        enum_field(["full", "tied", "diag", "spherical"]),
+        enum_field(
+            ["full", "tied", "diag", "spherical"],
+            labels={
+                "full": MultilingualString(
+                    en="Full, each cluster its own shape",
+                    es="Completa, cada clúster con su forma",
+                    pt="Completa, cada cluster com sua forma",
+                    de="Voll, jeder Cluster eigene Form",
+                    zh="完全，每个簇各自形状",
+                ),
+                "tied": MultilingualString(
+                    en="Tied, one shape for all clusters",
+                    es="Compartida, una forma para todos",
+                    pt="Compartilhada, uma forma para todos",
+                    de="Gemeinsam, eine Form für alle",
+                    zh="共享，所有簇同一形状",
+                ),
+                "diag": MultilingualString(
+                    en="Diagonal, axis-aligned",
+                    es="Diagonal, alineada con los ejes",
+                    pt="Diagonal, alinhada aos eixos",
+                    de="Diagonal, achsenparallel",
+                    zh="对角，与坐标轴对齐",
+                ),
+                "spherical": MultilingualString(
+                    en="Spherical, one variance per cluster",
+                    es="Esférica, una varianza por clúster",
+                    pt="Esférica, uma variância por cluster",
+                    de="Sphärisch, eine Varianz je Cluster",
+                    zh="球形，每个簇一个方差",
+                ),
+            },
+        ),
         "full",
         description=MultilingualString(
             en=(

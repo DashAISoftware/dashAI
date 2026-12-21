@@ -21,13 +21,59 @@ if TYPE_CHECKING:
 
 NEW_TYPES = ["Integer", "Float", "Text", "Categorical"]
 ON_ERROR_MODES = ["raise", "skip"]
+NEW_TYPE_LABELS = {
+    "Integer": MultilingualString(
+        en="Integer",
+        es="Entero",
+        pt="Inteiro",
+        de="Ganzzahl",
+        zh="整数",
+    ),
+    "Float": MultilingualString(
+        en="Decimal number",
+        es="Número decimal",
+        pt="Número decimal",
+        de="Dezimalzahl",
+        zh="小数",
+    ),
+    "Text": MultilingualString(
+        en="Text",
+        es="Texto",
+        pt="Texto",
+        de="Text",
+        zh="文本",
+    ),
+    "Categorical": MultilingualString(
+        en="Categorical",
+        es="Categórico",
+        pt="Categórico",
+        de="Kategorisch",
+        zh="类别型",
+    ),
+}
+ON_ERROR_LABELS = {
+    "raise": MultilingualString(
+        en="Stop with an error",
+        es="Detener con un error",
+        pt="Parar com um erro",
+        de="Mit Fehler abbrechen",
+        zh="报错并停止",
+    ),
+    "skip": MultilingualString(
+        en="Skip the column",
+        es="Omitir la columna",
+        pt="Ignorar a coluna",
+        de="Spalte überspringen",
+        zh="跳过该列",
+    ),
+}
 
 
 class TypeCastSchema(BaseSchema):
     """Schema for TypeCast hyperparameters."""
 
     new_type: schema_field(
-        enum_field(NEW_TYPES),
+        enum_field(NEW_TYPES, labels=NEW_TYPE_LABELS),
         "Text",
         description=MultilingualString(
             en="Target type to cast the columns in scope to.",
@@ -45,7 +91,7 @@ class TypeCastSchema(BaseSchema):
         ),
     )  # type: ignore
     on_error: schema_field(
-        enum_field(ON_ERROR_MODES),
+        enum_field(ON_ERROR_MODES, labels=ON_ERROR_LABELS),
         "raise",
         description=MultilingualString(
             en=(

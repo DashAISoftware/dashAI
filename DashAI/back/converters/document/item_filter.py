@@ -27,13 +27,43 @@ BY_LENGTH = "Too short or too long"
 MATCHING = "Matching the pattern"
 NOT_MATCHING = "Not matching the pattern"
 RULES = [BY_LENGTH, MATCHING, NOT_MATCHING, EVERY_ITEM]
+RULE_LABELS = {
+    BY_LENGTH: MultilingualString(
+        en="Too short or too long",
+        es="Demasiado cortos o largos",
+        pt="Curtos ou longos demais",
+        de="Zu kurz oder zu lang",
+        zh="过短或过长",
+    ),
+    MATCHING: MultilingualString(
+        en="Matching the pattern",
+        es="Que coinciden con el patrón",
+        pt="Que correspondem ao padrão",
+        de="Passend zum Muster",
+        zh="匹配模式的",
+    ),
+    NOT_MATCHING: MultilingualString(
+        en="Not matching the pattern",
+        es="Que no coinciden con el patrón",
+        pt="Que não correspondem ao padrão",
+        de="Nicht passend zum Muster",
+        zh="不匹配模式的",
+    ),
+    EVERY_ITEM: MultilingualString(
+        en="Every selected item",
+        es="Todos los elementos seleccionados",
+        pt="Todos os itens selecionados",
+        de="Alle ausgewählten Elemente",
+        zh="所有所选元素",
+    ),
+}
 
 
 class DocumentItemFilterSchema(BaseSchema):
     """Schema for the document item filter."""
 
     rule: schema_field(
-        enum_field(RULES),
+        enum_field(RULES, labels=RULE_LABELS),
         BY_LENGTH,
         description=MultilingualString(
             en=(

@@ -11,14 +11,116 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     float_field,
     int_field,
+    labeled,
     none_type,
     schema_field,
     union_type,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.core.schema_fields.union_labels import SEED
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Float, Integer
+
+SVD_SOLVER_LABELS = {
+    "auto": MultilingualString(
+        en="Automatic",
+        es="Automático",
+        pt="Automático",
+        de="Automatisch",
+        zh="自动",
+    ),
+    "full": MultilingualString(
+        en="Full (exact SVD)",
+        es="Completo (SVD exacta)",
+        pt="Completo (SVD exata)",
+        de="Vollständig (exakte SVD)",
+        zh="完整（精确 SVD）",
+    ),
+    "covariance_eigh": MultilingualString(
+        en="Covariance eigendecomposition",
+        es="Autodescomposición de la covarianza",
+        pt="Autodecomposição da covariância",
+        de="Eigenzerlegung der Kovarianz",
+        zh="协方差特征分解",
+    ),
+    "arpack": MultilingualString(
+        en="ARPACK (truncated)",
+        es="ARPACK (truncado)",
+        pt="ARPACK (truncado)",
+        de="ARPACK (abgeschnitten)",
+        zh="ARPACK（截断）",
+    ),
+    "randomized": MultilingualString(
+        en="Randomized",
+        es="Aleatorizado",
+        pt="Aleatorizado",
+        de="Randomisiert",
+        zh="随机化",
+    ),
+}
+
+#: Power iteration normalizers, shared with TruncatedSVD.
+POWER_ITERATION_NORMALIZER_LABELS = {
+    "auto": MultilingualString(
+        en="Automatic",
+        es="Automático",
+        pt="Automático",
+        de="Automatisch",
+        zh="自动",
+    ),
+    "QR": MultilingualString(
+        en="QR decomposition",
+        es="Descomposición QR",
+        pt="Decomposição QR",
+        de="QR-Zerlegung",
+        zh="QR 分解",
+    ),
+    "LU": MultilingualString(
+        en="LU decomposition",
+        es="Descomposición LU",
+        pt="Decomposição LU",
+        de="LU-Zerlegung",
+        zh="LU 分解",
+    ),
+}
+
+
+N_COMPONENTS_COUNT = MultilingualString(
+    en="Number of components",
+    es="Número de componentes",
+    pt="Número de componentes",
+    de="Anzahl der Komponenten",
+    zh="成分数量",
+)
+N_COMPONENTS_VARIANCE = MultilingualString(
+    en="Fraction of the variance to keep",
+    es="Fracción de la varianza a conservar",
+    pt="Fração da variância a manter",
+    de="Anteil der zu erhaltenden Varianz",
+    zh="要保留的方差比例",
+)
+ALL_COMPONENTS = MultilingualString(
+    en="All the components",
+    es="Todas las componentes",
+    pt="Todos os componentes",
+    de="Alle Komponenten",
+    zh="全部成分",
+)
+ITERATIONS_COUNT = MultilingualString(
+    en="Number of iterations",
+    es="Número de iteraciones",
+    pt="Número de iterações",
+    de="Anzahl der Iterationen",
+    zh="迭代次数",
+)
+AUTOMATIC = MultilingualString(
+    en="Chosen by the solver",
+    es="Elegido por el solucionador",
+    pt="Escolhido pelo solucionador",
+    de="Vom Löser gewählt",
+    zh="由求解器选择",
+)
 
 
 class PCASchema(BaseSchema):
@@ -31,9 +133,11 @@ class PCASchema(BaseSchema):
     n_components: schema_field(
         none_type(
             union_type(
-                union_type(int_field(ge=1), float_field(gt=0.0, lt=1.0)),
+                labeled(int_field(ge=1), N_COMPONENTS_COUNT),
+                labeled(float_field(gt=0.0, lt=1.0), N_COMPONENTS_VARIANCE),
                 enum_field(["mle"]),
             ),
+            none_label=ALL_COMPONENTS,
         ),
         2,
         description=MultilingualString(
@@ -94,7 +198,10 @@ class PCASchema(BaseSchema):
         ),
     )  # type: ignore
     svd_solver: schema_field(
-        enum_field(["auto", "full", "covariance_eigh", "arpack", "randomized"]),
+        enum_field(
+            ["auto", "full", "covariance_eigh", "arpack", "randomized"],
+            labels=SVD_SOLVER_LABELS,
+        ),
         "auto",
         description=MultilingualString(
             en=(
@@ -148,7 +255,10 @@ class PCASchema(BaseSchema):
         ),
     )  # type: ignore
     iterated_power: schema_field(
-        union_type(int_field(ge=1), enum_field(["auto"])),
+        union_type(
+            labeled(int_field(ge=1), ITERATIONS_COUNT),
+            enum_field(["auto"], labels={"auto": AUTOMATIC}),
+        ),
         "auto",
         description=MultilingualString(
             en=(
@@ -213,7 +323,9 @@ class PCASchema(BaseSchema):
         ),
     )  # type: ignore
     power_iteration_normalizer: schema_field(
-        none_type(enum_field(["auto", "QR", "LU"])),
+        none_type(
+            enum_field(["auto", "QR", "LU"], labels=POWER_ITERATION_NORMALIZER_LABELS)
+        ),
         "auto",
         description=MultilingualString(
             en=(
@@ -243,7 +355,7 @@ class PCASchema(BaseSchema):
         ),
     )  # type: ignore
     random_state: schema_field(
-        none_type(union_type(int_field(), enum_field(["RandomState"]))),
+        none_type(union_type(labeled(int_field(), SEED), enum_field(["RandomState"]))),
         None,
         description=MultilingualString(
             en=(
