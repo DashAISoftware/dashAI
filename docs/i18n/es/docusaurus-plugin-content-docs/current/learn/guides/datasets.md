@@ -20,15 +20,17 @@ El botón **Nuevo Dataset/Notebook** en la parte superior de la barra lateral es
 
 ## Carga de Datos
 
-Se admiten cuatro formatos de archivo. Cada uno tiene un cargador de datos dedicado que controla cómo se analiza el archivo.
+Se admiten estos formatos de archivo. Cada uno tiene un cargador de datos dedicado que controla cómo se analiza el archivo.
 
 ### Formatos Admitidos y Cargadores de Datos
 
-| Formato | Cargador de Datos | Extensiones     |
-| ------- | ----------------- | --------------- |
-| CSV     | `CSVDataLoader`   | `.csv`          |
-| Excel   | `ExcelDataLoader` | `.xlsx`, `.xls` |
-| JSON    | `JSONDataLoader`  | `.json`         |
+| Formato  | Cargador de Datos | Extensiones                      |
+| -------- | ----------------- | -------------------------------- |
+| CSV      | `CSVDataLoader`   | `.csv`                           |
+| Excel    | `ExcelDataLoader` | `.xlsx`, `.xls`                  |
+| JSON     | `JSONDataLoader`  | `.json`                          |
+| ARFF     | `ARFFDataLoader`  | `.arff`                          |
+| Imágenes | `ImageDataLoader` | `.zip` con una carpeta por clase |
 
 El flujo de carga es en línea. Todo ocurre dentro de la página de Datasets sin navegar a otra página.
 
@@ -160,13 +162,13 @@ El dataset original nunca se modifica. Todos los cambios están aislados en la c
 
 Los Exploradores generan visualizaciones y resúmenes estadísticos del estado actual de los datos. No modifican los datos. Los exploradores disponibles están organizados en cinco categorías:
 
-| Categoría                      | Qué contiene                                                                                  |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| **Inspección de Vista Previa** | Describir Dataset (tabla de resumen estadístico), Mostrar Filas (vista paginada de registros) |
-| **Análisis de Relaciones**     | Mapa de calor de densidad, Gráfico de dispersión múltiple, Gráfico de dispersión              |
-| **Análisis Estadístico**       | Matriz de correlación, Matriz de covarianza                                                   |
-| **Análisis de Distribución**   | Diagrama de caja, Distribución empírica acumulada, Histograma, Nube de palabras               |
-| **Análisis Multidimensional**  | Gráfico de columnas múltiples, Categorías paralelas, Coordenadas paralelas                    |
+| Categoría                      | Qué contiene                                                                     |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| **Inspección de Vista Previa** | Describir Dataset (tabla de resumen estadístico)                                 |
+| **Análisis de Relaciones**     | Mapa de calor de densidad, Gráfico de dispersión múltiple, Gráfico de dispersión |
+| **Análisis Estadístico**       | Matriz de correlación, Matriz de covarianza                                      |
+| **Análisis de Distribución**   | Diagrama de caja, Distribución empírica acumulada, Histograma, Nube de palabras  |
+| **Análisis Multidimensional**  | Diagrama de caja multicolumna, Categorías paralelas, Coordenadas paralelas       |
 
 Cada explorador tiene una configuración de dos pasos: primero seleccionar qué columnas incluir (alcance) y luego establecer los parámetros del explorador. Los resultados se renderizan en línea en la línea de tiempo del notebook debajo de la vista previa de datos.
 
@@ -190,7 +192,6 @@ Los Convertidores modifican los datos. Cada uno se aplica a un conjunto configur
 | Convertidor       | Qué hace                                                             |
 | ----------------- | -------------------------------------------------------------------- |
 | `Binarizer`       | Mapea valores numéricos a 0 o 1 basándose en un umbral               |
-| `Label Binarizer` | Binariza etiquetas en un esquema uno contra todos                    |
 | `Label Encoder`   | Codifica etiquetas categóricas como enteros (para columnas objetivo) |
 | `One-Hot Encoder` | Crea una columna binaria para cada valor de categoría                |
 | `Ordinal Encoder` | Codifica categorías como enteros ordenados                           |

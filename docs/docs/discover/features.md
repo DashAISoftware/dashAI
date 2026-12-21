@@ -54,7 +54,7 @@ Understand model decisions with built in explainability tools:
 
 ## Hyperparameter Optimization
 
-Automatically search for the best hyperparameter configuration using Optuna or HyperOpt optimizers. Optimization history, parallel coordinate plots, and feature importance plots are generated per run.
+Automatically search for the best hyperparameter configuration using Optuna or HyperOpt optimizers. Optimization history, slice, contour, and parameter importance plots are generated per run.
 
 ## Plugin System
 

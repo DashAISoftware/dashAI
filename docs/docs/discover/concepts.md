@@ -87,7 +87,7 @@ Sessions are grouped by task type in the left sidebar. You can have multiple ses
 
 A model is a specific algorithm added to a session. Each model has its own name, hyperparameter configuration, and training status. You can add multiple models of the same or different types to the same session and train them independently or all at once with **Run All**.
 
-DashAI includes a growing library of models powered by scikit-learn, Hugging Face, PyTorch, and TensorFlow.
+DashAI includes a growing library of models powered by scikit-learn, Hugging Face, and PyTorch.
 
 :::note
 You can [develop new model integrations](/build/plugin-development/overview) and discover additional models through the **Plugins** module.

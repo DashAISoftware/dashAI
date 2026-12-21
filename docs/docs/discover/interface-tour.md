@@ -21,7 +21,7 @@ The top bar is always visible and provides access to all main modules:
 | **GENERATIVE** | Interact with text and image generation models                       |
 | **PLUGINS**    | Install and manage plugins                                           |
 
-The **language dropdown** (next to the globe icon) switches the interface language (between english and spanish). The **hardware monitor** button displays system resource usage. The **tutorials** button opens guided walkthroughs. The **theme** button toggles between light and dark mode.
+The **language dropdown** switches the interface language between English, Spanish, Portuguese, German, and Chinese. The **hardware monitor** button displays system resource usage. The **tutorials** button opens guided walkthroughs. The **theme** button toggles between light and dark mode.
 
 ---
 

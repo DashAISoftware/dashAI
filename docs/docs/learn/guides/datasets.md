@@ -20,15 +20,17 @@ The **New Dataset/Notebook** button at the top of the sidebar is the entry point
 
 ## Uploading Data
 
-Four file formats are supported. Each has a dedicated dataloader that controls how the file is parsed.
+These file formats are supported. Each has a dedicated dataloader that controls how the file is parsed.
 
 ### Supported Formats and Dataloaders
 
-| Format | Dataloader        | Extensions      |
-| ------ | ----------------- | --------------- |
-| CSV    | `CSVDataLoader`   | `.csv`          |
-| Excel  | `ExcelDataLoader` | `.xlsx`, `.xls` |
-| JSON   | `JSONDataLoader`  | `.json`         |
+| Format | Dataloader        | Extensions                       |
+| ------ | ----------------- | -------------------------------- |
+| CSV    | `CSVDataLoader`   | `.csv`                           |
+| Excel  | `ExcelDataLoader` | `.xlsx`, `.xls`                  |
+| JSON   | `JSONDataLoader`  | `.json`                          |
+| ARFF   | `ARFFDataLoader`  | `.arff`                          |
+| Image  | `ImageDataLoader` | `.zip` with one folder per class |
 
 The upload flow is inline. Everything happens within the Datasets page without navigating away.
 
@@ -160,13 +162,13 @@ The original dataset is never modified. All changes are isolated to the notebook
 
 Explorers generate visualizations and statistical summaries from the current state of the data. They do not modify the data. Available explorers are organized into five categories:
 
-| Category                      | What it contains                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------- |
-| **Preview Inspection**        | Describe Dataset (statistical summary table), Show Rows (paginated record view) |
-| **Relationship Analysis**     | Density Heatmap, Multiple Scatter Plot, Scatter Plot                            |
-| **Statistical Analysis**      | Correlation Matrix, Covariance Matrix                                           |
-| **Distribution Analysis**     | Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud         |
-| **Multidimensional Analysis** | Multiple Column Chart, Parallel Categories, Parallel Coordinates                |
+| Category                      | What it contains                                                        |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| **Preview Inspection**        | Describe Dataset (statistical summary table)                            |
+| **Relationship Analysis**     | Density Heatmap, Multiple Scatter Plot, Scatter Plot                    |
+| **Statistical Analysis**      | Correlation Matrix, Covariance Matrix                                   |
+| **Distribution Analysis**     | Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud |
+| **Multidimensional Analysis** | Multiple Column Box Plot, Parallel Categories, Parallel Coordinates     |
 
 Each explorer has a two step configuration: first select which columns to include (scope), then set the explorer's parameters. Results render inline in the notebook timeline below the data preview.
 
@@ -190,7 +192,6 @@ Converters modify the data. Each is applied to a configurable set of columns and
 | Converter         | What it does                                                |
 | ----------------- | ----------------------------------------------------------- |
 | `Binarizer`       | Maps numeric values to 0 or 1 based on a threshold          |
-| `Label Binarizer` | Binarizes labels in a one-vs-all scheme                     |
 | `Label Encoder`   | Encodes categorical labels as integers (for target columns) |
 | `One-Hot Encoder` | Creates a binary column for each category value             |
 | `Ordinal Encoder` | Encodes categories as ordered integers                      |

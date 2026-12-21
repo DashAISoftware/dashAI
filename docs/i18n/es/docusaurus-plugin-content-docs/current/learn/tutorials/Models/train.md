@@ -124,7 +124,7 @@ Cada modelo tiene una tarjeta expandible que muestra su nombre, algoritmo, insig
 | ---------------------- | ---------------------------------------------------------------------------------------------- |
 | **EDIT**               | Reabre el modal de configuración para cambiar el nombre del modelo o los hiperparámetros.      |
 | **TRAIN**              | Inicia el entrenamiento de este modelo. Cambia a **RE-TRAIN** después de la primera ejecución. |
-| **Insignia de estado** | Muestra el estado actual: **Not Started**, **Finalizado** o **Error**.                         |
+| **Insignia de estado** | Muestra el estado actual: **No iniciado**, **Finalizado** o **Error**.                         |
 | 🗑                      | Elimina el modelo de la sesión.                                                                |
 
 **Para entrenar un modelo individual:** haz clic en **TRAIN** en su tarjeta.

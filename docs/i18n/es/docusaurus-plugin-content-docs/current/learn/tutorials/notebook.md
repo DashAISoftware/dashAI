@@ -259,13 +259,13 @@ o eliminar operaciones cambiará el estado final de los datos.
 
 La pestaña EXPLORE organiza las herramientas en cinco categorías:
 
-| Categoría                     | Qué contiene                                                                                                                      |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Preview Inspection**        | Vistas directas de los datos en bruto: Describe Dataset (tabla de resumen estadístico) y Show Rows (vista de registros paginada). |
-| **Relationship Analysis**     | Herramientas para analizar cómo se relacionan pares de variables: Density Heatmap, Multiple Scatter Plot, Scatter Plot.           |
-| **Statistical Analysis**      | Medidas cuantitativas formales de estructura: Correlation Matrix, Covariance Matrix.                                              |
-| **Distribution Analysis**     | Forma y dispersión de variables individuales: Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud.            |
-| **Multidimensional Analysis** | Patrones a través de múltiples variables simultáneamente: Multiple Column Chart, Parallel Categories, Parallel Coordinates.       |
+| Categoría                     | Qué contiene                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Preview Inspection**        | Vistas directas de los datos en bruto: Describe Dataset (tabla de resumen estadístico).                                        |
+| **Relationship Analysis**     | Herramientas para analizar cómo se relacionan pares de variables: Density Heatmap, Multiple Scatter Plot, Scatter Plot.        |
+| **Statistical Analysis**      | Medidas cuantitativas formales de estructura: Correlation Matrix, Covariance Matrix.                                           |
+| **Distribution Analysis**     | Forma y dispersión de variables individuales: Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud.         |
+| **Multidimensional Analysis** | Patrones a través de múltiples variables simultáneamente: Multiple Column Box Plot, Parallel Categories, Parallel Coordinates. |
 
 ---
 
@@ -276,7 +276,7 @@ La pestaña CONVERT organiza las herramientas en ocho categorías:
 | Categoría                        | Qué contiene                                                                                                                                       |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Basic Preprocessing**          | Limpieza fundamental de datos: NaN Remover, Simple Imputer, KNN Imputer, Missing Indicator, Column Remover, Character Replacer.                    |
-| **Encoding**                     | Conversión categórica a numérica: Binarizer, Label Binarizer, Label Encoder, One-Hot Encoder, Ordinal Encoder.                                     |
+| **Encoding**                     | Conversión categórica a numérica: Binarizer, Label Encoder, One-Hot Encoder, Ordinal Encoder.                                                      |
 | **Scaling and Normalization**    | Ajuste de rangos numéricos: Max Abs Scaler, Min-Max Scaler, Normalizer.                                                                            |
 | **Dimensionality Reduction**     | Compresión de variables: PCA, Incremental PCA, Truncated SVD, Fast ICA, Nystroem Approximation, Variance Threshold.                                |
 | **Feature Selection**            | Eliminación de variables guiada estadísticamente: Select K Best, Select Percentile, Select FDR, Select FPR, Select FWE, Generic Univariate Filter. |

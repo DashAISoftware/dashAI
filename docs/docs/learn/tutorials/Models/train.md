@@ -150,12 +150,12 @@ A summary table showing all models in the session with columns:
 Each model has an expandable card showing its name, algorithm, current status badge,
 and action buttons:
 
-| Button           | Description                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| **EDIT**         | Reopens the configuration modal to change the model name or hyperparameters.        |
-| **TRAIN**        | Starts training this model. Changes to **RE-TRAIN** after the first run.            |
-| **Status badge** | Shows the current state: **Not Started**, **Finalizado** (completed), or **Error**. |
-| 🗑                | Deletes the model from the session.                                                 |
+| Button           | Description                                                                       |
+| ---------------- | --------------------------------------------------------------------------------- |
+| **EDIT**         | Reopens the configuration modal to change the model name or hyperparameters.      |
+| **TRAIN**        | Starts training this model. Changes to **RE-TRAIN** after the first run.          |
+| **Status badge** | Shows the current state: **Not Started**, **Finished** (completed), or **Error**. |
+| 🗑                | Deletes the model from the session.                                               |
 
 **To train a single model:** click **TRAIN** on its card.
 
@@ -169,7 +169,7 @@ at the bottom right of the screen.
 
 ## Step 5: Review Results
 
-After training completes, each model card shows a **Finalizado** badge and expands
+After training completes, each model card shows a **Finished** badge and expands
 to show four tabs:
 
 ### LIVE METRICS

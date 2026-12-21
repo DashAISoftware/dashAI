@@ -87,7 +87,7 @@ Las sesiones se agrupan por tipo de tarea en la barra lateral izquierda. Puedes 
 
 Un modelo es un algoritmo específico añadido a una sesión. Cada modelo tiene su propio nombre, configuración de hiperparámetros y estado de entrenamiento. Puedes agregar múltiples modelos del mismo tipo o de tipos distintos a la misma sesión y entrenarlos de forma independiente o todos a la vez con **Run All**.
 
-DashAI incluye una biblioteca creciente de modelos impulsados por scikit-learn, Hugging Face, PyTorch y TensorFlow.
+DashAI incluye una biblioteca creciente de modelos impulsados por scikit-learn, Hugging Face y PyTorch.
 
 :::note
 Puedes [desarrollar nuevas integraciones de modelos](/build/plugin-development/overview) y descubrir modelos adicionales mediante el módulo **Plugins**.
@@ -101,10 +101,10 @@ Cada modelo en una sesión tiene uno de cinco estados posibles:
 
 | Estado          | Significado                                           |
 | --------------- | ----------------------------------------------------- |
-| **Not Started** | El modelo fue añadido pero nunca entrenado            |
-| **Delivered**   | El modelo ha sido encolado                            |
-| **Started**     | El proceso de entrenamiento ha comenzado              |
-| **Finished**    | El entrenamiento se completó con éxito                |
+| **No iniciado** | El modelo fue añadido pero nunca entrenado            |
+| **Enviado**     | El modelo ha sido encolado                            |
+| **Iniciado**    | El proceso de entrenamiento ha comenzado              |
+| **Finalizado**  | El entrenamiento se completó con éxito                |
 | **Error**       | El entrenamiento falló; revisa los parámetros o datos |
 
 ---

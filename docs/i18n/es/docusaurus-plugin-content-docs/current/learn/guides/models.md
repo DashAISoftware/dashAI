@@ -63,14 +63,14 @@ Para divisiones aleatorias, tres opciones adicionales refinan el comportamiento:
 
 ### Regresión (Scikit-learn)
 
-| Modelo                      | Notas                                                               |
-| --------------------------- | ------------------------------------------------------------------- |
-| `LinearRegression`          | Mínimos cuadrados ordinarios. Simple, rápido, interpretable         |
-| `LinearSVR`                 | Regresión de Vectores de Soporte con kernel lineal                  |
-| `RidgeRegression`           | Regresión lineal con regularización L2. Maneja la multicolinealidad |
-| `RandomForestRegressor`     | Regresión por conjuntos. Maneja relaciones no lineales              |
-| `GradientBoostingRegressor` | Conjunto secuencial. Alta precisión, más lento de entrenar          |
-| `MLPRegressor`              | Perceptrón multicapa. Modelo no lineal flexible                     |
+| Modelo                   | Notas                                                               |
+| ------------------------ | ------------------------------------------------------------------- |
+| `LinearRegression`       | Mínimos cuadrados ordinarios. Simple, rápido, interpretable         |
+| `LinearSVR`              | Regresión de Vectores de Soporte con kernel lineal                  |
+| `RidgeRegression`        | Regresión lineal con regularización L2. Maneja la multicolinealidad |
+| `RandomForestRegression` | Regresión por conjuntos. Maneja relaciones no lineales              |
+| `GradientBoostingR`      | Conjunto secuencial. Alta precisión, más lento de entrenar          |
+| `MLPRegression`          | Perceptrón multicapa. Modelo no lineal flexible                     |
 
 ### Clasificación de Texto (Hugging Face)
 
@@ -101,16 +101,16 @@ Cada parámetro numérico tiene un interruptor **Optimizar**. Habilitarlo le ind
 
 Hay dos optimizadores disponibles:
 
-| Optimizador           | Estrategia                                                                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **OptunaOptimizer**   | Optimización bayesiana usando el muestreador TPE de Optuna. Eficiente, ya que enfoca los ensayos en regiones prometedoras del espacio de parámetros |
-| **HyperOptOptimizer** | Estimador de Parzen estructurado en árbol (TPE) a través de HyperOpt. Estrategia similar a Optuna                                                   |
+| Optimizador           | Estrategia                                                                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **OptunaOptimizer**   | Optimización bayesiana usando Optuna, con el muestreador TPE por defecto. Eficiente, ya que enfoca los ensayos en regiones prometedoras del espacio de parámetros |
+| **HyperOptOptimizer** | Estimador de Parzen estructurado en árbol (TPE) a través de HyperOpt. Estrategia similar a Optuna                                                                 |
 
 Durante la optimización, dashAI registra métricas por ensayo y genera gráficos de visualización:
 
 - **Gráfico de historial**: valor de la métrica a través de todos los ensayos
-- **Coordenadas paralelas**: relación entre combinaciones de parámetros y valores de métricas
 - **Gráfico de corte**: efecto de parámetros individuales en la métrica
+- **Gráfico de contorno**: cómo afectan a la métrica los pares de parámetros (con dos o más parámetros)
 - **Gráfico de importancia**: qué parámetros tienen mayor influencia en el resultado
 
 ---
@@ -121,7 +121,7 @@ Cada modelo en una sesión tiene un estado que refleja su estado actual:
 
 | Estado          | Significado                                           |
 | --------------- | ----------------------------------------------------- |
-| **Not Started** | El modelo ha sido agregado pero nunca entrenado       |
+| **No iniciado** | El modelo ha sido agregado pero nunca entrenado       |
 | **Finalizado**  | El entrenamiento se completó exitosamente             |
 | **Error**       | El entrenamiento falló; revisa los parámetros o datos |
 
@@ -222,13 +222,16 @@ Analizan el comportamiento del modelo en todo el dataset: qué características 
 
 | Explicador                         | Qué produce                                                                                                                        |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **Kernel SHAP**                    | Valores SHAP para cada característica, cuantificando su contribución a las predicciones en todo el dataset                         |
 | **Permutation Feature Importance** | Clasifica las características según cuánto disminuye el rendimiento del modelo cuando cada característica se mezcla aleatoriamente |
 | **Partial Dependence**             | Muestra el efecto marginal de una o dos características en el resultado predicho                                                   |
 
 ### Explicadores Locales
 
 Analizan el comportamiento del modelo para una predicción específica: por qué el modelo produjo esta salida para esta entrada particular.
+
+| Explicador      | Qué produce                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| **Kernel SHAP** | Valores SHAP para cada característica, cuantificando su contribución a una predicción específica |
 
 Los explicadores locales ayudan a identificar comportamientos inesperados en instancias específicas, lo que es valioso tanto para depurar modelos como para explicar decisiones individuales a las partes interesadas.
 

@@ -83,7 +83,7 @@ And must include the appropriate keywords so dashAI can categorize the plugin:
 keywords = ["DashAI", "Package", "Model", "Task"]
 ```
 
-Valid keywords: `DashAI`, `Package`, `Task`, `Model`, `Dataloader`, `Converter`, `Explainer`
+Valid keywords: `DashAI`, `Package`, `Task`, `Model`, `Metric`, `Dataloader`, `Converter`, `Explainer`
 
 ---
 

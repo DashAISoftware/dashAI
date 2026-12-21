@@ -54,7 +54,7 @@ Comprende las decisiones del modelo con herramientas de explicabilidad integrada
 
 ## Optimización de hiperparámetros
 
-Busca automáticamente la mejor configuración de hiperparámetros usando los optimizadores Optuna o HyperOpt. Se generan gráficos del historial de optimización, coordenadas paralelas e importancia de características por cada ejecución.
+Busca automáticamente la mejor configuración de hiperparámetros usando los optimizadores Optuna o HyperOpt. Se generan gráficos del historial de optimización, de corte, de contorno y de importancia de parámetros por cada ejecución.
 
 ## Sistema de plugins
 

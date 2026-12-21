@@ -61,7 +61,7 @@ The central area shows:
   the preview table, in the order they were applied. Each block shows:
   - The tool name and type.
   - A summary table of its configuration (target column, scope, parameters).
-  - A status badge: **Finalizado** (completed) or an error state if something went wrong.
+  - A status badge: **Finished** (completed) or an error state if something went wrong.
   - An **Information/Edit** button to review or modify its settings.
   - A delete button to remove the operation from the timeline.
 
@@ -170,7 +170,7 @@ interactive heatmap directly in the notebook.
 The block header shows:
 
 - The Explorer name and icon.
-- A **Finalizado** badge when processing is complete.
+- A **Finished** badge when processing is complete.
 - An **Information/Edit** button that opens the configuration modal to review settings
   or modify the scope and parameters.
 - A delete button to remove the Explorer from the timeline.
@@ -244,7 +244,7 @@ The block shows a summary table with:
 | **Scope (Columns)** | The columns the Converter was applied to.                  |
 | **Scope (Rows)**    | The row selection used (e.g., `All`).                      |
 
-The same **Finalizado** badge, **Information/Edit** button, and delete button
+The same **Finished** badge, **Information/Edit** button, and delete button
 are available as with Explorers.
 
 :::note Operation order matters
@@ -259,13 +259,13 @@ or deleting operations will change the final state of the data.
 
 The EXPLORE tab organizes tools into five categories:
 
-| Category                      | What it contains                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **Preview Inspection**        | Direct views of the raw data: Describe Dataset (statistical summary table) and Show Rows (paginated record view).  |
-| **Relationship Analysis**     | Tools for analyzing how pairs of variables relate: Density Heatmap, Multiple Scatter Plot, Scatter Plot.           |
-| **Statistical Analysis**      | Formal quantitative measures of structure: Correlation Matrix, Covariance Matrix.                                  |
-| **Distribution Analysis**     | Shape and spread of individual variables: Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud. |
-| **Multidimensional Analysis** | Patterns across many variables simultaneously: Multiple Column Chart, Parallel Categories, Parallel Coordinates.   |
+| Category                      | What it contains                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Preview Inspection**        | Direct views of the raw data: Describe Dataset (statistical summary table).                                         |
+| **Relationship Analysis**     | Tools for analyzing how pairs of variables relate: Density Heatmap, Multiple Scatter Plot, Scatter Plot.            |
+| **Statistical Analysis**      | Formal quantitative measures of structure: Correlation Matrix, Covariance Matrix.                                   |
+| **Distribution Analysis**     | Shape and spread of individual variables: Box Plot, Empirical Cumulative Distribution, Histogram Plot, Word Cloud.  |
+| **Multidimensional Analysis** | Patterns across many variables simultaneously: Multiple Column Box Plot, Parallel Categories, Parallel Coordinates. |
 
 ---
 
@@ -276,7 +276,7 @@ The CONVERT tab organizes tools into eight categories:
 | Category                         | What it contains                                                                                                                            |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Basic Preprocessing**          | Fundamental data cleaning: NaN Remover, Simple Imputer, KNN Imputer, Missing Indicator, Column Remover, Character Replacer.                 |
-| **Encoding**                     | Categorical to numerical conversion: Binarizer, Label Binarizer, Label Encoder, One-Hot Encoder, Ordinal Encoder.                           |
+| **Encoding**                     | Categorical to numerical conversion: Binarizer, Label Encoder, One-Hot Encoder, Ordinal Encoder.                                            |
 | **Scaling and Normalization**    | Numerical range adjustment: Max Abs Scaler, Min-Max Scaler, Normalizer.                                                                     |
 | **Dimensionality Reduction**     | Variable compression: PCA, Incremental PCA, Truncated SVD, Fast ICA, Nystroem Approximation, Variance Threshold.                            |
 | **Feature Selection**            | Statistically guided variable elimination: Select K Best, Select Percentile, Select FDR, Select FPR, Select FWE, Generic Univariate Filter. |

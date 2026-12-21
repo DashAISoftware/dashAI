@@ -83,7 +83,7 @@ Y debe incluir las palabras clave apropiadas para que dashAI pueda categorizar e
 keywords = ["DashAI", "Package", "Model", "Task"]
 ```
 
-Palabras clave válidas: `DashAI`, `Package`, `Task`, `Model`, `Dataloader`, `Converter`, `Explainer`
+Palabras clave válidas: `DashAI`, `Package`, `Task`, `Model`, `Metric`, `Dataloader`, `Converter`, `Explainer`
 
 ---
 

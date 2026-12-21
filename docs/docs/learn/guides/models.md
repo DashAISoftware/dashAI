@@ -63,14 +63,14 @@ For random splits, three additional options refine the behavior:
 
 ### Regression (Scikit-learn)
 
-| Model                       | Notes                                                               |
-| --------------------------- | ------------------------------------------------------------------- |
-| `LinearRegression`          | Ordinary least squares. Simple, fast, interpretable                 |
-| `LinearSVR`                 | Support Vector Regression with a linear kernel                      |
-| `RidgeRegression`           | Linear regression with L2 regularization. Handles multicollinearity |
-| `RandomForestRegressor`     | Ensemble regression. Handles nonlinear relationships                |
-| `GradientBoostingRegressor` | Sequential ensemble. High accuracy, slower to train                 |
-| `MLPRegressor`              | Multilayer perceptron. Flexible nonlinear model                     |
+| Model                    | Notes                                                               |
+| ------------------------ | ------------------------------------------------------------------- |
+| `LinearRegression`       | Ordinary least squares. Simple, fast, interpretable                 |
+| `LinearSVR`              | Support Vector Regression with a linear kernel                      |
+| `RidgeRegression`        | Linear regression with L2 regularization. Handles multicollinearity |
+| `RandomForestRegression` | Ensemble regression. Handles nonlinear relationships                |
+| `GradientBoostingR`      | Sequential ensemble. High accuracy, slower to train                 |
+| `MLPRegression`          | Multilayer perceptron. Flexible nonlinear model                     |
 
 ### Text Classification (Hugging Face)
 
@@ -101,16 +101,16 @@ Each numeric parameter has an **Optimize** toggle. Enabling it tells dashAI to a
 
 Two optimizers are available:
 
-| Optimizer             | Strategy                                                                                                                      |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **OptunaOptimizer**   | Bayesian optimization using Optuna's TPE sampler. Efficient, as it focuses trials on promising regions of the parameter space |
-| **HyperOptOptimizer** | Tree structured Parzen Estimator (TPE) via HyperOpt. Similar strategy to Optuna                                               |
+| Optimizer             | Strategy                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **OptunaOptimizer**   | Bayesian optimization using Optuna, with the TPE sampler by default. Efficient, as it focuses trials on promising regions of the parameter space |
+| **HyperOptOptimizer** | Tree structured Parzen Estimator (TPE) via HyperOpt. Similar strategy to Optuna                                                                  |
 
 During optimization, dashAI records per trial metrics and generates visualization plots:
 
 - **History plot**: metric value across all trials
-- **Parallel coordinates**: relationship between parameter combinations and metric values
 - **Slice plot**: effect of individual parameters on the metric
+- **Contour plot**: how pairs of parameters affect the metric (with two or more parameters)
 - **Importance plot**: which parameters have the most influence on the result
 
 ---
@@ -122,7 +122,7 @@ Each model in a session has a status that reflects its current state:
 | Status          | Meaning                                    |
 | --------------- | ------------------------------------------ |
 | **Not Started** | Model has been added but never trained     |
-| **Finalizado**  | Training completed successfully            |
+| **Finished**    | Training completed successfully            |
 | **Error**       | Training failed; review parameters or data |
 
 Action buttons per model:
@@ -220,15 +220,18 @@ The **EXPLAINABILITY** tab of each trained model provides tools for understandin
 
 Analyze model behavior across the entire dataset: which features matter most overall, and how they relate to model output.
 
-| Explainer                          | What it produces                                                                             |
-| ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| **Kernel SHAP**                    | SHAP values for each feature, quantifying its contribution to predictions across the dataset |
-| **Permutation Feature Importance** | Ranks features by how much model performance drops when each feature is randomly shuffled    |
-| **Partial Dependence**             | Shows the marginal effect of one or two features on the predicted outcome                    |
+| Explainer                          | What it produces                                                                          |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Permutation Feature Importance** | Ranks features by how much model performance drops when each feature is randomly shuffled |
+| **Partial Dependence**             | Shows the marginal effect of one or two features on the predicted outcome                 |
 
 ### Local Explainers
 
 Analyze model behavior for a specific prediction: why did the model produce this output for this particular input.
+
+| Explainer       | What it produces                                                                      |
+| --------------- | ------------------------------------------------------------------------------------- |
+| **Kernel SHAP** | SHAP values for each feature, quantifying its contribution to one specific prediction |
 
 Local explainers help identify unexpected behavior on specific instances, which is valuable both for debugging models and for explaining individual decisions to stakeholders.
 

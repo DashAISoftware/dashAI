@@ -16,10 +16,10 @@ La plataforma unifica la interacción con modelos de ML en distintos dominios de
 - **Soporte multitarea**: clasificación tabular, regresión, clasificación de texto, traducción e IA generativa
 - **Extensible mediante plugins**: agrega nuevos modelos, tareas y converters sin modificar la plataforma base
 - **Experimentos reproducibles**: cada configuración, división y métrica queda registrada para una trazabilidad completa
-- **Integración transparente de bibliotecas**: utiliza Scikit-learn, Hugging Face, PyTorch, TensorFlow y Keras internamente, de forma invisible para el usuario
+- **Integración transparente de bibliotecas**: utiliza Scikit-learn, Hugging Face y PyTorch internamente, de forma invisible para el usuario
 
 ## Código abierto
 
 El código fuente de dashAI está alojado en [GitHub](https://github.com/DashAISoftware/DashAI) bajo la licencia MIT. Las contribuciones de la comunidad son bienvenidas, ya sea añadiendo nuevos componentes de ML, mejorando la interfaz o ampliando la documentación.
 
-Patrocinado por CENIA (FB210017) e IMFD (ICN17_002). Desarrollado por estudiantes del DCC UChile y la UTFSM.
+Financiado por ANID a través de Fondef IDEA ID25I10330, Fondef VIU23P 0110 y los fondos que apoyan a los centros CENIA (FB210017) e IMFD (ICN17_002). Desarrollado por estudiantes del DCC UChile y la UTFSM.
