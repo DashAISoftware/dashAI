@@ -3,6 +3,7 @@
   "atLeastTwoOptions": "Pick at least two options",
   "enterValue": "Enter a value",
   "error": {
+    "lowerAboveUpper": "Lower bound must be less than or equal to upper bound",
     "invalidValue": "{{field}} has an invalid value",
     "maxLength": "{{field}} must have at most {{limit}} characters",
     "maxValue": "{{field}} must be at most {{limit}}",

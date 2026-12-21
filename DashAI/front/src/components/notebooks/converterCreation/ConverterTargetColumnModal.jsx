@@ -15,7 +15,8 @@ import {
   DialogActions,
 } from "@mui/material";
 import { Close as CloseIcon, ViewColumn } from "@mui/icons-material";
-import { getDatasetTypesByFilePath } from "../../../api/datasets";
+import { getTableTypes } from "../../../api/datasets";
+import { notebookTable } from "../../../utils/tableSource";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import { useTableLocalization } from "../../../utils/useTableLocalization";
@@ -75,7 +76,7 @@ const ConverterTargetColumnModal = ({
   const fetchDatasetColumns = async () => {
     setLoading(true);
     try {
-      const types = await getDatasetTypesByFilePath(notebook.file_path);
+      const types = await getTableTypes(notebookTable(notebook));
       const rowsArray = Object.keys(types).map((name, idx) => ({
         id: idx,
         columnName: name,

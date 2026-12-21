@@ -153,7 +153,7 @@ export default function InlineExplainerCreator({
                   {
                     error:
                       stripFolders(result?.error_msg || result?.error) ||
-                      "Unknown error",
+                      t("common:unknownError"),
                   },
                 ),
                 { variant: "error", autoHideDuration: SNACKBAR_AUTO_HIDE_MS },

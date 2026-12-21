@@ -72,9 +72,16 @@ def resolve_source_file(work_dir: str, selected_file: Optional[str]) -> str:
     Raises
     ------
     JobError
-        If nothing was selected and the download holds no visible file.
+        If nothing was selected and the download holds no visible file, or
+        if ``selected_file`` points outside ``work_dir``.
     """
     if selected_file:
+        # The choice comes from the request: an absolute path or ``..`` must
+        # not reach a file outside the download.
+        base = Path(work_dir).resolve()
+        chosen = (base / selected_file).resolve()
+        if not chosen.is_relative_to(base):
+            raise JobError("The selected file is not inside the download.")
         return str(Path(work_dir) / selected_file)
 
     base = Path(work_dir)
