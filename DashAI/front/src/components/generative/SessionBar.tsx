@@ -277,7 +277,7 @@ export default function SessionBar({
             <ImportGenerativeSessionButton onImported={fetchSessions} />
           }
           title={title ?? t("common:sessions")}
-          tone={theme.palette.primary.main}
+          tone={theme.palette.accent.teal}
           openGroups={openSections}
           onOpenGroupsChange={setOpenSections}
           forceOpen={narrowing}

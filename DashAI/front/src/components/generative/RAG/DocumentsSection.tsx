@@ -592,7 +592,7 @@ export default function DocumentsSection({
       <SectionHeader
         label={t("generative:documentsBar.title")}
         count={documents.length}
-        tone={theme.palette.primary.main}
+        tone={theme.palette.accent.brown}
         actions={
           <>
             {headerAction(
