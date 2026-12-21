@@ -30,6 +30,25 @@ from DashAI.back.initial_components import get_initial_components
 from DashAI.back.models.base_model import BaseModel
 from DashAI.back.plugins.utils import register_plugin_components
 
+#: The loggers whose errors these tests read.
+REGISTRY_LOGGERS = (
+    "DashAI.back.dependencies.registry.component_registry",
+    "DashAI.back.plugins.utils",
+)
+
+
+@pytest.fixture
+def registry_errors(caplog, monkeypatch):
+    """Capture the registry's errors, even if an earlier test disabled its loggers.
+
+    The Alembic migration tests run ``fileConfig``, which disables every
+    logger that already exists, so the registry loggers are re-enabled here.
+    """
+    for name in REGISTRY_LOGGERS:
+        monkeypatch.setattr(logging.getLogger(name), "disabled", False)
+    with caplog.at_level(logging.ERROR):
+        yield caplog
+
 
 def _column(required: bool = True):
     return schema_field(
@@ -195,40 +214,37 @@ def test_a_component_cannot_admit_column_fields_for_itself(component, declarer):
     assert component.__name__ not in registry
 
 
-def test_the_initial_components_skip_a_refused_one_and_log_it(caplog):
-    with caplog.at_level(logging.ERROR):
-        registry = ComponentRegistry(
-            initial_components=[_PlainModel, _ColumnModel, _ColumnExplorer]
-        )
+def test_the_initial_components_skip_a_refused_one_and_log_it(registry_errors):
+    registry = ComponentRegistry(
+        initial_components=[_PlainModel, _ColumnModel, _ColumnExplorer]
+    )
 
     assert "_PlainModel" in registry
     assert "_ColumnExplorer" in registry
     assert "_ColumnModel" not in registry
-    assert "the columns are chosen with the task's roles" in caplog.text
+    assert "the columns are chosen with the task's roles" in registry_errors.text
 
 
-def test_every_initial_component_is_registered(caplog):
+def test_every_initial_component_is_registered(registry_errors):
     components = get_initial_components()
 
-    with caplog.at_level(logging.ERROR):
-        registry = ComponentRegistry(initial_components=components)
+    registry = ComponentRegistry(initial_components=components)
 
     registered = sum(len(family) for family in registry.registry.values())
-    assert "Component not registered" not in caplog.text
+    assert "Component not registered" not in registry_errors.text
     assert registered == len({component.__name__ for component in components})
 
 
-def test_register_plugin_components_returns_the_refused_ones(caplog):
+def test_register_plugin_components_returns_the_refused_ones(registry_errors):
     registry = ComponentRegistry()
 
-    with caplog.at_level(logging.ERROR):
-        refused = register_plugin_components([_PlainModel, _ColumnModel], registry)
+    refused = register_plugin_components([_PlainModel, _ColumnModel], registry)
 
     assert [component for component, _ in refused] == [_ColumnModel]
     assert "the columns are chosen with the task's roles" in refused[0][1]
     assert "_PlainModel" in registry
     assert "_ColumnModel" not in registry
-    assert "Plugin component not registered" in caplog.text
+    assert "Plugin component not registered" in registry_errors.text
 
 
 def _schema_with(prop: dict, defs: Optional[dict] = None) -> dict:
