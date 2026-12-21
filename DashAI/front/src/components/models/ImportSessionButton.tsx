@@ -270,7 +270,7 @@ export default function ImportSessionButton({
       ? importError?.pluginsLink
         ? t("models:button.goToPlugins")
         : t("common:close")
-      : t("models:button.chooseFile");
+      : t("models:button.trustAndChooseFile");
 
   const onPrimary = isResult
     ? close
