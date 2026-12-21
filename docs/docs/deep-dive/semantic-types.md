@@ -73,7 +73,7 @@ DashAIDataType
 
 ## Type Inference
 
-Types are assigned automatically when a dataset is loaded. dashAI supports two inference methods, selectable at upload time.
+Types are assigned automatically when a dataset is loaded. DashAI supports two inference methods, selectable at upload time.
 
 ### Primary: `DashAIPtype`
 
@@ -170,7 +170,7 @@ Each converter implements `get_output_type(column_name)` to declare the semantic
 
 ### Label Encoding
 
-Classification tasks require a `Categorical` output column, but most ML models require numeric targets. dashAI handles this automatically:
+Classification tasks require a `Categorical` output column, but most ML models require numeric targets. DashAI handles this automatically:
 
 1. **Before training**: `categorical_label_encoder()` converts each `Categorical` output column to `Integer` using the `Categorical` type's `str2int` map. The mapping is saved so that it can be reversed.
 2. **After prediction**: `process_predictions()` applies the reverse `int2str` map to convert integer predictions back to their original string labels before displaying results or saving to disk.

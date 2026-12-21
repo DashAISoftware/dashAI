@@ -16,7 +16,7 @@ With dashAI, instructors of noncomputational courses (general education, bridge 
 - Instructors can design activities where the goal is to compare and justify decisions, not implement algorithms
 
 :::info
-dashAI is being adopted in university courses in Chile as a support tool for applied ML teaching.
+DashAI is being adopted in university courses in Chile as a support tool for applied ML teaching.
 :::
 
 ## In Applied Research

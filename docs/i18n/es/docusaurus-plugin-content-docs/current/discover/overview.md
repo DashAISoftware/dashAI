@@ -8,7 +8,7 @@ sidebar_position: 1
 
 Es una plataforma de código abierto que permite a los usuarios explorar una amplia gama de algoritmos de Machine Learning (ML) a través de una interfaz gráfica interactiva, sin necesidad de programar.
 
-La plataforma unifica la interacción con modelos de ML en distintos dominios de aplicación, incluyendo el análisis de datos tabulares y el procesamiento de lenguaje natural. dashAI busca democratizar la adopción del ML, haciéndolo más accesible para organizaciones e instituciones educativas.
+La plataforma unifica la interacción con modelos de ML en distintos dominios de aplicación, incluyendo el análisis de datos tabulares y el procesamiento de lenguaje natural. DashAI busca democratizar la adopción del ML, haciéndolo más accesible para organizaciones e instituciones educativas.
 
 ## Capacidades principales
 

@@ -204,7 +204,7 @@ sin él:
 ./dashAI-VERSION-x64-linux.AppImage --appimage-extract-and-run
 ```
 
-**dashAI no usa la GPU.** Los instaladores de escritorio funcionan solo en la CPU.
+**DashAI no usa la GPU.** Los instaladores de escritorio funcionan solo en la CPU.
 Usa la instalación con pip y sigue los pasos de
 [Aceleración por GPU](#gpu-acceleration).
 

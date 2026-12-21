@@ -16,7 +16,7 @@ Con dashAI, los docentes de cursos no computacionales (educación general, curso
 - Los docentes pueden diseñar actividades donde el objetivo sea comparar y justificar decisiones, no implementar algoritmos
 
 :::info
-dashAI está siendo adoptado en cursos universitarios en Chile como herramienta de apoyo para la enseñanza aplicada del ML.
+DashAI está siendo adoptado en cursos universitarios en Chile como herramienta de apoyo para la enseñanza aplicada del ML.
 :::
 
 ## En la investigación aplicada

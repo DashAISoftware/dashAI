@@ -31,7 +31,7 @@ La barra lateral izquierda organiza las sesiones por tipo de tarea. Cada entrada
 
 ### Divisiones de Datos
 
-dashAI admite tres estrategias de división:
+DashAI admite tres estrategias de división:
 
 | Estrategia                      | Cuándo usarla                                                               |
 | ------------------------------- | --------------------------------------------------------------------------- |

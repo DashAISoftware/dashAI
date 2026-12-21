@@ -74,7 +74,7 @@ Both fields are optional. If left empty, dashAI assigns a default name.
 
 ### 5. Create the Session
 
-Click **"Create a session"** to initialize the session. dashAI will load the
+Click **"Create a session"** to initialize the session. DashAI will load the
 selected model. This may take a moment, especially on first use when model
 weights need to be downloaded.
 

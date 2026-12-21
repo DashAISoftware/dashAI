@@ -6,7 +6,7 @@ sidebar_label: Explainability
 # Explainability
 
 The Explainability tab lets you attach explainers to a trained model to understand
-how it makes decisions. dashAI supports two types of explainers: **Global Explainers**
+how it makes decisions. DashAI supports two types of explainers: **Global Explainers**
 and **Local Explainers**.
 
 ---

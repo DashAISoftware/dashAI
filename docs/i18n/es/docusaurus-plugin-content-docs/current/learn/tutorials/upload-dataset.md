@@ -122,7 +122,7 @@ Los parámetros de esta sección dependen del dataloader que hayas seleccionado.
 | **Data key** | Cadena | La clave dentro de tu archivo JSON que contiene los registros de datos reales. El valor predeterminado es `data`. Cambia esto para que coincida con la clave de tu archivo donde se encuentran las filas o registros (p. ej., `"results"`, `"records"`, `"items"`). |
 
 :::note Estructura JSON
-dashAI espera que tu archivo JSON contenga un objeto de nivel superior con una clave que apunte a
+DashAI espera que tu archivo JSON contenga un objeto de nivel superior con una clave que apunte a
 un arreglo de registros. Por ejemplo: `{ "data": [ {...}, {...} ] }`.
 Si tus datos están almacenados bajo una clave diferente, establece **Data key** según corresponda.
 :::
@@ -159,7 +159,7 @@ definidas explícitamente serán tratadas como faltantes.
 Una vez que hayas revisado los tipos de columna y configurado los parámetros, haz clic en **"UPLOAD"**
 para finalizar el proceso.
 
-dashAI procesará el archivo y lo agregará a la lista de **Available Datasets** en la barra lateral
+DashAI procesará el archivo y lo agregará a la lista de **Available Datasets** en la barra lateral
 izquierda, mostrando el número total de filas y columnas.
 
 Haz clic en **"BACK"** en cualquier momento para volver al paso anterior sin perder tu configuración.

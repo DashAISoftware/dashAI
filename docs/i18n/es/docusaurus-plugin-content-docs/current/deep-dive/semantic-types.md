@@ -73,7 +73,7 @@ Los tipos `DashAIValue` representan medidas continuas u ordenadas. `Categorical`
 
 ## Inferencia de Tipos
 
-Los tipos se asignan automáticamente cuando se carga un dataset. dashAI soporta dos métodos de inferencia, seleccionables al momento de la carga.
+Los tipos se asignan automáticamente cuando se carga un dataset. DashAI soporta dos métodos de inferencia, seleccionables al momento de la carga.
 
 ### Primario: `DashAIPtype`
 
@@ -174,7 +174,7 @@ Cada converter implementa `get_output_type(column_name)` para declarar el tipo s
 
 ### Codificación de Etiquetas
 
-Las tareas de clasificación requieren una columna de salida `Categorical`, pero la mayoría de los modelos de ML requieren objetivos numéricos. dashAI maneja esto automáticamente:
+Las tareas de clasificación requieren una columna de salida `Categorical`, pero la mayoría de los modelos de ML requieren objetivos numéricos. DashAI maneja esto automáticamente:
 
 1. **Antes del entrenamiento**: `categorical_label_encoder()` convierte cada columna de salida `Categorical` a `Integer` usando el mapa `str2int` del tipo `Categorical`. El mapeo se guarda para poder revertirlo.
 2. **Después de la predicción**: `process_predictions()` aplica el mapa inverso `int2str` para convertir las predicciones enteras de vuelta a sus etiquetas de cadena originales antes de mostrar los resultados o guardarlos en disco.

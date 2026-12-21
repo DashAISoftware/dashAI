@@ -38,7 +38,7 @@ Los mecanismos de extensión de las otras tres plataformas son los siguientes:
 
 ### Arquitectura de la interfaz
 
-dashAI adopta una [arquitectura cliente-servidor](https://docs.dash-ai.com/deep-dive/architecture/): un servidor FastAPI expone el catálogo de componentes, los datasets, los trabajos de entrenamiento y los resultados; un frontend en React consume esa API vía HTTP. Cuando se registra un nuevo componente, el servidor expone su esquema JSON y el frontend renderiza el formulario de configuración sin conocimiento previo del componente. El servidor puede ejecutarse en cualquier máquina y ser accedido desde un navegador, incluso desde otro dispositivo en la misma red local.
+DashAI adopta una [arquitectura cliente-servidor](https://docs.dash-ai.com/deep-dive/architecture/): un servidor FastAPI expone el catálogo de componentes, los datasets, los trabajos de entrenamiento y los resultados; un frontend en React consume esa API vía HTTP. Cuando se registra un nuevo componente, el servidor expone su esquema JSON y el frontend renderiza el formulario de configuración sin conocimiento previo del componente. El servidor puede ejecutarse en cualquier máquina y ser accedido desde un navegador, incluso desde otro dispositivo en la misma red local.
 
 [KNIME está construido sobre Eclipse RCP](https://www.knime.com/open-source-story), [Orange sobre PyQt](https://github.com/biolab/orange3), y [WEKA sobre Java Swing](https://weka.sourceforge.io/doc.stable/weka/gui/explorer/Explorer.html). En los tres casos la interfaz y la lógica de negocio se ejecutan en el mismo proceso; agregar un nuevo componente también requiere modificar la capa de presentación.
 
@@ -103,8 +103,8 @@ La interfaz está disponible en español, inglés, chino, alemán y portugués.
 - WEKA: Javadoc de AbstractClassifier (clase y contratos de los métodos `buildClassifier(Instances)` y `distributionForInstance(Instance)`): https://weka.sourceforge.io/doc.dev/weka/classifiers/AbstractClassifier.html
 - WEKA: Javadoc de Filter (abstracción base para la familia de filtros): https://weka.sourceforge.io/doc.dev/weka/filters/Filter.html
 - WEKA: seis jerarquías abstractas de nivel superior confirmadas contra la estructura del repositorio (`weka.classifiers.AbstractClassifier`, `weka.clusterers.AbstractClusterer`, `weka.associations.AbstractAssociator`, `weka.filters.Filter`, `weka.attributeSelection.ASEvaluation`, `weka.core.converters.AbstractLoader`): https://github.com/Waikato/weka-3.8/tree/master
-- dashAI: referencia de API de clases abstractas (12 clases base): https://docs.dash-ai.com/api/back.html
-- dashAI: profundización en arquitectura (FastAPI/React, autogeneración de Pydantic a JSON Schema): https://docs.dash-ai.com/deep-dive/architecture/
+- DashAI: referencia de API de clases abstractas (12 clases base): https://docs.dash-ai.com/api/back.html
+- DashAI: profundización en arquitectura (FastAPI/React, autogeneración de Pydantic a JSON Schema): https://docs.dash-ai.com/deep-dive/architecture/
 
 **Arquitectura de la interfaz**
 

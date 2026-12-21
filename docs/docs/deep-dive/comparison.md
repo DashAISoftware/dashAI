@@ -110,7 +110,7 @@ The single-integer HPO counts for KNIME and WEKA understate the number of availa
 - Orange license: https://orangedatamining.com/license/
 - Orange3 GitHub repository (GPLv3+, PyQt dependency): https://github.com/biolab/orange3
 - WEKA licensing FAQ (GPL 2.0 for 3.6, GPL 3.0 for >3.7.5): https://waikato.github.io/weka-wiki/faqs/commercial_applications/
-- dashAI license (MIT): https://docs.dash-ai.com/discover/overview/
+- DashAI license (MIT): https://docs.dash-ai.com/discover/overview/
 
 **Local/API LLM Access**
 
@@ -144,15 +144,15 @@ The single-integer HPO counts for KNIME and WEKA understate the number of availa
 - WEKA: AbstractClassifier Javadoc (class and method contracts for `buildClassifier(Instances)` and `distributionForInstance(Instance)`): https://weka.sourceforge.io/doc.dev/weka/classifiers/AbstractClassifier.html
 - WEKA: Filter Javadoc (base abstraction for the filter family): https://weka.sourceforge.io/doc.dev/weka/filters/Filter.html
 - WEKA: six top-level abstract hierarchies confirmed against the repository structure (`weka.classifiers.AbstractClassifier`, `weka.clusterers.AbstractClusterer`, `weka.associations.AbstractAssociator`, `weka.filters.Filter`, `weka.attributeSelection.ASEvaluation`, `weka.core.converters.AbstractLoader`): https://github.com/Waikato/weka-3.8/tree/master
-- dashAI: Abstract Classes API reference (12 base classes): https://docs.dash-ai.com/deep-dive/components/
-- dashAI: Architecture deep dive (FastAPI/React, Pydantic-to-JSON-Schema autogeneration): https://docs.dash-ai.com/deep-dive/architecture/
+- DashAI: Abstract Classes API reference (12 base classes): https://docs.dash-ai.com/deep-dive/components/
+- DashAI: Architecture deep dive (FastAPI/React, Pydantic-to-JSON-Schema autogeneration): https://docs.dash-ai.com/deep-dive/architecture/
 
 **Interface Architecture**
 
 - KNIME on Eclipse: https://www.knime.com/open-source-story
 - Orange on PyQt: https://github.com/biolab/orange3
 - WEKA Explorer extends `javax.swing.JPanel` (Javadoc): https://weka.sourceforge.io/doc.stable/weka/gui/explorer/Explorer.html
-- dashAI client-server architecture: https://docs.dash-ai.com/deep-dive/architecture/
+- DashAI client-server architecture: https://docs.dash-ai.com/deep-dive/architecture/
 
 **Native Catalog**
 Catalog counts were obtained by direct inspection of each platform's own interface (KNIME's node repository, Orange's widget catalog, WEKA's Explorer / Package Manager, and dashAI's model catalog), rather than from a single external listing page, since none of the four platforms publishes an authoritative count broken down exactly this way.

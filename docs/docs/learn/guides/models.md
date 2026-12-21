@@ -31,7 +31,7 @@ The left sidebar organizes sessions by task type. Each session entry shows its n
 
 ### Data Splits
 
-dashAI supports three split strategies:
+DashAI supports three split strategies:
 
 | Strategy                  | When to use                                                              |
 | ------------------------- | ------------------------------------------------------------------------ |

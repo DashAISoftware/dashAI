@@ -8,7 +8,7 @@ sidebar_position: 1
 
 Unlike a course, an automated assistant, or a programming environment, dashAI is a **Workbench**: a hands on workspace where you perform Exploratory Data Analysis (EDA) and Machine Learning in an applied, iterative way.
 
-This means you maintain control over every decision: which data to use, which task to address, which models to try, and how to evaluate results. dashAI provides the tools, and you provide the judgment.
+This means you maintain control over every decision: which data to use, which task to address, which models to try, and how to evaluate results. DashAI provides the tools, and you provide the judgment.
 
 ---
 
@@ -44,4 +44,4 @@ It is designed for people who need to use ML without programming, but who don't 
 - It is not a notebook or code environment
 - It is not a production deployment system
 
-dashAI is a learning and experimentation environment where the process is as important as the result.
+DashAI is a learning and experimentation environment where the process is as important as the result.

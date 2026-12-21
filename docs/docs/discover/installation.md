@@ -202,7 +202,7 @@ file without it:
 ./dashAI-VERSION-x64-linux.AppImage --appimage-extract-and-run
 ```
 
-**dashAI does not use the GPU.** The desktop installers work only on the CPU. Use
+**DashAI does not use the GPU.** The desktop installers work only on the CPU. Use
 the pip installation and follow the steps in
 [GPU acceleration](#gpu-acceleration).
 

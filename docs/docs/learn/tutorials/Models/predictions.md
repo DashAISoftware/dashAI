@@ -6,7 +6,7 @@ sidebar_label: Predictions
 # Predictions
 
 Once a model has been trained, you can use it to generate predictions on new data.
-dashAI supports two prediction modes: **Dataset Predictions** and **Manual Predictions**.
+DashAI supports two prediction modes: **Dataset Predictions** and **Manual Predictions**.
 Both are accessed from the **PREDICTIONS** tab inside each model card.
 
 ---

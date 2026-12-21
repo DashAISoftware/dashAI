@@ -47,7 +47,7 @@ This step has two parts: defining columns and defining the data split.
 
 **Input and Output Columns**
 
-dashAI validates whether the selected dataset is compatible with the chosen task.
+DashAI validates whether the selected dataset is compatible with the chosen task.
 A banner at the top of the step confirms compatibility and shows the required column
 types for inputs and outputs.
 
