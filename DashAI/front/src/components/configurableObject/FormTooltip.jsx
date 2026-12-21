@@ -3,6 +3,7 @@ import { Tooltip, IconButton, Typography, Link } from "@mui/material";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import PropTypes from "prop-types";
 import ReactMarkdown from "react-markdown";
+import { toMarkdownText } from "../../utils/markdownText";
 
 /**
  * This component renders a tooltip containing a description for each parameter in a form,
@@ -36,7 +37,7 @@ function FormTooltip({ contentStr = "", error }) {
       title={
         <Typography variant="body2" component="div">
           <ReactMarkdown components={MARKDOWN_COMPONENTS}>
-            {contentStr}
+            {toMarkdownText(contentStr)}
           </ReactMarkdown>
         </Typography>
       }

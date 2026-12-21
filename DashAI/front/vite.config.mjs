@@ -23,6 +23,17 @@ export default defineConfig({
   build: {
     outDir: "build",
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const locale = id.match(/\/locales\/([a-z]+)\/[^/]+\.json$/);
+          if (locale && locale[1] !== "en") {
+            return `locale-${locale[1]}`;
+          }
+          return undefined;
+        },
+      },
+    },
   },
   optimizeDeps: {
     esbuildOptions: {

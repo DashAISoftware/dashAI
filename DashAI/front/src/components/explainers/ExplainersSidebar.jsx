@@ -95,15 +95,10 @@ export default function ExplainersSidebar({ run, session, onCreated }) {
   const renderSection = (title, explainers, scope) => (
     <Box sx={{ mb: 4 }}>
       <Typography
-        variant="caption"
+        variant="sectionLabel"
+        component="div"
         color="text.secondary"
-        sx={{
-          textTransform: "uppercase",
-          letterSpacing: 0.5,
-          fontWeight: 600,
-          display: "block",
-          mb: 2,
-        }}
+        sx={{ mb: 2 }}
       >
         {title}
       </Typography>

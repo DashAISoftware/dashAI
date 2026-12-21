@@ -154,8 +154,9 @@ class IndexStatusService:
         Returns
         -------
         dict
-            ``{status, chunk_set_id, total_chunks, retriever_ready, documents,
-            message, needs_reindex}``. ``message`` is a
+            ``{status, reindexing, chunk_set_id, total_chunks, retriever_ready,
+            documents, message, needs_reindex}``. ``reindexing`` is True only
+            while a run is redoing an index the session already had. ``message`` is a
             :class:`MultilingualString` the caller is expected to localize;
             ``needs_reindex`` is True after legacy documents were converted
             or a session was imported with its documents, and until the
@@ -191,17 +192,26 @@ class IndexStatusService:
         # Resolved even when the job is already over: a failed run has to stay
         # visible after a reload, and the queue row holds the error message.
         job = get_index_job(session, self._job_queue)
+        is_indexing = get_live_index_job(session, self._job_queue) is not None
         status = self._resolve_status(
             session_id=session_id,
             parameters=parameters,
             all_chunked=all_chunked,
             retriever_ready=retriever_ready,
             has_documents=bool(document_ids),
-            is_indexing=get_live_index_job(session, self._job_queue) is not None,
+            is_indexing=is_indexing,
+        )
+        # A run is a re-index when the session already holds an index: either
+        # the current configuration is fully in place and the run redoes it, or
+        # an earlier configuration left chunks behind.
+        reindexing = is_indexing and (
+            (all_chunked and retriever_ready)
+            or self._was_indexed_before(session_id, parameters)
         )
 
         return {
             "status": status,
+            "reindexing": reindexing,
             "chunk_set_id": chunk_set.id if chunk_set else None,
             "total_chunks": total_chunks,
             "retriever_ready": retriever_ready,

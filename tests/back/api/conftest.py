@@ -39,6 +39,8 @@ def client(test_path: Path):
         job_queue.set_test_mode(True)
 
     test_client = TestClient(app)
+    # Get this launch's API secret cookie, as the frontend does on start.
+    test_client.get("/api/v1/auth/launch")
     yield test_client
 
     if job_queue and isinstance(job_queue, HueyJobQueue):

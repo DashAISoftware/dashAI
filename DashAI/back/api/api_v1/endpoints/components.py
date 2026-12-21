@@ -577,9 +577,16 @@ async def get_component_image(
                     headers=cache_headers,
                 )
 
-    # Otherwise, we assume it is a local path
+    # Otherwise, we assume it is a local path inside the images folder. A
+    # path that climbs out of it (only a plugin could set one) gets the
+    # placeholder.
+    from DashAI.back.core.safe_paths import resolve_inside
+
+    local_image = resolve_inside(local_path_image, image_path)
     try:
-        with open(local_path_image / image_path, "rb") as image_file:
+        if local_image is None:
+            raise FileNotFoundError(image_path)
+        with open(local_image, "rb") as image_file:
             return StreamingResponse(
                 io.BytesIO(image_file.read()),
                 media_type="image/png",

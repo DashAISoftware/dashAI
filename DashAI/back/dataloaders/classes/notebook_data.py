@@ -11,6 +11,7 @@ import time
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.data_kinds import DOCUMENT
+from DashAI.back.core.stored_paths import copy_stored_tree, require_stored_path
 
 if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
@@ -49,7 +50,7 @@ def original_data_path(notebook: Any) -> str:
         dataset folder that is copied over the notebook folder.
     """
     if notebook.data_kind == DOCUMENT:
-        return os.path.join(notebook.document.file_path, "document")
+        return os.path.join(notebook.document.file_path or "", "document")
     return notebook.dataset.file_path
 
 
@@ -89,15 +90,20 @@ def restore_notebook_data(notebook: Any) -> None:
     ----------
     notebook : Notebook
         The notebook record.
+
+    Raises
+    ------
+    StoredPathError
+        If the original data has no stored directory; the working copy is
+        left as it was.
     """
+    source = require_stored_path(original_data_path(notebook), directory=True)
     if notebook.data_kind == DOCUMENT:
         working = notebook_data_path(notebook)
         shutil.rmtree(working, ignore_errors=True)
-        shutil.copytree(original_data_path(notebook), working)
+        copy_stored_tree(source, working)
         return
-    shutil.copytree(
-        original_data_path(notebook), notebook.file_path, dirs_exist_ok=True
-    )
+    copy_stored_tree(source, notebook.file_path, dirs_exist_ok=True)
     arrow_path = os.path.join(notebook.file_path, "dataset", "data.arrow")
     if os.path.exists(arrow_path):
         now = time.time()

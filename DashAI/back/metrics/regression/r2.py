@@ -35,6 +35,13 @@ class R2(RegressionMetric):
     """
 
     MAXIMIZE: bool = True
+    DISPLAY_NAME = MultilingualString(
+        en="Coefficient of Determination (R²)",
+        es="Coeficiente de Determinación (R²)",
+        pt="Coeficiente de Determinação (R²)",
+        de="Bestimmtheitsmaß (R²)",
+        zh="决定系数（R²）",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "R2 score, also known as the coefficient of determination, "

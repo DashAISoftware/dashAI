@@ -25,10 +25,10 @@ export default function RunEditForm({
   taskName,
   editedName,
   setEditedName,
-  editedParameters,
+  formInitialParameters,
   handleParametersChange,
   editedOptimizer,
-  editedOptimizerParams,
+  formInitialOptimizerParams,
   setEditedOptimizerParams,
   handleOptimizerParamsChange,
   handleOptimizerSelected,
@@ -38,6 +38,8 @@ export default function RunEditForm({
   setEditedUseNestedCV,
   editedInnerConfig,
   setEditedInnerConfig,
+  formKey,
+  setFormError,
 }) {
   const { t } = useTranslation(["models", "common"]);
   const { selectedSession: session, datasetRowCount } = useModels();
@@ -108,9 +110,10 @@ export default function RunEditForm({
             <FormSchemaContainer key={editedOptimizer}>
               <FormSchemaWithSelectedModel
                 modelToConfigure={editedOptimizer}
-                initialValues={editedOptimizerParams}
+                initialValues={formInitialOptimizerParams}
                 onFormSubmit={(values) => setEditedOptimizerParams(values)}
                 onValuesChange={handleOptimizerParamsChange}
+                onErrorChange={setFormError}
                 onCancel={() => {}}
                 hideButtons
               />
@@ -137,12 +140,13 @@ export default function RunEditForm({
           <Typography variant="subtitle2" sx={{ mb: 2 }}>
             {t("common:modelParameters")}
           </Typography>
-          <FormSchemaContainer>
+          <FormSchemaContainer key={formKey}>
             <FormSchemaWithSelectedModel
               modelToConfigure={run.model_name}
-              initialValues={editedParameters}
+              initialValues={formInitialParameters}
               onFormSubmit={handleParametersChange}
               onValuesChange={handleParametersChange}
+              onErrorChange={setFormError}
               onCancel={() => {}}
               hideButtons
             />
@@ -161,13 +165,15 @@ RunEditForm.propTypes = {
   taskName: PropTypes.string,
   editedName: PropTypes.string.isRequired,
   setEditedName: PropTypes.func.isRequired,
-  editedParameters: PropTypes.object.isRequired,
+  formInitialParameters: PropTypes.object.isRequired,
   handleParametersChange: PropTypes.func.isRequired,
   editedOptimizer: PropTypes.string.isRequired,
-  editedOptimizerParams: PropTypes.object.isRequired,
+  formInitialOptimizerParams: PropTypes.object.isRequired,
   setEditedOptimizerParams: PropTypes.func.isRequired,
   handleOptimizerParamsChange: PropTypes.func.isRequired,
   handleOptimizerSelected: PropTypes.func.isRequired,
   editedGoalMetric: PropTypes.string.isRequired,
   setEditedGoalMetric: PropTypes.func.isRequired,
+  formKey: PropTypes.number.isRequired,
+  setFormError: PropTypes.func.isRequired,
 };

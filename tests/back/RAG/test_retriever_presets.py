@@ -138,3 +138,16 @@ def test_a_retriever_converted_from_v0110_keeps_its_preset(
         match_preset_key(translated["component"], translated["params"], registry)
         == preset_key
     )
+
+
+def test_every_retriever_preset_explains_itself(client: TestClient):
+    english = client.get("/api/v1/rag/retriever-presets").json()
+    spanish = client.get(
+        "/api/v1/rag/retriever-presets", headers={"Accept-Language": "es"}
+    ).json()
+    for en, es in zip(english, spanish, strict=True):
+        for field in ("what_it_does", "recommended_for"):
+            assert isinstance(en[field], str), (en["key"], field)
+            assert en[field], (en["key"], field)
+            assert es[field], (en["key"], field)
+            assert es[field] != en[field], (en["key"], field)

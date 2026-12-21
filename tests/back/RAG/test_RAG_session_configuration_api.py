@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from DashAI.back.core.enums.status import RunStatus
-from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.schema_fields import BaseSchema, int_field, schema_field
 from DashAI.back.dependencies.database.models import (
     GenerativeProcess,
     ProcessData,
@@ -22,6 +22,9 @@ from DashAI.back.dependencies.database.models import (
 from DashAI.back.job.RAG_job import RAGJob
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
+)
+from DashAI.back.services.RAG.session_configuration_service import (
+    SessionConfigurationService,
 )
 from tests.back.RAG.conftest import (
     RAG_E2E_DOC_TEXT,
@@ -33,7 +36,14 @@ STUB_ANSWER = "stub answer"
 
 
 class StubConfigLLMSchema(BaseSchema):
-    """Empty schema — the stub model accepts any (empty) parameter set."""
+    """Context window and answer budget of the stub, like a real text model."""
+
+    context_window: schema_field(
+        int_field(ge=1), placeholder=8192, description="Context window."
+    )
+    max_tokens: schema_field(
+        int_field(ge=1), placeholder=1024, description="Answer budget."
+    )
 
 
 class StubConfigLLM(TextToTextGenerationTaskModel):
@@ -187,7 +197,7 @@ def test_configuration_is_localized(client: TestClient, written_documents: list)
         headers={"Accept-Language": "es"},
     ).json()
 
-    assert data["chunking_model"]["section_name"] == "Fragmentación"
+    assert data["chunking_model"]["section_name"] == "Segmentación"
     assert data["chunking_model"]["preset_display_name"] == "Largo de un párrafo"
     label = data["chunking_model"]["params"][0]["label"]
     assert isinstance(label, str), "labels must arrive as plain strings"
@@ -219,10 +229,9 @@ def test_default_session_context_budget_is_usable(
 ):
     """A session created from the defaults must actually fit in its context.
 
-    Every text-generation model ships a 512-token ``context_window``
-    placeholder, which no RAG configuration fits. The backend widens it for RAG
-    sessions; if that stops happening, a brand-new session opens with a red
-    "insufficient context" warning.
+    The generation model keeps its own schema placeholders in RAG, so those
+    must leave room for the default chunks and prompt; otherwise a brand-new
+    session opens with a red "insufficient context" warning.
     """
     session_id, _ = _create_minimal_session(
         client, "config_default_budget", written_documents
@@ -237,7 +246,7 @@ def test_default_session_context_budget_is_usable(
     assert budget["available"] > 0
 
 
-def test_explicit_context_window_survives_the_override(
+def test_explicit_context_window_is_kept(
     client: TestClient, written_documents: list[str]
 ):
     """A context window the caller sets is never overridden."""
@@ -379,7 +388,7 @@ def test_transformation_section_name_is_localized(
     ).json()
 
     assert data["query_transformation"]["section_name"] == "Transformación de consultas"
-    assert data["chunking_model"]["section_name"] == "Fragmentación"
+    assert data["chunking_model"]["section_name"] == "Segmentación"
 
 
 def test_configuration_describes_an_enabled_transformation(
@@ -449,6 +458,7 @@ def test_index_status_starts_not_indexed(client: TestClient, written_documents: 
 
     data = client.get(f"/api/v1/rag/sessions/{session_id}/index-status").json()
     assert data["status"] == "not_indexed"
+    assert data["reindexing"] is False
     assert data["total_chunks"] == 0
     assert data["retriever_ready"] is False
     assert [d["document_id"] for d in data["documents"]] == [indexed_document]
@@ -469,6 +479,7 @@ def test_index_status_becomes_indexed_then_stale(
 
     data = client.get(f"/api/v1/rag/sessions/{session_id}/index-status").json()
     assert data["status"] == "indexed", data
+    assert data["reindexing"] is False
     assert data["total_chunks"] > 0
     assert data["retriever_ready"] is True
     assert data["documents"][0]["chunks"] == data["total_chunks"]
@@ -497,3 +508,58 @@ def test_index_status_becomes_indexed_then_stale(
 
 def test_index_status_404s_for_an_unknown_session(client: TestClient):
     assert client.get("/api/v1/rag/sessions/999999/index-status").status_code == 404
+
+
+def test_budget_of_a_model_without_a_context_window_is_not_an_error():
+    """A model that declares no window cannot be measured, so it is not flagged."""
+    service = SessionConfigurationService(None, {})
+
+    budget = service._context_budget(
+        {"component": "CharacterChunkModel", "params": {"chunk_size": 400}},
+        {"component": "BM25Retriever", "params": {"top_k": 5}},
+        {"component": "DefaultRAGGenerationPrompt", "params": {"template": ""}},
+        {"component": "UnregisteredLLM", "params": {}},
+        None,
+    )
+
+    assert budget["context_window"] == 0
+    assert budget["is_valid"] is True
+
+
+def test_changing_only_top_k_does_not_reindex(
+    client: TestClient, written_documents: list[str]
+):
+    """``top_k`` acts at query time, so moving it must leave the index alone."""
+    session_id, _ = _create_minimal_session(client, "index_top_k", written_documents)
+    _run_one_chat_turn(client, session_id)
+    status_url = f"/api/v1/rag/sessions/{session_id}/index-status"
+    before = client.get(status_url).json()
+    assert before["status"] == "indexed", before
+
+    keyword = next(
+        preset
+        for preset in client.get("/api/v1/rag/retriever-presets?top_k=3").json()
+        if preset["key"] == "keyword"
+    )
+    response = client.put(
+        f"/api/v1/generative-session/{session_id}/parameters",
+        json={
+            "retriever_model": {
+                "component": keyword["component"],
+                "params": keyword["params"],
+            }
+        },
+    )
+    assert response.status_code == 200, response.text
+
+    after = client.get(status_url).json()
+    assert after["status"] == "indexed", after
+    assert after["retriever_ready"] is True
+    assert after["chunk_set_id"] == before["chunk_set_id"]
+    assert after["total_chunks"] == before["total_chunks"]
+
+    # The save is followed by a start-indexing call from the frontend; it must
+    # find nothing to do, rather than enqueue a job.
+    started = client.post(f"/api/v1/rag/sessions/{session_id}/index").json()
+    assert started["status"] == "indexed", started
+    assert started["job"] is None, started

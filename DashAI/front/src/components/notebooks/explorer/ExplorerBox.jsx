@@ -13,6 +13,7 @@ import { useSnackbar } from "notistack";
 import RunStatusDot from "../../shared/RunStatusDot";
 import ArtifactViewer from "../../shared/ArtifactViewer";
 import { getExplorerStatus } from "../../../utils/explorerStatus";
+import { isRunSettled } from "../../../utils/runStatus";
 import { getComponentById } from "../../../api/component";
 import {
   getExplorerById,
@@ -133,9 +134,7 @@ export default function ExplorerBox({
           onStatusChange(updatedExplorer.id, updatedExplorer.status);
         }
 
-        const status = updatedExplorer.status;
-        if (status === 3 || status === 4) {
-          // Finished or Error
+        if (isRunSettled(updatedExplorer.status)) {
           clearInterval(intervalId);
         }
       } catch (error) {
@@ -146,9 +145,7 @@ export default function ExplorerBox({
       }
     };
 
-    const currentStatus = explorer.status;
-    if (currentStatus !== 3 && currentStatus !== 4) {
-      //  Not Finished and not Error
+    if (!isRunSettled(explorer.status)) {
       intervalId = setInterval(fetchExplorerStatus, 1500);
     }
 
@@ -213,9 +210,7 @@ export default function ExplorerBox({
               <span>
                 <RunStatusDot
                   status={statusLabel}
-                  colorKey={
-                    statusLabel !== 3 && statusLabel !== 4 ? "info" : undefined
-                  }
+                  colorKey={isRunSettled(statusLabel) ? undefined : "info"}
                 />
               </span>
             </Tooltip>
@@ -223,19 +218,15 @@ export default function ExplorerBox({
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             {statusLabel === 3 && ( // Finished
               <Tooltip title={t("common:info")}>
-                <IconButton
-                  size="small"
-                  aria-label="info"
-                  onClick={handleExplorerDetailsClick}
-                >
+                <IconButton size="small" onClick={handleExplorerDetailsClick}>
                   <Info fontSize="small" />
                 </IconButton>
               </Tooltip>
             )}
-            {(statusLabel === 4 || statusLabel === 3) && ( // Error or Finished
+            {isRunSettled(statusLabel) && (
               <IconButton
                 size="small"
-                aria-label="delete"
+                aria-label={t("common:delete")}
                 color="error"
                 onClick={() => handleExplorerDeleteClick(explorer)}
               >
@@ -281,7 +272,7 @@ export default function ExplorerBox({
               />
             )}
           </Box>
-        ) : statusLabel === 4 ? ( // Error
+        ) : statusLabel === 4 || statusLabel === 5 ? (
           <Box
             sx={{
               flexGrow: 1,
@@ -295,9 +286,14 @@ export default function ExplorerBox({
           >
             <Typography
               variant="body2"
-              sx={{ color: "error.main", textAlign: "center" }}
+              sx={{
+                color: statusLabel === 4 ? "error.main" : "text.secondary",
+                textAlign: "center",
+              }}
             >
-              {t("datasets:error.explorerFailed")}
+              {statusLabel === 4
+                ? t("datasets:error.explorerFailed")
+                : t("datasets:message.explorerCancelled")}
             </Typography>
           </Box>
         ) : (

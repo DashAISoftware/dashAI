@@ -32,6 +32,7 @@
     "noDocumentsInSession": "No documents in this session",
     "preview": "Preview",
     "searchPlaceholder": "Search documents",
+    "searchDocumentsAndSessions": "Search documents and sessions",
     "selectToSeeDetails": "Select a document to see its details",
     "title": "Documents",
     "untitledFolder": "Untitled folder",
@@ -158,6 +159,7 @@
     "attachMedia": "Attach media",
     "attachMediaToContinue": "Attach media to continue",
     "attachVideo": "Attach video",
+    "changeHistory": "Change history",
     "configureSession": "Configure session",
     "confirmBulkDeleteSessions_one": "Are you sure you want to delete the {{count}} selected session? This action cannot be undone.",
     "confirmBulkDeleteSessions_other": "Are you sure you want to delete the {{count}} selected sessions? This action cannot be undone.",
@@ -196,6 +198,7 @@
     "parameterChangeHistory": "Hyperparameter change history for the current session",
     "pickAModelGroupedByTask": "Pick a model. Models are grouped by task.",
     "readMore": "Read more",
+    "scrollToBottom": "Scroll to bottom",
     "searchModels": "Search models...",
     "searchSessions": "Search sessions",
     "selectGenerativeTask": "Select a generative task to start a new session",
@@ -221,7 +224,8 @@
   "message": {
     "sessionCreatedSuccess": "Session successfully created.",
     "sessionDeleted": "Session deleted successfully",
-    "sessionUpdated": "Session updated successfully"
+    "sessionUpdated": "Session updated successfully",
+    "replyCancelled": "The reply was cancelled"
   },
   "rag": {
     "advanced": {
@@ -250,7 +254,8 @@
     "chunkingConfig": {
       "configureTitle": "Configure Chunking Model",
       "modelLabel": "Chunking Model",
-      "overlapError": "Chunk overlap ({{overlap}}) must be smaller than the chunk size ({{size}})."
+      "overlapError": "Chunk overlap ({{overlap}}) must be smaller than the chunk size ({{size}}).",
+      "validationError": "Validation error"
     },
     "common": {
       "loading": "Loading..."
@@ -270,13 +275,21 @@
       "selectModel": "Select retriever model"
     },
     "config": {
-      "advanced": "Advanced configuration",
+      "advanced": "Open advanced configuration",
+      "advancedApplied": "Advanced configuration applied",
       "chunkCount_one": "{{count}} chunk",
       "chunkCount_other": "{{count}} chunks",
       "contextBudget": "Context budget",
       "discard": "Discard",
+      "presetInfo": {
+        "missing": "This preset is missing its \"{{field}}\" text.",
+        "open": "More information about {{name}}",
+        "recommendedFor": "When it is recommended",
+        "whatItDoes": "What it does"
+      },
       "queryTransformation": {
-        "advanced": "Advanced configuration",
+        "advanced": "Open advanced configuration",
+        "chooseType": "Choose the type of query transformation first; you can then configure it.",
         "enable": "Enable query transformation",
         "historyWindow": "History window",
         "incomplete": "Choose a prompt and a language model before saving.",
@@ -290,8 +303,14 @@
         "off": "Off",
         "prompt": "Prompt",
         "promptRequired": "This technique has no default prompt, so it cannot be enabled.",
+        "type": "Transformation type",
         "unknownComponent": "{{component}}: this transformer is not registered; choose a prompt and a model to continue.",
         "compositeIncomplete": "Add at least one child to every composite component before saving."
+      },
+      "topK": {
+        "description": "Number of chunks retrieved from the documents to answer each question.",
+        "label": "Top K",
+        "selected": "Selected Top K: {{value}}"
       },
       "unsavedIn": "Unsaved changes in: {{sections}}"
     },
@@ -399,8 +418,9 @@
       "indexCancelled": "Indexing was stopped before it finished",
       "indexFailed": "Indexing failed",
       "indexing": "Indexing…",
-      "indexingInProgress": "Indexing documents…",
+      "indexingChatBlocked": "Indexing the documents, the chat will be enabled when it finishes.",
       "notIndexed": "Not indexed",
+      "reindexingChatBlocked": "Re-indexing the documents, the chat will be enabled when it finishes.",
       "retryIndexing": "Retry"
     },
     "messages": {
@@ -521,7 +541,8 @@
         "noTemplate": "This prompt has no template.",
         "usedBy": "Used by",
         "notUsed": "No RAG session uses this prompt.",
-        "selectPrompt": "Select a prompt to see its template and sessions."
+        "selectPrompt": "Select a prompt to see its template and sessions.",
+        "details": "Prompt details"
       }
     },
     "retrieverConfig": {

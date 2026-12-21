@@ -3,6 +3,7 @@
 import logging
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.document_source import source_directory_field, store_source
@@ -24,6 +25,14 @@ class StoreUploadedDocumentSourceUnit(BaseUnit):
     Where the upload landed and what it is called are known only to whatever
     received it, so both are runtime params.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Store Uploaded Document",
+        es="Almacenar Documento Subido",
+        pt="Armazenar Documento Enviado",
+        de="Hochgeladenes Dokument ablegen",
+        zh="存储上传的文档",
+    )
 
     SCHEMA = StoreUploadedDocumentSourceSchema
 

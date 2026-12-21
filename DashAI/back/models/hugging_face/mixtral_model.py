@@ -8,10 +8,22 @@ the user fetches only the one GGUF file they intend to run.
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.hugging_face.gguf_text_generation_base import (
     GGUFTextGenerationModel,
-    GGUFTextGenerationSchema,
+    gguf_text_generation_schema,
 )
 
 _MIXTRAL_REPO = "mradermacher/Mixtral-8x7B-Instruct-v0.1-GGUF"
+
+
+class Mixtral8x7BInstructSchema(
+    gguf_text_generation_schema(max_context_window=32_768, temperature=0.7)
+):
+    """Hyperparameters of the Mixtral 8x7B Instruct GGUF checkpoints.
+
+    Mixtral was trained with a 32768-token window, which bounds the context
+    window. Mistral publishes no sampling values for this checkpoint; the
+    default temperature, 0.7, is the top of the 0.0 to 0.7 range Mistral's
+    chat API recommends, the same as for Mistral 7B.
+    """
 
 
 class Mixtral8x7BInstructQ4KM(GGUFTextGenerationModel):
@@ -31,7 +43,7 @@ class Mixtral8x7BInstructQ4KM(GGUFTextGenerationModel):
     REPO_ID = _MIXTRAL_REPO
     GGUF_PATTERN = "*Q4_K_M.gguf"
     DOWNLOAD_SIZE_BYTES = 28448468384
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Mixtral8x7BInstructSchema
     COLOR: str = "#4a148c"
     DISPLAY_NAME = MultilingualString(
         en="Mixtral 8x7B Instruct (Q4_K_M)",
@@ -92,7 +104,7 @@ class Mixtral8x7BInstructQ2K(GGUFTextGenerationModel):
     REPO_ID = _MIXTRAL_REPO
     GGUF_PATTERN = "*Q2_K.gguf"
     DOWNLOAD_SIZE_BYTES = 17311231392
-    SCHEMA = GGUFTextGenerationSchema
+    SCHEMA = Mixtral8x7BInstructSchema
     COLOR: str = "#4a148c"
     DISPLAY_NAME = MultilingualString(
         en="Mixtral 8x7B Instruct (Q2_K)",

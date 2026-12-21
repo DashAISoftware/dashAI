@@ -29,6 +29,8 @@ def _infer(client, file_path: Path, mime: str, params: dict):
 def client(tmp_path: Path):
     app = create_app(local_path=tmp_path, logging_level="ERROR", enable_seeding=False)
     with TestClient(app) as c:
+        # Get this launch's API secret cookie, as the frontend does on start.
+        c.get("/api/v1/auth/launch")
         yield c
 
 
@@ -218,3 +220,18 @@ def test_dashaptype_infers_text_for_all_null_column():
     assert result["release"]["dtype"] == "string"
     assert result["release"]["inference_reason"]["rule"] == "empty_column"
     assert result["release"]["inference_reason"]["is_categorical"] is False
+
+
+def test_dashaptype_reason_agrees_with_categorical_type_for_few_strings():
+    """A string column with few unique values gets a reason matching Categorical."""
+    from DashAI.back.types.inf.inference_methods import DashAIPtype
+
+    data = pd.read_csv(DATA_DIR / "iris.csv")
+    result = DashAIPtype().infer_types(data)
+
+    species = result["Species"]
+    reason = species["inference_reason"]
+    assert species["type"] == "Categorical"
+    assert reason["final_type"] == "Categorical"
+    assert reason["is_categorical"] is True
+    assert reason["rule"] == "ml_classifier_categorical"

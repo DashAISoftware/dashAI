@@ -60,6 +60,14 @@ class SaveDatasetToPathUnit(BaseUnit):
     would drop the diagnosis exactly when it is needed.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Save Dataset to Path",
+        es="Guardar Dataset en Ruta",
+        pt="Salvar Dataset no Caminho",
+        de="Datensatz unter Pfad speichern",
+        zh="保存数据集到路径",
+    )
+
     SCHEMA = SaveDatasetToPathSchema
 
     REQUIRES = ("dataset",)

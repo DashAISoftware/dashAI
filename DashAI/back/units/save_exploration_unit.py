@@ -61,6 +61,14 @@ class SaveExplorationUnit(BaseUnit):
     row that records the path belongs to the job.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Save Exploration",
+        es="Guardar Exploración",
+        pt="Salvar Exploração",
+        de="Exploration speichern",
+        zh="保存探索",
+    )
+
     SCHEMA = SaveExplorationSchema
 
     REQUIRES = ("exploration_result", "explorer")

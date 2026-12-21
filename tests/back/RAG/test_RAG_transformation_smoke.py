@@ -24,6 +24,7 @@ from DashAI.back.models.RAG.prompts.transformation import (
     DefaultQueryExpansionPrompt,
     DefaultQueryRewritingPrompt,
 )
+from DashAI.back.models.RAG.RAG_constants import RAG_PRESET_RECOMMENDED_FOR_KEY
 from DashAI.back.models.RAG.RAG_defaults import DEFAULT_FUNCTION_CALL_MAX_TRIALS
 from DashAI.back.models.RAG.transformation import (
     BaseQueryTransformation,
@@ -157,18 +158,21 @@ class TestTechniqueMetadata:
     """Transformers and prompts expose inert technique metadata."""
 
     def test_transformer_metadata_pairs_technique_with_prompt_family(self, registry):
-        assert registry["LLMQueryRewriter"]["metadata"] == {
-            "technique": "rewriting",
-            "prompt_parent": "QueryRewritingPrompt",
+        expected = {
+            "LLMQueryRewriter": ("rewriting", "QueryRewritingPrompt"),
+            "LLMQueryExpander": ("expansion", "QueryExpansionPrompt"),
+            "LLMQueryDecomposer": ("decomposition", "QueryDecompositionPrompt"),
         }
-        assert registry["LLMQueryExpander"]["metadata"] == {
-            "technique": "expansion",
-            "prompt_parent": "QueryExpansionPrompt",
-        }
-        assert registry["LLMQueryDecomposer"]["metadata"] == {
-            "technique": "decomposition",
-            "prompt_parent": "QueryDecompositionPrompt",
-        }
+        for name, (technique, prompt_parent) in expected.items():
+            metadata = registry[name]["metadata"]
+            assert metadata["technique"] == technique
+            assert metadata["prompt_parent"] == prompt_parent
+            # Plus the text of the preset card's info dialog, nothing else.
+            assert set(metadata) == {
+                "technique",
+                "prompt_parent",
+                RAG_PRESET_RECOMMENDED_FOR_KEY,
+            }
 
     def test_prompt_metadata_carries_technique_and_variant(self, registry):
         default_metadata = registry["DefaultQueryRewritingPrompt"]["metadata"]

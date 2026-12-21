@@ -631,7 +631,7 @@ def test_a_search_over_folds_saves_one_plot_file_named_after_the_run(
 
     assert row.view == "hyperparameter"
     assert os.path.basename(row.artifacts_path) == (
-        f"hyperparameter_plots_{hpo_run['run_id']}.pickle"
+        f"hyperparameter_plots_{hpo_run['run_id']}.json"
     )
     leaves = read_run_plot_file(row.artifacts_path)
     assert [leaf["type"] for leaf in leaves] == ["plotly", "plotly"]

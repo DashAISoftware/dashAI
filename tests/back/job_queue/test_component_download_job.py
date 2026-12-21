@@ -1,6 +1,11 @@
+from unittest import mock
+
 import pytest
 from kink import di
 
+from DashAI.back.credentials.huggingface_credential import HuggingFaceCredential
+from DashAI.back.dependencies.downloads import downloadable as dl
+from DashAI.back.job.base_job import JobError
 from DashAI.back.job.component_download_job import ComponentDownloadJob
 
 
@@ -81,3 +86,49 @@ def test_cancel_while_queued_keeps_the_component(fake_registry):
     job = ComponentDownloadJob(component_name="FakeComponent")
     job.on_cancel()
     assert fake_registry.calls["delete"] == 0
+
+
+class _GatedModel(dl.HFDownloadableMixin):
+    HF_REPOS = [("owner/gated-model", "model")]
+    REQUIRED_CREDENTIALS = ["HuggingFaceCredential"]
+
+
+@pytest.fixture
+def gated_registry(tmp_path):
+    """Register a gated HuggingFace component and its credential."""
+    try:
+        previous_config = di["config"]
+    except KeyError:
+        previous_config = None
+    di["config"] = {"COMPONENT_PATH": str(tmp_path)}
+    di["component_registry"] = {
+        "_GatedModel": {"class": _GatedModel},
+        "HuggingFaceCredential": {"class": HuggingFaceCredential},
+    }
+    yield
+    del di["component_registry"]
+    if previous_config is None:
+        del di["config"]
+    else:
+        di["config"] = previous_config
+
+
+def test_gated_download_sends_the_stored_token(gated_registry, credential_store):
+    credential_store.save("HuggingFaceCredential", "hf_stored")
+    with mock.patch.object(dl, "snapshot_download") as snapshot:
+        ComponentDownloadJob(component_name="_GatedModel").run()
+    assert snapshot.call_args.kwargs["token"] == "hf_stored"
+
+
+def test_gated_download_without_credential_fails_before_the_hub(
+    gated_registry, credential_store
+):
+    job = ComponentDownloadJob(component_name="_GatedModel")
+    with (
+        mock.patch.object(dl, "snapshot_download") as snapshot,
+        pytest.raises(
+            JobError, match="requires authenticating HuggingFace before downloading"
+        ),
+    ):
+        job.run()
+    snapshot.assert_not_called()

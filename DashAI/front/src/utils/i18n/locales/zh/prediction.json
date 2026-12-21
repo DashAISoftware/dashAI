@@ -24,6 +24,7 @@
     "horizonDescription": "在序列末尾之后预测多少步。",
     "basedOnDataset": "基于数据集：{{datasetName}}",
     "changeImage": "更换图像",
+    "imagePreview": "{{name}} 的预览",
     "chooseInputMethod": "选择输入方式",
     "clickToViewOrDelete": "单击预测记录查看详情，或使用删除图标将其删除。",
     "confirmBulkDeletion_other": "确定要删除选中的 {{count}} 条预测吗？此操作无法撤销。",

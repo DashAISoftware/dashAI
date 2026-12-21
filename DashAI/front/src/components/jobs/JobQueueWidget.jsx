@@ -42,6 +42,7 @@ import DeleteSweepIcon from "@mui/icons-material/DeleteSweep";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import { deleteAllJobs } from "../../api/job";
 import { useJobManager, forceRefreshNow } from "../../hooks/useJobPolling";
+import { stripFolders } from "../../utils/pathText";
 import { useTranslation } from "react-i18next";
 import { getStatusText } from "../../utils/jobStatusText";
 import { safeLocalStorage } from "../../utils/storage";
@@ -443,7 +444,7 @@ const JobQueueWidget = () => {
             }}
           >
             <Box display="flex" alignItems="center">
-              <Tooltip title="Drag to move · Double-click to reset">
+              <Tooltip title={t("common:jobQueue.dragToMove")}>
                 <DragIndicatorIcon
                   fontSize="small"
                   sx={{ opacity: 0.6, mr: 1 }}
@@ -600,7 +601,7 @@ const JobQueueWidget = () => {
                                     job.status === "killed") && (
                                     <Tooltip
                                       title={
-                                        job.error_msg ||
+                                        stripFolders(job.error_msg) ||
                                         t("common:unknownError")
                                       }
                                     >
@@ -654,7 +655,6 @@ const JobQueueWidget = () => {
                               >
                                 <IconButton
                                   edge="end"
-                                  aria-label="delete"
                                   size="small"
                                   onClick={(e) => {
                                     e.stopPropagation();

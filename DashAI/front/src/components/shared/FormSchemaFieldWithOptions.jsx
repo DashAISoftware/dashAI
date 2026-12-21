@@ -3,6 +3,7 @@ import FormSchemaField from "./FormSchemaField";
 import SingleSelectChipGroup from "./SingleSelectChipGroup";
 import { getValidator } from "../../utils/schema";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 import FormSchemaFieldCard from "./FormSchemaFieldCard";
 
 /**
@@ -10,13 +11,6 @@ import FormSchemaFieldCard from "./FormSchemaFieldCard";
  * The type-selector chip group (String / Int / Float / Null) lives in the card header.
  * The body renders the appropriate input for the selected type.
  */
-const typesLabels = {
-  string: "String",
-  integer: "Int",
-  number: "Float",
-  null: "Null",
-};
-
 const getType = (value, options) => {
   if (value === null || value === undefined) {
     return "null";
@@ -46,6 +40,13 @@ function FormSchemaFieldWithOptions({
   disabled = false,
   ...rest
 }) {
+  const { t } = useTranslation(["common"]);
+  const typesLabels = {
+    string: t("common:fieldType.string"),
+    integer: t("common:fieldType.integer"),
+    number: t("common:fieldType.number"),
+    null: t("common:null"),
+  };
   const [selectedType, setSelectedType] = useState(null);
   const [errorField, setErrorField] = useState(null);
 

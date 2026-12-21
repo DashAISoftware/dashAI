@@ -8,6 +8,7 @@ from kink import di, inject
 from sqlalchemy import exc
 
 from DashAI.back.core.enums.status import DatafileStatus
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Datafile
 from DashAI.back.job.base_job import BaseJob, JobError
 
@@ -27,6 +28,14 @@ class DatafileJob(BaseJob):
         - source_name: str (DatasetSource class name)
         - dataset_source_id: str (source-specific dataset identifier)
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Hub Download",
+        es="Descarga desde Hub",
+        pt="Download do Hub",
+        de="Hub-Download",
+        zh="Hub 下载",
+    )
 
     @inject
     def set_status_as_delivered(
@@ -57,6 +66,28 @@ class DatafileJob(BaseJob):
                 row.error_message = (
                     error_msg or row.error_message or "Download interrupted"
                 )
+                try:
+                    db.commit()
+                except exc.SQLAlchemyError as e:
+                    log.exception(e)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the datafile status as cancelled.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        """
+        datafile_id: int = self.kwargs["datafile_id"]
+        with session_factory() as db:
+            row: Datafile = db.get(Datafile, datafile_id)
+            if row is not None:
+                row.status = DatafileStatus.CANCELLED
+                row.error_message = None
                 try:
                     db.commit()
                 except exc.SQLAlchemyError as e:

@@ -20,5 +20,10 @@
     "total_rows": 200,
     "total_columns": 2,
     "task": "Image Classification"
+  },
+  "bakery-sales": {
+    "total_rows": 731,
+    "total_columns": 4,
+    "task": "Forecasting"
   }
 }
