@@ -13,7 +13,7 @@ The platform unifies interaction with ML models across different application dom
 ## Key Capabilities
 
 - **No code ML experimentation**: train, evaluate, and compare models without writing a single line of code
-- **Multitask support**: tabular classification, regression, text classification, translation, and generative AI
+- **Multitask support**: tabular, text, and image classification, regression, translation, clustering, forecasting, and generative AI
 - **Extensible via plugins**: add new models, tasks, and converters without touching the core platform
 - **Reproducible experiments**: every configuration, split, and metric is recorded for full traceability
 - **Transparent library integration**: uses Scikit-learn, Hugging Face, and PyTorch under the hood, invisible to the user

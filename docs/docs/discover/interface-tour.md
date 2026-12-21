@@ -126,3 +126,4 @@ Status badges appear on model cards and explorer/converter results throughout th
 | **Error**       | The operation failed; check parameters or data    |
 | **Started**     | The operation is currently running                |
 | **Delivered**   | The operation has been queued                     |
+| **Cancelled**   | The operation was cancelled before it finished    |

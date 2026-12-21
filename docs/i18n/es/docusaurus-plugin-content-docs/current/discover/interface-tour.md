@@ -126,3 +126,4 @@ Los indicadores de estado aparecen en las tarjetas de modelos y en los resultado
 | **Error**       | La operación falló; verifica los parámetros o los datos |
 | **Iniciado**    | La operación se está ejecutando actualmente             |
 | **Enviado**     | La operación ha sido encolada                           |
+| **Cancelado**   | La operación se canceló antes de terminar               |
