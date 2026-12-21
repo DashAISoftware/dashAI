@@ -283,17 +283,30 @@ class DendrogramExplorer(ClusteringExplorer):
         Raises
         ------
         ValueError
-            If 'ward' linkage gets another metric, if a selected column has
-            missing values, or if there are fewer than two rows.
+            If 'ward' linkage gets another metric, if no column is selected,
+            which is the case of a dendrogram saved when it drew the
+            Clustering converter's tree, if a selected column has missing
+            values, if there are fewer than two rows, or if the distance
+            between two rows is not a finite number.
         """
         import numpy as np
         import plotly.graph_objects as go
         from scipy.cluster.hierarchy import dendrogram, linkage
+        from scipy.spatial.distance import pdist
 
         if self.linkage == "ward" and self.metric != "euclidean":
             raise ValueError("'ward' linkage only takes the 'euclidean' metric.")
 
         feature_cols = [c["columnName"] for c in explorer_info.columns]
+        # A dendrogram saved when it drew the Clustering converter's tree
+        # selected no column: it has nothing to build a tree from.
+        if not feature_cols:
+            raise ValueError(
+                "This dendrogram was created when Dendrogram drew the tree of "
+                "the Clustering converter, and it has no selected columns. "
+                "Create the exploration again, selecting the columns to build "
+                "the tree from."
+            )
         frame = dataset.to_pandas()[feature_cols].reset_index(drop=True)
         if frame.isna().to_numpy().any():
             raise ValueError(
@@ -307,11 +320,22 @@ class DendrogramExplorer(ClusteringExplorer):
         if n_rows > self.max_samples:
             frame = frame.sample(n=self.max_samples, random_state=self.random_state)
 
-        Z = linkage(
-            frame.to_numpy(dtype=float),
-            method=self.linkage,
-            metric=_SCIPY_METRICS[self.metric],
-        )
+        # The distances are measured here, so one that is not a number gets a
+        # message instead of scipy's. With 'ward' they are euclidean, which
+        # is what linkage assumes of a condensed matrix.
+        distances = pdist(frame.to_numpy(dtype=float), _SCIPY_METRICS[self.metric])
+        if not np.isfinite(distances).all():
+            hint = (
+                "the cosine distance is undefined for a row whose values are "
+                "all zero; choose another metric or leave those rows out"
+                if self.metric == "cosine"
+                else "check the selected columns for infinite values"
+            )
+            raise ValueError(
+                f"Dendrogram cannot measure the {self.metric} distance between "
+                f"some rows: {hint}."
+            )
+        Z = linkage(distances, method=self.linkage)
         tree = dendrogram(
             Z,
             # A leaf names its row of the dataset, also in a sample.

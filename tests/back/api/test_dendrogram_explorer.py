@@ -6,14 +6,20 @@ linkage criterion and metric the explorer is given, on at most
 """
 
 import json
+from types import SimpleNamespace
 
 import numpy as np
+import pyarrow as pa
 import pytest
 from scipy.cluster.hierarchy import dendrogram, linkage
 
 from DashAI.back.core.enums.status import ExplorerStatus
+from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+from DashAI.back.dependencies.database.models import Explorer
+from DashAI.back.exploration.explorers.dendrogram import DendrogramExplorer
 from DashAI.back.job.base_job import JobError
 from DashAI.back.job.explorer_job import ExplorerJob
+from DashAI.back.types.value_types import Float
 from tests.back.api.test_clustering_explorers_net import (
     _dendrogram_heights,
     _iris,
@@ -163,4 +169,58 @@ def test_missing_values_are_refused(client, notebook_with_nan):
     assert str(raised.value) == (
         "Dendrogram cannot use rows with missing values in the selected "
         "columns. Remove or fill them first."
+    )
+
+
+def test_a_dendrogram_saved_without_columns_must_be_created_again(client, notebook):
+    explorer_id = _post(client, notebook, {}).json()["id"]
+    # As every dendrogram saved when it drew the Clustering converter's tree,
+    # which took no column.
+    with client.app.container["session_factory"]() as db:
+        db.get(Explorer, explorer_id).columns = []
+        db.commit()
+
+    with pytest.raises(JobError) as raised:
+        ExplorerJob(explorer_id=explorer_id).run()
+
+    assert str(raised.value) == (
+        "This dendrogram was created when Dendrogram drew the tree of the "
+        "Clustering converter, and it has no selected columns. Create the "
+        "exploration again, selecting the columns to build the tree from."
+    )
+    assert _explorer(client, explorer_id).status == ExplorerStatus.ERROR
+
+
+def _dataset(rows: dict) -> DashAIDataset:
+    return DashAIDataset(
+        table=pa.table(rows),
+        types={name: Float(pa.float64()) for name in rows},
+    )
+
+
+@pytest.mark.parametrize(
+    ("metric", "rows", "hint"),
+    [
+        (
+            "cosine",
+            {"a": [0.0, 1.0, 2.0], "b": [0.0, 1.0, 0.5]},
+            "the cosine distance is undefined for a row whose values are all "
+            "zero; choose another metric or leave those rows out",
+        ),
+        (
+            "euclidean",
+            {"a": [np.inf, 1.0, 2.0], "b": [0.0, 1.0, 0.5]},
+            "check the selected columns for infinite values",
+        ),
+    ],
+)
+def test_a_distance_that_is_not_finite_is_refused(metric, rows, hint):
+    explorer = DendrogramExplorer(linkage="average", metric=metric)
+    info = SimpleNamespace(columns=[{"columnName": "a"}, {"columnName": "b"}])
+
+    with pytest.raises(ValueError, match="cannot measure") as raised:
+        explorer.launch_exploration(_dataset(rows), info)
+
+    assert str(raised.value) == (
+        f"Dendrogram cannot measure the {metric} distance between some rows: {hint}."
     )
