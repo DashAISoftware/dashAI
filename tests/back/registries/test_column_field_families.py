@@ -28,11 +28,15 @@ from DashAI.back.dependencies.registry.component_registry import (
 from DashAI.back.exploration.base_explorer import BaseExplorer, BaseExplorerSchema
 from DashAI.back.initial_components import get_initial_components
 from DashAI.back.models.base_model import BaseModel
-from DashAI.back.plugins.utils import register_plugin_components
+from DashAI.back.plugins.utils import (
+    plugin_refusals,
+    register_plugin_components,
+)
 
 #: The loggers whose errors these tests read.
 REGISTRY_LOGGERS = (
     "DashAI.back.dependencies.registry.component_registry",
+    "DashAI.back.initial_components",
     "DashAI.back.plugins.utils",
 )
 
@@ -235,16 +239,69 @@ def test_every_initial_component_is_registered(registry_errors):
     assert registered == len({component.__name__ for component in components})
 
 
-def test_register_plugin_components_returns_the_refused_ones(registry_errors):
+#: Two plugins: one brings a model that takes a column, and a plain model.
+DISTRIBUTIONS = {
+    _PlainModel: "dashai-two-models",
+    _ColumnModel: "dashai-two-models",
+    _ColumnExplorer: "dashai-explorer",
+}
+
+
+@pytest.fixture
+def two_plugins(monkeypatch):
+    monkeypatch.setattr(
+        "DashAI.back.plugins.utils._plugin_distributions", lambda: DISTRIBUTIONS
+    )
+
+
+def test_a_plugin_is_registered_whole_or_not_at_all(registry_errors, two_plugins):
     registry = ComponentRegistry()
 
-    refused = register_plugin_components([_PlainModel, _ColumnModel], registry)
+    refused = dict(
+        register_plugin_components(
+            [_PlainModel, _ColumnModel, _ColumnExplorer], registry
+        )
+    )
 
-    assert [component for component, _ in refused] == [_ColumnModel]
-    assert "the columns are chosen with the task's roles" in refused[0][1]
-    assert "_PlainModel" in registry
+    assert set(refused) == {_PlainModel, _ColumnModel}
+    assert "the columns are chosen with the task's roles" in refused[_ColumnModel]
+    assert refused[_PlainModel] == (
+        "_PlainModel is not registered either: it belongs to the plugin "
+        "dashai-two-models, and a plugin is registered whole or not at all."
+    )
+    assert "_PlainModel" not in registry
     assert "_ColumnModel" not in registry
+    assert "_ColumnExplorer" in registry
     assert "Plugin component not registered" in registry_errors.text
+
+
+def test_without_a_distribution_a_plugin_is_its_top_level_package(
+    registry_errors, monkeypatch
+):
+    monkeypatch.setattr("DashAI.back.plugins.utils._plugin_distributions", dict)
+
+    refusals = plugin_refusals([_PlainModel, _ColumnModel])
+
+    # Both classes live in the tests package.
+    assert set(refusals) == {_PlainModel, _ColumnModel}
+    assert "plugin tests," in refusals[_PlainModel]
+
+
+def test_the_initial_components_leave_out_a_refused_plugin_whole(
+    registry_errors, two_plugins, monkeypatch
+):
+    monkeypatch.setattr(
+        "DashAI.back.initial_components.get_available_plugins",
+        lambda: [_PlainModel, _ColumnModel, _ColumnExplorer],
+    )
+
+    components = get_initial_components()
+
+    assert _PlainModel not in components
+    assert _ColumnModel not in components
+    assert _ColumnExplorer in components
+    assert "the columns are chosen with the task's roles" in registry_errors.text
+    assert "_PlainModel is not registered either" in registry_errors.text
 
 
 def _schema_with(prop: dict, defs: Optional[dict] = None) -> dict:
