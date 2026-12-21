@@ -34,6 +34,7 @@ import { startComponentDownload } from "../model/ComponentDownloadControl";
 import { evaluateColumnEligibility as evaluateJs } from "../../../utils/columnEligibility";
 import { getColumnTypeListLabel as getColumnTypeListLabelJs } from "../../../utils/typesLists";
 import { getComponents } from "../../../api/component";
+import type { ITableSource } from "../../../api/datasets";
 import { useExplorersAndConverters } from "../../notebooks/context/ExplorersAndConvertersContext";
 import FormSessionConverterSection from "./FormSessionConverterSection";
 import {
@@ -97,7 +98,7 @@ const ConfigureToolModal = ConfigureToolModalView as unknown as ComponentType<{
   open: boolean;
   handleClose: () => void;
   tool: NotebookTool;
-  notebook: { file_path?: string; name?: string };
+  notebook: { tableSource: ITableSource | null; name?: string };
   FormSection: ComponentType<unknown>;
   columnTypes?: Record<string, unknown>;
 }>;
@@ -311,6 +312,17 @@ export default function SessionConvertersBar({
     [setPendingDropTool],
   );
 
+  const datasetId = dataset?.id;
+  const datasetName = dataset?.name;
+  const datasetTable = useMemo<ITableSource | null>(
+    () => (datasetId == null ? null : { source: "dataset", id: datasetId }),
+    [datasetId],
+  );
+  const sessionNotebook = useMemo(
+    () => ({ tableSource: datasetTable, name: datasetName }),
+    [datasetTable, datasetName],
+  );
+
   const FormSection = useMemo(() => {
     function Wrapped(sectionProps: Record<string, unknown>) {
       return (
@@ -320,12 +332,12 @@ export default function SessionConvertersBar({
           setNewExp={setNewExp}
           finalState={finalState || []}
           stepDisplayNames={stepDisplayNames}
-          filePath={dataset?.file_path}
+          tableSource={datasetTable}
         />
       );
     }
     return Wrapped;
-  }, [newExp, setNewExp, finalState, stepDisplayNames, dataset]);
+  }, [newExp, setNewExp, finalState, stepDisplayNames, datasetTable]);
 
   const toggleSection = (key: string) =>
     setCollapsed((previous) => {
@@ -456,7 +468,7 @@ export default function SessionConvertersBar({
           open
           handleClose={() => setSelectedTool(null)}
           tool={selectedTool}
-          notebook={{ file_path: dataset?.file_path, name: dataset?.name }}
+          notebook={sessionNotebook}
           FormSection={FormSection as unknown as ComponentType<unknown>}
           columnTypes={datasetTypes}
         />
