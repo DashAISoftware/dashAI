@@ -143,7 +143,8 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         ------
         ValueError
             If fewer than two valid (non-noise) clusters are present in the
-            data after excluding noise points.
+            data after excluding noise points, or if there are as many groups,
+            noise included, as rows.
         """
         import numpy as np
         import plotly.graph_objects as go
@@ -160,6 +161,18 @@ class SilhouettePlotExplorer(ClusteringExplorer):
             raise ValueError(
                 f"Silhouette plot requires at least 2 valid clusters. "
                 f"Found {len(clusters)} valid cluster(s) after excluding noise."
+            )
+
+        # sklearn takes from 2 to one less than the rows, noise counted as a
+        # group: a column with a label per row, such as an identifier, has
+        # no silhouette.
+        n_groups = names.nunique()
+        if n_groups >= len(X):
+            raise ValueError(
+                f"Silhouette plot needs fewer groups than rows, and the column "
+                f"'{self.cluster_column}' puts the {len(X)} rows in {n_groups} "
+                "groups. Choose a column with the cluster of each row, such as "
+                "the one the Clustering converter adds."
             )
 
         sample_scores = silhouette_samples(X, names.to_numpy())
