@@ -18,7 +18,7 @@ Un **plugin** es un paquete de extensión que agrega nueva funcionalidad a dashA
 Los plugins se distribuyen como paquetes Python en [PyPI](https://pypi.org) y son descubiertos e instalados automáticamente por dashAI cuando usas el módulo **Plugins**. Esto facilita que la comunidad extienda dashAI con funcionalidades específicas de dominio y experimentales sin esperar lanzamientos oficiales.
 
 :::tip Convención de Nombres para Plugins
-Todos los plugins de dashAI **deben** usar el prefijo `dashai-` en el nombre de su paquete (ej. `dashai-my-model-package`) para que la aplicación pueda descubrirlos y cargarlos automáticamente. Ver más plugins de la comunidad: [pypi.org/search/?q=dashai](https://pypi.org/search/?q=dashai).
+Usa el prefijo `dashai-` en el nombre de tu paquete (ej. `dashai-my-model-package`): el módulo **Plugins** solo lista los paquetes de PyPI cuyo nombre empieza con `dashai`. Una vez instalado, un plugin se carga a través de sus entry points `dashai.plugins`, sin importar su nombre. Ver más plugins de la comunidad: [pypi.org/search/?q=dashai](https://pypi.org/search/?q=dashai).
 :::
 
 ---

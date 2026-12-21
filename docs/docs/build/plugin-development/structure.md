@@ -19,7 +19,7 @@ A plugin is a Python package with a standardized structure. It consists of 4 mai
 
 1. **src**: This folder contains the folder with the **name of the plugin or package**. This is important for proper organization and discovery.
 
-   The folder with the name of the plugin or package must contain all the necessary **Python** and **JSON** files to extend the software.
+   The folder with the name of the plugin or package must contain all the **Python** files needed to extend the software. Component parameters are declared in Python, with `BaseSchema` classes.
 
 2. **pyproject.toml**: Configuration file. This determines how the package is created, what metadata it contains, and which classes to register as plugin entry points.
 
@@ -38,8 +38,8 @@ dashai-my-plugin
 │   readme.md
 └───src
     └───dashai_my_plugin
+        │  __init__.py
         │  example_model.py
-        │  ExampleModel.json
 ```
 
 ---
@@ -61,12 +61,12 @@ This tells dashAI which classes to register and make available in the UI.
 
 ### 2. Keywords Section
 
-Your **pyproject.toml** MUST include a **keywords** section. These tags are displayed when showing the plugin in the dashAI **Plugins** module.
+Your **pyproject.toml** should include a **keywords** section. These tags are displayed when showing the plugin in the dashAI **Plugins** module. Keywords that are not valid are ignored.
 
-The ONLY valid tags are:
+The valid tags are:
 
 ```toml
-"DashAI", "Model", "Task", "Dataloaders", "Converter", "Explainer"
+"DashAI", "Package", "Task", "Model", "Metric", "Dataloader", "Converter", "Explainer"
 ```
 
 ### Example Keywords Section
@@ -76,7 +76,7 @@ The ONLY valid tags are:
 keywords = [
     "DashAI",
     "Model",
-    "Dataloaders"
+    "Dataloader"
 ]
 ```
 

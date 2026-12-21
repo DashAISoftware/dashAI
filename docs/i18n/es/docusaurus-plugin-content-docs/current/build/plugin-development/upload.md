@@ -85,11 +85,7 @@ Cuando se te solicite, usa:
 - **Username:** `__token__`
 - **Password:** `<your-pypi-token>`
 
-¡Tu plugin ya está disponible en PyPI! Los usuarios pueden instalarlo con:
-
-```bash
-pip install dashai-my-plugin
-```
+¡Tu plugin ya está disponible en PyPI! Los usuarios pueden encontrarlo e instalarlo desde el módulo **Plugins** de dashAI.
 
 ---
 
@@ -97,7 +93,7 @@ pip install dashai-my-plugin
 
 ### Convención de Nombres
 
-Asegúrate de que tu paquete use el prefijo `dashai-` (ej., `dashai-my-plugin`) para que dashAI lo descubra automáticamente al instalarse.
+Asegúrate de que tu paquete use el prefijo `dashai-` (ej., `dashai-my-plugin`), para que aparezca en el módulo **Plugins** de dashAI.
 
 ### Metadatos del Paquete
 
