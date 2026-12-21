@@ -131,6 +131,7 @@ uv run pre-commit run
 DashAI/
 ├── DashAI/
 │   ├── __main__.py         # CLI entry point (Typer)
+│   ├── alembic/            # Database migrations
 │   ├── back/               # FastAPI backend
 │   │   ├── app.py          # Application factory
 │   │   ├── container.py    # Kink DI container
@@ -154,6 +155,5 @@ DashAI/
 │           ├── components/ # UI components
 │           └── pages/      # Page components
 ├── docs/                   # Documentation site (Docusaurus)
-├── tests/                  # Backend tests
-└── alembic/                # Database migrations
+└── tests/                  # Backend tests
 ```
