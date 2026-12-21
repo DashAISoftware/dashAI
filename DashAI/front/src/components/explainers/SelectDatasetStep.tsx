@@ -18,10 +18,10 @@ import { Trans, useTranslation } from "react-i18next";
 import {
   getDatasets as getDatasetsRequest,
   getDatasetInfo,
-  getDatasetFile,
   getDatasetTypes,
-  getDatasetTypesByFilePath,
   getDatasetSample,
+  getTableRows,
+  getTableTypes,
 } from "../../api/datasets";
 import {
   getExplainableSplits as getExplainableSplitsRequest,
@@ -92,7 +92,7 @@ const LeanDatasetTable = LeanDatasetTableView as unknown as ComponentType<{
   ) => Promise<{ rows: unknown[]; total: number }>;
   initialPageSize: number;
   columnTypes: object;
-  datasetPath: string;
+  tableSource: { source: "dataset"; id: number };
   datasetName: string;
   showExportButton: boolean;
   enableRowSelection: boolean;
@@ -251,7 +251,7 @@ export default function SelectDatasetStep({
       try {
         const [info, types] = await Promise.all([
           getDatasetInfo(selectedDataset.id),
-          getDatasetTypesByFilePath(selectedDataset.file_path),
+          getTableTypes({ source: "dataset", id: selectedDataset.id }),
         ]);
         setTotalRows((info as { total_rows?: number }).total_rows ?? 0);
         setColumnTypes(types ?? {});
@@ -356,8 +356,14 @@ export default function SelectDatasetStep({
       ? Math.max(1, Math.round((percentValue / 100) * rowsInSplit))
       : 1;
 
-  const datasetFetchPage = (page: number, pageSize: number) =>
-    getDatasetFile(selectedDataset?.file_path ?? "", page, pageSize);
+  const datasetFetchPage = async (page: number, pageSize: number) =>
+    selectedDataset
+      ? getTableRows(
+          { source: "dataset", id: selectedDataset.id },
+          page,
+          pageSize,
+        )
+      : { rows: [], total: 0 };
 
   const splitLabel = (name: string) =>
     t(`common:${name === "val" ? "validation" : name}`, {
@@ -553,7 +559,7 @@ export default function SelectDatasetStep({
                   fetchPage={datasetFetchPage}
                   initialPageSize={5}
                   columnTypes={columnTypes}
-                  datasetPath={selectedDataset.file_path}
+                  tableSource={{ source: "dataset", id: selectedDataset.id }}
                   datasetName={selectedDataset.name}
                   showExportButton={false}
                   enableRowSelection={rowMode === "manual"}

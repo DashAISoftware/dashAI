@@ -1,8 +1,15 @@
-import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 
 import { getExplainerPlot as getExplainerPlotRequest } from "../../api/explainer";
+import type { ITableSource } from "../../api/datasets";
 import ArtifactListView from "../shared/ArtifactList";
 import { hasPlotlyArtifact, usePlotReady } from "../shared/LazyPlot";
 import { patchArtifactPayload } from "../../utils/artifactOverrides";
@@ -68,7 +75,7 @@ const ArtifactList = ArtifactListView as unknown as ComponentType<{
 
 const ExplainerInstanceTable =
   ExplainerInstanceTableView as unknown as ComponentType<
-    SelectorProps & { datasetPath: string | null }
+    SelectorProps & { tableSource: ITableSource | null }
   >;
 
 function parseExplanationArtifacts(items: unknown[]): ExplainerArtifact[] {
@@ -100,7 +107,11 @@ export default function ExplainersPlot({
   const { t } = useTranslation(["explainers", "common"]);
   const failure = useJobError(explainer.huey_id, explainer.status === 4);
   const isLocal = scope === "local";
-  const datasetPath = isLocal ? (explainer.input_dataset_path ?? null) : null;
+  const hasInputRows = isLocal && Boolean(explainer.input_dataset_path);
+  const tableSource = useMemo<ITableSource | null>(
+    () => (hasInputRows ? { source: "explainer", id: explainer.id } : null),
+    [hasInputRows, explainer.id],
+  );
 
   const getExplainerPlot = async () => {
     setLoading(true);
@@ -212,9 +223,9 @@ export default function ExplainersPlot({
         onResetOverride: handleResetOverride,
       }}
       renderGroupSelector={(selectorProps: SelectorProps) => (
-        <ExplainerInstanceTable datasetPath={datasetPath} {...selectorProps} />
+        <ExplainerInstanceTable tableSource={tableSource} {...selectorProps} />
       )}
-      wideSelector={Boolean(datasetPath)}
+      wideSelector={Boolean(tableSource)}
       expanded={expanded}
       onExpandedChange={onExpandedChange}
       expandTitle={expandTitle}
