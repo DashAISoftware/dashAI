@@ -17,7 +17,8 @@ import { alpha, useTheme } from "@mui/material/styles";
 import ViewColumnRoundedIcon from "@mui/icons-material/ViewColumnRounded";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
-import { getDatasetTypesByFilePath } from "../../../api/datasets";
+import { getTableTypes, type ITableSource } from "../../../api/datasets";
+import { notebookTable } from "../../../utils/tableSource";
 import { useTableLocalization } from "../../../utils/useTableLocalization";
 import DialogHeaderView from "../../shared/DialogHeader";
 import DashButton from "../../shared/DashButton";
@@ -42,7 +43,7 @@ export interface TargetColumn {
 interface ConverterTargetColumnModalProps {
   updateClassColumn: (column: TargetColumn) => void;
   classColumnInitialValue?: number | null;
-  notebook: { file_path?: string };
+  notebook: { id?: number; file_path?: string; tableSource?: ITableSource };
 }
 
 type ColumnTypes = Record<string, { type?: string; dtype?: string }>;
@@ -80,12 +81,18 @@ export default function ConverterTargetColumnModal({
     },
   ];
 
+  const notebookSource = notebookTable(notebook) as ITableSource | null;
+  const tableKind = notebookSource?.source;
+  const tableId = notebookSource?.id;
+
   const fetchDatasetColumns = useCallback(async () => {
     setLoading(true);
     try {
-      const types = (await getDatasetTypesByFilePath(
-        notebook.file_path as never,
-      )) as unknown as ColumnTypes;
+      if (!tableKind || tableId == null) return;
+      const types = (await getTableTypes({
+        source: tableKind,
+        id: tableId,
+      })) as unknown as ColumnTypes;
       setDatasetColumns(
         Object.keys(types).map((name, idx) => ({
           id: idx,
@@ -102,7 +109,7 @@ export default function ConverterTargetColumnModal({
     } finally {
       setLoading(false);
     }
-  }, [notebook.file_path, enqueueSnackbar, t]);
+  }, [tableKind, tableId, enqueueSnackbar, t]);
 
   useEffect(() => {
     if (!open) return;

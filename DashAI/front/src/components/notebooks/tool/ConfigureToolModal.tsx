@@ -1,4 +1,10 @@
-import { useCallback, useId, useState, type ComponentType } from "react";
+import {
+  useCallback,
+  useId,
+  useMemo,
+  useState,
+  type ComponentType,
+} from "react";
 import {
   Box,
   ButtonBase,
@@ -19,7 +25,12 @@ import DatasetTableView from "../dataset/DatasetTable";
 import DocumentCompositionView from "../documentNotebook/DocumentComposition";
 import { CategoryIcon as CategoryIconView } from "./CategoryIcon";
 import api from "../../../api/api";
-import { getDatasetFile, getDatasetFileFiltered } from "../../../api/datasets";
+import {
+  getTableRows,
+  getTableRowsFiltered,
+  type ITableSource,
+} from "../../../api/datasets";
+import { notebookTable } from "../../../utils/tableSource";
 import { isDocumentNotebook as isDocumentNotebookJs } from "../notebookColumns";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import {
@@ -39,8 +50,10 @@ interface ToolShape {
 }
 
 interface NotebookShape {
+  id?: number;
   name?: string;
   file_path?: string;
+  tableSource?: ITableSource;
   data_kind?: string;
   [key: string]: unknown;
 }
@@ -69,7 +82,7 @@ const DatasetTable = DatasetTableView as unknown as ComponentType<{
   ) => Promise<{ rows: unknown[]; total: number }>;
   deps: unknown[];
   initialPageSize: number;
-  datasetPath?: string;
+  tableSource?: ITableSource | null;
   columnTypes: Record<string, unknown>;
   enableTopToolbar: boolean;
   enableRowsPerPageSelector: boolean;
@@ -167,6 +180,14 @@ export default function ConfigureToolModal({
       columnTypes: Record<string, unknown>;
     };
   const columnTypes = columnTypesOverride ?? contextColumnTypes;
+  const notebookSource = notebookTable(notebook) as ITableSource | null;
+  const tableKind = notebookSource?.source;
+  const tableId = notebookSource?.id;
+  const table = useMemo<ITableSource | null>(
+    () =>
+      tableKind && tableId != null ? { source: tableKind, id: tableId } : null,
+    [tableKind, tableId],
+  );
 
   const fetchDatasetPage = useCallback(
     async (
@@ -179,23 +200,24 @@ export default function ConfigureToolModal({
       const sorts = sortModel as unknown[] | null;
       const hasFilters =
         (filters?.items?.length ?? 0) > 0 || (sorts?.length ?? 0) > 0;
+      if (!table) return { rows: [], total: 0 };
       const data = (
         hasFilters
-          ? await getDatasetFileFiltered(
-              notebook.file_path ?? "",
+          ? await getTableRowsFiltered(
+              table,
               page,
               pageSize,
               filterModel as never,
               sortModel as never,
             )
-          : await getDatasetFile(notebook.file_path ?? "", page, pageSize)
+          : await getTableRows(table, page, pageSize)
       ) as {
         rows?: unknown[];
         total?: number;
       };
       return { rows: data.rows ?? [], total: data.total ?? 0 };
     },
-    [notebook?.file_path],
+    [table],
   );
 
   if (!tool) return null;
@@ -507,9 +529,9 @@ export default function ConfigureToolModal({
                 >
                   <DatasetTable
                     fetchPage={fetchDatasetPage}
-                    deps={[notebook?.file_path]}
+                    deps={[table?.source, table?.id]}
                     initialPageSize={3}
-                    datasetPath={notebook?.file_path}
+                    tableSource={table}
                     columnTypes={columnTypes}
                     enableTopToolbar={false}
                     enableRowsPerPageSelector={false}

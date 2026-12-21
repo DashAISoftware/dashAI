@@ -24,10 +24,11 @@ import { useTranslation } from "react-i18next";
 import PillTabs from "./shared/PillTabs";
 import DeleteConfirmationModal from "./threeSectionLayout/DeleteConfirmationModal";
 import {
-  getDatasetFile,
-  getDatasetFileFiltered,
   getDatasetInfo,
   getDatasetTypes,
+  getTableRows,
+  getTableRowsFiltered,
+  type ITableSource,
 } from "../api/datasets";
 import { useTourContext } from "./tour/TourProvider";
 import DatasetSpecSheet, {
@@ -243,23 +244,27 @@ export default function DatasetVisualization({
         const hasFilters =
           (filterModel?.items?.length ?? 0) > 0 ||
           (sortModel && sortModel.length > 0);
+        const table: ITableSource = {
+          source: "dataset",
+          id: Number(dataset.id),
+        };
         const data = (
           hasFilters
-            ? await getDatasetFileFiltered(
-                dataset.file_path ?? "",
+            ? await getTableRowsFiltered(
+                table,
                 page,
                 pageSize,
                 filterModel as never,
                 sortModel as never,
               )
-            : await getDatasetFile(dataset.file_path ?? "", page, pageSize)
+            : await getTableRows(table, page, pageSize)
         ) as { rows?: unknown[]; total?: number };
         return { rows: data.rows ?? [], total: data.total ?? 0 };
       } catch {
         return { rows: [], total: 0 };
       }
     },
-    [dataset?.file_path, dataset?.status, dataset?.id, isProcessing],
+    [dataset?.status, dataset?.id, isProcessing],
   );
 
   const updateDatasetInfo = async () => {

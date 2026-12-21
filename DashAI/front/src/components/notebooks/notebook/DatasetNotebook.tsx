@@ -30,7 +30,11 @@ import NotebookSteps from "./NotebookSteps";
 import DatasetTableView from "../dataset/DatasetTable";
 import { SaveDatasetModal as SaveDatasetModalView } from "../datasetCreation/SaveDatasetModal";
 import { NotebookHistoryModal as NotebookHistoryModalView } from "./NotebookHistoryModal";
-import { getDataset, getDatasetFileFiltered } from "../../../api/datasets";
+import {
+  getDataset,
+  getTableRowsFiltered,
+  type ITableSource,
+} from "../../../api/datasets";
 import { enqueueDatasetJob } from "../../../api/job";
 import { startJobPolling } from "../../../utils/jobPoller";
 import { useTourContext } from "../../tour/TourProvider";
@@ -71,7 +75,7 @@ const DatasetTable = DatasetTableView as unknown as ComponentType<{
   ) => Promise<{ rows: unknown[]; total: number }>;
   deps: unknown[];
   initialPageSize: number;
-  datasetPath?: string;
+  tableSource?: ITableSource;
   columnTypes: Record<string, unknown>;
   enableTopToolbar: boolean;
   enableRowsPerPageSelector: boolean;
@@ -126,6 +130,10 @@ function DataPanel({
   const { convertersLoaded, columnTypes } = useStepsContext();
   const [open, setOpen] = useState(true);
   const numbers = new Intl.NumberFormat(i18n.language);
+  const table = useMemo<ITableSource>(
+    () => ({ source: "notebook", id: notebook.id }),
+    [notebook.id],
+  );
 
   const fetchPage = useCallback(
     async (
@@ -134,8 +142,8 @@ function DataPanel({
       filterModel: unknown,
       sortModel: unknown,
     ) => {
-      const data = (await getDatasetFileFiltered(
-        notebook.file_path ?? "",
+      const data = (await getTableRowsFiltered(
+        table,
         page,
         pageSize,
         filterModel as never,
@@ -143,7 +151,7 @@ function DataPanel({
       )) as { rows?: unknown[]; total?: number };
       return { rows: data.rows ?? [], total: data.total ?? 0 };
     },
-    [notebook.id, notebook.file_path],
+    [table],
   );
 
   return (
@@ -219,9 +227,9 @@ function DataPanel({
           {convertersLoaded && (
             <DatasetTable
               fetchPage={fetchPage}
-              deps={[notebook.file_path, converterKey]}
+              deps={[notebook.id, converterKey]}
               initialPageSize={5}
-              datasetPath={notebook.file_path}
+              tableSource={table}
               columnTypes={columnTypes as Record<string, unknown>}
               enableTopToolbar={false}
               enableRowsPerPageSelector={false}
@@ -279,11 +287,11 @@ export default function DatasetNotebook({
   );
 
   useEffect(() => {
-    if (!notebook.file_path) return;
+    if (!notebook.id) return;
     let cancelled = false;
     (
-      getDatasetFileFiltered(
-        notebook.file_path,
+      getTableRowsFiltered(
+        { source: "notebook", id: notebook.id },
         0,
         1,
         null as never,
@@ -301,7 +309,7 @@ export default function DatasetNotebook({
     return () => {
       cancelled = true;
     };
-  }, [converterKey, notebook.file_path]);
+  }, [converterKey, notebook.id]);
 
   const pollForDataset = (
     datasetId: number,
