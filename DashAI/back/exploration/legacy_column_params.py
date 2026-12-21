@@ -42,6 +42,7 @@ LEGACY_COLUMN_PARAMS: Dict[str, Dict[str, str]] = {
     "HistogramPlotExplorer": {
         "color_group": "color_column",
         "pattern_group": "pattern_column",
+        "weight_column": "weight_column",
     },
     "MultiColumnBoxPlotExplorer": {"opposite_axis": "group_column"},
     "ParallelCategoriesExplorer": {"color_column": "color_column"},

@@ -7,7 +7,9 @@ ParallelCategories and ParallelCoordinates); the symbol and size columns of
 ScatterPlot and ScatterMatrix (``simbol_group``, ``point_size``); the pattern
 column of Histogram (``pattern_group``); ECDF's facets (``facet_col``,
 ``facet_row``); and the group column of MultiColumnBoxPlot
-(``opposite_axis``). Each explorer is run without its column and with it, by
+(``opposite_axis``). Histogram's weight column (``weight_column``) came later,
+by name or index too, and became a column field when it met the others; its
+pins were recorded then. Each explorer is run without its column and with it, by
 name and, where the scope allows, as one of the selected columns too. A change
 to what they draw has to be deliberate. What the card renders
 is recorded once on the base, with ``DASHAI_RECORD_EXPLORER_COLUMN_PARAMS_NET``
@@ -440,6 +442,17 @@ OTHER_PARAMS = {
         {"nbins": None, "histfunc": "count", "histnorm": "", "color_column": None},
         "Species",
     ),
+    ("HistogramPlotExplorer", "weight_column"): (
+        ["SepalLengthCm"],
+        {
+            "nbins": None,
+            "histfunc": "sum",
+            "histnorm": "",
+            "color_column": None,
+            "pattern_column": None,
+        },
+        "PetalLengthCm",
+    ),
     ("ECDFPlotExplorer", "facet_col"): (
         ["SepalLengthCm"],
         {"color_column": None, "facet_row": None, "ecdf_norm": "probability"},
@@ -463,6 +476,7 @@ OTHER_IN_SCOPE = {
     ("ScatterPlotExplorer", "symbol_column"): "SepalWidthCm",
     ("ScatterPlotExplorer", "size_column"): "SepalWidthCm",
     ("HistogramPlotExplorer", "pattern_column"): "SepalLengthCm",
+    ("HistogramPlotExplorer", "weight_column"): "SepalLengthCm",
 }
 
 #: The explorers whose scope takes one more column: there the column is also
