@@ -36,6 +36,7 @@
     "noInstalledPlugins": "尚未安装插件。",
     "notInstalled": "未安装",
     "oldest": "最旧",
+    "pluginInformation": "插件信息",
     "pluginDetails": "插件详情",
     "pluginsModuleSubtitle": "浏览为 dashAI 添加模型、任务、数据加载器等功能的插件。",
     "rowHint": "单击插件查看详情，双击打开。",

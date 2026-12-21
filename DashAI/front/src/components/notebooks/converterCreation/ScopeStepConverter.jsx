@@ -6,7 +6,8 @@ import HelpOutlineRoundedIcon from "@mui/icons-material/HelpOutlineRounded";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
 import ColumnSelector from "../ColumnSelector";
 import { RowSelector } from "../RowSelector";
-import { getDatasetInfoByFilePath } from "../../../api/datasets";
+import { getTableInfo } from "../../../api/datasets";
+import { notebookTable, tableOf } from "../../../utils/tableSource";
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
@@ -37,6 +38,9 @@ export default function ScopeStepConverter({
   const { t } = useTranslation(["common", "datasets"]);
   const { columnTypes, itemSelection } = useExplorersAndConverters();
   const isDocument = isDocumentNotebook(notebook);
+  const table = notebookTable(notebook);
+  const tableKind = table?.source;
+  const tableId = table?.id;
   const allowedTypes =
     (isDocument && tool?.metadata?.document_allowed_types) ||
     tool?.metadata?.allowed_types ||
@@ -58,12 +62,13 @@ export default function ScopeStepConverter({
   const [isRowSelectionValid, setIsRowSelectionValid] = useState(true);
 
   useEffect(() => {
-    if (isDocument) return undefined;
+    const source = tableOf(tableKind, tableId);
+    if (isDocument || !source) return undefined;
     let isMounted = true;
 
     const fetchAllData = async () => {
       try {
-        const data = await getDatasetInfoByFilePath(notebook.file_path);
+        const data = await getTableInfo(source);
         if (!isMounted) return;
         setDatasetInfo(data);
       } catch (error) {
@@ -76,7 +81,7 @@ export default function ScopeStepConverter({
     return () => {
       isMounted = false;
     };
-  }, [notebook.file_path, isDocument]);
+  }, [tableKind, tableId, isDocument]);
 
   return (
     <Box
@@ -143,7 +148,7 @@ export default function ScopeStepConverter({
             </Typography>
             {/* Scope selection UI */}
             <ColumnSelector
-              file_path={notebook.file_path}
+              tableSource={table}
               tool={tool}
               allowedTypes={allowedTypes}
               allowedDtypes={allowedDtypes}

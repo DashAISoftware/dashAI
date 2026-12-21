@@ -36,6 +36,7 @@
     "noInstalledPlugins": "Aún no hay plugins instalados.",
     "notInstalled": "No instalado",
     "oldest": "Más antiguos",
+    "pluginInformation": "Información del plugin",
     "pluginDetails": "Detalles del plugin",
     "pluginsModuleSubtitle": "Explora plugins que agregan modelos, tareas, cargadores de datos y más a dashAI.",
     "rowHint": "Haz clic en un plugin para ver sus detalles y doble clic para abrirlo.",

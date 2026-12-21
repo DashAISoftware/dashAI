@@ -16,7 +16,8 @@ def _resolve_url() -> str:
       1) alembic -x url=...
       2) env var DATABASE_URL
       3) value already present in alembic.ini (config.get_main_option)
-      4) fallback using the same logic as the application (~/.DashAI/db.sqlite)
+      4) db.sqlite in the data folder of the application: DASHAI_LOCAL_PATH,
+         else the LOCAL_PATH setting (~/.DashAI by default)
     """
     # 1) cli -x url
     xargs = context.get_x_argument(as_dictionary=True)
@@ -34,11 +35,10 @@ def _resolve_url() -> str:
         return cfg_url
 
     # 4) fallback - same as application config
-    # Use the same default path as the application: ~/.DashAI/db.sqlite
     from DashAI.back.config import DefaultSettings
     settings = DefaultSettings()
-    local_path = Path(settings.LOCAL_PATH).expanduser().absolute()
-    db_path = local_path / settings.SQLITE_DB_PATH
+    local_path = os.getenv("DASHAI_LOCAL_PATH") or settings.LOCAL_PATH
+    db_path = Path(local_path).expanduser().absolute() / settings.SQLITE_DB_PATH
     return f"sqlite:///{db_path}"
 
 

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
 import RouteFallback from "../../shell/RouteFallback";
 import { keyToRef, refToKey, stateToOptions } from "./sessionColumnRefs";
+import { tableSourcePropType } from "../../../utils/tableSource";
 
 const ColumnSelector = lazy(() => import("../../notebooks/ColumnSelector"));
 
@@ -29,7 +30,7 @@ export default function ScopeStepSessionConverter({
   tool,
   finalState,
   stepDisplayNames,
-  filePath,
+  tableSource,
   scope,
   setScope,
   nextStep,
@@ -79,7 +80,7 @@ export default function ScopeStepSessionConverter({
         </Typography>
         <Suspense fallback={<RouteFallback />}>
           <ColumnSelector
-            file_path={filePath}
+            tableSource={tableSource}
             tool={tool}
             allowedTypes={allowedTypes}
             allowedDtypes={allowedDtypes}
@@ -122,7 +123,7 @@ ScopeStepSessionConverter.propTypes = {
   tool: PropTypes.object.isRequired,
   finalState: PropTypes.array.isRequired,
   stepDisplayNames: PropTypes.arrayOf(PropTypes.string).isRequired,
-  filePath: PropTypes.string,
+  tableSource: tableSourcePropType,
   scope: PropTypes.array.isRequired,
   setScope: PropTypes.func.isRequired,
   nextStep: PropTypes.func.isRequired,

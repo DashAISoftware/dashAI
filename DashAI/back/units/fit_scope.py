@@ -102,7 +102,7 @@ def trial_splits_field():
             en="Partitions each trial of the search records a score for. A "
             "partition the model is not meant to be judged on belongs out of "
             "this list even when metrics are configured for it.",
-            es="Particiones para las que cada intento de la búsqueda registra "
+            es="Particiones para las que cada prueba de la búsqueda registra "
             "un puntaje. Una partición sobre la que el modelo no debe juzgarse "
             "no va en esta lista aunque tenga métricas configuradas.",
             pt="Partições para as quais cada tentativa da procura regista uma "
@@ -117,7 +117,7 @@ def trial_splits_field():
         ),
         alias=MultilingualString(
             en="Trial splits",
-            es="Particiones por intento",
+            es="Particiones por prueba",
             pt="Partições por tentativa",
             de="Versuchspartitionen",
             zh="试验分区",

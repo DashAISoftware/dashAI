@@ -21,6 +21,7 @@ import {
   getChartPalette,
   getRechartsStyles,
 } from "../../../../styles/chartPalette";
+import { tableOf } from "../../../../utils/tableSource";
 
 const OverviewTab = ({
   dataset,
@@ -112,7 +113,7 @@ const OverviewTab = ({
             fetchPage={fetchDatasetPage}
             deps={[dataset.file_path]}
             initialPageSize={10}
-            datasetPath={dataset.file_path}
+            tableSource={tableOf("dataset", dataset.id)}
             datasetId={dataset.id}
             datasetName={dataset.name}
             onEditColumn={onEditColumnName}

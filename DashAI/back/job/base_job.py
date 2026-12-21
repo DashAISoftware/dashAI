@@ -3,6 +3,7 @@
 import logging
 import traceback
 from abc import ABCMeta, abstractmethod
+from datetime import datetime
 from typing import Final, Optional
 
 logger = logging.getLogger(__name__)
@@ -35,7 +36,16 @@ def _release_frames(error: BaseException) -> None:
 
 
 class BaseJob(metaclass=ABCMeta):
-    """Abstract class for all Jobs."""
+    """Abstract class for all Jobs.
+
+    Attributes
+    ----------
+    ended_at : datetime or None
+        When a job the application left running was last known to run. The
+        queue sets it when it closes such a job at the next start, so the job
+        can give its entity that end time instead of the restart time. None
+        for every other job.
+    """
 
     TYPE: Final[str] = "Job"
 
@@ -48,6 +58,8 @@ class BaseJob(metaclass=ABCMeta):
     # the persistent worker subprocess is restarted after this job completes,
     # ensuring the worker's DI container picks up the new registry state.
     RESETS_WORKER: bool = False
+
+    ended_at: Optional[datetime] = None
 
     def __init__(self, **kwargs):
         """Constructor of the ModelJob class.
