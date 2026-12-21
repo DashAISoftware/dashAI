@@ -440,8 +440,13 @@ export default function StatisticalTestTable({ session }) {
     enableTopToolbar: false,
     enableBottomToolbar: false,
     enableColumnActions: false,
-    muiTableBodyCellProps: { sx: dataTableBodyCellSx(theme) },
-    muiTableHeadCellProps: { align: "center", sx: dataTableHeadSx(theme) },
+    muiTableBodyCellProps: ({ column }) => ({
+      sx: dataTableBodyCellSx(theme, column),
+    }),
+    muiTableHeadCellProps: ({ column }) => ({
+      align: "center",
+      sx: dataTableHeadSx(theme, column),
+    }),
     enableColumnPinning: true,
     state: { columnPinning: { left: [], right: ["actions"] } },
     muiTableBodyRowProps: ({ row }) => ({

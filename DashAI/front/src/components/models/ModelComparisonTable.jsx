@@ -8,7 +8,6 @@ import {
 } from "material-react-table";
 import { useTheme } from "@mui/material/styles";
 import { Box, Stack, Tooltip, Typography } from "@mui/material";
-import { alpha } from "@mui/material/styles";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -32,6 +31,7 @@ import {
   dataTableBodyCellSx,
   dataTableHeadSx,
   dataTablePaperProps,
+  dataTableRowSx,
 } from "../../styles/dataTable";
 
 const HEADER_MAX_LINES = 3;
@@ -545,11 +545,13 @@ function ModelComparisonTable({
     enablePagination: false,
     enableTopToolbar: false,
     enableBottomToolbar: false,
-    muiTableBodyCellProps: { sx: dataTableBodyCellSx(theme) },
-    muiTableHeadCellProps: {
+    muiTableBodyCellProps: ({ column }) => ({
+      sx: dataTableBodyCellSx(theme, column),
+    }),
+    muiTableHeadCellProps: ({ column }) => ({
       align: "center",
-      sx: { ...dataTableHeadSx(theme), verticalAlign: "middle" },
-    },
+      sx: { ...dataTableHeadSx(theme, column), verticalAlign: "middle" },
+    }),
     enableColumnPinning: true,
     enableColumnActions: true,
     state: {
@@ -559,24 +561,13 @@ function ModelComparisonTable({
     muiTableBodyRowProps: ({ row }) => {
       const runType = getRunType(row.original);
       const { bg } = runTypeStyles[runType] ?? runTypeStyles.withoutHpo;
-      const tint = alpha(theme.palette.primary.main, 0.05);
       return {
         onClick: () => {
           if (onRowClick) onRowClick(row.original.id);
         },
         sx: {
+          ...dataTableRowSx(theme, bg),
           cursor: onRowClick ? "pointer" : "default",
-          backgroundColor: bg,
-          "& td": { backgroundColor: "transparent" },
-          "& td[data-pinned='true']": {
-            background: `linear-gradient(${bg}, ${bg}), ${theme.palette.background.paper}`,
-            boxShadow: `inset 1px 0 0 ${theme.palette.divider}`,
-          },
-          "&:last-of-type td": { borderBottom: "none" },
-          "&:hover td": { backgroundColor: tint },
-          "&:hover td[data-pinned='true']": {
-            background: `linear-gradient(${tint}, ${tint}), linear-gradient(${bg}, ${bg}), ${theme.palette.background.paper}`,
-          },
         },
       };
     },
