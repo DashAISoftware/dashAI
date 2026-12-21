@@ -3,8 +3,8 @@ title: Notebook
 sidebar_label: Notebook
 ---
 
-A **Notebook** is a working session that lets users interact with a dataset without
-modifying the original data.
+A **Notebook** is a working session that lets users interact with a dataset, or with a
+document, without modifying the original data.
 
 ## What is a Notebook?
 
@@ -17,9 +17,13 @@ users can:
 - **Revert** any converter to restore an earlier state.
 - **Save** the modified dataset as a new `Dataset` record available for model training.
 
+A Notebook can also be created from a document (PDF, DOCX, text). It then works on a
+copy of the parsed document, to which document explorers and converters apply.
+
 ## Database Representation
 
-A Notebook is stored in the `Notebook` table, linked to the source `Dataset`. Each
+A Notebook is stored in the `Notebook` table, linked to its source: a `Dataset` or a
+`DataDocument`. Each
 Explorer or Converter applied within the Notebook creates an `Explorer` or `Converter`
 record. Converters are applied sequentially via a `ConverterJob`.
 
