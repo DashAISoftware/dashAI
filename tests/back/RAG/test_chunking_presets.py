@@ -201,3 +201,16 @@ def test_malformed_params_raise_even_for_another_chunker(client: TestClient):
         chunking_presets.match_preset_key(
             "SomeOtherChunker", {"chunk_size": float("nan")}, registry
         )
+
+
+def test_every_preset_explains_itself(client: TestClient):
+    english = client.get("/api/v1/rag/chunking-presets").json()
+    spanish = client.get(
+        "/api/v1/rag/chunking-presets", headers={"Accept-Language": "es"}
+    ).json()
+    for en, es in zip(english, spanish, strict=True):
+        for field in ("what_it_does", "recommended_for"):
+            assert isinstance(en[field], str), (en["key"], field)
+            assert en[field], (en["key"], field)
+            assert es[field], (en["key"], field)
+            assert es[field] != en[field], (en["key"], field)

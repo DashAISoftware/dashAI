@@ -33,6 +33,7 @@ from DashAI.back.dependencies.database.models import (
 )
 from DashAI.back.dependencies.downloads.nested import missing_downloads
 from DashAI.back.metrics.base_metric import cannot_be_optimized
+from DashAI.back.models.parameter_validation import run_parameter_errors
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
@@ -479,7 +480,7 @@ async def get_run_plots(
         gets it drawn and saved here from its forecasts file.
     """
     from DashAI.back.core.artifacts import apply_plot_overrides
-    from DashAI.back.core.run_plots import read_run_plot_file
+    from DashAI.back.core.run_plots import UnsafePlotFileError, read_run_plot_file
 
     with session_factory() as db:
         row = _finished_run_plot(db, run_id, view)
@@ -489,7 +490,7 @@ async def get_run_plots(
             raise _no_plots(view)
         try:
             items = read_run_plot_file(row.artifacts_path)
-        except OSError as e:
+        except (OSError, UnsafePlotFileError) as e:
             raise _no_plots(view) from e
         return apply_plot_overrides(items, row.plot_overrides)
 
@@ -526,7 +527,7 @@ async def save_run_plot_override(
         404 if the run or its plots are missing; 422 if ``index`` is not a
         plot of that view.
     """
-    from DashAI.back.core.run_plots import read_run_plot_file
+    from DashAI.back.core.run_plots import UnsafePlotFileError, read_run_plot_file
 
     with session_factory() as db:
         row = _finished_run_plot(db, run_id, view)
@@ -534,7 +535,7 @@ async def save_run_plot_override(
             raise _no_plots(view)
         try:
             items = read_run_plot_file(row.artifacts_path)
-        except OSError as e:
+        except (OSError, UnsafePlotFileError) as e:
             raise _no_plots(view) from e
         if body.index not in _plotly_leaf_indexes(items):
             raise HTTPException(
@@ -629,6 +630,8 @@ async def upload_run(
         If a credential the model requires is not stored (HTTP 409).
     HTTPException
         If the session's task does not offer the model (HTTP 422).
+    HTTPException
+        If a parameter is not valid for the model's schema (HTTP 422).
     """
     with session_factory() as db:
         try:
@@ -650,6 +653,11 @@ async def upload_run(
                         "This session's preprocessing failed: "
                         f"{model_session.preprocessing_error}"
                     ),
+                )
+            if model_session.preprocessing_status == "cancelled":
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="This session's preprocessing was cancelled.",
                 )
             # REQUIRES_DOWNLOAD is the static contract; the download state is
             # reconciled against the filesystem so a model downloaded after
@@ -709,6 +717,7 @@ async def upload_run(
                         f"{task_name}."
                     ),
                 )
+            _check_parameters(component_registry, params.model_name, params.parameters)
             _check_goal_metric(
                 component_registry,
                 task_name,
@@ -780,6 +789,24 @@ def _check_exogenous_requirement(model_class, model_session, task, parameters) -
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         detail=f"Model {model_class.__name__!r} requires exogenous variables, {why}",
     )
+
+
+def _check_parameters(component_registry, model_name, parameters) -> None:
+    """Refuse parameters the model's schema does not accept.
+
+    Parameters left out are not checked, the model falls back to its defaults.
+
+    Raises
+    ------
+    HTTPException
+        422 naming every invalid parameter and why it is invalid.
+    """
+    errors = run_parameter_errors(model_name, parameters, component_registry)
+    if errors:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Invalid parameters for model {model_name!r}: {'; '.join(errors)}",
+        )
 
 
 def _check_goal_metric(component_registry, task_name, goal_metric, optimizer_name):
@@ -908,6 +935,8 @@ async def update_run(
     ------
     HTTPException
         If no parameters passed.
+    HTTPException
+        If a parameter is not valid for the run's model schema (HTTP 422).
     """
     with session_factory() as db:
         try:
@@ -916,6 +945,8 @@ async def update_run(
                 raise HTTPException(
                     status_code=status.HTTP_404_NOT_FOUND, detail="Run not found"
                 )
+            if params.parameters is not None and run.model_name in component_registry:
+                _check_parameters(component_registry, run.model_name, params.parameters)
 
             # apply updates
             stale_files = []

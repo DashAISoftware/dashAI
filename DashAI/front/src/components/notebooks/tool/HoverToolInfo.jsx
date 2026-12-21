@@ -2,8 +2,8 @@ import React from "react";
 
 import { Box, Typography, Popover, Chip } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import api from "../../../api/api";
 import { useTranslation } from "react-i18next";
+import ToolImage from "./ToolImage";
 
 export default function HoverToolInfo({
   anchorEl,
@@ -53,11 +53,7 @@ export default function HoverToolInfo({
               mb: 4,
             }}
           >
-            <img
-              src={`${api.defaults.baseURL}/v1/component/image/${hoveredTool.name}/`}
-              alt={hoveredTool.display_name}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
+            <ToolImage tool={hoveredTool} />
           </Box>
 
           {/* Title */}

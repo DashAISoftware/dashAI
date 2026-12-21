@@ -166,6 +166,7 @@ def test_a_clustering_session_survives_a_round_trip(
         container["component_registry"],
         container["config"],
         container["job_queue"],
+        trusted=True,
     )
 
     with container["session_factory"]() as db:

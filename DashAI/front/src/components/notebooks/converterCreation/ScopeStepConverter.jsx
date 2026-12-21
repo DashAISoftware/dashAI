@@ -6,7 +6,8 @@ import HelpIcon from "@mui/icons-material/Help";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
 import ColumnSelector from "../ColumnSelector";
 import { RowSelector } from "../RowSelector";
-import { getDatasetInfoByFilePath } from "../../../api/datasets";
+import { getTableInfo } from "../../../api/datasets";
+import { notebookTable, tableOf } from "../../../utils/tableSource";
 import { useTourContext } from "../../tour/TourProvider";
 import { useTranslation } from "react-i18next";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
@@ -22,6 +23,8 @@ export default function ScopeStepConverter({
   setRows,
   columns,
   setColumns,
+  documentScope,
+  setDocumentScope,
   notebook,
   nextStep,
   hideButtons = false,
@@ -35,6 +38,9 @@ export default function ScopeStepConverter({
   const { t } = useTranslation(["common", "datasets"]);
   const { columnTypes, itemSelection } = useExplorersAndConverters();
   const isDocument = isDocumentNotebook(notebook);
+  const table = notebookTable(notebook);
+  const tableKind = table?.source;
+  const tableId = table?.id;
   const allowedTypes =
     (isDocument && tool?.metadata?.document_allowed_types) ||
     tool?.metadata?.allowed_types ||
@@ -53,14 +59,16 @@ export default function ScopeStepConverter({
     }
   };
   const [isColumnSelectionValid, setIsColumnSelectionValid] = useState(false);
+  const [isRowSelectionValid, setIsRowSelectionValid] = useState(true);
 
   useEffect(() => {
-    if (isDocument) return undefined;
+    const source = tableOf(tableKind, tableId);
+    if (isDocument || !source) return undefined;
     let isMounted = true;
 
     const fetchAllData = async () => {
       try {
-        const data = await getDatasetInfoByFilePath(notebook.file_path);
+        const data = await getTableInfo(source);
         if (!isMounted) return;
         setDatasetInfo(data);
       } catch (error) {
@@ -73,7 +81,7 @@ export default function ScopeStepConverter({
     return () => {
       isMounted = false;
     };
-  }, [notebook.file_path, isDocument]);
+  }, [tableKind, tableId, isDocument]);
 
   return (
     <Box
@@ -111,7 +119,8 @@ export default function ScopeStepConverter({
               columnTypes={columnTypes}
               metadata={tool?.metadata}
               initialSelection={itemSelection}
-              onSelectionChange={(columnsInfo) =>
+              savedState={documentScope}
+              onSelectionChange={(columnsInfo, scopeState) => {
                 setColumns(
                   columnsInfo.map((col) => ({
                     idx: col.id + 1,
@@ -121,8 +130,9 @@ export default function ScopeStepConverter({
                     ...(col.kinds ? { kinds: col.kinds } : {}),
                     ...(col.positions ? { positions: col.positions } : {}),
                   })),
-                )
-              }
+                );
+                setDocumentScope(scopeState);
+              }}
               onValidationChange={(isValid) =>
                 setIsColumnSelectionValid(isValid)
               }
@@ -138,7 +148,7 @@ export default function ScopeStepConverter({
             </Typography>
             {/* Scope selection UI */}
             <ColumnSelector
-              file_path={notebook.file_path}
+              tableSource={table}
               tool={tool}
               allowedTypes={allowedTypes}
               allowedDtypes={allowedDtypes}
@@ -146,6 +156,7 @@ export default function ScopeStepConverter({
               excludedColumnIds={excludedColumnIds}
               inputCardinality={inputCardinality}
               columnTypes={columnTypes}
+              initialSelection={columns.map((col) => col.idx - 1)}
               onSelectionChange={(columnsInfo) => {
                 const processedColumns = columnsInfo.map((col) => ({
                   idx: col.id + 1,
@@ -171,6 +182,7 @@ export default function ScopeStepConverter({
               onSelectionChange={(selectedRows) => {
                 setRows(selectedRows.map((row) => row + 1));
               }}
+              onValidationChange={setIsRowSelectionValid}
             />
           </>
         )}
@@ -220,6 +232,7 @@ export default function ScopeStepConverter({
             onFormSubmit={handleSubmit}
             error={
               !isColumnSelectionValid ||
+              !isRowSelectionValid ||
               (supervised && !isDocument ? !targetColumn : false)
             }
             saveButtonText={

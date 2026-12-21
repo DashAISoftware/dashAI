@@ -31,6 +31,13 @@ class SelectFdrSchema(BaseSchema):
             de="Der höchste unkorrigierte p-Wert für beizubehaltende Merkmale.",
             zh="保留特征的最高未校正 p 值。",
         ),
+        alias=MultilingualString(
+            en="Alpha",
+            es="Alfa",
+            pt="Alfa",
+            de="Alpha",
+            zh="Alpha",
+        ),
     )  # type: ignore
 
 

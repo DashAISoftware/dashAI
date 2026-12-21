@@ -11,6 +11,7 @@ import { formatDate } from "../../utils";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
 import InfoModal from "../shared/InfoModal";
+import { useGenerative } from "./GenerativeContext";
 
 function formatParameterValue(value) {
   if (value === null || value === undefined) return "";
@@ -22,9 +23,17 @@ function formatParameterValue(value) {
 export default function InfoSessionModal({ sessionData, open, onClose }) {
   const { t } = useTranslation(["generative", "common"]);
   const theme = useTheme();
+  const { tasks, workflows } = useGenerative();
 
   // If no session data is provided, don't render anything
   if (!sessionData) return null;
+
+  const taskDisplayName =
+    tasks?.find((task) => task.name === sessionData.task_name)?.display_name ||
+    sessionData.task_name;
+  const workflowDisplayName =
+    workflows?.find((workflow) => workflow.name === sessionData.workflow_name)
+      ?.display_name || sessionData.workflow_name;
 
   const rows = [
     { label: t("common:id"), value: sessionData.id },
@@ -39,14 +48,14 @@ export default function InfoSessionModal({ sessionData, open, onClose }) {
     <>
       <Box sx={{ mb: 6 }}>
         <Chip
-          label={sessionData.task_name}
+          label={taskDisplayName}
           color="primary"
           size="small"
           sx={{ mb: 2 }}
         />
         {sessionData.workflow_name && (
           <Chip
-            label={sessionData.workflow_name}
+            label={workflowDisplayName}
             variant="outlined"
             size="small"
             sx={{ mb: 2, ml: 1 }}

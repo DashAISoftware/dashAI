@@ -276,6 +276,7 @@ export default function DocumentItemScope({
   metadata,
   single = false,
   initialSelection = null,
+  savedState = null,
   onSelectionChange,
   onValidationChange,
 }) {
@@ -300,11 +301,17 @@ export default function DocumentItemScope({
       }),
     [typeNames, columnTypes, metadata],
   );
-  const [selection, setSelection] = useState(() =>
-    initialState(columnTypes, eligibleTypes, initialSelection),
+  const [selection, setSelection] = useState(
+    () =>
+      savedState?.selection ??
+      initialState(columnTypes, eligibleTypes, initialSelection),
   );
-  const [picked, setPicked] = useState({});
-  const [openPickers, setOpenPickers] = useState([]);
+  const [picked, setPicked] = useState(savedState?.picked ?? {});
+  const [openPickers, setOpenPickers] = useState(() =>
+    Object.keys(picked).filter(
+      (typeName) => Object.keys(picked[typeName]).length > 0,
+    ),
+  );
 
   const selectedTypes = Object.keys(selection);
   const cardinality = single
@@ -347,7 +354,7 @@ export default function DocumentItemScope({
         ...(positions.length > 0 ? { positions } : {}),
       };
     });
-    onSelectionChange(columns);
+    onSelectionChange(columns, { selection, picked });
     onValidationChange(isValid);
   }, [selection, picked, columnTypes, isValid]);
 
@@ -457,6 +464,10 @@ DocumentItemScope.propTypes = {
   initialSelection: PropTypes.shape({
     type: PropTypes.string,
     kinds: PropTypes.arrayOf(PropTypes.string),
+  }),
+  savedState: PropTypes.shape({
+    selection: PropTypes.objectOf(PropTypes.arrayOf(PropTypes.string)),
+    picked: PropTypes.objectOf(PropTypes.objectOf(PropTypes.string)),
   }),
   onSelectionChange: PropTypes.func.isRequired,
   onValidationChange: PropTypes.func.isRequired,

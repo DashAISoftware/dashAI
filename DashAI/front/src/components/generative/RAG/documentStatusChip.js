@@ -22,6 +22,9 @@ export function documentStatusChip(doc, attached, t) {
   if (doc.status === DOCUMENT_STATUS.ERROR) {
     return { label: t("generative:documentPicker.error"), color: "error" };
   }
+  if (doc.status === DOCUMENT_STATUS.CANCELLED) {
+    return { label: t("common:cancelled"), color: "warning" };
+  }
   if (doc.status !== DOCUMENT_STATUS.FINISHED) {
     return { label: t("generative:documentPicker.processing"), color: "info" };
   }
