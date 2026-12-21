@@ -359,7 +359,7 @@ function ModelComparisonTable({
               sx={{
                 display: "flex",
                 flexDirection: "column",
-                alignItems: "flex-start",
+                alignItems: "center",
                 gap: 0.25,
                 fontFamily: "fontFamilyMono",
                 fontSize: "subtitle2.fontSize",
@@ -415,6 +415,7 @@ function ModelComparisonTable({
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
                 maxWidth: 170,
+                mx: "auto",
                 fontWeight: 600,
               }}
             >
@@ -436,6 +437,7 @@ function ModelComparisonTable({
             <Box
               sx={{
                 maxWidth: 160,
+                mx: "auto",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 whiteSpace: "nowrap",
@@ -546,6 +548,7 @@ function ModelComparisonTable({
     enableTopToolbar: false,
     enableBottomToolbar: false,
     muiTableBodyCellProps: ({ column }) => ({
+      align: column.id === "actions" ? undefined : "center",
       sx: dataTableBodyCellSx(theme, column),
     }),
     muiTableHeadCellProps: ({ column }) => ({

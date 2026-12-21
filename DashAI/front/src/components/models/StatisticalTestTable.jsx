@@ -149,7 +149,7 @@ function CreatedDate({ item }) {
       sx={{
         display: "flex",
         flexDirection: "column",
-        alignItems: "flex-start",
+        alignItems: "center",
         gap: 0.25,
         fontFamily: "fontFamilyMono",
         fontSize: "subtitle2.fontSize",
@@ -211,7 +211,7 @@ function TwoLineCell({ primary, secondary, maxWidth, strong = false }) {
       sx={{
         display: "flex",
         flexDirection: "column",
-        alignItems: "flex-start",
+        alignItems: "center",
         gap: 0.25,
         minWidth: 0,
       }}
@@ -441,6 +441,7 @@ export default function StatisticalTestTable({ session }) {
     enableBottomToolbar: false,
     enableColumnActions: false,
     muiTableBodyCellProps: ({ column }) => ({
+      align: column.id === "actions" ? undefined : "center",
       sx: dataTableBodyCellSx(theme, column),
     }),
     muiTableHeadCellProps: ({ column }) => ({
