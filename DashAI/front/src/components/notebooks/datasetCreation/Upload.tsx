@@ -43,6 +43,7 @@ const allowedExtensions = (accept?: string) => {
     .split(",")
     .map((part) => part.trim().toLowerCase())
     .flatMap((part) => {
+      if (part === ".zip") return [];
       if (part.startsWith(".")) return [part];
       if (part === "image/*") return IMAGE_EXTENSIONS;
       return [];
