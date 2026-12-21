@@ -11,6 +11,17 @@ import { assertConfigurationValue, deepEqual } from "./configEquality";
 export const RETRIEVER_MATCH_IGNORED_KEYS = Object.freeze(["top_k"]);
 
 /**
+ * Parameter names a query transformation preset match ignores.
+ *
+ * The nested language model is the user's choice, independent of the
+ * technique: the recipes leave it out, so a stage keeps its preset whichever
+ * model runs it.
+ */
+export const QUERY_TRANSFORMATION_MATCH_IGNORED_KEYS = Object.freeze([
+  "llm_model",
+]);
+
+/**
  * Whether a value is a non-null, non-array object.
  *
  * @param {unknown} value - The value to inspect.

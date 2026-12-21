@@ -147,6 +147,7 @@ export default function DatasetsNotebooksLeftBar({
     textClassification: () => t("datasets:task.textClassification"),
     translation: () => t("datasets:task.translation"),
     regression: () => t("datasets:task.regression"),
+    forecasting: () => t("datasets:task.forecasting"),
     eda: () => t("datasets:task.eda"),
   };
 
@@ -156,6 +157,7 @@ export default function DatasetsNotebooksLeftBar({
     "Text Classification": "textClassification",
     Translation: "translation",
     Regression: "regression",
+    Forecasting: "forecasting",
     EDA: "eda",
   };
 
@@ -200,6 +202,9 @@ export default function DatasetsNotebooksLeftBar({
   const getDocumentDescription = (item) => {
     if (item.status === DOCUMENT_STATUS.ERROR) {
       return t("datasets:document.statusError");
+    }
+    if (item.status === DOCUMENT_STATUS.CANCELLED) {
+      return t("datasets:document.statusCancelled");
     }
     if (item.status !== DOCUMENT_STATUS.FINISHED) {
       return t("datasets:document.statusProcessing");

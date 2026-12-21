@@ -428,7 +428,7 @@ def _schema_texts(node: Any) -> Iterator[Tuple[str, Any]]:
 
 def _metadata_texts(node: Any, key: str = "") -> Iterator[Tuple[str, Any]]:
     if isinstance(node, MultilingualString):
-        if key in ("description", "short_description"):
+        if key in ("description", "short_description", "recommended_for"):
             yield "description", node
         else:
             yield "label", node

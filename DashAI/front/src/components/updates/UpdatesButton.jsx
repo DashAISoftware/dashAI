@@ -46,11 +46,7 @@ export default function UpdatesButton() {
             : t("title")
         }
       >
-        <IconButton
-          onClick={() => setOpen(true)}
-          aria-label="updates"
-          sx={iconBtnSx}
-        >
+        <IconButton onClick={() => setOpen(true)} sx={iconBtnSx}>
           <Badge
             color="primary"
             variant="dot"

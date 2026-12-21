@@ -58,6 +58,13 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
             de="Abwägung zwischen Relevanz (1.0) und Diversität (0.0).",
             zh="相关性与多样性之间的权衡（1.0 相关性，0.0 多样性）。",
         ),
+        alias=MultilingualString(
+            en="Relevance weight (lambda)",
+            es="Peso de la relevancia (lambda)",
+            pt="Peso da relevância (lambda)",
+            de="Relevanzgewicht (Lambda)",
+            zh="相关性权重（lambda）",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -66,7 +73,7 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
         description=MultilingualString(
             en="Final number of chunks to select. The candidate set size "
             "is determined by the child retriever's own top_k.",
-            es="Número final de fragmentos a seleccionar. El tamaño del "
+            es="Número final de segmentos a seleccionar. El tamaño del "
             "conjunto candidato lo define el top_k propio del recuperador hijo.",
             pt="Número final de fragmentos a selecionar. O tamanho do "
             "conjunto candidato é definido pelo top_k do próprio recuperador filho.",
@@ -74,6 +81,13 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
             "Kandidatensatzes wird durch den eigenen top_k des Kind-Retrievers "
             "bestimmt.",
             zh="最终要选择的块数量。候选集大小由子检索器自身的 top_k 决定。",
+        ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
         ),
     )  # type: ignore
 
@@ -86,6 +100,13 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
             pt="O recuperador filho cujos resultados serão reordenados.",
             de="Der Kind-Retriever, dessen Ergebnisse neu bewertet werden.",
             zh="其结果将被重新排序的子检索器。",
+        ),
+        alias=MultilingualString(
+            en="Child retriever",
+            es="Recuperador hijo",
+            pt="Recuperador filho",
+            de="Untergeordneter Retriever",
+            zh="子检索器",
         ),
     )  # type: ignore
 

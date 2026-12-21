@@ -1,0 +1,9 @@
+{
+  "create": "<0><0>Create the session</0><1>Once a model is selected, create the session. Chunking, retrieval and the prompt start with sensible defaults that you can change later.</1></0>",
+  "details": "<0><0>Model details</0><1>Select a model to read here what it does and what it is recommended for.</1></0>",
+  "intro": "<0><0>Create a RAG session</0><1>A RAG session answers questions using your own documents. Creating one takes a name and a model; you add the documents afterwards, from the session itself.</1></0>",
+  "model": "<0><0>Choose the generation model</0><1>This is the model that writes the answers from the passages found in your documents. If a card shows a download button, download the model first.</1></0>",
+  "name": "<0><0>Session name</0><1>Pick a name you will recognize in the list. It is pre-filled, but you can change it.</1></0>",
+  "prompts": "<0><0>Prompt library</0><1>The prompts that shape how the model answers live here. You can browse and edit them without leaving RAG.</1></0>",
+  "sessions": "<0><0>Your RAG sessions</0><1>Sessions you already created appear here, so you can come back to them at any time.</1></0>"
+}

@@ -77,7 +77,7 @@ export interface IStructureResult {
   valid: boolean;
 }
 
-export type IPreprocessingStatus = "ready" | "pending" | "failed";
+export type IPreprocessingStatus = "ready" | "pending" | "failed" | "cancelled";
 
 // What a session chose among the options its evaluation strategy declares,
 // such as the scaling of a full-dataset session; {} for a strategy with none.

@@ -22,14 +22,18 @@ function PluginsTab({ refreshPluginsFlag, setRefreshPluginsFlag }) {
       refreshPluginsFlag,
       setRefreshPluginsFlag,
     });
-  const { t } = useTranslation(["plugins"]);
+  const { t } = useTranslation(["plugins", "common"]);
   const { enqueueSnackbar } = useSnackbar();
 
   return (
     <Box sx={{ width: "100%" }}>
       <TabContext value={tabValue}>
         <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-          <Tabs value={tabValue} onChange={handleTabChange} aria-label="tabs">
+          <Tabs
+            value={tabValue}
+            onChange={handleTabChange}
+            aria-label={t("common:plugins")}
+          >
             {tabs.map(({ label, to }, i) => (
               <Tab
                 component={Link}

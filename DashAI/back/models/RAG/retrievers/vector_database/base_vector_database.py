@@ -67,7 +67,7 @@ class BaseVectorDatabase(ConfigObject, ABC):
     )
     DESCRIPTION: MultilingualString = MultilingualString(
         en="Store that holds the chunk vectors and finds the nearest ones to a query.",
-        es="Almacén que guarda los vectores de los fragmentos y encuentra los más "
+        es="Almacén que guarda los vectores de los segmentos y encuentra los más "
         "cercanos a una consulta.",
         pt="Armazenamento que guarda os vetores dos fragmentos e encontra os mais "
         "próximos de uma consulta.",

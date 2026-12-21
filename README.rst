@@ -1,3 +1,6 @@
+**Languages:** English | `Español <https://github.com/DashAISoftware/dashAI/blob/develop/docs/readme/README.es.rst>`_ |
+`Português <https://github.com/DashAISoftware/dashAI/blob/develop/docs/readme/README.pt.rst>`_
+
 ============
 dashAI
 ============

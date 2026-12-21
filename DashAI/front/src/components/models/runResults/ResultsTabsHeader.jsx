@@ -133,7 +133,7 @@ export default function ResultsTabsHeader({
           <PillTabs
             value={[0, 3].includes(activeTab) ? activeTab : false}
             onChange={(e, newValue) => onTabChange(newValue)}
-            aria-label="Result characteristics tabs"
+            aria-label={t("models:label.resultTabsMetrics")}
           >
             <Tab
               value={0}
@@ -159,7 +159,7 @@ export default function ResultsTabsHeader({
                 [4, 5, FORECASTS_TAB].includes(activeTab) ? activeTab : false
               }
               onChange={(e, newValue) => onTabChange(newValue)}
-              aria-label="Result evaluation tabs"
+              aria-label={t("models:label.resultTabsEvaluation")}
             >
               {showsFolds && (
                 <Tab
@@ -227,7 +227,7 @@ export default function ResultsTabsHeader({
         <PillTabs
           value={[1, 2, REPORTS_TAB].includes(activeTab) ? activeTab : false}
           onChange={(e, newValue) => onTabChange(newValue)}
-          aria-label="Result operations tabs"
+          aria-label={t("models:label.resultTabsOperations")}
         >
           <Tab
             value={1}
