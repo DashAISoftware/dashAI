@@ -43,6 +43,13 @@ class InMemoryVectorDatabaseSchema(BaseSchema):
             de="Distanzmetrik zum Vergleichen dichter Vektoren.",
             zh="用于比较稠密向量的距离度量。",
         ),
+        alias=MultilingualString(
+            en="Similarity metric",
+            es="Métrica de similitud",
+            pt="Métrica de similaridade",
+            de="Ähnlichkeitsmetrik",
+            zh="相似度度量",
+        ),
     )  # type: ignore
 
 
@@ -63,9 +70,9 @@ class InMemoryVectorDatabase(BaseVectorDatabase):
     NON_PERSISTENT_PARAMS: ClassVar[Tuple[str, ...]] = (SIMILARITY_METRIC_FIELD,)
 
     DISPLAY_NAME: MultilingualString = MultilingualString(
-        en="In-memory vector database",
-        es="Base de datos vectorial en memoria",
-        pt="Banco de dados vetorial em memória",
+        en="In-Memory Vector Database",
+        es="Base de Datos Vectorial en Memoria",
+        pt="Banco de Dados Vetorial em Memória",
         de="Vektordatenbank im Arbeitsspeicher",
         zh="内存向量数据库",
     )

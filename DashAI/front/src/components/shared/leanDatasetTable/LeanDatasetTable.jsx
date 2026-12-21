@@ -5,7 +5,8 @@ import { useTheme } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 
-import { exportDatasetCsvByPath } from "../../../api/datasets";
+import { exportTableCsv } from "../../../api/datasets";
+import { tableSourcePropType } from "../../../utils/tableSource";
 import LeanCell from "./LeanCell";
 import LeanColumnsMenu from "./LeanColumnsMenu";
 import LeanFilterCell from "./LeanFilterCell";
@@ -32,7 +33,7 @@ function LeanDatasetTable({
   deps = [],
   columnTypes = {},
   datasetId,
-  datasetPath,
+  tableSource,
   datasetName = "dataset",
   onColumnChanged,
   enableFilters = true,
@@ -199,6 +200,17 @@ function LeanDatasetTable({
 
   const highlightQuery = debouncedSearchValue.trim();
 
+  const imageAlts = useMemo(
+    () =>
+      Object.fromEntries(
+        visibleColumnKeys.map((key) => [
+          key,
+          t("common:columnImage", { column: key }),
+        ]),
+      ),
+    [visibleColumnKeys, t],
+  );
+
   const toggleColumn = (key) => {
     setHiddenColumns((prev) => {
       const next = new Set(prev);
@@ -264,11 +276,11 @@ function LeanDatasetTable({
   }, []);
 
   const handleExport = useCallback(async () => {
-    if (!datasetPath) return;
+    if (!tableSource) return;
     setIsExporting(true);
     try {
-      const blob = await exportDatasetCsvByPath(
-        datasetPath,
+      const blob = await exportTableCsv(
+        tableSource,
         filterModel ?? undefined,
         sortModel ?? undefined,
       );
@@ -292,7 +304,7 @@ function LeanDatasetTable({
     } finally {
       setIsExporting(false);
     }
-  }, [datasetPath, datasetName, filterModel, sortModel, enqueueSnackbar]);
+  }, [tableSource, datasetName, filterModel, sortModel, enqueueSnackbar]);
 
   const handleCommitRename = useCallback(() => {
     setEditingColumn(null);
@@ -385,7 +397,7 @@ function LeanDatasetTable({
         enableFilters={enableFilters}
         enableSearch={enableSearch}
         enableColumnVisibility={enableColumnVisibility}
-        showExportButton={showExportButton && Boolean(datasetPath)}
+        showExportButton={showExportButton && Boolean(tableSource)}
         isExporting={isExporting}
         hasActiveFilters={Boolean(filterModel)}
         onOpenColumnsMenu={handleOpenColumnsMenu}
@@ -569,6 +581,7 @@ function LeanDatasetTable({
                       query={highlightQuery}
                       isPinned={key === targetColumn}
                       pinnedOffset={rowActions ? ACTIONS_COLUMN_WIDTH : 0}
+                      imageAlt={imageAlts[key]}
                     />
                   ))}
                   {rowActions && (
@@ -662,7 +675,7 @@ LeanDatasetTable.propTypes = {
   deps: PropTypes.array,
   columnTypes: PropTypes.object,
   datasetId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  datasetPath: PropTypes.string,
+  tableSource: tableSourcePropType,
   datasetName: PropTypes.string,
   onColumnChanged: PropTypes.func,
   enableFilters: PropTypes.bool,

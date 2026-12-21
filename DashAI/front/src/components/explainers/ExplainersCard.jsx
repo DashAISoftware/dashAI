@@ -133,7 +133,7 @@ export default function ExplainersCard({
               <Grid sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <IconButton
                   size="small"
-                  aria-label="delete"
+                  aria-label={t("common:delete")}
                   color="error"
                   onClick={handleDeleteExplainer}
                   disabled={isRunning}
@@ -199,7 +199,7 @@ export default function ExplainersCard({
           <Grid sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             {isRunning && <CircularProgress size={22} />}
             <IconButton
-              aria-label="zoomin"
+              aria-label={t("common:expand")}
               disabled={isRunning}
               onClick={() => {
                 navigate(
@@ -210,7 +210,7 @@ export default function ExplainersCard({
               <ZoomInIcon />
             </IconButton>
             <IconButton
-              aria-label="delete"
+              aria-label={t("common:delete")}
               color="error"
               onClick={handleDeleteExplainer}
               disabled={isRunning}

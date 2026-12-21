@@ -4,6 +4,7 @@ import logging
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -42,6 +43,14 @@ class FitModelUnit(BaseUnit, ModelFitScopeMixin):
     them; only the objective the search measures, and what happens once the
     search is over, is written here.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Fit Model",
+        es="Entrenar Modelo",
+        pt="Treinar Modelo",
+        de="Modell trainieren",
+        zh="训练模型",
+    )
 
     SCHEMA = FitModelSchema
 

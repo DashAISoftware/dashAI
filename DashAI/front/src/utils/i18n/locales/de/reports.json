@@ -16,6 +16,7 @@
     "created": "Bericht erstellt",
     "computing": "Wird berechnet",
     "failed": "Dieser Bericht konnte nicht berechnet werden",
+    "cancelled": "Dieser Bericht wurde abgebrochen",
     "noData": "Dieser Bericht hat keine Ausgabe erzeugt",
     "empty": "Noch keine Berichte. Fügen Sie einen über das rechte Panel hinzu.",
     "noParameters": "Dieser Bericht hat keine konfigurierbaren Parameter.",

@@ -1,9 +1,11 @@
 import { Dialog, IconButton, Fade, Zoom, Box, useTheme } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import { useTranslation } from "react-i18next";
 import api from "../../api/api";
 
 export function FullscreenImageChat({ open, onClose, imageData }) {
   const theme = useTheme();
+  const { t } = useTranslation(["common"]);
 
   return (
     <Dialog
@@ -47,7 +49,7 @@ export function FullscreenImageChat({ open, onClose, imageData }) {
           },
           zIndex: 1,
         }}
-        aria-label="close"
+        aria-label={t("common:close")}
         size="large"
       >
         <CloseIcon />
@@ -60,7 +62,7 @@ export function FullscreenImageChat({ open, onClose, imageData }) {
               ? `${api.defaults.baseURL}/v1/generative-process/file/${imageData}`
               : ""
           }
-          alt="Fullscreen Image"
+          alt={t("common:image")}
           sx={{
             maxWidth: "90%",
             maxHeight: "90%",

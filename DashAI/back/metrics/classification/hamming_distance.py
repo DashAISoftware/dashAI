@@ -41,6 +41,13 @@ class HammingDistance(ClassificationMetric):
     """
 
     MAXIMIZE: bool = False
+    DISPLAY_NAME = MultilingualString(
+        en="Hamming Distance",
+        es="Distancia de Hamming",
+        pt="Distância de Hamming",
+        de="Hamming-Distanz",
+        zh="汉明距离",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Hamming Distance measures the fraction of "

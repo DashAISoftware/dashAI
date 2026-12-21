@@ -18,6 +18,7 @@ export function DatasetsProvider({ children }) {
 
   const {
     datasets,
+    datasetsLoaded,
     createDataset,
     selectedDatasetId,
     fetchDatasets,
@@ -73,6 +74,7 @@ export function DatasetsProvider({ children }) {
   const value = useMemo(
     () => ({
       datasets,
+      datasetsLoaded,
       createDataset,
       selectedDatasetId,
       fetchDatasets,
@@ -96,6 +98,7 @@ export function DatasetsProvider({ children }) {
     }),
     [
       datasets,
+      datasetsLoaded,
       createDataset,
       selectedDatasetId,
       fetchDatasets,

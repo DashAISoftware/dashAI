@@ -26,6 +26,7 @@ export function ModelsProvider({ children }) {
 
   const {
     datasets,
+    datasetsLoaded,
     createDataset,
     selectedDatasetId,
     fetchDatasets,
@@ -197,6 +198,7 @@ export function ModelsProvider({ children }) {
       setSelectedModel,
       setConfigOpen,
       datasets,
+      datasetsLoaded,
       createDataset,
       selectedDatasetId,
       fetchDatasets,
@@ -290,6 +292,7 @@ export function ModelsProvider({ children }) {
       selectModel,
       closeConfig,
       datasets,
+      datasetsLoaded,
       createDataset,
       selectedDatasetId,
       fetchDatasets,

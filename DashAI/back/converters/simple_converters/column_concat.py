@@ -55,6 +55,13 @@ class ColumnConcatSchema(AddColumnsConverterSchema):
             ),
             zh="用作第二个操作数的固定字符串。仅在选择单个列时使用（且必填）。",
         ),
+        alias=MultilingualString(
+            en="Constant text",
+            es="Texto constante",
+            pt="Texto constante",
+            de="Konstanter Text",
+            zh="常量文本",
+        ),
     )  # type: ignore
     separator: schema_field(
         none_type(string_field()),
@@ -78,6 +85,13 @@ class ColumnConcatSchema(AddColumnsConverterSchema):
                 "Trennzeichen verbunden."
             ),
             zh="插入在两个操作数之间的可选字符串。如果为空，则直接连接，无分隔符。",
+        ),
+        alias=MultilingualString(
+            en="Separator",
+            es="Separador",
+            pt="Separador",
+            de="Trennzeichen",
+            zh="分隔符",
         ),
     )  # type: ignore
     swap_operands: schema_field(
@@ -111,6 +125,13 @@ class ColumnConcatSchema(AddColumnsConverterSchema):
             zh="当选择两列时，交换连接顺序。默认为'第一列' + '第二列'"
             "（按数据集顺序）；启用此项则改为连接'第二列' + '第一列'。",
         ),
+        alias=MultilingualString(
+            en="Swap operands",
+            es="Intercambiar operandos",
+            pt="Trocar operandos",
+            de="Operanden tauschen",
+            zh="交换操作数",
+        ),
     )  # type: ignore
     output_column_name: schema_field(
         none_type(string_field()),
@@ -133,6 +154,13 @@ class ColumnConcatSchema(AddColumnsConverterSchema):
                 "aus den Operanden generiert."
             ),
             zh="结果列的名称。如果为空，将根据操作数生成名称。",
+        ),
+        alias=MultilingualString(
+            en="Output column name",
+            es="Nombre de la columna de salida",
+            pt="Nome da coluna de saída",
+            de="Name der Ausgabespalte",
+            zh="输出列名",
         ),
     )  # type: ignore
 

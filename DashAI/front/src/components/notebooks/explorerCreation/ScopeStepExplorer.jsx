@@ -6,12 +6,16 @@ import ColumnSelector from "../ColumnSelector";
 import DocumentItemScope from "../documentNotebook/DocumentItemScope";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { isDocumentNotebook } from "../notebookColumns";
+import { notebookTable } from "../../../utils/tableSource";
 import { useTranslation } from "react-i18next";
 
 export default function ScopeStepExplorer({
   notebook,
   tool,
+  scopeColumns,
   setScopeColumns,
+  documentScope,
+  setDocumentScope,
   nextStep,
   hideButtons = false,
 }) {
@@ -81,17 +85,22 @@ export default function ScopeStepExplorer({
             metadata={tool?.metadata}
             single
             initialSelection={itemSelection}
-            onSelectionChange={(selected) => setScopeColumns(selected)}
+            savedState={documentScope}
+            onSelectionChange={(selected, scopeState) => {
+              setScopeColumns(selected);
+              setDocumentScope(scopeState);
+            }}
             onValidationChange={(isValid) => setIsSelectionValid(isValid)}
           />
         ) : (
           <ColumnSelector
-            file_path={notebook.file_path}
+            tableSource={notebookTable(notebook)}
             inputCardinality={inputCardinality}
             allowedTypes={allowedTypes}
             allowedDtypes={allowedDtypes}
             nonAllowedDtypes={nonAllowedDtypes}
             allowedColumnNames={allowedColumnNames}
+            initialSelection={scopeColumns.map((col) => col.id)}
             onSelectionChange={(selected) => setScopeColumns(selected)}
             onValidationChange={(isValid) => setIsSelectionValid(isValid)}
           />

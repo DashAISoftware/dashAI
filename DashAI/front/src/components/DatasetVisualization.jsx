@@ -20,8 +20,8 @@ import PillTabs from "./shared/PillTabs";
 import DeleteConfirmationModal from "./threeSectionLayout/DeleteConfirmationModal";
 import {
   getDatasetInfo,
-  getDatasetFile,
-  getDatasetFileFiltered,
+  getTableRows,
+  getTableRowsFiltered,
   getDatasetTypes,
 } from "../api/datasets";
 import { useTourContext } from "./tour/TourProvider";
@@ -36,7 +36,9 @@ import { QualityAlerts } from "./notebooks/dataset/QualityAlerts";
 import { TextTab } from "./notebooks/dataset/tabs/TextTab";
 import { useTranslation } from "react-i18next";
 import { useDatasetsAndNotebooks } from "./custom/contexts/DatasetsAndNotebooksContext";
+import { isRunSettled } from "../utils/runStatus";
 import { useModels } from "./models/ModelsContext";
+import { tableOf } from "../utils/tableSource";
 /**
  * Component to visualize dataset information including quality metrics, statistics, and data preview.
  * Can be used across different modules (Notebooks, Models) with customizable action buttons.
@@ -86,8 +88,7 @@ export default function DatasetVisualization({
   const tourContext = useTourContext();
   const tourContextRef = useRef(tourContext);
   tourContextRef.current = tourContext;
-  const datasetReady =
-    (dataset?.status === 3 || dataset?.status === 4) && !!datasetInfo;
+  const datasetReady = isRunSettled(dataset?.status) && !!datasetInfo;
 
   useEffect(() => {
     if (!datasetReady) return;
@@ -108,7 +109,7 @@ export default function DatasetVisualization({
   }, [datasetReady]);
 
   const fetchDatasetInfo = async () => {
-    const isProcessing = !(dataset.status === 3 || dataset.status === 4);
+    const isProcessing = !isRunSettled(dataset.status);
     if (isProcessing && fetchDatasets) {
       setTimeout(() => {
         fetchDatasets();
@@ -161,22 +162,22 @@ export default function DatasetVisualization({
 
   const fetchDatasetPage = useCallback(
     async (page, pageSize, filterModel, sortModel) => {
-      const isProcessing =
-        dataset && !(dataset.status === 3 || dataset.status === 4);
+      const isProcessing = dataset && !isRunSettled(dataset.status);
       if (!dataset || isProcessing) return { rows: [], total: 0 };
       try {
         const hasFilters =
           filterModel?.items?.length > 0 || (sortModel && sortModel.length > 0);
 
+        const table = tableOf("dataset", dataset.id);
         const data = hasFilters
-          ? await getDatasetFileFiltered(
-              dataset.file_path,
+          ? await getTableRowsFiltered(
+              table,
               page,
               pageSize,
               filterModel,
               sortModel,
             )
-          : await getDatasetFile(dataset.file_path, page, pageSize);
+          : await getTableRows(table, page, pageSize);
 
         return { rows: data.rows ?? [], total: data.total ?? 0 };
       } catch (error) {
@@ -236,21 +237,21 @@ export default function DatasetVisualization({
   }
 
   const status = dataset.status;
-  const isProcessing = !(status === 3 || status === 4);
+  const isProcessing = !isRunSettled(status);
 
   return (
     <>
       <Box
         sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 4, mx: 2 }}
       >
-        {status === 4 && (
+        {(status === 4 || status === 5) && (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <Typography variant="h4">{dataset.name}</Typography>
             <Typography variant="subtitle1" color="text.secondary">
               {formatDate(dataset.created)}
             </Typography>
             <Alert
-              severity="error"
+              severity={status === 4 ? "error" : "warning"}
               action={
                 <Button
                   color="inherit"
@@ -263,7 +264,9 @@ export default function DatasetVisualization({
                 </Button>
               }
             >
-              {t("datasets:error.datasetNotCreated")}
+              {status === 4
+                ? t("datasets:error.datasetNotCreated")
+                : t("datasets:message.datasetCancelled")}
             </Alert>
             <DeleteConfirmationModal
               open={deleteDialogOpen}

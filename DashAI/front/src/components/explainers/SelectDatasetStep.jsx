@@ -24,9 +24,9 @@ import { Trans, useTranslation } from "react-i18next";
 import {
   getDatasets as getDatasetsRequest,
   getDatasetInfo,
-  getDatasetFile,
+  getTableRows,
   getDatasetTypes,
-  getDatasetTypesByFilePath,
+  getTableTypes,
   getDatasetSample,
 } from "../../api/datasets";
 import {
@@ -48,6 +48,7 @@ import {
 } from "../../hooks/useTaskMetadata";
 import { sessionColumns } from "../models/modelSession/columnRoles";
 import { getApiDetail } from "../../utils/apiError";
+import { tableOf } from "../../utils/tableSource";
 
 export default function SelectDatasetStep({
   newExpl,
@@ -167,7 +168,7 @@ export default function SelectDatasetStep({
       try {
         const [info, types] = await Promise.all([
           getDatasetInfo(selectedDataset.id),
-          getDatasetTypesByFilePath(selectedDataset.file_path),
+          getTableTypes(tableOf("dataset", selectedDataset.id)),
         ]);
         setTotalRows(info.total_rows ?? 0);
         setColumnTypes(types ?? {});
@@ -283,7 +284,7 @@ export default function SelectDatasetStep({
       : 1;
 
   const datasetFetchPage = (page, pageSize) =>
-    getDatasetFile(selectedDataset.file_path, page, pageSize);
+    getTableRows(tableOf("dataset", selectedDataset.id), page, pageSize);
 
   // ----- render --------------------------------------------------------
 
@@ -351,7 +352,7 @@ export default function SelectDatasetStep({
                   fetchPage={datasetFetchPage}
                   initialPageSize={5}
                   columnTypes={columnTypes}
-                  datasetPath={selectedDataset.file_path}
+                  tableSource={tableOf("dataset", selectedDataset.id)}
                   datasetName={selectedDataset.name}
                   showExportButton={false}
                   enableRowSelection={rowMode === "manual"}

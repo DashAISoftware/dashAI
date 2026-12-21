@@ -218,7 +218,7 @@ export default function ImportSessionButton({ onImported }) {
             {t("common:cancel")}
           </Button>
           <Button variant="contained" onClick={() => inputRef.current?.click()}>
-            {t("models:button.chooseFile")}
+            {t("models:button.trustAndChooseFile")}
           </Button>
         </Box>
       </>

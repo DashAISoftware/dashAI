@@ -11,7 +11,29 @@ def test_list_credentials(client):
         # catalog + status returned together in one request
         assert "display_name" in cred
         assert "description" in cred
-        assert "key" in cred
+        # the stored key must never be returned by the API
+        assert "key" not in cred
+
+
+def test_stored_key_is_never_returned(client):
+    """Saving a key must not make it readable through the credential API."""
+    secret = "hf_SECRET_never_leak_1234"
+    with patch(
+        "DashAI.back.credentials.huggingface_credential.HuggingFaceCredential.verify",
+        return_value=True,
+    ):
+        client.post(
+            "/api/v1/credential/HuggingFaceCredential/auth",
+            json={"key": secret},
+        )
+
+    list_response = client.get("/api/v1/credential/")
+    assert secret not in list_response.text
+
+    status_response = client.get("/api/v1/credential/HuggingFaceCredential")
+    assert status_response.json()["is_authenticated"] is True
+    assert secret not in status_response.text
+    assert "key" not in status_response.json()
 
 
 def test_auth_success_marks_authenticated(client):

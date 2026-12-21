@@ -1,0 +1,7 @@
+{
+  "details": "<0><0>Detalle del prompt</0><1>La plantilla del prompt seleccionado aparece aquí con sus placeholders resaltados, junto con las sesiones que lo usan. Puedes copiar la plantilla o usarla como base de un prompt nuevo.</1></0>",
+  "filters": "<0><0>Filtros</0><1>Acota la lista por tipo y subtipo de prompt.</1></0>",
+  "intro": "<0><0>Biblioteca de prompts</0><1>Los prompts son las instrucciones que una sesión RAG entrega al modelo junto con los segmentos recuperados y tu pregunta. Aquí los administras en un solo lugar y los reutilizas entre sesiones.</1></0>",
+  "new": "<0><0>Nuevo prompt</0><1>Escribe o pega una plantilla para agregar tu propio prompt a la biblioteca.</1></0>",
+  "table": "<0><0>Lista de prompts</0><1>Los prompts integrados vienen con DashAI. Cada fila tiene sus propias acciones: los integrados se pueden duplicar, y los tuyos también se pueden editar o eliminar. Haz clic en una fila para verla.</1></0>"
+}

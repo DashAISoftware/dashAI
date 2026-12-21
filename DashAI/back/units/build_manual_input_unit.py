@@ -74,6 +74,14 @@ class BuildManualInputUnit(BaseUnit):
     resolves it and hands over the rows.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Build Manual Input",
+        es="Construir Entrada Manual",
+        pt="Construir Entrada Manual",
+        de="Manuelle Eingabe erstellen",
+        zh="构建手动输入",
+    )
+
     SCHEMA = BuildManualInputSchema
 
     PROVIDES = ("dataset",)
