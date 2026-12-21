@@ -231,6 +231,7 @@ export default function ExplorerInfoModal({
       >
         {explorer.created && (
           <InfoGrid
+            minCellWidth={200}
             cells={[
               {
                 key: "created",
