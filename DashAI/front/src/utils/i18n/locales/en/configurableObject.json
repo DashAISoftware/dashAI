@@ -29,5 +29,7 @@
   "optionNone": "None",
   "optionTrue": "True",
   "searchedOptions": "Options to search",
-  "upperBound": "Upper bound of search space"
+  "upperBound": "Upper bound of search space",
+  "setValue": "Set a value",
+  "emptyText": "(empty text)"
 }

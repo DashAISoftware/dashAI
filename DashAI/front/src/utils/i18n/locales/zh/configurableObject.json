@@ -29,5 +29,7 @@
   "optionNone": "无",
   "optionTrue": "真",
   "searchedOptions": "要搜索的选项",
-  "upperBound": "搜索空间上界"
+  "upperBound": "搜索空间上界",
+  "setValue": "设置值",
+  "emptyText": "（空文本）"
 }

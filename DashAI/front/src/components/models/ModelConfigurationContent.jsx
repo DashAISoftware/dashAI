@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import ParamInfoList from "./ParamInfoBox";
+import { formatParamValue, paramLabel } from "../../utils/paramDisplay";
 
 /**
  * Shared body for a run's "Configuración" view — the parameters it was
@@ -11,9 +12,9 @@ import ParamInfoList from "./ParamInfoBox";
  * compact model card.
  */
 function ModelConfigurationContent({ run, model }) {
-  const { t } = useTranslation(["models", "common"]);
+  const { t } = useTranslation(["models", "common", "configurableObject"]);
   const paramProperties = model?.schema?.properties ?? {};
-  const getParamLabel = (key) => paramProperties[key]?.title ?? key;
+  const getParamLabel = (key) => paramLabel(key, paramProperties[key]);
 
   // What the parameters left empty resolved to when the run trained, and
   // where from, as the backend recorded it (Run.resolved_parameters). The
@@ -33,7 +34,11 @@ function ModelConfigurationContent({ run, model }) {
         ? t(`models:frequencyStep.${values.step}`)
         : undefined,
     });
-    return `${entry.value} (${reason})`;
+    return `${formatParamValue(
+      entry.value,
+      paramProperties[key],
+      t,
+    )} (${reason})`;
   };
 
   const hasParams = Object.keys(parameters).length > 0;
@@ -66,6 +71,7 @@ function ModelConfigurationContent({ run, model }) {
             rows={Object.entries(parameters).map(([key, value]) => [
               getParamLabel(key),
               shown(key, value),
+              paramProperties[key],
             ])}
           />
         </Box>

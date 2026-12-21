@@ -83,17 +83,17 @@ function OptimizeIntegerInput({
   };
 
   const handleChangeLower = (inputValue) => {
-    const parsed = inputValue === "" ? null : parseInt(inputValue, 10);
+    const parsed = inputValue === "" ? null : Number(inputValue);
     onChange({ ...value, lower_bound: isNaN(parsed) ? null : parsed });
   };
 
   const handleChangeUpper = (inputValue) => {
-    const parsed = inputValue === "" ? null : parseInt(inputValue, 10);
+    const parsed = inputValue === "" ? null : Number(inputValue);
     onChange({ ...value, upper_bound: isNaN(parsed) ? null : parsed });
   };
 
   const handleChangeFixed = (inputValue) => {
-    const parsed = inputValue === "" ? null : parseInt(inputValue, 10);
+    const parsed = inputValue === "" ? null : Number(inputValue);
     onChange({ ...value, fixed_value: isNaN(parsed) ? null : parsed });
   };
 

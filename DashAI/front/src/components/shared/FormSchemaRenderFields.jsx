@@ -1,11 +1,13 @@
 import { useCallback, useMemo } from "react";
 import FormSchemaField from "./FormSchemaField";
 import FormSchemaFieldCard from "./FormSchemaFieldCard";
-import FormSchemaFieldWithOptions from "./FormSchemaFieldWithOptions";
+import OptionalField from "./OptionalField";
+import UnionField from "./UnionField";
 import FormSchemaFieldWithCollapse from "./FormSchemaFieldWithCollapse";
 import FormSchemaFieldWithOptimizers from "./FormSchemaFieldWithOptimizers";
 import FormSchemaFieldWithParent from "./FormSchemaFieldWithParent";
 import { getSchemaRules, normalizeEmptyValue } from "../../utils/schema";
+import { isOptionalSchema } from "../../utils/unionSchema";
 import { evaluateRules } from "../../utils/ruleEngine";
 import { FormCardProvider } from "../../contexts/FormCardContext";
 import { Box, Stack, Typography } from "@mui/material";
@@ -70,17 +72,36 @@ function SubFieldItem({
         },
       }}
     >
-      <SubFieldHeader
-        label={fieldSubschema.title ?? subField}
-        paramKey={subField}
-      />
+      <SubFieldHeader label={fieldSubschema.title ?? subField} />
       <FormCardProvider>
-        <FormSchemaField
-          objName={`${objName}.${subField}`}
-          setError={setError}
-          paramJsonSchema={fieldSubschema}
-          field={subFieldObj}
-        />
+        {/* A nested field may admit null or take several shapes just like a
+            top-level one, and FormSchemaField has no single `type` to switch
+            on for it, so it would render nothing. */}
+        {Array.isArray(fieldSubschema.anyOf) &&
+        fieldSubschema["x-dashai-column"] === undefined ? (
+          isOptionalSchema(fieldSubschema) ? (
+            <OptionalField
+              schema={fieldSubschema}
+              objName={`${objName}.${subField}`}
+              field={subFieldObj}
+              card={false}
+            />
+          ) : (
+            <UnionField
+              schema={fieldSubschema}
+              objName={`${objName}.${subField}`}
+              field={subFieldObj}
+              card={false}
+            />
+          )
+        ) : (
+          <FormSchemaField
+            objName={`${objName}.${subField}`}
+            setError={setError}
+            paramJsonSchema={fieldSubschema}
+            field={subFieldObj}
+          />
+        )}
       </FormCardProvider>
       {fieldSubschema.description && (
         <Typography
@@ -95,22 +116,14 @@ function SubFieldItem({
   );
 }
 
-function SubFieldHeader({ label, paramKey }) {
+// The label the backend declares, and nothing else: the parameter's key is an
+// implementation detail, and the top-level cards never showed it either.
+function SubFieldHeader({ label }) {
   return (
     <Box sx={{ mb: 1 }}>
       <Typography variant="body2" fontWeight={600} color="text.primary">
         {label}
       </Typography>
-      {paramKey && paramKey !== label && (
-        <Typography
-          component="span"
-          variant="caption"
-          color="text.secondary"
-          sx={{ fontFamily: "monospace" }}
-        >
-          {paramKey}
-        </Typography>
-      )}
     </Box>
   );
 }
@@ -127,7 +140,6 @@ SubFieldItem.propTypes = {
 
 SubFieldHeader.propTypes = {
   label: PropTypes.string,
-  paramKey: PropTypes.string,
 };
 
 function FormSchemaRenderFields({
@@ -279,20 +291,19 @@ function FormSchemaRenderFields({
           />,
         );
       } else if ("anyOf" in fieldSchema && !isColumn) {
-        // FormSchemaFieldWithOptions renders its own card
+        // A value or nothing, or a choice between shapes. Both render their
+        // own card, named and labelled only by what the backend declares.
+        const UnionControl = isOptionalSchema(fieldSchema)
+          ? OptionalField
+          : UnionField;
         fields.push(
-          <FormSchemaFieldWithOptions
+          <UnionControl
             key={objName}
-            title={fieldSchema.title}
-            description={description}
-            options={fieldSchema.anyOf}
-            required={fieldSchema.required}
+            schema={fieldSchema}
             objName={objName}
-            setError={setError}
             field={baseField}
+            description={description}
             disabled={disabled}
-            placeholder={fieldSchema.placeholder}
-            step={fieldSchema.step}
           />,
         );
       } else if (fieldSchema.type === "object") {

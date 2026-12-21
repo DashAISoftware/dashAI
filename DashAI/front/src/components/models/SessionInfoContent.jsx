@@ -136,7 +136,8 @@ export default function SessionInfoContent({
       .forEach(([key, value]) => {
         configRows.push([
           properties[key]?.title ?? key,
-          typeof value === "boolean" ? yesNo(value) : value,
+          value,
+          properties[key],
         ]);
       });
   } else if (splits?.splitType) {

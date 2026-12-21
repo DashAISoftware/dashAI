@@ -1,7 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { Box, Collapse, Paper, Typography } from "@mui/material";
 import { ExpandLess, ExpandMore } from "@mui/icons-material";
+import { useTranslation } from "react-i18next";
+import { getComponents } from "../../api/component";
+import { formatParamValue, paramLabel } from "../../utils/paramDisplay";
 
 // Unwrap properties wrappers and single-entry model params to reach the leaf model.
 // e.g. {properties: {component: "TaskModel", params: {comp: {component: "SVC", params: {...}}}}}
@@ -41,10 +44,30 @@ function asNestedComponent(value) {
   return null;
 }
 
-function formatLeafValue(value) {
-  if (typeof value !== "object" || value === null) return String(value);
-  if ("fixed_value" in value) return String(value.fixed_value);
-  return JSON.stringify(value);
+/**
+ * The parameter schemas of a nested component, fetched when its card opens.
+ *
+ * Only the outer component's schema is at hand, so a classifier plugged into
+ * another model would otherwise list its parameters by key and raw value.
+ */
+function useNestedProperties(component, open) {
+  const [properties, setProperties] = useState(null);
+  useEffect(() => {
+    if (!open || !component || properties !== null) return undefined;
+    let cancelled = false;
+    getComponents({ model: component })
+      .then((result) => {
+        const info = Array.isArray(result) ? result[0] : result;
+        if (!cancelled) setProperties(info?.schema?.properties ?? {});
+      })
+      .catch(() => {
+        if (!cancelled) setProperties({});
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [component, open, properties]);
+  return properties ?? {};
 }
 
 /**
@@ -61,9 +84,11 @@ function formatLeafValue(value) {
  * each rendered as this same card - so a parameter nested arbitrarily many
  * levels deep still renders (and collapses) correctly, not just one level.
  */
-export function ParamInfoBox({ label, value }) {
+export function ParamInfoBox({ label, value, schema = undefined }) {
+  const { t } = useTranslation(["common", "configurableObject"]);
   const [open, setOpen] = useState(false);
   const nested = asNestedComponent(value);
+  const nestedProperties = useNestedProperties(nested?.component, open);
 
   return (
     <Paper variant="outlined" sx={{ borderRadius: 2, overflow: "hidden" }}>
@@ -107,14 +132,19 @@ export function ParamInfoBox({ label, value }) {
         <Collapse in={open}>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2, p: 3 }}>
             {Object.entries(nested.params).map(([key, val]) => (
-              <ParamInfoBox key={key} label={key} value={val} />
+              <ParamInfoBox
+                key={key}
+                label={paramLabel(key, nestedProperties[key])}
+                value={val}
+                schema={nestedProperties[key]}
+              />
             ))}
           </Box>
         </Collapse>
       ) : (
         <Box sx={{ px: 3, pb: 1.5 }}>
           <Typography variant="body2" color="text.secondary">
-            {formatLeafValue(value)}
+            {formatParamValue(value, schema, t)}
           </Typography>
         </Box>
       )}
@@ -125,14 +155,20 @@ export function ParamInfoBox({ label, value }) {
 ParamInfoBox.propTypes = {
   label: PropTypes.node.isRequired,
   value: PropTypes.any,
+  // The parameter's schema, when known: it names the value's options, what
+  // null means, and so on.
+  schema: PropTypes.object,
 };
 
-/** Stacked list of ParamInfoBox, one per [label, value] pair. */
+/**
+ * Stacked list of ParamInfoBox, one per [label, value] pair, or
+ * [label, value, schema] when the parameter's schema is known.
+ */
 export default function ParamInfoList({ rows }) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      {rows.map(([label, value]) => (
-        <ParamInfoBox key={label} label={label} value={value} />
+      {rows.map(([label, value, schema]) => (
+        <ParamInfoBox key={label} label={label} value={value} schema={schema} />
       ))}
     </Box>
   );

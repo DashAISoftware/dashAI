@@ -30,12 +30,13 @@ function ArrayInput({
     }
   }, [value]);
 
+  // Number rather than parseInt/parseFloat, which read "1.5" as 1 and "2a" as
+  // 2 without a word. Number gives 1.5 and NaN, and the form reports both.
   const convertValue = (val) => {
     switch (itemType) {
       case "integer":
-        return parseInt(val);
       case "number":
-        return parseFloat(val);
+        return Number(val);
       default:
         return val;
     }

@@ -3,6 +3,7 @@ import type { RAGProgressPayload } from "../../types/process";
 import i18n from "../../utils/i18n";
 import {
   applyMultipleOf,
+  getAnyOfValidator,
   getValidator,
   integerMessage,
   maxValueMessage,
@@ -70,10 +71,13 @@ export function preprocessSchema(
     if (newProps[key].anyOf.length !== 2) continue;
 
     if (newProps[key].anyOf[1].type === "null") {
-      let replaceProp = newProps[key].anyOf[0];
-      replaceProp.title = newProps[key].title;
-      replaceProp.nullable = true;
-      newProps[key] = replaceProp;
+      // A copy: writing the title onto the branch itself changed the schema
+      // the caller passed in, which other readers of it then saw.
+      newProps[key] = {
+        ...newProps[key].anyOf[0],
+        title: newProps[key].title,
+        nullable: true,
+      };
     }
   }
   return newProps;
@@ -141,10 +145,18 @@ export function buildYupSchema(
           validator = validator.max(prop.maxItems, tooManyValuesMessage);
         break;
       default:
-        validator = Yup.mixed();
+        // A union preprocessSchema could not flatten (several shapes, or null
+        // first). No generative model declares one today, but a plain
+        // Yup.mixed() would accept anything, so it gets the same validator as
+        // the other forms, which already knows when empty is allowed.
+        validator = Array.isArray(prop.anyOf)
+          ? getAnyOfValidator({ ...prop, title: prop.title ?? key })
+          : Yup.mixed();
     }
     validator = validator.label(prop.title ?? key);
-    if (prop.nullable === true) {
+    if (Array.isArray(prop.anyOf)) {
+      // Required or not is the union validator's call.
+    } else if (prop.nullable === true) {
       // Yup rejects null unless told otherwise, which is exactly the value a
       // nullable field holds when the user leaves it empty.
       validator = validator.nullable();
