@@ -10,12 +10,12 @@ from DashAI.back.models.hugging_face.opus_mt_es_en_transformer import (
 
 
 class DummyTokenizer:
-    def __call__(self, text, truncation=True, padding="max_length", max_length=512):
-        del truncation, padding
-        n_tokens = min(max_length, max(1, len(str(text).split())))
+    def __call__(self, text=None, text_target=None, truncation=True, max_length=512):
+        del truncation
+        n_tokens = min(max_length, max(1, len(str(text or text_target).split())))
         return {
-            "input_ids": [1] * n_tokens + [0] * (max_length - n_tokens),
-            "attention_mask": [1] * n_tokens + [0] * (max_length - n_tokens),
+            "input_ids": [1] * n_tokens,
+            "attention_mask": [1] * n_tokens,
         }
 
     def decode(self, token_ids, skip_special_tokens=True):

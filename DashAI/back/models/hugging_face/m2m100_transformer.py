@@ -15,6 +15,10 @@ from DashAI.back.dependencies.downloads.downloadable import (
 from DashAI.back.models.hugging_face.opus_mt_en_es_transformer import (
     OpusMtEnESTransformerSchema,
 )
+from DashAI.back.models.hugging_face.seq2seq_utils import (
+    seq2seq_collator,
+    tokenize_translation_pairs,
+)
 from DashAI.back.models.translation_model import TranslationModel
 from DashAI.back.models.utils import (
     GPU_OR_CPU_PLACEHOLDER,
@@ -171,8 +175,7 @@ class M2M100Transformer(HFPretrainedDownloadMixin, TranslationModel):
         self.source_language = kwargs.get("source_language", "en")
         self.target_language = kwargs.get("target_language", "es")
 
-        if hasattr(self.tokenizer, "src_lang"):
-            self.tokenizer.src_lang = self.source_language
+        self._set_language_pair()
 
         self.training_args = {
             "num_train_epochs": kwargs.get("num_train_epochs", 2),
@@ -203,43 +206,23 @@ class M2M100Transformer(HFPretrainedDownloadMixin, TranslationModel):
     def tokenize_data(
         self, x: "DashAIDataset", y: Optional["DashAIDataset"] = None
     ) -> "DashAIDataset":
-        """Tokenize with src_lang set for M2M100."""
-        from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+        """Tokenize with the language pair set for M2M100.
 
+        ``src_lang`` makes the inputs start with the source language token and
+        ``tgt_lang`` makes the labels start with the target one, the token
+        ``predict`` forces generation to begin with.
+        """
+        self._set_language_pair()
+        return tokenize_translation_pairs(
+            self.tokenizer,
+            list(x[x.column_names[0]]),
+            list(y[y.column_names[0]]) if y else None,
+        )
+
+    def _set_language_pair(self) -> None:
         if hasattr(self.tokenizer, "src_lang"):
             self.tokenizer.src_lang = self.source_language
-
-        is_y = bool(y)
-        if not y:
-            y = DashAIDataset.from_list([{"foo": 0}] * len(x))
-
-        dataset = []
-        input_column_name = x.column_names[0]
-        output_column_name = y.column_names[0] if is_y else None
-
-        for i, input_sample in enumerate(x):
-            tokenized_input = self.tokenizer(
-                input_sample[input_column_name],
-                truncation=True,
-                padding="max_length",
-                max_length=512,
-            )
-            sample = {
-                "input_ids": tokenized_input["input_ids"],
-                "attention_mask": tokenized_input["attention_mask"],
-            }
-            if is_y:
-                output_sample = y[i]
-                tokenized_output = self.tokenizer(
-                    output_sample[output_column_name],
-                    truncation=True,
-                    padding="max_length",
-                    max_length=512,
-                )
-                sample["labels"] = tokenized_output["input_ids"]
-            dataset.append(sample)
-
-        return DashAIDataset.from_list(dataset)
+        self.tokenizer.tgt_lang = self.target_language
 
     def train(
         self,
@@ -254,7 +237,6 @@ class M2M100Transformer(HFPretrainedDownloadMixin, TranslationModel):
         from DashAI.back.models.hugging_face.metrics_callback import MetricsCallback
 
         dataset = self.tokenize_data(x_train, y_train)
-        dataset.set_format("torch", columns=["input_ids", "attention_mask", "labels"])
 
         has_validation_data = x_validation is not None and y_validation is not None
 
@@ -295,6 +277,7 @@ class M2M100Transformer(HFPretrainedDownloadMixin, TranslationModel):
             model=self.model,
             args=training_args_obj,
             train_dataset=dataset,
+            data_collator=seq2seq_collator(self.tokenizer, self.model),
             callbacks=[metrics_callback],
         )
 
