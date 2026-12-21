@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState, type ComponentType } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentType,
+} from "react";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
@@ -10,10 +16,11 @@ import DatasetTableView from "../notebooks/dataset/DatasetTable";
 import UnseenCategoriesAlertView from "../predictions/UnseenCategoriesAlert";
 import { deletePrediction } from "../../api/predict";
 import {
-  exportDatasetCsvByPath,
-  getDatasetFile,
-  getDatasetFileFiltered,
-  getDatasetTypesByFilePath,
+  exportTableCsv,
+  getTableRows,
+  getTableRowsFiltered,
+  getTableTypes,
+  type ITableSource,
 } from "../../api/datasets";
 import {
   formatPredictionRows,
@@ -41,7 +48,7 @@ type FetchPage = (
 const DatasetTable = DatasetTableView as unknown as ComponentType<{
   fetchPage: FetchPage;
   initialPageSize: number;
-  datasetPath: string;
+  tableSource: ITableSource;
   columnTypes: object;
   showExportButton: boolean;
   baseBackgroundColor: string;
@@ -85,18 +92,22 @@ export default function PredictionCard({
   const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["prediction", "datasets", "common"]);
-  const resultsPath = prediction.results_path ?? null;
+  const hasResults = Boolean(prediction.results_path);
+  const resultsTable = useMemo<ITableSource | null>(
+    () => (hasResults ? { source: "prediction", id: prediction.id } : null),
+    [hasResults, prediction.id],
+  );
   const status = prediction.status;
   const isRunning = RUNNING_STATUSES.includes(status);
   const isFinished = status === 3;
   const failure = useJobError(prediction.huey_id, status === 4);
 
   useEffect(() => {
-    if (!resultsPath) return;
-    getDatasetTypesByFilePath(resultsPath)
+    if (!resultsTable) return;
+    getTableTypes(resultsTable)
       .then(setColumnTypes)
       .catch(() => {});
-  }, [resultsPath]);
+  }, [resultsTable]);
 
   const handleDelete = async () => {
     try {
@@ -115,9 +126,9 @@ export default function PredictionCard({
   };
 
   const handleDownload = async () => {
-    if (!resultsPath) return;
+    if (!resultsTable) return;
     try {
-      const blob = await exportDatasetCsvByPath(resultsPath);
+      const blob = await exportTableCsv(resultsTable);
       const ext = blob.type === "application/zip" ? "zip" : "csv";
       const created = prediction.created
         ? new Date(prediction.created).toISOString().split("T")[0]
@@ -146,19 +157,19 @@ export default function PredictionCard({
 
   const fetchPage = useCallback<FetchPage>(
     async (page, pageSize, filterModel, sortModel) => {
-      if (!resultsPath) return { rows: [], total: 0 };
+      if (!resultsTable) return { rows: [], total: 0 };
       const hasFilters =
         (filterModel?.items?.length ?? 0) > 0 ||
         (sortModel != null && sortModel.length > 0);
       const data = hasFilters
-        ? await getDatasetFileFiltered(
-            resultsPath,
+        ? await getTableRowsFiltered(
+            resultsTable,
             page,
             pageSize,
             filterModel,
             sortModel,
           )
-        : await getDatasetFile(resultsPath, page, pageSize);
+        : await getTableRows(resultsTable, page, pageSize);
       const targetDecimals = getTargetDecimals(datasetSample, targetColumn);
       return {
         rows: formatPredictionRows(
@@ -169,7 +180,7 @@ export default function PredictionCard({
         total: data.total ?? 0,
       };
     },
-    [resultsPath, datasetSample, targetColumn],
+    [resultsTable, datasetSample, targetColumn],
   );
 
   const datasetName = prediction.dataset?.name ?? null;
@@ -208,7 +219,7 @@ export default function PredictionCard({
           <OperationAction
             label={t("prediction:button.downloadResults")}
             onClick={handleDownload}
-            disabled={!isFinished || !resultsPath}
+            disabled={!isFinished || !resultsTable}
           >
             <DownloadRoundedIcon />
           </OperationAction>
@@ -216,13 +227,13 @@ export default function PredictionCard({
         onDelete={() => setDeleteDialogOpen(true)}
         deleteDisabled={isRunning}
       >
-        {isFinished && resultsPath && (
+        {isFinished && resultsTable && (
           <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
             <UnseenCategoriesAlert unseen={prediction.unseen_categories} />
             <DatasetTable
               fetchPage={fetchPage}
               initialPageSize={5}
-              datasetPath={resultsPath}
+              tableSource={resultsTable}
               columnTypes={columnTypes}
               showExportButton={false}
               baseBackgroundColor={theme.palette.background.paper}

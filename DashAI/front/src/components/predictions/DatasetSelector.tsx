@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useState,
   type ComponentType,
   type ReactNode,
@@ -19,9 +20,10 @@ import SegmentedControl from "../shared/SegmentedControl";
 import TagChipList from "../shared/TagChip";
 import { InfoHeading } from "../models/session/InfoSheet";
 import {
-  getDatasetFile,
-  getDatasetFileFiltered,
-  getDatasetTypesByFilePath,
+  getTableRows,
+  getTableRowsFiltered,
+  getTableTypes,
+  type ITableSource,
 } from "../../api/datasets";
 import { getPredictionSplits } from "../../api/predict";
 import { useSessionRoleColumns as useSessionRoleColumnsJs } from "../../hooks/useTaskMetadata";
@@ -54,7 +56,7 @@ const useSessionRoleColumns = useSessionRoleColumnsJs as unknown as (
 const DatasetTable = DatasetTableView as unknown as ComponentType<{
   fetchPage: FetchPage;
   initialPageSize: number;
-  datasetPath: string;
+  tableSource: ITableSource;
   columnTypes: object;
   showExportButton: boolean;
 }>;
@@ -96,14 +98,21 @@ export default function DatasetSelector({
     null,
   );
   const [split, setSplit] = useState("all");
-  const filePath = selectedDataset?.file_path ?? null;
+  const selectedDatasetId = selectedDataset?.id ?? null;
+  const selectedTable = useMemo<ITableSource | null>(
+    () =>
+      selectedDatasetId == null
+        ? null
+        : { source: "dataset", id: selectedDatasetId },
+    [selectedDatasetId],
+  );
 
   useEffect(() => {
-    if (!filePath) return;
-    getDatasetTypesByFilePath(filePath)
+    if (!selectedTable) return;
+    getTableTypes(selectedTable)
       .then(setColumnTypes)
       .catch(() => {});
-  }, [filePath]);
+  }, [selectedTable]);
 
   useEffect(() => {
     if (!runId) return undefined;
@@ -140,22 +149,22 @@ export default function DatasetSelector({
 
   const fetchDatasetPage = useCallback<FetchPage>(
     async (page, pageSize, filterModel, sortModel) => {
-      if (!filePath) return { rows: [], total: 0 };
+      if (!selectedTable) return { rows: [], total: 0 };
       const hasFilters =
         (filterModel?.items?.length ?? 0) > 0 ||
         (sortModel != null && sortModel.length > 0);
       const data = hasFilters
-        ? await getDatasetFileFiltered(
-            filePath,
+        ? await getTableRowsFiltered(
+            selectedTable,
             page,
             pageSize,
             filterModel,
             sortModel,
           )
-        : await getDatasetFile(filePath, page, pageSize);
+        : await getTableRows(selectedTable, page, pageSize);
       return { rows: data.rows ?? [], total: data.total ?? 0 };
     },
-    [filePath],
+    [selectedTable],
   );
 
   const splitLabel = (name: string) =>
@@ -236,13 +245,13 @@ export default function DatasetSelector({
         />
       )}
 
-      {selectedDataset && (
+      {selectedTable && (
         <Box>
           <InfoHeading>{t("datasets:label.datasetPreview")}</InfoHeading>
           <DatasetTable
             fetchPage={fetchDatasetPage}
             initialPageSize={5}
-            datasetPath={selectedDataset.file_path}
+            tableSource={selectedTable}
             columnTypes={columnTypes}
             showExportButton={false}
           />
