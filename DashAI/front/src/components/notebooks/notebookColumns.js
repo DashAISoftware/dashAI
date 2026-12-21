@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
-import { getDatasetTypesByFilePath } from "../../api/datasets";
+import { getTableTypes } from "../../api/datasets";
+import { notebookTable } from "../../utils/tableSource";
 import { getNotebookColumns } from "../../api/notebook";
 
 export const isDocumentNotebook = (notebook) =>
@@ -10,7 +11,7 @@ export const isDocumentNotebook = (notebook) =>
 export function fetchNotebookColumnTypes(notebook) {
   return isDocumentNotebook(notebook)
     ? getNotebookColumns(notebook.id)
-    : getDatasetTypesByFilePath(notebook.file_path);
+    : getTableTypes(notebookTable(notebook));
 }
 
 // One array for a document, so its columns keep their identity between renders.
@@ -20,7 +21,7 @@ const NO_COLUMNS = [];
  * The columns of a notebook's dataset, as a `SchemaColumnsProvider` takes them.
  *
  * A document has no columns: an empty list. Columns that could not be fetched,
- * or a notebook with no data file to fetch them from, are not known: null, and
+ * or a notebook with no table to fetch them from, are not known: null, and
  * the column fields take the column's name as text. A failed fetch is also
  * reported to the user.
  *
@@ -31,18 +32,21 @@ const NO_COLUMNS = [];
  */
 export function useNotebookColumns(notebook) {
   const isDocument = isDocumentNotebook(notebook);
-  const filePath = isDocument ? null : (notebook?.file_path ?? null);
+  const table = isDocument ? null : notebookTable(notebook);
+  // The table's parts, not the object: a new object each render would refetch.
+  const tableSource = table?.source ?? null;
+  const tableId = table?.id ?? null;
   const [columns, setColumns] = useState(null);
   const [failed, setFailed] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation("datasets");
 
   useEffect(() => {
-    if (!filePath) return undefined;
+    if (tableSource === null || tableId === null) return undefined;
     let cancelled = false;
     setColumns(null);
     setFailed(false);
-    getDatasetTypesByFilePath(filePath)
+    getTableTypes({ source: tableSource, id: tableId })
       .then((types) => {
         if (cancelled) return;
         setColumns(
@@ -65,9 +69,9 @@ export function useNotebookColumns(notebook) {
     return () => {
       cancelled = true;
     };
-  }, [filePath, enqueueSnackbar, t]);
+  }, [tableSource, tableId, enqueueSnackbar, t]);
 
   if (isDocument) return { columns: NO_COLUMNS, loading: false };
-  if (!filePath || failed) return { columns: null, loading: false };
+  if (tableId === null || failed) return { columns: null, loading: false };
   return { columns, loading: columns === null };
 }

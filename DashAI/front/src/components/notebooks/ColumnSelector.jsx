@@ -6,10 +6,14 @@ import {
   useMaterialReactTable,
 } from "material-react-table";
 import { useTheme } from "@mui/material/styles";
-import { getDatasetTypesByFilePath } from "../../api/datasets";
+import { getTableTypes } from "../../api/datasets";
+import { tableOf, tableSourcePropType } from "../../utils/tableSource";
 import { Trans, useTranslation } from "react-i18next";
 import { getColorByColumnType } from "../../utils";
-import { getColumnTypeLabel } from "../../utils/typesLists";
+import {
+  getColumnTypeLabel,
+  getColumnTypeListLabel,
+} from "../../utils/typesLists";
 import { useTableLocalization } from "../../utils/useTableLocalization";
 
 /**
@@ -27,7 +31,7 @@ import { useTableLocalization } from "../../utils/useTableLocalization";
  * - Any component requiring column selection with constraints
  *
  * @param {Object} props
- * @param {Array} props.file_path - String path to the dataset file
+ * @param {object} props.tableSource - The table whose columns are listed
  * @param {Object} props.inputCardinality - Cardinality requirements {min, max, exact} (optional)
  * @param {Array} props.allowedDtypes - Array of allowed dtype strings (optional)
  * @param {Array} props.allowedTypes - Array of allowed semantic type names (optional)
@@ -38,7 +42,7 @@ import { useTableLocalization } from "../../utils/useTableLocalization";
 
  */
 function ColumnSelector({
-  file_path,
+  tableSource,
   tool,
   inputCardinality = {},
   allowedDtypes = [],
@@ -54,6 +58,10 @@ function ColumnSelector({
   const [rows, setRows] = useState([]);
   const [rowSelectionModel, setRowSelectionModel] = useState(initialSelection);
   const initialSelectionRef = useRef(initialSelection);
+  // Primitives, so a new tableSource object with the same row does not
+  // refetch the columns.
+  const tableKind = tableSource?.source;
+  const tableId = tableSource?.id;
   const { t } = useTranslation(["datasets", "common"]);
   const theme = useTheme();
   const localization = useTableLocalization();
@@ -160,10 +168,13 @@ function ColumnSelector({
       return;
     }
 
+    const source = tableOf(tableKind, tableId);
+    if (!source) return undefined;
+
     let isMounted = true;
     const fetchAllData = async () => {
       try {
-        const types = await getDatasetTypesByFilePath(file_path);
+        const types = await getTableTypes(source);
         if (!isMounted) return;
         const cols = toColumns(types);
         setRows(cols);
@@ -177,7 +188,7 @@ function ColumnSelector({
     return () => {
       isMounted = false;
     };
-  }, [file_path, columnTypes]);
+  }, [tableKind, tableId, columnTypes]);
 
   // Validate current selection
   const isValidSelection = useCallback(
@@ -470,7 +481,7 @@ function ColumnSelector({
                 component="span"
                 sx={{ color: "secondary.main", fontWeight: 500 }}
               >
-                {allowedTypes.join(", ")}
+                {getColumnTypeListLabel(allowedTypes, t)}
               </Box>
             </Trans>
           </Typography>
@@ -486,7 +497,7 @@ function ColumnSelector({
               component="span"
               sx={{ color: "secondary.main", fontWeight: 500 }}
             >
-              {allowedDtypes.join(", ")}
+              {getColumnTypeListLabel(allowedDtypes, t)}
             </Box>
           </Typography>
         )}
@@ -499,8 +510,10 @@ function ColumnSelector({
           >
             {t("datasets:label.excludedDataTypes", {
               dtypes: nonAllowedDtypes
-                .map((d) => (d === "" ? t("common:unknown") : d))
-                .join(", "),
+                .map((d) =>
+                  d === "" ? t("common:unknown") : getColumnTypeLabel(d, t),
+                )
+                .join(t("common:listSeparator")),
             })}
           </Typography>
         )}
@@ -533,7 +546,7 @@ function ColumnSelector({
 }
 
 ColumnSelector.propTypes = {
-  file_path: PropTypes.string.isRequired,
+  tableSource: tableSourcePropType,
   tool: PropTypes.shape({
     metadata: PropTypes.shape({
       changes_row_count: PropTypes.bool,

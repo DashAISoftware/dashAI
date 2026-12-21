@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { Box } from "@mui/material";
 import ScopeStepSessionConverter from "./ScopeStepSessionConverter";
+import { tableSourcePropType } from "../../../utils/tableSource";
 import ParameterStepConverter from "../../notebooks/converterCreation/ParameterStepConverter";
 
 /**
@@ -28,7 +29,7 @@ export default function FormSessionConverterSection({
   setNewExp,
   finalState,
   stepDisplayNames,
-  filePath,
+  tableSource,
   hideButtons = false,
 }) {
   const [scope, setScope] = useState([]);
@@ -66,7 +67,7 @@ export default function FormSessionConverterSection({
           tool={tool}
           finalState={finalState}
           stepDisplayNames={stepDisplayNames}
-          filePath={filePath}
+          tableSource={tableSource}
           scope={scope}
           setScope={setScope}
           nextStep={
@@ -104,6 +105,6 @@ FormSessionConverterSection.propTypes = {
   // converter will be appended.
   finalState: PropTypes.array.isRequired,
   stepDisplayNames: PropTypes.arrayOf(PropTypes.string).isRequired,
-  filePath: PropTypes.string,
+  tableSource: tableSourcePropType,
   hideButtons: PropTypes.bool,
 };

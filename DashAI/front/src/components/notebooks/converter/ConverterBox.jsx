@@ -204,7 +204,7 @@ export default function ConverterBox({
             {isRunSettled(statusLabel) && (
               <IconButton
                 size="small"
-                aria-label="delete"
+                aria-label={t("common:delete")}
                 color="error"
                 onClick={() => handleConverterDeleteClick(converter)}
               >

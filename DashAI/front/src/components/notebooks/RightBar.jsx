@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import { evaluateColumnEligibility } from "../../utils/columnEligibility";
+import { getColumnTypeListLabel } from "../../utils/typesLists";
 import { Box, Typography, Tabs, Tab, ToggleButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { ViewList, ViewModule } from "@mui/icons-material";
@@ -176,7 +177,7 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
     if (validColumns.length === 0 && restricted && restrictions.length > 0) {
       disabled = true;
       tooltip += `\n\n${t("datasets:error.noValidColumnsWithDtypesMentioned", {
-        dtypes: restrictions.join(", "),
+        dtypes: getColumnTypeListLabel(restrictions, t),
       })}`;
     }
 
@@ -215,7 +216,7 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
     if (validColumns.length === 0 && restricted && restrictions.length > 0) {
       disabled = true;
       tooltip += `\n\n${t("datasets:error.noValidColumnsWithDtypesMentioned", {
-        dtypes: restrictions.join(", "),
+        dtypes: getColumnTypeListLabel(restrictions, t),
       })}`;
     }
 

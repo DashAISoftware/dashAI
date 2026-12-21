@@ -29,8 +29,8 @@ import UnseenCategoriesAlert, {
   mergeUnseen,
 } from "../predictions/UnseenCategoriesAlert";
 import {
-  getDatasetFile,
-  getDatasetTypesByFilePath,
+  getTableRows,
+  getTableTypes,
   getDatasetTypes,
   getDatasetSample,
 } from "../../api/datasets";
@@ -48,6 +48,7 @@ import {
 } from "../../utils/predictionFormat";
 import "../shared/leanDatasetTable/leanDatasetTable.css";
 import { useSessionColumns } from "../../hooks/useTaskMetadata";
+import { tableOf } from "../../utils/tableSource";
 
 // Manual predictions are entered by hand, so each one only ever produces a
 // handful of rows — fetching the full result in one call (instead of the
@@ -183,25 +184,27 @@ export default function ManualPredictionsTable({
 
     Promise.all(
       orderedPredictions.map((prediction) =>
-        getDatasetFile(prediction.results_path, 0, FETCH_ALL_PAGE_SIZE).then(
-          (data) => {
-            const formatted = formatPredictionRows(
-              data.rows ?? [],
-              targetColumn,
-              targetDecimals,
-            );
-            return formatted.map((row) => ({
-              ...row,
-              __predictionId: prediction.id,
-            }));
-          },
-        ),
+        getTableRows(
+          tableOf("prediction", prediction.id),
+          0,
+          FETCH_ALL_PAGE_SIZE,
+        ).then((data) => {
+          const formatted = formatPredictionRows(
+            data.rows ?? [],
+            targetColumn,
+            targetDecimals,
+          );
+          return formatted.map((row) => ({
+            ...row,
+            __predictionId: prediction.id,
+          }));
+        }),
       ),
     )
       .then((groups) => setAllRows(groups.flat()))
       .catch(() => setAllRows([]));
 
-    getDatasetTypesByFilePath(finishedPredictions[0].results_path)
+    getTableTypes(tableOf("prediction", finishedPredictions[0].id))
       .then((types) => setColumnTypes(types))
       .catch(() => {});
   }, [finishedPredictions, targetColumn, datasetSample]);

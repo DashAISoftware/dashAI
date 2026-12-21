@@ -4327,8 +4327,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
      "color": "#636efa",
@@ -4398,8 +4397,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
      "color": "#EF553B",
@@ -4469,8 +4467,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
      "color": "#00cc96",
@@ -4566,7 +4563,7 @@
      1.0
     ],
     "title": {
-     "text": ""
+     "text": "count"
     }
    }
   }
@@ -4576,8 +4573,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.1",
     "marker": {
      "color": "#636efa",
@@ -4606,8 +4602,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.9",
     "marker": {
      "color": "#EF553B",
@@ -4633,8 +4628,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.7",
     "marker": {
      "color": "#00cc96",
@@ -4656,8 +4650,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.6",
     "marker": {
      "color": "#ab63fa",
@@ -4681,8 +4674,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.0",
     "marker": {
      "color": "#FFA15A",
@@ -4712,8 +4704,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.4",
     "marker": {
      "color": "#19d3f3",
@@ -4739,8 +4730,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.4",
     "marker": {
      "color": "#FF6692",
@@ -4763,8 +4753,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.8",
     "marker": {
      "color": "#B6E880",
@@ -4789,8 +4778,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.3",
     "marker": {
      "color": "#FF97FF",
@@ -4811,8 +4799,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.8",
     "marker": {
      "color": "#FECB52",
@@ -4839,8 +4826,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.7",
     "marker": {
      "color": "#636efa",
@@ -4868,8 +4854,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.2",
     "marker": {
      "color": "#EF553B",
@@ -4893,8 +4878,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.5",
     "marker": {
      "color": "#00cc96",
@@ -4921,8 +4905,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.5",
     "marker": {
      "color": "#ab63fa",
@@ -4943,8 +4926,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.3",
     "marker": {
      "color": "#FFA15A",
@@ -4965,8 +4947,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.0",
     "marker": {
      "color": "#19d3f3",
@@ -4987,8 +4968,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.4",
     "marker": {
      "color": "#FF6692",
@@ -5015,8 +4995,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.9",
     "marker": {
      "color": "#B6E880",
@@ -5040,8 +5019,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.5",
     "marker": {
      "color": "#FF97FF",
@@ -5066,8 +5044,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.3",
     "marker": {
      "color": "#FECB52",
@@ -5096,8 +5073,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.6",
     "marker": {
      "color": "#636efa",
@@ -5119,8 +5095,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.9",
     "marker": {
      "color": "#EF553B",
@@ -5143,8 +5118,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.0",
     "marker": {
      "color": "#00cc96",
@@ -5170,8 +5144,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.1",
     "marker": {
      "color": "#ab63fa",
@@ -5197,8 +5170,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.6",
     "marker": {
      "color": "#FFA15A",
@@ -5224,8 +5196,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.7",
     "marker": {
      "color": "#19d3f3",
@@ -5253,8 +5224,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.2",
     "marker": {
      "color": "#FF6692",
@@ -5278,8 +5248,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.8",
     "marker": {
      "color": "#B6E880",
@@ -5302,8 +5271,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.1",
     "marker": {
      "color": "#FF97FF",
@@ -5324,8 +5292,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.6",
     "marker": {
      "color": "#FECB52",
@@ -5346,8 +5313,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.3",
     "marker": {
      "color": "#636efa",
@@ -5368,8 +5334,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.2",
     "marker": {
      "color": "#EF553B",
@@ -5392,8 +5357,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.7",
     "marker": {
      "color": "#00cc96",
@@ -5417,8 +5381,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.4",
     "marker": {
      "color": "#ab63fa",
@@ -5439,8 +5402,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.9",
     "marker": {
      "color": "#FFA15A",
@@ -5525,7 +5487,7 @@
      1.0
     ],
     "title": {
-     "text": ""
+     "text": "count"
     }
    }
   }
@@ -5535,8 +5497,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "",
     "marker": {
      "color": "#636efa",
@@ -5729,7 +5690,7 @@
      1.0
     ],
     "title": {
-     "text": ""
+     "text": "count"
     }
    }
   }
@@ -5739,8 +5700,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "Species=Iris-setosa<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-setosa",
     "marker": {
      "color": "#636efa",
@@ -5810,8 +5770,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "Species=Iris-versicolor<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-versicolor",
     "marker": {
      "color": "#636efa",
@@ -5881,8 +5840,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "Species=Iris-virginica<br>SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "Iris-virginica",
     "marker": {
      "color": "#636efa",
@@ -5978,7 +5936,7 @@
      1.0
     ],
     "title": {
-     "text": ""
+     "text": "count"
     }
    }
   }
@@ -5988,8 +5946,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.1",
     "marker": {
      "color": "#636efa",
@@ -6018,8 +5975,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.9",
     "marker": {
      "color": "#636efa",
@@ -6045,8 +6001,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.7",
     "marker": {
      "color": "#636efa",
@@ -6068,8 +6023,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.6",
     "marker": {
      "color": "#636efa",
@@ -6093,8 +6047,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.0",
     "marker": {
      "color": "#636efa",
@@ -6124,8 +6077,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.4",
     "marker": {
      "color": "#636efa",
@@ -6151,8 +6103,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.4",
     "marker": {
      "color": "#636efa",
@@ -6175,8 +6126,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.8",
     "marker": {
      "color": "#636efa",
@@ -6201,8 +6151,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.3",
     "marker": {
      "color": "#636efa",
@@ -6223,8 +6172,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.8",
     "marker": {
      "color": "#636efa",
@@ -6251,8 +6199,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.7",
     "marker": {
      "color": "#636efa",
@@ -6280,8 +6227,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.2",
     "marker": {
      "color": "#636efa",
@@ -6305,8 +6251,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.5",
     "marker": {
      "color": "#636efa",
@@ -6333,8 +6278,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "4.5",
     "marker": {
      "color": "#636efa",
@@ -6355,8 +6299,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.3",
     "marker": {
      "color": "#636efa",
@@ -6377,8 +6320,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.0",
     "marker": {
      "color": "#636efa",
@@ -6399,8 +6341,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.4",
     "marker": {
      "color": "#636efa",
@@ -6427,8 +6368,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.9",
     "marker": {
      "color": "#636efa",
@@ -6452,8 +6392,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.5",
     "marker": {
      "color": "#636efa",
@@ -6478,8 +6417,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.3",
     "marker": {
      "color": "#636efa",
@@ -6508,8 +6446,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.6",
     "marker": {
      "color": "#636efa",
@@ -6531,8 +6468,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.9",
     "marker": {
      "color": "#636efa",
@@ -6555,8 +6491,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.0",
     "marker": {
      "color": "#636efa",
@@ -6582,8 +6517,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.1",
     "marker": {
      "color": "#636efa",
@@ -6609,8 +6543,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "5.6",
     "marker": {
      "color": "#636efa",
@@ -6636,8 +6569,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.7",
     "marker": {
      "color": "#636efa",
@@ -6665,8 +6597,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.2",
     "marker": {
      "color": "#636efa",
@@ -6690,8 +6621,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "6.8",
     "marker": {
      "color": "#636efa",
@@ -6714,8 +6644,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.1",
     "marker": {
      "color": "#636efa",
@@ -6736,8 +6665,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.6",
     "marker": {
      "color": "#636efa",
@@ -6758,8 +6686,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.3",
     "marker": {
      "color": "#636efa",
@@ -6780,8 +6707,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.2",
     "marker": {
      "color": "#636efa",
@@ -6804,8 +6730,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.7",
     "marker": {
      "color": "#636efa",
@@ -6829,8 +6754,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.4",
     "marker": {
      "color": "#636efa",
@@ -6851,8 +6775,7 @@
    {
     "bingroup": "x",
     "histfunc": "count",
-    "histnorm": "",
-    "hovertemplate": "SepalLengthCm=%{x}<br>=%{y}<extra></extra>",
+    "hovertemplate": "SepalLengthCm=%{x}<br>count=%{y}<extra></extra>",
     "legendgroup": "7.9",
     "marker": {
      "color": "#636efa",
@@ -6937,7 +6860,7 @@
      1.0
     ],
     "title": {
-     "text": ""
+     "text": "count"
     }
    }
   }

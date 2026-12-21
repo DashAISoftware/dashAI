@@ -38,22 +38,64 @@ class HistNorm(Enum):
     PROBABILITY_DENSITY = "probability density"
 
 
+AGGREGATE_LABELS = {
+    HistFunc.COUNT: "count",
+    HistFunc.SUM: "sum",
+    HistFunc.AVG: "average",
+    HistFunc.MIN: "minimum",
+    HistFunc.MAX: "maximum",
+}
+
+NORMALIZATION_LABELS = {
+    HistNorm.NONE: "{}",
+    HistNorm.PERCENT: "percent of {}",
+    HistNorm.PROBABILITY: "fraction of {}",
+    HistNorm.DENSITY: "density of {}",
+    HistNorm.PROBABILITY_DENSITY: "probability density of {}",
+}
+
+
+def weighted_axis_label(histfunc: HistFunc, histnorm: HistNorm, column: str) -> str:
+    """Build the y axis label of a histogram aggregated over a weight column.
+
+    Parameters
+    ----------
+    histfunc : HistFunc
+        Binning function applied to the weight column in each bin.
+    histnorm : HistNorm
+        Normalization applied to the aggregated bar heights.
+    column : str
+        Name of the weight column.
+
+    Returns
+    -------
+    str
+        A label such as ``"sum of price"`` or ``"percent of average of price"``.
+    """
+    aggregate = f"{AGGREGATE_LABELS[histfunc]} of {column}"
+    return NORMALIZATION_LABELS[histnorm].format(aggregate)
+
+
 class HistogramPlotSchema(BaseExplorerSchema):
     """Schema for HistogramPlotExplorer configuration.
 
     Controls the bin count, the aggregation function applied within each bin,
-    the normalisation of bar heights, and optional grouping columns.
+    the normalisation of bar heights, the optional weight column, and optional
+    grouping columns.
 
     ``nbins`` sets the number of equally spaced bins; leaving it as ``None``
     lets Plotly choose automatically.  ``histfunc`` determines what is plotted
     per bin: ``"count"`` (default) counts observations, while ``"sum"``,
-    ``"avg"``, ``"min"``, and ``"max"`` aggregate a numeric value within each
-    bin.  ``histnorm`` rescales the y-axis: ``""`` shows raw counts;
-    ``"percent"`` and ``"probability"`` normalise to 100 and 1 respectively;
-    ``"density"`` and ``"probability density"`` divide by the bin width so that
-    the area under the histogram integrates to the total count or 1.
-    ``color_column`` and ``pattern_column``, both column fields, split bars by the
-    values of an additional column, producing grouped or stacked histograms.
+    ``"avg"``, ``"min"``, and ``"max"`` aggregate the numeric ``weight_column``
+    within each bin.  Without a weight column every binning function draws
+    the row count of each bin.  ``histnorm`` rescales the y-axis: ``""``
+    shows the raw values; ``"percent"`` and ``"probability"`` normalise to 100
+    and 1 respectively; ``"density"`` and ``"probability density"`` divide by
+    the bin width so that the area under the histogram integrates to the total
+    or 1.
+    ``weight_column``, ``color_column`` and ``pattern_column`` are column
+    fields. ``color_column`` and ``pattern_column`` split bars by the values of
+    an additional column, producing grouped or stacked histograms.
     """
 
     nbins: schema_field(
@@ -100,7 +142,7 @@ class HistogramPlotSchema(BaseExplorerSchema):
             [e.value for e in HistNorm],
             labels={
                 HistNorm.NONE.value: MultilingualString(
-                    en="Count", es="Cuenta", pt="Contagem", de="Anzahl", zh="计数"
+                    en="Count", es="Conteo", pt="Contagem", de="Anzahl", zh="计数"
                 ),
                 HistNorm.PERCENT.value: MultilingualString(
                     en="Percent",
@@ -142,6 +184,44 @@ class HistogramPlotSchema(BaseExplorerSchema):
             pt="Normalização",
             de="Normalisierung",
             zh="归一化",
+        ),
+    )  # type: ignore
+    weight_column: schema_field(
+        column_field(allowed_types=(Float, Integer), required=False, scope="any"),
+        None,
+        description=MultilingualString(
+            en=(
+                "Optional. A numeric column whose values the binning function "
+                "aggregates in each bin. Leave it empty to count the rows in each "
+                "bin. It may also be the plotted column."
+            ),
+            es=(
+                "Opcional. Una columna numérica cuyos valores agrega la función de "
+                "binning en cada bin. Déjala vacía para contar las filas de cada "
+                "bin. Puede ser también la columna graficada."
+            ),
+            pt=(
+                "Opcional. Uma coluna numérica cujos valores a função de "
+                "agrupamento agrega em cada bin. Deixe vazia para contar as linhas "
+                "de cada bin. Também pode ser a coluna representada."
+            ),
+            de=(
+                "Optional. Eine numerische Spalte, deren Werte die "
+                "Klassierungsfunktion in jeder Klasse zusammenfasst. Leer lassen, "
+                "um die Zeilen jeder Klasse zu zählen. Sie kann auch die "
+                "dargestellte Spalte sein."
+            ),
+            zh=(
+                "可选。数值列，分箱函数会在每个分箱内汇总该列的值。留空则统计每个"
+                "分箱的行数。它也可以是所绘制的列。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Weight column",
+            es="Columna de peso",
+            pt="Coluna de peso",
+            de="Gewichtungsspalte",
+            zh="权重列",
         ),
     )  # type: ignore
     color_column: schema_field(
@@ -275,6 +355,9 @@ class HistogramPlotExplorer(DistributionExplorer):
             histnorm (str, optional): Normalization method. One of ``""``
             (counts), ``"percent"``, ``"probability"``, ``"density"``,
             or ``"probability density"``. Defaults to ``""`` (counts).
+            weight_column (str, optional): Name of the numeric column the
+            binning function aggregates in each bin. Defaults to None, which
+            counts the rows of each bin.
             color_column (str, optional): Name of the column that colours
             the bars. Defaults to None.
             pattern_column (str, optional): Name of the column that gives
@@ -283,6 +366,7 @@ class HistogramPlotExplorer(DistributionExplorer):
         self.nbins: Union[int, None] = kwargs.get("nbins")
         self.histfunc: HistFunc = HistFunc(kwargs.get("histfunc"))
         self.histnorm: HistNorm = HistNorm(kwargs.get("histnorm"))
+        self.weight_column: Optional[str] = kwargs.get("weight_column")
         self.color_column: Optional[str] = kwargs.get("color_column")
         self.pattern_column: Optional[str] = kwargs.get("pattern_column")
         super().__init__(**kwargs)
@@ -291,14 +375,16 @@ class HistogramPlotExplorer(DistributionExplorer):
         """Generate a Plotly histogram for the selected column.
 
         The histogram is configured with the binning function, normalization,
-        optional color grouping, and optional pattern grouping set during
-        initialization. Exactly one primary column is supported.
+        optional weight column, optional color grouping, and optional pattern
+        grouping set during initialization. Exactly one primary column is
+        supported. With a weight column the binning function aggregates that
+        column in each bin; without one every bar is the row count of its bin.
 
         Parameters
         ----------
         dataset : DashAIDataset
             Dataset containing the selected column and any
-            grouping columns.
+            weight or grouping columns.
         explorer_info : Explorer
             Explorer record with column names and optional
             display name.
@@ -316,18 +402,54 @@ class HistogramPlotExplorer(DistributionExplorer):
         fig = px.histogram(
             _df,
             x=columns[0],
+            y=self.weight_column,
             nbins=self.nbins,
-            histnorm=self.histnorm.value,
+            histnorm=self.histnorm.value or None,
             histfunc=self.histfunc.value,
             color=self.color_column,
             pattern_shape=self.pattern_column,
             title=f"Histogram of {columns[0]}",
         )
 
+        if self.weight_column is not None:
+            self._label_weighted_axis(fig)
+        elif self.histfunc != HistFunc.COUNT:
+            count_label = self.histnorm.value or HistFunc.COUNT.value
+            plotly_label = fig.layout.yaxis.title.text
+            fig.update_yaxes(title_text=count_label)
+            fig.for_each_trace(
+                lambda trace: trace.update(
+                    hovertemplate=trace.hovertemplate.replace(
+                        f"{plotly_label}=%{{y}}", f"{count_label}=%{{y}}"
+                    )
+                )
+            )
+
         if explorer_info.name is not None and explorer_info.name != "":
             fig.update_layout(title=f"{explorer_info.name}")
 
         return fig
+
+    def _label_weighted_axis(self, fig: Any) -> None:
+        """Replace the y labels plotly builds for a weighted histogram.
+
+        Parameters
+        ----------
+        fig : plotly.graph_objects.Figure
+            Histogram built with the weight column as ``y``. Its y axis title
+            and the hover text of every trace get the label from
+            ``weighted_axis_label``.
+        """
+        label = weighted_axis_label(
+            self.histfunc, self.histnorm, str(self.weight_column)
+        )
+        plotly_hover = f"<br>{fig.layout.yaxis.title.text or ''}=%{{y}}"
+        fig.update_yaxes(title_text=label)
+        for trace in fig.data:
+            if trace.hovertemplate:
+                trace.hovertemplate = trace.hovertemplate.replace(
+                    plotly_hover, f"<br>{label}=%{{y}}"
+                )
 
     def save_notebook(
         self,

@@ -85,7 +85,7 @@ export const TourProvider = ({
   tourKey,
   children,
   disabled: disabledProp = false,
-  disabledMessage: disabledMessageProp = "Tour not available",
+  disabledMessage: disabledMessageProp,
 }) => {
   const { t } = useTranslation(["common"]);
   const theme = useTheme();

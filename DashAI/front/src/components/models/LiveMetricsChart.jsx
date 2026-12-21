@@ -1,5 +1,6 @@
 import {
   Box,
+  CircularProgress,
   ToggleButton,
   Tooltip,
   Typography,
@@ -20,6 +21,13 @@ import { useModels } from "./ModelsContext";
 import { metricSummary } from "../../utils/metricSummary";
 
 const SPLITS = ["TRAIN", "VALIDATION", "TEST"];
+
+const NO_SAVED_SELECTIONS = {
+  TRAIN: null,
+  VALIDATION: null,
+  TEST: null,
+  FULL: null,
+};
 
 // Non-iterative models (e.g. plain scikit-learn ones) never call
 // calculate_metrics during training, so the only row the backend ever writes
@@ -60,29 +68,18 @@ function hasAnyRealMetrics(splitData) {
 export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const { t } = useTranslation("models");
   const theme = useTheme();
-  const [level, setLevel] = useState(null);
+  const [pickedLevel, setPickedLevel] = useState(null);
   const [split, setSplit] = useState("TRAIN");
-  const strategyName =
-    useModels()?.selectedSession?.evaluation_strategy ?? null;
+  const selectedSession = useModels()?.selectedSession ?? null;
+  const strategyName = selectedSession?.evaluation_strategy ?? null;
   const strategyMetadata = useStrategyMetadata(strategyName);
   // A strategy that carves nothing (clustering) records one full-dataset score
   // per metric and nothing else, so FULL is the only split there is to show.
   const usesFullMetrics = strategyMetadata?.kind === STRATEGY_KINDS.FULL;
   const [data, setData] = useState({});
-  const [selectedMetrics, setSelectedMetrics] = useState([]);
-  const [availableMetrics, setAvailableMetrics] = useState({
-    TRAIN: [],
-    VALIDATION: [],
-    TEST: [],
-    FULL: [],
-  });
+  const [loadedRunId, setLoadedRunId] = useState(null);
+  const [savedSelections, setSavedSelections] = useState(NO_SAVED_SELECTIONS);
 
-  const selectedMetricsPerSplit = useRef({
-    TRAIN: null,
-    VALIDATION: null,
-    TEST: null,
-    FULL: null,
-  });
   const socketRef = useRef(null);
 
   // When a new training starts, clear all previous metrics. Kept separate
@@ -93,13 +90,7 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     const isStarting = run.status === 1 || run.status === 2;
     if (isStarting) {
       setData({});
-      setSelectedMetrics([]);
-      selectedMetricsPerSplit.current = {
-        TRAIN: null,
-        VALIDATION: null,
-        TEST: null,
-        FULL: null,
-      };
+      setSavedSelections(NO_SAVED_SELECTIONS);
     }
   }, [run.status]);
 
@@ -121,12 +112,16 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       wsUrl.protocol = "wss:";
     }
     const ws = new WebSocket(wsUrl.toString());
+    let receivedSnapshot = false;
 
     ws.onmessage = (event) => {
       const incoming = JSON.parse(event.data);
+      const isSnapshot = !receivedSnapshot;
+      receivedSnapshot = true;
 
+      setLoadedRunId(run.id);
       setData((prev) => {
-        const next = structuredClone(prev);
+        const next = isSnapshot ? {} : structuredClone(prev);
 
         for (const splitKey in incoming) {
           if (splitKey === "run_status") continue;
@@ -155,9 +150,14 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       console.error("WebSocket error:", error);
     };
 
+    ws.onclose = () => {
+      if (!receivedSnapshot) setLoadedRunId(run.id);
+    };
+
     socketRef.current = ws;
 
     return () => {
+      ws.onclose = null;
       try {
         if (ws.readyState === WebSocket.CONNECTING) {
           ws.onerror = null;
@@ -177,19 +177,6 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   useEffect(() => {
     if (usesFullMetrics) setSplit("FULL");
   }, [usesFullMetrics]);
-
-  useEffect(() => {
-    if (!modelSessionDetail) return;
-
-    // Merged into the previous value rather than replacing it: the FULL entry
-    // is written by its own effect below and must survive this one.
-    setAvailableMetrics((prev) => ({
-      ...prev,
-      TRAIN: modelSessionDetail.train_metrics ?? [],
-      VALIDATION: modelSessionDetail.validation_metrics ?? [],
-      TEST: modelSessionDetail.test_metrics ?? [],
-    }));
-  }, [modelSessionDetail]);
 
   // Fallback bucket per split, built from the run's final metrics rather
   // than the websocket. Only ever read when the split has zero real
@@ -213,15 +200,59 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
   const splitHasRealData = hasAnyRealMetrics(data[split]);
   const splitFallback = fallbackBySplit[split];
 
-  // Unlike TRAIN/VALIDATION/TEST, FULL has no session-level config to fetch —
-  // its metric names come straight from the computed run.full_metrics, so
-  // this updates independently without re-fetching the session.
-  useEffect(() => {
-    setAvailableMetrics((prev) => ({
-      ...prev,
+  // A split with no real curve at all (e.g. a non-iterative model with no
+  // hyperparameter optimization) only ever has a single final value - the
+  // fallback exposes it as if every level had that one point, same as the
+  // three toggle buttons below already do for a real curve.
+  const splitHasFallbackData =
+    !splitHasRealData && Object.keys(splitFallback?.TRIAL ?? {}).length > 0;
+
+  const hasTrialData = splitHasRealData
+    ? Boolean(data[split]?.TRIAL && Object.keys(data[split].TRIAL).length > 0)
+    : splitHasFallbackData;
+  const hasStepData = splitHasRealData
+    ? Boolean(data[split]?.STEP && Object.keys(data[split].STEP).length > 0)
+    : splitHasFallbackData;
+  const hasEpochData = splitHasRealData
+    ? Boolean(data[split]?.EPOCH && Object.keys(data[split].EPOCH).length > 0)
+    : splitHasFallbackData;
+  // FULL only ever carries a single final value, which the backend writes at
+  // LAST level, so this one reads its own fallback bucket.
+  const hasLastData = splitHasRealData
+    ? Boolean(data[split]?.LAST && Object.keys(data[split].LAST).length > 0)
+    : Object.keys(splitFallback?.LAST ?? {}).length > 0;
+
+  const level = useMemo(() => {
+    if (usesFullMetrics) return hasLastData ? "LAST" : null;
+    const levelsWithData = [
+      hasEpochData && "EPOCH",
+      hasStepData && "STEP",
+      hasTrialData && "TRIAL",
+    ].filter(Boolean);
+    if (levelsWithData.includes(pickedLevel)) return pickedLevel;
+    return levelsWithData[0] ?? null;
+  }, [
+    usesFullMetrics,
+    hasLastData,
+    hasEpochData,
+    hasStepData,
+    hasTrialData,
+    pickedLevel,
+  ]);
+
+  const sessionDetail =
+    modelSessionDetail ??
+    (selectedSession?.id === run.model_session_id ? selectedSession : null);
+
+  const availableMetrics = useMemo(
+    () => ({
+      TRAIN: sessionDetail?.train_metrics ?? [],
+      VALIDATION: sessionDetail?.validation_metrics ?? [],
+      TEST: sessionDetail?.test_metrics ?? [],
       FULL: run.full_metrics ? Object.keys(run.full_metrics) : [],
-    }));
-  }, [run.full_metrics]);
+    }),
+    [sessionDetail, run.full_metrics],
+  );
 
   const filteredMetrics = useMemo(() => {
     const metrics = splitHasRealData
@@ -232,6 +263,17 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       Object.entries(metrics).filter(([name]) => allowedMetrics.includes(name)),
     );
   }, [data, split, level, availableMetrics, splitHasRealData, splitFallback]);
+
+  const metricNames = useMemo(
+    () => Object.keys(filteredMetrics).sort(),
+    [filteredMetrics],
+  );
+
+  const selectedMetrics = useMemo(() => {
+    const savedSelection = savedSelections[split];
+    if (savedSelection === null) return metricNames;
+    return savedSelection.filter((m) => metricNames.includes(m));
+  }, [savedSelections, split, metricNames]);
 
   // Compact final-value summary for whichever split is selected — same
   // numbers shown in the session's comparison table, scoped to the split
@@ -260,86 +302,14 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
     });
   }, [selectedMetrics, filteredMetrics, theme]);
 
-  // A split with no real curve at all (e.g. a non-iterative model with no
-  // hyperparameter optimization) only ever has a single final value - the
-  // fallback exposes it as if every level had that one point, same as the
-  // three toggle buttons below already do for a real curve.
-  const splitHasFallbackData =
-    !splitHasRealData && Object.keys(splitFallback?.TRIAL ?? {}).length > 0;
-
-  const hasTrialData = splitHasRealData
-    ? Boolean(data[split]?.TRIAL && Object.keys(data[split].TRIAL).length > 0)
-    : splitHasFallbackData;
-  const hasStepData = splitHasRealData
-    ? Boolean(data[split]?.STEP && Object.keys(data[split].STEP).length > 0)
-    : splitHasFallbackData;
-  const hasEpochData = splitHasRealData
-    ? Boolean(data[split]?.EPOCH && Object.keys(data[split].EPOCH).length > 0)
-    : splitHasFallbackData;
-  // FULL only ever carries a single final value, which the backend writes at
-  // LAST level, so this one reads its own fallback bucket.
-  const hasLastData = splitHasRealData
-    ? Boolean(data[split]?.LAST && Object.keys(data[split].LAST).length > 0)
-    : Object.keys(splitFallback?.LAST ?? {}).length > 0;
-
   const levelLabel = useMemo(() => {
     if (!level) return "";
     return t(`models:label.${level.toLowerCase()}`);
   }, [level, t]);
 
-  useEffect(() => {
-    if (usesFullMetrics) {
-      setLevel(hasLastData ? "LAST" : null);
-      return;
-    }
-
-    const currentLevelHasData =
-      (level === "TRIAL" && hasTrialData) ||
-      (level === "STEP" && hasStepData) ||
-      (level === "EPOCH" && hasEpochData);
-
-    if (currentLevelHasData) {
-      return;
-    }
-
-    if (hasEpochData) setLevel("EPOCH");
-    else if (hasStepData) setLevel("STEP");
-    else if (hasTrialData) setLevel("TRIAL");
-    else setLevel(null);
-  }, [
-    split,
-    usesFullMetrics,
-    hasEpochData,
-    hasStepData,
-    hasTrialData,
-    hasLastData,
-    level,
-  ]);
-
-  const filteredMetricKeys = useMemo(
-    () => Object.keys(filteredMetrics).sort().join(","),
-    [filteredMetrics],
-  );
-
-  useEffect(() => {
-    const metricNames = filteredMetricKeys ? filteredMetricKeys.split(",") : [];
-
-    if (metricNames.length === 0) {
-      setSelectedMetrics([]);
-      return;
-    }
-
-    const savedSelection = selectedMetricsPerSplit.current[split];
-
-    if (savedSelection !== null) {
-      const validSavedMetrics = savedSelection.filter((m) =>
-        metricNames.includes(m),
-      );
-      setSelectedMetrics(validSavedMetrics);
-    } else {
-      setSelectedMetrics(metricNames);
-    }
-  }, [split, level, filteredMetricKeys]);
+  const saveSelection = (selection) => {
+    setSavedSelections((prev) => ({ ...prev, [split]: selection }));
+  };
 
   const handleToggleMetric = (metric) => {
     const canonicalOrder = Object.keys(filteredMetrics);
@@ -348,32 +318,28 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
       : canonicalOrder.filter(
           (m) => m === metric || selectedMetrics.includes(m),
         );
-    setSelectedMetrics(newSelection);
-    selectedMetricsPerSplit.current[split] = newSelection;
+    saveSelection(newSelection);
   };
 
   const handleSelectAll = () => {
-    const newSelection = Object.keys(filteredMetrics);
-    setSelectedMetrics(newSelection);
-    selectedMetricsPerSplit.current[split] = newSelection;
+    saveSelection(Object.keys(filteredMetrics));
   };
 
   const handleClearAll = () => {
-    setSelectedMetrics([]);
-    selectedMetricsPerSplit.current[split] = [];
+    saveSelection([]);
   };
 
   const handleLevelChange = (newLevel) => {
-    setLevel(newLevel);
+    setPickedLevel(newLevel);
   };
 
   // Both strategies score a validation split. A session only produces test
   // metrics when it reserved rows the training never saw, and its configured
   // metric lists are what say so.
   const hasTestSplit = useMemo(() => {
-    if (!modelSessionDetail) return true;
-    return (modelSessionDetail.test_metrics ?? []).length > 0;
-  }, [modelSessionDetail]);
+    if (!sessionDetail) return true;
+    return (sessionDetail.test_metrics ?? []).length > 0;
+  }, [sessionDetail]);
 
   const availableSplits = useMemo(() => {
     const scored = strategyMetadata?.scored_splits;
@@ -506,7 +472,16 @@ export function LiveMetricsChart({ run, modelSessionDetail = null }) {
           </Box>
         )}
 
-        {panels.length === 0 ? (
+        {loadedRunId !== run.id ? (
+          <Box
+            height={350}
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+          >
+            <CircularProgress />
+          </Box>
+        ) : panels.length === 0 ? (
           <Box
             height={350}
             display="flex"
