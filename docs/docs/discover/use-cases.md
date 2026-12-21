@@ -8,7 +8,7 @@ sidebar_position: 4
 
 ## In Teaching
 
-dashAI enables instructors of noncomputational courses (general education, bridge courses, diploma programs) to incorporate ML as a practical tool:
+With dashAI, instructors of noncomputational courses (general education, bridge courses, diploma programs) can incorporate ML as a practical tool:
 
 - Students experiment with real data without any programming barrier
 - Every action produces visible evidence: charts, metrics, and comparisons

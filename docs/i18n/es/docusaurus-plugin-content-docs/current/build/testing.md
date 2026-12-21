@@ -8,7 +8,7 @@ sidebar_position: 4
 
 ## Tests del Backend
 
-dashAI usa **pytest** para los tests del backend.
+Los tests del backend usan **pytest**.
 
 ### Ejecutar Todos los Tests
 

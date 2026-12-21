@@ -3,7 +3,7 @@ title: Base de Datos
 sidebar_label: Base de Datos
 ---
 
-dashAI usa **SQLite** como base de datos (almacenada en `~/.DashAI/db.sqlite`) con **SQLAlchemy** como ORM y **Alembic** para las migraciones de esquema.
+La base de datos de dashAI es **SQLite** (almacenada en `~/.DashAI/db.sqlite`), con **SQLAlchemy** como ORM y **Alembic** para las migraciones de esquema.
 
 ## Tablas Principales
 

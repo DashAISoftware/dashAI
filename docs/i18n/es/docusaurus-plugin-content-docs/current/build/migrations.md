@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Migraciones de Base de Datos
 
-dashAI usa **Alembic** para las migraciones del esquema de base de datos. Las migraciones se ejecutan automáticamente al iniciar la aplicación.
+Las migraciones del esquema de base de datos de dashAI se hacen con **Alembic** y se ejecutan automáticamente al iniciar la aplicación.
 
 ## Aplicar Migraciones
 

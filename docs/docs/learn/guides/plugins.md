@@ -12,7 +12,7 @@ The plugin system is dashAI's extensibility mechanism. It allows new capabilitie
 
 ## How the Plugin System Works
 
-dashAI discovers plugins through Python's **entry points** mechanism. When a Python package declares a `dashai.plugins` entry point in its `pyproject.toml`, dashAI's component registry automatically picks it up on startup and makes its components available in the appropriate sections of the interface.
+Plugins are discovered through Python's **entry points** mechanism. When a Python package declares a `dashai.plugins` entry point in its `pyproject.toml`, dashAI's component registry automatically picks it up on startup and makes its components available in the appropriate sections of the interface.
 
 This means:
 
@@ -89,7 +89,7 @@ Valid keywords: `DashAI`, `Package`, `Task`, `Model`, `Dataloader`, `Converter`,
 
 ## Notable Published Plugins
 
-dashAI's image generation capabilities are themselves distributed as plugins:
+The image generation capabilities of dashAI are themselves distributed as plugins:
 
 | Plugin                                           | What it adds                                     |
 | ------------------------------------------------ | ------------------------------------------------ |

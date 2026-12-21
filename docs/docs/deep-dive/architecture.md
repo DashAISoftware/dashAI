@@ -5,13 +5,13 @@ sidebar_label: Architecture
 
 import ClientServerDiagram from "@site/src/components/diagrams/ClientServerDiagram";
 
-dashAI is a modular, extensible platform for machine learning workflows. It provides a
+As a modular, extensible platform for machine learning workflows, dashAI provides a
 web based interface for training models, exploring datasets, explaining predictions, and
-more. This document describes how dashAI works internally.
+more. This document describes how it works internally.
 
 ## High Level Overview
 
-dashAI follows a client server architecture with three main runtime processes:
+The architecture of dashAI is client server, with three main runtime processes:
 
 1. **FastAPI backend**: serves the REST API on port 8000. In production it also serves
    the compiled React SPA at `/app/`.

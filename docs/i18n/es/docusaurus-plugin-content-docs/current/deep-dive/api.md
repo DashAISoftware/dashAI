@@ -3,7 +3,7 @@ title: API
 sidebar_label: API
 ---
 
-dashAI expone una API RESTful en `/api/v1`. Todos los endpoints devuelven JSON. La API está construida con **FastAPI** y soporta documentación OpenAPI en `/docs` (Swagger UI) y `/redoc`.
+La API RESTful de dashAI está en `/api/v1`. Todos los endpoints devuelven JSON. La API está construida con **FastAPI** y soporta documentación OpenAPI en `/docs` (Swagger UI) y `/redoc`.
 
 ## Estructura de Rutas
 

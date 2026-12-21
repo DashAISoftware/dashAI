@@ -116,7 +116,7 @@ yarn lint
 
 ## Hooks de Pre-commit
 
-dashAI usa hooks de pre-commit para mantener la calidad del código:
+Los hooks de pre-commit mantienen la calidad del código de dashAI:
 
 ```bash
 # Ejecutar todos los hooks manualmente

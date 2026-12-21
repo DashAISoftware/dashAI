@@ -20,7 +20,7 @@ El botón **Nuevo Dataset/Notebook** en la parte superior de la barra lateral es
 
 ## Carga de Datos
 
-dashAI admite cuatro formatos de archivo. Cada uno tiene un cargador de datos dedicado que controla cómo se analiza el archivo.
+Se admiten cuatro formatos de archivo. Cada uno tiene un cargador de datos dedicado que controla cómo se analiza el archivo.
 
 ### Formatos Admitidos y Cargadores de Datos
 

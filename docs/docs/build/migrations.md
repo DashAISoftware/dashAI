@@ -6,7 +6,7 @@ sidebar_position: 3
 
 # Database Migrations
 
-dashAI uses **Alembic** for database schema migrations. Migrations run automatically on application startup.
+Database schema migrations in dashAI are handled by **Alembic** and run automatically on application startup.
 
 ## Apply Migrations
 

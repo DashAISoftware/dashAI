@@ -20,7 +20,7 @@ The comparison is organized along three measurable dimensions: licensing terms, 
 
 ## Licensing
 
-DashAI is distributed under the **[MIT license](https://docs.dash-ai.com/discover/overview/)**, which permits use, modification, and redistribution—including in commercial or institutional settings—subject to retention of the original copyright and license notice.
+For distribution, dashAI uses the **[MIT license](https://docs.dash-ai.com/discover/overview/)**, which permits use, modification, and redistribution—including in commercial or institutional settings—subject to retention of the original copyright and license notice.
 
 [KNIME](https://www.knime.com/downloads/full-license) and [Orange](https://orangedatamining.com/license/) are distributed under GPLv3; [WEKA](https://waikato.github.io/weka-wiki/faqs/commercial_applications/), under GPL. All three licenses impose copyleft obligations on distributed derivative works.
 
@@ -30,7 +30,7 @@ KNIME's desktop client, the KNIME Analytics Platform, is free and open-source un
 
 ## Extensibility
 
-DashAI exposes [twelve base classes](https://docs.dash-ai.com/deep-dive/components/), organized by functional role, including `BaseModel`, `BaseMetric`, `BaseTask`, and `BaseGlobalExplainer`. A new component is implemented by subclassing the corresponding base class and declaring its parameters through a Pydantic schema; [the platform derives the configuration form shown in the interface directly from this schema](https://docs.dash-ai.com/deep-dive/architecture/), without additional frontend code. The resulting component is packaged as a plugin and distributed via PyPI, then installed from within the dashAI interface.
+Extending dashAI starts from [twelve base classes](https://docs.dash-ai.com/deep-dive/components/), organized by functional role, including `BaseModel`, `BaseMetric`, `BaseTask`, and `BaseGlobalExplainer`. A new component is implemented by subclassing the corresponding base class and declaring its parameters through a Pydantic schema; [the platform derives the configuration form shown in the interface directly from this schema](https://docs.dash-ai.com/deep-dive/architecture/), without additional frontend code. The resulting component is packaged as a plugin and distributed via PyPI, then installed from within the dashAI interface.
 
 The extension mechanisms of the other three platforms are as follows:
 

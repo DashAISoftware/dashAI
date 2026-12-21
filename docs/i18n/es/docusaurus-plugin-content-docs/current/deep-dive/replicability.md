@@ -8,7 +8,7 @@ sidebar_position: 5
 
 ## El Principio de Replicabilidad
 
-dashAI está diseñado para que cualquier experimento pueda reproducirse. Esto es fundamental tanto para la enseñanza (un instructor puede repetir actividades entre cohortes) como para la investigación (los resultados deben ser verificables).
+El diseño de dashAI asegura que cualquier experimento pueda reproducirse. Esto es fundamental tanto para la enseñanza (un instructor puede repetir actividades entre cohortes) como para la investigación (los resultados deben ser verificables).
 
 ## Qué se Registra
 
@@ -33,7 +33,7 @@ El esquema de base de datos separa `ModelSession` (configuración del experiment
 
 ## Exportación de Resultados
 
-dashAI permite exportar resultados para su uso fuera de la plataforma:
+Puedes exportar resultados para su uso fuera de la plataforma:
 
 - **Resultados de predicción**: descargables desde la vista de Predicciones
 - **Gráficos de exploración**: generados por Exploradores dentro de un Notebook y disponibles para descargar como imágenes PNG directamente desde la interfaz

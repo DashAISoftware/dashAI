@@ -6,7 +6,7 @@ sidebar_position: 1
 
 # ¿Qué es dashAI?
 
-dashAI es una plataforma de código abierto innovadora que permite a los usuarios explorar una amplia gama de algoritmos de Machine Learning (ML) a través de una interfaz gráfica interactiva, sin necesidad de programar.
+Es una plataforma de código abierto que permite a los usuarios explorar una amplia gama de algoritmos de Machine Learning (ML) a través de una interfaz gráfica interactiva, sin necesidad de programar.
 
 La plataforma unifica la interacción con modelos de ML en distintos dominios de aplicación, incluyendo el análisis de datos tabulares y el procesamiento de lenguaje natural. dashAI busca democratizar la adopción del ML, haciéndolo más accesible para organizaciones e instituciones educativas.
 
@@ -20,6 +20,6 @@ La plataforma unifica la interacción con modelos de ML en distintos dominios de
 
 ## Código abierto
 
-dashAI está alojado en [GitHub](https://github.com/DashAISoftware/DashAI) bajo la licencia MIT. Las contribuciones de la comunidad son bienvenidas, ya sea añadiendo nuevos componentes de ML, mejorando la interfaz o ampliando la documentación.
+El código fuente de dashAI está alojado en [GitHub](https://github.com/DashAISoftware/DashAI) bajo la licencia MIT. Las contribuciones de la comunidad son bienvenidas, ya sea añadiendo nuevos componentes de ML, mejorando la interfaz o ampliando la documentación.
 
 Patrocinado por CENIA (FB210017) e IMFD (ICN17_002). Desarrollado por estudiantes del DCC UChile y la UTFSM.

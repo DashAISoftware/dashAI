@@ -10,12 +10,12 @@ from your own Python code, without opening the app or running its server.
 
 ## Model file or session file
 
-| | `.dashai-model` | `.dashai` |
-|---|---|---|
-| Holds | One trained run | A whole session, its dataset and chosen runs |
-| Opened with | Python, `load_model` | The dashAI app |
-| Predict | Yes | Yes |
-| Retrain or add models | No | Yes |
+|                       | `.dashai-model`      | `.dashai`                                    |
+| --------------------- | -------------------- | -------------------------------------------- |
+| Holds                 | One trained run      | A whole session, its dataset and chosen runs |
+| Opened with           | Python, `load_model` | The dashAI app                               |
+| Predict               | Yes                  | Yes                                          |
+| Retrain or add models | No                   | Yes                                          |
 
 To share a whole session, see [Share a session](share-session.md).
 
@@ -55,7 +55,7 @@ column is ignored if it is present.
 
 ## Serving it
 
-dashAI does not include a server for exported models yet. A minimal one with
+There is no server for exported models in dashAI yet. A minimal one with
 FastAPI:
 
 ```python

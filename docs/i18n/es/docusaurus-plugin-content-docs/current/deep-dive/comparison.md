@@ -20,7 +20,7 @@ La comparación se organiza en torno a tres dimensiones medibles: los términos 
 
 ## Licencia
 
-dashAI se distribuye bajo la **[licencia MIT](https://docs.dash-ai.com/discover/overview/)**, que permite el uso, la modificación y la redistribución —incluso en entornos comerciales o institucionales— sujeto a la conservación del aviso de copyright y licencia original.
+Para su distribución, dashAI usa la **[licencia MIT](https://docs.dash-ai.com/discover/overview/)**, que permite el uso, la modificación y la redistribución —incluso en entornos comerciales o institucionales— sujeto a la conservación del aviso de copyright y licencia original.
 
 [KNIME](https://www.knime.com/downloads/full-license) y [Orange](https://orangedatamining.com/license/) se distribuyen bajo GPLv3; [WEKA](https://waikato.github.io/weka-wiki/faqs/commercial_applications/), bajo GPL. Las tres licencias imponen obligaciones de copyleft sobre los trabajos derivados distribuidos. KNIME además ofrece funcionalidades no incluidas en su distribución de código abierto —programación de tareas, despliegue gobernado, control de acceso basado en roles, y la AI Extension— disponibles únicamente a través de [KNIME Business Hub](https://www.knime.com/knime-business-hub) bajo una licencia comercial.
 
@@ -28,7 +28,7 @@ dashAI se distribuye bajo la **[licencia MIT](https://docs.dash-ai.com/discover/
 
 ## Extensibilidad
 
-dashAI expone [doce clases base](https://docs.dash-ai.com/api/back.html), organizadas por rol funcional, incluyendo `BaseModel`, `BaseMetric`, `BaseTask` y `BaseExplainer`. Un nuevo componente se implementa creando una subclase de la clase base correspondiente y declarando sus parámetros mediante un esquema de Pydantic; [la plataforma deriva el formulario de configuración que se muestra en la interfaz directamente de este esquema](https://docs.dash-ai.com/deep-dive/architecture/), sin código adicional de frontend. El componente resultante se distribuye vía PyPI y se instala desde la propia interfaz de dashAI.
+Para extender dashAI se parte de [doce clases base](https://docs.dash-ai.com/api/back.html), organizadas por rol funcional, incluyendo `BaseModel`, `BaseMetric`, `BaseTask` y `BaseExplainer`. Un nuevo componente se implementa creando una subclase de la clase base correspondiente y declarando sus parámetros mediante un esquema de Pydantic; [la plataforma deriva el formulario de configuración que se muestra en la interfaz directamente de este esquema](https://docs.dash-ai.com/deep-dive/architecture/), sin código adicional de frontend. El componente resultante se distribuye vía PyPI y se instala desde la propia interfaz de dashAI.
 
 Los mecanismos de extensión de las otras tres plataformas son los siguientes:
 

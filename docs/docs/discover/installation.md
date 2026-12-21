@@ -6,7 +6,7 @@ sidebar_position: 5
 
 # Installation
 
-dashAI runs entirely on your own computer. There are three ways to install it:
+Everything in dashAI runs on your own computer. There are three ways to install it:
 
 | Option                | Recommended for                                                       | GPU            |
 | --------------------- | --------------------------------------------------------------------- | -------------- |
@@ -170,7 +170,7 @@ image also needs the card drivers and the
 
 ## Updating dashAI
 
-dashAI reports when a new version is available. Datasets, models and
+When a new version is available, dashAI lets you know. Datasets, models and
 experiments are kept when updating.
 
 - **Desktop installer:** download and install the new version from the

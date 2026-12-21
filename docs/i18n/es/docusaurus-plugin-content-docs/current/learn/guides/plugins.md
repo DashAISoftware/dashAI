@@ -12,7 +12,7 @@ El sistema de plugins es el mecanismo de extensibilidad de dashAI. Permite añad
 
 ## Cómo Funciona el Sistema de Plugins
 
-dashAI descubre plugins a través del mecanismo de **entry points** de Python. Cuando un paquete Python declara un entry point `dashai.plugins` en su `pyproject.toml`, el registro de componentes de dashAI lo detecta automáticamente al iniciar y pone sus componentes disponibles en las secciones correspondientes de la interfaz.
+Los plugins se descubren a través del mecanismo de **entry points** de Python. Cuando un paquete Python declara un entry point `dashai.plugins` en su `pyproject.toml`, el registro de componentes de dashAI lo detecta automáticamente al iniciar y pone sus componentes disponibles en las secciones correspondientes de la interfaz.
 
 Esto significa que:
 

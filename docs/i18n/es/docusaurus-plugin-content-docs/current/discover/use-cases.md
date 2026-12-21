@@ -8,7 +8,7 @@ sidebar_position: 4
 
 ## En la enseñanza
 
-dashAI permite a los docentes de cursos no computacionales (educación general, cursos puente, programas de diplomado) incorporar el ML como herramienta práctica:
+Con dashAI, los docentes de cursos no computacionales (educación general, cursos puente, programas de diplomado) pueden incorporar el ML como herramienta práctica:
 
 - Los estudiantes experimentan con datos reales sin ninguna barrera de programación
 - Cada acción produce evidencia visible: gráficos, métricas y comparaciones

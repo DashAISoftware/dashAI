@@ -20,7 +20,7 @@ The **New Dataset/Notebook** button at the top of the sidebar is the entry point
 
 ## Uploading Data
 
-dashAI supports four file formats. Each has a dedicated dataloader that controls how the file is parsed.
+Four file formats are supported. Each has a dedicated dataloader that controls how the file is parsed.
 
 ### Supported Formats and Dataloaders
 

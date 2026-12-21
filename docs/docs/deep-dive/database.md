@@ -3,7 +3,7 @@ title: Database
 sidebar_label: Database
 ---
 
-dashAI uses **SQLite** as its database (stored at `~/.DashAI/db.sqlite`) with
+The database of dashAI is **SQLite** (stored at `~/.DashAI/db.sqlite`), with
 **SQLAlchemy** as ORM and **Alembic** for schema migrations.
 
 ## Key Tables

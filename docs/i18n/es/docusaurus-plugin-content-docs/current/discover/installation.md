@@ -6,7 +6,7 @@ sidebar_position: 5
 
 # Instalación
 
-dashAI se ejecuta por completo en tu propio equipo. Hay tres formas de instalarlo:
+Todo en dashAI se ejecuta en tu propio equipo. Hay tres formas de instalarlo:
 
 | Opción                       | Recomendada para                                                               | GPU          |
 | ---------------------------- | ------------------------------------------------------------------------------ | ------------ |
@@ -172,7 +172,7 @@ imagen para NVIDIA también necesita los controladores de la tarjeta y el
 
 ## Actualizar dashAI {#updating-dashai}
 
-dashAI avisa cuando hay una versión nueva. Los datasets, modelos y experimentos se
+Cuando hay una versión nueva, dashAI avisa. Los datasets, modelos y experimentos se
 conservan al actualizar.
 
 - **Instalador de escritorio:** descarga e instala la versión nueva desde la ventana
