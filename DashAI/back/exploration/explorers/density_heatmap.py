@@ -1,7 +1,12 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
-from DashAI.back.core.schema_fields import int_field, none_type, schema_field
+from DashAI.back.core.schema_fields import (
+    column_field,
+    int_field,
+    none_type,
+    schema_field,
+)
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
@@ -15,10 +20,16 @@ if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
+#: What an axis of the heatmap takes.
+_AXIS_COLUMN = column_field(allowed_types=(Float, Integer, Categorical), scope="any")
+
+
 class DensityHeatmapSchema(BaseExplorerSchema):
     """Schema for DensityHeatmapExplorer configuration.
 
-    Controls the binning resolution of the 2-D density grid.  ``nbinsx`` sets
+    ``x_column`` and ``y_column`` are the columns on the two axes, each a
+    column field. The rest controls the binning resolution of the 2-D density
+    grid.  ``nbinsx`` sets
     the number of bins along the x-axis and ``nbinsy`` sets the number along the
     y-axis.  Leaving either value as ``None`` lets Plotly choose an automatic
     bin count based on the data range.  Increasing the bin count reveals finer
@@ -26,6 +37,42 @@ class DensityHeatmapSchema(BaseExplorerSchema):
     data are limited; decreasing it gives a smoother but coarser picture.
     """
 
+    x_column: schema_field(
+        _AXIS_COLUMN,
+        None,
+        description=MultilingualString(
+            en="The column on the horizontal axis.",
+            es="La columna del eje horizontal.",
+            pt="A coluna do eixo horizontal.",
+            de="Die Spalte auf der horizontalen Achse.",
+            zh="横轴上的列。",
+        ),
+        alias=MultilingualString(
+            en="X axis",
+            es="Eje X",
+            pt="Eixo X",
+            de="X-Achse",
+            zh="X 轴",
+        ),
+    )  # type: ignore
+    y_column: schema_field(
+        _AXIS_COLUMN,
+        None,
+        description=MultilingualString(
+            en="The column on the vertical axis.",
+            es="La columna del eje vertical.",
+            pt="A coluna do eixo vertical.",
+            de="Die Spalte auf der vertikalen Achse.",
+            zh="纵轴上的列。",
+        ),
+        alias=MultilingualString(
+            en="Y axis",
+            es="Eje Y",
+            pt="Eixo Y",
+            de="Y-Achse",
+            zh="Y 轴",
+        ),
+    )  # type: ignore
     nbinsx: schema_field(
         none_type(int_field(ge=1)),
         None,
@@ -72,8 +119,8 @@ class DensityHeatmapExplorer(RelationshipExplorer):
     columns is concentrated around a single peak, multimodal, or approximately
     uniform.
 
-    Exactly two columns must be selected: the first maps to the x-axis and the
-    second to the y-axis.
+    The two columns are parameters: ``x_column`` maps to the x-axis and
+    ``y_column`` to the y-axis.
     """
 
     DISPLAY_NAME = MultilingualString(
@@ -108,7 +155,8 @@ class DensityHeatmapExplorer(RelationshipExplorer):
     metadata: Dict[str, Any] = {
         "allowed_types": [Float, Integer, Categorical],
         "allowed_dtypes": [],
-        "input_cardinality": {"exact": 2},
+        # No scope: the axes are the column fields x_column and y_column.
+        "input_cardinality": {"exact": 0},
     }
 
     def __init__(self, **kwargs) -> None:
@@ -118,25 +166,28 @@ class DensityHeatmapExplorer(RelationshipExplorer):
         ----------
         **kwargs
             Configuration keyword arguments. Recognized keys:
+            x_column (str): Name of the column on the x axis.
+            y_column (str): Name of the column on the y axis.
             nbinsx (int, optional): Number of bins along the x axis.
             Defaults to None (auto).
             nbinsy (int, optional): Number of bins along the y axis.
             Defaults to None (auto).
         """
+        self.x_column = kwargs.get("x_column")
+        self.y_column = kwargs.get("y_column")
         self.nbinsx = kwargs.get("nbinsx")
         self.nbinsy = kwargs.get("nbinsy")
         super().__init__(**kwargs)
 
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
-        """Generate a Plotly density heatmap for two selected columns.
+        """Generate a Plotly density heatmap of the two axis columns.
 
         Parameters
         ----------
         dataset : DashAIDataset
-            The prepared dataset with exactly two columns.
+            The prepared dataset with the two axis columns.
         explorer_info : Explorer
-            Explorer record with column names and optional
-            display name.
+            Explorer record with the optional display name.
 
         Returns
         -------
@@ -146,15 +197,14 @@ class DensityHeatmapExplorer(RelationshipExplorer):
         import plotly.express as px
 
         _df = dataset.to_pandas()
-        columns = [col["columnName"] for col in explorer_info.columns]
 
         fig = px.density_heatmap(
             _df,
-            x=columns[0],
-            y=columns[1],
+            x=self.x_column,
+            y=self.y_column,
             nbinsx=self.nbinsx,
             nbinsy=self.nbinsy,
-            title=f"Density Heatmap of {columns[0]} and {columns[1]}",
+            title=f"Density Heatmap of {self.x_column} and {self.y_column}",
         )
 
         if explorer_info.name is not None and explorer_info.name != "":

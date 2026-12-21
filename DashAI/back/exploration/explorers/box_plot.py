@@ -1,7 +1,12 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
-from DashAI.back.core.schema_fields import bool_field, enum_field, schema_field
+from DashAI.back.core.schema_fields import (
+    bool_field,
+    column_field,
+    enum_field,
+    schema_field,
+)
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
@@ -17,14 +22,67 @@ if TYPE_CHECKING:
 class BoxPlotSchema(BaseExplorerSchema):
     """Schema for BoxPlotExplorer configuration.
 
-    Configures the orientation and point-visibility options of the box plot.
-    The ``horizontal`` flag flips the plot axis so that the value axis runs
-    left to right instead of bottom to top, which can be useful when column
-    names are long.  The ``points`` option controls whether individual data
-    points are drawn on top of each box, letting users inspect the raw
-    distribution alongside the summary statistics.
+    ``value_column`` is the numeric column the boxes summarise and
+    ``group_column``, optional, the column that splits it into one box per
+    value, each a column field. The rest configures the orientation and
+    point-visibility options of the box plot. The ``horizontal`` flag flips
+    the plot axis so that the value axis runs left to right instead of bottom
+    to top, which can be useful when column names are long.  The ``points``
+    option controls whether individual data points are drawn on top of each
+    box, letting users inspect the raw distribution alongside the summary
+    statistics.
     """
 
+    value_column: schema_field(
+        column_field(allowed_types=(Float, Integer), scope="any"),
+        None,
+        description=MultilingualString(
+            en="The numeric column whose distribution the boxes summarise.",
+            es="La columna numérica cuya distribución resumen las cajas.",
+            pt="A coluna numérica cuja distribuição as caixas resumem.",
+            de="Die numerische Spalte, deren Verteilung die Boxen zusammenfassen.",
+            zh="箱线图概括其分布的数值列。",
+        ),
+        alias=MultilingualString(
+            en="Values",
+            es="Valores",
+            pt="Valores",
+            de="Werte",
+            zh="数值",
+        ),
+    )  # type: ignore
+    group_column: schema_field(
+        column_field(allowed_types=(Float, Integer), required=False, scope="any"),
+        None,
+        description=MultilingualString(
+            en=(
+                "Optional. The column that splits the values into groups: one box "
+                "per value of this column. Without it, one box shows all values."
+            ),
+            es=(
+                "Opcional. La columna que divide los valores en grupos: una caja "
+                "por cada valor de esta columna. Sin ella, una caja muestra todos "
+                "los valores."
+            ),
+            pt=(
+                "Opcional. A coluna que divide os valores em grupos: uma caixa "
+                "por valor desta coluna. Sem ela, uma caixa mostra todos os "
+                "valores."
+            ),
+            de=(
+                "Optional. Die Spalte, die die Werte in Gruppen teilt: eine Box "
+                "pro Wert dieser Spalte. Ohne sie zeigt eine Box alle Werte."
+            ),
+            zh="可选。将数值分组的列：该列每个值一个箱体。不选时，一个箱体显示所有数值。",
+        ),
+        alias=MultilingualString(
+            en="Group by",
+            es="Agrupar por",
+            pt="Agrupar por",
+            de="Gruppieren nach",
+            zh="分组依据",
+        ),
+    )  # type: ignore
     horizontal: schema_field(
         bool_field(),
         False,
@@ -91,10 +149,10 @@ class BoxPlotExplorer(DistributionExplorer):
     whiskers that extend to the most extreme non-outlier values.  Points lying
     beyond the whiskers are drawn individually as outliers.
 
-    When a single column is selected the explorer renders one box for the whole
-    column.  When two columns are provided the second column is treated as a
-    grouping variable, producing one box per distinct category, which makes it
-    easy to compare how the distribution of the numeric column varies across groups.
+    Without a ``group_column`` the explorer renders one box for the whole
+    ``value_column``.  With one, it produces one box per distinct value of the
+    group column, which makes it easy to compare how the distribution of the
+    numeric column varies across groups.
 
     Use this explorer to quickly spot skewness, spread, and outliers in numeric
     data, or to compare distributions across categorical groups (e.g. comparing
@@ -133,7 +191,9 @@ class BoxPlotExplorer(DistributionExplorer):
     metadata: Dict[str, Any] = {
         "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
-        "input_cardinality": {"min": 1, "max": 2},
+        # No scope: the columns are the column fields value_column and
+        # group_column.
+        "input_cardinality": {"exact": 0},
     }
 
     def __init__(self, **kwargs) -> None:
@@ -143,12 +203,18 @@ class BoxPlotExplorer(DistributionExplorer):
         ----------
         **kwargs
             Configuration keyword arguments. Recognized keys:
+            value_column (str): Name of the numeric column the boxes
+            summarise.
+            group_column (str, optional): Name of the column that splits
+            the values into one box per value. Defaults to None.
             horizontal (bool, optional): If True, render a horizontal box
             plot. Defaults to False.
             points (str, optional): Which data points to overlay on the
             box. One of ``"all"``, ``"outliers"``, or ``"False"``
             (no points). Defaults to ``"outliers"``.
         """
+        self.value_column = kwargs.get("value_column")
+        self.group_column = kwargs.get("group_column")
         self.horizontal = kwargs.get("horizontal", False)
 
         if kwargs.get("points") == "False":
@@ -158,53 +224,41 @@ class BoxPlotExplorer(DistributionExplorer):
         super().__init__(**kwargs)
 
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
-        """Generate a Plotly box plot for one or two selected numeric columns.
+        """Generate a Plotly box plot of the value column.
 
-        With one column, displays a single box. With two columns, the second
-        column is used as a grouping axis. Orientation is controlled by the
-        ``horizontal`` parameter.
+        Without a group column, displays a single box. With one, displays one
+        box per value of the group column, which runs along the category
+        axis. The ``horizontal`` parameter puts the values on the horizontal
+        axis instead of the vertical one.
 
         Parameters
         ----------
         dataset : DashAIDataset
-            Dataset containing the selected numeric columns.
+            Dataset containing the value column, and the group column if any.
         explorer_info : Explorer
-            Explorer record with column names and optional
-            display name.
+            Explorer record with the optional display name.
 
         Returns
         -------
         plotly.graph_objects.Figure
             An interactive box plot figure.
-
-        Raises
-        ------
-        ValueError
-            If more than two columns are selected.
         """
         import plotly.express as px
 
         _df = dataset.to_pandas()
-        cols = [col["columnName"] for col in explorer_info.columns]
+        value, group = self.value_column, self.group_column
 
-        if len(cols) == 1:
-            fig = px.box(
-                _df,
-                x=cols[0] if self.horizontal else None,
-                y=None if self.horizontal else cols[0],
-                title=f"Boxplot of {cols[0]}",
-                points=self.points,
-            )
-        elif len(cols) == 2:
-            fig = px.box(
-                _df,
-                x=cols[1] if self.horizontal else cols[0],
-                y=cols[0] if self.horizontal else cols[1],
-                title=f"Boxplot of {cols[0]} vs {cols[1]}",
-                points=self.points,
-            )
+        if group is None:
+            title = f"Boxplot of {value}"
         else:
-            raise ValueError("BoxPlotExplorer can only handle 1 or 2 columns")
+            title = f"Boxplot of {group} vs {value}"
+        fig = px.box(
+            _df,
+            x=value if self.horizontal else group,
+            y=group if self.horizontal else value,
+            title=title,
+            points=self.points,
+        )
 
         if explorer_info.name is not None and explorer_info.name != "":
             fig.update_layout(title=f"{explorer_info.name}")
