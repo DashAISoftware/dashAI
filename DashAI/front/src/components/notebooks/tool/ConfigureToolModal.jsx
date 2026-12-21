@@ -21,6 +21,7 @@ import { useExplorersAndConverters } from "../context/ExplorersAndConvertersCont
 import DocumentComposition from "../documentNotebook/DocumentComposition";
 import { isDocumentNotebook } from "../notebookColumns";
 import ToolImage from "./ToolImage";
+import { hasScopeStep } from "../../../utils/columnEligibility";
 
 export default function ConfigureToolModal({
   tool,
@@ -31,7 +32,11 @@ export default function ConfigureToolModal({
 }) {
   const theme = useTheme();
   const { t } = useTranslation(["datasets", "common"]);
-  const [step, setStep] = useState(0);
+  // A tool that takes no scope starts on its parameters, step 1: the form
+  // sections number their steps 0, scope, and 1, parameters, either way.
+  const withScope = hasScopeStep(tool?.metadata);
+  const firstStep = withScope ? 0 : 1;
+  const [step, setStep] = useState(firstStep);
   const [imageOpen, setImageOpen] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const { columnTypes } = useExplorersAndConverters();
@@ -58,15 +63,22 @@ export default function ConfigureToolModal({
     [tableKind, tableId],
   );
 
+  // Going back before the first step, as the parameters' cancel does when
+  // there is no scope step, closes the dialog.
+  const goToStep = (next) => {
+    const target = typeof next === "function" ? next(step) : next;
+    if (target < firstStep) handleClose();
+    else setStep(target);
+  };
+
   if (!tool) return null;
 
-  const steps =
-    Object.values(tool.schema.properties).length > 0
-      ? [
-          t("datasets:label.configureScope"),
-          t("datasets:label.configureParameters"),
-        ]
-      : [t("datasets:label.configureScope")];
+  const steps = [
+    ...(withScope ? [t("datasets:label.configureScope")] : []),
+    ...(Object.values(tool.schema.properties).length > 0 || !withScope
+      ? [t("datasets:label.configureParameters")]
+      : []),
+  ];
 
   const totalColumns = Object.keys(columnTypes).length;
   const isDocument = isDocumentNotebook(notebook);
@@ -118,7 +130,7 @@ export default function ConfigureToolModal({
         </Typography>
 
         <Box sx={{ flex: 1 }}>
-          <Stepper activeStep={step}>
+          <Stepper activeStep={step - firstStep}>
             {steps.map((label) => (
               <Step key={label} completed={false}>
                 <StepLabel>{label}</StepLabel>
@@ -157,7 +169,7 @@ export default function ConfigureToolModal({
         >
           <FormSection
             step={step}
-            setStep={setStep}
+            setStep={goToStep}
             handleClose={handleClose}
             tool={tool}
             notebook={notebook}

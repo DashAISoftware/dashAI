@@ -96,6 +96,7 @@
     "noDatasetDataAvailable": "No hay datos del dataset disponibles",
     "noDatasetFileAvailable": "No hay archivo del dataset disponible",
     "notebookNameEmpty": "El nombre del cuaderno no puede estar vacío",
+    "noColumnForField": "Ninguna columna de este dataset sirve para “{{field}}”.",
     "noValidColumnsForExplorer": "No hay columnas válidas disponibles para este explorador.",
     "noValidColumnsWithDtypesMentioned": "Este dataset no tiene columnas con los tipos requeridos ({{dtypes}}).",
     "processConverterError": "Fallo al procesar convertidor",

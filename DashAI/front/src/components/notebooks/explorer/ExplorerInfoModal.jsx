@@ -100,9 +100,13 @@ export default function ExplorerInfoModal({
             flexWrap: "wrap",
           }}
         >
-          <Box sx={{ flex: "1 1 240px", minWidth: 0 }}>
-            <TabColumns data={explorer.columns} />
-          </Box>
+          {/* An explorer that takes no scope, such as the scatter plot, names
+              its columns in its parameters. */}
+          {explorer.columns?.length > 0 && (
+            <Box sx={{ flex: "1 1 240px", minWidth: 0 }}>
+              <TabColumns data={explorer.columns} />
+            </Box>
+          )}
           <Box sx={{ flex: "1 1 240px", minWidth: 0 }}>
             <TabParameters
               data={explorer.parameters}

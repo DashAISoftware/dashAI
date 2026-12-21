@@ -94,6 +94,7 @@
     "loadingDatasetPreview": "Fehler beim Laden der Datensatzvorschau",
     "noDatasetDataAvailable": "Keine Datensatzdaten verfügbar",
     "noDatasetFileAvailable": "Keine Datensatzdatei verfügbar",
+    "noColumnForField": "Keine Spalte dieses Datensatzes passt zu „{{field}}“.",
     "noValidColumnsForExplorer": "Keine gültigen Spalten für diesen Explorer verfügbar.",
     "noValidColumnsWithDtypesMentioned": "Dieser Datensatz hat keine Spalten mit den erforderlichen Typen ({{dtypes}}).",
     "notebookNameEmpty": "Notizbuchname darf nicht leer sein",

@@ -32,7 +32,75 @@
  * @property {boolean} restricted whether any restriction was applied at all,
  *   which is what separates "this dataset has no suitable column" from "this
  *   dataset has no columns"
+ * @property {Array<{name: string, title: string}>} unfillableFields the
+ *   required column fields of `options.schema` that no column fits, empty
+ *   without a schema
  */
+
+/**
+ * A column's dtype as the backend spells it: the empty string for a dtype the
+ * dataset does not name, which the column table shows as `unknownLabel`.
+ */
+function rawDtype(column, unknownLabel) {
+  const dtype = column.dataType ?? "";
+  return unknownLabel && dtype === unknownLabel ? "" : dtype;
+}
+
+/**
+ * Whether a column fits what a column field declares (`x-dashai-column` in
+ * the schema): one of its `allowed_types`, and none of its
+ * `non_allowed_dtypes`. The backend applies the same rule in
+ * `find_column_problems` (DashAI/back/core/schema_fields/column_field.py).
+ * Where the column may be with respect to the scope is not checked here.
+ *
+ * @param {object} column a dataset column, with `valueType` and `dataType`
+ * @param {object} field the field's `x-dashai-column` declaration
+ * @param {object} [options]
+ * @param {string} [options.unknownLabel] as in `evaluateColumnEligibility`
+ * @returns {boolean}
+ */
+export function columnFitsField(column, field, options = {}) {
+  const allowedTypes = field?.allowed_types || [];
+  const refused = field?.non_allowed_dtypes || [];
+  if (allowedTypes.length > 0 && !allowedTypes.includes(column.valueType)) {
+    return false;
+  }
+  return !refused.includes(rawDtype(column, options.unknownLabel));
+}
+
+/**
+ * The required column fields of a schema that no column fits.
+ *
+ * Only the type and dtype count: a field that takes a column outside the
+ * scope may still end up with none once the scope is chosen, which its form
+ * says then.
+ */
+function unfillableColumnFields(schema, columns, unknownLabel) {
+  return Object.entries(schema?.properties || {})
+    .filter(([, property]) => {
+      const field = property?.["x-dashai-column"];
+      return (
+        field !== undefined &&
+        field.required !== false &&
+        !columns.some((column) =>
+          columnFitsField(column, field, { unknownLabel }),
+        )
+      );
+    })
+    .map(([name, property]) => ({ name, title: property.title || name }));
+}
+
+/**
+ * Whether a component is configured with a scope step, where the user
+ * selects its columns. A component that declares an exact cardinality of 0
+ * takes no scope: the columns it needs are column fields of its parameters.
+ *
+ * @param {object} metadata the component's metadata
+ * @returns {boolean}
+ */
+export function hasScopeStep(metadata) {
+  return metadata?.input_cardinality?.exact !== 0;
+}
 
 /**
  * Apply a component's declared column restrictions to a dataset's columns.
@@ -45,16 +113,20 @@
  *   shows for a column whose dtype the backend could not name. The backend
  *   spells that case as the empty string in its blacklist, so the two have to
  *   be matched up before comparing.
+ * @param {object} [options.schema] the component's schema: its required
+ *   column fields are checked against the columns too, into
+ *   `unfillableFields`
  * @returns {ColumnEligibility}
  */
 export function evaluateColumnEligibility(metadata, columns, options = {}) {
-  const { unknownLabel } = options;
+  const { unknownLabel, schema } = options;
   const allowedTypes = metadata?.allowed_types || [];
   const allowedDtypes = metadata?.allowed_dtypes || [];
   const nonAllowedDtypes = metadata?.non_allowed_dtypes || [];
   const cardinality = metadata?.input_cardinality || {};
 
-  let validColumns = Array.isArray(columns) ? columns : [];
+  const allColumns = Array.isArray(columns) ? columns : [];
+  let validColumns = allColumns;
 
   // An empty list is "no restriction", not "nothing allowed". This is the
   // polarity the stale copy had backwards.
@@ -69,11 +141,9 @@ export function evaluateColumnEligibility(metadata, columns, options = {}) {
     );
   }
   if (nonAllowedDtypes.length > 0) {
-    validColumns = validColumns.filter((column) => {
-      const dtype =
-        unknownLabel && column.dataType === unknownLabel ? "" : column.dataType;
-      return !nonAllowedDtypes.includes(dtype);
-    });
+    validColumns = validColumns.filter(
+      (column) => !nonAllowedDtypes.includes(rawDtype(column, unknownLabel)),
+    );
   }
 
   let shortfall = null;
@@ -103,6 +173,7 @@ export function evaluateColumnEligibility(metadata, columns, options = {}) {
       allowedTypes.length > 0 ||
       allowedDtypes.length > 0 ||
       nonAllowedDtypes.length > 0,
+    unfillableFields: unfillableColumnFields(schema, allColumns, unknownLabel),
   };
 }
 

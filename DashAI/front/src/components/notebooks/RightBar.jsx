@@ -146,14 +146,27 @@ export default function RightBar({ notebook, onToggle }) {
     // The metadata contract lives in one place now: this used to be one of four
     // hand-written copies, and the copy in the exploration wizard had gone stale
     // on both the blacklist key and the empty-list polarity.
-    const { validColumns, shortfall, restrictions, restricted } =
-      evaluateColumnEligibility(explorer?.metadata, datasetColumns, {
-        unknownLabel: t("common:unknown"),
-      });
+    const {
+      validColumns,
+      shortfall,
+      restrictions,
+      restricted,
+      unfillableFields,
+    } = evaluateColumnEligibility(explorer?.metadata, datasetColumns, {
+      unknownLabel: t("common:unknown"),
+      schema: explorer?.schema,
+    });
 
     let disabled = shortfall !== null;
     let tooltip =
       explorer.description || explorer.metadata?.short_description || "";
+
+    // A required column parameter, such as a scatter plot's axis, that no
+    // column of the dataset fits: the form could not be filled.
+    unfillableFields.forEach(({ title }) => {
+      disabled = true;
+      tooltip += `\n\n${t("datasets:error.noColumnForField", { field: title })}`;
+    });
 
     if (shortfall !== null) {
       if (validColumns.length === 0) {
