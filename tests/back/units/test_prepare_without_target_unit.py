@@ -3,13 +3,14 @@
 Built on a hand-made ``ExecutionContext`` rather than through a job, so what the
 unit reads, promises and refuses is visible on its own.
 
-The unit no longer scales by itself (CLUSTERING_CHANGES, slice 5): a session's
-scaling is its preprocessing, fitted on every row by ``PreprocessingJob`` and
-left as ``final.pkl``, and the unit applies it. The scaling tests that lived
-here are re-expressed through such a file, fitted below the way the job fits
-it. That the job hands the unit the session's file is pinned end to end by the
-clustering regression net, which checks the stored metrics against the scaled
-features.
+A session's scaling is its preprocessing, fitted on every row by
+``PreprocessingJob`` and left as ``final.pkl``, and the unit applies it; the
+scaling tests are expressed through such a file, fitted below the way the job
+fits it. The unit scales by itself only when ``standardise`` is set, which the
+job does for a session stored before strategies had options, so its runs keep
+training as they did. That the job hands the unit the right one is pinned end
+to end by the clustering regression nets, which check the stored metrics
+against the scaled features.
 """
 
 import os
@@ -32,7 +33,10 @@ from DashAI.back.preprocessing.column_ref import ConverterSequence
 from DashAI.back.preprocessing.session_preprocessor import SessionPreprocessor
 from DashAI.back.tasks.clustering_task import ClusteringTask
 from DashAI.back.units.context import ExecutionContext, UnitContractError
-from DashAI.back.units.prepare_without_target_unit import PrepareWithoutTargetUnit
+from DashAI.back.units.prepare_without_target_unit import (
+    PrepareWithoutTargetUnit,
+    standardise_features,
+)
 
 ROWS = 60
 INPUTS = ["hours", "score", "constant"]
@@ -171,7 +175,7 @@ def test_nothing_is_partitioned():
 
 
 def test_without_session_preprocessing_the_features_are_the_raw_columns():
-    """Behaviour change of slice 5: before, the unit standardised them itself."""
+    """Unless told to standardise, the unit leaves the columns as they are."""
     ctx = _context()
     raw = _mixed_scales().to_pandas()
 
@@ -180,6 +184,26 @@ def test_without_session_preprocessing_the_features_are_the_raw_columns():
     pd.testing.assert_frame_equal(
         ctx.require("features").to_pandas(), raw, check_dtype=False
     )
+
+
+def test_standardise_centres_and_scales_the_columns_with_variance():
+    """How a run of a session stored before strategies had options scales."""
+    ctx = _context()
+
+    _unit(standardise=True)(ctx)
+
+    features = ctx.require("features").to_pandas()
+    for column in ("hours", "score"):
+        assert features[column].mean() == pytest.approx(0.0, abs=1e-12)
+        assert features[column].std(ddof=0) == pytest.approx(1.0)
+    # Dividing it by a zero standard deviation would give NaNs: left alone.
+    assert (features["constant"] == 1.0).all()
+
+
+def test_a_dataset_with_nothing_to_scale_is_returned_unchanged():
+    x = to_dashai_dataset(pd.DataFrame({"constant": np.ones(5)}))
+
+    assert standardise_features(x) is x
 
 
 def test_the_session_scaler_is_applied_to_every_row(tmp_path):

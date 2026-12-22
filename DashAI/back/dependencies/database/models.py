@@ -290,9 +290,9 @@ class Run(Base):
     # NULL until a forecasting run trains.
     resolved_parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
     # The session's strategy options the run was last trained with. NULL
-    # until it trains, and for every run trained before options existed: on
-    # a session that fits on every row, such a run was scaled inside the run
-    # by a scaler nobody saved.
+    # until it trains, for every run trained before options existed, and for
+    # every run of a session stored back then whose strategy fits on every
+    # row: such a run is still scaled inside the run, by a scaler nobody saves.
     strategy_params: Mapped[JSON] = mapped_column(JSON, nullable=True)
     # optimizer
     optimizer_name: Mapped[str] = mapped_column(String)

@@ -14,7 +14,7 @@ from DashAI.back.dependencies.database.models import (
     Run,
     RunPlot,
 )
-from DashAI.back.evaluation.strategy_params import legacy_strategy_params
+from DashAI.back.evaluation.strategy_params import run_strategy_params
 from DashAI.back.job.base_job import BaseJob, JobError, join_error_messages
 from DashAI.back.metrics.base_metric import BaseMetric
 from DashAI.back.optimizers.base_optimizer import BaseOptimizer
@@ -245,13 +245,9 @@ class ModelJob(BaseJob):
                 try:
                     # The options this run trains with, so a later stage can
                     # tell a run that trained with them from one that did not.
-                    # A session stored before options existed chose none.
-                    run.strategy_params = (
-                        model_session.strategy_params
-                        if model_session.strategy_params is not None
-                        else legacy_strategy_params(
-                            preparation_results["evaluation_strategy_class"]
-                        )
+                    run.strategy_params = run_strategy_params(
+                        model_session.strategy_params,
+                        preparation_results["evaluation_strategy_class"],
                     )
                     run.set_status_as_started()
                     db.commit()
@@ -673,10 +669,14 @@ class ModelJob(BaseJob):
                 "task_name": model_session.task_name,
                 "input_columns": io.inputs,
             }
-            if session_has_steps(model_session):
+            if model_session.strategy_params is None:
+                # A session stored before strategies had options: its runs
+                # keep standardising inside the run, as they always did, so
+                # re-training one gives the labels and metrics it had.
+                prepare_config["standardise"] = True
+            elif session_has_steps(model_session):
                 # The session's scaling, fitted on every row by
-                # PreprocessingJob. A session stored before strategies had
-                # options has no steps, so its runs train on the raw columns.
+                # PreprocessingJob.
                 prepare_config["input_column_refs"] = [
                     ref.model_dump(mode="json") for ref in io.input_refs
                 ]
