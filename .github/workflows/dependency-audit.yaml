@@ -63,6 +63,22 @@ jobs:
           IGNORE="$IGNORE --ignore-vuln CVE-2026-126190"
           IGNORE="$IGNORE --ignore-vuln CVE-2026-126191"
           IGNORE="$IGNORE --ignore-vuln CVE-2026-126193"
+          # docutils 0.22.4: LaTeX writer TeX injection and HTML writer XSS on
+          # untrusted reStructuredText. Only the docs build uses it, on our own
+          # files, and sphinx caps it below the fixed 0.23.1.
+          IGNORE="$IGNORE --ignore-vuln CVE-2026-144963"
+          IGNORE="$IGNORE --ignore-vuln CVE-2026-144966"
+          # lightgbm 4.7.0: out-of-bounds write parsing a crafted text model.
+          # No fixed release. DashAI only loads models it trained itself, and
+          # imported packages carrying models already need the user's trust.
+          IGNORE="$IGNORE --ignore-vuln CVE-2026-92786"
+          # pillow 13.0.0: ImageMath integer division. No fixed release, and
+          # DashAI does not use ImageMath.
+          IGNORE="$IGNORE --ignore-vuln CVE-2026-137940"
+          # transformers 5.15.1: the `transformers serve` command does not
+          # enforce its model pin. DashAI never runs that command; the fix is
+          # in 5.25.0, a larger upgrade to do on its own.
+          IGNORE="$IGNORE --ignore-vuln CVE-2026-145808"
           if [ "${{ matrix.extra }}" = "cuda" ]; then
             # setuptools 81: the newest torch on the cu128 index (2.11)
             # requires setuptools<82. Remove these once a newer CUDA torch
@@ -93,9 +109,11 @@ jobs:
         run: corepack enable
 
       - name: Use Node.js
+        # Corepack on current runner images needs Node 22.1 or newer, as in
+        # build-test.yaml.
         uses: actions/setup-node@v4
         with:
-          node-version: "18.x"
+          node-version: "24.x"
 
       - name: Run yarn npm audit
         # Only the production environment: dev and build tools do not ship in
