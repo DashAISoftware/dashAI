@@ -280,6 +280,7 @@ def _import(client, package):
         container["component_registry"],
         container["config"],
         container["job_queue"],
+        trusted=True,
     )
 
 
@@ -752,6 +753,7 @@ def test_the_import_endpoint_creates_the_session(client, regressor, tmp_path):
         response = client.post(
             "/api/v1/model-session/import",
             files={"file": ("upload.dashai", handle, "application/zip")},
+            data={"trusted": "true"},
         )
 
     assert response.status_code == 201, response.text
@@ -760,6 +762,56 @@ def test_the_import_endpoint_creates_the_session(client, regressor, tmp_path):
     session = client.get(f"/api/v1/model-session/{body['session_id']}")
     assert session.status_code == 200
     assert session.json()["name"] == body["session_name"]
+
+
+def test_the_import_endpoint_refuses_trained_models_without_trust(
+    client, regressor, tmp_path
+):
+    package = _export_all(client, regressor, tmp_path / "upload.dashai")
+    before = _counts(client)
+
+    with open(package, "rb") as handle:
+        response = client.post(
+            "/api/v1/model-session/import",
+            files={"file": ("upload.dashai", handle, "application/zip")},
+        )
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "untrusted_package"
+    assert _counts(client) == before
+
+
+def test_a_recipe_only_file_imports_without_trust(client, regressor, tmp_path):
+    package = _export_all(
+        client, regressor, tmp_path / "recipe.dashai", include_trained_models=False
+    )
+
+    with open(package, "rb") as handle:
+        response = client.post(
+            "/api/v1/model-session/import",
+            files={"file": ("recipe.dashai", handle, "application/zip")},
+        )
+
+    assert response.status_code == 201, response.text
+
+
+def test_the_loader_refuses_trained_models_unless_trusted(client, regressor, tmp_path):
+    from DashAI.back.session_package.load import UntrustedPackageError
+
+    package = _export_all(client, regressor, tmp_path / "loader.dashai")
+    container = client.app.container
+    before = _counts(client)
+
+    with pytest.raises(UntrustedPackageError):
+        import_session_package(
+            package,
+            container["session_factory"],
+            container["component_registry"],
+            container["config"],
+            container["job_queue"],
+        )
+
+    assert _counts(client) == before
 
 
 def test_the_import_endpoint_names_missing_downloads_in_the_app_language(
@@ -778,6 +830,7 @@ def test_the_import_endpoint_names_missing_downloads_in_the_app_language(
             response = client.post(
                 "/api/v1/model-session/import",
                 files={"file": ("upload.dashai", handle, "application/zip")},
+                data={"trusted": "true"},
                 headers={"Accept-Language": "es"},
             )
     finally:

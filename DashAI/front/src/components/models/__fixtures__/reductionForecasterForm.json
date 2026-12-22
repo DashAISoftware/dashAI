@@ -137,7 +137,7 @@
           ],
           "description": "The number of jobs to use for the computation. None means 1 job, while -1 means using all processors.",
           "placeholder": null,
-          "title": "N jobs"
+          "title": "Number of parallel jobs"
         },
         "positive": {
           "description": "When set to True, forces the coefficients to be positive.",

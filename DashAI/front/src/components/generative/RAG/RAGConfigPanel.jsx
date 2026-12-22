@@ -53,6 +53,7 @@ import {
   findMatchingPreset,
   isPresetReference,
 } from "./presetMatching";
+import { stripFolders } from "../../../utils/pathText";
 
 /**
  * Section keys, matching the RAG parameter keys the backend uses, in the order
@@ -897,7 +898,8 @@ export default function RAGConfigPanel({
           )
         }
       >
-        {indexStatus.job.error || t("generative:rag.index.indexFailed")}
+        {stripFolders(indexStatus.job.error) ||
+          t("generative:rag.index.indexFailed")}
       </Alert>,
     );
   }

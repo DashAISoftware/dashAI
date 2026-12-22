@@ -5,6 +5,7 @@ from fastapi import (
     APIRouter,
     Depends,
     File,
+    Form,
     Header,
     Request,
     Response,
@@ -1333,6 +1334,7 @@ async def update_model_session(
 @inject
 async def import_model_session(
     file: UploadFile = File(...),
+    trusted: bool = Form(False),
     accept_language: str | None = Header(default=None),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
@@ -1341,11 +1343,15 @@ async def import_model_session(
 ):
     """Create a new session, its dataset and runs from an uploaded ``.dashai``.
 
+    ``trusted`` is the user's confirmation that they trust the file: one that
+    carries trained models is refused without it, since those run code.
+
     Raises
     ------
     HTTPException
-        400 if the file is not a usable DashAI session, 409 if it needs a
-        newer DashAI or a missing plugin, 500 on any other failure.
+        400 if the file is not a usable DashAI session or carries trained
+        models without ``trusted``, 409 if it needs a newer DashAI or a
+        missing plugin, 500 on any other failure.
     """
     import shutil
     import tempfile
@@ -1373,6 +1379,7 @@ async def import_model_session(
             config,
             job_queue,
             (accept_language or "en").split("-")[0].lower(),
+            trusted,
         )
     except (UnsupportedPackageFormatError, MissingPluginError) as e:
         raise HTTPException(

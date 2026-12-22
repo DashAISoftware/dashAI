@@ -5,6 +5,7 @@ const KNOWN_CODES = {
   wrong_kind: "wrongKind",
   newer_format: "newerFormat",
   unsafe_file: "unsafeFile",
+  untrusted_package: "untrustedPackage",
 };
 
 /**

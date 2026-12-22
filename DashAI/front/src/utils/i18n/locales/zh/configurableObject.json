@@ -3,6 +3,7 @@
   "atLeastTwoOptions": "请至少选择两个选项",
   "enterValue": "输入值",
   "error": {
+    "lowerAboveUpper": "下界必须小于或等于上界",
     "invalidValue": "“{{field}}”的值无效",
     "maxLength": "“{{field}}”最多只能有 {{limit}} 个字符",
     "maxValue": "“{{field}}”必须小于或等于 {{limit}}",
