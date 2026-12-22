@@ -135,7 +135,7 @@ class AgenticSingleRetrieverSchema(RetrievalExpansionSchema):
         ),
         alias=MultilingualString(
             en="Max chunks",
-            es="Máximo de fragmentos",
+            es="Máximo de segmentos",
             pt="Máximo de trechos",
             de="Maximale Fragmentanzahl",
             zh="最大片段数",
