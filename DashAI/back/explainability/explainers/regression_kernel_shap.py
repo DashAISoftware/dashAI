@@ -29,27 +29,27 @@ class RegressionKernelShapSchema(BaseSchema):
         placeholder=True,
         description=MultilingualString(
             en=(
-                "'true' if background data must be sampled; otherwise the "
+                "When enabled, background data is sampled; when disabled, the "
                 "entire training set is used. Smaller datasets speed up the "
                 "algorithm runtime."
             ),
             es=(
-                "'true' si se deben muestrear los datos de fondo; de lo "
-                "contrario se usa el conjunto de entrenamiento completo. "
+                "Cuando está activado, se muestrean los datos de fondo; cuando "
+                "está desactivado, se usa el conjunto de entrenamiento completo. "
                 "Conjuntos más pequeños reducen el tiempo de ejecución."
             ),
             pt=(
-                "'true' se os dados de fundo devem ser amostrados; caso "
-                "contrário, usa-se o conjunto de treinamento completo. "
+                "Quando ativado, os dados de fundo são amostrados; quando "
+                "desativado, usa-se o conjunto de treinamento completo. "
                 "Conjuntos menores reduzem o tempo de execução."
             ),
             zh=(
-                "如果需要对背景数据进行采样则为'true'；"
-                "否则使用整个训练集。较小的数据集可加速算法运行。"
+                "启用时对背景数据进行采样；"
+                "禁用时使用整个训练集。较小的数据集可加速算法运行。"
             ),
             de=(
-                "'true', wenn Hintergrunddaten gesamplet werden müssen; sonst "
-                "wird der gesamte Trainingssatz verwendet. Kleinere "
+                "Wenn aktiviert, werden Hintergrunddaten gesamplet; wenn "
+                "deaktiviert, wird der gesamte Trainingssatz verwendet. Kleinere "
                 "Datensätze beschleunigen die Laufzeit."
             ),
         ),
@@ -67,20 +67,20 @@ class RegressionKernelShapSchema(BaseSchema):
         placeholder=0.2,
         description=MultilingualString(
             en=(
-                "If 'Sample background data' is selected, fraction of "
+                "When “Sample background data” is enabled, fraction of "
                 "background samples to draw from the training set."
             ),
             es=(
-                "Si se selecciona 'Muestrear datos de fondo', proporción de "
+                "Cuando “Muestrear datos de fondo” está activado, proporción de "
                 "muestras de fondo a extraer del conjunto de entrenamiento."
             ),
             pt=(
-                "Se 'Amostrar dados de fundo' estiver selecionado, fração de "
+                "Quando “Amostrar dados de fundo” está ativado, fração de "
                 "amostras de fundo a extrair do conjunto de treinamento."
             ),
-            zh="如果选择了'采样背景数据'，则为从训练集中抽取的背景样本比例。",
+            zh="启用“采样背景数据”时，为从训练集中抽取的背景样本比例。",
             de=(
-                "Wenn 'Hintergrunddaten samplen' ausgewählt ist, Anteil der "
+                "Wenn “Hintergrunddaten samplen” aktiviert ist, Anteil der "
                 "Hintergrundproben aus dem Trainingssatz."
             ),
         ),

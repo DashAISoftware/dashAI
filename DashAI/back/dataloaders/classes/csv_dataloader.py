@@ -14,7 +14,10 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.dataloaders.classes.dataloader import BaseDataLoader
+from DashAI.back.dataloaders.classes.dataloader import (
+    ENCODING_LABELS,
+    BaseDataLoader,
+)
 
 if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
@@ -31,7 +34,39 @@ class CSVDataloaderSchema(BaseSchema):
     """
 
     separator: schema_field(
-        enum_field([",", ";", "blank space", "tab"]),
+        enum_field(
+            [",", ";", "blank space", "tab"],
+            labels={
+                ",": MultilingualString(
+                    en="Comma (,)",
+                    es="Coma (,)",
+                    pt="Vírgula (,)",
+                    de="Komma (,)",
+                    zh="逗号（,）",
+                ),
+                ";": MultilingualString(
+                    en="Semicolon (;)",
+                    es="Punto y coma (;)",
+                    pt="Ponto e vírgula (;)",
+                    de="Semikolon (;)",
+                    zh="分号（;）",
+                ),
+                "blank space": MultilingualString(
+                    en="Blank space",
+                    es="Espacio en blanco",
+                    pt="Espaço em branco",
+                    de="Leerzeichen",
+                    zh="空格",
+                ),
+                "tab": MultilingualString(
+                    en="Tab",
+                    es="Tabulación",
+                    pt="Tabulação",
+                    de="Tabulator",
+                    zh="制表符",
+                ),
+            },
+        ),
         ",",
         description=MultilingualString(
             en="A separator character delimits the data in a CSV file.",
@@ -57,7 +92,7 @@ class CSVDataloaderSchema(BaseSchema):
                 "Row number(s) containing column labels and marking the start of the "
                 "data (zero-indexed). Default behavior is to infer the column names. "
                 "If column names are passed explicitly, this should be set to '0'. "
-                "Header can also be a list of integers that specify row locations "
+                "“Header” can also be a list of integers that specify row locations "
                 "for MultiIndex on the columns."
             ),
             es=(
@@ -65,29 +100,30 @@ class CSVDataloaderSchema(BaseSchema):
                 "el inicio de los datos (indexado desde cero). El comportamiento "
                 "predeterminado es inferir los nombres de columna. Si los nombres de "
                 "columna se pasan explícitamente, esto debe establecerse en '0'. "
-                "Header también puede ser una lista de enteros que especifican las "
-                "ubicaciones de fila para MultiIndex en las columnas."
+                "“Encabezado” también puede ser una lista de enteros que "
+                "especifican las ubicaciones de fila para MultiIndex en las "
+                "columnas."
             ),
             pt=(
                 "Número(s) de linha que contêm os rótulos de coluna e marcam "
                 "o início dos dados (indexado a partir de zero). O comportamento "
                 "padrão é inferir os nomes de coluna. Se os nomes de coluna forem "
                 "passados explicitamente, isso deve ser definido como '0'. O "
-                "cabeçalho também pode ser uma lista de inteiros que especificam "
+                "“Cabeçalho” também pode ser uma lista de inteiros que especificam "
                 "as localizações de linha para MultiIndex nas colunas."
             ),
             de=(
                 "Zeilennummer(n) mit Spaltenbezeichnungen, die den Beginn der Daten "
                 "markieren (nullbasiert). Standardverhalten ist das Ableiten der "
                 "Spaltennamen. Wenn Spaltennamen explizit übergeben werden, sollte "
-                "dies auf '0' gesetzt werden. Header kann auch eine Liste von "
+                "dies auf '0' gesetzt werden. “Kopfzeile” kann auch eine Liste von "
                 "Ganzzahlen "
                 "sein, die Zeilenpositionen für MultiIndex auf den Spalten angeben."
             ),
             zh=(
                 "包含列标签并标记数据起始位置的行号（从零开始索引）。"
                 "默认行为是推断列名。如果显式传递列名，应设置为'0'。"
-                "也可以是整数列表，指定列的多级索引行位置。"
+                "“标题行”也可以是整数列表，指定列的多级索引行位置。"
             ),
         ),
         alias=MultilingualString(
@@ -101,30 +137,33 @@ class CSVDataloaderSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Comma-separated list of column names to use. If the file contains a "
-                "header row, then you should explicitly pass header=0 to override the "
-                "column names. Example: 'col1,col2,col3'. Leave empty to use file "
-                "headers."
+                "header row, then you should explicitly set “Header” to 0 to "
+                "override the column names. Example: 'col1,col2,col3'. Leave "
+                "empty to use file headers."
             ),
             es=(
                 "Lista de nombres de columna separados por comas. Si el archivo "
-                "contiene una fila de encabezado, debe pasar explícitamente header=0 "
-                "para sobrescribir los nombres de columna. Ejemplo: 'col1,col2,col3'. "
-                "Deje vacío para usar los encabezados del archivo."
+                "contiene una fila de encabezado, debe establecer explícitamente "
+                "“Encabezado” en 0 para sobrescribir los nombres de columna. "
+                "Ejemplo: 'col1,col2,col3'. Deje vacío para usar los encabezados "
+                "del archivo."
             ),
             pt=(
                 "Lista de nomes de coluna separados por vírgulas. Se o arquivo "
-                "contiver uma linha de cabeçalho, você deve passar explicitamente "
-                "header=0 para substituir os nomes de coluna. "
+                "contiver uma linha de cabeçalho, você deve definir explicitamente "
+                "“Cabeçalho” como 0 para substituir os nomes de coluna. "
                 "Exemplo: 'col1,col2,col3'. Deixe vazio para usar os cabeçalhos."
             ),
             de=(
                 "Kommagetrennte Liste der zu verwendenden Spaltennamen. Wenn die Datei "
-                "eine Kopfzeile enthält, sollte header=0 explizit übergeben werden, "
-                "um die Spaltennamen zu überschreiben. Beispiel: 'col1,col2,col3'. "
-                "Leer lassen, um die Dateikopfzeilen zu verwenden."
+                "eine Kopfzeile enthält, sollte “Kopfzeile” explizit auf 0 gesetzt "
+                "werden, um die Spaltennamen zu überschreiben. Beispiel: "
+                "'col1,col2,col3'. Leer lassen, um die Dateikopfzeilen zu "
+                "verwenden."
             ),
             zh=(
-                "要使用的列名逗号分隔列表。如果文件包含标题行，应显式传递header=0来覆盖列名。"
+                "要使用的列名逗号分隔列表。如果文件包含标题行，"
+                "应显式将“标题行”设为 0 来覆盖列名。"
                 "示例：'col1,col2,col3'。留空则使用文件标题。"
             ),
         ),
@@ -134,26 +173,26 @@ class CSVDataloaderSchema(BaseSchema):
     )  # type: ignore
 
     encoding: schema_field(
-        enum_field(["utf-8", "latin1", "cp1252", "iso-8859-1"]),
+        enum_field(["utf-8", "latin1", "cp1252", "iso-8859-1"], labels=ENCODING_LABELS),
         "utf-8",
         description=MultilingualString(
             en=(
-                "Encoding to use for UTF when reading/writing. Most common encodings "
-                "provided."
+                "Character encoding the file is read with. The most common "
+                "encodings are offered."
             ),
             es=(
-                "Codificación a usar para UTF al leer/escribir. Se proporcionan las "
-                "codificaciones más comunes."
+                "Codificación de caracteres con la que se lee el archivo. Se "
+                "ofrecen las codificaciones más comunes."
             ),
             pt=(
-                "Codificação a usar para UTF ao ler/escrever. As codificações mais "
-                "comuns são fornecidas."
+                "Codificação de caracteres com que o arquivo é lido. São "
+                "oferecidas as codificações mais comuns."
             ),
             de=(
-                "Kodierung für UTF beim Lesen/Schreiben. Die gängigsten "
+                "Zeichenkodierung, mit der die Datei gelesen wird. Die gängigsten "
                 "Kodierungen sind verfügbar."
             ),
-            zh="读写时使用的UTF编码。提供了最常用的编码。",
+            zh="读取文件所用的字符编码。提供了最常用的编码。",
         ),
         alias=MultilingualString(
             en="Encoding",
@@ -202,22 +241,22 @@ class CSVDataloaderSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Whether to include the default NaN values when parsing the data "
-                "(True recommended)."
+                "(enabling it is recommended)."
             ),
             es=(
                 "Si se deben incluir los valores NaN predeterminados al analizar los "
-                "datos (se recomienda True)."
+                "datos (se recomienda activarlo)."
             ),
             pt=(
                 "Se os valores NaN padrão devem ser incluídos ao analisar os dados "
-                "(True recomendado)."
+                "(recomenda-se ativá-lo)."
             ),
             de=(
                 "Ob die Standard-NaN-Werte beim Parsen der Daten einbezogen werden "
                 "sollen "
-                "(True empfohlen)."
+                "(Aktivieren empfohlen)."
             ),
-            zh="解析数据时是否包含默认的NaN值（建议True）。",
+            zh="解析数据时是否包含默认的NaN值（建议启用）。",
         ),
         alias=MultilingualString(
             en="Keep default NA",
@@ -232,27 +271,27 @@ class CSVDataloaderSchema(BaseSchema):
         none_type(string_field()),
         None,
         description=MultilingualString(
-            en="Comma-separated values to consider as True. Example: 'yes,true,1,on'",
+            en="Comma-separated values to read as true. Example: 'yes,true,1,on'",
             es=(
-                "Valores separados por comas a considerar como True. "
+                "Valores separados por comas a considerar como verdaderos. "
                 "Ejemplo: 'yes,true,1,on'"
             ),
             pt=(
-                "Valores separados por vírgulas a considerar como True. "
+                "Valores separados por vírgulas a considerar como verdadeiros. "
                 "Exemplo: 'yes,true,1,on'"
             ),
             de=(
-                "Kommagetrennte Werte, die als True betrachtet werden. "
+                "Kommagetrennte Werte, die als wahr gelesen werden. "
                 "Beispiel: 'yes,true,1,on'"
             ),
-            zh="视为True的逗号分隔值。示例：'yes,true,1,on'",
+            zh="视为真值的逗号分隔值。示例：'yes,true,1,on'",
         ),
         alias=MultilingualString(
             en="True values",
             es="Valores verdaderos",
             pt="Valores verdadeiros",
             de="Wahr-Werte",
-            zh="True值",
+            zh="真值",
         ),
     )  # type: ignore
 
@@ -260,27 +299,27 @@ class CSVDataloaderSchema(BaseSchema):
         none_type(string_field()),
         None,
         description=MultilingualString(
-            en="Comma-separated values to consider as False. Example: 'no,false,0,off'",
+            en="Comma-separated values to read as false. Example: 'no,false,0,off'",
             es=(
-                "Valores separados por comas a considerar como False. "
+                "Valores separados por comas a considerar como falsos. "
                 "Ejemplo: 'no,false,0,off'"
             ),
             pt=(
-                "Valores separados por vírgulas a considerar como False. "
+                "Valores separados por vírgulas a considerar como falsos. "
                 "Exemplo: 'no,false,0,off'"
             ),
             de=(
-                "Kommagetrennte Werte, die als False betrachtet werden. "
+                "Kommagetrennte Werte, die als falsch gelesen werden. "
                 "Beispiel: 'no,false,0,off'"
             ),
-            zh="视为False的逗号分隔值。示例：'no,false,0,off'",
+            zh="视为假值的逗号分隔值。示例：'no,false,0,off'",
         ),
         alias=MultilingualString(
             en="False values",
             es="Valores falsos",
             pt="Valores falsos",
             de="Falsch-Werte",
-            zh="False值",
+            zh="假值",
         ),
     )  # type: ignore
 
@@ -288,20 +327,23 @@ class CSVDataloaderSchema(BaseSchema):
         bool_field(),
         True,
         description=MultilingualString(
-            en="If True, skip over blank lines rather than interpreting as NaN values.",
+            en=(
+                "When enabled, skip over blank lines rather than interpreting them "
+                "as NaN values."
+            ),
             es=(
-                "Si es True, omitir líneas en blanco en lugar de interpretarlas como "
-                "valores NaN."
+                "Cuando está activado, omite las líneas en blanco en lugar de "
+                "interpretarlas como valores NaN."
             ),
             pt=(
-                "Se True, ignorar linhas em branco em vez de interpretá-las como "
-                "valores NaN."
+                "Quando ativado, ignora as linhas em branco em vez de "
+                "interpretá-las como valores NaN."
             ),
             de=(
-                "Wenn True, leere Zeilen überspringen anstatt sie als NaN-Werte "
-                "zu interpretieren."
+                "Wenn aktiviert, werden leere Zeilen übersprungen, statt sie als "
+                "NaN-Werte zu interpretieren."
             ),
-            zh="如果为True，跳过空行而不是将其解释为NaN值。",
+            zh="启用时，跳过空行而不是将其解释为NaN值。",
         ),
         alias=MultilingualString(
             en="Skip blank lines",

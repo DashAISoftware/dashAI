@@ -22,14 +22,14 @@
   "lowerBound": "Lower bound of search space",
   "mustBeGreaterThan": "{{field}} must be greater than {{limit}}",
   "mustBeLessThan": "{{field}} must be less than {{limit}}",
-  "noColumn": "No column",
   "noColumnAvailable": "No column of the dataset fits this parameter",
   "optimize": "Optimize hyperparameter {{name}}",
   "optionFalse": "False",
-  "optionNone": "None",
   "optionTrue": "True",
   "searchedOptions": "Options to search",
   "upperBound": "Upper bound of search space",
   "setValue": "Set a value",
-  "emptyText": "(empty text)"
+  "emptyText": "(empty text)",
+  "noValue": "Don't specify",
+  "notSpecified": "Not specified"
 }

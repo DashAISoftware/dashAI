@@ -45,24 +45,28 @@ class KNeighborsRegressionSchema(BaseSchema):
         fixed="uniform",
         description=MultilingualString(
             en=(
-                "Weight function used in prediction. 'uniform' weights all "
-                "neighbours equally; 'distance' weights by inverse distance."
+                "Weight function used in prediction. “Every neighbour counts the same” "
+                "weights all neighbours equally; “Closer neighbours count more” "
+                "weights by inverse distance."
             ),
             es=(
-                "Función de pesos usada en la predicción. 'uniform' pondera igual "
-                "todos los vecinos; 'distance' pondera por distancia inversa."
+                "Función de pesos usada en la predicción. “Todos los vecinos pesan "
+                "igual” pondera igual todos los vecinos; “Los vecinos más cercanos "
+                "pesan más” pondera por distancia inversa."
             ),
             pt=(
-                "Função de pesos usada na previsão. 'uniform' pondera igualmente "
-                "todos os vizinhos; 'distance' pondera pela distância inversa."
+                "Função de pesos usada na previsão. “Todos os vizinhos pesam igual” "
+                "pondera igualmente todos os vizinhos; “Vizinhos mais próximos pesam "
+                "mais” pondera pela distância inversa."
             ),
             de=(
-                "Gewichtungsfunktion für die Vorhersage. 'uniform' gewichtet alle "
-                "Nachbarn gleich; 'distance' gewichtet nach inverser Distanz."
+                "Gewichtungsfunktion für die Vorhersage. “Alle Nachbarn zählen gleich” "
+                "gewichtet alle Nachbarn gleich; “Nähere Nachbarn zählen mehr” "
+                "gewichtet nach inverser Distanz."
             ),
             zh=(
-                "预测中使用的权重函数。'uniform' 对所有邻居等权；"
-                "'distance' 按距离倒数加权。"
+                "预测中使用的权重函数。“所有邻居权重相同”对所有邻居等权；"
+                "“越近的邻居权重越大”按距离倒数加权。"
             ),
         ),
         alias=MultilingualString(
@@ -75,22 +79,24 @@ class KNeighborsRegressionSchema(BaseSchema):
         fixed="auto",
         description=MultilingualString(
             en=(
-                "Algorithm used to compute nearest neighbours. 'auto' selects the "
-                "best based on the values passed to fit."
+                "Algorithm used to compute nearest neighbours. “Chosen from the data” "
+                "selects the best one based on the training data."
             ),
             es=(
-                "Algoritmo para computar los vecinos más cercanos. 'auto' selecciona "
-                "el mejor en función de los valores pasados a fit."
+                "Algoritmo para calcular los vecinos más cercanos. “Elegido a partir "
+                "de los datos” selecciona el mejor en función de los datos de "
+                "entrenamiento."
             ),
             pt=(
-                "Algoritmo para calcular os vizinhos mais próximos. 'auto' seleciona "
-                "o melhor com base nos valores passados ao fit."
+                "Algoritmo para calcular os vizinhos mais próximos. “Escolhido a "
+                "partir dos dados” seleciona o melhor com base nos dados de "
+                "treinamento."
             ),
             de=(
-                "Algorithmus zur Berechnung der nächsten Nachbarn. 'auto' wählt den "
-                "besten basierend auf den an fit übergebenen Werten."
+                "Algorithmus zur Berechnung der nächsten Nachbarn. “Anhand der Daten "
+                "gewählt” wählt den besten basierend auf den Trainingsdaten."
             ),
-            zh=("用于计算最近邻的算法。'auto' 根据传入 fit 的值自动选择最优算法。"),
+            zh="用于计算最近邻的算法。“根据数据自动选择”根据训练数据自动选择最优算法。",
         ),
         alias=MultilingualString(
             en="Algorithm", es="Algoritmo", pt="Algoritmo", de="Algorithmus", zh="算法"

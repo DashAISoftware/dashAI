@@ -54,27 +54,27 @@ class T5SmallTransformerSchema(OpusMtEnESTransformerSchema):
         description=MultilingualString(
             en=(
                 "Target language for translation. "
-                "Supported: 'German', 'French', 'Romanian'. "
+                "Supported: “German”, “French”, “Romanian”. "
                 "T5-small translates from English only."
             ),
             es=(
                 "Idioma destino para la traducción. "
-                "Soportados: 'German', 'French', 'Romanian'. "
+                "Soportados: “Alemán”, “Francés”, “Rumano”. "
                 "T5-small traduce solo desde inglés."
             ),
             pt=(
                 "Idioma de destino para a tradução. "
-                "Suportados: 'German', 'French', 'Romanian'. "
+                "Suportados: “Alemão”, “Francês”, “Romeno”. "
                 "T5-small traduz somente a partir do inglês."
             ),
             de=(
                 "Zielsprache für die Übersetzung. "
-                "Unterstützt: 'German', 'French', 'Romanian'. "
+                "Unterstützt: “Deutsch”, “Französisch”, “Rumänisch”. "
                 "T5-small übersetzt nur aus dem Englischen."
             ),
             zh=(
                 "翻译的目标语言。"
-                "支持：'German'、'French'、'Romanian'。"
+                "支持：“德语”、“法语”、“罗马尼亚语”。"
                 "T5-small 仅从英语翻译。"
             ),
         ),

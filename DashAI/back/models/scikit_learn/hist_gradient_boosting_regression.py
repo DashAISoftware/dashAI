@@ -83,17 +83,23 @@ class HistGradientBoostingRegressionSchema(BaseSchema):
         low=1,
         high=32,
         description=MultilingualString(
-            en=("Maximum depth of each tree. If None, depth is not constrained."),
+            en=(
+                "Maximum depth of each tree. When not specified, depth is not "
+                "constrained."
+            ),
             es=(
-                "Profundidad máxima de cada árbol. Si es None, la profundidad "
-                "no está restringida."
+                "Profundidad máxima de cada árbol. Si no se indica, la profundidad no "
+                "está restringida."
             ),
             pt=(
-                "Profundidade máxima de cada árvore. Se None, a profundidade "
-                "não é restringida."
+                "Profundidade máxima de cada árvore. Se não for indicado, a "
+                "profundidade não é restringida."
             ),
-            de=("Maximale Tiefe jedes Baums. Bei None ist die Tiefe nicht begrenzt."),
-            zh="每棵树的最大深度。若为None，则不限制深度。",
+            de=(
+                "Maximale Tiefe jedes Baums. Wenn nicht angegeben, ist die Tiefe nicht "
+                "begrenzt."
+            ),
+            zh="每棵树的最大深度。未指定时不限制深度。",
         ),
         alias=MultilingualString(
             en="Max depth",
@@ -111,22 +117,22 @@ class HistGradientBoostingRegressionSchema(BaseSchema):
         high=255,
         description=MultilingualString(
             en=(
-                "Maximum number of leaves for each tree. Must be strictly greater "
-                "than 1. If None, no maximum limit."
+                "Maximum number of leaves for each tree. Must be strictly greater than "
+                "1. When not specified, there is no maximum limit."
             ),
             es=(
-                "Número máximo de hojas para cada árbol. Debe ser estrictamente "
-                "mayor que 1. Si es None, no hay límite."
+                "Número máximo de hojas para cada árbol. Debe ser estrictamente mayor "
+                "que 1. Si no se indica, no hay límite."
             ),
             pt=(
-                "Número máximo de folhas para cada árvore. Deve ser estritamente "
-                "maior que 1. Se None, não há limite."
+                "Número máximo de folhas para cada árvore. Deve ser estritamente maior "
+                "que 1. Se não for indicado, não há limite."
             ),
             de=(
-                "Maximale Anzahl von Blättern für jeden Baum. Muss strikt größer "
-                "als 1 sein. Bei None kein Maximallimit."
+                "Maximale Anzahl von Blättern für jeden Baum. Muss strikt größer als 1 "
+                "sein. Wenn nicht angegeben, gibt es kein Maximum."
             ),
-            zh="每棵树的最大叶节点数。必须严格大于1。若为None，则无上限。",
+            zh="每棵树的最大叶节点数。必须严格大于1。未指定时无上限。",
         ),
         alias=MultilingualString(
             en="Max leaf nodes",

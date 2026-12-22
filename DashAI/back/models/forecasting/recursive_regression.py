@@ -170,34 +170,34 @@ class RecursiveRegressionForecasterSchema(BaseSchema):
             en=(
                 "How many past values the regressor reads to predict the next "
                 "one. Left empty: it uses one season of lags (the value of "
-                "Season length, or the season of the frequency when that "
+                "“Season length”, or the season of the frequency when that "
                 "field is empty too), with a minimum of "
                 f"{MIN_DEFAULT_LAGS}. A number sets another count."
             ),
             es=(
                 "Cuántos valores pasados lee el regresor para predecir el "
                 "siguiente. Vacío: usa una temporada de rezagos (el valor de "
-                "Largo de temporada, o la temporada según la frecuencia si ese "
+                "“Largo de temporada”, o la temporada según la frecuencia si ese "
                 "campo también está vacío), con un mínimo de "
                 f"{MIN_DEFAULT_LAGS}. Un número fija otra cantidad."
             ),
             pt=(
                 "Quantos valores passados o regressor lê para prever o "
                 "próximo. Vazio: usa uma temporada de defasagens (o valor de "
-                "Comprimento da temporada, ou a temporada segundo a frequência "
+                "“Comprimento da temporada”, ou a temporada segundo a frequência "
                 "se esse campo também estiver vazio), com um mínimo de "
                 f"{MIN_DEFAULT_LAGS}. Um número fixa outra quantidade."
             ),
             de=(
                 "Wie viele vergangene Werte der Regressor liest, um den "
                 "nächsten vorherzusagen. Leer: eine Saison an Verzögerungen "
-                "(der Wert von Saisonlänge oder, wenn dieses Feld auch leer "
+                "(der Wert von “Saisonlänge” oder, wenn dieses Feld auch leer "
                 "ist, die Saison nach der Frequenz), mindestens "
                 f"{MIN_DEFAULT_LAGS}. Eine Zahl legt eine andere Anzahl fest."
             ),
             zh=(
                 "回归器读取多少个过去的值来预测下一个值。留空时：使用一个季节的滞后数"
-                "（即季节长度的值；若该字段也留空，则按频率取季节长度），"
+                "（即“季节长度”的值；若该字段也留空，则按频率取季节长度），"
                 f"最少为 {MIN_DEFAULT_LAGS}。填写数字则指定其他数量。"
             ),
         ),
@@ -213,31 +213,31 @@ class RecursiveRegressionForecasterSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "How many steps make up one season. Only used for the default "
-                "lags: it sets how many lags are read when Lags is left "
+                "lags: it sets how many lags are read when “Lags” is left "
                 "empty; it does not model the seasonality. "
                 f"{SEASON_FROM_FREQUENCY.en}"
             ),
             es=(
                 "Cuántos pasos forman una temporada. Solo se usa para los "
                 "rezagos por defecto: decide cuántos rezagos se leen cuando "
-                "Rezagos queda vacío; no modela la estacionalidad. "
+                "“Rezagos” queda vacío; no modela la estacionalidad. "
                 f"{SEASON_FROM_FREQUENCY.es}"
             ),
             pt=(
                 "Quantos passos formam uma temporada. Só é usada para as "
                 "defasagens por padrão: define quantas defasagens são lidas "
-                "quando Defasagens fica vazio; não modela a sazonalidade. "
+                "quando “Defasagens” fica vazio; não modela a sazonalidade. "
                 f"{SEASON_FROM_FREQUENCY.pt}"
             ),
             de=(
                 "Wie viele Schritte eine Saison bilden. Nur für die "
                 "Standardverzögerungen verwendet: legt fest, wie viele "
-                "Verzögerungen gelesen werden, wenn Verzögerungen leer bleibt; "
+                "Verzögerungen gelesen werden, wenn “Verzögerungen” leer bleibt; "
                 "die Saisonalität modelliert sie nicht. "
                 f"{SEASON_FROM_FREQUENCY.de}"
             ),
             zh=(
-                "一个季节包含多少步。仅用于默认滞后数：决定滞后数留空时读取多少个滞后值，"
+                "一个季节包含多少步。仅用于默认滞后数：决定“滞后数”留空时读取多少个滞后值，"
                 f"并不对季节性建模。{SEASON_FROM_FREQUENCY.zh}"
             ),
         ),

@@ -65,8 +65,10 @@ export default function ParameterStepConverter({
   }, [tourContext?.stepIndex, tourContext?.run]);
 
   const nColumnsSelected = selectedColumns.length;
+  // The schema carries a field's default as its placeholder.
+  const nComponentsSchema = tool?.schema?.properties?.n_components;
   const defaultNComponents =
-    tool?.schema?.properties?.n_components?.default ?? null;
+    nComponentsSchema?.default ?? nComponentsSchema?.placeholder ?? null;
   const [currentNComponents, setCurrentNComponents] =
     useState(defaultNComponents);
 
@@ -102,6 +104,8 @@ export default function ParameterStepConverter({
         <Alert severity="warning" sx={{ mb: 2 }}>
           {t("datasets:label.nComponentsColumnInfo", {
             n: nColumnsSelected,
+            // The field as the form names it, never its key.
+            field: nComponentsSchema?.title,
           })}
         </Alert>
       )}

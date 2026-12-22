@@ -96,32 +96,32 @@ class SDXLCannyControlNetSchema(BaseSchema):
                 "Upper threshold for Canny edge detection (range 0 to 255). "
                 "Edges with gradient above this value are detected. "
                 "Higher values produce fewer but stronger edges. "
-                "Typical range: 150 to 250. Must be greater than low_threshold."
+                "Typical range: 150 to 250. Must be greater than “Canny low threshold”."
             ),
             es=(
                 "Umbral superior para la detección de bordes Canny (rango 0 a 255). "
                 "Los bordes con gradiente superior a este valor se detectan. "
                 "Valores mayores producen menos bordes pero más fuertes. "
-                "Rango típico: 150 a 250. Debe ser mayor que low_threshold."
+                "Rango típico: 150 a 250. Debe ser mayor que “Umbral bajo Canny”."
             ),
             pt=(
                 "Limiar superior para detecção de bordas Canny (intervalo 0 a 255). "
-                "Bordas com gradiente acima deste valor são detectadas. "
-                "Valores maiores produzem menos bordas, porém mais fortes. "
-                "Intervalo típico: 150 a 250. Deve ser maior que low_threshold."
+                "Bordas com gradiente acima deste valor são detectadas. Valores "
+                "maiores produzem menos bordas, porém mais fortes. Intervalo típico: "
+                "150 a 250. Deve ser maior que “Limiar inferior Canny”."
             ),
             de=(
                 "Oberer Schwellenwert für die Canny-Kantenerkennung (Bereich 0 bis "
-                "255). "
-                "Kanten mit Gradientwert oberhalb dieses Werts werden erkannt. "
-                "Höhere Werte erzeugen weniger, aber stärkere Kanten. "
-                "Typischer Bereich: 150 bis 250. Muss größer als low_threshold sein."
+                "255). Kanten mit Gradientwert oberhalb dieses Werts werden erkannt. "
+                "Höhere Werte erzeugen weniger, aber stärkere Kanten. Typischer "
+                "Bereich: 150 bis 250. Muss größer als “Canny unterer Schwellenwert” "
+                "sein."
             ),
             zh=(
                 "Canny 边缘检测的上限阈值（范围 0至255）。"
                 "梯度高于此值的边缘将被检测。"
                 "较高的值产生更少但更强的边缘。"
-                "典型范围：150至250。必须大于 low_threshold。"
+                "典型范围：150至250。必须大于“Canny 下限阈值”。"
             ),
         ),
         alias=MultilingualString(

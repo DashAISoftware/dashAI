@@ -36,27 +36,27 @@ class DecisionTreeClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "The function to measure the quality of a split. Supported criteria "
-                'are "gini" for the Gini impurity and "log_loss" and "entropy" both '
-                "for the Shannon information gain."
+                "are “Gini impurity” for the Gini impurity and “Log loss” and "
+                "“Entropy” both for the Shannon information gain."
             ),
             es=(
                 "La función para medir la calidad de una división. Los criterios "
-                'soportados son "gini" para la impureza de Gini y "log_loss" y '
-                '"entropy" para la ganancia de información de Shannon.'
+                "soportados son “Impureza de Gini” para la impureza de Gini y “Pérdida "
+                "logarítmica” y “Entropía” para la ganancia de información de Shannon."
             ),
             pt=(
                 "A função para medir a qualidade de uma divisão. Os critérios "
-                'suportados são "gini" para a impureza de Gini e "log_loss" e '
-                '"entropy" para o ganho de informação de Shannon.'
+                "suportados são “Impureza de Gini” para a impureza de Gini e “Perda "
+                "logarítmica” e “Entropia” para o ganho de informação de Shannon."
             ),
             de=(
                 "Die Funktion zur Messung der Qualität einer Aufteilung. Unterstützte "
-                "Kriterien sind 'gini' für die Gini-Unreinheit sowie 'log_loss' und "
-                "'entropy' für den Shannon-Informationsgewinn."
+                "Kriterien sind “Gini-Unreinheit” für die Gini-Unreinheit sowie “Log "
+                "Loss” und “Entropie” für den Shannon-Informationsgewinn."
             ),
             zh=(
-                "衡量分裂质量的函数。支持的准则有：'gini'（基尼不纯度）、"
-                "'log_loss' 和 'entropy'（香农信息增益）。"
+                "衡量分裂质量的函数。支持的准则有：“基尼不纯度”（基尼不纯度）、"
+                "“对数损失”和“熵”（香农信息增益）。"
             ),
         ),
         alias=MultilingualString(
@@ -69,30 +69,11 @@ class DecisionTreeClassifierSchema(BaseSchema):
         low=1,
         high=10,
         description=MultilingualString(
-            en=(
-                "The maximum depth of the tree. If None, then nodes are expanded "
-                "until all leaves are pure or until all leaves contain less than "
-                "min_samples_split samples."
-            ),
-            es=(
-                "La profundidad máxima del árbol. Si es None, los nodos se expanden "
-                "hasta que todas las hojas sean puras o hasta que todas las hojas "
-                "contengan menos de min_samples_split muestras."
-            ),
-            pt=(
-                "A profundidade máxima da árvore. Se None, os nós são expandidos "
-                "até que todas as folhas sejam puras ou até que todas as folhas "
-                "contenham menos de min_samples_split amostras."
-            ),
-            de=(
-                "Die maximale Tiefe des Baums. Bei None werden Knoten erweitert, bis "
-                "alle Blätter rein sind oder weniger als min_samples_split Stichproben "
-                "enthalten."
-            ),
-            zh=(
-                "树的最大深度。若为 None，则扩展节点直至所有叶节点纯净，"
-                "或叶节点包含的样本数少于 min_samples_split。"
-            ),
+            en="The maximum depth of the tree.",
+            es="La profundidad máxima del árbol.",
+            pt="A profundidade máxima da árvore.",
+            de="Die maximale Tiefe des Baums.",
+            zh="树的最大深度。",
         ),
         alias=MultilingualString(
             en="Max depth",
@@ -154,27 +135,25 @@ class DecisionTreeClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "The number of features to consider when looking for the best split. "
-                "If float, then max_features is a percentage of the total number of "
-                "features."
+                "With “Fraction of the features”, it is that share of the total number "
+                "of features."
             ),
             es=(
                 "El número de características a considerar al buscar la mejor "
-                "división. Si es float, entonces max_features es un porcentaje del "
-                "total de características."
+                "división. Con “Fracción de las características”, es esa proporción "
+                "del total de características."
             ),
             pt=(
                 "O número de características a considerar ao buscar a melhor divisão. "
-                "Se float, max_features é uma porcentagem do total de características."
+                "Com “Fração das características”, é essa proporção do total de "
+                "características."
             ),
             de=(
                 "Die Anzahl der Merkmale, die bei der Suche nach der besten Aufteilung "
-                "berücksichtigt werden. Als Float ist max_features ein Prozentsatz "
-                "der Gesamtzahl der Merkmale."
+                "berücksichtigt werden. Mit “Anteil der Merkmale” ist es dieser Anteil "
+                "an der Gesamtzahl der Merkmale."
             ),
-            zh=(
-                "寻找最佳分裂时考虑的特征数量。若为浮点数，"
-                "则 max_features 表示特征总数的百分比。"
-            ),
+            zh="寻找最佳分裂时考虑的特征数量。选择“特征比例”时，表示占特征总数的比例。",
         ),
         alias=MultilingualString(
             en="Max features",
@@ -189,31 +168,34 @@ class DecisionTreeClassifierSchema(BaseSchema):
         fixed=None,
         description=MultilingualString(
             en=(
-                "Weights associated with classes, used to correct for class "
-                "imbalance. 'balanced' automatically adjusts weights inversely "
-                "proportional to class frequencies. Use None for no weighting."
+                "Weights associated with classes, used to correct for class imbalance. "
+                "“Weighted by inverse class frequency” automatically adjusts weights "
+                "inversely proportional to class frequencies. When not specified, no "
+                "weighting is applied."
             ),
             es=(
-                "Pesos asociados a las clases, usados para corregir el desbalance "
-                "de clases. 'balanced' ajusta automáticamente los pesos de forma "
-                "inversamente proporcional a la frecuencia de cada clase. Use None "
-                "para no aplicar ponderación."
+                "Pesos asociados a las clases, usados para corregir el desbalance de "
+                "clases. “Ponderado por la frecuencia inversa de clase” ajusta "
+                "automáticamente los pesos de forma inversamente proporcional a la "
+                "frecuencia de cada clase. Si no se indica, no se aplica ponderación."
             ),
             pt=(
-                "Pesos associados às classes, usados para corrigir o "
-                "desbalanceamento de classes. 'balanced' ajusta automaticamente os "
-                "pesos de forma inversamente proporcional à frequência de cada "
-                "classe. Use None para não aplicar ponderação."
+                "Pesos associados às classes, usados para corrigir o desbalanceamento "
+                "de classes. “Ponderado pela frequência inversa da classe” ajusta "
+                "automaticamente os pesos de forma inversamente proporcional à "
+                "frequência de cada classe. Se não for indicado, não se aplica "
+                "ponderação."
             ),
             de=(
-                "Gewichte, die den Klassen zugeordnet sind, um "
-                "Klassenungleichgewichte auszugleichen. 'balanced' passt die "
-                "Gewichte automatisch umgekehrt proportional zur "
-                "Klassenhäufigkeit an. Verwenden Sie None für keine Gewichtung."
+                "Gewichte, die den Klassen zugeordnet sind, um Klassenungleichgewichte "
+                "auszugleichen. “Gewichtet nach inverser Klassenhäufigkeit” passt die "
+                "Gewichte automatisch umgekehrt proportional zur Klassenhäufigkeit an. "
+                "Wenn nicht angegeben, wird keine Gewichtung angewendet."
             ),
             zh=(
-                "与类别关联的权重，用于纠正类别不平衡。'balanced'会根据类别频率的"
-                "反比自动调整权重。使用None表示不加权。"
+                "与类别关联的权重，用于纠正类别不平衡。"
+                "“按类别频率的倒数加权”会根据类别频率的反比自动调整权重。"
+                "未指定时不加权。"
             ),
         ),
         alias=MultilingualString(

@@ -248,22 +248,22 @@ class MultiQueryTransformationSchema(LLMQueryTransformationSchema):
         description=MultilingualString(
             en="Optional chunk scorer that reorders the merged chunks of every"
             " transformed query against the original user message and keeps its"
-            " top-k. Only retrievers that can score chunks are offered; choose"
-            " null to disable reranking.",
+            " top-k. Only retrievers that can score chunks are offered; leave it"
+            " unspecified to disable reranking.",
             es="Recuperador opcional que reordena los segmentos fusionados de cada"
             " consulta transformada según el mensaje original del usuario y conserva"
-            " su top-k. Puede ser cualquier recuperador; elige null para desactivar"
-            " el reordenamiento.",
+            " su top-k. Puede ser cualquier recuperador; déjalo sin indicar para"
+            " desactivar el reordenamiento.",
             pt="Recuperador opcional que reordena os fragmentos mesclados de cada"
             " consulta transformada em relação à mensagem original do usuário e"
-            " mantém seu top-k. Pode ser qualquer recuperador; escolha null para"
-            " desativar o reordenamento.",
+            " mantém seu top-k. Pode ser qualquer recuperador; deixe-o sem indicar"
+            " para desativar o reordenamento.",
             de="Optionaler Retriever, der die zusammengeführten Chunks aller"
             " transformierten Anfragen anhand der ursprünglichen Benutzernachricht"
-            " ordnet und sein top-k behält. Jeder Retriever ist möglich; null"
-            " wählen, um das Reranking zu deaktivieren.",
+            " ordnet und sein top-k behält. Jeder Retriever ist möglich; ohne"
+            " Angabe wird das Reranking deaktiviert.",
             zh="可选的检索器，根据原始用户消息对每个转换查询合并后的块进行重新排序，"
-            "并保留其 top-k。可以使用任意检索器；选择 null 以禁用重排序。",
+            "并保留其 top-k。可以使用任意检索器；不指定则禁用重排序。",
         ),
         alias=MultilingualString(
             en="Reranker",

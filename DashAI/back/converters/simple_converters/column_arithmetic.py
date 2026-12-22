@@ -72,23 +72,23 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
         description=MultilingualString(
             en=(
                 "Arithmetic operation to apply between the selected columns "
-                "(or between the single selected column and 'constant')."
+                "(or between the single selected column and the “Constant”)."
             ),
             es=(
                 "Operación aritmética a aplicar entre las columnas "
-                "seleccionadas (o entre la única columna seleccionada y "
-                "'constant')."
+                "seleccionadas (o entre la única columna seleccionada y la "
+                "“Constante”)."
             ),
             pt=(
                 "Operação aritmética a aplicar entre as colunas selecionadas "
-                "(ou entre a única coluna selecionada e 'constant')."
+                "(ou entre a única coluna selecionada e a “Constante”)."
             ),
             de=(
                 "Arithmetische Operation zwischen den ausgewählten Spalten "
-                "(oder zwischen der einzelnen ausgewählten Spalte und "
-                "'constant')."
+                "(oder zwischen der einzelnen ausgewählten Spalte und der "
+                "“Konstante”)."
             ),
-            zh="在所选列之间（或在单个所选列与 'constant' 之间）应用的算术运算。",
+            zh="在所选列之间（或在单个所选列与“常数”之间）应用的算术运算。",
         ),
         alias=MultilingualString(
             en="Operation",
@@ -137,31 +137,31 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
                 "When two columns are selected, swap the operand order. By "
                 "default the operation is 'first column' OP 'second column' "
                 "(in dataset order); enable this to compute 'second' OP "
-                "'first' instead. Only affects subtract and divide."
+                "'first' instead. Only affects “Subtract (-)” and “Divide (/)”."
             ),
             es=(
                 "Cuando se seleccionan dos columnas, invierte el orden de los "
                 "operandos. Por defecto la operación es 'primera columna' OP "
                 "'segunda columna' (en el orden del dataset); actívalo para "
-                "calcular 'segunda' OP 'primera'. Solo afecta a restar y "
-                "dividir."
+                "calcular 'segunda' OP 'primera'. Solo afecta a “Restar (-)” y "
+                "“Dividir (/)”."
             ),
             pt=(
                 "Quando duas colunas são selecionadas, inverte a ordem dos "
                 "operandos. Por padrão a operação é 'primeira coluna' OP "
                 "'segunda coluna' (na ordem do dataset); ative para calcular "
-                "'segunda' OP 'primeira'. Afeta apenas subtrair e dividir."
+                "'segunda' OP 'primeira'. Afeta apenas “Subtrair (-)” e “Dividir (/)”."
             ),
             de=(
                 "Wenn zwei Spalten ausgewählt sind, wird die Reihenfolge der "
                 "Operanden getauscht. Standardmäßig ist die Operation 'erste "
                 "Spalte' OP 'zweite Spalte' (in Datensatzreihenfolge); "
                 "aktivieren, um stattdessen 'zweite' OP 'erste' zu berechnen. "
-                "Betrifft nur Subtraktion und Division."
+                "Betrifft nur “Subtrahieren (-)” und “Dividieren (/)”."
             ),
             zh="当选择两列时，交换操作数顺序。默认运算为'第一列' OP '第二列'"
             "（按数据集顺序）；启用此项则改为计算'第二列' OP '第一列'。"
-            "仅影响减法和除法。",
+            "仅影响“减 (-)”和“除 (/)”。",
         ),
         alias=MultilingualString(
             en="Swap operands",
@@ -176,22 +176,22 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
         None,
         description=MultilingualString(
             en=(
-                "Name of the resulting column. If null, a name is generated "
+                "Name of the resulting column. When not specified, a name is generated "
                 "from the operands and the operation."
             ),
             es=(
-                "Nombre de la columna resultante. Si es nulo, se genera un "
+                "Nombre de la columna resultante. Si no se indica, se genera un "
                 "nombre a partir de los operandos y la operación."
             ),
             pt=(
-                "Nome da coluna resultante. Se nulo, um nome é gerado a "
+                "Nome da coluna resultante. Se não for indicado, um nome é gerado a "
                 "partir dos operandos e da operação."
             ),
             de=(
-                "Name der resultierenden Spalte. Wenn null, wird ein Name "
+                "Name der resultierenden Spalte. Wenn nicht angegeben, wird ein Name "
                 "aus den Operanden und der Operation generiert."
             ),
-            zh="结果列的名称。如果为空，将根据操作数和运算生成名称。",
+            zh="结果列的名称。未指定时，将根据操作数和运算生成名称。",
         ),
         alias=MultilingualString(
             en="Output column name",
@@ -439,12 +439,12 @@ class ColumnArithmetic(FeatureEngineeringConverter, BaseConverter):
                 self.constant, bool
             ):
                 raise ValueError(
-                    "'constant' must be a number when a single column is "
+                    "'Constant' must be a number when a single column is "
                     "selected in scope."
                 )
             if not math.isfinite(self.constant):
                 raise ValueError(
-                    "'constant' must be a finite number (not NaN or "
+                    "'Constant' must be a finite number (not NaN or "
                     "infinite) when a single column is selected in scope."
                 )
             operand_b_mode = "constant"

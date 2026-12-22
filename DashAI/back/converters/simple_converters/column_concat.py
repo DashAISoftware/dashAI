@@ -68,23 +68,23 @@ class ColumnConcatSchema(AddColumnsConverterSchema):
         None,
         description=MultilingualString(
             en=(
-                "Optional string inserted between the two operands. If null, "
-                "they are joined directly with no separator."
+                "Optional string inserted between the two operands. When not "
+                "specified, they are joined directly with no separator."
             ),
             es=(
-                "String opcional insertado entre los dos operandos. Si es "
-                "nulo, se unen directamente sin separador."
+                "String opcional insertado entre los dos operandos. Si no se "
+                "indica, se unen directamente sin separador."
             ),
             pt=(
-                "String opcional inserida entre os dois operandos. Se nula, "
-                "são unidos diretamente sem separador."
+                "String opcional inserida entre os dois operandos. Se não for "
+                "indicada, são unidos diretamente sem separador."
             ),
             de=(
                 "Optionale Zeichenkette, die zwischen die beiden Operanden "
-                "eingefügt wird. Wenn null, werden sie direkt ohne "
+                "eingefügt wird. Wenn nicht angegeben, werden sie direkt ohne "
                 "Trennzeichen verbunden."
             ),
-            zh="插入在两个操作数之间的可选字符串。如果为空，则直接连接，无分隔符。",
+            zh="插入在两个操作数之间的可选字符串。未指定时直接连接，无分隔符。",
         ),
         alias=MultilingualString(
             en="Separator",
@@ -138,22 +138,22 @@ class ColumnConcatSchema(AddColumnsConverterSchema):
         None,
         description=MultilingualString(
             en=(
-                "Name of the resulting column. If null, a name is generated "
+                "Name of the resulting column. When not specified, a name is generated "
                 "from the operands."
             ),
             es=(
-                "Nombre de la columna resultante. Si es nulo, se genera un "
+                "Nombre de la columna resultante. Si no se indica, se genera un "
                 "nombre a partir de los operandos."
             ),
             pt=(
-                "Nome da coluna resultante. Se nulo, um nome é gerado a "
+                "Nome da coluna resultante. Se não for indicado, um nome é gerado a "
                 "partir dos operandos."
             ),
             de=(
-                "Name der resultierenden Spalte. Wenn null, wird ein Name "
+                "Name der resultierenden Spalte. Wenn nicht angegeben, wird ein Name "
                 "aus den Operanden generiert."
             ),
-            zh="结果列的名称。如果为空，将根据操作数生成名称。",
+            zh="结果列的名称。未指定时，将根据操作数生成名称。",
         ),
         alias=MultilingualString(
             en="Output column name",
@@ -365,7 +365,7 @@ class ColumnConcat(FeatureEngineeringConverter, BaseConverter):
         else:
             if not isinstance(self.constant, str):
                 raise ValueError(
-                    "'constant' must be a string when a single column is "
+                    "'Constant text' must be text when a single column is "
                     "selected in scope."
                 )
             operand_b_mode = "constant"

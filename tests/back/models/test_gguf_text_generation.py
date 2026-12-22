@@ -486,9 +486,9 @@ def test_init_wraps_llama_load_failure_for_cpu(component_root, monkeypatch):
 
     message = str(exc_info.value)
     assert cls.__name__ in message
-    assert "device: CPU" in message
+    assert "Device: CPU" in message
     assert str(gguf_path) in message
-    assert "context_window: 512" in message
+    assert "Context window: 512" in message
     assert "llama.cpp: Failed to load model from file: fake.gguf" in message
     assert "system memory" in message
     assert "MiB free" not in message
@@ -537,7 +537,7 @@ def test_build_load_error_cpu_does_not_report_stale_gpu_memory(device):
     )
     message = str(error)
 
-    assert "device: CPU" in message
+    assert "Device: CPU" in message
     assert "system memory" in message
     assert "llama.cpp reported" not in message
     assert "Another GGUF model may already be occupying the GPU" not in message

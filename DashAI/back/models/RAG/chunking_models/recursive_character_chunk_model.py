@@ -44,21 +44,21 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of characters to overlap between chunks. "
-                "Must be less than chunk_size."
+                "Must be less than the “Chunk size”."
             ),
             es=(
                 "Número de caracteres a solapar entre segmentos. "
-                "Debe ser menor que chunk_size."
+                "Debe ser menor que el “Tamaño de fragmento”."
             ),
             pt=(
                 "Número de caracteres a sobrepor entre fragmentos. "
-                "Deve ser menor que chunk_size."
+                "Deve ser menor que o “Tamanho do fragmento”."
             ),
             de=(
                 "Anzahl der Zeichen, die sich zwischen den Chunks überlappen. "
-                "Muss kleiner als chunk_size sein."
+                "Muss kleiner als die “Chunk-Größe” sein."
             ),
-            zh=("块之间重叠的字符数。必须小于 chunk_size。"),
+            zh=("块之间重叠的字符数。必须小于“块大小”。"),
         ),
         alias=MultilingualString(
             en="Chunk overlap",
@@ -106,8 +106,8 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
         chunk_size = info.data.get("chunk_size")
         if chunk_size is not None and v >= chunk_size:
             raise ValueError(
-                f"chunk_overlap must be less than chunk_size. "
-                f"Got chunk_overlap={v} and chunk_size={chunk_size}"
+                f"“Chunk overlap” must be less than “Chunk size”. "
+                f"Got a chunk overlap of {v} and a chunk size of {chunk_size}."
             )
         return v
 

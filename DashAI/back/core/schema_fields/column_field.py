@@ -304,6 +304,30 @@ class ColumnProblem:
     message: str
 
 
+def field_title(schema_cls: type, name: str) -> str:
+    """Name a field as the form shows it, in English.
+
+    Messages about a parameter are read by the user, who knows the field by its
+    title ("Color column"), never by its key (``color_column``).
+
+    Parameters
+    ----------
+    schema_cls : type
+        A ``BaseSchema`` subclass.
+    name : str
+        The field's key.
+
+    Returns
+    -------
+    str
+        The field's English title, or its key when it declares none.
+    """
+    field = getattr(schema_cls, "model_fields", {}).get(name)
+    extra = (field.json_schema_extra if field is not None else None) or {}
+    label = extra.get("display_name") if isinstance(extra, dict) else None
+    return getattr(label, "en", None) or (label if isinstance(label, str) else name)
+
+
 def find_column_problems(
     schema_cls: type,
     params: Mapping[str, Any],
@@ -326,12 +350,11 @@ def find_column_problems(
     problems: List[ColumnProblem] = []
     for name, spec in column_fields(schema_cls).items():
         column = column_value(params, name)
+        title = field_title(schema_cls, name)
         if column is None:
             if spec.required:
                 problems.append(
-                    ColumnProblem(
-                        name, "unset", f"Parameter '{name}' requires a column"
-                    )
+                    ColumnProblem(name, "unset", f"“{title}” requires a column")
                 )
             continue
         if is_document:
@@ -339,7 +362,7 @@ def find_column_problems(
                 ColumnProblem(
                     name,
                     "document",
-                    f"Parameter '{name}' takes a column, and documents have no columns",
+                    f"“{title}” takes a column, and documents have no columns",
                 )
             )
             continue
@@ -348,7 +371,7 @@ def find_column_problems(
                 ColumnProblem(
                     name,
                     "absent",
-                    f"The column {column!r} of parameter '{name}' is not a column "
+                    f"The column {column!r} of “{title}” is not a column "
                     "of the dataset",
                 )
             )
@@ -359,7 +382,7 @@ def find_column_problems(
                 ColumnProblem(
                     name,
                     "type",
-                    f"The column {column!r} of parameter '{name}' is "
+                    f"The column {column!r} of “{title}” is "
                     f"{column_type}, and the parameter takes a column of type "
                     f"{', '.join(spec.allowed_types)}",
                 )
@@ -370,7 +393,7 @@ def find_column_problems(
                 ColumnProblem(
                     name,
                     "in_scope",
-                    f"The column {column!r} of parameter '{name}' is also among "
+                    f"The column {column!r} of “{title}” is also among "
                     "the selected columns",
                 )
             )

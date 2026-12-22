@@ -172,7 +172,11 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
     """
 
     model_name: schema_field(
-        enum_field(enum=CROSS_ENCODER_MODEL_NAMES),
+        # Checkpoint ids are the names users know them by.
+        enum_field(
+            enum=CROSS_ENCODER_MODEL_NAMES,
+            labels={name: name for name in CROSS_ENCODER_MODEL_NAMES},
+        ),
         placeholder="cross-encoder/ms-marco-MiniLM-L-6-v2",
         description=MultilingualString(
             en="Pretrained SentenceTransformer cross-encoder model to use.",
@@ -197,17 +201,20 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
         description=MultilingualString(
             en="Final number of chunks to return after reranking. The "
             "candidate set size is determined by the child retriever's "
-            "own top_k.",
+            "own “Selected chunks (top-k)”.",
             es="Número final de segmentos a devolver tras el reordenamiento. "
-            "El tamaño del conjunto candidato lo define el top_k propio "
-            "del recuperador hijo.",
+            "El tamaño del conjunto candidato lo define el campo “Fragmentos "
+            "seleccionados (top-k)” del propio recuperador hijo.",
             pt="Número final de fragmentos a devolver após o reordenamento. "
-            "O tamanho do conjunto candidato é definido pelo top_k do "
-            "próprio recuperador filho.",
+            "O tamanho do conjunto candidato é definido pelo campo “Trechos "
+            "selecionados (top-k)” do próprio recuperador filho.",
             de="Endgültige Anzahl der nach der Neubewertung zurückzugebenden"
-            " Chunks. Die Größe des Kandidatensatzes wird durch den eigenen"
-            " top_k des Kind-Retrievers bestimmt.",
-            zh="重新排序后最终要返回的块数量。候选集大小由子检索器自身的 top_k 决定。",
+            " Chunks. Die Größe des Kandidatensatzes wird durch das eigene"
+            " Feld “Ausgewählte Fragmente (Top-k)” des Kind-Retrievers bestimmt.",
+            zh=(
+                "重新排序后最终要返回的块数量。"
+                "候选集大小由子检索器自身的“已选片段（top-k）”决定。"
+            ),
         ),
         alias=MultilingualString(
             en="Selected chunks (top-k)",

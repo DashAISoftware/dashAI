@@ -30,32 +30,50 @@ class KernelShapSchema(BaseSchema):
     """
 
     link: schema_field(
-        enum_field(enum=["identity", "logit"]),
+        enum_field(
+            enum=["identity", "logit"],
+            labels={
+                "identity": MultilingualString(
+                    en="Identity",
+                    es="Identidad",
+                    pt="Identidade",
+                    zh="恒等",
+                    de="Identität",
+                ),
+                "logit": MultilingualString(
+                    en="Logit",
+                    es="Logit",
+                    pt="Logit",
+                    zh="Logit",
+                    de="Logit",
+                ),
+            },
+        ),
         placeholder="identity",
         description=MultilingualString(
             en=(
                 "Link function to connect feature importance values to the "
-                "model's outputs. Options are 'identity' (identity function) "
-                "or 'logit' (log-odds)."
+                "model's outputs: “Identity” (identity function) or “Logit” "
+                "(log-odds)."
             ),
             es=(
                 "Función de enlace para conectar los valores de importancia de "
-                "características con las salidas del modelo. Opciones: 'identity' "
-                "(identidad) o 'logit' (log-odds)."
+                "características con las salidas del modelo: “Identidad” "
+                "(función identidad) o “Logit” (log-odds)."
             ),
             pt=(
                 "Função de ligação para conectar os valores de importância das "
-                "características às saídas do modelo. Opções: 'identity' "
-                "(identidade) ou 'logit' (log-odds)."
+                "características às saídas do modelo: “Identidade” "
+                "(função identidade) ou “Logit” (log-odds)."
             ),
             zh=(
                 "将特征重要性值连接到模型输出的链接函数。"
-                "选项：'identity'（恒等函数）或'logit'（对数几率）。"
+                "选项：“恒等”（恒等函数）或“Logit”（对数几率）。"
             ),
             de=(
                 "Verknüpfungsfunktion, um Merkmalswichtigkeitswerte mit den "
-                "Modellausgaben zu verbinden. Optionen: 'identity' "
-                "(Identitätsfunktion) oder 'logit' (Log-Odds)."
+                "Modellausgaben zu verbinden: “Identität” "
+                "(Identitätsfunktion) oder “Logit” (Log-Odds)."
             ),
         ),
         alias=MultilingualString(
@@ -72,29 +90,30 @@ class KernelShapSchema(BaseSchema):
         placeholder=True,
         description=MultilingualString(
             en=(
-                "Parameter to fit the explainer. 'true' if background data must "
-                "be sampled; otherwise the entire training set is used. Smaller "
+                "Parameter to fit the explainer. When enabled, background data is "
+                "sampled; when disabled, the entire training set is used. Smaller "
                 "datasets speed up the algorithm runtime."
             ),
             es=(
-                "Parámetro para ajustar el explicador. 'true' si se deben "
-                "muestrear los datos de fondo; de lo contrario se usa el "
+                "Parámetro para ajustar el explicador. Cuando está activado, se "
+                "muestrean los datos de fondo; cuando está desactivado, se usa el "
                 "conjunto de entrenamiento completo. Conjuntos más pequeños "
                 "reducen el tiempo de ejecución."
             ),
             pt=(
-                "Parâmetro para ajustar o explicador. 'true' se os dados de "
-                "fundo devem ser amostrados; caso contrário, usa-se o conjunto "
+                "Parâmetro para ajustar o explicador. Quando ativado, os dados de "
+                "fundo são amostrados; quando desativado, usa-se o conjunto "
                 "de treinamento completo. Conjuntos menores reduzem o tempo de "
                 "execução."
             ),
             zh=(
-                "用于拟合解释器的参数。如果需要对背景数据进行采样则为'true'；"
-                "否则使用整个训练集。较小的数据集可加速算法运行时间。"
+                "用于拟合解释器的参数。启用时对背景数据进行采样；"
+                "禁用时使用整个训练集。较小的数据集可加速算法运行时间。"
             ),
             de=(
-                "Parameter zum Anpassen des Erklärers. 'true', wenn Hintergrunddaten "
-                "gesamplet werden müssen; sonst wird der gesamte Trainingssatz "
+                "Parameter zum Anpassen des Erklärers. Wenn aktiviert, werden "
+                "Hintergrunddaten gesamplet; wenn deaktiviert, wird der gesamte "
+                "Trainingssatz "
                 "verwendet. Kleinere Datensätze beschleunigen die Laufzeit."
             ),
         ),
@@ -112,22 +131,22 @@ class KernelShapSchema(BaseSchema):
         placeholder=0.2,
         description=MultilingualString(
             en=(
-                "If 'Sample background data' is selected, this corresponds to "
+                "When “Sample background data” is enabled, this corresponds to "
                 "the fraction of background samples to draw from the training set."
             ),
             es=(
-                "Si se selecciona 'Muestrear datos de fondo', entonces corresponde "
+                "Cuando “Muestrear datos de fondo” está activado, corresponde "
                 "a la proporción de muestras de fondo a extraer "
                 "del conjunto de entrenamiento."
             ),
             pt=(
-                "Se 'Amostrar dados de fundo' estiver selecionado, corresponde "
+                "Quando “Amostrar dados de fundo” está ativado, corresponde "
                 "à fração de amostras de fundo a extrair do conjunto de "
                 "treinamento."
             ),
-            zh="如果选择了'采样背景数据'，则对应从训练集中抽取的背景样本比例。",
+            zh="启用“采样背景数据”时，对应从训练集中抽取的背景样本比例。",
             de=(
-                "Wenn 'Hintergrunddaten samplen' ausgewählt ist, entspricht dies dem "
+                "Wenn “Hintergrunddaten samplen” aktiviert ist, entspricht dies dem "
                 "Anteil der Hintergrundproben aus dem Trainingssatz."
             ),
         ),
@@ -141,35 +160,54 @@ class KernelShapSchema(BaseSchema):
     )  # type: ignore
 
     fit_parameter_sampling_method: schema_field(
-        enum_field(enum=["shuffle", "kmeans"]),
+        enum_field(
+            enum=["shuffle", "kmeans"],
+            labels={
+                "shuffle": MultilingualString(
+                    en="Random sample",
+                    es="Muestra aleatoria",
+                    pt="Amostra aleatória",
+                    zh="随机采样",
+                    de="Zufallsstichprobe",
+                ),
+                "kmeans": MultilingualString(
+                    en="K-Means summary",
+                    es="Resumen con K-Means",
+                    pt="Resumo com K-Means",
+                    zh="K-Means 汇总",
+                    de="Zusammenfassung mit K-Means",
+                ),
+            },
+        ),
         placeholder="shuffle",
         description=MultilingualString(
             en=(
-                "If 'true', choose to sample random "
-                "instances with 'shuffle' or summarize the dataset with "
-                "'kmeans'. If there are categorical features, 'shuffle' is used "
-                "by default."
+                "When “Sample background data” is enabled, choose to sample "
+                "random instances with “Random sample” or summarize the dataset "
+                "with “K-Means summary”. If there are categorical features, "
+                "“Random sample” is used."
             ),
             es=(
-                "Si es 'true', elija muestrear "
-                "instancias aleatorias con 'shuffle' o resumir el conjunto con "
-                "'kmeans'. Si hay características categóricas, se usa 'shuffle' "
-                "por defecto."
+                "Cuando “Muestrear datos de fondo” está activado, elija muestrear "
+                "instancias aleatorias con “Muestra aleatoria” o resumir el "
+                "conjunto con “Resumen con K-Means”. Si hay características "
+                "categóricas, se usa “Muestra aleatoria”."
             ),
             pt=(
-                "Se for 'true', escolha amostrar instâncias aleatórias com "
-                "'shuffle' ou resumir o conjunto de dados com 'kmeans'. Se "
-                "houver características categóricas, 'shuffle' é usado por "
-                "padrão."
+                "Quando “Amostrar dados de fundo” está ativado, escolha amostrar "
+                "instâncias aleatórias com “Amostra aleatória” ou resumir o "
+                "conjunto de dados com “Resumo com K-Means”. Se houver "
+                "características categóricas, usa-se “Amostra aleatória”."
             ),
             zh=(
-                "如果为'true'，选择用'shuffle'随机采样实例或用'kmeans'汇总数据集。"
-                "如果存在类别特征，默认使用'shuffle'。"
+                "启用“采样背景数据”时，选择用“随机采样”随机抽取实例，"
+                "或用“K-Means 汇总”汇总数据集。如果存在类别特征，则使用“随机采样”。"
             ),
             de=(
-                "Wenn 'true', werden zufällige Instanzen mit 'shuffle' gesamplet "
-                "oder der Datensatz mit 'kmeans' zusammengefasst. Bei kategorialen "
-                "Merkmalen wird standardmäßig 'shuffle' verwendet."
+                "Wenn “Hintergrunddaten samplen” aktiviert ist, werden zufällige "
+                "Instanzen mit “Zufallsstichprobe” gesamplet oder der Datensatz mit "
+                "“Zusammenfassung mit K-Means” zusammengefasst. Bei kategorialen "
+                "Merkmalen wird “Zufallsstichprobe” verwendet."
             ),
         ),
         alias=MultilingualString(

@@ -249,7 +249,7 @@ class RetrievalExpansionSchema(BaseSchema):
         """
         if not isinstance(value, bool):
             raise ValueError(
-                f"'{ENABLE_FIELD}' must be a boolean, got "
+                f"“Retrieve then expand” must be a boolean, got "
                 f"{type(value).__name__} {value!r}."
             )
         return value
@@ -281,12 +281,12 @@ class RetrievalExpansionSchema(BaseSchema):
         """
         if isinstance(value, bool) or not isinstance(value, int):
             raise ValueError(
-                f"'{WINDOW_FIELD}' must be an integer, got "
+                f"“Expansion window” must be an integer, got "
                 f"{type(value).__name__} {value!r}."
             )
         if value < 1 or value > MAX_EXPAND_WINDOW:
             raise ValueError(
-                f"'{WINDOW_FIELD}' must be between 1 and {MAX_EXPAND_WINDOW}, "
+                f"“Expansion window” must be between 1 and {MAX_EXPAND_WINDOW}, "
                 f"got {value}."
             )
         return value

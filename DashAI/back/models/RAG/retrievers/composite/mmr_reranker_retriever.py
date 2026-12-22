@@ -72,15 +72,18 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Final number of chunks to select. The candidate set size "
-            "is determined by the child retriever's own top_k.",
+            "is determined by the child retriever's own “Selected chunks (top-k)”.",
             es="Número final de segmentos a seleccionar. El tamaño del "
-            "conjunto candidato lo define el top_k propio del recuperador hijo.",
+            "conjunto candidato lo define el campo “Fragmentos seleccionados "
+            "(top-k)” del propio recuperador hijo.",
             pt="Número final de fragmentos a selecionar. O tamanho do "
-            "conjunto candidato é definido pelo top_k do próprio recuperador filho.",
+            "conjunto candidato é definido pelo campo “Trechos selecionados "
+            "(top-k)” do próprio recuperador filho.",
             de="Endgültige Anzahl der auszuwählenden Chunks. Die Größe des "
-            "Kandidatensatzes wird durch den eigenen top_k des Kind-Retrievers "
+            "Kandidatensatzes wird durch das eigene Feld “Ausgewählte Fragmente "
+            "(Top-k)” des Kind-Retrievers "
             "bestimmt.",
-            zh="最终要选择的块数量。候选集大小由子检索器自身的 top_k 决定。",
+            zh="最终要选择的块数量。候选集大小由子检索器自身的“已选片段（top-k）”决定。",
         ),
         alias=MultilingualString(
             en="Selected chunks (top-k)",

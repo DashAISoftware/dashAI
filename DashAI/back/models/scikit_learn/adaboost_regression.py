@@ -62,25 +62,25 @@ class AdaBoostRegressionSchema(BaseSchema):
         high=2.0,
         description=MultilingualString(
             en=(
-                "Weight applied to each regressor at each boosting iteration. "
-                "There is a trade-off between learning_rate and n_estimators."
+                "Weight applied to each regressor at each boosting iteration. There is "
+                "a trade-off between “Learning rate” and “N estimators”."
             ),
             es=(
-                "Peso aplicado a cada regresor en cada iteración de boosting. "
-                "Existe un trade-off entre learning_rate y n_estimators."
+                "Peso aplicado a cada regresor en cada iteración de boosting. Existe "
+                "un compromiso entre “Tasa de aprendizaje” y “N estimadores”."
             ),
             pt=(
-                "Peso aplicado a cada regressor em cada iteração de boosting. "
-                "Existe um trade-off entre learning_rate e n_estimators."
+                "Peso aplicado a cada regressor em cada iteração de boosting. Existe "
+                "um compromisso entre “Taxa de aprendizado” e “N estimadores”."
             ),
             de=(
                 "Gewicht, das bei jeder Boosting-Iteration auf jeden Regressor "
-                "angewendet wird. "
-                "Es gibt einen Trade-off zwischen Lernrate und Anzahl Schätzer."
+                "angewendet wird. Es gibt einen Zielkonflikt zwischen “Lernrate” und "
+                "“Anzahl Schätzer”."
             ),
             zh=(
                 "每次 Boosting 迭代中应用于每个回归器的权重。"
-                "learning_rate 与 n_estimators 之间存在权衡。"
+                "“学习率”与“估计器数量”之间存在权衡。"
             ),
         ),
         alias=MultilingualString(
@@ -124,26 +124,27 @@ class AdaBoostRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Seed des Pseudozufallszahlengenerators. Übergeben Sie eine ganze "
-                "Zahl für "
-                "reproduzierbare Ausgaben oder None, um keinen bestimmten Seed "
-                "festzulegen."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数以获得可复现的输出，"
-                "或传入 None 不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(

@@ -24,7 +24,10 @@
               "type": "object"
             }
           },
-          "required": ["component", "params"],
+          "required": [
+            "component",
+            "params"
+          ],
           "title": "Regressor",
           "type": "object"
         },
@@ -38,7 +41,7 @@
               "type": "null"
             }
           ],
-          "description": "How many past values the regressor reads to predict the next one. Left empty: it uses one season of lags (the value of Season length, or the season of the frequency when that field is empty too), with a minimum of 3. A number sets another count.",
+          "description": "How many past values the regressor reads to predict the next one. Left empty: it uses one season of lags (the value of “Season length”, or the season of the frequency when that field is empty too), with a minimum of 3. A number sets another count.",
           "placeholder": null,
           "title": "Lags"
         },
@@ -52,7 +55,7 @@
               "type": "null"
             }
           ],
-          "description": "How many steps make up one season. Only used for the default lags: it sets how many lags are read when Lags is left empty; it does not model the seasonality. Left empty, it uses the season of the series' frequency (monthly: 12, daily: 7, hourly: 24; 1 if the frequency has no known cycle). A number sets another cycle.",
+          "description": "How many steps make up one season. Only used for the default lags: it sets how many lags are read when “Lags” is left empty; it does not model the seasonality. Left empty, it uses the season of the series' frequency (monthly: 12, daily: 7, hourly: 24; 1 if the frequency has no known cycle). A number sets another cycle.",
           "placeholder": {
             "fixed_value": null,
             "lower_bound": 1,
@@ -114,13 +117,13 @@
       "description": "Schema that configures the Ordinary Least-Squares Linear Regression model.\n\nLinear Regression fits a linear model by minimising the residual sum of squares\nbetween observed targets and predicted values. It is used for tabular regression\ntasks. The underlying implementation is\n``sklearn.linear_model.LinearRegression``.",
       "properties": {
         "fit_intercept": {
-          "description": "Whether to calculate the intercept for this model. If set to False, no intercept will be used in calculations (e.g., data is expected to be centered).",
+          "description": "Whether to calculate the intercept for this model. When disabled, no intercept will be used in calculations (e.g., data is expected to be centered).",
           "placeholder": true,
           "title": "Fit intercept",
           "type": "boolean"
         },
         "copy_X": {
-          "description": "If True, X will be copied; else, it may be overwritten.",
+          "description": "When enabled, X will be copied; otherwise, it may be overwritten.",
           "placeholder": true,
           "title": "Copy X",
           "type": "boolean"
@@ -135,18 +138,23 @@
               "type": "null"
             }
           ],
-          "description": "The number of jobs to use for the computation. None means 1 job, while -1 means using all processors.",
+          "description": "The number of jobs to use for the computation. When not specified, 1 job is used.",
           "placeholder": null,
           "title": "N jobs"
         },
         "positive": {
-          "description": "When set to True, forces the coefficients to be positive.",
+          "description": "When enabled, forces the coefficients to be positive.",
           "placeholder": false,
           "title": "Positive",
           "type": "boolean"
         }
       },
-      "required": ["fit_intercept", "copy_X", "n_jobs", "positive"],
+      "required": [
+        "fit_intercept",
+        "copy_X",
+        "n_jobs",
+        "positive"
+      ],
       "title": "LinearRegressionSchema",
       "type": "object"
     },

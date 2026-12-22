@@ -47,35 +47,64 @@ class DiceCounterfactualSchema(BaseSchema):
     )  # type: ignore
 
     method: schema_field(
-        enum_field(enum=["random", "genetic", "kdtree"]),
+        enum_field(
+            enum=["random", "genetic", "kdtree"],
+            labels={
+                "random": MultilingualString(
+                    en="Random perturbations",
+                    es="Perturbaciones aleatorias",
+                    pt="Perturbações aleatórias",
+                    zh="随机扰动",
+                    de="Zufällige Störungen",
+                ),
+                "genetic": MultilingualString(
+                    en="Genetic algorithm",
+                    es="Algoritmo genético",
+                    pt="Algoritmo genético",
+                    zh="遗传算法",
+                    de="Genetischer Algorithmus",
+                ),
+                "kdtree": MultilingualString(
+                    en="Nearest training examples (k-d tree)",
+                    es="Ejemplos de entrenamiento más cercanos (árbol kd)",
+                    pt="Exemplos de treinamento mais próximos (árvore k-d)",
+                    zh="最近的训练样本（k-d 树）",
+                    de="Nächste Trainingsbeispiele (k-d-Baum)",
+                ),
+            },
+        ),
         placeholder="random",
         description=MultilingualString(
             en=(
-                "Counterfactual search strategy: 'random' (random sampling of "
-                "feature perturbations), 'genetic' (genetic algorithm "
-                "optimizing proximity and diversity) or 'kdtree' (closest "
-                "real training examples)."
+                "Counterfactual search strategy: “Random perturbations” (random "
+                "sampling of feature perturbations), “Genetic algorithm” "
+                "(optimizes proximity and diversity) or “Nearest training "
+                "examples (k-d tree)” (closest real training examples)."
             ),
             es=(
-                "Estrategia de búsqueda: 'random' (muestreo aleatorio de "
-                "perturbaciones), 'genetic' (algoritmo genético que optimiza "
-                "proximidad y diversidad) o 'kdtree' (ejemplos reales más "
-                "cercanos del entrenamiento)."
+                "Estrategia de búsqueda: “Perturbaciones aleatorias” (muestreo "
+                "aleatorio de perturbaciones), “Algoritmo genético” (optimiza "
+                "proximidad y diversidad) o “Ejemplos de entrenamiento más "
+                "cercanos (árbol kd)” (ejemplos reales más cercanos del "
+                "entrenamiento)."
             ),
             pt=(
-                "Estratégia de busca: 'random' (amostragem aleatória de "
-                "perturbações), 'genetic' (algoritmo genético que otimiza "
-                "proximidade e diversidade) ou 'kdtree' (exemplos reais mais "
-                "próximos do treinamento)."
+                "Estratégia de busca: “Perturbações aleatórias” (amostragem "
+                "aleatória de perturbações), “Algoritmo genético” (otimiza "
+                "proximidade e diversidade) ou “Exemplos de treinamento mais "
+                "próximos (árvore k-d)” (exemplos reais mais próximos do "
+                "treinamento)."
             ),
             zh=(
-                "反事实搜索策略：'random'（随机采样特征扰动）、"
-                "'genetic'（优化接近度和多样性的遗传算法）或'kdtree'（最近的真实训练样本）。"
+                "反事实搜索策略：“随机扰动”（随机采样特征扰动）、"
+                "“遗传算法”（优化接近度和多样性）或“最近的训练样本（k-d 树）”"
+                "（最近的真实训练样本）。"
             ),
             de=(
-                "Suchstrategie: 'random' (zufällige Merkmalsstörungen), "
-                "'genetic' (genetischer Algorithmus für Nähe und Diversität) "
-                "oder 'kdtree' (nächstgelegene echte Trainingsbeispiele)."
+                "Suchstrategie: “Zufällige Störungen” (zufällige "
+                "Merkmalsstörungen), “Genetischer Algorithmus” (optimiert Nähe "
+                "und Diversität) oder “Nächste Trainingsbeispiele (k-d-Baum)” "
+                "(nächstgelegene echte Trainingsbeispiele)."
             ),
         ),
         alias=MultilingualString(

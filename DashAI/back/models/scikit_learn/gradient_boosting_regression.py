@@ -330,22 +330,22 @@ class GradientBoostingRSchema(BaseSchema):
         high=1.0,
         description=MultilingualString(
             en=(
-                "The alpha-quantile of the Huber loss function and the "
-                "quantile loss function."
+                "The alpha-quantile of the “Huber (robust to outliers)” and “Quantile” "
+                "loss functions."
             ),
             es=(
-                "El cuantil alfa de la función de pérdida de Huber y "
-                "la función de pérdida cuantil."
+                "El cuantil alfa de las funciones de pérdida “Huber (robusta ante "
+                "atípicos)” y “Cuantil”."
             ),
             pt=(
-                "O quantil alfa da função de perda de Huber e "
-                "da função de perda quantil."
+                "O quantil alfa das funções de perda “Huber (robusta a atípicos)” e "
+                "“Quantil”."
             ),
             de=(
-                "Das Alpha-Quantil der Huber-Verlustfunktion und "
-                "der Quantil-Verlustfunktion."
+                "Das Alpha-Quantil der Verlustfunktionen “Huber (robust gegen "
+                "Ausreißer)” und “Quantil”."
             ),
-            zh="Huber损失函数和分位数损失函数的alpha分位数。",
+            zh="“Huber（对离群点稳健）”和“分位数”损失函数的 alpha 分位数。",
         ),
         alias=MultilingualString(
             en="Alpha", es="Alfa", pt="Alfa", de="Alpha", zh="Alpha"
@@ -373,11 +373,27 @@ class GradientBoostingRSchema(BaseSchema):
         low=2,
         high=255,
         description=MultilingualString(
-            en="Grow trees with max_leaf_nodes in best-first fashion.",
-            es="Crecer árboles con max_leaf_nodes de manera best-first.",
-            pt="Crescer árvores com max_leaf_nodes de maneira melhor-primeiro.",
-            de="Bäume mit max_leaf_nodes nach dem Best-First-Verfahren wachsen lassen.",
-            zh="以最优优先方式生长最多含max_leaf_nodes个叶节点的树。",
+            en=(
+                "Grow trees with at most “Max leaf nodes” leaves in best-first "
+                "fashion. When not specified, the number of leaves is unlimited."
+            ),
+            es=(
+                "Crecer árboles con a lo sumo “Máximos nodos hoja” hojas de manera "
+                "best-first. Si no se indica, el número de hojas es ilimitado."
+            ),
+            pt=(
+                "Crescer árvores com no máximo “Máximos nós folha” folhas de maneira "
+                "melhor-primeiro. Se não for indicado, o número de folhas é ilimitado."
+            ),
+            de=(
+                "Bäume mit höchstens “Maximale Blattknoten” Blättern nach dem "
+                "Best-First-Verfahren wachsen lassen. Wenn nicht angegeben, ist die "
+                "Anzahl der Blätter unbegrenzt."
+            ),
+            zh=(
+                "以最优优先方式生长叶节点数最多为“最大叶节点数”的树。未指定时，"
+                "叶节点数不受限制。"
+            ),
         ),
         alias=MultilingualString(
             en="Max leaf nodes",
@@ -393,22 +409,22 @@ class GradientBoostingRSchema(BaseSchema):
         placeholder=False,
         description=MultilingualString(
             en=(
-                "When set to True, reuse the solution of the previous call "
-                "to fit and add more estimators to the ensemble."
+                "When enabled, reuse the solution of the previous training run and add "
+                "more estimators to the ensemble."
             ),
             es=(
-                "Cuando se establece en True, reutiliza la solución de la llamada "
-                "anterior a fit y agrega más estimadores al conjunto."
+                "Cuando está activado, reutiliza la solución del entrenamiento "
+                "anterior y agrega más estimadores al conjunto."
             ),
             pt=(
-                "Quando definido como True, reutiliza a solução da chamada anterior "
-                "a fit e adiciona mais estimadores ao conjunto."
+                "Quando ativado, reutiliza a solução do treinamento anterior e "
+                "adiciona mais estimadores ao conjunto."
             ),
             de=(
-                "Wenn True, wird die Lösung des vorherigen fit-Aufrufs wiederverwendet "
-                "und dem Ensemble weitere Schätzer hinzugefügt."
+                "Wenn aktiviert, wird die Lösung des vorherigen Trainings "
+                "wiederverwendet und dem Ensemble weitere Schätzer hinzugefügt."
             ),
-            zh="设为True时，复用上次fit调用的结果并向集成中添加更多估计器。",
+            zh="启用时，复用上次训练的结果并向集成中添加更多估计器。",
         ),
         alias=MultilingualString(
             en="Warm start",

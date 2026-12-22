@@ -66,14 +66,11 @@ class MinMaxScalerSchema(BaseSchema):
         bool_field(),
         False,
         description=MultilingualString(
-            en="Set to True to clip the data to the feature range.",
-            es="Ponlo en True para recortar los datos al rango de características.",
-            pt=(
-                "Defina como True para recortar os dados ao intervalo "
-                "de características."
-            ),
-            de="Auf True setzen, um die Daten auf den Merkmalsbereich zu begrenzen.",
-            zh="设置为 True 以将数据裁剪到特征范围内。",
+            en="When enabled, clips the data to the feature range.",
+            es="Cuando está activado, recorta los datos al rango de características.",
+            pt=("Quando ativado, recorta os dados ao intervalo de características."),
+            de="Wenn aktiviert, werden die Daten auf den Merkmalsbereich begrenzt.",
+            zh="启用时，将数据裁剪到特征范围内。",
         ),
         alias=MultilingualString(
             en="Clip to range",

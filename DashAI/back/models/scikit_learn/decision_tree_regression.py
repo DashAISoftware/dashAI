@@ -28,27 +28,28 @@ class DecisionTreeRegressionSchema(BaseSchema):
         high=32,
         description=MultilingualString(
             en=(
-                "The maximum depth of the tree. If None, nodes are expanded until "
-                "all leaves are pure or fewer than min_samples_split samples remain."
+                "The maximum depth of the tree. When not specified, nodes are expanded "
+                "until all leaves are pure or fewer than “Min samples split” samples "
+                "remain."
             ),
             es=(
-                "La profundidad máxima del árbol. Si es None, los nodos se expanden "
-                "hasta que todas las hojas sean puras o queden menos de "
-                "min_samples_split muestras."
+                "La profundidad máxima del árbol. Si no se indica, los nodos se "
+                "expanden hasta que todas las hojas sean puras o queden menos muestras "
+                "que “Mínimas muestras de división”."
             ),
             pt=(
-                "A profundidade máxima da árvore. Se None, os nós são expandidos até "
-                "que todas as folhas sejam puras ou restem menos de "
-                "min_samples_split amostras."
+                "A profundidade máxima da árvore. Se não for indicado, os nós são "
+                "expandidos até que todas as folhas sejam puras ou restem menos "
+                "amostras que “Mínimo de amostras para divisão”."
             ),
             de=(
-                "Die maximale Tiefe des Baums. Wenn None, werden Knoten erweitert, bis "
-                "alle Blätter rein sind oder weniger als min_samples_split Proben übrig"
-                "sind."
+                "Die maximale Tiefe des Baums. Wenn nicht angegeben, werden Knoten "
+                "erweitert, bis alle Blätter rein sind oder weniger Proben als "
+                "“Mindestproben Aufteilung” übrig sind."
             ),
             zh=(
-                "树的最大深度。若为 None，则节点持续展开，直到所有叶节点纯净或"
-                "剩余样本数少于 min_samples_split。"
+                "树的最大深度。未指定时，节点持续展开，"
+                "直到所有叶节点纯净或剩余样本数少于“最小分裂样本数”。"
             ),
         ),
         alias=MultilingualString(
@@ -115,25 +116,25 @@ class DecisionTreeRegressionSchema(BaseSchema):
         high=255,
         description=MultilingualString(
             en=(
-                "Grow a tree with at most max_leaf_nodes in best-first fashion. "
-                "If None, unlimited leaf nodes."
+                "Grow a tree with at most “Max leaf nodes” leaves in best-first "
+                "fashion. When not specified, the number of leaf nodes is unlimited."
             ),
             es=(
-                "Crecer un árbol con a lo sumo max_leaf_nodes de manera best-first. "
-                "Si es None, nodos hoja ilimitados."
+                "Crecer un árbol con a lo sumo “Máximos nodos hoja” hojas de manera "
+                "best-first. Si no se indica, los nodos hoja son ilimitados."
             ),
             pt=(
-                "Crescer uma árvore com no máximo max_leaf_nodes de forma best-first. "
-                "Se None, nós folha ilimitados."
+                "Crescer uma árvore com no máximo “Máximo de nós folha” folhas de "
+                "forma best-first. Se não for indicado, os nós folha são ilimitados."
             ),
             de=(
-                "Einen Baum mit höchstens max_leaf_nodes Blättern nach "
-                "Best-First-Strategie wachsen. "
-                "Wenn None, unbegrenzte Blattknoten."
+                "Einen Baum mit höchstens “Maximale Blattknoten” Blättern nach "
+                "Best-First-Strategie wachsen. Wenn nicht angegeben, ist die Anzahl "
+                "der Blattknoten unbegrenzt."
             ),
             zh=(
-                "以最优优先方式生长最多 max_leaf_nodes 个叶节点的树。"
-                "若为 None，则叶节点数不受限制。"
+                "以最优优先方式生长叶节点数最多为“最大叶节点数”的树。未指定时，"
+                "叶节点数不受限制。"
             ),
         ),
         alias=MultilingualString(
@@ -183,25 +184,27 @@ class DecisionTreeRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
-                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
-                "bestimmten Startwert."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数可获得可复现的输出，"
-                "传入 None 则不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(

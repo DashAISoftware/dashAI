@@ -107,11 +107,26 @@ class FastICASchema(BaseSchema):
         ),
         "unit-variance",
         description=MultilingualString(
-            en="If True, the data is whitened.",
-            es="Si es True, los datos se blanquean.",
-            pt="Se True, os dados são branqueados.",
-            de="Wenn True, werden die Daten geweißt.",
-            zh="如果为 True，则对数据进行白化处理。",
+            en=(
+                "How the data is whitened: “Arbitrary variance” or “Unit variance”. "
+                "When “Whiten (older setting)” is enabled, the data is whitened."
+            ),
+            es=(
+                "Cómo se blanquean los datos: “Varianza arbitraria” o “Varianza "
+                "unitaria”. Cuando “Blanquear (opción antigua)” está activado, los "
+                "datos se blanquean."
+            ),
+            pt=(
+                "Como os dados são branqueados: “Variância arbitrária” ou "
+                "“Variância unitária”. Quando “Branquear (opção antiga)” está "
+                "ativado, os dados são branqueados."
+            ),
+            de=(
+                "Wie die Daten geweißt werden: “Beliebige Varianz” oder "
+                "“Einheitsvarianz”. Wenn “Weißen (ältere Einstellung)” aktiviert "
+                "ist, werden die Daten geweißt."
+            ),
+            zh="数据的白化方式：“任意方差”或“单位方差”。启用“白化（旧选项）”时对数据进行白化处理。",
         ),
         alias=MultilingualString(
             en="Whiten",
@@ -243,25 +258,26 @@ class FastICASchema(BaseSchema):
         None,
         description=MultilingualString(
             en=(
-                "Used to initialize w_init when not specified, with a normal "
-                "distribution. Pass an int for reproducible results."
+                "Used to initialize the “Initial unmixing matrix” with a normal "
+                "distribution when it is not specified. A “Fixed seed” gives "
+                "reproducible results."
             ),
             es=(
-                "Usado para inicializar w_init cuando no se especifica, con "
-                "una distribución normal. Pasa un entero para resultados "
-                "reproducibles."
+                "Se usa para inicializar la “Matriz de separación inicial” con "
+                "una distribución normal si no se indica. Una “Semilla fija” da "
+                "resultados reproducibles."
             ),
             pt=(
-                "Usado para inicializar w_init quando não especificado, com "
-                "uma distribuição normal. Passe um inteiro para resultados "
-                "reproduzíveis."
+                "Usado para inicializar a “Matriz de separação inicial” com uma "
+                "distribuição normal se não for indicada. Uma “Semente fixa” dá "
+                "resultados reproduzíveis."
             ),
             de=(
-                "Zur Initialisierung von w_init verwendet, wenn nicht angegeben, "
-                "mit einer Normalverteilung. Ganzzahl übergeben für reproduzierbare "
-                "Ergebnisse."
+                "Initialisiert die “Anfängliche Entmischungsmatrix” mit einer "
+                "Normalverteilung, wenn sie nicht angegeben ist. Ein “Fester "
+                "Startwert” liefert reproduzierbare Ergebnisse."
             ),
-            zh="未指定时用正态分布初始化 w_init。传入整数以获得可重现的结果。",
+            zh="未指定“初始解混矩阵”时用正态分布对其初始化。“固定种子”可获得可重现的结果。",
         ),
         alias=MultilingualString(
             en="Random state",

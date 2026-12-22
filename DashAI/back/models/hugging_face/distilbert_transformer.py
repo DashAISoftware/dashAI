@@ -108,34 +108,34 @@ class DistilBertTransformerSchema(BaseSchema):
             en=(
                 "Weight decay is a regularization technique used in training "
                 "neural networks to prevent overfitting. In the context of the AdamW "
-                "optimizer, the 'weight_decay' parameter is the rate at which the "
+                "optimizer, the “Weight decay” parameter is the rate at which the "
                 "weights of all layers are reduced during training, provided that "
                 "this rate is not zero."
             ),
             es=(
                 "Weight decay es una técnica de regularización usada en el "
                 "entrenamiento de redes neuronales para prevenir sobreajuste. En el "
-                "contexto del optimizador AdamW, el parámetro 'weight_decay' es la "
-                "tasa a la cual los pesos de todas las capas se reducen durante el "
-                "entrenamiento, siempre que esta tasa no sea cero."
+                "contexto del optimizador AdamW, el parámetro “Decaimiento de pesos” "
+                "es la tasa a la cual los pesos de todas las capas se reducen durante "
+                "el entrenamiento, siempre que esta tasa no sea cero."
             ),
             pt=(
                 "O decaimento de peso é uma técnica de regularização usada no "
                 "treinamento de redes neurais para prevenir sobreajuste. No contexto "
-                "do otimizador AdamW, o parâmetro 'weight_decay' é a taxa na qual os "
-                "pesos de todas as camadas são reduzidos durante o treinamento, desde "
-                "que esta taxa não seja zero."
+                "do otimizador AdamW, o parâmetro “Decaimento de peso” é a taxa na "
+                "qual os pesos de todas as camadas são reduzidos durante o "
+                "treinamento, desde que esta taxa não seja zero."
             ),
             de=(
                 "Gewichtsabnahme ist eine Regularisierungstechnik im Training "
                 "neuronaler Netze zur Vermeidung von Überanpassung. Im Kontext des "
-                "AdamW-Optimierers ist 'weight_decay' die Rate, mit der die Gewichte "
-                "aller Schichten während des Trainings reduziert werden, sofern diese "
-                "Rate nicht null ist."
+                "AdamW-Optimierers ist “Gewichtsabnahme” die Rate, mit der die "
+                "Gewichte aller Schichten während des Trainings reduziert werden, "
+                "sofern diese Rate nicht null ist."
             ),
             zh=(
                 "权重衰减是神经网络训练中用于防止过拟合的正则化技术。"
-                "在 AdamW 优化器中，'weight_decay' 参数表示训练过程中各层权重的"
+                "在 AdamW 优化器中，“权重衰减”参数表示训练过程中各层权重的"
                 "衰减速率，当该速率不为零时生效。"
             ),
         ),
@@ -154,21 +154,21 @@ class DistilBertTransformerSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Log metrics for train split every n epochs during training. "
-                "If None, it won't log per epoch."
+                "If not specified, it won't log per epoch."
             ),
             es=(
                 "Registrar métricas del split de entrenamiento cada n épocas. "
-                "Si es None, no registrará por época."
+                "Si no se indica, no registrará por época."
             ),
             pt=(
                 "Registrar métricas do split de treinamento a cada n épocas. "
-                "Se None, não registrará por época."
+                "Se não for indicado, não registrará por época."
             ),
             de=(
                 "Trainingsmetriken alle n Epochen protokollieren. "
-                "Bei None wird kein epochenweises Protokoll erstellt."
+                "Wenn nicht angegeben, wird kein epochenweises Protokoll erstellt."
             ),
-            zh="训练期间每 n 个轮次记录训练集指标。若为 None，则不按轮次记录。",
+            zh="训练期间每 n 个轮次记录训练集指标。未指定时，不按轮次记录。",
         ),
         alias=MultilingualString(
             en="Log train every N epochs",
@@ -185,21 +185,21 @@ class DistilBertTransformerSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Log metrics for train split every n steps during training. "
-                "If None, it won't log per step."
+                "If not specified, it won't log per step."
             ),
             es=(
                 "Registrar métricas del split de entrenamiento cada n pasos. "
-                "Si es None, no registrará por paso."
+                "Si no se indica, no registrará por paso."
             ),
             pt=(
                 "Registrar métricas do split de treinamento a cada n passos. "
-                "Se None, não registrará por passo."
+                "Se não for indicado, não registrará por passo."
             ),
             de=(
                 "Trainingsmetriken alle n Schritte protokollieren. "
-                "Bei None wird kein schrittweises Protokoll erstellt."
+                "Wenn nicht angegeben, wird kein schrittweises Protokoll erstellt."
             ),
-            zh="训练期间每 n 步记录训练集指标。若为 None，则不按步骤记录。",
+            zh="训练期间每 n 步记录训练集指标。未指定时，不按步骤记录。",
         ),
         alias=MultilingualString(
             en="Log train every N steps",
@@ -216,21 +216,21 @@ class DistilBertTransformerSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Log metrics for validation split every n epochs during training. "
-                "If None, it won't log per epoch."
+                "If not specified, it won't log per epoch."
             ),
             es=(
                 "Registrar métricas del split de validación cada n épocas. "
-                "Si es None, no registrará por época."
+                "Si no se indica, no registrará por época."
             ),
             pt=(
                 "Registrar métricas do split de validação a cada n épocas. "
-                "Se None, não registrará por época."
+                "Se não for indicado, não registrará por época."
             ),
             de=(
                 "Validierungsmetriken alle n Epochen protokollieren. "
-                "Bei None wird kein epochenweises Protokoll erstellt."
+                "Wenn nicht angegeben, wird kein epochenweises Protokoll erstellt."
             ),
-            zh="训练期间每 n 个轮次记录验证集指标。若为 None，则不按轮次记录。",
+            zh="训练期间每 n 个轮次记录验证集指标。未指定时，不按轮次记录。",
         ),
         alias=MultilingualString(
             en="Log validation every N epochs",
@@ -247,21 +247,21 @@ class DistilBertTransformerSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Log metrics for validation split every n steps during training. "
-                "If None, it won't log per step."
+                "If not specified, it won't log per step."
             ),
             es=(
                 "Registrar métricas del split de validación cada n pasos. "
-                "Si es None, no registrará por paso."
+                "Si no se indica, no registrará por paso."
             ),
             pt=(
                 "Registrar métricas do split de validação a cada n passos. "
-                "Se None, não registrará por passo."
+                "Se não for indicado, não registrará por passo."
             ),
             de=(
                 "Validierungsmetriken alle n Schritte protokollieren. "
-                "Bei None wird kein schrittweises Protokoll erstellt."
+                "Wenn nicht angegeben, wird kein schrittweises Protokoll erstellt."
             ),
-            zh="训练期间每 n 步记录验证集指标。若为 None，则不按步骤记录。",
+            zh="训练期间每 n 步记录验证集指标。未指定时，不按步骤记录。",
         ),
         alias=MultilingualString(
             en="Log validation every N steps",

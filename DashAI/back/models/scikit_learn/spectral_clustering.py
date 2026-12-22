@@ -68,22 +68,23 @@ class SpectralClusteringSchema(BaseSchema):
         "rbf",
         description=MultilingualString(
             en=(
-                "Similarity measure used to construct the affinity graph. "
-                "'rbf' uses a Gaussian kernel controlled by 'gamma'."
+                "Similarity measure used to construct the affinity graph. “Radial "
+                "basis function” uses a Gaussian kernel controlled by “Gamma”."
             ),
             es=(
-                "Medida de similitud para construir el grafo de afinidad. "
-                "'rbf' usa un kernel gaussiano controlado por 'gamma'."
+                "Medida de similitud para construir el grafo de afinidad. “Función de "
+                "base radial” usa un kernel gaussiano controlado por “Gamma”."
             ),
             pt=(
                 "Medida de similaridade usada para construir o grafo de afinidade. "
-                "'rbf' usa um kernel gaussiano controlado por 'gamma'."
+                "“Função de base radial” usa um kernel gaussiano controlado por "
+                "“Gamma”."
             ),
             de=(
-                "Ähnlichkeitsmaß zur Konstruktion des Affinitätsgraphen. "
-                "'rbf' verwendet einen Gauß-Kernel, gesteuert über 'gamma'."
+                "Ähnlichkeitsmaß zur Konstruktion des Affinitätsgraphen. “Radiale "
+                "Basisfunktion” verwendet einen Gauß-Kernel, gesteuert über “Gamma”."
             ),
-            zh="用于构建亲和图的相似性度量。'rbf'使用由'gamma'控制的高斯核。",
+            zh="用于构建亲和图的相似性度量。“径向基函数”使用由“Gamma”控制的高斯核。",
         ),
         alias=MultilingualString(
             en="Affinity", es="Afinidad", pt="Afinidade", de="Affinität", zh="亲和度"
@@ -94,22 +95,22 @@ class SpectralClusteringSchema(BaseSchema):
         placeholder=1.0,
         description=MultilingualString(
             en=(
-                "Kernel coefficient for the 'rbf' affinity. "
-                "Ignored for other affinities."
+                "Kernel coefficient for the “Radial basis function” affinity. Ignored "
+                "for other affinities."
             ),
             es=(
-                "Coeficiente del kernel para la afinidad 'rbf'. "
-                "Se ignora para otras afinidades."
+                "Coeficiente del kernel para la afinidad “Función de base radial”. Se "
+                "ignora para otras afinidades."
             ),
             pt=(
-                "Coeficiente do kernel para a afinidade 'rbf'. "
+                "Coeficiente do kernel para a afinidade “Função de base radial”. "
                 "Ignorado para outras afinidades."
             ),
             de=(
-                "Kernel-Koeffizient für die 'rbf'-Affinität. "
-                "Wird für andere Affinitäten ignoriert."
+                "Kernel-Koeffizient für die Affinität “Radiale Basisfunktion”. Wird "
+                "für andere Affinitäten ignoriert."
             ),
-            zh="'rbf'亲和度的核系数。对其他亲和度类型无效。",
+            zh="“径向基函数”亲和度的核系数。对其他亲和度类型无效。",
         ),
         alias=MultilingualString(
             en="Gamma", es="Gamma", pt="Gamma", de="Gamma", zh="Gamma"

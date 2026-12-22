@@ -27,6 +27,13 @@ class TokenChunkModelSchema(BaseSchema):
                 "intfloat/e5-mistral-7b-instruct",
                 "dccuchile/bert-base-spanish-wwm-uncased",
             ],
+            # Checkpoint ids are the names users know them by.
+            labels={
+                "intfloat/e5-mistral-7b-instruct": "intfloat/e5-mistral-7b-instruct",
+                "dccuchile/bert-base-spanish-wwm-uncased": (
+                    "dccuchile/bert-base-spanish-wwm-uncased"
+                ),
+            },
         ),
         placeholder="intfloat/e5-mistral-7b-instruct",
         alias=MultilingualString(
@@ -102,8 +109,8 @@ class TokenChunkModelSchema(BaseSchema):
         chunk_size = info.data.get("chunk_size")
         if chunk_size is not None and v >= chunk_size:
             raise ValueError(
-                f"chunk_overlap must be less than chunk_size. "
-                f"Got chunk_overlap={v} and chunk_size={chunk_size}"
+                f"“Chunk overlap” must be less than “Chunk size”. "
+                f"Got a chunk overlap of {v} and a chunk size of {chunk_size}."
             )
         return v
 

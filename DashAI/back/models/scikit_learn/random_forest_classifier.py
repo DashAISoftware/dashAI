@@ -215,39 +215,41 @@ class RandomForestClassifierSchema(BaseSchema):
         fixed=None,
         description=MultilingualString(
             en=(
-                "Weights associated with classes, used to correct for class "
-                "imbalance. 'balanced' adjusts weights inversely proportional to "
-                "class frequencies in the whole dataset; 'balanced_subsample' does "
-                "the same but per bootstrap sample of each tree. Use None for no "
-                "weighting."
+                "Weights associated with classes, used to correct for class imbalance. "
+                "“Weighted by inverse class frequency” adjusts weights inversely "
+                "proportional to class frequencies in the whole dataset; “Reweighted "
+                "for every tree's sample” does the same but per bootstrap sample of "
+                "each tree. When not specified, no weighting is applied."
             ),
             es=(
-                "Pesos asociados a las clases, usados para corregir el desbalance "
-                "de clases. 'balanced' ajusta los pesos de forma inversamente "
-                "proporcional a la frecuencia de cada clase en todo el conjunto de "
-                "datos; 'balanced_subsample' hace lo mismo pero por cada muestra "
-                "bootstrap de cada árbol. Use None para no aplicar ponderación."
+                "Pesos asociados a las clases, usados para corregir el desbalance de "
+                "clases. “Ponderado por la frecuencia inversa de clase” ajusta los "
+                "pesos de forma inversamente proporcional a la frecuencia de cada "
+                "clase en todo el conjunto de datos; “Reponderado para la muestra de "
+                "cada árbol” hace lo mismo pero por cada muestra bootstrap de cada "
+                "árbol. Si no se indica, no se aplica ponderación."
             ),
             pt=(
-                "Pesos associados às classes, usados para corrigir o "
-                "desbalanceamento de classes. 'balanced' ajusta os pesos de forma "
-                "inversamente proporcional à frequência de cada classe em todo o "
-                "conjunto de dados; 'balanced_subsample' faz o mesmo, mas por "
-                "amostra bootstrap de cada árvore. Use None para não aplicar "
-                "ponderação."
+                "Pesos associados às classes, usados para corrigir o desbalanceamento "
+                "de classes. “Ponderado pela frequência inversa da classe” ajusta os "
+                "pesos de forma inversamente proporcional à frequência de cada classe "
+                "em todo o conjunto de dados; “Reponderado para a amostra de cada "
+                "árvore” faz o mesmo, mas por amostra bootstrap de cada árvore. Se não "
+                "for indicado, não se aplica ponderação."
             ),
             de=(
-                "Gewichte, die den Klassen zugeordnet sind, um "
-                "Klassenungleichgewichte auszugleichen. 'balanced' passt die "
-                "Gewichte umgekehrt proportional zur Klassenhäufigkeit im "
-                "gesamten Datensatz an; 'balanced_subsample' tut dasselbe, jedoch "
-                "pro Bootstrap-Stichprobe jedes Baums. Verwenden Sie None für "
-                "keine Gewichtung."
+                "Gewichte, die den Klassen zugeordnet sind, um Klassenungleichgewichte "
+                "auszugleichen. “Gewichtet nach inverser Klassenhäufigkeit” passt die "
+                "Gewichte umgekehrt proportional zur Klassenhäufigkeit im gesamten "
+                "Datensatz an; “Für die Stichprobe jedes Baums neu gewichtet” tut "
+                "dasselbe, jedoch pro Bootstrap-Stichprobe jedes Baums. Wenn nicht "
+                "angegeben, wird keine Gewichtung angewendet."
             ),
             zh=(
-                "与类别关联的权重，用于纠正类别不平衡。'balanced'根据整个数据集中"
-                "各类别频率的反比调整权重；'balanced_subsample'则对每棵树的自举"
-                "采样分别执行相同操作。使用None表示不加权。"
+                "与类别关联的权重，用于纠正类别不平衡。"
+                "“按类别频率的倒数加权”根据整个数据集中类别频率的反比调整权重；"
+                "“为每棵树的样本重新加权”则对每棵树的自助采样样本执行相同操作。"
+                "未指定时不加权。"
             ),
         ),
         alias=MultilingualString(

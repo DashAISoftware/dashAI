@@ -22,14 +22,14 @@
   "lowerBound": "Untere Grenze des Suchraums",
   "mustBeGreaterThan": "{{field}} muss größer als {{limit}} sein",
   "mustBeLessThan": "{{field}} muss kleiner als {{limit}} sein",
-  "noColumn": "Keine Spalte",
   "noColumnAvailable": "Keine Spalte des Datensatzes passt zu diesem Parameter",
   "optimize": "Hyperparameter {{name}} optimieren",
   "optionFalse": "Falsch",
-  "optionNone": "Keine",
   "optionTrue": "Wahr",
   "searchedOptions": "Zu durchsuchende Optionen",
   "upperBound": "Obere Grenze des Suchraums",
   "setValue": "Wert festlegen",
-  "emptyText": "(leerer Text)"
+  "emptyText": "(leerer Text)",
+  "noValue": "Nicht angeben",
+  "notSpecified": "Nicht angegeben"
 }

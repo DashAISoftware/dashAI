@@ -13,6 +13,7 @@ from DashAI.back.core.schema_fields.column_field import (
     column_fields,
     column_problems,
     column_value,
+    field_title,
     find_column_problems,
     missing_columns,
     schema_column_paths,

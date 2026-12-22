@@ -162,37 +162,42 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
         int_field(ge=1),
         1,
         description=MultilingualString(
-            en="Maximum number of detected instances kept per image. "
-            "Instances are ranked by descending confidence score, and only "
-            "the top max_masks are kept. This also fixes the number of "
-            "segment_i, seg_score_i, and, when keep_binary_mask is "
-            "enabled, mask_i columns the converter produces, so the "
-            "output schema depends on this configuration.",
-            es="Número máximo de instancias detectadas que se conservan "
-            "por imagen. Las instancias se clasifican por puntuación de "
-            "confianza descendente, y se conservan solo las max_masks "
-            "principales. Esto también fija la cantidad de columnas "
-            "segment_i, seg_score_i y, cuando keep_binary_mask está "
-            "habilitado, mask_i que produce el convertidor, por lo que el "
-            "esquema de salida depende de esta configuración.",
-            pt="Número máximo de instâncias detectadas mantidas por "
-            "imagem. As instâncias são classificadas por pontuação de "
-            "confiança descendente e apenas as max_masks principais são "
-            "mantidas. Isso também fixa a quantidade de colunas "
-            "segment_i, seg_score_i e, quando keep_binary_mask está "
-            "habilitado, mask_i que o conversor produz, portanto o "
-            "esquema de saída depende dessa configuração.",
-            de="Maximale Anzahl der pro Bild beibehaltenen erkannten "
-            "Instanzen. Instanzen werden nach absteigender "
-            "Konfidenzwertung sortiert, und nur die top max_masks werden "
-            "beibehalten. Dies legt außerdem die Anzahl der vom Konverter "
-            "erzeugten Spalten segment_i, seg_score_i und, wenn "
-            "keep_binary_mask aktiviert ist, mask_i fest, sodass das "
-            "Ausgabeschema von dieser Konfiguration abhängt.",
-            zh="每张图像保留的检测实例的最大数量。实例按置信度分数降序排"
-            "列，仅保留前 max_masks 个。这也决定了转换器生成的 "
-            "segment_i、seg_score_i 以及在启用 keep_binary_mask 时 "
-            "mask_i 列的数量，因此输出模式取决于此配置。",
+            en=(
+                "Maximum number of detected instances kept per image. Instances are "
+                "ranked by descending confidence score, and only the highest scoring "
+                "ones are kept. This also fixes the number of segment_i, seg_score_i, "
+                "and, when “Keep binary mask” is enabled, mask_i columns the converter "
+                "produces, so the output schema depends on this configuration."
+            ),
+            es=(
+                "Número máximo de instancias detectadas que se conservan por imagen. "
+                "Las instancias se clasifican por puntuación de confianza descendente, "
+                "y se conservan solo las de mayor puntuación. Esto también fija la "
+                "cantidad de columnas segment_i, seg_score_i y, cuando “Conservar "
+                "máscara binaria” está habilitado, mask_i que produce el convertidor, "
+                "por lo que el esquema de salida depende de esta configuración."
+            ),
+            pt=(
+                "Número máximo de instâncias detectadas mantidas por imagem. As "
+                "instâncias são classificadas por pontuação de confiança descendente e "
+                "apenas as de maior pontuação são mantidas. Isso também fixa a "
+                "quantidade de colunas segment_i, seg_score_i e, quando “Manter "
+                "máscara binária” está habilitado, mask_i que o conversor produz, "
+                "portanto o esquema de saída depende dessa configuração."
+            ),
+            de=(
+                "Maximale Anzahl der pro Bild beibehaltenen erkannten Instanzen. "
+                "Instanzen werden nach absteigender Konfidenzwertung sortiert, und nur "
+                "die am höchsten bewerteten werden beibehalten. Dies legt außerdem die "
+                "Anzahl der vom Konverter erzeugten Spalten segment_i, seg_score_i "
+                "und, wenn “Binärmaske behalten” aktiviert ist, mask_i fest, sodass "
+                "das Ausgabeschema von dieser Konfiguration abhängt."
+            ),
+            zh=(
+                "每张图像保留的检测实例的最大数量。实例按置信度分数降序排列，仅保留得分"
+                "最高者。这也决定了转换器生成的 segment_i、seg_score_i 以及在启用“保留"
+                "二值掩码”时 mask_i 列的数量，因此输出模式取决于此配置。"
+            ),
         ),
         alias=MultilingualString(
             en="Maximum masks",
@@ -229,27 +234,34 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
         float_field(gt=0.0, lt=1.0),
         0.5,
         description=MultilingualString(
-            en="Probability above which a pixel counts as part of the "
-            "detected object. Lower values grow every mask, higher values "
-            "tighten it. Unrelated to min_score, which drops whole "
-            "instances by their confidence.",
-            es="Probabilidad sobre la cual un píxel cuenta como parte del "
-            "objeto detectado. Los valores más bajos agrandan cada "
-            "máscara, los más altos la ajustan. No tiene relación con "
-            "min_score, que descarta instancias completas según su "
-            "confianza.",
-            pt="Probabilidade acima da qual um pixel conta como parte do "
-            "objeto detectado. Valores mais baixos aumentam cada máscara, "
-            "valores mais altos a estreitam. Não tem relação com "
-            "min_score, que descarta instâncias inteiras pela sua "
-            "confiança.",
-            de="Wahrscheinlichkeit, ab der ein Pixel als Teil des "
-            "erkannten Objekts zählt. Niedrigere Werte vergrößern jede "
-            "Maske, höhere Werte verengen sie. Unabhängig von min_score, "
-            "das ganze Instanzen nach ihrer Konfidenz verwirft.",
-            zh="像素被视为检测对象一部分的概率阈值。较低的值会扩大每个掩"
-            "码，较高的值会收紧掩码。与 min_score 无关，后者按置信度丢弃"
-            "整个实例。",
+            en=(
+                "Probability above which a pixel counts as part of the detected "
+                "object. Lower values grow every mask, higher values tighten it. "
+                "Unrelated to “Minimum score”, which drops whole instances by their "
+                "confidence."
+            ),
+            es=(
+                "Probabilidad sobre la cual un píxel cuenta como parte del objeto "
+                "detectado. Los valores más bajos agrandan cada máscara, los más altos "
+                "la ajustan. No tiene relación con “Puntaje mínimo”, que descarta "
+                "instancias completas según su confianza."
+            ),
+            pt=(
+                "Probabilidade acima da qual um pixel conta como parte do objeto "
+                "detectado. Valores mais baixos aumentam cada máscara, valores mais "
+                "altos a estreitam. Não tem relação com “Pontuação mínima”, que "
+                "descarta instâncias inteiras pela sua confiança."
+            ),
+            de=(
+                "Wahrscheinlichkeit, ab der ein Pixel als Teil des erkannten Objekts "
+                "zählt. Niedrigere Werte vergrößern jede Maske, höhere Werte verengen "
+                "sie. Unabhängig vom “Mindestvertrauenswert”, der ganze Instanzen nach "
+                "ihrer Konfidenz verwirft."
+            ),
+            zh=(
+                "像素被视为检测对象一部分的概率阈值。较低的值会扩大每个掩码，较高的值会"
+                "收紧掩码。与“最低置信度分数”无关，后者按置信度丢弃整个实例。"
+            ),
         ),
         alias=MultilingualString(
             en="Mask threshold",
@@ -316,19 +328,27 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
         enum_field(enum=_BACKGROUND_FILLS, labels=_BACKGROUND_FILL_LABELS),
         "black",
         description=MultilingualString(
-            en="Fill applied to every pixel outside the detected object "
-            "in the emitted segment image: 'black', 'white', or 'blur'.",
-            es="Relleno aplicado a cada píxel fuera del objeto detectado "
-            "en la imagen del segmento emitida: 'black', 'white' o "
-            "'blur'.",
-            pt="Preenchimento aplicado a cada pixel fora do objeto "
-            "detectado na imagem do segmento emitida: 'black', 'white' ou "
-            "'blur'.",
-            de="Füllung, die auf jedes Pixel außerhalb des erkannten "
-            "Objekts im ausgegebenen Segmentbild angewendet wird: "
-            "'black', 'white' oder 'blur'.",
-            zh="应用于生成的分割图像中检测对象之外每个像素的填充方式："
-            "'black'、'white' 或 'blur'。",
+            en=(
+                "Fill applied to every pixel outside the detected object in the "
+                "emitted segment image: “Black”, “White” or “Blurred”."
+            ),
+            es=(
+                "Relleno aplicado a cada píxel fuera del objeto detectado en la imagen "
+                "del segmento emitida: “Negro”, “Blanco” o “Desenfocado”."
+            ),
+            pt=(
+                "Preenchimento aplicado a cada pixel fora do objeto detectado na "
+                "imagem do segmento emitida: “Preto”, “Branco” ou “Desfocado”."
+            ),
+            de=(
+                "Füllung, die auf jedes Pixel außerhalb des erkannten Objekts im "
+                "ausgegebenen Segmentbild angewendet wird: “Schwarz”, “Weiß” oder "
+                "“Weichgezeichnet”."
+            ),
+            zh=(
+                "应用于生成的分割图像中检测对象之外每个像素的填充方式：“黑色”、“白色”或"
+                "“模糊”。"
+            ),
         ),
         alias=MultilingualString(
             en="Background fill",
@@ -371,30 +391,39 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
         enum_field(enum=_NO_DETECTION_POLICIES, labels=_NO_DETECTION_LABELS),
         "empty",
         description=MultilingualString(
-            en="What to do when no instance is detected in an image: "
-            "'empty' leaves every segment and score cell null for that "
-            "row, 'keep_original' fills segment_1 with the unmodified "
-            "source image and seg_score_1 with 0.0 while leaving the rest "
-            "null, or 'error' to stop.",
-            es="Qué hacer cuando no se detecta ninguna instancia en una "
-            "imagen: 'empty' deja nulas todas las celdas de segmento y "
-            "puntaje de esa fila, 'keep_original' llena segment_1 con la "
-            "imagen de origen sin modificar y seg_score_1 con 0.0 dejando "
-            "el resto nulo, o 'error' para detenerse.",
-            pt="O que fazer quando nenhuma instância é detectada em uma "
-            "imagem: 'empty' deixa nulas todas as células de segmento e "
-            "pontuação dessa linha, 'keep_original' preenche segment_1 "
-            "com a imagem de origem não modificada e seg_score_1 com 0.0 "
-            "deixando o restante nulo, ou 'error' para parar.",
-            de="Was zu tun ist, wenn in einem Bild keine Instanz erkannt "
-            "wird: 'empty' lässt alle Segment und Wertungszellen dieser "
-            "Zeile null, 'keep_original' füllt segment_1 mit dem "
-            "unveränderten Ausgangsbild und seg_score_1 mit 0.0 und lässt "
-            "den Rest null, oder 'error', um abzubrechen.",
-            zh="当图像中未检测到任何实例时该怎么办：'empty' 将该行的所有"
-            "分割和得分单元格置空，'keep_original' 用未修改的源图像填充 "
-            "segment_1、用 0.0 填充 seg_score_1，其余保持为空，或者 "
-            "'error' 停止运行。",
+            en=(
+                "What to do when no instance is detected in an image: “Leave the cells "
+                "empty” leaves every segment and score cell null for that row, “Keep "
+                "the original image” fills segment_1 with the unmodified source image "
+                "and seg_score_1 with 0.0 while leaving the rest null, and “Stop with "
+                "an error” stops."
+            ),
+            es=(
+                "Qué hacer cuando no se detecta ninguna instancia en una imagen: "
+                "“Dejar las celdas vacías” deja nulas todas las celdas de segmento y "
+                "puntaje de esa fila, “Conservar la imagen original” llena segment_1 "
+                "con la imagen de origen sin modificar y seg_score_1 con 0.0 dejando "
+                "el resto nulo, y “Detener con un error” se detiene."
+            ),
+            pt=(
+                "O que fazer quando nenhuma instância é detectada em uma imagem: "
+                "“Deixar as células vazias” deixa nulas todas as células de segmento e "
+                "pontuação dessa linha, “Manter a imagem original” preenche segment_1 "
+                "com a imagem de origem não modificada e seg_score_1 com 0.0 deixando "
+                "o restante nulo, e “Parar com um erro” para."
+            ),
+            de=(
+                "Was zu tun ist, wenn in einem Bild keine Instanz erkannt wird: "
+                "“Zellen leer lassen” lässt alle Segment und Wertungszellen dieser "
+                "Zeile null, “Originalbild behalten” füllt segment_1 mit dem "
+                "unveränderten Ausgangsbild und seg_score_1 mit 0.0 und lässt den Rest "
+                "null, und “Mit Fehler abbrechen” bricht ab."
+            ),
+            zh=(
+                "当图像中未检测到任何实例时该怎么办：“单元格留空”将该行的所有分割和得分"
+                "单元格置空，“保留原始图像”用未修改的源图像填充 segment_1、用 0.0 填充 "
+                "seg_score_1，其余保持为空；“报错并停止”则停止运行。"
+            ),
         ),
         alias=MultilingualString(
             en="When nothing is detected",
@@ -460,87 +489,88 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
     CHANGES_ROW_COUNT = False
     LEARNS_FROM_DATA = False
     DESCRIPTION = MultilingualString(
-        en="Detects every instance of a prompt in each image and appends "
-        "2 times max_masks new columns, keeping every row unchanged: "
-        "segment_1 through segment_k holds the i-th highest scoring "
-        "detected object as its own masked image, and seg_score_1 "
-        "through seg_score_k holds that object's confidence, where k is "
-        "max_masks. When keep_binary_mask is enabled, mask_1 through "
-        "mask_k are appended too. An image with fewer detected objects "
-        "than max_masks leaves the remaining segment and score cells "
-        "null for that row. Objects are ranked by descending confidence "
-        "score and the top max_masks are kept. The image column is "
-        "chosen through the image_column parameter, indexed among the "
-        "columns selected in the scope. SAM 3 is a gated Hugging Face "
-        "model, so using this converter requires prior authentication "
-        "with a HuggingFace access token and accepting the model's terms. "
-        "Weights are downloaded into the component's own folder. Model "
-        "page: https://huggingface.co/facebook/sam3",
-        es="Detecta cada instancia de un texto en cada imagen y agrega 2 "
-        "veces max_masks columnas nuevas, sin modificar ninguna fila: "
-        "segment_1 hasta segment_k contiene el i-ésimo objeto detectado "
-        "con mayor puntaje como su propia imagen enmascarada, y "
-        "seg_score_1 hasta seg_score_k contiene la confianza de ese "
-        "objeto, donde k es max_masks. Cuando keep_binary_mask está "
-        "habilitado, también se agregan mask_1 hasta mask_k. Una imagen "
-        "con menos objetos detectados que max_masks deja nulas las "
-        "celdas restantes de segmento y puntaje en esa fila. Los objetos "
-        "se clasifican por puntaje de confianza descendente y se "
-        "conservan los max_masks principales. La columna de imagen se "
-        "elige mediante el parámetro image_column, indexado entre las "
-        "columnas seleccionadas en el alcance. SAM 3 es un modelo "
-        "restringido de Hugging Face, por lo que usar este convertidor "
-        "requiere autenticación previa con un token de acceso de "
-        "HuggingFace y aceptar los términos del modelo. Los pesos se "
-        "descargan en la carpeta propia del componente. Página del "
-        "modelo: https://huggingface.co/facebook/sam3",
-        pt="Detecta cada instância de um texto em cada imagem e adiciona "
-        "2 vezes max_masks novas colunas, sem alterar nenhuma linha: "
-        "segment_1 até segment_k contém o i-ésimo objeto detectado com "
-        "maior pontuação como sua própria imagem mascarada, e "
-        "seg_score_1 até seg_score_k contém a confiança desse objeto, "
-        "onde k é max_masks. Quando keep_binary_mask está habilitado, "
-        "mask_1 até mask_k também são adicionadas. Uma imagem com menos "
-        "objetos detectados do que max_masks deixa nulas as células "
-        "restantes de segmento e pontuação nessa linha. Os objetos são "
-        "classificados por pontuação de confiança descendente e os "
-        "max_masks principais são mantidos. A coluna de imagem é "
-        "escolhida através do parâmetro image_column, indexado entre as "
-        "colunas selecionadas no escopo. SAM 3 é um modelo restrito do "
-        "Hugging Face, portanto usar este conversor requer autenticação "
-        "prévia com um token de acesso do HuggingFace e a aceitação dos "
-        "termos do modelo. Os pesos são baixados na pasta própria do "
-        "componente. Página do modelo: https://huggingface.co/facebook/sam3",
-        de="Erkennt jede Instanz eines Textes in jedem Bild und fügt 2 "
-        "mal max_masks neue Spalten hinzu, ohne eine Zeile zu verändern: "
-        "segment_1 bis segment_k enthält das i-te am höchsten bewertete "
-        "erkannte Objekt als eigenes maskiertes Bild, und seg_score_1 "
-        "bis seg_score_k enthält den Vertrauenswert dieses Objekts, "
-        "wobei k gleich max_masks ist. Wenn keep_binary_mask aktiviert "
-        "ist, werden zusätzlich mask_1 bis mask_k hinzugefügt. Ein Bild "
-        "mit weniger erkannten Objekten als max_masks lässt die "
-        "verbleibenden Segment und Wertungszellen dieser Zeile null. "
-        "Objekte werden nach absteigendem Vertrauenswert sortiert, und "
-        "die obersten max_masks werden beibehalten. Die Bildspalte wird "
-        "über den Parameter image_column gewählt, indexiert unter den im "
-        "Geltungsbereich ausgewählten Spalten. SAM 3 ist ein "
-        "zugangsbeschränktes Hugging-Face-Modell, daher erfordert die "
-        "Nutzung dieses Konverters eine vorherige Authentifizierung mit "
-        "einem HuggingFace-Zugriffstoken und die Annahme der "
-        "Modellbedingungen. Die Gewichte werden in den eigenen Ordner der "
-        "Komponente heruntergeladen. Modellseite: "
-        "https://huggingface.co/facebook/sam3",
-        zh="检测每张图像中提示文本描述的每个实例，并添加 2 倍 max_masks "
-        "个新列，且不改变任何行：segment_1 到 segment_k 保存第 i 个得分"
-        "最高的检测对象，作为其自身的掩码图像，seg_score_1 到 "
-        "seg_score_k 保存该对象的置信度，其中 k 为 max_masks。启用 "
-        "keep_binary_mask 时，还会添加 mask_1 到 mask_k。检测到的对象数"
-        "量少于 max_masks 的图像，该行剩余的分割和得分单元格为空。对象"
-        "按置信度降序排列，仅保留前 max_masks 个。图像列通过 "
-        "image_column 参数选择，其索引对应范围内选定的列。SAM 3 是一个"
-        "受限的 Hugging Face 模型，因此使用此转换器前需要使用 "
-        "HuggingFace 访问令牌进行身份验证并接受模型条款。权重会下载到"
-        "该组件自己的文件夹中。模型页面：https://huggingface.co/facebook/sam3",
+        en=(
+            "Detects every instance of a prompt in each image and appends 2 times "
+            "“Maximum masks” new columns, keeping every row unchanged: segment_1 "
+            "through segment_k holds the i-th highest scoring detected object as its "
+            "own masked image, and seg_score_1 through seg_score_k holds that object's "
+            "confidence, where k is “Maximum masks”. When “Keep binary mask” is "
+            "enabled, mask_1 through mask_k are appended too. An image with fewer "
+            "detected objects than “Maximum masks” leaves the remaining segment and "
+            "score cells null for that row. Objects are ranked by descending "
+            "confidence score and the highest scoring ones are kept. The image column "
+            "is chosen through the “Image column” parameter, indexed among the columns "
+            "selected in the scope. SAM 3 is a gated Hugging Face model, so using this "
+            "converter requires prior authentication with a HuggingFace access token "
+            "and accepting the model's terms. Weights are downloaded into the "
+            "component's own folder. Model page: https://huggingface.co/facebook/sam3"
+        ),
+        es=(
+            "Detecta cada instancia de un texto en cada imagen y agrega 2 veces "
+            "“Máximo de máscaras” columnas nuevas, sin modificar ninguna fila: "
+            "segment_1 hasta segment_k contiene el i-ésimo objeto detectado con mayor "
+            "puntaje como su propia imagen enmascarada, y seg_score_1 hasta "
+            "seg_score_k contiene la confianza de ese objeto, donde k es “Máximo de "
+            "máscaras”. Cuando “Conservar máscara binaria” está habilitado, también se "
+            "agregan mask_1 hasta mask_k. Una imagen con menos objetos detectados que "
+            "“Máximo de máscaras” deja nulas las celdas restantes de segmento y "
+            "puntaje en esa fila. Los objetos se clasifican por puntaje de confianza "
+            "descendente y se conservan solo los de mayor puntaje. La columna de "
+            "imagen se elige mediante el parámetro “Columna de imagen”, indexado entre "
+            "las columnas seleccionadas en el alcance. SAM 3 es un modelo restringido "
+            "de Hugging Face, por lo que usar este convertidor requiere autenticación "
+            "previa con un token de acceso de HuggingFace y aceptar los términos del "
+            "modelo. Los pesos se descargan en la carpeta propia del componente. "
+            "Página del modelo: https://huggingface.co/facebook/sam3"
+        ),
+        pt=(
+            "Detecta cada instância de um texto em cada imagem e adiciona 2 vezes "
+            "“Máximo de máscaras” novas colunas, sem alterar nenhuma linha: segment_1 "
+            "até segment_k contém o i-ésimo objeto detectado com maior pontuação como "
+            "sua própria imagem mascarada, e seg_score_1 até seg_score_k contém a "
+            "confiança desse objeto, onde k é “Máximo de máscaras”. Quando “Manter "
+            "máscara binária” está habilitado, mask_1 até mask_k também são "
+            "adicionadas. Uma imagem com menos objetos detectados do que “Máximo de "
+            "máscaras” deixa nulas as células restantes de segmento e pontuação nessa "
+            "linha. Os objetos são classificados por pontuação de confiança "
+            "descendente e apenas os de maior pontuação são mantidos. A coluna de "
+            "imagem é escolhida através do parâmetro “Coluna de imagem”, indexado "
+            "entre as colunas selecionadas no escopo. SAM 3 é um modelo restrito do "
+            "Hugging Face, portanto usar este conversor requer autenticação prévia com "
+            "um token de acesso do HuggingFace e a aceitação dos termos do modelo. Os "
+            "pesos são baixados na pasta própria do componente. Página do modelo: "
+            "https://huggingface.co/facebook/sam3"
+        ),
+        de=(
+            "Erkennt jede Instanz eines Textes in jedem Bild und fügt 2 mal “Maximale "
+            "Maskenanzahl” neue Spalten hinzu, ohne eine Zeile zu verändern: segment_1 "
+            "bis segment_k enthält das i-te am höchsten bewertete erkannte Objekt als "
+            "eigenes maskiertes Bild, und seg_score_1 bis seg_score_k enthält den "
+            "Vertrauenswert dieses Objekts, wobei k gleich “Maximale Maskenanzahl” "
+            "ist. Wenn “Binärmaske behalten” aktiviert ist, werden zusätzlich mask_1 "
+            "bis mask_k hinzugefügt. Ein Bild mit weniger erkannten Objekten als "
+            "“Maximale Maskenanzahl” lässt die verbleibenden Segment und "
+            "Wertungszellen dieser Zeile null. Objekte werden nach absteigendem "
+            "Vertrauenswert sortiert, und nur die am höchsten bewerteten werden "
+            "beibehalten. Die Bildspalte wird über den Parameter “Bildspalte” gewählt, "
+            "indexiert unter den im Geltungsbereich ausgewählten Spalten. SAM 3 ist "
+            "ein zugangsbeschränktes Hugging-Face-Modell, daher erfordert die Nutzung "
+            "dieses Konverters eine vorherige Authentifizierung mit einem "
+            "HuggingFace-Zugriffstoken und die Annahme der Modellbedingungen. Die "
+            "Gewichte werden in den eigenen Ordner der Komponente heruntergeladen. "
+            "Modellseite: https://huggingface.co/facebook/sam3"
+        ),
+        zh=(
+            "检测每张图像中提示文本描述的每个实例，并添加 2 倍“最大掩码数”个新列，且不"
+            "改变任何行：segment_1 到 segment_k 保存第 i 个得分最高的检测对象，作为其自"
+            "身的掩码图像，seg_score_1 到 seg_score_k 保存该对象的置信度，其中 k 为“最"
+            "大掩码数”。启用“保留二值掩码”时，还会添加 mask_1 到 mask_k。检测到的对象数"
+            "量少于“最大掩码数”的图像，该行剩余的分割和得分单元格为空。对象按置信度降序"
+            "排列，仅保留得分最高者。图像列通过“图像列”参数选择，其索引对应范围内选定的"
+            "列。SAM 3 是一个受限的 Hugging Face 模型，因此使用此转换器前需要使用 Huggi"
+            "ngFace 访问令牌进行身份验证并接受模型条款。权重会下载到该组件自己的文件夹"
+            "中。模型页面：https://huggingface.co/facebook/sam3"
+        ),
     )
     SHORT_DESCRIPTION = MultilingualString(
         en="Segments a prompted object in each image, appending ranked "
@@ -744,14 +774,14 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
 
         if self.image_column < 1 or self.image_column > len(column_names):
             raise ValueError(
-                f"image_column {self.image_column} is out of range for a "
+                f"'Image column' is {self.image_column}, out of range for a "
                 f"scope with {len(column_names)} columns."
             )
 
         image_column_name = column_names[self.image_column - 1]
         if not isinstance(x.types.get(image_column_name), DashAIImage):
             raise ValueError(
-                f"Column '{image_column_name}' selected by image_column is "
+                f"Column '{image_column_name}' selected by 'Image column' is "
                 "not an image column."
             )
 
@@ -844,7 +874,8 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
             elif self.on_no_detection == "error":
                 raise ValueError(
                     f"The prompt '{self.prompt}' matched no objects in row "
-                    f"{row_index}, and on_no_detection is set to 'error'."
+                    f"{row_index}, and 'When nothing is detected' is set to "
+                    "'Stop with an error'."
                 )
             elif self.on_no_detection == "keep_original":
                 buffer = io.BytesIO()
@@ -878,8 +909,8 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         if self.on_no_detection == "empty" and not any_detection:
             raise ValueError(
                 f"The prompt '{self.prompt}' matched no objects in any row of "
-                "the dataset. Check the prompt, min_score, and "
-                "min_area_fraction."
+                "the dataset. Check the 'Text prompt', 'Minimum score' and "
+                "'Minimum area fraction'."
             )
 
         # An explicit Arrow type on every appended array, rather than letting

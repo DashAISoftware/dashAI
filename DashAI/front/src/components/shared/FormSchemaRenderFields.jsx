@@ -1,13 +1,11 @@
 import { useCallback, useMemo } from "react";
 import FormSchemaField from "./FormSchemaField";
 import FormSchemaFieldCard from "./FormSchemaFieldCard";
-import OptionalField from "./OptionalField";
-import UnionField from "./UnionField";
+import ChoiceField from "./ChoiceField";
 import FormSchemaFieldWithCollapse from "./FormSchemaFieldWithCollapse";
 import FormSchemaFieldWithOptimizers from "./FormSchemaFieldWithOptimizers";
 import FormSchemaFieldWithParent from "./FormSchemaFieldWithParent";
 import { getSchemaRules, normalizeEmptyValue } from "../../utils/schema";
-import { isOptionalSchema } from "../../utils/unionSchema";
 import { evaluateRules } from "../../utils/ruleEngine";
 import { FormCardProvider } from "../../contexts/FormCardContext";
 import { Box, Stack, Typography } from "@mui/material";
@@ -79,21 +77,12 @@ function SubFieldItem({
             on for it, so it would render nothing. */}
         {Array.isArray(fieldSubschema.anyOf) &&
         fieldSubschema["x-dashai-column"] === undefined ? (
-          isOptionalSchema(fieldSubschema) ? (
-            <OptionalField
-              schema={fieldSubschema}
-              objName={`${objName}.${subField}`}
-              field={subFieldObj}
-              card={false}
-            />
-          ) : (
-            <UnionField
-              schema={fieldSubschema}
-              objName={`${objName}.${subField}`}
-              field={subFieldObj}
-              card={false}
-            />
-          )
+          <ChoiceField
+            schema={fieldSubschema}
+            objName={`${objName}.${subField}`}
+            field={subFieldObj}
+            card={false}
+          />
         ) : (
           <FormSchemaField
             objName={`${objName}.${subField}`}
@@ -291,13 +280,10 @@ function FormSchemaRenderFields({
           />,
         );
       } else if ("anyOf" in fieldSchema && !isColumn) {
-        // A value or nothing, or a choice between shapes. Both render their
-        // own card, named and labelled only by what the backend declares.
-        const UnionControl = isOptionalSchema(fieldSchema)
-          ? OptionalField
-          : UnionField;
+        // A value or nothing, or a choice between shapes: a dropdown named
+        // only by what the backend declares, in its own card.
         fields.push(
-          <UnionControl
+          <ChoiceField
             key={objName}
             schema={fieldSchema}
             objName={objName}

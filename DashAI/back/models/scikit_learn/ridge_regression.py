@@ -32,22 +32,22 @@ class RidgeRegressionSchema(BaseSchema):
         high=10,
         description=MultilingualString(
             en=(
-                "Regularization strength; must be a positive float. "
-                "Larger values specify stronger regularization."
+                "Regularization strength; must be a positive number. Larger values "
+                "specify stronger regularization."
             ),
             es=(
-                "Fuerza de regularización; debe ser un float positivo. "
-                "Valores más grandes especifican una regularización más fuerte."
+                "Fuerza de regularización; debe ser un número positivo. Valores más "
+                "grandes especifican una regularización más fuerte."
             ),
             pt=(
-                "Força de regularização; deve ser um float positivo. "
-                "Valores maiores especificam uma regularização mais forte."
+                "Força de regularização; deve ser um número positivo. Valores maiores "
+                "especificam uma regularização mais forte."
             ),
             de=(
-                "Regularisierungsstärke; muss ein positiver Float sein. "
-                "Größere Werte bedeuten stärkere Regularisierung."
+                "Regularisierungsstärke; muss eine positive Zahl sein. Größere Werte "
+                "bedeuten stärkere Regularisierung."
             ),
-            zh="正则化强度；必须为正浮点数。值越大，正则化越强。",
+            zh="正则化强度；必须为正数。值越大，正则化越强。",
         ),
         alias=MultilingualString(
             en="Alpha", es="Alfa", pt="Alfa", de="Alpha", zh="Alpha"
@@ -59,28 +59,28 @@ class RidgeRegressionSchema(BaseSchema):
         fixed=True,
         description=MultilingualString(
             en=(
-                "Whether to calculate the intercept for this model. "
-                "If set to False, no intercept will be used in calculations "
-                "(e.g., data is expected to be centered)."
+                "Whether to calculate the intercept for this model. When disabled, no "
+                "intercept will be used in calculations (e.g., data is expected to be "
+                "centered)."
             ),
             es=(
-                "Si se debe calcular el intercepto para este modelo. "
-                "Si se establece en False, no se usará intercepto en los cálculos "
-                "(ej., se espera que los datos estén centrados)."
+                "Si se debe calcular el intercepto para este modelo. Cuando está "
+                "desactivado, no se usará intercepto en los cálculos (ej., se espera "
+                "que los datos estén centrados)."
             ),
             pt=(
-                "Se o intercepto deve ser calculado para este modelo. "
-                "Se definido como False, nenhum intercepto será usado nos cálculos "
-                "(ex., espera-se que os dados estejam centrados)."
+                "Se deve calcular o intercepto para este modelo. Quando desativado, "
+                "nenhum intercepto será usado nos cálculos (ex., espera-se que os "
+                "dados estejam centrados)."
             ),
             de=(
-                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. "
-                "Bei False wird kein Achsenabschnitt in den Berechnungen verwendet "
+                "Ob der Achsenabschnitt für dieses Modell berechnet werden soll. Wenn "
+                "deaktiviert, wird kein Achsenabschnitt in den Berechnungen verwendet "
                 "(z.B. wird erwartet, dass die Daten zentriert sind)."
             ),
             zh=(
-                "是否为模型计算截距。"
-                "设为 False 时，计算中不使用截距（如数据已中心化）。"
+                "是否为该模型计算截距。禁用时，计算中不使用截距（例如，"
+                "数据应已中心化）。"
             ),
         ),
         alias=MultilingualString(
@@ -96,11 +96,14 @@ class RidgeRegressionSchema(BaseSchema):
         bool_field(),
         placeholder=True,
         description=MultilingualString(
-            en="If True, X will be copied; else, it may be overwritten.",
-            es="Si es True, X será copiado; si no, puede ser sobrescrito.",
-            pt="Se True, X será copiado; caso contrário, pode ser sobrescrito.",
-            de="Wenn True, wird X kopiert; andernfalls kann es überschrieben werden.",
-            zh="若为 True，则复制 X；否则可能被覆盖。",
+            en="When enabled, X will be copied; otherwise, it may be overwritten.",
+            es="Cuando está activado, X será copiado; si no, puede ser sobrescrito.",
+            pt="Quando ativado, X será copiado; caso contrário, pode ser sobrescrito.",
+            de=(
+                "Wenn aktiviert, wird X kopiert; andernfalls kann es überschrieben "
+                "werden."
+            ),
+            zh="启用时复制 X；否则可能被覆盖。",
         ),
         alias=MultilingualString(
             en="Copy X", es="Copiar X", pt="Copiar X", de="X kopieren", zh="复制 X"
@@ -155,22 +158,22 @@ class RidgeRegressionSchema(BaseSchema):
         fixed="auto",
         description=MultilingualString(
             en=(
-                "Solver to use in the computation. 'auto' chooses the "
-                "solver automatically based on the type of data."
+                "Solver to use in the computation. “Chosen automatically” chooses the "
+                "solver based on the type of data."
             ),
             es=(
-                "Solucionador a usar en el cálculo. 'auto' elige el "
-                "solucionador automáticamente basado en el tipo de datos."
+                "Solucionador a usar en el cálculo. “Elegido automáticamente” elige el "
+                "solucionador basado en el tipo de datos."
             ),
             pt=(
-                "Solucionador a usar no cálculo. 'auto' escolhe o "
-                "solucionador automaticamente com base no tipo de dados."
+                "Solucionador a usar no cálculo. “Escolhido automaticamente” escolhe o "
+                "solucionador com base no tipo de dados."
             ),
             de=(
-                "Löser für die Berechnung. 'auto' wählt den Löser "
-                "automatisch basierend auf dem Datentyp."
+                "Löser für die Berechnung. “Automatisch gewählt” wählt den Löser "
+                "basierend auf dem Datentyp."
             ),
-            zh="计算所用的求解器。'auto' 根据数据类型自动选择求解器。",
+            zh="计算所用的求解器。“自动选择”根据数据类型自动选择求解器。",
         ),
         alias=MultilingualString(
             en="Solver", es="Solucionador", pt="Solucionador", de="Löser", zh="求解器"
@@ -180,11 +183,11 @@ class RidgeRegressionSchema(BaseSchema):
         bool_field(),
         fixed=False,
         description=MultilingualString(
-            en="When set to True, forces the coefficients to be positive.",
-            es="Cuando se establece en True, fuerza los coeficientes a ser positivos.",
-            pt="Quando definido como True, força os coeficientes a serem positivos.",
-            de="Wenn True, werden die Koeffizienten auf positive Werte gezwungen.",
-            zh="设为 True 时，强制系数为正值。",
+            en="When enabled, forces the coefficients to be positive.",
+            es="Cuando está activado, fuerza los coeficientes a ser positivos.",
+            pt="Quando ativado, força os coeficientes a serem positivos.",
+            de="Wenn aktiviert, werden die Koeffizienten auf positive Werte gezwungen.",
+            zh="启用时，强制系数为正值。",
         ),
         alias=MultilingualString(
             en="Positive", es="Positivo", pt="Positivo", de="Positiv", zh="正值"
@@ -195,28 +198,31 @@ class RidgeRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo random number generator to use "
-                "when shuffling the data. Pass an int for reproducible output across "
-                "multiple function calls, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator to use when shuffling "
+                "the data. Enter a whole number for reproducible output across "
+                "multiple runs; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios a usar "
-                "al mezclar los datos. Pase un int para salida reproducible entre "
-                "múltiples llamadas, o None para no establecer una semilla específica."
+                "La semilla del generador de números pseudoaleatorios a usar al "
+                "mezclar los datos. Indique un número entero para obtener resultados "
+                "reproducibles entre ejecuciones; si no se indica, no se fija ninguna "
+                "semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios a usar "
-                "ao embaralhar os dados. Passe um int para saída reproduzível entre "
-                "múltiplas chamadas, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios a usar ao embaralhar "
+                "os dados. Indique um número inteiro para obter resultados "
+                "reproduzíveis entre execuções; se não for indicado, nenhuma semente "
+                "fixa é definida."
             ),
             de=(
-                "Der Seed des Pseudozufallszahlengenerators beim Mischen der Daten. "
-                "Übergeben Sie eine ganze Zahl für reproduzierbare Ausgaben oder "
-                "None, um keinen bestimmten Seed festzulegen."
+                "Der Startwert des Pseudozufallszahlengenerators beim Mischen der "
+                "Daten. Geben Sie eine ganze Zahl für über mehrere Läufe "
+                "reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein fester "
+                "Startwert gesetzt."
             ),
             zh=(
                 "数据混洗时使用的伪随机数生成器种子。"
-                "传入整数可在多次调用间获得可重复输出，传入 None 则不设定特定种子。"
+                "输入整数以在多次运行间获得可复现的输出；未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(

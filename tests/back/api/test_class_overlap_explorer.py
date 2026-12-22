@@ -88,7 +88,7 @@ def test_the_api_refuses_an_exploration_without_its_class_column(client, noteboo
     response = _post(client, notebook, IRIS_NUMERIC, {})
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "Parameter 'target_column' requires a column"
+    assert response.json()["detail"] == "“Class column” requires a column"
 
 
 def test_the_api_refuses_the_class_column_among_the_features(client, notebook):
@@ -98,6 +98,5 @@ def test_the_api_refuses_the_class_column_among_the_features(client, notebook):
 
     assert response.status_code == 400
     assert response.json()["detail"] == (
-        "The column 'Species' of parameter 'target_column' is also among the "
-        "selected columns"
+        "The column 'Species' of “Class column” is also among the selected columns"
     )

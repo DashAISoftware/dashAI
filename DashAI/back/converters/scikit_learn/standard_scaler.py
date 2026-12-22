@@ -24,11 +24,11 @@ class StandardScalerSchema(BaseSchema):
         bool_field(),
         True,
         description=MultilingualString(
-            en="If True, center the data before scaling.",
-            es="Si es True, centra los datos antes de escalar.",
-            pt="Se True, centraliza os dados antes de escalonar.",
-            de="Wenn True, werden die Daten vor der Skalierung zentriert.",
-            zh="如果为 True，则在缩放前对数据进行中心化。",
+            en="When enabled, centers the data before scaling.",
+            es="Cuando está activado, centra los datos antes de escalar.",
+            pt="Quando ativado, centraliza os dados antes de escalonar.",
+            de="Wenn aktiviert, werden die Daten vor der Skalierung zentriert.",
+            zh="启用时，在缩放前对数据进行中心化。",
         ),
         alias=MultilingualString(
             en="Center data",
@@ -43,22 +43,22 @@ class StandardScalerSchema(BaseSchema):
         True,
         description=MultilingualString(
             en=(
-                "If True, scale the data to unit variance (or equivalently, "
+                "When enabled, scales the data to unit variance (or equivalently, "
                 "unit standard deviation)."
             ),
             es=(
-                "Si es True, escala los datos a varianza unitaria (o "
+                "Cuando está activado, escala los datos a varianza unitaria (o "
                 "equivalentemente, desviación estándar unitaria)."
             ),
             pt=(
-                "Se True, escala os dados para variância unitária (ou "
+                "Quando ativado, escala os dados para variância unitária (ou "
                 "equivalentemente, desvio padrão unitário)."
             ),
             de=(
-                "Wenn True, werden die Daten auf Einheitsvarianz skaliert (oder "
+                "Wenn aktiviert, werden die Daten auf Einheitsvarianz skaliert (oder "
                 "äquivalent, Einheitsstandardabweichung)."
             ),
-            zh="如果为 True，则将数据缩放到单位方差（或等价地，单位标准差）。",
+            zh="启用时，将数据缩放到单位方差（或等价地，单位标准差）。",
         ),
         alias=MultilingualString(
             en="Scale to unit variance",

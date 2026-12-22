@@ -22,14 +22,14 @@
   "lowerBound": "搜索空间下界",
   "mustBeGreaterThan": "“{{field}}”必须大于 {{limit}}",
   "mustBeLessThan": "“{{field}}”必须小于 {{limit}}",
-  "noColumn": "无列",
   "noColumnAvailable": "数据集中没有适用于此参数的列",
   "optimize": "优化超参数 {{name}}",
   "optionFalse": "假",
-  "optionNone": "无",
   "optionTrue": "真",
   "searchedOptions": "要搜索的选项",
   "upperBound": "搜索空间上界",
   "setValue": "设置值",
-  "emptyText": "（空文本）"
+  "emptyText": "（空文本）",
+  "noValue": "不指定",
+  "notSpecified": "未指定"
 }

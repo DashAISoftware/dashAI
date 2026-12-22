@@ -67,27 +67,27 @@ class DocumentItemFilterSchema(BaseSchema):
         BY_LENGTH,
         description=MultilingualString(
             en=(
-                "Which selected items to drop. 'Every selected item' drops the "
+                "Which selected items to drop. “Every selected item” drops the "
                 "whole scope, for example the page headers and footers; it is "
                 "the only rule for Image items."
             ),
             es=(
-                "Qué elementos seleccionados eliminar. 'Every selected item' "
-                "elimina todo el alcance, por ejemplo los encabezados y pies de "
-                "página; es la única regla para elementos Image."
+                "Qué elementos seleccionados eliminar. “Todos los elementos "
+                "seleccionados” elimina todo el alcance, por ejemplo los encabezados y "
+                "pies de página; es la única regla para elementos Image."
             ),
             pt=(
-                "Quais itens selecionados remover. 'Every selected item' remove "
-                "todo o escopo, por exemplo cabeçalhos e rodapés de página; é a "
+                "Quais itens selecionados remover. “Todos os itens selecionados” "
+                "remove todo o escopo, por exemplo cabeçalhos e rodapés de página; é a "
                 "única regra para itens Image."
             ),
             de=(
-                "Welche ausgewählten Elemente entfernt werden. 'Every selected "
-                "item' entfernt den ganzen Bereich, etwa Kopf und Fußzeilen; für "
+                "Welche ausgewählten Elemente entfernt werden. “Alle ausgewählten "
+                "Elemente” entfernt den ganzen Bereich, etwa Kopf und Fußzeilen; für "
                 "Image Elemente ist es die einzige Regel."
             ),
             zh=(
-                "要删除哪些所选元素。'Every selected item' 删除整个范围，"
+                "要删除哪些所选元素。“所有所选元素”删除整个范围，"
                 "例如页眉和页脚；这是 Image 元素唯一可用的规则。"
             ),
         ),
@@ -104,25 +104,22 @@ class DocumentItemFilterSchema(BaseSchema):
         1,
         description=MultilingualString(
             en=(
-                "With 'Too short or too long', items with fewer characters, "
+                "With “Too short or too long”, items with fewer characters, "
                 "not counting surrounding spaces, are dropped."
             ),
             es=(
-                "Con 'Too short or too long', se eliminan los elementos con menos "
+                "Con “Demasiado cortos o largos”, se eliminan los elementos con menos "
                 "caracteres, sin contar los espacios de los extremos."
             ),
             pt=(
-                "Com 'Too short or too long', itens com menos caracteres, sem "
+                "Com “Curtos ou longos demais”, itens com menos caracteres, sem "
                 "contar os espaços das bordas, são removidos."
             ),
             de=(
-                "Bei 'Too short or too long' werden Elemente mit weniger Zeichen, "
+                "Bei “Zu kurz oder zu lang” werden Elemente mit weniger Zeichen, "
                 "ohne Leerraum am Rand, entfernt."
             ),
-            zh=(
-                "使用 'Too short or too long' 时，删除字符数（不含首尾空白）少于此值的"
-                "元素。"
-            ),
+            zh=("使用“过短或过长”时，删除字符数（不含首尾空白）少于此值的元素。"),
         ),
         alias=MultilingualString(
             en="Minimum characters",
@@ -137,25 +134,22 @@ class DocumentItemFilterSchema(BaseSchema):
         None,
         description=MultilingualString(
             en=(
-                "With 'Too short or too long', items with more characters are "
+                "With “Too short or too long”, items with more characters are "
                 "dropped. Empty means no upper limit."
             ),
             es=(
-                "Con 'Too short or too long', se eliminan los elementos con más "
+                "Con “Demasiado cortos o largos”, se eliminan los elementos con más "
                 "caracteres. Vacío significa sin límite superior."
             ),
             pt=(
-                "Com 'Too short or too long', itens com mais caracteres são "
+                "Com “Curtos ou longos demais”, itens com mais caracteres são "
                 "removidos. Vazio significa sem limite superior."
             ),
             de=(
-                "Bei 'Too short or too long' werden Elemente mit mehr Zeichen "
+                "Bei “Zu kurz oder zu lang” werden Elemente mit mehr Zeichen "
                 "entfernt. Leer bedeutet keine Obergrenze."
             ),
-            zh=(
-                "使用 'Too short or too long' 时，删除字符数多于此值的元素。为空表示无"
-                "上限。"
-            ),
+            zh=("使用“过短或过长”时，删除字符数多于此值的元素。为空表示无上限。"),
         ),
         alias=MultilingualString(
             en="Maximum characters",

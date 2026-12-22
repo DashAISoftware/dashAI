@@ -366,22 +366,22 @@ class RandomForestRegressionSchema(BaseSchema):
         placeholder=False,
         description=MultilingualString(
             en=(
-                "When set to True, reuse the solution of the previous "
-                "call to fit and add more estimators to the ensemble."
+                "When enabled, reuse the solution of the previous training run and add "
+                "more estimators to the ensemble."
             ),
             es=(
-                "Cuando se establece en True, reutiliza la solución de la llamada "
-                "anterior a fit y agrega más estimadores al conjunto."
+                "Cuando está activado, reutiliza la solución del entrenamiento "
+                "anterior y agrega más estimadores al conjunto."
             ),
             pt=(
-                "Quando definido como True, reutiliza a solução da chamada anterior "
-                "a fit e adiciona mais estimadores ao conjunto."
+                "Quando ativado, reutiliza a solução do treinamento anterior e "
+                "adiciona mais estimadores ao conjunto."
             ),
             de=(
-                "Wenn True, wird die Lösung des vorherigen Aufrufs wiederverwendet "
-                "und dem Ensemble weitere Schätzer hinzugefügt."
+                "Wenn aktiviert, wird die Lösung des vorherigen Trainings "
+                "wiederverwendet und dem Ensemble weitere Schätzer hinzugefügt."
             ),
-            zh="设为True时，复用上次fit的解并向集成中添加更多估计器。",
+            zh="启用时，复用上次训练的解并向集成中添加更多估计器。",
         ),
         alias=MultilingualString(
             en="Warm start",
@@ -419,22 +419,22 @@ class RandomForestRegressionSchema(BaseSchema):
         high=1.0,
         description=MultilingualString(
             en=(
-                "If bootstrap is True, the number of samples to draw from "
-                "X to train each base estimator."
+                "When “Bootstrap” is enabled, the number of samples to draw from X to "
+                "train each base estimator."
             ),
             es=(
-                "Si bootstrap es True, el número de muestras a tomar de "
-                "X para entrenar cada estimador base."
+                "Cuando “Bootstrap” está activado, el número de muestras a tomar de X "
+                "para entrenar cada estimador base."
             ),
             pt=(
-                "Se bootstrap é True, o número de amostras a extrair de "
-                "X para treinar cada estimador base."
+                "Quando “Bootstrap” está ativado, o número de amostras a extrair de X "
+                "para treinar cada estimador base."
             ),
             de=(
-                "Wenn Bootstrap True ist, die Anzahl der aus X zu ziehenden Proben "
-                "zum Trainieren jedes Basisschätzers."
+                "Wenn “Bootstrap” aktiviert ist, die Anzahl der aus X zu ziehenden "
+                "Proben zum Trainieren jedes Basisschätzers."
             ),
-            zh="若bootstrap为True，从X中抽取用于训练每个基估计器的样本数。",
+            zh="启用“自助法”时，从X中抽取用于训练每个基估计器的样本数。",
         ),
         alias=MultilingualString(
             en="Max samples",

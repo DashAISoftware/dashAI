@@ -42,7 +42,7 @@ class KMeansClusteringSchema(BaseSchema):
             ["k-means++", "random"],
             labels={
                 "k-means++": MultilingualString(
-                    en="k-means++ (spread-out centres)",
+                    en="k-means++ (well spread centres)",
                     es="k-means++ (centros dispersos)",
                     pt="k-means++ (centros espalhados)",
                     de="k-means++ (gestreute Zentren)",
@@ -60,25 +60,29 @@ class KMeansClusteringSchema(BaseSchema):
         "k-means++",
         description=MultilingualString(
             en=(
-                "Centroid initialisation method. 'k-means++' selects initial centroids "
-                "to speed up convergence; 'random' picks them uniformly at random."
+                "Centroid initialisation method. “k-means++ (well spread centres)” "
+                "selects initial centroids to speed up convergence; “Random rows” "
+                "picks them uniformly at random."
             ),
             es=(
-                "Método de inicialización de centroides. "
-                "'k-means++' selecciona centroides iniciales "
-                "para acelerar la convergencia; 'random' los elige al azar."
+                "Método de inicialización de centroides. “k-means++ (centros "
+                "dispersos)” selecciona centroides iniciales para acelerar la "
+                "convergencia; “Filas aleatorias” los elige al azar."
             ),
             pt=(
-                "Método de inicialização de centroides. 'k-means++' seleciona "
-                "centroides iniciais para acelerar a convergência; 'random' os "
-                "escolhe uniformemente ao acaso."
+                "Método de inicialização de centroides. “k-means++ (centros "
+                "espalhados)” seleciona centroides iniciais para acelerar a "
+                "convergência; “Linhas aleatórias” os escolhe uniformemente ao acaso."
             ),
             de=(
-                "Methode zur Initialisierung der Zentroiden. 'k-means++' wählt "
-                "Startzentroiden zur schnelleren Konvergenz aus; 'random' wählt "
-                "sie gleichverteilt zufällig."
+                "Methode zur Initialisierung der Zentroiden. “k-means++ (gestreute "
+                "Zentren)” wählt Startzentroiden zur schnelleren Konvergenz aus; "
+                "“Zufällige Zeilen” wählt sie gleichverteilt zufällig."
             ),
-            zh="质心初始化方法。'k-means++'选择初始质心以加快收敛；'random'均匀随机选取。",
+            zh=(
+                "质心初始化方法。“k-means++（分散的中心）”选择初始质心以加快收敛；"
+                "“随机行”均匀随机地选取质心。"
+            ),
         ),
         alias=MultilingualString(
             en="Init method",

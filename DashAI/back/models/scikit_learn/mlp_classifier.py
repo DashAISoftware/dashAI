@@ -82,26 +82,30 @@ class MLPClassifierSchema(BaseSchema):
         fixed="adam",
         description=MultilingualString(
             en=(
-                "The solver for weight optimisation. 'adam' works well for large "
-                "datasets; 'lbfgs' converges faster on small datasets; 'sgd' "
-                "requires more tuning."
+                "The solver for weight optimisation. “Adam” works well for large "
+                "datasets; “L-BFGS” converges faster on small datasets; “Stochastic "
+                "gradient descent” requires more tuning."
             ),
             es=(
-                "El solucionador para la optimización de pesos. 'adam' funciona bien "
-                "para datasets grandes; 'lbfgs' converge más rápido en datasets "
-                "pequeños; 'sgd' requiere más ajuste."
+                "El solucionador para la optimización de pesos. “Adam” funciona bien "
+                "para datasets grandes; “L-BFGS” converge más rápido en datasets "
+                "pequeños; “Descenso de gradiente estocástico” requiere más ajuste."
             ),
             pt=(
-                "O solucionador para otimização de pesos. 'adam' funciona bem para "
-                "conjuntos de dados grandes; 'lbfgs' converge mais rápido em "
-                "conjuntos pequenos; 'sgd' requer mais ajuste."
+                "O solucionador para otimização de pesos. “Adam” funciona bem para "
+                "conjuntos de dados grandes; “L-BFGS” converge mais rápido em "
+                "conjuntos pequenos; “Descida de gradiente estocástica” requer mais "
+                "ajuste."
             ),
             de=(
-                "Der Löser für die Gewichtsoptimierung. 'adam' eignet sich für große "
-                "Datensätze; 'lbfgs' konvergiert schneller bei kleinen Datensätzen; "
-                "'sgd' erfordert mehr Feinabstimmung."
+                "Der Löser für die Gewichtsoptimierung. “Adam” eignet sich für große "
+                "Datensätze; “L-BFGS” konvergiert schneller bei kleinen Datensätzen; "
+                "“Stochastischer Gradientenabstieg” erfordert mehr Feinabstimmung."
             ),
-            zh="权重优化求解器。'adam'适用于大型数据集；'lbfgs'在小型数据集上收敛更快；'sgd'需要更多调参。",
+            zh=(
+                "权重优化求解器。“Adam”适用于大型数据集；"
+                "“L-BFGS”在小型数据集上收敛更快；“随机梯度下降”需要更多调参。"
+            ),
         ),
         alias=MultilingualString(
             en="Solver",
@@ -188,24 +192,28 @@ class MLPClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Seed des Pseudozufallszahlengenerators. Übergeben Sie eine ganze "
-                "Zahl für "
-                "reproduzierbare Ausgaben oder None, um keinen bestimmten Seed "
-                "festzulegen."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
-            zh="伪随机数生成器的种子。传入整数以获得可重复输出，或传入None不设置特定种子。",
+            zh=(
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
+            ),
         ),
         alias=MultilingualString(
             en="Random state",

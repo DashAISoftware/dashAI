@@ -84,7 +84,13 @@ class LogisticRegressionSchema(BaseSchema):
             ),
             zh=("正则化强度的倒数，较小的值表示更强的正则化。必须为正数。"),
         ),
-        alias=MultilingualString(en="C", es="C", pt="C", de="C", zh="C"),
+        alias=MultilingualString(
+            en="Regularization (C)",
+            es="Regularización (C)",
+            pt="Regularização (C)",
+            de="Regularisierung (C)",
+            zh="正则化 (C)",
+        ),
     )  # type: ignore
     max_iter: search_space(
         int_field(ge=50),
@@ -111,31 +117,34 @@ class LogisticRegressionSchema(BaseSchema):
         fixed=None,
         description=MultilingualString(
             en=(
-                "Weights associated with classes, used to correct for class "
-                "imbalance. 'balanced' automatically adjusts weights inversely "
-                "proportional to class frequencies. Use None for no weighting."
+                "Weights associated with classes, used to correct for class imbalance. "
+                "“Weighted by inverse class frequency” automatically adjusts weights "
+                "inversely proportional to class frequencies. When not specified, no "
+                "weighting is applied."
             ),
             es=(
-                "Pesos asociados a las clases, usados para corregir el desbalance "
-                "de clases. 'balanced' ajusta automáticamente los pesos de forma "
-                "inversamente proporcional a la frecuencia de cada clase. Use None "
-                "para no aplicar ponderación."
+                "Pesos asociados a las clases, usados para corregir el desbalance de "
+                "clases. “Ponderado por la frecuencia inversa de clase” ajusta "
+                "automáticamente los pesos de forma inversamente proporcional a la "
+                "frecuencia de cada clase. Si no se indica, no se aplica ponderación."
             ),
             pt=(
-                "Pesos associados às classes, usados para corrigir o "
-                "desbalanceamento de classes. 'balanced' ajusta automaticamente os "
-                "pesos de forma inversamente proporcional à frequência de cada "
-                "classe. Use None para não aplicar ponderação."
+                "Pesos associados às classes, usados para corrigir o desbalanceamento "
+                "de classes. “Ponderado pela frequência inversa da classe” ajusta "
+                "automaticamente os pesos de forma inversamente proporcional à "
+                "frequência de cada classe. Se não for indicado, não se aplica "
+                "ponderação."
             ),
             de=(
-                "Gewichte, die den Klassen zugeordnet sind, um "
-                "Klassenungleichgewichte auszugleichen. 'balanced' passt die "
-                "Gewichte automatisch umgekehrt proportional zur "
-                "Klassenhäufigkeit an. Verwenden Sie None für keine Gewichtung."
+                "Gewichte, die den Klassen zugeordnet sind, um Klassenungleichgewichte "
+                "auszugleichen. “Gewichtet nach inverser Klassenhäufigkeit” passt die "
+                "Gewichte automatisch umgekehrt proportional zur Klassenhäufigkeit an. "
+                "Wenn nicht angegeben, wird keine Gewichtung angewendet."
             ),
             zh=(
-                "与类别关联的权重，用于纠正类别不平衡。'balanced'会根据类别频率的"
-                "反比自动调整权重。使用None表示不加权。"
+                "与类别关联的权重，用于纠正类别不平衡。"
+                "“按类别频率的倒数加权”会根据类别频率的反比自动调整权重。"
+                "未指定时不加权。"
             ),
         ),
         alias=MultilingualString(

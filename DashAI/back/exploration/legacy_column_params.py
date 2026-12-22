@@ -24,7 +24,7 @@ before its explorer asked for the column.
 
 from typing import TYPE_CHECKING, Any, Dict, List
 
-from DashAI.back.core.schema_fields import column_fields
+from DashAI.back.core.schema_fields import column_fields, field_title
 from DashAI.back.job.base_job import JobError
 
 if TYPE_CHECKING:
@@ -60,7 +60,11 @@ LEGACY_COLUMN_PARAMS: Dict[str, Dict[str, str]] = {
 
 
 def _column_name(
-    explorer: "Explorer", key: str, value: Any, dataset_columns: List[str]
+    explorer: "Explorer",
+    key: str,
+    value: Any,
+    dataset_columns: List[str],
+    title: str = "",
 ) -> Any:
     """Read an old value as the explorer used to.
 
@@ -75,6 +79,9 @@ def _column_name(
         empty.
     dataset_columns : List[str]
         The dataset's columns, in order.
+    title : str, optional
+        What the form calls the parameter now, for the error message. The old
+        key is not a name the user ever read.
 
     Returns
     -------
@@ -94,7 +101,7 @@ def _column_name(
         if 0 <= value < len(dataset_columns):
             return dataset_columns[value]
         raise JobError(
-            f"Parameter '{key}' of exploration {explorer.exploration_type} "
+            f"“{title or key}” of exploration {explorer.exploration_type} "
             f"points at column {value}, and the notebook's dataset has "
             f"{len(dataset_columns)} columns. Create the exploration again to "
             "choose the column."
@@ -146,10 +153,13 @@ def upgrade_legacy_column_params(
         if new != old and new in parameters:
             parameters.pop(old)
             continue
-        column = _column_name(explorer, old, parameters.pop(old), dataset_columns)
+        title = field_title(schema_cls, new)
+        column = _column_name(
+            explorer, old, parameters.pop(old), dataset_columns, title
+        )
         if column is None and new in fields and fields[new].required:
             raise JobError(
-                f"Parameter '{old}' of exploration {explorer.exploration_type} "
+                f"“{title}” of exploration {explorer.exploration_type} "
                 "names no column, and the explorer requires one. Create the "
                 "exploration again to choose it."
             )

@@ -125,11 +125,26 @@ class TextVectorizerSchema(AddColumnsConverterSchema):
         none_type(enum_field(["english"])),
         placeholder=None,
         description=MultilingualString(
-            en="Stop word set to remove. Use 'english' or None.",
-            es="Conjunto de stopwords a eliminar. Usa 'english' o None.",
-            pt="Conjunto de stopwords a remover. Use 'english' ou None.",
-            de="Stoppwort-Set zum Entfernen. Verwende 'english' oder None.",
-            zh="要删除的停用词集。使用 'english' 或 None。",
+            en=(
+                "Stop word set to remove. “English stop words” removes common "
+                "English words; when not specified, no set is removed."
+            ),
+            es=(
+                "Conjunto de stopwords a eliminar. “Palabras vacías en inglés” "
+                "elimina las palabras comunes del inglés; si no se indica, no se "
+                "elimina ningún conjunto."
+            ),
+            pt=(
+                "Conjunto de stopwords a remover. “Palavras vazias em inglês” "
+                "remove as palavras comuns do inglês; se não for indicado, nenhum "
+                "conjunto é removido."
+            ),
+            de=(
+                "Stoppwort-Set zum Entfernen. “Englische Stoppwörter” entfernt "
+                "häufige englische Wörter; wenn nicht angegeben, wird kein Set "
+                "entfernt."
+            ),
+            zh="要删除的停用词集。“英语停用词”会删除常见英语词；未指定时不删除任何停用词集。",
         ),
         alias=MultilingualString(
             en="Stop words",

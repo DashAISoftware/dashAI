@@ -39,7 +39,7 @@ export const isSearchEnvelope = (value) =>
 export const formatParamValue = (value, propertySchema, t) => {
   if (value === null || value === undefined) {
     return (
-      propertySchema?.[NONE_LABEL_KEY] ?? t("configurableObject:optionNone")
+      propertySchema?.[NONE_LABEL_KEY] ?? t("configurableObject:notSpecified")
     );
   }
   if (isSearchEnvelope(value)) {

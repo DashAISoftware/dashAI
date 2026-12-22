@@ -68,14 +68,14 @@ class LLMQueryDecomposerSchema(MultiQueryTransformationSchema):
         DEFAULT_MAX_SUBQUERIES,
         description=MultilingualString(
             en="Optional upper bound on the number of subqueries. Defaults to"
-            " three; set it to null for no limit.",
+            " three; leave it unspecified for no limit.",
             es="Límite superior opcional del número de subconsultas. Por defecto"
-            " son tres; establécelo en null para no poner límite.",
+            " son tres; déjalo sin indicar para no poner límite.",
             pt="Limite superior opcional do número de subconsultas. Por padrão"
-            " são três; defina-o como null para não limitar.",
+            " são três; deixe-o sem indicar para não limitar.",
             de="Optionale Obergrenze für die Anzahl der Teilfragen. Standardmäßig"
-            " drei; auf null setzen für kein Limit.",
-            zh="子查询数量的可选上限。默认为三个；设为 null 表示不限制。",
+            " drei; ohne Angabe gibt es kein Limit.",
+            zh="子查询数量的可选上限。默认为三个；不指定则不限制。",
         ),
         alias=MultilingualString(
             en="Max subqueries",

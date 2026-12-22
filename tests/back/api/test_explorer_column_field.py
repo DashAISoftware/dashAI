@@ -179,7 +179,7 @@ def test_a_required_column_cannot_be_left_out(client, notebook, parameters):
     response = _post(client, notebook, "_GroupExplorer", ["SepalLengthCm"], parameters)
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "Parameter 'group_column' requires a column"
+    assert response.json()["detail"] == "“Group labels” requires a column"
 
 
 def test_an_optional_column_can_be_left_out(client, notebook):
@@ -204,7 +204,7 @@ def test_an_empty_required_column_is_refused_as_unset(client, notebook):
     )
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "Parameter 'group_column' requires a column"
+    assert response.json()["detail"] == "“Group labels” requires a column"
 
 
 def test_a_column_that_is_not_in_the_dataset_is_refused(client, notebook):
@@ -214,7 +214,7 @@ def test_a_column_that_is_not_in_the_dataset_is_refused(client, notebook):
 
     assert response.status_code == 400
     assert response.json()["detail"] == (
-        "The column 'Genus' of parameter 'group_column' is not a column of the dataset"
+        "The column 'Genus' of “Group labels” is not a column of the dataset"
     )
 
 
@@ -229,7 +229,7 @@ def test_a_column_of_another_type_is_refused(client, notebook):
 
     assert response.status_code == 400
     assert response.json()["detail"] == (
-        "The column 'SepalWidthCm' of parameter 'group_column' is Float, and the "
+        "The column 'SepalWidthCm' of “Group labels” is Float, and the "
         "parameter takes a column of type Integer, Categorical"
     )
 
@@ -254,8 +254,7 @@ def test_a_column_inside_the_scope_is_refused_unless_the_field_allows_it(
 
     assert refused.status_code == 400
     assert refused.json()["detail"] == (
-        "The column 'Species' of parameter 'group_column' is also among the "
-        "selected columns"
+        "The column 'Species' of “Group labels” is also among the selected columns"
     )
     assert allowed.status_code == 201, allowed.text
 
@@ -375,7 +374,7 @@ def test_a_column_no_longer_in_the_dataset_is_refused(client, notebook):
         ExplorerJob(explorer_id=explorer_id).run()
 
     assert str(raised.value) == (
-        "The column 'Removed' of parameter 'group_column' is not a column of the "
+        "The column 'Removed' of “Group labels” is not a column of the "
         "dataset. Create the exploration again with a column the dataset has."
     )
     assert _row(client, explorer_id).status == ExplorerStatus.ERROR
@@ -398,6 +397,6 @@ def test_a_column_whose_type_changed_is_refused(client, notebook):
     # The column is still there: the advice to choose a column the dataset
     # has would be wrong, and the message already names the allowed types.
     assert str(raised.value) == (
-        "The column 'SepalWidthCm' of parameter 'group_column' is Float, and the "
+        "The column 'SepalWidthCm' of “Group labels” is Float, and the "
         "parameter takes a column of type Integer, Categorical."
     )

@@ -29,7 +29,7 @@ class JSONDataloaderSchema(BaseSchema):
                 '(also known as "table" in pandas), name of the field "data", '
                 "where the list with dictionaries with the data should be found. "
                 "In case the format is only a list of dictionaries (also known as "
-                '"records" orient in pandas), set this value as null.'
+                '"records" orient in pandas), leave it unspecified.'
             ),
             es=(
                 "En caso de que los datos tengan la forma "
@@ -38,7 +38,7 @@ class JSONDataloaderSchema(BaseSchema):
                 "donde se debe encontrar la lista con diccionarios con los datos. "
                 "En caso de que el formato sea solo una lista de diccionarios "
                 '(también conocido como orientación "records" en pandas), '
-                "establezca este valor como null."
+                "déjelo sin indicar."
             ),
             pt=(
                 "Caso os dados tenham a forma "
@@ -47,7 +47,7 @@ class JSONDataloaderSchema(BaseSchema):
                 "onde a lista com dicionários com os dados deve ser encontrada. "
                 "Caso o formato seja apenas uma lista de dicionários "
                 '(também conhecido como orientação "records" no pandas), '
-                "defina este valor como null."
+                "deixe-o sem indicar."
             ),
             de=(
                 "Falls die Daten die Form "
@@ -56,12 +56,12 @@ class JSONDataloaderSchema(BaseSchema):
                 "wo die Liste mit Wörterbüchern mit den Daten gefunden werden soll. "
                 "Falls das Format nur eine Liste von Wörterbüchern ist "
                 '(auch bekannt als "records"-Orientierung in pandas), '
-                "setzen Sie diesen Wert auf null."
+                "geben Sie keinen Wert an."
             ),
             zh=(
                 '如果数据格式为{"data": [{"col1": val1, ...}]}（pandas中称为"table"），'
                 '则为包含数据字典列表的字段"data"的名称。'
-                '如果格式只是字典列表（pandas中称为"records"方向），将此值设为null。'
+                '如果格式只是字典列表（pandas中称为"records"方向），则不指定此值。'
             ),
         ),
         alias=MultilingualString(

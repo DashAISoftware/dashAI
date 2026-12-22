@@ -61,7 +61,7 @@ class GaussianMixtureClusteringSchema(BaseSchema):
                     zh="共享，所有簇同一形状",
                 ),
                 "diag": MultilingualString(
-                    en="Diagonal, axis-aligned",
+                    en="Diagonal, along the axes",
                     es="Diagonal, alineada con los ejes",
                     pt="Diagonal, alinhada aos eixos",
                     de="Diagonal, achsenparallel",
@@ -79,22 +79,29 @@ class GaussianMixtureClusteringSchema(BaseSchema):
         "full",
         description=MultilingualString(
             en=(
-                "Shape of covariance matrices. 'full' is most flexible; "
-                "'spherical' is most constrained."
+                "Shape of covariance matrices. “Full, each cluster its own shape” is "
+                "most flexible; “Spherical, one variance per cluster” is most "
+                "constrained."
             ),
             es=(
-                "Forma de las matrices de covarianza. 'full' es la más flexible; "
-                "'spherical' es la más restringida."
+                "Forma de las matrices de covarianza. “Completa, cada clúster con su "
+                "forma” es la más flexible; “Esférica, una varianza por clúster” es la "
+                "más restringida."
             ),
             pt=(
-                "Forma das matrizes de covariância. 'full' é a mais flexível; "
-                "'spherical' é a mais restrita."
+                "Forma das matrizes de covariância. “Completa, cada cluster com sua "
+                "forma” é a mais flexível; “Esférica, uma variância por cluster” é a "
+                "mais restrita."
             ),
             de=(
-                "Form der Kovarianzmatrizen. 'full' ist am flexibelsten; "
-                "'spherical' ist am stärksten eingeschränkt."
+                "Form der Kovarianzmatrizen. “Voll, jeder Cluster eigene Form” ist am "
+                "flexibelsten; “Sphärisch, eine Varianz je Cluster” ist am stärksten "
+                "eingeschränkt."
             ),
-            zh="协方差矩阵的形状。'full'最灵活；'spherical'限制最多。",
+            zh=(
+                "协方差矩阵的形状。“完全，每个簇各自形状”最灵活；“球形，"
+                "每个簇一个方差”限制最多。"
+            ),
         ),
         alias=MultilingualString(
             en="Covariance type",

@@ -39,21 +39,25 @@ class SMOTESchema(BaseSchema):
         "auto",
         description=MultilingualString(
             en=(
-                "Sampling strategy (float or 'auto') to determine minority class size."
+                "Sampling strategy that sets the minority class size: a "
+                "“Minority-to-majority ratio” or “Every class except the largest”."
             ),
             es=(
-                "Estrategia de muestreo (float o 'auto') para determinar el "
-                "tamaño de la clase minoritaria."
+                "Estrategia de muestreo que fija el tamaño de la clase minoritaria: "
+                "una “Proporción entre minoritaria y mayoritaria” o “Todas las "
+                "clases salvo la más grande”."
             ),
             pt=(
-                "Estratégia de amostragem (float ou 'auto') para determinar o "
-                "tamanho da classe minoritária."
+                "Estratégia de amostragem que define o tamanho da classe "
+                "minoritária: uma “Proporção entre minoritária e majoritária” ou "
+                "“Todas as classes exceto a maior”."
             ),
             de=(
-                "Abtaststrategie (float oder 'auto') zur Bestimmung der Größe "
-                "der Minderheitsklasse."
+                "Abtaststrategie, die die Größe der Minderheitsklasse bestimmt: ein "
+                "“Verhältnis Minderheit zu Mehrheit” oder “Alle Klassen außer der "
+                "größten”."
             ),
-            zh="采样策略（浮点数或'auto'），用于确定少数类的大小。",
+            zh="决定少数类大小的采样策略：“少数类与多数类之比”或“除最大类别外的所有类别”。",
         ),
         alias=MultilingualString(
             en="Sampling strategy",

@@ -80,11 +80,26 @@ class CorrelationMatrixExplorerSchema(BaseExplorerSchema):
         ),
         Method.pearson.value,
         description=MultilingualString(
-            en=("Correlation method to use: 'pearson', 'kendall', or 'spearman'."),
-            es=("Método de correlación a usar: 'pearson', 'kendall' o 'spearman'."),
-            pt=("Método de correlação a usar: 'pearson', 'kendall' ou 'spearman'."),
-            de=("Korrelationsmethode: 'pearson', 'kendall' oder 'spearman'."),
-            zh="使用的相关性方法：'pearson'、'kendall'或'spearman'。",
+            en=(
+                "Correlation method to use: “Pearson (linear)”, “Kendall (rank "
+                "agreement)” or “Spearman (rank, monotonic)”."
+            ),
+            es=(
+                "Método de correlación a usar: “Pearson (lineal)”, “Kendall "
+                "(concordancia de rangos)” o “Spearman (rangos, monótona)”."
+            ),
+            pt=(
+                "Método de correlação a usar: “Pearson (linear)”, “Kendall "
+                "(concordância de postos)” ou “Spearman (postos, monotônica)”."
+            ),
+            de=(
+                "Korrelationsmethode: “Pearson (linear)”, “Kendall "
+                "(Rangübereinstimmung)” oder “Spearman (Rang, monoton)”."
+            ),
+            zh=(
+                "使用的相关性方法：“Pearson（线性）”、“Kendall（秩一致性）”或“Spearman"
+                "（秩、单调）”。"
+            ),
         ),
         alias=MultilingualString(
             en="Correlation method",
@@ -99,24 +114,28 @@ class CorrelationMatrixExplorerSchema(BaseExplorerSchema):
         1,
         description=MultilingualString(
             en=(
-                "Minimum observations required per column pair to have a valid "
-                "result. Used only with 'pearson' or 'spearman'."
+                "Minimum observations required per column pair to have a valid result. "
+                "Used only with “Pearson (linear)” or “Spearman (rank, monotonic)”."
             ),
             es=(
-                "Número mínimo de observaciones requeridas por par de columnas "
-                "para obtener un resultado válido. Solo con 'pearson' o "
-                "'spearman'."
+                "Número mínimo de observaciones requeridas por par de columnas para "
+                "obtener un resultado válido. Solo con “Pearson (lineal)” o “Spearman "
+                "(rangos, monótona)”."
             ),
             pt=(
-                "Número mínimo de observações requeridas por par de colunas "
-                "para obter um resultado válido. Usado apenas com 'pearson' ou "
-                "'spearman'."
+                "Número mínimo de observações requeridas por par de colunas para obter "
+                "um resultado válido. Usado apenas com “Pearson (linear)” ou “Spearman "
+                "(postos, monotônica)”."
             ),
             de=(
                 "Mindestanzahl der Beobachtungen pro Spaltenpaar für ein gültiges "
-                "Ergebnis. Nur mit 'pearson' oder 'spearman' verwendet."
+                "Ergebnis. Nur mit “Pearson (linear)” oder “Spearman (Rang, monoton)” "
+                "verwendet."
             ),
-            zh="每列对获得有效结果所需的最小观测数。仅用于'pearson'或'spearman'。",
+            zh=(
+                "每列对获得有效结果所需的最小观测数。仅用于“Pearson（线性）”或“Spearman"
+                "（秩、单调）”。"
+            ),
         ),
         alias=MultilingualString(
             en="Minimum periods",
@@ -131,22 +150,22 @@ class CorrelationMatrixExplorerSchema(BaseExplorerSchema):
         True,
         description=MultilingualString(
             en=(
-                "If True, include only numeric columns when calculating "
+                "When enabled, include only numeric columns when calculating "
                 "correlation; otherwise include all columns."
             ),
             es=(
-                "Si es True, incluye solo columnas numéricas al calcular la "
+                "Cuando está activado, incluye solo columnas numéricas al calcular la "
                 "correlación; de lo contrario incluye todas."
             ),
             pt=(
-                "Se True, inclui apenas colunas numéricas ao calcular a "
+                "Quando ativado, inclui apenas colunas numéricas ao calcular a "
                 "correlação; caso contrário, inclui todas."
             ),
             de=(
-                "Wenn True, werden nur numerische Spalten bei der Berechnung "
-                "der Korrelation berücksichtigt; sonst alle Spalten."
+                "Wenn aktiviert, werden nur numerische Spalten bei der Berechnung der "
+                "Korrelation berücksichtigt; sonst alle Spalten."
             ),
-            zh="如果为True，计算相关性时仅包含数值列；否则包含所有列。",
+            zh="启用时，计算相关性时仅包含数值列；否则包含所有列。",
         ),
         alias=MultilingualString(
             en="Numeric only",
@@ -160,11 +179,11 @@ class CorrelationMatrixExplorerSchema(BaseExplorerSchema):
         bool_field(),
         True,
         description=MultilingualString(
-            en=("If True, the result will be plotted."),
-            es=("Si es True, el resultado será graficado."),
-            pt=("Se True, o resultado será graficado."),
-            de=("Wenn True, wird das Ergebnis dargestellt."),
-            zh="如果为True，结果将以图表显示。",
+            en="When enabled, the result is plotted.",
+            es="Cuando está activado, el resultado se grafica.",
+            pt="Quando ativado, o resultado é graficado.",
+            de="Wenn aktiviert, wird das Ergebnis dargestellt.",
+            zh="启用时，结果以图表显示。",
         ),
         alias=MultilingualString(
             en="Plot result",

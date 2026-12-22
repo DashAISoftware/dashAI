@@ -11,7 +11,7 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError, join_error_messages
-from DashAI.back.units.base_unit import BaseUnit
+from DashAI.back.units.base_unit import SPLIT_LABELS, BaseUnit
 from DashAI.back.units.context import ExecutionContext
 
 log = logging.getLogger(__name__)
@@ -21,7 +21,7 @@ DEFAULT_SPLITS = ["TRAIN", "VALIDATION", "TEST"]
 
 class EvaluateModelToArtifactSchema(BaseSchema):
     splits: schema_field(
-        list_field(enum_field(enum=DEFAULT_SPLITS)),
+        list_field(enum_field(enum=DEFAULT_SPLITS, labels=SPLIT_LABELS)),
         placeholder=DEFAULT_SPLITS,
         description=MultilingualString(
             en="Data splits the model is evaluated on.",

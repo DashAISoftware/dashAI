@@ -143,30 +143,32 @@ class StableDiffusionXLV1ControlNetSchema(BaseSchema):
             en=(
                 "Hardware device for inference. Select a GPU option for hardware "
                 "acceleration, which is strongly recommended for diffusion models. "
-                "Select 'CPU' on systems without a compatible GPU, but expect "
-                "significantly longer generation times."
+                "Select “CPU (processor)” on systems without a compatible GPU, but "
+                "expect significantly longer generation times."
             ),
             es=(
-                "Dispositivo de hardware para la inferencia. Seleccione una opción "
-                "de GPU para aceleración por hardware, muy recomendado para modelos "
-                "de difusión. Seleccione 'CPU' en sistemas sin GPU compatible, pero "
-                "espere tiempos de generación significativamente más largos."
+                "Dispositivo de hardware para la inferencia. Seleccione una opción de "
+                "GPU para aceleración por hardware, muy recomendado para modelos de "
+                "difusión. Seleccione “CPU (procesador)” en sistemas sin GPU "
+                "compatible, pero espere tiempos de generación significativamente más "
+                "largos."
             ),
             pt=(
                 "Dispositivo de hardware para inferência. Selecione uma opção de GPU "
                 "para aceleração por hardware, fortemente recomendada para modelos de "
-                "difusão. Selecione 'CPU' em sistemas sem GPU compatível, mas espere "
-                "tempos de geração significativamente mais longos."
+                "difusão. Selecione “CPU (processador)” em sistemas sem GPU "
+                "compatível, mas espere tempos de geração significativamente mais "
+                "longos."
             ),
             de=(
                 "Hardware-Gerät für die Inferenz. Wählen Sie eine GPU-Option für "
                 "Hardware-Beschleunigung, die für Diffusionsmodelle dringend empfohlen "
-                "wird. Wählen Sie 'CPU' auf Systemen ohne kompatible GPU, aber rechnen "
-                "Sie mit deutlich längeren Generierungszeiten."
+                "wird. Wählen Sie “CPU (Prozessor)” auf Systemen ohne kompatible GPU, "
+                "aber rechnen Sie mit deutlich längeren Generierungszeiten."
             ),
             zh=(
                 "推理硬件设备。强烈建议为扩散模型选择GPU选项以进行硬件加速。"
-                "在没有兼容GPU的系统上选择'CPU'，但预期生成时间将显著更长。"
+                "在没有兼容GPU的系统上选择“CPU（处理器）”，但预期生成时间将显著更长。"
             ),
         ),
         alias=MultilingualString(

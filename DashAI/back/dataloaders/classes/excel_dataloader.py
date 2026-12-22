@@ -96,23 +96,24 @@ class ExcelDataloaderSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "The row number where the column names are located, indexed from 0. "
-                "If null, the file will be considered to have no column names."
+                "When not specified, the file is considered to have no column names."
             ),
             es=(
                 "El número de fila donde se encuentran los nombres de columna, "
-                "indexado desde 0. Si es null, se considerará que el archivo no "
+                "indexado desde 0. Si no se indica, se considerará que el archivo no "
                 "tiene nombres de columna."
             ),
             pt=(
                 "O número da linha onde os nomes de coluna estão localizados, "
-                "indexado a partir de 0. Se nulo, o arquivo será considerado sem "
-                "nomes de coluna."
+                "indexado a partir de 0. Se não for indicado, o arquivo será "
+                "considerado sem nomes de coluna."
             ),
             de=(
                 "Die Zeilennummer, in der sich die Spaltennamen befinden, nullbasiert. "
-                "Wenn null, wird angenommen, dass die Datei keine Spaltennamen hat."
+                "Wenn nicht angegeben, wird angenommen, dass die Datei keine "
+                "Spaltennamen hat."
             ),
-            zh="列名所在的行号，从0开始索引。如果为null，则认为文件没有列名。",
+            zh="列名所在的行号，从0开始索引。未指定时，认为文件没有列名。",
         ),
         alias=MultilingualString(
             en="Header", es="Encabezado", pt="Cabeçalho", de="Kopfzeile", zh="标题行"
@@ -123,29 +124,29 @@ class ExcelDataloaderSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "If None, the reader will load all columns. If str, then indicates "
-                "comma separated list of Excel column letters and column ranges "
+                "When not specified, all columns are loaded. Otherwise, a "
+                "comma-separated list of Excel column letters and column ranges "
                 '(e.g. "A:E" or "A,C,E:F"). Ranges are inclusive of both sides.'
             ),
             es=(
-                "Si es None, el lector cargará todas las columnas. Si es str, indica "
-                "una lista separada por comas de letras de columna de Excel y rangos "
+                "Si no se indica, se cargan todas las columnas. Si no, una "
+                "lista separada por comas de letras de columna de Excel y rangos "
                 'de columna (ej. "A:E" o "A,C,E:F"). Los rangos son inclusivos en '
                 "ambos lados."
             ),
             pt=(
-                "Se None, o leitor carregará todas as colunas. Se str, indica uma "
-                "lista separada por vírgulas de letras de coluna do Excel e intervalos "
-                'de coluna (ex. "A:E" ou "A,C,E:F"). Os intervalos são inclusivos em '
-                "ambos os lados."
+                "Se não for indicado, todas as colunas são carregadas. Caso contrário, "
+                "uma lista separada por vírgulas de letras de coluna do Excel e "
+                'intervalos de coluna (ex. "A:E" ou "A,C,E:F"). Os intervalos '
+                "são inclusivos em ambos os lados."
             ),
             de=(
-                "Wenn None, lädt der Leser alle Spalten. Wenn str, gibt eine "
-                "kommagetrennte Liste von Excel-Spaltenbuchstaben und -bereichen an "
+                "Wenn nicht angegeben, werden alle Spalten geladen. Andernfalls eine "
+                "kommagetrennte Liste von Excel-Spaltenbuchstaben und -bereichen "
                 '(z.B. "A:E" oder "A,C,E:F"). Bereiche sind auf beiden Seiten inklusiv.'
             ),
             zh=(
-                "如果为None，读取器将加载所有列。如果为字符串，则指定Excel列字母和列范围的"
+                "未指定时加载所有列。否则为Excel列字母和列范围的"
                 '逗号分隔列表（例如"A:E"或"A,C,E:F"）。范围两端均包含。'
             ),
         ),
@@ -295,27 +296,27 @@ class ExcelDataloaderSchema(BaseSchema):
         none_type(string_field()),
         None,
         description=MultilingualString(
-            en="Comma-separated values to consider as True. Example: 'yes,true,1'.",
+            en="Comma-separated values to read as true. Example: 'yes,true,1'.",
             es=(
-                "Valores separados por comas a considerar como True. "
+                "Valores separados por comas a considerar como verdaderos. "
                 "Ejemplo: 'yes,true,1'."
             ),
             pt=(
-                "Valores separados por vírgulas a considerar como True. "
+                "Valores separados por vírgulas a considerar como verdadeiros. "
                 "Exemplo: 'yes,true,1'."
             ),
             de=(
-                "Kommagetrennte Werte, die als True betrachtet werden. "
+                "Kommagetrennte Werte, die als wahr gelesen werden. "
                 "Beispiel: 'yes,true,1'."
             ),
-            zh="视为True的逗号分隔值。示例：'yes,true,1'",
+            zh="视为真值的逗号分隔值。示例：'yes,true,1'",
         ),
         alias=MultilingualString(
             en="True values",
             es="Valores verdaderos",
             pt="Valores verdadeiros",
             de="Wahr-Werte",
-            zh="True值",
+            zh="真值",
         ),
     )  # type: ignore
 
@@ -323,27 +324,27 @@ class ExcelDataloaderSchema(BaseSchema):
         none_type(string_field()),
         None,
         description=MultilingualString(
-            en="Comma-separated values to consider as False. Example: 'no,false,0'.",
+            en="Comma-separated values to read as false. Example: 'no,false,0'.",
             es=(
-                "Valores separados por comas a considerar como False. "
+                "Valores separados por comas a considerar como falsos. "
                 "Ejemplo: 'no,false,0'."
             ),
             pt=(
-                "Valores separados por vírgulas a considerar como False. "
+                "Valores separados por vírgulas a considerar como falsos. "
                 "Exemplo: 'no,false,0'."
             ),
             de=(
-                "Kommagetrennte Werte, die als False betrachtet werden. "
+                "Kommagetrennte Werte, die als falsch gelesen werden. "
                 "Beispiel: 'no,false,0'."
             ),
-            zh="视为False的逗号分隔值。示例：'no,false,0'",
+            zh="视为假值的逗号分隔值。示例：'no,false,0'",
         ),
         alias=MultilingualString(
             en="False values",
             es="Valores falsos",
             pt="Valores falsos",
             de="Falsch-Werte",
-            zh="False值",
+            zh="假值",
         ),
     )  # type: ignore
 

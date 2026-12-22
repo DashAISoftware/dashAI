@@ -45,32 +45,33 @@ class ClusteringScatterSchema(ClusterLabelsSchema):
         "pca",
         description=MultilingualString(
             en=(
-                "Dimensionality reduction method used to project the selected "
-                "features onto two dimensions. 'pca' is fast and deterministic; "
-                "'tsne' can better reveal nonlinear cluster structure but is "
-                "slower and stochastic."
+                "Dimensionality reduction method used to project the selected features "
+                "onto two dimensions. “PCA (fast, linear)” is fast and deterministic; "
+                "“t-SNE (nonlinear, slower)” can better reveal nonlinear cluster "
+                "structure but is slower and stochastic."
             ),
             es=(
-                "Método de reducción de dimensionalidad para proyectar las columnas"
-                " seleccionadas en dos dimensiones. 'pca' es rápido y determinista;"
-                " 'tsne' puede revelar mejor la estructura no lineal pero es más "
-                "lento."
+                "Método de reducción de dimensionalidad para proyectar las columnas "
+                "seleccionadas en dos dimensiones. “PCA (rápido, lineal)” es rápido y "
+                "determinista; “t-SNE (no lineal, más lento)” puede revelar mejor la "
+                "estructura no lineal pero es más lento."
             ),
             pt=(
                 "Método de redução de dimensionalidade para projetar as colunas "
-                "selecionadas em duas dimensões. 'pca' é rápido e determinístico; "
-                "'tsne' pode revelar melhor a estrutura não linear, mas é mais "
-                "lento."
+                "selecionadas em duas dimensões. “PCA (rápido, linear)” é rápido e "
+                "determinístico; “t-SNE (não linear, mais lento)” pode revelar melhor "
+                "a estrutura não linear, mas é mais lento."
             ),
             de=(
                 "Dimensionsreduzierungsmethode zur Projektion der ausgewählten "
-                "Merkmale auf zwei Dimensionen. 'pca' ist schnell und "
-                "deterministisch; 'tsne' kann nichtlineare Clusterstrukturen "
-                "besser aufdecken, ist aber langsamer."
+                "Merkmale auf zwei Dimensionen. “PCA (schnell, linear)” ist schnell "
+                "und deterministisch; “t-SNE (nichtlinear, langsamer)” kann "
+                "nichtlineare Clusterstrukturen besser aufdecken, ist aber langsamer."
             ),
             zh=(
-                "用于将所选特征投影到二维平面的降维方法。'pca'速度快且结果确定；"
-                "'tsne'能更好地揭示非线性聚类结构，但速度较慢且具有随机性。"
+                "用于将所选特征投影到二维平面的降维方法。“PCA（快速、线性）”速度快且结"
+                "果确定；“t-SNE（非线性、较慢）”能更好地揭示非线性聚类结构，但速度较慢"
+                "且具有随机性。"
             ),
         ),
         alias=MultilingualString(

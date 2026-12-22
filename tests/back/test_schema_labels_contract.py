@@ -11,12 +11,9 @@ shows what the schema declares. Two shapes used to reach the user raw:
   the variance is.
 
 So every enum names its options, and every branch of a union that is not an
-enum carries a ``title``. A new component, or a plugin added to the initial
-components, fails here instead of shipping an unlabelled control.
-
-``PENDING_ENUM_LABELS`` lists the enums still to be named, by component and
-path. It only shrinks: naming one of them fails ``test_pending_is_still_pending``
-until it is struck off.
+enum carries a ``title``, with no exceptions: a new component, or a plugin
+added to the initial components, fails here instead of shipping an unlabelled
+control.
 """
 
 from typing import Any, Dict, Iterator, List, Tuple
@@ -25,48 +22,6 @@ import pytest
 
 from DashAI.back.core.schema_fields import NONE_LABEL_KEY
 from DashAI.back.dependencies.config_builder import get_initial_components
-
-#: Enums whose options are not named yet, as "Component path". Generative
-#: models, data loaders, optimizers, job units, explainers, retrievers, the
-#: chunker and the report: everything outside explorers, models and converters,
-#: whose forms were not part of this pass.
-PENDING_ENUM_LABELS = frozenset(
-    {
-        # Data loaders
-        "CSVDataLoader .separator",
-        "CSVDataLoader .encoding",
-        "PlainTextDocumentDataLoader .encoding",
-        # Optimizers
-        "OptunaOptimizer .sampler",
-        "OptunaOptimizer .pruner",
-        "HyperOptOptimizer .sampler",
-        # Job units
-        "FitModelUnit .trial_splits[]",
-        "FitModelOverFoldsUnit .scored_splits[]",
-        "FitModelOverNestedFoldsUnit .scored_splits[]",
-        "EvaluateModelUnit .splits[]",
-        "EvaluateModelToArtifactUnit .splits[]",
-        # Report
-        "ConfusionMatrix .normalize",
-        # Explainers
-        "DiceCounterfactual .method",
-        "GradCam .method",
-        "KernelShap .link",
-        "KernelShap .fit_parameter_sampling_method",
-        "NearestCounterfactual .distance",
-        "PermutationFeatureImportance .scoring",
-        "RegressionPermutationFeatureImportance .scoring",
-        "TokenAblation .replacement",
-        # Chunking and retrieval
-        "TokenChunkModel .tokenizer_name",
-        "SentenceTransformerCrossEncoderRetriever .model_name",
-        "ParallelRetriever .merge_strategy",
-    }
-)
-
-#: Component types whose enums are all pending, rather than listed one by one:
-#: the generative models' forms are rendered by their own code.
-PENDING_ENUM_TYPES = frozenset({"GenerativeModel"})
 
 
 def _walk(schema: Any, path: str) -> Iterator[Tuple[str, Dict[str, Any]]]:
@@ -139,13 +94,7 @@ def test_there_is_something_to_check():
 
 
 def test_every_enum_names_its_options():
-    unnamed = sorted(
-        where
-        for kind, where, sub in ENUMS
-        if "enumNames" not in sub
-        and kind not in PENDING_ENUM_TYPES
-        and where not in PENDING_ENUM_LABELS
-    )
+    unnamed = sorted(where for _, where, sub in ENUMS if "enumNames" not in sub)
     assert not unnamed, (
         "These enums serve no enumNames, so their dropdowns show raw values. "
         "Pass enum_field(..., labels={...}), or register the option set in "
@@ -162,20 +111,6 @@ def test_enum_names_line_up_with_the_options():
     )
     assert not misaligned, (
         f"enumNames is read by index, so it must match enum one to one: {misaligned}"
-    )
-
-
-def test_pending_is_still_pending():
-    """Strike an entry off PENDING_ENUM_LABELS once it has its names."""
-    by_location = {where: sub for _, where, sub in ENUMS}
-    stale = sorted(
-        where
-        for where in PENDING_ENUM_LABELS
-        if where not in by_location or "enumNames" in by_location[where]
-    )
-    assert not stale, (
-        f"These are named now, or no longer exist: remove them from "
-        f"PENDING_ENUM_LABELS: {stale}"
     )
 
 

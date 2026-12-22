@@ -141,20 +141,23 @@ class PCASchema(BaseSchema):
         ),
         2,
         description=MultilingualString(
-            en="Number of components to keep. If None, all components are kept.",
+            en=(
+                "Number of components to keep. “All the components” keeps every "
+                "component."
+            ),
             es=(
-                "Número de componentes a conservar. Si es None, se conservan "
-                "todas las componentes."
+                "Número de componentes a conservar. “Todas las componentes” las "
+                "conserva todas."
             ),
             pt=(
-                "Número de componentes a manter. Se None, todos os componentes "
-                "são mantidos."
+                "Número de componentes a manter. “Todos os componentes” mantém "
+                "todos eles."
             ),
             de=(
-                "Anzahl der beizubehaltenden Komponenten. Wenn None, werden alle "
-                "Komponenten behalten."
+                "Anzahl der beizubehaltenden Komponenten. “Alle Komponenten” "
+                "behält sämtliche Komponenten."
             ),
-            zh="要保留的成分数量。如果为 None，则保留所有成分。",
+            zh="要保留的成分数量。“全部成分”会保留所有成分。",
         ),
         alias=MultilingualString(
             en="Number of components",
@@ -169,25 +172,25 @@ class PCASchema(BaseSchema):
         False,
         description=MultilingualString(
             en=(
-                "When True the components_ are scaled to ensure uncorrelated "
+                "When enabled, the components are scaled to ensure uncorrelated "
                 "outputs with unit variances. May improve downstream estimators."
             ),
             es=(
-                "Cuando es True las componentes se escalan para asegurar salidas "
-                "no correlacionadas con varianzas unitarias. Puede mejorar "
+                "Cuando está activado, las componentes se escalan para asegurar "
+                "salidas no correlacionadas con varianzas unitarias. Puede mejorar "
                 "estimadores posteriores."
             ),
             pt=(
-                "Quando True, os componentes são escalonados para garantir saídas "
+                "Quando ativado, os componentes são escalonados para garantir saídas "
                 "não correlacionadas com variâncias unitárias. Pode melhorar "
                 "estimadores posteriores."
             ),
             de=(
-                "Wenn True werden die Komponenten skaliert, um unkorrelierte "
+                "Wenn aktiviert, werden die Komponenten skaliert, um unkorrelierte "
                 "Ausgaben mit Einheitsvarianz zu gewährleisten. Kann nachgelagerte "
                 "Schätzer verbessern."
             ),
-            zh="为 True 时，缩放成分以确保输出不相关且方差为 1，可提升后续估计器性能。",
+            zh="启用时，缩放成分以确保输出不相关且方差为 1，可提升后续估计器性能。",
         ),
         alias=MultilingualString(
             en="Whiten",
@@ -205,22 +208,22 @@ class PCASchema(BaseSchema):
         "auto",
         description=MultilingualString(
             en=(
-                "Solver to use for eigendecomposition. 'auto' picks the most "
+                "Solver to use for eigendecomposition. “Automatic” picks the most "
                 "suitable one for the data."
             ),
             es=(
-                "Solucionador para la descomposición en valores propios. 'auto' "
+                "Solucionador para la descomposición en valores propios. “Automático” "
                 "elige el más apropiado según los datos."
             ),
             pt=(
-                "Solucionador para a decomposição espectral. 'auto' escolhe o "
+                "Solucionador para a decomposição espectral. “Automático” escolhe o "
                 "mais adequado para os dados."
             ),
             de=(
-                "Löser für die Eigenzerlegung. 'auto' wählt den am besten "
+                "Löser für die Eigenzerlegung. “Automatisch” wählt den am besten "
                 "geeigneten entsprechend der Daten."
             ),
-            zh="用于特征分解的求解器。'auto' 根据数据自动选择最合适的求解器。",
+            zh="用于特征分解的求解器。“自动”根据数据选择最合适的求解器。",
         ),
         alias=MultilingualString(
             en="SVD solver",
@@ -234,17 +237,23 @@ class PCASchema(BaseSchema):
         float_field(ge=0.0),
         0.0,
         description=MultilingualString(
-            en="Tolerance for singular values when the SVD solver is 'arpack'.",
+            en=(
+                "Tolerance for singular values when the SVD solver is "
+                "“ARPACK (truncated)”."
+            ),
             es=(
                 "Tolerancia para valores singulares cuando el solucionador SVD es "
-                "'arpack'."
+                "“ARPACK (truncado)”."
             ),
             pt=(
                 "Tolerância para valores singulares quando o solucionador SVD é "
-                "'arpack'."
+                "“ARPACK (truncado)”."
             ),
-            de="Toleranz für Singulärwerte, wenn der Löser für die SVD 'arpack' ist.",
-            zh="SVD 求解器为 'arpack' 时奇异值的容差。",
+            de=(
+                "Toleranz für Singulärwerte, wenn der Löser für die SVD "
+                "“ARPACK (abgeschnitten)” ist."
+            ),
+            zh="SVD 求解器为“ARPACK（截断）”时奇异值的容差。",
         ),
         alias=MultilingualString(
             en="Tolerance",
@@ -263,21 +272,21 @@ class PCASchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of iterations for the power method when the SVD solver is "
-                "'randomized'."
+                "“Randomized”."
             ),
             es=(
                 "Número de iteraciones para el método de potencia cuando el "
-                "solucionador SVD es 'randomized'."
+                "solucionador SVD es “Aleatorizado”."
             ),
             pt=(
                 "Número de iterações para o método de potência quando o "
-                "solucionador SVD é 'randomized'."
+                "solucionador SVD é “Aleatorizado”."
             ),
             de=(
                 "Anzahl der Iterationen für die Potenzmethode, wenn der Löser für "
-                "die SVD 'randomized' ist."
+                "die SVD “Randomisiert” ist."
             ),
-            zh="SVD 求解器为 'randomized' 时幂方法的迭代次数。",
+            zh="SVD 求解器为“随机化”时幂方法的迭代次数。",
         ),
         alias=MultilingualString(
             en="Power iterations",
@@ -293,26 +302,23 @@ class PCASchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Number of extra random vectors sampled to keep the problem well "
-                "conditioned when the SVD solver is 'randomized'."
+                "conditioned when the SVD solver is “Randomized”."
             ),
             es=(
                 "Número de vectores aleatorios adicionales que se muestrean para "
                 "mantener un buen condicionamiento cuando el solucionador SVD es "
-                "'randomized'."
+                "“Aleatorizado”."
             ),
             pt=(
                 "Número de vetores aleatórios adicionais amostrados para manter um "
-                "bom condicionamento quando o solucionador SVD é 'randomized'."
+                "bom condicionamento quando o solucionador SVD é “Aleatorizado”."
             ),
             de=(
                 "Anzahl zusätzlicher Zufallsvektoren, die für eine gute "
                 "Konditionierung gezogen werden, wenn der Löser für die SVD "
-                "'randomized' ist."
+                "“Randomisiert” ist."
             ),
-            zh=(
-                "SVD 求解器为 'randomized' 时，"
-                "为保持良好条件数而额外采样的随机向量数量。"
-            ),
+            zh=("SVD 求解器为“随机化”时，为保持良好条件数而额外采样的随机向量数量。"),
         ),
         alias=MultilingualString(
             en="Number of oversamples",
@@ -329,22 +335,29 @@ class PCASchema(BaseSchema):
         "auto",
         description=MultilingualString(
             en=(
-                "How the power iteration normalizer is computed: 'auto', QR or LU. "
-                "Not used by ARPACK."
+                "How the power iteration normalizer is computed: “Automatic”, "
+                "“QR decomposition” or “LU decomposition”. Not used by the "
+                "“ARPACK (truncated)” solver."
             ),
             es=(
                 "Cómo se calcula el normalizador de iteración de potencia: "
-                "'auto', QR o LU. No se usa con ARPACK."
+                "“Automático”, “Descomposición QR” o “Descomposición LU”. No se usa "
+                "con el solucionador “ARPACK (truncado)”."
             ),
             pt=(
                 "Como o normalizador de iteração de potência deve ser calculado: "
-                "'auto', QR ou LU. Não usado com ARPACK."
+                "“Automático”, “Decomposição QR” ou “Decomposição LU”. Não usado com "
+                "o solucionador “ARPACK (truncado)”."
             ),
             de=(
-                "Wie die Normalisierung der Potenziteration berechnet wird: 'auto', "
-                "QR oder LU. Wird von ARPACK nicht verwendet."
+                "Wie die Normalisierung der Potenziteration berechnet wird: "
+                "“Automatisch”, “QR-Zerlegung” oder “LU-Zerlegung”. Wird vom Löser "
+                "“ARPACK (abgeschnitten)” nicht verwendet."
             ),
-            zh="幂迭代归一化器的计算方式：'auto'、QR 或 LU。ARPACK 不使用此参数。",
+            zh=(
+                "幂迭代归一化器的计算方式：“自动”、“QR 分解”或“LU 分解”。"
+                "“ARPACK（截断）”求解器不使用此参数。"
+            ),
         ),
         alias=MultilingualString(
             en="Power iteration normalizer",
@@ -359,24 +372,24 @@ class PCASchema(BaseSchema):
         None,
         description=MultilingualString(
             en=(
-                "Used when 'arpack' or 'randomized' solvers are used. Pass an int "
-                "for reproducible results."
+                "Used by the “ARPACK (truncated)” and “Randomized” solvers. A "
+                "“Fixed seed” gives reproducible results."
             ),
             es=(
-                "Usado con los métodos 'arpack' o 'randomized'. Pasa un entero "
-                "para resultados reproducibles."
+                "Usado con los solucionadores “ARPACK (truncado)” y “Aleatorizado”. "
+                "Una “Semilla fija” da resultados reproducibles."
             ),
             pt=(
-                "Usado com os solucionadores 'arpack' ou 'randomized'. Passe um "
-                "inteiro para resultados reproduzíveis."
+                "Usado com os solucionadores “ARPACK (truncado)” e “Aleatorizado”. "
+                "Uma “Semente fixa” dá resultados reproduzíveis."
             ),
             de=(
-                "Wird verwendet, wenn die Löser 'arpack' oder 'randomized' verwendet "
-                "werden. Übergeben Sie eine Ganzzahl für reproduzierbare Ergebnisse."
+                "Wird von den Lösern “ARPACK (abgeschnitten)” und “Randomisiert” "
+                "verwendet. Ein “Fester Startwert” liefert reproduzierbare Ergebnisse."
             ),
             zh=(
-                "使用 'arpack' 或 'randomized' 求解器时使用。"
-                "传入整数以获得可重现的结果。"
+                "使用“ARPACK（截断）”或“随机化”求解器时使用。"
+                "“固定种子”可获得可重现的结果。"
             ),
         ),
         alias=MultilingualString(
@@ -506,10 +519,11 @@ class PCA(
         max_components = min(n_samples, n_features)
         if isinstance(self.n_components, int) and self.n_components > max_components:
             raise ValueError(
-                f"n_components={self.n_components} exceeds "
-                f"min(n_samples, n_features)={max_components}. "
-                f"Reduce n_components to at most {max_components}, "
-                "or select more columns in the converter scope."
+                f"'Number of components' is {self.n_components}, more than "
+                f"the {max_components} the data allows (the smaller of its "
+                f"rows and selected columns). Lower it to at most "
+                f"{max_components}, or select more columns in the converter "
+                "scope."
             )
         return super().fit(x, y)
 

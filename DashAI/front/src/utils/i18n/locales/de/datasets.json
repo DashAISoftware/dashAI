@@ -298,7 +298,7 @@
     "missingValuesDetected": "Fehlende Werte in Spalten erkannt: {{columns}}",
     "missingValuesOverview": "Übersicht fehlender Werte",
     "mostFrequent": "Am häufigsten",
-    "nComponentsColumnInfo": "Sie haben {{n}} Spalte(n) ausgewählt. n_components muss kleiner oder gleich {{n}} sein. Reduzieren Sie n_components oder wählen Sie mehr Spalten aus, um Fehler zu vermeiden.",
+    "nComponentsColumnInfo": "Sie haben {{n}} Spalte(n) ausgewählt, daher darf „{{field}}“ höchstens {{n}} sein. Verringern Sie den Wert oder wählen Sie mehr Spalten aus.",
     "nameYourNotebook": "Notizbuch benennen",
     "newDatasetCreatedWithTransformations": "Ein neuer Datensatz wird mit diesen Transformationen erstellt. Er kann mit anderen Modulen verwendet werden, ohne das Original zu beeinflussen.",
     "newFolder": "Neuer Ordner",

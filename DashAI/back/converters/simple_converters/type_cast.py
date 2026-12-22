@@ -95,30 +95,30 @@ class TypeCastSchema(BaseSchema):
         "raise",
         description=MultilingualString(
             en=(
-                "What to do when a column cannot be safely converted: 'raise' "
-                "to stop with a descriptive error, or 'skip' to leave that "
-                "column unchanged and continue with the rest."
+                "What to do when a column cannot be safely converted: “Stop "
+                "with an error” stops with a descriptive error, and “Skip the "
+                "column” leaves that column unchanged and continues with the rest."
             ),
             es=(
                 "Qué hacer cuando una columna no puede convertirse de forma "
-                "segura: 'raise' para detenerse con un error descriptivo, o "
-                "'skip' para dejar esa columna sin cambios y continuar con "
-                "el resto."
+                "segura: “Detener con un error” se detiene con un error "
+                "descriptivo, y “Omitir la columna” deja esa columna sin "
+                "cambios y continúa con el resto."
             ),
             pt=(
                 "O que fazer quando uma coluna não pode ser convertida com "
-                "segurança: 'raise' para parar com um erro descritivo, ou "
-                "'skip' para deixar essa coluna inalterada e continuar com "
+                "segurança: “Parar com um erro” para com um erro descritivo, e "
+                "“Ignorar a coluna” deixa essa coluna inalterada e continua com "
                 "o restante."
             ),
             de=(
                 "Was zu tun ist, wenn eine Spalte nicht sicher konvertiert "
-                "werden kann: 'raise', um mit einer aussagekräftigen "
-                "Fehlermeldung abzubrechen, oder 'skip', um diese Spalte "
-                "unverändert zu lassen und mit dem Rest fortzufahren."
+                "werden kann: “Mit Fehler abbrechen” bricht mit einer "
+                "aussagekräftigen Fehlermeldung ab, “Spalte überspringen” lässt "
+                "diese Spalte unverändert und fährt mit dem Rest fort."
             ),
-            zh="当某列无法安全转换时的处理方式：'raise' 以详细错误信息终止，"
-            "或 'skip' 保持该列不变并继续处理其余列。",
+            zh="当某列无法安全转换时的处理方式：“报错并停止”以详细错误信息终止，"
+            "“跳过该列”保持该列不变并继续处理其余列。",
         ),
         alias=MultilingualString(
             en="When conversion fails",
@@ -154,34 +154,36 @@ class TypeCast(BasicPreprocessingConverter, BaseConverter):
     LEARNS_FROM_DATA = False
     DESCRIPTION = MultilingualString(
         en=(
-            "Changes the type of the selected columns (Integer, Float, Text, "
-            "or Categorical), using the same validation used in the dataset "
-            "upload preview. Columns that cannot be safely converted are "
-            "either reported as an error or skipped, depending on 'on_error'."
+            "Changes the type of the selected columns (“Integer”, “Decimal "
+            "number”, “Text” or “Categorical”), using the same validation used "
+            "in the dataset upload preview. Columns that cannot be safely "
+            "converted are either reported as an error or skipped, depending "
+            "on “When conversion fails”."
         ),
         es=(
-            "Cambia el tipo de las columnas seleccionadas (Integer, Float, "
-            "Text o Categorical), usando la misma validación empleada en la "
-            "vista previa de carga del dataset. Las columnas que no pueden "
-            "convertirse de forma segura se reportan como error o se omiten, "
-            "según 'on_error'."
+            "Cambia el tipo de las columnas seleccionadas (“Entero”, “Número "
+            "decimal”, “Texto” o “Categórico”), usando la misma validación "
+            "empleada en la vista previa de carga del dataset. Las columnas "
+            "que no pueden convertirse de forma segura se reportan como error "
+            "o se omiten, según “Si la conversión falla”."
         ),
         pt=(
-            "Altera o tipo das colunas selecionadas (Integer, Float, Text ou "
-            "Categorical), usando a mesma validação empregada na pré-"
-            "visualização de upload do dataset. Colunas que não podem ser "
-            "convertidas com segurança são reportadas como erro ou "
-            "ignoradas, dependendo de 'on_error'."
+            "Altera o tipo das colunas selecionadas (“Inteiro”, “Número "
+            "decimal”, “Texto” ou “Categórico”), usando a mesma validação "
+            "empregada na pré-visualização de upload do dataset. Colunas que "
+            "não podem ser convertidas com segurança são reportadas como erro "
+            "ou ignoradas, dependendo de “Se a conversão falhar”."
         ),
         de=(
-            "Ändert den Typ der ausgewählten Spalten (Integer, Float, Text "
-            "oder Categorical) und verwendet dabei dieselbe Validierung wie "
-            "in der Upload-Vorschau des Datensatzes. Spalten, die nicht "
-            "sicher konvertiert werden können, werden je nach 'on_error' "
-            "entweder als Fehler gemeldet oder übersprungen."
+            "Ändert den Typ der ausgewählten Spalten (“Ganzzahl”, "
+            "“Dezimalzahl”, “Text” oder “Kategorisch”) und verwendet dabei "
+            "dieselbe Validierung wie in der Upload-Vorschau des Datensatzes. "
+            "Spalten, die nicht sicher konvertiert werden können, werden je "
+            "nach “Wenn die Umwandlung fehlschlägt” entweder als Fehler "
+            "gemeldet oder übersprungen."
         ),
-        zh="使用与数据集上传预览相同的验证规则，更改所选列的类型（Integer、"
-        "Float、Text 或 Categorical）。无法安全转换的列将根据 'on_error' "
+        zh="使用与数据集上传预览相同的验证规则，更改所选列的类型（“整数”、"
+        "“小数”、“文本”或“类别型”）。无法安全转换的列将根据“转换失败时”"
         "报告为错误或被跳过。",
     )
     SHORT_DESCRIPTION = MultilingualString(

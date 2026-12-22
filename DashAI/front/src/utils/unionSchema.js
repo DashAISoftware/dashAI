@@ -24,34 +24,15 @@ export const valueBranches = (schema) =>
 export const admitsNull = (schema) =>
   Array.isArray(schema?.anyOf) && schema.anyOf.some(isNullBranch);
 
-const isOptionBranch = (branch) =>
-  Array.isArray(branch?.enum) || branch?.type === "boolean";
-
 /**
- * A value of one type, or nothing: a switch turns the value on, and its own
- * input edits it. A set of named options or nothing is drawn as a union
- * instead, because "None" then reads best as one more option.
- */
-export const isOptionalSchema = (schema) => {
-  const branches = valueBranches(schema);
-  return (
-    admitsNull(schema) && branches.length === 1 && !isOptionBranch(branches[0])
-  );
-};
-
-/** Any other `anyOf`: a choice between the shapes the value can take. */
-export const isUnionSchema = (schema) =>
-  Array.isArray(schema?.anyOf) && !isOptionalSchema(schema);
-
-/**
- * What to call null for a field.
+ * What to call the "nothing" option of a field.
  *
  * @param {object} schema the field's schema
  * @param {function} t i18next translation function
- * @returns {string} the declared label, or the generic "None"
+ * @returns {string} the declared label, or the generic "Don't specify"
  */
 export const noneLabel = (schema, t) =>
-  schema?.[NONE_LABEL_KEY] ?? t("configurableObject:optionNone");
+  schema?.[NONE_LABEL_KEY] ?? t("configurableObject:noValue");
 
 /**
  * Whether a value has the JavaScript type of a branch.
@@ -94,6 +75,9 @@ const branchFits = (branch, value) =>
  * and "none", named by `x-none-label`, when the field admits null. A boolean
  * branch is two options, since its values are named already.
  *
+ * A field that is a value or nothing has a single typed branch, which the
+ * backend does not name: it is offered as "Set a value".
+ *
  * @param {object} schema the field's schema
  * @param {function} t i18next translation function
  * @returns {Array<object>} choices with `key`, `label`, `kind` ("option",
@@ -101,6 +85,7 @@ const branchFits = (branch, value) =>
  */
 export const unionChoices = (schema, t) => {
   const choices = [];
+  const single = valueBranches(schema).length === 1;
   (schema?.anyOf ?? []).forEach((branch, index) => {
     if (isNullBranch(branch)) return;
     if (Array.isArray(branch.enum)) {
@@ -136,7 +121,11 @@ export const unionChoices = (schema, t) => {
         // its type, which is still better than an empty radio.
         label:
           branch.title ??
-          t(`common:fieldType.${branch.type}`, { defaultValue: branch.type }),
+          (single
+            ? t("configurableObject:setValue")
+            : t(`common:fieldType.${branch.type}`, {
+                defaultValue: branch.type,
+              })),
       });
     }
   });

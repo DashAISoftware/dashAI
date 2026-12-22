@@ -30,31 +30,56 @@ class GradCamSchema(BaseSchema):
     """
 
     method: schema_field(
-        enum_field(enum=["gradcam", "gradcam++", "eigencam"]),
+        enum_field(
+            enum=["gradcam", "gradcam++", "eigencam"],
+            labels={
+                "gradcam": MultilingualString(
+                    en="Grad-CAM",
+                    es="Grad-CAM",
+                    pt="Grad-CAM",
+                    zh="Grad-CAM",
+                    de="Grad-CAM",
+                ),
+                "gradcam++": MultilingualString(
+                    en="Grad-CAM++",
+                    es="Grad-CAM++",
+                    pt="Grad-CAM++",
+                    zh="Grad-CAM++",
+                    de="Grad-CAM++",
+                ),
+                "eigencam": MultilingualString(
+                    en="Eigen-CAM",
+                    es="Eigen-CAM",
+                    pt="Eigen-CAM",
+                    zh="Eigen-CAM",
+                    de="Eigen-CAM",
+                ),
+            },
+        ),
         placeholder="gradcam",
         description=MultilingualString(
             en=(
-                "CAM variant: 'gradcam' (original), 'gradcam++' (better for "
-                "multiple occurrences of a class) or 'eigencam' "
+                "CAM variant: “Grad-CAM” (original), “Grad-CAM++” (better for "
+                "multiple occurrences of a class) or “Eigen-CAM” "
                 "(gradient-free, first principal component of activations)."
             ),
             es=(
-                "Variante de CAM: 'gradcam' (original), 'gradcam++' (mejor "
-                "para múltiples ocurrencias de una clase) o 'eigencam' (sin "
+                "Variante de CAM: “Grad-CAM” (original), “Grad-CAM++” (mejor "
+                "para múltiples ocurrencias de una clase) o “Eigen-CAM” (sin "
                 "gradientes, primera componente principal de activaciones)."
             ),
             pt=(
-                "Variante de CAM: 'gradcam' (original), 'gradcam++' (melhor "
-                "para múltiplas ocorrências de uma classe) ou 'eigencam' (sem "
+                "Variante de CAM: “Grad-CAM” (original), “Grad-CAM++” (melhor "
+                "para múltiplas ocorrências de uma classe) ou “Eigen-CAM” (sem "
                 "gradientes, primeira componente principal das ativações)."
             ),
             zh=(
-                "CAM变体：'gradcam'（原始）、'gradcam++'（更适合类别多次出现）"
-                "或'eigencam'（无梯度，激活的第一主成分）。"
+                "CAM变体：“Grad-CAM”（原始）、“Grad-CAM++”（更适合类别多次出现）"
+                "或“Eigen-CAM”（无梯度，激活的第一主成分）。"
             ),
             de=(
-                "CAM-Variante: 'gradcam' (Original), 'gradcam++' (besser bei "
-                "mehrfachem Auftreten einer Klasse) oder 'eigencam' "
+                "CAM-Variante: “Grad-CAM” (Original), “Grad-CAM++” (besser bei "
+                "mehrfachem Auftreten einer Klasse) oder “Eigen-CAM” "
                 "(gradientenfrei, erste Hauptkomponente der Aktivierungen)."
             ),
         ),

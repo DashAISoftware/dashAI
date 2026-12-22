@@ -10,6 +10,7 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.dataloaders.classes.dataloader import ENCODING_LABELS
 from DashAI.back.dataloaders.classes.document_dataloader import (
     DocumentDataLoader,
     DocumentLoaderError,
@@ -25,7 +26,7 @@ class PlainTextDocumentSchema(BaseSchema):
     """Parameters for PlainTextDocumentDataLoader."""
 
     encoding: schema_field(
-        enum_field(["utf-8", "latin1", "cp1252", "iso-8859-1"]),
+        enum_field(["utf-8", "latin1", "cp1252", "iso-8859-1"], labels=ENCODING_LABELS),
         placeholder="utf-8",
         description=MultilingualString(
             en="Character encoding the file is read with.",

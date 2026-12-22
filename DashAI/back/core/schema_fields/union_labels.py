@@ -69,7 +69,7 @@ NO_MINIMUM = _m("No minimum", "Sin mínimo", "Sem mínimo", "Kein Minimum", "无
 
 #: ``sampling_strategy`` of the imbalanced-learn resamplers, as a number.
 MINORITY_RATIO = _m(
-    "Minority-to-majority ratio",
+    "Ratio of minority to majority",
     "Proporción entre minoritaria y mayoritaria",
     "Proporção entre minoritária e majoritária",
     "Verhältnis Minderheit zu Mehrheit",

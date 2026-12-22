@@ -54,21 +54,21 @@ class BaggingClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Fraction of training samples drawn for each base estimator "
-                "(0 < max_samples ≤ 1.0)."
+                "(0 < “Max samples” ≤ 1.0)."
             ),
             es=(
                 "Fracción de muestras de entrenamiento para cada estimador base "
-                "(0 < max_samples ≤ 1.0)."
+                "(0 < “Máximas muestras” ≤ 1.0)."
             ),
             pt=(
                 "Fração de amostras de treinamento para cada estimador base "
-                "(0 < max_samples ≤ 1.0)."
+                "(0 < “Máximo de amostras” ≤ 1.0)."
             ),
             de=(
                 "Anteil der Trainingsstichproben für jeden Basisschätzer "
-                "(0 < max_samples ≤ 1.0)."
+                "(0 < “Maximale Stichproben” ≤ 1.0)."
             ),
-            zh="每个基础估计器抽取的训练样本比例（0 < max_samples ≤ 1.0）。",
+            zh="每个基础估计器抽取的训练样本比例（0 < “最大样本数” ≤ 1.0）。",
         ),
         alias=MultilingualString(
             en="Max samples",
@@ -87,20 +87,21 @@ class BaggingClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Fraction of features drawn for each base estimator "
-                "(0 < max_features ≤ 1.0)."
+                "(0 < “Max features” ≤ 1.0)."
             ),
             es=(
                 "Fracción de características para cada estimador base "
-                "(0 < max_features ≤ 1.0)."
+                "(0 < “Máximas características” ≤ 1.0)."
             ),
             pt=(
                 "Fração de características para cada estimador base "
-                "(0 < max_features ≤ 1.0)."
+                "(0 < “Máximo de características” ≤ 1.0)."
             ),
             de=(
-                "Anteil der Merkmale für jeden Basisschätzer (0 < max_features ≤ 1.0)."
+                "Anteil der Merkmale für jeden Basisschätzer "
+                "(0 < “Maximale Merkmale” ≤ 1.0)."
             ),
-            zh="每个基础估计器抽取的特征比例（0 < max_features ≤ 1.0）。",
+            zh="每个基础估计器抽取的特征比例（0 < “最大特征数” ≤ 1.0）。",
         ),
         alias=MultilingualString(
             en="Max features",
@@ -150,26 +151,27 @@ class BaggingClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudorandom number generator. Pass an int for "
-                "reproducible output, or None to not set a specific seed."
+                "The seed of the pseudorandom number generator. Enter a whole number "
+                "for reproducible output; when not specified, no fixed seed is set."
             ),
             es=(
-                "La semilla del generador de números pseudoaleatorios. Pase un int "
-                "para salida reproducible, o None para no fijar una semilla."
+                "La semilla del generador de números pseudoaleatorios. Indique un "
+                "número entero para obtener resultados reproducibles; si no se indica, "
+                "no se fija ninguna semilla."
             ),
             pt=(
-                "A semente do gerador de números pseudoaleatórios. Passe um int para "
-                "saída reproduzível, ou None para não definir uma semente específica."
+                "A semente do gerador de números pseudoaleatórios. Indique um número "
+                "inteiro para obter resultados reproduzíveis; se não for indicado, "
+                "nenhuma semente fixa é definida."
             ),
             de=(
-                "Der Seed des Pseudozufallszahlengenerators. Übergeben Sie eine ganze "
-                "Zahl für "
-                "reproduzierbare Ausgaben oder None, um keinen bestimmten Seed "
-                "festzulegen."
+                "Der Startwert des Pseudozufallszahlengenerators. Geben Sie eine ganze "
+                "Zahl für reproduzierbare Ausgaben an; wenn nicht angegeben, wird kein "
+                "fester Startwert gesetzt."
             ),
             zh=(
-                "伪随机数生成器的种子。传入整数以获得可复现的结果，"
-                "或传入 None 不设置特定种子。"
+                "伪随机数生成器的种子。输入整数以获得可复现的输出；"
+                "未指定时不设置固定种子。"
             ),
         ),
         alias=MultilingualString(
