@@ -105,15 +105,15 @@ function ModelComparisonTable({
   const runTypeStyles = {
     withoutHpo: {
       bg: "transparent",
-      label: "Sin HPO",
+      label: t("models:label.withoutHpo"),
     },
     withHpo: {
       bg: theme.palette.accentInverse.purpleDim,
-      label: "HPO",
+      label: t("models:label.withHpo"),
     },
     nestedCv: {
       bg: theme.palette.accentInverse.amberDim,
-      label: "CV anidado",
+      label: t("models:label.nestedCv"),
     },
   };
 

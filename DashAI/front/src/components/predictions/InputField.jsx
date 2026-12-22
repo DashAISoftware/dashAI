@@ -7,7 +7,7 @@ import {
   INPUT_PADDING_PX,
 } from "./inputFieldConstants";
 
-function ImagePreview({ file }) {
+function ImagePreview({ file, alt }) {
   const [url, setUrl] = React.useState(null);
 
   React.useEffect(() => {
@@ -20,7 +20,7 @@ function ImagePreview({ file }) {
   return (
     <img
       src={url}
-      alt="preview"
+      alt={alt}
       style={{
         maxHeight: 40,
         maxWidth: 40,
@@ -132,7 +132,12 @@ function InputField({
   if (effectiveType === "Image" || dtype === "image") {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        {value instanceof File && <ImagePreview file={value} />}
+        {value instanceof File && (
+          <ImagePreview
+            file={value}
+            alt={t("prediction:label.imagePreview", { name: value.name })}
+          />
+        )}
         <label
           style={{
             ...inputStyle,

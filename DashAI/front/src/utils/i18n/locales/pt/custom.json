@@ -1,10 +1,10 @@
 {
-  "componentDetails": "Detalhes do Componente",
+  "componentDetails": "Detalhes do componente",
   "componentsAvailable_one": "{{count}} componente disponível",
   "componentsAvailable_many": "{{count}} componentes disponíveis",
   "componentsAvailable_other": "{{count}} componentes disponíveis",
   "description": "Descrição",
-  "inferenceMethods": "Métodos de Inferência",
+  "inferenceMethods": "Métodos de inferência",
   "modelSize": "Tamanho: {{size}}",
   "noDescriptionAvailable": "Não há descrição disponível.",
   "noItemsFound": "Nenhum componente encontrado",

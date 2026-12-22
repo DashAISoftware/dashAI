@@ -656,7 +656,9 @@ class MLPImageClassifier(SupervisedModel, OcclusionSaliencyCompatibleModel):
         import torch
         import torch.optim as optim
 
-        checkpoint = torch.load(filename, map_location=torch.device("cpu"))
+        checkpoint = torch.load(
+            filename, map_location=torch.device("cpu"), weights_only=True
+        )
         instance = cls(
             epochs=checkpoint["epochs"],
             learning_rate=checkpoint["learning_rate"],

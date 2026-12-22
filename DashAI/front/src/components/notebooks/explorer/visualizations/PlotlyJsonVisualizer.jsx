@@ -10,6 +10,7 @@ import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import { useTranslation } from "react-i18next";
 import { buildAxisResetUpdate } from "../../../../utils/plotlyAxes";
 import { buildPlotMargin } from "../../../../utils/plotlyMargin";
 
@@ -23,6 +24,7 @@ function PlotlyJsonVisualizer({
   fillHeight = false,
 }) {
   const theme = useTheme();
+  const { t } = useTranslation(["common", "explainers"]);
   const [expanded, setExpanded] = useState(false);
   // Which plot ref + anchor the download format menu (PNG/SVG) applies to.
   const [downloadMenu, setDownloadMenu] = useState(null);
@@ -217,7 +219,7 @@ function PlotlyJsonVisualizer({
     >
       {!compact && (
         <>
-          <Tooltip title="Zoom in" arrow>
+          <Tooltip title={t("common:zoomIn")} arrow>
             <IconButton
               size="small"
               onClick={() => handleZoomIn(plotRefProp)}
@@ -226,7 +228,7 @@ function PlotlyJsonVisualizer({
               <ZoomInIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Zoom out" arrow>
+          <Tooltip title={t("common:zoomOut")} arrow>
             <IconButton
               size="small"
               onClick={() => handleZoomOut(plotRefProp)}
@@ -235,7 +237,7 @@ function PlotlyJsonVisualizer({
               <ZoomOutIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
-          <Tooltip title="Reset axes" arrow>
+          <Tooltip title={t("common:resetAxes")} arrow>
             <IconButton
               size="small"
               onClick={() => handleReset(plotRefProp)}
@@ -247,7 +249,7 @@ function PlotlyJsonVisualizer({
         </>
       )}
       {showFullscreenExit ? (
-        <Tooltip title="Exit fullscreen" arrow>
+        <Tooltip title={t("common:exitFullscreen")} arrow>
           <IconButton
             size="small"
             onClick={() => setExpanded(false)}
@@ -257,7 +259,7 @@ function PlotlyJsonVisualizer({
           </IconButton>
         </Tooltip>
       ) : (
-        <Tooltip title="Fullscreen" arrow>
+        <Tooltip title={t("explainers:button.fullscreen")} arrow>
           <IconButton
             size="small"
             onClick={() => setExpanded(true)}
@@ -267,7 +269,7 @@ function PlotlyJsonVisualizer({
           </IconButton>
         </Tooltip>
       )}
-      <Tooltip title="Download" arrow>
+      <Tooltip title={t("explainers:button.download")} arrow>
         <IconButton
           size="small"
           onClick={(e) =>
