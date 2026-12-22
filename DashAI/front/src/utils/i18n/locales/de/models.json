@@ -430,7 +430,13 @@
     "finalFoldFetch": "Metriken der abschließenden Modellbewertung nach der verschachtelten Kreuzvalidierung abgerufen.",
     "skippedUndownloadedRuns": "Durchläufe mit nicht heruntergeladenem Modell wurden übersprungen. Laden Sie das Modell zuerst herunter.",
     "skippedUnavailableRuns": "Durchläufe, deren Modell noch einen Download oder Anmeldedaten benötigt, wurden übersprungen. Beheben Sie dies zuerst.",
-    "tabAvailableAfterFinish": "Verfügbar, sobald der Durchlauf das Training abgeschlossen hat."
+    "tabAvailableAfterFinish": "Verfügbar, sobald der Durchlauf das Training abgeschlossen hat.",
+    "predictionUnavailable": {
+      "no_output_columns": "Für die Sitzung sind keine Ausgabespalten konfiguriert.",
+      "task_does_not_predict": "Diese Aufgabe sagt keine Zeilen vorher.",
+      "model_cannot_predict": "{{model}} beschriftet nur die Zeilen, auf die es angepasst wurde, und kann daher keine neuen vorhersagen.",
+      "trained_before_session_scaling": "Die Sitzung dieses Durchlaufs wurde erstellt, bevor Sitzungen ihre Skalierung speicherten: Ihre Durchläufe skalieren die Merkmale während des Trainings und speichern die Skalierung nicht, daher können neue Zeilen nicht in denselben Raum gebracht werden. Erstellen Sie eine neue Sitzung, um mit diesem Modell vorherzusagen."
+    }
   },
   "structure": {
     "currentState": "Datensatz nach der Vorverarbeitung",

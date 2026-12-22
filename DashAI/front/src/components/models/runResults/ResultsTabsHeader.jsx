@@ -110,10 +110,16 @@ export default function ResultsTabsHeader({
   const hasDataToExplain =
     !isCrossValidation ||
     Number(sessionSplits?.test_size ?? sessionSplits?.holdout) > 0;
-  // The backend's reason, shown as it sends it, for a run that cannot predict.
+  // Why a run cannot predict, in the app language from the backend's reason
+  // code; the backend's own text if the code is one the front does not know.
   const predictionsTooltip = !isFinished
     ? notFinishedTooltip
-    : (predictionUnavailableReason ?? "");
+    : predictionUnavailableReason === null
+      ? ""
+      : t(`models:message.predictionUnavailable.${run?.prediction?.reason}`, {
+          model: run?.model_name,
+          defaultValue: predictionUnavailableReason,
+        });
   const explainabilityTooltip = !isFinished
     ? notFinishedTooltip
     : !hasDataToExplain

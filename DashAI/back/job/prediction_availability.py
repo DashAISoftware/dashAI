@@ -1,4 +1,4 @@
-"""Whether a run can predict, and if not, why (CLUSTERING_CHANGES §8).
+"""Whether a run can predict, and if not, why.
 
 One answer, computed here and nowhere else, read by everything that offers or
 makes a prediction: the runs API publishes it so the front shows or disables
@@ -13,9 +13,10 @@ A run cannot predict when:
 - its task cannot predict with its model (``BaseTask.can_predict_with``):
   clustering refuses the models that only label the rows they were fitted
   on, which are never given an approximate assignment;
-- it was trained, under a strategy that fits on the whole dataset, before
-  such sessions stored their scaling: the scaling it used was applied inside
-  training and never saved, so new rows cannot be put in the same space.
+- its session fits on the whole dataset and was stored before such sessions
+  stored their scaling: its runs scale their features inside training and
+  never save that scaling, so new rows cannot be put in the same space.
+  Training the run again keeps it that way; a new session does not.
 
 A task or a model missing from the registry is not judged here: the job
 reports it, with the texts it always has.
@@ -125,9 +126,10 @@ def prediction_availability(
             available=False,
             reason=TRAINED_BEFORE_SESSION_SCALING,
             detail=(
-                "This run was trained before its session stored its scaling, so "
-                "the scaling it used was not saved and new rows cannot be put in "
-                "the same space. Train it again to predict with it."
+                "This run's session was created before sessions stored their "
+                "scaling: its runs scale their features during training and do "
+                "not save it, so new rows cannot be put in the same space. "
+                "Create a new session to predict with this model."
             ),
             column=column,
         )
@@ -141,12 +143,14 @@ def _trained_before_session_scaling(
     """Whether the run scaled its features inside training, unsaved.
 
     Only a run of a strategy that fits on the whole dataset (``KIND`` full)
-    did: before sessions stored their scaling, its training standardised the
-    features itself. ``Run.strategy_params`` is NULL exactly for the runs
-    trained before; a run trained since records the options it used, also
-    when it scaled nothing. Supervised runs trained before have NULL too and
-    predict as they always did, so the strategy is checked first
-    (CLUSTERING_CHANGES §4.1).
+    does: before sessions stored their scaling, its training standardised the
+    features itself, and the runs of a session stored back then still do,
+    also when trained again (``run_strategy_params``). ``Run.strategy_params``
+    is NULL for those runs: the ones trained before options existed and every
+    run of a session stored before them. A run of a newer session records the
+    options it used, also when it scaled nothing. Supervised runs trained
+    before have NULL too and predict as they always did, so the strategy is
+    checked first.
     """
     strategy_name = model_session.evaluation_strategy
     if strategy_name not in component_registry:

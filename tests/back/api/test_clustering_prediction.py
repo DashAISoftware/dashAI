@@ -1,4 +1,4 @@
-"""Predicting with clustering runs, through the API (CLUSTERING_CHANGES §8).
+"""Predicting with clustering runs, through the API.
 
 The run, its availability and its prediction, as the front sees them: the
 runs API says whether a run can predict and into which column, the prediction
@@ -28,6 +28,7 @@ from tests.back.api.test_model_job_clustering_net import (
     _create_run,
     _create_session,
     _get,
+    _store_session,
     _train,
 )
 
@@ -45,9 +46,10 @@ SCALINGS = {
     "none": None,
 }
 TRAINED_BEFORE = (
-    "This run was trained before its session stored its scaling, so the scaling "
-    "it used was not saved and new rows cannot be put in the same space. Train "
-    "it again to predict with it."
+    "This run's session was created before sessions stored their scaling: its "
+    "runs scale their features during training and do not save it, so new rows "
+    "cannot be put in the same space. Create a new session to predict with this "
+    "model."
 )
 
 
@@ -156,12 +158,18 @@ def _age(client, run_id) -> None:
         db.commit()
 
 
-def test_a_run_trained_before_the_scaling_was_stored_is_refused_until_retrained(
-    client, session_id, dataset_id
-):
-    """B3: a ``full`` run with no recorded options cannot predict."""
+def test_a_run_of_a_session_stored_before_the_scaling_stays_refused(client, dataset_id):
+    """A ``full`` run with no recorded options cannot predict.
+
+    Its session was stored before sessions stored their scaling, so training
+    the run again scales inside the run as it always did and still records no
+    options: it stays refused. A new session on the same data predicts.
+    """
+    session_id = _store_session(
+        client, dataset_id, "prediction stored session", ["hours", "score"]
+    )
     run_id = _train(client, session_id, "KMeansClustering", KMEANS)
-    _age(client, run_id)
+    assert _get(client, Run, run_id).strategy_params is None
 
     prediction = client.get(f"/api/v1/run/{run_id}").json()["prediction"]
     assert prediction["reason"] == "trained_before_session_scaling"
@@ -175,8 +183,17 @@ def test_a_run_trained_before_the_scaling_was_stored_is_refused_until_retrained(
 
     ModelJob(run_id=run_id).run()
 
-    assert client.get(f"/api/v1/run/{run_id}").json()["prediction"]["available"]
-    assert _predict(client, run_id, dataset_id).status == PredictionStatus.FINISHED
+    prediction = client.get(f"/api/v1/run/{run_id}").json()["prediction"]
+    assert prediction["reason"] == "trained_before_session_scaling"
+
+    new_session_id = _create_session(
+        client, dataset_id, "prediction new session", ["hours", "score"]
+    )
+    new_run_id = _train(client, new_session_id, "KMeansClustering", KMEANS)
+    assert client.get(f"/api/v1/run/{new_run_id}").json()["prediction"]["available"]
+    assert _predict(client, new_run_id, dataset_id).status == (
+        PredictionStatus.FINISHED
+    )
 
 
 def test_the_job_refuses_a_row_created_before_the_api_refused_it(

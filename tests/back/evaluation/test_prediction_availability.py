@@ -108,7 +108,7 @@ def test_a_clustering_run_trained_before_the_scaling_was_stored_cannot_predict()
 
     assert availability.available is False
     assert availability.reason == TRAINED_BEFORE_SESSION_SCALING
-    assert "Train it again" in availability.detail
+    assert "Create a new session" in availability.detail
 
 
 def test_the_model_is_named_before_the_age_of_the_run():
