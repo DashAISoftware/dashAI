@@ -71,6 +71,7 @@
     "failedToCreateDataset": "Could not create the dataset. Please check your file and configuration, then try again.",
     "failedToCreateDatasetFromNotebook": "Failed to create dataset from notebook",
     "failedToCreateExplorer": "Failed to create explorer",
+    "failedToCreateExplorerWithDetail": "Failed to create explorer: {{error}}",
     "failedToDeleteDataset": "Failed to delete dataset",
     "failedToDeleteDatasets": "Failed to delete the selected datasets",
     "failedToCreateFolder": "Failed to create folder",

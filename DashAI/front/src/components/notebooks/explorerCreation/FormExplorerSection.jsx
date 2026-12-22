@@ -116,9 +116,17 @@ export default function FormExplorerSection({
       handleClose();
     } catch (error) {
       console.error("Error creating explorer:", error);
-      enqueueSnackbar(t("datasets:error.failedToCreateExplorer"), {
-        variant: "error",
-      });
+      // The backend says what to change, such as a parameter rule that does
+      // not hold: show it instead of a bare failure.
+      const detail = error?.response?.data?.detail;
+      enqueueSnackbar(
+        typeof detail === "string" && detail !== ""
+          ? t("datasets:error.failedToCreateExplorerWithDetail", {
+              error: stripFolders(detail),
+            })
+          : t("datasets:error.failedToCreateExplorer"),
+        { variant: "error" },
+      );
     }
   };
 
