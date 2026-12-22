@@ -101,7 +101,21 @@ def test_canonical_name(raw, expected):
 
 
 def test_pip_command_targets_the_interpreter_running_dashai():
-    assert pip_command() == [sys.executable, "-m", "pip"]
+    assert pip_command() == [sys.executable, "-P", "-m", "pip"]
+
+
+def test_a_file_of_the_start_folder_does_not_take_the_place_of_pip(tmp_path):
+    (tmp_path / "pip.py").write_text("print('planted')", encoding="utf-8")
+
+    result = subprocess.run(
+        [*pip_command(), "--version"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    assert result.stdout.startswith("pip ")
 
 
 def test_pip_command_fails_when_pip_is_missing():
@@ -431,7 +445,7 @@ def test_run_pip_uses_the_plugins_environment(plugins_dir):
     with patch("subprocess.run", return_value=_completed()) as run:
         installer._run_pip(["install", "anything"], plugins_dir)
 
-    assert run.call_args.args[0][:3] == [sys.executable, "-m", "pip"]
+    assert run.call_args.args[0][:4] == [sys.executable, "-P", "-m", "pip"]
     assert str(plugins_dir) in run.call_args.kwargs["env"]["PYTHONPATH"]
 
 

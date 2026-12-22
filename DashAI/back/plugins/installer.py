@@ -171,7 +171,8 @@ def pip_command() -> List[str]:
     Returns
     -------
     List[str]
-        A ``[<interpreter>, "-m", "pip"]`` prefix.
+        A ``[<interpreter>, "-P", "-m", "pip"]`` prefix. With ``-P`` a file in
+        the folder dashAI was started from cannot take the place of pip.
 
     Raises
     ------
@@ -185,7 +186,7 @@ def pip_command() -> List[str]:
             "cannot be installed. Install it with 'uv pip install pip' (or "
             "'python -m ensurepip') and try again."
         )
-    return [python_executable(), "-m", "pip"]
+    return [python_executable(), "-P", "-m", "pip"]
 
 
 def _pip_environment(directory: pathlib.Path) -> Dict[str, str]:
