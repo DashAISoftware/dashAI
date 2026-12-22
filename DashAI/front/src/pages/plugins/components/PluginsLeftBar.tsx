@@ -17,16 +17,10 @@ import LoadingMark from "../../../components/shared/logo/LoadingMark";
 interface PluginLeftRowProps {
   plugin: IPlugin;
   selected: boolean;
-  onSelect: (plugin: IPlugin) => void;
   onOpen: (plugin: IPlugin) => void;
 }
 
-function PluginLeftRow({
-  plugin,
-  selected,
-  onSelect,
-  onOpen,
-}: PluginLeftRowProps) {
+function PluginLeftRow({ plugin, selected, onOpen }: PluginLeftRowProps) {
   const theme = useTheme();
   const { t } = useTranslation(["plugins"]);
   return (
@@ -34,15 +28,11 @@ function PluginLeftRow({
       role="button"
       tabIndex={0}
       aria-current={selected ? "true" : undefined}
-      onClick={() => onSelect(plugin)}
-      onDoubleClick={() => onOpen(plugin)}
+      onClick={() => onOpen(plugin)}
       onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key === "Enter") {
+        if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           onOpen(plugin);
-        } else if (event.key === " ") {
-          event.preventDefault();
-          onSelect(plugin);
         }
       }}
       sx={{
@@ -135,7 +125,6 @@ interface PluginsLeftBarProps {
   filters: ActiveFilters;
   onFiltersChange: (next: ActiveFilters) => void;
   selectedId: number | null;
-  onSelect: (plugin: IPlugin) => void;
   onOpen: (plugin: IPlugin) => void;
 }
 
@@ -149,7 +138,6 @@ export default function PluginsLeftBar({
   filters,
   onFiltersChange,
   selectedId,
-  onSelect,
   onOpen,
 }: PluginsLeftBarProps) {
   const theme = useTheme();
@@ -193,7 +181,6 @@ export default function PluginsLeftBar({
         key={plugin.id}
         plugin={plugin}
         selected={plugin.id === selectedId}
-        onSelect={onSelect}
         onOpen={onOpen}
       />
     ));

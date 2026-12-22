@@ -76,8 +76,8 @@ export default function PluginsPage() {
       ? null
       : (allPlugins.find((plugin) => plugin.id === pluginId) ?? null);
   const openedPlugin = findPlugin(openedId);
-  const highlightedPlugin = findPlugin(highlightedId);
-  const shownPlugin = highlightedPlugin ?? openedPlugin;
+  const selectedId = openedId ?? highlightedId;
+  const shownPlugin = findPlugin(selectedId);
 
   const narrowing =
     Boolean(searchQuery.trim()) ||
@@ -123,13 +123,10 @@ export default function PluginsPage() {
 
   const handleOpen = (plugin: IPlugin) => {
     setHighlightedId(plugin.id);
-    navigate(pathFor(plugin));
+    const path = pathFor(plugin);
+    navigate(path, { replace: window.location.pathname === path });
   };
   const handleBack = () => navigate(`/app/plugins/${category}`);
-  const handleLeftSelect = (plugin: IPlugin) => {
-    if (openedId != null && plugin.id !== openedId) handleOpen(plugin);
-    else setHighlightedId(plugin.id);
-  };
 
   const handleChanged = (plugin: IPlugin, action: PluginAction) => {
     reload();
@@ -246,8 +243,7 @@ export default function PluginsPage() {
             filterGroups={filterGroups}
             filters={filters}
             onFiltersChange={setFilters}
-            selectedId={highlightedId ?? openedId}
-            onSelect={handleLeftSelect}
+            selectedId={selectedId}
             onOpen={handleOpen}
           />
         </LeftPanel>
