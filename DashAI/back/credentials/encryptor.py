@@ -7,9 +7,9 @@ import stat
 import subprocess
 import sys
 from pathlib import Path
-from typing import Union
+from typing import Sequence, Union
 
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 
 logger = logging.getLogger(__name__)
 
@@ -98,15 +98,21 @@ def _restrict_to_current_user_windows(key_path: Path) -> None:
 class CredentialEncryptor:
     """Encrypts and decrypts credential keys with Fernet."""
 
-    def __init__(self, key: bytes) -> None:
+    def __init__(self, key: bytes, previous_keys: Sequence[bytes] = ()) -> None:
         """Initialize the encryptor.
 
         Parameters
         ----------
         key : bytes
-            A valid Fernet key.
+            A valid Fernet key, used to encrypt and decrypt.
+        previous_keys : sequence of bytes, optional
+            Keys that encrypted tokens still stored, used only to decrypt them
+            and to encrypt them again with ``key``.
         """
         self._fernet = Fernet(key)
+        self._any_key = MultiFernet(
+            [self._fernet, *(Fernet(previous) for previous in previous_keys)]
+        )
 
     def encrypt(self, plaintext: str) -> str:
         """Encrypt a plaintext secret.
@@ -139,6 +145,24 @@ class CredentialEncryptor:
         Raises
         ------
         cryptography.fernet.InvalidToken
-            If the token is invalid or was encrypted with a different key.
+            If the token is invalid or was encrypted with none of the keys.
         """
-        return self._fernet.decrypt(token.encode()).decode()
+        return self._any_key.decrypt(token.encode()).decode()
+
+    def is_current(self, token: str) -> bool:
+        """Whether a token was encrypted with the current key."""
+        try:
+            self._fernet.decrypt(token.encode())
+        except InvalidToken:
+            return False
+        return True
+
+    def reencrypt(self, token: str) -> str:
+        """Encrypt again with the current key a token a previous key made.
+
+        Raises
+        ------
+        cryptography.fernet.InvalidToken
+            If the token was encrypted with none of the keys.
+        """
+        return self._any_key.rotate(token.encode()).decode()

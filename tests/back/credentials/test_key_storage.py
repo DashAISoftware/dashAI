@@ -7,8 +7,10 @@ tests never touch the developer's real keyring.
 from cryptography.fernet import Fernet
 
 from DashAI.back.credentials.key_storage import (
+    KEYRING_ID_FILENAME,
     KEYRING_SERVICE,
     keyring_entry,
+    resolve_credential_keys,
     resolve_credentials_key,
     system_keyring,
 )
@@ -92,10 +94,47 @@ def test_a_key_file_that_differs_from_the_keyring_is_kept(tmp_path):
     other = Fernet.generate_key()
     key_path.write_bytes(other)
 
-    key = resolve_credentials_key(key_path, tmp_path, keyring=keyring)
+    keys = resolve_credential_keys(key_path, tmp_path, keyring=keyring)
 
-    assert key == in_keyring
+    assert keys.key == in_keyring
+    assert keys.previous == [other]
     assert key_path.read_bytes() == other
+
+
+def test_a_launch_without_the_keyring_keeps_its_file_key_for_later(tmp_path):
+    """The keyring was locked or missing for one launch, then came back."""
+    keyring = FakeKeyring()
+    key_path = tmp_path / ".credentials_key"
+    in_keyring = resolve_credentials_key(key_path, tmp_path, keyring=keyring)
+
+    without = resolve_credentials_key(key_path, tmp_path, keyring=None)
+    back = resolve_credential_keys(key_path, tmp_path, keyring=keyring)
+    without_again = resolve_credentials_key(key_path, tmp_path, keyring=None)
+
+    assert without != in_keyring
+    assert back.key == in_keyring
+    assert back.previous == [without]
+    assert without_again == without
+
+
+def test_the_key_follows_its_data_folder_when_it_moves(tmp_path):
+    keyring = FakeKeyring()
+    before = tmp_path / "before"
+    key = resolve_credentials_key(before / ".credentials_key", before, keyring=keyring)
+    after = tmp_path / "after"
+    before.rename(after)
+
+    moved = resolve_credentials_key(after / ".credentials_key", after, keyring=keyring)
+
+    assert moved == key
+    assert not (after / ".credentials_key").exists()
+
+
+def test_the_keyring_entry_is_named_by_an_id_kept_in_the_folder(tmp_path):
+    entry = keyring_entry(tmp_path)
+
+    assert entry == "key-" + (tmp_path / KEYRING_ID_FILENAME).read_text()
+    assert keyring_entry(tmp_path) == entry
 
 
 def test_each_data_folder_has_its_own_key(tmp_path):

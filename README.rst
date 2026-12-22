@@ -351,7 +351,10 @@ control of that instance: its datasets, models and stored credentials.
   Keep that key like a password, and keep it the same across restarts: stored
   tokens can only be read with the key that encrypted them. For the same
   reason, after copying the data folder to another computer dashAI asks for
-  the tokens again.
+  the tokens again. Moving or renaming the folder on the same computer keeps
+  them: the keyring entry follows an id file kept in the folder. If the
+  keyring is locked or missing when dashAI starts, the stored tokens show as
+  not configured until a launch finds it again.
 
 
 Test datasets

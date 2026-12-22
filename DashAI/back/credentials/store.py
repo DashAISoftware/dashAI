@@ -71,7 +71,10 @@ class CredentialStore:
             row = db.query(Credential).filter_by(name=name).first()
             if row is None:
                 return None
-            return self._decrypt(row)
+            key = self._decrypt(row)
+            if db.dirty:
+                db.commit()
+            return key
 
     def _decrypt(self, row: Credential) -> Union[str, None]:
         """Decrypt a stored key, or None when the current key cannot.
@@ -80,9 +83,13 @@ class CredentialStore:
         (the key stays in the first one's keyring) or the key was replaced.
         The row is kept, so the credential reads again if the key comes back,
         and saving the credential anew overwrites it.
+
+        A key encrypted with a previous key (one stored while the keyring was
+        not available) is encrypted again with the current key on the row;
+        the caller commits it.
         """
         try:
-            return self._encryptor.decrypt(row.encrypted_key)
+            key = self._encryptor.decrypt(row.encrypted_key)
         except InvalidToken:
             logger.warning(
                 "The stored %s credential cannot be decrypted with the current "
@@ -90,6 +97,9 @@ class CredentialStore:
                 row.name,
             )
             return None
+        if not self._encryptor.is_current(row.encrypted_key):
+            row.encrypted_key = self._encryptor.reencrypt(row.encrypted_key)
+        return key
 
     def is_verified(self, name: str) -> bool:
         """Return whether a credential is stored and verified.
@@ -106,7 +116,10 @@ class CredentialStore:
         """
         with self._session_factory() as db:
             row = db.query(Credential).filter_by(name=name).first()
-            return bool(row and row.verified and self._decrypt(row) is not None)
+            verified = bool(row and row.verified and self._decrypt(row) is not None)
+            if db.dirty:
+                db.commit()
+            return verified
 
     def delete(self, name: str) -> None:
         """Remove a stored credential.
@@ -132,7 +145,10 @@ class CredentialStore:
         """
         with self._session_factory() as db:
             rows = db.query(Credential).all()
-            return {
+            statuses = {
                 row.name: bool(row.verified and self._decrypt(row) is not None)
                 for row in rows
             }
+            if db.dirty:
+                db.commit()
+            return statuses

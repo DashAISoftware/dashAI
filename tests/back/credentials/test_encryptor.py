@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from cryptography.fernet import Fernet
+
 from DashAI.back.credentials.encryptor import (
     CredentialEncryptor,
     load_or_create_key,
@@ -70,3 +72,17 @@ def test_a_failed_windows_restriction_is_only_logged(tmp_path, monkeypatch):
     key = load_or_create_key(tmp_path / ".credentials_key")
 
     assert (tmp_path / ".credentials_key").read_bytes() == key
+
+
+def test_a_previous_key_decrypts_and_is_replaced_by_the_current_one():
+    previous = Fernet.generate_key()
+    token = CredentialEncryptor(previous).encrypt("secret")
+    encryptor = CredentialEncryptor(Fernet.generate_key(), previous_keys=[previous])
+
+    assert encryptor.decrypt(token) == "secret"
+    assert not encryptor.is_current(token)
+
+    renewed = encryptor.reencrypt(token)
+
+    assert encryptor.is_current(renewed)
+    assert encryptor.decrypt(renewed) == "secret"
