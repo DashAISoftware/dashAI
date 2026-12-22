@@ -213,7 +213,7 @@ export default function PluginsLeftBar({
         <SectionHeader
           label={t("plugins:label.installed")}
           count={loading ? undefined : plugins.length}
-          tone={theme.palette.primary.main}
+          tone={theme.palette.accent.purple}
           onClick={() => setOpen((value) => !value)}
           expanded={open || narrowing}
         />
