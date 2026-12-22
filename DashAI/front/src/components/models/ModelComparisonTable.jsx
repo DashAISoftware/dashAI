@@ -290,7 +290,16 @@ function ModelComparisonTable({
     });
   };
 
-  const data = useMemo(() => runs, [runs]);
+  const data = useMemo(
+    () =>
+      runs.map((run) => ({
+        ...run,
+        model_display_name:
+          models.find((m) => m.name === run.model_name)?.display_name ||
+          run.model_name,
+      })),
+    [runs, models],
+  );
 
   const columns = useMemo(() => {
     return [
@@ -317,10 +326,7 @@ function ModelComparisonTable({
         accessorKey: "model_name",
         header: t("common:model"),
         size: 120,
-        accessorFn: (row) => {
-          const model = models.find((m) => m.name === row.model_name);
-          return model?.display_name || row.model_name;
-        },
+        accessorFn: (row) => row.model_display_name,
         Cell: ({ cell }) => (
           <Tooltip title={cell.getValue()} placement="top" arrow>
             <Box

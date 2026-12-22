@@ -25,6 +25,7 @@ import { useTranslation } from "react-i18next";
 import { useModels } from "./ModelsContext";
 import StepperNavigationFooter from "../shared/StepperNavigationFooter";
 import { metricsByPartition } from "../../utils/splitsPayload";
+import { safeSessionStorage } from "../../utils/storage";
 
 const STEP_PREPARE_DATASET = "prepareDataset";
 const STEP_BASE_COLUMNS = "baseColumns";
@@ -63,6 +64,9 @@ function CreateSessionSteps({
     validation_metrics: [],
     test_metrics: [],
     evaluation_strategy: "",
+    // The options of the strategy, as its form reported them; null until
+    // the form is touched, which leaves the strategy's defaults.
+    strategy_params: null,
     splits: {},
     runs: [],
     applyPreprocessing: false,
@@ -293,6 +297,7 @@ function CreateSessionSteps({
           newExp.evaluation_strategy,
           JSON.stringify(newExp.splits),
           preprocessing,
+          newExp.strategy_params ?? null,
         );
       } catch (createError) {
         if (createError?.response?.status === 409) {
@@ -309,6 +314,7 @@ function CreateSessionSteps({
             newExp.evaluation_strategy,
             JSON.stringify(newExp.splits),
             preprocessing,
+            newExp.strategy_params ?? null,
           );
         } else {
           throw createError;
@@ -330,7 +336,7 @@ function CreateSessionSteps({
 
       if (tourContext?.run) {
         tourContext.completeTour();
-        sessionStorage.setItem("startModelsSessionTour", "true");
+        safeSessionStorage.setItem("startModelsSessionTour", "true");
       }
 
       if (handleSessionCreated) {
