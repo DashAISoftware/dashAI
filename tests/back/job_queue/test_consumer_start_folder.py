@@ -6,6 +6,7 @@ import sys
 import time
 from importlib.machinery import PathFinder
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import psutil
 import pytest
@@ -98,6 +99,7 @@ def test_files_of_the_start_folder_never_run_in_the_consumer(
     monkeypatch.chdir(start)
     with monkeypatch.context() as patch:
         patch.setattr(launcher.subprocess, "Popen", _Process)
+        patch.setattr(launcher, "logging", MagicMock())
         patch.setattr(launcher, "_start_backend_server", lambda **options: None)
         launcher.main(local_path=data, logging_level=LoggingLevel.INFO, no_browser=True)
 
