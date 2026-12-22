@@ -332,7 +332,7 @@ def test_a_document_notebook_refuses_a_column(client):
 
     assert with_column.status_code == 400, with_column.text
     assert with_column.json()["detail"] == (
-        "Parameter 'colour_column' takes a column, and documents have no columns"
+        "“Colour” takes a column, and documents have no columns"
     )
     assert without_column.status_code == 201, without_column.text
 
