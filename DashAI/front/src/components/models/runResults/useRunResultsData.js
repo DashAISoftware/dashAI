@@ -285,7 +285,10 @@ export default function useRunResultsData({
     updateCacheEntry,
     hasRunningExplainers,
     predictionDisplayNumbers,
-    outputColumn,
+    // The backend names the column a prediction of this run is written to
+    // (the target, or "cluster" for clustering); the session's target is the
+    // fallback for a run object fetched without it.
+    outputColumn: run.prediction?.column ?? outputColumn,
     modelSessionDetail,
     trainingDatasetSample,
     fetchOperations,
