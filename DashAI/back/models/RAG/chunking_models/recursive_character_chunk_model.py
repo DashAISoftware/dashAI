@@ -31,7 +31,7 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
         ),
         alias=MultilingualString(
             en="Chunk size",
-            es="Tamaño de fragmento",
+            es="Tamaño de segmento",
             pt="Tamanho do fragmento",
             de="Chunk-Größe",
             zh="块大小",
@@ -62,7 +62,7 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
         ),
         alias=MultilingualString(
             en="Chunk overlap",
-            es="Superposición entre fragmentos",
+            es="Superposición entre segmentos",
             pt="Sobreposição entre fragmentos",
             de="Chunk-Überlappung",
             zh="块重叠",
