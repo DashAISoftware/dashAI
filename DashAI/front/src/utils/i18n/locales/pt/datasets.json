@@ -73,6 +73,7 @@
     "failedToCreateDataset": "Não foi possível criar o conjunto de dados. Verifique seu arquivo e a configuração e tente novamente.",
     "failedToCreateDatasetFromNotebook": "Falha ao criar conjunto de dados a partir do caderno",
     "failedToCreateExplorer": "Falha ao criar explorador",
+    "failedToCreateExplorerWithDetail": "Falha ao criar explorador: {{error}}",
     "failedToCreateFolder": "Falha ao criar pasta",
     "failedToDeleteDataset": "Falha ao excluir conjunto de dados",
     "failedToDeleteDatasets": "Falha ao excluir os conjuntos de dados selecionados",
