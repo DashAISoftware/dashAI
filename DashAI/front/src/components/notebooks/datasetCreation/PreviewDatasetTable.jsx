@@ -7,6 +7,7 @@ import EncoderChipBase from "../../shared/leanDatasetTable/EncoderChipBase";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import { getColumnTypeLabel } from "../../../utils/typesLists";
+import { withoutFloatNoise } from "../../../utils/floatNoise";
 
 const TYPE_TO_DEFAULT_DTYPE = {
   Integer: "int64",
@@ -335,7 +336,10 @@ function PreviewDatasetTable({
             {pageRows.map((row, rowIdx) => (
               <tr key={rowIdx}>
                 {fields.map((field) => {
-                  const val = row[field];
+                  const val =
+                    columnTypes[field]?.type === "Text"
+                      ? row[field]
+                      : withoutFloatNoise(row[field]);
                   const isImage =
                     typeof val === "string" && val.startsWith("data:image");
                   return (

@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { Box, TablePagination } from "@mui/material";
 import { useTheme, alpha } from "@mui/material/styles";
 
+import { withoutFloatNoise } from "../../utils/floatNoise";
 import "./leanDatasetTable/leanDatasetTable.css";
 
 const TABLE_ROWS_PER_PAGE = 5;
@@ -73,7 +74,7 @@ export default function TableArtifact({
                           : undefined
                       }
                     >
-                      {value === null ? "-" : String(value)}
+                      {value === null ? "-" : String(withoutFloatNoise(value))}
                     </td>
                   ))}
                 </tr>

@@ -1,6 +1,8 @@
 import { memo } from "react";
 import PropTypes from "prop-types";
 
+import { withoutFloatNoise } from "../../../utils/floatNoise";
+
 function renderValue(value, imageAlt) {
   if (value == null) return "";
   if (typeof value === "string" && value.startsWith("data:image")) {
@@ -55,7 +57,7 @@ const LeanCell = memo(function LeanCell({
       </td>
     );
   }
-  const text = value == null ? "" : String(value);
+  const text = value == null ? "" : String(withoutFloatNoise(value));
   return (
     <td className={className} style={style} title={text || undefined}>
       {query ? highlight(text, query) : text}
