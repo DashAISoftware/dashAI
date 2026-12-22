@@ -16,6 +16,7 @@ from DashAI.back.models.hugging_face.opus_mt_en_es_transformer import (
     OpusMtEnESTransformerSchema,
 )
 from DashAI.back.models.hugging_face.seq2seq_utils import (
+    first_column,
     seq2seq_collator,
     tokenize_translation_pairs,
 )
@@ -215,8 +216,8 @@ class M2M100Transformer(HFPretrainedDownloadMixin, TranslationModel):
         self._set_language_pair()
         return tokenize_translation_pairs(
             self.tokenizer,
-            list(x[x.column_names[0]]),
-            list(y[y.column_names[0]]) if y else None,
+            first_column(x),
+            first_column(y) if y else None,
         )
 
     def _set_language_pair(self) -> None:

@@ -9,6 +9,7 @@ from sklearn.exceptions import NotFittedError
 
 from DashAI.back.dependencies.downloads.downloadable import HFDownloadableMixin
 from DashAI.back.models.hugging_face.seq2seq_utils import (
+    first_column,
     seq2seq_collator,
     tokenize_translation_pairs,
 )
@@ -20,11 +21,6 @@ from DashAI.back.models.utils import (
 
 if TYPE_CHECKING:
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
-
-
-def _first_column(dataset: "DashAIDataset") -> List[str]:
-    """The values of a dataset's first column, in row order."""
-    return list(dataset[dataset.column_names[0]])
 
 
 class OpusMtTransformerMixin(HFDownloadableMixin, TranslationModel):
@@ -132,12 +128,12 @@ class OpusMtTransformerMixin(HFDownloadableMixin, TranslationModel):
         return tokenize_translation_pairs(
             self.tokenizer,
             self._source_texts(x),
-            _first_column(y) if y else None,
+            first_column(y) if y else None,
         )
 
     def _source_texts(self, x: "DashAIDataset") -> List[str]:
         """Source texts as the model reads them, before tokenization."""
-        return _first_column(x)
+        return first_column(x)
 
     def train(
         self,

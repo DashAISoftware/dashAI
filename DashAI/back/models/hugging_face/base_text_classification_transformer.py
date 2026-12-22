@@ -330,7 +330,7 @@ class HuggingFaceTextClassificationTransformer(
 
         probabilities = []
 
-        with torch.inference_mode():
+        with torch.no_grad():
             for batch in pred_loader:
                 inputs = {
                     k: v.to(self.model.device)

@@ -26,6 +26,15 @@ MAX_TOKEN_LENGTH = 512
 LABEL_PAD_TOKEN_ID = -100
 
 
+def first_column(dataset: "DashAIDataset") -> List[str]:
+    """The values of a dataset's first column, in row order.
+
+    The translation datasets carry the source or the target texts in their
+    only column.
+    """
+    return list(dataset[dataset.column_names[0]])
+
+
 def tokenize_translation_pairs(
     tokenizer: Any,
     sources: Sequence[str],

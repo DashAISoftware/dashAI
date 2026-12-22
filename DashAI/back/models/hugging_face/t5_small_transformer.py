@@ -16,6 +16,7 @@ from DashAI.back.models.hugging_face.opus_mt_en_es_transformer import (
     OpusMtEnESTransformerSchema,
 )
 from DashAI.back.models.hugging_face.seq2seq_utils import (
+    first_column,
     seq2seq_collator,
     tokenize_translation_pairs,
 )
@@ -187,8 +188,8 @@ class T5SmallTransformer(HFPretrainedDownloadMixin, TranslationModel):
         prefix = self._make_prefix()
         return tokenize_translation_pairs(
             self.tokenizer,
-            [prefix + text for text in x[x.column_names[0]]],
-            list(y[y.column_names[0]]) if y else None,
+            [prefix + text for text in first_column(x)],
+            first_column(y) if y else None,
         )
 
     def train(

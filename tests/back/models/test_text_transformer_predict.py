@@ -7,10 +7,13 @@ model reloaded from disk. These tests train a tiny offline BERT through the
 real wrapper.
 """
 
+import functools
+
 import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pytest
+import torch
 
 from DashAI.back.dataloaders.classes.dashai_dataset import (
     DashAIDataset,
@@ -56,6 +59,23 @@ def _splits():
     return split_dataset(x), split_dataset(y)
 
 
+def _tiny_distilbert(checkpoint, **overrides):
+    """``DistilBertTransformer`` on a tiny checkpoint, one epoch, no logging."""
+    params = {
+        "num_train_epochs": 1,
+        "batch_size": 16,
+        "learning_rate": 5e-5,
+        "device": "CPU",
+        "weight_decay": 0.01,
+        "log_train_every_n_epochs": None,
+        "log_train_every_n_steps": None,
+        "log_validation_every_n_epochs": None,
+        "log_validation_every_n_steps": None,
+        **overrides,
+    }
+    return DistilBertTransformer(pretrained_dir=str(checkpoint), **params)
+
+
 @pytest.fixture(scope="module")
 def trained(tmp_path_factory):
     """A tiny BERT fine-tuned for one epoch, with the splits it saw."""
@@ -66,18 +86,7 @@ def trained(tmp_path_factory):
     checkpoint = build_tiny_text_classifier(
         root / "checkpoint", " ".join(TEXTS).split()
     )
-    model = DistilBertTransformer(
-        pretrained_dir=str(checkpoint),
-        num_train_epochs=1,
-        batch_size=16,
-        learning_rate=5e-5,
-        device="CPU",
-        weight_decay=0.01,
-        log_train_every_n_epochs=None,
-        log_train_every_n_steps=None,
-        log_validation_every_n_epochs=None,
-        log_validation_every_n_steps=None,
-    )
+    model = _tiny_distilbert(checkpoint)
     x, y = _splits()
     model.train(x["train"], y["train"])
     yield model, x, y
@@ -115,3 +124,52 @@ def test_lime_explanations_of_a_trained_transformer_repeat(trained):
     assert first[0]["word_weights"]
     assert first[0]["word_weights"] == second[0]["word_weights"]
     assert first[0]["model_prediction"] == second[0]["model_prediction"]
+
+
+def test_training_resumes_in_training_mode_after_the_metrics_callback(
+    tmp_path, monkeypatch
+):
+    """``predict`` called by the metrics callback does not leak ``eval()``.
+
+    The callback predicts after every step here. Those predictions must run in
+    evaluation mode, and the training steps that follow must still run in
+    training mode: the Trainer calls ``model.train()`` at every step.
+    """
+    from transformers import BertForSequenceClassification
+
+    monkeypatch.setenv("DASHAI_LOCAL_PATH", str(tmp_path / "local"))
+    events = []
+    forward = BertForSequenceClassification.forward
+
+    @functools.wraps(forward)
+    def recording_forward(self, *args, **kwargs):
+        step = "train" if torch.is_grad_enabled() else "predict"
+        events.append((step, self.training))
+        return forward(self, *args, **kwargs)
+
+    monkeypatch.setattr(BertForSequenceClassification, "forward", recording_forward)
+    checkpoint = build_tiny_text_classifier(
+        tmp_path / "checkpoint", " ".join(TEXTS).split()
+    )
+    model = _tiny_distilbert(
+        checkpoint,
+        num_train_epochs=2,
+        batch_size=2,
+        log_train_every_n_steps=1,
+        log_train_every_n_epochs=1,
+    )
+    # The real callback stores metrics in the database; predicting is enough.
+    monkeypatch.setattr(
+        model,
+        "calculate_metrics",
+        lambda x_data, **kwargs: model.predict(x_data),
+    )
+    x, y = _splits()
+
+    model.train(x["train"], y["train"])
+
+    steps = [step for step, _ in events]
+    assert "predict" in steps
+    assert "train" in steps[steps.index("predict") :]
+    assert all(training for step, training in events if step == "train")
+    assert not any(training for step, training in events if step == "predict")
