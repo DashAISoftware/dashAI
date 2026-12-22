@@ -293,4 +293,16 @@ def violations_payload(error: Exception) -> List[Dict[str, Any]]:
         return violations
     if isinstance(error, RuleViolationError):
         return [error.as_payload()]
+    # Raised from the model validator, the rule error reaches the caller
+    # wrapped in pydantic's ValidationError, in the context of its error.
+    errors = getattr(error, "errors", None)
+    if callable(errors):
+        try:
+            details = errors()
+        except Exception:
+            return []
+        for detail in details:
+            inner = (detail.get("ctx") or {}).get("error")
+            if isinstance(inner, RuleViolationError):
+                return violations_payload(inner)
     return []

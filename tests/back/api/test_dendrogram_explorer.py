@@ -127,7 +127,44 @@ def test_ward_takes_only_the_euclidean_metric(client, notebook):
     response = _post(client, notebook, {"linkage": "ward", "metric": "cosine"})
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "Invalid parameters for the explorer"
+    assert response.json()["detail"] == (
+        "The 'ward' linkage only takes the 'euclidean' metric. Choose "
+        "'euclidean', or another linkage to use this metric."
+    )
+
+
+def test_the_ward_message_is_in_the_language_of_the_request(client, notebook):
+    response = client.post(
+        "/api/v1/explorer/",
+        json={
+            "notebook_id": notebook["id"],
+            "exploration_type": "DendrogramExplorer",
+            "columns": [{"columnName": name} for name in IRIS_NUMERIC],
+            "parameters": {**DEFAULTS, "metric": "manhattan"},
+        },
+        headers={"Accept-Language": "es"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == (
+        "El enlace 'ward' solo admite la métrica 'euclidean'. Elige "
+        "'euclidean', u otro enlace para usar esta métrica."
+    )
+
+
+def test_the_form_gets_the_ward_rule_on_the_metric(client):
+    schema = client.get("/api/v1/component/DendrogramExplorer/").json()["schema"]
+
+    (rule,) = schema["x-dashai-rules"]
+    assert rule["id"] == "dendrogram.ward_takes_euclidean"
+    assert rule["targets"] == ["metric"]
+
+
+@pytest.mark.parametrize("linkage", ["complete", "average", "single"])
+def test_other_linkages_take_the_cosine_metric(client, notebook, linkage):
+    response = _post(client, notebook, {"linkage": linkage, "metric": "cosine"})
+
+    assert response.status_code == 201, response.text
 
 
 def test_the_sample_cap_has_a_hard_limit(client, notebook):
