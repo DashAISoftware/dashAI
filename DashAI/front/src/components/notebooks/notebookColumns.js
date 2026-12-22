@@ -25,14 +25,18 @@ const NO_COLUMNS = [];
  * the column fields take the column's name as text. A failed fetch is also
  * reported to the user.
  *
+ * Nothing is fetched while `enabled` is false, such as for a form with no
+ * column field: the columns are then null, and not on their way.
+ *
  * @param {object} notebook the notebook whose dataset's columns are wanted
+ * @param {boolean} enabled whether the columns are wanted at all
  * @returns {{columns: ?Array.<{columnName: string, valueType: string,
  *   dataType: string}>, loading: boolean}} the columns, and whether they are
  *   still on their way
  */
-export function useNotebookColumns(notebook) {
+export function useNotebookColumns(notebook, enabled = true) {
   const isDocument = isDocumentNotebook(notebook);
-  const table = isDocument ? null : notebookTable(notebook);
+  const table = isDocument || !enabled ? null : notebookTable(notebook);
   // The table's parts, not the object: a new object each render would refetch.
   const tableSource = table?.source ?? null;
   const tableId = table?.id ?? null;
@@ -71,6 +75,7 @@ export function useNotebookColumns(notebook) {
     };
   }, [tableSource, tableId, enqueueSnackbar, t]);
 
+  if (!enabled) return { columns: null, loading: false };
   if (isDocument) return { columns: NO_COLUMNS, loading: false };
   if (tableId === null || failed) return { columns: null, loading: false };
   return { columns, loading: columns === null };

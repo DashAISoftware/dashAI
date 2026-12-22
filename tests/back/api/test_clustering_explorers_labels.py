@@ -474,6 +474,8 @@ GROUP_COLUMN = "group"
 def create_notebook_with_gaps(client, tmp_path):
     """Categorical labels "c0" to "c2" and "-1", with two rows unlabelled.
 
+    The category "-1" is a cluster: only the integer -1 is noise.
+
     An integer column with a gap is loaded as Float, which the API refuses as
     labels, and so is a CSV column of numbers, so the gaps come in a column of
     names. With few rows per category the loader reads it as Text instead:
@@ -519,21 +521,77 @@ def test_unlabelled_rows_are_left_out(client, notebook_with_gaps):
     ).json()
 
     rows = artifact["payload"]["rows"]
-    # Text order for names, noise last, and no group for the missing labels.
-    assert [row[0] for row in rows] == ["c0", "c1", "c2", "Noise"]
+    # Numeric names first, then text order, and no group for the missing
+    # labels. The category "-1" is a cluster, not noise.
+    assert [row[0] for row in rows] == ["-1", "c0", "c1", "c2"]
     # Rows 0 and 5 had labels c0 and c1: those clusters lose one row each.
     sizes = {row[0]: row[1] for row in rows}
-    assert sizes == {"c0": 49, "c1": 49, "c2": 50, "Noise": 50}
+    assert sizes == {"-1": 50, "c0": 49, "c1": 49, "c2": 50}
 
 
-def test_the_heatmap_skips_unlabelled_rows_and_noise(client, notebook_with_gaps):
+def test_the_heatmap_skips_unlabelled_rows_and_keeps_the_category_minus_one(
+    client, notebook_with_gaps
+):
     explorer_id = _explore_ab(
         client, notebook_with_gaps, "ClusteringHeatmapExplorer", {"normalize": False}
     )
 
     (heatmap,) = _figure(client, explorer_id).data
 
-    assert list(heatmap.y) == ["c0", "c1", "c2"]
+    assert list(heatmap.y) == ["-1", "c0", "c1", "c2"]
+
+
+def test_only_the_integer_minus_one_is_noise():
+    import pandas as pd
+
+    from DashAI.back.exploration.clustering_labels import (
+        label_names,
+        ordered_names,
+    )
+
+    categories = label_names(pd.Series(["-1", "Noise", "a"]))
+    integers = label_names(pd.Series(np.array([-1, 0, 1], dtype="int64")))
+    booleans = label_names(pd.Series([True, False]))
+
+    # A category written "Noise" is quoted, so it is not taken for the noise.
+    assert categories.tolist() == ["-1", '"Noise"', "a"]
+    assert ordered_names(categories) == ["-1", '"Noise"', "a"]
+    assert integers.tolist() == ["Noise", "0", "1"]
+    assert booleans.tolist() == ["True", "False"]
+
+
+@pytest.fixture(name="notebook_with_row_ids")
+def create_notebook_with_row_ids(client, tmp_path):
+    """An integer column with a different value in each row, such as an id."""
+    import pandas as pd
+
+    rng = np.random.default_rng(seed=2)
+    frame = pd.DataFrame(
+        {"a": rng.normal(size=30), "b": rng.normal(size=30), "group": range(30)}
+    )
+    schema = {**FEATURES_SCHEMA, "group": {"type": "Integer", "dtype": "int64"}}
+    return _notebook_from_frame(client, tmp_path, frame, schema, "row ids")
+
+
+def test_a_silhouette_of_one_group_per_row_says_why(client, notebook_with_row_ids):
+    body = {
+        "notebook_id": notebook_with_row_ids["id"],
+        "exploration_type": "SilhouettePlotExplorer",
+        "columns": [{"columnName": "a"}, {"columnName": "b"}],
+        "parameters": {"cluster_column": GROUP_COLUMN},
+    }
+    response = client.post("/api/v1/explorer/", json=body)
+    assert response.status_code == 201, response.text
+    explorer_id = response.json()["id"]
+
+    with pytest.raises(JobError) as raised:
+        ExplorerJob(explorer_id=explorer_id).run()
+
+    assert str(raised.value) == (
+        "Silhouette plot needs fewer groups than rows, and the column 'group' "
+        "puts the 30 rows in 30 groups. Choose a column with the cluster of each "
+        "row, such as the one the Clustering converter adds."
+    )
 
 
 @pytest.fixture(name="notebook_all_noise")

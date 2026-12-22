@@ -4,7 +4,7 @@ import logging
 import pathlib
 import sys
 from email.utils import getaddresses
-from typing import TYPE_CHECKING, Iterable, List, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Tuple
 
 import requests
 
@@ -36,6 +36,7 @@ __all__ = [
     "get_plugin_by_name_from_pypi",
     "get_plugins_from_pypi",
     "install_plugin",
+    "plugin_refusals",
     "register_plugin_components",
     "uninstall_plugin",
     "unregister_plugin_components",
@@ -442,15 +443,90 @@ def install_plugin(plugin_name: str) -> List[type]:
     return installed_plugins
 
 
+def _plugin_distributions() -> Dict[type, str]:
+    """Name the distribution that brings each plugin component.
+
+    Returns
+    ----------
+    Dict[type, str]
+        Each component class an installed entry point loads, with the name of
+        its distribution. A component whose entry point has no distribution,
+        or does not load, is left out.
+    """
+    distributions: Dict[type, str] = {}
+    try:
+        plugins = entry_points(group="dashai.plugins")
+    except Exception:
+        logger.exception("Could not list the plugin entry points")
+        return distributions
+    for plugin in plugins:
+        dist = getattr(plugin, "dist", None)
+        if dist is None:
+            continue
+        try:
+            distributions.setdefault(plugin.load(), dist.name)
+        except Exception:
+            continue
+    return distributions
+
+
+def plugin_refusals(components: Iterable[type]) -> Dict[type, str]:
+    """Say which plugin components the registry must refuse, plugin by plugin.
+
+    A plugin is registered whole or not at all: when the registry would refuse
+    one of its components, for a column field its family does not admit, every
+    component of the same plugin is refused with it. The components are put
+    in plugins by the distribution of their entry point, or, without one, by
+    their top-level package.
+
+    Parameters
+    ----------
+    components : Iterable[type]
+        Plugin component classes.
+
+    Returns
+    ----------
+    Dict[type, str]
+        Each component to refuse, with the reason. Empty when every plugin may
+        be registered.
+    """
+    from DashAI.back.dependencies.registry.component_registry import (
+        ComponentRegistry,
+    )
+
+    distributions = _plugin_distributions()
+    plugins: Dict[str, List[type]] = {}
+    for component in components:
+        plugin = distributions.get(component) or component.__module__.split(".")[0]
+        plugins.setdefault(plugin, []).append(component)
+
+    refusals: Dict[type, str] = {}
+    for plugin, members in plugins.items():
+        reasons = {
+            member: reason
+            for member in members
+            if (reason := ComponentRegistry.column_field_refusal(member))
+        }
+        if not reasons:
+            continue
+        for member in members:
+            refusals[member] = reasons.get(member) or (
+                f"{member.__name__} is not registered either: it belongs to the "
+                f"plugin {plugin}, and a plugin is registered whole or not at all."
+            )
+    return refusals
+
+
 def register_plugin_components(
     plugins: List[type], component_registry: "ComponentRegistry"
 ) -> List[Tuple[type, str]]:
     """
     Register the plugins in the component registry
 
-    A component that declares a column field its family does not admit is not
-    registered: the reason is logged as an error and the component returned,
-    and the others are registered.
+    A plugin is registered whole or not at all. When a component declares a
+    column field its family does not admit, no component of its plugin is
+    registered: each one is returned with the reason, which is logged as an
+    error. The other plugins are registered.
 
     Parameters
     ----------
@@ -465,17 +541,15 @@ def register_plugin_components(
     List[Tuple[type, str]]
         The components refused, each with the reason.
     """
-    from DashAI.back.dependencies.registry.component_registry import (
-        ColumnFieldNotAllowedError,
-    )
-
+    refusals = plugin_refusals(plugins)
     refused: List[Tuple[type, str]] = []
     for plugin in plugins:
-        try:
+        reason = refusals.get(plugin)
+        if reason is None:
             component_registry.register_component(plugin)
-        except ColumnFieldNotAllowedError as e:
-            logger.error("Plugin component not registered: %s", e)
-            refused.append((plugin, str(e)))
+            continue
+        logger.error("Plugin component not registered: %s", reason)
+        refused.append((plugin, reason))
     return refused
 
 

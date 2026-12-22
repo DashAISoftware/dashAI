@@ -162,8 +162,9 @@ class ComponentRegistry:
     def _get_base_type(self, new_component: type) -> str:
         return self._get_base_class(new_component).TYPE
 
+    @staticmethod
     @beartype
-    def _get_base_class(self, new_component: type) -> type:
+    def _get_base_class(new_component: type) -> type:
         """Find the base class of the component's family, the one with ``TYPE``.
 
         Parameters
@@ -216,6 +217,44 @@ class ComponentRegistry:
             )
 
         return base_classes_cantidates[0]
+
+    @classmethod
+    def column_field_refusal(cls, component: type) -> Union[str, None]:
+        """Say why the registry would refuse a component's column fields.
+
+        It checks what ``register_component`` checks about column fields,
+        without registering anything, so a caller can refuse every component
+        of a plugin when one of them would be refused.
+
+        Parameters
+        ----------
+        component : type
+            The component class.
+
+        Returns
+        -------
+        Union[str, None]
+            The reason the component would be refused, or None when its
+            column fields are fine. A class that is not a DashAI component
+            gets None too: registering it raises its own error.
+        """
+        try:
+            base_class = cls._get_base_class(component)
+        except TypeError:
+            return None
+        is_configurable_object = "ConfigObject" in [
+            klass.__name__ for klass in component.__mro__
+        ]
+        schema = (
+            component.get_schema()
+            if is_configurable_object and hasattr(component, "get_schema")
+            else None
+        )
+        try:
+            cls._check_column_fields(component, base_class, schema)
+        except ColumnFieldNotAllowedError as e:
+            return str(e)
+        return None
 
     @staticmethod
     def _check_column_fields(
