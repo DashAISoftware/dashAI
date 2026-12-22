@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 import { getExplainers } from "../../../api/explainer";
 import { getComponents } from "../../../api/component";
@@ -28,6 +29,7 @@ export default function useRunResultsData({
   explainerRefreshTrigger,
 }) {
   const runId = run.id;
+  const { i18n } = useTranslation();
 
   const [globalExplainers, setGlobalExplainers] = useState([]);
   const [localExplainers, setLocalExplainers] = useState([]);
@@ -151,8 +153,10 @@ export default function useRunResultsData({
 
   // Fetch explainer display names once and share them with every card.
   useEffect(() => {
+    let cancelled = false;
     getComponents({ selectTypes: ["GlobalExplainer", "LocalExplainer"] })
       .then((components) => {
+        if (cancelled) return;
         const names = {};
         components.forEach((component) => {
           names[component.name] = component.display_name || component.name;
@@ -160,7 +164,10 @@ export default function useRunResultsData({
         setExplainerDisplayNames(names);
       })
       .catch(() => {});
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [i18n.language]);
 
   useEffect(() => {
     const sessionId = run.model_session_id || session?.id;

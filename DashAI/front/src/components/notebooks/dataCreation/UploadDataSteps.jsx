@@ -14,6 +14,7 @@ import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebo
 import { useTourContext } from "../../tour/TourProvider";
 import { getComponents as getComponentsRequest } from "../../../api/component";
 import { loadsDataKind } from "../../../utils/dataKinds";
+import { safeSessionStorage } from "../../../utils/storage";
 
 const UPLOAD_BASE_PATH = "/app/data/new";
 
@@ -176,7 +177,7 @@ export default function UploadDataSteps({ backHome }) {
 
     if (tourContext?.run) {
       tourContext.completeTour();
-      sessionStorage.setItem("startDatasetViewTour", "true");
+      safeSessionStorage.setItem("startDatasetViewTour", "true");
     }
   };
 

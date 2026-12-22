@@ -20,6 +20,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { safeLocalStorage } from "../../../utils/storage";
 
 const PANEL_ORDER_STORAGE_KEY = "dashai-results-panel-order";
 const HEATMAP_ID = "__heatmap__";
@@ -209,7 +210,7 @@ function ResultsGraphsPlot({ chartData, onToggleRun, sessionId }) {
 
   useEffect(() => {
     if (order.length > 0) {
-      localStorage.setItem(storageKey, JSON.stringify(order));
+      safeLocalStorage.setItem(storageKey, JSON.stringify(order));
     }
   }, [order, storageKey]);
 
