@@ -64,6 +64,9 @@ function CreateSessionSteps({
     validation_metrics: [],
     test_metrics: [],
     evaluation_strategy: "",
+    // The options of the strategy, as its form reported them; null until
+    // the form is touched, which leaves the strategy's defaults.
+    strategy_params: null,
     splits: {},
     runs: [],
     applyPreprocessing: false,
@@ -294,6 +297,7 @@ function CreateSessionSteps({
           newExp.evaluation_strategy,
           JSON.stringify(newExp.splits),
           preprocessing,
+          newExp.strategy_params ?? null,
         );
       } catch (createError) {
         if (createError?.response?.status === 409) {
@@ -310,6 +314,7 @@ function CreateSessionSteps({
             newExp.evaluation_strategy,
             JSON.stringify(newExp.splits),
             preprocessing,
+            newExp.strategy_params ?? null,
           );
         } else {
           throw createError;
