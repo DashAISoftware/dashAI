@@ -7,6 +7,7 @@ from DashAI.back.core.schema_fields import (
     none_type,
     schema_field,
 )
+from DashAI.back.core.schema_fields.rules import Check, Eq, F, Ne, Or
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
@@ -151,6 +152,38 @@ class DendrogramSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
 
+    # Checked by the form before it is sent and by the API when the
+    # exploration is created, with the same message.
+    rules = [
+        Check(
+            Or(Ne(F("linkage"), "ward"), Eq(F("metric"), "euclidean")),
+            id="dendrogram.ward_takes_euclidean",
+            targets=["metric"],
+            message=MultilingualString(
+                en=(
+                    "The 'ward' linkage only takes the 'euclidean' metric. "
+                    "Choose 'euclidean', or another linkage to use this metric."
+                ),
+                es=(
+                    "El enlace 'ward' solo admite la métrica 'euclidean'. Elige "
+                    "'euclidean', u otro enlace para usar esta métrica."
+                ),
+                pt=(
+                    "A ligação 'ward' só aceita a métrica 'euclidean'. Escolha "
+                    "'euclidean', ou outra ligação para usar esta métrica."
+                ),
+                de=(
+                    "Die Linkage 'ward' akzeptiert nur die Metrik 'euclidean'. "
+                    "Wähle 'euclidean' oder eine andere Linkage für diese Metrik."
+                ),
+                zh=(
+                    "'ward' 链接方式只支持 'euclidean' 度量。请选择 'euclidean'，"
+                    "或换用其他链接方式以使用此度量。"
+                ),
+            ),
+        ),
+    ]
+
 
 class DendrogramExplorer(ClusteringExplorer):
     """Hierarchical clustering tree of the selected columns.
@@ -239,28 +272,6 @@ class DendrogramExplorer(ClusteringExplorer):
         self.max_samples: int = kwargs.get("max_samples", DEFAULT_MAX_SAMPLES)
         self.random_state = kwargs.get("random_state", 0)
         super().__init__(**kwargs)
-
-    @classmethod
-    def validate_parameters(cls, params: Dict[str, Any]) -> bool:
-        """Validate the schema, and that 'ward' linkage gets the euclidean metric.
-
-        Parameters
-        ----------
-        params : Dict[str, Any]
-            The explorer parameters.
-
-        Returns
-        -------
-        bool
-            False when 'ward' linkage is combined with another metric.
-
-        Raises
-        ------
-        ValidationError
-            If the parameters do not match the schema.
-        """
-        validated = cls.SCHEMA.model_validate(params)
-        return not (validated.linkage == "ward" and validated.metric != "euclidean")
 
     def launch_exploration(
         self, dataset: "DashAIDataset", explorer_info: Explorer
