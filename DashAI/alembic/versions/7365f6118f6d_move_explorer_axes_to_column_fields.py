@@ -10,7 +10,8 @@ now a column field of the explorer, and the explorers take no scope:
 
 - scatter plot and density heatmap: the first column becomes ``x_column`` and
   the second ``y_column``;
-- box plot: a single column becomes ``value_column``; with two, the first
+- box plot: a single column becomes ``value_column`` and ``group_column`` is
+  None, as the API stores an optional column left out; with two, the first
   becomes ``group_column`` and the second ``value_column``, the roles they had.
 
 The columns move out of ``Explorer.columns``, which is left empty, so the
@@ -109,6 +110,12 @@ def _upgraded(
     moved = dict(parameters)
     for role, name in zip(roles[count], names[:count], strict=True):
         moved[role] = name
+    # A role these columns do not fill, the box plot's group when it had one
+    # column, is stored as None, the way the API stores an optional column
+    # left out.
+    for order in roles.values():
+        for role in order:
+            moved.setdefault(role, None)
     return [], moved
 
 

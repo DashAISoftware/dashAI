@@ -189,10 +189,9 @@ class BoxPlotExplorer(DistributionExplorer):
 
     SCHEMA = BoxPlotSchema
     metadata: Dict[str, Any] = {
-        "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
         # No scope: the columns are the column fields value_column and
-        # group_column.
+        # group_column, which declare the types they take.
         "input_cardinality": {"exact": 0},
     }
 

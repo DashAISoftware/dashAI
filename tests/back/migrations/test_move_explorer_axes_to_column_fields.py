@@ -41,6 +41,24 @@ _ROWS = {
     6: ("ScatterPlotExplorer", [], {"x_column": "a", "y_column": "b"}),
     # Too few columns for the axes: untouched, and fails when it runs again.
     7: ("ScatterPlotExplorer", [_column("a")], {}),
+    # A descriptor without a column name: untouched.
+    8: (
+        "BoxPlotExplorer",
+        [{"valueType": "Float", "dataType": "float64"}],
+        {"horizontal": False},
+    ),
+    # Created with its value column and no group, as the API stores it:
+    # untouched by the upgrade.
+    9: (
+        "BoxPlotExplorer",
+        [],
+        {
+            "horizontal": False,
+            "points": "outliers",
+            "value_column": "value",
+            "group_column": None,
+        },
+    ),
 }
 
 
@@ -98,7 +116,10 @@ def test_upgrade_moves_the_selected_columns_to_the_axes(tmp_path):
         },
     )
     assert rows[2] == ([], {"nbinsx": 10, "x_column": "a", "y_column": "b"})
-    assert rows[3] == ([], {"horizontal": True, "value_column": "value"})
+    assert rows[3] == (
+        [],
+        {"horizontal": True, "value_column": "value", "group_column": None},
+    )
     assert rows[4] == (
         [],
         {
@@ -108,7 +129,7 @@ def test_upgrade_moves_the_selected_columns_to_the_axes(tmp_path):
             "value_column": "value",
         },
     )
-    for untouched in (5, 6, 7):
+    for untouched in (5, 6, 7, 8, 9):
         columns, parameters = _ROWS[untouched][1:]
         assert rows[untouched] == (columns, parameters)
 
@@ -134,6 +155,11 @@ def test_downgrade_puts_the_axes_back_in_the_scope_in_their_order(tmp_path):
         assert rows[row_id][1] == parameters
     # Created with its axes, it goes back to the scope too.
     assert rows[6] == ([{"columnName": "a"}, {"columnName": "b"}], {})
-    for untouched in (5, 7):
+    # Without a group it goes back as one column, and the None group goes too.
+    assert rows[9] == (
+        [{"columnName": "value"}],
+        {"horizontal": False, "points": "outliers"},
+    )
+    for untouched in (5, 7, 8):
         columns, parameters = _ROWS[untouched][1:]
         assert rows[untouched] == (columns, parameters)

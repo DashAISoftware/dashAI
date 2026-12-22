@@ -214,10 +214,9 @@ class ScatterPlotExplorer(RelationshipExplorer):
 
     SCHEMA = ScatterPlotSchema
     metadata: Dict[str, Any] = {
-        "allowed_types": [Float, Integer, Categorical],
         "allowed_dtypes": [],
-        "non_allowed_dtypes": NON_NUMERIC_DTYPES,
-        # No scope: the axes are the column fields x_column and y_column.
+        # No scope: the axes are the column fields x_column and y_column,
+        # which declare the types and dtypes they take.
         "input_cardinality": {"exact": 0},
     }
 
