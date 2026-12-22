@@ -131,10 +131,10 @@ class GradientBoostingRSchema(BaseSchema):
     )  # type: ignore
 
     min_samples_split: search_space(
-        float_field(gt=0.0, le=1.0),
-        fixed=0.5,
-        low=0.1,
-        high=1.0,
+        int_field(ge=2),
+        fixed=2,
+        low=2,
+        high=20,
         description=MultilingualString(
             en="The minimum number of samples required to split an internal node.",
             es="El número mínimo de muestras requeridas para dividir un nodo interno.",
@@ -318,10 +318,10 @@ class GradientBoostingRSchema(BaseSchema):
     )  # type: ignore
 
     alpha: search_space(
-        float_field(gt=0.0, le=1.0),
+        float_field(gt=0.0, lt=1.0),
         fixed=0.9,
         low=0.1,
-        high=1.0,
+        high=0.99,
         description=MultilingualString(
             en=(
                 "The alpha-quantile of the Huber loss function and the "
@@ -362,7 +362,7 @@ class GradientBoostingRSchema(BaseSchema):
     )  # type: ignore
 
     max_leaf_nodes: search_space(
-        none_type(int_field(ge=1)),
+        none_type(int_field(ge=2)),
         fixed=None,
         low=2,
         high=255,
@@ -414,7 +414,7 @@ class GradientBoostingRSchema(BaseSchema):
     )  # type: ignore
 
     validation_fraction: search_space(
-        float_field(gt=0.0, le=1.0),
+        float_field(gt=0.0, lt=1.0),
         fixed=0.1,
         low=0.1,
         high=0.5,

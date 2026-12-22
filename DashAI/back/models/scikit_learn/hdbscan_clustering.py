@@ -5,6 +5,7 @@ from sklearn.cluster import HDBSCAN as _HDBSCAN
 from DashAI.back.core.schema_fields import (
     enum_field,
     int_field,
+    none_type,
     schema_field,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
@@ -43,8 +44,8 @@ class HDBSCANClusteringSchema(BaseSchema):
         ),
     )  # type: ignore
     min_samples: schema_field(
-        int_field(ge=1),
-        placeholder=5,
+        none_type(int_field(ge=1)),
+        placeholder=None,
         description=MultilingualString(
             en=(
                 "Number of samples in a neighbourhood for a point "

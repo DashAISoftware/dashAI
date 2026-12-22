@@ -19,7 +19,9 @@ def resolve_component_defaults(component_name: str, registry) -> Dict[str, Any]:
     Recursively resolves nested component placeholders of the form
     ``{"component": ..., "params": {}}`` into
     ``{"component": ..., "params": {...}}``.  Unregistered components resolve
-    to an empty dict so a stale placeholder cannot crash the caller.
+    to an empty dict so a stale placeholder cannot crash the caller.  A field
+    declared without a placeholder has no default and is left out, rather
+    than resolved to None.
 
     Parameters
     ----------
@@ -35,10 +37,12 @@ def resolve_component_defaults(component_name: str, registry) -> Dict[str, Any]:
     """
     if component_name not in registry:
         return {}
-    schema = registry[component_name]["schema"] or {}
+    schema = registry[component_name].get("schema") or {}
     params: Dict[str, Any] = {}
     for key, prop in schema.get("properties", {}).items():
-        placeholder = prop.get("placeholder")
+        if "placeholder" not in prop:
+            continue
+        placeholder = prop["placeholder"]
         if isinstance(placeholder, dict) and "component" in placeholder:
             params[key] = {
                 "component": placeholder["component"],

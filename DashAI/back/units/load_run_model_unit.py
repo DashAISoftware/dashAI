@@ -1,6 +1,7 @@
 """Unit that restores a run's model the way the explanation flow expects."""
 
 import logging
+from typing import Any, Dict
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
@@ -59,6 +60,12 @@ class LoadRunModelUnit(BaseUnit):
     ``categorical_columns``, ``label_encoder``) are set during training and
     restored from the artifact.
 
+    The instance is built with the values the run trained with
+    (``_trained_with``), not the stored parameters as they are: those hold
+    search envelopes and values the training resolves first, such as a
+    forecaster's empty ``season_length``, which the forecaster's ``__init__``
+    refuses.
+
     The two units are kept apart because merging them would have to unify their
     error messages, which are user-visible and differ word for word. Do not
     collapse them into one with a flag without deciding that first.
@@ -114,11 +121,12 @@ class LoadRunModelUnit(BaseUnit):
             model_name = run.model_name
             run_path = run.run_path
             parameters = dict(run.parameters or {})
+            resolved = dict(run.resolved_parameters or {})
 
         run_model_class = self._resolve_model_class(model_name)
 
         try:
-            model = run_model_class(**parameters)
+            model = run_model_class(**_trained_with(parameters, resolved))
         except Exception as e:
             log.exception(e)
             raise JobError("Unable to instantiate model") from e
@@ -130,3 +138,36 @@ class LoadRunModelUnit(BaseUnit):
             raise JobError(f"Can not load model from path {run_path}") from e
 
         ctx.put("model", trained_model)
+
+
+def _trained_with(
+    parameters: Dict[str, Any], resolved: Dict[str, Any]
+) -> Dict[str, Any]:
+    """The values a run trained with, as a model's ``__init__`` takes them.
+
+    Parameters
+    ----------
+    parameters : dict
+        The run's stored parameters: bare values, search envelopes and nested
+        component selections.
+    resolved : dict
+        The run's ``resolved_parameters``: what the training filled in for a
+        parameter left empty, as ``{name: {"value", "reason"}}``.
+
+    Returns
+    -------
+    dict
+        Each envelope replaced by its ``fixed_value`` (a searched one holds
+        the best value the search found), then each resolved value set.
+        Nested component selections are kept as they are.
+    """
+    values = {
+        name: value["fixed_value"]
+        if isinstance(value, dict) and "fixed_value" in value
+        else value
+        for name, value in parameters.items()
+    }
+    for name, entry in resolved.items():
+        if isinstance(entry, dict) and "value" in entry:
+            values[name] = entry["value"]
+    return values

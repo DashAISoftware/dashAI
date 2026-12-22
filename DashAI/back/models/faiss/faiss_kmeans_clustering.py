@@ -42,7 +42,7 @@ class FaissKMeansClusteringSchema(BaseSchema):
     )  # type: ignore
     max_iter: schema_field(
         int_field(ge=1),
-        placeholder=300,
+        placeholder=25,
         description=MultilingualString(
             en="Maximum number of Lloyd's algorithm iterations.",
             es="Número máximo de iteraciones del algoritmo de Lloyd.",
@@ -129,7 +129,7 @@ class FaissKMeansClustering(FaissLikeClusterer):
     def __init__(
         self,
         n_clusters: int = 8,
-        max_iter: int = 300,
+        max_iter: int = 25,
         random_state: int = 0,
         **kwargs,
     ) -> None:

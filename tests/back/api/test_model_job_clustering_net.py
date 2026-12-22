@@ -33,6 +33,7 @@ from sklearn.preprocessing import StandardScaler
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.enums.status import PredictionStatus, RunStatus
+from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.dependencies.database.models import (
     Dataset,
     Metric,
@@ -319,7 +320,11 @@ def test_a_run_finishes_and_recovers_the_three_blobs(
     assert run.split_indexes is None
     with client.app.container["session_factory"]() as db:
         assert db.query(RunPlot).filter_by(run_id=run_id).count() == 0
-    assert run.parameters == params
+    # Stored with the schema defaults of what the run left out.
+    defaults = resolve_component_defaults(
+        model, client.app.container["component_registry"]
+    )
+    assert run.parameters == {**defaults, **params}
     assert run.optimizer_name == ""
     assert run.goal_metric == ""
 

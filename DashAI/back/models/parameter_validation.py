@@ -1,11 +1,13 @@
 """Check the parameters of a run against the schema of its model.
 
-``ModelFactory`` reads a run's parameters without validating them, and the
-sklearn wrappers hand them to an estimator that skips its own checks, so a bad
+``ModelFactory`` reads a run's parameters without validating them, so a bad
 value used to surface as an unrelated crash in the middle of training. These
 helpers read each parameter the way ``ModelFactory`` does and validate it
 against the field the model declares for it, so the API can refuse the run
 before it is stored.
+
+``complete_parameters`` fills in what a run leaves out with the defaults its
+schema declares, so a stored run names every parameter it trains with.
 """
 
 from functools import lru_cache
@@ -15,9 +17,94 @@ from pydantic import TypeAdapter, ValidationError
 from typing_extensions import Annotated
 
 from DashAI.back.core.schema_fields.base_schema import check_rules
+from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.core.schema_fields.search_space import SearchSpace
 
 ENVELOPE_KEYS = ("fixed_value", "lower_bound", "upper_bound", "choices", "optimize")
+
+
+def complete_parameters(
+    component_name: str, parameters: Dict[str, Any], registry
+) -> Dict[str, Any]:
+    """A component's parameters with what they leave out set to its defaults.
+
+    Without this a parameter left out fell back to whatever the component's
+    ``__init__`` did: the library's default for the sklearn wrappers, a
+    fallback of the wrapper's own for some models, and a validation error at
+    training time for the Hugging Face ones, whose schema requires every
+    field. The defaults are the schema's placeholders
+    (``resolve_component_defaults``), the ones the run dialog starts from.
+
+    A nested component the parameters select (``{"component", "params"}``,
+    also in the form's ``params.comp`` shape) is completed the same way with
+    its own defaults. Values given are kept as they are, None included, and
+    so are keys the schema does not declare.
+
+    Parameters
+    ----------
+    component_name : str
+        Registered name of the component: a run's model or its optimizer.
+    parameters : dict
+        The parameters given for it.
+    registry : ComponentRegistry
+        Registry the component and any nested one are looked up in.
+
+    Returns
+    -------
+    dict
+        A new dict: the defaults, overridden by the parameters given. The
+        parameters unchanged for a component the registry does not have.
+    """
+    if not isinstance(component_name, str) or component_name not in registry:
+        return dict(parameters)
+    schema = getattr(registry[component_name]["class"], "SCHEMA", None)
+    completed = {
+        **resolve_component_defaults(component_name, registry),
+        **parameters,
+    }
+    for name, value in parameters.items():
+        if schema is None or name not in schema.model_fields:
+            continue
+        if _nested_component(_unwrap_properties(value)) is None:
+            continue
+        if not _is_component_field(schema, name):
+            continue
+        completed[name] = _complete_nested(value, registry)
+    return completed
+
+
+def _complete_nested(value: Dict[str, Any], registry) -> Dict[str, Any]:
+    """A nested component selection with its own parameters completed."""
+    wrapped = value
+    value = _unwrap_properties(value)
+    params = value.get("params")
+    if not isinstance(params, dict):
+        params = {}
+    selected = params.get("comp", {})
+    if selected == {}:
+        inner = {
+            **value,
+            "params": complete_parameters(value["component"], params, registry),
+        }
+    else:
+        selected_params = selected.get("params")
+        if not isinstance(selected_params, dict):
+            selected_params = {}
+        inner = {
+            **value,
+            "params": {
+                **params,
+                "comp": {
+                    **selected,
+                    "params": complete_parameters(
+                        selected.get("component"), selected_params, registry
+                    ),
+                },
+            },
+        }
+    if wrapped is not value:
+        return {"properties": inner}
+    return inner
 
 
 def run_parameter_errors(
@@ -32,7 +119,8 @@ def run_parameter_errors(
     parameters : dict
         The run's parameters, as the run dialog sends them: bare values,
         search space envelopes and nested component selections. A parameter
-        left out is not an error, the model falls back to its default.
+        left out is not an error: the API completes it with its default
+        before checking (``complete_parameters``).
     registry : ComponentRegistry
         Registry the model and any nested component are looked up in.
 
