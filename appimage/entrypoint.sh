@@ -50,4 +50,6 @@ fi
 # exported here and inherited by every child, so it is not needed again.
 export ARGV0="${APPDIR}/opt/python{{ python-version }}/bin/python{{ python-version }}"
 
+export PYTHONSAFEPATH=1
+
 exec "{{ python-executable }}" "${APPDIR}/opt/python{{ python-version }}/bin/dashai" "$@"
