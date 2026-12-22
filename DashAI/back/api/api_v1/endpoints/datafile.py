@@ -12,6 +12,7 @@ from kink import di
 from pydantic import BaseModel
 from sqlalchemy import exc
 
+from DashAI.back.api.datetime_encoder import encode_datetime
 from DashAI.back.core.enums.status import DatafileStatus
 from DashAI.back.dependencies.database.models import Datafile
 
@@ -37,8 +38,10 @@ def _row_to_dict(row: Datafile) -> Dict[str, Any]:
         "description": row.description,
         "tags": json.loads(row.tags) if row.tags else [],
         "source_url": row.source_url,
-        "created": row.created.isoformat() if row.created else None,
-        "last_modified": row.last_modified.isoformat() if row.last_modified else None,
+        "created": encode_datetime(row.created) if row.created else None,
+        "last_modified": (
+            encode_datetime(row.last_modified) if row.last_modified else None
+        ),
     }
 
 

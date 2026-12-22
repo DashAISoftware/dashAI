@@ -4,6 +4,18 @@ import InputWithDebounce from "../../shared/InputWithDebounce";
 import { FormControl } from "@mui/material";
 import FormInputWrapper from "./FormInputWrapper";
 
+const parseItems = (text, itemType) => {
+  const isNumeric = itemType === "integer" || itemType === "number";
+  return text
+    .split(",")
+    .filter((item) => (isNumeric ? item.trim() !== "" : item !== ""))
+    .map((item) => (isNumeric ? Number(item) : item));
+};
+
+const sameItems = (left, right) =>
+  left.length === right.length &&
+  left.every((item, index) => Object.is(item, right[index]));
+
 function ArrayInput({
   name,
   label,
@@ -14,40 +26,21 @@ function ArrayInput({
   itemType,
   ...props
 }) {
-  // Ensure value is an array before using join
   const safeValue = Array.isArray(value) ? value : [];
   const [inputValue, setInputValue] = useState(safeValue.join(","));
 
-  // Update inputValue when value prop changes
   useEffect(() => {
     const newSafeValue = Array.isArray(value) ? value : [];
-    setInputValue(newSafeValue.join(","));
-  }, [value]);
+    setInputValue((text) =>
+      sameItems(parseItems(text, itemType), newSafeValue)
+        ? text
+        : newSafeValue.join(","),
+    );
+  }, [value, itemType]);
 
-  useEffect(() => {
-    if (Array.isArray(value)) {
-      setInputValue(value.join(","));
-    }
-  }, [value]);
-
-  // Number rather than parseInt/parseFloat, which read "1.5" as 1 and "2a" as
-  // 2 without a word. Number gives 1.5 and NaN, and the form reports both.
-  const convertValue = (val) => {
-    switch (itemType) {
-      case "integer":
-      case "number":
-        return Number(val);
-      default:
-        return val;
-    }
-  };
   const handleChange = (newValue) => {
-    const arrayValue = newValue.split(",");
-    setInputValue(arrayValue);
-    const removeEmpty = arrayValue
-      .filter((item) => item !== "")
-      .map((item) => convertValue(item));
-    onChange(removeEmpty);
+    setInputValue(newValue);
+    onChange(parseItems(newValue, itemType));
   };
 
   return (

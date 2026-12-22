@@ -10,6 +10,7 @@ import { SchemaColumnsProvider } from "../../../contexts/SchemaColumnsContext";
 import { useNotebookColumns } from "../notebookColumns";
 import { startJobPolling } from "../../../utils/jobPoller";
 import { stripFolders } from "../../../utils/pathText";
+import { schemaHasColumnField } from "../../../utils/schema";
 import { useTranslation } from "react-i18next";
 
 export default function FormExplorerSection({
@@ -22,8 +23,13 @@ export default function FormExplorerSection({
 }) {
   const [scopeColumns, setScopeColumns] = useState([]);
   const [documentScope, setDocumentScope] = useState(null);
+  // Only a form with a column field needs the dataset's columns.
+  const needsColumns = useMemo(
+    () => schemaHasColumnField(tool?.schema),
+    [tool?.schema],
+  );
   const { columns: datasetColumns, loading: loadingColumns } =
-    useNotebookColumns(notebook);
+    useNotebookColumns(notebook, needsColumns);
 
   const { setExplorersAndConverters, setLastAddedItemId } =
     useExplorersAndConverters();
@@ -110,9 +116,17 @@ export default function FormExplorerSection({
       handleClose();
     } catch (error) {
       console.error("Error creating explorer:", error);
-      enqueueSnackbar(t("datasets:error.failedToCreateExplorer"), {
-        variant: "error",
-      });
+      // The backend says what to change, such as a parameter rule that does
+      // not hold: show it instead of a bare failure.
+      const detail = error?.response?.data?.detail;
+      enqueueSnackbar(
+        typeof detail === "string" && detail !== ""
+          ? t("datasets:error.failedToCreateExplorerWithDetail", {
+              error: stripFolders(detail),
+            })
+          : t("datasets:error.failedToCreateExplorer"),
+        { variant: "error" },
+      );
     }
   };
 

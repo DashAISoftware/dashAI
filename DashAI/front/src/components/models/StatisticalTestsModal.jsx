@@ -313,7 +313,7 @@ export default function StatisticalTestsModal({
       // Runs that could not be evaluated have no result to store
       const evaluated = perRunResults.filter(({ resp }) => resp);
       return evaluated.map(({ id, name: runName, resp }) => ({
-        test_name: test.display_name,
+        test_name: testIdentifier,
         metric_name: selectedMetric,
         metric_split: selectedSplit,
         alpha: resp.alpha,
@@ -335,7 +335,7 @@ export default function StatisticalTestsModal({
     if (results) {
       return [
         {
-          test_name: test.display_name,
+          test_name: testIdentifier,
           metric_name: selectedMetric,
           metric_split: selectedSplit,
           alpha: results.alpha,

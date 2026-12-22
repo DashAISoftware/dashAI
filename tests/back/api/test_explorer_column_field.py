@@ -16,6 +16,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from DashAI.back.core.artifacts import TextArtifact
+from DashAI.back.core.data_kinds import DATASET, DOCUMENT
 from DashAI.back.core.enums.status import ExplorerStatus
 from DashAI.back.core.schema_fields import column_field, schema_field
 from DashAI.back.core.utils import MultilingualString
@@ -24,7 +25,8 @@ from DashAI.back.exploration.base_explorer import BaseExplorer, BaseExplorerSche
 from DashAI.back.job.base_job import JobError
 from DashAI.back.job.explorer_job import ExplorerJob
 from DashAI.back.types.categorical import Categorical
-from DashAI.back.types.value_types import Integer
+from DashAI.back.types.value_types import Integer, Text
+from tests.back.document_fixtures import create_document_notebook
 
 
 class _GroupSchema(BaseExplorerSchema):
@@ -71,6 +73,16 @@ class _ColourExplorer(_GroupExplorer):
     SCHEMA = _ColourSchema
 
 
+class _DocumentColourExplorer(_ColourExplorer):
+    """Runs on documents too, and takes an optional column."""
+
+    metadata = {
+        "allowed_types": [Text],
+        "input_cardinality": {"min": 1},
+        "data_kinds": [DATASET, DOCUMENT],
+    }
+
+
 class _EchoColourExplorer(_ColourExplorer):
     """Reports the colour column it receives."""
 
@@ -84,7 +96,9 @@ def register_column_explorers(client: TestClient):
     registry.register_component(_GroupExplorer)
     registry.register_component(_ColourExplorer)
     registry.register_component(_EchoColourExplorer)
+    registry.register_component(_DocumentColourExplorer)
     yield
+    registry.unregister_component(_DocumentColourExplorer)
     registry.unregister_component(_EchoColourExplorer)
     registry.unregister_component(_ColourExplorer)
     registry.unregister_component(_GroupExplorer)
@@ -277,6 +291,50 @@ def test_a_patch_checks_the_column_it_sends(client, notebook):
     )
 
     assert response.status_code == 400
+
+
+def test_a_patch_keeps_the_name_it_does_not_send(client, notebook):
+    explorer_id = _post(
+        client,
+        notebook,
+        "_GroupExplorer",
+        ["SepalLengthCm"],
+        {"group_column": "Species"},
+    ).json()["id"]
+    body = {
+        "columns": [{"columnName": "SepalLengthCm"}],
+        "parameters": {"group_column": "Species"},
+    }
+
+    kept = client.patch(f"/api/v1/explorer/{explorer_id}/", json=body)
+    cleared = client.patch(
+        f"/api/v1/explorer/{explorer_id}/", json={**body, "name": None}
+    )
+
+    assert kept.status_code == 200, kept.text
+    assert kept.json()["name"] == "with a column field"
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["name"] is None
+    assert _row(client, explorer_id).name is None
+
+
+def test_a_document_notebook_refuses_a_column(client):
+    notebook = {
+        "id": create_document_notebook(
+            client, "column_field_document", ["alpha beta", "gamma"]
+        )
+    }
+
+    with_column = _post(
+        client, notebook, "_DocumentColourExplorer", ["Text"], {"colour_column": "Text"}
+    )
+    without_column = _post(client, notebook, "_DocumentColourExplorer", ["Text"], {})
+
+    assert with_column.status_code == 400, with_column.text
+    assert with_column.json()["detail"] == (
+        "Parameter 'colour_column' takes a column, and documents have no columns"
+    )
+    assert without_column.status_code == 201, without_column.text
 
 
 # --------------------------------------------------------------------------- #

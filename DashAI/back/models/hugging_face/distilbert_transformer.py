@@ -32,10 +32,10 @@ class DistilBertTransformerSchema(BaseSchema):
             zh="执行训练的总轮数。",
         ),
         alias=MultilingualString(
-            en="Num train epochs",
-            es="Número de épocas",
-            pt="Número de épocas",
-            de="Anzahl Trainingsepochen",
+            en="Number of training epochs",
+            es="Número de épocas de entrenamiento",
+            pt="Número de épocas de treinamento",
+            de="Anzahl der Trainingsepochen",
             zh="训练轮数",
         ),
     )  # type: ignore
@@ -113,7 +113,7 @@ class DistilBertTransformerSchema(BaseSchema):
                 "this rate is not zero."
             ),
             es=(
-                "Weight decay es una técnica de regularización usada en el "
+                "El decaimiento de pesos es una técnica de regularización usada en el "
                 "entrenamiento de redes neuronales para prevenir sobreajuste. En el "
                 "contexto del optimizador AdamW, el parámetro “Decaimiento de pesos” "
                 "es la tasa a la cual los pesos de todas las capas se reducen durante "

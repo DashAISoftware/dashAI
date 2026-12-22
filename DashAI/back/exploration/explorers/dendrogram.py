@@ -7,6 +7,7 @@ from DashAI.back.core.schema_fields import (
     none_type,
     schema_field,
 )
+from DashAI.back.core.schema_fields.rules import Check, Eq, F, Ne, Or
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
@@ -166,6 +167,38 @@ class DendrogramSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
 
+    # Checked by the form before it is sent and by the API when the
+    # exploration is created, with the same message.
+    rules = [
+        Check(
+            Or(Ne(F("linkage"), "ward"), Eq(F("metric"), "euclidean")),
+            id="dendrogram.ward_takes_euclidean",
+            targets=["metric"],
+            message=MultilingualString(
+                en=(
+                    "The 'ward' linkage only takes the 'euclidean' metric. "
+                    "Choose 'euclidean', or another linkage to use this metric."
+                ),
+                es=(
+                    "El enlace 'ward' solo admite la métrica 'euclidean'. Elige "
+                    "'euclidean', u otro enlace para usar esta métrica."
+                ),
+                pt=(
+                    "A ligação 'ward' só aceita a métrica 'euclidean'. Escolha "
+                    "'euclidean', ou outra ligação para usar esta métrica."
+                ),
+                de=(
+                    "Die Linkage 'ward' akzeptiert nur die Metrik 'euclidean'. "
+                    "Wähle 'euclidean' oder eine andere Linkage für diese Metrik."
+                ),
+                zh=(
+                    "'ward' 链接方式只支持 'euclidean' 度量。请选择 'euclidean'，"
+                    "或换用其他链接方式以使用此度量。"
+                ),
+            ),
+        ),
+    ]
+
 
 class DendrogramExplorer(ClusteringExplorer):
     """Hierarchical clustering tree of the selected columns.
@@ -255,28 +288,6 @@ class DendrogramExplorer(ClusteringExplorer):
         self.random_state = kwargs.get("random_state", 0)
         super().__init__(**kwargs)
 
-    @classmethod
-    def validate_parameters(cls, params: Dict[str, Any]) -> bool:
-        """Validate the schema, and that 'ward' linkage gets the euclidean metric.
-
-        Parameters
-        ----------
-        params : Dict[str, Any]
-            The explorer parameters.
-
-        Returns
-        -------
-        bool
-            False when 'ward' linkage is combined with another metric.
-
-        Raises
-        ------
-        ValidationError
-            If the parameters do not match the schema.
-        """
-        validated = cls.SCHEMA.model_validate(params)
-        return not (validated.linkage == "ward" and validated.metric != "euclidean")
-
     def launch_exploration(
         self, dataset: "DashAIDataset", explorer_info: Explorer
     ) -> Any:
@@ -298,17 +309,30 @@ class DendrogramExplorer(ClusteringExplorer):
         Raises
         ------
         ValueError
-            If 'ward' linkage gets another metric, if a selected column has
-            missing values, or if there are fewer than two rows.
+            If 'ward' linkage gets another metric, if no column is selected,
+            which is the case of a dendrogram saved when it drew the
+            Clustering converter's tree, if a selected column has missing
+            values, if there are fewer than two rows, or if the distance
+            between two rows is not a finite number.
         """
         import numpy as np
         import plotly.graph_objects as go
         from scipy.cluster.hierarchy import dendrogram, linkage
+        from scipy.spatial.distance import pdist
 
         if self.linkage == "ward" and self.metric != "euclidean":
             raise ValueError("'ward' linkage only takes the 'euclidean' metric.")
 
         feature_cols = [c["columnName"] for c in explorer_info.columns]
+        # A dendrogram saved when it drew the Clustering converter's tree
+        # selected no column: it has nothing to build a tree from.
+        if not feature_cols:
+            raise ValueError(
+                "This dendrogram was created when Dendrogram drew the tree of "
+                "the Clustering converter, and it has no selected columns. "
+                "Create the exploration again, selecting the columns to build "
+                "the tree from."
+            )
         frame = dataset.to_pandas()[feature_cols].reset_index(drop=True)
         if frame.isna().to_numpy().any():
             raise ValueError(
@@ -322,11 +346,22 @@ class DendrogramExplorer(ClusteringExplorer):
         if n_rows > self.max_samples:
             frame = frame.sample(n=self.max_samples, random_state=self.random_state)
 
-        Z = linkage(
-            frame.to_numpy(dtype=float),
-            method=self.linkage,
-            metric=_SCIPY_METRICS[self.metric],
-        )
+        # The distances are measured here, so one that is not a number gets a
+        # message instead of scipy's. With 'ward' they are euclidean, which
+        # is what linkage assumes of a condensed matrix.
+        distances = pdist(frame.to_numpy(dtype=float), _SCIPY_METRICS[self.metric])
+        if not np.isfinite(distances).all():
+            hint = (
+                "the cosine distance is undefined for a row whose values are "
+                "all zero; choose another metric or leave those rows out"
+                if self.metric == "cosine"
+                else "check the selected columns for infinite values"
+            )
+            raise ValueError(
+                f"Dendrogram cannot measure the {self.metric} distance between "
+                f"some rows: {hint}."
+            )
+        Z = linkage(distances, method=self.linkage)
         tree = dendrogram(
             Z,
             # A leaf names its row of the dataset, also in a sample.

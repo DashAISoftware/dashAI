@@ -3,12 +3,14 @@
 The clustering explorers take the label of each row from a column the user
 chooses in their ``cluster_column`` parameter (``ClusterLabelsSchema``), such
 as the one the ``Clustering`` converter adds, or one the dataset already had.
-A label of ``-1`` marks noise, as DBSCAN and HDBSCAN write it: the explorers
-show it as its own "Noise" group and leave it out of the per-cluster
-summaries.
+The integer label ``-1`` marks noise, as DBSCAN and HDBSCAN write it: the
+explorers show it as its own "Noise" group and leave it out of the
+per-cluster summaries. Only the integer is noise: a category written ``"-1"``
+or ``"Noise"`` is a cluster like any other.
 """
 
-from typing import List
+import numbers
+from typing import Any, List
 
 import pandas as pd
 
@@ -96,12 +98,34 @@ def labelled_rows(frame: pd.DataFrame, labels: str) -> pd.DataFrame:
     return frame[frame[labels].notna()]
 
 
+def is_noise(value: Any) -> bool:
+    """Say whether a label marks noise: the integer ``-1``, and nothing else.
+
+    A float ``-1.0`` counts, because an integer column with a missing value
+    reaches pandas as floats. A boolean, or a text such as ``"-1"``, does not.
+
+    Parameters
+    ----------
+    value : Any
+        One label.
+
+    Returns
+    -------
+    bool
+        Whether the label is the integer ``-1``.
+    """
+    if isinstance(value, bool) or not isinstance(value, numbers.Real):
+        return False
+    return value == -1
+
+
 def label_names(labels: pd.Series) -> pd.Series:
     """Name each label as the explorers show it.
 
     An integer column with a missing value reaches pandas as floats; a whole
-    number is named as the integer it was (``2.0`` is ``"2"``), so ``-1`` is
-    still noise.
+    number is named as the integer it was (``2.0`` is ``"2"``). Only the
+    integer ``-1`` is named ``"Noise"``: a category whose text is ``Noise``
+    is quoted, so it is drawn and summarised as the cluster it is.
 
     Parameters
     ----------
@@ -111,15 +135,18 @@ def label_names(labels: pd.Series) -> pd.Series:
     Returns
     -------
     pd.Series
-        The labels as strings, with ``-1`` named ``"Noise"``.
+        The labels as strings, with the integer ``-1`` named ``"Noise"``.
     """
 
     def name(value) -> str:
+        if is_noise(value):
+            return NOISE_LABEL
         if isinstance(value, float) and value.is_integer():
             value = int(value)
-        return str(value)
+        text = str(value)
+        return f'"{text}"' if text == NOISE_LABEL else text
 
-    return labels.map(name).replace({"-1": NOISE_LABEL})
+    return labels.map(name)
 
 
 def ordered_names(names: pd.Series) -> List[str]:

@@ -73,6 +73,21 @@ export async function resolveDefaults(
  * @param {object} subSchema one property of a formatted schema
  * @returns {null|string} the value an emptied input should submit
  */
+/**
+ * Whether a component's JSON schema declares a column field anywhere: in a
+ * parameter, a union, a list's items or a nested schema. The backend looks
+ * for the same key when it registers the component.
+ *
+ * @param {object} schema a JSON schema, or a piece of one
+ * @returns {boolean} whether `x-dashai-column` appears in it
+ */
+export const schemaHasColumnField = (schema) => {
+  if (Array.isArray(schema)) return schema.some(schemaHasColumnField);
+  if (schema === null || typeof schema !== "object") return false;
+  if (schema["x-dashai-column"] !== undefined) return true;
+  return Object.values(schema).some(schemaHasColumnField);
+};
+
 export const emptyValueFor = (subSchema) => {
   const branches = Array.isArray(subSchema?.anyOf)
     ? subSchema.anyOf

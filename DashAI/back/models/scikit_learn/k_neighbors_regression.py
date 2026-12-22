@@ -32,10 +32,10 @@ class KNeighborsRegressionSchema(BaseSchema):
             zh="用于预测的邻居数量。",
         ),
         alias=MultilingualString(
-            en="N neighbors",
-            es="N vecinos",
-            pt="N vizinhos",
-            de="Anzahl Nachbarn",
+            en="Number of neighbors",
+            es="Número de vecinos",
+            pt="Número de vizinhos",
+            de="Anzahl der Nachbarn",
             zh="邻居数",
         ),
     )  # type: ignore

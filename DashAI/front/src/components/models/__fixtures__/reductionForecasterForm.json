@@ -140,7 +140,7 @@
           ],
           "description": "The number of jobs to use for the computation. When not specified, 1 job is used.",
           "placeholder": null,
-          "title": "N jobs"
+          "title": "Number of parallel jobs"
         },
         "positive": {
           "description": "When enabled, forces the coefficients to be positive.",

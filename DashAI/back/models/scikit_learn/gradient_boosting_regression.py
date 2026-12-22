@@ -79,10 +79,10 @@ class GradientBoostingRSchema(BaseSchema):
             zh="要运行的提升阶段数。",
         ),
         alias=MultilingualString(
-            en="N estimators",
-            es="N estimadores",
-            pt="N estimadores",
-            de="Anzahl Schätzer",
+            en="Number of estimators",
+            es="Número de estimadores",
+            pt="Número de estimadores",
+            de="Anzahl der Schätzer",
             zh="估计器数量",
         ),
     )  # type: ignore
@@ -493,10 +493,10 @@ class GradientBoostingRSchema(BaseSchema):
             zh="停止训练前无改善的迭代次数。",
         ),
         alias=MultilingualString(
-            en="N iterations no change",
-            es="N iteraciones sin cambio",
-            pt="N iterações sem mudança",
-            de="N Iterationen ohne Änderung",
+            en="Number of iterations without improvement",
+            es="Número de iteraciones sin mejora",
+            pt="Número de iterações sem melhora",
+            de="Anzahl der Iterationen ohne Verbesserung",
             zh="无改善迭代次数",
         ),
     )  # type: ignore
