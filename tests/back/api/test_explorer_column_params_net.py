@@ -628,3 +628,40 @@ def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook)
         },
     )
     assert response.status_code == 400
+
+
+def test_the_histogram_refuses_a_weight_that_is_not_a_number(client, notebook):
+    """The binning function aggregates numbers. The histogram used to refuse a
+    text weight itself when it ran ("Weight column 'Species' holds Categorical
+    values"); now the weight field takes only numeric columns, so the API
+    refuses to create it, and a saved exploration with one fails before the
+    explorer runs. Changed on purpose when the weight became a column
+    field."""
+    case = ("HistogramPlotExplorer", "weight_column")
+    scope, others, _ = OTHER_PARAMS[case]
+
+    response = client.post(
+        "/api/v1/explorer/",
+        json={
+            "notebook_id": notebook["id"],
+            "exploration_type": case[0],
+            "columns": [{"columnName": name} for name in scope],
+            "parameters": {**others, case[1]: "Species"},
+        },
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == (
+        "The column 'Species' of parameter 'weight_column' is Categorical, and "
+        "the parameter takes a column of type Float, Integer"
+    )
+
+    explorer_id = _create(
+        client, notebook, case[0], scope, {**others, case[1]: "Species"}
+    )
+    with pytest.raises(JobError) as raised:
+        ExplorerJob(explorer_id=explorer_id).run()
+    assert str(raised.value) == (
+        "The column 'Species' of parameter 'weight_column' is Categorical, and "
+        "the parameter takes a column of type Float, Integer."
+    )
+    assert _status(client, explorer_id) == ExplorerStatus.ERROR
