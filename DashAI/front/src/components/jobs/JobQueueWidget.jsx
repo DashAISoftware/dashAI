@@ -45,6 +45,7 @@ import { useJobManager, forceRefreshNow } from "../../hooks/useJobPolling";
 import { stripFolders } from "../../utils/pathText";
 import { useTranslation } from "react-i18next";
 import { getStatusText } from "../../utils/jobStatusText";
+import { safeLocalStorage } from "../../utils/storage";
 
 export const StatusIcon = ({ status }) => {
   switch (status) {
@@ -450,7 +451,7 @@ const JobQueueWidget = () => {
                   onDoubleClick={(e) => {
                     e.stopPropagation();
                     setPosition(null);
-                    localStorage.removeItem("jobQueueWidgetPosition");
+                    safeLocalStorage.removeItem("jobQueueWidgetPosition");
                   }}
                 />
               </Tooltip>

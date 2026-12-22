@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { getToursAutostart } from "../api/appConfig";
+import { safeLocalStorage, safeSessionStorage } from "../utils/storage";
 
 const TOUR_STORAGE_KEY = "dashai_tours_completed";
 const TOUR_HANDOFF_KEY = "dashai_tour_handoff";
@@ -21,11 +22,13 @@ const isTargetVisible = (selector) => {
 };
 
 const takeHandoff = (tourKey) => {
-  const handoffs = JSON.parse(sessionStorage.getItem(TOUR_HANDOFF_KEY) || "{}");
+  const handoffs = JSON.parse(
+    safeSessionStorage.getItem(TOUR_HANDOFF_KEY) || "{}",
+  );
   if (!(tourKey in handoffs)) return null;
   const step = handoffs[tourKey];
   delete handoffs[tourKey];
-  sessionStorage.setItem(TOUR_HANDOFF_KEY, JSON.stringify(handoffs));
+  safeSessionStorage.setItem(TOUR_HANDOFF_KEY, JSON.stringify(handoffs));
   return step;
 };
 
@@ -62,7 +65,7 @@ export const useTour = (tourKey) => {
         return;
       }
       const completedTours = JSON.parse(
-        localStorage.getItem(TOUR_STORAGE_KEY) || "{}",
+        safeLocalStorage.getItem(TOUR_STORAGE_KEY) || "{}",
       );
       if (completedTours[tourKey]) return;
       // Auto-start can be turned off app-wide (`--no-tours`, e.g. for demos);
@@ -114,19 +117,19 @@ export const useTour = (tourKey) => {
 
   const markTourAsCompleted = useCallback(() => {
     const completedTours = JSON.parse(
-      localStorage.getItem(TOUR_STORAGE_KEY) || "{}",
+      safeLocalStorage.getItem(TOUR_STORAGE_KEY) || "{}",
     );
     completedTours[tourKey] = true;
-    localStorage.setItem(TOUR_STORAGE_KEY, JSON.stringify(completedTours));
+    safeLocalStorage.setItem(TOUR_STORAGE_KEY, JSON.stringify(completedTours));
   }, [tourKey]);
 
   const handoffTour = useCallback(
     (step) => {
       const handoffs = JSON.parse(
-        sessionStorage.getItem(TOUR_HANDOFF_KEY) || "{}",
+        safeSessionStorage.getItem(TOUR_HANDOFF_KEY) || "{}",
       );
       handoffs[tourKey] = step;
-      sessionStorage.setItem(TOUR_HANDOFF_KEY, JSON.stringify(handoffs));
+      safeSessionStorage.setItem(TOUR_HANDOFF_KEY, JSON.stringify(handoffs));
     },
     [tourKey],
   );
@@ -138,7 +141,7 @@ export const useTour = (tourKey) => {
   }, [clearMissingWatch, markTourAsCompleted]);
 
   const resetAllTours = useCallback(() => {
-    localStorage.removeItem(TOUR_STORAGE_KEY);
+    safeLocalStorage.removeItem(TOUR_STORAGE_KEY);
   }, []);
 
   const watchMissingTarget = useCallback(
