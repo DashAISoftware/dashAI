@@ -35,21 +35,24 @@ class LinearSVCClassifierSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Regularisation parameter. The strength of the regularisation is "
-                "inversely proportional to “C”. Must be strictly positive."
+                "inversely proportional to “Regularization (C)”. Must be "
+                "strictly positive."
             ),
             es=(
                 "Parámetro de regularización. La fuerza de la regularización es "
-                "inversamente proporcional a “C”. Debe ser estrictamente positivo."
+                "inversamente proporcional a “Regularización (C)”. Debe ser "
+                "estrictamente positivo."
             ),
             pt=(
                 "Parâmetro de regularização. A força da regularização é inversamente "
-                "proporcional a “C”. Deve ser estritamente positivo."
+                "proporcional a “Regularização (C)”. Deve ser estritamente positivo."
             ),
             de=(
                 "Regularisierungsparameter. Die Stärke der Regularisierung ist "
-                "umgekehrt proportional zu “C”. Muss strikt positiv sein."
+                "umgekehrt proportional zu “Regularisierung (C)”. Muss "
+                "strikt positiv sein."
             ),
-            zh="正则化参数。正则化强度与“C”成反比，必须严格为正。",
+            zh="正则化参数。正则化强度与“正则化 (C)”成反比，必须严格为正。",
         ),
         alias=MultilingualString(
             en="Regularization (C)",

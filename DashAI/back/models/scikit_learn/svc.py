@@ -33,21 +33,21 @@ class SVCSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Regularization parameter. The strength of the regularization is "
-                "inversely proportional to “C”."
+                "inversely proportional to “Regularization (C)”."
             ),
             es=(
                 "Parámetro de regularización. La fuerza de la regularización es "
-                "inversamente proporcional a “C”."
+                "inversamente proporcional a “Regularización (C)”."
             ),
             pt=(
                 "Parâmetro de regularização. A força da regularização é inversamente "
-                "proporcional a “C”."
+                "proporcional a “Regularização (C)”."
             ),
             de=(
                 "Regularisierungsparameter. Die Stärke der Regularisierung ist "
-                "umgekehrt proportional zu “C”."
+                "umgekehrt proportional zu “Regularisierung (C)”."
             ),
-            zh="正则化参数，正则化强度与“C”成反比。",
+            zh="正则化参数，正则化强度与“正则化 (C)”成反比。",
         ),
         alias=MultilingualString(
             en="Regularization (C)",

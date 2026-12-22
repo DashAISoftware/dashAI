@@ -8,7 +8,7 @@ from DashAI.back.core.schema_fields import (
     string_field,
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.dependencies.downloads.downloadable import (
     HFPretrainedDownloadMixin,
 )
@@ -42,14 +42,16 @@ class StableDiffusionSchema(BaseSchema):
                 "stabilityai/stable-diffusion-3.5-large-turbo",
             ],
             labels={
-                "stabilityai/stable-diffusion-3-medium-diffusers": (
+                "stabilityai/stable-diffusion-3-medium-diffusers": proper_name(
                     "Stable Diffusion 3 Medium"
                 ),
-                "stabilityai/stable-diffusion-3.5-medium": (
+                "stabilityai/stable-diffusion-3.5-medium": proper_name(
                     "Stable Diffusion 3.5 Medium"
                 ),
-                "stabilityai/stable-diffusion-3.5-large": "Stable Diffusion 3.5 Large",
-                "stabilityai/stable-diffusion-3.5-large-turbo": (
+                "stabilityai/stable-diffusion-3.5-large": proper_name(
+                    "Stable Diffusion 3.5 Large"
+                ),
+                "stabilityai/stable-diffusion-3.5-large-turbo": proper_name(
                     "Stable Diffusion 3.5 Large Turbo"
                 ),
             },

@@ -74,7 +74,7 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
             en="Final number of chunks to select. The candidate set size "
             "is determined by the child retriever's own “Selected chunks (top-k)”.",
             es="Número final de segmentos a seleccionar. El tamaño del "
-            "conjunto candidato lo define el campo “Fragmentos seleccionados "
+            "conjunto candidato lo define el campo “Segmentos seleccionados "
             "(top-k)” del propio recuperador hijo.",
             pt="Número final de fragmentos a selecionar. O tamanho do "
             "conjunto candidato é definido pelo campo “Trechos selecionados "

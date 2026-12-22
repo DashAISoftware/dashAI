@@ -58,7 +58,7 @@ class CharacterReplacerSchema(BaseSchema):
             ),
             de=(
                 "Das Ersatzzeichen oder die Ersatzteilzeichenkette. Wenn nicht "
-                "angegeben, wird das “Zu ersetzende Zeichen” entfernt."
+                "angegeben, wird der Text aus “Zu ersetzendes Zeichen” entfernt."
             ),
             zh="用于替换的字符或子字符串。未指定时删除“要替换的字符”。",
         ),

@@ -62,6 +62,7 @@ export default function CreateSessionRight() {
       ) : (
         <Box sx={{ flex: 1, overflowY: "auto", pt: 4, px: 4, pb: 10 }}>
           <FormSchemaRenderFields
+            component={selectedModel?.name}
             modelSchema={processedProperties}
             formik={formik}
             autoSave={false}

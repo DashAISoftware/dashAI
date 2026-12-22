@@ -43,6 +43,7 @@ export const noneLabel = (schema, t) =>
  */
 export const branchHoldsType = (branch, value) => {
   if (value === null || value === undefined) return false;
+  if (branch?.const !== undefined) return value === branch.const;
   if (Array.isArray(branch?.enum)) return branch.enum.includes(value);
   switch (branch?.type) {
     case "integer":
@@ -72,8 +73,9 @@ const branchFits = (branch, value) =>
  *
  * One choice per option of an enum branch, named by its `enumNames`; one per
  * other branch, named by its `title` and edited with that branch's own input;
- * and "none", named by `x-none-label`, when the field admits null. A boolean
- * branch is two options, since its values are named already.
+ * and "none", named by `x-none-label`, when the field admits null. A branch
+ * that admits a single value (`literal_field`) is one option, named by its
+ * `title`; a boolean branch is two, one per value.
  *
  * A field that is a value or nothing has a single typed branch, which the
  * backend does not name: it is offered as "Set a value".
@@ -96,6 +98,13 @@ export const unionChoices = (schema, t) => {
           value: option,
           label: branch.enumNames?.[optionIndex] ?? String(option),
         });
+      });
+    } else if (branch.const !== undefined) {
+      choices.push({
+        key: `option:${index}:0`,
+        kind: "option",
+        value: branch.const,
+        label: branch.title ?? String(branch.const),
       });
     } else if (branch.type === "boolean") {
       [true, false].forEach((option) => {
@@ -143,6 +152,10 @@ export const unionChoices = (schema, t) => {
 /**
  * Which choice a value stands for.
  *
+ * Without a pick, a whole number belongs to the whole-number branch wherever
+ * the union declares it: 10 also fits a decimal branch, but a saved count that
+ * came back as "a fraction" would be read as something else.
+ *
  * @param {Array<object>} choices output of `unionChoices`
  * @param {*} value the field's value
  * @param {string|null} preferredKey the choice the user picked last, kept
@@ -166,6 +179,10 @@ export const choiceForValue = (choices, value, preferredKey = null) => {
   if (option) return option.key;
   const branches = choices.filter((choice) => choice.kind === "branch");
   return (
+    branches.find(
+      (choice) =>
+        choice.branch.type === "integer" && branchFits(choice.branch, value),
+    )?.key ??
     branches.find((choice) => branchFits(choice.branch, value))?.key ??
     branches.find((choice) => branchHoldsType(choice.branch, value))?.key ??
     null
@@ -175,13 +192,22 @@ export const choiceForValue = (choices, value, preferredKey = null) => {
 /**
  * The value a branch starts with when the user switches to it.
  *
- * What they typed there before, else the field's default when it fits the
- * branch, else nothing: no number is invented for them.
+ * What they typed there before, else the field's default when that is the
+ * branch the default belongs to, else nothing: no number is invented for them,
+ * and a default of 2 components does not turn up as a fraction of 2.
+ *
+ * @param {Array<object>} choices output of `unionChoices`
+ * @param {object} choice the branch choice picked
+ * @param {*} remembered what was typed under it before, if anything
+ * @param {*} placeholder the field's default
+ * @returns {*} the value to store
  */
-export const startingValue = (branch, remembered, placeholder) => {
+export const startingValue = (choices, choice, remembered, placeholder) => {
   if (remembered !== undefined && remembered !== null) return remembered;
-  if (branchFits(branch, placeholder)) return placeholder;
-  return null;
+  if (placeholder === null || placeholder === undefined) return null;
+  return choiceForValue(choices, placeholder) === choice.key
+    ? placeholder
+    : null;
 };
 
 /**
@@ -196,6 +222,9 @@ export const startingValue = (branch, remembered, placeholder) => {
 export const optionName = (schema, value) => {
   const holders = [schema, ...(schema?.anyOf ?? [])];
   for (const holder of holders) {
+    if (holder?.const !== undefined && holder.const === value) {
+      return holder.title;
+    }
     if (!Array.isArray(holder?.enum) || !Array.isArray(holder?.enumNames)) {
       continue;
     }

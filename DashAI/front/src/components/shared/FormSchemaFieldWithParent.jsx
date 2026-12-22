@@ -21,7 +21,7 @@ import ComponentDownloadControl from "../models/model/ComponentDownloadControl";
 import RAGAdvancedDialog from "./RAGAdvancedDialog";
 import { resolveLocalizedText } from "../../utils/localize";
 
-// The select's value for "None"; never a component name.
+// The select's value for the "nothing" option; never a component name.
 const NONE_VALUE = "__none__";
 
 /**
@@ -42,8 +42,10 @@ const NONE_VALUE = "__none__";
  * @param {object} props.field current field state: `value` plus `onChange`
  * @param {string} [props.description] card description
  * @param {string} [props.errorMessage] validation message shown on the card
- * @param {boolean} [props.nullable] whether "None" is offered next to the
+ * @param {boolean} [props.nullable] whether "nothing" is offered next to the
  *   components; choosing it writes null
+ * @param {string} [props.noneLabel] what null means for the field, as the
+ *   backend declares it (`x-none-label`); a generic "Don't specify" without it
  * @returns {JSX.Element} the selector card and its sub-model configuration dialog
  */
 function FormSchemaFieldWithParent({
@@ -54,12 +56,13 @@ function FormSchemaFieldWithParent({
   description,
   errorMessage,
   nullable = false,
+  noneLabel = undefined,
 }) {
   const parentComponent = parent;
   const { models, markDownloaded } = useModelParents({
     parent: parentComponent,
   });
-  const { t, i18n } = useTranslation(["common"]);
+  const { t, i18n } = useTranslation(["common", "configurableObject"]);
 
   // State for handling the sub-modal
   const [openSubModal, setOpenSubModal] = useState(false);
@@ -158,7 +161,7 @@ function FormSchemaFieldWithParent({
 
   const configureButton = (
     <Tooltip title={t("common:configureSubmodel")}>
-      {/* A span, so the tooltip still listens while "None" disables it. */}
+      {/* A span, so the tooltip still listens while "nothing" disables it. */}
       <span>
         <IconButton size="small" onClick={handleClick} disabled={isNone}>
           <Settings fontSize="small" />
@@ -184,7 +187,9 @@ function FormSchemaFieldWithParent({
           sx={{ width: "100%" }}
         >
           {nullable && (
-            <MenuItem value={NONE_VALUE}>{t("common:none")}</MenuItem>
+            <MenuItem value={NONE_VALUE}>
+              {noneLabel ?? t("configurableObject:noValue")}
+            </MenuItem>
           )}
           {models?.map((model) => (
             <MenuItem key={model.name} value={model.name}>
@@ -267,6 +272,7 @@ FormSchemaFieldWithParent.propTypes = {
   description: PropTypes.string,
   errorMessage: PropTypes.string,
   nullable: PropTypes.bool,
+  noneLabel: PropTypes.string,
 };
 
 export default FormSchemaFieldWithParent;

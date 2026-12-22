@@ -10,7 +10,7 @@ from DashAI.back.core.schema_fields import (
     list_field,
     schema_field,
 )
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.models.RAG.documents import Chunk, SourceDocument
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
 from DashAI.back.models.RAG.retrievers.cross_encoder.cross_encoder_retriever import (
@@ -175,7 +175,7 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
         # Checkpoint ids are the names users know them by.
         enum_field(
             enum=CROSS_ENCODER_MODEL_NAMES,
-            labels={name: name for name in CROSS_ENCODER_MODEL_NAMES},
+            labels={name: proper_name(name) for name in CROSS_ENCODER_MODEL_NAMES},
         ),
         placeholder="cross-encoder/ms-marco-MiniLM-L-6-v2",
         description=MultilingualString(
@@ -203,7 +203,7 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
             "candidate set size is determined by the child retriever's "
             "own “Selected chunks (top-k)”.",
             es="Número final de segmentos a devolver tras el reordenamiento. "
-            "El tamaño del conjunto candidato lo define el campo “Fragmentos "
+            "El tamaño del conjunto candidato lo define el campo “Segmentos "
             "seleccionados (top-k)” del propio recuperador hijo.",
             pt="Número final de fragmentos a devolver após o reordenamento. "
             "O tamanho do conjunto candidato é definido pelo campo “Trechos "

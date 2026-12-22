@@ -8,7 +8,7 @@ from DashAI.back.core.schema_fields import (
     int_field,
     schema_field,
 )
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.models.RAG.chunking_models.base_chunking_model import (
     BaseChunkingModel,
 )
@@ -29,8 +29,10 @@ class TokenChunkModelSchema(BaseSchema):
             ],
             # Checkpoint ids are the names users know them by.
             labels={
-                "intfloat/e5-mistral-7b-instruct": "intfloat/e5-mistral-7b-instruct",
-                "dccuchile/bert-base-spanish-wwm-uncased": (
+                "intfloat/e5-mistral-7b-instruct": proper_name(
+                    "intfloat/e5-mistral-7b-instruct"
+                ),
+                "dccuchile/bert-base-spanish-wwm-uncased": proper_name(
                     "dccuchile/bert-base-spanish-wwm-uncased"
                 ),
             },
@@ -225,8 +227,8 @@ class TokenChunkModel(BaseChunkingModel):
         """
         if self.chunk_overlap >= self.chunk_size:
             raise RAGChunkingOverlapError(
-                f"chunk_overlap ({self.chunk_overlap}) must be less than "
-                f"chunk_size ({self.chunk_size})"
+                f"“Chunk overlap” ({self.chunk_overlap}) must be less than "
+                f"“Chunk size” ({self.chunk_size})"
             )
         if not text.strip():
             return []

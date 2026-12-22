@@ -10,6 +10,7 @@ from DashAI.back.core.schema_fields import (
     float_field,
     int_field,
     labeled,
+    literal_field,
     none_type,
     schema_field,
     union_type,
@@ -98,3 +99,29 @@ def test_values_no_branch_accepts_are_still_refused(value):
 def test_a_union_needs_two_members():
     with pytest.raises(TypeError):
         union_type(int_field())
+
+
+class _Whitening(BaseSchema):
+    whiten: schema_field(
+        union_type(
+            enum_field(["unit-variance"], labels={"unit-variance": "Unit"}),
+            labeled(literal_field(False), "No whitening"),
+        ),
+        placeholder="unit-variance",
+        description="How to whiten.",
+    )  # type: ignore
+
+
+def test_a_literal_branch_is_one_named_value():
+    branch = replace_defs_in_schema(_Whitening.model_json_schema())["properties"][
+        "whiten"
+    ]["anyOf"][1]
+    assert branch["const"] is False
+    assert branch["title"].en == "No whitening"
+    assert _Whitening(whiten=False).whiten is False
+
+
+@pytest.mark.parametrize("value", [True, None, "other"])
+def test_a_literal_branch_refuses_every_other_value(value):
+    with pytest.raises(ValidationError):
+        _Whitening(whiten=value)

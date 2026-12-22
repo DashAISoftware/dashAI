@@ -404,6 +404,7 @@ function FormSchemaWithPrompts({
             return (
               <FormSchemaRenderFields
                 key={`fields-${segment.keys[0]}`}
+                component={model}
                 modelSchema={modelSchema}
                 formik={formik}
                 autoSave={autoSave}

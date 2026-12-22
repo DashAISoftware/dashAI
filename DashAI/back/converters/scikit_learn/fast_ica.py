@@ -11,11 +11,11 @@ from DashAI.back.converters.category.dimensionality_reduction import (
 from DashAI.back.converters.sklearn_wrapper import SklearnWrapper
 from DashAI.back.converters.structure_mixins import ComponentsOutputMixin
 from DashAI.back.core.schema_fields import (
-    bool_field,
     enum_field,
     float_field,
     int_field,
     labeled,
+    literal_field,
     none_type,
     schema_field,
     string_field,
@@ -27,12 +27,12 @@ from DashAI.back.core.utils import MultilingualString
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Float, Integer
 
-WHITEN_SWITCH = MultilingualString(
-    en="Whiten (older setting)",
-    es="Blanquear (opción antigua)",
-    pt="Branquear (opção antiga)",
-    de="Weißen (ältere Einstellung)",
-    zh="白化（旧选项）",
+NO_WHITENING = MultilingualString(
+    en="No whitening",
+    es="Sin blanqueo",
+    pt="Sem branqueamento",
+    de="Ohne Whitening",
+    zh="不进行白化",
 )
 
 
@@ -79,54 +79,52 @@ class FastICASchema(BaseSchema):
             zh="算法",
         ),
     )  # type: ignore
-    # Deprecated since version 1.1
     whiten: schema_field(
-        none_type(
-            union_type(
-                enum_field(
-                    ["arbitrary-variance", "unit-variance"],
-                    labels={
-                        "arbitrary-variance": MultilingualString(
-                            en="Arbitrary variance",
-                            es="Varianza arbitraria",
-                            pt="Variância arbitrária",
-                            de="Beliebige Varianz",
-                            zh="任意方差",
-                        ),
-                        "unit-variance": MultilingualString(
-                            en="Unit variance",
-                            es="Varianza unitaria",
-                            pt="Variância unitária",
-                            de="Einheitsvarianz",
-                            zh="单位方差",
-                        ),
-                    },
-                ),
-                labeled(bool_field(), WHITEN_SWITCH),
-            )
+        # Only what scikit-learn takes: it rejects True and None.
+        union_type(
+            enum_field(
+                ["arbitrary-variance", "unit-variance"],
+                labels={
+                    "arbitrary-variance": MultilingualString(
+                        en="Arbitrary variance",
+                        es="Varianza arbitraria",
+                        pt="Variância arbitrária",
+                        de="Beliebige Varianz",
+                        zh="任意方差",
+                    ),
+                    "unit-variance": MultilingualString(
+                        en="Unit variance",
+                        es="Varianza unitaria",
+                        pt="Variância unitária",
+                        de="Einheitsvarianz",
+                        zh="单位方差",
+                    ),
+                },
+            ),
+            labeled(literal_field(False), NO_WHITENING),
         ),
         "unit-variance",
         description=MultilingualString(
             en=(
                 "How the data is whitened: “Arbitrary variance” or “Unit variance”. "
-                "When “Whiten (older setting)” is enabled, the data is whitened."
+                "“No whitening” takes the data as already whitened."
             ),
             es=(
                 "Cómo se blanquean los datos: “Varianza arbitraria” o “Varianza "
-                "unitaria”. Cuando “Blanquear (opción antigua)” está activado, los "
-                "datos se blanquean."
+                "unitaria”. “Sin blanqueo” considera que los datos ya están "
+                "blanqueados."
             ),
             pt=(
                 "Como os dados são branqueados: “Variância arbitrária” ou "
-                "“Variância unitária”. Quando “Branquear (opção antiga)” está "
-                "ativado, os dados são branqueados."
+                "“Variância unitária”. “Sem branqueamento” considera que os dados "
+                "já estão branqueados."
             ),
             de=(
                 "Wie die Daten geweißt werden: “Beliebige Varianz” oder "
-                "“Einheitsvarianz”. Wenn “Weißen (ältere Einstellung)” aktiviert "
-                "ist, werden die Daten geweißt."
+                "“Einheitsvarianz”. “Ohne Whitening” nimmt an, dass die Daten "
+                "bereits geweißt sind."
             ),
-            zh="数据的白化方式：“任意方差”或“单位方差”。启用“白化（旧选项）”时对数据进行白化处理。",
+            zh="数据的白化方式：“任意方差”或“单位方差”。“不进行白化”视数据为已白化。",
         ),
         alias=MultilingualString(
             en="Whiten",

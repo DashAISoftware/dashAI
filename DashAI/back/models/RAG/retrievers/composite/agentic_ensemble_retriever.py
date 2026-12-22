@@ -100,7 +100,7 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
             " Defaults to the default semantic and keyword retrievers; you can"
             " change them.",
             es="Recuperadores hijos que el LLM puede consultar. Se renderiza un"
-            " catálogo de sus índices, nombres y valores de “Fragmentos"
+            " catálogo de sus índices, nombres y valores de “Segmentos"
             " seleccionados (top-k)” en el prompt."
             " Por defecto usa los recuperadores semántico y de palabras clave"
             " predeterminados; puedes cambiarlos.",

@@ -23,6 +23,8 @@ FREQUENCIES: Dict[str, str] = {
     "year": "YS",
 }
 
+#: The unit a period is counted in. Nouns, because the form reads them after
+#: “Every”: every 5, minute.
 FREQUENCY_LABELS: Dict[str, MultilingualString] = {
     "minute": MultilingualString(
         en="Minute", es="Minuto", pt="Minuto", de="Minute", zh="分钟"
@@ -47,44 +49,6 @@ FULL_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 AGGREGATIONS: List[str] = ["mean", "sum", "median", "min", "max", "first", "last"]
 
 FILLS: List[str] = ["none", "forward", "backward", "interpolate", "zero"]
-
-FREQUENCY_LABELS: Dict[str, MultilingualString] = {
-    "day": MultilingualString(
-        en="Daily",
-        es="Diaria",
-        pt="Diária",
-        de="Täglich",
-        zh="每天",
-    ),
-    "week": MultilingualString(
-        en="Weekly",
-        es="Semanal",
-        pt="Semanal",
-        de="Wöchentlich",
-        zh="每周",
-    ),
-    "month": MultilingualString(
-        en="Monthly",
-        es="Mensual",
-        pt="Mensal",
-        de="Monatlich",
-        zh="每月",
-    ),
-    "quarter": MultilingualString(
-        en="Quarterly",
-        es="Trimestral",
-        pt="Trimestral",
-        de="Vierteljährlich",
-        zh="每季度",
-    ),
-    "year": MultilingualString(
-        en="Yearly",
-        es="Anual",
-        pt="Anual",
-        de="Jährlich",
-        zh="每年",
-    ),
-}
 
 AGGREGATION_LABELS: Dict[str, MultilingualString] = {
     "mean": MultilingualString(
@@ -188,27 +152,27 @@ class TimeResamplerSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "How many units of the frequency one period spans: 5 with "
-                "minute gives one row every 5 minutes, 2 with week one row "
-                "every two weeks."
+                "“Minute” gives one row every 5 minutes, 2 with “Week” one "
+                "row every two weeks."
             ),
             es=(
                 "Cuántas unidades de la frecuencia abarca un período: 5 con "
-                "minuto da una fila cada 5 minutos, 2 con semana una fila "
-                "cada dos semanas."
+                "“Minuto” da una fila cada 5 minutos, 2 con “Semana” una "
+                "fila cada dos semanas."
             ),
             pt=(
                 "Quantas unidades da frequência um período abrange: 5 com "
-                "minuto dá uma linha a cada 5 minutos, 2 com semana uma linha "
-                "a cada duas semanas."
+                "“Minuto” dá uma linha a cada 5 minutos, 2 com “Semana” uma "
+                "linha a cada duas semanas."
             ),
             de=(
                 "Wie viele Einheiten der Frequenz ein Zeitraum umfasst: 5 mit "
-                "Minute ergibt eine Zeile alle 5 Minuten, 2 mit Woche eine "
+                "“Minute” ergibt eine Zeile alle 5 Minuten, 2 mit “Woche” eine "
                 "Zeile alle zwei Wochen."
             ),
             zh=(
-                "一个时间段包含多少个频率单位：5 配合分钟表示每 5 分钟一行，"
-                "2 配合周表示每两周一行。"
+                "一个时间段包含多少个频率单位：5 配合“分钟”表示每 5 分钟一行，"
+                "2 配合“周”表示每两周一行。"
             ),
         ),
         alias=MultilingualString(
@@ -226,22 +190,22 @@ class TimeResamplerSchema(BaseSchema):
             en=(
                 "The unit of the calendar grid to put the rows on: minute, "
                 "hour, day, week, month, quarter or year. Together with "
-                "'Every' it sets the length of one period."
+                "“Every” it sets the length of one period."
             ),
             es=(
                 "La unidad de la grilla de calendario sobre la que quedan las "
                 "filas: minuto, hora, día, semana, mes, trimestre o año. Junto "
-                "con 'Cada' fija el largo de un período."
+                "con “Cada” fija el largo de un período."
             ),
             pt=(
                 "A unidade da grade de calendário em que as linhas ficam: "
                 "minuto, hora, dia, semana, mês, trimestre ou ano. Junto com "
-                "'A cada' define a duração de um período."
+                "“A cada” define a duração de um período."
             ),
             de=(
                 "Die Einheit des Kalenderrasters für die Zeilen: Minute, "
                 "Stunde, Tag, Woche, Monat, Quartal oder Jahr. Zusammen mit "
-                "'Alle' legt sie die Länge eines Zeitraums fest."
+                "“Alle” legt sie die Länge eines Zeitraums fest."
             ),
             zh=(
                 "行所落在的日历网格的单位：分钟、小时、天、周、月、季度或年。"

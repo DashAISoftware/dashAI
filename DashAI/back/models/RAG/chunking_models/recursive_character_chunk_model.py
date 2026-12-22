@@ -48,7 +48,7 @@ class RecursiveCharacterChunkModelSchema(BaseSchema):
             ),
             es=(
                 "Número de caracteres a solapar entre segmentos. "
-                "Debe ser menor que el “Tamaño de fragmento”."
+                "Debe ser menor que el “Tamaño de segmento”."
             ),
             pt=(
                 "Número de caracteres a sobrepor entre fragmentos. "
@@ -156,8 +156,8 @@ class RecursiveCharacterChunkModel(BaseChunkingModel):
         """
         if self.chunk_overlap >= self.chunk_size:
             raise RAGChunkingOverlapError(
-                f"chunk_overlap ({self.chunk_overlap}) must be less than "
-                f"chunk_size ({self.chunk_size})"
+                f"“Chunk overlap” ({self.chunk_overlap}) must be less than "
+                f"“Chunk size” ({self.chunk_size})"
             )
         if len(text) <= self.chunk_size:
             return [text]

@@ -13,7 +13,7 @@ from DashAI.back.core.schema_fields import (
     int_field,
     schema_field,
 )
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.models.utils import (
     DEVICE_ENUM,
     DEVICE_PLACEHOLDER,
@@ -50,7 +50,7 @@ class ImageEmbeddingSchema(AddColumnsConverterSchema):
         # every language, so each option is labelled with itself.
         enum_field(
             list(IMAGE_ENCODERS),
-            labels={name: name for name in IMAGE_ENCODERS},
+            labels={name: proper_name(name) for name in IMAGE_ENCODERS},
         ),
         DEFAULT_IMAGE_ENCODER,
         description=MultilingualString(

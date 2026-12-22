@@ -77,14 +77,17 @@ def enum_field(enum: List[str], labels: Optional[Dict[str, Any]] = None) -> Type
         All the posible string values of the field.
     labels: Optional[Dict[str, Any]]
         What to show the user for an option, keyed by option, as a
-        ``MultilingualString`` or a plain string. Emitted as ``enumNames``,
+        ``MultilingualString`` in the five languages; use ``proper_name`` for a
+        name nobody translates, such as a checkpoint id. Emitted as
+        ``enumNames``,
         aligned with ``enum``, which is the key the renderer has always read
         and nothing has ever produced: without it a dropdown displays the raw
         Python value in every language, and an option that is the empty string
         renders as a blank row nobody can identify.
 
-        Options left out of the mapping fall back to their own value, so a
-        partial mapping is fine and only the options that need a name get one.
+        An option left out of the mapping falls back to its own raw value. No
+        component of DashAI may do that: the contract tests ask for a
+        ``MultilingualString`` on every option.
 
     Returns
     -------

@@ -40,7 +40,7 @@ class SMOTESchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Sampling strategy that sets the minority class size: a "
-                "“Minority-to-majority ratio” or “Every class except the largest”."
+                "“Ratio of minority to majority” or “Every class except the largest”."
             ),
             es=(
                 "Estrategia de muestreo que fija el tamaño de la clase minoritaria: "

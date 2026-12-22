@@ -36,7 +36,7 @@ class RUSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Sampling strategy that reduces the majority class: a "
-                "“Minority-to-majority ratio” or “Every class except the smallest”."
+                "“Ratio of minority to majority” or “Every class except the smallest”."
             ),
             es=(
                 "Estrategia de muestreo que reduce la clase mayoritaria: una "

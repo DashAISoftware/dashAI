@@ -26,6 +26,7 @@ from DashAI.back.core.schema_fields.enum_field import enum_field
 from DashAI.back.core.schema_fields.float_field import float_field
 from DashAI.back.core.schema_fields.int_field import int_field
 from DashAI.back.core.schema_fields.list_field import list_field
+from DashAI.back.core.schema_fields.literal_field import literal_field
 from DashAI.back.core.schema_fields.none_type import none_type
 from DashAI.back.core.schema_fields.rules import (
     And,

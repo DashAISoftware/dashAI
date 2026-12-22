@@ -14,14 +14,31 @@ So every enum names its options, and every branch of a union that is not an
 enum carries a ``title``, with no exceptions: a new component, or a plugin
 added to the initial components, fails here instead of shipping an unlabelled
 control.
+
+Those names are ``MultilingualString`` in the five languages, and they are the
+only thing a text may quote with “…”: a description that sends the reader to
+“N estimators” when the field is titled "Number of estimators" names something
+that is not on the screen.
 """
 
-from typing import Any, Dict, Iterator, List, Tuple
+import re
+from typing import Any, Dict, Iterator, List, Set, Tuple
 
 import pytest
 
 from DashAI.back.core.schema_fields import NONE_LABEL_KEY
+from DashAI.back.core.schema_fields.base_schema import RULES_KEY
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.config_builder import get_initial_components
+
+LANGUAGES = ("en", "es", "pt", "de", "zh")
+
+#: A component whose text quotes the fields of the components it holds, and one
+#: of those to take the names from.
+QUOTES_THE_FIELDS_OF = {"AgenticEnsembleRetriever": "BM25Retriever"}
+
+#: What a text quotes with typographic marks, German ones included.
+QUOTED = re.compile("[“„]([^“”„]+)[”“]")
 
 
 def _walk(schema: Any, path: str) -> Iterator[Tuple[str, Dict[str, Any]]]:
@@ -170,3 +187,105 @@ def test_random_state_keeps_the_generic_none():
     ]
     assert seeds
     assert all(NONE_LABEL_KEY not in union for _, union in seeds), seeds
+
+
+def _labels(schema: Dict[str, Any]) -> Iterator[Tuple[str, Any]]:
+    """("path key", label) for every name the form shows of a schema.
+
+    The two fields inside a component field are left out: the form draws a
+    component selector there and never shows them.
+    """
+    inside_a_component = {
+        f"{path}.{key}"
+        for path, sub in _walk(schema, "")
+        if "parent" in sub
+        for key in sub.get("properties") or ()
+    }
+    for path, sub in _walk(schema, ""):
+        if not path or path in inside_a_component:
+            continue
+        for key in ("title", NONE_LABEL_KEY):
+            if key in sub:
+                yield f"{path} {key}", sub[key]
+        for index, name in enumerate(sub.get("enumNames") or ()):
+            yield f"{path} enumNames[{index}]", name
+
+
+def test_every_label_is_multilingual():
+    """A plain string is the same in every language, translated or not.
+
+    A name that nobody translates says so with ``proper_name``.
+    """
+    offending = sorted(
+        f"{name} {where}: {label!r}"
+        for name, _, schema in SCHEMAS
+        for where, label in _labels(schema)
+        if not isinstance(label, MultilingualString)
+        or any(not getattr(label, language) for language in LANGUAGES)
+    )
+    assert not offending, offending
+
+
+def test_every_boolean_branch_has_a_title():
+    """The form offers its values as options, and "Yes" alone names nothing."""
+    unnamed = sorted(
+        f"{where}|{index}"
+        for where, union in UNIONS
+        for index, branch in enumerate(union["anyOf"])
+        if branch.get("type") == "boolean" and not branch.get("title")
+    )
+    assert not unnamed, unnamed
+
+
+def _texts(component: Any, schema: Dict[str, Any]) -> Iterator[Tuple[str, Any]]:
+    """("path key", text) for every text that explains a component."""
+    yield "DESCRIPTION", getattr(component, "DESCRIPTION", None)
+    for path, sub in _walk(schema, ""):
+        yield f"{path} description", sub.get("description")
+        for index, text in enumerate(sub.get("optionDescriptions") or ()):
+            yield f"{path} optionDescriptions[{index}]", text
+        for rule in sub.get(RULES_KEY) or ():
+            for key in ("message", "reason"):
+                yield f"{path} rule {rule.get('id')} {key}", rule.get(key)
+
+
+def _names(schema: Dict[str, Any], language: str) -> Set[str]:
+    return {
+        label.get(language)
+        for _, label in _labels(schema)
+        if isinstance(label, MultilingualString)
+    }
+
+
+def test_every_quoted_name_is_on_the_form():
+    """“…” quotes a field's title or an option's name, letter for letter.
+
+    Example values and sample inputs go in straight quotes, which is what tells
+    them apart from something the reader should look for on the form.
+    """
+    schemas = {name: schema for name, _, schema in SCHEMAS}
+    offending, checked = [], 0
+    for component in get_initial_components():
+        name = component.__name__
+        if name not in schemas:
+            continue
+        sources = [schemas[name]]
+        if name in QUOTES_THE_FIELDS_OF:
+            sources.append(schemas[QUOTES_THE_FIELDS_OF[name]])
+        names = {
+            language: set().union(*(_names(s, language) for s in sources))
+            for language in LANGUAGES
+        }
+        for where, text in _texts(component, schemas[name]):
+            if not isinstance(text, MultilingualString):
+                continue
+            for language in LANGUAGES:
+                for quoted in QUOTED.findall(getattr(text, language) or ""):
+                    checked += 1
+                    if quoted not in names[language]:
+                        offending.append(f"{name} {where} [{language}] “{quoted}”")
+    assert checked > 1000, checked
+    assert not offending, (
+        "These texts quote a name the form does not show. Use the field's title "
+        f"or the option's label as declared: {sorted(offending)}"
+    )

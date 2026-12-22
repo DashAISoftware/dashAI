@@ -4,7 +4,7 @@ from DashAI.back.core.schema_fields import (
     enum_field,
     schema_field,
 )
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.models.generation_result import (
     GenerationResult,
     result_from_chat_completion,
@@ -105,7 +105,7 @@ _PHI4_MINI_FIELDS = gguf_text_generation_schema(
                     "unsloth/Phi-4-mini-instruct-GGUF",
                 ],
                 labels={
-                    "unsloth/Phi-4-mini-instruct-GGUF": (
+                    "unsloth/Phi-4-mini-instruct-GGUF": proper_name(
                         "unsloth/Phi-4-mini-instruct-GGUF"
                     ),
                 },

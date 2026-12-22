@@ -169,34 +169,34 @@ class SGDClassifierSchema(BaseSchema):
                 "The learning rate schedule. “Optimal, from a heuristic schedule” uses "
                 "1/(“Alpha”*(t+t0)); “Constant” keeps the initial learning rate "
                 "constant; “Decaying with each step” decreases as 1/t^power; "
-                "“Adaptive, drops when progress stalls” halves the rate when training "
-                "stops improving."
+                "“Adaptive, drops when progress stalls” divides the rate by 5 when "
+                "training stops improving."
             ),
             es=(
                 "El programa de tasa de aprendizaje. “Óptima, según una regla "
                 "heurística” usa 1/(“Alfa”*(t+t0)); “Constante” mantiene constante la "
                 "tasa de aprendizaje inicial; “Decreciente en cada paso” decrece como "
-                "1/t^power; “Adaptativa, baja cuando el avance se estanca” reduce a la "
-                "mitad la tasa cuando el entrenamiento deja de mejorar."
+                "1/t^power; “Adaptativa, baja cuando el avance se estanca” divide "
+                "la tasa por 5 cuando el entrenamiento deja de mejorar."
             ),
             pt=(
                 "O esquema de taxa de aprendizado. “Ótima, segundo uma regra "
                 "heurística” usa 1/(“Alfa”*(t+t0)); “Constante” mantém constante a "
                 "taxa de aprendizado inicial; “Decrescente a cada passo” decresce como "
-                "1/t^power; “Adaptativa, cai quando o progresso estagna” reduz à "
-                "metade a taxa quando o treinamento para de melhorar."
+                "1/t^power; “Adaptativa, cai quando o progresso estagna” divide "
+                "a taxa por 5 quando o treinamento para de melhorar."
             ),
             de=(
                 "Der Lernraten-Zeitplan. “Optimal, nach einem heuristischen Zeitplan” "
                 "verwendet 1/(“Alpha”*(t+t0)); “Konstant” hält die anfängliche "
                 "Lernrate konstant; “Mit jedem Schritt abnehmend” sinkt als 1/t^power; "
-                "“Adaptiv, sinkt bei stagnierendem Fortschritt” halbiert die Rate, "
-                "wenn das Training stagniert."
+                "“Adaptiv, sinkt bei stagnierendem Fortschritt” teilt die Rate "
+                "durch 5, wenn das Training stagniert."
             ),
             zh=(
                 "学习率调度方案。“最优（依启发式调度）”使用1/(“Alpha”*(t+t0))；"
                 "“恒定”保持初始学习率不变；“随步数衰减”按1/t^power递减；“自适应，"
-                "进展停滞时下降”在训练停滞时将学习率减半。"
+                "进展停滞时下降”在训练停滞时将学习率除以 5。"
             ),
         ),
         alias=MultilingualString(

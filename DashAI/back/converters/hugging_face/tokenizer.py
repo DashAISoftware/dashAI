@@ -6,7 +6,7 @@ from DashAI.back.converters.category.advanced_preprocessing import (
 from DashAI.back.converters.hugging_face_wrapper import HuggingFaceWrapper
 from DashAI.back.core.schema_fields import enum_field, int_field, schema_field
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.value_types import Integer, Text
 
@@ -51,7 +51,7 @@ class TokenizerSchema(BaseSchema):
         # language, so each option is labelled with itself.
         enum_field(
             TOKENIZER_MODELS,
-            labels={name: name for name in TOKENIZER_MODELS},
+            labels={name: proper_name(name) for name in TOKENIZER_MODELS},
         ),
         "bert-base-uncased",
         description=MultilingualString(

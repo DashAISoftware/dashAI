@@ -69,11 +69,33 @@ class DecisionTreeClassifierSchema(BaseSchema):
         low=1,
         high=10,
         description=MultilingualString(
-            en="The maximum depth of the tree.",
-            es="La profundidad máxima del árbol.",
-            pt="A profundidade máxima da árvore.",
-            de="Die maximale Tiefe des Baums.",
-            zh="树的最大深度。",
+            en=(
+                "The maximum depth of the tree. Nodes are expanded until they "
+                "reach this depth, until all leaves are pure or until all leaves "
+                "contain fewer samples than “Min samples split”."
+            ),
+            es=(
+                "La profundidad máxima del árbol. Los nodos se expanden hasta "
+                "alcanzar esta profundidad, hasta que todas las hojas sean puras o "
+                "hasta que todas las hojas contengan menos muestras que "
+                "“Mínimas muestras de división”."
+            ),
+            pt=(
+                "A profundidade máxima da árvore. Os nós são expandidos até "
+                "atingir essa profundidade, até que todas as folhas sejam puras ou "
+                "até que todas as folhas contenham menos amostras que "
+                "“Mín. amostras de divisão”."
+            ),
+            de=(
+                "Die maximale Tiefe des Baums. Knoten werden erweitert, bis sie "
+                "diese Tiefe erreichen, bis alle Blätter rein sind oder bis alle "
+                "Blätter weniger Stichproben als “Minimale Aufteilungsstichproben” "
+                "enthalten."
+            ),
+            zh=(
+                "树的最大深度。节点持续扩展，直至达到此深度、所有叶节点纯净，"
+                "或叶节点包含的样本数少于“最小分裂样本数”。"
+            ),
         ),
         alias=MultilingualString(
             en="Max depth",

@@ -126,8 +126,8 @@ class OneHotEncoderSchema(AddColumnsConverterSchema):
     min_frequency: schema_field(
         none_type(
             union_type(
-                labeled(int_field(ge=0), MIN_FREQUENCY_COUNT),
-                labeled(float_field(ge=0.0, le=1.0), MIN_FREQUENCY_FRACTION),
+                labeled(int_field(ge=1), MIN_FREQUENCY_COUNT),
+                labeled(float_field(gt=0.0, lt=1.0), MIN_FREQUENCY_FRACTION),
             ),
             none_label=NO_MINIMUM,
         ),

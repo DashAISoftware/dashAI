@@ -7,6 +7,7 @@ import FormSchemaFieldWithOptimizers from "./FormSchemaFieldWithOptimizers";
 import FormSchemaFieldWithParent from "./FormSchemaFieldWithParent";
 import { getSchemaRules, normalizeEmptyValue } from "../../utils/schema";
 import { evaluateRules } from "../../utils/ruleEngine";
+import { NONE_LABEL_KEY } from "../../utils/unionSchema";
 import { FormCardProvider } from "../../contexts/FormCardContext";
 import { Box, Stack, Typography } from "@mui/material";
 import PropTypes from "prop-types";
@@ -50,6 +51,7 @@ function SubFieldItem({
   handleChange,
   setError,
   fieldSubschema,
+  formik,
 }) {
   const subFieldObj = useMemo(
     () => ({
@@ -81,6 +83,7 @@ function SubFieldItem({
             schema={fieldSubschema}
             objName={`${objName}.${subField}`}
             field={subFieldObj}
+            formik={formik}
             card={false}
           />
         ) : (
@@ -125,6 +128,7 @@ SubFieldItem.propTypes = {
   handleChange: PropTypes.func.isRequired,
   setError: PropTypes.func,
   fieldSubschema: PropTypes.object.isRequired,
+  formik: PropTypes.object.isRequired,
 };
 
 SubFieldHeader.propTypes = {
@@ -158,6 +162,7 @@ function FormSchemaRenderFields({
   errorsMessage,
   spacing = 1,
   excludeFields = [],
+  component = "",
 }) {
   const handleChange = useCallback(
     (name, subName) => (rawValue) => {
@@ -309,6 +314,7 @@ function FormSchemaRenderFields({
             label={fieldSchema.title}
             description={description}
             nullable
+            noneLabel={fieldSchema[NONE_LABEL_KEY]}
           />,
         );
       } else if ("anyOf" in fieldSchema && !isColumn) {
@@ -316,10 +322,11 @@ function FormSchemaRenderFields({
         // only by what the backend declares, in its own card.
         fields.push(
           <ChoiceField
-            key={objName}
+            key={`${component}.${objName}`}
             schema={fieldSchema}
             objName={objName}
             field={baseField}
+            formik={formik}
             description={description}
             disabled={disabled}
           />,
@@ -351,7 +358,12 @@ function FormSchemaRenderFields({
               {fieldSchema?.properties &&
                 Object.keys(fieldSchema.properties).map((subField) => (
                   <SubFieldItem
-                    key={`${objName}.${subField}`}
+                    // Named by the component and, when the fields depend on
+                    // another choice (the clustering algorithm), by that
+                    // choice: the next one may have a field called the same.
+                    key={`${component}.${objName}.${
+                      formik?.values?.[fieldSchema.dependsOn] ?? ""
+                    }.${subField}`}
                     objName={objName}
                     subField={subField}
                     value={value}
@@ -359,6 +371,7 @@ function FormSchemaRenderFields({
                     handleChange={handleChange}
                     setError={setError}
                     fieldSubschema={fieldSchema.properties[subField]}
+                    formik={formik}
                   />
                 ))}
             </FormSchemaFieldWithCollapse>,
@@ -394,6 +407,7 @@ function FormSchemaRenderFields({
     errorsMessage,
     excludeFields,
     relevance,
+    component,
   ]);
 
   if (!modelSchema) return null;
@@ -411,6 +425,9 @@ FormSchemaRenderFields.propTypes = {
   errorsMessage: PropTypes.object,
   spacing: PropTypes.number,
   excludeFields: PropTypes.arrayOf(PropTypes.string),
+  // The component whose fields these are. What a field remembers of its own
+  // (the option picked) is kept per component, not per field name.
+  component: PropTypes.string,
 };
 
 export default FormSchemaRenderFields;

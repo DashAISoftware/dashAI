@@ -259,28 +259,28 @@ class StableDiffusionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Width of the output image in pixels. Must be a multiple of 8. Native "
-                "resolution is 512 for the “(512px)” variants and 768 for the others. "
+                "resolution is 512 for the 512px variants and 768 for the others. "
                 "Using the native resolution produces the best quality results."
             ),
             es=(
                 "Ancho de la imagen de salida en píxeles. Debe ser múltiplo de 8. La "
-                "resolución nativa es 512 para las variantes “(512px)” y 768 para las "
+                "resolución nativa es 512 para las variantes de 512px y 768 para las "
                 "demás. Usar la resolución nativa produce los mejores resultados."
             ),
             pt=(
                 "Largura da imagem de saída em pixels. Deve ser múltiplo de 8. "
-                "A resolução nativa é 512 para as variantes “(512px)” e 768 para as "
+                "A resolução nativa é 512 para as variantes de 512px e 768 para as "
                 "demais. Usar a resolução nativa produz os melhores resultados."
             ),
             de=(
                 "Breite des Ausgabebildes in Pixeln. Muss ein Vielfaches von 8 sein. "
-                "Die native Auflösung beträgt 512 für die “(512px)”-Varianten und 768 "
+                "Die native Auflösung beträgt 512 für die 512px-Varianten und 768 "
                 "für andere. Die native Auflösung liefert die besten "
                 "Qualitätsergebnisse."
             ),
             zh=(
                 "输出图像的宽度（像素）。必须是 8 的倍数。"
-                "“(512px)” 变体原生分辨率为 512，其他变体为 768。"
+                "512px 变体原生分辨率为 512，其他变体为 768。"
                 "使用原生分辨率可获得最佳质量。"
             ),
         ),
@@ -295,27 +295,27 @@ class StableDiffusionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Height of the output image in pixels. Must be a multiple of 8. Native "
-                "resolution is 512 for the “(512px)” variants and 768 for the others. "
+                "resolution is 512 for the 512px variants and 768 for the others. "
                 "Using the native resolution produces the best quality results."
             ),
             es=(
                 "Altura de la imagen de salida en píxeles. Debe ser múltiplo de 8. La "
-                "resolución nativa es 512 para las variantes “(512px)” y 768 para las "
+                "resolución nativa es 512 para las variantes de 512px y 768 para las "
                 "demás. Usar la resolución nativa produce los mejores resultados."
             ),
             pt=(
                 "Altura da imagem de saída em pixels. Deve ser múltiplo de 8. "
-                "A resolução nativa é 512 para as variantes “(512px)” e 768 para as "
+                "A resolução nativa é 512 para as variantes de 512px e 768 para as "
                 "demais. Usar a resolução nativa produz os melhores resultados."
             ),
             de=(
                 "Höhe des Ausgabebildes in Pixeln. Muss ein Vielfaches von 8 sein. Die "
-                "native Auflösung beträgt 512 für die “(512px)”-Varianten und 768 für "
+                "native Auflösung beträgt 512 für die 512px-Varianten und 768 für "
                 "andere. Die native Auflösung liefert die besten Qualitätsergebnisse."
             ),
             zh=(
                 "输出图像的高度（像素）。必须是 8 的倍数。"
-                "“(512px)” 变体原生分辨率为 512，其他变体为 768。"
+                "512px 变体原生分辨率为 512，其他变体为 768。"
                 "使用原生分辨率可获得最佳质量。"
             ),
         ),

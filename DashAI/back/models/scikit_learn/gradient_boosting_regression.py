@@ -374,25 +374,29 @@ class GradientBoostingRSchema(BaseSchema):
         high=255,
         description=MultilingualString(
             en=(
-                "Grow trees with at most “Max leaf nodes” leaves in best-first "
-                "fashion. When not specified, the number of leaves is unlimited."
+                "Maximum number of leaf nodes per tree. Trees grow by expanding the "
+                "best nodes first until they reach this limit. When not specified, "
+                "the number of leaf nodes is unlimited."
             ),
             es=(
-                "Crecer árboles con a lo sumo “Máximos nodos hoja” hojas de manera "
-                "best-first. Si no se indica, el número de hojas es ilimitado."
+                "Número máximo de nodos hoja por árbol. Los árboles crecen "
+                "expandiendo primero los mejores nodos hasta llegar a este límite. "
+                "Si no se indica, el número de nodos hoja no tiene límite."
             ),
             pt=(
-                "Crescer árvores com no máximo “Máximos nós folha” folhas de maneira "
-                "melhor-primeiro. Se não for indicado, o número de folhas é ilimitado."
+                "Número máximo de nós folha por árvore. As árvores crescem "
+                "expandindo primeiro os melhores nós até atingir esse limite. Se não "
+                "for indicado, o número de nós folha é ilimitado."
             ),
             de=(
-                "Bäume mit höchstens “Maximale Blattknoten” Blättern nach dem "
-                "Best-First-Verfahren wachsen lassen. Wenn nicht angegeben, ist die "
-                "Anzahl der Blätter unbegrenzt."
+                "Maximale Anzahl der Blattknoten pro Baum. Die Bäume wachsen, indem "
+                "zuerst die besten Knoten erweitert werden, bis diese Grenze "
+                "erreicht ist. Wenn nicht angegeben, ist die Anzahl der Blattknoten "
+                "unbegrenzt."
             ),
             zh=(
-                "以最优优先方式生长叶节点数最多为“最大叶节点数”的树。未指定时，"
-                "叶节点数不受限制。"
+                "每棵树的最大叶节点数。树按最优优先的方式生长，"
+                "先扩展最好的节点，直到达到此上限。未指定时，叶节点数不受限制。"
             ),
         ),
         alias=MultilingualString(

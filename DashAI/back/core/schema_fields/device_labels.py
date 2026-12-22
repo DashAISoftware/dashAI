@@ -11,7 +11,7 @@ name of their own.
 
 from typing import Dict, Sequence
 
-from DashAI.back.core.utils import MultilingualString
+from DashAI.back.core.utils import MultilingualString, proper_name
 
 __all__ = ["DEVICE_LABELS", "device_labels_for"]
 
@@ -51,10 +51,10 @@ def device_labels_for(enum: Sequence) -> Dict[str, MultilingualString]:
     -------
     dict
         Option to name for every option that is a device. A GPU entry that
-        already names its card maps to itself. Empty unless every option is a
-        device and ``CPU`` is one of them.
+        already names its card is its own label in every language. Empty unless
+        every option is a device and ``CPU`` is one of them.
     """
     options = list(enum)
     if "CPU" not in options or not all(_is_device(o) for o in options):
         return {}
-    return {o: DEVICE_LABELS.get(o, o) for o in options}
+    return {o: DEVICE_LABELS.get(o) or proper_name(o) for o in options}

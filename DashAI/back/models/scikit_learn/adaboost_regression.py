@@ -63,20 +63,20 @@ class AdaBoostRegressionSchema(BaseSchema):
         description=MultilingualString(
             en=(
                 "Weight applied to each regressor at each boosting iteration. There is "
-                "a trade-off between “Learning rate” and “N estimators”."
+                "a trade-off between “Learning rate” and “Number of estimators”."
             ),
             es=(
                 "Peso aplicado a cada regresor en cada iteración de boosting. Existe "
-                "un compromiso entre “Tasa de aprendizaje” y “N estimadores”."
+                "un compromiso entre “Tasa de aprendizaje” y “Número de estimadores”."
             ),
             pt=(
                 "Peso aplicado a cada regressor em cada iteração de boosting. Existe "
-                "um compromisso entre “Taxa de aprendizado” e “N estimadores”."
+                "um compromisso entre “Taxa de aprendizado” e “Número de estimadores”."
             ),
             de=(
                 "Gewicht, das bei jeder Boosting-Iteration auf jeden Regressor "
                 "angewendet wird. Es gibt einen Zielkonflikt zwischen “Lernrate” und "
-                "“Anzahl Schätzer”."
+                "“Anzahl der Schätzer”."
             ),
             zh=(
                 "每次 Boosting 迭代中应用于每个回归器的权重。"

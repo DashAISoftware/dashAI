@@ -200,6 +200,7 @@ export default function ParamsBar({ onToggle }) {
             <Box sx={{ mr: 4, ml: 4 }}>
               {/* Render the parameter fields */}
               <FormSchemaRenderFields
+                component={selectedModel?.name}
                 modelSchema={processedProperties}
                 formik={formik}
                 autoSave={false}

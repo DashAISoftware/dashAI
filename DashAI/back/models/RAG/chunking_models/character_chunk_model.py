@@ -146,8 +146,8 @@ class CharacterChunkModel(BaseChunkingModel):
         """
         if self.chunk_overlap >= self.chunk_size:
             raise RAGChunkingOverlapError(
-                f"chunk_overlap ({self.chunk_overlap}) must be less than "
-                f"chunk_size ({self.chunk_size})"
+                f"“Chunk overlap” ({self.chunk_overlap}) must be less than "
+                f"“Chunk size” ({self.chunk_size})"
             )
         chunks = []
         start = 0

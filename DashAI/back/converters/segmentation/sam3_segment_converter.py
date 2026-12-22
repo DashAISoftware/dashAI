@@ -124,7 +124,7 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             de="Text, der das in jedem Bild zu findende Objekt beschreibt, "
             "zum Beispiel 'Kuh'. Wird unverändert an den Segmentierer "
             "übergeben.",
-            zh="描述要在每张图像中查找的对象的文本，例如“牛”。将原样传递给分割器。",
+            zh="描述要在每张图像中查找的对象的文本，例如 '牛'。将原样传递给分割器。",
         ),
         alias=MultilingualString(
             en="Text prompt",

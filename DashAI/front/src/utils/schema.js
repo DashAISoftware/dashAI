@@ -3,7 +3,13 @@ import { t } from "i18next";
 import { getComponents } from "../api/component";
 import i18n from "./i18n";
 import { withRules } from "./ruleEngine";
-import { admitsNull, branchHoldsType, valueBranches } from "./unionSchema";
+import {
+  admitsNull,
+  branchHoldsType,
+  choiceForValue,
+  unionChoices,
+  valueBranches,
+} from "./unionSchema";
 
 /**
  * Where a schema's cross-field rules travel once `formattedModel` has flattened
@@ -515,6 +521,10 @@ const applyArrayConstraints = (validator, itemSchema, minItems, maxItems) => {
  * the first such branch's own message is shown ("must be a whole number",
  * "must be at least 1").
  *
+ * A value alone does not say which option it was typed under, so this is the
+ * check for a value nobody is editing. While the form shows the field,
+ * `getChoiceError` also holds the value to the option picked.
+ *
  * @param {object} subSchema one property of a formatted schema
  * @returns {import("yup").AnySchema} a Yup validator
  */
@@ -553,6 +563,41 @@ export const getAnyOfValidator = (subSchema) => {
           i18n.t("configurableObject:error.invalidValue", { field: label }),
       });
     });
+};
+
+/**
+ * What is wrong with an `anyOf` field, given the option picked for it.
+ *
+ * The value has to satisfy the option the user picked, not just any of them:
+ * 0.5 under "Number of components" is a mistake even though PCA also takes a
+ * fraction. An option that asks for a value and has none is a missing value:
+ * "nothing" is an option of its own, and submitting null for "Set a value"
+ * would be choosing it for the user.
+ *
+ * @param {object} subSchema one property of a formatted schema
+ * @param {*} value the field's value
+ * @param {string|null} picked key of the option picked, see `unionChoices`
+ * @returns {string|undefined} the message, or undefined when it is fine
+ */
+export const getChoiceError = (subSchema, value, picked = null) => {
+  const choices = unionChoices(subSchema, i18n.t);
+  const key = choiceForValue(choices, value, picked);
+  const choice = choices.find((candidate) => candidate.key === key);
+  const empty = value === null || value === undefined || value === "";
+  if (empty && choice?.kind !== "none" && choice?.kind !== "option") {
+    return requiredMessage({ path: subSchema.title });
+  }
+  if (choice?.kind !== "branch") return undefined;
+  try {
+    getValidator({
+      ...choice.branch,
+      title: subSchema.title,
+      required: false,
+    }).validateSync(value);
+    return undefined;
+  } catch (error) {
+    return error.message;
+  }
 };
 
 // Generate a Yup validator from a JSON schema object
