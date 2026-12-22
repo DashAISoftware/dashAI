@@ -3,7 +3,7 @@
 import logging
 from typing import TYPE_CHECKING
 
-from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.schema_fields import BaseSchema, bool_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
@@ -24,11 +24,86 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
+def standardise_field():
+    return schema_field(
+        bool_field(),
+        placeholder=False,
+        description=MultilingualString(
+            en="Whether every numeric input column with any variance is centred "
+            "and scaled inside the run. Only runs of a session stored before "
+            "evaluation strategies had options do it, so they keep training as "
+            "they did; newer sessions scale in their preprocessing.",
+            es="Si cada columna numérica de entrada con varianza se centra y se "
+            "escala dentro de la ejecución. Solo lo hacen las ejecuciones de una "
+            "sesión guardada antes de que las estrategias de evaluación tuvieran "
+            "opciones, para que sigan entrenando como antes; las sesiones nuevas "
+            "escalan en su preprocesamiento.",
+            pt="Se cada coluna numérica de entrada com variância é centrada e "
+            "escalada dentro da execução. Só o fazem as execuções de uma sessão "
+            "salva antes de as estratégias de avaliação terem opções, para que "
+            "continuem treinando como antes; as sessões novas escalam no seu "
+            "pré-processamento.",
+            de="Ob jede numerische Eingabespalte mit Varianz innerhalb des Laufs "
+            "zentriert und skaliert wird. Das tun nur Läufe einer Sitzung, die "
+            "gespeichert wurde, bevor Bewertungsstrategien Optionen hatten, damit "
+            "sie wie bisher trainieren; neuere Sitzungen skalieren in ihrer "
+            "Vorverarbeitung.",
+            zh="是否在运行内部对每个有方差的数值输入列进行中心化和缩放。"
+            "只有在评估策略具有选项之前保存的会话中的运行才会这样做，"
+            "以便它们按原来的方式继续训练；较新的会话在其预处理中进行缩放。",
+        ),
+        alias=MultilingualString(
+            en="Standardise",
+            es="Estandarizar",
+            pt="Padronizar",
+            de="Standardisieren",
+            zh="标准化",
+        ),
+    )
+
+
 class PrepareWithoutTargetSchema(BaseSchema):
     task_name: task_name_field()  # type: ignore
     input_columns: input_columns_field()  # type: ignore
     input_column_refs: input_column_refs_field()  # type: ignore
     preprocessing_artifacts_path: preprocessing_artifacts_path_field()  # type: ignore
+    standardise: standardise_field()  # type: ignore
+
+
+def standardise_features(x: "DashAIDataset") -> "DashAIDataset":
+    """Centre and scale the numeric columns of a dataset that have variance.
+
+    This is how a clustering run scaled its features before evaluation
+    strategies had options, and how a run of a session stored back then still
+    does, so its labels and metrics stay the ones it was trained with.
+
+    Columns with no variance are left alone, since dividing them by a zero
+    standard deviation is what produces the NaNs the models then reject. A
+    dataset with nothing to scale is returned as the same object.
+
+    Parameters
+    ----------
+    x : DashAIDataset
+        Input features, restricted to the session's input columns.
+
+    Returns
+    -------
+    DashAIDataset
+        The same dataset with its numeric columns standardised.
+    """
+    from sklearn.preprocessing import StandardScaler
+
+    from DashAI.back.dataloaders.classes.dashai_dataset import to_dashai_dataset
+
+    frame = x.to_pandas()
+    numeric = frame.select_dtypes(include=["number"]).columns
+    movable = [c for c in numeric if frame[c].std(ddof=0) > 0]
+    if not movable:
+        return x
+
+    frame = frame.copy()
+    frame[movable] = StandardScaler().fit_transform(frame[movable])
+    return to_dashai_dataset(frame)
 
 
 class PrepareWithoutTargetUnit(BaseUnit):
@@ -43,8 +118,9 @@ class PrepareWithoutTargetUnit(BaseUnit):
     When the session has preprocessing (for clustering, the scaling its
     strategy's options give), ``PreprocessingJob`` fitted it once on every row
     and left it as ``final.pkl``; the unit applies that fit and keeps the
-    columns the input refs resolve to. The unit itself never scales: a model
-    sees the columns exactly as the session's preprocessing leaves them.
+    columns the input refs resolve to. Otherwise the unit scales only when
+    ``standardise`` is set, which ``ModelJob`` does for a session stored before
+    strategies had options, so its runs keep training as they always did.
 
     It publishes the features under their own key, ``features``, a single
     dataset, rather than reusing ``x``: ``x`` is a dict of partitions, and the
@@ -125,6 +201,8 @@ class PrepareWithoutTargetUnit(BaseUnit):
 
         if preprocessing is None:
             features, _ = select_columns(prepared, input_columns, [])
+            if self.config.get("standardise", False):
+                features = standardise_features(features)
         else:
             features = self._apply_final_preprocessing(prepared, preprocessing)
 

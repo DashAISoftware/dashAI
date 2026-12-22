@@ -198,10 +198,26 @@ def check_derived_preprocessing(
 
 
 def legacy_strategy_params(strategy_class: type) -> Dict[str, Any]:
-    """What a session stored before strategy options existed effectively used.
+    """What a session stored before strategy options existed effectively chose.
 
-    None of them: such a session chose nothing, so every field is None. For
-    the strategy that fits on every row that is no scaling, which is what a
-    run of such a session trains with once scaling left the run.
+    None of them: such a session chose nothing, so every field is None.
     """
     return dict.fromkeys(strategy_class.SCHEMA.model_fields)
+
+
+def run_strategy_params(
+    session_params: Optional[Dict[str, Any]], strategy_class: type
+) -> Optional[Dict[str, Any]]:
+    """The options a run records when it starts training.
+
+    A run of a session with options records them. A run of a session stored
+    before options existed records what such a session chose, except for the
+    strategy that fits on every row: those runs keep standardising inside the
+    run, a scaling no option describes and nothing saves, so they record None.
+    That None is how the prediction stage tells them apart.
+    """
+    if session_params is not None:
+        return session_params
+    if getattr(strategy_class, "KIND", "holdout") == "full":
+        return None
+    return legacy_strategy_params(strategy_class)

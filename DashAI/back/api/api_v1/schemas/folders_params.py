@@ -1,6 +1,6 @@
-from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict
+
+from DashAI.back.api.api_v1.schemas.server_time import ServerDatetime
 
 
 class FolderCreateParams(BaseModel):
@@ -16,5 +16,5 @@ class Folder(BaseModel):
 
     id: int
     name: str
-    created: datetime
-    last_modified: datetime
+    created: ServerDatetime
+    last_modified: ServerDatetime

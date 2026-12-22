@@ -83,15 +83,15 @@ def test_only_the_full_dataset_strategy_declares_options(client: TestClient):
 # --------------------------------------------------------------------------- #
 
 
-def test_a_session_stored_before_the_change_trains_on_the_raw_columns(
+def test_a_session_stored_before_the_change_keeps_standardising_in_the_run(
     client: TestClient, dataset_id: int
 ):
-    """Inverted on purpose in slice 5 (CLUSTERING_CHANGES §4).
+    """A session stored before options existed trains as it always did.
 
-    Before, no column named a scaler and the run still standardised inside
-    ``PrepareWithoutTargetUnit``. Now scaling is the session's preprocessing,
-    and a session stored before options existed has none: its run trains and
-    is scored on the raw columns, and records that it used no scaling.
+    Its runs standardised inside ``PrepareWithoutTargetUnit``, and re-training
+    one, or adding a run, must give the labels and metrics that gave, not
+    switch it to the raw columns. That scaling is saved nowhere, so the run
+    records no options: the prediction stage refuses such a run.
     """
     session_id = _store_session(
         client, dataset_id, "scaling net stored session", ["hours", "score"]
@@ -104,19 +104,20 @@ def test_a_session_stored_before_the_change_trains_on_the_raw_columns(
     run_id = _train(client, session_id, "KMeansClustering", KMEANS)
     run = _get(client, Run, run_id)
     assert run.status == RunStatus.FINISHED
-    assert run.strategy_params == {"scaling": None}
+    assert run.strategy_params is None
 
     labels = KMeansClustering.load(run.run_path).get_cluster_labels()
     stored = {row.name: row.value for row in _metric_rows(client, run_id)}
-    raw = _blobs_frame()[["hours", "score"]].to_numpy()
+    scaled = _scaled_blobs()
     assert stored["Silhouette"] == pytest.approx(
-        silhouette_score(raw, labels), rel=1e-9
+        silhouette_score(scaled, labels), rel=1e-9
     )
     assert stored["CalinskiHarabasz"] == pytest.approx(
-        calinski_harabasz_score(raw, labels), rel=1e-9
+        calinski_harabasz_score(scaled, labels), rel=1e-9
     )
+    raw = _blobs_frame()[["hours", "score"]].to_numpy()
     assert stored["Silhouette"] != pytest.approx(
-        silhouette_score(_scaled_blobs(), labels), rel=1e-6
+        silhouette_score(raw, labels), rel=1e-6
     )
 
 

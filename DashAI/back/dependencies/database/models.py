@@ -290,9 +290,9 @@ class Run(Base):
     # NULL until a forecasting run trains.
     resolved_parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
     # The session's strategy options the run was last trained with. NULL
-    # until it trains, and for every run trained before options existed: on
-    # a session that fits on every row, such a run was scaled inside the run
-    # by a scaler nobody saved.
+    # until it trains, for every run trained before options existed, and for
+    # every run of a session stored back then whose strategy fits on every
+    # row: such a run is still scaled inside the run, by a scaler nobody saves.
     strategy_params: Mapped[JSON] = mapped_column(JSON, nullable=True)
     # optimizer
     optimizer_name: Mapped[str] = mapped_column(String)
@@ -334,13 +334,31 @@ class Run(Base):
         self.status = RunStatus.FINISHED
         self.end_time = datetime.now()
 
-    def set_status_as_error(self) -> None:
-        """Update the status of the run to error."""
+    def set_status_as_error(self, end_time: Optional[datetime] = None) -> None:
+        """Update the status of the run to error and set its end_time.
+
+        A run already in error keeps the end_time it has, so marking it again
+        does not move its end.
+
+        Parameters
+        ----------
+        end_time : datetime, optional
+            When a run the application left running was last known to run.
+            Its end_time is then the latest of this time, the run's last update
+            and its start time. Without it, end_time is now.
+        """
+        if self.status != RunStatus.ERROR or self.end_time is None:
+            if end_time is None:
+                self.end_time = datetime.now()
+            else:
+                known = (end_time, self.last_modified, self.start_time)
+                self.end_time = max(time for time in known if time is not None)
         self.status = RunStatus.ERROR
 
     def set_status_as_cancelled(self) -> None:
-        """Update the status of the run to cancelled."""
+        """Update the status of the run to cancelled and set end_time to now."""
         self.status = RunStatus.CANCELLED
+        self.end_time = datetime.now()
 
 
 class RunPlot(Base):
