@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import { Box } from "@mui/material";
 import TablePageButtons from "./TablePageButtons";
+import cellText from "../../utils/cellText";
 import { useTheme, alpha } from "@mui/material/styles";
 
 import "./leanDatasetTable/leanDatasetTable.css";
@@ -74,7 +75,7 @@ export default function TableArtifact({
                           : undefined
                       }
                     >
-                      {value == null ? "" : String(value)}
+                      {cellText(value)}
                     </td>
                   ))}
                 </tr>

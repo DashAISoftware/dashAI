@@ -17,6 +17,7 @@ import InferenceReasonPopover, {
 import EncoderChipBase from "../../shared/leanDatasetTable/EncoderChipBase";
 import { getColumnTypeLabel } from "../../../utils/typesLists";
 import { getColorByColumnType } from "../../../utils";
+import cellText from "../../../utils/cellText";
 
 export interface ColumnTypeInfo {
   type?: string;
@@ -458,7 +459,7 @@ function PreviewDatasetTable({
                       component="td"
                       key={field}
                       title={
-                        isImage || value == null ? undefined : String(value)
+                        isImage || value == null ? undefined : cellText(value)
                       }
                       sx={{
                         px: 3,
@@ -488,7 +489,7 @@ function PreviewDatasetTable({
                           }}
                         />
                       ) : (
-                        String(value ?? "")
+                        cellText(value)
                       )}
                     </Box>
                   );

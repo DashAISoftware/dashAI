@@ -6,6 +6,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../../utils/typesLists";
 import { getColorByColumnType as getColorByColumnTypeJs } from "../../../utils";
+import cellText from "../../../utils/cellText";
 import { floatingPanelSx as floatingPanelSxJs } from "../../../styles/surfaces";
 import KindPill from "../../documents/KindPill";
 import { SpecCell } from "../../shared/SpecSheet";
@@ -80,6 +81,11 @@ const SKIP_THRESHOLD_RULES = new Set([
   "unsupported_base_type",
   "float_has_decimals",
 ]);
+
+const sampleText = (value: unknown, finalType: string) => {
+  const number = Number(value);
+  return finalType === "Float" && number % 1 ? cellText(number) : String(value);
+};
 
 export default function InferenceReasonPopover({
   columnName,
@@ -242,7 +248,10 @@ export default function InferenceReasonPopover({
             </Typography>
             <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1.5 }}>
               {samples.map((value, index) => (
-                <TagChip key={index} label={String(value)} />
+                <TagChip
+                  key={index}
+                  label={sampleText(value, reason.final_type)}
+                />
               ))}
             </Box>
           </Box>
