@@ -74,5 +74,38 @@ def test_an_algorithm_that_only_labels_its_fit_says_so_on_other_rows():
     converter = _converter("DBSCANClustering")
     converter.fit(_blobs(20))
 
+    # Edited on purpose (CLUSTERING_CHANGES §8, slice 5): the converter, not
+    # the model, now says it, and names what would label them.
+    with pytest.raises(ValueError, match="only labels the rows it was fitted on"):
+        converter.transform(_blobs(5, seed=1))
+
+
+def test_new_rows_of_the_same_length_are_assigned_not_given_the_fit_labels():
+    """KMeans assigns other rows even when they are as many as the fit."""
+    converter = _converter("KMeansClustering", n_clusters=3, random_state=0)
+    data = _blobs(5)
+    converter.fit(data)
+    other = _blobs(5, seed=1)
+
+    labels = converter.transform(other).to_pandas()["cluster"].to_numpy()
+
+    model_labels = converter._model.assign_clusters(other)
+    np.testing.assert_array_equal(labels, model_labels)
+
+
+def test_a_converter_fitted_before_the_fingerprint_keeps_telling_rows_by_length():
+    """A pickled converter has no fingerprint, and transforms as it used to.
+
+    A session's ``final.pkl`` written before slice 5 still transforms the rows
+    of its fit when a run is trained again.
+    """
+    converter = _converter("DBSCANClustering")
+    data = _blobs(20)
+    converter.fit(data)
+    del converter.__dict__["_fit_fingerprint"]
+
+    labels = converter.transform(data).to_pandas()["cluster"].to_numpy()
+
+    np.testing.assert_array_equal(labels, converter._labels)
     with pytest.raises(ValueError, match="cannot assign labels to unseen samples"):
         converter.transform(_blobs(5, seed=1))
