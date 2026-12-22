@@ -37,6 +37,7 @@ import {
 
 import { useModels } from "./ModelsContext";
 import { useTourContext } from "../tour/TourProvider";
+import { safeSessionStorage } from "../../utils/storage";
 
 export default function SessionVisualization() {
   const [selectedRunId, setSelectedRunId] = useState(null);
@@ -120,9 +121,11 @@ export default function SessionVisualization() {
 
   // Check if tour should start from previous tutorial
   useEffect(() => {
-    const shouldStartTour = sessionStorage.getItem("startModelsSessionTour");
+    const shouldStartTour = safeSessionStorage.getItem(
+      "startModelsSessionTour",
+    );
     if (shouldStartTour === "true" && sessionTourContext) {
-      sessionStorage.removeItem("startModelsSessionTour");
+      safeSessionStorage.removeItem("startModelsSessionTour");
       setTimeout(() => {
         sessionTourContext.startTour();
       }, 1000);
@@ -348,6 +351,25 @@ export default function SessionVisualization() {
             {session.preprocessing_error}
           </Typography>
         )}
+      </Box>
+    );
+  }
+  if (hasPreprocessing && session.preprocessing_status === "cancelled") {
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          height: "100%",
+          justifyContent: "center",
+          alignItems: "center",
+          p: 8,
+          gap: 2,
+        }}
+      >
+        <Typography variant="h6" color="text.secondary">
+          {t("models:label.preprocessingCancelled")}
+        </Typography>
       </Box>
     );
   }

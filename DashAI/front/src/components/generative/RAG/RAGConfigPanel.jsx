@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
@@ -25,6 +25,9 @@ import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import SideBar from "../../threeSectionLayout/panelContainers/SideBar";
 import PresetCardList from "./PresetCardList";
+import AdvancedAppliedCard from "./AdvancedAppliedCard";
+import TopKControl from "./TopKControl";
+import { clampTopK, effectiveTopK, hasOwnTopK } from "./retrieverTopK";
 import RAGSectionHelpDialog from "./RAGSectionHelpDialog";
 import PromptEditor from "./PromptEditor";
 import GeneratorPicker from "./GeneratorPicker";
@@ -43,12 +46,14 @@ import { updateGenerativeSession } from "../../../api/session";
 import { getRequiredDownloads } from "../../../api/component";
 import { subscribeAnyDownloadState } from "../../models/model/ComponentDownloadControl";
 import { getApiErrorMessage } from "../../../utils/apiError";
+import { useTourContext } from "../../tour/TourProvider";
 import { NO_IGNORED_KEYS, deepEqual } from "./configEquality";
 import {
   RETRIEVER_MATCH_IGNORED_KEYS,
   findMatchingPreset,
   isPresetReference,
 } from "./presetMatching";
+import { stripFolders } from "../../../utils/pathText";
 
 /**
  * Section keys, matching the RAG parameter keys the backend uses, in the order
@@ -62,6 +67,19 @@ const SECTIONS = [
   "generation_model",
   "prompt",
 ];
+
+/**
+ * How long a section takes to open (MUI's collapse transition), after which
+ * the tour re-measures its target.
+ */
+const TOUR_SECTION_SETTLE_MS = 400;
+
+/**
+ * Value of `expandedSection` when every accordion is collapsed. The panel
+ * starts in this state so the session opens with a compact summary of each
+ * section instead of one of them unfolded.
+ */
+const NO_EXPANDED_SECTION = null;
 
 /**
  * Parameter keys each preset-matched section ignores when comparing its draft
@@ -175,6 +193,8 @@ function mergeSavedParameters(current, parameters) {
  * @param {Function} [props.onSessionRenamed] - Called with the new name.
  * @param {Function} [props.onGeneratorChange] - Called with the generator
  *   selected in the draft, saved or not, so the chat can gate on it.
+ * @param {string}   [props.sessionName] - Title shown while the
+ *   configuration loads or after it fails to load.
  * @returns {JSX.Element} The configuration panel.
  */
 export default function RAGConfigPanel({
@@ -184,6 +204,7 @@ export default function RAGConfigPanel({
   onRetryIndexing,
   onSessionRenamed,
   onGeneratorChange,
+  sessionName,
 }) {
   const { t, i18n } = useTranslation(["generative", "common"]);
   const { enqueueSnackbar } = useSnackbar();
@@ -193,8 +214,28 @@ export default function RAGConfigPanel({
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [expandedSection, setExpandedSection] = useState(SECTIONS[0]);
+  const [expandedSection, setExpandedSection] = useState(NO_EXPANDED_SECTION);
   const [promptValid, setPromptValid] = useState(true);
+
+  // While the tour explains a section, that section is the open one, so its
+  // contents are on screen when the tooltip points at them. The sections
+  // animate open and the tour scrolls to its target before they settle: the
+  // section folding above can carry the target out of the panel's view, and
+  // on a short screen the tooltip with it. Once the move has settled, the
+  // target is scrolled back into view and the layout re-measured.
+  const tour = useTourContext();
+  const tourStep = tour?.run ? tour.steps[tour.stepIndex] : null;
+  const tourSection = tourStep?.section ?? null;
+  const tourTarget = tourSection ? tourStep.target : null;
+  useEffect(() => {
+    if (!tourSection) return undefined;
+    setExpandedSection(tourSection);
+    const timer = setTimeout(() => {
+      document.querySelector(tourTarget)?.scrollIntoView({ block: "nearest" });
+      window.dispatchEvent(new Event("resize"));
+    }, TOUR_SECTION_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [tourSection, tourTarget]);
 
   // Editable working copy of the parameters, seeded from the session.
   const [draft, setDraft] = useState(null);
@@ -288,14 +329,21 @@ export default function RAGConfigPanel({
       );
   }, []);
 
-  const topK = configuration?.retriever_model?.top_k;
+  // The recipes carry a Top K, so they are asked for the one the draft has:
+  // picking a preset after moving the slider must keep the user's choice. A
+  // value the slider cannot show is brought into its range, so picking a preset
+  // after setting a larger one in the advanced dialog returns to the slider.
+  const presetTopK = clampTopK(
+    effectiveTopK(draft?.retriever_model) ??
+      configuration?.retriever_model?.top_k,
+  );
   useEffect(() => {
-    getRetrieverPresets(topK || 10)
+    getRetrieverPresets(presetTopK)
       .then(setRetrieverPresets)
       .catch((error) =>
         console.error("Failed to load retriever presets:", error),
       );
-  }, [topK]);
+  }, [presetTopK]);
 
   const generatorName = draft?.generation_model?.component;
   useEffect(() => {
@@ -355,6 +403,10 @@ export default function RAGConfigPanel({
   const updateSection = useCallback((key, value) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
   }, []);
+
+  // Identifies the latest Top K change, so a slow answer for an earlier one
+  // cannot overwrite a later choice.
+  const topKRequestRef = useRef(0);
 
   const handleSave = async () => {
     if (!dirty || saving) return;
@@ -434,15 +486,34 @@ export default function RAGConfigPanel({
     }
   };
 
+  const fallbackTitleRow = (
+    <Box
+      sx={{
+        p: 4,
+        borderBottom: `1px solid ${theme.palette.ui.border}`,
+        flexShrink: 0,
+        display: "flex",
+        alignItems: "center",
+        height: 64,
+      }}
+    >
+      <Typography variant="h6" color="text.primary" noWrap>
+        {sessionName || t("models:label.sessionConfiguration")}
+      </Typography>
+    </Box>
+  );
+
   if (loading) {
     return (
       <SideBar>
+        {fallbackTitleRow}
         <Box
           sx={{
             flex: 1,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            p: 4,
           }}
         >
           <CircularProgress
@@ -460,7 +531,8 @@ export default function RAGConfigPanel({
   if (loadFailed || !configuration || !draft) {
     return (
       <SideBar>
-        <Box sx={{ p: 4 }}>
+        {fallbackTitleRow}
+        <Box sx={{ flex: 1, p: 4 }}>
           <Alert
             severity="error"
             action={
@@ -527,6 +599,67 @@ export default function RAGConfigPanel({
   };
 
   /**
+   * Whether a section holds a configuration set in its advanced dialog: one
+   * that matches none of the presets. Nothing is claimed until the presets have
+   * loaded, nor for the unfinished draft an advanced dialog leaves when its
+   * selection is cleared.
+   *
+   * @param {string} key - The configuration section key.
+   * @param {Array} presets - The preset recipes for that section.
+   * @returns {boolean} True when the card announcing it should show.
+   */
+  const hasAdvancedConfiguration = (key, presets) =>
+    presets.length > 0 &&
+    !isClearedReference(draft[key]) &&
+    activePresetKey(key, presets) === null;
+
+  /**
+   * Apply a Top K chosen on the slider to the retriever.
+   *
+   * A preset's recipe is asked of the backend for the new value, because only
+   * it knows how a composite retriever splits the total between its children.
+   * An advanced configuration that carries its own `top_k` is edited in place.
+   *
+   * @param {number} nextTopK - The Top K the user settled on.
+   */
+  const handleTopKCommit = (nextTopK) => {
+    const ref = draft.retriever_model;
+    const preset = matchedPreset("retriever_model", retrieverPresets);
+    if (!preset) {
+      if (!hasOwnTopK(ref)) {
+        throw new Error(
+          "The retriever has no top_k of its own to set; the slider must not be shown for it.",
+        );
+      }
+      updateSection("retriever_model", {
+        ...ref,
+        params: { ...ref.params, top_k: nextTopK },
+      });
+      return;
+    }
+    topKRequestRef.current += 1;
+    const requestId = topKRequestRef.current;
+    getRetrieverPresets(nextTopK)
+      .then((recipes) => {
+        if (requestId !== topKRequestRef.current) return;
+        const recipe = recipes.find((item) => item.key === preset.key);
+        if (!recipe) {
+          throw new Error(
+            `The backend returned no "${preset.key}" retriever preset.`,
+          );
+        }
+        updateSection("retriever_model", {
+          component: recipe.component,
+          params: recipe.params,
+        });
+      })
+      .catch((error) => {
+        console.error("Failed to apply the Top K:", error);
+        enqueueSnackbar(getApiErrorMessage(error), { variant: "error" });
+      });
+  };
+
+  /**
    * Translated display name of a retriever component.
    * @param {string|undefined} component - The retriever component name.
    * @returns {string|null} The display name, the raw name as fallback, or null.
@@ -576,7 +709,7 @@ export default function RAGConfigPanel({
         preset?.display_name ||
         (unchanged ? section.preset_display_name : null);
       const retrieverLabel = retrieverDisplayName(ref?.component);
-      const topK = ref?.params?.top_k ?? section.top_k;
+      const topK = effectiveTopK(ref) ?? section.top_k;
       return [
         presetLabel,
         retrieverLabel !== presetLabel ? retrieverLabel : null,
@@ -610,6 +743,9 @@ export default function RAGConfigPanel({
               })
             }
           />
+          {hasAdvancedConfiguration("chunking_model", chunkingPresets) && (
+            <AdvancedAppliedCard />
+          )}
           <Button
             variant="outlined"
             size="small"
@@ -629,24 +765,43 @@ export default function RAGConfigPanel({
     }
 
     if (key === "retriever_model") {
+      const retrieverTopK = effectiveTopK(draft.retriever_model);
       return (
         <Stack spacing={1.5}>
-          <PresetCardList
-            presets={retrieverPresets}
-            activeKey={activePresetKey("retriever_model", retrieverPresets)}
-            onSelect={(preset) =>
-              updateSection("retriever_model", {
-                component: preset.component,
-                params: preset.params,
-              })
-            }
-          />
+          <Box data-tour="rag-retrieval-presets">
+            <PresetCardList
+              presets={retrieverPresets}
+              activeKey={activePresetKey("retriever_model", retrieverPresets)}
+              onSelect={(preset) =>
+                updateSection("retriever_model", {
+                  component: preset.component,
+                  params: preset.params,
+                })
+              }
+            />
+          </Box>
+          {hasAdvancedConfiguration("retriever_model", retrieverPresets) && (
+            <AdvancedAppliedCard />
+          )}
           {retrieverDownloadMessage && (
             <Alert severity="warning" sx={{ py: 0.5 }}>
               {retrieverDownloadMessage}
             </Alert>
           )}
+          {retrieverTopK !== null && (
+            <Box data-tour="rag-top-k">
+              <TopKControl
+                value={retrieverTopK}
+                adjustable={
+                  matchedPreset("retriever_model", retrieverPresets) !== null ||
+                  hasOwnTopK(draft.retriever_model)
+                }
+                onCommit={handleTopKCommit}
+              />
+            </Box>
+          )}
           <Button
+            data-tour="rag-retrieval-advanced"
             variant="outlined"
             size="small"
             fullWidth
@@ -743,7 +898,8 @@ export default function RAGConfigPanel({
           )
         }
       >
-        {indexStatus.job.error || t("generative:rag.index.indexFailed")}
+        {stripFolders(indexStatus.job.error) ||
+          t("generative:rag.index.indexFailed")}
       </Alert>,
     );
   }
@@ -865,7 +1021,9 @@ export default function RAGConfigPanel({
             <Accordion
               key={key}
               expanded={expandedSection === key}
-              onChange={(_event, open) => setExpandedSection(open ? key : null)}
+              onChange={(_event, open) =>
+                setExpandedSection(open ? key : NO_EXPANDED_SECTION)
+              }
               disableGutters
               square
               elevation={0}
@@ -877,6 +1035,7 @@ export default function RAGConfigPanel({
             >
               <Box sx={{ display: "flex", alignItems: "center" }}>
                 <AccordionSummary
+                  data-tour={`rag-section-${key}`}
                   expandIcon={
                     <ExpandMoreIcon sx={{ color: "text.secondary" }} />
                   }
@@ -976,7 +1135,11 @@ export default function RAGConfigPanel({
           justifyContent="space-between"
           spacing={1}
         >
-          <Typography variant="subtitle2">
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+          >
             {t("generative:rag.config.contextBudget")}
           </Typography>
           <Typography
@@ -1058,4 +1221,5 @@ RAGConfigPanel.propTypes = {
   onRetryIndexing: PropTypes.func,
   onSessionRenamed: PropTypes.func,
   onGeneratorChange: PropTypes.func,
+  sessionName: PropTypes.string,
 };

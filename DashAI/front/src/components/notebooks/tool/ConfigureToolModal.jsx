@@ -14,12 +14,13 @@ import TableChartIcon from "@mui/icons-material/TableChart";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 
 import DatasetTable from "../dataset/DatasetTable";
-import api from "../../../api/api";
-import { getDatasetFile, getDatasetFileFiltered } from "../../../api/datasets";
+import { getTableRows, getTableRowsFiltered } from "../../../api/datasets";
+import { notebookTable, tableOf } from "../../../utils/tableSource";
 import { useTranslation } from "react-i18next";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import DocumentComposition from "../documentNotebook/DocumentComposition";
 import { isDocumentNotebook } from "../notebookColumns";
+import ToolImage from "./ToolImage";
 
 export default function ConfigureToolModal({
   tool,
@@ -32,24 +33,29 @@ export default function ConfigureToolModal({
   const { t } = useTranslation(["datasets", "common"]);
   const [step, setStep] = useState(0);
   const [imageOpen, setImageOpen] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
   const { columnTypes } = useExplorersAndConverters();
+  const table = notebookTable(notebook);
+  const tableKind = table?.source;
+  const tableId = table?.id;
 
   const fetchDatasetPage = useCallback(
     async (page, pageSize, filterModel, sortModel) => {
       const hasFilters =
         filterModel?.items?.length > 0 || (sortModel && sortModel.length > 0);
+      const source = tableOf(tableKind, tableId);
       const data = hasFilters
-        ? await getDatasetFileFiltered(
-            notebook.file_path,
+        ? await getTableRowsFiltered(
+            source,
             page,
             pageSize,
             filterModel,
             sortModel,
           )
-        : await getDatasetFile(notebook.file_path, page, pageSize);
+        : await getTableRows(source, page, pageSize);
       return { rows: data.rows ?? [], total: data.total ?? 0 };
     },
-    [notebook?.file_path],
+    [tableKind, tableId],
   );
 
   if (!tool) return null;
@@ -213,22 +219,27 @@ export default function ConfigureToolModal({
             </Typography>
 
             <Box
-              onClick={() => setImageOpen(true)}
+              onClick={imageFailed ? undefined : () => setImageOpen(true)}
               sx={{
-                cursor: "pointer",
+                cursor: imageFailed ? "default" : "pointer",
                 transition: "opacity 0.2s",
-                "&:hover": { opacity: 0.8 },
+                "&:hover": { opacity: imageFailed ? 1 : 0.8 },
               }}
             >
-              <img
-                src={`${api.defaults.baseURL}/v1/component/image/${tool.name}/`}
-                alt={tool.display_name}
+              <ToolImage
+                tool={tool}
+                onError={() => setImageFailed(true)}
                 style={{
-                  width: "100%",
                   height: "auto",
                   maxHeight: "200px",
                   objectFit: "contain",
                   display: "block",
+                }}
+                fallbackSx={{
+                  height: 160,
+                  bgcolor: theme.palette.ui.border,
+                  border: `1px solid ${theme.palette.divider}`,
+                  borderRadius: 1.5,
                 }}
               />
             </Box>
@@ -264,10 +275,11 @@ export default function ConfigureToolModal({
                 >
                   <Close />
                 </IconButton>
-                <img
-                  src={`${api.defaults.baseURL}/v1/component/image/${tool.name}/`}
-                  alt={tool.display_name}
+                <ToolImage
+                  tool={tool}
                   style={{
+                    width: "auto",
+                    height: "auto",
                     maxWidth: "90vw",
                     maxHeight: "85vh",
                     objectFit: "contain",
@@ -338,9 +350,9 @@ export default function ConfigureToolModal({
               <Box sx={{ flex: 1, overflow: "auto", minHeight: 0 }}>
                 <DatasetTable
                   fetchPage={fetchDatasetPage}
-                  deps={[notebook?.file_path]}
+                  deps={[tableKind, tableId]}
                   initialPageSize={3}
-                  datasetPath={notebook?.file_path}
+                  tableSource={table}
                   columnTypes={columnTypes}
                   enableTopToolbar={false}
                   enableRowsPerPageSelector={false}

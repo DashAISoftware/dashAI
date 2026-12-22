@@ -2,6 +2,7 @@ import React from "react";
 import { Box, Tab, Tabs } from "@mui/material";
 import { TabContext, TabPanel } from "@mui/lab";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 
 /**
  * component to display plugin details tabs
@@ -9,6 +10,7 @@ import PropTypes from "prop-types";
  * @returns
  */
 function PluginsDetailsTab({ tabs }) {
+  const { t } = useTranslation(["plugins"]);
   const [value, setValue] = React.useState("0");
   const handleTabChange = (event, newValue) => {
     setValue(newValue);
@@ -18,7 +20,11 @@ function PluginsDetailsTab({ tabs }) {
     <Box sx={{ width: "100%" }}>
       <TabContext value={value}>
         <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-          <Tabs value={value} onChange={handleTabChange} aria-label="tabs">
+          <Tabs
+            value={value}
+            onChange={handleTabChange}
+            aria-label={t("plugins:label.pluginInformation")}
+          >
             {tabs.map(({ label, to }, i) => (
               <Tab key={i} label={label} value={i.toString()} />
             ))}

@@ -6,6 +6,7 @@ from sqlalchemy import exc
 from sqlalchemy.orm.attributes import flag_modified
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     Dataset,
     Metric,
@@ -57,6 +58,14 @@ log = logging.getLogger(__name__)
 class ModelJob(BaseJob):
     """ModelJob class to run the model training."""
 
+    DISPLAY_NAME = MultilingualString(
+        en="Model Training",
+        es="Entrenamiento de Modelo",
+        pt="Treinamento de Modelo",
+        de="Modelltraining",
+        zh="模型训练",
+    )
+
     @inject
     def set_status_as_delivered(
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
@@ -82,6 +91,25 @@ class ModelJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the status of the job as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the job as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the run in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         run_id: int = self.kwargs.get("run_id")
         if run_id is None:
             return
@@ -91,7 +119,10 @@ class ModelJob(BaseJob):
             if not run:
                 return
             try:
-                run.set_status_as_error()
+                if cancelled:
+                    run.set_status_as_cancelled()
+                else:
+                    run.set_status_as_error(self.ended_at)
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)

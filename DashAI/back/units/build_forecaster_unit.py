@@ -3,6 +3,7 @@
 import logging
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -31,6 +32,14 @@ class BuildForecasterUnit(BaseUnit):
     forecaster has no labels, and its metrics are scored on the forecasts of a
     backtest, by ``ScoreForecastsUnit``.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Build Forecaster",
+        es="Construir Pronosticador",
+        pt="Construir Previsor",
+        de="Prognosemodell erstellen",
+        zh="构建预测器",
+    )
 
     SCHEMA = BuildForecasterSchema
 

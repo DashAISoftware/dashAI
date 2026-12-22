@@ -37,6 +37,13 @@ class ClusteringSchema(AddColumnsConverterSchema):
             de="Clustering-Algorithmus, der angewendet werden soll.",
             zh="要应用的聚类算法。",
         ),
+        alias=MultilingualString(
+            en="Algorithm",
+            es="Algoritmo",
+            pt="Algoritmo",
+            de="Algorithmus",
+            zh="算法",
+        ),
     )  # type: ignore
     algorithm_params: schema_field(
         Dict[str, Any],
@@ -48,6 +55,13 @@ class ClusteringSchema(AddColumnsConverterSchema):
             de="Parameter für den ausgewählten Clustering-Algorithmus.",
             zh="所选聚类算法的参数。",
         ),
+        alias=MultilingualString(
+            en="Algorithm parameters",
+            es="Parámetros del algoritmo",
+            pt="Parâmetros do algoritmo",
+            de="Algorithmusparameter",
+            zh="算法参数",
+        ),
     )  # type: ignore
     output_column_name: schema_field(
         string_field(),
@@ -58,6 +72,13 @@ class ClusteringSchema(AddColumnsConverterSchema):
             pt="Nome da coluna de saída para armazenar as etiquetas de cluster.",
             de="Name der Ausgabespalte zum Speichern der Clusterbezeichnungen.",
             zh="用于存储聚类标签的输出列名称。",
+        ),
+        alias=MultilingualString(
+            en="Output column name",
+            es="Nombre de la columna de salida",
+            pt="Nome da coluna de saída",
+            de="Name der Ausgabespalte",
+            zh="输出列名",
         ),
     )  # type: ignore
 

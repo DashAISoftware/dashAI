@@ -36,6 +36,13 @@ class TypeCastSchema(BaseSchema):
             de="Zieltyp, in den die Spalten im Geltungsbereich umgewandelt werden.",
             zh="要将范围内的列转换为的目标类型。",
         ),
+        alias=MultilingualString(
+            en="Target type",
+            es="Tipo de destino",
+            pt="Tipo de destino",
+            de="Zieltyp",
+            zh="目标类型",
+        ),
     )  # type: ignore
     on_error: schema_field(
         enum_field(ON_ERROR_MODES),
@@ -66,6 +73,13 @@ class TypeCastSchema(BaseSchema):
             ),
             zh="当某列无法安全转换时的处理方式：'raise' 以详细错误信息终止，"
             "或 'skip' 保持该列不变并继续处理其余列。",
+        ),
+        alias=MultilingualString(
+            en="When conversion fails",
+            es="Si la conversión falla",
+            pt="Se a conversão falhar",
+            de="Wenn die Umwandlung fehlschlägt",
+            zh="转换失败时",
         ),
     )  # type: ignore
 

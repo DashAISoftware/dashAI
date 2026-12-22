@@ -5,6 +5,11 @@ from contextlib import suppress
 
 from kink import di
 
+from DashAI.back.core.utils import MultilingualString
+from DashAI.back.credentials.requirements import (
+    credential_labels,
+    missing_credentials,
+)
 from DashAI.back.job.base_job import BaseJob, JobError
 
 log = logging.getLogger(__name__)
@@ -18,6 +23,14 @@ class ComponentDownloadJob(BaseJob):
     kwargs : dict
         Must contain ``component_name`` (the component class name).
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Component Download",
+        es="Descarga de Componente",
+        pt="Download de Componente",
+        de="Komponentendownload",
+        zh="组件下载",
+    )
 
     def set_status_as_delivered(self) -> None:
         """No dedicated DB entity; nothing to mark as delivered."""
@@ -60,7 +73,8 @@ class ComponentDownloadJob(BaseJob):
         Raises
         ------
         JobError
-            If the component is not registered or does not require a download.
+            If the component is not registered, does not require a download or
+            lacks a stored key for one of its required credentials.
         """
         component_registry = di["component_registry"]
         name = self.kwargs["component_name"]
@@ -72,6 +86,13 @@ class ComponentDownloadJob(BaseJob):
 
         if not getattr(component_class, "REQUIRES_DOWNLOAD", False):
             raise JobError(f"Component {name} does not require a download")
+
+        missing = missing_credentials(component_class)
+        if missing:
+            raise JobError(
+                f"{name} requires authenticating {credential_labels(missing)} "
+                "before downloading. Add the key in Credentials and try again."
+            )
 
         self.report_progress(0.0, "Starting download")
         try:

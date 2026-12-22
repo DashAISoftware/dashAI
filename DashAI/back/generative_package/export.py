@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 from DashAI.back.core.component_validation import find_component_refs
+from DashAI.back.core.stored_paths import copy_stored_tree, is_stored_directory
 from DashAI.back.model_package.export import _zip_directory
 from DashAI.back.model_package.manifest import (
     MANIFEST_ENTRY,
@@ -125,8 +126,7 @@ def _exportable_documents(session) -> List[Any]:
         document
         for document in session.documents
         if document.status == DocumentStatus.FINISHED
-        and document.file_path
-        and Path(document.file_path).is_dir()
+        and is_stored_directory(document.file_path)
     ]
 
 
@@ -221,7 +221,7 @@ def _documents(session, staging: Path) -> List[Dict[str, Any]]:
     entries = []
     for index, document in enumerate(_exportable_documents(session)):
         entry = f"{DOCUMENTS_ENTRY}/{index}"
-        shutil.copytree(document.file_path, staging / entry)
+        copy_stored_tree(document.file_path, staging / entry)
         entries.append(
             {
                 "ref": document.id,

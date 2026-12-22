@@ -147,6 +147,7 @@ function heatmapMaking(
   metricsKey,
   theme,
   metricsMetadata = {},
+  scaleLabels = [],
 ) {
   const MAX_LABEL = 20;
   const truncate = (s) =>
@@ -242,7 +243,7 @@ function heatmapMaking(
       colorbar: {
         tickmode: "array",
         tickvals: [0, 1],
-        ticktext: ["Worst", "Best"],
+        ticktext: scaleLabels,
         tickfont: { color: theme.palette.text.primary },
       },
       hoverongaps: false,

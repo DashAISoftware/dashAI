@@ -431,7 +431,7 @@ export default function ArtifactViewer({
           {hasSiblings && (
             <IconButton
               onClick={() => stepFullscreen(-1)}
-              aria-label="previous"
+              aria-label={t("common:previous")}
               sx={{ ...lightboxButtonSx, ...lightboxArrowSx, left: 20 }}
             >
               <ArrowBackIosNewIcon sx={{ fontSize: 22 }} />
@@ -458,7 +458,7 @@ export default function ArtifactViewer({
           {hasSiblings && (
             <IconButton
               onClick={() => stepFullscreen(1)}
-              aria-label="next"
+              aria-label={t("common:next")}
               sx={{ ...lightboxButtonSx, ...lightboxArrowSx, right: 20 }}
             >
               <ArrowForwardIosIcon sx={{ fontSize: 22 }} />

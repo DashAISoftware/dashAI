@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from DashAI.back.core.enums.status import RunStatus
+from DashAI.back.core.enums.status import DatasetStatus, RunStatus
 from DashAI.back.dependencies.database.models import (
     Dataset,
     Folder,
@@ -45,6 +45,7 @@ from tests.back.api.trained_runs import (
     add_metrics,
     fit_classifier_behind_preprocessing,
     fit_regressor,
+    new_regression_session,
     new_run,
     predicted_in_app,
 )
@@ -223,6 +224,33 @@ def test_a_missing_session_cannot_be_exported(client, tmp_path):
         _build(client, 999999, [1], tmp_path / "x.dashai")
 
 
+def test_a_session_on_a_failed_dataset_cannot_be_exported(
+    client, tmp_path, monkeypatch
+):
+    (tmp_path / "dataset").mkdir()
+    (tmp_path / "dataset" / "data.arrow").write_bytes(b"not the session dataset")
+    monkeypatch.chdir(tmp_path)
+    session_factory = client.app.container["session_factory"]
+    with session_factory() as db:
+        dataset = Dataset(
+            name="session-package-failed-dataset",
+            file_path="",
+            status=DatasetStatus.ERROR,
+        )
+        db.add(dataset)
+        db.commit()
+        db.refresh(dataset)
+    session_id = new_regression_session(
+        client, dataset, "session-package-failed-dataset-session"
+    )
+    run_id = new_run(session_factory, session_id, "LinearRegression", {})
+
+    with pytest.raises(SessionNotExportableError):
+        _build(client, session_id, [run_id], tmp_path / "failed.dashai")
+
+    assert not (tmp_path / "failed.dashai").exists()
+
+
 def test_the_preview_lists_runs_and_sizes(client, classifier):
     preview = export_preview(
         classifier["session_id"], client.app.container["session_factory"]
@@ -252,6 +280,7 @@ def _import(client, package):
         container["component_registry"],
         container["config"],
         container["job_queue"],
+        trusted=True,
     )
 
 
@@ -724,6 +753,7 @@ def test_the_import_endpoint_creates_the_session(client, regressor, tmp_path):
         response = client.post(
             "/api/v1/model-session/import",
             files={"file": ("upload.dashai", handle, "application/zip")},
+            data={"trusted": "true"},
         )
 
     assert response.status_code == 201, response.text
@@ -732,6 +762,56 @@ def test_the_import_endpoint_creates_the_session(client, regressor, tmp_path):
     session = client.get(f"/api/v1/model-session/{body['session_id']}")
     assert session.status_code == 200
     assert session.json()["name"] == body["session_name"]
+
+
+def test_the_import_endpoint_refuses_trained_models_without_trust(
+    client, regressor, tmp_path
+):
+    package = _export_all(client, regressor, tmp_path / "upload.dashai")
+    before = _counts(client)
+
+    with open(package, "rb") as handle:
+        response = client.post(
+            "/api/v1/model-session/import",
+            files={"file": ("upload.dashai", handle, "application/zip")},
+        )
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "untrusted_package"
+    assert _counts(client) == before
+
+
+def test_a_recipe_only_file_imports_without_trust(client, regressor, tmp_path):
+    package = _export_all(
+        client, regressor, tmp_path / "recipe.dashai", include_trained_models=False
+    )
+
+    with open(package, "rb") as handle:
+        response = client.post(
+            "/api/v1/model-session/import",
+            files={"file": ("recipe.dashai", handle, "application/zip")},
+        )
+
+    assert response.status_code == 201, response.text
+
+
+def test_the_loader_refuses_trained_models_unless_trusted(client, regressor, tmp_path):
+    from DashAI.back.session_package.load import UntrustedPackageError
+
+    package = _export_all(client, regressor, tmp_path / "loader.dashai")
+    container = client.app.container
+    before = _counts(client)
+
+    with pytest.raises(UntrustedPackageError):
+        import_session_package(
+            package,
+            container["session_factory"],
+            container["component_registry"],
+            container["config"],
+            container["job_queue"],
+        )
+
+    assert _counts(client) == before
 
 
 def test_the_import_endpoint_names_missing_downloads_in_the_app_language(
@@ -750,6 +830,7 @@ def test_the_import_endpoint_names_missing_downloads_in_the_app_language(
             response = client.post(
                 "/api/v1/model-session/import",
                 files={"file": ("upload.dashai", handle, "application/zip")},
+                data={"trusted": "true"},
                 headers={"Accept-Language": "es"},
             )
     finally:

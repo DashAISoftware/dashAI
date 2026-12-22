@@ -25,6 +25,7 @@ import { useTranslation } from "react-i18next";
 import { useModels } from "./ModelsContext";
 import StepperNavigationFooter from "../shared/StepperNavigationFooter";
 import { metricsByPartition } from "../../utils/splitsPayload";
+import { safeSessionStorage } from "../../utils/storage";
 
 const STEP_PREPARE_DATASET = "prepareDataset";
 const STEP_BASE_COLUMNS = "baseColumns";
@@ -330,7 +331,7 @@ function CreateSessionSteps({
 
       if (tourContext?.run) {
         tourContext.completeTour();
-        sessionStorage.setItem("startModelsSessionTour", "true");
+        safeSessionStorage.setItem("startModelsSessionTour", "true");
       }
 
       if (handleSessionCreated) {

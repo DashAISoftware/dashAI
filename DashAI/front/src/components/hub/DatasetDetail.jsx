@@ -14,12 +14,14 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ErrorIcon from "@mui/icons-material/Error";
+import CancelIcon from "@mui/icons-material/Cancel";
 import AddIcon from "@mui/icons-material/Add";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { getDatasetInfo } from "../../api/hub";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import LoadingDots from "../shared/LoadingDots";
+import { stripFolders } from "../../utils/pathText";
 
 /**
  * Right panel — detailed view of a selected Hub dataset with action buttons.
@@ -106,18 +108,25 @@ export default function DatasetDetail({
       );
     }
 
-    if (download.status === "error") {
+    if (download.status === "error" || download.status === "cancelled") {
+      const cancelled = download.status === "cancelled";
       return (
         <Stack direction="row" spacing={1}>
-          <Tooltip title={download.error_message || t("hub:downloadError")}>
+          <Tooltip
+            title={
+              cancelled
+                ? t("hub:downloadCancelled")
+                : stripFolders(download.error_message) || t("hub:downloadError")
+            }
+          >
             <Button
               variant="outlined"
               size="small"
-              color="error"
-              startIcon={<ErrorIcon />}
+              color={cancelled ? "warning" : "error"}
+              startIcon={cancelled ? <CancelIcon /> : <ErrorIcon />}
               disabled
             >
-              {t("hub:downloadFailed")}
+              {cancelled ? t("hub:downloadCancelled") : t("hub:downloadFailed")}
             </Button>
           </Tooltip>
           <Button
@@ -150,7 +159,7 @@ export default function DatasetDetail({
       {/* Title */}
       <Box
         sx={{
-          p: 2,
+          p: 4,
           borderBottom: `1px solid ${theme.palette.ui.border}`,
           flexShrink: 0,
           height: 64,
@@ -171,7 +180,7 @@ export default function DatasetDetail({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            p: 3,
+            p: 4,
           }}
         >
           <Typography variant="body2" color="text.secondary" textAlign="center">
@@ -181,9 +190,9 @@ export default function DatasetDetail({
       ) : (
         <Box sx={{ flex: 1, overflowY: "auto" }}>
           <Box
-            sx={{ p: 2, borderBottom: `1px solid ${theme.palette.divider}` }}
+            sx={{ p: 4, borderBottom: `1px solid ${theme.palette.ui.border}` }}
           >
-            <Typography variant="subtitle1" fontWeight={600} gutterBottom>
+            <Typography variant="h5" sx={{ fontWeight: 700 }} gutterBottom>
               {dataset.name}
             </Typography>
 
@@ -220,18 +229,28 @@ export default function DatasetDetail({
             </Link>
           </Box>
 
-          <Box sx={{ p: 2 }}>
+          <Box sx={{ p: 4 }}>
             {(extraInfo?.description || dataset.description) && (
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {extraInfo?.description || dataset.description}
-              </Typography>
+              <>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mb: 2 }}
+                >
+                  {extraInfo?.description || dataset.description}
+                </Typography>
+                <Divider sx={{ mb: 4 }} />
+              </>
             )}
 
-            <Divider sx={{ mb: 1.5 }} />
-
-            <Stack spacing={1}>
+            <Stack spacing={3}>
               <Box>
-                <Typography variant="caption" color="text.secondary">
+                <Typography
+                  variant="sectionLabel"
+                  component="div"
+                  color="text.secondary"
+                  sx={{ mb: 1 }}
+                >
                   {t("hub:size")}
                 </Typography>
                 <Typography variant="body2">
@@ -248,10 +267,10 @@ export default function DatasetDetail({
               {(extraInfo?.tags ?? dataset.tags)?.length > 0 && (
                 <Box>
                   <Typography
-                    variant="caption"
+                    variant="sectionLabel"
+                    component="div"
                     color="text.secondary"
-                    display="block"
-                    mb={0.5}
+                    sx={{ mb: 1 }}
                   >
                     {t("hub:tags")}
                   </Typography>

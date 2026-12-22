@@ -1,9 +1,7 @@
 """Promptable instance segmentation converter that appends ranked columns."""
 
 import io
-from typing import TYPE_CHECKING, Dict, List, Optional
-
-from kink import di
+from typing import TYPE_CHECKING, Dict, List
 
 from DashAI.back.converters.category.advanced_preprocessing import (
     AdvancedPreprocessingConverter,
@@ -18,10 +16,7 @@ from DashAI.back.core.schema_fields import (
     string_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.dependencies.downloads.downloadable import (
-    HFPretrainedDownloadMixin,
-    ProgressReporter,
-)
+from DashAI.back.dependencies.downloads.downloadable import HFPretrainedDownloadMixin
 from DashAI.back.models.utils import (
     DEVICE_ENUM,
     DEVICE_PLACEHOLDER,
@@ -85,6 +80,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "übergeben.",
             zh="描述要在每张图像中查找的对象的文本，例如“牛”。将原样传递给分割器。",
         ),
+        alias=MultilingualString(
+            en="Text prompt",
+            es="Prompt de texto",
+            pt="Prompt de texto",
+            de="Textprompt",
+            zh="文本提示词",
+        ),
     )  # type: ignore
 
     image_column: schema_field(
@@ -100,6 +102,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             de="1 basierter Index, unter den im Geltungsbereich "
             "ausgewählten Spalten, der zu segmentierenden Bildspalte.",
             zh="范围内所选列中，要分割的图像列的索引，从 1 开始。",
+        ),
+        alias=MultilingualString(
+            en="Image column",
+            es="Columna de imagen",
+            pt="Coluna de imagem",
+            de="Bildspalte",
+            zh="图像列",
         ),
     )  # type: ignore
 
@@ -140,6 +149,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "以及在启用“保留二值掩码”时 "
             "mask_i 列的数量，因此输出模式取决于此配置。",
         ),
+        alias=MultilingualString(
+            en="Maximum masks",
+            es="Máximo de máscaras",
+            pt="Máximo de máscaras",
+            de="Maximale Maskenanzahl",
+            zh="最大掩码数",
+        ),
     )  # type: ignore
 
     min_score: schema_field(
@@ -154,6 +170,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             de="Mindestvertrauenswert, den eine Instanz haben muss, um "
             "beibehalten zu werden.",
             zh="实例被保留所需的最低置信度分数。",
+        ),
+        alias=MultilingualString(
+            en="Minimum score",
+            es="Puntaje mínimo",
+            pt="Pontuação mínima",
+            de="Mindestvertrauenswert",
+            zh="最低置信度分数",
         ),
     )  # type: ignore
 
@@ -183,6 +206,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "码，较高的值会收紧掩码。与最低置信度分数无关，后者按置信度丢弃"
             "整个实例。",
         ),
+        alias=MultilingualString(
+            en="Mask threshold",
+            es="Umbral de máscara",
+            pt="Limiar da máscara",
+            de="Maskenschwellenwert",
+            zh="掩码阈值",
+        ),
     )  # type: ignore
 
     min_area_fraction: schema_field(
@@ -199,6 +229,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             de="Mindestanteil der Bildfläche, den die Maske einer Instanz "
             "abdecken muss, um beibehalten zu werden.",
             zh="实例掩码必须覆盖的图像面积的最小比例，才能被保留。",
+        ),
+        alias=MultilingualString(
+            en="Minimum area fraction",
+            es="Fracción mínima de área",
+            pt="Fração mínima de área",
+            de="Minimaler Flächenanteil",
+            zh="最小面积比例",
         ),
     )  # type: ignore
 
@@ -221,6 +258,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             zh="启用后，每个生成的分割图像都会被裁剪到检测对象的边界框，"
             "而不是保留完整的原始图像尺寸。",
         ),
+        alias=MultilingualString(
+            en="Crop to bounding box",
+            es="Recortar al cuadro delimitador",
+            pt="Recortar para a caixa delimitadora",
+            de="Auf Begrenzungsrahmen zuschneiden",
+            zh="裁剪到边界框",
+        ),
     )  # type: ignore
 
     background_fill: schema_field(
@@ -240,6 +284,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "'black', 'white' oder 'blur'.",
             zh="应用于生成的分割图像中检测对象之外每个像素的填充方式："
             "'black'、'white' 或 'blur'。",
+        ),
+        alias=MultilingualString(
+            en="Background fill",
+            es="Relleno de fondo",
+            pt="Preenchimento do fundo",
+            de="Hintergrundfüllung",
+            zh="背景填充",
         ),
     )  # type: ignore
 
@@ -261,6 +312,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "eigenes Bild beibehalten.",
             zh="启用后，将为每个检测到的对象保留一个附加列，其中包含作为"
             "独立图像的对象二值掩码。",
+        ),
+        alias=MultilingualString(
+            en="Keep binary mask",
+            es="Conservar máscara binaria",
+            pt="Manter máscara binária",
+            de="Binärmaske behalten",
+            zh="保留二值掩码",
         ),
     )  # type: ignore
 
@@ -293,6 +351,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             "segment_1、用 0.0 填充 seg_score_1，其余保持为空，或者 "
             "'error' 停止运行。",
         ),
+        alias=MultilingualString(
+            en="When nothing is detected",
+            es="Si no se detecta nada",
+            pt="Se nada for detectado",
+            de="Wenn nichts erkannt wird",
+            zh="未检测到对象时",
+        ),
     )  # type: ignore
 
     device: schema_field(
@@ -310,6 +375,13 @@ class SAM3SegmentConverterSchema(AddColumnsConverterSchema):
             de="Gerät, auf dem das Segmentierungsmodell läuft. SAM 3 ist ein "
             "großes Modell, daher ist eine GPU deutlich schneller als die CPU.",
             zh="运行分割模型的设备。SAM 3 是大模型，GPU 比 CPU 快得多。",
+        ),
+        alias=MultilingualString(
+            en="Device",
+            es="Dispositivo",
+            pt="Dispositivo",
+            de="Gerät",
+            zh="设备",
         ),
     )  # type: ignore
 
@@ -496,34 +568,6 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         self.device = f"cuda:{device_index}" if device_index >= 0 else "cpu"
         self.column_types: Dict[str, DashAIDataType] = {}
 
-    @classmethod
-    def download(cls, report: Optional[ProgressReporter] = None) -> None:
-        """Log in to HuggingFace before downloading these gated weights.
-
-        ``ComponentDownloadJob.run`` calls ``component_class.download(...)``
-        directly, without applying any credential first, so downloading a
-        gated repo through the download job only works today if a token
-        happens to already be persisted on disk by some other path.
-        ``HuggingFaceCredential.apply()`` is what performs the actual Hub
-        login, and it is otherwise only invoked by ``_get_segmenter``, at
-        inference time. This override closes that gap for this converter by
-        applying the credential first and then delegating to
-        ``HFPretrainedDownloadMixin.download`` for the actual
-        ``snapshot_download``. ``get_credential`` is an instance method, but
-        its body only resolves the credential class from the registry and
-        never touches ``self``, so the same lookup is repeated here directly
-        against the registry to keep this a classmethod.
-
-        Parameters
-        ----------
-        report : ProgressReporter, optional
-            Progress callback forwarded to
-            ``HFPretrainedDownloadMixin.download``.
-        """
-        credential_class = di["component_registry"]["HuggingFaceCredential"]["class"]
-        credential_class().apply()
-        super().download(report)
-
     def fit(
         self, x: "DashAIDataset", y: "DashAIDataset" = None
     ) -> "SAM3SegmentConverter":
@@ -552,9 +596,10 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         existing converter test relies on), it is returned unchanged and
         neither the HuggingFace credential nor the network are touched.
         Otherwise a real :class:`SAM3Segmenter` is built lazily, pointed at
-        this component's own downloaded weights (or the Hub repo id as a
-        fallback), after applying the stored HuggingFace credential so a
-        gated download can authenticate.
+        this component's own downloaded weights, or at the Hub repo id as a
+        fallback. Only the fallback applies the stored HuggingFace credential
+        so a gated download can authenticate; downloaded weights load without
+        a login, which needs the network.
 
         Returns
         -------
@@ -569,7 +614,8 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         # from_pretrained failure is turned into an actionable message by
         # SAM3Segmenter._ensure_loaded, naming the model page and the
         # required credential instead of a raw HTTP 401/403.
-        self.get_credential("HuggingFaceCredential").apply()
+        if not self.is_downloaded():
+            self.get_credential("HuggingFaceCredential").apply()
 
         self._segmenter = SAM3Segmenter(
             model_source=self._pretrained_source(None),

@@ -37,6 +37,13 @@ class Precision(ClassificationMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Precision",
+        es="Precisión",
+        pt="Precisão",
+        de="Präzision",
+        zh="精确率",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Fraction of predicted positives that are correct, "

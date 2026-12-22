@@ -33,6 +33,13 @@ class DaviesBouldin(ClusteringMetric):
     """
 
     MAXIMIZE = False
+    DISPLAY_NAME = MultilingualString(
+        en="Davies-Bouldin Index",
+        es="Índice de Davies-Bouldin",
+        pt="Índice de Davies-Bouldin",
+        de="Davies-Bouldin-Index",
+        zh="Davies-Bouldin 指数",
+    )
     DESCRIPTION = MultilingualString(
         en="Lower values indicate clusters that are more compact and separated.",
         es="Valores menores indican clusters mas compactos y separados.",

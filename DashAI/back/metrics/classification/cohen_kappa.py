@@ -41,6 +41,13 @@ class CohenKappa(ClassificationMetric):
            sklearn.metrics.cohen_kappa_score.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Cohen's Kappa",
+        es="Kappa de Cohen",
+        pt="Kappa de Cohen",
+        de="Cohens Kappa",
+        zh="Cohen Kappa 系数",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Cohen Kappa score measures the agreement between two raters "

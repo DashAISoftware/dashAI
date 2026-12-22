@@ -182,6 +182,13 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
             " das verwendet werden soll.",
             zh="要使用的预训练 SentenceTransformer 交叉编码器模型。",
         ),
+        alias=MultilingualString(
+            en="Model name",
+            es="Nombre del modelo",
+            pt="Nome do modelo",
+            de="Modellname",
+            zh="模型名称",
+        ),
     )  # type: ignore
 
     top_k: schema_field(
@@ -191,8 +198,8 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
             en="Final number of chunks to return after reranking. The "
             "candidate set size is determined by the child retriever's own "
             "selected chunks (top-k).",
-            es="Número final de fragmentos a devolver tras el reordenamiento. "
-            "El tamaño del conjunto candidato lo definen los fragmentos "
+            es="Número final de segmentos a devolver tras el reordenamiento. "
+            "El tamaño del conjunto candidato lo definen los segmentos "
             "seleccionados (top-k) del propio recuperador hijo.",
             pt="Número final de fragmentos a devolver após o reordenamento. "
             "O tamanho do conjunto candidato é definido pelos trechos "
@@ -201,6 +208,13 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
             " Chunks. Die Größe des Kandidatensatzes wird durch die eigenen"
             " ausgewählten Fragmente (Top-k) des Kind-Retrievers bestimmt.",
             zh="重新排序后最终要返回的块数量。候选集大小由子检索器自身的已选片段（top-k）决定。",
+        ),
+        alias=MultilingualString(
+            en="Selected chunks (top-k)",
+            es="Fragmentos seleccionados (top-k)",
+            pt="Trechos selecionados (top-k)",
+            de="Ausgewählte Fragmente (Top-k)",
+            zh="已选片段（top-k）",
         ),
     )  # type: ignore
 
@@ -213,6 +227,13 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
             pt="O recuperador filho cujos candidatos serão reordenados.",
             de="Der Kind-Retriever, dessen Kandidaten neu bewertet werden.",
             zh="其候选将被重新排序的子检索器。",
+        ),
+        alias=MultilingualString(
+            en="Child retriever",
+            es="Recuperador hijo",
+            pt="Recuperador filho",
+            de="Untergeordneter Retriever",
+            zh="子检索器",
         ),
     )  # type: ignore
 

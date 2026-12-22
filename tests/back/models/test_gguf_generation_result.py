@@ -32,7 +32,13 @@ def _model(cls, response):
     m.model = _FakeLlama(response)
     m.max_tokens = 16
     m.temperature = 0.0
+    m.top_p = 0.95
+    m.top_k = 40
+    m.min_p = 0.05
+    m.repeat_penalty = 1.0
+    m.presence_penalty = 0.0
     m.frequency_penalty = 0.0
+    m.seed = -1
     return m
 
 
