@@ -1,5 +1,7 @@
 """DashAI K-Means clustering model."""
 
+from typing import TYPE_CHECKING
+
 from sklearn.cluster import KMeans as _KMeans
 
 from DashAI.back.core.schema_fields import (
@@ -9,9 +11,15 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.clustering_model import AssignsNewRows
 from DashAI.back.models.scikit_learn.sklearn_like_clusterer import (
     SklearnLikeClusterer,
 )
+
+if TYPE_CHECKING:
+    from numpy import ndarray
+
+    from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
 
 class KMeansClusteringSchema(BaseSchema):
@@ -108,7 +116,7 @@ class KMeansClusteringSchema(BaseSchema):
     )  # type: ignore
 
 
-class KMeansClustering(SklearnLikeClusterer, _KMeans):
+class KMeansClustering(SklearnLikeClusterer, _KMeans, AssignsNewRows):
     """K-Means clustering model for the Models module.
 
     K-Means is a centroid-based unsupervised algorithm. It fits ``n_clusters``
@@ -153,9 +161,17 @@ class KMeansClustering(SklearnLikeClusterer, _KMeans):
         """
         super().__init__(**kwargs)
 
-    def get_fit_attributes(self) -> dict:
-        """Return K-Means post-fit attributes for the converter report."""
-        return {
-            "cluster_centers": self.cluster_centers_.tolist(),
-            "inertia": float(self.inertia_),
-        }
+    def assign_clusters(self, x: "DashAIDataset") -> "ndarray":
+        """Assign each row to the cluster of its closest centre.
+
+        Parameters
+        ----------
+        x : DashAIDataset
+            Rows with the columns the model was fitted on.
+
+        Returns
+        -------
+        numpy.ndarray
+            One cluster label per row.
+        """
+        return self._predict_new_rows(x)

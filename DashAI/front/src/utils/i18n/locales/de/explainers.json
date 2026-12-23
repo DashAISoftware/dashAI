@@ -10,7 +10,7 @@
     "downloadSvg": "Als SVG herunterladen",
     "editPlot": "Diagramm bearbeiten",
     "fullscreen": "Vollbild",
-    "resetPlot": "Bearbeitungen zuruecksetzen"
+    "resetPlot": "Bearbeitungen zurücksetzen"
   },
   "error": {
     "explainerFailed": "Erklärungsmodell konnte nicht generiert werden.",

@@ -14,6 +14,7 @@ from DashAI.back.dependencies.database.models import (
     Run,
     RunPlot,
 )
+from DashAI.back.evaluation.strategy_params import run_strategy_params
 from DashAI.back.job.base_job import BaseJob, JobError, join_error_messages
 from DashAI.back.metrics.base_metric import BaseMetric
 from DashAI.back.optimizers.base_optimizer import BaseOptimizer
@@ -122,7 +123,7 @@ class ModelJob(BaseJob):
                 if cancelled:
                     run.set_status_as_cancelled()
                 else:
-                    run.set_status_as_error()
+                    run.set_status_as_error(self.ended_at)
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
@@ -242,6 +243,12 @@ class ModelJob(BaseJob):
                     ) from e
 
                 try:
+                    # The options this run trains with, so a later stage can
+                    # tell a run that trained with them from one that did not.
+                    run.strategy_params = run_strategy_params(
+                        model_session.strategy_params,
+                        preparation_results["evaluation_strategy_class"],
+                    )
                     run.set_status_as_started()
                     db.commit()
                 except exc.SQLAlchemyError as e:
@@ -658,11 +665,25 @@ class ModelJob(BaseJob):
         kind = getattr(evaluation_strategy_class, "KIND", "holdout")
         cut_unit = None
         if kind == "full":
-            prepare_unit = PrepareWithoutTargetUnit(
-                task_name=model_session.task_name,
-                input_columns=io.inputs,
-                standardise=True,
-            )
+            prepare_config = {
+                "task_name": model_session.task_name,
+                "input_columns": io.inputs,
+            }
+            if model_session.strategy_params is None:
+                # A session stored before strategies had options: its runs
+                # keep standardising inside the run, as they always did, so
+                # re-training one gives the labels and metrics it had.
+                prepare_config["standardise"] = True
+            elif session_has_steps(model_session):
+                # The session's scaling, fitted on every row by
+                # PreprocessingJob.
+                prepare_config["input_column_refs"] = [
+                    ref.model_dump(mode="json") for ref in io.input_refs
+                ]
+                prepare_config["preprocessing_artifacts_path"] = (
+                    model_session.preprocessing_artifacts_path
+                )
+            prepare_unit = PrepareWithoutTargetUnit(**prepare_config)
         elif kind == "backtest":
             # A backtest recomputes its cuts from the session every time: they
             # are steps of the prepared series, not rows a re-train reuses.

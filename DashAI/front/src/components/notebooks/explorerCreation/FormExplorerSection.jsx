@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Box } from "@mui/material";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import { useSnackbar } from "notistack";
@@ -6,7 +6,11 @@ import ParameterStepExplorer from "./ParameterStepExplorer";
 import ScopeStepExplorer from "./ScopeStepExplorer";
 import { createNotebookExplorer, getExplorerById } from "../../../api/explorer";
 import { enqueueExplorerJob } from "../../../api/job";
+import { SchemaColumnsProvider } from "../../../contexts/SchemaColumnsContext";
+import { useNotebookColumns } from "../notebookColumns";
 import { startJobPolling } from "../../../utils/jobPoller";
+import { stripFolders } from "../../../utils/pathText";
+import { schemaHasColumnField } from "../../../utils/schema";
 import { useTranslation } from "react-i18next";
 
 export default function FormExplorerSection({
@@ -17,27 +21,25 @@ export default function FormExplorerSection({
   notebook,
   hideButtons = false,
 }) {
-  const [classColumnInitialValue, setClassColumnInitialValue] = useState(null);
   const [scopeColumns, setScopeColumns] = useState([]);
   const [documentScope, setDocumentScope] = useState(null);
-  const [formValues, setFormValues] = useState({
-    notebook_id: notebook.id,
-    explorer: tool.name,
-    parameters: {
-      params: {},
-      scope: {
-        columns: [],
-        rows: [],
-      },
-      order: 1,
-      target_index: null,
-    },
-  });
+  // Only a form with a column field needs the dataset's columns.
+  const needsColumns = useMemo(
+    () => schemaHasColumnField(tool?.schema),
+    [tool?.schema],
+  );
+  const { columns: datasetColumns, loading: loadingColumns } =
+    useNotebookColumns(notebook, needsColumns);
 
   const { setExplorersAndConverters, setLastAddedItemId } =
     useExplorersAndConverters();
   const { enqueueSnackbar } = useSnackbar();
   const { t } = useTranslation(["datasets", "common"]);
+
+  const scopeColumnNames = useMemo(
+    () => scopeColumns.map((column) => column.columnName),
+    [scopeColumns],
+  );
 
   const handleSaveExplorer = async (params) => {
     try {
@@ -101,7 +103,8 @@ export default function FormExplorerSection({
             } else {
               enqueueSnackbar(
                 t("datasets:error.errorProcessingExplorer", {
-                  error: result?.error_msg || t("common:unknownError"),
+                  error:
+                    stripFolders(result?.error_msg) || t("common:unknownError"),
                 }),
                 { variant: "error" },
               );
@@ -113,18 +116,19 @@ export default function FormExplorerSection({
       handleClose();
     } catch (error) {
       console.error("Error creating explorer:", error);
-      enqueueSnackbar(t("datasets:error.failedToCreateExplorer"), {
-        variant: "error",
-      });
+      // The backend says what to change, such as a parameter rule that does
+      // not hold: show it instead of a bare failure.
+      const detail = error?.response?.data?.detail;
+      enqueueSnackbar(
+        typeof detail === "string" && detail !== ""
+          ? t("datasets:error.failedToCreateExplorerWithDetail", {
+              error: stripFolders(detail),
+            })
+          : t("datasets:error.failedToCreateExplorer"),
+        { variant: "error" },
+      );
     }
   };
-
-  useEffect(() => {
-    const copyValues = structuredClone(formValues);
-    copyValues.parameters.target_index = classColumnInitialValue;
-    copyValues.parameters.scope.columns = scopeColumns.map((c) => c.columnName);
-    setFormValues(copyValues);
-  }, [classColumnInitialValue, scopeColumns]);
 
   return (
     <Box
@@ -139,8 +143,6 @@ export default function FormExplorerSection({
     >
       {step === 0 && (
         <ScopeStepExplorer
-          classColumnInitialValue={classColumnInitialValue}
-          setClassColumnInitialValue={setClassColumnInitialValue}
           notebook={notebook}
           tool={tool}
           scopeColumns={scopeColumns}
@@ -157,13 +159,19 @@ export default function FormExplorerSection({
       )}
 
       {step === 1 && (
-        <ParameterStepExplorer
-          explorer={tool.name}
-          initialParams={{}}
-          handleSaveExplorer={handleSaveExplorer}
-          setStep={setStep}
-          hideButtons={hideButtons}
-        />
+        <SchemaColumnsProvider
+          columns={datasetColumns}
+          scopeColumnNames={scopeColumnNames}
+          loading={loadingColumns}
+        >
+          <ParameterStepExplorer
+            explorer={tool.name}
+            initialParams={{}}
+            handleSaveExplorer={handleSaveExplorer}
+            setStep={setStep}
+            hideButtons={hideButtons}
+          />
+        </SchemaColumnsProvider>
       )}
     </Box>
   );

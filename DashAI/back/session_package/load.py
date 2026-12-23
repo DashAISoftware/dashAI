@@ -1,12 +1,17 @@
 """Import a ``.dashai`` file as a new model session.
 
-Importing never opens a pickle: it checks the manifest and the recipe, copies
-files into the DashAI folders and creates new rows. The models only run code
-when they are used. Nothing that already exists is changed: names that clash
-get a number, and a failure halfway removes every row and file it created.
+Importing checks the manifest and the recipe, copies files into the DashAI
+folders and creates new rows. Saved plots are read as plain data only (JSON,
+or a legacy pickle through a reader that refuses every class and function) and
+written back as JSON, so a crafted plot file cannot run code. Trained models
+and preprocessors are pickles by nature and run code when they are used, so
+only files from a trusted source should be imported. Nothing that already
+exists is changed: names that clash get a number, and a failure halfway
+removes every row and file it created.
 """
 
 import json
+import logging
 import os
 import shutil
 import tempfile
@@ -30,6 +35,7 @@ from DashAI.back.session_package.export import (
     DATASET_ENTRY,
     FORMAT_1_COLUMN_FIELDS,
     KIND_SESSION,
+    OPTIONAL_SESSION_FIELDS,
     PLOT_FIELDS,
     PREPROCESSING_ENTRY,
     RUN_FIELDS,
@@ -43,13 +49,15 @@ from DashAI.back.units.forecast_scope import forecasts_file
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
 
+logger = logging.getLogger(__name__)
+
 NOT_A_SESSION = "{path} is not a DashAI session file"
 
 
 def _import_run_plots(
     entry: Dict[str, Any], workdir: Path, runs_dir: Path, key: str, created: list
 ) -> List[tuple]:
-    """Copy a run's saved plots out of the package, for its ``run_plot`` rows.
+    """Read a run's saved plots out of the package, for its ``run_plot`` rows.
 
     A package with ``run_plots`` carries every view and its edits; an item
     whose file is not in the archive, whose view is not one of ``VIEWS`` or
@@ -58,6 +66,10 @@ def _import_run_plots(
     only the legacy one-pickle-per-plot HPO entries, combined here into the
     ``hyperparameter`` view.
 
+    Every plot file is read as plain data and written again as JSON, never
+    copied as is, so what lands in the runs folder is always safe to open. A
+    file that is not plain data is skipped with a warning.
+
     Returns
     -------
     list of tuple
@@ -65,7 +77,9 @@ def _import_run_plots(
     """
     from DashAI.back.core.run_plots import (
         VIEWS,
+        UnsafePlotFileError,
         legacy_hpo_leaves,
+        read_run_plot_file,
         run_plot_file,
         write_run_plot_file,
     )
@@ -79,17 +93,26 @@ def _import_run_plots(
                 continue
             if not source.is_file():
                 continue
+            try:
+                items = read_run_plot_file(source)
+            except UnsafePlotFileError as error:
+                logger.warning("Skipped the imported %s plots: %s", item["view"], error)
+                continue
             seen.add(item["view"])
             target = run_plot_file(runs_dir, item["view"], key)
             created.append(target)
-            shutil.copy2(source, target)
+            write_run_plot_file(target, items)
             plots.append((item["view"], target, item.get("plot_overrides")))
         return plots
 
     legacy = entry.get("plots") or {}
-    leaves = legacy_hpo_leaves(
-        [str(workdir / legacy[field]) for field in PLOT_FIELDS if legacy.get(field)]
-    )
+    try:
+        leaves = legacy_hpo_leaves(
+            [str(workdir / legacy[field]) for field in PLOT_FIELDS if legacy.get(field)]
+        )
+    except UnsafePlotFileError as error:
+        logger.warning("Skipped the imported hyperparameter plots: %s", error)
+        leaves = []
     if leaves:
         target = run_plot_file(runs_dir, "hyperparameter", key)
         created.append(target)
@@ -102,6 +125,25 @@ class UnsafePackageError(ModelPackageError):
     """An entry of the zip would be written outside the extraction folder."""
 
     code = "unsafe_file"
+
+
+class UntrustedPackageError(ModelPackageError):
+    """The file carries trained models and the user did not say they trust it."""
+
+    code = "untrusted_package"
+
+
+def carries_code(recipe: Dict[str, Any], workdir: Path) -> bool:
+    """Whether importing the file brings in pickled objects that run code.
+
+    Trained models and fitted preprocessing are saved as pickles (joblib,
+    torch), which run code when they are loaded. A file that only carries the
+    recipe, the dataset and plots brings in plain data only.
+    """
+    if any(entry.get("model_entry") for entry in recipe["runs"]):
+        return True
+    preprocessing = workdir / PREPROCESSING_ENTRY
+    return preprocessing.is_dir() and any(preprocessing.iterdir())
 
 
 def unique_name(base: str, taken: Set[str]) -> str:
@@ -233,6 +275,43 @@ def _column_roles(session: Dict[str, Any], component_registry: Any) -> Dict:
     )
 
 
+def _check_derived_preprocessing(
+    session: Dict[str, Any], column_roles: Dict, component_registry: Any
+) -> None:
+    """Refuse a session whose steps are not the ones its strategy's options give.
+
+    For a strategy that derives the session's preprocessing from its options
+    (the scaling of a full-dataset session), the options are the source of
+    truth and the steps follow from them. A file whose two disagree, or one
+    written before options existed that has steps, carries a fitted
+    preprocessing no option stands for, so it is not imported.
+    """
+    from DashAI.back.evaluation.strategy_params import (
+        StrategyParamsError,
+        check_derived_preprocessing,
+    )
+    from DashAI.back.tasks.session_roles import SessionColumnRoles, session_task
+
+    name = session["evaluation_strategy"]
+    if name not in component_registry:
+        return
+    strategy_class = component_registry[name]["class"]
+    if not getattr(strategy_class, "DERIVES_PREPROCESSING", False):
+        return
+    task = session_task(session["task_name"], component_registry)
+    refs = SessionColumnRoles.from_stored(column_roles).refs()
+    try:
+        check_derived_preprocessing(
+            strategy_class,
+            session.get("strategy_params"),
+            session["preprocessing"],
+            list(task.io_columns(refs).inputs),
+            component_registry,
+        )
+    except StrategyParamsError as e:
+        raise ModelPackageError(str(e)) from e
+
+
 def _check_components(recipe: Dict[str, Any], component_registry: Any) -> None:
     session = recipe["session"]
     steps = (session["preprocessing"] or {}).get("steps") or []
@@ -302,8 +381,16 @@ def import_session_package(
     config: Dict[str, Any],
     job_queue: Any,
     language: str = "en",
+    trusted: bool = False,
 ) -> Dict[str, Any]:
     """Create a new session, its dataset and runs from a ``.dashai`` file.
+
+    Parameters
+    ----------
+    trusted : bool
+        Whether the user said they trust the file. A file that carries
+        trained models or fitted preprocessing (see ``carries_code``) is
+        refused without it, since those run code when they are used.
 
     Returns
     -------
@@ -319,7 +406,10 @@ def import_session_package(
     ------
     ModelPackageError
         If the file is not a DashAI session, is unsafe, is newer than this
-        DashAI reads, or needs a plugin or component that is missing.
+        DashAI reads, needs a plugin or component that is missing, or has
+        preprocessing steps its evaluation strategy's options do not give.
+    UntrustedPackageError
+        If the file carries code and ``trusted`` is not set.
     """
     from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
     from DashAI.back.core.enums.status import RunStatus
@@ -339,6 +429,12 @@ def import_session_package(
     try:
         recipe, notes = _read_package(path, workdir)
         _check_components(recipe, component_registry)
+        if not trusted and carries_code(recipe, workdir):
+            raise UntrustedPackageError(
+                "This file carries trained models, which run code when they are "
+                "used. Import it only if you trust where it comes from, and "
+                "confirm that you do."
+            )
         recipe_session = recipe["session"]
         # A file always says how its encoders treat an unseen category, so
         # one that does not was written before they treated it by default,
@@ -348,6 +444,8 @@ def import_session_package(
             recipe_session["preprocessing"], lambda converter: "error"
         )
         has_steps = bool((recipe_session["preprocessing"] or {}).get("steps"))
+        column_roles = _column_roles(recipe_session, component_registry)
+        _check_derived_preprocessing(recipe_session, column_roles, component_registry)
 
         try:
             # Files are copied before the transaction opens: SQLite locks the
@@ -402,7 +500,11 @@ def import_session_package(
                             for field in SESSION_FIELDS
                             if field not in ("name", "column_roles")
                         },
-                        column_roles=_column_roles(recipe_session, component_registry),
+                        **{
+                            field: recipe_session.get(field)
+                            for field in OPTIONAL_SESSION_FIELDS
+                        },
+                        column_roles=column_roles,
                         name=session_name,
                         dataset_id=dataset.id,
                         preprocessing_status="pending" if has_steps else "ready",
@@ -427,6 +529,7 @@ def import_session_package(
                             # as never trained, so it has none.
                             run.exogenous = entry.get("exogenous")
                             run.resolved_parameters = entry.get("resolved_parameters")
+                            run.strategy_params = entry.get("strategy_params")
                         if files is None:
                             recipe_runs.append(entry["name"])
                             db.add(run)

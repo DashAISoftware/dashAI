@@ -1,8 +1,9 @@
 {
-  "advancedConfiguration": "Configuración Avanzada",
+  "advancedConfiguration": "Configuración avanzada",
   "atLeastTwoOptions": "Elige al menos dos opciones",
-  "enterValue": "Ingrese un valor",
+  "enterValue": "Ingresa un valor",
   "error": {
+    "lowerAboveUpper": "El límite inferior debe ser menor o igual que el límite superior",
     "invalidValue": "{{field}} tiene un valor no válido",
     "maxLength": "{{field}} debe tener como máximo {{limit}} caracteres",
     "maxValue": "{{field}} debe ser menor o igual a {{limit}}",
@@ -17,9 +18,12 @@
     "tooFewValues": "{{field}} tiene muy pocos valores, el mínimo es {{limit}}",
     "tooManyValues": "{{field}} tiene demasiados valores, el máximo es {{limit}}"
   },
+  "loadingColumns": "Cargando las columnas del dataset…",
   "lowerBound": "Límite inferior del espacio de búsqueda",
   "mustBeGreaterThan": "{{field}} debe ser mayor que {{limit}}",
   "mustBeLessThan": "{{field}} debe ser menor que {{limit}}",
+  "noColumn": "Sin columna",
+  "noColumnAvailable": "Ninguna columna del dataset sirve para este parámetro",
   "optimize": "Optimizar hiperparámetro {{name}}",
   "optionFalse": "Falso",
   "optionNone": "Ninguno",

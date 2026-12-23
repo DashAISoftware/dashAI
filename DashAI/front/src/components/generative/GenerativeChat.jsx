@@ -43,6 +43,7 @@ import {
   splitRAGOutputRows,
 } from "./utils";
 import { RAG_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
+import { getDateLocale } from "../../utils/localize";
 
 /**
  * Extracts the user's message text from a process's input rows.
@@ -117,7 +118,8 @@ export default function GenerativeChat({
   const [modelsByName, setModelsByName] = useState({});
   const [credentialsDialogOpen, setCredentialsDialogOpen] = useState(false);
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["generative", "credentials"]);
+  const { t, i18n } = useTranslation(["generative", "credentials"]);
+  const dateLocale = getDateLocale(i18n.language);
   const pollingProcessIdsRef = useRef(new Set());
 
   const scrollToBottom = (force = false) => {
@@ -647,9 +649,9 @@ export default function GenerativeChat({
                     <ChatBubble
                       messages={message.input}
                       sender={"User"}
-                      timestamp={new Date(
-                        message.timestamp,
-                      ).toLocaleTimeString()}
+                      timestamp={new Date(message.timestamp).toLocaleTimeString(
+                        dateLocale,
+                      )}
                       isUser={true}
                     />
                     {message.status === 3 ? (
@@ -660,7 +662,7 @@ export default function GenerativeChat({
                           <>
                             <ChatBubble
                               messages={message.output}
-                              sender={"Model"}
+                              sender={t("common:model")}
                               timestamp={null} // We'll handle timestamp separately
                               references={message.referenceOutput}
                             />
@@ -686,9 +688,9 @@ export default function GenerativeChat({
                                   opacity: 0.7,
                                 }}
                               >
-                                {new Date(
-                                  message.end_time,
-                                ).toLocaleTimeString()}
+                                {new Date(message.end_time).toLocaleTimeString(
+                                  dateLocale,
+                                )}
                               </Box>
                             </Box>
                           </>
@@ -696,17 +698,17 @@ export default function GenerativeChat({
                           // For non-RAG messages, use normal ChatBubble with timestamp
                           <ChatBubble
                             messages={message.output}
-                            sender={"Model"}
+                            sender={t("common:model")}
                             timestamp={new Date(
                               message.end_time,
-                            ).toLocaleTimeString()}
+                            ).toLocaleTimeString(dateLocale)}
                           />
                         )}
                       </>
                     ) : message.status === 4 || message.status === 5 ? (
                       <ChatBubble
                         messages={message.status === 4 ? message.output : null}
-                        sender={"Model"}
+                        sender={t("common:model")}
                         isError={message.status === 4}
                         isCancelled={message.status === 5}
                         actions={
@@ -728,7 +730,9 @@ export default function GenerativeChat({
                         }
                         timestamp={
                           message.end_time
-                            ? new Date(message.end_time).toLocaleTimeString()
+                            ? new Date(message.end_time).toLocaleTimeString(
+                                dateLocale,
+                              )
                             : null
                         }
                       />
@@ -741,7 +745,10 @@ export default function GenerativeChat({
                         {resolveRAGProgressText(message.progress) ? (
                           <RAGChatProgress progress={message.progress} />
                         ) : (
-                          <ChatBubble isWaiting={true} sender="Model" />
+                          <ChatBubble
+                            isWaiting={true}
+                            sender={t("common:model")}
+                          />
                         )}
                         {/* Only where the chat job still has to index: with
                             eager indexing this is the fallback path, and
@@ -785,6 +792,7 @@ export default function GenerativeChat({
         {showScrollButton && (
           <IconButton
             onClick={() => scrollToBottom(true)}
+            aria-label={t("generative:label.scrollToBottom")}
             sx={{
               position: "absolute",
               bottom: 16,

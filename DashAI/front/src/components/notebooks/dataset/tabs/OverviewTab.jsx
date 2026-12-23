@@ -16,6 +16,7 @@ import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
 import { getColorByColumnType } from "../../../../utils";
 import { getColumnTypeLabel } from "../../../../utils/typesLists";
+import { tableOf } from "../../../../utils/tableSource";
 
 const OverviewTab = ({
   dataset,
@@ -83,7 +84,7 @@ const OverviewTab = ({
             fetchPage={fetchDatasetPage}
             deps={[dataset.file_path]}
             initialPageSize={10}
-            datasetPath={dataset.file_path}
+            tableSource={tableOf("dataset", dataset.id)}
             datasetId={dataset.id}
             datasetName={dataset.name}
             onEditColumn={onEditColumnName}

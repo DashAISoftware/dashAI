@@ -130,6 +130,23 @@ SubFieldHeader.propTypes = {
   paramKey: PropTypes.string,
 };
 
+/**
+ * The component branch of a field that is a component or null, if it is one.
+ *
+ * Such a field is an `anyOf` of exactly two branches: an object that names the
+ * `parent` its components descend from, and null.
+ *
+ * @param {object} fieldSchema one property of a formatted schema
+ * @returns {object|null} the component branch, or null for any other field
+ */
+const nullableParentBranch = (fieldSchema) => {
+  const branches = fieldSchema?.anyOf;
+  if (!Array.isArray(branches) || branches.length !== 2) return null;
+  const component = branches.find((branch) => Boolean(branch?.parent));
+  const admitsNull = branches.some((branch) => branch?.type === "null");
+  return component && admitsNull ? component : null;
+};
+
 function FormSchemaRenderFields({
   modelSchema,
   formik,
@@ -251,6 +268,9 @@ function FormSchemaRenderFields({
       const value = formik?.values?.[objName];
       const error = formik?.errors?.[objName];
       const isOptimizable = fieldSchema.placeholder?.optimize !== undefined;
+      // A column of the dataset admits null, so its schema carries `anyOf`;
+      // it is still one control, drawn by FormSchemaField in a plain card.
+      const isColumn = fieldSchema["x-dashai-column"] !== undefined;
 
       const baseField = {
         value,
@@ -275,7 +295,22 @@ function FormSchemaRenderFields({
             field={baseField}
           />,
         );
-      } else if ("anyOf" in fieldSchema) {
+      } else if (nullableParentBranch(fieldSchema)) {
+        // A component field that also admits null (none_type around a
+        // component_field): the component selector with a "None" choice.
+        // Checked before `anyOf`, whose type chips only know scalars.
+        fields.push(
+          <FormSchemaFieldWithParent
+            key={objName}
+            name={objName}
+            field={baseField}
+            parent={nullableParentBranch(fieldSchema).parent}
+            label={fieldSchema.title}
+            description={description}
+            nullable
+          />,
+        );
+      } else if ("anyOf" in fieldSchema && !isColumn) {
         // FormSchemaFieldWithOptions renders its own card
         fields.push(
           <FormSchemaFieldWithOptions

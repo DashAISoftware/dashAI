@@ -3,6 +3,7 @@
   "atLeastTwoOptions": "Pick at least two options",
   "enterValue": "Enter a value",
   "error": {
+    "lowerAboveUpper": "Lower bound must be less than or equal to upper bound",
     "invalidValue": "{{field}} has an invalid value",
     "maxLength": "{{field}} must have at most {{limit}} characters",
     "maxValue": "{{field}} must be at most {{limit}}",
@@ -17,9 +18,12 @@
     "tooFewValues": "{{field}} has too few values, the minimum is {{limit}}",
     "tooManyValues": "{{field}} has too many values, the maximum is {{limit}}"
   },
+  "loadingColumns": "Loading the dataset columns…",
   "lowerBound": "Lower bound of search space",
   "mustBeGreaterThan": "{{field}} must be greater than {{limit}}",
   "mustBeLessThan": "{{field}} must be less than {{limit}}",
+  "noColumn": "No column",
+  "noColumnAvailable": "No column of the dataset fits this parameter",
   "optimize": "Optimize hyperparameter {{name}}",
   "optionFalse": "False",
   "optionNone": "None",

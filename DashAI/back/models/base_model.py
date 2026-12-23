@@ -49,6 +49,14 @@ class BaseModel(ConfigObject, metaclass=ABCMeta):
     """
 
     TYPE: Final[str] = "Model"
+    # A model's columns come from the session: the task chooses them with its
+    # roles, and preprocessing and prediction follow those roles. A column
+    # chosen in the model's parameters would bypass all three.
+    COLUMN_FIELDS_ALLOWED: Final[bool] = False
+    COLUMN_FIELDS_REFUSAL: Final[str] = (
+        "In a model, the columns are chosen with the task's roles, not with the "
+        "model's parameters."
+    )
     DISPLAY_NAME: str = ""
     DESCRIPTION: str = ""
     COLOR: str = "#795548"

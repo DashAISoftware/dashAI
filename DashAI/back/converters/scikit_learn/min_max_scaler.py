@@ -1,5 +1,6 @@
 from sklearn.preprocessing import MinMaxScaler as MinMaxScalerOperation
 
+from DashAI.back.converters.capabilities import ColumnScaler
 from DashAI.back.converters.category.scaling_and_normalization import (
     ScalingAndNormalizationConverter,
 )
@@ -36,6 +37,13 @@ class MinMaxScalerSchema(BaseSchema):
             de="Der Minimalwert des Bereichs, auf den die Daten skaliert werden.",
             zh="将数据缩放到的范围的最小值。",
         ),
+        alias=MultilingualString(
+            en="Range minimum",
+            es="Mínimo del rango",
+            pt="Mínimo do intervalo",
+            de="Bereichsminimum",
+            zh="范围最小值",
+        ),
     )  # type: ignore
     max_range: schema_field(
         float_field(ge=0),
@@ -46,6 +54,13 @@ class MinMaxScalerSchema(BaseSchema):
             pt="O valor máximo do intervalo para escalonar os dados.",
             de="Der Maximalwert des Bereichs, auf den die Daten skaliert werden.",
             zh="将数据缩放到的范围的最大值。",
+        ),
+        alias=MultilingualString(
+            en="Range maximum",
+            es="Máximo del rango",
+            pt="Máximo do intervalo",
+            de="Bereichsmaximum",
+            zh="范围最大值",
         ),
     )  # type: ignore
     clip: schema_field(
@@ -60,6 +75,13 @@ class MinMaxScalerSchema(BaseSchema):
             ),
             de="Auf True setzen, um die Daten auf den Merkmalsbereich zu begrenzen.",
             zh="设置为 True 以将数据裁剪到特征范围内。",
+        ),
+        alias=MultilingualString(
+            en="Clip to range",
+            es="Recortar al rango",
+            pt="Recortar ao intervalo",
+            de="Auf den Bereich begrenzen",
+            zh="裁剪到范围",
         ),
     )  # type: ignore
 
@@ -83,7 +105,10 @@ class MinMaxScalerSchema(BaseSchema):
 
 
 class MinMaxScaler(
-    ScalingAndNormalizationConverter, SklearnWrapper, MinMaxScalerOperation
+    ScalingAndNormalizationConverter,
+    ColumnScaler,
+    SklearnWrapper,
+    MinMaxScalerOperation,
 ):
     """Scale each feature to a fixed range, by default [0, 1].
 

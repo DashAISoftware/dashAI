@@ -259,7 +259,7 @@ class DateRangeConverter(BasicPreprocessingConverter, BaseConverter):
             "la primera fila recibe la fecha de inicio y cada fila siguiente "
             "el período siguiente de la frecuencia. Úsalo solo si las filas "
             "ya están en orden temporal, una por período y sin períodos "
-            "faltantes: el conversor no puede comprobarlo y fecha las filas "
+            "faltantes: el convertidor no puede comprobarlo y fecha las filas "
             "tal como vienen. No lee ninguna columna y solo funciona en un "
             "cuaderno."
         ),
@@ -276,7 +276,7 @@ class DateRangeConverter(BasicPreprocessingConverter, BaseConverter):
             "hinzu: Die erste Zeile erhält das Startdatum, jede folgende "
             "Zeile den nächsten Zeitraum der Frequenz. Nur verwenden, wenn "
             "die Zeilen schon zeitlich geordnet sind, eine pro Zeitraum und "
-            "ohne fehlende Zeiträume: Der Converter kann das nicht prüfen "
+            "ohne fehlende Zeiträume: Der Konverter kann das nicht prüfen "
             "und datiert die Zeilen so, wie sie kommen. Liest keine Spalte "
             "und läuft nur in einem Notizbuch."
         ),

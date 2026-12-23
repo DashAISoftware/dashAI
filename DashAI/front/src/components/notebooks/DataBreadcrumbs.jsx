@@ -121,13 +121,13 @@ export default function DataBreadcrumbs() {
               backgroundColor: "action.hover",
             },
           }}
-          aria-label="Go back"
+          aria-label={t("common:back")}
         >
           <ArrowBackIcon fontSize="small" />
         </IconButton>
       )}
       <Breadcrumbs
-        aria-label="breadcrumb"
+        aria-label={t("common:breadcrumb")}
         sx={{
           minHeight: "24px",
           display: "flex",

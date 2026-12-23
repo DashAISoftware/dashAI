@@ -13,7 +13,9 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { useGenerative } from "./GenerativeContext";
 import { useTranslation } from "react-i18next";
+import { getDateLocale } from "../../utils/localize";
 
 export default function SessionHistoryModal({
   historyChanges,
@@ -22,13 +24,18 @@ export default function SessionHistoryModal({
   setOpen,
 }) {
   const [expanded, setExpanded] = useState(false);
-  const { t } = useTranslation(["generative", "common"]);
+  const { t, i18n } = useTranslation(["generative", "common"]);
+  const dateLocale = getDateLocale(i18n.language);
 
   const handleClose = () => setOpen(false);
 
   const handleChange = (panel) => (event, isExpanded) => {
     setExpanded(isExpanded ? panel : false);
   };
+
+  const { tasks } = useGenerative();
+  const taskDisplayName =
+    tasks?.find((task) => task.name === taskName)?.display_name || taskName;
 
   return (
     <Modal open={open} onClose={handleClose}>
@@ -60,9 +67,11 @@ export default function SessionHistoryModal({
           }}
         >
           <Box display="flex" alignItems="center" gap={2}>
-            <Typography variant="h6">Change History</Typography>
+            <Typography variant="h6">
+              {t("generative:label.changeHistory")}
+            </Typography>
             <Chip
-              label={taskName}
+              label={taskDisplayName}
               variant="outlined"
               size="small"
               sx={{ ml: 2 }}
@@ -120,7 +129,7 @@ export default function SessionHistoryModal({
                   }}
                 >
                   <Typography variant="caption" color="text.secondary">
-                    {new Date(event.timestamp).toLocaleString()}
+                    {new Date(event.timestamp).toLocaleString(dateLocale)}
                   </Typography>
                   <Typography variant="body1" sx={{ flexGrow: 1 }}>
                     {event.description}

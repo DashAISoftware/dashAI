@@ -4,6 +4,7 @@ from typing import Any, Union
 from beartype import beartype
 from beartype.typing import Dict, List, Type
 
+from DashAI.back.core.schema_fields.column_field import schema_column_paths
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.registry.relationship_manager import RelationshipManager
 
@@ -11,6 +12,23 @@ logger = logging.getLogger(__name__)
 
 #: Registry entry field holding the registered class of a component.
 REGISTRY_CLASS_KEY = "class"
+
+#: Class attribute with which a component family, on its base class, says
+#: whether its components may declare column fields.
+COLUMN_FIELDS_ALLOWED_ATTR = "COLUMN_FIELDS_ALLOWED"
+
+#: Class attribute with which a family that does not admit column fields says
+#: why, for the message a refused component gets.
+COLUMN_FIELDS_REFUSAL_ATTR = "COLUMN_FIELDS_REFUSAL"
+
+
+class ColumnFieldNotAllowedError(TypeError):
+    """A component declares a column field its family does not admit.
+
+    Raised when the component is registered. Only the families whose base
+    class sets ``COLUMN_FIELDS_ALLOWED = True``, such as the explorers, may
+    declare column fields; a family without the attribute does not admit them.
+    """
 
 
 class ComponentRegistry:
@@ -53,6 +71,10 @@ class ComponentRegistry:
             List with the initial objects to be entered in the registry,
             by default None.
 
+        A component that declares a column field its family does not admit is
+        left out and the reason logged as an error, so an installed plugin
+        that breaks the rule cannot keep DashAI from starting.
+
         Raises
         ------
         TypeError
@@ -65,7 +87,10 @@ class ComponentRegistry:
 
         if initial_components is not None:
             for component in initial_components:
-                self.register_component(component)
+                try:
+                    self.register_component(component)
+                except ColumnFieldNotAllowedError as e:
+                    logger.error("Component not registered: %s", e)
 
         # Ensure every component carries the downloaded flag.
         self.seed_download_status()
@@ -138,6 +163,28 @@ class ComponentRegistry:
 
     @beartype
     def _get_base_type(self, new_component: type) -> str:
+        return self._get_base_class(new_component).TYPE
+
+    @staticmethod
+    @beartype
+    def _get_base_class(new_component: type) -> type:
+        """Find the base class of the component's family, the one with ``TYPE``.
+
+        Parameters
+        ----------
+        new_component : type
+            The component class.
+
+        Returns
+        -------
+        type
+            The family's base class, such as ``BaseExplorer``.
+
+        Raises
+        ------
+        TypeError
+            If no base class, or more than one, carries ``TYPE``.
+        """
         # select only base classes ancestors
         component_base_ancestors = [
             ancestor
@@ -172,7 +219,94 @@ class ComponentRegistry:
                 "base class has not class attribute TYPE"
             )
 
-        return base_classes_cantidates[0].TYPE
+        return base_classes_cantidates[0]
+
+    @classmethod
+    def column_field_refusal(cls, component: type) -> Union[str, None]:
+        """Say why the registry would refuse a component's column fields.
+
+        It checks what ``register_component`` checks about column fields,
+        without registering anything, so a caller can refuse every component
+        of a plugin when one of them would be refused.
+
+        Parameters
+        ----------
+        component : type
+            The component class.
+
+        Returns
+        -------
+        Union[str, None]
+            The reason the component would be refused, or None when its
+            column fields are fine. A class that is not a DashAI component
+            gets None too: registering it raises its own error.
+        """
+        try:
+            base_class = cls._get_base_class(component)
+        except TypeError:
+            return None
+        is_configurable_object = "ConfigObject" in [
+            klass.__name__ for klass in component.__mro__
+        ]
+        schema = (
+            component.get_schema()
+            if is_configurable_object and hasattr(component, "get_schema")
+            else None
+        )
+        try:
+            cls._check_column_fields(component, base_class, schema)
+        except ColumnFieldNotAllowedError as e:
+            return str(e)
+        return None
+
+    @staticmethod
+    def _check_column_fields(
+        component: type, base_class: type, schema: Union[Dict[str, Any], None]
+    ) -> None:
+        """Refuse a column field the component's family does not admit.
+
+        Whether a family admits column fields is said once, on its base class,
+        with ``COLUMN_FIELDS_ALLOWED``; a family without it does not admit
+        them. A component cannot say it for itself: the attribute is read from
+        the base class only, and a component that sets it is refused.
+
+        Parameters
+        ----------
+        component : type
+            The component being registered.
+        base_class : type
+            The base class of its family.
+        schema : Union[Dict[str, Any], None]
+            The component's JSON schema, None when it has none.
+
+        Raises
+        ------
+        ColumnFieldNotAllowedError
+            If the component sets ``COLUMN_FIELDS_ALLOWED`` itself, or declares
+            a column field its family does not admit.
+        """
+        for klass in component.__mro__:
+            if klass is not base_class and COLUMN_FIELDS_ALLOWED_ATTR in vars(klass):
+                raise ColumnFieldNotAllowedError(
+                    f"{component.__name__} ({base_class.TYPE}): "
+                    f"{COLUMN_FIELDS_ALLOWED_ATTR} is declared by the family "
+                    f"({base_class.__name__}), not by a component, and "
+                    f"{klass.__name__} declares it."
+                )
+
+        if not schema:
+            return
+        fields = schema_column_paths(schema)
+        if not fields or vars(base_class).get(COLUMN_FIELDS_ALLOWED_ATTR, False):
+            return
+
+        reason = vars(base_class).get(COLUMN_FIELDS_REFUSAL_ATTR) or (
+            f"Components of type {base_class.TYPE} do not take column fields."
+        )
+        raise ColumnFieldNotAllowedError(
+            f"{component.__name__} ({base_class.TYPE}) declares the column "
+            f"field(s) {', '.join(repr(field) for field in fields)}. {reason}"
+        )
 
     @staticmethod
     @beartype
@@ -210,9 +344,14 @@ class ComponentRegistry:
         new_component : Type
             The object to be registred.
 
-
+        Raises
+        ------
+        ColumnFieldNotAllowedError
+            If the component declares a column field its family does not
+            admit. Nothing is registered then.
         """
-        base_type = self._get_base_type(new_component)
+        base_class = self._get_base_class(new_component)
+        base_type = base_class.TYPE
 
         is_configurable_object = "ConfigObject" in [
             _class.__name__ for _class in new_component.__mro__
@@ -224,6 +363,9 @@ class ComponentRegistry:
                 '"get_schema" method although it was declared as a configurable '
                 "object."
             )
+
+        schema = new_component.get_schema() if is_configurable_object else None
+        self._check_column_fields(new_component, base_class, schema)
 
         _metadata = (
             new_component.get_metadata()
@@ -254,7 +396,7 @@ class ComponentRegistry:
             "type": base_type,
             "class": new_component,
             "configurable_object": is_configurable_object,
-            "schema": new_component.get_schema() if is_configurable_object else None,
+            "schema": schema,
             "metadata": _metadata,
             "description": getattr(new_component, "DESCRIPTION", None),
             "display_name": getattr(new_component, "DISPLAY_NAME", None),

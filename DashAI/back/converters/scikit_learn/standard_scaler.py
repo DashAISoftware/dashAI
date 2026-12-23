@@ -1,5 +1,6 @@
 from sklearn.preprocessing import StandardScaler as StandardScalerOperation
 
+from DashAI.back.converters.capabilities import ColumnScaler
 from DashAI.back.converters.category.scaling_and_normalization import (
     ScalingAndNormalizationConverter,
 )
@@ -30,6 +31,13 @@ class StandardScalerSchema(BaseSchema):
             de="Wenn True, werden die Daten vor der Skalierung zentriert.",
             zh="如果为 True，则在缩放前对数据进行中心化。",
         ),
+        alias=MultilingualString(
+            en="Center data",
+            es="Centrar datos",
+            pt="Centralizar dados",
+            de="Daten zentrieren",
+            zh="中心化数据",
+        ),
     )  # type: ignore
     with_std: schema_field(
         bool_field(),
@@ -53,11 +61,21 @@ class StandardScalerSchema(BaseSchema):
             ),
             zh="如果为 True，则将数据缩放到单位方差（或等价地，单位标准差）。",
         ),
+        alias=MultilingualString(
+            en="Scale to unit variance",
+            es="Escalar a varianza unitaria",
+            pt="Escalar para variância unitária",
+            de="Auf Einheitsvarianz skalieren",
+            zh="缩放到单位方差",
+        ),
     )  # type: ignore
 
 
 class StandardScaler(
-    ScalingAndNormalizationConverter, SklearnWrapper, StandardScalerOperation
+    ScalingAndNormalizationConverter,
+    ColumnScaler,
+    SklearnWrapper,
+    StandardScalerOperation,
 ):
     """Standardize features by removing the mean and scaling to unit variance.
 
