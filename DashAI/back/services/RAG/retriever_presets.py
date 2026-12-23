@@ -11,17 +11,17 @@ from typing import Any, Dict, Final, List, Optional, Tuple
 
 from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.RAG.component_references import (
+    CHILDREN_KEY,
+    COMPONENT_KEY,
+    PARAMS_KEY,
+)
 from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_SEMANTIC_MODEL_NAME,
     DEFAULT_TOP_K,
     default_hybrid_retriever,
     default_keyword_retriever,
     default_semantic_retriever,
-)
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    CHILDREN_KEY,
-    COMPONENT_KEY,
-    PARAMS_KEY,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     ENABLE_FIELD,

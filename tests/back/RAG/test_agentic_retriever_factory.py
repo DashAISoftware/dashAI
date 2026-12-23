@@ -199,10 +199,14 @@ class _DocumentedLeafRetriever(_LeafRetriever):
         }
 
 
+class _EmptyRecordingPromptSchema(BaseSchema):
+    """Schema of the recording prompt stub, which takes no parameters."""
+
+
 class _FactoryRecordingPrompt(AgenticRetrieverPrompt):
     """Sufficiency prompt stub recording the structured format arguments."""
 
-    SCHEMA = BaseSchema
+    SCHEMA = _EmptyRecordingPromptSchema
 
     def __init__(self, **kwargs: Any) -> None:
         """Initialise the recording log and a valid template."""

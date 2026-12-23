@@ -825,19 +825,6 @@ class TestFunctionCallRetries:
         assert len(CapturingStubLLM.received) == 1
 
     @pytest.mark.parametrize(
-        "value", [0, -1, True, "3", 3.5, MAX_FUNCTION_CALL_TRIALS + 1]
-    )
-    def test_invalid_function_call_max_trials_rejected(self, value):
-        with pytest.raises(
-            RAGTransformationConfigError, match="function_call_max_trials"
-        ):
-            LLMQueryRewriter(
-                prompt=DefaultQueryRewritingPrompt(language="en"),
-                llm_model=StubTransformationLLM(response=[REWRITE_JSON]),
-                function_call_max_trials=value,
-            )
-
-    @pytest.mark.parametrize(
         "value", [0, -1, None, True, "3", 3.0, MAX_FUNCTION_CALL_TRIALS + 1]
     )
     def test_schema_rejects_invalid_trials(self, value):

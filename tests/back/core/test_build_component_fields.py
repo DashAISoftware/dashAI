@@ -24,7 +24,12 @@ from DashAI.back.core.schema_fields.utils import (
     ComponentFamilyError,
     ComponentFieldError,
     ComponentNotRegisteredError,
+    ComponentSchemaError,
+    build_component,
     build_component_fields,
+    resolve_component_family,
+    validate_component,
+    validate_component_class,
 )
 
 
@@ -63,6 +68,17 @@ class _ValidatedMember(_Family):
     SCHEMA = _ContextSchema
 
     def __init__(self, **kwargs: Any) -> None:
+        self.kwargs = kwargs
+
+
+class _SchemalessMember(_Family):
+    """Family member that keeps the empty base ``SCHEMA`` instead of its own."""
+
+    SCHEMA = BaseSchema
+    construction_count = 0
+
+    def __init__(self, **kwargs: Any) -> None:
+        type(self).construction_count += 1
         self.kwargs = kwargs
 
 
@@ -119,6 +135,7 @@ def _registry() -> dict[str, Any]:
         "_Member": {"class": _Member},
         "_ValidatedMember": {"class": _ValidatedMember},
         "_Outsider": {"class": _Outsider},
+        "_SchemalessMember": {"class": _SchemalessMember},
     }
 
 
@@ -223,3 +240,215 @@ def test_family_builder_result_must_belong_to_the_declared_family():
         build_component_fields(
             _member_instance(), _registry(), builders={_Family.__name__: build}
         )
+
+
+def test_build_component_constructs_a_registered_component_from_its_params():
+    _Member.construction_count = 0
+
+    built = build_component(
+        _registry(), "_Member", {}, family=_Family.__name__, where="the test"
+    )
+
+    assert isinstance(built, _Member)
+    assert _Member.construction_count == 1
+
+
+def test_build_component_reports_an_unregistered_name_with_its_location():
+    with pytest.raises(
+        ComponentNotRegisteredError, match="_Missing' for the test is not registered"
+    ):
+        build_component(
+            _registry(), "_Missing", {}, family=_Family.__name__, where="the test"
+        )
+
+
+def test_build_component_rejects_a_wrong_family_before_construction():
+    _Outsider.construction_count = 0
+
+    with pytest.raises(ComponentFamilyError, match="must be a _Family"):
+        build_component(
+            _registry(), "_Outsider", {}, family=_Family.__name__, where="the test"
+        )
+
+    assert _Outsider.construction_count == 0
+
+
+def test_build_component_validates_params_before_construction():
+    _ValidatedMember.construction_count = 0
+
+    with pytest.raises(ValidationError):
+        build_component(
+            _registry(),
+            "_ValidatedMember",
+            {"context_window": 0},
+            family=_Family.__name__,
+            where="the test",
+        )
+
+
+def test_build_component_hands_validated_params_to_the_builder_only():
+    _Member.construction_count = 0
+    received: list[tuple[str, dict[str, Any]]] = []
+
+    def build(component: str, params: dict[str, Any]) -> _Member:
+        received.append((component, params))
+        return _Member(source="builder")
+
+    built = build_component(
+        _registry(),
+        "_Member",
+        {"tag": "x"},
+        family=_Family.__name__,
+        where="the test",
+        builder=build,
+    )
+
+    assert received == [("_Member", {"tag": "x"})]
+    assert built.kwargs == {"source": "builder"}
+    assert _Member.construction_count == 1
+
+
+def test_build_component_rejects_a_builder_result_outside_the_family():
+    def build(component: str, params: dict[str, Any]) -> _Outsider:
+        return _Outsider()
+
+    with pytest.raises(ComponentFamilyError, match="must be a _Family"):
+        build_component(
+            _registry(),
+            "_Member",
+            {},
+            family=_Family.__name__,
+            where="the test",
+            builder=build,
+        )
+
+
+def test_validate_component_returns_the_class_and_the_validated_schema():
+    _ValidatedMember.construction_count = 0
+
+    component_class, validated = validate_component(
+        _registry(),
+        "_ValidatedMember",
+        {"context_window": 3},
+        family=_Family.__name__,
+        where="the test",
+    )
+
+    assert component_class is _ValidatedMember
+    assert isinstance(validated, _ContextSchema)
+    assert validated.context_window == 3
+    assert _ValidatedMember.construction_count == 0
+
+
+def test_validate_component_reports_an_unregistered_name_with_its_location():
+    with pytest.raises(
+        ComponentNotRegisteredError, match="_Missing' for the test is not registered"
+    ):
+        validate_component(
+            _registry(), "_Missing", {}, family=_Family.__name__, where="the test"
+        )
+
+
+def test_validate_component_rejects_a_wrong_family_before_validating():
+    _Outsider.construction_count = 0
+
+    with pytest.raises(ComponentFamilyError, match="must be a _Family"):
+        validate_component(
+            _registry(), "_Outsider", {}, family=_Family.__name__, where="the test"
+        )
+
+    assert _Outsider.construction_count == 0
+
+
+def test_validate_component_rejects_invalid_params_without_constructing():
+    _ValidatedMember.construction_count = 0
+
+    with pytest.raises(ValidationError):
+        validate_component(
+            _registry(),
+            "_ValidatedMember",
+            {"context_window": 0},
+            family=_Family.__name__,
+            where="the test",
+        )
+
+    assert _ValidatedMember.construction_count == 0
+
+
+def test_resolve_component_family_returns_the_registered_class():
+    assert (
+        resolve_component_family(
+            _registry(), "_Member", family=_Family.__name__, where="the test"
+        )
+        is _Member
+    )
+
+
+def test_resolve_component_family_checks_the_family_without_constructing():
+    _Outsider.construction_count = 0
+
+    with pytest.raises(ComponentFamilyError, match="must be a _Family"):
+        resolve_component_family(
+            _registry(), "_Outsider", family=_Family.__name__, where="the test"
+        )
+
+    assert _Outsider.construction_count == 0
+
+
+def test_validate_component_class_returns_the_schema_of_a_declaring_class():
+    validated = validate_component_class(
+        _ValidatedMember, {"context_window": 3}, where="the test"
+    )
+
+    assert isinstance(validated, _ContextSchema)
+    assert validated.context_window == 3
+
+
+def test_validate_component_class_rejects_a_class_without_its_own_schema():
+    with pytest.raises(
+        ComponentSchemaError, match="_SchemalessMember for the test does not declare"
+    ):
+        validate_component_class(_SchemalessMember, {}, where="the test")
+
+
+def test_validate_component_rejects_a_class_without_its_own_schema():
+    _SchemalessMember.construction_count = 0
+
+    with pytest.raises(ComponentSchemaError, match="does not declare its own SCHEMA"):
+        validate_component(
+            _registry(),
+            "_SchemalessMember",
+            {},
+            family=_Family.__name__,
+            where="the test",
+        )
+
+    assert _SchemalessMember.construction_count == 0
+
+
+def test_build_component_rejects_a_class_without_its_own_schema():
+    _SchemalessMember.construction_count = 0
+
+    with pytest.raises(ComponentSchemaError, match="does not declare its own SCHEMA"):
+        build_component(
+            _registry(),
+            "_SchemalessMember",
+            {},
+            family=_Family.__name__,
+            where="the test",
+        )
+
+    assert _SchemalessMember.construction_count == 0
+
+
+def test_build_component_fields_rejects_a_nested_class_without_its_own_schema():
+    _SchemalessMember.construction_count = 0
+
+    with pytest.raises(ComponentSchemaError, match="'member' of _MemberSchema"):
+        build_component_fields(_member_instance("_SchemalessMember"), _registry())
+
+    assert _SchemalessMember.construction_count == 0
+
+
+def test_schema_error_is_a_component_field_error():
+    assert issubclass(ComponentSchemaError, ComponentFieldError)

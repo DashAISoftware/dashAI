@@ -29,6 +29,7 @@ from DashAI.back.dependencies.database.models import (
     RAGSparseRetriever,
 )
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import resolve_component_class
 from DashAI.back.models.RAG.documents.chunk import Chunk
 from DashAI.back.models.RAG.documents.source_document import SourceDocument
 from DashAI.back.models.RAG.exceptions import (
@@ -51,7 +52,6 @@ from DashAI.back.models.RAG.retrievers.persistence import (
 from DashAI.back.models.RAG.retrievers.persistence_signature import (
     persistence_signature,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.models.RAG.retrievers.retriever_factory import (
     RetrieverFactory,
     composite_child_configs,

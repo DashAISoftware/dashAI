@@ -20,6 +20,10 @@ Document existence is only enforced during POST (via
 import pytest
 from fastapi.testclient import TestClient
 
+from DashAI.back.core.schema_fields.base_schema import BaseSchema
+from DashAI.back.models.RAG.chunking_models.character_chunk_model import (
+    CharacterChunkModel,
+)
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.services.RAG.query_transformation_validation import (
     QueryTransformationValidationService,
@@ -1475,3 +1479,18 @@ def test_reranker_tree_is_checked_after_the_transformation_defaults(
 
     assert response.status_code == 201, response.text
     assert calls == ["defaults", "reranker_tree"]
+
+
+def test_component_without_its_own_schema_is_rejected_at_save(
+    client: TestClient, monkeypatch
+):
+    """A component that inherits the empty base schema is not stored unchecked."""
+    monkeypatch.setattr(CharacterChunkModel, "SCHEMA", BaseSchema)
+    params = _base_session_params()
+    params["name"] = "component_without_schema"
+
+    response = client.post("/api/v1/generative-session/", json=params)
+
+    assert response.status_code == 400, response.text
+    assert "CharacterChunkModel" in response.text
+    assert "does not declare its own SCHEMA" in response.text

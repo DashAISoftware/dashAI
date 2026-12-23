@@ -19,6 +19,7 @@ from DashAI.back.models.RAG.RAG_constants import (
     RAG_PRESET_RECOMMENDED_FOR_KEY,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
+    RERANKER_KEY,
 )
 from DashAI.back.models.RAG.transformation.llm_query_transformation import (
     LLMQueryTransformation,
@@ -133,6 +134,7 @@ class LLMQueryDecomposer(LLMQueryTransformation):
     }
 
     STORED_ABSENT_VALUES: ClassVar[Dict[str, Any]] = {MAX_SUBQUERIES_KEY: None}
+    DEFERRED_COMPONENT_FIELDS: ClassVar[frozenset[str]] = frozenset({RERANKER_KEY})
 
     metadata = {
         "technique": "decomposition",

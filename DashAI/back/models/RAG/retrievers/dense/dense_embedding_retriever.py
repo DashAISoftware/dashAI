@@ -16,6 +16,11 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.schema_fields.component_field import is_component_ref
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.RAG.component_references import (
+    COMPONENT_KEY,
+    PARAMS_KEY,
+    resolve_component_class,
+)
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
     RAGEmbeddingLoadError,
@@ -26,11 +31,6 @@ from DashAI.back.models.RAG.retrievers.base_retriever import Closeable
 from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
 from DashAI.back.models.RAG.retrievers.persistence import DensePersistence
 from DashAI.back.models.RAG.retrievers.persistence_signature import reference_signature
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    COMPONENT_KEY,
-    PARAMS_KEY,
-    resolve_component_class,
-)
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,

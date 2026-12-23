@@ -119,6 +119,11 @@ class BaseQueryTransformation(ConfigObject):
     #: every listed key that the stored parameters do not carry.
     STORED_ABSENT_VALUES: ClassVar[Dict[str, Any]] = {}
 
+    #: Component fields the index setup attaches after construction, such as the
+    #: reranker. The factory never builds or validates them: it hands the
+    #: constructor ``None`` for each one, so the instance starts without it.
+    DEFERRED_COMPONENT_FIELDS: ClassVar[frozenset[str]] = frozenset()
+
     #: Optional retriever that reorders the merged multi-query retrieval pool.
     #: It is built with the retrieval infrastructure by the index setup, not by
     #: the transformer factory, and attached here; a transformer without one

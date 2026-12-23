@@ -12,17 +12,15 @@ the defaults and the user-facing labels stay identical across all retrievers.
 
 from typing import Any, Dict, Final, Tuple
 
-from pydantic import ConfigDict, field_validator
+from pydantic import ConfigDict, StrictBool
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
-    bool_field,
     int_field,
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.retrievers.ref_utils import ParamsRecurse, map_params
-from DashAI.back.models.RAG.utils import require_bool, require_int
+from DashAI.back.models.RAG.component_references import ParamsRecurse, map_params
 
 #: Schema param name of the retrieve-then-expand switch.
 ENABLE_FIELD: Final[str] = "enable_retrieve_then_expand"
@@ -119,7 +117,7 @@ class RetrievalExpansionSchema(BaseSchema):
     model_config = ConfigDict(extra="forbid")
 
     enable_retrieve_then_expand: schema_field(
-        bool_field(),
+        StrictBool,
         placeholder=DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND,
         description=MultilingualString(
             en="Widen each retrieved chunk with its neighbouring chunks before"
@@ -142,7 +140,7 @@ class RetrievalExpansionSchema(BaseSchema):
     ) = DEFAULT_ENABLE_RETRIEVE_THEN_EXPAND  # type: ignore
 
     expand_window: schema_field(
-        int_field(ge=1, le=MAX_EXPAND_WINDOW),
+        int_field(ge=1, le=MAX_EXPAND_WINDOW, strict=True),
         placeholder=DEFAULT_EXPAND_WINDOW,
         description=MultilingualString(
             en="Total number of chunks in the expanded window, the retrieved"
@@ -177,58 +175,3 @@ class RetrievalExpansionSchema(BaseSchema):
             zh="扩展窗口",
         ),
     ) = DEFAULT_EXPAND_WINDOW  # type: ignore
-
-    @field_validator(ENABLE_FIELD, mode="before")
-    @classmethod
-    def _reject_non_boolean_flag(cls, value: Any) -> Any:
-        """Reject a non-boolean switch instead of coercing it.
-
-        Pydantic would accept ``"false"``, ``0`` or ``None`` and silently turn
-        the feature off. The schema validators are the only gate for these
-        options: the retriever constructor assumes validated input and does not
-        check them again.
-
-        Parameters
-        ----------
-        value : Any
-            Raw field value.
-
-        Returns
-        -------
-        Any
-            The unchanged value when it is a real ``bool``.
-
-        Raises
-        ------
-        ValueError
-            If the value is not a real ``bool``.
-        """
-        return require_bool(value, ENABLE_FIELD)
-
-    @field_validator(WINDOW_FIELD, mode="before")
-    @classmethod
-    def _reject_invalid_window(cls, value: Any) -> Any:
-        """Reject a non-integer or out-of-range window instead of coercing it.
-
-        ``True`` would otherwise become ``1``, ``3.0`` would be truncated and
-        ``"3"`` parsed. The schema is the only gate (the constructor assumes
-        validated input), and the upper bound keeps a window from inflating the
-        prompt without limit.
-
-        Parameters
-        ----------
-        value : Any
-            Raw field value.
-
-        Returns
-        -------
-        Any
-            The unchanged value when it is a real ``int`` within bounds.
-
-        Raises
-        ------
-        ValueError
-            If the value is not a real ``int`` or lies outside
-            ``[1, MAX_EXPAND_WINDOW]``.
-        """
-        return require_int(value, WINDOW_FIELD, minimum=1, maximum=MAX_EXPAND_WINDOW)

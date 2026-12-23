@@ -17,7 +17,6 @@ from DashAI.back.models.RAG.exceptions.retriever import (
     RAGRetrieverEvaluationError,
 )
 from DashAI.back.models.RAG.progress_utils import normalize_progress_text
-from DashAI.back.models.RAG.utils import require_int
 
 #: Maximum number of characters of raw model output echoed in error messages.
 PREVIEW_LIMIT = 200
@@ -201,19 +200,22 @@ def coerce_int(
         below ``minimum``.
     """
     # Lenient by contract: malformed LLM output yields None, and the caller
-    # decides what that means. The strict check is the shared require_int.
-    try:
-        candidate = (
-            int(value)
-            if allow_digit_string
-            and isinstance(value, str)
-            and value.isascii()
-            and value.isdigit()
-            else value
-        )
-        return require_int(candidate, "value", minimum=minimum)
-    except ValueError:
+    # decides what that means.
+    if (
+        allow_digit_string
+        and isinstance(value, str)
+        and value.isascii()
+        and value.isdigit()
+    ):
+        try:
+            value = int(value)
+        except ValueError:
+            # A digit string beyond the interpreter's integer-string limit is
+            # malformed model output like any other, not an error.
+            return None
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         return None
+    return value
 
 
 def optional_text(parsed: Mapping[str, Any], key: str) -> str:

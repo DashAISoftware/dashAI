@@ -23,6 +23,12 @@ from DashAI.back.dependencies.database.models import (
     RAGSparseRetriever,
 )
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import (
+    CHILDREN_KEY,
+    COMPONENT_KEY,
+    PARAMS_KEY,
+    component_is_subclass_of,
+)
 from DashAI.back.models.RAG.exceptions import (
     RAGComponentNotFoundError,
     RAGPipelineConfigError,
@@ -38,12 +44,6 @@ from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
 )
 from DashAI.back.models.RAG.retrievers.persistence_signature import (
     reference_signature,
-)
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    CHILDREN_KEY,
-    COMPONENT_KEY,
-    PARAMS_KEY,
-    component_is_subclass_of,
 )
 from DashAI.back.services.RAG.config_equality import configs_equal
 from DashAI.back.services.RAG.deferred_fs import remove_after_commit
