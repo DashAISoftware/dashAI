@@ -1,7 +1,7 @@
 import { memo } from "react";
 import PropTypes from "prop-types";
 
-import { withoutFloatNoise } from "../../../utils/floatNoise";
+import { getCategoryLabel, withoutFloatNoise } from "../../../utils/floatNoise";
 
 function renderValue(value, imageAlt) {
   if (value == null) return "";
@@ -46,6 +46,7 @@ const LeanCell = memo(function LeanCell({
   isPinned,
   pinnedOffset,
   imageAlt,
+  categoryLabels,
 }) {
   const className = isPinned ? "lean-cell lean-cell--pinned" : "lean-cell";
   const style = isPinned ? { right: pinnedOffset ?? 0 } : undefined;
@@ -57,7 +58,10 @@ const LeanCell = memo(function LeanCell({
       </td>
     );
   }
-  const text = value == null ? "" : String(withoutFloatNoise(value));
+  const shown = categoryLabels
+    ? getCategoryLabel(categoryLabels, value)
+    : withoutFloatNoise(value);
+  const text = value == null ? "" : String(shown);
   return (
     <td className={className} style={style} title={text || undefined}>
       {query ? highlight(text, query) : text}
@@ -71,6 +75,7 @@ LeanCell.propTypes = {
   isPinned: PropTypes.bool,
   pinnedOffset: PropTypes.number,
   imageAlt: PropTypes.string,
+  categoryLabels: PropTypes.instanceOf(Map),
 };
 
 export default LeanCell;

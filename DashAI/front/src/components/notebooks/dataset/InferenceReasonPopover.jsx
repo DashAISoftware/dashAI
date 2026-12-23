@@ -42,7 +42,11 @@ const RULE_DESCRIPTIONS = {
   unknown: "datasets:inferenceReason.rule.unknown",
 };
 
-export default function InferenceReasonPopover({ columnName, reason }) {
+export default function InferenceReasonPopover({
+  columnName,
+  reason,
+  formatSample = String,
+}) {
   const { t } = useTranslation(["datasets", "common"]);
   const [anchorEl, setAnchorEl] = useState(null);
 
@@ -143,7 +147,7 @@ export default function InferenceReasonPopover({ columnName, reason }) {
                   <Chip
                     key={i}
                     size="small"
-                    label={String(v)}
+                    label={formatSample(v)}
                     variant="outlined"
                   />
                 ))}

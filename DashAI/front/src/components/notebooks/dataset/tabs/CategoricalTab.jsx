@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Box, Typography, CardContent, Button } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import TitleIcon from "@mui/icons-material/Title";
@@ -17,10 +17,14 @@ import {
 import { StatBox } from "../StatBox";
 import ExportableCard from "../ExportableCard";
 import { useTranslation } from "react-i18next";
+import {
+  getCategoryLabel,
+  getColumnCategoryLabels,
+} from "../../../../utils/floatNoise";
 
 const BATCH_SIZE = 10;
 
-export const CategoricalTab = ({ categoricalStats }) => {
+export const CategoricalTab = ({ categoricalStats, columnTypes }) => {
   const { t } = useTranslation(["datasets", "common"]);
   const theme = useTheme();
   const [activeIndices, setActiveIndices] = useState({});
@@ -28,6 +32,12 @@ export const CategoricalTab = ({ categoricalStats }) => {
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const visibleEntries = entries.slice(0, visibleCount);
   const remaining = entries.length - visibleCount;
+  const columnLabels = useMemo(
+    () => getColumnCategoryLabels(columnTypes),
+    [columnTypes],
+  );
+  const labelOf = (column, value) =>
+    getCategoryLabel(columnLabels[column], value);
 
   return (
     <Box display="flex" flexDirection="column" gap={8}>
@@ -58,7 +68,7 @@ export const CategoricalTab = ({ categoricalStats }) => {
               <Box flex="1 1 300px" minWidth="250px">
                 <StatBox
                   label={t("datasets:label.mostFrequent")}
-                  value={stats.most_frequent}
+                  value={labelOf(column, stats.most_frequent)}
                 />
               </Box>
               <Box flex="1 1 300px" minWidth="250px">
@@ -86,6 +96,7 @@ export const CategoricalTab = ({ categoricalStats }) => {
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis
                         dataKey="value"
+                        tickFormatter={(value) => labelOf(column, value)}
                         angle={-45}
                         textAnchor="end"
                         height={80}
@@ -93,6 +104,7 @@ export const CategoricalTab = ({ categoricalStats }) => {
                       <YAxis />
                       <Tooltip
                         cursor={false}
+                        labelFormatter={(value) => labelOf(column, value)}
                         contentStyle={{
                           backgroundColor: theme.palette.background.paper,
                           borderRadius: 4,
@@ -178,6 +190,10 @@ export const CategoricalTab = ({ categoricalStats }) => {
                         ))}
                       </Pie>
                       <Tooltip
+                        formatter={(count, value) => [
+                          count,
+                          labelOf(column, value),
+                        ]}
                         contentStyle={{
                           backgroundColor: theme.palette.background.paper,
                           borderRadius: 4,

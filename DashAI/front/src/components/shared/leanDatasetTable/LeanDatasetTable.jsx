@@ -6,6 +6,7 @@ import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 
 import { exportTableCsv } from "../../../api/datasets";
+import { getColumnCategoryLabels } from "../../../utils/floatNoise";
 import { tableSourcePropType } from "../../../utils/tableSource";
 import LeanCell from "./LeanCell";
 import LeanColumnsMenu from "./LeanColumnsMenu";
@@ -209,6 +210,11 @@ function LeanDatasetTable({
         ]),
       ),
     [visibleColumnKeys, t],
+  );
+
+  const categoryLabels = useMemo(
+    () => getColumnCategoryLabels(columnTypes),
+    [columnTypes],
   );
 
   const toggleColumn = (key) => {
@@ -582,6 +588,7 @@ function LeanDatasetTable({
                       isPinned={key === targetColumn}
                       pinnedOffset={rowActions ? ACTIONS_COLUMN_WIDTH : 0}
                       imageAlt={imageAlts[key]}
+                      categoryLabels={categoryLabels[key]}
                     />
                   ))}
                   {rowActions && (

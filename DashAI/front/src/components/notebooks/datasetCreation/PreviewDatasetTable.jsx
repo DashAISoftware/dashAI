@@ -7,7 +7,12 @@ import EncoderChipBase from "../../shared/leanDatasetTable/EncoderChipBase";
 import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import { getColumnTypeLabel } from "../../../utils/typesLists";
-import { withoutFloatNoise } from "../../../utils/floatNoise";
+import {
+  getCategoryLabel,
+  getCategoryLabels,
+  withoutFloatNoise,
+  withoutFloatNoiseText,
+} from "../../../utils/floatNoise";
 
 const TYPE_TO_DEFAULT_DTYPE = {
   Integer: "int64",
@@ -95,6 +100,40 @@ function PreviewDatasetTable({
   const [editValue, setEditValue] = useState("");
   const [columnNames, setColumnNames] = useState({});
   const [page, setPage] = useState(0);
+
+  const categoryLabels = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(columnTypes)
+          .filter(([, info]) => info?.type === "Categorical")
+          .map(([field, info]) => [
+            field,
+            getCategoryLabels([
+              ...(info.categories ?? []),
+              ...(info.inference_reason?.sample_values ?? []),
+              ...(rows ?? []).map((row) => row[field]),
+            ]),
+          ]),
+      ),
+    [columnTypes, rows],
+  );
+
+  const formatSample = (field, value) => {
+    const type = columnTypes[field]?.type;
+    if (type === "Categorical") {
+      return getCategoryLabel(categoryLabels[field], value);
+    }
+    return type === "Float" ? withoutFloatNoiseText(value) : String(value);
+  };
+
+  const formatCell = (field, value) => {
+    const type = columnTypes[field]?.type;
+    if (type === "Text") return value;
+    if (type === "Categorical") {
+      return getCategoryLabel(categoryLabels[field], value);
+    }
+    return withoutFloatNoise(value);
+  };
 
   const encoderLabel = useCallback(
     (enc) => {
@@ -313,6 +352,7 @@ function PreviewDatasetTable({
                         <InferenceReasonPopover
                           columnName={displayName}
                           reason={columnType?.inference_reason}
+                          formatSample={(value) => formatSample(field, value)}
                         />
                       </Box>
 
@@ -336,10 +376,7 @@ function PreviewDatasetTable({
             {pageRows.map((row, rowIdx) => (
               <tr key={rowIdx}>
                 {fields.map((field) => {
-                  const val =
-                    columnTypes[field]?.type === "Text"
-                      ? row[field]
-                      : withoutFloatNoise(row[field]);
+                  const val = formatCell(field, row[field]);
                   const isImage =
                     typeof val === "string" && val.startsWith("data:image");
                   return (
