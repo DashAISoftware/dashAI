@@ -156,7 +156,7 @@ export default function SessionInfoContent({
   variant = "dialog",
 }: SessionInfoContentProps) {
   const theme = useTheme();
-  const { t } = useTranslation(["common", "experiments", "models"]);
+  const { t, i18n } = useTranslation(["common", "experiments", "models"]);
   const roleColumns = useSessionRoleColumns(session);
   const strategyLabel = useComponentDisplayName(session?.evaluation_strategy);
   const [convertersMeta, setConvertersMeta] = useState<
@@ -185,7 +185,7 @@ export default function SessionInfoContent({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [i18n.language]);
 
   useEffect(() => {
     if (!genericSplitter) return undefined;
@@ -200,7 +200,7 @@ export default function SessionInfoContent({
     return () => {
       cancelled = true;
     };
-  }, [genericSplitter]);
+  }, [genericSplitter, i18n.language]);
 
   if (!session) return null;
 

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { getComponents } from "../api/component";
 
 const cache = new Map<string, Promise<string>>();
 
-const loadDisplayName = (name: string) => {
-  let entry = cache.get(name);
+const loadDisplayName = (name: string, language: string) => {
+  const key = `${language}:${name}`;
+  let entry = cache.get(key);
   if (!entry) {
     entry = getComponents({ model: name })
       .then((component) => {
@@ -12,10 +14,10 @@ const loadDisplayName = (name: string) => {
         return found?.display_name || name;
       })
       .catch(() => {
-        cache.delete(name);
+        cache.delete(key);
         return name;
       });
-    cache.set(name, entry);
+    cache.set(key, entry);
   }
   return entry;
 };
@@ -23,6 +25,7 @@ const loadDisplayName = (name: string) => {
 export default function useComponentDisplayName(
   name?: string | null,
 ): string | null {
+  const { language } = useTranslation().i18n;
   const [label, setLabel] = useState<string | null>(name ?? null);
   useEffect(() => {
     if (!name) {
@@ -31,12 +34,12 @@ export default function useComponentDisplayName(
     }
     let active = true;
     setLabel(name);
-    loadDisplayName(name).then((value) => {
+    loadDisplayName(name, language).then((value) => {
       if (active) setLabel(value);
     });
     return () => {
       active = false;
     };
-  }, [name]);
+  }, [name, language]);
   return label;
 }

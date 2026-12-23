@@ -475,7 +475,12 @@ export default function AppliedConvertersView({
   structure,
   structureError = null,
 }: AppliedConvertersViewProps) {
-  const { t } = useTranslation(["experiments", "models", "datasets", "common"]);
+  const { t, i18n } = useTranslation([
+    "experiments",
+    "models",
+    "datasets",
+    "common",
+  ]);
   const theme = useTheme();
   const { setPendingDropTool } = useExplorersAndConverters() as unknown as {
     setPendingDropTool: (tool: unknown) => void;
@@ -526,8 +531,7 @@ export default function AppliedConvertersView({
     return () => {
       cancelled = true;
     };
-  }, []);
-
+  }, [i18n.language]);
   const stepDisplayNames = buildStepDisplayNames(steps, convertersMeta);
 
   const itemsToDelete = useMemo(() => {
