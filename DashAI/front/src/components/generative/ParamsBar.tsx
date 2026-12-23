@@ -3,6 +3,7 @@ import { Box } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { useFormik } from "formik";
+import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import RightBarEmpty from "../threeSectionLayout/panelContainers/RightBarEmpty";
@@ -20,6 +21,11 @@ import {
   type SchemaProperties,
 } from "./utils";
 import ParamsFields from "./ParamsFields";
+import ParameterErrorsAlert, {
+  getParameterErrorMessages,
+  getParameterErrors,
+  type ParameterError,
+} from "./ParameterErrorsAlert";
 import {
   useGenerativeSlice,
   type GenerativeComponent,
@@ -41,10 +47,14 @@ export default function ParamsBar() {
   const { t } = useTranslation(["generative", "common"]);
   const { selectedSessionId, paramsVersion, setParamsVersion } =
     useGenerativeSlice();
+  const { enqueueSnackbar } = useSnackbar();
   const tourContext = useTourContext();
   const advancedTour = useRef(false);
   const [parameters, setParameters] = useState<Record<string, unknown>>({});
   const [model, setModel] = useState<GenerativeComponent | null>(null);
+  const [parameterErrors, setParameterErrors] = useState<ParameterError[]>([]);
+
+  useEffect(() => setParameterErrors([]), [selectedSessionId]);
 
   useEffect(() => {
     if (!selectedSessionId) return undefined;
@@ -105,6 +115,7 @@ export default function ParamsBar() {
     enableReinitialize: true,
     onSubmit: async (values) => {
       if (!selectedSessionId) return;
+      setParameterErrors([]);
       try {
         const updated = await updateGenerativeSessionParams(
           selectedSessionId,
@@ -114,7 +125,15 @@ export default function ParamsBar() {
         setParamsVersion((previous) => previous + 1);
         advanceTour();
       } catch (error) {
+        const errors = getParameterErrors(error);
+        if (getParameterErrorMessages(t, errors, properties).length) {
+          setParameterErrors(errors);
+          return;
+        }
         console.error("Failed to update session parameters:", error);
+        enqueueSnackbar(t("generative:error.failedToUpdateSession"), {
+          variant: "error",
+        });
       }
     },
   });
@@ -145,12 +164,21 @@ export default function ParamsBar() {
             sx={{
               flexShrink: 0,
               display: "flex",
-              justifyContent: "flex-end",
+              flexDirection: "column",
+              alignItems: "flex-end",
+              gap: 3,
               px: 3,
               py: 3,
               borderTop: `1px solid ${theme.palette.divider}`,
             }}
           >
+            <ParameterErrorsAlert
+              title={t("generative:error.failedToUpdateSession")}
+              errors={parameterErrors}
+              properties={properties}
+              onClose={() => setParameterErrors([])}
+              sx={{ alignSelf: "stretch", maxHeight: 220, overflowY: "auto" }}
+            />
             <Box
               component="button"
               type="submit"

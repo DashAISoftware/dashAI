@@ -17,6 +17,9 @@ import SessionSteps from "../models/sessionConfig/SessionSteps";
 import { useTourContext as useTourContextJs } from "../tour/TourProvider";
 import { useCreateSession as useCreateSessionJs } from "./CreateSessionContext";
 import { componentLabel } from "./utils";
+import ParameterErrorsAlert, {
+  type ParameterError,
+} from "./ParameterErrorsAlert";
 import LoadingMark from "../shared/logo/LoadingMark";
 
 interface TourSlice {
@@ -43,6 +46,8 @@ export interface CreateSessionSlice {
   formik: FormikProps<SessionFormValues>;
   processedProperties: Record<string, unknown>;
   submitting: boolean;
+  parameterErrors: ParameterError[];
+  clearParameterErrors: () => void;
   handleNext: () => void;
   handleBack: () => void;
   handleCreate: () => void;
@@ -67,6 +72,9 @@ export default function CreateSessionCenter() {
     handleSelectModel,
     formik,
     submitting,
+    processedProperties,
+    parameterErrors,
+    clearParameterErrors,
     handleNext,
     handleBack,
     handleCreate,
@@ -289,6 +297,16 @@ export default function CreateSessionCenter() {
           </Box>
         )}
       </Box>
+
+      {step === 1 && (
+        <ParameterErrorsAlert
+          title={t("generative:error.failedToCreateSession")}
+          errors={parameterErrors}
+          properties={processedProperties}
+          onClose={clearParameterErrors}
+          sx={{ mb: 3, flexShrink: 0 }}
+        />
+      )}
 
       <StepperNavigationFooter
         bottomGap
