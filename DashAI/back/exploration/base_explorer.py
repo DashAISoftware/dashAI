@@ -1,11 +1,11 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any, Dict, Final, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, Final, List
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.artifacts import Artifact
 from DashAI.back.core.column_constraints import columns_satisfy_metadata
 from DashAI.back.core.data_kinds import normalize_data_kinds, type_names
-from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.schema_fields import BaseSchema, column_fields, column_value
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.static.icons import Icon
 from DashAI.back.types.utils import NON_NUMERIC_DTYPES  # noqa: F401
@@ -47,15 +47,15 @@ class BaseExplorer(ConfigObject, ABC):
         name in the frontend.
     - Add a description to the `DESCRIPTION` attribute to show a custom
         description in the frontend.
-    - Set ``REQUIRES_CONVERTER_REPORT`` to ``True`` if the explorer needs
-        the report produced by a converter execution.
-    - Set ``REQUIRES_CONVERTER_CLASS`` to the converter class name string
-        (e.g. ``"Clustering"``) to restrict metadata loading to a specific
-        converter type instead of the most recently finished converter of any
-        type.
+    - Declare a parameter whose value is a column, such as the cluster
+        labels, with ``column_field`` in the schema. The API checks the column
+        and ``prepare_dataset`` loads it.
     """
 
     TYPE: Final[str] = "Explorer"
+    # The family admits column fields: an explorer's columns are its own
+    # parameters. Declared here for every explorer, never by one of them.
+    COLUMN_FIELDS_ALLOWED: Final[bool] = True
     DISPLAY_NAME: Final[str] = ""
     DESCRIPTION: Final[str] = ""
     SHORT_DESCRIPTION: Final[str] = ""
@@ -63,8 +63,6 @@ class BaseExplorer(ConfigObject, ABC):
     CATEGORY: Final[str] = "Other"
     ICON: Final[str] = Icon.Extension.value
     COLOR: Final[str] = "rgb(255, 255, 255)"
-    REQUIRES_CONVERTER_REPORT: Final[bool] = False
-    REQUIRES_CONVERTER_CLASS: Final[Optional[str]] = None
     SCHEMA: BaseExplorerSchema
     metadata: Dict[str, Any] = {}
 
@@ -78,16 +76,6 @@ class BaseExplorer(ConfigObject, ABC):
             explorer's SCHEMA.
         """
         self.kwargs = kwargs
-        self.context: Dict[str, Any] = {}
-
-    def set_context(self, context: Dict[str, Any]) -> None:
-        """Set optional runtime context for explorers that need extra inputs.
-
-        The default explorer contract remains dataset + columns + parameters.
-        This context is an opt-in extension for explorers that declare extra
-        runtime needs, such as converter execution report.
-        """
-        self.context = context
 
     @classmethod
     def get_metadata(cls) -> Dict[str, Any]:
@@ -110,12 +98,6 @@ class BaseExplorer(ConfigObject, ABC):
         meta["category"] = cls.CATEGORY if cls.CATEGORY else "Other"
         meta["icon"] = cls.ICON if cls.ICON else Icon.Extension.value
         meta["color"] = cls.COLOR if cls.COLOR else "rgb(255, 255, 255)"
-        meta["requires_converter_report"] = (
-            cls.REQUIRES_CONVERTER_REPORT if cls.REQUIRES_CONVERTER_REPORT else False
-        )
-        meta["requires_converter_class"] = (
-            cls.REQUIRES_CONVERTER_CLASS if cls.REQUIRES_CONVERTER_CLASS else None
-        )
         meta["requires_download"] = bool(getattr(cls, "REQUIRES_DOWNLOAD", False))
         meta["download_size_bytes"] = getattr(cls, "DOWNLOAD_SIZE_BYTES", None)
         meta["data_kinds"] = normalize_data_kinds(meta.get("data_kinds"))
@@ -206,8 +188,10 @@ class BaseExplorer(ConfigObject, ABC):
         """Prepare the dataset by selecting only the columns
         needed for this exploration.
 
-        Override this method in subclasses that need to load additional columns
-        beyond those explicitly selected (e.g. a color-grouping column).
+        The scope columns keep their order, without repeats, and the columns
+        the explorer's column fields name come after them. ``columns`` is not
+        changed: a column a parameter names is loaded, not drawn as one more
+        selected column.
 
         Parameters
         ----------
@@ -223,10 +207,12 @@ class BaseExplorer(ConfigObject, ABC):
         DashAIDataset
             Dataset restricted to the requested columns.
         """
-        # Select the columns
-        columnNames = list({col["columnName"] for col in columns})
-        loaded_dataset = loaded_dataset.select_columns(columnNames)
-        return loaded_dataset
+        names = [col["columnName"] for col in columns]
+        for name in column_fields(self.SCHEMA):
+            column = column_value(self.kwargs, name)
+            if column is not None:
+                names.append(column)
+        return loaded_dataset.select_columns(list(dict.fromkeys(names)))
 
     @abstractmethod
     def launch_exploration(

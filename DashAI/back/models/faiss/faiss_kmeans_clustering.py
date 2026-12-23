@@ -261,13 +261,6 @@ class FaissKMeansClustering(FaissLikeClusterer, AssignsNewRows):
         _, assignments = self._index.search(self._to_float32(x), 1)
         return assignments.flatten().astype(np.int64)
 
-    def get_fit_attributes(self) -> dict:
-        """Return FAISS K-Means post-fit attributes for the converter report."""
-        return {
-            "cluster_centers": self._centroids.tolist(),
-            "inertia": self._final_inertia,
-        }
-
     @property
     def cluster_centers_(self) -> np.ndarray:
         """Fitted cluster centroids, shape (n_clusters, n_features).
