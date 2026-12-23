@@ -980,6 +980,38 @@ pre code {
 }
 
 /* ── Pagination ── */
+/* Thin arrows, as in the sidebar, instead of the « » of the default theme */
+.pagination-nav__link .pagination-nav__label::before,
+.pagination-nav__link .pagination-nav__label::after {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.pagination-nav__link .pagination-nav__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagination-nav__link--next .pagination-nav__label {
+  justify-content: flex-end;
+}
+
+.pagination-nav__link--prev .pagination-nav__label::before {
+  content: "";
+  margin-left: 2px;
+  transform: rotate(-45deg);
+}
+
+.pagination-nav__link--next .pagination-nav__label::after {
+  content: "";
+  margin-right: 2px;
+  transform: rotate(135deg);
+}
+
 .pagination-nav__link {
   border: 1px solid var(--dashai-border);
   background: var(--dashai-bg-surface);
@@ -1001,6 +1033,54 @@ pre code {
 
 .pagination-nav__label {
   color: var(--dashai-text-primary);
+}
+
+/* Phones: the arrow goes next to "Previous" and "Next", so the title has the
+   whole width of its box */
+@media (max-width: 600px) {
+  .pagination-nav {
+    gap: 12px;
+  }
+
+  .pagination-nav__link {
+    padding: 12px;
+  }
+
+  .pagination-nav__link .pagination-nav__label {
+    display: block;
+    font-size: var(--text-14);
+    line-height: 1.4;
+  }
+
+  .pagination-nav__link .pagination-nav__label::before,
+  .pagination-nav__link .pagination-nav__label::after {
+    display: none;
+  }
+
+  .pagination-nav__sublabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .pagination-nav__link--next .pagination-nav__sublabel {
+    justify-content: flex-end;
+  }
+
+  .pagination-nav__link--prev .pagination-nav__sublabel::before,
+  .pagination-nav__link--next .pagination-nav__sublabel::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 1.5px 0 0 1.5px;
+    transform: rotate(-45deg);
+  }
+
+  .pagination-nav__link--next .pagination-nav__sublabel::after {
+    transform: rotate(135deg);
+  }
 }
 
 /* ── Tables ── */
