@@ -342,7 +342,8 @@
   "fieldType": {
     "string": "Text",
     "integer": "Ganzzahl",
-    "number": "Gleitkommazahl"
+    "number": "Gleitkommazahl",
+    "array": "Liste"
   },
   "listSeparator": ", "
 }

@@ -1,6 +1,8 @@
 {
+  "addItem": "Add item",
   "advancedConfiguration": "Advanced Configuration",
   "atLeastTwoOptions": "Pick at least two options",
+  "emptyText": "empty",
   "enterValue": "Enter a value",
   "error": {
     "lowerAboveUpper": "Lower bound must be less than or equal to upper bound",
@@ -28,6 +30,8 @@
   "optionFalse": "False",
   "optionNone": "None",
   "optionTrue": "True",
+  "removeItem": "Remove item",
   "searchedOptions": "Options to search",
+  "textItemEscapes": "Write \\n for a line break, \\t for a tab and \\\\ for a backslash.",
   "upperBound": "Upper bound of search space"
 }
