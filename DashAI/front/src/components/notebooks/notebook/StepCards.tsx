@@ -401,7 +401,10 @@ export const ExplorerCard = memo(function ExplorerCard({
   const { columnTypes } = useStepsContext();
   const toDisplay = useMemo(() => {
     const labels = categoryLabels(columnTypes);
-    return (shown: Artifact) => relabelArtifact(shown, labels);
+    const floatColumns = Object.keys(columnTypes ?? {}).filter(
+      (column) => columnTypes[column]?.type === "Float",
+    );
+    return (shown: Artifact) => relabelArtifact(shown, labels, floatColumns);
   }, [columnTypes]);
   const isPlot = artifact?.type === "plotly";
   const plotReady = usePlotReady(isPlot);

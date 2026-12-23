@@ -1,4 +1,4 @@
-import type { CategoryLabel } from "./cellText";
+import cellText, { categoryLabel, type CategoryLabel } from "./cellText";
 
 type Labels = Record<string, CategoryLabel | undefined>;
 
@@ -7,6 +7,7 @@ interface Trace {
   hovertemplate?: unknown;
   name?: unknown;
   dimensions?: unknown;
+  marker?: unknown;
 }
 
 interface Figure {
@@ -15,6 +16,7 @@ interface Figure {
 }
 
 const AXES = ["x", "y"];
+const MARKER_VALUES = ["color", "size"];
 const LINE = "<br>";
 const EXTRA = "<extra>";
 
@@ -43,6 +45,33 @@ function axisLabel(
     layout[axisKey(trace, axis)] as { title?: { text?: unknown } } | undefined
   )?.title?.text;
   return typeof title === "string" ? labels[title] : undefined;
+}
+
+function plainNumbers(values: unknown): unknown {
+  const { dtype, bdata } = (values ?? {}) as {
+    dtype?: string;
+    bdata?: string;
+  };
+  if (dtype !== "f8" || typeof bdata !== "string") return values;
+  const bytes = Uint8Array.from(atob(bdata), (char) => char.charCodeAt(0));
+  return Array.from(new Float64Array(bytes.buffer));
+}
+
+function cleanMarker(trace: Trace, labels: Labels): unknown {
+  const marker = trace.marker as Record<string, unknown> | undefined;
+  if (!marker) return marker;
+  const next = { ...marker };
+  const lines = hoverLines(trace);
+  MARKER_VALUES.forEach((key) => {
+    const line = lines.find((text) => text.endsWith(`=%{marker.${key}}`));
+    const values = plainNumbers(marker[key]);
+    if (line === undefined || !Array.isArray(values)) return;
+    const label = labels[line.slice(0, line.lastIndexOf("="))] ?? cellText;
+    next[key] = values.map((value) =>
+      typeof value === "number" ? Number(label(value)) : value,
+    );
+  });
+  return next;
 }
 
 const axisKey = (trace: Trace, axis: string) => {
@@ -83,6 +112,7 @@ function relabelTrace(
       }),
     );
   }
+  if (trace.marker) next.marker = cleanMarker(trace, labels);
   if (typeof trace.hovertemplate === "string") {
     const groups: { value: string; text: string }[] = [];
     const lines = hoverLines(trace).map((line) => {
@@ -108,8 +138,35 @@ function relabelTrace(
   return next;
 }
 
-export function relabelFigure<T extends Figure>(figure: T, labels: Labels): T {
+function floatGroupLabels(figure: Figure, floatColumns: string[]): Labels {
+  const annotations = figure.layout?.annotations;
+  const lines = [
+    ...(figure.data ?? []).flatMap(hoverLines),
+    ...(Array.isArray(annotations) ? annotations : []).map(({ text }) => text),
+  ].filter((line): line is string => typeof line === "string");
+  return Object.fromEntries(
+    floatColumns.map((column) => [
+      column,
+      categoryLabel(
+        lines
+          .filter((line) => line.startsWith(`${column}=`))
+          .map((line) => line.slice(column.length + 1)),
+      ),
+    ]),
+  );
+}
+
+export function relabelFigure<T extends Figure>(
+  figure: T,
+  categories: Labels,
+  floatColumns: string[] = [],
+): T {
   if (!Array.isArray(figure?.data)) return figure;
+  const labels: Labels = Object.assign(
+    Object.create(null),
+    floatGroupLabels(figure, floatColumns),
+    categories,
+  );
   const layout = { ...figure.layout };
   if (Array.isArray(layout.annotations)) {
     layout.annotations = layout.annotations.map((note: { text?: unknown }) => {
@@ -161,8 +218,7 @@ function relabelSummary(
 
 export default function relabelArtifact<
   T extends { type?: string; payload?: unknown },
->(artifact: T, labels: Labels): T {
-  if (Object.keys(labels).length === 0) return artifact;
+>(artifact: T, labels: Labels, floatColumns: string[] = []): T {
   if (artifact.type === "table") {
     return {
       ...artifact,
@@ -175,7 +231,10 @@ export default function relabelArtifact<
       typeof artifact.payload === "string"
         ? JSON.parse(artifact.payload)
         : artifact.payload;
-    return { ...artifact, payload: relabelFigure(figure, labels) };
+    return {
+      ...artifact,
+      payload: relabelFigure(figure, labels, floatColumns),
+    };
   } catch {
     return artifact;
   }
