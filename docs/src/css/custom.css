@@ -756,63 +756,72 @@ article {
 /* ── Table of Contents (right) ── */
 .table-of-contents {
   font-size: var(--text-13);
-  border-left: 1px solid var(--dashai-border);
 }
 
 .table-of-contents__link {
-  color: var(--dashai-text-muted);
+  color: var(--dashai-text-secondary);
   transition: color 0.12s;
 }
 
 .table-of-contents__link:hover,
 .table-of-contents__link--active {
   color: var(--dashai-accent-text);
+}
+
+.table-of-contents__link--active {
   font-weight: 500;
 }
 
-.table-of-contents__left-border {
-  border-left: 2px solid var(--dashai-border);
+/* Same guide line as the sidebar. The links start at the line in every level,
+   so the current one always paints its part of it. */
+.theme-doc-toc-desktop > .table-of-contents {
+  margin-left: 1px;
+  padding: 0;
+  border-left: 1px solid var(--dashai-border);
+}
+
+.theme-doc-toc-desktop .table-of-contents ul {
+  padding: 0;
+}
+
+.theme-doc-toc-desktop .table-of-contents li {
+  margin: 0;
+}
+
+.theme-doc-toc-desktop .table-of-contents__link {
+  position: relative;
+  display: block;
+  padding: 5px 8px 5px 15px;
+  line-height: 1.5;
+}
+
+.theme-doc-toc-desktop .table-of-contents ul .table-of-contents__link {
+  padding-left: 29px;
+}
+
+.theme-doc-toc-desktop .table-of-contents__link--active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--dashai-accent);
 }
 
 /* "On This Page" label */
 .theme-doc-toc-desktop::before {
   content: "On this page";
   display: block;
+  margin-bottom: 8px;
   font-size: var(--text-13);
   font-weight: 600;
+  line-height: 24px;
   color: var(--dashai-text-primary);
-  line-height: 16px;
-  margin-bottom: 12px;
-  padding-left: 34px;
 }
 
 html[lang^="es"] .theme-doc-toc-desktop::before {
   content: "En esta página";
-}
-
-/* ── Logo line before the "On this page" label ── */
-.theme-doc-toc-desktop::after {
-  --logo-line: url("../../static/img/dashai-line-tile.svg") 0 0 / 150% 100%
-    no-repeat;
-}
-
-.theme-doc-toc-desktop::after {
-  content: "";
-  display: inline-block;
-  flex: none;
-  width: 14px;
-  aspect-ratio: 112.16 / 60.77;
-  margin-right: 8px;
-  background: var(--dashai-accent);
-  -webkit-mask: var(--logo-line);
-  mask: var(--logo-line);
-}
-
-/* The label already uses ::before for its text */
-.theme-doc-toc-desktop::after {
-  position: absolute;
-  top: 4px;
-  left: 12px;
 }
 
 /* ── Page not found ── */
