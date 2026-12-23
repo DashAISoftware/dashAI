@@ -8,6 +8,11 @@ from typing import TYPE_CHECKING, List, Optional, Union
 from sklearn.exceptions import NotFittedError
 
 from DashAI.back.dependencies.downloads.downloadable import HFDownloadableMixin
+from DashAI.back.models.hugging_face.seq2seq_utils import (
+    first_column,
+    seq2seq_collator,
+    tokenize_translation_pairs,
+)
 from DashAI.back.models.translation_model import TranslationModel
 from DashAI.back.models.utils import (
     GPU_OR_CPU_PLACEHOLDER,
@@ -114,40 +119,21 @@ class OpusMtTransformerMixin(HFDownloadableMixin, TranslationModel):
     def tokenize_data(
         self, x: "DashAIDataset", y: Optional["DashAIDataset"] = None
     ) -> "DashAIDataset":
-        """Tokenize source (and optionally target) dataset for seq2seq training."""
-        from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+        """Tokenize source (and optionally target) dataset for seq2seq training.
 
-        is_y = bool(y)
-        if not y:
-            y = DashAIDataset.from_list([{"foo": 0}] * len(x))
+        Targets are tokenized as targets (``text_target``), which for Marian
+        selects the target language's sentencepiece model. Nothing is padded
+        here; ``seq2seq_collator`` pads each batch.
+        """
+        return tokenize_translation_pairs(
+            self.tokenizer,
+            self._source_texts(x),
+            first_column(y) if y else None,
+        )
 
-        dataset = []
-        input_column_name = x.column_names[0]
-        output_column_name = y.column_names[0] if is_y else None
-
-        for i, input_sample in enumerate(x):
-            tokenized_input = self.tokenizer(
-                input_sample[input_column_name],
-                truncation=True,
-                padding="max_length",
-                max_length=512,
-            )
-            sample = {
-                "input_ids": tokenized_input["input_ids"],
-                "attention_mask": tokenized_input["attention_mask"],
-            }
-            if is_y:
-                output_sample = y[i]
-                tokenized_output = self.tokenizer(
-                    output_sample[output_column_name],
-                    truncation=True,
-                    padding="max_length",
-                    max_length=512,
-                )
-                sample["labels"] = tokenized_output["input_ids"]
-            dataset.append(sample)
-
-        return DashAIDataset.from_list(dataset)
+    def _source_texts(self, x: "DashAIDataset") -> List[str]:
+        """Source texts as the model reads them, before tokenization."""
+        return first_column(x)
 
     def train(
         self,
@@ -162,7 +148,6 @@ class OpusMtTransformerMixin(HFDownloadableMixin, TranslationModel):
         from DashAI.back.models.hugging_face.metrics_callback import MetricsCallback
 
         dataset = self.tokenize_data(x_train, y_train)
-        dataset.set_format("torch", columns=["input_ids", "attention_mask", "labels"])
 
         has_validation_data = x_validation is not None and y_validation is not None
 
@@ -204,6 +189,7 @@ class OpusMtTransformerMixin(HFDownloadableMixin, TranslationModel):
             model=self.model,
             args=training_args_obj,
             train_dataset=dataset,
+            data_collator=seq2seq_collator(self.tokenizer, self.model),
             callbacks=[metrics_callback],
         )
 
