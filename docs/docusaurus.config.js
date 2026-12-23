@@ -1,5 +1,5 @@
 // @ts-check
-const { themes: prismThemes } = require("prism-react-renderer");
+const prismThemes = require("./src/prismThemes");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -116,8 +116,8 @@ const config = {
         ],
       },
       prism: {
-        theme: prismThemes.github,
-        darkTheme: prismThemes.dracula,
+        theme: prismThemes.light,
+        darkTheme: prismThemes.dark,
         additionalLanguages: ["python", "bash", "json"],
       },
       colorMode: {

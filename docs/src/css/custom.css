@@ -27,6 +27,11 @@
   --ifm-color-primary-lighter: #85b5ff;
   --ifm-color-primary-lightest: #a7c7ff;
 
+  --ifm-link-color: var(--dashai-accent-text);
+  --ifm-link-hover-color: var(--dashai-accent-text);
+  --ifm-navbar-link-hover-color: var(--dashai-accent-text);
+  --ifm-menu-color-active: var(--dashai-accent-text);
+
   --ifm-code-font-size: 87.5%;
   --ifm-font-family-base: "Geist", system-ui, sans-serif;
   --ifm-heading-font-family: "Geist", system-ui, sans-serif;
@@ -52,10 +57,11 @@
 
   /* DashAI blue as accent */
   --dashai-accent: #2c7aff;
-  --dashai-accent-light: #5b9aff;
   --dashai-accent-glow: rgba(44, 122, 255, 0.06);
   --dashai-accent-border: rgba(44, 122, 255, 0.22);
-  --dashai-accent-text: #2c7aff;
+  /* Blue text uses the darker blue of the app (secondary.main): #2c7aff has a
+     contrast of 3.9 on white, under the 4.5 needed for small text */
+  --dashai-accent-text: #1a5fa3;
   --dashai-scroll-thumb: #a7c7ff;
   --dashai-scroll-thumb-hover: #85b5ff;
   --dashai-shadow: 0 20px 60px rgba(0, 28, 52, 0.12);
@@ -116,7 +122,6 @@
 
   /* DashAI blue as accent */
   --dashai-accent: #a7c7ff;
-  --dashai-accent-light: #c5d9ff;
   --dashai-accent-glow: rgba(167, 199, 255, 0.06);
   --dashai-accent-border: rgba(167, 199, 255, 0.22);
   --dashai-accent-text: #a7c7ff;
@@ -216,12 +221,12 @@ samp {
 }
 
 a {
-  color: var(--dashai-accent);
+  color: var(--dashai-accent-text);
 }
 
 a:hover,
 a:focus {
-  color: var(--dashai-accent-light);
+  color: var(--dashai-accent-text);
 }
 
 a:focus-visible {
@@ -445,12 +450,13 @@ a:focus-visible {
 }
 
 /* Kbd hint in search */
-[class*="searchBar_"] kbd {
+kbd[class*="searchHint_"] {
   border: 1px solid var(--dashai-border-hover);
   border-radius: 4px;
   font-size: 0.625rem;
   color: var(--dashai-text-muted);
   background: none;
+  box-shadow: none;
   padding: 1px 5px;
 }
 
@@ -478,7 +484,7 @@ a:focus-visible {
 
 [class*="searchResult_"]:hover,
 [class*="searchResultItem_"]:hover {
-  border-left-color: var(--dashai-accent-text);
+  border-left-color: var(--dashai-accent);
 }
 
 /* Navbar section tabs, with a line under the current one */
@@ -556,13 +562,12 @@ a:focus-visible {
 }
 
 .menu {
-  --menu-accent: var(--dashai-accent-text);
-  --menu-accent-bg: color-mix(in srgb, var(--menu-accent) 10%, transparent);
+  --menu-accent-bg: color-mix(in srgb, var(--dashai-accent) 10%, transparent);
 }
 
 .menu__link[aria-current="page"] {
   background: var(--menu-accent-bg);
-  color: var(--menu-accent);
+  color: var(--dashai-accent-text);
   font-weight: 500;
 }
 
@@ -685,7 +690,7 @@ article {
 
 .table-of-contents__link:hover,
 .table-of-contents__link--active {
-  color: var(--dashai-accent);
+  color: var(--dashai-accent-text);
   font-weight: 500;
 }
 
@@ -730,7 +735,7 @@ html[lang^="es"] .theme-doc-toc-desktop::before {
   width: 14px;
   aspect-ratio: 112.16 / 60.77;
   margin-right: 8px;
-  background: var(--dashai-accent-text);
+  background: var(--dashai-accent);
   -webkit-mask: var(--logo-line);
   mask: var(--logo-line);
 }
@@ -916,7 +921,7 @@ pre code {
 }
 
 .breadcrumbs__link:hover {
-  color: var(--dashai-accent);
+  color: var(--dashai-accent-text);
   background: none;
 }
 
@@ -1083,7 +1088,7 @@ tbody tr:hover {
 }
 
 .navbar-sidebar__back:hover {
-  color: var(--dashai-accent);
+  color: var(--dashai-accent-text);
 }
 
 /* Full width layout: the navbar spans the window, the sidebar sits on the left
@@ -1326,7 +1331,7 @@ tbody tr:hover {
   letter-spacing: 0.07em;
   text-transform: uppercase;
   background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
+  color: var(--dashai-accent-text);
   border: 1px solid var(--dashai-blue-border);
   margin-bottom: 14px;
   vertical-align: middle;
@@ -1377,7 +1382,7 @@ tbody tr:hover {
 }
 
 .sk-sig__name {
-  color: var(--dashai-blue);
+  color: var(--dashai-accent-text);
 }
 
 /* Parameter definition list */
@@ -1391,7 +1396,7 @@ tbody tr:hover {
   font-size: 0.875rem;
   padding: 14px 0 3px;
   border-top: 1px solid var(--dashai-border);
-  color: var(--dashai-blue) !important;
+  color: var(--dashai-accent-text) !important;
   margin-top: 4px;
   line-height: 1.5;
 }
@@ -1433,7 +1438,7 @@ tbody tr:hover {
 }
 
 .sk-method__name {
-  color: var(--dashai-blue);
+  color: var(--dashai-accent-text);
 }
 
 .sk-method__sig {

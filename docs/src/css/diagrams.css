@@ -22,7 +22,7 @@
   background: none;
   font-size: 11px;
   line-height: 1.5;
-  color: var(--dashai-blue);
+  color: var(--dashai-accent-text);
 }
 
 .diagram ul {
@@ -327,7 +327,7 @@
 
 .schema-form__fields b {
   font-weight: 500;
-  color: var(--dashai-blue);
+  color: var(--dashai-accent-text);
 }
 
 .schema-form__hint {
