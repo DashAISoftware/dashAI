@@ -46,6 +46,7 @@
   --text-32: 32px;
   --ifm-font-size-base: var(--text-16);
   --ifm-line-height-base: 1.75;
+  --ifm-font-weight-bold: 600;
 
   --ifm-navbar-height: 56px;
   --ifm-navbar-background-color: rgba(254, 254, 255, 0.92);
@@ -577,10 +578,13 @@ kbd[class*="searchHint_"] {
   --menu-accent-bg: color-mix(in srgb, var(--dashai-accent) 10%, transparent);
 }
 
+.menu__link[aria-current="page"]:not(.menu__link--sublist) {
+  font-weight: 500;
+}
+
 .menu__link[aria-current="page"] {
   background: var(--menu-accent-bg);
   color: var(--dashai-accent-text);
-  font-weight: 500;
 }
 
 /* A category that is also a page: the whole row is highlighted */
@@ -605,9 +609,7 @@ kbd[class*="searchHint_"] {
 .menu__link--sublist {
   font-weight: 600;
   color: var(--dashai-text-primary);
-  font-size: var(--text-13);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: var(--text-14);
 }
 
 /* Category arrows: match the size of the label */
@@ -712,20 +714,18 @@ article {
 
 /* "On This Page" label */
 .theme-doc-toc-desktop::before {
-  content: "ON THIS PAGE";
+  content: "On this page";
   display: block;
-  font-size: var(--text-12);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dashai-text-muted);
+  font-size: var(--text-13);
+  font-weight: 600;
+  color: var(--dashai-text-primary);
   line-height: 16px;
   margin-bottom: 12px;
   padding-left: 34px;
 }
 
 html[lang^="es"] .theme-doc-toc-desktop::before {
-  content: "EN ESTA PÁGINA";
+  content: "En esta página";
 }
 
 /* ── Logo line before the sidebar categories and the "On this page" label ── */
@@ -916,6 +916,10 @@ pre code {
 
 .alert--danger {
   --alert-color: var(--dashai-error);
+}
+
+.theme-admonition [class*="admonitionHeading"] {
+  text-transform: none;
 }
 
 .theme-admonition [class*="admonitionIcon"] svg {
@@ -1370,9 +1374,7 @@ tbody tr:hover {
   padding: 2px 10px;
   border-radius: 20px;
   font-size: var(--text-12);
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-weight: 600;
   background: var(--dashai-blue-dim);
   color: var(--dashai-accent-text);
   border: 1px solid var(--dashai-blue-border);
@@ -1472,7 +1474,7 @@ tbody tr:hover {
 
 /* Method title */
 .sk-method > p:first-of-type strong code {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--dashai-text-primary);
   background: transparent;
   border-color: var(--dashai-border);
