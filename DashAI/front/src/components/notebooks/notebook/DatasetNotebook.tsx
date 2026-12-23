@@ -79,6 +79,7 @@ const DatasetTable = DatasetTableView as unknown as ComponentType<{
   columnTypes: Record<string, unknown>;
   enableTopToolbar: boolean;
   enableRowsPerPageSelector: boolean;
+  cleanCategories: boolean;
 }>;
 
 const SaveDatasetModal = SaveDatasetModalView as unknown as ComponentType<{
@@ -233,6 +234,7 @@ function DataPanel({
               columnTypes={columnTypes as Record<string, unknown>}
               enableTopToolbar={false}
               enableRowsPerPageSelector={false}
+              cleanCategories
             />
           )}
         </Box>

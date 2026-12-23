@@ -88,6 +88,7 @@ export const ArtifactViewer = ArtifactViewerView as unknown as ComponentType<{
   expandTitle?: string;
   expanded?: boolean;
   onExpandedChange?: (open: boolean) => void;
+  toDisplay?: (artifact: Artifact) => Artifact;
 }>;
 
 export const isActiveStatus = (status: number) =>

@@ -17,7 +17,10 @@ import InferenceReasonPopover, {
 import EncoderChipBase from "../../shared/leanDatasetTable/EncoderChipBase";
 import { getColumnTypeLabel } from "../../../utils/typesLists";
 import { getColorByColumnType } from "../../../utils";
-import cellText from "../../../utils/cellText";
+import cellText, {
+  categoryLabel,
+  type CategoryLabel,
+} from "../../../utils/cellText";
 
 export interface ColumnTypeInfo {
   type?: string;
@@ -252,6 +255,20 @@ function PreviewDatasetTable({
     [rows],
   );
 
+  const labels = useMemo(() => {
+    const byField: Record<string, CategoryLabel | undefined> =
+      Object.create(null);
+    fields.forEach((field) => {
+      const info = columnTypes[field];
+      if (info?.type !== "Categorical") return;
+      byField[field] = categoryLabel([
+        ...rows.map((row) => row[field]),
+        ...(info.inference_reason?.sample_values ?? []),
+      ]);
+    });
+    return byField;
+  }, [fields, rows, columnTypes]);
+
   const pageRows = useMemo(
     () => rows?.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE) ?? [],
     [rows, page],
@@ -422,6 +439,7 @@ function PreviewDatasetTable({
                         <InferenceReasonPopover
                           columnName={displayName}
                           reason={columnType?.inference_reason}
+                          label={labels[field]}
                         />
                       </Box>
                       {columnType?.type === "Categorical" &&
@@ -452,15 +470,14 @@ function PreviewDatasetTable({
               >
                 {fields.map((field) => {
                   const value = row[field];
+                  const text = (labels[field] ?? cellText)(value);
                   const isImage =
                     typeof value === "string" && value.startsWith("data:image");
                   return (
                     <Box
                       component="td"
                       key={field}
-                      title={
-                        isImage || value == null ? undefined : cellText(value)
-                      }
+                      title={isImage || value == null ? undefined : text}
                       sx={{
                         px: 3,
                         py: 2,
@@ -489,7 +506,7 @@ function PreviewDatasetTable({
                           }}
                         />
                       ) : (
-                        cellText(value)
+                        text
                       )}
                     </Box>
                   );

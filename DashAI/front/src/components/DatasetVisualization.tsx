@@ -558,6 +558,7 @@ export default function DatasetVisualization({
             {tab === 2 && (
               <CategoricalTab
                 categoricalStats={datasetInfo.categorical_stats}
+                columnTypes={columnTypes}
               />
             )}
             {tab === 3 && (

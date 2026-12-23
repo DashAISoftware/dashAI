@@ -13,6 +13,7 @@ import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 
 import { exportTableCsv } from "../../../api/datasets";
+import { categoryLabels } from "../../../utils/cellText";
 import { tableSourcePropType } from "../../../utils/tableSource";
 import LeanCell from "./LeanCell";
 import LeanColumnsMenu from "./LeanColumnsMenu";
@@ -60,6 +61,7 @@ function LeanDatasetTable({
   infiniteScroll = false,
   loadMoreStep = 25,
   extraActions,
+  cleanCategories = false,
 }) {
   const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
@@ -217,6 +219,11 @@ function LeanDatasetTable({
         ]),
       ),
     [visibleColumnKeys, t],
+  );
+
+  const labels = useMemo(
+    () => categoryLabels(cleanCategories ? columnTypes : null),
+    [cleanCategories, columnTypes],
   );
 
   const toggleColumn = (key) => {
@@ -594,6 +601,7 @@ function LeanDatasetTable({
                       isPinned={key === targetColumn}
                       pinnedOffset={rowActions ? ACTIONS_COLUMN_WIDTH : 0}
                       imageAlt={imageAlts[key]}
+                      label={labels[key]}
                     />
                   ))}
                   {rowActions && (
@@ -741,6 +749,7 @@ LeanDatasetTable.propTypes = {
   infiniteScroll: PropTypes.bool,
   loadMoreStep: PropTypes.number,
   extraActions: PropTypes.node,
+  cleanCategories: PropTypes.bool,
 };
 
 export default LeanDatasetTable;

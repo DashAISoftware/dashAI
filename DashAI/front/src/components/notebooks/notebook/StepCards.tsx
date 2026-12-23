@@ -42,6 +42,8 @@ import {
   updateExplorerResults,
 } from "../../../api/explorer";
 import { getConverterById } from "../../../api/converter";
+import { categoryLabels } from "../../../utils/cellText";
+import relabelArtifact from "../../../utils/categoryArtifact";
 import redactPaths from "../../../utils/redactPaths";
 import plotlyStackedHeight from "../../../utils/plotlyStackedHeight";
 import { usePlotReady } from "../../shared/LazyPlot";
@@ -53,6 +55,8 @@ import {
   isActiveStatus,
   stepName,
   useExplorerResults,
+  useStepsContext,
+  type Artifact,
   type NotebookStep,
 } from "./notebookTypes";
 import {
@@ -394,6 +398,11 @@ export const ExplorerCard = memo(function ExplorerCard({
     error,
     fetchExplorerResults,
   } = useExplorerResults(step);
+  const { columnTypes } = useStepsContext();
+  const toDisplay = useMemo(() => {
+    const labels = categoryLabels(columnTypes);
+    return (shown: Artifact) => relabelArtifact(shown, labels);
+  }, [columnTypes]);
   const isPlot = artifact?.type === "plotly";
   const plotReady = usePlotReady(isPlot);
   const loading =
@@ -577,6 +586,7 @@ export const ExplorerCard = memo(function ExplorerCard({
                     expandTitle={title}
                     expanded={expanded}
                     onExpandedChange={setExpanded}
+                    toDisplay={toDisplay}
                   />
                 )}
             </>

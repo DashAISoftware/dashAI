@@ -118,6 +118,7 @@ const OverviewTab = ({
             datasetName={dataset.name}
             onEditColumn={onEditColumnName}
             editableColumns={true}
+            cleanCategories
             columnTypes={
               columnTypes && Object.keys(columnTypes).length > 0
                 ? columnTypes

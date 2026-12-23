@@ -6,7 +6,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../../utils/typesLists";
 import { getColorByColumnType as getColorByColumnTypeJs } from "../../../utils";
-import cellText from "../../../utils/cellText";
+import cellText, { type CategoryLabel } from "../../../utils/cellText";
 import { floatingPanelSx as floatingPanelSxJs } from "../../../styles/surfaces";
 import KindPill from "../../documents/KindPill";
 import { SpecCell } from "../../shared/SpecSheet";
@@ -29,6 +29,7 @@ export interface InferenceReason {
 interface InferenceReasonPopoverProps {
   columnName: string;
   reason?: InferenceReason | null;
+  label?: CategoryLabel;
 }
 
 const getColumnTypeLabel = getColumnTypeLabelJs as unknown as (
@@ -90,6 +91,7 @@ const sampleText = (value: unknown, finalType: string) => {
 export default function InferenceReasonPopover({
   columnName,
   reason,
+  label,
 }: InferenceReasonPopoverProps) {
   const theme = useTheme();
   const { t } = useTranslation(["datasets", "common"]);
@@ -250,7 +252,9 @@ export default function InferenceReasonPopover({
               {samples.map((value, index) => (
                 <TagChip
                   key={index}
-                  label={sampleText(value, reason.final_type)}
+                  label={
+                    label ? label(value) : sampleText(value, reason.final_type)
+                  }
                 />
               ))}
             </Box>

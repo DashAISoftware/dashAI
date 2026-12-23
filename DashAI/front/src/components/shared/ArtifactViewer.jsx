@@ -26,6 +26,8 @@ import { downloadArtifact } from "../../utils/downloadArtifact";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 import { artifactTitleNode } from "./FeatureClassLabel";
 
+const identity = (artifact) => artifact;
+
 /**
  * Renders one typed artifact as a self contained bordered block. The actions
  * that apply to that artifact (download, plot editing, fullscreen) live in a
@@ -45,6 +47,7 @@ export default function ArtifactViewer({
   expandTitle = null,
   expanded = null,
   onExpandedChange = null,
+  toDisplay = identity,
 }) {
   const theme = useTheme();
   const { t } = useTranslation(["explainers", "common"]);
@@ -74,16 +77,16 @@ export default function ArtifactViewer({
     [artifact, localPayload],
   );
   const cardArtifact = useMemo(
-    () => ({ ...shownArtifact, title: null }),
-    [shownArtifact],
+    () => ({ ...toDisplay(shownArtifact), title: null }),
+    [shownArtifact, toDisplay],
   );
 
   const fullscreenArtifact = hasSiblings
     ? siblingArtifacts[fullscreenIndex]
     : shownArtifact;
   const expandedArtifact = useMemo(
-    () => ({ ...fullscreenArtifact, title: null }),
-    [fullscreenArtifact],
+    () => ({ ...toDisplay(fullscreenArtifact), title: null }),
+    [fullscreenArtifact, toDisplay],
   );
 
   const expandedImage =
@@ -343,7 +346,12 @@ export default function ArtifactViewer({
           >
             {editData && (
               <PlotlyJsonVisualizer
-                data={{ data: editData, layout: editLayout }}
+                data={
+                  toDisplay({
+                    type: "plotly",
+                    payload: { data: editData, layout: editLayout },
+                  }).payload
+                }
                 fillHeight
               />
             )}
@@ -432,4 +440,5 @@ ArtifactViewer.propTypes = {
   expandTitle: PropTypes.node,
   expanded: PropTypes.bool,
   onExpandedChange: PropTypes.func,
+  toDisplay: PropTypes.func,
 };

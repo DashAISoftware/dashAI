@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Box, Typography, CardContent, Button } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import TitleIcon from "@mui/icons-material/Title";
@@ -21,23 +21,38 @@ import {
   getChartPalette,
   getRechartsStyles,
 } from "../../../../styles/chartPalette";
+import cellText, { categoryLabels } from "../../../../utils/cellText";
 
 const BATCH_SIZE = 10;
 
-export const CategoricalTab = ({ categoricalStats }) => {
+export const CategoricalTab = ({ categoricalStats, columnTypes }) => {
   const { t } = useTranslation(["datasets", "common"]);
   const theme = useTheme();
   const chartColors = getChartPalette(theme);
   const chartStyles = getRechartsStyles(theme);
   const [activeIndices, setActiveIndices] = useState({});
-  const entries = Object.entries(categoricalStats ?? {});
+  const entries = useMemo(() => {
+    const labels = categoryLabels(columnTypes);
+    return Object.entries(categoricalStats ?? {}).map(([column, stats]) => {
+      const label = labels[column] ?? cellText;
+      return {
+        column,
+        stats,
+        mostFrequent: label(stats.most_frequent),
+        topValues: stats.top_5.map((entry) => ({
+          ...entry,
+          value: label(entry.value),
+        })),
+      };
+    });
+  }, [categoricalStats, columnTypes]);
   const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
   const visibleEntries = entries.slice(0, visibleCount);
   const remaining = entries.length - visibleCount;
 
   return (
     <Box display="flex" flexDirection="column" gap={8}>
-      {visibleEntries.map(([column, stats]) => (
+      {visibleEntries.map(({ column, stats, mostFrequent, topValues }) => (
         <ExportableCard
           key={column}
           filename={`categorical_${column}`}
@@ -61,7 +76,7 @@ export const CategoricalTab = ({ categoricalStats }) => {
               <Box flex="1 1 300px" minWidth="250px">
                 <StatBox
                   label={t("datasets:label.mostFrequent")}
-                  value={stats.most_frequent}
+                  value={mostFrequent}
                 />
               </Box>
               <Box flex="1 1 300px" minWidth="250px">
@@ -85,7 +100,7 @@ export const CategoricalTab = ({ categoricalStats }) => {
                 </Typography>
                 <Box sx={{ width: "100%", height: 250 }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={stats.top_5}>
+                    <BarChart data={topValues}>
                       <CartesianGrid {...chartStyles.grid} />
                       <XAxis
                         dataKey="value"
@@ -114,7 +129,7 @@ export const CategoricalTab = ({ categoricalStats }) => {
                           }))
                         }
                       >
-                        {stats.top_5.map((_, index) => {
+                        {topValues.map((_, index) => {
                           const activeIndex = activeIndices[column] ?? null;
                           return (
                             <Cell
@@ -147,7 +162,7 @@ export const CategoricalTab = ({ categoricalStats }) => {
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
-                        data={stats.top_5}
+                        data={topValues}
                         dataKey="count"
                         nameKey="value"
                         cx="50%"
@@ -157,7 +172,7 @@ export const CategoricalTab = ({ categoricalStats }) => {
                         strokeWidth={2}
                         label={{ fill: chartColors.tick }}
                       >
-                        {stats.top_5.map((entry, index) => (
+                        {topValues.map((entry, index) => (
                           <Cell
                             key={index}
                             fill={chartColors.categorical[index]}
