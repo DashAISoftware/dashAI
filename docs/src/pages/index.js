@@ -293,7 +293,7 @@ function Section({ title, desc, links }) {
         {links.map(({ to, label }) => (
           <li key={to}>
             <Link to={to}>
-              {label}
+              <span>{label}</span>
               <LogoLine />
             </Link>
           </li>

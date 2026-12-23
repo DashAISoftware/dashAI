@@ -185,7 +185,21 @@
   text-decoration: none;
 }
 
-/* A line of the logo in place of an arrow. It grows on hover. */
+/* The text and the mark grow on hover, each from its side of the row */
+.home-links span {
+  transform-origin: 0 50%;
+  transition: transform 0.16s;
+}
+
+/* Not on narrow screens, where a long text would touch the mark */
+@media (min-width: 997px) {
+  .home-links a:hover span,
+  .home-links a:focus-visible span {
+    transform: scale(1.08);
+  }
+}
+
+/* A line of the logo in place of an arrow */
 .home-links svg {
   flex: none;
   width: 14px;
@@ -375,6 +389,7 @@ a.institution:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .home-button,
+  .home-links span,
   .home-links svg,
   .institution,
   .institution__unit {
