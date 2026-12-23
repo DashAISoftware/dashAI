@@ -12,7 +12,7 @@ import {
   isDocumentNotebook,
 } from "../notebookColumns";
 import { useTranslation } from "react-i18next";
-import { stripFolders } from "../../../utils/pathText";
+import redactPaths from "../../../utils/redactPaths";
 
 export default function FormConverterSection({
   step,
@@ -28,7 +28,7 @@ export default function FormConverterSection({
   const [documentScope, setDocumentScope] = useState(null);
   const { setExplorersAndConverters, setColumnTypes, setLastAddedItemId } =
     useExplorersAndConverters();
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const { t } = useTranslation(["common", "datasets"]);
 
   // A document is rewritten in place: there are no columns to drop, so the
@@ -60,12 +60,6 @@ export default function FormConverterSection({
         const data = { ...response, type: "converter" };
         setExplorersAndConverters((prev) => [...prev, data]);
         setLastAddedItemId({ id: data.id, type: "converter" });
-        enqueueSnackbar(
-          t("datasets:message.converterCreated", { name: tool.name }),
-          {
-            variant: "success",
-          },
-        );
 
         const syncConverterStatus = async () => {
           try {
@@ -90,14 +84,23 @@ export default function FormConverterSection({
 
         enqueueConverterJob(data.id)
           .then((jobResponse) => {
+            const createdKey = enqueueSnackbar(
+              t("datasets:message.converterCreated", {
+                name: tool.display_name || tool.name,
+              }),
+              {
+                variant: "success",
+              },
+            );
             if (jobResponse && jobResponse.id) {
               startJobPolling(
                 jobResponse.id,
 
                 () => {
+                  closeSnackbar(createdKey);
                   enqueueSnackbar(
                     t("datasets:message.converterProcessed", {
-                      name: tool.name,
+                      name: tool.display_name || tool.name,
                     }),
                     {
                       variant: "success",
@@ -108,6 +111,7 @@ export default function FormConverterSection({
                 },
 
                 (result) => {
+                  closeSnackbar(createdKey);
                   if (result?.status === "cancelled") {
                     enqueueSnackbar(t("common:jobQueue.jobCancelled"), {
                       variant: "info",
@@ -117,7 +121,7 @@ export default function FormConverterSection({
                     enqueueSnackbar(
                       t("datasets:error.converterFailedWithInfo", {
                         error:
-                          stripFolders(result?.error_msg) ||
+                          redactPaths(result?.error_msg || "") ||
                           t("common:unknownError"),
                       }),
                       { variant: "error" },

@@ -31,7 +31,9 @@ function TextInput({
   const flagEmpty = isEmpty && !nullable && !props.disabled;
   const showError =
     error ||
-    (flagEmpty ? t("error.requiredField", { field: label || name }) : "");
+    (flagEmpty
+      ? t("configurableObject:error.requiredField", { field: label || name })
+      : "");
 
   return (
     <FormInputWrapper name={name} description={description}>

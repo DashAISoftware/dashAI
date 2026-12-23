@@ -18,9 +18,10 @@ import {
 
 import { enqueueRunnerJob as enqueueRunnerJobRequest } from "../../api/job";
 import { startJobPolling } from "../../utils/jobPoller";
+import redactPaths from "../../utils/redactPaths";
 
 export function useSessions({ t }) {
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const [tasks, setTasks] = useState([]);
   const [loadingTasks, setLoadingTasks] = useState(true);
   const [selectedTask, setSelectedTask] = useState(null);
@@ -143,7 +144,7 @@ export function useSessions({ t }) {
     }
   }, [selectedSessionId, enqueueSnackbar]);
 
-  const executeTraining = async (run) => {
+  const executeTraining = async (run, { quiet = false } = {}) => {
     try {
       // Always silently delete any existing operations before training
       const opsCount = await getRunOperationsCount(run.id.toString());
@@ -162,12 +163,17 @@ export function useSessions({ t }) {
             variant: "error",
           },
         );
-        return;
+        return false;
       }
 
-      enqueueSnackbar(t("models:message.runStarted", { runName: run.name }), {
-        variant: "success",
-      });
+      const startedKey = quiet
+        ? null
+        : enqueueSnackbar(
+            t("models:message.runStarted", { runName: run.name }),
+            {
+              variant: "success",
+            },
+          );
 
       setRuns((prevRuns) =>
         prevRuns.map((r) =>
@@ -182,6 +188,7 @@ export function useSessions({ t }) {
           setRuns((prevRuns) =>
             prevRuns.map((r) => (r.id === run.id ? updated : r)),
           );
+          if (startedKey) closeSnackbar(startedKey);
           enqueueSnackbar(
             t("models:message.runCompleted", { runName: run.name }),
             {
@@ -195,12 +202,14 @@ export function useSessions({ t }) {
             prevRuns.map((r) => (r.id === run.id ? updated : r)),
           );
           const wasCancelled = result?.status === "cancelled";
+          if (startedKey) closeSnackbar(startedKey);
           enqueueSnackbar(
             wasCancelled
               ? t("common:jobQueue.jobCancelled")
               : t("models:error.runFailed", {
                   runName: run.name,
-                  error: result.error || t("common:unknownError"),
+                  error:
+                    redactPaths(result.error || "") || t("common:unknownError"),
                 }),
             { variant: wasCancelled ? "info" : "error" },
           );
@@ -210,6 +219,7 @@ export function useSessions({ t }) {
       setRetrainDialogOpen(false);
       setRunToRetrain(null);
       setOperationsCount(null);
+      return true;
     } catch (error) {
       console.error("Error training run:", error);
       enqueueSnackbar(
@@ -218,6 +228,7 @@ export function useSessions({ t }) {
           variant: "error",
         },
       );
+      return false;
     }
   };
 
@@ -231,7 +242,7 @@ export function useSessions({ t }) {
 
   const clearLastAddedRunId = useCallback(() => setLastAddedRunId(null), []);
 
-  const onTrainRun = async (run) => {
+  const onTrainRun = async (run, options) => {
     try {
       // Only show confirmation dialog for previously trained runs (Retrain flow)
       const hasBeenTrained =
@@ -250,15 +261,15 @@ export function useSessions({ t }) {
           setRunToRetrain(run);
           setOperationsCount(opsCount);
           setRetrainDialogOpen(true);
-          return;
+          return false;
         }
       }
 
-      await executeTraining(run);
+      return await executeTraining(run, options);
     } catch (error) {
       console.error("Error checking operations:", error);
       // If check fails, proceed with training anyway
-      await executeTraining(run);
+      return await executeTraining(run, options);
     }
   };
 

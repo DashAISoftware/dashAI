@@ -50,7 +50,7 @@
     "forExplainer": "Nome do explicador: {{name}}",
     "globalExplanations": "Explicações globais",
     "globalExplanationsDescription": "As explicações globais descrevem como o modelo de aprendizado de máquina funciona em geral.",
-    "explainerInProgress": "Explicador em andamento...",
+    "explainerInProgress": "Explicador em andamento",
     "explanationInfo": "Informações da explicação",
     "inputColumns": "Colunas de entrada:",
     "instanceNumber": "Instância {{number}}",
@@ -67,9 +67,8 @@
     "rowModeManual": "Seleção manual",
     "rowModePercentage": "Controle deslizante de porcentagem",
     "rowSelectionMode": "Modo de seleção de linhas",
-    "rowsSelectedManually": "Linhas selecionadas manualmente: {{selected}} / {{total}}",
     "storyTitle": "Resumo narrativo",
-    "searchExplainers": "Pesquisar explicadores...",
+    "searchExplainers": "Pesquisar explicadores",
     "selectDataset": "Selecionar conjunto de dados",
     "selectDatasetToExplain": "Selecione um conjunto de dados com instâncias para explicar",
     "selectExplainer": "Definir nome e explicador",
@@ -78,13 +77,18 @@
     "shuffleRows": "Embaralhar linhas selecionadas (amostra aleatória)",
     "sourceFromDataset": "De um conjunto de dados",
     "sourceManualInput": "Inserir manualmente",
-    "splitSelectionSummary": "Percentual: {{percentage}}% | Linhas selecionadas: {{rowsSelected}} / {{totalRows}}",
-    "targetColumn": "Coluna alvo:"
+    "targetColumn": "Coluna alvo:",
+    "featureColumn": "Característica",
+    "classColumn": "Classe",
+    "inputColumnsHeading": "Colunas de entrada",
+    "targetColumnHeading": "Coluna alvo",
+    "rowsSelectedOf": "{{selected}} de {{total}} linhas selecionadas",
+    "selectDatasetToExplainHint": "Apenas os conjuntos de dados com as colunas usadas no treinamento do modelo são listados"
   },
   "message": {
     "explainerJobCompleted": "Explicador {{name}} concluído com sucesso",
-    "explainerCancelled": "O explicador foi cancelado.",
     "globalExplainerJobCreated": "Trabalho do explicador global criado com sucesso.",
-    "localExplainerJobCreated": "Trabalho do explicador local criado com sucesso."
+    "localExplainerJobCreated": "Trabalho do explicador local criado com sucesso.",
+    "explainerCancelled": "O explicador foi cancelado."
   }
 }

@@ -35,6 +35,7 @@ function FormSchema({
   showBorder = true,
   hideButtons = false,
   excludeFields = [],
+  columns = 1,
 }) {
   const { formik, modelSchema, handleUpdateSchema } = useFormSchema({
     model,
@@ -63,6 +64,7 @@ function FormSchema({
           setError={setError}
           errorsMessage={errorsMessage}
           excludeFields={excludeFields}
+          columns={columns}
         />
       </FormSchemaParameterContainer>
 
@@ -95,6 +97,7 @@ FormSchema.propTypes = {
   showBorder: PropTypes.bool,
   hideButtons: PropTypes.bool,
   excludeFields: PropTypes.arrayOf(PropTypes.string),
+  columns: PropTypes.number,
 };
 
 export default FormSchema;

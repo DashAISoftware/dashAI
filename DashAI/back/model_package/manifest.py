@@ -145,7 +145,7 @@ def check_manifest(
     found = manifest.get("kind", KIND_MODEL)
     if found != kind:
         raise WrongPackageKindError(
-            f"This file is a DashAI {found} file, not a {kind} file.",
+            f"This file is a dashAI {found} file, not a {kind} file.",
             found=found,
             expected=kind,
         )
@@ -154,7 +154,7 @@ def check_manifest(
     if not isinstance(version, int) or version > format_version:
         raise UnsupportedPackageFormatError(
             f"This file uses format {version!r}, which is newer than the one "
-            f"this DashAI reads ({format_version}). Update DashAI to load it.",
+            f"this dashAI reads ({format_version}). Update dashAI to load it.",
             version=version,
             supported=format_version,
         )

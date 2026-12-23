@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Checkbox, TablePagination, Typography } from "@mui/material";
+import {
+  Box,
+  Checkbox,
+  MenuItem,
+  Pagination,
+  Select,
+  Typography,
+} from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
 import { useTranslation } from "react-i18next";
 
 import { exportTableCsv } from "../../../api/datasets";
+import { categoryLabels } from "../../../utils/cellText";
 import { tableSourcePropType } from "../../../utils/tableSource";
 import LeanCell from "./LeanCell";
 import LeanColumnsMenu from "./LeanColumnsMenu";
@@ -15,6 +23,7 @@ import LeanToolbar from "./LeanToolbar";
 import { defaultOpForType, toBackendOperator } from "./operators";
 
 import "./leanDatasetTable.css";
+import LoadingText from "../LoadingText";
 
 // Matches the fixed width set on .lean-th--actions / .lean-cell--actions in
 // leanDatasetTable.css — used to offset the pinned target column so it sits
@@ -52,6 +61,7 @@ function LeanDatasetTable({
   infiniteScroll = false,
   loadMoreStep = 25,
   extraActions,
+  cleanCategories = false,
 }) {
   const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
@@ -209,6 +219,11 @@ function LeanDatasetTable({
         ]),
       ),
     [visibleColumnKeys, t],
+  );
+
+  const labels = useMemo(
+    () => categoryLabels(cleanCategories ? columnTypes : null),
+    [cleanCategories, columnTypes],
   );
 
   const toggleColumn = (key) => {
@@ -383,10 +398,14 @@ function LeanDatasetTable({
     <Box
       className="lean-root"
       sx={{
-        "--lean-header-bg": theme.palette.ui.panelDark,
+        "--lean-header-bg": theme.palette.background.box,
         "--lean-header-fg": theme.palette.text.primary,
-        "--lean-body-bg": theme.palette.ui.panelDark,
+        "--lean-body-bg": theme.palette.background.paper,
         "--lean-row-hover": theme.palette.action.hover,
+        "--lean-border": theme.palette.ui.borderMed,
+        "--lean-divider": theme.palette.divider,
+        "--lean-radius": `${theme.layout.radius.surface}px`,
+        "--lean-muted": theme.palette.text.secondary,
       }}
     >
       <LeanToolbar
@@ -582,6 +601,7 @@ function LeanDatasetTable({
                       isPinned={key === targetColumn}
                       pinnedOffset={rowActions ? ACTIONS_COLUMN_WIDTH : 0}
                       imageAlt={imageAlts[key]}
+                      label={labels[key]}
                     />
                   ))}
                   {rowActions && (
@@ -609,7 +629,7 @@ function LeanDatasetTable({
             color="text.secondary"
             sx={{ p: 1.5, textAlign: "center" }}
           >
-            {t("datasets:table.loadingMore")}
+            <LoadingText>{t("datasets:table.loadingMore")}</LoadingText>
           </Typography>
         )}
         {infiniteScroll && rows.length < total && (
@@ -620,10 +640,10 @@ function LeanDatasetTable({
         <Box
           sx={{
             backgroundColor: "var(--lean-body-bg)",
-            border: "1px solid rgba(128, 128, 128, 0.3)",
-            borderTop: "none",
-            borderBottomLeftRadius: 4,
-            borderBottomRightRadius: 4,
+            border: "1px solid var(--lean-border)",
+            borderTop: "1px solid var(--lean-divider)",
+            borderBottomLeftRadius: "var(--lean-radius)",
+            borderBottomRightRadius: "var(--lean-radius)",
             px: 2,
             py: 1,
           }}
@@ -633,37 +653,66 @@ function LeanDatasetTable({
           </Typography>
         </Box>
       ) : (
-        <TablePagination
-          component="div"
+        <Box
           sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            flexWrap: "wrap",
+            gap: 2,
             backgroundColor: "var(--lean-body-bg)",
-            border: "1px solid rgba(128, 128, 128, 0.3)",
-            borderTop: "none",
-            borderBottomLeftRadius: 4,
-            borderBottomRightRadius: 4,
+            border: "1px solid var(--lean-border)",
+            borderTop: "1px solid var(--lean-divider)",
+            borderBottomLeftRadius: "var(--lean-radius)",
+            borderBottomRightRadius: "var(--lean-radius)",
+            px: 2,
+            py: 1,
           }}
-          count={total}
-          page={page}
-          rowsPerPage={pageSize}
-          showFirstButton
-          showLastButton
-          onPageChange={(_e, p) => setPage(p)}
-          onRowsPerPageChange={(e) => {
-            setPageSize(parseInt(e.target.value, 10));
-            setPage(0);
-          }}
-          rowsPerPageOptions={
-            enableRowsPerPage
-              ? [...new Set([pageSize, 10, 25, 50])].sort((a, b) => a - b)
-              : [pageSize]
-          }
-          labelRowsPerPage={enableRowsPerPage ? undefined : ""}
-          slotProps={
-            enableRowsPerPage
-              ? undefined
-              : { select: { sx: { display: "none" } } }
-          }
-        />
+        >
+          {enableRowsPerPage && (
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                mr: "auto",
+              }}
+            >
+              <Typography variant="caption" color="text.secondary">
+                {t("common:rowsPerPage")}
+              </Typography>
+              <Select
+                size="small"
+                variant="standard"
+                disableUnderline
+                value={pageSize}
+                inputProps={{ "aria-label": t("common:rowsPerPage") }}
+                onChange={(e) => {
+                  setPageSize(parseInt(e.target.value, 10));
+                  setPage(0);
+                }}
+                sx={{ fontSize: "subtitle2.fontSize" }}
+              >
+                {[...new Set([pageSize, 5, 10, 25, 50])]
+                  .sort((a, b) => a - b)
+                  .map((size) => (
+                    <MenuItem key={size} value={size}>
+                      {size}
+                    </MenuItem>
+                  ))}
+              </Select>
+            </Box>
+          )}
+          <Pagination
+            size="small"
+            count={Math.max(1, Math.ceil(total / pageSize))}
+            page={page + 1}
+            onChange={(_e, p) => setPage(p - 1)}
+            siblingCount={0}
+            showFirstButton
+            showLastButton
+          />
+        </Box>
       )}
     </Box>
   );
@@ -700,6 +749,7 @@ LeanDatasetTable.propTypes = {
   infiniteScroll: PropTypes.bool,
   loadMoreStep: PropTypes.number,
   extraActions: PropTypes.node,
+  cleanCategories: PropTypes.bool,
 };
 
 export default LeanDatasetTable;

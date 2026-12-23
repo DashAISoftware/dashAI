@@ -26,7 +26,7 @@ from DashAI.back.model_package.manifest import (
     check_manifest,
 )
 
-NOT_A_PACKAGE = "{path} is not a DashAI model package"
+NOT_A_PACKAGE = "{path} is not a dashAI model package"
 REQUIRED_MANIFEST_KEYS = (
     "format_version",
     "model",
@@ -44,7 +44,7 @@ def _import_class(reference: Dict[str, str]) -> type:
     except (ImportError, AttributeError) as e:
         raise ModelPackageError(
             f"This model needs {reference['module']}.{reference['class']}, "
-            "which is not available. It may come from a plugin or a DashAI "
+            "which is not available. It may come from a plugin or a dashAI "
             "version that is not installed."
         ) from e
 

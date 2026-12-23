@@ -66,13 +66,13 @@ const VISIBLE = { " ": "␣", "\n": "↵", "\t": "→", "\r": "␍" };
  * @param {string} value the text as it is stored
  * @returns {{empty: boolean, shown: string}|null} `empty` for an empty text,
  *   otherwise the text with each whitespace character drawn as a symbol
- *   (space ␣, line break ↵, tab →, carriage return ␍, any other ·); null
- *   when the text needs no marker
+ *   (space ␣, line break ↵, tab →, carriage return ␍, any other ␣);
+ *   null when the text needs no marker
  */
 export function visibleWhitespace(value) {
   const text = String(value ?? "");
   if (text === "") return { empty: true, shown: "" };
   if (!/^\s|\s$/.test(text)) return null;
-  const shown = text.replace(/\s/g, (char) => VISIBLE[char] ?? "·");
+  const shown = text.replace(/\s/g, (char) => VISIBLE[char] ?? "␣");
   return { empty: false, shown };
 }

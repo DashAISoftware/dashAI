@@ -8,13 +8,11 @@ import React, {
 import PropTypes from "prop-types";
 import {
   Box,
-  Button,
   Typography,
   CircularProgress,
   IconButton,
   Tooltip,
 } from "@mui/material";
-import { LoadingButton } from "@mui/lab";
 import {
   Close as CloseIcon,
   Delete as DeleteIcon,
@@ -24,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { useSnackbar } from "notistack";
 import DatasetTable from "../notebooks/dataset/DatasetTable";
 import DeleteConfirmationModal from "../threeSectionLayout/DeleteConfirmationModal";
+import DashButton from "../shared/DashButton";
 import InputField from "../predictions/InputField";
 import UnseenCategoriesAlert, {
   mergeUnseen,
@@ -48,6 +47,7 @@ import {
 } from "../../utils/predictionFormat";
 import "../shared/leanDatasetTable/leanDatasetTable.css";
 import { useSessionColumns } from "../../hooks/useTaskMetadata";
+import redactPaths from "../../utils/redactPaths";
 import { tableOf } from "../../utils/tableSource";
 
 // Manual predictions are entered by hand, so each one only ever produces a
@@ -135,7 +135,7 @@ export default function ManualPredictionsTable({
   onStateChange = null,
 }) {
   const { t } = useTranslation(["prediction", "common"]);
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const [allRows, setAllRows] = useState([]);
   const [columnTypes, setColumnTypes] = useState({});
 
@@ -351,9 +351,12 @@ export default function ManualPredictionsTable({
         }),
       );
 
-      enqueueSnackbar(t("prediction:message.predictionJobSubmitted"), {
-        variant: "success",
-      });
+      const submittedKey = enqueueSnackbar(
+        t("prediction:message.predictionJobSubmitted"),
+        {
+          variant: "success",
+        },
+      );
 
       // Flip the submitted rows to "pending" in place rather than clearing
       // them, so they stay put (as read-only, spinner rows) until the real
@@ -394,6 +397,7 @@ export default function ManualPredictionsTable({
             const updatedPrediction = updatedPredictions.find(
               (p) => p.id === prediction.id,
             );
+            closeSnackbar(submittedKey);
             enqueueSnackbar(t("prediction:message.predictionCompleted"), {
               variant: "success",
             });
@@ -402,11 +406,14 @@ export default function ManualPredictionsTable({
           async (result) => {
             console.error("Prediction job failed:", result);
             const wasCancelled = result?.status === "cancelled";
+            closeSnackbar(submittedKey);
             enqueueSnackbar(
               wasCancelled
                 ? t("common:jobQueue.jobCancelled")
                 : t("prediction:error.predictionFailed", {
-                    error: result.error || t("common:unknownError"),
+                    error:
+                      redactPaths(result.error || "") ||
+                      t("common:unknownError"),
                   }),
               { variant: wasCancelled ? "info" : "error" },
             );
@@ -508,7 +515,7 @@ export default function ManualPredictionsTable({
                   <IconButton
                     size="small"
                     onClick={() => handleDeleteDraftRow(entry.key)}
-                    sx={{ color: "#fff" }}
+                    sx={{ color: "text.secondary" }}
                   >
                     <CloseIcon sx={{ fontSize: 16 }} />
                   </IconButton>
@@ -516,7 +523,7 @@ export default function ManualPredictionsTable({
               </Box>
             );
           }
-          return "—";
+          return "";
         }
         if (entry.status === "pending") {
           const value = entry.values[colKey];
@@ -606,23 +613,20 @@ export default function ManualPredictionsTable({
 
   const selectionToolbarActions = selectionMode ? (
     <>
-      <LoadingButton
-        size="small"
-        variant="contained"
-        color="error"
-        startIcon={<DeleteIcon fontSize="small" />}
+      <DashButton
+        startIcon={<DeleteIcon sx={{ fontSize: 16 }} />}
         disabled={selectedRowIndices.size === 0}
         loading={bulkDeleting}
         onClick={() => setBulkDeleteOpen(true)}
-        sx={{ textTransform: "none", fontWeight: 500 }}
+        sx={{ color: "error.main" }}
       >
         {t("prediction:button.deleteSelected", {
           count: selectedRowIndices.size,
         })}
-      </LoadingButton>
-      <Button size="small" onClick={handleExitSelectionMode}>
+      </DashButton>
+      <DashButton tone="text" onClick={handleExitSelectionMode}>
         {t("common:cancel")}
-      </Button>
+      </DashButton>
     </>
   ) : (
     <Tooltip title={t("prediction:label.selectRowsToDelete")}>

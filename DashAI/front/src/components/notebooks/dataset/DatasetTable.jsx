@@ -32,6 +32,7 @@ export default function DatasetTable({
   enableRowSelection = false,
   selectedRowIndices = null,
   onRowSelectionChange = null,
+  cleanCategories = false,
 }) {
   return (
     <LeanDatasetTable
@@ -57,6 +58,7 @@ export default function DatasetTable({
       enableRowSelection={enableRowSelection}
       selectedRowIndices={selectedRowIndices}
       onRowSelectionChange={onRowSelectionChange}
+      cleanCategories={cleanCategories}
     />
   );
 }
@@ -82,4 +84,5 @@ DatasetTable.propTypes = {
   enableRowSelection: PropTypes.bool,
   selectedRowIndices: PropTypes.instanceOf(Set),
   onRowSelectionChange: PropTypes.func,
+  cleanCategories: PropTypes.bool,
 };

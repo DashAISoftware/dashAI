@@ -1,7 +1,15 @@
-import { Box, MenuItem, Tooltip, IconButton, Button } from "@mui/material";
+import {
+  Box,
+  MenuItem,
+  Tooltip,
+  IconButton,
+  Dialog,
+  DialogContent,
+  DialogActions,
+} from "@mui/material";
 import PropTypes from "prop-types";
 import { Input } from "../configurableObject/Inputs/InputStyles";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useId } from "react";
 import { FormSchemaProvider } from "../../contexts/schema";
 import {
   formattedModel,
@@ -18,10 +26,12 @@ import FormSchema from "./FormSchema";
 import FormSchemaLayout from "./FormSchemaLayout";
 import useSchema from "../../hooks/useSchema";
 import ComponentDownloadControl from "../models/model/ComponentDownloadControl";
-import RAGAdvancedDialog from "./RAGAdvancedDialog";
+import DialogHeader from "./DialogHeader";
+import DashButton from "./DashButton";
+import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
 import { resolveLocalizedText } from "../../utils/localize";
+import { useTheme } from "@mui/material/styles";
 
-// The select's value for "None"; never a component name.
 const NONE_VALUE = "__none__";
 
 /**
@@ -60,6 +70,8 @@ function FormSchemaFieldWithParent({
     parent: parentComponent,
   });
   const { t, i18n } = useTranslation(["common"]);
+  const theme = useTheme();
+  const subformTitleId = useId();
 
   // State for handling the sub-modal
   const [openSubModal, setOpenSubModal] = useState(false);
@@ -76,8 +88,6 @@ function FormSchemaFieldWithParent({
   const selectedComponent = models?.find(
     (model) => model.name === selectedModelName,
   );
-  // A component whose schema declares no parameters has nothing to
-  // configure, so it gets no configuration button.
   const hasParameters =
     Object.keys(selectedComponent?.schema?.properties ?? {}).length > 0;
   const selectedDisplayName =
@@ -158,9 +168,13 @@ function FormSchemaFieldWithParent({
 
   const configureButton = (
     <Tooltip title={t("common:configureSubmodel")}>
-      {/* A span, so the tooltip still listens while "None" disables it. */}
       <span>
-        <IconButton size="small" onClick={handleClick} disabled={isNone}>
+        <IconButton
+          size="small"
+          onClick={handleClick}
+          disabled={isNone}
+          aria-label={t("common:configureSubmodel")}
+        >
           <Settings fontSize="small" />
         </IconButton>
       </span>
@@ -204,53 +218,73 @@ function FormSchemaFieldWithParent({
         )}
       </FormSchemaFieldCard>
 
-      <RAGAdvancedDialog
+      <Dialog
         open={openSubModal}
         onClose={() => setOpenSubModal(false)}
-        title={t("common:componentTree.configureNodeNamed", {
-          name: selectedDisplayName ?? "",
-        })}
         maxWidth="sm"
-        minHeight={300}
-        contentSx={{ maxHeight: "80vh" }}
-        // It opens from forms that may already sit in a dialog.
-        dialogProps={{ sx: { zIndex: 1400 } }}
-        actions={
-          <>
-            <Button onClick={() => setOpenSubModal(false)} variant="outlined">
-              {t("common:cancel")}
-            </Button>
-            <Button
-              onClick={() => {
-                if (formikRef.current && formikRef.current.values) {
-                  handleSubModelSave(formikRef.current.values);
-                } else {
-                  handleSubModelSave(getSubModelInitialValues());
-                }
-              }}
-              variant="contained"
-            >
-              {t("common:save")}
-            </Button>
-          </>
-        }
+        fullWidth
+        aria-labelledby={subformTitleId}
+        slotProps={{
+          paper: {
+            sx: [dialogSurfaceSx(theme), { maxHeight: "80vh", zIndex: 1400 }],
+          },
+          backdrop: { sx: { zIndex: 1399 } },
+        }}
       >
+        <DialogHeader
+          id={subformTitleId}
+          title={selectedDisplayName}
+          icon={
+            <Box sx={iconTileSx(theme, theme.palette.primary.main, 36)}>
+              <Settings sx={{ fontSize: 20 }} />
+            </Box>
+          }
+          onClose={() => setOpenSubModal(false)}
+        />
         <FormSchemaProvider key={`subform-provider-${selectedModelName}`}>
-          {selectedModelName && (
-            <FormSchemaLayout>
-              <FormSchema
-                model={selectedModelName}
-                initialValues={getSubModelInitialValues()}
-                onFormSubmit={handleSubModelSave}
-                autoSave={false}
-                onCancel={() => setOpenSubModal(false)}
-                formSubmitRef={formikRef}
-                hideButtons={true}
-              />
-            </FormSchemaLayout>
-          )}
+          <DialogContent sx={{ minHeight: 200, px: 6, pb: 5 }}>
+            {selectedModelName && (
+              <FormSchemaLayout>
+                <FormSchema
+                  model={selectedModelName}
+                  initialValues={getSubModelInitialValues()}
+                  onFormSubmit={handleSubModelSave}
+                  autoSave={false}
+                  onCancel={() => setOpenSubModal(false)}
+                  formSubmitRef={formikRef}
+                  hideButtons={true}
+                />
+              </FormSchemaLayout>
+            )}
+          </DialogContent>
         </FormSchemaProvider>
-      </RAGAdvancedDialog>
+        <DialogActions
+          sx={{
+            gap: 2,
+            px: 6,
+            py: 3.5,
+            bgcolor: "background.box",
+            borderTop: `1px solid ${theme.palette.ui.border}`,
+            "& > :not(style) ~ :not(style)": { ml: 0 },
+          }}
+        >
+          <DashButton tone="secondary" onClick={() => setOpenSubModal(false)}>
+            {t("common:cancel")}
+          </DashButton>
+          <DashButton
+            tone="primary"
+            onClick={() => {
+              if (formikRef.current && formikRef.current.values) {
+                handleSubModelSave(formikRef.current.values);
+              } else {
+                handleSubModelSave(getSubModelInitialValues());
+              }
+            }}
+          >
+            {t("common:save")}
+          </DashButton>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

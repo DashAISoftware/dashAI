@@ -61,7 +61,7 @@ class KaggleDatasetSource(BaseDatasetSource):
             "NLP, computer vision, and more. Datasets are contributed by "
             "companies, researchers, and community members, and many are "
             "actively maintained with regular updates. Search by name, "
-            "download directly to DashAI, and start training in minutes. "
+            "download directly to dashAI, and start training in minutes. "
             "[https://www.kaggle.com/datasets](https://www.kaggle.com/datasets)"
         ),
         es=(
@@ -70,14 +70,14 @@ class KaggleDatasetSource(BaseDatasetSource):
             "dominios: tabulares, NLP, visión por computadora y más. Los "
             "datasets son aportados por empresas, investigadores y miembros de "
             "la comunidad, y muchos se mantienen activamente con actualizaciones "
-            "regulares. Busca por nombre, descarga directamente a DashAI y "
+            "regulares. Busca por nombre, descarga directamente a dashAI y "
             "comienza a entrenar en minutos. "
             "[https://www.kaggle.com/datasets](https://www.kaggle.com/datasets)"
         ),
         zh=(
             "Kaggle是全球最大的数据科学社区，托管着涵盖表格、NLP、计算机视觉等所有领域的大量公共数据集。"
             "数据集由公司、研究者和社区成员贡献，许多数据集定期更新并积极维护。"
-            "按名称搜索，直接下载到DashAI，数分钟内开始训练。"
+            "按名称搜索，直接下载到dashAI，数分钟内开始训练。"
             "[https://www.kaggle.com/datasets](https://www.kaggle.com/datasets)"
         ),
         de=(
@@ -86,7 +86,7 @@ class KaggleDatasetSource(BaseDatasetSource):
             "tabellarisch, NLP, Computer Vision und mehr. Die Datensätze werden "
             "von Unternehmen, Forschern und Community Mitgliedern beigetragen, "
             "viele werden aktiv gepflegt und regelmäßig aktualisiert. Nach Name "
-            "suchen, direkt in DashAI herunterladen und in Minuten mit dem "
+            "suchen, direkt in dashAI herunterladen und in Minuten mit dem "
             "Training beginnen. "
             "[https://www.kaggle.com/datasets](https://www.kaggle.com/datasets)"
         ),
@@ -96,7 +96,7 @@ class KaggleDatasetSource(BaseDatasetSource):
             "dominios: tabulares, NLP, visao computacional e mais. Os conjuntos "
             "de dados sao contribuidos por empresas, pesquisadores e membros da "
             "comunidade, e muitos sao mantidos ativamente com atualizacoes "
-            "regulares. Pesquise por nome, baixe diretamente para o DashAI e "
+            "regulares. Pesquise por nome, baixe diretamente para o dashAI e "
             "comece a treinar em minutos. "
             "[https://www.kaggle.com/datasets](https://www.kaggle.com/datasets)"
         ),

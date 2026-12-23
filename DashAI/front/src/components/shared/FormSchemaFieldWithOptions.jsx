@@ -3,8 +3,8 @@ import FormSchemaField from "./FormSchemaField";
 import SingleSelectChipGroup from "./SingleSelectChipGroup";
 import { getValidator } from "../../utils/schema";
 import PropTypes from "prop-types";
-import { useTranslation } from "react-i18next";
 import FormSchemaFieldCard from "./FormSchemaFieldCard";
+import { useTranslation } from "react-i18next";
 
 /**
  * Renders an anyOf field as a card.
@@ -46,13 +46,6 @@ function FormSchemaFieldWithOptions({
   ...rest
 }) {
   const { t } = useTranslation(["common"]);
-  const typesLabels = {
-    string: t("common:fieldType.string"),
-    integer: t("common:fieldType.integer"),
-    number: t("common:fieldType.number"),
-    array: t("common:fieldType.array"),
-    null: t("common:null"),
-  };
   const [selectedType, setSelectedType] = useState(null);
   const [errorField, setErrorField] = useState(null);
 
@@ -73,6 +66,14 @@ function FormSchemaFieldWithOptions({
   const handleSetError = (error) => {
     setErrorField(error);
     setError && setError(Boolean(error));
+  };
+
+  const typesLabels = {
+    string: t("common:fieldType.string"),
+    integer: t("common:fieldType.integer"),
+    number: t("common:fieldType.number"),
+    array: t("common:fieldType.array"),
+    null: t("common:null"),
   };
 
   const handleTypeChange = (type) => {

@@ -15,7 +15,7 @@ import {
 } from "../../utils/jobPoller";
 
 export function useDatasets({ t }) {
-  const { enqueueSnackbar } = useSnackbar();
+  const { enqueueSnackbar, closeSnackbar } = useSnackbar();
   const [datasets, setDatasets] = useState([]);
   const [datasetsLoaded, setDatasetsLoaded] = useState(false);
   const [selectedDatasetId, setSelectedDatasetId] = useState(null);
@@ -127,10 +127,11 @@ export function useDatasets({ t }) {
     setSelectedDatasetId(dataset.id);
   };
 
-  const startDatasetPolling = (newDataset, datasetJob) => {
+  const startDatasetPolling = (newDataset, datasetJob, noticeKey) => {
     startJobPolling(
       datasetJob.id,
       async () => {
+        if (noticeKey) closeSnackbar(noticeKey);
         enqueueSnackbar(
           t("datasets:message.datasetCreationSuccess", {
             datasetName: newDataset.name,
@@ -143,6 +144,7 @@ export function useDatasets({ t }) {
         // The poller can fire onError when a job finishes too quickly to be
         // observed in the changes stream. Verify the dataset actually failed
         // before showing the error / removing the optimistic entry.
+        if (noticeKey) closeSnackbar(noticeKey);
         try {
           const persisted = await getDataset(newDataset.id);
           if (persisted && persisted.status === 3) {

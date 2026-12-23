@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Box,
-  Button,
   FormControl,
   FormHelperText,
   IconButton,
@@ -11,9 +10,10 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import AddIcon from "@mui/icons-material/Add";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { useTranslation } from "react-i18next";
+import DashButton from "../../shared/DashButton";
 import InputWithDebounce from "../../shared/InputWithDebounce";
 import useDebounce from "../../../hooks/useDebounce";
 import { numberInputAttributes } from "../../../utils/numberStep";
@@ -60,6 +60,34 @@ const fromText = (kind, text) => {
   return text === "" ? null : Number(text);
 };
 
+function ItemLine({ children, onRemove, disabled }) {
+  const { t } = useTranslation("configurableObject");
+  return (
+    <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
+      <Box sx={{ flex: 1, minWidth: 0 }}>{children}</Box>
+      <Tooltip title={t("removeItem")}>
+        <span>
+          <IconButton
+            aria-label={t("removeItem")}
+            onClick={onRemove}
+            disabled={disabled}
+            size="small"
+            sx={{ mt: 0.75, color: "text.secondary" }}
+          >
+            <CloseRoundedIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        </span>
+      </Tooltip>
+    </Box>
+  );
+}
+
+ItemLine.propTypes = {
+  children: PropTypes.node.isRequired,
+  onRemove: PropTypes.func.isRequired,
+  disabled: PropTypes.bool,
+};
+
 /**
  * One item of the list: its input and the button that removes it.
  *
@@ -99,19 +127,21 @@ function ItemRow({
     setText(toText(kind, value));
   }, [value, kind]);
 
+  const commitRef = useRef(commit);
+  commitRef.current = commit;
   useEffect(() => {
-    commit(debouncedText);
+    commitRef.current(debouncedText);
   }, [debouncedText]);
 
   const marker = kind === "text" ? visibleWhitespace(value) : null;
   const endAdornment = marker ? (
     <InputAdornment position="end">
       <Typography
-        variant={marker.empty ? "caption" : "body1"}
-        color="text.secondary"
-        sx={
-          marker.empty ? { fontStyle: "italic" } : { fontFamily: "monospace" }
-        }
+        variant="body2"
+        sx={{
+          color: "text.secondary",
+          ...(marker.empty ? {} : { fontFamily: "fontFamilyMono" }),
+        }}
       >
         {marker.empty ? t("emptyText") : marker.shown}
       </Typography>
@@ -119,7 +149,7 @@ function ItemRow({
   ) : undefined;
 
   return (
-    <Box display="flex" alignItems="flex-start" gap={1}>
+    <ItemLine onRemove={onRemove} disabled={disabled || !canRemove}>
       <Input
         size="small"
         value={text}
@@ -130,29 +160,24 @@ function ItemRow({
         disabled={disabled}
         error={Boolean(error)}
         helperText={error}
+        sx={(theme) =>
+          kind === "text"
+            ? {
+                "& .MuiOutlinedInput-input": {
+                  fontFamily: theme.typography.fontFamilyMono,
+                },
+              }
+            : {}
+        }
         slotProps={{
           input: { endAdornment },
           htmlInput: {
             "aria-label": label,
             ...(kind === "number" ? numberInputAttributes(itemSchema) : {}),
-            ...(kind === "text" ? { style: { fontFamily: "monospace" } } : {}),
           },
         }}
       />
-      <Tooltip title={t("removeItem")}>
-        <span>
-          <IconButton
-            aria-label={t("removeItem")}
-            onClick={onRemove}
-            disabled={disabled || !canRemove}
-            size="small"
-            sx={{ mt: 0.5 }}
-          >
-            <DeleteOutlineIcon fontSize="small" />
-          </IconButton>
-        </span>
-      </Tooltip>
-    </Box>
+    </ItemLine>
   );
 }
 
@@ -301,11 +326,10 @@ function ArrayInput({
                 : undefined;
             if (kind === "enum") {
               return (
-                <Box
+                <ItemLine
                   key={ids.current[index]}
-                  display="flex"
-                  alignItems="flex-start"
-                  gap={1}
+                  onRemove={() => removeItem(index)}
+                  disabled={disabled || !canRemove}
                 >
                   <SelectInput
                     name={`${name}.${index}`}
@@ -318,20 +342,7 @@ function ArrayInput({
                     optionNames={itemSchema.enumNames}
                     disabled={disabled}
                   />
-                  <Tooltip title={t("removeItem")}>
-                    <span>
-                      <IconButton
-                        aria-label={t("removeItem")}
-                        onClick={() => removeItem(index)}
-                        disabled={disabled || !canRemove}
-                        size="small"
-                        sx={{ mt: 0.5 }}
-                      >
-                        <DeleteOutlineIcon fontSize="small" />
-                      </IconButton>
-                    </span>
-                  </Tooltip>
-                </Box>
+                </ItemLine>
               );
             }
             return (
@@ -350,14 +361,15 @@ function ArrayInput({
             );
           })}
           <Box>
-            <Button
-              size="small"
-              startIcon={<AddIcon />}
+            <DashButton
+              tone="text"
+              startIcon={<AddRoundedIcon />}
               onClick={addItem}
               disabled={disabled || !canAdd}
+              sx={{ ml: "-6px" }}
             >
               {t("addItem")}
-            </Button>
+            </DashButton>
           </Box>
         </Stack>
         {kind === "text" && (

@@ -50,7 +50,7 @@
     "forExplainer": "Name des Erklärungsmodells: {{name}}",
     "globalExplanations": "Globale Erklärungen",
     "globalExplanationsDescription": "Globale Erklärungen beschreiben, wie das gesamte ML-Modell funktioniert.",
-    "explainerInProgress": "Erklärungsmodell wird verarbeitet...",
+    "explainerInProgress": "Erklärungsmodell wird verarbeitet",
     "explanationInfo": "Erklärungsinformationen",
     "inputColumns": "Eingabespalten:",
     "instanceNumber": "Instanz {{number}}",
@@ -67,9 +67,8 @@
     "rowModeManual": "Manuelle Auswahl",
     "rowModePercentage": "Prozent-Schieberegler",
     "rowSelectionMode": "Zeilenauswahlmodus",
-    "rowsSelectedManually": "Manuell ausgewählte Zeilen: {{selected}} / {{total}}",
     "storyTitle": "Zusammenfassung als Text",
-    "searchExplainers": "Erklärungsmodelle suchen...",
+    "searchExplainers": "Erklärungsmodelle suchen",
     "selectDataset": "Datensatz auswählen",
     "selectDatasetToExplain": "Datensatz mit zu erklärenden Instanzen auswählen",
     "selectExplainer": "Name und Erklärungsmodell festlegen",
@@ -78,13 +77,18 @@
     "shuffleRows": "Ausgewählte Zeilen mischen (Zufallsstichprobe)",
     "sourceFromDataset": "Aus Datensatz",
     "sourceManualInput": "Manuell eingeben",
-    "splitSelectionSummary": "Prozentsatz: {{percentage}}% | Ausgewählte Zeilen: {{rowsSelected}} / {{totalRows}}",
-    "targetColumn": "Zielspalte:"
+    "targetColumn": "Zielspalte:",
+    "featureColumn": "Merkmal",
+    "classColumn": "Klasse",
+    "inputColumnsHeading": "Eingabespalten",
+    "targetColumnHeading": "Zielspalte",
+    "rowsSelectedOf": "{{selected}} von {{total}} Zeilen ausgewählt",
+    "selectDatasetToExplainHint": "Nur Datensätze mit den Spalten, auf denen das Modell trainiert wurde, werden aufgeführt"
   },
   "message": {
     "explainerJobCompleted": "Erklärungsmodell {{name}} erfolgreich abgeschlossen",
-    "explainerCancelled": "Das Erklärungsmodell wurde abgebrochen.",
     "globalExplainerJobCreated": "Globaler Erklärungsmodell-Job erfolgreich erstellt.",
-    "localExplainerJobCreated": "Lokaler Erklärungsmodell-Job erfolgreich erstellt."
+    "localExplainerJobCreated": "Lokaler Erklärungsmodell-Job erfolgreich erstellt.",
+    "explainerCancelled": "Das Erklärungsmodell wurde abgebrochen."
   }
 }

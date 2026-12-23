@@ -106,7 +106,7 @@ class SAM3Segmenter(BaseSegmenter):
             raise RuntimeError(
                 f"Could not load SAM 3 from '{self.model_source}'. SAM 3 is "
                 "a gated HuggingFace model: add a HuggingFace credential in "
-                f"DashAI and accept the model terms at {SAM3_MODEL_PAGE_URL}, "
+                f"dashAI and accept the model terms at {SAM3_MODEL_PAGE_URL}, "
                 f"then try again. Original error: {error}"
             ) from error
 
