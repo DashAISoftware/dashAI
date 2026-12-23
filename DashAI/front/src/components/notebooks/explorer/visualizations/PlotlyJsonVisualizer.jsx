@@ -12,6 +12,7 @@ import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import { useTranslation } from "react-i18next";
 import { buildAxisResetUpdate } from "../../../../utils/plotlyAxes";
+import { keepLegendClear } from "../../../../utils/plotlyLegend";
 import { buildPlotMargin } from "../../../../utils/plotlyMargin";
 
 const MIN_WIDTH = 300;
@@ -42,7 +43,7 @@ function PlotlyJsonVisualizer({
   // Parse JSON if data is a string
   const parsedData = typeof data === "string" ? JSON.parse(data) : data;
 
-  const plotData = minimalist
+  const sizedData = minimalist
     ? {
         ...parsedData,
         layout: {
@@ -56,6 +57,10 @@ function PlotlyJsonVisualizer({
           ...parsedData,
           layout: { ...parsedData.layout, height: MIN_HEIGHT_NORMAL },
         };
+  const plotData = {
+    ...sizedData,
+    layout: keepLegendClear(sizedData.data, sizedData.layout),
+  };
 
   const getPlotly = (ref) => {
     const el = ref?.current?.el;

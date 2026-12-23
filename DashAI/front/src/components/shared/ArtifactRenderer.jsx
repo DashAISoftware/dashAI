@@ -5,6 +5,7 @@ import Plot from "./LazyPlot";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 
+import { keepLegendClear } from "../../utils/plotlyLegend";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
 import TableArtifact from "./TableArtifact";
 
@@ -56,8 +57,12 @@ function ArtifactRenderer({ artifact, height = 380 }) {
   // (starting a drag is enough), and each one would otherwise relayout every
   // mounted plot at once.
   const plotLayout = useMemo(
-    () => ({ ...themedLayout, height, autosize: true }),
-    [themedLayout, height],
+    () => ({
+      ...keepLegendClear(parsedFigure?.data, themedLayout),
+      height,
+      autosize: true,
+    }),
+    [parsedFigure, themedLayout, height],
   );
 
   const renderContent = () => {
