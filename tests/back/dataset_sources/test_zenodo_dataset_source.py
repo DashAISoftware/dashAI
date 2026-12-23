@@ -16,16 +16,20 @@ def _zenodo(monkeypatch):
 
     def _get(url, **values):
         asked.append(url)
-        request = httpx.Request("GET", url)
-        if not url.endswith("/files"):
-            return httpx.Response(200, content=b"a,b", request=request)
         entries = [
             {"key": name, "links": {"content": "https://zenodo.org/file"}}
             for name in names
         ]
-        return httpx.Response(200, json={"entries": entries}, request=request)
+        return httpx.Response(
+            200, json={"entries": entries}, request=httpx.Request("GET", url)
+        )
+
+    def _save(url, path):
+        with open(path, "wb") as file:
+            file.write(b"a,b")
 
     monkeypatch.setattr(zenodo_dataset_source.httpx, "get", _get)
+    monkeypatch.setattr(zenodo_dataset_source, "save_public_file", _save)
     return names, asked
 
 

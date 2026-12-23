@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from typing import Any, Final
 
-import httpx
 import openml
 
 from DashAI.back.core.utils import MultilingualString
@@ -15,6 +14,7 @@ from DashAI.back.dataset_sources.base_dataset_source import (
     DatasetEntry,
     SearchPage,
 )
+from DashAI.back.dataset_sources.public_file import save_public_file
 
 log = logging.getLogger(__name__)
 
@@ -253,11 +253,7 @@ class OpenMLDatasetSource(BaseDatasetSource):
                 f"OpenML returned no data URL for dataset '{dataset_id}'."
             )
 
-        resp = httpx.get(url, timeout=120, follow_redirects=True)
-        resp.raise_for_status()
-
         ext = os.path.splitext(url.split("?")[0])[1] or ".dat"
         out_path = os.path.join(temp_path, f"openml_{dataset_id}{ext}")
-        with open(out_path, "wb") as f:
-            f.write(resp.content)
+        save_public_file(url, out_path)
         return out_path

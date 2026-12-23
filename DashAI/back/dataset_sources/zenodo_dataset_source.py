@@ -13,6 +13,7 @@ from DashAI.back.dataset_sources.base_dataset_source import (
     DatasetEntry,
     SearchPage,
 )
+from DashAI.back.dataset_sources.public_file import save_public_file
 
 log = logging.getLogger(__name__)
 
@@ -318,10 +319,7 @@ class ZenodoDatasetSource(BaseDatasetSource):
             downloads.append((download_url, _file_path(temp_path, filename)))
 
         for download_url, out_path in downloads:
-            file_resp = httpx.get(download_url, timeout=120, follow_redirects=True)
-            file_resp.raise_for_status()
-            with open(out_path, "wb") as f:
-                f.write(file_resp.content)
+            save_public_file(download_url, out_path)
             log.debug("Downloaded %s", out_path)
 
         return temp_path
