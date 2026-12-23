@@ -20,6 +20,13 @@ Document existence is only enforced during POST (via
 import pytest
 from fastapi.testclient import TestClient
 
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.services.RAG.query_transformation_validation import (
+    QueryTransformationValidationService,
+)
+from DashAI.back.services.RAG.session_validation_service import (
+    SessionValidationService,
+)
 from tests.back.RAG.conftest import (
     BOW_PARAMS,
     RAG_WORKFLOW_PAYLOAD,
@@ -507,7 +514,6 @@ class TestUpdateRAGSessionParams:
                         "params": {},
                     },
                     "top_k": 10,
-                    "similarity_threshold": None,
                 },
             },
             "generation_model": {
@@ -1192,16 +1198,14 @@ class TestRetrieverConfigRegression:
     # Bug 2B: Bare embedding model as composite child rejected
     # ------------------------------------------------------------------
 
-    def test_bare_embedding_as_child_accepts_but_fails_at_runtime(
+    def test_bare_embedding_as_child_is_rejected_at_validation(
         self, client: TestClient
     ):
         """Regression: a ParaphraseMultilingualMiniLML12V2Embedding used directly as a
-        child of a composite retriever IS accepted during session creation
-        (the component exists in the registry), but the runtime RAG job
-        will fail with ``Unsupported retriever type``.
-
-        The frontend fix prevents this scenario by filtering embedding
-        models out of the composite child selector in RetrieverNodeConfig.
+        child of a composite retriever exists in the registry, but it is not a
+        retriever. Session creation rejects it because the composite's children
+        must derive from ``BaseRetriever``, instead of failing at runtime with
+        ``Unsupported retriever type``.
         """
         params = _base_session_params()
         params["name"] = "test_bare_embedding_as_child"
@@ -1229,11 +1233,7 @@ class TestRetrieverConfigRegression:
                         },
                     },
                     {
-                        # Bare embedding model — registered in the component
-                        # registry, so session creation passes.  The runtime
-                        # would fail with "Unsupported retriever type".
-                        # The frontend prevents this by not offering bare
-                        # embeddings as child options.
+                        # Bare embedding model: registered, but not a retriever.
                         "component": "ParaphraseMultilingualMiniLML12V2Embedding",
                         "params": {
                             "device": "CPU",
@@ -1247,12 +1247,11 @@ class TestRetrieverConfigRegression:
         }
 
         resp = client.post("/api/v1/generative-session/", json=params)
-        # Session creation succeeds because the component is registered;
-        # the frontend fix prevents this scenario from occurring in the UI.
-        assert resp.status_code == 201, (
-            f"Expected 201 (component exists in registry), "
+        assert resp.status_code == 400, (
+            f"Expected 400 (child is not a retriever), "
             f"got {resp.status_code}: {resp.text}"
         )
+        assert "BaseRetriever" in resp.json()["detail"]
 
     # ------------------------------------------------------------------
     # Auto-save partial-data regression
@@ -1328,3 +1327,151 @@ def test_generation_model_keeps_its_own_placeholders(client: TestClient):
     assert generation["context_window"] == 8192
     assert generation["max_tokens"] == 1024
     assert generation["temperature"] == 0.2
+
+
+def _agentic_retriever_without_nested_params() -> dict:
+    """An agentic retriever whose nested prompts and models are all omitted."""
+    return {
+        "component": "AgenticSingleRetriever",
+        "params": {
+            "prompt": {
+                "component": "DefaultAgenticRetrieverPrompt",
+                "params": {"language": "en"},
+            },
+            "llm_model": _base_session_params()["parameters"]["generation_model"],
+            "children": [{"component": "AgenticRerankerRetriever", "params": {}}],
+        },
+    }
+
+
+def test_agentic_nested_params_omitted_are_accepted_after_defaults(client: TestClient):
+    """Omitted agentic prompts and models are filled before the tree is checked."""
+    params = _base_session_params()
+    params["name"] = "agentic_nested_defaults"
+    params["parameters"]["retriever_model"] = _agentic_retriever_without_nested_params()
+
+    response = client.post("/api/v1/generative-session/", json=params)
+
+    assert response.status_code == 201, response.text
+
+
+def test_name_only_transformation_reranker_is_accepted(client: TestClient):
+    """A transformation reranker given by name alone is accepted end to end."""
+    params = _base_session_params()
+    params["name"] = "name_only_reranker"
+    params["parameters"]["query_transformation"] = {
+        "component": "LLMQueryExpander",
+        "params": {
+            "prompt": {
+                "component": "DefaultQueryExpansionPrompt",
+                "params": {"language": "en"},
+            },
+            "llm_model": _base_session_params()["parameters"]["generation_model"],
+            "reranker": {"component": "DenseEmbeddingRetriever"},
+        },
+    }
+
+    response = client.post("/api/v1/generative-session/", json=params)
+
+    assert response.status_code == 201, response.text
+
+
+def test_retriever_tree_is_checked_after_the_defaults(client: TestClient, monkeypatch):
+    """The tree walk sees the nested defaults, so it runs after they are applied."""
+    calls: list[str] = []
+    original_defaults = SessionValidationService._apply_retriever_evaluation_defaults
+    original_tree = SessionValidationService._validate_retriever_tree
+
+    def record_defaults(self, normalized):
+        calls.append("defaults")
+        return original_defaults(self, normalized)
+
+    def record_tree(self, normalized):
+        calls.append("tree")
+        return original_tree(self, normalized)
+
+    monkeypatch.setattr(
+        SessionValidationService,
+        "_apply_retriever_evaluation_defaults",
+        record_defaults,
+    )
+    monkeypatch.setattr(
+        SessionValidationService, "_validate_retriever_tree", record_tree
+    )
+    params = _base_session_params()
+    params["name"] = "tree_after_defaults"
+    params["parameters"]["retriever_model"] = _agentic_retriever_without_nested_params()
+
+    response = client.post("/api/v1/generative-session/", json=params)
+
+    assert response.status_code == 201, response.text
+    assert calls == ["defaults", "tree"]
+
+
+def test_update_without_retriever_model_walks_no_tree(client: TestClient, monkeypatch):
+    """A partial update that omits retriever_model leaves the stored tree alone."""
+    params = _base_session_params()
+    params["name"] = "update_without_retriever"
+    created = client.post("/api/v1/generative-session/", json=params)
+    assert created.status_code == 201, created.text
+    session_id = created.json()["id"]
+    walked: list = []
+    original_tree = BaseRetriever.validate_tree
+
+    def spy_tree(ref, registry):
+        walked.append(ref)
+        return original_tree(ref, registry)
+
+    monkeypatch.setattr(BaseRetriever, "validate_tree", staticmethod(spy_tree))
+    generation = dict(params["parameters"]["generation_model"])
+    generation["params"] = {**generation["params"], "max_tokens": 200}
+
+    response = client.put(
+        f"/api/v1/generative-session/{session_id}/parameters",
+        json={"generation_model": generation},
+    )
+
+    assert response.status_code == 200, response.text
+    assert walked == []
+
+
+def test_reranker_tree_is_checked_after_the_transformation_defaults(
+    client: TestClient, monkeypatch
+):
+    """The reranker tree walk sees the transformation defaults already applied."""
+    calls: list[str] = []
+    original_defaults = QueryTransformationValidationService.apply_defaults
+    original_tree = QueryTransformationValidationService.validate_reranker_tree
+
+    def record_defaults(self, normalized, *, is_new):
+        calls.append("defaults")
+        return original_defaults(self, normalized, is_new=is_new)
+
+    def record_tree(self, normalized):
+        calls.append("reranker_tree")
+        return original_tree(self, normalized)
+
+    monkeypatch.setattr(
+        QueryTransformationValidationService, "apply_defaults", record_defaults
+    )
+    monkeypatch.setattr(
+        QueryTransformationValidationService, "validate_reranker_tree", record_tree
+    )
+    params = _base_session_params()
+    params["name"] = "reranker_tree_after_defaults"
+    params["parameters"]["query_transformation"] = {
+        "component": "LLMQueryExpander",
+        "params": {
+            "prompt": {
+                "component": "DefaultQueryExpansionPrompt",
+                "params": {"language": "en"},
+            },
+            "llm_model": _base_session_params()["parameters"]["generation_model"],
+            "reranker": {"component": "DenseEmbeddingRetriever"},
+        },
+    }
+
+    response = client.post("/api/v1/generative-session/", json=params)
+
+    assert response.status_code == 201, response.text
+    assert calls == ["defaults", "reranker_tree"]

@@ -13,8 +13,8 @@ counterpart; the startup backfill saves the result only if it validates.
 import copy
 from typing import Any, Dict, Final, Optional
 
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
-from DashAI.back.models.RAG.retrievers.ref_utils import is_component_ref
+from DashAI.back.core.schema_fields.component_field import is_component_ref
+from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.models.RAG.retrievers.similarity import (
     CosineSimilarity,
     EuclideanSimilarity,
@@ -344,14 +344,17 @@ def _with_defaults(name: Any, params: Dict[str, Any], registry) -> Dict[str, Any
         ``params`` over the schema defaults, restricted to the schema fields;
         ``params`` unchanged for an unregistered component.
     """
+    # A saved reference to a component that is no longer registered keeps its
+    # parameters as saved: the backfill must not drop them, and the component's
+    # own validation reports the missing name later.
     if not isinstance(name, str) or name not in registry:
         return params
     schema = registry[name]["schema"] or {}
     fields = set(schema.get("properties", {}))
     if not fields:
         return params
-    defaults = resolve_component_defaults(name, registry)
-    return {
-        **defaults,
-        **{key: value for key, value in params.items() if key in fields},
-    }
+    return complete_component_params(
+        name,
+        {key: value for key, value in params.items() if key in fields},
+        registry,
+    )

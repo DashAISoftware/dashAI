@@ -1,0 +1,225 @@
+"""Tests for ``build_component_fields``, the declaration-driven component builder.
+
+The function builds only the component fields a schema declares, validates each
+reference against its class schema, lets a caller exclude fields, and lets a
+caller build a family itself. Fill-object behaviour is covered elsewhere.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+from pydantic import ValidationError
+
+from DashAI.back.core.schema_fields import (
+    BaseSchema,
+    component_field,
+    int_field,
+    list_field,
+    none_type,
+    schema_field,
+)
+from DashAI.back.core.schema_fields.utils import (
+    ComponentFamilyError,
+    ComponentFieldError,
+    ComponentNotRegisteredError,
+    build_component_fields,
+)
+
+
+class _EmptySchema(BaseSchema):
+    """Schema of the stub components, which declare no parameters."""
+
+
+class _ContextSchema(BaseSchema):
+    """Schema with one required parameter that rejects non-positive values."""
+
+    context_window: schema_field(
+        int_field(gt=0),
+        placeholder=2048,
+        description="Context window of the stub component.",
+    )  # type: ignore
+
+
+class _Family:
+    """Base class the nested components of the tests derive from."""
+
+
+class _Member(_Family):
+    """Family member that records how it was constructed."""
+
+    SCHEMA = _EmptySchema
+    construction_count = 0
+
+    def __init__(self, **kwargs: Any) -> None:
+        type(self).construction_count += 1
+        self.kwargs = kwargs
+
+
+class _ValidatedMember(_Family):
+    """Family member whose parameters are checked by its schema."""
+
+    SCHEMA = _ContextSchema
+
+    def __init__(self, **kwargs: Any) -> None:
+        self.kwargs = kwargs
+
+
+class _Outsider:
+    """Registered component that does not belong to the family."""
+
+    SCHEMA = _EmptySchema
+    construction_count = 0
+
+    def __init__(self, **kwargs: Any) -> None:
+        type(self).construction_count += 1
+        self.kwargs = kwargs
+
+
+class _MemberSchema(BaseSchema):
+    """Schema with one required nested member and one plain parameter."""
+
+    member: schema_field(
+        component_field(parent=_Family.__name__),
+        placeholder={"component": "_Member", "params": {}},
+        description="Nested member.",
+    )  # type: ignore
+
+    count: schema_field(
+        int_field(),
+        placeholder=1,
+        description="A plain parameter.",
+    )  # type: ignore
+
+
+class _OptionalMemberSchema(BaseSchema):
+    """Schema with one optional nested member."""
+
+    member: schema_field(
+        none_type(component_field(parent=_Family.__name__)),
+        placeholder={"component": "_Member", "params": {}},
+        description="Optional nested member.",
+    )  # type: ignore
+
+
+class _ChildrenSchema(BaseSchema):
+    """Schema whose ``children`` list is not a nested component of the caller."""
+
+    children: schema_field(
+        list_field(component_field(parent=_Family.__name__)),
+        placeholder=[],
+        description="Children, built by the caller.",
+    )  # type: ignore
+
+
+def _registry() -> dict[str, Any]:
+    """Minimal registry mapping component names to the classes under test."""
+    return {
+        "_Member": {"class": _Member},
+        "_ValidatedMember": {"class": _ValidatedMember},
+        "_Outsider": {"class": _Outsider},
+    }
+
+
+def _member_instance(component: str = "_Member", **params: Any) -> _MemberSchema:
+    """Validate a member schema holding one component reference."""
+    return _MemberSchema.model_validate(
+        {
+            "member": {"component": component, "params": params},
+            "count": 3,
+        }
+    )
+
+
+def test_declared_component_field_is_built_and_plain_values_are_dumped():
+    _Member.construction_count = 0
+
+    built = build_component_fields(_member_instance(), _registry())
+
+    assert isinstance(built["member"], _Member)
+    assert built["member"].kwargs == {}
+    assert built["count"] == 3
+    assert _Member.construction_count == 1
+
+
+def test_optional_field_holding_none_stays_none():
+    schema = _OptionalMemberSchema.model_validate({"member": None})
+
+    assert build_component_fields(schema, _registry()) == {"member": None}
+
+
+def test_required_field_holding_none_fails_loudly():
+    schema = _MemberSchema.model_construct(member=None, count=1)
+
+    with pytest.raises(ComponentFieldError, match="'member' is required"):
+        build_component_fields(schema, _registry())
+
+
+def test_unregistered_component_is_reported_by_name():
+    with pytest.raises(ComponentNotRegisteredError, match="_Missing"):
+        build_component_fields(_member_instance("_Missing"), _registry())
+
+
+def test_params_are_validated_against_the_component_schema():
+    schema = _member_instance("_ValidatedMember", context_window=0)
+
+    with pytest.raises(ValidationError):
+        build_component_fields(schema, _registry())
+
+
+def test_registered_component_outside_the_declared_family_is_rejected():
+    _Outsider.construction_count = 0
+
+    with pytest.raises(ComponentFamilyError, match="must be a _Family"):
+        build_component_fields(_member_instance("_Outsider"), _registry())
+
+    assert _Outsider.construction_count == 0
+
+
+def test_excluded_field_is_left_out_of_the_result():
+    schema = _ChildrenSchema.model_validate(
+        {"children": [{"component": "_Member", "params": {}}]}
+    )
+
+    built = build_component_fields(schema, _registry(), exclude=frozenset({"children"}))
+
+    assert built == {}
+
+
+def test_list_field_that_is_not_excluded_is_rejected_rather_than_guessed():
+    schema = _ChildrenSchema.model_validate(
+        {"children": [{"component": "_Member", "params": {}}]}
+    )
+
+    with pytest.raises(ComponentFieldError, match="'children' of _ChildrenSchema"):
+        build_component_fields(schema, _registry())
+
+
+def test_family_builder_replaces_the_default_construction():
+    _Member.construction_count = 0
+    received: list[tuple[str, dict[str, Any]]] = []
+
+    def build(component: str, params: dict[str, Any]) -> _Member:
+        received.append((component, params))
+        return _Member(source="injected")
+
+    built = build_component_fields(
+        _member_instance("_Member", tag="x"),
+        _registry(),
+        builders={_Family.__name__: build},
+    )
+
+    assert received == [("_Member", {"tag": "x"})]
+    assert built["member"].kwargs == {"source": "injected"}
+    assert _Member.construction_count == 1
+
+
+def test_family_builder_result_must_belong_to_the_declared_family():
+    def build(component: str, params: dict[str, Any]) -> _Outsider:
+        return _Outsider()
+
+    with pytest.raises(ComponentFamilyError, match="must be a _Family"):
+        build_component_fields(
+            _member_instance(), _registry(), builders={_Family.__name__: build}
+        )

@@ -1,6 +1,8 @@
 {
+  "addItem": "Adicionar item",
   "advancedConfiguration": "Configuração avançada",
   "atLeastTwoOptions": "Escolha pelo menos duas opções",
+  "emptyText": "vazio",
   "enterValue": "Insira um valor",
   "loadingColumns": "Carregando as colunas do conjunto de dados",
   "error": {
@@ -28,7 +30,9 @@
   "optionFalse": "Falso",
   "optionNone": "Nenhum",
   "optionTrue": "Verdadeiro",
+  "removeItem": "Remover item",
   "searchedOptions": "Opções a explorar",
+  "textItemEscapes": "Escreva \\n para uma quebra de linha, \\t para uma tabulação e \\\\ para uma barra invertida.",
   "upperBound": "Limite superior do espaço de busca",
   "searchRange": "Intervalo de busca",
   "rangeTo": "a"

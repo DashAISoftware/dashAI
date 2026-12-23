@@ -16,12 +16,14 @@ from typing import Any, Dict, List, Tuple
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
     int_field,
     schema_field,
 )
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dataloaders.classes.dashai_document import DashAIDocument
 from DashAI.back.dependencies.database.models import (
     GenerativeSession,
@@ -45,6 +47,8 @@ from DashAI.back.models.RAG.prompts.evaluation.default_agentic_reranker_prompt i
 from DashAI.back.models.RAG.prompts.evaluation.default_agentic_retriever_prompt import (  # noqa: E501
     TEMPLATES as SUFFICIENCY_TEMPLATES,
 )
+from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (  # noqa: E501
     AgenticEnsembleRetriever,
 )
@@ -60,9 +64,9 @@ from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
 from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
     RetrievalContext,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.retriever_factory import RetrieverFactory
 from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from DashAI.back.models.text_to_text_generation_model import (
     FunctionCallResult,
     TextToTextGenerationTaskModel,
@@ -117,15 +121,31 @@ class StubFactoryLLM(TextToTextGenerationTaskModel):
         )
 
 
-class _LeafRetriever(CompositeRetriever):
+class _LeafSchema(BaseSchema):
+    """Empty schema of the childless stub composite."""
+
+
+class _LeafRetriever(CompositeRetriever, ChunkScorer):
     """Childless composite usable as a pure-path child (no persistence)."""
 
-    SCHEMA = BaseSchema
+    CHILD_PARENT = BaseRetriever
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    HONORS_TOP_K = True
+
+    SCHEMA = _LeafSchema
+
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return one deterministic chunk so the pool is valid."""
         chunks = [_stub_chunk()]
-        return chunks, retriever_trace(self, chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return no scores."""
@@ -144,16 +164,38 @@ def _source_document(document_id: int, name: str) -> SourceDocument:
     )
 
 
+class _DocumentedLeafSchema(_LeafSchema):
+    """Schema of the document-carrying stub: it declares the names it is given."""
+
+    document_names: list[str]
+
+
 class _DocumentedLeafRetriever(_LeafRetriever):
-    """Composite child that carries documents without infrastructure injection."""
+    """Composite child that carries its own documents.
+
+    Infrastructure injection replaces ``documents`` with the factory's mapping,
+    so the stub's documents are set after it, as a child's own configuration.
+    """
+
+    SCHEMA = _DocumentedLeafSchema
 
     def __init__(self, **kwargs: Any) -> None:
-        """Store the supplied document names as ``SourceDocument`` instances."""
-        document_names = kwargs.pop("document_names", [])
+        """Keep the supplied document names until infrastructure is injected."""
+        self._document_names: List[str] = kwargs.pop("document_names")
         super().__init__(**kwargs)
+
+    def inject_infra(
+        self,
+        env_RAG_path: str,  # noqa: N803
+        chunks: Dict[int, Dict[int, Chunk]],
+        persistence: Any,
+        documents: Dict[int, SourceDocument] | None = None,
+    ) -> None:
+        """Inject the infrastructure, then store this child's own documents."""
+        super().inject_infra(env_RAG_path, chunks, persistence, documents)
         self.documents = {
             index: _source_document(index, name)
-            for index, name in enumerate(document_names, start=1)
+            for index, name in enumerate(self._document_names, start=1)
         }
 
 
@@ -183,8 +225,10 @@ class _StubSparseSchema(BaseSchema):
     )  # type: ignore
 
 
-class _StubSparseRetriever(SparseRetriever):
+class _StubSparseRetriever(SparseRetriever, ChunkScorer):
     """Persistable sparse retriever stub used as a setup-path child."""
+
+    HONORS_TOP_K = True
 
     SCHEMA = _StubSparseSchema
 
@@ -199,10 +243,18 @@ class _StubSparseRetriever(SparseRetriever):
     def save(self, filename: str = "") -> None:
         """No-op: the stub persists no state."""
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return one deterministic chunk so the pool is valid."""
         chunks = [_stub_chunk()]
-        return chunks, retriever_trace(self, chunks)
+        return RetrievalResult(chunks, self.build_trace_node(chunks))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return no scores."""
@@ -293,6 +345,50 @@ def test_pure_factory_builds_single_retriever_with_resolved_refs():
     summary = model.get_schema_summary()
     assert summary["params"] == {"max_iters": 2, "max_chunks": 5}
     assert summary["children"][0]["class"] == "_LeafRetriever"
+
+
+@pytest.mark.parametrize(
+    "invalid_option",
+    [
+        {"enable_retrieve_then_expand": "false"},
+        {"enable_retrieve_then_expand": None},
+        {"expand_window": True},
+        {"expand_window": 0},
+    ],
+    ids=["string-flag", "none-flag", "bool-window", "zero-window"],
+)
+def test_pure_factory_validates_a_composite_against_its_schema(invalid_option):
+    """A composite is validated like a unit retriever before it is built."""
+    registry = _pure_registry()
+    factory = RetrieverFactory(registry, "C:/tmp/rag", {})
+    params = {
+        "children": [_leaf_ref(pure=True)],
+        "max_iters": 2,
+        "max_chunks": 5,
+        "llm_model": _llm_ref(),
+        "prompt": _prompt_ref(),
+        **invalid_option,
+    }
+
+    with pytest.raises(ValidationError):
+        factory.create("AgenticSingleRetriever", params)
+
+
+def test_pure_factory_rejects_an_undeclared_composite_parameter():
+    """A composite configuration with a parameter its schema lacks fails loudly."""
+    registry = _pure_registry()
+    factory = RetrieverFactory(registry, "C:/tmp/rag", {})
+    params = {
+        "children": [_leaf_ref(pure=True)],
+        "max_iters": 2,
+        "max_chunks": 5,
+        "llm_model": _llm_ref(),
+        "prompt": _prompt_ref(),
+        "undeclared_parameter": 1,
+    }
+
+    with pytest.raises(ValidationError, match="undeclared_parameter"):
+        factory.create("AgenticSingleRetriever", params)
 
 
 def test_pure_factory_collects_child_documents_for_the_prompt():
@@ -614,3 +710,65 @@ def test_setup_service_parallel_retriever_unchanged(client: TestClient):
 
         assert isinstance(result.model, ParallelRetriever)
         assert len(result.model.get_children()) == 2
+
+
+def test_setup_service_rejects_an_invalid_composite_before_persisting_children(
+    client: TestClient,
+):
+    """An invalid composite validates first, so no child bridge row is written."""
+    from DashAI.back.models.RAG.exceptions import RAGRetrieverEmptyChildrenError
+
+    registry = client.app.container["component_registry"]
+    registry.register_component(_StubSparseRetriever)
+    session_factory = client.app.container["session_factory"]
+    rag_path = str(client.app.container["config"]["RAG_PATH"])
+
+    with session_factory() as db:
+        pipeline = _create_pipeline(db)
+        service = RetrieverSetupService(
+            db,
+            registry,
+            rag_path,
+            {},
+            chunk_set_id=1,
+            pipeline_id=pipeline.id,
+            chunking_key="test-chunking",
+        )
+        rows_before = db.query(RAGRetriever).count()
+        invalid = {
+            "children": [_leaf_ref(pure=False), _leaf_ref(pure=False)],
+            "merge_strategy": "not-a-merge-strategy",
+        }
+
+        with pytest.raises(ValidationError):
+            service.setup("ParallelRetriever", invalid)
+        assert db.query(RAGRetriever).count() == rows_before
+
+        with pytest.raises(RAGRetrieverEmptyChildrenError):
+            service.setup(
+                "ParallelRetriever", {"children": [], "merge_strategy": "round_robin"}
+            )
+
+
+def test_setup_service_missing_children_fails_loudly(client: TestClient):
+    """A composite without a children key is an error, never an empty default."""
+    from DashAI.back.models.RAG.exceptions import RAGReferenceValidationError
+
+    registry = client.app.container["component_registry"]
+    session_factory = client.app.container["session_factory"]
+    rag_path = str(client.app.container["config"]["RAG_PATH"])
+
+    with session_factory() as db:
+        pipeline = _create_pipeline(db)
+        service = RetrieverSetupService(
+            db,
+            registry,
+            rag_path,
+            {},
+            chunk_set_id=1,
+            pipeline_id=pipeline.id,
+            chunking_key="test-chunking",
+        )
+
+        with pytest.raises(RAGReferenceValidationError, match="children"):
+            service.setup("ParallelRetriever", {"merge_strategy": "round_robin"})

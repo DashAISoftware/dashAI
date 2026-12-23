@@ -1,14 +1,13 @@
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Dict, List, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
 from DashAI.back.core.schema_fields import (
+    column_field,
     enum_field,
     int_field,
     none_type,
     schema_field,
-    string_field,
-    union_type,
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
@@ -94,8 +93,9 @@ class HistogramPlotSchema(BaseExplorerSchema):
     and 1 respectively; ``"density"`` and ``"probability density"`` divide by
     the bin width so that the area under the histogram integrates to the total
     or 1.
-    ``color_group`` and ``pattern_group`` split bars by the values of an
-    additional column, producing grouped or stacked histograms.
+    ``weight_column``, ``color_column`` and ``pattern_column`` are column
+    fields. ``color_column`` and ``pattern_column`` split bars by the values of
+    an additional column, producing grouped or stacked histograms.
     """
 
     nbins: schema_field(
@@ -187,30 +187,34 @@ class HistogramPlotSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
     weight_column: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+        column_field(allowed_types=(Float, Integer), required=False, scope="any"),
         None,
         description=MultilingualString(
             en=(
-                "Name or index of a numeric column whose values the binning "
-                "function aggregates in each bin. Leave it empty to count the "
-                "rows in each bin."
+                "Optional. A numeric column whose values the binning function "
+                "aggregates in each bin. Leave it empty to count the rows in each "
+                "bin. It may also be the plotted column."
             ),
             es=(
-                "Nombre o índice de una columna numérica cuyos valores agrega la "
-                "función de binning en cada bin. Déjalo vacío para contar las "
-                "filas de cada bin."
+                "Opcional. Una columna numérica cuyos valores agrega la función de "
+                "binning en cada bin. Déjala vacía para contar las filas de cada "
+                "bin. Puede ser también la columna graficada."
             ),
             pt=(
-                "Nome ou índice de uma coluna numérica cujos valores a função de "
-                "agrupamento agrega em cada bin. Deixe vazio para contar as "
-                "linhas de cada bin."
+                "Opcional. Uma coluna numérica cujos valores a função de "
+                "agrupamento agrega em cada bin. Deixe vazia para contar as linhas "
+                "de cada bin. Também pode ser a coluna representada."
             ),
             de=(
-                "Name oder Index einer numerischen Spalte, deren Werte die "
+                "Optional. Eine numerische Spalte, deren Werte die "
                 "Klassierungsfunktion in jeder Klasse zusammenfasst. Leer lassen, "
-                "um die Zeilen jeder Klasse zu zählen."
+                "um die Zeilen jeder Klasse zu zählen. Sie kann auch die "
+                "dargestellte Spalte sein."
             ),
-            zh="数值列的名称或索引，分箱函数会在每个分箱内汇总该列的值。留空则统计每个分箱的行数。",
+            zh=(
+                "可选。数值列，分箱函数会在每个分箱内汇总该列的值。留空则统计每个"
+                "分箱的行数。它也可以是所绘制的列。"
+            ),
         ),
         alias=MultilingualString(
             en="Weight column",
@@ -220,40 +224,64 @@ class HistogramPlotSchema(BaseExplorerSchema):
             zh="权重列",
         ),
     )  # type: ignore
-    color_group: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+    color_column: schema_field(
+        column_field(required=False, scope="any"),
         None,
         description=MultilingualString(
-            en=("Column name or index used to group colored points."),
-            es=("Nombre o índice de columna para agrupar puntos por color."),
-            pt=("Nome ou índice de coluna para agrupar pontos por cor."),
-            de=("Spaltenname oder -index zur Farbgruppierung der Punkte."),
-            zh="用于按颜色分组数据点的列名或索引。",
+            en=(
+                "Optional. The column that splits the bars by its values, one color "
+                "per value. It may also be the plotted column."
+            ),
+            es=(
+                "Opcional. La columna que divide las barras según sus valores, un "
+                "color por valor. Puede ser también la columna graficada."
+            ),
+            pt=(
+                "Opcional. A coluna que divide as barras pelos seus valores, uma cor "
+                "por valor. Também pode ser a coluna representada."
+            ),
+            de=(
+                "Optional. Die Spalte, die die Balken nach ihren Werten aufteilt, eine "
+                "Farbe pro Wert. Sie kann auch die dargestellte Spalte sein."
+            ),
+            zh="可选。按其取值拆分柱形的列，每个值一种颜色。它也可以是所绘制的列。",
         ),
         alias=MultilingualString(
-            en="Color group column",
-            es="Columna para grupo de color",
-            pt="Coluna para grupo de cor",
-            de="Farbgruppenspalte",
-            zh="颜色分组列",
+            en="Bar color",
+            es="Color de las barras",
+            pt="Cor das barras",
+            de="Balkenfarbe",
+            zh="柱形颜色",
         ),
     )  # type: ignore
-    pattern_group: schema_field(
-        none_type(union_type(string_field(), int_field(ge=0))),
+    pattern_column: schema_field(
+        column_field(required=False, scope="any"),
         None,
         description=MultilingualString(
-            en=("Column name or index used to group point patterns."),
-            es=("Nombre o índice de columna para agrupar patrones de puntos."),
-            pt=("Nome ou índice de coluna para agrupar padrões de pontos."),
-            de=("Spaltenname oder -index zur Mustergruppierung der Punkte."),
-            zh="用于按图案分组数据点的列名或索引。",
+            en=(
+                "Optional. The column that gives the bars their pattern: one pattern "
+                "per value. It may also be one of the selected columns."
+            ),
+            es=(
+                "Opcional. La columna que da a las barras su patrón: un patrón por "
+                "valor. Puede ser también una de las columnas seleccionadas."
+            ),
+            pt=(
+                "Opcional. A coluna que dá às barras o seu padrão: um padrão por "
+                "valor. Também pode ser uma das colunas selecionadas."
+            ),
+            de=(
+                "Optional. Die Spalte, die den Balken ihr Muster gibt: ein Muster pro "
+                "Wert. Sie kann auch eine der ausgewählten Spalten sein."
+            ),
+            zh="可选。决定柱形图案的列：每个值一种图案。它也可以是所选列之一。",
         ),
         alias=MultilingualString(
-            en="Pattern group column",
-            es="Columna para grupo de patrón",
-            pt="Coluna para grupo de padrão",
-            de="Mustergruppenspalte",
-            zh="图案分组列",
+            en="Bar pattern",
+            es="Patrón de las barras",
+            pt="Padrão das barras",
+            de="Balkenmuster",
+            zh="柱形图案",
         ),
     )  # type: ignore
 
@@ -327,87 +355,21 @@ class HistogramPlotExplorer(DistributionExplorer):
             histnorm (str, optional): Normalization method. One of ``""``
             (counts), ``"percent"``, ``"probability"``, ``"density"``,
             or ``"probability density"``. Defaults to ``""`` (counts).
-            weight_column (str or int, optional): Column name or index,
-            counting from 0, of the numeric column the binning function
-            aggregates in each bin. Defaults to None, which counts the rows
-            of each bin.
-            color_group (str or int, optional): Column name or zero-based index
-            used to color-group histogram bars. Defaults to None.
-            pattern_group (str or int, optional): Column name or zero-based
-            index used to pattern-group histogram bars. Defaults to None.
+            weight_column (str, optional): Name of the numeric column the
+            binning function aggregates in each bin. Defaults to None, which
+            counts the rows of each bin.
+            color_column (str, optional): Name of the column that colours
+            the bars. Defaults to None.
+            pattern_column (str, optional): Name of the column that gives
+            the bars their pattern. Defaults to None.
         """
         self.nbins: Union[int, None] = kwargs.get("nbins")
         self.histfunc: HistFunc = HistFunc(kwargs.get("histfunc"))
         self.histnorm: HistNorm = HistNorm(kwargs.get("histnorm"))
-        self.weight_column: Union[str, int, None] = kwargs.get("weight_column")
-        self.color_column: Union[str, int, None] = kwargs.get("color_group")
-        self.pattern_column: Union[str, int, None] = kwargs.get("pattern_group")
+        self.weight_column: Optional[str] = kwargs.get("weight_column")
+        self.color_column: Optional[str] = kwargs.get("color_column")
+        self.pattern_column: Optional[str] = kwargs.get("pattern_column")
         super().__init__(**kwargs)
-
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Extend the column list with the weight and grouping columns.
-
-        If ``weight_column``, ``color_group`` or ``pattern_group`` was given as
-        an integer index, each is resolved to the corresponding column name.
-        Resolved columns are appended to ``columns`` when not already present,
-        so the base class loads them alongside the primary selected column. A
-        weight column that is not in the dataset is left out here and reported
-        by ``launch_exploration``.
-
-        Parameters
-        ----------
-        loaded_dataset : DashAIDataset
-            The full dataset being explored.
-        columns : List[Dict[str, Any]]
-            List of column descriptors already
-            selected by the user.
-
-        Returns
-        -------
-        DashAIDataset
-            Dataset slice containing all required columns, as
-            returned by the parent ``prepare_dataset`` implementation.
-        """
-        explorer_columns = [col["columnName"] for col in columns]
-        dataset_columns = loaded_dataset.column_names
-
-        if isinstance(self.weight_column, int) and self.weight_column < len(
-            dataset_columns
-        ):
-            self.weight_column = dataset_columns[self.weight_column]
-        if (
-            self.weight_column in dataset_columns
-            and self.weight_column not in explorer_columns
-        ):
-            columns.append({"columnName": self.weight_column})
-
-        if self.color_column is not None:
-            if isinstance(self.color_column, int):
-                idx = self.color_column
-                col = dataset_columns[idx]
-                if col not in explorer_columns:
-                    columns.append({"id": idx, "columnName": col})
-            else:
-                col = self.color_column
-                if col not in explorer_columns:
-                    columns.append({"columnName": col})
-            self.color_column = col
-
-        if self.pattern_column is not None:
-            if isinstance(self.pattern_column, int):
-                idx = self.pattern_column
-                col = dataset_columns[idx]
-                if col not in explorer_columns:
-                    columns.append({"id": idx, "columnName": col})
-            else:
-                col = self.pattern_column
-                if col not in explorer_columns:
-                    columns.append({"columnName": col})
-            self.pattern_column = col
-
-        return super().prepare_dataset(loaded_dataset, columns)
 
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
         """Generate a Plotly histogram for the selected column.
@@ -431,16 +393,8 @@ class HistogramPlotExplorer(DistributionExplorer):
         -------
         plotly.graph_objects.Figure
             An interactive histogram figure.
-
-        Raises
-        ------
-        ValueError
-            If the weight column is not in the dataset or is not numeric.
         """
         import plotly.express as px
-
-        if self.weight_column is not None:
-            self._check_weight_column(dataset)
 
         _df = dataset.to_pandas()
         columns = [col["columnName"] for col in explorer_info.columns]
@@ -475,36 +429,6 @@ class HistogramPlotExplorer(DistributionExplorer):
             fig.update_layout(title=f"{explorer_info.name}")
 
         return fig
-
-    def _check_weight_column(self, dataset: "DashAIDataset") -> None:
-        """Refuse a weight column that is missing or not numeric.
-
-        Parameters
-        ----------
-        dataset : DashAIDataset
-            Dataset returned by ``prepare_dataset``.
-
-        Raises
-        ------
-        ValueError
-            If the weight column is not in the dataset or its type is neither
-            Integer nor Float.
-        """
-        weight = self.weight_column
-        if weight not in dataset.column_names:
-            raise ValueError(
-                f"Weight column '{weight}' is not in the dataset. Choose a "
-                "numeric column by its name or index."
-            )
-        weight_type = dataset.types.get(str(weight))
-        if not isinstance(weight_type, (Float, Integer)):
-            type_name = (
-                weight_type.display_name() if weight_type is not None else "unknown"
-            )
-            raise ValueError(
-                f"Weight column '{weight}' holds {type_name} values. The binning "
-                "function needs a numeric column (Integer or Float)."
-            )
 
     def _label_weighted_axis(self, fig: Any) -> None:
         """Replace the y labels plotly builds for a weighted histogram.

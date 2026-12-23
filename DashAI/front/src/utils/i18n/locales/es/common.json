@@ -359,7 +359,8 @@
   "fieldType": {
     "string": "Texto",
     "integer": "Entero",
-    "number": "Flotante"
+    "number": "Flotante",
+    "array": "Lista"
   },
   "listSeparator": ", ",
   "filterList": "Filtrar la lista",

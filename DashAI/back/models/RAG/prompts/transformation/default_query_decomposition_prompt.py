@@ -144,6 +144,7 @@ class DefaultQueryDecompositionPrompt(QueryDecompositionPrompt):
     """Default prompt template for decomposing a query into sub-queries."""
 
     SCHEMA = DefaultQueryDecompositionPromptSchema
+    TEMPLATE_INJECTED_FROM_METADATA = True
     #: Registered component used when a user forks this default.
     CUSTOM_CLASS: str = "CustomQueryDecompositionPrompt"
     DESCRIPTION: str = MultilingualString(

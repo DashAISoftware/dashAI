@@ -1,6 +1,8 @@
 {
+  "addItem": "Add item",
   "advancedConfiguration": "Advanced configuration",
   "atLeastTwoOptions": "Pick at least two options",
+  "emptyText": "empty",
   "enterValue": "Enter a value",
   "loadingColumns": "Loading the dataset columns",
   "error": {
@@ -28,7 +30,9 @@
   "optionFalse": "False",
   "optionNone": "None",
   "optionTrue": "True",
+  "removeItem": "Remove item",
   "searchedOptions": "Options to search",
+  "textItemEscapes": "Write \\n for a line break, \\t for a tab and \\\\ for a backslash.",
   "upperBound": "Upper bound of search space",
   "searchRange": "Range to search",
   "rangeTo": "to"

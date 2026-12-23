@@ -12,7 +12,14 @@ import uuid
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
 
+from DashAI.back.dependencies.config_builder import get_initial_components
+from DashAI.back.dependencies.database.models import Base
+from DashAI.back.dependencies.registry import ComponentRegistry
+from DashAI.back.models.RAG.exceptions.prompt import RAGPromptValidationError
+from DashAI.back.services.RAG.prompt_service import PromptService
 from tests.back.RAG.conftest import BOW_PARAMS, RAG_WORKFLOW_PAYLOAD
 
 
@@ -269,3 +276,40 @@ def test_legacy_parameters_prompt_id_must_be_an_integer(client: TestClient, prom
     response = client.post("/api/v1/generative-session/", json=params)
 
     assert response.status_code == 400, response.text
+
+
+@pytest.fixture(scope="module", name="prompt_service")
+def fixture_prompt_service():
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    registry = ComponentRegistry(initial_components=get_initial_components())
+    with sessionmaker(bind=engine)() as db:
+        yield PromptService(db, registry)
+
+
+def test_validate_prompt_template_accepts_a_valid_template(prompt_service):
+    prompt_service.validate_prompt_template("CustomAgenticRetrieverPrompt", _template())
+
+
+@pytest.mark.parametrize("template", ["", "   "])
+def test_validate_prompt_template_rejects_a_blank_template(prompt_service, template):
+    with pytest.raises(
+        RAGPromptValidationError,
+        match="'template of prompt CustomAgenticRetrieverPrompt' must not be blank",
+    ):
+        prompt_service.validate_prompt_template(
+            "CustomAgenticRetrieverPrompt", template
+        )
+
+
+def test_validate_prompt_template_rejects_a_non_string_template(prompt_service):
+    with pytest.raises(
+        RAGPromptValidationError,
+        match="'template of prompt CustomAgenticRetrieverPrompt' must be a string",
+    ):
+        prompt_service.validate_prompt_template("CustomAgenticRetrieverPrompt", 123)
+
+
+def test_validate_prompt_template_rejects_an_unregistered_class(prompt_service):
+    with pytest.raises(RAGPromptValidationError, match="not registered"):
+        prompt_service.validate_prompt_template("NoSuchPrompt", _template())

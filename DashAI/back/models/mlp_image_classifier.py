@@ -70,22 +70,22 @@ class MLPImageClassifierSchema(BaseSchema):
         placeholder=[128, 64],
         description=MultilingualString(
             en=(
-                "The hidden layers and their dimensions. Specify the number "
-                "of units of each layer separated by commas."
+                "The hidden layers, in order from the input: one row per layer "
+                "with its number of units."
             ),
             es=(
-                "Las capas ocultas y sus dimensiones. Especifique el número "
-                "de unidades de cada capa separadas por comas."
+                "Las capas ocultas, en orden desde la entrada: una fila por capa "
+                "con su número de unidades."
             ),
             pt=(
-                "As camadas ocultas e suas dimensões. Especifique o número "
-                "de unidades de cada camada separadas por vírgulas."
+                "As camadas ocultas, em ordem a partir da entrada: uma linha por "
+                "camada com seu número de unidades."
             ),
             de=(
-                "Die verdeckten Schichten und ihre Dimensionen. Geben Sie die Anzahl "
-                "der Einheiten jeder Schicht durch Kommas getrennt an."
+                "Die verdeckten Schichten, in Reihenfolge ab der Eingabe: eine "
+                "Zeile pro Schicht mit ihrer Anzahl an Einheiten."
             ),
-            zh="隐藏层及其维度。用逗号分隔各层的单元数。",
+            zh="隐藏层，从输入开始依次排列：每层一行，填写该层的单元数。",
         ),
         alias=MultilingualString(
             en="Hidden layer dimensions",

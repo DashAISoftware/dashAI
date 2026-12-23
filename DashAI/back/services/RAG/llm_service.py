@@ -25,10 +25,10 @@ from DashAI.back.dependencies.model_cache import (
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.lazy_llm import LazyLLM
 from DashAI.back.models.RAG.exceptions import (
-    RAGComponentNotFoundError,
     RAGGenerationModelError,
 )
 from DashAI.back.models.RAG.RAG_models_factory import RAGModelsFactory
+from DashAI.back.models.RAG.retrievers.ref_utils import resolve_component_class
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
 )
@@ -84,10 +84,7 @@ def _build_lazy_factory(
     """
     class_name = component_name
     captured_params = dict(params)
-    try:
-        model_class = registry[class_name]["class"]
-    except KeyError:
-        model_class = None
+    model_class = resolve_component_class(registry, class_name)
     cacheable = bool(getattr(model_class, "CACHEABLE", False))
     entries: dict[int, Any] = {}
 
@@ -255,12 +252,7 @@ class LLMService:
         RAGComponentNotFoundError
             If the component is not registered.
         """
-        try:
-            return self._registry[component_name]["class"]
-        except KeyError as error:
-            raise RAGComponentNotFoundError(
-                f"Component '{component_name}' not found in registry"
-            ) from error
+        return resolve_component_class(self._registry, component_name)
 
     def _create_committed_record(
         self,
@@ -334,7 +326,7 @@ class LLMService:
         factory = RAGModelsFactory(self._registry)
 
         if existing is not None:
-            model_class = self._registry[existing.class_name]["class"]
+            model_class = resolve_component_class(self._registry, existing.class_name)
             self._validate_llm_class(existing.class_name, model_class)
             result = factory.create_llm(existing.class_name, existing.parameters)
             return self._result_class(

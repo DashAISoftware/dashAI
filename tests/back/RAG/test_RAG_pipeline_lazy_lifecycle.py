@@ -10,18 +10,22 @@ proxy rather than through mocks.
 
 from __future__ import annotations
 
-from types import SimpleNamespace
 from typing import Dict, List
 from unittest.mock import MagicMock
 
 import pytest
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.lazy_llm import LazyLLM
 from DashAI.back.models.RAG.exceptions import RAGPipelineRuntimeError
 from DashAI.back.models.RAG.RAG_pipeline import RAGPipeline, RAGPipelineConfig
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
 from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
     CompositeRetriever,
+)
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
+from DashAI.back.models.RAG.transformation.base_query_transformation import (
+    QueryTransformationResult,
 )
 from DashAI.back.models.text_to_text_generation_model import (
     TextToTextGenerationTaskModel,
@@ -104,7 +108,7 @@ class _ProxyTransformer:
         if self.fail:
             raise RuntimeError("transformation exploded")
         queries = self.queries or [f"rewritten:{message}"]
-        return SimpleNamespace(queries=list(queries))
+        return QueryTransformationResult(queries=list(queries))
 
     def close(self) -> None:
         self.llm_model.close()
@@ -127,7 +131,14 @@ class _ProxyRetriever:
         self.llm_model.generate([{"role": "user", "content": query}])
         if self.fail:
             raise RuntimeError("retrieval exploded")
-        return [], {"name": "ProxyRetriever", "chunks": []}
+        return RetrievalResult(
+            [],
+            {
+                "name": "ProxyRetriever",
+                "chunks": [],
+                "schema_summary": {"class": "ProxyRetriever", "params": {}},
+            },
+        )
 
     def close(self) -> None:
         self.llm_model.close()
@@ -331,8 +342,8 @@ def test_stage_failure_still_closes_its_model(
     assert _RecordingBackend.max_live == 1
 
 
-def test_release_swallows_cleanup_errors_and_missing_hooks() -> None:
-    """Cleanup must never mask a stage failure."""
+def test_release_swallows_cleanup_errors_and_skips_absent_stages() -> None:
+    """Cleanup must never mask a stage failure; an absent stage is skipped."""
     calls: List[str] = []
 
     class _BrokenClose:
@@ -341,10 +352,15 @@ def test_release_swallows_cleanup_errors_and_missing_hooks() -> None:
             raise RuntimeError("cleanup failed")
 
     RAGPipeline._release(_BrokenClose())
-    RAGPipeline._release(object())
     RAGPipeline._release(None)
 
     assert calls == ["close"]
+
+
+def test_release_of_a_stage_without_a_close_hook_fails_loudly() -> None:
+    """A stage model without ``close`` is a programming error, never skipped."""
+    with pytest.raises(AttributeError):
+        RAGPipeline._release(object())
 
 
 def test_stage_close_failure_cannot_replace_the_stage_error() -> None:
@@ -380,17 +396,31 @@ def test_total_timing_covers_every_stage_and_teardown() -> None:
 class _CloseTrackingRetriever(BaseRetriever):
     """Leaf retriever that records its close calls."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, name: str, *, fail_close: bool = False) -> None:
         super().__init__()
         self.name = name
         self.fail_close = fail_close
         self.close_calls = 0
 
-    def retrieve(self, query, **kwargs):
-        return [], {"name": self.name, "chunks": []}
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
 
-    def score_chunks(self, chunk_ids, query):
-        return []
+    def retrieve(self, query, top_k: int | None = None):
+        return RetrievalResult(
+            [],
+            {
+                "name": self.name,
+                "chunks": [],
+                "schema_summary": {"class": self.name, "params": {}},
+            },
+        )
 
     @property
     def retrieval_top_k(self) -> int:
@@ -405,11 +435,27 @@ class _CloseTrackingRetriever(BaseRetriever):
 class _TestComposite(CompositeRetriever):
     """Minimal concrete composite used only for the close-isolation test."""
 
-    def retrieve(self, query, **kwargs):
-        return [], {"name": type(self).__name__, "chunks": []}
+    CHILD_PARENT = BaseRetriever
 
-    def score_chunks(self, chunk_ids, query):
-        return []
+    HONORS_TOP_K = True
+
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
+    def retrieve(self, query, top_k: int | None = None):
+        return RetrievalResult(
+            [],
+            {
+                "name": type(self).__name__,
+                "chunks": [],
+                "schema_summary": {"class": type(self).__name__, "params": {}},
+            },
+        )
 
     @property
     def retrieval_top_k(self) -> int:
@@ -422,7 +468,8 @@ def test_composite_close_isolates_a_failing_child() -> None:
     healthy = _CloseTrackingRetriever("healthy")
     composite = _TestComposite(children=[failing, healthy])
 
-    composite.close()
+    with pytest.raises(RuntimeError, match="failing close exploded"):
+        composite.close()
 
     assert failing.close_calls == 1
     assert healthy.close_calls == 1

@@ -28,11 +28,13 @@ from DashAI.back.models.RAG.exceptions import (
     RAGPipelineConfigError,
 )
 from DashAI.back.models.RAG.RAG_constants import (
-    COMPOSITE_RETRIEVER_NAMES,
     RAG_PARAM_CHUNKING_MODEL,
     RAG_PARAM_QUERY_TRANSFORMATION,
     RAG_PARAM_RETRIEVER_MODEL,
     RERANKER_KEY,
+)
+from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
+    CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.persistence_signature import (
     reference_signature,
@@ -41,6 +43,7 @@ from DashAI.back.models.RAG.retrievers.ref_utils import (
     CHILDREN_KEY,
     COMPONENT_KEY,
     PARAMS_KEY,
+    component_is_subclass_of,
 )
 from DashAI.back.services.RAG.config_equality import configs_equal
 from DashAI.back.services.RAG.deferred_fs import remove_after_commit
@@ -176,7 +179,7 @@ class _MatrixRelease:
     models: int
 
 
-def _retriever_identity(reference: Any, registry: ComponentRegistry | None) -> Any:
+def _retriever_identity(reference: Any, registry: ComponentRegistry) -> Any:
     """Return a retriever reference reduced to its persistence signature.
 
     Query-time parameters (``top_k``, the distance metric, the
@@ -189,7 +192,7 @@ def _retriever_identity(reference: Any, registry: ComponentRegistry | None) -> A
     ----------
     reference : Any
         A ``{"component", "params"}`` retriever reference, or any other value.
-    registry : ComponentRegistry | None
+    registry : ComponentRegistry
         Registry used to resolve the retriever classes.
 
     Returns
@@ -202,19 +205,12 @@ def _retriever_identity(reference: Any, registry: ComponentRegistry | None) -> A
 
     Raises
     ------
-    ValueError
-        If *reference* is a retriever reference and no registry was given.
     RAGPipelineConfigError
         If *reference* names a component that is malformed.
     """
     canonical = normalize_payload(reference)
     if not _names_component(canonical):
         return canonical
-    if registry is None:
-        raise ValueError(
-            "CleanupService needs a component registry to compare retriever "
-            "configurations."
-        )
     return reference_signature(_component_reference(canonical), registry)
 
 
@@ -478,7 +474,7 @@ class CleanupService:
     ----------
     db : Session
         SQLAlchemy session.
-    registry : ComponentRegistry | None
+    registry : ComponentRegistry
         Registry used to compare retriever configurations when a session's
         parameters are updated. Not needed for deletion-only use.
     rag_path : str | Path | None
@@ -491,7 +487,7 @@ class CleanupService:
     def __init__(
         self,
         db: Session,
-        registry: ComponentRegistry | None = None,
+        registry: ComponentRegistry,
         *,
         rag_path: str | Path | None = None,
     ):
@@ -502,9 +498,10 @@ class CleanupService:
         db : Session
             SQLAlchemy session the cleanup reads and writes in. Methods that take
             a ``commit`` flag leave the commit to the caller when it is ``False``.
-        registry : ComponentRegistry | None, optional
-            Registry used to compare retriever configurations when a session's
-            parameters are updated. Not needed for deletion-only use.
+        registry : ComponentRegistry
+            Registry used to classify the retriever references of a session's
+            parameters. Every caller passes it, including the invalidation-only
+            methods, which never read references.
         rag_path : str | Path | None, optional
             The RAG storage root (``RAG_PATH``). Required by
             :meth:`cleanup_after_reindex`, which only removes folders inside it.
@@ -682,8 +679,6 @@ class CleanupService:
 
         Raises
         ------
-        ValueError
-            If a retriever reference must be compared and no registry was given.
         """
         try:
             old_identity = _retriever_identity(old_value, self._registry)
@@ -1075,8 +1070,6 @@ class CleanupService:
         ------
         RAGPipelineConfigError
             If a stored reference is malformed.
-        ValueError
-            If a reference must be compared and no registry was given.
         """
         if new_parameters is None:
             return set()
@@ -1139,6 +1132,27 @@ class CleanupService:
                 matches.append(bridge)
         return matches
 
+    def _is_composite_class(self, component: str) -> bool:
+        """Check whether a registered retriever component is a composite.
+
+        Parameters
+        ----------
+        component : str
+            The registered component name of a stored reference.
+
+        Returns
+        -------
+        bool
+            ``True`` when the registry resolves the component to a
+            :class:`CompositeRetriever`.
+
+        Raises
+        ------
+        RAGComponentNotFoundError
+            If the component is not registered.
+        """
+        return component_is_subclass_of(self._registry, component, CompositeRetriever)
+
     def _bridge_matches(self, bridge: RAGRetriever, identity: dict[str, Any]) -> bool:
         """Check whether a bridge row realizes a reference's persistence signature.
 
@@ -1163,7 +1177,10 @@ class CleanupService:
         if bridge.class_name != identity[COMPONENT_KEY]:
             return False
         params = identity[PARAMS_KEY]
-        if identity[COMPONENT_KEY] not in COMPOSITE_RETRIEVER_NAMES:
+        is_composite = CHILDREN_KEY in params or self._is_composite_class(
+            identity[COMPONENT_KEY]
+        )
+        if not is_composite:
             if bridge.dense_detail is not None:
                 detail = bridge.dense_detail
             else:
@@ -1628,8 +1645,6 @@ class CleanupService:
         ------
         RAGPipelineConfigError
             If a stored reference is malformed.
-        ValueError
-            If a reference must be compared and no registry was given.
         """
         pipeline_id = self._find_pipeline_id(session_id)
         if pipeline_id is None:

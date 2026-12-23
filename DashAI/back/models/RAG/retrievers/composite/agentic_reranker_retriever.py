@@ -13,7 +13,6 @@ ignores the size hint can never grow the candidate set beyond its budget.
 
 from __future__ import annotations
 
-import logging
 from typing import Any, ClassVar, Dict, List, Optional, Tuple
 
 from DashAI.back.core.schema_fields import (
@@ -28,7 +27,6 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverCompositeValidationError,
 )
 from DashAI.back.models.RAG.progress_utils import report_progress
-from DashAI.back.models.RAG.prompts.evaluation import AgenticRerankerPrompt
 from DashAI.back.models.RAG.RAG_constants import (
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
@@ -41,21 +39,16 @@ from DashAI.back.models.RAG.RAG_defaults import (
     MAX_FUNCTION_CALL_TRIALS,
     default_agentic_reranker_prompt,
     default_function_calling_llm,
-    default_hybrid_retriever,
+    default_semantic_retriever,
+)
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
+    DROPPED_OPERATIONS_KEY,
+    SELECTED_CHUNKS_KEY,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
-from DashAI.back.models.RAG.retrievers.capabilities import (
-    ChunkScorer,
-    ScoringChild,
-)
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_retriever_support import (
-    LLM_RETRIEVER_CATEGORY,
-    close_llm,
     pop_positive_int,
-    pop_required,
-)
-from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
-    CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.composite.filter_evaluator import (
     FilterEvaluator,
@@ -63,33 +56,30 @@ from DashAI.back.models.RAG.retrievers.composite.filter_evaluator import (
 from DashAI.back.models.RAG.retrievers.composite.filter_selection import (
     ChunkSelection,
 )
+from DashAI.back.models.RAG.retrievers.composite.llm_judged_composite import (
+    LLMJudgedComposite,
+)
 from DashAI.back.models.RAG.retrievers.composite.retrieval_context import (
     RetrievalContext,
-)
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    DROPPED_OPERATIONS_KEY,
-    SELECTED_CHUNKS_KEY,
-    unpack_retrieval_result,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     RetrievalExpansionSchema,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
+from DashAI.back.models.RAG.retrievers.retrieval_result import (
+    TRACE_APPLIED_TOP_K,
+    TRACE_SELECTION,
+    RerankSelection,
+    RetrievalResult,
+)
 
 #: Schema/param key names hoisted to avoid magic strings.
 _PARAM_K1 = "k1"
 _PARAM_TOP_K = "top_k"
-_PARAM_PROMPT = "prompt"
-_PARAM_LLM_MODEL = "llm_model"
-_PARAM_FUNCTION_CALL_MAX_TRIALS = "function_call_max_trials"
 
 #: Function name the model must call.
 SELECT_BEST_CHUNKS_FUNCTION = "select_best_chunks"
 
-logger = logging.getLogger(__name__)
-
 #: Trace summary keys.
-_SELECTION_TRACE_KEY = "selection"
 _SELECTION_CANDIDATES_KEY = "candidates"
 _SELECTION_TOP_K_KEY = "top_k"
 _SELECTION_SELECTED_KEY = "selected"
@@ -109,20 +99,22 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
     """
 
     children: schema_field(
-        list_field(component_field(parent="BaseRetriever"), min_items=1, max_items=1),
-        placeholder=[default_hybrid_retriever()],
+        list_field(
+            component_field(parent=ChunkScorer.__name__), min_items=1, max_items=1
+        ),
+        placeholder=[default_semantic_retriever()],
         description=MultilingualString(
             en="The single child retriever that supplies the candidate chunks."
-            " Defaults to the default hybrid retriever; you can change it.",
+            " Defaults to the default semantic retriever; you can change it.",
             es="El único recuperador hijo que aporta los segmentos candidatos."
-            " Por defecto usa el recuperador híbrido predeterminado; puedes"
+            " Por defecto usa el recuperador semántico predeterminado; puedes"
             " cambiarlo.",
             pt="O único recuperador filho que fornece os trechos candidatos."
-            " Por padrão usa o recuperador híbrido padrão; você pode alterá-lo.",
+            " Por padrão usa o recuperador semântico padrão; você pode alterá-lo.",
             de="Der einzige Kind-Retriever, der die Kandidatenfragmente liefert."
-            " Standardmäßig wird der hybride Standard-Retriever verwendet; er"
+            " Standardmäßig wird der semantische Standard-Retriever verwendet; er"
             " ist änderbar.",
-            zh="提供候选片段的唯一子检索器。默认为默认混合检索器，可随时修改。",
+            zh="提供候选片段的唯一子检索器。默认为默认语义检索器，可随时修改。",
         ),
         alias=MultilingualString(
             en="Child retriever",
@@ -252,7 +244,7 @@ class AgenticRerankerRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
 
-class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
+class AgenticRerankerRetriever(LLMJudgedComposite, ChunkScorer):
     """Selects the best ``top_k`` candidates from a child with an LLM.
 
     The child is queried with ``k1`` as a retrieval-size hint. Its output is
@@ -264,8 +256,8 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
     """
 
     SCHEMA = AgenticRerankerRetrieverSchema
-    SCORING_CHILD = ScoringChild.FIRST
-    CATEGORY: MultilingualString = LLM_RETRIEVER_CATEGORY
+    CHILD_PARENT: ClassVar[type[BaseRetriever]] = ChunkScorer
+    HONORS_TOP_K: ClassVar[bool] = False
     DISPLAY_NAME: str = MultilingualString(
         en="Agentic Reranker Retriever",
         es="Recuperador Agéntico de Reranking",
@@ -299,11 +291,7 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         zh="k1 {k1}，前 k {top_k}，{prompt}",
     )
 
-    #: Nested component references the factories must resolve before construction.
-    COMPONENT_PARAMS: tuple[str, ...] = (_PARAM_LLM_MODEL, _PARAM_PROMPT)
-
-    #: Prompt family this retriever accepts.
-    EVALUATION_PROMPT_BASE = AgenticRerankerPrompt
+    EVALUATOR_TYPE = FilterEvaluator
 
     EXPECTED_FUNCTION: ClassVar[str] = SELECT_BEST_CHUNKS_FUNCTION
     FUNCTION_DESCRIPTION: ClassVar[str] = (
@@ -342,14 +330,12 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         "required": [SELECTED_CHUNKS_KEY],
     }
 
-    #: The candidate size, the selection size, prompt, language model and retry
-    #: budget act at query time; the child is the only persisted state.
-    NON_PERSISTENT_PARAMS = CompositeRetriever.NON_PERSISTENT_PARAMS + (
+    #: The candidate size and the selection size act at query time, as do the
+    #: shared judge parameters of :class:`LLMJudgedComposite`; the child is the
+    #: only persisted state.
+    NON_PERSISTENT_PARAMS = LLMJudgedComposite.NON_PERSISTENT_PARAMS + (
         _PARAM_K1,
         _PARAM_TOP_K,
-        _PARAM_PROMPT,
-        _PARAM_LLM_MODEL,
-        _PARAM_FUNCTION_CALL_MAX_TRIALS,
     )
 
     @classmethod
@@ -364,9 +350,8 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         ----------
         **kwargs
             Must contain ``children`` (handled by the composite base), ``k1``,
-            ``top_k``, ``prompt`` and ``llm_model``. ``function_call_max_trials``
-            is optional and defaults to
-            :data:`DEFAULT_FUNCTION_CALL_MAX_TRIALS`.
+            ``top_k``, ``function_call_max_trials``, ``prompt`` and
+            ``llm_model``; the schema supplies the defaults.
 
         Raises
         ------
@@ -394,58 +379,28 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
                 f"'{_PARAM_TOP_K}' must not exceed '{_PARAM_K1}', got "
                 f"top_k={self._top_k} and k1={self._k1}."
             )
-        self.function_call_max_trials = pop_positive_int(
-            self.params,
-            _PARAM_FUNCTION_CALL_MAX_TRIALS,
-            component_label="agentic reranker retriever",
-            default=DEFAULT_FUNCTION_CALL_MAX_TRIALS,
-            maximum=MAX_FUNCTION_CALL_TRIALS,
-        )
-        self.prompt = pop_required(
-            self.params,
-            _PARAM_PROMPT,
-            component_label="agentic reranker retriever",
-        )
-        self.llm_model = pop_required(
-            self.params,
-            _PARAM_LLM_MODEL,
-            component_label="agentic reranker retriever",
-        )
-        if not self.llm_model.supports_function_calling():
-            raise RAGRetrieverCompositeValidationError(
-                f"{type(self).__name__} requires an llm_model with function "
-                f"calling support; {type(self.llm_model).__name__} does not "
-                "support function calling."
-            )
-        self._evaluator = FilterEvaluator(
-            self.prompt,
-            self.llm_model,
-            self.EXPECTED_FUNCTION,
-            self.FUNCTION_DESCRIPTION,
-            self.FUNCTION_PARAMETERS,
-            self.function_call_max_trials,
-        )
+        self._init_llm_judge(component_label="agentic reranker retriever")
 
     @property
     def retrieval_top_k(self) -> int:
         """Return the number of selected chunks (``top_k``)."""
         return self._top_k
 
-    def retrieve(self, query: str, **kwargs: Any) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve candidates from the child and select the best ones.
 
         Parameters
         ----------
         query : str
             The search query string.
-        **kwargs
-            Ignored. A parent composite may pass a ``top_k`` hint, but the
-            reranker retriever keeps its own configured ``k1`` candidate budget
-            and ``top_k`` final budget.
+        top_k : int | None
+            Must be ``None``. The reranker keeps its own configured ``k1``
+            candidate budget and ``top_k`` final budget; a size request is
+            refused.
 
         Returns
         -------
-        Tuple[List[Chunk], Dict[str, Any]]
+        RetrievalResult
             The selected chunks and this retriever's trace node, whose
             ``children`` holds the child node and whose ``selection`` holds a
             JSON-serializable summary of the filter decision. The result holds
@@ -458,11 +413,10 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
             duplicate or over-budget index rejects the whole selection and is
             retried; no partial selection is ever applied.
         """
+        self._check_top_k_honored(top_k)
         child = self._single_child()
-        child_chunks, child_node = unpack_retrieval_result(
-            child.retrieve(query, top_k=self._k1)
-        )
-        candidates = self._dedupe_candidates(child_chunks)
+        child_result = self.retrieve_child(child, query, child.effective_size(self._k1))
+        candidates = self._dedupe_candidates(child_result.chunks)
         selection: Optional[ChunkSelection] = None
         if not candidates:
             selected: List[Chunk] = []
@@ -480,12 +434,13 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
             selected = [candidates[index - 1] for index in selection.selected_indices]
 
         summary = self._selection_summary(candidates, selected, selection)
-        results = self._finalize_retrieval(selected)
-        return results, retriever_trace(
-            self,
-            results,
-            children=[child_node],
-            **{_SELECTION_TRACE_KEY: summary},
+        return self._result(
+            selected,
+            [child_result.trace],
+            {
+                TRACE_APPLIED_TOP_K: child.effective_size(self._k1),
+                TRACE_SELECTION: summary,
+            },
         )
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
@@ -543,41 +498,6 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
             " via the constructor; remove() is not supported."
         )
 
-    def _single_child(self) -> BaseRetriever:
-        """Return the single child, re-validating the invariant.
-
-        Returns
-        -------
-        BaseRetriever
-            The configured child retriever.
-
-        Raises
-        ------
-        RAGRetrieverCompositeValidationError
-            If the child list was mutated to zero or multiple children.
-        """
-        if len(self._children) != 1:
-            raise RAGRetrieverCompositeValidationError(
-                "AgenticRerankerRetriever requires exactly one child retriever, "
-                f"got {len(self._children)}."
-            )
-        return self._children[0]
-
-    def close(self) -> None:
-        """Release the selection LLM and then the child retriever.
-
-        A failure while closing the LLM is logged rather than raised so cleanup
-        never masks the retrieval failure that ended the stage; the children are
-        still released through the composite base.
-
-        Returns
-        -------
-        None
-            Nothing.
-        """
-        close_llm(self.llm_model, type(self).__name__, "filter LLM", logger)
-        super().close()
-
     def _dedupe_candidates(self, chunks: List[Chunk]) -> List[Chunk]:
         """Deduplicate and cap the child's output to ``k1``.
 
@@ -609,7 +529,7 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
         candidates: List[Chunk],
         selected: List[Chunk],
         selection: Optional[ChunkSelection],
-    ) -> Dict[str, Any]:
+    ) -> RerankSelection:
         """Build the JSON-serializable selection summary for the trace.
 
         Parameters
@@ -623,7 +543,7 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
 
         Returns
         -------
-        Dict[str, Any]
+        RerankSelection
             Candidate count, requested top-k, selected 1-based indices,
             ``llm_used``, the optional narrative and the dropped operations.
         """

@@ -18,6 +18,7 @@ Exception tree (simplified)::
     ├── RAGRetrieverError
     │   ├── RAGRetrieverMissingParameterError
     │   ├── RAGRetrieverCompositeValidationError
+    │   ├── RAGReferenceValidationError
     │   ├── RAGRetrieverEmptyChildrenError
     │   ├── RAGRetrieverEvaluationError
     │   └── RAGRetrieverRerankError
@@ -85,16 +86,13 @@ from DashAI.back.models.RAG.exceptions.prompt import (
     RAGPromptValidationError,
 )
 from DashAI.back.models.RAG.exceptions.retriever import (
+    RAGReferenceValidationError,
     RAGRetrieverCompositeValidationError,
     RAGRetrieverEmptyChildrenError,
     RAGRetrieverError,
     RAGRetrieverEvaluationError,
-    RAGRetrieverRerankError,
     RAGRetrieverMissingParameterError,
-)
-from DashAI.back.models.RAG.exceptions.vector_database import (
-    RAGVectorDatabaseError,
-    RAGVectorIndexLoadError,
+    RAGRetrieverRerankError,
 )
 from DashAI.back.models.RAG.exceptions.transformation import (
     RAGQueryTransformationError,
@@ -102,6 +100,10 @@ from DashAI.back.models.RAG.exceptions.transformation import (
     RAGTransformationError,
     RAGTransformationGenerationError,
     RAGTransformationOutputError,
+)
+from DashAI.back.models.RAG.exceptions.vector_database import (
+    RAGVectorDatabaseError,
+    RAGVectorIndexLoadError,
 )
 
 __all__ = [
@@ -120,6 +122,7 @@ __all__ = [
     "RAGRetrieverError",
     "RAGRetrieverMissingParameterError",
     "RAGRetrieverCompositeValidationError",
+    "RAGReferenceValidationError",
     "RAGRetrieverEmptyChildrenError",
     "RAGRetrieverEvaluationError",
     "RAGRetrieverRerankError",

@@ -347,7 +347,8 @@
   "fieldType": {
     "string": "String",
     "integer": "Int",
-    "number": "Float"
+    "number": "Float",
+    "array": "List"
   },
   "listSeparator": ", ",
   "filterList": "Filter the list",
