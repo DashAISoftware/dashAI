@@ -471,7 +471,7 @@ class AgenticEnsembleRetriever(AgenticRetriever):
             pool = prepared
             self._emit_verdict(entry, verdict)
 
-        pool_chunks = self._apply_retrieval_expansion(pool.materialize())
+        pool_chunks = self._finalize_retrieval(pool.materialize())
         return pool_chunks, self._build_trace(pool_chunks, child_nodes, rounds)
 
     def _build_entry(

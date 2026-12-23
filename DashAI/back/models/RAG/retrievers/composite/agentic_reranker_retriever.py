@@ -480,7 +480,7 @@ class AgenticRerankerRetriever(CompositeRetriever, ChunkScorer):
             selected = [candidates[index - 1] for index in selection.selected_indices]
 
         summary = self._selection_summary(candidates, selected, selection)
-        results = self._apply_retrieval_expansion(selected)
+        results = self._finalize_retrieval(selected)
         return results, retriever_trace(
             self,
             results,

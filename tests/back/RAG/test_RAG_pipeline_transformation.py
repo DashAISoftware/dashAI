@@ -85,6 +85,10 @@ def _make_pipeline(
         retriever = MagicMock()
         retriever.retrieve.return_value = _retriever_stub([])
 
+    if isinstance(retriever, MagicMock):
+        # The mocked retrievers return no overlapping chunks.
+        retriever.collapse_overlapping_chunks.side_effect = lambda chunks: chunks
+
     if prompt_model is None:
         prompt_model = MagicMock()
         prompt_model.format.return_value = "formatted prompt"
