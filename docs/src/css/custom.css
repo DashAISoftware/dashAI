@@ -1079,74 +1079,187 @@ pre code {
   border-color: var(--dashai-border-active);
 }
 
-/* ── Mobile sidebar ── */
-.navbar-sidebar {
-  background: var(--ifm-navbar-background-color);
-  border-right: 1px solid var(--dashai-border);
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+/* ── Mobile menu, as in www.dash-ai.com ── */
+:root {
+  --ifm-navbar-sidebar-width: min(320px, 88vw);
 }
 
-[data-theme="dark"] .navbar-sidebar {
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
+.navbar-sidebar {
+  background: var(--dashai-bg-base);
+  box-shadow: none;
 }
 
 .navbar-sidebar__brand {
   height: var(--ifm-navbar-height);
-  padding: 0 12px;
+  padding: 0 6px 0 8px;
   border-bottom: 1px solid var(--dashai-border);
+  box-shadow: none;
+}
+
+.navbar-sidebar__close {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.navbar-sidebar__close svg {
-  color: var(--dashai-text-secondary);
-}
-
-.navbar-sidebar__close:hover svg {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   color: var(--dashai-text-primary);
 }
 
-/* Nav items inside sidebar */
-.navbar-sidebar .menu__link {
-  font-size: var(--text-16);
+.navbar-sidebar__items {
+  height: calc(100% - var(--ifm-navbar-height));
 }
 
-/* GitHub link row in sidebar */
-.navbar-sidebar .navbar-github-icon {
+.navbar-sidebar__item {
+  padding: 0;
+}
+
+.navbar-sidebar .theme-doc-sidebar-menu {
+  margin: 0;
+  padding: 8px;
+}
+
+.navbar-sidebar .menu__link {
+  font-size: var(--text-14);
+}
+
+.mobile-menu__group {
+  padding: 8px 0;
+  border-top: 1px solid var(--dashai-border);
+}
+
+.mobile-menu__group:first-child {
+  border-top: 0;
+}
+
+.mobile-menu__group h2 {
+  margin: 0;
+  padding: 8px 16px 4px;
+  font-size: var(--text-13);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--dashai-text-secondary);
+}
+
+.navbar-sidebar .mobile-menu__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  text-align: left;
+  color: var(--dashai-text-primary);
+}
+
+.navbar-sidebar .mobile-menu__item:hover {
+  background: var(--dashai-bg-elevated);
+  text-decoration: none;
+}
+
+.navbar-sidebar .menu__link--active.mobile-menu__item {
+  background: var(--dashai-blue-dim);
+}
+
+.menu__link--active .mobile-menu__title {
+  color: var(--dashai-accent-text);
+}
+
+.mobile-menu__item > svg {
+  flex: none;
+}
+
+.menu__link.mobile-menu__item > svg {
+  width: 10px;
+  margin-top: 8px;
+  color: #2c7aff;
+}
+
+.mobile-menu__title,
+.mobile-menu__desc {
+  display: block;
+}
+
+.mobile-menu__title {
+  font-weight: 500;
+}
+
+.mobile-menu__desc {
+  font-size: var(--text-13);
+  font-weight: 400;
+  color: var(--dashai-text-secondary);
+}
+
+.navbar-sidebar .mobile-menu__theme {
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.mobile-menu__languages {
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+}
+
+.mobile-menu__languages a {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: auto;
-  padding: 8px 12px;
-  border: none;
+  min-height: 40px;
+  padding: 0 10px;
   border-radius: 6px;
-  width: 100%;
-  color: var(--dashai-text-secondary);
-}
-
-.navbar-sidebar .navbar-github-icon:hover {
+  font-size: var(--text-14);
   color: var(--dashai-text-primary);
-  background: var(--dashai-accent-glow);
-  border: none;
 }
 
-.navbar-sidebar .navbar-github-icon__label {
-  display: inline;
-  font-size: var(--text-16);
+.mobile-menu__languages a:hover,
+.mobile-menu__languages a[aria-current] {
+  background: var(--dashai-bg-elevated);
+  text-decoration: none;
+}
+
+.mobile-menu__languages a[aria-current] {
+  font-weight: 500;
+}
+
+.mobile-menu__code {
+  width: 30px;
+  border-radius: 4px;
+  background: var(--dashai-border);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: var(--text-12);
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Darker than #2c7aff, so the white text has enough contrast */
+.mobile-menu__languages a[aria-current] .mobile-menu__code {
+  background: #1f66e5;
+  color: #fefeff;
 }
 
 /* Back button */
 .navbar-sidebar__back {
-  display: block;
+  position: static;
   width: 100%;
-  padding: 10px 16px;
-  margin-bottom: 4px;
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--dashai-border);
+  background: none;
   text-align: left;
   font-size: var(--text-14);
+  font-weight: 500;
   color: var(--dashai-text-secondary);
-  border-bottom: 1px solid var(--dashai-border);
-  transition: color 0.15s;
 }
 
 .navbar-sidebar__back:hover {

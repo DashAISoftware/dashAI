@@ -6,6 +6,7 @@ import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import Layout from "@theme/Layout";
 import InstitutionsGrid from "../components/home/InstitutionsGrid";
 import LogoLine from "../components/logo/LogoLine";
+import sectionDescriptions from "../components/sectionDescriptions";
 import institutionsData from "@site/static/institutions/institutions.json";
 
 // Texts are translated in i18n/<locale>/code.json.
@@ -19,11 +20,7 @@ const GROUPS = [
         title: (
           <Translate id="home.section.discover.title">Introduction</Translate>
         ),
-        desc: (
-          <Translate id="home.section.discover.desc">
-            What dashAI is and how to get started.
-          </Translate>
-        ),
+        desc: sectionDescriptions.discoverSidebar,
         links: [
           {
             to: "/discover/overview",
@@ -78,11 +75,7 @@ const GROUPS = [
       {
         id: "learn",
         title: <Translate id="home.section.learn.title">Tutorials</Translate>,
-        desc: (
-          <Translate id="home.section.learn.desc">
-            Step by step guides for each module.
-          </Translate>
-        ),
+        desc: sectionDescriptions.learnSidebar,
         links: [
           {
             to: "/learn/tutorials/upload-dataset",
@@ -147,11 +140,7 @@ const GROUPS = [
         title: (
           <Translate id="home.section.deepDive.title">Architecture</Translate>
         ),
-        desc: (
-          <Translate id="home.section.deepDive.desc">
-            How dashAI works internally.
-          </Translate>
-        ),
+        desc: sectionDescriptions.deepDiveSidebar,
         links: [
           {
             to: "/deep-dive/architecture",
@@ -198,11 +187,7 @@ const GROUPS = [
       {
         id: "build",
         title: <Translate id="home.section.build.title">Development</Translate>,
-        desc: (
-          <Translate id="home.section.build.desc">
-            How to modify and extend dashAI.
-          </Translate>
-        ),
+        desc: sectionDescriptions.buildSidebar,
         links: [
           {
             to: "/build/dev-setup",
@@ -251,11 +236,7 @@ const GROUPS = [
         title: (
           <Translate id="home.section.components.title">Components</Translate>
         ),
-        desc: (
-          <Translate id="home.section.components.desc">
-            An entry for each component, with its parameters.
-          </Translate>
-        ),
+        desc: sectionDescriptions.componentsSidebar,
         links: [
           {
             to: "/components/models",

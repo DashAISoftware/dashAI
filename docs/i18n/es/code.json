@@ -146,6 +146,27 @@
   "home.institutions.anid.role": {
     "message": "Financiamiento, Fondef IDeA"
   },
+  "mobileMenu.resources": {
+    "message": "Recursos"
+  },
+  "mobileMenu.downloads.title": {
+    "message": "Descargas"
+  },
+  "mobileMenu.downloads.desc": {
+    "message": "Instaladores para Windows, macOS y Linux."
+  },
+  "mobileMenu.github": {
+    "message": "Repositorio en GitHub"
+  },
+  "mobileMenu.theme.dark": {
+    "message": "Cambiar a modo oscuro"
+  },
+  "mobileMenu.theme.light": {
+    "message": "Cambiar a modo claro"
+  },
+  "mobileMenu.language": {
+    "message": "Idioma"
+  },
   "theme.SearchBar.label": {
     "message": "Buscar"
   },
