@@ -3,9 +3,11 @@
 A PyInstaller bundle ships no ``python`` executable: ``sys.executable`` is the
 launcher itself. dashAI installs plugins with ``sys.executable -m pip``, and pip
 in turn re-invokes ``sys.executable`` to build isolated wheels, so the launcher
-has to honour the two interpreter invocations those paths rely on:
+has to honour the interpreter invocations those paths rely on:
 
 * ``dashAI -m <module> [args...]``   behaves like ``python -m <module> ...``
+* ``dashAI -P -m <module> ...``       the same, since a bundle never looks for
+  modules in the folder it is started from
 * ``dashAI <script>.py [args...]``   behaves like ``python <script>.py ...``
 
 Anything else falls through to the normal dashAI CLI.
@@ -47,6 +49,9 @@ def _run_as_interpreter():
         return
 
     _register_distlib_finder()
+
+    if arguments[0] == "-P" and arguments[1:2] == ["-m"]:
+        arguments = arguments[1:]
 
     if arguments[0] == "-m" and len(arguments) > 1:
         module = arguments[1]

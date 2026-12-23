@@ -20,6 +20,7 @@ from typing_extensions import Annotated
 
 from DashAI.back.core.enums.logging_levels import LoggingLevel
 from DashAI.back.core.warning_filters import silence_startup_warnings
+from DashAI.child_processes import consumer_command
 
 silence_startup_warnings()
 
@@ -299,13 +300,11 @@ def main(
         logger.info("Guided tours won't open automatically (--no-tours/-nt).")
 
     # Installed plugins live outside the app environment, so put their
-    # directory on PYTHONPATH before copying the environment for the Huey
+    # directory on PYTHONPATH before the environment is copied for the Huey
     # consumer: the consumer imports plugin components too.
     from DashAI.back.plugins.environment import activate_plugins_directory
 
     activate_plugins_directory(resolved_local)
-
-    child_env = os.environ.copy()
 
     logger.info("Starting Huey consumer.")
 
@@ -320,17 +319,10 @@ def main(
     else:
         logger.info("Running in development mode.")
 
-        huey_cmd = [
-            sys.executable,
-            "-m",
-            "huey.bin.huey_consumer",
-            "DashAI.back.dependencies.job_queues.huey_job_queue.huey",
-            "--delay",
-            "0.1",
-            "--backoff",
-            "1",
-        ]
-        huey_process = subprocess.Popen(huey_cmd, env=child_env)
+        command = consumer_command(resolved_local)
+        huey_process = subprocess.Popen(
+            command.arguments, cwd=command.folder, env=command.environment
+        )
         logger.info(f"Started external Huey consumer (PID: {huey_process.pid})")
 
     try:

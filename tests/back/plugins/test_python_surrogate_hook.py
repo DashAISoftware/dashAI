@@ -25,12 +25,13 @@ def test_hook_file_exists():
     assert HOOK_PATH.is_file()
 
 
-def test_hook_runs_a_module_like_dash_m(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("options", [["-m"], ["-P", "-m"]])
+def test_hook_runs_a_module_like_dash_m(options, tmp_path, monkeypatch, capsys):
     (tmp_path / "surrogate_probe.py").write_text(
         "import sys\nprint('module ran', sys.argv[1:])\n", encoding="utf-8"
     )
     monkeypatch.syspath_prepend(str(tmp_path))
-    monkeypatch.setattr(sys, "argv", ["dashAI", "-m", "surrogate_probe", "--flag"])
+    monkeypatch.setattr(sys, "argv", ["dashAI", *options, "surrogate_probe", "--flag"])
 
     with pytest.raises(SystemExit) as exit_info:
         _run_hook()
