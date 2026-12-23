@@ -77,7 +77,7 @@
   --dashai-code-header: #f5f8ff;
 
   --dashai-success: #43a047;
-  --dashai-warning: #ed6c02;
+  --dashai-warning: #f9a825;
   --dashai-error: #d32f2f;
   --dashai-info: #2c7aff;
 
@@ -139,10 +139,8 @@
   --dashai-code-border: rgba(254, 254, 255, 0.1);
   --dashai-code-header: #232221;
 
-  --dashai-success: #90f1c4;
-  --dashai-warning: #ffa578;
+  --dashai-warning: #fbc02d;
   --dashai-error: #ff8383;
-  --dashai-info: #a7c7ff;
 
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 
@@ -175,6 +173,12 @@
   --dashai-amber: #79310c;
   --dashai-amber-dim: rgba(121, 49, 12, 0.08);
   --dashai-amber-border: rgba(121, 49, 12, 0.2);
+}
+
+/* Text colors of Docusaurus that would otherwise be its own grays */
+html:root {
+  --ifm-color-content: var(--dashai-text-primary);
+  --ifm-color-content-secondary: var(--dashai-text-secondary);
 }
 
 /* ── Base typography ── */
@@ -876,39 +880,46 @@ pre code {
   padding: 0;
 }
 
-/* ── Admonitions (info / warning / tip) ── */
+/* ── Admonitions (note / info / tip / warning / danger) ── */
+/* The text is the normal one: the feedback color of the app is only in the
+   icon, the border and a soft background */
+.alert {
+  --alert-color: var(--dashai-text-secondary);
+  --ifm-alert-foreground-color: var(--dashai-text-primary);
+  --ifm-alert-background-color: color-mix(
+    in srgb,
+    var(--alert-color) 10%,
+    transparent
+  );
+  --ifm-alert-border-color: color-mix(
+    in srgb,
+    var(--alert-color) 45%,
+    transparent
+  );
+}
+
 .alert--secondary {
   --ifm-alert-background-color: var(--dashai-bg-code);
-  --ifm-alert-border-color: var(--dashai-text-dim);
-  --ifm-alert-color: var(--dashai-text-primary);
-  border-top: 1px solid var(--dashai-code-border);
-  border-right: 1px solid var(--dashai-code-border);
-  border-bottom: 1px solid var(--dashai-code-border);
 }
 
 .alert--info {
-  --ifm-alert-background-color: rgba(33, 150, 243, 0.1);
-  --ifm-alert-border-color: rgba(33, 150, 243, 0.24);
-  --ifm-alert-color: var(--dashai-info);
+  --alert-color: var(--dashai-info);
+}
+
+.alert--success {
+  --alert-color: var(--dashai-success);
 }
 
 .alert--warning {
-  --ifm-alert-background-color: rgba(237, 108, 2, 0.1);
-  --ifm-alert-border-color: rgba(237, 108, 2, 0.24);
-  --ifm-alert-color: var(--dashai-warning);
-}
-
-.alert--success,
-.alert--tip {
-  --ifm-alert-background-color: rgba(67, 160, 71, 0.1);
-  --ifm-alert-border-color: rgba(67, 160, 71, 0.24);
-  --ifm-alert-color: var(--dashai-success);
+  --alert-color: var(--dashai-warning);
 }
 
 .alert--danger {
-  --ifm-alert-background-color: rgba(211, 47, 47, 0.1);
-  --ifm-alert-border-color: rgba(211, 47, 47, 0.24);
-  --ifm-alert-color: var(--dashai-error);
+  --alert-color: var(--dashai-error);
+}
+
+.theme-admonition [class*="admonitionIcon"] svg {
+  fill: var(--alert-color);
 }
 
 /* ── Footer - minimal single bar ── */
