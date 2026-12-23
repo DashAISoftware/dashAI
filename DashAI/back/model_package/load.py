@@ -126,7 +126,9 @@ class PackagedModel:
             model_input=dataset,
             train_dataset=load_dataset(schema_path),
             input_columns=self._manifest["input_columns"],
-            output_column=self._manifest["output_columns"][0],
+            # The column a target decodes against; a task without a target
+            # (clustering) has none.
+            output_column=next(iter(self._manifest["output_columns"]), None),
         )
         return [_native(value) for value in predictions]
 

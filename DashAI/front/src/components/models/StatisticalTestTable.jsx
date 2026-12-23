@@ -274,7 +274,7 @@ export default function StatisticalTestTable({ session }) {
   const lastRefreshTrigger = useRef(refreshTrigger);
 
   const [tests, setTests] = useState([]);
-  const [testNames, setTestNames] = useState({});
+  const [testComponents, setTestComponents] = useState({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -312,13 +312,8 @@ export default function StatisticalTestTable({ session }) {
     getComponents({ selectTypes: ["StatisticalTest"] })
       .then((components) => {
         if (cancelled) return;
-        setTestNames(
-          Object.fromEntries(
-            components.map((item) => [
-              item.name,
-              item.display_name || item.name,
-            ]),
-          ),
+        setTestComponents(
+          Object.fromEntries(components.map((item) => [item.name, item])),
         );
       })
       .catch((err) => console.error("Error fetching test names:", err));
@@ -328,8 +323,8 @@ export default function StatisticalTestTable({ session }) {
   }, [i18n.language]);
 
   const testLabel = useCallback(
-    (testName) => testNames[testName] || testName,
-    [testNames],
+    (testName) => testComponents[testName]?.display_name || testName,
+    [testComponents],
   );
 
   const requestDelete = useCallback((e, ids) => {
@@ -505,6 +500,12 @@ export default function StatisticalTestTable({ session }) {
         open={!!selectedGroup}
         group={selectedGroup}
         testLabel={selectedGroup ? testLabel(selectedGroup[0].test_name) : ""}
+        interpretations={
+          selectedGroup
+            ? testComponents[selectedGroup[0].test_name]?.metadata
+                ?.interpretation
+            : null
+        }
         onClose={() => setSelectedGroup(null)}
       />
 

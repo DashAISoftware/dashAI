@@ -2,6 +2,7 @@
   "advancedConfiguration": "Advanced configuration",
   "atLeastTwoOptions": "Pick at least two options",
   "enterValue": "Enter a value",
+  "loadingColumns": "Loading the dataset columns…",
   "error": {
     "splitsParams": "The sum of the split sizes must be 1",
     "requiredField": "{{field}} is a required field",
@@ -21,6 +22,8 @@
   "lowerBound": "Lower bound of search space",
   "mustBeGreaterThan": "{{field}} must be greater than {{limit}}",
   "mustBeLessThan": "{{field}} must be less than {{limit}}",
+  "noColumn": "No column",
+  "noColumnAvailable": "No column of the dataset fits this parameter",
   "optimize": "Optimize hyperparameter {{name}}",
   "optionFalse": "False",
   "optionNone": "None",

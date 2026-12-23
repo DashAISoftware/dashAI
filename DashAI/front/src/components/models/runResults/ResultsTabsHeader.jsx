@@ -84,7 +84,8 @@ export default function ResultsTabsHeader({
   optimizables,
   explainerCount,
   predictionCount,
-  supportsPredictions = true,
+  predictionUnavailableReason = null,
+  supportsReports = true,
   reportCount = 0,
   run,
 }) {
@@ -135,6 +136,16 @@ export default function ResultsTabsHeader({
   const hasDataToExplain =
     !isCrossValidation ||
     Number(sessionSplits?.test_size ?? sessionSplits?.holdout) > 0;
+  // Why a run cannot predict, in the app language from the backend's reason
+  // code; the backend's own text if the code is one the front does not know.
+  const predictionsTooltip = !isFinished
+    ? notFinishedTooltip
+    : predictionUnavailableReason === null
+      ? ""
+      : t(`models:message.predictionUnavailable.${run?.prediction?.reason}`, {
+          model: run?.model_name,
+          defaultValue: predictionUnavailableReason,
+        });
   const explainabilityTooltip = !isFinished
     ? notFinishedTooltip
     : !hasDataToExplain
@@ -233,20 +244,18 @@ export default function ResultsTabsHeader({
             }
             disabled={!isFinished || !hasDataToExplain}
           />
-          {supportsPredictions && (
-            <Tab
-              value={2}
-              label={
-                <TabLabel
-                  label={t("models:label.predictions")}
-                  count={isFinished ? predictionCount : null}
-                  tooltip={notFinishedTooltip}
-                />
-              }
-              disabled={!isFinished}
-            />
-          )}
-          {supportsPredictions && (
+          <Tab
+            value={2}
+            label={
+              <TabLabel
+                label={t("models:label.predictions")}
+                count={isFinished ? predictionCount : null}
+                tooltip={predictionsTooltip}
+              />
+            }
+            disabled={!isFinished || predictionUnavailableReason !== null}
+          />
+          {supportsReports && (
             <Tab
               value={REPORTS_TAB}
               label={
@@ -272,6 +281,7 @@ ResultsTabsHeader.propTypes = {
   optimizables: PropTypes.number,
   explainerCount: PropTypes.number,
   predictionCount: PropTypes.number,
-  supportsPredictions: PropTypes.bool,
+  predictionUnavailableReason: PropTypes.string,
+  supportsReports: PropTypes.bool,
   reportCount: PropTypes.number,
 };

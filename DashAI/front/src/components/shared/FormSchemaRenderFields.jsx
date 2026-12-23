@@ -113,6 +113,14 @@ SubFieldItem.propTypes = {
   fieldSubschema: PropTypes.object.isRequired,
 };
 
+const nullableParentBranch = (fieldSchema) => {
+  const branches = fieldSchema?.anyOf;
+  if (!Array.isArray(branches) || branches.length !== 2) return null;
+  const component = branches.find((branch) => Boolean(branch?.parent));
+  const admitsNull = branches.some((branch) => branch?.type === "null");
+  return component && admitsNull ? component : null;
+};
+
 function FormSchemaRenderFields({
   modelSchema,
   formik,
@@ -236,6 +244,7 @@ function FormSchemaRenderFields({
       const value = formik?.values?.[objName];
       const error = formik?.errors?.[objName];
       const isOptimizable = fieldSchema.placeholder?.optimize !== undefined;
+      const isColumn = fieldSchema["x-dashai-column"] !== undefined;
 
       const baseField = {
         value,
@@ -261,7 +270,20 @@ function FormSchemaRenderFields({
             field={baseField}
           />,
         );
-      } else if ("anyOf" in fieldSchema) {
+      } else if (nullableParentBranch(fieldSchema)) {
+        addField(
+          { wide: true },
+          <FormSchemaFieldWithParent
+            key={objName}
+            name={objName}
+            field={baseField}
+            parent={nullableParentBranch(fieldSchema).parent}
+            label={fieldSchema.title}
+            description={description}
+            nullable
+          />,
+        );
+      } else if ("anyOf" in fieldSchema && !isColumn) {
         // FormSchemaFieldWithOptions renders its own card
         addField(
           { wide: false },

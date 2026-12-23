@@ -466,7 +466,13 @@
     "skippedUndownloadedRuns": "Se omitieron las ejecuciones cuyo modelo no está descargado. Descarga el modelo primero.",
     "skippedUnavailableRuns": "Se omitieron las ejecuciones cuyo modelo aún requiere descarga o credenciales. Resuélvelo primero.",
     "tabAvailableAfterFinish": "Estará disponible cuando la ejecución termine de entrenar.",
-    "preprocessingCancelledHint": "Esta sesión no puede entrenar modelos. Crea una sesión nueva para preparar los datos otra vez."
+    "preprocessingCancelledHint": "Esta sesión no puede entrenar modelos. Crea una sesión nueva para preparar los datos otra vez.",
+    "predictionUnavailable": {
+      "no_output_columns": "La sesión no tiene columnas de salida configuradas.",
+      "task_does_not_predict": "Esta tarea no predice filas.",
+      "model_cannot_predict": "{{model}} solo etiqueta las filas con que se ajustó, así que no puede predecir filas nuevas.",
+      "trained_before_session_scaling": "La sesión de esta ejecución se creó antes de que las sesiones guardaran su escalamiento: sus ejecuciones escalan las características durante el entrenamiento y no lo guardan, así que las filas nuevas no se pueden llevar al mismo espacio. Crea una sesión nueva para predecir con este modelo."
+    }
   },
   "structure": {
     "currentState": "Dataset después del preprocesamiento",
@@ -610,6 +616,7 @@
     "datasetHint": "Las filas con las que los modelos se entrenan y se evalúan",
     "loadingDataset": "Cargando el dataset",
     "fullDatasetTitle": "No se necesita partición",
+    "strategyOptions": "Opciones de la estrategia",
     "splitterParams": "Parámetros del particionador"
   },
   "taskSelect": {

@@ -73,6 +73,7 @@
     "failedToCreateDataset": "Der Datensatz konnte nicht erstellt werden. Bitte prüfen Sie Ihre Datei und Konfiguration und versuchen Sie es erneut.",
     "failedToCreateDatasetFromNotebook": "Datensatz konnte nicht aus Notizbuch erstellt werden",
     "failedToCreateExplorer": "Explorer konnte nicht erstellt werden",
+    "failedToCreateExplorerWithDetail": "Explorer konnte nicht erstellt werden: {{error}}",
     "failedToCreateFolder": "Ordner konnte nicht erstellt werden",
     "failedToDeleteDataset": "Datensatz konnte nicht gelöscht werden",
     "failedToDeleteDatasets": "Die ausgewählten Datensätze konnten nicht gelöscht werden",

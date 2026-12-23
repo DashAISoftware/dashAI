@@ -454,7 +454,13 @@
     "skippedUndownloadedRuns": "Skipped runs whose model is not downloaded. Download the model first.",
     "skippedUnavailableRuns": "Skipped runs whose model still needs a download or credentials. Resolve those first.",
     "tabAvailableAfterFinish": "Available once the run finishes training.",
-    "preprocessingCancelledHint": "This session cannot train models. Create a new session to prepare the data again."
+    "preprocessingCancelledHint": "This session cannot train models. Create a new session to prepare the data again.",
+    "predictionUnavailable": {
+      "no_output_columns": "The session has no output columns configured.",
+      "task_does_not_predict": "This task does not predict rows.",
+      "model_cannot_predict": "{{model}} only labels the rows it was fitted on, so it cannot predict new ones.",
+      "trained_before_session_scaling": "This run's session was created before sessions stored their scaling: its runs scale their features during training and do not save it, so new rows cannot be put in the same space. Create a new session to predict with this model."
+    }
   },
   "structure": {
     "currentState": "Dataset after preprocessing",
@@ -598,6 +604,7 @@
     "datasetHint": "The rows the models train and are scored on",
     "loadingDataset": "Loading the dataset",
     "fullDatasetTitle": "No split needed",
+    "strategyOptions": "Strategy options",
     "splitterParams": "Splitter parameters"
   },
   "taskSelect": {

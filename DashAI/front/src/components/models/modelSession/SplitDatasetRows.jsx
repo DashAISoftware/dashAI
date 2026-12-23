@@ -47,6 +47,10 @@ function SplitDatasetRows({
   setParamsError,
   evaluationStrategy,
   setEvaluationStrategy,
+  strategyParams,
+  setStrategyParams,
+  strategyParamsError,
+  setStrategyParamsError,
   splitter,
   setSplitter,
   strategyKind,
@@ -56,7 +60,7 @@ function SplitDatasetRows({
   inputColumnNames,
   taskName,
 }) {
-  const { t } = useTranslation(["experiments", "models", "common"]);
+  const { t, i18n } = useTranslation(["experiments", "models", "common"]);
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
   const totalRows = datasetInfo.total_rows;
@@ -223,9 +227,38 @@ function SplitDatasetRows({
     };
 
     getSplittersForTask();
-  }, [taskName]);
+  }, [taskName, i18n.language]);
 
   const selectedStrategy = findStrategy(allowedStrategies, evaluationStrategy);
+
+  // The options the selected strategy declares, such as the scaling of a
+  // full-dataset session. Rendered from its schema, as a splitter's are, so a
+  // strategy with options needs nothing here of its own.
+  const strategyOptionNames = useMemo(
+    () => Object.keys(selectedStrategy?.schema?.properties ?? {}),
+    [selectedStrategy],
+  );
+  const hasStrategyOptions = strategyOptionNames.length > 0;
+  // Options belong to one strategy: another one starts from its defaults.
+  // Only a change resets them, not mounting again on the strategy they were
+  // chosen for (coming back to this step).
+  const optionsStrategy = useRef(evaluationStrategy);
+  useEffect(() => {
+    if (optionsStrategy.current === evaluationStrategy) return;
+    optionsStrategy.current = evaluationStrategy;
+    setStrategyParams(null);
+    setStrategyParamsError(false);
+  }, [evaluationStrategy, setStrategyParams, setStrategyParamsError]);
+  // Only the strategy's own options, never a stray value of the shared form
+  // context: the backend refuses an option the strategy does not take.
+  const submitStrategyParams = (values) =>
+    setStrategyParams(
+      Object.fromEntries(
+        strategyOptionNames
+          .filter((name) => name in (values ?? {}))
+          .map((name) => [name, values[name]]),
+      ),
+    );
 
   // The splitters a strategy takes are the ones that carve the way it
   // declares, so a holdout splitter never lands in the folds dropdown.
@@ -236,7 +269,11 @@ function SplitDatasetRows({
 
   // A strategy starts on the splitter it declares as its default.
   useEffect(() => {
-    setSplitter(defaultSplitterOf(selectedStrategy, allowedSplitters));
+    setSplitter(
+      (current) =>
+        allowedSplitters.find((option) => option.name === current?.name) ??
+        defaultSplitterOf(selectedStrategy, allowedSplitters),
+    );
   }, [allowedSplitters]);
 
   // Publish the split shape so the rest of the session reads it instead of
@@ -317,9 +354,10 @@ function SplitDatasetRows({
 
   useEffect(() => {
     if (strategyKind === STRATEGY_KINDS.FULL) {
-      // Nothing is carved, so there is nothing left to configure.
-      setSplitsReady(true);
+      // Nothing is carved, so only the strategy's options are left.
+      setSplitsReady(!strategyParamsError);
     } else if (
+      strategyParamsError ||
       !strategyKind ||
       !splitterName ||
       !paramsOwned ||
@@ -345,6 +383,7 @@ function SplitDatasetRows({
     isManual,
     manualParseError,
     groupColumnError,
+    strategyParamsError,
   ]);
 
   const splitOptions = [
@@ -590,6 +629,22 @@ function SplitDatasetRows({
         </ConfigSection>
       )}
 
+      {hasStrategyOptions && (
+        <ConfigSection label={t("models:sessionConfig.strategyOptions")}>
+          <FormSchemaLayout>
+            <FormSchema
+              autoSave
+              hideButtons
+              key={evaluationStrategy}
+              model={evaluationStrategy}
+              initialValues={strategyParams ?? undefined}
+              onFormSubmit={submitStrategyParams}
+              setError={setStrategyParamsError}
+            />
+          </FormSchemaLayout>
+        </ConfigSection>
+      )}
+
       {splitterName && (
         <ConfigSection label={t("models:sessionConfig.splitterParams")}>
           <FormSchemaLayout>
@@ -630,6 +685,10 @@ SplitDatasetRows.propTypes = {
   setParamsError: PropTypes.func.isRequired,
   evaluationStrategy: PropTypes.string,
   setEvaluationStrategy: PropTypes.func.isRequired,
+  strategyParams: PropTypes.object,
+  setStrategyParams: PropTypes.func.isRequired,
+  strategyParamsError: PropTypes.bool,
+  setStrategyParamsError: PropTypes.func.isRequired,
   splitter: PropTypes.object,
   setSplitter: PropTypes.func.isRequired,
   strategyKind: PropTypes.string,

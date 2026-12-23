@@ -196,22 +196,22 @@ class SentenceTransformerCrossEncoderRetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Final number of chunks to return after reranking. The "
-            "candidate set size is determined by the child retriever's "
-            "own top_k.",
+            "candidate set size is determined by the child retriever's own "
+            "selected chunks (top-k).",
             es="Número final de segmentos a devolver tras el reordenamiento. "
-            "El tamaño del conjunto candidato lo define el top_k propio "
-            "del recuperador hijo.",
+            "El tamaño del conjunto candidato lo definen los segmentos "
+            "seleccionados (top-k) del propio recuperador hijo.",
             pt="Número final de fragmentos a devolver após o reordenamento. "
-            "O tamanho do conjunto candidato é definido pelo top_k do "
-            "próprio recuperador filho.",
+            "O tamanho do conjunto candidato é definido pelos trechos "
+            "selecionados (top-k) do próprio recuperador filho.",
             de="Endgültige Anzahl der nach der Neubewertung zurückzugebenden"
-            " Chunks. Die Größe des Kandidatensatzes wird durch den eigenen"
-            " top_k des Kind-Retrievers bestimmt.",
-            zh="重新排序后最终要返回的块数量。候选集大小由子检索器自身的 top_k 决定。",
+            " Chunks. Die Größe des Kandidatensatzes wird durch die eigenen"
+            " ausgewählten Fragmente (Top-k) des Kind-Retrievers bestimmt.",
+            zh="重新排序后最终要返回的块数量。候选集大小由子检索器自身的已选片段（top-k）决定。",
         ),
         alias=MultilingualString(
             en="Selected chunks (top-k)",
-            es="Fragmentos seleccionados (top-k)",
+            es="Segmentos seleccionados (top-k)",
             pt="Trechos selecionados (top-k)",
             de="Ausgewählte Fragmente (Top-k)",
             zh="已选片段（top-k）",

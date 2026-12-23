@@ -144,7 +144,7 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
         ),
         alias=MultilingualString(
             en="Selected chunks (top-k)",
-            es="Fragmentos seleccionados (top-k)",
+            es="Segmentos seleccionados (top-k)",
             pt="Trechos selecionados (top-k)",
             de="Ausgewählte Fragmente (Top-k)",
             zh="已选片段（top-k）",
@@ -533,7 +533,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         for chunk_id, _ in self.vector_database.search(query_embedding, k):
             doc_id, chunk_key = self._chunk_key_by_id[chunk_id]
             results.append(self.chunks[doc_id][chunk_key])
-        results = self._apply_retrieval_expansion(results)
+        results = self._finalize_retrieval(results)
         return results, retriever_trace(self, results)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:

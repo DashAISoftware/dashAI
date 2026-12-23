@@ -73,6 +73,7 @@
     "failedToCreateDataset": "无法创建数据集。请检查您的文件和配置，然后重试。",
     "failedToCreateDatasetFromNotebook": "从笔记本创建数据集失败",
     "failedToCreateExplorer": "创建探索器失败",
+    "failedToCreateExplorerWithDetail": "创建探索器失败：{{error}}",
     "failedToCreateFolder": "创建文件夹失败",
     "failedToDeleteDataset": "删除数据集失败",
     "failedToDeleteDatasets": "删除所选数据集失败",

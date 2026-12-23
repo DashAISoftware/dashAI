@@ -91,7 +91,7 @@ class TFIDFRetrieverSchema(RetrievalExpansionSchema):
         ),
         alias=MultilingualString(
             en="Selected chunks (top-k)",
-            es="Fragmentos seleccionados (top-k)",
+            es="Segmentos seleccionados (top-k)",
             pt="Trechos selecionados (top-k)",
             de="Ausgewählte Fragmente (Top-k)",
             zh="已选片段（top-k）",
@@ -291,7 +291,7 @@ class TFIDFRetriever(SparseRetriever, ChunkScorer):
         results = [
             self._chunk_lookup[self.matrix_row_to_chunk_id[idx]] for idx in top_indices
         ]
-        results = self._apply_retrieval_expansion(results)
+        results = self._finalize_retrieval(results)
         return results, retriever_trace(self, results)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:

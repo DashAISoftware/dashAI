@@ -56,6 +56,14 @@ function PrepareDatasetStep({
   // form currently reports a validation error.
   const [splitterParams, setSplitterParams] = useState(null);
   const [paramsError, setParamsError] = useState(false);
+  // The same for the options the evaluation strategy declares, if any. Null
+  // until its form reports values: the session then takes the defaults.
+  // Seeded from the session being built, so coming back to this step keeps
+  // what was chosen.
+  const [strategyParams, setStrategyParams] = useState(
+    newExp.strategy_params ?? null,
+  );
+  const [strategyParamsError, setStrategyParamsError] = useState(false);
 
   // The splitter of the selected strategy, among those it takes. Resolved
   // from what the strategy and the task declare, so a time series cannot be
@@ -113,6 +121,7 @@ function PrepareDatasetStep({
     const updatedExpData = {
       ...newExp,
       evaluation_strategy: evaluationStrategy,
+      strategy_params: strategyParams,
       applyPreprocessing: applyPreprocessing,
       splitPartitions,
     };
@@ -167,6 +176,7 @@ function PrepareDatasetStep({
     strategyKind,
     groupColumn,
     evaluationStrategy,
+    strategyParams,
     applyPreprocessing,
     rowsPartitionsIndex,
     datasetPartitionsIndex,
@@ -210,6 +220,10 @@ function PrepareDatasetStep({
           setParamsError={setParamsError}
           evaluationStrategy={evaluationStrategy}
           setEvaluationStrategy={setEvaluationStrategy}
+          strategyParams={strategyParams}
+          setStrategyParams={setStrategyParams}
+          strategyParamsError={strategyParamsError}
+          setStrategyParamsError={setStrategyParamsError}
           splitter={splitter}
           setSplitter={setSplitter}
           strategyKind={strategyKind}
@@ -230,6 +244,7 @@ function PrepareDatasetStep({
     splitterParams,
     paramsError,
     evaluationStrategy,
+    strategyParamsError,
     splitter,
     strategyKind,
     groupColumn,

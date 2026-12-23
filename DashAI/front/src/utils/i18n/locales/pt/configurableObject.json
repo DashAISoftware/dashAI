@@ -2,6 +2,7 @@
   "advancedConfiguration": "Configuração avançada",
   "atLeastTwoOptions": "Escolha pelo menos duas opções",
   "enterValue": "Insira um valor",
+  "loadingColumns": "Carregando as colunas do conjunto de dados…",
   "error": {
     "splitsParams": "A soma dos tamanhos das divisões deve ser 1",
     "requiredField": "{{field}} precisa de um valor",
@@ -21,6 +22,8 @@
   "lowerBound": "Limite inferior do espaço de busca",
   "mustBeGreaterThan": "{{field}} deve ser maior que {{limit}}",
   "mustBeLessThan": "{{field}} deve ser menor que {{limit}}",
+  "noColumn": "Sem coluna",
+  "noColumnAvailable": "Nenhuma coluna do conjunto de dados serve para este parâmetro",
   "optimize": "Otimizar hiperparâmetro {{name}}",
   "optionFalse": "Falso",
   "optionNone": "Nenhum",

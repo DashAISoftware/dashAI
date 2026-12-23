@@ -2,6 +2,7 @@
   "advancedConfiguration": "高级配置",
   "atLeastTwoOptions": "请至少选择两个选项",
   "enterValue": "输入值",
+  "loadingColumns": "正在加载数据集的列…",
   "error": {
     "splitsParams": "各划分比例之和必须等于 1",
     "requiredField": "“{{field}}”为必填项",
@@ -21,6 +22,8 @@
   "lowerBound": "搜索空间下界",
   "mustBeGreaterThan": "“{{field}}”必须大于 {{limit}}",
   "mustBeLessThan": "“{{field}}”必须小于 {{limit}}",
+  "noColumn": "无列",
+  "noColumnAvailable": "数据集中没有适用于此参数的列",
   "optimize": "优化超参数 {{name}}",
   "optionFalse": "假",
   "optionNone": "无",
