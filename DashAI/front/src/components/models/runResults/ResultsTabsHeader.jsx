@@ -11,6 +11,7 @@ import PillTabs from "../../shared/PillTabs";
 import SubtitleMark from "../../shared/logo/SubtitleMark";
 import { SEGMENT_COUNT_SX } from "../../../styles/segmentedTrack";
 import { useModels } from "../ModelsContext";
+import useComponentDisplayName from "../../../hooks/useComponentDisplayName";
 
 /**
  * Tab identity for the reports tab, shared by the tab bar, the results
@@ -90,6 +91,7 @@ export default function ResultsTabsHeader({
   run,
 }) {
   const { t } = useTranslation(["models"]);
+  const modelLabel = useComponentDisplayName(run?.model_name);
 
   // Explains *why* a tab is disabled, so it reads as a real (if currently
   // unavailable) tab rather than being confused with the static group labels.
@@ -143,7 +145,7 @@ export default function ResultsTabsHeader({
     : predictionUnavailableReason === null
       ? ""
       : t(`models:message.predictionUnavailable.${run?.prediction?.reason}`, {
-          model: run?.model_name,
+          model: modelLabel,
           defaultValue: predictionUnavailableReason,
         });
   const explainabilityTooltip = !isFinished
