@@ -1044,6 +1044,7 @@ pre code {
 /* ── Breadcrumbs ── */
 /* The links have a side padding: this lines up the icon with the text */
 .breadcrumbs {
+  --ifm-breadcrumb-item-background-active: transparent;
   margin-left: -12px;
 }
 
