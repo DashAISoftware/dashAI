@@ -1685,8 +1685,8 @@ class TestTransformationRerankerValidation:
             )
         assert "ParallelRetriever" in str(exc_info.value)
 
-    def test_mmr_over_a_non_dense_child_is_rejected(self):
-        with pytest.raises(ValueError, match="DenseEmbeddingRetriever") as exc_info:
+    def test_mmr_over_a_child_without_chunk_vectors_is_rejected(self):
+        with pytest.raises(ValueError, match="ChunkVectorScorer") as exc_info:
             _validate_transformation(
                 self._ref_with_reranker(
                     self._composite("MMRRerankerRetriever", "ParallelRetriever")
@@ -1740,7 +1740,7 @@ class TestTransformationRerankerValidation:
                 ]
             },
         }
-        with pytest.raises(ValueError, match="DenseEmbeddingRetriever") as exc_info:
+        with pytest.raises(ValueError, match="ChunkVectorScorer") as exc_info:
             _validate_transformation(self._ref_with_reranker(nested))
         assert "MMRRerankerRetriever" in str(exc_info.value)
 

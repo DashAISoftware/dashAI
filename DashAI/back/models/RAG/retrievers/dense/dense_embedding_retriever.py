@@ -23,7 +23,7 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverMissingParameterError,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import Closeable
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
 from DashAI.back.models.RAG.retrievers.persistence import DensePersistence
 from DashAI.back.models.RAG.retrievers.persistence_signature import reference_signature
 from DashAI.back.models.RAG.retrievers.ref_utils import (
@@ -186,7 +186,7 @@ class DenseEmbeddingRetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
 
-class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
+class DenseEmbeddingRetriever(UnitRetriever, ChunkVectorScorer):
     """Dense retriever that accepts any text embedding converter.
 
     The embedding component is specified in the schema and instantiated by

@@ -286,8 +286,10 @@ index infrastructure. Known limitations of the current implementation:
   carries the same class name for the frontend pickers, and a test keeps the two
   in step. The children of a sequential retriever after the first, and the single
   child of the agentic reranker retriever, must be chunk scorers; the single child
-  of the MMR reranker must be a dense embedding retriever. The single child of the
-  agentic single retriever may be any retriever.
+  of the MMR reranker must be a chunk vector scorer (a dense, keyword or
+  cross-encoder retriever). The single child of the agentic single retriever may
+  be any retriever. A cross-encoder lends its own child's vectors, so under MMR
+  over a cross-encoder whose child has none, MMR keeps the child's order.
   `BaseRetriever.validate_tree` checks this at every level of the tree. It runs
   in the session validation (once, after the defaults are applied), in the
   transformation reranker check and in the retriever factory's composite check,

@@ -14,7 +14,7 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
@@ -163,7 +163,7 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
 
-class BM25Retriever(SparseRetriever, ChunkScorer):
+class BM25Retriever(SparseRetriever, ChunkVectorScorer):
     """Sparse retriever using BM25 (Okapi) ranking for document retrieval.
 
     Computes BM25-weighted term-frequency vectors and retrieves via
@@ -417,3 +417,36 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
         scored = list(zip(valid_ids, distances.tolist(), strict=True))
         scored.sort(key=lambda x: x[1])
         return scored
+
+    def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
+        """Return the BM25 vectors for the given chunk IDs.
+
+        Lets this retriever be the child of an :class:`MMRRerankerRetriever`,
+        which compares candidates through these vectors.
+
+        Args:
+            chunk_ids: List of chunk IDs whose vectors are needed.
+
+        Returns:
+            A 2D numpy array of BM25 vectors, one row per chunk found.
+
+        Raises:
+            RAGRetrieverError: If the infrastructure has not been injected.
+            ValueError: If none of the provided chunk IDs are found in
+                the matrix.
+        """
+        self._check_infra()
+        chunk_id_to_row = {
+            chunk_id: row for row, chunk_id in self.matrix_row_to_chunk_id.items()
+        }
+        rows = []
+        for cid in chunk_ids:
+            row = chunk_id_to_row.get(cid)
+            if row is not None:
+                rows.append(row)
+        if not rows:
+            raise ValueError(
+                f"None of the provided chunk_ids {chunk_ids} were found "
+                "in the BM25 matrix."
+            )
+        return self._bm25_matrix[rows].toarray()

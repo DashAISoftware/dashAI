@@ -22,6 +22,9 @@ import pytest
 from DashAI.back.converters.scikit_learn.bag_of_words import BagOfWordsConverter
 from DashAI.back.converters.scikit_learn.tf_idf import TFIDFConverter
 from DashAI.back.models.RAG.documents import Chunk
+from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
+    MMRRerankerRetriever,
+)
 from DashAI.back.models.RAG.retrievers.persistence import SparsePersistence
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
@@ -345,3 +348,34 @@ def test_a_row_map_from_another_corpus_is_rejected(
     retrieved = retriever.retrieve("gamma")
     results = retrieved.chunks
     assert results[0].text == "gamma delta"
+
+
+@pytest.mark.parametrize("builder", [_bm25, _tfidf], ids=BUILDER_IDS)
+def test_chunk_vectors_follow_the_requested_chunk_ids(builder, tmp_path) -> None:
+    """One matrix row per requested chunk, in order; unknown ids are skipped."""
+    corpus = _session_corpus("alpha beta", "gamma delta", "alpha gamma")
+    retriever = builder(corpus, tmp_path)
+
+    vectors = retriever.get_chunk_vectors([2, 0, 99])
+
+    assert vectors.shape[0] == 2
+    assert vectors[0].tolist() == retriever.get_chunk_vectors([2])[0].tolist()
+    assert vectors[1].tolist() == retriever.get_chunk_vectors([0])[0].tolist()
+    assert vectors[0].tolist() != vectors[1].tolist()
+    with pytest.raises(ValueError, match="None of the provided chunk_ids"):
+        retriever.get_chunk_vectors([99])
+
+
+@pytest.mark.parametrize("builder", [_bm25, _tfidf], ids=BUILDER_IDS)
+def test_mmr_over_a_keyword_retriever_skips_a_duplicate(builder, tmp_path) -> None:
+    """MMR over a keyword retriever diversifies through its chunk vectors."""
+    corpus = _session_corpus("alpha beta", "alpha beta", "alpha gamma", "delta epsilon")
+    mmr = MMRRerankerRetriever(
+        children=[builder(corpus, tmp_path)], mmr_lambda=0.3, top_k=2
+    )
+
+    ids = [chunk.id for chunk in mmr.retrieve("alpha beta").chunks]
+
+    assert len(ids) == 2
+    assert ids[0] in (0, 1)
+    assert set(ids) != {0, 1}

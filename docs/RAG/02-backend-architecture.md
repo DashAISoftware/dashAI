@@ -716,17 +716,18 @@ raises rather than being silently ignored.
 ```
 BaseRetriever (ABC, DashAI Component)
   ├── ChunkScorer (ABC, scoring subtype: scores a pool of chunks)
+  │     └── ChunkVectorScorer (ABC, also returns chunk vectors; MMR's child)
   ├── UnitRetriever (ABC, leaf node)
   │     ├── SparseRetriever (ABC)
-  │     │     ├── TFIDFRetriever           (ChunkScorer)
-  │     │     └── BM25Retriever            (ChunkScorer)
-  │     └── DenseEmbeddingRetriever        (ChunkScorer, any TextEmbeddingConverter)
+  │     │     ├── TFIDFRetriever           (ChunkVectorScorer)
+  │     │     └── BM25Retriever            (ChunkVectorScorer)
+  │     └── DenseEmbeddingRetriever        (ChunkVectorScorer, any TextEmbeddingConverter)
   └── CompositeRetriever (ABC, composite node)
         ├── SequentialRetriever            (ChunkScorer)
         ├── ParallelRetriever
         ├── AgenticSingleRetriever         (not a scorer; any child)
-        ├── MMRRerankerRetriever           (ChunkScorer)
-        └── CrossEncoderRetriever (ABC)    (ChunkScorer) ← re-ranker over child retriever
+        ├── MMRRerankerRetriever           (ChunkScorer; child is a ChunkVectorScorer)
+        └── CrossEncoderRetriever (ABC)    (ChunkVectorScorer, child's vectors) ← re-ranker over child retriever
               └── SentenceTransformerCrossEncoderRetriever (17 SBERT models)
 ```
 

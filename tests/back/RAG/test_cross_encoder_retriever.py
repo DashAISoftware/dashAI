@@ -16,6 +16,7 @@ from DashAI.back.models.RAG.exceptions import (
     RAGRetrieverError,
 )
 from DashAI.back.models.RAG.retrievers.base_retriever import BaseRetriever
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
 from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
     MMRRerankerRetriever,
 )
@@ -84,6 +85,15 @@ class _FakeChildRetriever(BaseRetriever):
     def retrieval_top_k(self) -> int:
         """Return the total number of configured chunks."""
         return len(self._chunks)
+
+
+class _FakeVectorChild(_FakeChildRetriever, ChunkVectorScorer):
+    """Fake child that also returns the configured vector of each chunk."""
+
+    def get_chunk_vectors(self, chunk_ids):
+        """Return the configured vector of each requested chunk, in order."""
+        position = {chunk.id: index for index, chunk in enumerate(self._chunks)}
+        return self._vectors[[position[cid] for cid in chunk_ids]]
 
 
 class _FakeCrossEncoderRetriever(CrossEncoderRetriever):
@@ -422,3 +432,67 @@ def test_mmr_falls_back_when_child_vectors_unavailable():
     assert [c.id for c in result] == [0, 1, 2]
     assert trace["name"] == "MMRRerankerRetriever"
     assert trace["children"][0]["name"] == "_ChildWithoutVectors"
+
+
+def test_get_chunk_vectors_delegates_to_child():
+    """``get_chunk_vectors`` returns the vectors of the child retriever."""
+    chunks = [_make_chunk(i) for i in range(3)]
+    vectors = np.arange(6, dtype=float).reshape(3, 2)
+    child = _FakeVectorChild(chunks, vectors)
+    retriever = _FakeCrossEncoderRetriever(children=[child], top_k=1)
+
+    result = retriever.get_chunk_vectors([2, 0])
+
+    assert np.array_equal(result, vectors[[2, 0]])
+
+
+def test_get_chunk_vectors_raises_when_the_child_has_none():
+    """A child that returns no chunk vectors raises RAGRetrieverError."""
+    child = _FakeChildRetriever([_make_chunk(0)])
+    retriever = _FakeCrossEncoderRetriever(children=[child], top_k=1)
+
+    with pytest.raises(RAGRetrieverError, match="no chunk vectors"):
+        retriever.get_chunk_vectors([0])
+
+
+def test_get_chunk_vectors_raises_when_no_children():
+    """``get_chunk_vectors`` raises RAGRetrieverEmptyChildrenError without children."""
+    retriever = _FakeCrossEncoderRetriever(children=[], top_k=1)
+
+    with pytest.raises(RAGRetrieverEmptyChildrenError, match="child retriever"):
+        retriever.get_chunk_vectors([0])
+
+
+def test_mmr_over_a_cross_encoder_diversifies_with_the_child_vectors():
+    """MMR over a cross-encoder skips a near-duplicate of the best chunk."""
+    chunks = [_make_chunk(i) for i in range(4)]
+    vectors = np.array([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0], [0.0, 1.0]])
+    child = _FakeVectorChild(chunks, vectors)
+    cross_encoder = _FakeCrossEncoderRetriever(
+        children=[child],
+        top_k=4,
+        scores={0: 5.0, 1: 4.9, 2: 4.0, 3: 0.0},
+    )
+    cross_encoder.inject_infra("path", {1: {c.id: c for c in chunks}}, None)
+    mmr = MMRRerankerRetriever(children=[cross_encoder], mmr_lambda=0.5, top_k=2)
+
+    result = mmr.retrieve("query")
+
+    assert [c.id for c in result.chunks] == [0, 2]
+
+
+def test_mmr_falls_back_when_the_cross_encoder_child_has_no_vectors():
+    """MMR keeps the cross-encoder's order when its child has no vectors."""
+    chunks = [_make_chunk(i) for i in range(4)]
+    child = _FakeChildRetriever(chunks)
+    cross_encoder = _FakeCrossEncoderRetriever(
+        children=[child],
+        top_k=4,
+        scores={0: 5.0, 1: 4.9, 2: 4.0, 3: 0.0},
+    )
+    cross_encoder.inject_infra("path", {1: {c.id: c for c in chunks}}, None)
+    mmr = MMRRerankerRetriever(children=[cross_encoder], mmr_lambda=0.5, top_k=2)
+
+    result = mmr.retrieve("query")
+
+    assert [c.id for c in result.chunks] == [0, 1]
