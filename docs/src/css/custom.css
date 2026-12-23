@@ -959,6 +959,11 @@ pre code {
 }
 
 /* ── Breadcrumbs ── */
+/* The links have a side padding: this lines up the icon with the text */
+.breadcrumbs {
+  margin-left: -12px;
+}
+
 .breadcrumbs__item--active .breadcrumbs__link {
   color: var(--dashai-text-muted);
   background: none;
@@ -1263,6 +1268,54 @@ pre code {
 }
 
 .navbar-sidebar__back:hover {
+  color: var(--dashai-accent-text);
+}
+
+/* ── "On this page" on phones and tablets: a row between two thin lines ── */
+article .theme-doc-toc-mobile {
+  margin: 20px 0 28px;
+  border: solid var(--dashai-border);
+  border-width: 1px 0;
+  border-radius: 0;
+  background: none;
+}
+
+article .theme-doc-toc-mobile > button {
+  min-height: 44px;
+  padding: 0;
+  font-size: var(--text-14);
+  font-weight: 500;
+  color: var(--dashai-text-primary);
+}
+
+article .theme-doc-toc-mobile > button::after {
+  width: 18px;
+  height: 18px;
+  background-size: 1.15rem 1.15rem;
+}
+
+article .theme-doc-toc-mobile > div > ul {
+  margin: 0;
+  padding: 0 0 10px;
+  border: 0;
+  font-size: var(--text-14);
+}
+
+article .theme-doc-toc-mobile ul ul {
+  padding-left: 16px;
+}
+
+article .theme-doc-toc-mobile ul li {
+  margin: 0;
+}
+
+article .theme-doc-toc-mobile li a {
+  padding: 7px 0;
+  line-height: 1.5;
+  color: var(--dashai-text-secondary);
+}
+
+article .theme-doc-toc-mobile li a:hover {
   color: var(--dashai-accent-text);
 }
 
