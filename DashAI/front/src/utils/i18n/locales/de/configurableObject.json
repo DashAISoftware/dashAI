@@ -20,9 +20,12 @@
     "tooFewValues": "{{field}} hat zu wenige Werte, das Minimum ist {{limit}}",
     "tooManyValues": "{{field}} hat zu viele Werte, das Maximum ist {{limit}}"
   },
+  "loadingColumns": "Spalten des Datensatzes werden geladen…",
   "lowerBound": "Untere Grenze des Suchraums",
   "mustBeGreaterThan": "{{field}} muss größer als {{limit}} sein",
   "mustBeLessThan": "{{field}} muss kleiner als {{limit}} sein",
+  "noColumn": "Keine Spalte",
+  "noColumnAvailable": "Keine Spalte des Datensatzes passt zu diesem Parameter",
   "optimize": "Hyperparameter {{name}} optimieren",
   "optionFalse": "Falsch",
   "optionNone": "Keine",

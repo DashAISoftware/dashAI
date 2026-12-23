@@ -25,10 +25,10 @@ class HyperOptSchema(BaseSchema):
             zh="每次研究的试验次数，必须为正整数。",
         ),
         alias=MultilingualString(
-            en="N trials",
-            es="N pruebas",
-            pt="N tentativas",
-            de="N Versuche",
+            en="Number of trials",
+            es="Número de pruebas",
+            pt="Número de tentativas",
+            de="Anzahl der Versuche",
             zh="试验次数",
         ),
     )  # type: ignore

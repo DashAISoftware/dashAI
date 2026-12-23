@@ -31,7 +31,7 @@
     "importSession": "Importar sesión",
     "selectAll": "Seleccionar todos",
     "selectNone": "Ninguno",
-    "chooseFile": "Elegir archivo",
+    "trustAndChooseFile": "Confío, elegir archivo",
     "gotIt": "Entendido",
     "goToPlugins": "Ir a Plugins"
   },
@@ -379,7 +379,8 @@
     "missingPluginUnchecked": "Esta sesión necesita el plugin {{plugin}}. dashAI no pudo revisar el catálogo de plugins. Si el plugin es público, instálalo desde ahí; si no, pídeselo a quien te compartió la sesión.",
     "missingPluginUncheckedVersion": "Esta sesión necesita el plugin {{plugin}} (versión {{version}}). dashAI no pudo revisar el catálogo de plugins. Si el plugin es público, instálalo desde ahí; si no, pídeselo a quien te compartió la sesión.",
     "missingComponent": "Esta sesión usa \"{{component}}\", que no está disponible en este dashAI. Probablemente viene de un plugin: instálalo desde el módulo de Plugins y vuelve a importar la sesión.",
-    "unsafeFile": "Este archivo tiene contenido que se escribiría fuera de su carpeta, así que no se importó."
+    "unsafeFile": "Este archivo tiene contenido que se escribiría fuera de su carpeta, así que no se importó.",
+    "untrustedPackage": "Este archivo trae modelos entrenados, que ejecutan código al usarse. No se importó porque no se confirmó que confías en él."
   },
   "message": {
     "allRunsCompleted": "{{experiment}} ha completado todas sus ejecuciones.",
@@ -438,7 +439,13 @@
     "finalFoldFetch": "Métricas obtenidas de la evaluación final del modelo después de la validación cruzada anidada.",
     "skippedUndownloadedRuns": "Se omitieron las ejecuciones cuyo modelo no está descargado. Descarga el modelo primero.",
     "skippedUnavailableRuns": "Se omitieron las ejecuciones cuyo modelo aún requiere descarga o credenciales. Resuélvelo primero.",
-    "tabAvailableAfterFinish": "Estará disponible cuando la ejecución termine de entrenar."
+    "tabAvailableAfterFinish": "Estará disponible cuando la ejecución termine de entrenar.",
+    "predictionUnavailable": {
+      "no_output_columns": "La sesión no tiene columnas de salida configuradas.",
+      "task_does_not_predict": "Esta tarea no predice filas.",
+      "model_cannot_predict": "{{model}} solo etiqueta las filas con que se ajustó, así que no puede predecir filas nuevas.",
+      "trained_before_session_scaling": "La sesión de esta ejecución se creó antes de que las sesiones guardaran su escalamiento: sus ejecuciones escalan las características durante el entrenamiento y no lo guardan, así que las filas nuevas no se pueden llevar al mismo espacio. Crea una sesión nueva para predecir con este modelo."
+    }
   },
   "structure": {
     "currentState": "Dataset después del preprocesamiento",

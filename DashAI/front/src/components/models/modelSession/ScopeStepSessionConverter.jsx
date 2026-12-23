@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import ColumnSelector from "../../notebooks/ColumnSelector";
 import FormSchemaButtonGroup from "../../shared/FormSchemaButtonGroup";
 import { keyToRef, refToKey, stateToOptions } from "./sessionColumnRefs";
+import { tableSourcePropType } from "../../../utils/tableSource";
 
 /**
  * Scope step for a converter being added to a session's preprocessing
@@ -27,7 +28,7 @@ export default function ScopeStepSessionConverter({
   tool,
   finalState,
   stepDisplayNames,
-  filePath,
+  tableSource,
   scope,
   setScope,
   nextStep,
@@ -76,7 +77,7 @@ export default function ScopeStepSessionConverter({
           {t("datasets:label.selectScopeDescriptionColumns")}
         </Typography>
         <ColumnSelector
-          file_path={filePath}
+          tableSource={tableSource}
           tool={tool}
           allowedTypes={allowedTypes}
           allowedDtypes={allowedDtypes}
@@ -109,7 +110,7 @@ ScopeStepSessionConverter.propTypes = {
   tool: PropTypes.object.isRequired,
   finalState: PropTypes.array.isRequired,
   stepDisplayNames: PropTypes.arrayOf(PropTypes.string).isRequired,
-  filePath: PropTypes.string,
+  tableSource: tableSourcePropType,
   scope: PropTypes.array.isRequired,
   setScope: PropTypes.func.isRequired,
   nextStep: PropTypes.func.isRequired,

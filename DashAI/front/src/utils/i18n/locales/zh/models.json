@@ -31,7 +31,7 @@
     "importSession": "导入会话",
     "selectAll": "全选",
     "selectNone": "全不选",
-    "chooseFile": "选择文件",
+    "trustAndChooseFile": "我信任它，选择文件",
     "gotIt": "知道了",
     "goToPlugins": "前往插件"
   },
@@ -371,7 +371,8 @@
     "missingPluginUnchecked": "此会话需要插件 {{plugin}}。dashAI 无法检查插件目录。如果该插件是公开的，请从那里安装；否则请向分享此会话的人索取。",
     "missingPluginUncheckedVersion": "此会话需要插件 {{plugin}}（版本 {{version}}）。dashAI 无法检查插件目录。如果该插件是公开的，请从那里安装；否则请向分享此会话的人索取。",
     "missingComponent": "此会话使用了“{{component}}”，但当前 dashAI 中不可用。它可能来自某个插件：请在插件模块中安装后重新导入会话。",
-    "unsafeFile": "此文件包含会写入其文件夹之外的内容，因此未导入。"
+    "unsafeFile": "此文件包含会写入其文件夹之外的内容，因此未导入。",
+    "untrustedPackage": "此文件包含训练好的模型，使用时会运行代码。由于未确认您信任它，因此未导入。"
   },
   "message": {
     "allRunsCompleted": "{{experiment}} 已完成所有运行。",
@@ -427,7 +428,13 @@
     "finalFoldFetch": "已获取嵌套交叉验证后模型最终评估的指标。",
     "skippedUndownloadedRuns": "已跳过模型未下载的运行。请先下载模型。",
     "skippedUnavailableRuns": "已跳过模型仍需下载或验证的运行。请先解决这些问题。",
-    "tabAvailableAfterFinish": "运行训练完成后即可使用。"
+    "tabAvailableAfterFinish": "运行训练完成后即可使用。",
+    "predictionUnavailable": {
+      "no_output_columns": "该会话未配置输出列。",
+      "task_does_not_predict": "此任务不预测行。",
+      "model_cannot_predict": "{{model}} 只能标记其拟合时使用的行，因此无法预测新行。",
+      "trained_before_session_scaling": "此运行所属的会话创建于会话保存缩放设置之前：其运行在训练时缩放特征且不保存缩放，因此无法将新行映射到同一空间。请创建一个新会话以使用此模型进行预测。"
+    }
   },
   "structure": {
     "currentState": "预处理后的数据集",

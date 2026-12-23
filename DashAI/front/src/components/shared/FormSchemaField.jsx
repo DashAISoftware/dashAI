@@ -5,6 +5,7 @@ import NumberInput from "../configurableObject/Inputs/NumberInput";
 import SelectInput from "../configurableObject/Inputs/SelectInput";
 import TextInput from "../configurableObject/Inputs/TextInput";
 import ArrayInput from "../configurableObject/Inputs/ArrayInput";
+import ColumnInput from "../configurableObject/Inputs/ColumnInput";
 import PropTypes from "prop-types";
 import { numberInputAttributes } from "../../utils/numberStep";
 
@@ -45,6 +46,17 @@ function FormSchemaField({
 
   if (!objName) {
     return null;
+  }
+
+  // A column of the dataset. Checked before the type: the field admits null,
+  // so its schema has no single `type` to switch on.
+  if (paramJsonSchema["x-dashai-column"] !== undefined) {
+    return (
+      <ColumnInput
+        {...commonProps}
+        column={paramJsonSchema["x-dashai-column"]}
+      />
+    );
   }
 
   switch (type) {

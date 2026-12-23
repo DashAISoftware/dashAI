@@ -72,19 +72,21 @@ class MMRRerankerRetrieverSchema(RetrievalExpansionSchema):
         placeholder=5,
         description=MultilingualString(
             en="Final number of chunks to select. The candidate set size "
-            "is determined by the child retriever's own top_k.",
+            "is determined by the child retriever's own selected chunks (top-k).",
             es="Número final de segmentos a seleccionar. El tamaño del "
-            "conjunto candidato lo define el top_k propio del recuperador hijo.",
+            "conjunto candidato lo definen los segmentos seleccionados (top-k) "
+            "del propio recuperador hijo.",
             pt="Número final de fragmentos a selecionar. O tamanho do "
-            "conjunto candidato é definido pelo top_k do próprio recuperador filho.",
+            "conjunto candidato é definido pelos trechos selecionados (top-k) do "
+            "próprio recuperador filho.",
             de="Endgültige Anzahl der auszuwählenden Chunks. Die Größe des "
-            "Kandidatensatzes wird durch den eigenen top_k des Kind-Retrievers "
-            "bestimmt.",
-            zh="最终要选择的块数量。候选集大小由子检索器自身的 top_k 决定。",
+            "Kandidatensatzes wird durch die eigenen ausgewählten Fragmente (Top-k) "
+            "des Kind-Retrievers bestimmt.",
+            zh="最终要选择的块数量。候选集大小由子检索器自身的已选片段（top-k）决定。",
         ),
         alias=MultilingualString(
             en="Selected chunks (top-k)",
-            es="Fragmentos seleccionados (top-k)",
+            es="Segmentos seleccionados (top-k)",
             pt="Trechos selecionados (top-k)",
             de="Ausgewählte Fragmente (Top-k)",
             zh="已选片段（top-k）",
@@ -203,7 +205,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         child = self._children[0]
         candidates, child_node = unpack_retrieval_result(child.retrieve(query))
         if len(candidates) <= self._top_k:
-            results = self._apply_retrieval_expansion(candidates)
+            results = self._finalize_retrieval(candidates)
             return results, retriever_trace(self, results, children=[child_node])
 
         chunk_ids: List[int] = [c.id for c in candidates]
@@ -215,7 +217,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
             if c.id in id_to_dist:
                 ordered.append(c)
         if len(ordered) <= self._top_k:
-            selected = self._apply_retrieval_expansion(ordered[: self._top_k])
+            selected = self._finalize_retrieval(ordered[: self._top_k])
             return selected, retriever_trace(self, selected, children=[child_node])
 
         relevance = np.array([1.0 - id_to_dist[c.id] for c in ordered])
@@ -223,7 +225,7 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
         try:
             vectors = child.get_chunk_vectors(ordered_ids)
         except (ValueError, RAGRetrieverError):
-            selected = self._apply_retrieval_expansion(ordered[: self._top_k])
+            selected = self._finalize_retrieval(ordered[: self._top_k])
             return selected, retriever_trace(self, selected, children=[child_node])
 
         if len(vectors) != len(ordered):
@@ -233,13 +235,13 @@ class MMRRerankerRetriever(CompositeRetriever, ChunkScorer):
                 len(vectors),
                 len(ordered),
             )
-            selected = self._apply_retrieval_expansion(ordered[: self._top_k])
+            selected = self._finalize_retrieval(ordered[: self._top_k])
             return selected, retriever_trace(self, selected, children=[child_node])
 
         pairwise = cosine_similarity(vectors)
         selected_indices = self._mmr_select(relevance, pairwise)
         results = [ordered[i] for i in selected_indices]
-        results = self._apply_retrieval_expansion(results)
+        results = self._finalize_retrieval(results)
         return results, retriever_trace(self, results, children=[child_node])
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:

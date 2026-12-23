@@ -93,6 +93,10 @@ def _make_pipeline(
         retriever = MagicMock()
         retriever.retrieve.return_value = _retriever_stub([])
 
+    if isinstance(retriever, MagicMock):
+        # The mocked retrievers return no overlapping chunks.
+        retriever.collapse_overlapping_chunks.side_effect = lambda chunks: chunks
+
     if prompt_model is None:
         prompt_model = MagicMock()
         prompt_model.format.return_value = "formatted prompt"
@@ -123,6 +127,10 @@ class _SleepingRetriever:
     def __init__(self, sleep_seconds: float, chunks=None):
         self.sleep_seconds = sleep_seconds
         self.chunks = [] if chunks is None else chunks
+
+    def collapse_overlapping_chunks(self, chunks):
+        """Stub: this retriever returns no overlapping chunks."""
+        return chunks
 
     def retrieve(self, query):
         time.sleep(self.sleep_seconds)

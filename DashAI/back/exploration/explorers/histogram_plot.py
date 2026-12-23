@@ -39,20 +39,61 @@ class HistNorm(Enum):
     PROBABILITY_DENSITY = "probability density"
 
 
+AGGREGATE_LABELS = {
+    HistFunc.COUNT: "count",
+    HistFunc.SUM: "sum",
+    HistFunc.AVG: "average",
+    HistFunc.MIN: "minimum",
+    HistFunc.MAX: "maximum",
+}
+
+NORMALIZATION_LABELS = {
+    HistNorm.NONE: "{}",
+    HistNorm.PERCENT: "percent of {}",
+    HistNorm.PROBABILITY: "fraction of {}",
+    HistNorm.DENSITY: "density of {}",
+    HistNorm.PROBABILITY_DENSITY: "probability density of {}",
+}
+
+
+def weighted_axis_label(histfunc: HistFunc, histnorm: HistNorm, column: str) -> str:
+    """Build the y axis label of a histogram aggregated over a weight column.
+
+    Parameters
+    ----------
+    histfunc : HistFunc
+        Binning function applied to the weight column in each bin.
+    histnorm : HistNorm
+        Normalization applied to the aggregated bar heights.
+    column : str
+        Name of the weight column.
+
+    Returns
+    -------
+    str
+        A label such as ``"sum of price"`` or ``"percent of average of price"``.
+    """
+    aggregate = f"{AGGREGATE_LABELS[histfunc]} of {column}"
+    return NORMALIZATION_LABELS[histnorm].format(aggregate)
+
+
 class HistogramPlotSchema(BaseExplorerSchema):
     """Schema for HistogramPlotExplorer configuration.
 
     Controls the bin count, the aggregation function applied within each bin,
-    the normalisation of bar heights, and optional grouping columns.
+    the normalisation of bar heights, the optional weight column, and optional
+    grouping columns.
 
     ``nbins`` sets the number of equally spaced bins; leaving it as ``None``
     lets Plotly choose automatically.  ``histfunc`` determines what is plotted
     per bin: ``"count"`` (default) counts observations, while ``"sum"``,
-    ``"avg"``, ``"min"``, and ``"max"`` aggregate a numeric value within each
-    bin.  ``histnorm`` rescales the y-axis: ``""`` shows raw counts;
-    ``"percent"`` and ``"probability"`` normalise to 100 and 1 respectively;
-    ``"density"`` and ``"probability density"`` divide by the bin width so that
-    the area under the histogram integrates to the total count or 1.
+    ``"avg"``, ``"min"``, and ``"max"`` aggregate the numeric ``weight_column``
+    within each bin.  Without a weight column every binning function draws
+    the row count of each bin.  ``histnorm`` rescales the y-axis: ``""``
+    shows the raw values; ``"percent"`` and ``"probability"`` normalise to 100
+    and 1 respectively; ``"density"`` and ``"probability density"`` divide by
+    the bin width so that the area under the histogram integrates to the total
+    or 1.
     ``color_group`` and ``pattern_group`` split bars by the values of an
     additional column, producing grouped or stacked histograms.
     """
@@ -143,6 +184,40 @@ class HistogramPlotSchema(BaseExplorerSchema):
             pt="Normalização",
             de="Normalisierung",
             zh="归一化",
+        ),
+    )  # type: ignore
+    weight_column: schema_field(
+        none_type(union_type(string_field(), int_field(ge=0))),
+        None,
+        description=MultilingualString(
+            en=(
+                "Name or index of a numeric column whose values the binning "
+                "function aggregates in each bin. Leave it empty to count the "
+                "rows in each bin."
+            ),
+            es=(
+                "Nombre o índice de una columna numérica cuyos valores agrega la "
+                "función de binning en cada bin. Déjalo vacío para contar las "
+                "filas de cada bin."
+            ),
+            pt=(
+                "Nome ou índice de uma coluna numérica cujos valores a função de "
+                "agrupamento agrega em cada bin. Deixe vazio para contar as "
+                "linhas de cada bin."
+            ),
+            de=(
+                "Name oder Index einer numerischen Spalte, deren Werte die "
+                "Klassierungsfunktion in jeder Klasse zusammenfasst. Leer lassen, "
+                "um die Zeilen jeder Klasse zu zählen."
+            ),
+            zh="数值列的名称或索引，分箱函数会在每个分箱内汇总该列的值。留空则统计每个分箱的行数。",
+        ),
+        alias=MultilingualString(
+            en="Weight column",
+            es="Columna de peso",
+            pt="Coluna de peso",
+            de="Gewichtungsspalte",
+            zh="权重列",
         ),
     )  # type: ignore
     color_group: schema_field(
@@ -252,6 +327,10 @@ class HistogramPlotExplorer(DistributionExplorer):
             histnorm (str, optional): Normalization method. One of ``""``
             (counts), ``"percent"``, ``"probability"``, ``"density"``,
             or ``"probability density"``. Defaults to ``""`` (counts).
+            weight_column (str or int, optional): Column name or index,
+            counting from 0, of the numeric column the binning function
+            aggregates in each bin. Defaults to None, which counts the rows
+            of each bin.
             color_group (str or int, optional): Column name or zero-based index
             used to color-group histogram bars. Defaults to None.
             pattern_group (str or int, optional): Column name or zero-based
@@ -260,6 +339,7 @@ class HistogramPlotExplorer(DistributionExplorer):
         self.nbins: Union[int, None] = kwargs.get("nbins")
         self.histfunc: HistFunc = HistFunc(kwargs.get("histfunc"))
         self.histnorm: HistNorm = HistNorm(kwargs.get("histnorm"))
+        self.weight_column: Union[str, int, None] = kwargs.get("weight_column")
         self.color_column: Union[str, int, None] = kwargs.get("color_group")
         self.pattern_column: Union[str, int, None] = kwargs.get("pattern_group")
         super().__init__(**kwargs)
@@ -267,12 +347,14 @@ class HistogramPlotExplorer(DistributionExplorer):
     def prepare_dataset(
         self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
     ) -> "DashAIDataset":
-        """Extend the column list to include color and pattern grouping columns.
+        """Extend the column list with the weight and grouping columns.
 
-        If ``color_group`` or ``pattern_group`` was given as an integer index,
-        each is resolved to the corresponding column name. Resolved columns are
-        appended to ``columns`` when not already present, so the base class loads
-        them alongside the primary selected column.
+        If ``weight_column``, ``color_group`` or ``pattern_group`` was given as
+        an integer index, each is resolved to the corresponding column name.
+        Resolved columns are appended to ``columns`` when not already present,
+        so the base class loads them alongside the primary selected column. A
+        weight column that is not in the dataset is left out here and reported
+        by ``launch_exploration``.
 
         Parameters
         ----------
@@ -290,6 +372,16 @@ class HistogramPlotExplorer(DistributionExplorer):
         """
         explorer_columns = [col["columnName"] for col in columns]
         dataset_columns = loaded_dataset.column_names
+
+        if isinstance(self.weight_column, int) and self.weight_column < len(
+            dataset_columns
+        ):
+            self.weight_column = dataset_columns[self.weight_column]
+        if (
+            self.weight_column in dataset_columns
+            and self.weight_column not in explorer_columns
+        ):
+            columns.append({"columnName": self.weight_column})
 
         if self.color_column is not None:
             if isinstance(self.color_column, int):
@@ -321,14 +413,16 @@ class HistogramPlotExplorer(DistributionExplorer):
         """Generate a Plotly histogram for the selected column.
 
         The histogram is configured with the binning function, normalization,
-        optional color grouping, and optional pattern grouping set during
-        initialization. Exactly one primary column is supported.
+        optional weight column, optional color grouping, and optional pattern
+        grouping set during initialization. Exactly one primary column is
+        supported. With a weight column the binning function aggregates that
+        column in each bin; without one every bar is the row count of its bin.
 
         Parameters
         ----------
         dataset : DashAIDataset
             Dataset containing the selected column and any
-            grouping columns.
+            weight or grouping columns.
         explorer_info : Explorer
             Explorer record with column names and optional
             display name.
@@ -337,8 +431,16 @@ class HistogramPlotExplorer(DistributionExplorer):
         -------
         plotly.graph_objects.Figure
             An interactive histogram figure.
+
+        Raises
+        ------
+        ValueError
+            If the weight column is not in the dataset or is not numeric.
         """
         import plotly.express as px
+
+        if self.weight_column is not None:
+            self._check_weight_column(dataset)
 
         _df = dataset.to_pandas()
         columns = [col["columnName"] for col in explorer_info.columns]
@@ -346,18 +448,84 @@ class HistogramPlotExplorer(DistributionExplorer):
         fig = px.histogram(
             _df,
             x=columns[0],
+            y=self.weight_column,
             nbins=self.nbins,
-            histnorm=self.histnorm.value,
+            histnorm=self.histnorm.value or None,
             histfunc=self.histfunc.value,
             color=self.color_column,
             pattern_shape=self.pattern_column,
             title=f"Histogram of {columns[0]}",
         )
 
+        if self.weight_column is not None:
+            self._label_weighted_axis(fig)
+        elif self.histfunc != HistFunc.COUNT:
+            count_label = self.histnorm.value or HistFunc.COUNT.value
+            plotly_label = fig.layout.yaxis.title.text
+            fig.update_yaxes(title_text=count_label)
+            fig.for_each_trace(
+                lambda trace: trace.update(
+                    hovertemplate=trace.hovertemplate.replace(
+                        f"{plotly_label}=%{{y}}", f"{count_label}=%{{y}}"
+                    )
+                )
+            )
+
         if explorer_info.name is not None and explorer_info.name != "":
             fig.update_layout(title=f"{explorer_info.name}")
 
         return fig
+
+    def _check_weight_column(self, dataset: "DashAIDataset") -> None:
+        """Refuse a weight column that is missing or not numeric.
+
+        Parameters
+        ----------
+        dataset : DashAIDataset
+            Dataset returned by ``prepare_dataset``.
+
+        Raises
+        ------
+        ValueError
+            If the weight column is not in the dataset or its type is neither
+            Integer nor Float.
+        """
+        weight = self.weight_column
+        if weight not in dataset.column_names:
+            raise ValueError(
+                f"Weight column '{weight}' is not in the dataset. Choose a "
+                "numeric column by its name or index."
+            )
+        weight_type = dataset.types.get(str(weight))
+        if not isinstance(weight_type, (Float, Integer)):
+            type_name = (
+                weight_type.display_name() if weight_type is not None else "unknown"
+            )
+            raise ValueError(
+                f"Weight column '{weight}' holds {type_name} values. The binning "
+                "function needs a numeric column (Integer or Float)."
+            )
+
+    def _label_weighted_axis(self, fig: Any) -> None:
+        """Replace the y labels plotly builds for a weighted histogram.
+
+        Parameters
+        ----------
+        fig : plotly.graph_objects.Figure
+            Histogram built with the weight column as ``y``. Its y axis title
+            and the hover text of every trace get the label from
+            ``weighted_axis_label``.
+        """
+        label = weighted_axis_label(
+            self.histfunc, self.histnorm, str(self.weight_column)
+        )
+        plotly_hover = f"<br>{fig.layout.yaxis.title.text or ''}=%{{y}}"
+        fig.update_yaxes(title_text=label)
+        for trace in fig.data:
+            if trace.hovertemplate:
+                trace.hovertemplate = trace.hovertemplate.replace(
+                    plotly_hover, f"<br>{label}=%{{y}}"
+                )
 
     def save_notebook(
         self,

@@ -58,7 +58,8 @@ export default function ResultsTabsHeader({
   optimizables,
   explainerCount,
   predictionCount,
-  supportsPredictions = true,
+  predictionUnavailableReason = null,
+  supportsReports = true,
   reportCount = 0,
   run,
 }) {
@@ -109,6 +110,16 @@ export default function ResultsTabsHeader({
   const hasDataToExplain =
     !isCrossValidation ||
     Number(sessionSplits?.test_size ?? sessionSplits?.holdout) > 0;
+  // Why a run cannot predict, in the app language from the backend's reason
+  // code; the backend's own text if the code is one the front does not know.
+  const predictionsTooltip = !isFinished
+    ? notFinishedTooltip
+    : predictionUnavailableReason === null
+      ? ""
+      : t(`models:message.predictionUnavailable.${run?.prediction?.reason}`, {
+          model: run?.model_name,
+          defaultValue: predictionUnavailableReason,
+        });
   const explainabilityTooltip = !isFinished
     ? notFinishedTooltip
     : !hasDataToExplain
@@ -215,7 +226,7 @@ export default function ResultsTabsHeader({
         />
       </Box>
 
-      <Box sx={{ display: "flex", flexDirection: "column" }}>
+      <Box sx={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
         <Typography variant="caption" color="text.secondary" sx={groupLabelSx}>
           {t("models:label.operations")}
         </Typography>
@@ -238,29 +249,27 @@ export default function ResultsTabsHeader({
             }
             disabled={!isFinished || !hasDataToExplain}
           />
-          {supportsPredictions && (
-            <Tab
-              value={2}
-              label={
-                <Tooltip title={notFinishedTooltip}>
-                  <Box sx={{ ...tabLabelRowSx, pointerEvents: "auto" }}>
-                    <span>{t("models:label.predictions")}</span>
-                    {isFinished && (
-                      <Chip
-                        label={predictionCount}
-                        size="small"
-                        color="primary"
-                      />
-                    )}
-                  </Box>
-                </Tooltip>
-              }
-              disabled={!isFinished}
-            />
-          )}
+          <Tab
+            value={2}
+            label={
+              <Tooltip title={predictionsTooltip}>
+                <Box sx={{ ...tabLabelRowSx, pointerEvents: "auto" }}>
+                  <span>{t("models:label.predictions")}</span>
+                  {isFinished && (
+                    <Chip
+                      label={predictionCount}
+                      size="small"
+                      color="primary"
+                    />
+                  )}
+                </Box>
+              </Tooltip>
+            }
+            disabled={!isFinished || predictionUnavailableReason !== null}
+          />
           {/* Reports score held-out splits, which a session without splits
               (clustering) does not have. */}
-          {supportsPredictions && (
+          {supportsReports && (
             <Tab
               value={REPORTS_TAB}
               label={
@@ -289,6 +298,7 @@ ResultsTabsHeader.propTypes = {
   optimizables: PropTypes.number,
   explainerCount: PropTypes.number,
   predictionCount: PropTypes.number,
-  supportsPredictions: PropTypes.bool,
+  predictionUnavailableReason: PropTypes.string,
+  supportsReports: PropTypes.bool,
   reportCount: PropTypes.number,
 };

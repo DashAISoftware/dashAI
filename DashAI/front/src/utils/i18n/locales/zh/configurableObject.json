@@ -20,9 +20,12 @@
     "tooFewValues": "“{{field}}”的值太少，最少为 {{limit}}",
     "tooManyValues": "“{{field}}”的值太多，最多为 {{limit}}"
   },
+  "loadingColumns": "正在加载数据集的列…",
   "lowerBound": "搜索空间下界",
   "mustBeGreaterThan": "“{{field}}”必须大于 {{limit}}",
   "mustBeLessThan": "“{{field}}”必须小于 {{limit}}",
+  "noColumn": "无列",
+  "noColumnAvailable": "数据集中没有适用于此参数的列",
   "optimize": "优化超参数 {{name}}",
   "optionFalse": "假",
   "optionNone": "无",

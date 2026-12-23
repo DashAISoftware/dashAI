@@ -444,6 +444,39 @@ class HueyJobQueue(BaseJobQueue):
             log.exception(f"Could not load the stored job for huey_id={huey_id}")
             return None
 
+    def _load_interrupted_job(self, huey_id: str) -> BaseJob | None:
+        """Rebuild a job the application left running, with when it last ran.
+
+        The job's ``ended_at`` is the ``last_update`` of its ``task_copy`` row,
+        the last time the queue heard from it, turned from UTC into local time
+        like the entities' timestamps. Its status setters can then end its
+        entity at that time rather than at the restart. ``ended_at`` stays
+        None when the row cannot be read.
+
+        Parameters
+        ----------
+        huey_id : str
+            The Huey task id of the job.
+
+        Returns
+        -------
+        BaseJob or None
+            The job, or None when ``_load_job`` cannot rebuild it.
+        """
+        job = self._load_job(huey_id)
+        if job is None:
+            return None
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                row = conn.execute(
+                    "SELECT last_update FROM task_copy WHERE id = ?", (huey_id,)
+                ).fetchone()
+            last_update = datetime.fromisoformat(row[0]).replace(tzinfo=timezone.utc)
+            job.ended_at = last_update.astimezone().replace(tzinfo=None)
+        except Exception:
+            log.exception(f"Could not read when job {huey_id} last ran")
+        return job
+
     def _touch(self, huey_id: str) -> None:
         """Refresh ``last_update`` of a job so it surfaces in ``changes_since``.
 
@@ -786,6 +819,47 @@ class HueyJobQueue(BaseJobQueue):
         ms = dt.microsecond // 1000
         return dt.strftime(f"%Y-%m-%d %H:%M:%S.{ms:03d}")
 
+    @staticmethod
+    def _utc_iso(value: str | None) -> str | None:
+        """Turn a stored UTC time into ISO 8601 with a 'Z' suffix.
+
+        ``task_copy`` stores UTC as 'YYYY-MM-DD HH:MM:SS[.fff]' without a zone,
+        so a reader could not tell it from local time.
+
+        Parameters
+        ----------
+        value : str or None
+            A time as SQLite's CURRENT_TIMESTAMP or STRFTIME writes it.
+
+        Returns
+        -------
+        str or None
+            The same time as 'YYYY-MM-DDTHH:MM:SS[.fff]Z', or the value
+            unchanged when it is empty.
+        """
+        if not value:
+            return value
+        return f"{value.replace(' ', 'T', 1)}Z"
+
+    @classmethod
+    def _job_row(cls, row: sqlite3.Row) -> dict:
+        """Return a ``task_copy`` row as a dict with its times in UTC ISO 8601.
+
+        Parameters
+        ----------
+        row : sqlite3.Row
+            A row holding ``enqueued_at`` and ``last_update``.
+
+        Returns
+        -------
+        dict
+            The row, with both times passed through ``_utc_iso``.
+        """
+        job = dict(row)
+        job["enqueued_at"] = cls._utc_iso(job["enqueued_at"])
+        job["last_update"] = cls._utc_iso(job["last_update"])
+        return job
+
     def _register_signals(self):
         """Attach Huey lifecycle signal handlers to keep 'task_copy' in sync:
         - SIGNAL_ENQUEUED: insert or replace a row with status `not_started`,
@@ -969,7 +1043,7 @@ class HueyJobQueue(BaseJobQueue):
             raise JobQueueError(f"No job with id={job_id}")
         return {
             "status": row[0],
-            "updated": row[1],
+            "updated": self._utc_iso(row[1]),
             "error": row[2],
             "job_name": row[3],
             "progress": row[4],
@@ -1024,7 +1098,7 @@ class HueyJobQueue(BaseJobQueue):
                 FROM task_copy
                 ORDER BY last_update DESC
                 """)
-            return [dict(row) for row in cur.fetchall()]
+            return [self._job_row(row) for row in cur.fetchall()]
 
     def changes_since(self, since: str) -> list[dict]:
         """
@@ -1046,7 +1120,7 @@ class HueyJobQueue(BaseJobQueue):
                 """,
                 (cutoff,),
             )
-            return [dict(row) for row in cur.fetchall()]
+            return [self._job_row(row) for row in cur.fetchall()]
 
     def peek(self, job_id: str | None = None) -> BaseJob:
         with sqlite3.connect(self.db_path) as conn:
@@ -1438,7 +1512,7 @@ class HueyJobQueue(BaseJobQueue):
             return 0
 
         for huey_id in ids:
-            job = self._load_job(huey_id)
+            job = self._load_interrupted_job(huey_id)
             if job is not None:
                 self._mark_job(job, cancelled=False)
             self._mark_entity(huey_id)
