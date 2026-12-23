@@ -1,7 +1,7 @@
 /* Documentation home. Follows the academic layout of www.dash-ai.com. */
 .home {
-  --home-max: 960px;
-  --home-pad: clamp(16px, 4vw, 40px);
+  --home-max: 1336px;
+  --home-pad: clamp(16px, 4vw, 48px);
   --home-radius: 14px;
   --home-muted: rgba(25, 24, 23, 0.68);
   --home-card: #ffffff;

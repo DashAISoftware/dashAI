@@ -1343,13 +1343,19 @@ tbody tr:hover {
   color: var(--dashai-accent);
 }
 
-/* Centered frame shared by the navbar and the docs layout, so the logo stays
-   aligned with the sidebar and nothing touches the edges on wide screens */
+/* Full width layout: the navbar spans the window, the sidebar sits on the left
+   edge, the table of contents on the right edge and the text is centered
+   between them */
 @media (min-width: 997px) {
   :root {
-    --docs-frame-max: 1440px;
-    --docs-frame-pad: 32px;
-    --docs-brand-width: 324px;
+    --docs-edge: 24px;
+    --docs-toc-width: 280px;
+    --docs-text-max: 768px;
+  }
+
+  /* More specific than the :root of the theme, which loads later */
+  html:root {
+    --doc-sidebar-width: 304px;
   }
 
   .navbar {
@@ -1357,59 +1363,86 @@ tbody tr:hover {
     padding-right: 0;
   }
 
-  .navbar__inner,
-  [class*="docRoot_"] {
-    max-width: var(--docs-frame-max);
-    margin: 0 auto;
-    padding: 0 var(--docs-frame-pad);
+  .navbar__inner {
+    flex-wrap: nowrap;
+    padding: 0 var(--docs-edge);
+  }
+
+  /* The brand and the right items take the same space, so the section links
+     stay in the center of the window */
+  .navbar__inner > .navbar__items:first-child {
+    display: contents;
+  }
+
+  .navbar__brand {
+    flex: 1 0 0;
+    min-width: max-content;
   }
 
   .navbar__logo {
     margin-left: 0;
   }
 
-  /* The brand takes the sidebar width, so the section links start where the
-     page content does */
-  .navbar__brand {
-    flex: 0 0 var(--docs-brand-width);
-  }
-
-  /* Only the search box shrinks when space runs out */
-  .navbar__inner {
-    flex-wrap: nowrap;
-  }
-
-  .navbar__items {
-    flex: 1 0 auto;
-  }
-
   .navbar__items--right {
-    flex: 0 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     margin-left: 12px;
   }
 
+  /* Only the search box shrinks when space runs out */
   [class*="navbarSearchContainer"] {
     flex: 0 1 250px;
     min-width: 0;
   }
 
-  /* Line up the sidebar items with the logo, without a visible panel edge */
-  .dashai-sidebar-desktop {
-    margin-left: -8px;
+  /* The labels line up with the logo */
+  .dashai-sidebar-desktop,
+  .dashai-sidebar-desktop .menu {
     background: transparent;
   }
 
   .dashai-sidebar-desktop .menu {
-    background: transparent;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  /* Text column and table of contents */
+  [class*="docMainContainer"] > .container {
+    max-width: none !important;
+    padding: 0;
+  }
+
+  [class*="docMainContainer"] .row {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  [class*="docMainContainer"] .row > .col:first-child {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none !important;
+    padding: 0;
+  }
+
+  [class*="docMainContainer"] .row > .col--3 {
+    flex: 0 0 var(--docs-toc-width);
+    min-width: 0;
+    max-width: none;
+    padding: 0 var(--docs-edge) 0 0;
+  }
+
+  [class*="docItemContainer"] {
+    max-width: calc(var(--docs-text-max) + 2 * var(--docs-article-side));
+    margin: 0 auto;
   }
 }
 
-/* Narrow desktop: the brand takes only its own width and the language menu
-   shows only its icon, so the section links fit */
+/* Narrow desktop: the language menu shows only its icon and the side columns
+   get smaller, so the links and the text fit */
 @media (min-width: 997px) and (max-width: 1290px) {
   :root {
-    --docs-brand-width: auto;
+    --docs-toc-width: 220px;
+    --docs-article-side: 32px;
   }
 
   .navbar__brand {
@@ -1432,7 +1465,17 @@ tbody tr:hover {
 
 @media (min-width: 997px) and (max-width: 1160px) {
   :root {
-    --docs-frame-pad: 20px;
+    --docs-edge: 16px;
+    --docs-toc-width: 190px;
+    --docs-article-side: 24px;
+  }
+
+  html:root {
+    --doc-sidebar-width: 256px;
+  }
+
+  .navbar__brand {
+    flex: 0 0 auto;
   }
 
   .navbar__title {
