@@ -20,6 +20,8 @@ interface SavedTestRow {
   name?: string | null;
   test_name?: string | null;
   description?: string | null;
+  significant?: boolean | null;
+  interpretation?: string | null;
   run_ids?: (number | string)[] | null;
   run_names?: Record<string, string> | null;
   [key: string]: unknown;
@@ -52,6 +54,10 @@ interface SavedStatisticalTestResultsProps {
   onClose: () => void;
   group?: SavedTestRow[] | null;
   testLabel?: string;
+  interpretations?: {
+    significant?: string;
+    not_significant?: string;
+  } | null;
 }
 
 export default function SavedStatisticalTestResults({
@@ -59,6 +65,7 @@ export default function SavedStatisticalTestResults({
   onClose,
   group,
   testLabel = "",
+  interpretations,
 }: SavedStatisticalTestResultsProps) {
   const theme = useTheme();
   const { t } = useTranslation(["models", "common"]);
@@ -70,6 +77,9 @@ export default function SavedStatisticalTestResults({
   const testTitle = testLabel || head.test_name || "";
   const title = head.name || testTitle;
   const isBatch = group.length > 1;
+  const interpretation =
+    interpretations?.[head.significant ? "significant" : "not_significant"] ??
+    head.interpretation;
 
   const perRunData: PerRunEntry[] = isBatch
     ? group.map((row) => {
@@ -112,7 +122,7 @@ export default function SavedStatisticalTestResults({
         {isBatch ? (
           <PerRunResults results={perRunData} />
         ) : (
-          <SingleTestResult result={head} />
+          <SingleTestResult result={{ ...head, interpretation }} />
         )}
       </DialogContent>
       <DialogActions
