@@ -6,10 +6,10 @@ from kink import inject
 from DashAI.back.core.schema_fields.component_field import (
     COMPONENT_KEY,
     PARAMS_KEY,
+    REGISTRY_CLASS_KEY,
     declared_component_fields,
     is_component_ref,
 )
-from DashAI.back.dependencies.registry.component_registry import REGISTRY_CLASS_KEY
 
 if TYPE_CHECKING:
     from DashAI.back.core.schema_fields.base_schema import BaseSchema

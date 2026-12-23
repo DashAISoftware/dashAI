@@ -5,13 +5,11 @@ from beartype import beartype
 from beartype.typing import Dict, List, Type
 
 from DashAI.back.core.schema_fields.column_field import schema_column_paths
+from DashAI.back.core.schema_fields.component_field import REGISTRY_CLASS_KEY
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.registry.relationship_manager import RelationshipManager
 
 logger = logging.getLogger(__name__)
-
-#: Registry entry field holding the registered class of a component.
-REGISTRY_CLASS_KEY = "class"
 
 #: Class attribute with which a component family, on its base class, says
 #: whether its components may declare column fields.

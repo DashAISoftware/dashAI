@@ -9,6 +9,11 @@ from typing_extensions import Annotated
 COMPONENT_KEY = "component"
 PARAMS_KEY = "params"
 
+#: Registry entry field holding the registered class of a component. It lives
+#: in core, not in the registry module, because the registry imports
+#: ``core.schema_fields`` and core must not import the registry back.
+REGISTRY_CLASS_KEY = "class"
+
 
 def is_component_ref(value: Any) -> TypeGuard[dict[str, Any]]:
     """Return whether ``value`` is a ``{component, params}`` reference dict.
