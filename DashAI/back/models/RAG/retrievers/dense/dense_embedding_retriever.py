@@ -533,7 +533,7 @@ class DenseEmbeddingRetriever(UnitRetriever, ChunkScorer):
         for chunk_id, _ in self.vector_database.search(query_embedding, k):
             doc_id, chunk_key = self._chunk_key_by_id[chunk_id]
             results.append(self.chunks[doc_id][chunk_key])
-        results = self._apply_retrieval_expansion(results)
+        results = self._finalize_retrieval(results)
         return results, retriever_trace(self, results)
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:

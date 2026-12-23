@@ -479,7 +479,7 @@ class AgenticSingleRetriever(AgenticRetriever, ChunkScorer):
                 verdict, pool, contributed
             )
 
-        pool_chunks = self._apply_retrieval_expansion(pool.materialize())
+        pool_chunks = self._finalize_retrieval(pool.materialize())
         return pool_chunks, self._build_trace(pool_chunks, child_nodes, rounds)
 
     def _delegate_round(

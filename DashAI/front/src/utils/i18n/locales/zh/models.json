@@ -428,7 +428,13 @@
     "finalFoldFetch": "已获取嵌套交叉验证后模型最终评估的指标。",
     "skippedUndownloadedRuns": "已跳过模型未下载的运行。请先下载模型。",
     "skippedUnavailableRuns": "已跳过模型仍需下载或验证的运行。请先解决这些问题。",
-    "tabAvailableAfterFinish": "运行训练完成后即可使用。"
+    "tabAvailableAfterFinish": "运行训练完成后即可使用。",
+    "predictionUnavailable": {
+      "no_output_columns": "该会话未配置输出列。",
+      "task_does_not_predict": "此任务不预测行。",
+      "model_cannot_predict": "{{model}} 只能标记其拟合时使用的行，因此无法预测新行。",
+      "trained_before_session_scaling": "此运行所属的会话创建于会话保存缩放设置之前：其运行在训练时缩放特征且不保存缩放，因此无法将新行映射到同一空间。请创建一个新会话以使用此模型进行预测。"
+    }
   },
   "structure": {
     "currentState": "预处理后的数据集",

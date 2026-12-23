@@ -439,7 +439,13 @@
     "finalFoldFetch": "Métricas obtidas da avaliação final do modelo após a validação cruzada aninhada.",
     "skippedUndownloadedRuns": "Execuções cujo modelo não está baixado foram ignoradas. Baixe o modelo primeiro.",
     "skippedUnavailableRuns": "Execuções cujo modelo ainda precisa de download ou credenciais foram ignoradas. Resolva isso primeiro.",
-    "tabAvailableAfterFinish": "Estará disponível quando a execução terminar o treinamento."
+    "tabAvailableAfterFinish": "Estará disponível quando a execução terminar o treinamento.",
+    "predictionUnavailable": {
+      "no_output_columns": "A sessão não tem colunas de saída configuradas.",
+      "task_does_not_predict": "Esta tarefa não prevê linhas.",
+      "model_cannot_predict": "{{model}} só rotula as linhas com que foi ajustado, então não pode prever linhas novas.",
+      "trained_before_session_scaling": "A sessão desta execução foi criada antes de as sessões salvarem o seu escalonamento: as suas execuções escalonam as características durante o treinamento e não o salvam, então as linhas novas não podem ser levadas ao mesmo espaço. Crie uma nova sessão para prever com este modelo."
+    }
   },
   "structure": {
     "currentState": "Dataset após o pré-processamento",

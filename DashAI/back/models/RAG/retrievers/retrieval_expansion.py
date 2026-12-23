@@ -1,11 +1,10 @@
 """Shared retrieve-then-expand options for every retriever schema.
 
 Retrieval returns isolated chunks, so an answer that spans a chunk boundary
-loses part of its context. Retrieve-then-expand keeps the retrieval (and, in a
-composite, the re-ranking) untouched and widens only the retriever's **final**
-output: each retrieved chunk is replaced by a window of
-``expand_window`` consecutive chunks around it, and overlapping windows are
-merged into one concatenated unit.
+loses part of its context. Retrieve-then-expand keeps the retrieval untouched
+and widens only the **output** of each retriever layer: each returned chunk is
+replaced by a window of ``expand_window`` consecutive chunks around it, and
+overlapping windows are merged into one concatenated unit.
 
 The options live in this module instead of in each retriever so the semantics,
 the defaults and the user-facing labels stay identical across all retrievers.
@@ -22,7 +21,6 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents.chunk import Chunk
 
 #: Schema param name of the retrieve-then-expand switch.
 ENABLE_FIELD: Final[str] = "enable_retrieve_then_expand"
@@ -99,52 +97,6 @@ def strip_expansion_options(params: Dict[str, Any]) -> Dict[str, Any]:
         level. The input mapping is never mutated.
     """
     return _strip_ignored_keys(params, (ENABLE_FIELD, WINDOW_FIELD))
-
-
-def expansion_span(chunk: Chunk) -> int:
-    """Return how many document positions *chunk* covers.
-
-    Parameters
-    ----------
-    chunk : Chunk
-        Retrieved chunk, possibly expanded.
-
-    Returns
-    -------
-    int
-        The number of covered positions, or ``1`` for a stored chunk.
-    """
-    covered: Tuple[int, ...] | None = getattr(chunk, "source_positions", None)
-    if not covered:
-        return 1
-    return max(covered) - min(covered) + 1
-
-
-def prefer_wider_chunk(current: Chunk, candidate: Chunk) -> Chunk:
-    """Return the chunk covering more document positions.
-
-    Two chunks sharing ``(document_id, document_position)`` are the same
-    retrieval slot seen twice. When one of them is an expanded unit it covers
-    more than that anchor position, so keeping the wider one preserves the
-    context the narrower one would drop. A tie keeps the first chunk, which
-    preserves the existing first-wins ordering.
-
-    Parameters
-    ----------
-    current : Chunk
-        Chunk already placed in the merged result.
-    candidate : Chunk
-        Later chunk with the same ``(document_id, document_position)`` key.
-
-    Returns
-    -------
-    Chunk
-        *current* when it covers at least as many positions as *candidate*,
-        otherwise *candidate*.
-    """
-    if expansion_span(candidate) > expansion_span(current):
-        return candidate
-    return current
 
 
 class RetrievalExpansionSchema(BaseSchema):

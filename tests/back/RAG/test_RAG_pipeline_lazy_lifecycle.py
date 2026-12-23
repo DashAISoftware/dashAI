@@ -119,6 +119,10 @@ class _ProxyRetriever:
         self.llm_model = llm_model
         self.fail = fail
 
+    def collapse_overlapping_chunks(self, chunks):
+        """Stub: this retriever returns no overlapping chunks."""
+        return chunks
+
     def retrieve(self, query: str):
         self.llm_model.generate([{"role": "user", "content": query}])
         if self.fail:
