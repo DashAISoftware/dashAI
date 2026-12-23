@@ -3,10 +3,12 @@ import PropTypes from "prop-types";
 import { Box, TablePagination } from "@mui/material";
 import { useTheme, alpha } from "@mui/material/styles";
 
-import { withoutFloatNoise } from "../../utils/floatNoise";
+import { getCategoryLabel, withoutFloatNoise } from "../../utils/floatNoise";
 import "./leanDatasetTable/leanDatasetTable.css";
 
 const TABLE_ROWS_PER_PAGE = 5;
+const COLUMN_NAME_HEADER = "index";
+const CATEGORY_HEADER = "top";
 
 /**
  * Table artifact content: a sticky-header table over a fixed-height,
@@ -20,6 +22,7 @@ export default function TableArtifact({
   rows,
   highlightedCells,
   height,
+  columnLabels,
 }) {
   const theme = useTheme();
   const [page, setPage] = useState(0);
@@ -27,6 +30,18 @@ export default function TableArtifact({
   // Reset to the first page whenever the underlying data changes (e.g.
   // navigating to a sibling artifact in the fullscreen lightbox).
   useEffect(() => setPage(0), [rows]);
+
+  const formatValue = (value, columnIndex, row) => {
+    if (value === null) return "-";
+    const labels =
+      columns[0] === COLUMN_NAME_HEADER &&
+      columns[columnIndex] === CATEGORY_HEADER
+        ? columnLabels?.[row[0]]
+        : undefined;
+    return String(
+      labels ? getCategoryLabel(labels, value) : withoutFloatNoise(value),
+    );
+  };
 
   const pageStart = page * TABLE_ROWS_PER_PAGE;
   const pageRows = rows.slice(pageStart, pageStart + TABLE_ROWS_PER_PAGE);
@@ -74,7 +89,7 @@ export default function TableArtifact({
                           : undefined
                       }
                     >
-                      {value === null ? "-" : String(withoutFloatNoise(value))}
+                      {formatValue(value, columnIndex, row)}
                     </td>
                   ))}
                 </tr>
@@ -107,4 +122,5 @@ TableArtifact.propTypes = {
   rows: PropTypes.array.isRequired,
   highlightedCells: PropTypes.instanceOf(Set).isRequired,
   height: PropTypes.number.isRequired,
+  columnLabels: PropTypes.objectOf(PropTypes.instanceOf(Map)),
 };

@@ -6,6 +6,7 @@ import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
+import { labelFigureCategories } from "../../utils/plotlyCategoryLabels";
 import TableArtifact from "./TableArtifact";
 
 /**
@@ -17,7 +18,7 @@ import TableArtifact from "./TableArtifact";
  * The optional height sets the plot height and caps image/table height; it
  * lets callers render larger (for example a fullscreen view).
  */
-function ArtifactRenderer({ artifact, height = 380 }) {
+function ArtifactRenderer({ artifact, height = 380, columnLabels }) {
   const theme = useTheme();
   const { t } = useTranslation(["common"]);
 
@@ -33,17 +34,22 @@ function ArtifactRenderer({ artifact, height = 380 }) {
     }
   }, [artifact]);
 
+  const shownFigure = useMemo(
+    () => labelFigureCategories(parsedFigure, columnLabels),
+    [parsedFigure, columnLabels],
+  );
+
   const themedLayout = useMemo(() => {
-    if (!parsedFigure) return {};
+    if (!shownFigure) return {};
     // User-edited (overridden) figures are rendered verbatim so their saved
     // colors/background survive; only strip fixed sizing. Non-overridden
     // figures follow the app light/dark theme.
     if (artifact.overridden) {
-      const { width: _w, height: _h, ...rest } = parsedFigure.layout ?? {};
+      const { width: _w, height: _h, ...rest } = shownFigure.layout ?? {};
       return rest;
     }
-    return applyThemeToLayout(parsedFigure.layout, theme);
-  }, [parsedFigure, theme, artifact.overridden]);
+    return applyThemeToLayout(shownFigure.layout, theme);
+  }, [shownFigure, theme, artifact.overridden]);
 
   const highlightedCells = useMemo(() => {
     if (artifact.type !== "table") return new Set();
@@ -66,7 +72,7 @@ function ArtifactRenderer({ artifact, height = 380 }) {
         if (!parsedFigure) return null;
         return (
           <Plot
-            data={parsedFigure.data}
+            data={shownFigure.data}
             layout={plotLayout}
             config={{ displayModeBar: false }}
             useResizeHandler
@@ -81,6 +87,7 @@ function ArtifactRenderer({ artifact, height = 380 }) {
             rows={rows}
             highlightedCells={highlightedCells}
             height={height}
+            columnLabels={columnLabels}
           />
         );
       }
@@ -131,4 +138,5 @@ ArtifactRenderer.propTypes = {
     overridden: PropTypes.bool,
   }).isRequired,
   height: PropTypes.number,
+  columnLabels: PropTypes.objectOf(PropTypes.instanceOf(Map)),
 };

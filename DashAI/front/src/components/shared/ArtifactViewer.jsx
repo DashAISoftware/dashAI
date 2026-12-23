@@ -42,6 +42,7 @@ export default function ArtifactViewer({
   siblingArtifacts = null,
   siblingIndex = 0,
   height = null,
+  columnLabels,
 }) {
   const theme = useTheme();
   const { t } = useTranslation(["explainers", "common"]);
@@ -294,6 +295,7 @@ export default function ArtifactViewer({
           it; everyone else gets the renderer's own default. */}
       <ArtifactRenderer
         artifact={cardArtifact}
+        columnLabels={columnLabels}
         {...(height != null && { height })}
       />
 
@@ -452,6 +454,7 @@ export default function ArtifactViewer({
             <ArtifactRenderer
               artifact={{ ...fullscreenArtifact, title: null }}
               height={fullscreenHeight}
+              columnLabels={columnLabels}
             />
           </Box>
 
@@ -483,4 +486,5 @@ ArtifactViewer.propTypes = {
   siblingArtifacts: PropTypes.array,
   siblingIndex: PropTypes.number,
   height: PropTypes.number,
+  columnLabels: PropTypes.objectOf(PropTypes.instanceOf(Map)),
 };

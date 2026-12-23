@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react";
 import {
   Paper,
   Box,
@@ -22,6 +28,8 @@ import {
 } from "../../../api/explorer";
 import ExplorerInfoModal from "./ExplorerInfoModal";
 import { useExplorerResults } from "./useExplorerResults";
+import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
+import { getColumnCategoryLabels } from "../../../utils/floatNoise";
 import { useTranslation } from "react-i18next";
 
 // Floor for the measured plot height, so a short card degrades to a scrollable
@@ -41,6 +49,12 @@ export default function ExplorerBox({
   const [openExplorerDetails, setOpenExplorerDetails] = useState(false);
   const { loading, artifact, error, fetchExplorerResults } =
     useExplorerResults(explorer);
+
+  const { columnTypes } = useExplorersAndConverters();
+  const columnLabels = useMemo(
+    () => getColumnCategoryLabels(columnTypes),
+    [columnTypes],
+  );
 
   const statusLabel = explorer.status;
 
@@ -269,6 +283,7 @@ export default function ExplorerBox({
                 onResetEdit={handleResetEdit}
                 canReset={Boolean(artifact.overridden)}
                 height={plotHeight}
+                columnLabels={columnLabels}
               />
             )}
           </Box>
