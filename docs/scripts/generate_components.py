@@ -629,7 +629,7 @@ def _render_category_json(type_key: str) -> str:
         "label": cfg["label"],
         "position": cfg["position"],
         "collapsible": True,
-        "collapsed": False,
+        "collapsed": True,
     }
     return json.dumps(data, indent=2)
 

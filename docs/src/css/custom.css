@@ -548,69 +548,80 @@ kbd[class*="searchHint_"] {
   padding: 8px 0;
 }
 
-/* Same as the items in the left bar of the app (ItemBox) */
 .menu__link {
-  border-radius: 10px;
+  border-radius: 0;
   padding: 5px 12px;
   color: var(--dashai-text-primary);
   font-size: var(--text-14);
   font-weight: 400;
   line-height: 1.5;
-  transition:
-    background 0.12s,
-    color 0.12s;
+  transition: color 0.12s;
+}
+
+.menu__link:hover,
+.menu__link--active,
+.menu__link--active:hover,
+.menu__list-item-collapsible,
+.menu__list-item-collapsible:hover,
+.menu__list-item-collapsible--active {
+  background: none;
 }
 
 .menu__link:hover {
-  background: var(--dashai-bg-elevated);
-  color: var(--dashai-text-primary);
-}
-
-/* Only the current page is highlighted, not the categories that contain it */
-.menu__link--active:not([aria-current="page"]) {
-  color: var(--dashai-text-primary);
-}
-
-.menu__link--active:not([aria-current="page"]):not(:hover) {
-  background: transparent;
-}
-
-.menu {
-  --menu-accent-bg: color-mix(in srgb, var(--dashai-accent) 10%, transparent);
-}
-
-.menu__link[aria-current="page"]:not(.menu__link--sublist) {
-  font-weight: 500;
-}
-
-.menu__link[aria-current="page"] {
-  background: var(--menu-accent-bg);
   color: var(--dashai-accent-text);
 }
 
-/* A category that is also a page: the whole row is highlighted */
-.menu__list-item-collapsible {
-  border-radius: 10px;
+/* Only the current page is highlighted, not the categories that contain it */
+.menu__link--active:not([aria-current="page"]):not(:hover) {
+  color: var(--dashai-text-primary);
 }
 
-.menu__list-item-collapsible.menu__list-item-collapsible--active {
-  background: var(--menu-accent-bg);
+.theme-doc-sidebar-menu {
+  --ifm-menu-color-background-active: transparent;
+  --ifm-menu-color-background-hover: transparent;
 }
 
-.menu__list-item-collapsible:hover {
-  background: var(--dashai-bg-elevated);
+/* A thin line joins the pages of each category */
+.theme-doc-sidebar-menu .menu__list {
+  margin: 2px 0 10px 13px;
+  padding-left: 0;
+  border-left: 1px solid var(--dashai-border);
 }
 
-.menu__caret::before {
-  border-color: var(--dashai-text-muted) transparent;
+.theme-doc-sidebar-menu .menu__list .menu__link {
+  padding-left: 15px;
+}
+
+.theme-doc-sidebar-menu
+  .menu__list
+  .menu__link:not(.menu__link--sublist, :hover, [aria-current="page"]) {
+  color: var(--dashai-text-secondary);
+}
+
+/* The current page paints its part of the line */
+.theme-doc-sidebar-menu .menu__link[aria-current="page"] {
+  position: relative;
+  color: var(--dashai-accent-text);
+  font-weight: 500;
+}
+
+.theme-doc-sidebar-menu .menu__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--dashai-accent);
 }
 
 /* Sidebar category labels */
-.menu__list-item--collapsed .menu__link--sublist,
 .menu__link--sublist {
   font-weight: 600;
-  color: var(--dashai-text-primary);
-  font-size: var(--text-14);
+}
+
+.menu__list .menu__list .menu__link--sublist {
+  font-weight: 500;
 }
 
 /* Category arrows: match the size of the label */
@@ -618,6 +629,56 @@ kbd[class*="searchHint_"] {
 .menu__caret::before {
   background-size: 1.15rem 1.15rem;
   background-repeat: no-repeat;
+}
+
+/* Filter of the components sidebar */
+.sidebar-filter {
+  flex: none;
+  padding: 12px 16px 12px 20px;
+}
+
+.dashai-sidebar-desktop .sidebar-filter {
+  border-bottom: 1px solid var(--dashai-border);
+}
+
+.sidebar-filter input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--dashai-border);
+  border-radius: 6px;
+  background: var(--dashai-bg-surface);
+  color: var(--dashai-text-primary);
+  font-family: inherit;
+  font-size: var(--text-14);
+}
+
+.sidebar-filter input::placeholder {
+  color: var(--dashai-text-secondary);
+  opacity: 1;
+}
+
+.sidebar-filter input:focus-visible {
+  border-color: var(--dashai-border-active);
+  outline: 1px solid var(--dashai-border-active);
+}
+
+.sidebar-filter p {
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--dashai-text-secondary);
+}
+
+.sidebar-filter p:not(:empty) {
+  padding-top: 12px;
+}
+
+/* iPhones zoom the page when a field with smaller text gets the focus */
+@media (max-width: 996px) {
+  .sidebar-filter input {
+    height: 40px;
+    font-size: var(--text-16);
+  }
 }
 
 /* ── Swizzled sidebar - hamburger in header row ── */
@@ -729,19 +790,13 @@ html[lang^="es"] .theme-doc-toc-desktop::before {
   content: "En esta página";
 }
 
-/* ── Logo line before the sidebar categories and the "On this page" label ── */
-.theme-doc-toc-desktop::after,
-.theme-doc-sidebar-item-category-level-1
-  > .menu__list-item-collapsible
-  > .menu__link::before {
+/* ── Logo line before the "On this page" label ── */
+.theme-doc-toc-desktop::after {
   --logo-line: url("../../static/img/dashai-line-tile.svg") 0 0 / 150% 100%
     no-repeat;
 }
 
-.theme-doc-toc-desktop::after,
-.theme-doc-sidebar-item-category-level-1
-  > .menu__list-item-collapsible
-  > .menu__link::before {
+.theme-doc-toc-desktop::after {
   content: "";
   display: inline-block;
   flex: none;

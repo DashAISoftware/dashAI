@@ -167,6 +167,12 @@
   "mobileMenu.language": {
     "message": "Idioma"
   },
+  "sidebar.filter.label": {
+    "message": "Filtrar componentes"
+  },
+  "sidebar.filter.empty": {
+    "message": "Ningún componente coincide con ese texto."
+  },
   "theme.SearchBar.label": {
     "message": "Buscar"
   },

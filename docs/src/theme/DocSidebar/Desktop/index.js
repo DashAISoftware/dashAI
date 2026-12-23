@@ -1,6 +1,11 @@
 import React, { useEffect, useRef } from "react";
 import { useThemeConfig } from "@docusaurus/theme-common";
 import Content from "@theme/DocSidebar/Desktop/Content";
+import SidebarFilter from "@site/src/components/sidebar/SidebarFilter";
+import {
+  useHasSidebarFilter,
+  useSidebarFilter,
+} from "@site/src/components/sidebar/useSidebarFilter";
 
 function HamburgerIcon() {
   return (
@@ -62,12 +67,21 @@ export default function DocSidebarDesktop({
 
   const containerRef = useRef(null);
   const wasVisible = useRef(false);
+  const hasFilter = useHasSidebarFilter();
+  const { text, setText, query, items } = useSidebarFilter(sidebar);
 
   useEffect(() => {
     // No animation on the first load or when the sidebar is shown again.
     scrollToCurrentItem(containerRef.current, wasVisible.current);
     wasVisible.current = !isHidden;
   }, [path, isHidden]);
+
+  useEffect(() => {
+    // The full list is back: show the current page again.
+    if (!query) {
+      scrollToCurrentItem(containerRef.current, false);
+    }
+  }, [query]);
 
   if (isHidden) {
     return null;
@@ -89,7 +103,15 @@ export default function DocSidebarDesktop({
           </button>
         </div>
       )}
-      <Content path={path} sidebar={sidebar} />
+      {hasFilter && (
+        <SidebarFilter
+          text={text}
+          onChange={setText}
+          isEmpty={items.length === 0}
+        />
+      )}
+      {/* The key opens the groups with results and goes back to the top */}
+      <Content key={query} path={path} sidebar={items} />
     </div>
   );
 }
