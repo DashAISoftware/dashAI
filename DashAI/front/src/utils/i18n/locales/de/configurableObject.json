@@ -2,7 +2,7 @@
   "advancedConfiguration": "Erweiterte Konfiguration",
   "atLeastTwoOptions": "Wählen Sie mindestens zwei Optionen",
   "enterValue": "Wert eingeben",
-  "loadingColumns": "Spalten des Datensatzes werden geladen…",
+  "loadingColumns": "Spalten des Datensatzes werden geladen",
   "error": {
     "splitsParams": "Die Summe der Aufteilungsgrößen muss 1 ergeben",
     "requiredField": "{{field}} ist ein Pflichtfeld",

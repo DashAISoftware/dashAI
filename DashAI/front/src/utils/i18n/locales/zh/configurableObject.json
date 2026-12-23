@@ -2,7 +2,7 @@
   "advancedConfiguration": "高级配置",
   "atLeastTwoOptions": "请至少选择两个选项",
   "enterValue": "输入值",
-  "loadingColumns": "正在加载数据集的列…",
+  "loadingColumns": "正在加载数据集的列",
   "error": {
     "splitsParams": "各划分比例之和必须等于 1",
     "requiredField": "“{{field}}”为必填项",

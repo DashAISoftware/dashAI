@@ -2,7 +2,7 @@
   "advancedConfiguration": "Advanced configuration",
   "atLeastTwoOptions": "Pick at least two options",
   "enterValue": "Enter a value",
-  "loadingColumns": "Loading the dataset columns…",
+  "loadingColumns": "Loading the dataset columns",
   "error": {
     "splitsParams": "The sum of the split sizes must be 1",
     "requiredField": "{{field}} is a required field",

@@ -2,7 +2,7 @@
   "advancedConfiguration": "Configuração avançada",
   "atLeastTwoOptions": "Escolha pelo menos duas opções",
   "enterValue": "Insira um valor",
-  "loadingColumns": "Carregando as colunas do conjunto de dados…",
+  "loadingColumns": "Carregando as colunas do conjunto de dados",
   "error": {
     "splitsParams": "A soma dos tamanhos das divisões deve ser 1",
     "requiredField": "{{field}} precisa de um valor",
