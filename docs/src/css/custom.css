@@ -615,13 +615,16 @@ kbd[class*="searchHint_"] {
   background: var(--dashai-accent);
 }
 
-/* Sidebar category labels */
+/* Sidebar category labels: only the open ones stand out, so the current page
+   is the first thing to see */
 .menu__link--sublist {
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.menu__list .menu__list .menu__link--sublist {
-  font-weight: 500;
+.menu__list-item--collapsed
+  > .menu__list-item-collapsible
+  > .menu__link--sublist:not([aria-current="page"]) {
+  font-weight: 400;
 }
 
 /* Category arrows: match the size of the label */
@@ -818,10 +821,26 @@ article {
   font-weight: 600;
   line-height: 24px;
   color: var(--dashai-text-primary);
+  padding-left: 22px;
 }
 
 html[lang^="es"] .theme-doc-toc-desktop::before {
   content: "En esta página";
+}
+
+/* Logo line before the label, which already uses ::before for its text */
+.theme-doc-toc-desktop::after {
+  --logo-line: url("../../static/img/dashai-line-tile.svg") 0 0 / 150% 100%
+    no-repeat;
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 14px;
+  aspect-ratio: 112.16 / 60.77;
+  background: var(--dashai-accent);
+  -webkit-mask: var(--logo-line);
+  mask: var(--logo-line);
 }
 
 /* ── Page not found ── */
