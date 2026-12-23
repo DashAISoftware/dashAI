@@ -61,7 +61,7 @@ const config = {
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       navbar: {
-        title: "Documentation",
+        title: "Docs",
         logo: {
           alt: "dashAI",
           src: "img/dashai-logo.svg",

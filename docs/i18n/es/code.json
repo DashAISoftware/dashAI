@@ -11,29 +11,11 @@
   "home.section.discover.desc": {
     "message": "Qué es dashAI y cómo empezar."
   },
-  "home.section.discover.topic.concepts": {
-    "message": "Conceptos clave"
-  },
-  "home.section.discover.topic.tour": {
-    "message": "Recorrido por la interfaz"
-  },
-  "home.section.discover.topic.installation": {
-    "message": "Instalación"
-  },
   "home.section.learn.title": {
     "message": "Tutoriales"
   },
   "home.section.learn.desc": {
     "message": "Guías paso a paso para cada módulo."
-  },
-  "home.section.learn.topic.data": {
-    "message": "Carga y preparación de datos"
-  },
-  "home.section.learn.topic.models": {
-    "message": "Entrenamiento y comparación de modelos"
-  },
-  "home.section.learn.topic.generative": {
-    "message": "Modelos generativos"
   },
   "home.section.deepDive.title": {
     "message": "Arquitectura"
@@ -41,29 +23,11 @@
   "home.section.deepDive.desc": {
     "message": "Cómo funciona dashAI por dentro."
   },
-  "home.section.deepDive.topic.system": {
-    "message": "Diseño del sistema"
-  },
-  "home.section.deepDive.topic.api": {
-    "message": "API REST y base de datos"
-  },
-  "home.section.deepDive.topic.replicability": {
-    "message": "Replicabilidad"
-  },
   "home.section.build.title": {
     "message": "Desarrollo"
   },
   "home.section.build.desc": {
     "message": "Cómo modificar y extender dashAI."
-  },
-  "home.section.build.topic.setup": {
-    "message": "Entorno de desarrollo"
-  },
-  "home.section.build.topic.contributing": {
-    "message": "Pruebas y contribuciones"
-  },
-  "home.section.build.topic.plugins": {
-    "message": "Creación de plugins"
   },
   "home.section.components.title": {
     "message": "Componentes"
@@ -71,20 +35,101 @@
   "home.section.components.desc": {
     "message": "Ficha de cada componente, con sus parámetros."
   },
-  "home.section.components.note": {
-    "message": "Generada desde el código; disponible en inglés."
-  },
-  "home.section.components.topic.ml": {
-    "message": "Flujo de aprendizaje automático"
-  },
-  "home.section.components.topic.generative": {
-    "message": "IA generativa"
-  },
-  "home.section.components.topic.rag": {
-    "message": "Consulta de documentos (RAG)"
-  },
   "home.lead": {
-    "message": "Entrena, evalúa y explica modelos de aprendizaje automático sin escribir código."
+    "message": "Documentación, guías y tutoriales para entrenar y comparar modelos sin escribir código."
+  },
+  "home.group.use": {
+    "message": "Usar dashAI"
+  },
+  "home.section.discover.link.overview": {
+    "message": "¿Qué es dashAI?"
+  },
+  "home.section.discover.link.features": {
+    "message": "Características principales"
+  },
+  "home.section.discover.link.useCases": {
+    "message": "Casos de uso"
+  },
+  "home.section.discover.link.concepts": {
+    "message": "Conceptos clave"
+  },
+  "home.section.discover.link.tour": {
+    "message": "Recorrido por la interfaz"
+  },
+  "home.section.discover.link.installation": {
+    "message": "Instalación"
+  },
+  "home.section.learn.link.dataset": {
+    "message": "Cargar un dataset"
+  },
+  "home.section.learn.link.notebook": {
+    "message": "Explorar y transformar datos en un notebook"
+  },
+  "home.section.learn.link.train": {
+    "message": "Entrenar un modelo"
+  },
+  "home.section.learn.link.comparison": {
+    "message": "Comparar modelos"
+  },
+  "home.section.learn.link.explainability": {
+    "message": "Explicar un modelo"
+  },
+  "home.section.learn.link.generative": {
+    "message": "Usar IA generativa"
+  },
+  "home.group.extend": {
+    "message": "Entender y extender dashAI"
+  },
+  "home.section.deepDive.link.architecture": {
+    "message": "Arquitectura del sistema"
+  },
+  "home.section.deepDive.link.components": {
+    "message": "Componentes"
+  },
+  "home.section.deepDive.link.api": {
+    "message": "API REST"
+  },
+  "home.section.deepDive.link.database": {
+    "message": "Base de datos"
+  },
+  "home.section.deepDive.link.replicability": {
+    "message": "Replicabilidad y exportación"
+  },
+  "home.section.build.link.setup": {
+    "message": "Entorno de desarrollo"
+  },
+  "home.section.build.link.testing": {
+    "message": "Pruebas"
+  },
+  "home.section.build.link.contributing": {
+    "message": "Contribuir"
+  },
+  "home.section.build.link.plugin": {
+    "message": "¿Qué es un plugin?"
+  },
+  "home.section.build.link.developPlugin": {
+    "message": "Desarrollar un plugin"
+  },
+  "home.section.components.link.models": {
+    "message": "Modelos"
+  },
+  "home.section.components.link.converters": {
+    "message": "Convertidores"
+  },
+  "home.section.components.link.metrics": {
+    "message": "Métricas"
+  },
+  "home.section.components.link.generative": {
+    "message": "Modelos generativos"
+  },
+  "home.section.components.link.all": {
+    "message": "Todos los componentes"
+  },
+  "home.action.start": {
+    "message": "Comenzar"
+  },
+  "home.action.install": {
+    "message": "Instalar dashAI"
   },
   "home.institutions.title": {
     "message": "Instituciones y financiamiento"

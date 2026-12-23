@@ -307,16 +307,17 @@ a:focus-visible {
   opacity: 0;
 }
 
-/* Section label of the dashAI design system, as in the home header */
+/* "Docs" next to the logo, as in the title of the home: same cap height and
+   baseline as the wordmark, which is 20px high here */
 .navbar__title {
-  margin-left: 4px;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: var(--text-12);
-  font-weight: 500;
+  position: relative;
+  top: -0.3px;
+  margin-left: -4px;
+  font-size: 15.1px;
+  font-weight: 300;
   line-height: 20px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--dashai-text-secondary);
+  letter-spacing: -0.02em;
+  color: var(--dashai-text-primary);
 }
 
 .navbar__items--right {
@@ -1286,17 +1287,6 @@ pre code {
   .navbar__brand {
     flex: 0 0 auto;
   }
-
-  .navbar__title {
-    display: none;
-  }
-}
-
-/* Phones: only the logo fits next to the search box */
-@media (max-width: 600px) {
-  .navbar__inner .navbar__title {
-    display: none;
-  }
 }
 
 /* ── Navbar mobile ── */
@@ -1327,7 +1317,7 @@ pre code {
     flex: 1 1 auto;
     min-width: 0;
     width: auto !important;
-    max-width: 180px !important;
+    max-width: min(180px, 100vw - 210px) !important;
     margin-left: 8px !important;
   }
 

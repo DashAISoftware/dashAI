@@ -1,130 +1,330 @@
 import React from "react";
+import Link from "@docusaurus/Link";
 import Translate, { translate } from "@docusaurus/Translate";
+import useBaseUrl from "@docusaurus/useBaseUrl";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import Layout from "@theme/Layout";
-import DocCard from "../components/home/DocCard";
 import InstitutionsGrid from "../components/home/InstitutionsGrid";
 import LogoLine from "../components/logo/LogoLine";
 import institutionsData from "@site/static/institutions/institutions.json";
 
 // Texts are translated in i18n/<locale>/code.json.
-const SECTIONS = [
+const GROUPS = [
   {
-    id: "discover",
-    to: "/discover/overview",
-    title: <Translate id="home.section.discover.title">Introduction</Translate>,
-    desc: (
-      <Translate id="home.section.discover.desc">
-        What dashAI is and how to get started.
-      </Translate>
-    ),
-    topics: [
-      <Translate id="home.section.discover.topic.concepts">
-        Key concepts
-      </Translate>,
-      <Translate id="home.section.discover.topic.tour">
-        Interface tour
-      </Translate>,
-      <Translate id="home.section.discover.topic.installation">
-        Installation
-      </Translate>,
+    id: "use",
+    title: <Translate id="home.group.use">Use dashAI</Translate>,
+    sections: [
+      {
+        id: "discover",
+        title: (
+          <Translate id="home.section.discover.title">Introduction</Translate>
+        ),
+        desc: (
+          <Translate id="home.section.discover.desc">
+            What dashAI is and how to get started.
+          </Translate>
+        ),
+        links: [
+          {
+            to: "/discover/overview",
+            label: (
+              <Translate id="home.section.discover.link.overview">
+                What is dashAI?
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/features",
+            label: (
+              <Translate id="home.section.discover.link.features">
+                Key features
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/use-cases",
+            label: (
+              <Translate id="home.section.discover.link.useCases">
+                Use cases
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/concepts",
+            label: (
+              <Translate id="home.section.discover.link.concepts">
+                Key concepts
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/interface-tour",
+            label: (
+              <Translate id="home.section.discover.link.tour">
+                Interface tour
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/installation",
+            label: (
+              <Translate id="home.section.discover.link.installation">
+                Installation
+              </Translate>
+            ),
+          },
+        ],
+      },
+      {
+        id: "learn",
+        title: <Translate id="home.section.learn.title">Tutorials</Translate>,
+        desc: (
+          <Translate id="home.section.learn.desc">
+            Step by step guides for each module.
+          </Translate>
+        ),
+        links: [
+          {
+            to: "/learn/tutorials/upload-dataset",
+            label: (
+              <Translate id="home.section.learn.link.dataset">
+                Upload a dataset
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/notebook",
+            label: (
+              <Translate id="home.section.learn.link.notebook">
+                Explore and transform data in a notebook
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/Models/train",
+            label: (
+              <Translate id="home.section.learn.link.train">
+                Train a model
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/Models/comparison",
+            label: (
+              <Translate id="home.section.learn.link.comparison">
+                Compare models
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/Models/explainability",
+            label: (
+              <Translate id="home.section.learn.link.explainability">
+                Explain a model
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/generative",
+            label: (
+              <Translate id="home.section.learn.link.generative">
+                Use generative AI
+              </Translate>
+            ),
+          },
+        ],
+      },
     ],
   },
   {
-    id: "learn",
-    to: "/learn/tutorials/upload-dataset",
-    title: <Translate id="home.section.learn.title">Tutorials</Translate>,
-    desc: (
-      <Translate id="home.section.learn.desc">
-        Step by step guides for each module.
-      </Translate>
+    id: "extend",
+    title: (
+      <Translate id="home.group.extend">Understand and extend dashAI</Translate>
     ),
-    topics: [
-      <Translate id="home.section.learn.topic.data">
-        Loading and preparing data
-      </Translate>,
-      <Translate id="home.section.learn.topic.models">
-        Training and comparing models
-      </Translate>,
-      <Translate id="home.section.learn.topic.generative">
-        Generative models
-      </Translate>,
-    ],
-  },
-  {
-    id: "deep-dive",
-    to: "/deep-dive/architecture",
-    title: <Translate id="home.section.deepDive.title">Architecture</Translate>,
-    desc: (
-      <Translate id="home.section.deepDive.desc">
-        How dashAI works internally.
-      </Translate>
-    ),
-    topics: [
-      <Translate id="home.section.deepDive.topic.system">
-        System design
-      </Translate>,
-      <Translate id="home.section.deepDive.topic.api">
-        REST API and database
-      </Translate>,
-      <Translate id="home.section.deepDive.topic.replicability">
-        Replicability
-      </Translate>,
-    ],
-  },
-  {
-    id: "build",
-    to: "/build/dev-setup",
-    title: <Translate id="home.section.build.title">Development</Translate>,
-    desc: (
-      <Translate id="home.section.build.desc">
-        How to modify and extend dashAI.
-      </Translate>
-    ),
-    topics: [
-      <Translate id="home.section.build.topic.setup">
-        Development environment
-      </Translate>,
-      <Translate id="home.section.build.topic.contributing">
-        Testing and contributing
-      </Translate>,
-      <Translate id="home.section.build.topic.plugins">
-        Plugin creation
-      </Translate>,
+    sections: [
+      {
+        id: "deepDive",
+        title: (
+          <Translate id="home.section.deepDive.title">Architecture</Translate>
+        ),
+        desc: (
+          <Translate id="home.section.deepDive.desc">
+            How dashAI works internally.
+          </Translate>
+        ),
+        links: [
+          {
+            to: "/deep-dive/architecture",
+            label: (
+              <Translate id="home.section.deepDive.link.architecture">
+                System architecture
+              </Translate>
+            ),
+          },
+          {
+            to: "/deep-dive/components",
+            label: (
+              <Translate id="home.section.deepDive.link.components">
+                Components
+              </Translate>
+            ),
+          },
+          {
+            to: "/deep-dive/api",
+            label: (
+              <Translate id="home.section.deepDive.link.api">
+                REST API
+              </Translate>
+            ),
+          },
+          {
+            to: "/deep-dive/database",
+            label: (
+              <Translate id="home.section.deepDive.link.database">
+                Database
+              </Translate>
+            ),
+          },
+          {
+            to: "/deep-dive/replicability",
+            label: (
+              <Translate id="home.section.deepDive.link.replicability">
+                Replicability and export
+              </Translate>
+            ),
+          },
+        ],
+      },
+      {
+        id: "build",
+        title: <Translate id="home.section.build.title">Development</Translate>,
+        desc: (
+          <Translate id="home.section.build.desc">
+            How to modify and extend dashAI.
+          </Translate>
+        ),
+        links: [
+          {
+            to: "/build/dev-setup",
+            label: (
+              <Translate id="home.section.build.link.setup">
+                Development environment
+              </Translate>
+            ),
+          },
+          {
+            to: "/build/testing",
+            label: (
+              <Translate id="home.section.build.link.testing">
+                Testing
+              </Translate>
+            ),
+          },
+          {
+            to: "/build/contributing",
+            label: (
+              <Translate id="home.section.build.link.contributing">
+                Contributing
+              </Translate>
+            ),
+          },
+          {
+            to: "/build/plugin-development/overview",
+            label: (
+              <Translate id="home.section.build.link.plugin">
+                What is a plugin?
+              </Translate>
+            ),
+          },
+          {
+            to: "/build/plugin-development/develop",
+            label: (
+              <Translate id="home.section.build.link.developPlugin">
+                Develop a plugin
+              </Translate>
+            ),
+          },
+        ],
+      },
+      {
+        id: "components",
+        title: (
+          <Translate id="home.section.components.title">Components</Translate>
+        ),
+        desc: (
+          <Translate id="home.section.components.desc">
+            An entry for each component, with its parameters.
+          </Translate>
+        ),
+        links: [
+          {
+            to: "/components/models",
+            label: (
+              <Translate id="home.section.components.link.models">
+                Models
+              </Translate>
+            ),
+          },
+          {
+            to: "/components/converters",
+            label: (
+              <Translate id="home.section.components.link.converters">
+                Converters
+              </Translate>
+            ),
+          },
+          {
+            to: "/components/metrics",
+            label: (
+              <Translate id="home.section.components.link.metrics">
+                Metrics
+              </Translate>
+            ),
+          },
+          {
+            to: "/components/generativemodels",
+            label: (
+              <Translate id="home.section.components.link.generative">
+                Generative models
+              </Translate>
+            ),
+          },
+          {
+            to: "/components",
+            label: (
+              <Translate id="home.section.components.link.all">
+                All components
+              </Translate>
+            ),
+          },
+        ],
+      },
     ],
   },
 ];
 
-// Generated from the code and consulted entry by entry, so it takes a full row.
-const REFERENCE = {
-  id: "components",
-  to: "/components",
-  title: <Translate id="home.section.components.title">Components</Translate>,
-  desc: (
-    <Translate id="home.section.components.desc">
-      An entry for each component, with its parameters.
-    </Translate>
-  ),
-  note: (
-    <Translate id="home.section.components.note">
-      Generated from the code.
-    </Translate>
-  ),
-  topics: [
-    <Translate id="home.section.components.topic.ml">
-      Machine learning workflow
-    </Translate>,
-    <Translate id="home.section.components.topic.generative">
-      Generative AI
-    </Translate>,
-    <Translate id="home.section.components.topic.rag">
-      Document retrieval (RAG)
-    </Translate>,
-  ],
-};
+function Section({ title, desc, links }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      <p>{desc}</p>
+      <ul className="home-links">
+        {links.map(({ to, label }) => (
+          <li key={to}>
+            <Link to={to}>
+              {label}
+              <LogoLine />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function Home() {
   const { i18n } = useDocusaurusContext();
+  const logo = useBaseUrl("img/dashai-logo.svg");
   const funding = institutionsData.acknowledgments.text;
 
   return (
@@ -137,37 +337,48 @@ export default function Home() {
       })}
     >
       <div className="home">
-        <header className="home__header">
-          <div className="home__inner">
-            <p className="home__label">
-              <LogoLine />
-              <Translate id="home.title">Documentation</Translate>
-            </p>
-            <h1>dashAI</h1>
-            <p className="home__lead">
-              <Translate id="home.lead">
-                Train, evaluate, and explain machine learning models without
-                writing code.
-              </Translate>
-            </p>
-          </div>
-        </header>
-
         <div className="home__inner">
-          <section className="home__section">
-            <div className="home-cards">
-              {SECTIONS.map((section) => (
-                <DocCard key={section.id} {...section} />
-              ))}
-              <DocCard wide {...REFERENCE} />
+          <header className="home__header">
+            <div>
+              <h1>
+                <img src={logo} alt="dashAI" /> <span>Docs</span>
+              </h1>
+              <p className="home__lead">
+                <Translate id="home.lead">
+                  Documentation, guides and tutorials to train and compare
+                  models without writing code.
+                </Translate>
+              </p>
             </div>
-          </section>
+            <div className="home__actions">
+              <Link
+                className="home-button home-button--primary"
+                to="/discover/overview"
+              >
+                <Translate id="home.action.start">Get started</Translate>
+              </Link>
+              <Link
+                className="home-button"
+                to="https://www.dash-ai.com/download"
+              >
+                <Translate id="home.action.install">Install dashAI</Translate>
+              </Link>
+            </div>
+          </header>
 
-          <div className="home__divider" />
+          {GROUPS.map(({ id, title, sections }) => (
+            <div key={id} className="home__group">
+              <h2>{title}</h2>
+              <div className={`home__sections home__sections--${id}`}>
+                {sections.map((section) => (
+                  <Section key={section.id} {...section} />
+                ))}
+              </div>
+            </div>
+          ))}
 
-          <section className="home__section">
+          <section className="home__funding">
             <h2>
-              <LogoLine />
               <Translate id="home.institutions.title">
                 Institutions and funding
               </Translate>

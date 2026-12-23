@@ -1,332 +1,235 @@
-/* Documentation home. Follows the academic layout of www.dash-ai.com. */
+/* Documentation home: the logo with "Docs" as the title, and an index of the
+   main pages in rows. */
 .home {
-  --home-max: 1336px;
-  --home-pad: clamp(16px, 4vw, 48px);
-  --home-radius: 14px;
-  --home-muted: rgba(25, 24, 23, 0.68);
-  --home-card: #ffffff;
-  font-size: 16px;
-  line-height: 1.65;
   position: relative;
   overflow: hidden;
-}
-
-[data-theme="dark"] .home {
-  --home-muted: rgba(254, 254, 255, 0.7);
-  --home-card: #1f1e1d;
+  line-height: 1.6;
 }
 
 .home p {
   margin: 0;
-  color: var(--home-muted);
-}
-
-.home a:hover {
-  text-decoration: none;
-}
-
-.home__inner {
-  max-width: var(--home-max);
-  margin: 0 auto;
-  padding: 0 var(--home-pad);
-}
-
-/* Header */
-.home__header {
-  padding: 56px 0 8px;
-}
-
-/* Isotype watermark, as in the header of www.dash-ai.com */
-.home::before {
-  content: "";
-  position: absolute;
-  top: -90px;
-  right: -70px;
-  width: 460px;
-  aspect-ratio: 219 / 237;
-  background: var(--dashai-accent);
-  -webkit-mask: url("../../static/img/dashai-isotype.svg") center / contain
-    no-repeat;
-  mask: url("../../static/img/dashai-isotype.svg") center / contain no-repeat;
-  opacity: 0.05;
-  transform: rotate(-8deg);
-  pointer-events: none;
+  color: var(--dashai-text-secondary);
 }
 
 .home__inner {
   position: relative;
+  max-width: 1336px;
+  margin: 0 auto;
+  padding: 64px clamp(16px, 4vw, 48px) 48px;
 }
 
-/* Title block of the dashAI design system: label, name and lead */
-.home__header .home__label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.home__label svg {
-  flex: none;
-  width: 15px;
-  color: rgb(44, 122, 255);
-}
-
-.home__header h1 {
-  margin: 12px 0 0;
-  font-size: clamp(40px, 5vw, 48px);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  color: rgb(44, 122, 255);
-}
-
-.home__header .home__lead {
-  max-width: 540px;
-  margin-top: 14px;
-  font-size: 18px;
-  line-height: 1.5;
-}
-
-/* Sections */
-.home__section {
-  padding: 40px 0 48px;
-}
-
-/* Row of logo lines, as in the Home of the app. 8px wide and 4px apart. */
-.home__divider {
-  height: 4.33px;
-  background: var(--dashai-border-hover);
-  -webkit-mask: url("../../static/img/dashai-line-tile.svg") 0 0 / 12px 4.33px
-    space no-repeat;
-  mask: url("../../static/img/dashai-line-tile.svg") 0 0 / 12px 4.33px space
+/* Isotype watermark. It bleeds off the top right corner and fades out before
+   the index, so no text is read over it. */
+.home::before {
+  content: "";
+  position: absolute;
+  top: -96px;
+  right: -72px;
+  width: 560px;
+  aspect-ratio: 219 / 237;
+  background: linear-gradient(200deg, #2c7aff 20%, transparent 72%);
+  -webkit-mask: url("../../static/img/dashai-isotype.svg") center / contain
     no-repeat;
+  mask: url("../../static/img/dashai-isotype.svg") center / contain no-repeat;
+  opacity: 0.13;
+  pointer-events: none;
 }
 
-/* With the logo line, as the page titles */
-.home__section h2 {
+/* Header */
+.home__header {
   display: flex;
-  align-items: center;
-  gap: 0.4em;
-  margin: 0 0 12px;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--ifm-heading-color);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
 }
 
-.home__section h2 svg {
+/* Sizes in em: "Docs" has the cap height of the wordmark and shares its
+   baseline, so both read as one name. */
+.home h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  margin: 0;
+  padding-bottom: 0.35em;
+  font-size: min(61px, 11.5vw);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.home h1 img {
+  position: relative;
+  top: 0.351em;
   flex: none;
-  width: 0.62em;
-  color: rgb(44, 122, 255);
+  width: 4.754em;
+  aspect-ratio: 854 / 238;
 }
 
-.home__section > p {
-  max-width: 720px;
+.home p.home__lead {
+  max-width: 26em;
+  margin-top: 16px;
+  font-size: var(--text-20);
+  line-height: 1.5;
+  text-wrap: balance;
 }
 
-/* Section cards. Same design as the Home cards of the app: every tint comes
-   from the section color, given as an RGB triplet. */
-.home-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.doc-card {
-  --card-rgb: 44, 122, 255;
-  --card-tint: 0.1;
+.home__actions {
   display: flex;
-  flex-direction: column;
-  padding: 22px 22px 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Buttons of the app. The primary one ends in the slant of the logo. */
+.home-button {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
   border: 1px solid var(--dashai-border-hover);
-  border-radius: var(--home-radius);
-  background: var(--home-card);
-  color: inherit;
+  border-radius: 8px;
+  background: var(--dashai-bg-base);
+  color: var(--dashai-text-primary);
+  font-weight: 500;
   transition:
-    border-color 180ms,
-    transform 180ms;
+    border-color 0.15s,
+    background-color 0.15s,
+    padding 0.15s;
 }
 
-.doc-card--learn {
-  --card-rgb: 0, 89, 103;
+.home-button:hover {
+  border-color: var(--dashai-accent);
+  color: var(--dashai-text-primary);
+  text-decoration: none;
 }
 
-.doc-card--deep-dive {
-  --card-rgb: 165, 77, 169;
+/* Darker than #2c7aff, so the white text has enough contrast */
+.home-button--primary {
+  padding-right: 30px;
+  border: 0;
+  background: #1f66e5;
+  color: #fefeff;
+  font-weight: 600;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
 }
 
-.doc-card--build {
-  --card-rgb: 121, 49, 12;
+.home-button--primary:hover {
+  padding-right: 36px;
+  background: #1a5fa3;
+  color: #fefeff;
 }
 
-[data-theme="dark"] .doc-card {
-  --card-rgb: 167, 199, 255;
-  --card-tint: 0.14;
-}
-
-[data-theme="dark"] .doc-card--learn {
-  --card-rgb: 144, 241, 196;
-}
-
-[data-theme="dark"] .doc-card--deep-dive {
-  --card-rgb: 254, 232, 255;
-}
-
-[data-theme="dark"] .doc-card--build {
-  --card-rgb: 255, 165, 120;
-}
-
-.doc-card:focus {
-  color: inherit;
-}
-
-.doc-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--card-rgb), 0.5);
-  color: inherit;
-}
-
-.doc-card:focus-visible {
+.home-button:focus-visible {
   outline: 2px solid var(--dashai-accent);
   outline-offset: 2px;
 }
 
-.doc-card__top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 16px;
+/* The clip-path would hide an outline drawn outside */
+.home-button--primary:focus-visible {
+  outline-color: #fefeff;
+  outline-offset: -5px;
 }
 
-.doc-card__icon {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  background: rgba(var(--card-rgb), var(--card-tint));
-  box-shadow: inset 0 0 0 1px rgba(var(--card-rgb), 0.16);
-  color: rgb(var(--card-rgb));
+/* Index */
+.home h2 {
+  margin: 0 0 28px;
+  font-size: var(--text-32);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
 
-.doc-card__icon svg {
-  width: 21px;
-  height: 21px;
+.home__group,
+.home__funding {
+  margin-top: 64px;
 }
 
-.doc-card h2 {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  color: var(--ifm-heading-color);
+.home__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px 56px;
 }
 
-.doc-card__lines {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  margin-left: auto;
-  color: rgb(var(--card-rgb));
+.home__sections--extend {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.doc-card__lines svg {
-  width: 48px;
+.home h3 {
+  margin: 0 0 4px;
+  font-size: var(--text-20);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
-.doc-card__lines svg:nth-child(2) {
-  width: 28px;
-  opacity: 0.55;
-}
-
-.doc-card__lines svg:nth-child(3) {
-  width: 16px;
-  opacity: 0.3;
-}
-
-.doc-card p {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--dashai-text-primary);
-}
-
-.doc-card__bottom {
-  display: flex;
-  flex: 1;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.doc-card ul {
-  flex: 1;
-  align-self: flex-start;
-  min-width: 0;
-  margin: 0;
+.home-links {
+  margin: 14px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.doc-card li {
+.home-links li {
+  border-top: 1px solid var(--dashai-border);
+}
+
+.home-links a {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--home-muted);
-}
-
-.doc-card li svg {
-  flex: none;
-  width: 10px;
-  color: rgb(var(--card-rgb));
-}
-
-.doc-card__arrow {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  color: rgb(var(--card-rgb));
-  transition: transform 180ms;
-}
-
-.doc-card:hover .doc-card__arrow,
-.doc-card:focus-visible .doc-card__arrow {
-  transform: translateX(3px);
-}
-
-.doc-card--wide {
-  flex-direction: row;
-  grid-column: 1 / -1;
-  align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  padding: 18px 22px;
+  padding: 10px 0;
+  color: var(--dashai-text-primary);
 }
 
-.doc-card__body {
-  flex: 1;
-  min-width: 0;
+.home-links a:hover {
+  color: var(--dashai-accent-text);
+  text-decoration: none;
 }
 
-.doc-card p.doc-card__note {
-  font-size: 14px;
-  color: var(--home-muted);
+/* A line of the logo in place of an arrow. It grows on hover. */
+.home-links svg {
+  flex: none;
+  width: 14px;
+  color: #a7c7ff;
+  transform-origin: 100% 50%;
+  transition:
+    transform 0.16s,
+    color 0.16s;
 }
 
-.doc-card--wide ul {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 20px;
+.home-links a:hover svg,
+.home-links a:focus-visible svg {
+  transform: scale(1.9);
+  color: #2c7aff;
+}
+
+.home__funding {
+  padding-top: 48px;
+  border-top: 1px solid var(--dashai-border);
+}
+
+.home__funding h2 {
+  margin-bottom: 12px;
+}
+
+.home__funding > p {
+  max-width: 720px;
+}
+
+@media (max-width: 860px) {
+  .home__inner {
+    padding-top: 48px;
+  }
+
+  .home::before {
+    top: -130px;
+    right: -70px;
+    width: 280px;
+  }
+
+  .home__sections,
+  .home__sections--extend {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Institutions. Same design as InstitutionsGrid on www.dash-ai.com. */
@@ -343,7 +246,7 @@
   gap: 14px;
   padding: 22px;
   border: 1px solid var(--dashai-border);
-  border-radius: var(--home-radius);
+  border-radius: 14px;
   color: inherit;
   transition: border-color 0.15s;
 }
@@ -382,7 +285,7 @@ a.institution:hover {
   flex-flow: row wrap;
   grid-column: 1 / -1;
   align-items: center;
-  gap: 20px 48px;
+  gap: 20px clamp(48px, 7.5vw, 108px);
 }
 
 .institution--group .institution__logo {
@@ -393,7 +296,7 @@ a.institution:hover {
   display: flex;
   align-items: center;
   align-self: stretch;
-  padding: 4px 24px;
+  padding: 4px clamp(24px, 5vw, 72px);
   transition: opacity 0.15s;
 }
 
@@ -434,8 +337,16 @@ a.institution:hover {
 }
 
 .institution__name span {
-  font-size: 14px;
-  color: var(--home-muted);
+  font-size: var(--text-14);
+  color: var(--dashai-text-secondary);
+}
+
+/* Same space before the first logo as between them, while they share the row
+   with the name */
+@media (min-width: 1024px) {
+  .institution--group {
+    padding-left: clamp(24px, 5vw, 72px);
+  }
 }
 
 @media (max-width: 860px) {
@@ -462,34 +373,9 @@ a.institution:hover {
   }
 }
 
-@media (max-width: 760px) {
-  .home__header {
-    padding: 40px 0 0;
-  }
-
-  .home-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* The title row gets narrow, so the lines shrink */
-@media (max-width: 400px) {
-  .doc-card__lines svg {
-    width: 26px;
-  }
-
-  .doc-card__lines svg:nth-child(2) {
-    width: 15px;
-  }
-
-  .doc-card__lines svg:nth-child(3) {
-    width: 9px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .doc-card,
-  .doc-card__arrow,
+  .home-button,
+  .home-links svg,
   .institution,
   .institution__unit {
     transition: none;
