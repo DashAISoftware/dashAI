@@ -63,17 +63,6 @@ interface NotebookRef {
   [key: string]: unknown;
 }
 
-interface StepItem {
-  type: string;
-  status: number;
-  converter?: string;
-  id?: number;
-  parameters?: {
-    scope?: { columns?: { columnName: string }[] };
-    params?: { algorithm?: string };
-  };
-}
-
 interface ColumnInfo {
   type?: string;
   dtype?: string;
@@ -375,17 +364,12 @@ export default function RightBar({ notebook }: RightBarProps) {
   const { t } = useTranslation(["datasets", "common"]);
   const { enqueueSnackbar } = useSnackbar();
   const tourContext = useTourContext() as unknown as TourHandle | null;
-  const {
-    explorersAndConverters,
-    columnTypes,
-    pendingDropTool,
-    setPendingDropTool,
-  } = useExplorersAndConverters() as unknown as {
-    explorersAndConverters: StepItem[];
-    columnTypes: Record<string, ColumnInfo>;
-    pendingDropTool: NotebookTool | null;
-    setPendingDropTool: (tool: NotebookTool | null) => void;
-  };
+  const { columnTypes, pendingDropTool, setPendingDropTool } =
+    useExplorersAndConverters() as unknown as {
+      columnTypes: Record<string, ColumnInfo>;
+      pendingDropTool: NotebookTool | null;
+      setPendingDropTool: (tool: NotebookTool | null) => void;
+    };
   const [activeTab, setActiveTab] = useState(0);
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
@@ -437,14 +421,6 @@ export default function RightBar({ notebook }: RightBarProps) {
     [columnTypes, t],
   );
 
-  const finishedConverters = useMemo(
-    () =>
-      explorersAndConverters.filter(
-        (item) => item.type === "converter" && item.status === 3,
-      ),
-    [explorersAndConverters],
-  );
-
   const requirementMessage = useCallback(
     (shortfall: NonNullable<Eligibility["shortfall"]>) =>
       t(
@@ -466,30 +442,8 @@ export default function RightBar({ notebook }: RightBarProps) {
         if (!datasetColumns.length)
           return { ...explorer, disabled: false, tooltip: "", notebook };
         const metadata = explorer.metadata ?? {};
-        const requiresClass = metadata.requires_converter_class as
-          string | undefined;
-        const matching = requiresClass
-          ? finishedConverters
-              .filter((item) => item.converter === requiresClass)
-              .sort((a, b) => (b.id || 0) - (a.id || 0))
-          : [];
-        let candidates = datasetColumns;
-        if (
-          metadata.restricts_to_converter_columns &&
-          requiresClass &&
-          matching[0]
-        ) {
-          const names = new Set(
-            (matching[0].parameters?.scope?.columns ?? []).map(
-              (column) => column.columnName,
-            ),
-          );
-          candidates = datasetColumns.filter((column) =>
-            names.has(column.columnName),
-          );
-        }
         const { validColumns, shortfall, restrictions, restricted } =
-          evaluateColumnEligibility(metadata, candidates, {
+          evaluateColumnEligibility(metadata, datasetColumns, {
             unknownLabel: t("common:unknown"),
           });
         let disabled = shortfall !== null;
@@ -512,39 +466,9 @@ export default function RightBar({ notebook }: RightBarProps) {
             },
           )}`;
         }
-        if (requiresClass) {
-          if (matching.length === 0) {
-            disabled = true;
-            tooltip += `\n\n${t("datasets:error.requiresConverter", {
-              converterClass: requiresClass,
-            })}`;
-          } else {
-            const required = (
-              metadata.requires_algorithm as string | undefined
-            )?.toLowerCase();
-            if (required) {
-              const used = (
-                matching[0].parameters?.params?.algorithm?.toLowerCase() ?? ""
-              ).replace(/clustering$/, "");
-              if (used !== required) {
-                disabled = true;
-                tooltip += `\n\n${t("datasets:error.requiresAlgorithm", {
-                  algorithm: required,
-                })}`;
-              }
-            }
-          }
-        }
         return { ...explorer, disabled, tooltip, validColumns, notebook };
       }),
-    [
-      explorers,
-      datasetColumns,
-      finishedConverters,
-      notebook,
-      t,
-      requirementMessage,
-    ],
+    [explorers, datasetColumns, notebook, t, requirementMessage],
   );
 
   const validatedConverters = useMemo(
