@@ -46,7 +46,7 @@ class SmolLM2_360MInstruct(GGUFTextGenerationModel):  # noqa: N801
         en=(
             "SmolLM2 360M Instruct is a compact 360M-parameter instruction-tuned "
             "language model from HuggingFace, loaded as a Q8_0 GGUF for very fast "
-            "CPU inference. It is the lightest text-generation model in DashAI, "
+            "CPU inference. It is the lightest text-generation model in dashAI, "
             "ideal for constrained devices. Model available at "
             "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF."
         ),
@@ -54,24 +54,24 @@ class SmolLM2_360MInstruct(GGUFTextGenerationModel):  # noqa: N801
             "SmolLM2 360M Instruct es un modelo de lenguaje compacto de 360M "
             "parametros ajustado para instrucciones por HuggingFace, cargado como "
             "GGUF Q8_0 para inferencia muy rapida en CPU. Es el modelo de generacion "
-            "de texto mas ligero de DashAI, ideal para dispositivos limitados."
+            "de texto mas ligero de dashAI, ideal para dispositivos limitados."
         ),
         pt=(
             "SmolLM2 360M Instruct e um modelo de linguagem compacto de 360M "
             "parametros ajustado para instrucoes pela HuggingFace, carregado como "
             "GGUF Q8_0 para inferencia muito rapida em CPU. E o modelo de geracao de "
-            "texto mais leve do DashAI, ideal para dispositivos limitados."
+            "texto mais leve do dashAI, ideal para dispositivos limitados."
         ),
         de=(
             "SmolLM2 360M Instruct ist ein kompaktes 360M-Parameter-Instruktionsmodell "
             "von HuggingFace, als Q8_0-GGUF fuer sehr schnelle CPU-Inferenz geladen. "
-            "Es ist das leichteste Textgenerierungsmodell in DashAI, ideal fuer "
+            "Es ist das leichteste Textgenerierungsmodell in dashAI, ideal fuer "
             "eingeschraenkte Geraete."
         ),
         zh=(
             "SmolLM2 360M Instruct 是 HuggingFace 推出的 3.6 亿参数指令微调语言模型，"
             "以 Q8_0 GGUF 格式加载，支持极快的 CPU 推理。"
-            "这是 DashAI 中最轻量的文本生成模型，非常适合资源受限的设备。"
+            "这是 dashAI 中最轻量的文本生成模型，非常适合资源受限的设备。"
         ),
     )
 

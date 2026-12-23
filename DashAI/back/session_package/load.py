@@ -50,7 +50,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-NOT_A_SESSION = "{path} is not a DashAI session file"
+NOT_A_SESSION = "{path} is not a dashAI session file"
 
 
 def _import_run_plots(
@@ -208,7 +208,7 @@ def _read_package(path: Union[str, Path], workdir: Path):
     unknown = [part for part in manifest.get("contents", []) if part not in CONTENTS]
     if unknown:
         notes.append(
-            "This file has parts this DashAI does not know and skipped: "
+            "This file has parts this dashAI does not know and skipped: "
             + ", ".join(unknown)
         )
 
@@ -283,7 +283,7 @@ def _check_components(recipe: Dict[str, Any], component_registry: Any) -> None:
     for name in needed:
         if name not in component_registry:
             raise MissingComponentError(
-                f"This session needs '{name}', which this DashAI does not have. "
+                f"This session needs '{name}', which this dashAI does not have. "
                 "Install the plugin that provides it and try again.",
                 component=name,
             )

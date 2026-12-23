@@ -880,7 +880,7 @@ def test_the_import_endpoint_answers_409_for_a_newer_format(
     detail = response.json()["detail"]
     assert detail["code"] == "newer_format"
     assert detail["params"]["version"] == 99
-    assert "Update DashAI" in detail["detail"]
+    assert "Update dashAI" in detail["detail"]
 
 
 def test_the_import_endpoint_links_a_missing_plugin_to_the_plugins_module(

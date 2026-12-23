@@ -14,8 +14,8 @@
   "viewOnGitHub": "Auf GitHub ansehen",
   "hint": {
     "windows": "Laden Sie das Update herunter und installieren Sie es von hier aus. Windows fragt nach einer Berechtigung. Ihre Daten und Experimente bleiben erhalten.",
-    "macos": "Laden Sie das Update herunter und öffnen Sie es von hier aus. dashAI wird geschlossen, damit Sie die neue Version in den Ordner Programme ziehen können. Ihre Daten und Experimente bleiben erhalten.",
-    "appimage": "Laden Sie das Update herunter und installieren Sie es von hier aus. dashAI startet mit der neuen Version neu. Ihre Daten und Experimente bleiben erhalten.",
+    "macos": "Laden Sie das Update herunter und öffnen Sie es von hier aus. DashAI wird geschlossen, damit Sie die neue Version in den Ordner Programme ziehen können. Ihre Daten und Experimente bleiben erhalten.",
+    "appimage": "Laden Sie das Update herunter und installieren Sie es von hier aus. DashAI startet mit der neuen Version neu. Ihre Daten und Experimente bleiben erhalten.",
     "pip": "Aktualisieren Sie mit diesem Befehl und starten Sie dashAI dann neu:",
     "source": "Aktualisieren Sie das Repository mit diesen Befehlen und starten Sie dashAI dann neu:",
     "docker": "Erstellen Sie das Docker-Image mit der neuen Version neu.",
@@ -33,8 +33,8 @@
   "cancel": "Abbrechen",
   "manualDownload": "Manuell herunterladen",
   "installed": {
-    "windows": "Bestätigen Sie die Windows-Abfrage, um fortzufahren. dashAI wird geschlossen und nach der Installation wieder geöffnet.",
-    "appimage": "dashAI wird mit der neuen Version neu gestartet.",
+    "windows": "Bestätigen Sie die Windows-Abfrage, um fortzufahren. DashAI wird geschlossen und nach der Installation wieder geöffnet.",
+    "appimage": "DashAI wird mit der neuen Version neu gestartet.",
     "macos": "Das Installationsprogramm ist geöffnet. Ziehen Sie dashAI in den Ordner Programme, ersetzen Sie die alte Version und öffnen Sie es erneut."
   },
   "checking": "Suche nach Updates",

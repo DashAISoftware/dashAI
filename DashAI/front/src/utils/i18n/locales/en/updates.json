@@ -1,6 +1,6 @@
 {
   "title": "Updates",
-  "subtitle": "dashAI version and new releases",
+  "subtitle": "DashAI version and new releases",
   "installedVersion": "Installed version",
   "latestVersion": "Latest version",
   "unknownVersion": "Unknown",
@@ -14,8 +14,8 @@
   "viewOnGitHub": "View on GitHub",
   "hint": {
     "windows": "Download the update and install it from here. Windows will ask for permission. Your data and experiments are kept.",
-    "macos": "Download the update and open it from here. dashAI will close so you can drag the new version to Applications. Your data and experiments are kept.",
-    "appimage": "Download the update and install it from here. dashAI will restart with the new version. Your data and experiments are kept.",
+    "macos": "Download the update and open it from here. DashAI will close so you can drag the new version to Applications. Your data and experiments are kept.",
+    "appimage": "Download the update and install it from here. DashAI will restart with the new version. Your data and experiments are kept.",
     "pip": "Update with this command, then restart dashAI:",
     "source": "Update the repository with these commands, then restart dashAI:",
     "docker": "Rebuild the Docker image with the new version.",
@@ -33,8 +33,8 @@
   "cancel": "Cancel",
   "manualDownload": "Download manually",
   "installed": {
-    "windows": "Accept the Windows prompt to continue. dashAI will close and open again when the install finishes.",
-    "appimage": "dashAI is restarting with the new version.",
+    "windows": "Accept the Windows prompt to continue. DashAI will close and open again when the install finishes.",
+    "appimage": "DashAI is restarting with the new version.",
     "macos": "The installer is open. Drag dashAI to Applications, replace the old version and open it again."
   },
   "checking": "Checking for updates",

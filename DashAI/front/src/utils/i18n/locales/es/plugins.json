@@ -17,7 +17,7 @@
     "install": "No se pudo instalar {{name}}",
     "uninstall": "No se pudo desinstalar {{name}}",
     "update": "No se pudo actualizar {{name}}",
-    "noAnswer": "dashAI no respondió"
+    "noAnswer": "DashAI no respondió"
   },
   "label": {
     "authorValue": "Autor: {{value}}",
@@ -87,8 +87,8 @@
     "uninstalling": "Desinstalando {{name}}",
     "updating": "Actualizando {{name}}",
     "workingHelp": "Esto puede tardar unos minutos. Puedes cerrar esta ventana y seguir trabajando, dashAI te avisa cuando termine.",
-    "installNotice": "dashAI instala este plugin desde PyPI en su propia carpeta de plugins.",
-    "updateNotice": "dashAI reemplaza la versión {{from}} por la versión {{to}} desde PyPI.",
+    "installNotice": "DashAI instala este plugin desde PyPI en su propia carpeta de plugins.",
+    "updateNotice": "DashAI reemplaza la versión {{from}} por la versión {{to}} desde PyPI.",
     "noRestart": "Sus componentes quedan listos para usar al terminar, sin reiniciar dashAI.",
     "uninstallNotice": "Sus componentes salen de dashAI de inmediato.",
     "uninstallHelp": "Puedes volver a instalarlo desde la lista de plugins en cualquier momento.",
