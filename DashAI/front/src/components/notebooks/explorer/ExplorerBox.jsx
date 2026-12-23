@@ -29,7 +29,10 @@ import {
 import ExplorerInfoModal from "./ExplorerInfoModal";
 import { useExplorerResults } from "./useExplorerResults";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
-import { getColumnCategoryLabels } from "../../../utils/floatNoise";
+import {
+  getColumnCategoryLabels,
+  getFloatColumns,
+} from "../../../utils/floatNoise";
 import { useTranslation } from "react-i18next";
 
 // Floor for the measured plot height, so a short card degrades to a scrollable
@@ -53,6 +56,10 @@ export default function ExplorerBox({
   const { columnTypes } = useExplorersAndConverters();
   const columnLabels = useMemo(
     () => getColumnCategoryLabels(columnTypes),
+    [columnTypes],
+  );
+  const floatColumns = useMemo(
+    () => getFloatColumns(columnTypes),
     [columnTypes],
   );
 
@@ -284,6 +291,7 @@ export default function ExplorerBox({
                 canReset={Boolean(artifact.overridden)}
                 height={plotHeight}
                 columnLabels={columnLabels}
+                floatColumns={floatColumns}
               />
             )}
           </Box>

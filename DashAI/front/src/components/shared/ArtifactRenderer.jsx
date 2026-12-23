@@ -18,7 +18,12 @@ import TableArtifact from "./TableArtifact";
  * The optional height sets the plot height and caps image/table height; it
  * lets callers render larger (for example a fullscreen view).
  */
-function ArtifactRenderer({ artifact, height = 380, columnLabels }) {
+function ArtifactRenderer({
+  artifact,
+  height = 380,
+  columnLabels,
+  floatColumns,
+}) {
   const theme = useTheme();
   const { t } = useTranslation(["common"]);
 
@@ -35,8 +40,8 @@ function ArtifactRenderer({ artifact, height = 380, columnLabels }) {
   }, [artifact]);
 
   const shownFigure = useMemo(
-    () => labelFigureCategories(parsedFigure, columnLabels),
-    [parsedFigure, columnLabels],
+    () => labelFigureCategories(parsedFigure, columnLabels, floatColumns),
+    [parsedFigure, columnLabels, floatColumns],
   );
 
   const themedLayout = useMemo(() => {
@@ -139,4 +144,5 @@ ArtifactRenderer.propTypes = {
   }).isRequired,
   height: PropTypes.number,
   columnLabels: PropTypes.objectOf(PropTypes.instanceOf(Map)),
+  floatColumns: PropTypes.arrayOf(PropTypes.string),
 };

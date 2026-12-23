@@ -43,6 +43,7 @@ export default function ArtifactViewer({
   siblingIndex = 0,
   height = null,
   columnLabels,
+  floatColumns,
 }) {
   const theme = useTheme();
   const { t } = useTranslation(["explainers", "common"]);
@@ -296,6 +297,7 @@ export default function ArtifactViewer({
       <ArtifactRenderer
         artifact={cardArtifact}
         columnLabels={columnLabels}
+        floatColumns={floatColumns}
         {...(height != null && { height })}
       />
 
@@ -455,6 +457,7 @@ export default function ArtifactViewer({
               artifact={{ ...fullscreenArtifact, title: null }}
               height={fullscreenHeight}
               columnLabels={columnLabels}
+              floatColumns={floatColumns}
             />
           </Box>
 
@@ -487,4 +490,5 @@ ArtifactViewer.propTypes = {
   siblingIndex: PropTypes.number,
   height: PropTypes.number,
   columnLabels: PropTypes.objectOf(PropTypes.instanceOf(Map)),
+  floatColumns: PropTypes.arrayOf(PropTypes.string),
 };

@@ -38,10 +38,21 @@ export function getCategoryLabel(labels, value) {
   return labels?.get(text) ?? text;
 }
 
+function columnsOfType(columnTypes, type) {
+  return Object.entries(columnTypes ?? {}).filter(
+    ([, info]) => (info?.type ?? info) === type,
+  );
+}
+
 export function getColumnCategoryLabels(columnTypes) {
   return Object.fromEntries(
-    Object.entries(columnTypes ?? {})
-      .filter(([, info]) => (info?.type ?? info) === "Categorical")
-      .map(([column, info]) => [column, getCategoryLabels(info?.categories)]),
+    columnsOfType(columnTypes, "Categorical").map(([column, info]) => [
+      column,
+      getCategoryLabels(info?.categories),
+    ]),
   );
+}
+
+export function getFloatColumns(columnTypes) {
+  return columnsOfType(columnTypes, "Float").map(([column]) => column);
 }
