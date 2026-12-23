@@ -18,6 +18,7 @@ interface Figure {
 const AXES = ["x", "y"];
 const MARKER_VALUES = ["color", "size"];
 const LINE = "<br>";
+const NAME_SEPARATOR = ", ";
 const EXTRA = "<extra>";
 
 const relabelValues = (values: unknown, label?: CategoryLabel) =>
@@ -90,6 +91,22 @@ function relabelGroup(line: string, labels: Labels) {
   return { value, text, line: `${column}=${text}` };
 }
 
+function nameGroups(trace: Trace, layout: Record<string, unknown>) {
+  const title = (layout.legend as { title?: { text?: unknown } } | undefined)
+    ?.title?.text;
+  if (typeof title !== "string" || typeof trace.name !== "string") return null;
+  const columns = title.split(NAME_SEPARATOR);
+  const values = trace.name.split(NAME_SEPARATOR);
+  const lines = hoverLines(trace);
+  if (
+    columns.length !== values.length ||
+    !columns.every((name) => lines.some((line) => line.startsWith(`${name}=`)))
+  ) {
+    return null;
+  }
+  return columns.map((column, index) => ({ column, value: values[index] }));
+}
+
 function relabelTrace(
   trace: Trace,
   layout: Record<string, unknown>,
@@ -125,14 +142,19 @@ function relabelTrace(
       trace.hovertemplate.split(EXTRA)[0].length,
     );
     next.hovertemplate = lines.join(LINE) + rest;
-    if (typeof trace.name === "string") {
+    const named = nameGroups(trace, layout);
+    if (named) {
+      next.name = named
+        .map(({ column, value }) => labels[column]?.(value) ?? value)
+        .join(NAME_SEPARATOR);
+    } else if (typeof trace.name === "string") {
       next.name = trace.name
-        .split(", ")
+        .split(NAME_SEPARATOR)
         .map((piece) => {
           const index = groups.findIndex(({ value }) => value === piece);
           return index < 0 ? piece : groups.splice(index, 1)[0].text;
         })
-        .join(", ");
+        .join(NAME_SEPARATOR);
     }
   }
   return next;
@@ -144,14 +166,21 @@ function floatGroupLabels(figure: Figure, floatColumns: string[]): Labels {
     ...(figure.data ?? []).flatMap(hoverLines),
     ...(Array.isArray(annotations) ? annotations : []).map(({ text }) => text),
   ].filter((line): line is string => typeof line === "string");
+  const named = (figure.data ?? []).flatMap(
+    (trace) => nameGroups(trace, figure.layout ?? {}) ?? [],
+  );
   return Object.fromEntries(
     floatColumns.map((column) => [
       column,
-      categoryLabel(
-        lines
+      categoryLabel([
+        ...lines
           .filter((line) => line.startsWith(`${column}=`))
-          .map((line) => line.slice(column.length + 1)),
-      ),
+          .map((line) => line.slice(column.length + 1))
+          .filter((value) => !value.startsWith("%{")),
+        ...named
+          .filter((group) => group.column === column)
+          .map(({ value }) => value),
+      ]),
     ]),
   );
 }
