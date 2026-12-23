@@ -558,7 +558,6 @@
     "models": "Models",
     "loadingModels": "Loading models",
     "noModels": "No models available for this task.",
-    "startSession": "Start a session",
     "fits": "{{name}} has the columns this task needs",
     "doesNotFit": "{{name}} lacks the columns this task needs",
     "datasetTitle": "Dataset insights"

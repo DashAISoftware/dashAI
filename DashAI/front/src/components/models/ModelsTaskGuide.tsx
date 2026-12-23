@@ -16,7 +16,6 @@ import { useTheme, type Theme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import CloseIcon from "@mui/icons-material/Close";
-import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
 import KeyIcon from "@mui/icons-material/VpnKeyOutlined";
 import type { TFunction } from "i18next";
 import { useNavigate } from "react-router-dom";
@@ -28,7 +27,6 @@ import { TagChip } from "../shared/TagChip";
 import LoadingText from "../shared/LoadingText";
 import StatusMark from "../shared/logo/StatusMark";
 import { iconTileSx } from "../../styles/surfaces";
-import { dashButtonSx } from "../../styles/dashButton";
 import { getColumnTypeLabel as getColumnTypeLabelJs } from "../../utils/typesLists";
 import { getColorByColumnType as getColorByColumnTypeJs } from "../../utils";
 import { iconByName as iconByNameJs } from "./model/ModelIcon";
@@ -277,8 +275,6 @@ export default function ModelsTaskGuide() {
 
   const openSession = (id: number) => navigate(`/app/models/sessions/${id}`);
   const openDataset = (id: number) => navigate(`/app/models/datasets/${id}`);
-  const startSession = (name: string) =>
-    navigate(`/app/models/sessions/new/${name}`);
 
   const recentSessions = [...sessions].sort(byRecent);
 
@@ -593,29 +589,6 @@ export default function ModelsTaskGuide() {
         <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", pb: 3 }}>
           {task ? renderTask(task) : renderOverview()}
         </Box>
-        {task && (
-          <Box
-            sx={{
-              flexShrink: 0,
-              px: 4.5,
-              py: 3,
-              borderTop: `1px solid ${theme.palette.divider}`,
-            }}
-          >
-            <Box
-              component="button"
-              type="button"
-              onClick={() => startSession(task.name)}
-              sx={[
-                dashButtonSx(theme, "primary"),
-                { width: "100%", justifyContent: "center" },
-              ]}
-            >
-              <PlayArrowRoundedIcon />
-              {t("models:guide.startSession")}
-            </Box>
-          </Box>
-        )}
       </Box>
     </SideBar>
   );

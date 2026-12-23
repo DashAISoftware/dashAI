@@ -558,7 +558,6 @@
     "models": "Modelle",
     "loadingModels": "Modelle werden geladen",
     "noModels": "Für diese Aufgabe sind keine Modelle verfügbar.",
-    "startSession": "Sitzung starten",
     "fits": "{{name}} hat die Spalten, die diese Aufgabe benötigt",
     "doesNotFit": "{{name}} fehlen die Spalten, die diese Aufgabe benötigt",
     "datasetTitle": "Einblicke in den Datensatz"

@@ -553,7 +553,6 @@
     "models": "模型",
     "loadingModels": "正在加载模型",
     "noModels": "此任务没有可用的模型。",
-    "startSession": "开始会话",
     "fits": "{{name}} 包含此任务所需的列",
     "doesNotFit": "{{name}} 缺少此任务所需的列",
     "datasetTitle": "数据集洞察"

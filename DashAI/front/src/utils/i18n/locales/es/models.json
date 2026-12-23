@@ -570,7 +570,6 @@
     "models": "Modelos",
     "loadingModels": "Cargando modelos",
     "noModels": "No hay modelos disponibles para esta tarea.",
-    "startSession": "Iniciar una sesión",
     "fits": "{{name}} tiene las columnas que necesita esta tarea",
     "doesNotFit": "A {{name}} le faltan las columnas que necesita esta tarea",
     "datasetTitle": "Información del dataset"
