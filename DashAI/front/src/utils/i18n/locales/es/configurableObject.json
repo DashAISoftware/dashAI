@@ -2,7 +2,7 @@
   "addItem": "Agregar elemento",
   "advancedConfiguration": "Configuración avanzada",
   "atLeastTwoOptions": "Elige al menos dos opciones",
-  "emptyText": "vacío",
+  "emptyText": "Vacío",
   "enterValue": "Ingresa un valor",
   "loadingColumns": "Cargando las columnas del dataset",
   "error": {
