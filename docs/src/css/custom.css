@@ -46,6 +46,7 @@
   --dashai-border-hover: rgba(0, 28, 52, 0.16);
   --dashai-border-active: #2c7aff;
   --dashai-text-primary: #001c34;
+  --dashai-text-heading: #191817;
   --dashai-text-secondary: rgba(0, 28, 52, 0.65);
   --dashai-text-muted: rgba(0, 28, 52, 0.5);
   --dashai-text-dim: rgba(0, 28, 52, 0.35);
@@ -134,6 +135,7 @@
   --dashai-border-hover: rgba(254, 254, 255, 0.16);
   --dashai-border-active: #a7c7ff;
   --dashai-text-primary: #fefeff;
+  --dashai-text-heading: #fefeff;
   --dashai-text-secondary: rgba(254, 254, 255, 0.7);
   --dashai-text-muted: rgba(254, 254, 255, 0.5);
   --dashai-text-dim: rgba(254, 254, 255, 0.4);
@@ -220,6 +222,8 @@ body {
   line-height: var(--ifm-line-height-base);
 }
 
+/* Titles use the text color of the app, and the weights and line heights of
+   its long documents (DocumentRenderer) */
 h1,
 h2,
 h3,
@@ -227,23 +231,23 @@ h4,
 h5,
 h6 {
   font-family: var(--ifm-heading-font-family);
-  color: var(--dashai-text-primary);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--dashai-text-heading);
 }
 
 h1 {
   font-size: 1.857rem;
-  font-weight: 900;
-  line-height: 1.08;
+  font-weight: 650;
+  line-height: 1.3;
 }
 h2 {
   font-size: 1.43rem;
-  font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.35;
 }
 h3 {
   font-size: 1.143rem;
-  font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.35;
 }
 
 p,
