@@ -180,7 +180,7 @@ class GradCam(BaseLocalExplainer):
             raise ValueError(
                 "Grad-CAM requires a convolutional backbone, but the model "
                 "has no Conv2d layer. Use Occlusion Saliency for "
-                "non-convolutional image models."
+                "image models without convolutional layers."
             )
         return target
 

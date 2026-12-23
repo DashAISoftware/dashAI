@@ -1,9 +1,18 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
+from DashAI.back.core.artifacts import PlotlyArtifact
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
-from DashAI.back.exploration.base_explorer import BaseExplorerSchema
 from DashAI.back.exploration.clustering_explorer import ClusteringExplorer
+from DashAI.back.exploration.clustering_labels import (
+    NOISE_COLOR,
+    NOISE_LABEL,
+    ClusterLabelsSchema,
+    cluster_color,
+    label_names,
+    labelled_rows,
+    ordered_names,
+)
 from DashAI.back.types.value_types import Float, Integer
 
 if TYPE_CHECKING:
@@ -11,21 +20,8 @@ if TYPE_CHECKING:
 
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 
-_CLUSTER_COLORS = [
-    "#4472C4",
-    "#ED7D31",
-    "#A9D18E",
-    "#E00000",
-    "#7030A0",
-    "#00B0F0",
-    "#FFC000",
-    "#70AD47",
-    "#FF7F50",
-    "#9DC3E6",
-]
 
-
-class SilhouettePlotSchema(BaseExplorerSchema):
+class SilhouettePlotSchema(ClusterLabelsSchema):
     """Schema for SilhouettePlotExplorer.
 
     Select the same numeric feature columns that were passed to the clustering
@@ -57,14 +53,14 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         en="Silhouette Plot",
         es="Gráfico de Silueta",
         pt="Gráfico de Silhueta",
-        de="Silhouette-Diagramm",
+        de="Silhouettendiagramm",
         zh="轮廓图",
     )
     DESCRIPTION = MultilingualString(
         en=(
             "Shows per-sample silhouette coefficients grouped by cluster. "
             "Each bar represents one sample; bars to the right indicate good "
-            "cluster assignment, bars to the left indicate possible mis-assignment."
+            "cluster assignment, bars to the left indicate possible misassignment."
             " The dashed line marks the dataset mean silhouette score."
         ),
         es=(
@@ -103,40 +99,19 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         "allowed_types": [Float, Integer],
         "allowed_dtypes": [],
         "input_cardinality": {"min": 1},
-        "restricts_to_converter_columns": True,
     }
 
-    def prepare_dataset(
-        self, loaded_dataset: "DashAIDataset", columns: List[Dict[str, Any]]
-    ) -> "DashAIDataset":
-        """Extend column selection to include the cluster label column.
-
-        Reads the cluster column name from the converter report and appends
-        it to the selection if not already present, so that
-        ``launch_exploration`` can group samples by cluster when recomputing
-        the silhouette scores.
+    def __init__(self, **kwargs) -> None:
+        """Initialize the explorer.
 
         Parameters
         ----------
-        loaded_dataset : DashAIDataset
-            The full dataset.
-        columns : List[Dict[str, Any]]
-            Explicitly selected column descriptors (numeric feature columns
-            that were used to fit the clustering algorithm).
-
-        Returns
-        -------
-        DashAIDataset
-            Dataset restricted to the selected feature columns plus the
-            cluster label column.
+        **kwargs
+            Configuration keyword arguments. Recognized keys:
+            cluster_column (str): the column with the cluster of each row.
         """
-        cluster_column = self.context.get("converter_report", {}).get(
-            "cluster_column", "cluster"
-        )
-        column_names = {col["columnName"] for col in columns}
-        if cluster_column not in column_names:
-            columns = list(columns) + [{"columnName": cluster_column}]
-        return super().prepare_dataset(loaded_dataset, columns)
+        self.cluster_column: str = kwargs.get("cluster_column")
+        super().__init__(**kwargs)
 
     def launch_exploration(
         self, dataset: "DashAIDataset", explorer_info: Explorer
@@ -154,8 +129,8 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         ----------
         dataset : DashAIDataset
             Dataset with the selected feature columns and the cluster label
-            column (injected by ``prepare_dataset``). The feature columns
-            should be the same ones used to fit the clustering algorithm.
+            column (added by ``prepare_dataset``). The feature columns
+            should be the ones the clustering was fitted on.
         explorer_info : Explorer
             Explorer record with column descriptors and optional custom title.
 
@@ -168,49 +143,40 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         ------
         ValueError
             If fewer than two valid (non-noise) clusters are present in the
-            data after excluding noise points, or if a selected column was
-            not part of the feature set used to fit the clustering algorithm.
+            data after excluding noise points, or if there are as many groups,
+            noise included, as rows.
         """
         import numpy as np
         import plotly.graph_objects as go
         from sklearn.metrics import silhouette_samples
 
-        cr = self.context.get("converter_report", {})
-        cluster_column = cr.get("cluster_column", "cluster")
-        algorithm = cr.get("algorithm", "unknown")
-        converter_feature_cols = set(cr.get("feature_columns", []))
-
-        data = dataset.to_pandas()
-        feature_cols = [
-            c["columnName"]
-            for c in explorer_info.columns
-            if c["columnName"] != cluster_column
-        ]
-
-        if converter_feature_cols:
-            invalid = [c for c in feature_cols if c not in converter_feature_cols]
-            if invalid:
-                raise ValueError(
-                    f"The following columns were not used by the Clustering "
-                    f"converter and cannot be used for the silhouette score: "
-                    f"{invalid}. Select only columns from the converter scope: "
-                    f"{sorted(converter_feature_cols)}."
-                )
+        data = labelled_rows(dataset.to_pandas(), self.cluster_column)
+        feature_cols = [c["columnName"] for c in explorer_info.columns]
 
         X = data[feature_cols].dropna()
-        labels = data.loc[X.index, cluster_column].values
+        names = label_names(data.loc[X.index, self.cluster_column])
+        clusters = [c for c in ordered_names(names) if c != NOISE_LABEL]
 
-        unique_labels = np.unique(labels)
-        valid_labels = unique_labels[unique_labels != -1]
-
-        if len(valid_labels) < 2:
+        if len(clusters) < 2:
             raise ValueError(
                 f"Silhouette plot requires at least 2 valid clusters. "
-                f"Found {len(valid_labels)} valid cluster(s) after excluding noise."
+                f"Found {len(clusters)} valid cluster(s) after excluding noise."
             )
 
-        sample_scores = silhouette_samples(X, labels)
-        valid_mask = labels != -1
+        # sklearn takes from 2 to one less than the rows, noise counted as a
+        # group: a column with a label per row, such as an identifier, has
+        # no silhouette.
+        n_groups = names.nunique()
+        if n_groups >= len(X):
+            raise ValueError(
+                f"Silhouette plot needs fewer groups than rows, and the column "
+                f"'{self.cluster_column}' puts the {len(X)} rows in {n_groups} "
+                "groups. Choose a column with the cluster of each row, such as "
+                "the one the Clustering converter adds."
+            )
+
+        sample_scores = silhouette_samples(X, names.to_numpy())
+        valid_mask = (names != NOISE_LABEL).to_numpy()
         mean_score = float(np.mean(sample_scores[valid_mask]))
 
         fig = go.Figure()
@@ -218,12 +184,15 @@ class SilhouettePlotExplorer(ClusteringExplorer):
         cluster_tick_vals: List[float] = []
         cluster_tick_text: List[str] = []
 
-        for _i, cluster_label in enumerate(sorted(valid_labels)):
-            mask = labels == cluster_label
+        bands = [(c, f"Cluster {c}", cluster_color(i)) for i, c in enumerate(clusters)]
+        if not valid_mask.all():
+            bands.append((NOISE_LABEL, NOISE_LABEL, NOISE_COLOR))
+
+        for cluster_label, band_name, color in bands:
+            mask = (names == cluster_label).to_numpy()
             cluster_scores = np.sort(sample_scores[mask])
             size = len(cluster_scores)
             y_vals = np.arange(y_offset, y_offset + size, dtype=float)
-            color = _CLUSTER_COLORS[int(cluster_label) % len(_CLUSTER_COLORS)]
 
             fig.add_trace(
                 go.Scatter(
@@ -233,34 +202,12 @@ class SilhouettePlotExplorer(ClusteringExplorer):
                     fill="tozerox",
                     fillcolor=color,
                     line={"color": color, "width": 0.5},
-                    name=f"Cluster {int(cluster_label)}",
+                    name=band_name,
                     showlegend=True,
                 )
             )
             cluster_tick_vals.append(y_offset + size / 2)
-            cluster_tick_text.append(f"Cluster {int(cluster_label)}")
-            y_offset += size + 15
-
-        # Noise band (if any)
-        if -1 in unique_labels:
-            noise_mask = labels == -1
-            noise_scores = np.sort(sample_scores[noise_mask])
-            size = len(noise_scores)
-            y_vals = np.arange(y_offset, y_offset + size, dtype=float)
-            fig.add_trace(
-                go.Scatter(
-                    x=np.concatenate([[0.0], noise_scores, [0.0]]),
-                    y=np.concatenate([[y_vals[0]], y_vals, [y_vals[-1]]]),
-                    mode="lines",
-                    fill="tozerox",
-                    fillcolor="#AAAAAA",
-                    line={"color": "#AAAAAA", "width": 0.5},
-                    name="Noise",
-                    showlegend=True,
-                )
-            )
-            cluster_tick_vals.append(y_offset + size / 2)
-            cluster_tick_text.append("Noise")
+            cluster_tick_text.append(band_name)
             y_offset += size + 15
 
         fig.add_vline(
@@ -271,11 +218,7 @@ class SilhouettePlotExplorer(ClusteringExplorer):
             annotation_position="top right",
         )
 
-        title = (
-            explorer_info.name
-            if explorer_info.name
-            else f"Silhouette Plot — {algorithm}"
-        )
+        title = explorer_info.name if explorer_info.name else "Silhouette Plot"
         fig.update_layout(
             title=title,
             xaxis_title="Silhouette Coefficient",
@@ -326,7 +269,7 @@ class SilhouettePlotExplorer(ClusteringExplorer):
 
     def get_results(
         self, exploration_path: str, options: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    ) -> List[PlotlyArtifact]:
         """Load the saved silhouette figure and return it for the frontend.
 
         Parameters
@@ -338,11 +281,10 @@ class SilhouettePlotExplorer(ClusteringExplorer):
 
         Returns
         -------
-        Dict[str, Any]
-            Dictionary with keys ``"data"`` (JSON-serialised Plotly figure),
-            ``"type"`` (``"plotly_json"``), and ``"config"`` (empty dict).
+        List[PlotlyArtifact]
+            The saved figure, as the one artifact the card renders.
         """
         from plotly.io import read_json
 
         fig = read_json(exploration_path)
-        return {"data": fig.to_json(), "type": "plotly_json", "config": {}}
+        return [PlotlyArtifact(payload=fig.to_json())]

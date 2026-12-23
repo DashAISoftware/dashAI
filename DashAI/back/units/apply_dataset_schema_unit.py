@@ -67,6 +67,14 @@ class ApplyDatasetSchemaUnit(BaseUnit):
     this unit reads them off the dataset.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Apply Dataset Schema",
+        es="Aplicar Esquema del Dataset",
+        pt="Aplicar Esquema do Dataset",
+        de="Datensatzschema anwenden",
+        zh="应用数据集模式",
+    )
+
     SCHEMA = ApplyDatasetSchemaSchema
 
     REQUIRES = ("dataset", "inferred_types")

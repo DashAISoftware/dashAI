@@ -64,6 +64,13 @@ class SimpleImputerSchema(BaseSchema):
             de="Die Imputationsstrategie.",
             zh="插补策略。",
         ),
+        alias=MultilingualString(
+            en="Strategy",
+            es="Estrategia",
+            pt="Estratégia",
+            de="Strategie",
+            zh="策略",
+        ),
     )  # type: ignore
     fill_value: schema_field(
         none_type(union_type(int_field(), union_type(float_field(), string_field()))),
@@ -74,6 +81,13 @@ class SimpleImputerSchema(BaseSchema):
             pt="O valor para substituir os valores ausentes.",
             de="Der Wert zum Ersetzen fehlender Werte.",
             zh="用于替换缺失值的填充值。",
+        ),
+        alias=MultilingualString(
+            en="Fill value",
+            es="Valor de relleno",
+            pt="Valor de preenchimento",
+            de="Füllwert",
+            zh="填充值",
         ),
     )  # type: ignore
     add_indicator: schema_field(
@@ -89,6 +103,13 @@ class SimpleImputerSchema(BaseSchema):
             ),
             zh="如果为 True，则将 MissingIndicator 变换叠加到输出上。",
         ),
+        alias=MultilingualString(
+            en="Add missing indicator",
+            es="Agregar indicador de faltantes",
+            pt="Adicionar indicador de valores ausentes",
+            de="Indikator für fehlende Werte hinzufügen",
+            zh="添加缺失值指示器",
+        ),
     )  # type: ignore
     keep_empty_features: schema_field(
         bool_field(),
@@ -99,6 +120,13 @@ class SimpleImputerSchema(BaseSchema):
             pt="Se True, características vazias serão mantidas.",
             de="Wenn True, werden leere Merkmale beibehalten.",
             zh="如果为 True，则保留空特征。",
+        ),
+        alias=MultilingualString(
+            en="Keep empty features",
+            es="Conservar características vacías",
+            pt="Manter características vazias",
+            de="Leere Merkmale behalten",
+            zh="保留空特征",
         ),
     )  # type: ignore
 

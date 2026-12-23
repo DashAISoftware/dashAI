@@ -3,6 +3,7 @@ from typing import Any, Dict, Final, List
 
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.schema_fields import BaseSchema, schema_field, string_field
+from DashAI.back.core.utils import MultilingualString
 
 
 class PromptSchema(BaseSchema):
@@ -16,6 +17,13 @@ class PromptSchema(BaseSchema):
         string_field(),
         placeholder="",
         description="The prompt template with placeholders.",
+        alias=MultilingualString(
+            en="Prompt template",
+            es="Plantilla de prompt",
+            pt="Modelo de prompt",
+            de="Promptvorlage",
+            zh="提示词模板",
+        ),
     )  # type: ignore
 
 

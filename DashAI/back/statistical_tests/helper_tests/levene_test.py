@@ -47,10 +47,10 @@ class LeveneTest(BaseStatisticalTest):
             "robusto contra desvios da normalidade."
         ),
         de=(
-            "Test auf Varianzhomogenität zwischen Gruppen (Homoskedastizität), ",
-            "robust gegenüber Abweichungen von der Normalverteilung.",
+            "Test auf Varianzhomogenität zwischen Gruppen (Homoskedastizität), "
+            "robust gegenüber Abweichungen von der Normalverteilung."
         ),
-        zh=("用于检验组间方差齐性（同方差性）的检验，对偏离正态性的情况具有鲁棒性。",),
+        zh=("用于检验组间方差齐性（同方差性）的检验，对偏离正态性的情况具有鲁棒性。"),
     )
     ICON: str = "Balance"
     COLOR: str = "#4CAF50"

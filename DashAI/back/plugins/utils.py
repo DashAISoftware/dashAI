@@ -3,7 +3,8 @@ import json
 import logging
 import pathlib
 import sys
-from typing import TYPE_CHECKING, Iterable, List, Optional
+from email.utils import getaddresses
+from typing import TYPE_CHECKING, Dict, Iterable, List, Optional, Tuple
 
 import requests
 
@@ -35,6 +36,7 @@ __all__ = [
     "get_plugin_by_name_from_pypi",
     "get_plugins_from_pypi",
     "install_plugin",
+    "plugin_refusals",
     "register_plugin_components",
     "uninstall_plugin",
     "unregister_plugin_components",
@@ -43,6 +45,10 @@ __all__ = [
 _PYPI_SIMPLE_JSON_ACCEPT = "application/vnd.pypi.simple.v1+json"
 _PYPI_SIMPLE_URL = "https://pypi.org/simple/"
 _REQUEST_TIMEOUT_SECONDS = 15
+_MAX_LICENSE_NAME_LENGTH = 80
+
+_UNKNOWN_AUTHOR = "Unknown author"
+_UNKNOWN_LICENSE = "Unknown"
 
 # Author metadata that identifies a plugin as published by the official
 # DashAI account (PyPI user "dashai.nocode"). PyPI does not expose the
@@ -50,11 +56,14 @@ _REQUEST_TIMEOUT_SECONDS = 15
 # matching the package's declared author metadata.
 _VERIFIED_AUTHOR_EMAIL = "dashaisoftware@gmail.com"
 _VERIFIED_AUTHOR_NAME = "dashai team"
+_VERIFIED_PYPI_USERS = frozenset({"sirnasti", "emdiaz"})
 
 
-def _is_verified_author(author: str, author_email: str) -> bool:
+def _is_verified_author(
+    author: str, author_email: str, pypi_users: Iterable[str] = ()
+) -> bool:
     """Check whether a plugin's author metadata matches the official DashAI
-    account.
+    account or the project is held by a verified PyPI account.
 
     Parameters
     ----------
@@ -63,15 +72,24 @@ def _is_verified_author(author: str, author_email: str) -> bool:
     author_email : str
         The author email declared in the package metadata. PyPI may format
         this as a bare address or as "Name <address>".
+    pypi_users : Iterable[str], optional
+        The PyPI usernames holding a role on the project, as listed in the
+        "ownership" field of the PyPI JSON API. Compared case insensitively.
 
     Returns
     -------
     bool
-        True if the metadata matches the official DashAI author, else False.
+        True if the metadata matches the official DashAI author or any of the
+        PyPI users is verified, else False.
     """
     email = (author_email or "").lower()
     name = (author or "").lower()
-    return _VERIFIED_AUTHOR_EMAIL in email or name == _VERIFIED_AUTHOR_NAME
+    users = {(user or "").lower() for user in pypi_users}
+    return (
+        _VERIFIED_AUTHOR_EMAIL in email
+        or name == _VERIFIED_AUTHOR_NAME
+        or not users.isdisjoint(_VERIFIED_PYPI_USERS)
+    )
 
 
 def _get_pypi_project_status(plugin_name: str) -> str:
@@ -159,6 +177,116 @@ def pypi_project_exists(plugin_name: str) -> Optional[bool]:
     return None
 
 
+def _display_author(author: Optional[str], author_email: Optional[str]) -> str:
+    """Build the author shown for a plugin from the metadata the verified
+    check reads.
+
+    Parameters
+    ----------
+    author : str or None
+        The author name declared in the package metadata. When it is not
+        empty it is returned unchanged.
+    author_email : str or None
+        The author email declared in the package metadata. PEP 621 tools
+        write an author given with both name and email only here, as
+        "Name <address>", possibly several separated by commas.
+
+    Returns
+    -------
+    str
+        The author name, the names found in ``author_email`` joined with
+        ", ", or "Unknown author" when neither holds a name.
+    """
+    if isinstance(author, str) and author.strip():
+        return author
+    if not isinstance(author_email, str):
+        return _UNKNOWN_AUTHOR
+    names = []
+    for name, _ in getaddresses([author_email]):
+        name = name.strip()
+        if name and name not in names:
+            names.append(name)
+    return ", ".join(names) if names else _UNKNOWN_AUTHOR
+
+
+def _is_license_name(text: str) -> bool:
+    """Tell whether a license field holds a short license name.
+
+    Parameters
+    ----------
+    text : str
+        The stripped value of the ``license`` field.
+
+    Returns
+    -------
+    bool
+        False for an empty value, the "UNKNOWN" placeholder of old setuptools
+        releases, and a whole license text (several lines or too long).
+    """
+    return (
+        bool(text)
+        and text.upper() != "UNKNOWN"
+        and "\n" not in text
+        and len(text) <= _MAX_LICENSE_NAME_LENGTH
+    )
+
+
+def _license_from_classifiers(classifiers) -> List[str]:
+    """Read the license names of the "License ::" trove classifiers.
+
+    Parameters
+    ----------
+    classifiers : list of str or None
+        The ``classifiers`` field of the PyPI metadata.
+
+    Returns
+    -------
+    List[str]
+        The last segment of each license classifier, without duplicates and
+        skipping the bare "License :: OSI Approved" classifier.
+    """
+    if not isinstance(classifiers, list):
+        return []
+    names = []
+    for classifier in classifiers:
+        if not isinstance(classifier, str):
+            continue
+        parts = [part.strip() for part in classifier.split("::")]
+        if len(parts) < 2 or parts[0] != "License":
+            continue
+        if parts[1:] == ["OSI Approved"]:
+            continue
+        name = parts[-1]
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def _license_name(info: dict) -> str:
+    """Pick the license shown for a plugin from its PyPI metadata.
+
+    Parameters
+    ----------
+    info : dict
+        The ``info`` object of the PyPI JSON API for the project.
+
+    Returns
+    -------
+    str
+        The ``license_expression`` (PEP 639) when present, else the
+        ``license`` field when it is a short name, else the names of the
+        "License ::" classifiers joined with ", ", else "Unknown".
+    """
+    expression = info.get("license_expression")
+    if isinstance(expression, str) and expression.strip():
+        return expression.strip()
+    license_field = info.get("license")
+    if isinstance(license_field, str) and _is_license_name(license_field.strip()):
+        return license_field.strip()
+    names = _license_from_classifiers(info.get("classifiers"))
+    return ", ".join(names) if names else _UNKNOWN_LICENSE
+
+
 def get_plugin_by_name_from_pypi(plugin_name: str) -> dict:
     """
     Get a plugin json data from PyPI by its name.
@@ -204,12 +332,17 @@ def get_plugin_by_name_from_pypi(plugin_name: str) -> dict:
 
     raw_plugin["tags"] = [{"name": keyword} for keyword in keywords]
 
+    ownership = response_data.get("ownership") or {}
     raw_plugin["verified"] = _is_verified_author(
-        raw_plugin.get("author"), raw_plugin.get("author_email")
+        raw_plugin.get("author"),
+        raw_plugin.get("author_email"),
+        [role.get("user") for role in ownership.get("roles") or []],
     )
 
-    if raw_plugin["author"] is None or raw_plugin["author"] == "":
-        raw_plugin["author"] = "Unknown author"
+    raw_plugin["author"] = _display_author(
+        raw_plugin.get("author"), raw_plugin.get("author_email")
+    )
+    raw_plugin["license"] = _license_name(raw_plugin)
 
     raw_plugin["installed_version"] = raw_plugin["version"]
     raw_plugin["lastest_version"] = raw_plugin["version"]
@@ -310,11 +443,90 @@ def install_plugin(plugin_name: str) -> List[type]:
     return installed_plugins
 
 
+def _plugin_distributions() -> Dict[type, str]:
+    """Name the distribution that brings each plugin component.
+
+    Returns
+    ----------
+    Dict[type, str]
+        Each component class an installed entry point loads, with the name of
+        its distribution. A component whose entry point has no distribution,
+        or does not load, is left out.
+    """
+    distributions: Dict[type, str] = {}
+    try:
+        plugins = entry_points(group="dashai.plugins")
+    except Exception:
+        logger.exception("Could not list the plugin entry points")
+        return distributions
+    for plugin in plugins:
+        dist = getattr(plugin, "dist", None)
+        if dist is None:
+            continue
+        try:
+            distributions.setdefault(plugin.load(), dist.name)
+        except Exception:
+            continue
+    return distributions
+
+
+def plugin_refusals(components: Iterable[type]) -> Dict[type, str]:
+    """Say which plugin components the registry must refuse, plugin by plugin.
+
+    A plugin is registered whole or not at all: when the registry would refuse
+    one of its components, for a column field its family does not admit, every
+    component of the same plugin is refused with it. The components are put
+    in plugins by the distribution of their entry point, or, without one, by
+    their top-level package.
+
+    Parameters
+    ----------
+    components : Iterable[type]
+        Plugin component classes.
+
+    Returns
+    ----------
+    Dict[type, str]
+        Each component to refuse, with the reason. Empty when every plugin may
+        be registered.
+    """
+    from DashAI.back.dependencies.registry.component_registry import (
+        ComponentRegistry,
+    )
+
+    distributions = _plugin_distributions()
+    plugins: Dict[str, List[type]] = {}
+    for component in components:
+        plugin = distributions.get(component) or component.__module__.split(".")[0]
+        plugins.setdefault(plugin, []).append(component)
+
+    refusals: Dict[type, str] = {}
+    for plugin, members in plugins.items():
+        reasons = {
+            member: reason
+            for member in members
+            if (reason := ComponentRegistry.column_field_refusal(member))
+        }
+        if not reasons:
+            continue
+        for member in members:
+            refusals[member] = reasons.get(member) or (
+                f"{member.__name__} is not registered either: it belongs to the "
+                f"plugin {plugin}, and a plugin is registered whole or not at all."
+            )
+    return refusals
+
+
 def register_plugin_components(
     plugins: List[type], component_registry: "ComponentRegistry"
-):
+) -> List[Tuple[type, str]]:
     """
     Register the plugins in the component registry
+
+    A plugin is registered whole or not at all. When a component declares a
+    column field its family does not admit, no component of its plugin is
+    registered: each one is returned with the reason, which is logged as an
+    error. The other plugins are registered.
 
     Parameters
     ----------
@@ -323,9 +535,22 @@ def register_plugin_components(
         registry
     component_registry : ComponentRegistry
         The current app component registry
+
+    Returns
+    ----------
+    List[Tuple[type, str]]
+        The components refused, each with the reason.
     """
+    refusals = plugin_refusals(plugins)
+    refused: List[Tuple[type, str]] = []
     for plugin in plugins:
-        component_registry.register_component(plugin)
+        reason = refusals.get(plugin)
+        if reason is None:
+            component_registry.register_component(plugin)
+            continue
+        logger.error("Plugin component not registered: %s", reason)
+        refused.append((plugin, reason))
+    return refused
 
 
 def uninstall_plugin(
@@ -402,5 +627,8 @@ def unregister_plugin_components(
         A list of plugins' classes wanted to be removed from the component registry
     """
     for plugin in plugins:
+        # A component refused when it was registered is not in the registry.
+        if plugin.__name__ not in component_registry:
+            continue
         component_registry.unregister_component(plugin)
     return list(plugins)

@@ -1,7 +1,7 @@
 """Unit that runs a trained model over a dataset and decodes its output."""
 
 import logging
-from typing import TYPE_CHECKING, Any, List
+from typing import TYPE_CHECKING, Any, List, Optional
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
@@ -56,18 +56,19 @@ class PredictSchema(BaseSchema):
         ),
     )  # type: ignore
     output_columns: schema_field(
-        list_field(string_field(), min_items=1),
+        list_field(string_field()),
         placeholder=[],
         description=MultilingualString(
-            en="Names of the columns the model predicts. Only the first one is "
-            "used: it names the column the predictions are written to.",
-            es="Nombres de las columnas que el modelo predice. Solo se usa la "
-            "primera: da nombre a la columna donde se escriben las predicciones.",
-            pt="Nomes das colunas que o modelo prevê. Apenas a primeira é "
-            "usada: dá nome à coluna onde as previsões são escritas.",
-            de="Namen der Spalten, die das Modell vorhersagt. Nur die erste "
-            "wird verwendet: sie benennt die Spalte für die Vorhersagen.",
-            zh="模型预测的列名。仅使用第一个：它命名写入预测结果的列。",
+            en="Names of the session's output columns, empty for a task without "
+            "a target. The task decodes the predictions against the first one.",
+            es="Nombres de las columnas de salida de la sesión, vacío para una "
+            "tarea sin objetivo. La tarea decodifica las predicciones según la "
+            "primera.",
+            pt="Nomes das colunas de saída da sessão, vazio para uma tarefa sem "
+            "alvo. A tarefa decodifica as previsões segundo a primeira.",
+            de="Namen der Ausgabespalten der Sitzung, leer für eine Aufgabe ohne "
+            "Zielspalte. Die Aufgabe dekodiert die Vorhersagen anhand der ersten.",
+            zh="会话的输出列名，没有目标的任务为空。任务根据第一个输出列解码预测结果。",
         ),
         alias=MultilingualString(
             en="Output columns",
@@ -85,7 +86,7 @@ def predict_labels(
     model_input: "DashAIDataset",
     train_dataset: "DashAIDataset",
     input_columns: List[str],
-    output_column: str,
+    output_column: Optional[str],
 ):
     """Predict on prepared rows and turn the raw output into the task's labels.
 
@@ -96,7 +97,8 @@ def predict_labels(
     Parameters
     ----------
     task : BaseTask
-        Task instance whose ``process_predictions`` maps raw output to labels.
+        Task instance that asks the model for its output (``model_output``)
+        and maps it to labels (``process_predictions``).
     model : BaseModel
         The trained model.
     model_input : DashAIDataset
@@ -105,8 +107,9 @@ def predict_labels(
         Dataset carrying the training column types (rows are not needed).
     input_columns : list of str
         Columns the model was trained on.
-    output_column : str
-        Target column whose type decodes the predictions.
+    output_column : str or None
+        Target column whose type decodes the predictions; None for a task
+        without a target.
 
     Returns
     -------
@@ -117,7 +120,7 @@ def predict_labels(
 
     prepared_dataset = model_input.select_columns(input_columns)
     try:
-        y_pred_proba = np.array(model.predict(prepared_dataset))
+        raw_output = np.array(task.model_output(model, prepared_dataset))
     except Exception as e:
         # Most models (KNN, SVM, logistic regression...) cannot predict rows
         # with missing values, and scikit-learn only says "Input X contains
@@ -129,7 +132,7 @@ def predict_labels(
         if message is None:
             raise
         raise ValueError(message) from e
-    return task.process_predictions(train_dataset, y_pred_proba, output_column)
+    return task.process_predictions(train_dataset, raw_output, output_column)
 
 
 class PredictUnit(BaseUnit):
@@ -153,6 +156,14 @@ class PredictUnit(BaseUnit):
     ``predict``, and preparing beforehand would break the ones that replace
     their input columns with derived features.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Predict",
+        es="Predecir",
+        pt="Prever",
+        de="Vorhersagen",
+        zh="预测",
+    )
 
     SCHEMA = PredictSchema
 
@@ -200,7 +211,10 @@ class PredictUnit(BaseUnit):
             model=ctx.require("model"),
             train_dataset=ctx.require("train_dataset"),
             input_columns=self.config["input_columns"],
-            output_column=self.config["output_columns"][0],
+            # The column a target decodes against, if the task has one. The
+            # name the prediction is saved under is the task's to declare
+            # (``prediction_column``), not this one's.
+            output_column=next(iter(self.config["output_columns"]), None),
         )
 
         ctx.put("y_pred", y_pred)

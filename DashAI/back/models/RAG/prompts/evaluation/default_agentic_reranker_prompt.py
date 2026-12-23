@@ -154,11 +154,25 @@ class DefaultAgenticRerankerPromptSchema(BaseSchema):
             de="Sprache der generierten Anweisungen.",
             zh="生成指令的语言。",
         ),
+        alias=MultilingualString(
+            en="Language",
+            es="Idioma",
+            pt="Idioma",
+            de="Sprache",
+            zh="语言",
+        ),
     )
     template: schema_field(
         string_field(),
         placeholder="",
         description="The prompt template with placeholders.",
+        alias=MultilingualString(
+            en="Prompt template",
+            es="Plantilla de prompt",
+            pt="Modelo de prompt",
+            de="Promptvorlage",
+            zh="提示词模板",
+        ),
     )
 
 
@@ -184,7 +198,7 @@ class DefaultAgenticRerankerPrompt(AgenticRerankerPrompt):
         en="Default Agentic Reranker Prompt",
         es="Prompt Agéntico de Reranking Predeterminado",
         pt="Prompt Agêntico de Reranking Padrão",
-        de="Standard-Prompt für den agentischen Reranker",
+        de="Standardprompt für den agentischen Reranker",
         zh="默认智能体重排提示词",
     )
 

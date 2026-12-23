@@ -25,10 +25,10 @@ class HyperOptSchema(BaseSchema):
             zh="每次研究的试验次数，必须为正整数。",
         ),
         alias=MultilingualString(
-            en="N trials",
-            es="N pruebas",
-            pt="N tentativas",
-            de="N Versuche",
+            en="Number of trials",
+            es="Número de pruebas",
+            pt="Número de tentativas",
+            de="Anzahl der Versuche",
             zh="试验次数",
         ),
     )  # type: ignore
@@ -51,7 +51,7 @@ class HyperOptSchema(BaseSchema):
                 "ou 'rand' (Aleatório)."
             ),
             de=(
-                "Der Abtastalgorithmus für die Hyperparameter-Optimierung. "
+                "Der Abtastalgorithmus für die Hyperparameteroptimierung. "
                 "Muss 'tpe' (Tree-structured Parzen Estimator) oder 'rand' (Zufällig) "
                 "sein."
             ),
@@ -82,7 +82,7 @@ class HyperOptOptimizer(BaseOptimizer):
         en="Hyperparameter optimization using HyperOpt library.",
         es="Optimización de hiperparámetros usando la librería HyperOpt.",
         pt="Otimização de hiperparâmetros usando a biblioteca HyperOpt.",
-        de="Hyperparameter-Optimierung mit der HyperOpt-Bibliothek.",
+        de="Hyperparameteroptimierung mit der HyperOpt-Bibliothek.",
         zh="使用 HyperOpt 库进行超参数优化。",
     )
     COLOR: str = "#FF5722"

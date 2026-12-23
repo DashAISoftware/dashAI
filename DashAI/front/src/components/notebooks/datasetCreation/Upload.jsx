@@ -18,7 +18,6 @@ import {
 import PreviewDataset from "./PreviewDataset";
 
 import { useSnackbar } from "notistack";
-import JSZip from "jszip";
 import { useTranslation } from "react-i18next";
 import { useTourContext } from "../../tour/TourProvider";
 
@@ -80,12 +79,16 @@ function Upload({
     setFile(file);
   };
 
-  // helper to extract allowed extensions from acceptAttr (returns lowercase extensions like ".csv")
+  // helper to extract the extensions allowed inside a zip from acceptAttr (returns lowercase
+  // extensions like ".csv"). ".zip" is skipped: it only says the upload may be zipped, not what
+  // the zip must contain, so a loader that lists only ".zip" (e.g. ImageDataLoader) accepts any
+  // zip and its contents are validated by the backend.
   const getAllowedExtensions = (accept) => {
     if (!accept) return [];
     const parts = accept.split(",").map((p) => p.trim().toLowerCase());
     const exts = [];
     for (const p of parts) {
+      if (p === ".zip") continue;
       if (p.startsWith(".")) exts.push(p);
       else if (p.endsWith("/*")) {
         // common mappings for wildcards when inspecting zips
@@ -138,6 +141,7 @@ function Upload({
       }
 
       const arrayBuffer = await file.arrayBuffer();
+      const { default: JSZip } = await import("jszip");
       const zip = await JSZip.loadAsync(arrayBuffer);
 
       let found = false;

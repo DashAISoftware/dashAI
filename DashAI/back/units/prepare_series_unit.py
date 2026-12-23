@@ -3,6 +3,7 @@
 import logging
 
 from DashAI.back.core.schema_fields import BaseSchema
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.job.base_job import JobError
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
@@ -48,6 +49,14 @@ class PrepareSeriesUnit(BaseUnit, SplitterScopeMixin):
     an ``x`` and a ``y``, and a backtest's cuts are not partitions of rows, so
     this publishes different keys.
     """
+
+    DISPLAY_NAME = MultilingualString(
+        en="Prepare Series",
+        es="Preparar Serie",
+        pt="Preparar Série",
+        de="Zeitreihe vorbereiten",
+        zh="准备序列",
+    )
 
     SCHEMA = PrepareSeriesSchema
 

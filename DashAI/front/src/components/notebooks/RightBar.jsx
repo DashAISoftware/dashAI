@@ -1,19 +1,14 @@
 import { useState, useEffect, useMemo } from "react";
 import SideBar from "../threeSectionLayout/panelContainers/SideBar";
 import { evaluateColumnEligibility } from "../../utils/columnEligibility";
-import {
-  Box,
-  Typography,
-  Tabs,
-  Tab,
-  ToggleButtonGroup,
-  ToggleButton,
-} from "@mui/material";
+import { getColumnTypeListLabel } from "../../utils/typesLists";
+import { Box, Typography, Tabs, Tab, ToggleButton } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { ViewList, ViewModule } from "@mui/icons-material";
 import AnalyticsIcon from "@mui/icons-material/Analytics";
 import TransformIcon from "@mui/icons-material/Transform";
 import SearchBar from "../threeSectionLayout/SearchBar";
+import PillToggleButtonGroup from "../shared/PillToggleButtonGroup";
 import DescriptionPanel from "./DescriptionPanel";
 import ToolList from "./tool/ToolList";
 import ToolGrid from "./tool/ToolGrid";
@@ -37,14 +32,15 @@ function SectionHeader({ icon: Icon, label, count, mt, theme, t }) {
         mb: 3,
         mt: mt ?? 0,
         pb: 1,
-        borderBottom: "1px solid",
-        borderColor: theme.palette.divider,
+        borderBottom: `1px solid ${theme.palette.ui.border}`,
       }}
     >
-      <Icon sx={{ fontSize: 18, color: theme.palette.accent.main }} />
+      <Icon sx={{ fontSize: 18, color: theme.palette.primary.main }} />
       <Typography
-        variant="subtitle2"
-        sx={{ flex: 1, color: "text.primary", fontWeight: 600 }}
+        variant="sectionLabel"
+        component="div"
+        color="text.secondary"
+        sx={{ flex: 1 }}
       >
         {label}
       </Typography>
@@ -99,7 +95,7 @@ export default function RightBar({ notebook, onToggle }) {
   const tourContext = useTourContext();
   const [viewMode, setViewMode] = useState("list");
   const { enqueueSnackbar } = useSnackbar();
-  const { explorersAndConverters, columnTypes } = useExplorersAndConverters();
+  const { columnTypes } = useExplorersAndConverters();
   const { t } = useTranslation(["datasets", "common"]);
   const dataKind = notebook?.data_kind ?? "dataset";
 
@@ -150,36 +146,8 @@ export default function RightBar({ notebook, onToggle }) {
     // The metadata contract lives in one place now: this used to be one of four
     // hand-written copies, and the copy in the exploration wizard had gone stale
     // on both the blacklist key and the empty-list polarity.
-    // Restrict selectable columns to those used by the last converter (if
-    // required). Applied to the candidates before the shared eligibility check
-    // so its cardinality count only sees the columns the converter produced.
-    let candidateColumns = datasetColumns;
-    if (
-      explorer?.metadata?.restricts_to_converter_columns &&
-      explorer?.metadata?.requires_converter_class
-    ) {
-      const latestConverter = [...explorersAndConverters]
-        .filter(
-          (item) =>
-            item.type === "converter" &&
-            item.status === 3 &&
-            item.converter === explorer.metadata.requires_converter_class,
-        )
-        .sort((a, b) => (b.id || 0) - (a.id || 0))[0];
-      if (latestConverter) {
-        const converterColNames = new Set(
-          (latestConverter?.parameters?.scope?.columns || []).map(
-            (c) => c.columnName,
-          ),
-        );
-        candidateColumns = datasetColumns.filter((col) =>
-          converterColNames.has(col.columnName),
-        );
-      }
-    }
-
     const { validColumns, shortfall, restrictions, restricted } =
-      evaluateColumnEligibility(explorer?.metadata, candidateColumns, {
+      evaluateColumnEligibility(explorer?.metadata, datasetColumns, {
         unknownLabel: t("common:unknown"),
       });
 
@@ -209,43 +177,8 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
     if (validColumns.length === 0 && restricted && restrictions.length > 0) {
       disabled = true;
       tooltip += `\n\n${t("datasets:error.noValidColumnsWithDtypesMentioned", {
-        dtypes: restrictions.join(", "),
+        dtypes: getColumnTypeListLabel(restrictions, t),
       })}`;
-    }
-
-    // Check if a required converter class has been run and finished
-    const requiresConverterClass = explorer?.metadata?.requires_converter_class;
-    if (requiresConverterClass) {
-      const finishedConverters = explorersAndConverters.filter(
-        (item) =>
-          item.type === "converter" &&
-          item.status === 3 &&
-          item.converter === requiresConverterClass,
-      );
-      if (finishedConverters.length === 0) {
-        disabled = true;
-        tooltip += `\n\n${t("datasets:error.requiresConverter", {
-          converterClass: requiresConverterClass,
-        })}`;
-      } else {
-        // Check if a specific algorithm is required (e.g. hdbscan, agglomerative)
-        const requiresAlgorithm =
-          explorer?.metadata?.requires_algorithm?.toLowerCase();
-        if (requiresAlgorithm) {
-          const latest = [...finishedConverters].sort(
-            (a, b) => (b.id || 0) - (a.id || 0),
-          )[0];
-          const usedAlgorithm = (
-            latest?.parameters?.params?.algorithm?.toLowerCase() ?? ""
-          ).replace(/clustering$/, "");
-          if (usedAlgorithm !== requiresAlgorithm) {
-            disabled = true;
-            tooltip += `\n\n${t("datasets:error.requiresAlgorithm", {
-              algorithm: requiresAlgorithm,
-            })}`;
-          }
-        }
-      }
     }
 
     return { disabled, tooltip, validColumns };
@@ -283,7 +216,7 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
     if (validColumns.length === 0 && restricted && restrictions.length > 0) {
       disabled = true;
       tooltip += `\n\n${t("datasets:error.noValidColumnsWithDtypesMentioned", {
-        dtypes: restrictions.join(", "),
+        dtypes: getColumnTypeListLabel(restrictions, t),
       })}`;
     }
 
@@ -302,7 +235,7 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
           notebook,
         };
       }),
-    [explorers, datasetColumns, notebook?.id, explorersAndConverters],
+    [explorers, datasetColumns, notebook?.id],
   );
 
   const validatedConverters = useMemo(
@@ -403,7 +336,10 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
               value={activeTab}
               onChange={handleChangeTab}
               centered
-              sx={{ flexShrink: 0 }}
+              sx={{
+                flexShrink: 0,
+                borderBottom: `1px solid ${theme.palette.ui.border}`,
+              }}
             >
               <Tab
                 data-tour="explorers-tab"
@@ -461,25 +397,17 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
                   flexShrink: 0,
                 }}
               >
-                <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                <Typography
+                  variant="sectionLabel"
+                  component="div"
+                  color="text.secondary"
+                >
                   {t("datasets:label.viewMode")}
                 </Typography>
-                <ToggleButtonGroup
+                <PillToggleButtonGroup
                   value={viewMode}
-                  exclusive
                   onChange={(_, newMode) => newMode && setViewMode(newMode)}
                   size="small"
-                  sx={{
-                    "& .MuiToggleButton-root": {
-                      color: "text.secondary",
-                      border: "1px solid",
-                      borderColor: theme.palette.ui.border,
-                      "&.Mui-selected": {
-                        bgcolor: theme.palette.ui.border,
-                        color: theme.palette.accent.main,
-                      },
-                    },
-                  }}
                 >
                   <ToggleButton value="list">
                     <ViewList sx={{ fontSize: 18 }} />
@@ -487,7 +415,7 @@ ${t("datasets:error.noValidColumnsForExplorer")}`;
                   <ToggleButton value="grid">
                     <ViewModule sx={{ fontSize: 18 }} />
                   </ToggleButton>
-                </ToggleButtonGroup>
+                </PillToggleButtonGroup>
               </Box>
 
               {/* Tool list and description */}

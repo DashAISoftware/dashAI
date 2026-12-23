@@ -207,6 +207,8 @@ def test_status_hooks_and_job_name(client):
     assert _get_row(client, document_id).status == DocumentStatus.DELIVERED
     job.set_status_as_error()
     assert _get_row(client, document_id).status == DocumentStatus.ERROR
+    job.set_status_as_cancelled()
+    assert _get_row(client, document_id).status == DocumentStatus.CANCELLED
     assert job.get_job_name() == "Document: Report"
     assert DocumentJob(kwargs={"document_id": 1}).get_job_name() == "Document load"
 
@@ -218,7 +220,7 @@ def test_on_cancel_removes_partial_output(client, tmp_path):
     with client.app.container["session_factory"]() as db:
         row = db.get(DataDocument, document_id)
         row.file_path = str(partial)
-        row.set_status_as_started()
+        row.set_status_as_cancelled()
         db.commit()
     temp_dir, _ = _upload(tmp_path, "notes.txt", b"Body.")
 
@@ -227,7 +229,7 @@ def test_on_cancel_removes_partial_output(client, tmp_path):
     ).on_cancel()
 
     row = _get_row(client, document_id)
-    assert row.status == DocumentStatus.ERROR
+    assert row.status == DocumentStatus.CANCELLED
     assert row.file_path == ""
     assert not partial.exists()
     assert not temp_dir.exists()

@@ -39,6 +39,13 @@ class F1(ClassificationMetric):
     - [2] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="F1 Score",
+        es="Puntuación F1",
+        pt="Pontuação F1",
+        de="F1-Score",
+        zh="F1 分数",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Harmonic mean of precision and recall, "

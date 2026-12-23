@@ -122,7 +122,7 @@ class OcclusionSaliency(BaseLocalExplainer):
         es="Saliencia por oclusión",
         pt="Saliência por oclusão",
         zh="遮挡显著性",
-        de="Okklusions-Salienz",
+        de="Okklusionssalienz",
     )
     DESCRIPTION = MultilingualString(
         en=(

@@ -22,9 +22,9 @@ if TYPE_CHECKING:
 
 
 class MLPRegressorSchema(BaseSchema):
-    """Schema that configures the Multi-layer Perceptron (MLP) Regressor.
+    """Schema that configures the Multilayer Perceptron (MLP) Regressor.
 
-    The MLP Regressor is a fully-connected feedforward neural network with a single
+    The MLP Regressor is a fully connected feedforward neural network with a single
     hidden layer, trained with backpropagation using the Adam optimiser and mean
     squared error loss. It is used for tabular regression tasks. The underlying
     implementation uses PyTorch (``torch.nn``).
@@ -308,7 +308,7 @@ class MLPRegression(CategoricalEncoderMixin, RegressionModel):
 
     SCHEMA = MLPRegressorSchema
     DISPLAY_NAME: str = MultilingualString(
-        en="Multi-layer Perceptron (MLP) Regression",
+        en="Multilayer Perceptron (MLP) Regression",
         es="Perceptrón Multicapa (MLP) Regresión",
         pt="Regressor MLP",
         de="Mehrschichtiges Perzeptron (MLP) Regression",
@@ -663,7 +663,10 @@ class MLPRegression(CategoricalEncoderMixin, RegressionModel):
 
         # weights_only=False is required because the checkpoint stores the
         # fitted categorical encoders (e.g. a scikit-learn OneHotEncoder), which
-        # are not part of torch's safe-globals allowlist.
+        # are not part of torch's safe-globals allowlist. Like every
+        # scikit-learn model saved with joblib, loading it unpickles code, so
+        # only checkpoints from a trusted source should be loaded; importing a
+        # package that carries one asks the user to confirm that trust.
         data = torch.load(filename, weights_only=False)
         instance = MLPRegression(**data["params"])
 

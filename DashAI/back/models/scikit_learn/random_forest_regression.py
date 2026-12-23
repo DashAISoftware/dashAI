@@ -39,10 +39,10 @@ class RandomForestRegressionSchema(BaseSchema):
             zh="森林中树的数量。",
         ),
         alias=MultilingualString(
-            en="N estimators",
-            es="N estimadores",
-            pt="N estimadores",
-            de="Anzahl Schätzer",
+            en="Number of estimators",
+            es="Número de estimadores",
+            pt="Número de estimadores",
+            de="Anzahl der Schätzer",
             zh="估计器数量",
         ),
     )  # type: ignore
@@ -201,11 +201,27 @@ class RandomForestRegressionSchema(BaseSchema):
         low=2,
         high=255,
         description=MultilingualString(
-            en="Grow trees with max_leaf_nodes in best-first fashion.",
-            es="Crecer árboles con max_leaf_nodes de manera best-first.",
-            pt="Crescer árvores com max_leaf_nodes de maneira melhor-primeiro.",
-            de="Bäume mit max_leaf_nodes Blättern nach Best-First-Strategie wachsen.",
-            zh="以最优先方式生长具有max_leaf_nodes的树。",
+            en=(
+                "Maximum number of leaf nodes per tree. Trees grow by expanding the "
+                "best nodes first until they reach this limit."
+            ),
+            es=(
+                "Número máximo de nodos hoja por árbol. Los árboles crecen "
+                "expandiendo primero los mejores nodos hasta llegar a este límite."
+            ),
+            pt=(
+                "Número máximo de nós folha por árvore. As árvores crescem "
+                "expandindo primeiro os melhores nós até atingir esse limite."
+            ),
+            de=(
+                "Maximale Anzahl der Blattknoten pro Baum. Die Bäume wachsen, indem "
+                "zuerst die besten Knoten erweitert werden, bis diese Grenze "
+                "erreicht ist."
+            ),
+            zh=(
+                "每棵树的最大叶节点数。树按最优优先的方式生长，"
+                "先扩展最好的节点，直到达到此上限。"
+            ),
         ),
         alias=MultilingualString(
             en="Max leaf nodes",
@@ -304,7 +320,11 @@ class RandomForestRegressionSchema(BaseSchema):
             zh="拟合和预测时并行运行的作业数。",
         ),
         alias=MultilingualString(
-            en="N jobs", es="N trabajos", pt="N tarefas", de="Anzahl Jobs", zh="作业数"
+            en="Number of parallel jobs",
+            es="Número de trabajos en paralelo",
+            pt="Número de tarefas em paralelo",
+            de="Anzahl der parallelen Jobs",
+            zh="并行作业数",
         ),
     )  # type: ignore
 
@@ -313,7 +333,7 @@ class RandomForestRegressionSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator to use "
+                "The seed of the pseudorandom number generator to use "
                 "when shuffling the data."
             ),
             es=(
@@ -325,7 +345,7 @@ class RandomForestRegressionSchema(BaseSchema):
                 "ao embaralhar os dados."
             ),
             de=(
-                "Der Startwert des Pseudo-Zufallszahlengenerators beim Mischen der "
+                "Der Startwert des Pseudozufallszahlengenerators beim Mischen der "
                 "Daten."
             ),
             zh="打乱数据时使用的伪随机数生成器种子。",
@@ -410,7 +430,7 @@ class RandomForestRegressionSchema(BaseSchema):
             ),
             de=(
                 "Wenn Bootstrap True ist, die Anzahl der aus X zu ziehenden Proben "
-                "zum Trainieren jedes Basis-Schätzers."
+                "zum Trainieren jedes Basisschätzers."
             ),
             zh="若bootstrap为True，从X中抽取用于训练每个基估计器的样本数。",
         ),

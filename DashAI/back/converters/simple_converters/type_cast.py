@@ -36,6 +36,13 @@ class TypeCastSchema(BaseSchema):
             de="Zieltyp, in den die Spalten im Geltungsbereich umgewandelt werden.",
             zh="要将范围内的列转换为的目标类型。",
         ),
+        alias=MultilingualString(
+            en="Target type",
+            es="Tipo de destino",
+            pt="Tipo de destino",
+            de="Zieltyp",
+            zh="目标类型",
+        ),
     )  # type: ignore
     on_error: schema_field(
         enum_field(ON_ERROR_MODES),
@@ -67,6 +74,13 @@ class TypeCastSchema(BaseSchema):
             zh="当某列无法安全转换时的处理方式：'raise' 以详细错误信息终止，"
             "或 'skip' 保持该列不变并继续处理其余列。",
         ),
+        alias=MultilingualString(
+            en="When conversion fails",
+            es="Si la conversión falla",
+            pt="Se a conversão falhar",
+            de="Wenn die Umwandlung fehlschlägt",
+            zh="转换失败时",
+        ),
     )  # type: ignore
 
 
@@ -97,31 +111,33 @@ class TypeCast(BasicPreprocessingConverter, BaseConverter):
             "Changes the type of the selected columns (Integer, Float, Text, "
             "or Categorical), using the same validation used in the dataset "
             "upload preview. Columns that cannot be safely converted are "
-            "either reported as an error or skipped, depending on 'on_error'."
+            "either reported as an error or skipped, depending on "
+            "'When conversion fails'."
         ),
         es=(
             "Cambia el tipo de las columnas seleccionadas (Integer, Float, "
             "Text o Categorical), usando la misma validación empleada en la "
             "vista previa de carga del dataset. Las columnas que no pueden "
             "convertirse de forma segura se reportan como error o se omiten, "
-            "según 'on_error'."
+            "según 'Si la conversión falla'."
         ),
         pt=(
             "Altera o tipo das colunas selecionadas (Integer, Float, Text ou "
             "Categorical), usando a mesma validação empregada na pré-"
             "visualização de upload do dataset. Colunas que não podem ser "
             "convertidas com segurança são reportadas como erro ou "
-            "ignoradas, dependendo de 'on_error'."
+            "ignoradas, dependendo de 'Se a conversão falhar'."
         ),
         de=(
             "Ändert den Typ der ausgewählten Spalten (Integer, Float, Text "
             "oder Categorical) und verwendet dabei dieselbe Validierung wie "
             "in der Upload-Vorschau des Datensatzes. Spalten, die nicht "
-            "sicher konvertiert werden können, werden je nach 'on_error' "
-            "entweder als Fehler gemeldet oder übersprungen."
+            "sicher konvertiert werden können, werden je nach Einstellung von "
+            "'Wenn die Umwandlung fehlschlägt' entweder als Fehler gemeldet oder "
+            "übersprungen."
         ),
         zh="使用与数据集上传预览相同的验证规则，更改所选列的类型（Integer、"
-        "Float、Text 或 Categorical）。无法安全转换的列将根据 'on_error' "
+        "Float、Text 或 Categorical）。无法安全转换的列将根据“转换失败时”的设置"
         "报告为错误或被跳过。",
     )
     SHORT_DESCRIPTION = MultilingualString(

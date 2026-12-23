@@ -34,6 +34,13 @@ class Accuracy(ClassificationMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.accuracy_score.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Accuracy",
+        es="Exactitud",
+        pt="Acurácia",
+        de="Genauigkeit",
+        zh="准确率",
+    )
     DESCRIPTION = MultilingualString(
         en=(
             "Proportion of correct predictions over all samples, "

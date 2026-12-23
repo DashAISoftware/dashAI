@@ -115,6 +115,13 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
                 "默认为默认语义检索器和关键词检索器，可随时修改。"
             ),
         ),
+        alias=MultilingualString(
+            en="Child retrievers",
+            es="Recuperadores hijos",
+            pt="Recuperadores filhos",
+            de="Untergeordnete Retriever",
+            zh="子检索器",
+        ),
     )  # type: ignore
 
     max_chunks: schema_field(
@@ -122,10 +129,17 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
         placeholder=DEFAULT_MAX_CHUNKS,
         description=MultilingualString(
             en="Maximum number of chunks the accumulated pool may hold.",
-            es="Número máximo de fragmentos que puede contener el conjunto acumulado.",
+            es="Número máximo de segmentos que puede contener el conjunto acumulado.",
             pt="Número máximo de trechos que o conjunto acumulado pode conter.",
             de="Maximale Anzahl von Fragmenten im gesammelten Pool.",
             zh="累积池可容纳的最大片段数量。",
+        ),
+        alias=MultilingualString(
+            en="Max chunks",
+            es="Máximo de segmentos",
+            pt="Máximo de trechos",
+            de="Maximale Fragmentanzahl",
+            zh="最大片段数",
         ),
     )  # type: ignore
 
@@ -144,6 +158,13 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
             de="Maximale Anzahl von Abrufrunden. Ein Planungsaufruf plus"
             " höchstens diese Zahl minus eins Bewertungsaufrufe.",
             zh="最大检索轮数。一次规划调用加上最多该数量减一次评估调用。",
+        ),
+        alias=MultilingualString(
+            en="Max iterations",
+            es="Iteraciones máximas",
+            pt="Iterações máximas",
+            de="Maximale Iterationen",
+            zh="最大迭代次数",
         ),
     )  # type: ignore
 
@@ -189,6 +210,13 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
             de="Der Prompt zur Auswahl der Kinder und Beurteilung der Suffizienz.",
             zh="用于选择子检索器并判断充分性的提示词。",
         ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
+        ),
     )  # type: ignore
 
     llm_model: schema_field(
@@ -211,6 +239,13 @@ class AgenticEnsembleRetrieverSchema(RetrievalExpansionSchema):
                 "选择子检索器并判断充分性的语言模型。默认为默认 RAG 函数调用 LLM，"
                 "可随时修改。"
             ),
+        ),
+        alias=MultilingualString(
+            en="Language model",
+            es="Modelo de lenguaje",
+            pt="Modelo de linguagem",
+            de="Sprachmodell",
+            zh="语言模型",
         ),
     )  # type: ignore
 
@@ -241,7 +276,7 @@ class AgenticEnsembleRetriever(AgenticRetriever):
         " retriever, using the explicit per-child number of additional chunks"
         " supplied for each call until the pool suffices.",
         es="Consulta dos o más recuperadores hijos elegidos por el recuperador"
-        " agéntico, usando la cantidad explícita de fragmentos adicionales por"
+        " agéntico, usando la cantidad explícita de segmentos adicionales por"
         " hijo indicada en cada llamada hasta que el conjunto sea suficiente.",
         pt="Consulta dois ou mais recuperadores filhos escolhidos pelo retriever"
         " agêntico, usando o número explícito de trechos adicionais por filho"

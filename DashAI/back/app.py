@@ -11,6 +11,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from kink import di
 
 from DashAI.back.api.api_v1.api import api_router_v1
+from DashAI.back.api.datetime_encoder import install_datetime_encoder
 from DashAI.back.api.front_api import router as app_router
 from DashAI.back.api.launch_secret import LaunchSecretMiddleware, new_launch_secret
 from DashAI.back.container import build_container
@@ -137,6 +138,7 @@ def create_app(
         seed_datasets_if_first_run()
 
     logger.debug("5. Initializing FastAPI application.")
+    install_datetime_encoder()
     app = FastAPI(title="dashAI")
     api_v1 = FastAPI(title="dashAI API v1")
 

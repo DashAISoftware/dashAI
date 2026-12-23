@@ -13,7 +13,7 @@ from DashAI.back.core.schema_fields import (
     string_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.job.base_job import JobError
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.base_unit import BaseUnit
 from DashAI.back.units.context import ExecutionContext
 
@@ -70,6 +70,14 @@ class ScoreClustersUnit(BaseUnit):
     reaches a comparison poisons every one downstream of it.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Score Clusters",
+        es="Evaluar Clústeres",
+        pt="Avaliar Clusters",
+        de="Cluster bewerten",
+        zh="评估聚类",
+    )
+
     SCHEMA = ScoreClustersSchema
 
     REQUIRES = ("model", "features")
@@ -108,10 +116,13 @@ class ScoreClustersUnit(BaseUnit):
         metrics = self._resolve_metrics()
 
         try:
-            labels = model.get_cluster_labels(features)
+            # The labels of the fit, which are the rows scored here. Not the
+            # features handed back to the model: a model that cannot label
+            # new rows would answer that only by comparing lengths.
+            labels = model.get_cluster_labels()
         except Exception as e:
             log.exception(e)
-            raise JobError(f"Model training failed {e}") from e
+            raise JobError(join_error_messages("Model training failed", e)) from e
 
         # Internal validity indices are only defined over two or more clusters,
         # which is why the metrics answer None outside that range. Left alone, a
@@ -148,6 +159,6 @@ class ScoreClustersUnit(BaseUnit):
                 results[metric.__name__] = float(score)
         except Exception as e:
             log.exception(e)
-            raise JobError(f"Metric calculation failed {e}") from e
+            raise JobError(join_error_messages("Metric calculation failed", e)) from e
 
         ctx.put_ref("metrics", {"full": results})

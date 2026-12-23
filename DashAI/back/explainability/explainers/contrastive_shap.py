@@ -397,7 +397,7 @@ class ContrastiveShap(BaseLocalExplainer):
                 "font": {"size": 14},
             },
             margin={"pad": 20, "l": 100, "r": 60, "t": 60, "b": 40},
-            xaxis={"title_text": "Attribution difference (fact - foil)"},
+            xaxis={"title_text": "Attribution difference (fact minus foil)"},
             yaxis={"showgrid": True},
         )
 

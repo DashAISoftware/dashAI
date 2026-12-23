@@ -19,10 +19,16 @@ repos:
         exclude: "DashAI/back/dependencies/database/migrate\\.py|scripts/ci_alembic_check\\.py"
       - id: ruff-format
         exclude: "DashAI/back/dependencies/database/migrate\\.py|scripts/ci_alembic_check\\.py"
-  - repo: https://github.com/pre-commit/mirrors-prettier
-    rev: "v4.0.0-alpha.8"
+  - repo: local
     hooks:
       - id: prettier
+        name: prettier
+        entry: prettier --write --ignore-unknown
+        language: node
+        additional_dependencies: ["prettier@3.10.2"]
+        # Pinned: with node under $HOME (nvm) pre-commit asks nodeenv for the
+        # latest node, which is now an alpha that nodeenv fails to parse.
+        language_version: 24.16.0
         files: \.[jt]sx?$ # *.js, *.jsx, *.ts, *.tsx
         types: [file]
         args:

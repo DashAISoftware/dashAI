@@ -1,21 +1,5 @@
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
-import { Box, Grid, Button, Alert, AlertTitle, Skeleton } from "@mui/material";
-
-function useContainerColumns(ref) {
-  const [size, setSize] = useState(4);
-  useEffect(() => {
-    if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => {
-      const w = entry.contentRect.width;
-      if (w >= 800) setSize(4);
-      else if (w >= 500) setSize(6);
-      else setSize(12);
-    });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [ref]);
-  return size;
-}
+import { useState } from "react";
+import { Box, Button, Alert, AlertTitle, Skeleton } from "@mui/material";
 import SearchBar from "./SearchBar";
 import CustomLayout from "../custom/CustomLayout";
 import OptionBox from "./OptionBox";
@@ -39,29 +23,6 @@ export default function SelectOptionMenu({
     option.name.toLowerCase().includes(search.toLowerCase()),
   );
   const { t } = useTranslation(["common", "datasets"]);
-  const gridRef = useRef(null);
-  const colSize = useContainerColumns(gridRef);
-
-  // Cards share a single dynamic height, sized to fit whichever card's
-  // content needs the most space, so text never gets cut off. Each OptionBox
-  // measures its own natural (unconstrained) height and reports it here.
-  const [cardHeights, setCardHeights] = useState({});
-  const visibleNames = useMemo(
-    () => filteredOptions.map((option) => option.name).join("|"),
-    [filteredOptions],
-  );
-  useEffect(() => {
-    setCardHeights({});
-  }, [visibleNames]);
-  const handleMeasure = useCallback((name, height) => {
-    setCardHeights((prev) =>
-      prev[name] === height ? prev : { ...prev, [name]: height },
-    );
-  }, []);
-  const cardHeightValues = Object.values(cardHeights);
-  const cardHeight = cardHeightValues.length
-    ? Math.max(...cardHeightValues)
-    : null;
 
   return (
     <CustomLayout title={title} subtitle={subtitle} padding={0}>
@@ -71,6 +32,7 @@ export default function SelectOptionMenu({
         width={"100%"}
         flexDirection={"column"}
         justifyContent={"flex-start"}
+        sx={{ containerType: "inline-size" }}
       >
         {showNoDatasetAlert && (
           <Alert severity="warning" sx={{ mb: 4 }}>
@@ -100,19 +62,22 @@ export default function SelectOptionMenu({
           </Box>
         )}
 
-        <Grid
-          ref={gridRef}
-          container
-          direction="row"
-          alignItems="stretch"
-          spacing={2}
-          sx={{ mt: 4, mx: 0, maxWidth: "100%" }}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: {
+              "@": "repeat(1, minmax(0, 1fr))",
+              "@500": "repeat(2, minmax(0, 1fr))",
+              "@800": "repeat(3, minmax(0, 1fr))",
+            },
+            gridAutoRows: "1fr",
+            gap: 2,
+            mt: 4,
+          }}
         >
           {loading
             ? Array.from({ length: 6 }).map((_, index) => (
-                <Grid size={colSize} key={index}>
-                  <Skeleton variant="rounded" height={100} />
-                </Grid>
+                <Skeleton key={index} variant="rounded" height={100} />
               ))
             : null}
           {!loading &&
@@ -121,27 +86,24 @@ export default function SelectOptionMenu({
                 option;
 
               return (
-                <Grid size={colSize} key={index}>
-                  <OptionBox
-                    optionName={display_name}
-                    description={description}
-                    onClick={() => goToNextStep(option.name)}
-                    Icon={Icon}
-                    minHeight={cardHeight}
-                    onMeasure={(height) => handleMeasure(option.name, height)}
-                    dataTour={
-                      dataTour && dataTourTarget && name === dataTourTarget
+                <OptionBox
+                  key={index}
+                  optionName={display_name}
+                  description={description}
+                  onClick={() => goToNextStep(option.name)}
+                  Icon={Icon}
+                  dataTour={
+                    dataTour && dataTourTarget && name === dataTourTarget
+                      ? dataTour
+                      : dataTour && !dataTourTarget
                         ? dataTour
-                        : dataTour && !dataTourTarget
-                          ? dataTour
-                          : undefined
-                    }
-                    {...otherProps}
-                  />
-                </Grid>
+                        : undefined
+                  }
+                  {...otherProps}
+                />
               );
             })}
-        </Grid>
+        </Box>
       </Box>
 
       <Box

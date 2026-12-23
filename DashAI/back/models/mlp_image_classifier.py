@@ -371,8 +371,8 @@ class MLPImageClassifier(SupervisedModel, OcclusionSaliencyCompatibleModel):
     )
     DESCRIPTION: str = MultilingualString(
         en=(
-            "A Multi-Layer Perceptron (MLP) image classifier that flattens "
-            "image pixels and passes them through configurable fully-connected "
+            "A Multilayer Perceptron (MLP) image classifier that flattens "
+            "image pixels and passes them through configurable fully connected "
             "hidden layers with ReLU activation for classification."
         ),
         es=(
@@ -656,7 +656,9 @@ class MLPImageClassifier(SupervisedModel, OcclusionSaliencyCompatibleModel):
         import torch
         import torch.optim as optim
 
-        checkpoint = torch.load(filename, map_location=torch.device("cpu"))
+        checkpoint = torch.load(
+            filename, map_location=torch.device("cpu"), weights_only=True
+        )
         instance = cls(
             epochs=checkpoint["epochs"],
             learning_rate=checkpoint["learning_rate"],

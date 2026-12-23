@@ -6,6 +6,7 @@ from sqlalchemy import exc
 from sqlalchemy.orm.attributes import flag_modified
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import (
     Dataset,
     Metric,
@@ -13,7 +14,8 @@ from DashAI.back.dependencies.database.models import (
     Run,
     RunPlot,
 )
-from DashAI.back.job.base_job import BaseJob, JobError
+from DashAI.back.evaluation.strategy_params import run_strategy_params
+from DashAI.back.job.base_job import BaseJob, JobError, join_error_messages
 from DashAI.back.metrics.base_metric import BaseMetric
 from DashAI.back.optimizers.base_optimizer import BaseOptimizer
 from DashAI.back.splitters.splits_payload import META_KEYS, normalize_splits_payload
@@ -57,6 +59,14 @@ log = logging.getLogger(__name__)
 class ModelJob(BaseJob):
     """ModelJob class to run the model training."""
 
+    DISPLAY_NAME = MultilingualString(
+        en="Model Training",
+        es="Entrenamiento de Modelo",
+        pt="Treinamento de Modelo",
+        de="Modelltraining",
+        zh="模型训练",
+    )
+
     @inject
     def set_status_as_delivered(
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
@@ -82,6 +92,25 @@ class ModelJob(BaseJob):
         self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
     ) -> None:
         """Set the status of the job as error."""
+        self._set_end_status(session_factory, cancelled=False)
+
+    @inject
+    def set_status_as_cancelled(
+        self, session_factory: "sessionmaker" = lambda di: di["session_factory"]
+    ) -> None:
+        """Set the status of the job as cancelled."""
+        self._set_end_status(session_factory, cancelled=True)
+
+    def _set_end_status(self, session_factory: "sessionmaker", cancelled: bool) -> None:
+        """Leave the run in error, or cancelled when the user cancelled it.
+
+        Parameters
+        ----------
+        session_factory : sessionmaker
+            Factory producing a SQLAlchemy session.
+        cancelled : bool
+            Whether the user cancelled the job.
+        """
         run_id: int = self.kwargs.get("run_id")
         if run_id is None:
             return
@@ -91,7 +120,10 @@ class ModelJob(BaseJob):
             if not run:
                 return
             try:
-                run.set_status_as_error()
+                if cancelled:
+                    run.set_status_as_cancelled()
+                else:
+                    run.set_status_as_error(self.ended_at)
                 db.commit()
             except exc.SQLAlchemyError as e:
                 log.exception(e)
@@ -211,6 +243,12 @@ class ModelJob(BaseJob):
                     ) from e
 
                 try:
+                    # The options this run trains with, so a later stage can
+                    # tell a run that trained with them from one that did not.
+                    run.strategy_params = run_strategy_params(
+                        model_session.strategy_params,
+                        preparation_results["evaluation_strategy_class"],
+                    )
                     run.set_status_as_started()
                     db.commit()
                 except exc.SQLAlchemyError as e:
@@ -375,7 +413,7 @@ class ModelJob(BaseJob):
                 except Exception as e:
                     log.exception(e)
                     raise JobError(
-                        f"Model training and evaluation failed {e}",
+                        join_error_messages("Model training and evaluation failed", e),
                     ) from e
 
                 self.report_progress(0.95, "Saving model")
@@ -401,7 +439,9 @@ class ModelJob(BaseJob):
                     db.commit()
                 except Exception as e:
                     log.exception(e)
-                    raise JobError(f"Saving the run's plots failed {e}") from e
+                    raise JobError(
+                        join_error_messages("Saving the run's plots failed", e)
+                    ) from e
                 from DashAI.back.api.utils import remove_run_files
 
                 remove_run_files(stale_plots)
@@ -603,9 +643,8 @@ class ModelJob(BaseJob):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                # string is too long, so it has to be split in two
-                f"""Unable to find Evaluation Strategy with name
-                {model_session.evaluation_strategy} in registry.""",
+                "Unable to find Evaluation Strategy with name "
+                f"{model_session.evaluation_strategy} in registry.",
             ) from e
 
         # The session stores its columns by role; its task says which of them
@@ -626,11 +665,25 @@ class ModelJob(BaseJob):
         kind = getattr(evaluation_strategy_class, "KIND", "holdout")
         cut_unit = None
         if kind == "full":
-            prepare_unit = PrepareWithoutTargetUnit(
-                task_name=model_session.task_name,
-                input_columns=io.inputs,
-                standardise=True,
-            )
+            prepare_config = {
+                "task_name": model_session.task_name,
+                "input_columns": io.inputs,
+            }
+            if model_session.strategy_params is None:
+                # A session stored before strategies had options: its runs
+                # keep standardising inside the run, as they always did, so
+                # re-training one gives the labels and metrics it had.
+                prepare_config["standardise"] = True
+            elif session_has_steps(model_session):
+                # The session's scaling, fitted on every row by
+                # PreprocessingJob.
+                prepare_config["input_column_refs"] = [
+                    ref.model_dump(mode="json") for ref in io.input_refs
+                ]
+                prepare_config["preprocessing_artifacts_path"] = (
+                    model_session.preprocessing_artifacts_path
+                )
+            prepare_unit = PrepareWithoutTargetUnit(**prepare_config)
         elif kind == "backtest":
             # A backtest recomputes its cuts from the session every time: they
             # are steps of the prepared series, not rows a re-train reuses.
@@ -655,7 +708,9 @@ class ModelJob(BaseJob):
         except Exception as e:
             log.exception(e)
             raise JobError(
-                f"Error instantiating optimizer {run.optimizer_name}, {e}",
+                join_error_messages(
+                    f"Error instantiating optimizer {run.optimizer_name}", e
+                ),
             ) from e
 
         return {
@@ -958,4 +1013,4 @@ class ModelJob(BaseJob):
             db.commit()
         except Exception as e:
             log.exception(e)
-            raise JobError(f"Metric saving failed {e}") from e
+            raise JobError(join_error_messages("Metric saving failed", e)) from e

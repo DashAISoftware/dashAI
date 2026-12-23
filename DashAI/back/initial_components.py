@@ -183,9 +183,6 @@ from DashAI.back.exploration.explorers.class_overlap import ClassOverlapExplorer
 from DashAI.back.exploration.explorers.cluster_distribution import (
     ClusterDistributionExplorer,
 )
-from DashAI.back.exploration.explorers.cluster_stability import (
-    ClusterStabilityExplorer,
-)
 from DashAI.back.exploration.explorers.clustering_heatmap import (
     ClusteringHeatmapExplorer,
 )
@@ -452,6 +449,12 @@ from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import (
 from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import (
     TFIDFRetriever,
 )
+from DashAI.back.models.RAG.retrievers.vector_database import (
+    FAISSFlatVectorDatabase,
+    FAISSHNSWVectorDatabase,
+    FAISSIVFVectorDatabase,
+    InMemoryVectorDatabase,
+)
 from DashAI.back.models.RAG.transformation import (
     LLMQueryDecomposer,
     LLMQueryExpander,
@@ -530,7 +533,7 @@ from DashAI.back.optimizers.optuna_optimizer import OptunaOptimizer
 
 # Pipeline nodes
 # Plugins
-from DashAI.back.plugins.utils import get_available_plugins
+from DashAI.back.plugins.utils import get_available_plugins, plugin_refusals
 from DashAI.back.reports.classification.confusion_matrix import ConfusionMatrix
 
 # Reports
@@ -992,7 +995,6 @@ def get_initial_components():
         SilhouettePlotExplorer,
         ClusterDistributionExplorer,
         DendrogramExplorer,
-        ClusterStabilityExplorer,
         ClassOverlapExplorer,
         # Converters
         ColumnRemover,
@@ -1107,6 +1109,11 @@ def get_initial_components():
         CosineSimilarity,
         EuclideanSimilarity,
         ManhattanSimilarity,
+        # Vector databases
+        InMemoryVectorDatabase,
+        FAISSFlatVectorDatabase,
+        FAISSHNSWVectorDatabase,
+        FAISSIVFVectorDatabase,
         # Retrievers
         BM25Retriever,
         TFIDFRetriever,
@@ -1127,6 +1134,15 @@ def get_initial_components():
     # Obtener plugins instalados
     try:
         installed_plugins = get_available_plugins()
+        # A plugin is registered whole or not at all, as when it is installed:
+        # one refused component leaves out every component of its plugin. The
+        # plugin stays installed.
+        refusals = plugin_refusals(installed_plugins)
+        for reason in refusals.values():
+            log.error("Plugin component not registered: %s", reason)
+        installed_plugins = [
+            plugin for plugin in installed_plugins if plugin not in refusals
+        ]
         log.info(f"Se cargaron {len(installed_plugins)} plugins instalados")
     except Exception as e:
         log.error(f"Error al cargar plugins instalados: {str(e)}")

@@ -36,6 +36,13 @@ class AdditiveChi2SamplerSchema(BaseSchema):
             de="Die Anzahl der Stichprobenschritte (Mischen) zur Durchführung.",
             zh="要执行的采样步骤（混洗）数量。",
         ),
+        alias=MultilingualString(
+            en="Sample steps",
+            es="Pasos de muestreo",
+            pt="Passos de amostragem",
+            de="Abtastschritte",
+            zh="采样步数",
+        ),
     )  # type: ignore
     sample_interval: schema_field(
         none_type(float_field(ge=1.0)),
@@ -49,6 +56,13 @@ class AdditiveChi2SamplerSchema(BaseSchema):
                 "Stichproben."
             ),
             zh="每个原始样本之间生成的样本数量。",
+        ),
+        alias=MultilingualString(
+            en="Sample interval",
+            es="Intervalo de muestreo",
+            pt="Intervalo de amostragem",
+            de="Abtastintervall",
+            zh="采样间隔",
         ),
     )  # type: ignore
 
@@ -87,7 +101,7 @@ class AdditiveChi2Sampler(
     DISPLAY_NAME = MultilingualString(
         en="Additive Chi² Sampler",
         es="Muestreador Chi² Aditivo",
-        pt="Amostrador Qui-2 Aditivo",
+        pt="Amostrador Qui² Aditivo",
         de="Additiver Chi²-Stichprobennehmer",
         zh="加性卡方采样器",
     )

@@ -17,7 +17,7 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    "setuptools>=65.0.0,<82",
+    "setuptools>=65.0.0",
     # Plugins are installed at runtime through "sys.executable -m pip". A uv
     # managed .venv ships no pip, and a bundled build has no interpreter to
     # bootstrap one, so pip has to be a real dependency. 22.2 is the first
@@ -39,7 +39,7 @@ dependencies = [
     "diffusers",
     "evaluate",
     "accelerate",
-    "Pillow",
+    "Pillow>=13.0.0",
     "beartype",
     "plotly",
     "shap>=0.48",
@@ -89,7 +89,7 @@ dependencies = [
     "dice-ml>=0.12",
     "lime>=0.2.0.1",
     "statsmodels>=0.14.6",
-    "pypdf",
+    "pypdf>=6.21.4",
     "pdfminer.six",
     "pdfplumber",
     "python-docx>=1.2.0",
@@ -106,12 +106,16 @@ dependencies = [
 cpu = [
     "torch",
     "torchvision",
+    # 84.1 fixes known vulnerabilities (#1068); the CPU builds of torch allow it.
+    "setuptools>=84.1.0",
     "llama-cpp-python==0.3.29; sys_platform == 'darwin'",
     "llama-cpp-python; sys_platform != 'darwin'",
 ]
 # PyTorch CUDA 12.8 wheels; llama-cpp-python needs CMAKE_ARGS="-DGGML_CUDA=on"
 # at install time to compile with CUDA offload (see Dockerfile.cuda)
-cuda = ["torch", "torchvision", "llama-cpp-python"]
+# The newest torch on the cu128 index (2.11) requires setuptools<82. Stating it
+# here keeps the resolver from downgrading torch to get a newer setuptools.
+cuda = ["torch", "torchvision", "llama-cpp-python", "setuptools<82"]
 
 [project.urls]
 Homepage = "https://github.com/DashAISoftware/DashAI"

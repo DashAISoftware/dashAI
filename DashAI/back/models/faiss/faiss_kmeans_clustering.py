@@ -17,6 +17,7 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.schema_fields.base_schema import BaseSchema
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.clustering_model import AssignsNewRows
 from DashAI.back.models.faiss.faiss_like_clusterer import FaissLikeClusterer
 
 if False:  # TYPE_CHECKING
@@ -78,7 +79,7 @@ class FaissKMeansClusteringSchema(BaseSchema):
     )  # type: ignore
 
 
-class FaissKMeansClustering(FaissLikeClusterer):
+class FaissKMeansClustering(FaissLikeClusterer, AssignsNewRows):
     """FAISS K-Means clustering model for the Models module.
 
     FAISS K-Means applies Lloyd's algorithm in C++ with BLAS vectorisation and
@@ -106,22 +107,22 @@ class FaissKMeansClustering(FaissLikeClusterer):
     )
     DESCRIPTION = MultilingualString(
         en=(
-            "K-Means via FAISS — C++ vectorised and faster than sklearn "
+            "K-Means via FAISS: C++ vectorised and faster than sklearn "
             "on large datasets."
         ),
         es=(
-            "K-Means vía FAISS — vectorización C++, más rápido que sklearn "
+            "K-Means vía FAISS: vectorización C++, más rápido que sklearn "
             "en datasets grandes."
         ),
         pt=(
-            "K-Means via FAISS — vetorizado em C++, mais rápido que o sklearn "
+            "K-Means via FAISS: vetorizado em C++, mais rápido que o sklearn "
             "em datasets grandes."
         ),
         de=(
-            "K-Means über FAISS — C++-vektorisiert und schneller als sklearn "
+            "K-Means über FAISS: C++-vektorisiert und schneller als sklearn "
             "bei großen Datensätzen."
         ),
-        zh="通过FAISS实现的K-Means——C++向量化，在大型数据集上比sklearn更快。",
+        zh="通过FAISS实现的K-Means：C++向量化，在大型数据集上比sklearn更快。",
     )
     COLOR = "#66BB6A"
     ICON = "FlashOn"
@@ -224,10 +225,10 @@ class FaissKMeansClustering(FaissLikeClusterer):
         numpy.ndarray
             Cluster label per sample.
         """
-        if x is not None and self._index is not None:
-            x_arr = self._to_float32(x)
-            _, assignments = self._index.search(x_arr, 1)
-            return assignments.flatten().astype(np.int64)
+        if x is not None:
+            # Raises when the model was never fitted: rows given are always
+            # assigned, never handed the labels of the fit.
+            return self.assign_clusters(x)
 
         if self._labels is None:
             raise ValueError(
@@ -235,12 +236,30 @@ class FaissKMeansClustering(FaissLikeClusterer):
             )
         return self._labels
 
-    def get_fit_attributes(self) -> dict:
-        """Return FAISS K-Means post-fit attributes for the converter report."""
-        return {
-            "cluster_centers": self._centroids.tolist(),
-            "inertia": self._final_inertia,
-        }
+    def assign_clusters(self, x: "DashAIDataset") -> np.ndarray:
+        """Assign each row to the cluster of its nearest centroid.
+
+        Parameters
+        ----------
+        x : DashAIDataset
+            Rows with the columns the model was fitted on.
+
+        Returns
+        -------
+        numpy.ndarray
+            One cluster label per row.
+
+        Raises
+        ------
+        ValueError
+            If the model has not been fitted.
+        """
+        if self._index is None:
+            raise ValueError(
+                f"{self.__class__.__name__} must be fitted before assigning rows."
+            )
+        _, assignments = self._index.search(self._to_float32(x), 1)
+        return assignments.flatten().astype(np.int64)
 
     @property
     def cluster_centers_(self) -> np.ndarray:

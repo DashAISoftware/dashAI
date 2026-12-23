@@ -36,11 +36,11 @@ class LinearSVRSchema(BaseSchema):
                 "which no penalty is associated."
             ),
             es=(
-                "Parámetro epsilon que especifica el tubo-epsilon dentro del cual "
+                "Parámetro epsilon que especifica el tubo épsilon dentro del cual "
                 "no se asocia ninguna penalización."
             ),
             pt=(
-                "Parâmetro epsilon que especifica o tubo-epsilon dentro do qual "
+                "Parâmetro epsilon que especifica o tubo epsilon dentro do qual "
                 "nenhuma penalidade é associada."
             ),
             de=(
@@ -151,25 +151,22 @@ class LinearSVRSchema(BaseSchema):
         high=10,
         description=MultilingualString(
             en=(
-                "When fit_intercept is True, instance vector x becomes "
-                "[x, self.intercept_scaling] in the primal problem."
+                "When the intercept is fitted, the instance vector x becomes "
+                "[x, intercept scaling] in the primal problem."
             ),
             es=(
-                "Cuando fit_intercept es True, el vector de instancia x se convierte "
-                "en [x, self.intercept_scaling] en el problema primal."
+                "Cuando se ajusta el intercepto, el vector de instancia x se convierte "
+                "en [x, escala del intercepto] en el problema primal."
             ),
             pt=(
-                "Quando fit_intercept é True, o vetor de instância x se torna "
-                "[x, self.intercept_scaling] no problema primal."
+                "Quando o intercepto é ajustado, o vetor de instância x se torna "
+                "[x, escala do intercepto] no problema primal."
             ),
             de=(
-                "Wenn fit_intercept True ist, wird der Instanzvektor x zu "
-                "[x, self.intercept_scaling] im primalen Problem."
+                "Wenn der Achsenabschnitt angepasst wird, wird der Instanzvektor x im "
+                "primalen Problem zu [x, Achsenabschnitt-Skalierung]."
             ),
-            zh=(
-                "当fit_intercept为True时，实例向量x在原始问题中变为"
-                "[x, self.intercept_scaling]。"
-            ),
+            zh=("拟合截距时，实例向量 x 在原始问题中变为 [x, 截距缩放]。"),
         ),
         alias=MultilingualString(
             en="Intercept scaling",
@@ -237,7 +234,7 @@ class LinearSVRSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator to use "
+                "The seed of the pseudorandom number generator to use "
                 "when shuffling the data."
             ),
             es=(
@@ -313,14 +310,14 @@ class LinearSVR(RegressionModel, SklearnLikeRegressor, _LinearSVR):
         en="Linear Support Vector Regression",
         es="Regresión de Vectores de Soporte Lineal",
         pt="SVR Linear",
-        de="Lineare Stützvektor-Regression",
+        de="Lineare Stützvektorregression",
         zh="线性支持向量回归",
     )
     DESCRIPTION: str = MultilingualString(
         en="Support Vector Regression with linear kernel.",
         es="Regresión de Vectores de Soporte con kernel lineal.",
         pt="Regressão de Vetores de Suporte com kernel linear.",
-        de="Stützvektor-Regression mit linearem Kernel.",
+        de="Stützvektorregression mit linearem Kernel.",
         zh="使用线性核的支持向量回归。",
     )
     COLOR: str = "#2196F3"

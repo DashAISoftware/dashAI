@@ -3,6 +3,15 @@ import type { IDataset } from "../types/dataset";
 
 const datasetEndpoint = "/v1/dataset";
 
+/**
+ * A stored table, named by the row it belongs to. The backend looks its
+ * folder up in the database; the app never sends a path of the disk.
+ */
+export interface ITableSource {
+  source: "dataset" | "notebook" | "prediction" | "explainer";
+  id: number;
+}
+
 export const copyDataset = async (formData: object): Promise<object> => {
   const response = await api.post<object>(`${datasetEndpoint}/copy`, formData);
   return response.data;
@@ -23,25 +32,14 @@ export const getDatasetSample = async (id: number): Promise<object> => {
   return response.data;
 };
 
-export const getDatasetSampleByFilePath = async (
-  path: string,
-): Promise<object> => {
-  const response = await api.get<object>(`${datasetEndpoint}/sample/file`, {
-    params: { path },
-  });
-  return response.data;
-};
-
 export const getDatasetTypes = async (id: number): Promise<object> => {
   const response = await api.get<object>(`${datasetEndpoint}/${id}/types`);
   return response.data;
 };
 
-export const getDatasetTypesByFilePath = async (
-  path: string,
-): Promise<object> => {
+export const getTableTypes = async (table: ITableSource): Promise<object> => {
   const response = await api.get<object>(`${datasetEndpoint}/types/file`, {
-    params: { path },
+    params: table,
   });
   return response.data;
 };
@@ -51,11 +49,9 @@ export const getDatasetInfo = async (id: number): Promise<object> => {
   return response.data;
 };
 
-export const getDatasetInfoByFilePath = async (
-  path: string,
-): Promise<object> => {
+export const getTableInfo = async (table: ITableSource): Promise<object> => {
   const response = await api.get<object>(`${datasetEndpoint}/file/info`, {
-    params: { path },
+    params: table,
   });
   return response.data;
 };
@@ -125,9 +121,13 @@ export const deleteDatasets = async (ids: number[]): Promise<object> => {
   return response;
 };
 
-export const getDatasetFile = async (path: string, page = 0, pageSize = 5) => {
+export const getTableRows = async (
+  table: ITableSource,
+  page = 0,
+  pageSize = 5,
+) => {
   const response = await api.get(`${datasetEndpoint}/file/`, {
-    params: { path, page, page_size: pageSize },
+    params: { ...table, page, page_size: pageSize },
   });
   return response.data;
 };
@@ -139,14 +139,14 @@ export const exportDatasetCsvById = async (id: number): Promise<Blob> => {
   return response.data;
 };
 
-export const exportDatasetCsvByPath = async (
-  path: string,
+export const exportTableCsv = async (
+  table: ITableSource,
   filterModel?: object,
   sortModel?: object[],
 ): Promise<Blob> => {
   const response = await api.get(`${datasetEndpoint}/export/csv`, {
     params: {
-      path,
+      ...table,
       filter_model: filterModel ? JSON.stringify(filterModel) : undefined,
       sort_model:
         sortModel && sortModel.length > 0
@@ -200,8 +200,8 @@ export const validateTypeChanges = async (
   return response.data;
 };
 
-export const getDatasetFileFiltered = async (
-  path: string,
+export const getTableRowsFiltered = async (
+  table: ITableSource,
   page = 0,
   pageSize = 5,
   filterModel?: object,
@@ -209,7 +209,7 @@ export const getDatasetFileFiltered = async (
 ) => {
   const response = await api.get(`${datasetEndpoint}/filter/`, {
     params: {
-      path,
+      ...table,
       page,
       page_size: pageSize,
       filterModel: filterModel ? JSON.stringify(filterModel) : undefined,

@@ -77,7 +77,11 @@ export interface IStructureResult {
   valid: boolean;
 }
 
-export type IPreprocessingStatus = "ready" | "pending" | "failed";
+export type IPreprocessingStatus = "ready" | "pending" | "failed" | "cancelled";
+
+// What a session chose among the options its evaluation strategy declares,
+// such as the scaling of a full-dataset session; {} for a strategy with none.
+export type IStrategyParams = Record<string, unknown>;
 
 export interface IModelSession {
   id: string;
@@ -93,6 +97,8 @@ export interface IModelSession {
   preprocessing_status?: IPreprocessingStatus;
   preprocessing_error?: string | null;
   preprocessing_job_id?: string | null;
+  // Null only for a session created before strategies had options.
+  strategy_params?: IStrategyParams | null;
 }
 
 export interface IExportPreviewRun {

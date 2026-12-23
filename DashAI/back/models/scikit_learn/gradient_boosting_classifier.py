@@ -90,10 +90,10 @@ class GradientBoostingClassifierSchema(BaseSchema):
             zh="要运行的提升阶段数。",
         ),
         alias=MultilingualString(
-            en="N estimators",
-            es="N estimadores",
-            pt="N estimadores",
-            de="Anzahl Schätzer",
+            en="Number of estimators",
+            es="Número de estimadores",
+            pt="Número de estimadores",
+            de="Anzahl der Schätzer",
             zh="估计器数量",
         ),
     )  # type: ignore
@@ -107,7 +107,7 @@ class GradientBoostingClassifierSchema(BaseSchema):
             en="Maximum depth of the individual regression estimators.",
             es="Profundidad máxima de los estimadores de regresión individuales.",
             pt="Profundidade máxima dos estimadores de regressão individuais.",
-            de="Maximale Tiefe der einzelnen Regressions-Schätzer.",
+            de="Maximale Tiefe der einzelnen Regressionsschätzer.",
             zh="各回归估计器的最大深度。",
         ),
         alias=MultilingualString(
@@ -206,7 +206,7 @@ class GradientBoostingClassifierSchema(BaseSchema):
         placeholder=None,
         description=MultilingualString(
             en=(
-                "The seed of the pseudo-random number generator. Pass an int for "
+                "The seed of the pseudorandom number generator. Pass an int for "
                 "reproducible output, or None to not set a specific seed."
             ),
             es=(

@@ -1,4 +1,3 @@
-import json
 import sys
 
 import numpy as np
@@ -82,7 +81,7 @@ def test_every_model_assigns_one_label_per_row(model_class):
 
     model = model_class()
     model.train(x)
-    labels = np.asarray(model.get_cluster_labels(x))
+    labels = np.asarray(model.get_cluster_labels())
 
     assert labels.shape == (len(CENTRES) * PER_CENTRE,)
     assert np.issubdtype(labels.dtype, np.integer)
@@ -95,26 +94,17 @@ def test_every_model_is_declared_for_the_clustering_task(model_class):
 
 
 @pytest.mark.parametrize("model_class", ALL_MODELS)
-def test_every_model_reports_fit_attributes_the_converter_can_serialise(model_class):
-    """The report reaches the explorers as JSON, so a numpy array would break it."""
-    model = model_class()
-    model.train(_blobs())
-
-    json.dumps(model.get_fit_attributes())
-
-
-@pytest.mark.parametrize("model_class", ALL_MODELS)
 def test_every_model_round_trips_through_save_and_load(model_class, tmp_path):
     x = _blobs()
     model = model_class()
     model.train(x)
-    expected = list(np.asarray(model.get_cluster_labels(x)))
+    expected = list(np.asarray(model.get_cluster_labels()))
 
     path = tmp_path / "model.joblib"
     model.save(str(path))
     restored = model_class.load(str(path))
 
-    assert list(np.asarray(restored.get_cluster_labels(x))) == expected
+    assert list(np.asarray(restored.get_cluster_labels())) == expected
 
 
 @pytest.mark.parametrize(("model_class", "params"), ASKED_FOR_THREE)
@@ -124,7 +114,7 @@ def test_every_model_recovers_three_separated_blobs(model_class, params):
 
     model = model_class(**params)
     model.train(x)
-    labels = np.asarray(model.get_cluster_labels(x))
+    labels = np.asarray(model.get_cluster_labels())
 
     clustered = labels[labels != -1]
     assert len(set(clustered.tolist())) == 3
@@ -164,22 +154,10 @@ def test_dbscan_calls_a_far_away_point_noise_rather_than_its_own_cluster():
 
     model = DBSCANClustering()
     model.train(x)
-    labels = np.asarray(model.get_cluster_labels(x))
+    labels = np.asarray(model.get_cluster_labels())
 
     assert labels[-1] == -1
     assert (labels[:-1] != -1).all()
-
-
-def test_kmeans_reports_its_centres_and_inertia_after_fitting():
-    model = KMeansClustering(n_clusters=3, random_state=0)
-    model.train(_blobs())
-
-    attributes = model.get_fit_attributes()
-
-    assert len(attributes["cluster_centers"]) == 3
-    # Inertia is the summed squared distance to each centre. With 300 points
-    # drawn around two axes at a spread of 0.1, that is 300 * 2 * 0.1 ** 2.
-    assert attributes["inertia"] == pytest.approx(6.0, rel=0.3)
 
 
 # --- the macOS deadlock ------------------------------------------------------

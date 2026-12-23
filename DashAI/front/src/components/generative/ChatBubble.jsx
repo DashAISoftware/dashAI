@@ -11,7 +11,9 @@ function ChatBubbleComponent({
   isUser = false,
   isWaiting = false,
   isError = false,
+  isCancelled = false,
   actions = null,
+  references = null,
 }) {
   return (
     <Box
@@ -47,6 +49,8 @@ function ChatBubbleComponent({
           isUser={isUser}
           isWaiting={isWaiting}
           isError={isError}
+          isCancelled={isCancelled}
+          references={references}
         />
 
         {actions}

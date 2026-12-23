@@ -54,6 +54,14 @@ function PrepareDatasetStep({
   // form currently reports a validation error.
   const [splitterParams, setSplitterParams] = useState(null);
   const [paramsError, setParamsError] = useState(false);
+  // The same for the options the evaluation strategy declares, if any. Null
+  // until its form reports values: the session then takes the defaults.
+  // Seeded from the session being built, so coming back to this step keeps
+  // what was chosen.
+  const [strategyParams, setStrategyParams] = useState(
+    newExp.strategy_params ?? null,
+  );
+  const [strategyParamsError, setStrategyParamsError] = useState(false);
 
   // The splitter of the selected strategy, among those it takes. Resolved
   // from what the strategy and the task declare, so a time series cannot be
@@ -111,6 +119,7 @@ function PrepareDatasetStep({
     const updatedExpData = {
       ...newExp,
       evaluation_strategy: evaluationStrategy,
+      strategy_params: strategyParams,
       applyPreprocessing: applyPreprocessing,
       splitPartitions,
     };
@@ -165,6 +174,7 @@ function PrepareDatasetStep({
     strategyKind,
     groupColumn,
     evaluationStrategy,
+    strategyParams,
     applyPreprocessing,
     rowsPartitionsIndex,
     datasetPartitionsIndex,
@@ -177,31 +187,37 @@ function PrepareDatasetStep({
       return () => setSessionRightContent(null);
     }
     setSessionRightContent(
-      <SplitDatasetRows
-        datasetId={dataset?.id}
-        datasetInfo={datasetInfo}
-        rowsPartitionsIndex={rowsPartitionsIndex}
-        setRowsPartitionsIndex={setRowsPartitionsIndex}
-        setSplitsReady={setSplitsReady}
-        setSplitPartitions={setSplitPartitions}
-        splitType={splitType}
-        setSplitType={setSplitType}
-        SPLIT_TYPES={SPLIT_TYPES}
-        splitterParams={splitterParams}
-        setSplitterParams={setSplitterParams}
-        paramsError={paramsError}
-        setParamsError={setParamsError}
-        evaluationStrategy={evaluationStrategy}
-        setEvaluationStrategy={setEvaluationStrategy}
-        splitter={splitter}
-        setSplitter={setSplitter}
-        strategyKind={strategyKind}
-        setStrategyKind={setStrategyKind}
-        groupColumn={groupColumn}
-        setGroupColumn={setGroupColumn}
-        inputColumnNames={datasetInfo.column_names || []}
-        taskName={newExp.task_name}
-      />,
+      <Box sx={{ p: 4 }}>
+        <SplitDatasetRows
+          datasetId={dataset?.id}
+          datasetInfo={datasetInfo}
+          rowsPartitionsIndex={rowsPartitionsIndex}
+          setRowsPartitionsIndex={setRowsPartitionsIndex}
+          setSplitsReady={setSplitsReady}
+          setSplitPartitions={setSplitPartitions}
+          splitType={splitType}
+          setSplitType={setSplitType}
+          SPLIT_TYPES={SPLIT_TYPES}
+          splitterParams={splitterParams}
+          setSplitterParams={setSplitterParams}
+          paramsError={paramsError}
+          setParamsError={setParamsError}
+          evaluationStrategy={evaluationStrategy}
+          setEvaluationStrategy={setEvaluationStrategy}
+          strategyParams={strategyParams}
+          setStrategyParams={setStrategyParams}
+          strategyParamsError={strategyParamsError}
+          setStrategyParamsError={setStrategyParamsError}
+          splitter={splitter}
+          setSplitter={setSplitter}
+          strategyKind={strategyKind}
+          setStrategyKind={setStrategyKind}
+          groupColumn={groupColumn}
+          setGroupColumn={setGroupColumn}
+          inputColumnNames={datasetInfo.column_names || []}
+          taskName={newExp.task_name}
+        />
+      </Box>,
     );
     return () => setSessionRightContent(null);
   }, [
@@ -212,6 +228,7 @@ function PrepareDatasetStep({
     splitterParams,
     paramsError,
     evaluationStrategy,
+    strategyParamsError,
     splitter,
     strategyKind,
     groupColumn,

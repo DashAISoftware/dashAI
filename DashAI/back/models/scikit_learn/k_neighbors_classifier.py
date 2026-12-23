@@ -16,7 +16,7 @@ from DashAI.back.models.tabular_classification_model import TabularClassificatio
 class KNeighborsClassifierSchema(BaseSchema):
     """Schema that configures the K-Nearest Neighbors Classifier.
 
-    K-Nearest Neighbors (KNN) is a non-parametric supervised classification method
+    K-Nearest Neighbors (KNN) is a nonparametric supervised classification method
     that assigns a class to each sample by majority vote of its ``k`` closest
     training points in the feature space. It is used for tabular classification tasks.
     The underlying implementation is ``sklearn.neighbors.KNeighborsClassifier``.
@@ -46,10 +46,10 @@ class KNeighborsClassifierSchema(BaseSchema):
             zh="分类时每个输入所考虑的邻居数量。",
         ),
         alias=MultilingualString(
-            en="N neighbors",
-            es="N vecinos",
-            pt="N vizinhos",
-            de="Anzahl Nachbarn",
+            en="Number of neighbors",
+            es="Número de vecinos",
+            pt="Número de vizinhos",
+            de="Anzahl der Nachbarn",
             zh="邻居数",
         ),
     )  # type: ignore
@@ -115,7 +115,7 @@ class KNeighborsClassifier(
     SCHEMA = KNeighborsClassifierSchema
     DISPLAY_NAME: str = MultilingualString(
         en="K-Nearest Neighbors (KNN)",
-        es="K-Vecinos más Cercanos (KNN)",
+        es="K Vecinos más Cercanos (KNN)",
         pt="Classificador K-Vizinhos",
         de="K-Nächste-Nachbarn (KNN)",
         zh="K 近邻分类器（KNN）",

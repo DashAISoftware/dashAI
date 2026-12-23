@@ -132,6 +132,12 @@ class Dataset(Base):
         """
         self.status = DatasetStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """
+        Update the status of the dataset to cancelled.
+        """
+        self.status = DatasetStatus.CANCELLED
+
 
 class DataDocument(Base):
     __tablename__ = "data_document"
@@ -197,6 +203,11 @@ class DataDocument(Base):
         self.status = DocumentStatus.ERROR
         self.last_modified = datetime.now()
 
+    def set_status_as_cancelled(self) -> None:
+        """Mark the document as cancelled."""
+        self.status = DocumentStatus.CANCELLED
+        self.last_modified = datetime.now()
+
 
 class ModelSession(Base):
     __tablename__ = "model_session"
@@ -214,6 +225,11 @@ class ModelSession(Base):
     test_metrics: Mapped[list[str]] = mapped_column(JSON, nullable=True)
 
     evaluation_strategy: Mapped[str] = mapped_column(String, nullable=False)
+    # The options of the evaluation strategy, validated against its SCHEMA
+    # and chosen once for every run: ``{}`` when it declares none. The source
+    # of truth for what they imply, such as the preprocessing derived from a
+    # scaling. NULL only for sessions created before options existed.
+    strategy_params: Mapped[dict] = mapped_column(JSON, nullable=True)
     splits: Mapped[str] = mapped_column(JSON, nullable=False)
     preprocessing: Mapped[dict] = mapped_column(JSON, nullable=True)
     # The columns by role, as the task declares them: per role, the refs
@@ -273,6 +289,11 @@ class Run(Base):
     # The parameters keep the empty value, so a retrain resolves it again.
     # NULL until a forecasting run trains.
     resolved_parameters: Mapped[JSON] = mapped_column(JSON, nullable=True)
+    # The session's strategy options the run was last trained with. NULL
+    # until it trains, for every run trained before options existed, and for
+    # every run of a session stored back then whose strategy fits on every
+    # row: such a run is still scaled inside the run, by a scaler nobody saves.
+    strategy_params: Mapped[JSON] = mapped_column(JSON, nullable=True)
     # optimizer
     optimizer_name: Mapped[str] = mapped_column(String)
     optimizer_parameters: Mapped[JSON] = mapped_column(JSON)
@@ -313,9 +334,31 @@ class Run(Base):
         self.status = RunStatus.FINISHED
         self.end_time = datetime.now()
 
-    def set_status_as_error(self) -> None:
-        """Update the status of the run to error."""
+    def set_status_as_error(self, end_time: Optional[datetime] = None) -> None:
+        """Update the status of the run to error and set its end_time.
+
+        A run already in error keeps the end_time it has, so marking it again
+        does not move its end.
+
+        Parameters
+        ----------
+        end_time : datetime, optional
+            When a run the application left running was last known to run.
+            Its end_time is then the latest of this time, the run's last update
+            and its start time. Without it, end_time is now.
+        """
+        if self.status != RunStatus.ERROR or self.end_time is None:
+            if end_time is None:
+                self.end_time = datetime.now()
+            else:
+                known = (end_time, self.last_modified, self.start_time)
+                self.end_time = max(time for time in known if time is not None)
         self.status = RunStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the run to cancelled and set end_time to now."""
+        self.status = RunStatus.CANCELLED
+        self.end_time = datetime.now()
 
 
 class RunPlot(Base):
@@ -394,6 +437,10 @@ class Prediction(Base):
         """Update the status of the prediction to error."""
         self.status = PredictionStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the prediction to cancelled."""
+        self.status = PredictionStatus.CANCELLED
+
 
 class Metric(Base):
     __tablename__ = "metric"
@@ -435,6 +482,9 @@ class Plugin(Base):
     author: Mapped[str] = mapped_column(String, nullable=False)
     verified: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default="0"
+    )
+    license: Mapped[str] = mapped_column(
+        String, nullable=False, default="Unknown", server_default="Unknown"
     )
     installed_version: Mapped[str] = mapped_column(String, nullable=False)
     lastest_version: Mapped[str] = mapped_column(String, nullable=False)
@@ -507,6 +557,10 @@ class GlobalExplainer(Base):
         """Update the status of the global explainer to error."""
         self.status = ExplainerStatus.ERROR
 
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the global explainer to cancelled."""
+        self.status = ExplainerStatus.CANCELLED
+
 
 class Report(Base):
     __tablename__ = "report"
@@ -545,6 +599,10 @@ class Report(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the report to error."""
         self.status = ReportStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the report to cancelled."""
+        self.status = ReportStatus.CANCELLED
 
 
 class LocalExplainer(Base):
@@ -594,6 +652,10 @@ class LocalExplainer(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the local explainer to error."""
         self.status = ExplainerStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the local explainer to cancelled."""
+        self.status = ExplainerStatus.CANCELLED
 
 
 class GenerativeProcess(Base):
@@ -666,9 +728,30 @@ class GenerativeProcess(Base):
         self.status = RunStatus.FINISHED
         self.end_time = datetime.now()
 
-    def set_status_as_error(self) -> None:
-        """Update the status of the process to error."""
+    def set_status_as_error(self, end_time: Optional[datetime] = None) -> None:
+        """Update the status of the process to error and set its end_time.
+
+        A process already in error keeps the end_time it has, so marking it
+        again does not move its end.
+
+        Parameters
+        ----------
+        end_time : datetime, optional
+            When a process the application left running was last known to
+            run. Its end_time is then the latest of this time, the process's
+            last update and its start time. Without it, end_time is now.
+        """
+        if self.status != RunStatus.ERROR or self.end_time is None:
+            if end_time is None:
+                self.end_time = datetime.now()
+            else:
+                known = (end_time, self.last_modified, self.start_time)
+                self.end_time = max(time for time in known if time is not None)
         self.status = RunStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the process to cancelled."""
+        self.status = RunStatus.CANCELLED
 
     def set_progress(self, progress: Optional[Dict[str, Any]]) -> None:
         """Set the live pipeline stage payload on the process.
@@ -816,6 +899,10 @@ class Converter(Base):
     def set_status_as_error(self) -> None:
         """Update the status of the list to error."""
         self.status = ConverterStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status of the list to cancelled."""
+        self.status = ConverterStatus.CANCELLED
 
 
 class Notebook(Base):
@@ -966,6 +1053,10 @@ class Explorer(Base):
     def set_status_as_error(self) -> None:
         """Update the status to error."""
         self.status = ExplorerStatus.ERROR
+
+    def set_status_as_cancelled(self) -> None:
+        """Update the status to cancelled."""
+        self.status = ExplorerStatus.CANCELLED
 
     def delete_result(self) -> None:
         """Delete the result of the explorer."""
@@ -1433,6 +1524,10 @@ class RAGDenseRetriever(Base):
     embedding_model_id: Mapped[int] = mapped_column(
         ForeignKey("rag_embedding_model.id", ondelete="CASCADE"), nullable=False
     )
+    # Folder of the saved vector index. Unlike an embedding matrix it belongs to
+    # this row alone, so it goes when the row does. NULL when the vector database
+    # keeps no index on disk (the in-memory one).
+    vector_index_folder: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     bridge: Mapped["RAGRetriever"] = relationship(
         "RAGRetriever",
         back_populates="dense_detail",

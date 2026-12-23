@@ -9,6 +9,7 @@ import zipfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict
 
+from DashAI.back.core.stored_paths import copy_stored_entry, is_stored_path
 from DashAI.back.model_package.manifest import (
     FORMAT_VERSION,
     KIND_MODEL,
@@ -83,8 +84,9 @@ def build_package(
     RunNotFoundError
         If the run does not exist.
     RunNotExportableError
-        If the run is not finished, has no saved model, or its session has
-        preprocessing steps without a fitted preprocessor.
+        If the run is not finished, has no saved model, cannot predict
+        (``prediction_availability``), or its session has preprocessing steps
+        without a fitted preprocessor.
     """
     from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
     from DashAI.back.dependencies.database.models import (
@@ -96,6 +98,7 @@ def build_package(
     )
     from DashAI.back.job.base_job import JobError
     from DashAI.back.job.predict_job import _preprocessing_artifacts_path
+    from DashAI.back.job.prediction_availability import prediction_availability
     from DashAI.back.tasks.session_roles import session_io
     from DashAI.back.units.apply_session_preprocessing_unit import (
         FINAL_PREPROCESSOR_FILENAME,
@@ -105,11 +108,17 @@ def build_package(
         run = db.get(Run, run_id)
         if run is None:
             raise RunNotFoundError(f"Run {run_id} does not exist.")
-        if run.status != RunStatus.FINISHED or not run.run_path:
+        if run.status != RunStatus.FINISHED or not is_stored_path(run.run_path):
             raise RunNotExportableError(
                 "Only a finished run with a saved model can be exported."
             )
         session = db.get(ModelSession, run.model_session_id)
+        # A package exists to predict outside the app, so a run that cannot
+        # predict in it is not exported: its package would fail on its first
+        # row. The same answer the prediction endpoints refuse with.
+        availability = prediction_availability(run, session, component_registry)
+        if not availability.available:
+            raise RunNotExportableError(availability.detail)
         dataset = db.get(Dataset, session.dataset_id)
         try:
             artifacts_path = _preprocessing_artifacts_path(session)
@@ -175,11 +184,7 @@ def build_package(
 
     with tempfile.TemporaryDirectory(prefix="dashai-export-") as staging_dir:
         staging = Path(staging_dir)
-        # A model saves either one file or a folder (HuggingFace models).
-        if run_path.is_dir():
-            shutil.copytree(run_path, staging / MODEL_ENTRY)
-        else:
-            shutil.copy2(run_path, staging / MODEL_ENTRY)
+        copy_stored_entry(run_path, staging / MODEL_ENTRY)
         if preprocessor_file is not None:
             (staging / PREPROCESSOR_ENTRY).parent.mkdir(parents=True)
             shutil.copy2(preprocessor_file, staging / PREPROCESSOR_ENTRY)

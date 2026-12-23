@@ -60,6 +60,13 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
             ),
             zh="在所选列之间（或在单个所选列与 'constant' 之间）应用的算术运算。",
         ),
+        alias=MultilingualString(
+            en="Operation",
+            es="Operación",
+            pt="Operação",
+            de="Operation",
+            zh="运算",
+        ),
     )  # type: ignore
     constant: schema_field(
         none_type(float_field()),
@@ -83,6 +90,13 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
                 "ausgewählt ist."
             ),
             zh="用作第二个操作数的固定数值。仅在选择单个列时使用（且必填）。",
+        ),
+        alias=MultilingualString(
+            en="Constant",
+            es="Constante",
+            pt="Constante",
+            de="Konstante",
+            zh="常数",
         ),
     )  # type: ignore
     swap_operands: schema_field(
@@ -119,6 +133,13 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
             "（按数据集顺序）；启用此项则改为计算'第二列' OP '第一列'。"
             "仅影响减法和除法。",
         ),
+        alias=MultilingualString(
+            en="Swap operands",
+            es="Intercambiar operandos",
+            pt="Trocar operandos",
+            de="Operanden tauschen",
+            zh="交换操作数",
+        ),
     )  # type: ignore
     output_column_name: schema_field(
         none_type(string_field()),
@@ -141,6 +162,13 @@ class ColumnArithmeticSchema(AddColumnsConverterSchema):
                 "aus den Operanden und der Operation generiert."
             ),
             zh="结果列的名称。如果为空，将根据操作数和运算生成名称。",
+        ),
+        alias=MultilingualString(
+            en="Output column name",
+            es="Nombre de la columna de salida",
+            pt="Nome da coluna de saída",
+            de="Name der Ausgabespalte",
+            zh="输出列名",
         ),
     )  # type: ignore
 
@@ -177,32 +205,32 @@ class ColumnArithmetic(FeatureEngineeringConverter, BaseConverter):
     DESCRIPTION = MultilingualString(
         en=(
             "Applies an arithmetic operation (add, subtract, multiply, divide) "
-            "to the selected columns — two columns to operate between them, or "
-            "one column with a fixed constant (e.g. column * 2) — and appends "
-            "the result as a new column."
+            "to the selected columns: two columns to operate between them, or "
+            "one column with a fixed constant (e.g. column * 2). The result is "
+            "appended as a new column."
         ),
         es=(
             "Aplica una operación aritmética (sumar, restar, multiplicar, "
-            "dividir) a las columnas seleccionadas — dos columnas para operar "
+            "dividir) a las columnas seleccionadas: dos columnas para operar "
             "entre ellas, o una columna con una constante fija (por ejemplo, "
-            "columna * 2) — y agrega el resultado como una nueva columna."
+            "columna * 2). El resultado se agrega como una nueva columna."
         ),
         pt=(
             "Aplica uma operação aritmética (somar, subtrair, multiplicar, "
-            "dividir) às colunas selecionadas — duas colunas para operar "
+            "dividir) às colunas selecionadas: duas colunas para operar "
             "entre elas, ou uma coluna com uma constante fixa (por exemplo, "
-            "coluna * 2) — e adiciona o resultado como uma nova coluna."
+            "coluna * 2). O resultado é adicionado como uma nova coluna."
         ),
         de=(
             "Wendet eine arithmetische Operation (Addieren, Subtrahieren, "
-            "Multiplizieren, Dividieren) auf die ausgewählten Spalten an — "
+            "Multiplizieren, Dividieren) auf die ausgewählten Spalten an: "
             "zwei Spalten, um zwischen ihnen zu rechnen, oder eine Spalte mit "
-            "einer festen Konstante (z. B. Spalte * 2) — und fügt das "
-            "Ergebnis als neue Spalte hinzu."
+            "einer festen Konstante (z. B. Spalte * 2). Das Ergebnis wird als "
+            "neue Spalte hinzugefügt."
         ),
         zh=(
-            "对所选列应用算术运算（加、减、乘、除）——选择两列在其之间运算，"
-            "或选择一列与固定常量运算（例如 列 * 2）——并将结果作为新列追加。"
+            "对所选列应用算术运算（加、减、乘、除）：选择两列在其之间运算，"
+            "或选择一列与固定常量运算（例如 列 * 2），并将结果作为新列追加。"
         ),
     )
     SHORT_DESCRIPTION = MultilingualString(
@@ -220,7 +248,7 @@ class ColumnArithmetic(FeatureEngineeringConverter, BaseConverter):
         en="Column Arithmetic",
         es="Aritmética de Columnas",
         pt="Aritmética de Colunas",
-        de="Spalten-Arithmetik",
+        de="Spaltenarithmetik",
         zh="列算术运算",
     )
     IMAGE_PREVIEW = "column_arithmetic.png"

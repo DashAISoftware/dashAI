@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { Box, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import Plot from "react-plotly.js";
+import Plot from "../../../components/shared/LazyPlot";
 import { useTranslation } from "react-i18next";
 import { DragIndicator } from "@mui/icons-material";
 import PlotActions from "../../../components/shared/PlotActions";
@@ -20,6 +20,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { safeLocalStorage } from "../../../utils/storage";
 
 const PANEL_ORDER_STORAGE_KEY = "dashai-results-panel-order";
 const HEATMAP_ID = "__heatmap__";
@@ -209,7 +210,7 @@ function ResultsGraphsPlot({ chartData, onToggleRun, sessionId }) {
 
   useEffect(() => {
     if (order.length > 0) {
-      localStorage.setItem(storageKey, JSON.stringify(order));
+      safeLocalStorage.setItem(storageKey, JSON.stringify(order));
     }
   }, [order, storageKey]);
 

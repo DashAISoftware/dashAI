@@ -17,6 +17,7 @@ from DashAI.back.models.RAG.prompts.transformation.transformation_prompt import 
 )
 from DashAI.back.models.RAG.RAG_constants import (
     MAX_SUBQUERIES_KEY,
+    RAG_PRESET_RECOMMENDED_FOR_KEY,
     RAG_PROGRESS_JUSTIFICATION_KEY,
     RAG_PROGRESS_MESSAGE_KEY,
 )
@@ -39,7 +40,7 @@ class LLMQueryDecomposerSchema(MultiQueryTransformationSchema):
     Attributes:
         prompt: The transformation prompt, defaulting to the decomposition
             prompt.
-        max_subqueries: Optional upper bound on the number of sub-queries.
+        max_subqueries: Optional upper bound on the number of subqueries.
             A new session suggests :data:`DEFAULT_MAX_SUBQUERIES`; ``None``
             removes the cap.
     """
@@ -54,12 +55,19 @@ class LLMQueryDecomposerSchema(MultiQueryTransformationSchema):
             de="Der Prompt, der das Transformationsmodell anweist.",
             zh="用于指示转换模型的提示词。",
         ),
+        alias=MultilingualString(
+            en="Prompt",
+            es="Prompt",
+            pt="Prompt",
+            de="Prompt",
+            zh="提示词",
+        ),
     )
     max_subqueries: schema_field(
         none_type(int_field(ge=1)),
         DEFAULT_MAX_SUBQUERIES,
         description=MultilingualString(
-            en="Optional upper bound on the number of sub-queries. Defaults to"
+            en="Optional upper bound on the number of subqueries. Defaults to"
             " three; set it to null for no limit.",
             es="Límite superior opcional del número de subconsultas. Por defecto"
             " son tres; establécelo en null para no poner límite.",
@@ -70,7 +78,7 @@ class LLMQueryDecomposerSchema(MultiQueryTransformationSchema):
             zh="子查询数量的可选上限。默认为三个；设为 null 表示不限制。",
         ),
         alias=MultilingualString(
-            en="Max sub-queries",
+            en="Max subqueries",
             es="Subconsultas máximas",
             pt="Subconsultas máximas",
             de="Maximale Teilfragen",
@@ -96,7 +104,7 @@ class LLMQueryDecomposer(LLMQueryTransformation):
         zh="LLM 查询分解器",
     )
     DESCRIPTION: str = MultilingualString(
-        en="Decomposes a complex question into independently retrievable sub-queries.",
+        en="Decomposes a complex question into independently retrievable subqueries.",
         es="Descompone una pregunta compleja en subconsultas recuperables de"
         " forma independiente.",
         pt="Decompõe uma pergunta complexa em subconsultas recuperáveis de"
@@ -145,6 +153,17 @@ class LLMQueryDecomposer(LLMQueryTransformation):
     metadata = {
         "technique": "decomposition",
         "prompt_parent": "QueryDecompositionPrompt",
+        RAG_PRESET_RECOMMENDED_FOR_KEY: MultilingualString(
+            en="Recommended for complex questions that combine several topics, since"
+            " each part is searched independently.",
+            es="Se recomienda para preguntas complejas que combinan varios temas, ya"
+            " que cada parte se busca de forma independiente.",
+            pt="Recomendado para perguntas complexas que combinam vários temas, pois"
+            " cada parte é buscada de forma independente.",
+            de="Empfohlen für komplexe Fragen, die mehrere Themen verbinden, da jeder"
+            " Teil unabhängig gesucht wird.",
+            zh="适用于涉及多个主题的复杂问题，因为每个部分都会被独立检索。",
+        ),
     }
 
     def __init__(self, **kwargs: Any) -> None:

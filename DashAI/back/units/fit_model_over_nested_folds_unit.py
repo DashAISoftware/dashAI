@@ -4,7 +4,8 @@ import logging
 
 from DashAI.back.core.enums.metrics import LevelEnum, SplitEnum
 from DashAI.back.core.schema_fields import BaseSchema
-from DashAI.back.job.base_job import JobError
+from DashAI.back.core.utils import MultilingualString
+from DashAI.back.job.base_job import JobError, join_error_messages
 from DashAI.back.units.context import ExecutionContext
 from DashAI.back.units.fit_model_over_folds_unit import FitModelOverFoldsUnit
 from DashAI.back.units.fit_scope import (
@@ -80,6 +81,14 @@ class FitModelOverNestedFoldsUnit(FitModelOverFoldsUnit):
       Selection in Machine Learning. arXiv:1811.12808.
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Fit Model over Nested Folds",
+        es="Entrenar Modelo por Pliegues Anidados",
+        pt="Treinar Modelo por Partições Aninhadas",
+        de="Modell über verschachtelte Folds trainieren",
+        zh="按嵌套折训练模型",
+    )
+
     SCHEMA = FitModelOverNestedFoldsSchema
 
     PROVIDES = (
@@ -135,7 +144,7 @@ class FitModelOverNestedFoldsUnit(FitModelOverFoldsUnit):
             except Exception as e:
                 log.exception(e)
                 raise JobError(
-                    f"Model training failed {e}",
+                    join_error_messages("Model training failed", e),
                 ) from e
         else:
             # Nothing to search means nothing for the nested loop to measure:

@@ -32,7 +32,7 @@ export default function SessionInfoContent({
   datasets = [],
   tasks = [],
 }) {
-  const { t } = useTranslation(["common", "experiments", "models"]);
+  const { t, i18n } = useTranslation(["common", "experiments", "models"]);
   // One row per role, as the task labels its roles: a task's roles need not
   // be inputs and outputs.
   const roleColumns = useSessionRoleColumns(session);
@@ -54,7 +54,7 @@ export default function SessionInfoContent({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [i18n.language]);
 
   let splits = null;
   try {
@@ -83,7 +83,7 @@ export default function SessionInfoContent({
     return () => {
       cancelled = true;
     };
-  }, [genericSplitter]);
+  }, [genericSplitter, i18n.language]);
 
   if (!session) return null;
 
@@ -103,7 +103,7 @@ export default function SessionInfoContent({
     if (!session.task_name) return t("common:unknown");
     const task = tasks.find((tk) => tk.name === session.task_name);
     return (
-      task?.metadata?.display_name ||
+      task?.display_name ||
       session.task_name
         .replace("Task", "")
         .replace(/([A-Z])/g, " $1")
@@ -200,7 +200,12 @@ export default function SessionInfoContent({
         />
         {session.description && session.description.trim() && (
           <Box sx={{ mt: 2 }}>
-            <Typography variant="subtitle2" sx={{ mb: 2 }}>
+            <Typography
+              variant="sectionLabel"
+              component="div"
+              color="text.secondary"
+              sx={{ mb: 2 }}
+            >
               {t("common:description")}
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -211,7 +216,12 @@ export default function SessionInfoContent({
       </Box>
 
       <Box>
-        <Typography variant="subtitle2" gutterBottom>
+        <Typography
+          variant="sectionLabel"
+          component="div"
+          color="text.secondary"
+          sx={{ mb: 2 }}
+        >
           {t("models:label.sessionConfiguration")}
         </Typography>
         <ParamInfoList rows={configRows} />
@@ -219,7 +229,12 @@ export default function SessionInfoContent({
 
       {preprocessingSteps.length > 0 && (
         <Box>
-          <Typography variant="subtitle2" gutterBottom>
+          <Typography
+            variant="sectionLabel"
+            component="div"
+            color="text.secondary"
+            sx={{ mb: 2 }}
+          >
             {t("models:label.appliedConverters")}
           </Typography>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -237,7 +252,12 @@ export default function SessionInfoContent({
       )}
 
       <Box>
-        <Typography variant="subtitle2" gutterBottom>
+        <Typography
+          variant="sectionLabel"
+          component="div"
+          color="text.secondary"
+          sx={{ mb: 2 }}
+        >
           {t("common:metadata")}
         </Typography>
         <ParamInfoList rows={metadataRows} />

@@ -46,6 +46,13 @@ class LabelEncoderSchema(AddColumnsConverterSchema):
             ),
             zh="对拟合时未见过的标签是报错还是编码为 -1。",
         ),
+        alias=MultilingualString(
+            en="Unknown label handling",
+            es="Manejo de etiquetas desconocidas",
+            pt="Tratamento de rótulos desconhecidos",
+            de="Umgang mit unbekannten Labels",
+            zh="未知标签处理方式",
+        ),
     )  # type: ignore
 
 
@@ -88,7 +95,7 @@ class LabelEncoder(EncodingConverter, SklearnWrapper):
         en="Label Encoder",
         es="Codificador de Etiquetas",
         pt="Codificador de Rótulos",
-        de="Zielgrößen-Kodierer",
+        de="Zielgrößenkodierer",
         zh="标签编码器",
     )
     IMAGE_PREVIEW = "label_encoder.png"

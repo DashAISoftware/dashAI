@@ -33,6 +33,13 @@ class BalancedAccuracy(ClassificationMetric):
     - [1] https://scikit-learn.org/stable/modules/generated/sklearn.metrics.balanced_accuracy_score.html
     """
 
+    DISPLAY_NAME = MultilingualString(
+        en="Balanced Accuracy",
+        es="Exactitud Balanceada",
+        pt="Acurácia Balanceada",
+        de="Balancierte Genauigkeit",
+        zh="平衡准确率",
+    )
     DESCRIPTION = MultilingualString(
         en=("Macro-average of recall per class, best suited for imbalanced datasets."),
         es=(
@@ -44,7 +51,7 @@ class BalancedAccuracy(ClassificationMetric):
             "conjuntos de dados desbalanceados."
         ),
         de=(
-            "Makro-Durchschnitt des Recalls je Klasse, am besten geeignet für "
+            "Makrodurchschnitt des Recalls je Klasse, am besten geeignet für "
             "unausgewogene Datensätze."
         ),
         zh=("按类别宏平均的召回率，最适用于类别不均衡的数据集。"),

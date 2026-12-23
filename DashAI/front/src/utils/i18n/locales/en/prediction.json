@@ -25,6 +25,7 @@
     "horizonDescription": "How many steps past the end of the series to forecast.",
     "basedOnDataset": "Based on dataset: {{datasetName}}",
     "changeImage": "Change image",
+    "imagePreview": "Preview of {{name}}",
     "chooseInputMethod": "Choose Input Method",
     "clickToViewOrDelete": "Click on a prediction to view details or delete it using the delete icon.",
     "confirmBulkDeletion_one": "Are you sure you want to delete the selected prediction? This action cannot be undone.",

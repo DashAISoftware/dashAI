@@ -35,10 +35,10 @@ class OptunaSchema(BaseSchema):
             zh="每次研究的试验次数，必须为正整数。",
         ),
         alias=MultilingualString(
-            en="N trials",
-            es="N pruebas",
-            pt="N tentativas",
-            de="N Versuche",
+            en="Number of trials",
+            es="Número de pruebas",
+            pt="Número de tentativas",
+            de="Anzahl der Versuche",
             zh="试验次数",
         ),
     )  # type: ignore
@@ -71,9 +71,9 @@ class OptunaSchema(BaseSchema):
                 "estratégias para explorar o espaço de hiperparâmetros."
             ),
             de=(
-                "Der Abtastalgorithmus für die Hyperparameter-Optimierung. "
+                "Der Abtastalgorithmus für die Hyperparameteroptimierung. "
                 "Verschiedene Abtaster verwenden unterschiedliche Strategien "
-                "zur Erkundung des Hyperparameter-Raums."
+                "zur Erkundung des Hyperparameterraums."
             ),
             zh=(
                 "用于超参数优化的采样算法。不同的采样器使用不同的策略来探索超参数空间。"
@@ -213,7 +213,7 @@ class OptunaOptimizer(BaseOptimizer):
         en="Hyperparameter optimization using Optuna library.",
         es="Optimización de hiperparámetros usando la librería Optuna.",
         pt="Otimização de hiperparâmetros usando a biblioteca Optuna.",
-        de="Hyperparameter-Optimierung mit der Optuna-Bibliothek.",
+        de="Hyperparameteroptimierung mit der Optuna-Bibliothek.",
         zh="使用 Optuna 库进行超参数优化。",
     )
     COLOR: str = "#E91E63"

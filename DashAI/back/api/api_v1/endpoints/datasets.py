@@ -9,7 +9,7 @@ import zipfile
 from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, Optional
+from typing import TYPE_CHECKING, Any, Dict, Literal, Optional
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Query, Response, UploadFile, status
@@ -146,6 +146,50 @@ _SEED_TASKS: dict = _load_seed_tasks()
 # ---------------------------------------------------------------------------
 _CACHE_MAX_SIZE = 20
 _CACHE_TTL_SECONDS = 300  # 5 minutes
+
+
+TableSource = Literal["dataset", "notebook", "prediction", "explainer"]
+
+
+@inject
+def _table_folder(
+    source: TableSource,
+    source_id: int = Query(..., alias="id"),
+    session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+) -> str:
+    """The folder of a stored table, looked up by what it belongs to.
+
+    Datasets, notebooks, prediction results and a local explainer's input
+    rows are all stored as a DashAI dataset folder. The request names the
+    row (``source`` and ``id``) and the folder comes from the database, so a
+    client can never point these endpoints at another folder of the disk.
+
+    Raises
+    ------
+    HTTPException
+        404 if the row does not exist or has no stored table.
+    """
+    from DashAI.back.dependencies.database.models import (
+        LocalExplainer,
+        Notebook,
+        Prediction,
+    )
+
+    model, column = {
+        "dataset": (Dataset, "file_path"),
+        "notebook": (Notebook, "file_path"),
+        "prediction": (Prediction, "results_path"),
+        "explainer": (LocalExplainer, "input_dataset_path"),
+    }[source]
+    with session_factory() as db:
+        row = db.get(model, source_id)
+        folder = getattr(row, column, None) if row is not None else None
+    if not folder:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No stored table for {source} {source_id}.",
+        )
+    return folder
 
 
 class _FilteredTableCache:
@@ -371,7 +415,7 @@ def _load_and_filter_table(
 # Server-side filtering and pagination
 @router.get("/filter/")
 async def filter_dataset_file(
-    path: str,
+    path: str = Depends(_table_folder),
     page: int = 0,
     page_size: int = 10,
     filter_model: str = Query(None, alias="filterModel"),
@@ -643,7 +687,7 @@ async def get_sample(
 @router.get("/sample/file")
 @inject
 async def get_sample_by_file(
-    path: str,
+    path: str = Depends(_table_folder),
 ):
     """Return a sample of 10 rows from the dataset file
 
@@ -702,14 +746,15 @@ async def get_sample_by_file(
 @router.get("/file/info")
 @inject
 async def get_info_by_file(
-    path: str,
+    path: str = Depends(_table_folder),
 ):
     """Return the dataset with id dataset_id from the database.
 
     Parameters
     ----------
     path : str
-        The file path of the dataset.
+        The table's folder, looked up from the ``source`` and ``id`` query
+        parameters by ``_table_folder``; never taken from the request.
 
     Returns
     -------
@@ -889,14 +934,15 @@ async def get_types(
 @router.get("/types/file")
 @inject
 async def get_types_by_file_path(
-    path: str,
+    path: str = Depends(_table_folder),
 ):
     """Return the dataset with the specified file path.
 
     Parameters
     ----------
     path : str
-        Path to the dataset file.
+        The table's folder, looked up from the ``source`` and ``id`` query
+        parameters by ``_table_folder``; never taken from the request.
 
     Returns
     -------
@@ -950,10 +996,18 @@ async def copy_dataset(
     -------
     Dataset
         The newly created dataset.
+
+    Raises
+    ------
+    HTTPException
+        404 for an unknown dataset; 422 when it is not finished or has no
+        stored files; 409 when the copy name is taken; 500 when the copy or
+        the database write fails.
     """
     import shutil
 
     from DashAI.back.core.enums.status import DatasetStatus
+    from DashAI.back.core.stored_paths import copy_stored_tree, is_stored_directory
 
     dataset_id = dataset["dataset_id"]
     logger.debug(f"Copying dataset with ID {dataset_id}.")
@@ -971,12 +1025,17 @@ async def copy_dataset(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Original dataset is not in finished state",
             )
+        if not is_stored_directory(original_dataset.file_path):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Original dataset has no stored files",
+            )
 
         # Create a new folder for the copied dataset
         new_name = f"{original_dataset.name}_copy"
         new_folder_path = config["DATASETS_PATH"] / new_name
         try:
-            shutil.copytree(original_dataset.file_path, new_folder_path)
+            copy_stored_tree(original_dataset.file_path, new_folder_path)
         except FileExistsError:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -1555,7 +1614,7 @@ async def update_column_encoder(
 
 @router.get("/file/")
 async def get_dataset_file(
-    path: str,
+    path: str = Depends(_table_folder),
     page: int = 0,
     page_size: int = 10,
 ):
@@ -1564,7 +1623,8 @@ async def get_dataset_file(
     Parameters
     ----------
     path : str
-        The folder path of the dataset to retrieve.
+        The table's folder, looked up from the ``source`` and ``id`` query
+        parameters by ``_table_folder``; never taken from the request.
     page: int
         The page number to retrieve.
     page_size: int
@@ -1792,7 +1852,7 @@ async def _build_export_response(
 
 @router.get("/export/csv")
 async def export_dataset_as_csv(
-    path: str,
+    path: str = Depends(_table_folder),
     filter_model: Optional[str] = None,
     sort_model: Optional[str] = None,
 ):
@@ -1801,7 +1861,8 @@ async def export_dataset_as_csv(
     Parameters
     ----------
     path : str
-        The folder path of the dataset to export.
+        The table's folder, looked up from the ``source`` and ``id`` query
+        parameters by ``_table_folder``; never taken from the request.
     filter_model : str, optional
         JSON-encoded MUI filter model (same format as ``/filter/``).
     sort_model : str, optional

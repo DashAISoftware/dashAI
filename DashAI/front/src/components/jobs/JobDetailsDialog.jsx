@@ -18,6 +18,12 @@ import { useTranslation } from "react-i18next";
 import { getJobDetails } from "../../api/job";
 import { formatDate } from "../../utils";
 import { getStatusText } from "../../utils/jobStatusText";
+import { stripFolders } from "../../utils/pathText";
+
+const parseUtcTime = (value) => {
+  if (!value) return null;
+  return new Date(value.includes("T") ? value : `${value.replace(" ", "T")}Z`);
+};
 
 const JobDetailsDialog = ({ job, open, onClose }) => {
   const { t } = useTranslation(["common"]);
@@ -151,7 +157,10 @@ const JobDetailsDialog = ({ job, open, onClose }) => {
                   wordBreak: "break-word",
                 }}
               >
-                {formatDate(displayJob.last_modified || displayJob.last_update)}
+                {formatDate(
+                  displayJob.last_modified ||
+                    parseUtcTime(displayJob.last_update),
+                )}
               </Typography>
             </Grid>
 
@@ -169,7 +178,9 @@ const JobDetailsDialog = ({ job, open, onClose }) => {
                   wordBreak: "break-word",
                 }}
               >
-                {formatDate(displayJob.created_at || displayJob.enqueued_at)}
+                {formatDate(
+                  displayJob.created_at || parseUtcTime(displayJob.enqueued_at),
+                )}
               </Typography>
             </Grid>
 
@@ -253,7 +264,7 @@ const JobDetailsDialog = ({ job, open, onClose }) => {
                     }}
                   >
                     <Typography variant="body1">
-                      {displayJob.error_msg}
+                      {stripFolders(displayJob.error_msg)}
                     </Typography>
                   </Paper>
                 </Box>
