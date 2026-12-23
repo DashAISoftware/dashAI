@@ -45,11 +45,10 @@
   --dashai-border: rgba(0, 28, 52, 0.1);
   --dashai-border-hover: rgba(0, 28, 52, 0.16);
   --dashai-border-active: #2c7aff;
-  --dashai-text-primary: #001c34;
-  --dashai-text-heading: #191817;
-  --dashai-text-secondary: rgba(0, 28, 52, 0.65);
-  --dashai-text-muted: rgba(0, 28, 52, 0.5);
-  --dashai-text-dim: rgba(0, 28, 52, 0.35);
+  --dashai-text-primary: #191817;
+  --dashai-text-secondary: rgba(25, 24, 23, 0.72);
+  --dashai-text-muted: rgba(25, 24, 23, 0.72);
+  --dashai-text-dim: rgba(25, 24, 23, 0.35);
 
   /* DashAI blue as accent */
   --dashai-accent: #2c7aff;
@@ -135,9 +134,8 @@
   --dashai-border-hover: rgba(254, 254, 255, 0.16);
   --dashai-border-active: #a7c7ff;
   --dashai-text-primary: #fefeff;
-  --dashai-text-heading: #fefeff;
-  --dashai-text-secondary: rgba(254, 254, 255, 0.7);
-  --dashai-text-muted: rgba(254, 254, 255, 0.5);
+  --dashai-text-secondary: rgba(254, 254, 255, 0.76);
+  --dashai-text-muted: rgba(254, 254, 255, 0.76);
   --dashai-text-dim: rgba(254, 254, 255, 0.4);
 
   /* DashAI blue as accent */
@@ -233,7 +231,7 @@ h6 {
   font-family: var(--ifm-heading-font-family);
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: var(--dashai-text-heading);
+  color: var(--dashai-text-primary);
 }
 
 h1 {
@@ -253,7 +251,7 @@ h3 {
 p,
 li,
 td {
-  color: var(--dashai-text-secondary);
+  color: var(--dashai-text-primary);
 }
 
 code,
@@ -650,11 +648,13 @@ a:focus-visible {
   padding: 8px 0;
 }
 
+/* Same as the items in the left bar of the app (ItemBox) */
 .menu__link {
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 5px 12px;
-  color: var(--dashai-text-secondary);
-  font-size: 0.8125rem;
+  color: var(--dashai-text-primary);
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1.5;
   transition:
     background 0.12s,
@@ -666,38 +666,33 @@ a:focus-visible {
   color: var(--dashai-text-primary);
 }
 
-.menu__link--active {
-  color: var(--dashai-accent-text) !important;
-  background: var(--dashai-accent-glow) !important;
-  font-weight: 600;
-  border-left: 2px solid var(--dashai-accent-text);
+/* Only the current page is highlighted, not the categories that contain it */
+.menu__link--active:not([aria-current="page"]) {
+  color: var(--dashai-text-primary);
 }
 
-/* Section-colored active sidebar items */
-[data-section="discover"] .menu__link--active {
-  color: var(--dashai-discover) !important;
-  background: var(--dashai-discover-bg) !important;
-  border-left-color: var(--dashai-discover);
+.menu__link--active:not([aria-current="page"]):not(:hover) {
+  background: transparent;
 }
-[data-section="learn"] .menu__link--active {
-  color: var(--dashai-learn) !important;
-  background: var(--dashai-learn-bg) !important;
-  border-left-color: var(--dashai-learn);
+
+.menu {
+  --menu-accent: var(--dashai-section-accent, var(--dashai-accent-text));
+  --menu-accent-bg: color-mix(in srgb, var(--menu-accent) 10%, transparent);
 }
-[data-section="deep-dive"] .menu__link--active {
-  color: var(--dashai-deep-dive) !important;
-  background: var(--dashai-deep-dive-bg) !important;
-  border-left-color: var(--dashai-deep-dive);
+
+.menu__link[aria-current="page"] {
+  background: var(--menu-accent-bg);
+  color: var(--menu-accent);
+  font-weight: 500;
 }
-[data-section="build"] .menu__link--active {
-  color: var(--dashai-build) !important;
-  background: var(--dashai-build-bg) !important;
-  border-left-color: var(--dashai-build);
+
+/* A category that is also a page: the whole row is highlighted */
+.menu__list-item-collapsible {
+  border-radius: 10px;
 }
-[data-section="components"] .menu__link--active {
-  color: var(--dashai-discover) !important;
-  background: var(--dashai-discover-bg) !important;
-  border-left-color: var(--dashai-discover);
+
+.menu__list-item-collapsible.menu__list-item-collapsible--active {
+  background: var(--menu-accent-bg);
 }
 
 .menu__list-item-collapsible:hover {
@@ -861,9 +856,8 @@ html[lang^="es"] .theme-doc-toc-desktop::before {
   content: "EN ESTA PÁGINA";
 }
 
-/* ── Logo line before titles, as in the app ── */
+/* ── Logo line before the sidebar categories and the "On this page" label ── */
 .theme-doc-toc-desktop::after,
-.theme-doc-markdown > header h1::before,
 .theme-doc-sidebar-item-category-level-1
   > .menu__list-item-collapsible
   > .menu__link::before {
@@ -872,7 +866,6 @@ html[lang^="es"] .theme-doc-toc-desktop::before {
 }
 
 .theme-doc-toc-desktop::after,
-.theme-doc-markdown > header h1::before,
 .theme-doc-sidebar-item-category-level-1
   > .menu__list-item-collapsible
   > .menu__link::before {
@@ -885,12 +878,6 @@ html[lang^="es"] .theme-doc-toc-desktop::before {
   background: var(--dashai-section-accent);
   -webkit-mask: var(--logo-line);
   mask: var(--logo-line);
-}
-
-.theme-doc-markdown > header h1::before {
-  width: 0.58em;
-  margin-right: 0.36em;
-  vertical-align: 0.2em;
 }
 
 /* The label already uses ::before for its text */
@@ -1291,19 +1278,7 @@ tbody tr:hover {
 
 /* Nav items inside sidebar */
 .navbar-sidebar .menu__link {
-  color: var(--dashai-text-secondary);
-  border-radius: 6px;
   font-size: 0.9rem;
-}
-
-.navbar-sidebar .menu__link:hover {
-  color: var(--dashai-text-primary);
-  background: var(--dashai-accent-glow);
-}
-
-.navbar-sidebar .menu__link--active {
-  color: var(--dashai-accent) !important;
-  font-weight: 600;
 }
 
 /* GitHub link row in sidebar */
