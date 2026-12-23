@@ -20,7 +20,11 @@ from DashAI.back.core.schema_fields.column_field import (
     with_column_values,
 )
 from DashAI.back.core.schema_fields.component_field import component_field
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import (
+    complete_component_params,
+    fresh_component_defaults,
+    resolve_component_defaults,
+)
 from DashAI.back.core.schema_fields.enum_field import enum_field
 from DashAI.back.core.schema_fields.float_field import float_field
 from DashAI.back.core.schema_fields.int_field import int_field

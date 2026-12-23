@@ -28,11 +28,19 @@ from DashAI.back.models.RAG.RAG_pipeline import (
     RAGPipelineConfig,
     merge_round_robin,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
+from DashAI.back.models.RAG.transformation.base_query_transformation import (
+    QueryTransformationResult,
+)
 
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
+
+
+class _RetrieverDouble(MagicMock):
+    """Retriever mock whose checked call goes through its ``retrieve`` mock."""
 
 
 def _valid_kwargs(**overrides) -> dict:
@@ -58,8 +66,15 @@ def _valid_kwargs(**overrides) -> dict:
 
 
 def _retriever_stub(chunks, name="MockRetriever"):
-    """A ``(chunks, trace)`` tuple, the shape every retriever now returns."""
-    return (chunks, {"name": name, "chunks": [chunk_ref(c) for c in chunks]})
+    """A :class:`RetrievalResult`, the shape every retriever now returns."""
+    return RetrievalResult(
+        chunks,
+        {
+            "name": name,
+            "chunks": [chunk_ref(c) for c in chunks],
+            "schema_summary": {"class": name, "params": {}},
+        },
+    )
 
 
 def _make_pipeline(
@@ -82,7 +97,7 @@ def _make_pipeline(
             documents[did] = doc
 
     if retriever is None:
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
 
     if isinstance(retriever, MagicMock):
@@ -136,9 +151,10 @@ class _StubTransformer:
 
     def transform(self, message, history):
         self.calls.append({"message": message, "history": history})
-        result = MagicMock()
-        result.queries = list(self.queries)
-        return result
+        return QueryTransformationResult(queries=list(self.queries))
+
+    def close(self) -> None:
+        """Part of the stage contract: nothing to release."""
 
 
 class _SleepingTransformer:
@@ -152,18 +168,22 @@ class _SleepingTransformer:
 
     def transform(self, message, history):
         time.sleep(self.sleep_seconds)
-        result = MagicMock()
-        result.queries = list(self.queries)
-        return result
+        return QueryTransformationResult(queries=list(self.queries))
+
+    def close(self) -> None:
+        """Part of the stage contract: nothing to release."""
 
 
 class _NoQueriesTransformer:
-    """Transformer returning a result object that lacks ``.queries``."""
+    """Transformer returning a well-formed result that carries no queries."""
 
     reranker = None
 
     def transform(self, message, history):
-        return object()
+        return QueryTransformationResult(queries=[])
+
+    def close(self) -> None:
+        """Part of the stage contract: nothing to release."""
 
 
 class _RecordingReranker:
@@ -178,6 +198,13 @@ class _RecordingReranker:
     @classmethod
     def get_representation(cls):
         return None
+
+    def build_trace_node(self, chunks, extension=None):
+        return {
+            "name": type(self).__name__,
+            "chunks": [chunk_ref(chunk) for chunk in chunks],
+            **(extension or {}),
+        }
 
     def rerank_chunks(self, chunks, query):
         if self.error is not None:
@@ -305,7 +332,7 @@ class TestUniformRetrievalPath:
     def test_single_element_list_returns_retriever_output_unchanged(self):
         first = Chunk(id=None, document_id=1, document_position=0, text="a")
         second = Chunk(id=None, document_id=2, document_position=5, text="b")
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([first, second])
         pipeline = _make_pipeline(retriever=retriever)
 
@@ -322,6 +349,7 @@ class TestUniformRetrievalPath:
                 "retriever": {
                     "name": "MockRetriever",
                     "chunks": ["1_0", "2_5"],
+                    "schema_summary": {"class": "MockRetriever", "params": {}},
                 },
             }
         ]
@@ -329,7 +357,7 @@ class TestUniformRetrievalPath:
     def test_multi_query_trace_carries_one_node_per_query(self):
         first = Chunk(id=None, document_id=1, document_position=0, text="a")
         second = Chunk(id=None, document_id=2, document_position=0, text="b")
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.side_effect = lambda query: _retriever_stub(
             [first] if query == "q1" else [second]
         )
@@ -351,7 +379,7 @@ class TestGenerateWithoutTransformation:
     """Backward-compatible behaviour when the stage is off."""
 
     def test_retriever_called_once_with_message(self):
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         prompt_model = MagicMock()
         prompt_model.format.return_value = "p"
@@ -396,7 +424,7 @@ class TestGenerateWithTransformation:
             Chunk(id=None, document_id=2, document_position=1, text="d"),
             Chunk(id=None, document_id=3, document_position=0, text="e"),
         ]
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.side_effect = lambda query: _retriever_stub(
             {"q1": first, "q2": second}[query]
         )
@@ -442,7 +470,7 @@ class TestGenerateWithTransformation:
         assert result.queries == ["q1", "q2"]
 
     def test_single_rewrite_returns_one_element_query_list(self):
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         prompt_model = MagicMock()
         prompt_model.format.return_value = "p"
@@ -458,7 +486,7 @@ class TestGenerateWithTransformation:
 
     def test_history_excludes_current_message(self):
         transformer = _transformer(["q1"])
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         pipeline = _make_pipeline(retriever=retriever, query_transformation=transformer)
         input_data = (
@@ -509,7 +537,7 @@ class TestGenerateWithTransformation:
             pipeline.generate(({"role": "user", "content": "msg"},))
 
     def test_retrieval_error_propagates_as_runtime_error(self):
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.side_effect = RuntimeError("index gone")
         pipeline = _make_pipeline(
             retriever=retriever, query_transformation=_transformer(["q1"])
@@ -521,7 +549,7 @@ class TestGenerateWithTransformation:
         assert str(excinfo.value).startswith("Document retrieval failed")
 
     def test_retrieval_error_disabled_stage_single_wrap(self):
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.side_effect = RuntimeError("index gone")
         pipeline = _make_pipeline(retriever=retriever)
         with pytest.raises(RAGPipelineRuntimeError) as excinfo:
@@ -530,7 +558,7 @@ class TestGenerateWithTransformation:
 
     def test_bare_list_retriever_fails_loudly(self):
         """A legacy retriever returning a bare list must not mis-unpack."""
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = [
             Chunk(id=100, document_id=1, text="x", document_position=0)
         ]
@@ -539,7 +567,7 @@ class TestGenerateWithTransformation:
             pipeline.generate(({"role": "user", "content": "msg"},))
 
     def test_empty_transformation_queries_raise(self):
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         pipeline = _make_pipeline(
             retriever=retriever, query_transformation=_transformer([])
         )
@@ -557,7 +585,7 @@ class TestGenerateWithTransformation:
         transformer = MagicMock()
         transformer.reranker = None
         transformer.transform.side_effect = RAGTransformationError("boom")
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         pipeline = _make_pipeline(retriever=retriever, query_transformation=transformer)
         with pytest.raises(
             RAGQueryTransformationError, match="Query transformation failed"
@@ -671,7 +699,7 @@ class TestGenerateWithTransformation:
     def test_stub_transformer_timing_and_result_flow_through(self):
         """A real (non-mock) transformer is timed and its query is retrieved."""
         transformer = _StubTransformer(["rewritten query"])
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         pipeline = _make_pipeline(retriever=retriever, query_transformation=transformer)
 
@@ -692,7 +720,7 @@ class TestGenerateWithTransformation:
     def test_transformation_stage_is_actually_measured(self):
         """A 10 ms transform must show up as transformation_ms >= 5 ms (not 0.0)."""
         transformer = _SleepingTransformer(0.01)
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         pipeline = _make_pipeline(retriever=retriever, query_transformation=transformer)
 

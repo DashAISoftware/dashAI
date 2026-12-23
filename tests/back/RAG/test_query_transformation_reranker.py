@@ -14,6 +14,7 @@ from typing import Dict, List
 
 import pytest
 
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import (
@@ -26,6 +27,12 @@ from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
 from DashAI.back.models.RAG.retrievers.composite.agentic_ensemble_retriever import (
     AgenticEnsembleRetriever,
 )
+from DashAI.back.models.RAG.retrievers.composite.agentic_reranker_retriever import (
+    AgenticRerankerRetriever,
+)
+from DashAI.back.models.RAG.retrievers.composite.agentic_single_retriever import (
+    AgenticSingleRetriever,
+)
 from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
     MMRRerankerRetriever,
 )
@@ -35,6 +42,7 @@ from DashAI.back.models.RAG.retrievers.composite.parallel_retriever import (
 from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
     DenseEmbeddingRetriever,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 from DashAI.back.models.RAG.transformation import (
@@ -59,10 +67,23 @@ def _chunk(position: int) -> Chunk:
 class _Scorer(ChunkScorer):
     """A chunk scorer whose ``score_chunks`` returns the given distances."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, scores: Dict[int, float], top_k: int = 10, chunks=None) -> None:
         self._scores = scores
         self._top_k = top_k
         self.chunks = chunks
+
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
+    def retrieve(self, query: str, top_k: int | None = None):
+        raise NotImplementedError("a scorer stub is only ever asked to score")
 
     def score_chunks(self, chunk_ids: List[int], query: str):
         scored = [(cid, self._scores[cid]) for cid in chunk_ids if cid in self._scores]
@@ -153,7 +174,9 @@ class _FixedRetriever:
         return chunks
 
     def retrieve(self, query: str):
-        return list(self._chunks), {"component": "Fixed", "query": query}
+        return RetrievalResult(
+            list(self._chunks), {"component": "Fixed", "query": query}
+        )
 
 
 class _RecordingReranker:
@@ -169,6 +192,13 @@ class _RecordingReranker:
     def rerank_chunks(self, chunks: List[Chunk], query: str) -> List[Chunk]:
         self.calls.append(query)
         return list(reversed(chunks))
+
+    def build_trace_node(self, chunks: List[Chunk], extension=None):
+        return {
+            "name": type(self).__name__,
+            "chunks": [chunk_ref(chunk) for chunk in chunks],
+            **(extension or {}),
+        }
 
 
 def _pipeline(retriever, reranker) -> RAGPipeline:
@@ -300,8 +330,21 @@ class TestContextBudgetPricesTheReranker:
 class _FakeScorer(ChunkScorer):
     """A minimal chunk scorer, so the attached reranker passes the capability check."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, name: str) -> None:
         self.name = name
+
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
+    def retrieve(self, query: str, top_k: int | None = None):
+        raise NotImplementedError("a scorer stub is only ever asked to score")
 
     def score_chunks(self, chunk_ids, query):
         return []
@@ -449,25 +492,26 @@ class TestSetupBuildsTheRerankerWithTheIndex:
 
         assert retrievers.built == []
 
-    def test_reranker_reference_without_params_takes_the_minimal_reference(self):
+    def test_reranker_reference_without_params_is_refused_before_building(self):
         retrievers = _Retrievers(model=_FakeScorer("dense"))
 
-        _setup_service()._build_reranker(
-            _stage_config(
-                "LLMQueryExpander",
-                {"reranker": {"component": "DenseEmbeddingRetriever"}},
-            ),
-            retrievers,
-            lambda fraction, message: None,
-        )
+        with pytest.raises(RAGTransformationConfigError, match="must be a dict"):
+            _setup_service()._build_reranker(
+                _stage_config(
+                    "LLMQueryExpander",
+                    {"reranker": {"component": "DenseEmbeddingRetriever"}},
+                ),
+                retrievers,
+                lambda fraction, message: None,
+            )
 
-        assert retrievers.built == [("DenseEmbeddingRetriever", {})]
+        assert retrievers.built == []
 
 
 class TestChunkScorerCapabilityIsResolvedFromTheRegistry:
     """The offered rerankers come from class inheritance, not a list of names."""
 
-    def test_registry_offers_the_scoring_retrievers_and_not_the_fusion_ones(self):
+    def test_registry_offers_the_scoring_retrievers_and_not_the_others(self):
         registry = ComponentRegistry(
             [
                 DenseEmbeddingRetriever,
@@ -475,6 +519,8 @@ class TestChunkScorerCapabilityIsResolvedFromTheRegistry:
                 MMRRerankerRetriever,
                 ParallelRetriever,
                 AgenticEnsembleRetriever,
+                AgenticRerankerRetriever,
+                AgenticSingleRetriever,
             ]
         )
 
@@ -487,24 +533,23 @@ class TestChunkScorerCapabilityIsResolvedFromTheRegistry:
             "DenseEmbeddingRetriever",
             "BM25Retriever",
             "MMRRerankerRetriever",
+            "AgenticRerankerRetriever",
         } <= offered
         assert "ParallelRetriever" not in offered
         assert "AgenticEnsembleRetriever" not in offered
+        assert "AgenticSingleRetriever" not in offered
 
 
 class TestRerankTraceFailure:
     """A reranker whose trace node cannot be built fails the stage explicitly."""
 
     def test_undescribable_reranker_is_a_pipeline_error(self, monkeypatch):
-        import DashAI.back.models.RAG.RAG_pipeline as pipeline_module
-
         def _boom(*args, **kwargs):
             raise RuntimeError("cannot describe")
 
-        monkeypatch.setattr(pipeline_module, "retriever_trace", _boom)
-        pipeline = _pipeline(
-            _FixedRetriever([_chunk(0), _chunk(1)]), _RecordingReranker()
-        )
+        reranker = _RecordingReranker()
+        monkeypatch.setattr(reranker, "build_trace_node", _boom)
+        pipeline = _pipeline(_FixedRetriever([_chunk(0), _chunk(1)]), reranker)
 
         with pytest.raises(RAGPipelineRuntimeError, match="describe the pool reranker"):
             pipeline.multi_query_retrieval(["a", "b"], "original")

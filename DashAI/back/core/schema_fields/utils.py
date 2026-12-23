@@ -1,6 +1,15 @@
-from typing import TYPE_CHECKING, Any, Dict, Type
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING, Any, Dict, Type, TypeAlias
 
 from kink import inject
+
+from DashAI.back.core.schema_fields.component_field import (
+    COMPONENT_KEY,
+    PARAMS_KEY,
+    REGISTRY_CLASS_KEY,
+    declared_component_fields,
+    is_component_ref,
+)
 
 if TYPE_CHECKING:
     from DashAI.back.core.schema_fields.base_schema import BaseSchema
@@ -162,6 +171,173 @@ def fill_objects(
             else:
                 schema_params[field_name] = component_class(**field_value["params"])
     return schema_params
+
+
+#: Builds the live instance of one component reference: it receives the
+#: registered component name and the reference's params, already validated.
+ComponentBuilder: TypeAlias = Callable[[str, dict[str, Any]], Any]
+
+
+class ComponentFieldError(ValueError):
+    """A component field of a schema holds a value that cannot be built."""
+
+
+class ComponentNotRegisteredError(ComponentFieldError):
+    """A component field names a component that the registry does not hold."""
+
+
+class ComponentFamilyError(ComponentFieldError):
+    """A built component does not derive from the family its field declares."""
+
+
+def build_component_fields(
+    schema_instance: "BaseSchema",
+    component_registry: "ComponentRegistry",
+    *,
+    exclude: frozenset[str] = frozenset(),
+    builders: Mapping[str, ComponentBuilder] | None = None,
+) -> dict[str, Any]:
+    """Dump a validated schema, replacing each declared component field by its instance.
+
+    The component fields are the ones the schema declares with
+    ``component_field`` (see :func:`declared_component_fields`); a dict that
+    merely looks like a reference is not built. Every other value is dumped
+    unchanged, so the result is ``schema_instance.model_dump()`` with the
+    component fields built.
+
+    A reference is built in three steps. Its component is looked up in the
+    registry, and its params are validated against the class ``SCHEMA``. The
+    class is then called with them, unless *builders* holds a builder for the
+    family the field declares; the builder receives the same validated params.
+    The built instance must derive from that family.
+
+    Search spaces are not resolved here; that is the concern of
+    :func:`fill_objects`, which also builds every reference eagerly. This
+    function leaves fields named in *exclude* out of the result, so a caller
+    can build them itself, and it lets the caller decide how a family is built.
+
+    Parameters
+    ----------
+    schema_instance : BaseSchema
+        A schema instance validated against its class schema.
+    component_registry : ComponentRegistry
+        Registry used to resolve component names to their classes.
+    exclude : frozenset[str], optional
+        Names of schema fields to leave out of the result, for example the
+        children of a composite, which the caller builds itself.
+    builders : Mapping[str, ComponentBuilder] | None, optional
+        Builder per family, keyed by the family name a field declares as its
+        parent. A family without a builder is built as ``cls(**params)``.
+
+    Returns
+    -------
+    dict[str, Any]
+        The dumped schema, with each built component field replaced by its
+        instance. An optional field holding ``None`` stays ``None``.
+
+    Raises
+    ------
+    ComponentFieldError
+        If a required field is ``None``, or a value is not a
+        ``{component, params}`` reference.
+    ComponentNotRegisteredError
+        If a reference names a component the registry does not hold.
+    ComponentFamilyError
+        If a built component does not derive from the family its field declares.
+    pydantic.ValidationError
+        If the params of a reference do not satisfy the component's schema.
+    """
+    schema_type = type(schema_instance)
+    family_builders: Mapping[str, ComponentBuilder] = builders or {}
+    built: dict[str, Any] = schema_instance.model_dump(exclude=set(exclude))
+    for name, spec in declared_component_fields(schema_type).items():
+        if name in exclude:
+            continue
+        built[name] = _build_component_field(
+            schema_type.__name__,
+            name,
+            spec.parent,
+            spec.optional,
+            built[name],
+            component_registry,
+            family_builders,
+        )
+    return built
+
+
+def _build_component_field(
+    schema_name: str,
+    name: str,
+    family: str,
+    optional: bool,
+    value: Any,
+    component_registry: "ComponentRegistry",
+    builders: Mapping[str, ComponentBuilder],
+) -> Any:
+    """Build the instance of one declared component field from its dumped value.
+
+    The class is checked against the family before its params are validated or
+    it is constructed, so a wrong-family component is never built. A builder's
+    result is checked as well, since a builder may return any object.
+
+    Raises
+    ------
+    ComponentFieldError
+        If the value is ``None`` for a required field, or is not a reference.
+    ComponentNotRegisteredError
+        If the reference names a component the registry does not hold.
+    ComponentFamilyError
+        If the component class, or a built instance, does not derive from
+        *family*.
+    """
+    if value is None:
+        if optional:
+            return None
+        raise ComponentFieldError(
+            f"'{name}' is required in {schema_name} and must be a component reference."
+        )
+    if not is_component_ref(value) or not isinstance(value[PARAMS_KEY], dict):
+        raise ComponentFieldError(
+            f"'{name}' of {schema_name} must be a component reference with "
+            f"'{COMPONENT_KEY}' and '{PARAMS_KEY}', got {value!r}."
+        )
+    component_name: str = value[COMPONENT_KEY]
+    if component_name not in component_registry:
+        raise ComponentNotRegisteredError(
+            f"Component '{component_name}' for '{name}' of {schema_name} "
+            "is not registered."
+        )
+    component_class = component_registry[component_name][REGISTRY_CLASS_KEY]
+    _require_family(name, family, component_name, component_class)
+    params: dict[str, Any] = value[PARAMS_KEY]
+    component_class.SCHEMA.model_validate(params)
+
+    builder = builders.get(family)
+    if builder is None:
+        return component_class(**params)
+    instance = builder(component_name, params)
+    _require_family(name, family, component_name, type(instance))
+    return instance
+
+
+def _require_family(
+    name: str, family: str, component_name: str, component_class: type
+) -> None:
+    """Raise unless *component_class* derives from a class named *family*.
+
+    The check matches class names along the MRO, as
+    :meth:`ComponentRegistry.get_child_components` does, so it needs no import
+    of the family's module.
+
+    Raises
+    ------
+    ComponentFamilyError
+        If no class in the MRO of *component_class* is named *family*.
+    """
+    if family not in {klass.__name__ for klass in component_class.__mro__}:
+        raise ComponentFamilyError(
+            f"Component '{component_name}' for '{name}' must be a {family}."
+        )
 
 
 def schema_placeholder_defaults(component_cls: "Type") -> Dict[str, Any]:

@@ -78,7 +78,6 @@ class BaseQueryTransformation(ConfigObject):
 
     TYPE: Final[str] = "QueryTransformation"
     SCHEMA = QueryTransformationSchema
-    REQUIRED_EXTRA_KWARGS = []
 
     DESCRIPTION: str = MultilingualString(
         en=(
@@ -133,10 +132,9 @@ class BaseQueryTransformation(ConfigObject):
         Returns
         -------
         Dict[str, Any]
-            A copy of the class ``metadata`` attribute, or an empty dict when
-            the subclass does not declare one.
+            A copy of the class ``metadata`` attribute.
         """
-        return dict(getattr(cls, "metadata", {}))
+        return dict(cls.metadata)
 
     def close(self) -> None:
         """Release resources owned by this transformer.

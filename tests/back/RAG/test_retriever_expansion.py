@@ -25,6 +25,7 @@ from DashAI.back.converters.hugging_face.text_embedding import (
     MultilingualE5SmallEmbedding,
 )
 from DashAI.back.converters.scikit_learn.bag_of_words import BagOfWordsConverter
+from DashAI.back.core.utils import MultilingualString
 from DashAI.back.models.RAG.documents import Chunk
 from DashAI.back.models.RAG.exceptions import RAGRetrieverError
 from DashAI.back.models.RAG.RAG_pipeline import _chunk_label, merge_round_robin
@@ -71,6 +72,7 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     WINDOW_FIELD,
     RetrievalExpansionSchema,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import (
     BM25Retriever,
@@ -79,7 +81,6 @@ from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import (
 from DashAI.back.models.RAG.retrievers.sparse.tfidf_retriever import (
     TFIDFRetrieverSchema,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 from tests.back.converters.text_embedding_stub import with_fake_model
 from tests.back.RAG.conftest import BOW_PARAMS
 from tests.back.RAG.vector_database_refs import in_memory_database
@@ -130,13 +131,23 @@ def _positions_by_document(retrieved: List[Chunk]) -> List[Tuple[int, int]]:
 class _ExpansionRetriever(BaseRetriever):
     """Minimal retriever exposing the shared expansion helper."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, **kwargs):
         """Forward the configuration to the base retriever."""
         super().__init__(**kwargs)
 
-    def retrieve(self, query: str, **kwargs) -> Tuple[List[Chunk], Dict[str, object]]:
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return no chunks; the tests call the expansion helper directly."""
-        return [], retriever_trace(self, [])
+        return RetrievalResult([], self.build_trace_node([]))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return no scores."""
@@ -151,14 +162,26 @@ class _ExpansionRetriever(BaseRetriever):
 class _FixedRetriever(BaseRetriever):
     """Child retriever returning a fixed chunk list, for composite tests."""
 
+    HONORS_TOP_K = True
+
     def __init__(self, chunks: List[Chunk]):
         """Store the chunks this child always returns."""
         super().__init__()
         self._fixed_chunks = chunks
 
-    def retrieve(self, query: str, **kwargs) -> Tuple[List[Chunk], Dict[str, object]]:
+    DESCRIPTION = MultilingualString(
+        en="Test retriever.",
+        es="Recuperador de prueba.",
+        pt="Recuperador de teste.",
+        de="Testabrufer.",
+        zh="测试检索器。",
+    )
+
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Return the fixed chunks and their trace node."""
-        return list(self._fixed_chunks), retriever_trace(self, self._fixed_chunks)
+        return RetrievalResult(
+            list(self._fixed_chunks), self.build_trace_node(self._fixed_chunks)
+        )
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Return a zero distance for every requested chunk."""
@@ -492,23 +515,6 @@ def test_window_one_returns_the_same_chunks_without_merging():
 # ── Same-anchor dedup keeps the wider window ─────────────────────────────────
 
 
-# ── Option validation ────────────────────────────────────────────────────────
-
-
-@pytest.mark.parametrize("flag", ["false", "true", 0, 1, None])
-def test_invalid_expansion_flag_is_rejected(flag):
-    """A non-boolean switch is rejected instead of being coerced."""
-    with pytest.raises(RAGRetrieverError, match=ENABLE_FIELD):
-        _ExpansionRetriever(**{ENABLE_FIELD: flag})
-
-
-@pytest.mark.parametrize("window", ["3", 0, -1, 2.5, True, MAX_EXPAND_WINDOW + 1, 1000])
-def test_invalid_expand_window_is_rejected(window):
-    """A non-integer or out-of-range window is rejected instead of being coerced."""
-    with pytest.raises(RAGRetrieverError, match=WINDOW_FIELD):
-        _ExpansionRetriever(**{WINDOW_FIELD: window})
-
-
 # ── Schema contract ──────────────────────────────────────────────────────────
 
 EXPANSION_SCHEMAS = [
@@ -538,6 +544,18 @@ def test_all_retriever_schemas_expose_expansion_fields(schema_cls):
     assert fields["expand_window"].default == DEFAULT_EXPAND_WINDOW
 
 
+@pytest.mark.parametrize("schema_cls", EXPANSION_SCHEMAS, ids=lambda cls: cls.__name__)
+def test_all_retriever_schemas_forbid_undeclared_parameters(schema_cls):
+    """An undeclared parameter is a configuration error, never silently dropped."""
+    assert schema_cls.model_config["extra"] == "forbid"
+
+
+def test_a_retriever_schema_rejects_an_undeclared_parameter():
+    """Validation names the unexpected parameter instead of ignoring it."""
+    with pytest.raises(ValidationError, match="undeclared_parameter"):
+        RetrievalExpansionSchema.model_validate({"undeclared_parameter": 1})
+
+
 def test_expansion_schema_rejects_window_below_one():
     """``expand_window`` is bounded below by one chunk."""
     with pytest.raises(ValidationError):
@@ -552,7 +570,7 @@ def test_expansion_schema_rejects_window_above_the_maximum():
 
 @pytest.mark.parametrize("window", [True, "3", 3.0])
 def test_expansion_schema_rejects_coerced_windows(window):
-    """The schema rejects values the constructor would reject instead of coercing."""
+    """The schema rejects a bool, a string or a float instead of coercing it."""
     with pytest.raises(ValidationError):
         RetrievalExpansionSchema.model_validate({WINDOW_FIELD: window})
 
@@ -606,7 +624,9 @@ def test_bm25_retrieve_expands_the_final_result_and_trace():
         expand_window=3,
     )
 
-    retrieved, trace = retriever.retrieve("c3")
+    outcome = retriever.retrieve("c3")
+    retrieved = outcome.chunks
+    trace = outcome.trace
 
     assert len(retrieved) == 1
     assert retrieved[0].document_position == 2
@@ -628,7 +648,9 @@ def test_parallel_retriever_merges_child_windows_into_one_unit():
     )
     retriever.inject_infra(".", corpus, None)
 
-    retrieved, trace = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
+    trace = outcome.trace
 
     assert len(retrieved) == 1
     assert retrieved[0].document_position == 1
@@ -659,7 +681,8 @@ def test_parallel_retriever_collapses_overlapping_child_units_with_expansion_off
     )
     retriever.inject_infra(".", corpus, None)
 
-    retrieved, _ = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
 
     assert len(retrieved) == 1
     assert retrieved[0].source_positions == (1, 2, 3, 4)
@@ -675,7 +698,8 @@ def test_parallel_retriever_keeps_disjoint_child_units_separate():
     )
     retriever.inject_infra(".", corpus, None)
 
-    retrieved, _ = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
 
     assert [chunk.source_positions for chunk in retrieved] == [(1, 2), (5, 6)]
 
@@ -694,7 +718,8 @@ def test_parallel_retriever_has_no_overlap_for_non_adjacent_selection():
     )
     retriever.inject_infra(".", corpus, None)
 
-    retrieved, _ = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
 
     assert len(retrieved) == 1
     assert retrieved[0].source_positions == (3, 4, 5, 6, 7, 8)
@@ -768,7 +793,9 @@ def test_cross_encoder_score_trace_lists_the_scored_candidates():
     """The trace scores every candidate; the unit is built around the best one."""
     retriever = _cross_encoder_retriever(_corpus(), (3, 4), top_k=1)
 
-    retrieved, trace = retriever.retrieve("anything")
+    outcome = retriever.retrieve("anything")
+    retrieved = outcome.chunks
+    trace = outcome.trace
 
     assert len(retrieved) == 1
     assert retrieved[0].source_positions == (2, 3, 4)
@@ -839,11 +866,14 @@ def _dense_retriever(
 def test_dense_retriever_widens_its_chunks_when_expansion_is_on(tmp_path):
     """The dense retriever applies retrieve-then-expand like every other leaf."""
     plain = _dense_retriever(tmp_path / "plain", enabled=False, window=3)
-    plain_chunks, _ = plain.retrieve(DENSE_QUERY)
+    retrieved = plain.retrieve(DENSE_QUERY)
+    plain_chunks = retrieved.chunks
     centre = plain_chunks[0].document_position
 
     expanded = _dense_retriever(tmp_path / "expanded", enabled=True, window=3)
-    chunks, trace = expanded.retrieve(DENSE_QUERY)
+    retrieved = expanded.retrieve(DENSE_QUERY)
+    chunks = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(chunks) == 1
     covered = chunks[0].source_positions
@@ -857,7 +887,8 @@ def test_dense_retriever_returns_the_stored_chunk_when_expansion_is_off(tmp_path
     """With the stage off the dense retriever keeps the stored chunk whole."""
     retriever = _dense_retriever(tmp_path, enabled=False, window=3)
 
-    chunks, _ = retriever.retrieve(DENSE_QUERY)
+    retrieved = retriever.retrieve(DENSE_QUERY)
+    chunks = retrieved.chunks
 
     assert len(chunks) == 1
     assert chunks[0].source_positions is None

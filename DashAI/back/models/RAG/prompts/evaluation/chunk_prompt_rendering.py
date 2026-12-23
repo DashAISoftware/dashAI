@@ -14,8 +14,7 @@ from typing import Any, List
 
 from DashAI.back.models.RAG.exceptions import RAGPromptTemplateError
 from DashAI.back.models.RAG.prompts.base_prompt import BasePrompt
-from DashAI.back.models.RAG.retrievers.retrieval_contracts import (
-    CHUNK_DOCUMENT_ID,
+from DashAI.back.models.RAG.retrievers.agentic_evaluation_contract import (
     CHUNK_POSITION,
     CHUNK_TEXT,
     DOCUMENT_ID,
@@ -78,7 +77,7 @@ def format_chunks(chunks: str | Sequence[ChunkPayload]) -> str:
                 f"Chunk payload {index} must be a mapping, got {type(chunk).__name__}."
             )
         missing: List[str] = []
-        for key in (CHUNK_DOCUMENT_ID, CHUNK_POSITION, CHUNK_TEXT):
+        for key in (DOCUMENT_ID, CHUNK_POSITION, CHUNK_TEXT):
             if key not in chunk:
                 missing.append(key)
         if missing:
@@ -90,7 +89,7 @@ def format_chunks(chunks: str | Sequence[ChunkPayload]) -> str:
         if len(raw_text) > CHUNK_TEXT_LIMIT:
             text += "..."
         lines.append(
-            f"[{index}] ({CHUNK_DOCUMENT_ID}={chunk[CHUNK_DOCUMENT_ID]}, "
+            f"[{index}] ({DOCUMENT_ID}={chunk[DOCUMENT_ID]}, "
             f"{CHUNK_POSITION}={chunk[CHUNK_POSITION]}) {text}"
         )
     return "\n".join(lines)
