@@ -21,7 +21,6 @@ const GROUPS = [
   },
   {
     icon: "explain",
-    color: "purple",
     title: (
       <Translate id="diagram.registry.explainability">Explainability</Translate>
     ),
@@ -35,7 +34,6 @@ const GROUPS = [
   },
   {
     icon: "job",
-    color: "teal",
     title: <Translate id="diagram.registry.jobs">Jobs</Translate>,
     classes: ["BaseJob"],
   },

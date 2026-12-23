@@ -45,7 +45,6 @@ const STAGES = [
   },
   {
     icon: "explain",
-    color: "purple",
     title: <Translate id="diagram.map.explain">Explain</Translate>,
     categories: [
       ["globalexplainers", "Global Explainers"],

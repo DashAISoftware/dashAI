@@ -67,30 +67,6 @@
   --dashai-error: #d32f2f;
   --dashai-info: #2c7aff;
 
-  /* 4 macro-section colors mapped to DashAI brand palette (light) */
-  /* Blue   = exploration / understanding → Discover + Deep Dive */
-  /* Teal   = guides / learning           → Learn                */
-  /* Orange = action / building           → Build                */
-  --dashai-discover: #2c7aff;
-  --dashai-discover-bg: rgba(44, 122, 255, 0.07);
-  --dashai-discover-border: rgba(44, 122, 255, 0.2);
-  --dashai-learn: #005967;
-  --dashai-learn-bg: rgba(0, 89, 103, 0.09);
-  --dashai-learn-border: rgba(0, 89, 103, 0.22);
-  --dashai-deep-dive: #a54da9;
-  --dashai-deep-dive-bg: rgba(165, 77, 169, 0.09);
-  --dashai-deep-dive-border: rgba(165, 77, 169, 0.22);
-  --dashai-build: #79310c;
-  --dashai-build-bg: rgba(121, 49, 12, 0.08);
-  --dashai-build-border: rgba(121, 49, 12, 0.2);
-  --dashai-discover-glow: rgba(44, 122, 255, 0.04);
-  --dashai-learn-glow: rgba(0, 89, 103, 0.04);
-  --dashai-deep-dive-glow: rgba(165, 77, 169, 0.04);
-  --dashai-build-glow: rgba(121, 49, 12, 0.04);
-  --dashai-section-accent: var(--dashai-learn);
-  --dashai-section-bg: var(--dashai-learn-bg);
-  --dashai-section-border: var(--dashai-learn-border);
-
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.07);
 
   /* DashAI semantic palette - brand module colors */
@@ -154,27 +130,6 @@
   --dashai-warning: #ffa578;
   --dashai-error: #ff8383;
   --dashai-info: #a7c7ff;
-
-  /* 4 macro-section colors (dark) - DashAI brand palette */
-  --dashai-discover: #a7c7ff;
-  --dashai-discover-bg: rgba(167, 199, 255, 0.07);
-  --dashai-discover-border: rgba(167, 199, 255, 0.2);
-  --dashai-learn: #90f1c4;
-  --dashai-learn-bg: rgba(144, 241, 196, 0.09);
-  --dashai-learn-border: rgba(144, 241, 196, 0.22);
-  --dashai-deep-dive: #fee8ff;
-  --dashai-deep-dive-bg: rgba(254, 232, 255, 0.09);
-  --dashai-deep-dive-border: rgba(254, 232, 255, 0.22);
-  --dashai-build: #ffa578;
-  --dashai-build-bg: rgba(255, 165, 120, 0.09);
-  --dashai-build-border: rgba(255, 165, 120, 0.22);
-  --dashai-discover-glow: rgba(167, 199, 255, 0.05);
-  --dashai-learn-glow: rgba(144, 241, 196, 0.05);
-  --dashai-deep-dive-glow: rgba(254, 232, 255, 0.05);
-  --dashai-build-glow: rgba(255, 165, 120, 0.05);
-  --dashai-section-accent: var(--dashai-learn);
-  --dashai-section-bg: var(--dashai-learn-bg);
-  --dashai-section-border: var(--dashai-learn-border);
 
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 
@@ -273,36 +228,6 @@ a:focus-visible {
   outline: 2px solid var(--dashai-accent);
   outline-offset: 2px;
   border-radius: 2px;
-}
-
-[data-section="discover"] {
-  --dashai-section-accent: var(--dashai-discover);
-  --dashai-section-bg: var(--dashai-discover-bg);
-  --dashai-section-border: var(--dashai-discover-border);
-}
-
-[data-section="learn"] {
-  --dashai-section-accent: var(--dashai-learn);
-  --dashai-section-bg: var(--dashai-learn-bg);
-  --dashai-section-border: var(--dashai-learn-border);
-}
-
-[data-section="deep-dive"] {
-  --dashai-section-accent: var(--dashai-deep-dive);
-  --dashai-section-bg: var(--dashai-deep-dive-bg);
-  --dashai-section-border: var(--dashai-deep-dive-border);
-}
-
-[data-section="build"] {
-  --dashai-section-accent: var(--dashai-build);
-  --dashai-section-bg: var(--dashai-build-bg);
-  --dashai-section-border: var(--dashai-build-border);
-}
-
-[data-section="components"] {
-  --dashai-section-accent: var(--dashai-discover);
-  --dashai-section-bg: var(--dashai-discover-bg);
-  --dashai-section-border: var(--dashai-discover-border);
 }
 
 /* ── Scrollbar ── */
@@ -553,10 +478,10 @@ a:focus-visible {
 
 [class*="searchResult_"]:hover,
 [class*="searchResultItem_"]:hover {
-  border-left-color: var(--dashai-section-accent);
+  border-left-color: var(--dashai-accent-text);
 }
 
-/* Navbar section tab colors - bottom border accent */
+/* Navbar section tabs, with a line under the current one */
 .navbar__link {
   font-size: 0.8125rem;
   font-weight: 500;
@@ -590,51 +515,6 @@ a:focus-visible {
 .navbar__item > .navbar__link--active::after {
   transform: scaleX(1);
   opacity: 1;
-}
-
-.navbar-item--discover .navbar__link,
-.navbar-item--discover.navbar__item > .navbar__link {
-  color: var(--dashai-discover);
-}
-.navbar-item--discover .navbar__link--active::after,
-.navbar-item--discover.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-discover);
-}
-
-.navbar-item--learn .navbar__link,
-.navbar-item--learn.navbar__item > .navbar__link {
-  color: var(--dashai-learn);
-}
-.navbar-item--learn .navbar__link--active::after,
-.navbar-item--learn.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-learn);
-}
-
-.navbar-item--deep-dive .navbar__link,
-.navbar-item--deep-dive.navbar__item > .navbar__link {
-  color: var(--dashai-deep-dive);
-}
-.navbar-item--deep-dive .navbar__link--active::after,
-.navbar-item--deep-dive.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-deep-dive);
-}
-
-.navbar-item--build .navbar__link,
-.navbar-item--build.navbar__item > .navbar__link {
-  color: var(--dashai-build);
-}
-.navbar-item--build .navbar__link--active::after,
-.navbar-item--build.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-build);
-}
-
-.navbar-item--components .navbar__link,
-.navbar-item--components.navbar__item > .navbar__link {
-  color: var(--dashai-discover);
-}
-.navbar-item--components .navbar__link--active::after,
-.navbar-item--components.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-discover);
 }
 
 /* ── Sidebar ── */
@@ -676,7 +556,7 @@ a:focus-visible {
 }
 
 .menu {
-  --menu-accent: var(--dashai-section-accent, var(--dashai-accent-text));
+  --menu-accent: var(--dashai-accent-text);
   --menu-accent-bg: color-mix(in srgb, var(--menu-accent) 10%, transparent);
 }
 
@@ -809,31 +689,6 @@ article {
   font-weight: 500;
 }
 
-[data-section="discover"] .table-of-contents__link:hover,
-[data-section="discover"] .table-of-contents__link--active {
-  color: var(--dashai-discover);
-}
-
-[data-section="learn"] .table-of-contents__link:hover,
-[data-section="learn"] .table-of-contents__link--active {
-  color: var(--dashai-learn);
-}
-
-[data-section="deep-dive"] .table-of-contents__link:hover,
-[data-section="deep-dive"] .table-of-contents__link--active {
-  color: var(--dashai-deep-dive);
-}
-
-[data-section="build"] .table-of-contents__link:hover,
-[data-section="build"] .table-of-contents__link--active {
-  color: var(--dashai-build);
-}
-
-[data-section="components"] .table-of-contents__link:hover,
-[data-section="components"] .table-of-contents__link--active {
-  color: var(--dashai-discover);
-}
-
 .table-of-contents__left-border {
   border-left: 2px solid var(--dashai-border);
 }
@@ -875,7 +730,7 @@ html[lang^="es"] .theme-doc-toc-desktop::before {
   width: 14px;
   aspect-ratio: 112.16 / 60.77;
   margin-right: 8px;
-  background: var(--dashai-section-accent);
+  background: var(--dashai-accent-text);
   -webkit-mask: var(--logo-line);
   mask: var(--logo-line);
 }
@@ -964,26 +819,6 @@ pre {
   font-size: 0.8125rem;
 }
 
-[data-section="discover"] .prism-code {
-  border-left-color: var(--dashai-discover);
-}
-
-[data-section="learn"] .prism-code {
-  border-left-color: var(--dashai-learn);
-}
-
-[data-section="deep-dive"] .prism-code {
-  border-left-color: var(--dashai-deep-dive);
-}
-
-[data-section="build"] .prism-code {
-  border-left-color: var(--dashai-build);
-}
-
-[data-section="components"] .prism-code {
-  border-left-color: var(--dashai-discover);
-}
-
 .codeBlockContainer_node_modules-\@docusaurus-theme-classic-lib-theme-CodeBlock-Content-styles-module {
   border-radius: 8px;
   border: 1px solid var(--dashai-code-border);
@@ -1069,32 +904,6 @@ pre code {
   color: var(--dashai-text-dim);
 }
 
-/* ── Doc page header block ── */
-.dashai-page-header {
-  border-left: 3px solid var(--ifm-color-primary);
-  background: var(--dashai-accent-glow);
-  padding: 14px 18px;
-  border-radius: 0 8px 8px 0;
-  margin-bottom: 28px;
-}
-
-.dashai-page-header--discover {
-  border-left-color: var(--dashai-discover);
-  background: var(--dashai-discover-bg);
-}
-.dashai-page-header--learn {
-  border-left-color: var(--dashai-learn);
-  background: var(--dashai-learn-bg);
-}
-.dashai-page-header--deep-dive {
-  border-left-color: var(--dashai-deep-dive);
-  background: var(--dashai-deep-dive-bg);
-}
-.dashai-page-header--build {
-  border-left-color: var(--dashai-build);
-  background: var(--dashai-build-bg);
-}
-
 /* ── Breadcrumbs ── */
 .breadcrumbs__item--active .breadcrumbs__link {
   color: var(--dashai-text-muted);
@@ -1111,26 +920,6 @@ pre code {
   background: none;
 }
 
-[data-section="discover"] .breadcrumbs__link:hover {
-  color: var(--dashai-discover);
-}
-
-[data-section="learn"] .breadcrumbs__link:hover {
-  color: var(--dashai-learn);
-}
-
-[data-section="deep-dive"] .breadcrumbs__link:hover {
-  color: var(--dashai-deep-dive);
-}
-
-[data-section="build"] .breadcrumbs__link:hover {
-  color: var(--dashai-build);
-}
-
-[data-section="components"] .breadcrumbs__link:hover {
-  color: var(--dashai-discover);
-}
-
 /* ── Pagination ── */
 .pagination-nav__link {
   border: 1px solid var(--dashai-border);
@@ -1144,31 +933,6 @@ pre code {
 .pagination-nav__link:hover {
   border-color: var(--dashai-border-active);
   background: var(--dashai-accent-glow);
-}
-
-[data-section="discover"] .pagination-nav__link:hover {
-  border-color: var(--dashai-discover-border);
-  background: var(--dashai-discover-bg);
-}
-
-[data-section="learn"] .pagination-nav__link:hover {
-  border-color: var(--dashai-learn-border);
-  background: var(--dashai-learn-bg);
-}
-
-[data-section="deep-dive"] .pagination-nav__link:hover {
-  border-color: var(--dashai-deep-dive-border);
-  background: var(--dashai-deep-dive-bg);
-}
-
-[data-section="build"] .pagination-nav__link:hover {
-  border-color: var(--dashai-build-border);
-  background: var(--dashai-build-bg);
-}
-
-[data-section="components"] .pagination-nav__link:hover {
-  border-color: var(--dashai-discover-border);
-  background: var(--dashai-discover-bg);
 }
 
 .pagination-nav__sublabel {
@@ -1214,12 +978,12 @@ tbody tr:hover {
 
 .theme-doc-markdown a,
 .theme-doc-markdown a code {
-  color: var(--dashai-section-accent);
+  color: var(--dashai-accent-text);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: color-mix(
     in srgb,
-    var(--dashai-section-accent) 45%,
+    var(--dashai-accent-text) 45%,
     transparent
   );
   text-underline-offset: 0.18em;
@@ -1228,11 +992,11 @@ tbody tr:hover {
 .theme-doc-markdown a:hover,
 .theme-doc-markdown a:hover code {
   text-decoration-thickness: 2px;
-  text-decoration-color: var(--dashai-section-accent);
+  text-decoration-color: var(--dashai-accent-text);
 }
 
 .theme-doc-markdown a:focus-visible {
-  outline-color: var(--dashai-section-accent);
+  outline-color: var(--dashai-accent-text);
 }
 
 /* ── Search ── */
@@ -1569,63 +1333,26 @@ tbody tr:hover {
   font-family: var(--ifm-font-family-base);
 }
 
-/* Per-type badge tints - brand palette: blue=models/data, teal=generative, amber=datasets/converters */
-.sk-badge--task {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--model {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--generativemodel {
-  background: var(--dashai-teal-dim);
-  color: var(--dashai-teal);
-  border-color: var(--dashai-teal-border);
-}
-.sk-badge--dataloader {
-  background: var(--dashai-amber-dim);
-  color: var(--dashai-amber);
-  border-color: var(--dashai-amber-border);
-}
-.sk-badge--metric {
-  background: var(--dashai-teal-dim);
-  color: var(--dashai-teal);
-  border-color: var(--dashai-teal-border);
-}
-.sk-badge--optimizer {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
+/* Badges are blue, except for the types of the Data module (brown) and the
+   Generative module (teal), which use the accent of their module in the app */
+.sk-badge--dataloader,
+.sk-badge--datasetsource,
+.sk-badge--converter,
 .sk-badge--explorer {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--globalexplainer {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--localexplainer {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--converter {
   background: var(--dashai-amber-dim);
   color: var(--dashai-amber);
   border-color: var(--dashai-amber-border);
 }
-.sk-badge--job {
-  background: var(--dashai-bg-elevated);
-  color: var(--dashai-text-muted);
-  border-color: var(--dashai-border);
-}
-.sk-badge--generativetask {
+
+.sk-badge--generativemodel,
+.sk-badge--generativetask,
+.sk-badge--generativeworkflow,
+.sk-badge--chunkingmodel,
+.sk-badge--vectordatabase,
+.sk-badge--similaritymetric,
+.sk-badge--retriever,
+.sk-badge--querytransformation,
+.sk-badge--prompt {
   background: var(--dashai-teal-dim);
   color: var(--dashai-teal);
   border-color: var(--dashai-teal-border);
@@ -1706,7 +1433,7 @@ tbody tr:hover {
 }
 
 .sk-method__name {
-  color: var(--dashai-teal);
+  color: var(--dashai-blue);
 }
 
 .sk-method__sig {

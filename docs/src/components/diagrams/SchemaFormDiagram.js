@@ -73,7 +73,6 @@ export default function SchemaFormDiagram() {
           <Box
             className="diagram-box--plain"
             icon="form"
-            color="purple"
             title={<Translate id="diagram.schemaForm.form">Form</Translate>}
             code="FormSchema (React)"
           />

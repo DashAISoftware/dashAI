@@ -40,7 +40,6 @@ export default function ClientServerDiagram() {
         <Box
           className="client-server__api"
           icon="server"
-          color="teal"
           title={
             <Translate id="diagram.clientServer.api.title">
               Local server
@@ -62,7 +61,6 @@ export default function ClientServerDiagram() {
         <Box
           className="client-server__queue"
           icon="worker"
-          color="amber"
           title={
             <Translate id="diagram.clientServer.queue.title">
               Job queue
@@ -150,7 +148,6 @@ export default function ClientServerDiagram() {
         <Box
           className="client-server__storage diagram-box--row"
           icon="database"
-          color="purple"
           title={
             <Translate id="diagram.clientServer.storage.title">
               Local storage

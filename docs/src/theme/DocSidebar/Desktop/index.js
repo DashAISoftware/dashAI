@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { useThemeConfig } from "@docusaurus/theme-common";
 import Content from "@theme/DocSidebar/Desktop/Content";
-import getSectionFromPath from "@site/src/utils/getSectionFromPath";
 
 function HamburgerIcon() {
   return (
@@ -63,7 +62,6 @@ export default function DocSidebarDesktop({
 
   const containerRef = useRef(null);
   const wasVisible = useRef(false);
-  const section = getSectionFromPath(path);
 
   useEffect(() => {
     // No animation on the first load or when the sidebar is shown again.
@@ -76,11 +74,7 @@ export default function DocSidebarDesktop({
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="dashai-sidebar-desktop"
-      data-section={section}
-    >
+    <div ref={containerRef} className="dashai-sidebar-desktop">
       {/* Navbar-height header row - matches the top bar visually */}
       {hideable && (
         <div className="dashai-sidebar-header-row">

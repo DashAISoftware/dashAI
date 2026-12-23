@@ -110,11 +110,6 @@
   color: var(--dashai-amber);
 }
 
-.diagram-icon--purple {
-  background: var(--dashai-purple-dim);
-  color: var(--dashai-purple);
-}
-
 /* Arrows */
 .diagram-arrow {
   display: flex;

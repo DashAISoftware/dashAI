@@ -40,7 +40,7 @@ export function Icon({ name }) {
   );
 }
 
-// `color` is one of blue, teal, amber or purple.
+// `color` is blue, or the accent of a module of the app: amber (Data) or teal (Generative).
 export function Box({ icon, color = "blue", title, text, code, className }) {
   return (
     <div className={`diagram-box ${className ?? ""}`}>
