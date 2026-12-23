@@ -997,35 +997,48 @@ pre code {
 }
 
 /* ── Tables ── */
-table {
-  border-collapse: collapse;
+/* Same as the tables in the messages of the app: a frame, a soft header and a
+   line between rows */
+.table-frame {
+  margin-bottom: var(--ifm-spacing-vertical);
+  overflow-x: auto;
+  border: 1px solid var(--dashai-border-hover);
+  border-radius: 8px;
+}
+
+.table-frame table {
+  display: table;
   width: 100%;
+  margin: 0;
 }
 
-th {
-  background: var(--dashai-bg-elevated);
-  color: var(--dashai-text-primary);
-  font-weight: 600;
-  font-size: var(--text-14);
+.table-frame thead,
+.table-frame tr,
+.table-frame tr:nth-child(2n) {
+  border: none;
+  background: none;
 }
 
-td,
-th {
-  border: 1px solid var(--dashai-border);
+.table-frame th,
+.table-frame td {
+  border: none;
   padding: 8px 12px;
   font-size: var(--text-14);
+  font-variant-numeric: tabular-nums;
 }
 
-tr:nth-child(even) {
-  background: var(--dashai-bg-surface);
+.table-frame th {
+  background: var(--dashai-bg-elevated);
+  color: var(--dashai-text-primary);
+  text-align: left;
 }
 
-tr:nth-child(odd) {
-  background: color-mix(in srgb, var(--dashai-bg-elevated) 84%, transparent);
+.table-frame td {
+  border-top: 1px solid var(--dashai-border);
 }
 
-tbody tr:hover {
-  background: var(--dashai-accent-glow);
+.table-frame tbody tr:first-child td {
+  border-top-color: var(--dashai-border-hover);
 }
 
 .theme-doc-markdown a,
@@ -1510,11 +1523,6 @@ tbody tr:hover {
 }
 
 /* Component reference overview: its tables share the same column widths */
-.docs-doc-id-components-overview .markdown table {
-  display: table;
-  width: 100%;
-}
-
 .docs-doc-id-components-overview .markdown th:first-child {
   width: 30%;
 }
