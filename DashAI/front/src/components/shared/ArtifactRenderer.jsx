@@ -10,6 +10,7 @@ import {
   themeHeatmapLayout,
   themeHeatmapTraces,
 } from "../../styles/heatmapDesign";
+import withClearLegend from "../../utils/plotlyLegendRoom";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
 import plotlyStackedHeight from "../../utils/plotlyStackedHeight";
 import themeTableTraces from "../../utils/plotlyTableTheme";
@@ -31,9 +32,11 @@ function ArtifactRenderer({ artifact, height = 380 }) {
   const parsedFigure = useMemo(() => {
     if (artifact.type !== "plotly") return null;
     try {
-      return typeof artifact.payload === "string"
-        ? JSON.parse(artifact.payload)
-        : artifact.payload;
+      return withClearLegend(
+        typeof artifact.payload === "string"
+          ? JSON.parse(artifact.payload)
+          : artifact.payload,
+      );
     } catch (error) {
       console.error("Invalid plotly artifact payload", error);
       return null;

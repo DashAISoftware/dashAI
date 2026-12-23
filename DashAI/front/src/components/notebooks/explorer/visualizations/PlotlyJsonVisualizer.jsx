@@ -11,6 +11,7 @@ import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
+import withClearLegend from "../../../../utils/plotlyLegendRoom";
 import { buildAxisResetUpdate } from "../../../../utils/plotlyAxes";
 import { buildPlotMargin } from "../../../../utils/plotlyMargin";
 
@@ -40,7 +41,9 @@ function PlotlyJsonVisualizer({
   }
 
   // Parse JSON if data is a string
-  const parsedData = typeof data === "string" ? JSON.parse(data) : data;
+  const parsedData = withClearLegend(
+    typeof data === "string" ? JSON.parse(data) : data,
+  );
 
   const plotData = minimalist
     ? {
