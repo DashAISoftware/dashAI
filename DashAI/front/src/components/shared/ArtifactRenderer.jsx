@@ -11,6 +11,7 @@ import {
   themeHeatmapTraces,
 } from "../../styles/heatmapDesign";
 import withClearLegend from "../../utils/plotlyLegendRoom";
+import { hasFrames, ownSliders, ownTraces } from "../../utils/plotlyAnimation";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
 import plotlyStackedHeight from "../../utils/plotlyStackedHeight";
 import themeTableTraces from "../../utils/plotlyTableTheme";
@@ -50,7 +51,7 @@ function ArtifactRenderer({ artifact, height = 380 }) {
     // figures follow the app light/dark theme.
     if (artifact.overridden) {
       const { width: _w, height: _h, ...rest } = parsedFigure.layout ?? {};
-      return rest;
+      return ownSliders(rest);
     }
     const layout = applyThemeToLayout(parsedFigure.layout, theme);
     return hasHeatmap(parsedFigure.data)
@@ -60,11 +61,11 @@ function ArtifactRenderer({ artifact, height = 380 }) {
 
   const themedData = useMemo(() => {
     if (!parsedFigure) return [];
-    if (artifact.overridden) return parsedFigure.data;
-    return themeHeatmapTraces(
-      themeTableTraces(parsedFigure.data, theme),
-      theme,
-    );
+    const data = hasFrames(parsedFigure)
+      ? ownTraces(parsedFigure.data)
+      : parsedFigure.data;
+    if (artifact.overridden) return data;
+    return themeHeatmapTraces(themeTableTraces(data, theme), theme);
   }, [parsedFigure, theme, artifact.overridden]);
 
   const highlightedCells = useMemo(() => {
@@ -95,6 +96,7 @@ function ArtifactRenderer({ artifact, height = 380 }) {
           <Plot
             data={themedData}
             layout={plotLayout}
+            frames={parsedFigure.frames}
             config={{ displayModeBar: false }}
             useResizeHandler
             style={{ width: "100%" }}
