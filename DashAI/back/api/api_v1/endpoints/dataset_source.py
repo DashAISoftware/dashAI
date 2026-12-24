@@ -195,6 +195,7 @@ async def preview_dataset_with_params(
         ``{"sample": [...], "inferred_types": {...}, "preview_row_count": int}``.
     """
     from DashAI.back.types.inf.type_inference import infer_types
+    from DashAI.back.types.text_form import frame_with_text_values
 
     _get_source(source_name, registry)  # validate source exists
     decoded_id = unquote(dataset_id)
@@ -296,7 +297,7 @@ async def preview_dataset_with_params(
         )
 
     inferred = infer_types(preview_df, method="DashAIPtype")
-    sample = preview_df.to_dict(orient="records")
+    sample = frame_with_text_values(preview_df).to_dict(orient="records")
 
     return {
         "sample": sample,
