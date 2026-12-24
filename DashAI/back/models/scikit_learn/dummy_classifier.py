@@ -118,6 +118,9 @@ class DummyClassifier(
         **kwargs : dict
             Hyperparameter values forwarded to the parent sklearn wrapper.  See
             the associated schema class for available keys and their defaults.
+            A run stored before ``random_state`` existed leaves it out; it
+            trains with None, the library's default and what it trained with.
         """
+        kwargs.setdefault("random_state", None)
         kwargs = self.validate_and_transform(kwargs)
         super().__init__(**kwargs)
