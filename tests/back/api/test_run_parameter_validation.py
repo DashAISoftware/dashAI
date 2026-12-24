@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from kink import di
 
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
-from DashAI.back.dependencies.database.models import Dataset
+from DashAI.back.dependencies.database.models import Dataset, Run
 from DashAI.back.models.parameter_validation import (
     complete_parameters,
     run_parameter_errors,
@@ -199,6 +199,8 @@ def test_update_completes_parameters_and_optimizer_parameters(client, session_id
         ("HyperOptOptimizer", {"trials": 3}, "trials: HyperOptOptimizer has no such"),
         ("NoSuchOptimizer", {}, "Unknown optimizer 'NoSuchOptimizer'"),
         ("SVC", {}, "Unknown optimizer 'SVC'"),
+        ("Accuracy", {}, "Unknown optimizer 'Accuracy'"),
+        ("RegressionTask", {}, "Unknown optimizer 'RegressionTask'"),
     ],
 )
 def test_invalid_optimizer_parameters_are_refused(
@@ -237,7 +239,7 @@ def test_invalid_optimizer_parameters_are_refused(
             {"optimizer_parameters": {"n_trials": 4}},
             {"n_trials": 4, "sampler": "tpe"},
         ),
-        # A client that sends back what the run had for its other optimizer.
+        # HyperOpt has no pruner: the one stored for Optuna is dropped.
         (
             {
                 "optimizer_parameters": {
@@ -249,7 +251,7 @@ def test_invalid_optimizer_parameters_are_refused(
             {"n_trials": 4, "sampler": "rand"},
         ),
     ],
-    ids=["only_the_optimizer", "some_parameters", "a_parameter_of_the_old_one"],
+    ids=["only_the_optimizer", "some_parameters", "a_parameter_only_the_old_has"],
 )
 def test_changing_the_optimizer_drops_the_parameters_of_the_old_one(
     client, session_id, sent, expected
@@ -263,6 +265,43 @@ def test_changing_the_optimizer_drops_the_parameters_of_the_old_one(
     assert response.status_code == 200, response.text
     assert response.json()["optimizer_name"] == "HyperOptOptimizer"
     assert response.json()["optimizer_parameters"] == expected
+
+
+def test_a_value_only_the_old_optimizer_accepts_is_refused(client, session_id):
+    """Both have a sampler, and HyperOpt does not know Optuna's."""
+    run = _create_run(client, session_id, {}, "sends the old values").json()
+    stored = run["optimizer_parameters"]
+    assert stored["sampler"] == "TPESampler"
+
+    response = client.patch(
+        f"/api/v1/run/{run['id']}",
+        json={"optimizer": "HyperOptOptimizer", "optimizer_parameters": stored},
+    )
+
+    assert response.status_code == 422, response.text
+    assert "sampler: TPESampler is not in the enum" in response.json()["detail"]
+    assert "pruner" not in response.json()["detail"]
+    kept = client.get(f"/api/v1/run/{run['id']}").json()
+    assert kept["optimizer_name"] == "OptunaOptimizer"
+    assert kept["optimizer_parameters"] == stored
+
+
+def test_a_run_of_an_uninstalled_optimizer_can_only_change_it(client, session_id):
+    run = _create_run(client, session_id, {}, "optimizer uninstalled").json()
+    url = f"/api/v1/run/{run['id']}"
+    with client.app.container["session_factory"]() as db:
+        db.get(Run, run["id"]).optimizer_name = "UninstalledOptimizer"
+        db.commit()
+
+    for sent in ({"optimizer": "UninstalledOptimizer"}, {"optimizer_parameters": {}}):
+        refused = client.patch(url, json=sent)
+        assert refused.status_code == 422, refused.text
+        assert "Unknown optimizer 'UninstalledOptimizer'" in refused.text
+
+    assert client.patch(url, json={"run_name": "renamed"}).status_code == 200
+    changed = client.patch(url, json={"optimizer": "HyperOptOptimizer"})
+    assert changed.status_code == 200, changed.text
+    assert changed.json()["optimizer_parameters"] == {"n_trials": 10, "sampler": "tpe"}
 
 
 def test_sending_the_same_optimizer_keeps_its_parameters(client, session_id):

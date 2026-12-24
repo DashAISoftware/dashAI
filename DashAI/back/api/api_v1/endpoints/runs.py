@@ -855,6 +855,25 @@ def _check_exogenous_requirement(model_class, model_session, task, parameters) -
     )
 
 
+def _optimizer_class(component_registry, optimizer_name) -> type:
+    """The class of a registered optimizer.
+
+    Raises
+    ------
+    HTTPException
+        422 for a name that is not registered, or that is another component's.
+    """
+    if (
+        optimizer_name not in component_registry
+        or component_registry[optimizer_name]["type"] != "Optimizer"
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"Unknown optimizer {optimizer_name!r}.",
+        )
+    return component_registry[optimizer_name]["class"]
+
+
 def _checked_optimizer_parameters(
     component_registry, optimizer_name, parameters
 ) -> dict:
@@ -871,15 +890,7 @@ def _checked_optimizer_parameters(
     """
     if not optimizer_name:
         return parameters
-    if (
-        optimizer_name not in component_registry
-        or component_registry[optimizer_name]["type"] != "Optimizer"
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Unknown optimizer {optimizer_name!r}.",
-        )
-    optimizer_class = component_registry[optimizer_name]["class"]
+    optimizer_class = _optimizer_class(component_registry, optimizer_name)
     parameters = complete_parameters(
         optimizer_name, parameters or {}, component_registry
     )
@@ -907,7 +918,9 @@ def _patched_optimizer_parameters(component_registry, run, params) -> dict:
     sent, the stored ones are kept if it is the run's own, and dropped if it
     is another: they belong to the optimizer that is replaced. For the same
     reason a stored parameter that the new optimizer does not have is dropped
-    instead of refused when the client sends it back.
+    instead of refused when the client sends it back. One that both have is
+    the client's to choose: a value the new optimizer does not accept is a
+    422, also when it is the one stored for the old optimizer.
     """
     stored = run.optimizer_parameters or {}
     current = run.optimizer_name or ""
@@ -915,8 +928,8 @@ def _patched_optimizer_parameters(component_registry, run, params) -> dict:
     given = params.optimizer_parameters
     if given is None:
         given = stored if name == current else {}
-    if name in component_registry:
-        fields = component_registry[name]["class"].SCHEMA.model_fields
+    if name:
+        fields = _optimizer_class(component_registry, name).SCHEMA.model_fields
         given = {
             key: value
             for key, value in given.items()
@@ -1124,6 +1137,7 @@ async def update_run(
                 run.optimizer_name = params.optimizer
             if optimizer_sent:
                 run.optimizer_parameters = optimizer_parameters
+                flag_modified(run, "optimizer_parameters")
                 stale_files += reset_run(run)
             if params.goal_metric is not None:
                 run.goal_metric = params.goal_metric

@@ -12,12 +12,19 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import AfterValidator
+from typing_extensions import Annotated
 
 from DashAI.back.api.api_v1.endpoints import runs
 from DashAI.back.core.enums.status import RunStatus
+from DashAI.back.core.schema_fields import float_field, schema_field
 from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
 from DashAI.back.dependencies.database.models import Dataset, Run
 from DashAI.back.job.model_job import ModelJob
+from DashAI.back.models.scikit_learn.bagging_classifier import (
+    BaggingClassifier,
+    BaggingClassifierSchema,
+)
 from DashAI.back.session_package.export import build_session_package
 from DashAI.back.session_package.load import import_session_package
 from tests.back.javascript_json import through_javascript
@@ -32,6 +39,25 @@ FRACTIONAL_SEARCH = {
     "lower_bound": 0.1,
     "upper_bound": 1,
 }
+
+
+class PercentageBaggingSchema(BaggingClassifierSchema):
+    max_samples: schema_field(  # type: ignore
+        Annotated[
+            float_field(gt=0.0, le=100.0), AfterValidator(lambda value: value / 100)
+        ],
+        100.0,
+        description="Percentage of the rows each tree trains on.",
+    )
+
+
+class PercentageBagging(BaggingClassifier):
+    """A plugin's model that takes a percentage and hands on a fraction."""
+
+    SCHEMA = PercentageBaggingSchema
+
+    def __init__(self, **kwargs):
+        super().__init__(**self.validate_and_transform(kwargs))
 
 
 def _session(client, dataset_id, task_name, target, metric):
@@ -191,6 +217,54 @@ def test_an_update_corrects_the_types_of_a_run_stored_before(
     assert _is_decimal(parameters["max_samples"]["fixed_value"], 1.0)
 
 
+def test_an_update_corrects_the_types_of_the_optimizer_parameters(
+    client, classification
+):
+    stored = {"n_trials": 3.0, "sampler": "TPESampler", "pruner": "None"}
+    run_id = _store_as_sent(
+        client,
+        classification,
+        "BaggingClassifier",
+        {},
+        optimizer_name="OptunaOptimizer",
+        optimizer_parameters=stored,
+        goal_metric="Accuracy",
+    )
+    assert type(_stored(client, run_id)[1]["n_trials"]) is float
+
+    response = client.patch(
+        f"/api/v1/run/{run_id}", json={"optimizer_parameters": stored}
+    )
+
+    assert response.status_code == 200, response.text
+    _, optimizer_parameters = _stored(client, run_id)
+    assert repr(optimizer_parameters["n_trials"]) == "3"
+
+
+@pytest.mark.parametrize("stored_before", [False, True], ids=["api", "stored_before"])
+def test_a_plugins_percentage_becomes_a_fraction_once(
+    client, classification, registry, stored_before
+):
+    registry.register_component(PercentageBagging)
+    try:
+        sent = {
+            **resolve_component_defaults("PercentageBagging", registry),
+            "max_samples": 50,
+        }
+        if stored_before:
+            run_id = _store_as_sent(client, classification, "PercentageBagging", sent)
+        else:
+            run_id = _post(client, _run_body(classification, "PercentageBagging", sent))
+            assert _is_decimal(_stored(client, run_id)[0]["max_samples"], 50.0)
+
+        _, model = _train(client, registry, run_id)
+    finally:
+        registry.unregister_component(PercentageBagging)
+
+    assert model.max_samples == 0.5
+    assert len(model.estimators_samples_[0]) == 45
+
+
 def test_a_run_stored_before_trains_with_the_declared_types(
     client, classification, registry
 ):
@@ -258,6 +332,33 @@ def test_a_stored_fractional_search_trains_again(
         assert type(best) is float
         assert 0.1 <= best <= 1.0
         assert model.min_samples_split == best
+
+
+@pytest.mark.parametrize(
+    ("optimizer", "sampler"),
+    [("OptunaOptimizer", "RandomSampler"), ("HyperOptOptimizer", "rand")],
+)
+def test_a_fractional_bound_on_a_count_still_draws_integers(
+    client, classification, registry, optimizer, sampler
+):
+    """scikit-learn takes no fraction as ``max_depth``."""
+    depth = {"fixed_value": 3, "lower_bound": 1.5, "upper_bound": 6.5}
+    run_id = _store_as_sent(
+        client,
+        classification,
+        "DecisionTreeClassifier",
+        {"max_depth": {"optimize": True, **depth}},
+        optimizer_name=optimizer,
+        optimizer_parameters={"n_trials": 5, "sampler": sampler},
+        goal_metric="Accuracy",
+    )
+
+    run, model = _train(client, registry, run_id)
+
+    best = run.parameters["max_depth"]["fixed_value"]
+    assert type(best) is int
+    assert 1 <= best <= 6
+    assert model.max_depth == best
 
 
 def test_an_imported_fractional_search_trains_again(
