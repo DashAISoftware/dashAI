@@ -2,6 +2,7 @@
 
 import ipaddress
 import socket
+from typing import Dict, Optional
 from urllib.request import getproxies, proxy_bypass
 
 import httpx
@@ -11,7 +12,9 @@ _IPV4_INSIDE_IPV6 = tuple(
 )
 
 
-def save_public_file(url: str, path: str) -> None:
+def save_public_file(
+    url: str, path: str, headers: Optional[Dict[str, str]] = None
+) -> None:
     """Download a file from the internet, never from a private network.
 
     Parameters
@@ -20,6 +23,8 @@ def save_public_file(url: str, path: str) -> None:
         Where the file is.
     path : str
         Where to save it.
+    headers : Optional[Dict[str, str]]
+        Headers to send with the request.
 
     Raises
     ------
@@ -32,7 +37,7 @@ def save_public_file(url: str, path: str) -> None:
         httpx.Client(
             transport=_PublicTransport(), timeout=120, follow_redirects=True
         ) as client,
-        client.stream("GET", url) as answer,
+        client.stream("GET", url, headers=headers) as answer,
     ):
         answer.raise_for_status()
         with open(path, "wb") as file:

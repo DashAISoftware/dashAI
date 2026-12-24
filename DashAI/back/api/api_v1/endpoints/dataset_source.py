@@ -84,9 +84,20 @@ async def search_datasets(
     -------
     dict
         ``{"results": [...], "next_cursor": str | null}``
+
+    Raises
+    ------
+    HTTPException
+        404 if the source does not exist, or 502 if it could not be searched.
     """
     source = _get_source(source_name, registry)
-    page = source.search(q, limit=limit, cursor=cursor or None, tags=tags)
+    try:
+        page = source.search(q, limit=limit, cursor=cursor or None, tags=tags)
+    except ConnectionError as exc:
+        log.warning("Could not search %s: %s", source_name, exc)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)
+        ) from exc
     return {
         "results": [
             {
