@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi.exceptions import HTTPException
 from kink import di, inject
 from sqlalchemy import exc, select
+from sqlalchemy.orm.attributes import flag_modified
 
 from DashAI.back.api.api_v1.schemas.runs_params import RunParams, UpdateRunParams
 from DashAI.back.api.utils import (
@@ -1115,6 +1116,9 @@ async def update_run(
                 run.description = params.run_description
             if parameters is not None:
                 run.parameters = parameters
+                # SQLAlchemy skips the write when the new value equals the old
+                # one, and 1 == 1.0: a run stored with 1 would keep it.
+                flag_modified(run, "parameters")
                 stale_files += reset_run(run)
             if params.optimizer is not None:
                 run.optimizer_name = params.optimizer

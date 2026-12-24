@@ -175,6 +175,22 @@ def test_an_update_stores_the_declared_types(client, classification):
     assert type(parameters["n_estimators"]) is int
 
 
+def test_an_update_corrects_the_types_of_a_run_stored_before(
+    client, classification, registry
+):
+    """The values sent are equal to the stored ones: only the type changes."""
+    stored = through_javascript(
+        resolve_component_defaults("BaggingClassifier", registry)
+    )
+    run_id = _store_as_sent(client, classification, "BaggingClassifier", stored)
+
+    response = client.patch(f"/api/v1/run/{run_id}", json={"parameters": stored})
+
+    assert response.status_code == 200, response.text
+    parameters, _ = _stored(client, run_id)
+    assert _is_decimal(parameters["max_samples"]["fixed_value"], 1.0)
+
+
 def test_a_run_stored_before_trains_with_the_declared_types(
     client, classification, registry
 ):
