@@ -18,12 +18,12 @@ and you can always see what was done to reach each result.
 
 ## What you can do
 
-| Module         | What it is for                                                                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Data**       | Upload tables, images and documents, or download public datasets. Explore them with charts, and clean and transform them without changing the original. |
-| **Models**     | Train models and compare their results. Then use them to predict on new data, and find out what each prediction is based on.                            |
-| **Generative** | Chat with language models, generate images, and ask questions about your own documents.                                                                 |
-| **Plugins**    | Add models and tools made by other people, or your own.                                                                                                 |
+| Module         | What it is for                                                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Data**       | Upload tables, images and documents. Explore them with charts, and clean and transform them without changing the original.   |
+| **Models**     | Train models and compare their results. Then use them to predict on new data, and find out what each prediction is based on. |
+| **Generative** | Chat with language models, generate images, and ask questions about your own documents.                                      |
+| **Plugins**    | Add models and tools made by other people, or your own.                                                                      |
 
 The Models module can solve these types of problems:
 
@@ -36,6 +36,18 @@ The Models module can solve these types of problems:
 | **Translation**            | Translate sentences from one language to another                   |
 | **Clustering**             | Find groups of similar customers, without defining them beforehand |
 | **Forecasting**            | Estimate next month's sales from past sales                        |
+
+The Generative module uses models that are already trained, for these tasks:
+
+| Task                            | Example                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------- |
+| **Text to Text**                | Chat with a language model, or ask it to summarize a text                             |
+| **Text to Image**               | Create an illustration from a description                                             |
+| **ControlNet Image Generation** | Create an image that keeps the structure of another one, such as the pose of a person |
+
+It also has **Retrieval Augmented Generation (RAG)**: you give it your documents and ask questions
+about them. For example, you can upload the rules of your university and ask how many absences are
+allowed. The model looks for the answer in the documents instead of relying only on what it learned.
 
 ## How you work with it
 

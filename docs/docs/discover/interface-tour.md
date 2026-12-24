@@ -1,129 +1,100 @@
 ---
 title: Interface Tour
 sidebar_label: Interface Tour
-sidebar_position: 3
+description: The parts of the dashAI window and what each one is for.
 ---
 
 # Interface Tour
 
-This page describes the main areas of the dashAI interface and what each one does.
+When you open dashAI you see **Home**, with a card to enter each module. The bar on the left is
+always there, so you can change module at any time.
 
----
+![The home screen of dashAI, with the bar on the left and a card for each module](/img/app/overview/en/home.webp)
 
-## Navigation Bar
+## The bar on the left
 
-The top bar is always visible and provides access to all main modules:
+The top part takes you to **Home** and to the modules: **Data**, **Models**, **Generative** and
+**Plugins**. The icons at the bottom are available from anywhere:
 
-| Section        | What it does                                                         |
-| -------------- | -------------------------------------------------------------------- |
-| **DATASETS**   | Load datasets, explore their content, and open notebooks             |
-| **MODELS**     | Create sessions, train models, compare results, generate predictions |
-| **GENERATIVE** | Interact with text and image generation models                       |
-| **PLUGINS**    | Install and manage plugins                                           |
+| Icon                               | Name                 | What it is for                                                                        |
+| ---------------------------------- | -------------------- | ------------------------------------------------------------------------------------- |
+| <AppIcon name="jobQueue" />        | **Job queue**        | See what is running, such as a training, and what failed.                             |
+| <AppIcon name="hardwareMonitor" /> | **Hardware monitor** | See how much processor and memory is in use, and which models are loaded.             |
+| <AppIcon name="updates" />         | **Updates**          | See your version and whether there is a new one.                                      |
+| <AppIcon name="credentials" />     | **Credentials**      | Connect your accounts, such as Hugging Face, which some models need to be downloaded. |
+| <AppIcon name="tour" />            | **Start tour**       | Open a guided tour of the screen you are on. It is disabled where there is no tour.   |
+| <AppIcon name="language" />        | **Language**         | Choose English, Spanish, Portuguese, German or Chinese.                               |
+| <AppIcon name="theme" />           | **Theme**            | Switch between light and dark mode.                                                   |
 
-The **language dropdown** switches the interface language between English, Spanish, Portuguese, German, and Chinese. The **hardware monitor** button displays system resource usage. The **tutorials** button opens guided walkthroughs. The **theme** button toggles between light and dark mode.
+## The three panels
 
----
+Data, Models and Generative share the same layout: your work on the left, the content in the center
+and the tools on the right. You can see it in the images below.
 
-## Left Sidebar
+- To make more room, hide a side panel with the blue arrow on its edge.
+- To add a tool or a model, click it or drag it to the center.
+- A tool shown in gray with stripes cannot be used with the data you have open.
 
-The sidebar content changes depending on which module you are in.
+## Data
 
-**In Datasets:** Shows **Available Datasets** (with row and column counts) and **Notebooks** (grouped under their parent dataset). A search bar filters both. The **New Dataset/Notebook** button at the top starts the upload or notebook creation flow.
+On the left are your datasets, documents and notebooks. In the center you choose what to do: upload
+data or create a notebook.
 
-**In Models:** Shows **Available Datasets** and **Sessions** grouped by task type. A search bar filters datasets and sessions. The **New Session** button creates a new session.
+![The start screen of the Data module](/img/app/interface-tour/en/data-menu.webp)
 
-**In Generative:** Shows sessions organized by generative task type.
+### Datasets
 
----
+When you open a dataset, the center shows its rows and a summary of its quality. On the right are
+observations about its columns, such as unusual values.
 
-## Main Area
+![The students dataset open in the Data module](/img/app/interface-tour/en/dataset.webp)
 
-The central content area changes based on what you have selected.
+### Notebooks
 
-### Datasets: Dataset View
+When you open a notebook, the explorers and converters appear on the right. Each one you use is added
+to the center as a step, with its result.
 
-When you click a dataset in the sidebar, the main area shows the dataset's EDA panel:
+![A notebook with two steps: a transformation and a box plot](/img/app/interface-tour/en/notebook.webp)
 
-- **Header**: dataset name, creation date, Quality Score, and NEW NOTEBOOK button
-- **Summary cards**: Total Rows, Total Columns, File Size, Duplicated Rows, Missing Values
-- **Quality banner**: green checkmark if no issues, warning if issues were detected
-- **Analysis tabs**: Overview, Numerical Analysis, Categorical, Text, Data Quality, Correlations
+## Models
 
-### Datasets: Notebook View
+On the left are your datasets and sessions. To create a session, choose in the center the task you want
+to solve. On the right there is a short guide with the steps.
 
-When a notebook is open:
+![The start screen of the Models module, with the seven tasks](/img/app/interface-tour/en/models-menu.webp)
 
-- **Notebook title**: `Notebook: [Dataset Name] Preview`
-- **Toolbar**: FILTERS and EXPORT controls
-- **Dataset preview table**: paginated view of the data in its current state; updates after each converter
-- **Operation timeline**: each Explorer or Converter you add appears below the preview as a block with its result, status badge, and edit/delete controls
-- **SAVE AS NEW DATASET** button: top right, saves the current state as a new dataset
+### Sessions
 
-### Models: Session View
+When you open a session, the center shows its runs and compares their results, and on the right are
+the models you can add.
 
-When a session is open:
+![A session with two runs, the comparison between them and the available models](/img/app/interface-tour/en/session.webp)
 
-- **Model Comparison panel**: table of all models with their metrics; toggle between TRAINING, VALIDATION, and TEST splits; switch between TABLE and CHARTS views
-- **Model cards**: one per model, expandable, each with EDIT, TRAIN/RE-TRAIN buttons, a status badge, and four inner tabs: LIVE METRICS, EXPLAINABILITY, PREDICTIONS, HYPERPARAMETERS
+### Inside a run
 
-### Generative: Chat View
+Select a run to see its details. They are organized in tabs, and the settings it was trained with
+appear on the right.
 
-When a generative session is open, the main area shows a chat interface:
+![A run with its tabs, showing the result of the hyperparameter search](/img/app/interface-tour/en/run.webp)
 
-- **Chat history**: a scrollable conversation log showing your messages and the model's responses
-- **Message input**: text field at the bottom to type your prompt; press Enter or click the send button to submit
-- **Model responses**: displayed inline in the conversation, with support for formatted text
+| Tab                 | What it shows                                                                  |
+| ------------------- | ------------------------------------------------------------------------------ |
+| **Live metrics**    | The metrics on train, validation and test                                      |
+| **Hyperparameters** | The result of the hyperparameter search. It is disabled if you did not use one |
+| **Explainability**  | The explainers you created                                                     |
+| **Predictions**     | The predictions you made with the model                                        |
+| **Reports**         | Detailed charts and tables, such as the confusion matrix                       |
 
----
+## Generative
 
-## Right Panel
+To start, choose whether you want to use a model directly or ask questions about your documents
+(RAG).
 
-The right panel is context sensitive and appears alongside the main area.
+![The two options of the Generative module: Model inference and RAG](/img/app/interface-tour/en/generative.webp)
 
-**In Notebooks (EXPLORE tab):** The Analysis Tools panel lists all available explorer tools organized by category. Hover over any tool to see a preview image and description. Click to open the configuration modal.
+When you create a session, the center becomes the conversation, and the settings of the model appear
+on the right. Your previous sessions are on the left.
 
-**In Notebooks (CONVERT tab):** Same panel, but showing converter tools organized by category.
+![A conversation with a language model, with its settings on the right](/img/app/interface-tour/en/chat.webp)
 
-**In Models:** The Available Models panel lists all models compatible with the current session's task. Hover for a description. Click to open the Add Model modal.
-
-**In Generative:** Shows the hyperparameters of the selected model, allowing you to modify them directly before or between interactions.
-
----
-
-## Configuration Modals
-
-Many tools open a two step configuration modal:
-
-**Step 1, Configure Scope:** Select which columns the tool will use. The column selector table shows index, name, value type, and data type. A counter at the top shows how many columns are selected and how many are required.
-
-For converters, Step 1 also includes a **row scope**: select rows by range, by specific indices, or use SELECT ALL.
-
-**Step 2, Configure Parameters:** Each tool has its own set of parameters, autogenerated from the tool's schema. Each parameter has a **?** help icon. Click **CREATE EXPLORER** or **CREATE CONVERTER** to apply.
-
----
-
-## Job Queue
-
-The Job Queue is visible at the bottom right of the screen whenever jobs are running or have recently completed. It shows:
-
-- Active jobs (with a spinner and count)
-- Failed jobs (with a red indicator and count)
-- A **Show Completed** button to review finished jobs
-
-Long running operations (training, exploration, prediction generation) all run as background jobs so you can continue working while they process.
-
----
-
-## Status Badges
-
-Status badges appear on model cards and explorer/converter results throughout the interface:
-
-| Badge           | Meaning                                           |
-| --------------- | ------------------------------------------------- |
-| **Not Started** | The operation has been configured but not yet run |
-| **Finished**    | The operation completed successfully              |
-| **Error**       | The operation failed; check parameters or data    |
-| **Started**     | The operation is currently running                |
-| **Delivered**   | The operation has been queued                     |
-| **Cancelled**   | The operation was cancelled before it finished    |
+If you do not know one of these words, look for it in [Key Concepts](/discover/concepts).

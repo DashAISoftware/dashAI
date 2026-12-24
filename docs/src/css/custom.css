@@ -1854,3 +1854,17 @@ article .theme-doc-toc-mobile li a:hover {
   border: 1px solid var(--dashai-border);
   border-radius: 12px;
 }
+
+/* Icons of the app inside the text */
+.app-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: var(--dashai-text-secondary);
+}
+
+/* Images with a version for each theme, see src/remark/darkImages.js */
+[data-theme="light"] img[src$="#dark-only"],
+[data-theme="dark"] img[src$="#light-only"] {
+  display: none;
+}

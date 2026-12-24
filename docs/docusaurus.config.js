@@ -1,5 +1,6 @@
 // @ts-check
 const prismThemes = require("./src/prismThemes");
+const darkImages = require("./src/remark/darkImages");
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -35,6 +36,7 @@ const config = {
           editUrl:
             "https://github.com/DashAISoftware/DashAI/tree/develop/docs/",
           routeBasePath: "/",
+          beforeDefaultRemarkPlugins: [darkImages],
         },
         blog: false,
         theme: {

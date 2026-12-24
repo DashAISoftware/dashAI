@@ -16,14 +16,14 @@ computador.
 DashAI no decide por ti. Tú eliges los datos, los modelos y cómo evaluarlos, y siempre
 puedes ver qué se hizo para llegar a cada resultado.
 
-## Qué puedes hacer
+## Qué puedes hacer {#what-you-can-do}
 
-| Módulo         | Para qué sirve                                                                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Datos**      | Subir tablas, imágenes y documentos, o descargar datasets públicos. Explorarlos con gráficos, y limpiarlos y transformarlos sin cambiar el original. |
-| **Modelos**    | Entrenar modelos y comparar sus resultados. Después, usarlos para predecir con datos nuevos y descubrir en qué se basa cada predicción.              |
-| **Generativo** | Conversar con modelos de lenguaje, generar imágenes y hacerles preguntas a tus propios documentos.                                                   |
-| **Plugins**    | Agregar modelos y herramientas hechos por otras personas, o los tuyos.                                                                               |
+| Módulo         | Para qué sirve                                                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Datos**      | Subir tablas, imágenes y documentos. Explorarlos con gráficos, y limpiarlos y transformarlos sin cambiar el original.                   |
+| **Modelos**    | Entrenar modelos y comparar sus resultados. Después, usarlos para predecir con datos nuevos y descubrir en qué se basa cada predicción. |
+| **Generativo** | Conversar con modelos de lenguaje, generar imágenes y hacerles preguntas a tus propios documentos.                                      |
+| **Plugins**    | Agregar modelos y herramientas hechos por otras personas, o los tuyos.                                                                  |
 
 El módulo Modelos puede resolver estos tipos de problemas:
 
@@ -36,6 +36,19 @@ El módulo Modelos puede resolver estos tipos de problemas:
 | **Traducción**                | Traducir frases de un idioma a otro                                        |
 | **Agrupamiento**              | Encontrar grupos de clientes parecidos, sin definirlos antes               |
 | **Pronóstico**                | Estimar las ventas del próximo mes a partir de las anteriores              |
+
+El módulo Generativo usa modelos que ya vienen entrenados, para estas tareas:
+
+| Tarea                                     | Ejemplo                                                                          |
+| ----------------------------------------- | -------------------------------------------------------------------------------- |
+| **Texto a Texto**                         | Conversar con un modelo de lenguaje, o pedirle que resuma un texto               |
+| **Texto a Imagen**                        | Crear una ilustración a partir de una descripción                                |
+| **Generación de Imágenes con ControlNet** | Crear una imagen que mantiene la estructura de otra, como la pose de una persona |
+
+También tiene **Generación Aumentada por Recuperación (RAG)**: le das tus documentos y le haces
+preguntas sobre ellos. Por ejemplo, puedes subir el reglamento de tu universidad y preguntar cuántas
+inasistencias se permiten. El modelo busca la respuesta en los documentos, en vez de basarse solo en
+lo que aprendió.
 
 ## Cómo se trabaja
 
