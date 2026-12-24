@@ -22,7 +22,7 @@ from tests.back.migrations.test_add_column_roles_to_model_session import (
 )
 
 REVISION = "6ac09b35144b"
-BASE_REVISION = "ea38d4ac8efc"
+BASE_REVISION = "c7d2e4f6a8b1"
 NOW = datetime(2026, 12, 21, 10, 0, 0)
 
 

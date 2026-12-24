@@ -1,7 +1,7 @@
 """normalize stored run parameters that scikit-learn rejects
 
 Revision ID: 6ac09b35144b
-Revises: ea38d4ac8efc
+Revises: c7d2e4f6a8b1
 Create Date: 2026-12-21 10:00:00
 
 The scikit-learn wrappers used to hide their parameters from scikit-learn, so
@@ -37,7 +37,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "6ac09b35144b"
-down_revision: Union[str, None] = "ea38d4ac8efc"
+down_revision: Union[str, None] = "c7d2e4f6a8b1"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
