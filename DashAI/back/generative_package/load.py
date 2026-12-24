@@ -51,7 +51,7 @@ from DashAI.back.session_package.load import _date, safe_extract, unique_name
 if TYPE_CHECKING:
     from sqlalchemy.orm import sessionmaker
 
-NOT_A_GENERATIVE_SESSION = "{path} is not a DashAI generative session file"
+NOT_A_GENERATIVE_SESSION = "{path} is not a dashAI generative session file"
 # A chunk reference, "<document_id>_<position>", as RAG answers store them.
 CHUNK_REF = re.compile(r"^(\d+)_(\d+)$")
 # RAG output rows whose chunk references name documents.
@@ -98,7 +98,7 @@ def _read_package(path: Union[str, Path], workdir: Path):
     unknown = [part for part in manifest.get("contents", []) if part not in CONTENTS]
     if unknown:
         notes.append(
-            "This file has parts this DashAI does not know and skipped: "
+            "This file has parts this dashAI does not know and skipped: "
             + ", ".join(unknown)
         )
 
@@ -303,7 +303,7 @@ def _check_components(recipe_session: Dict[str, Any], component_registry: Any) -
     for name in component_names(recipe_session):
         if name not in component_registry:
             raise MissingComponentError(
-                f"This session needs '{name}', which this DashAI does not have. "
+                f"This session needs '{name}', which this dashAI does not have. "
                 "Install the plugin that provides it and try again.",
                 component=name,
             )
@@ -394,7 +394,7 @@ def _validated_parameters(
         service.check_parameters(component_registry[model_name]["class"], parameters)
     except (WorkflowSessionError, WorkflowConflictError, ValueError) as e:
         raise InvalidSessionParametersError(
-            f"The session configuration is not valid in this DashAI: {e}",
+            f"The session configuration is not valid in this dashAI: {e}",
             reason=str(e),
         ) from e
     return parameters

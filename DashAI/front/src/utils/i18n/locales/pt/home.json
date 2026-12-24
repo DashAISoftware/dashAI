@@ -1,21 +1,17 @@
 {
   "chip": {
-    "contentGeneration": "geração de conteúdo",
-    "customIntegrations": "integrações personalizadas",
-    "dataCleaning": "limpeza de dados",
-    "dataImport": "importação de dados",
-    "dataTransformation": "transformação de dados",
-    "exploreConvertData": "exploração de dados",
-    "extensions": "extensões",
-    "generativeTasks": "tarefas generativas",
-    "inference": "inferência",
-    "installation": "instalação",
-    "modelComparison": "comparação de modelos",
-    "parameterConfig": "configuração de hiperparâmetros",
-    "regression": "regressão",
-    "tabularClassification": "classificação tabular",
-    "textClassification": "classificação de texto",
-    "translation": "tradução"
+    "customIntegrations": "Integrações personalizadas",
+    "dataCleaning": "Limpeza de dados",
+    "dataImport": "Importação de dados",
+    "dataTransformation": "Transformação de dados",
+    "extensions": "Extensões",
+    "generativeTasks": "Tarefas generativas",
+    "inference": "Inferência",
+    "installation": "Instalação",
+    "modelComparison": "Comparação de modelos",
+    "rag": "RAG com seus documentos",
+    "tabularClassification": "Classificação tabular",
+    "textClassification": "Classificação de texto"
   },
   "description": {
     "datasets": "Envie e gerencie os conjuntos de dados e documentos registrados na aplicação.",
@@ -25,6 +21,7 @@
   },
   "label": {
     "community": "Comunidade",
+    "copyright": "© {{year}} dashAI, licença MIT",
     "resources": "Recursos",
     "welcomeDashboardAI": "Bem-vindo ao dashAI!",
     "welcomeSubtitle": "Selecione um módulo para começar"
@@ -38,8 +35,16 @@
     "tutorials": "Tutoriais",
     "website": "Site"
   },
-  "tag": {
-    "advanced": "Avançado",
-    "beginner": "Iniciante"
+  "hero": {
+    "subtitle": "O dashAI integra ferramentas para preparar dados, treinar modelos e trabalhar com modelos generativos em uma mesma plataforma. Comece pelo fluxo de que você precisa e amplie suas capacidades com plugins.",
+    "title": "Bem-vindo ao dashAI"
+  },
+  "path": {
+    "data": "Prepare um conjunto de dados",
+    "generative": "Gere com um modelo",
+    "models": "Treine e compare modelos"
+  },
+  "plugins": {
+    "title": "Precisa de algo que o dashAI ainda não tem?"
   }
 }

@@ -1,5 +1,5 @@
 import logging
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi.exceptions import HTTPException
@@ -24,6 +24,56 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+
+def _withdraw_plugin(
+    plugin_name: str,
+    installed_components: List[type],
+    component_registry: "ComponentRegistry",
+) -> None:
+    """Take back a plugin whose components the registry refused.
+
+    Any of its components in the registry is unregistered and the plugin is
+    uninstalled, so the plugin is either whole or absent.
+
+    Parameters
+    ----------
+    plugin_name : str
+        The plugin's name in PyPI.
+    installed_components : List[type]
+        Every component the installation brought.
+    component_registry : ComponentRegistry
+        The current app component registry.
+    """
+    from DashAI.back.plugins.utils import (
+        uninstall_plugin,
+        unregister_plugin_components,
+    )
+
+    unregister_plugin_components(list(installed_components), component_registry)
+    uninstall_plugin(plugin_name)
+
+
+def _plugin_refused(plugin_name: str, refused: List[Tuple[type, str]]) -> HTTPException:
+    """Build the 400 that answers the installation of a refused plugin.
+
+    Parameters
+    ----------
+    plugin_name : str
+        The plugin's name in PyPI.
+    refused : List[Tuple[type, str]]
+        The components the registry refused, each with the reason.
+
+    Returns
+    -------
+    HTTPException
+        A 400 with each distinct reason once.
+    """
+    reasons = " ".join(dict.fromkeys(reason for _, reason in refused))
+    return HTTPException(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        detail=f"The plugin {plugin_name} was not installed: {reasons}",
+    )
 
 
 @router.get("/")
@@ -278,7 +328,14 @@ async def update_plugin(
                     )
                 # else the new components should be registered
                 else:
-                    register_plugin_components(installed_components, component_registry)
+                    refused = register_plugin_components(
+                        installed_components, component_registry
+                    )
+                    if refused:
+                        _withdraw_plugin(
+                            plugin_name, installed_components, component_registry
+                        )
+                        raise _plugin_refused(plugin_name, refused)
                     sync_credentials_status()
                     job_queue.put(SyncComponentsJob())
             elif (
@@ -361,7 +418,18 @@ async def upgrade_plugin(
             new_plugin_params = PluginParams.model_validate(plugin_info)
 
             installed_components = install_plugin(plugin_name)
-            register_plugin_components(installed_components, component_registry)
+            refused = register_plugin_components(
+                installed_components, component_registry
+            )
+            if refused:
+                # The old version is gone already: the plugin ends uninstalled.
+                # Withdrawn before the sync is queued, so the sync never finds
+                # the refused version installed.
+                _withdraw_plugin(plugin_name, installed_components, component_registry)
+                plugin.status = PluginStatus.REGISTERED
+                db.commit()
+                job_queue.put(SyncComponentsJob())
+                raise _plugin_refused(plugin_name, refused)
             job_queue.put(SyncComponentsJob())
             plugin = upgrade_plugin_info_in_db(new_plugin_params)
 

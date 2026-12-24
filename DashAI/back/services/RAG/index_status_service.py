@@ -13,7 +13,6 @@ This service only reads. It never chunks, embeds or writes, so it is safe to
 call on every page load.
 """
 
-import logging
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
@@ -29,34 +28,31 @@ from DashAI.back.dependencies.database.models import (
 )
 from DashAI.back.dependencies.job_queues.base_job_queue import BaseJobQueue
 from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
+from DashAI.back.models.RAG.component_references import resolve_component_class
 from DashAI.back.models.RAG.exceptions import (
-    RAGComponentNotFoundError,
     RAGPipelineConfigError,
+    RAGReferenceValidationError,
+    RAGRetrieverError,
 )
 from DashAI.back.models.RAG.RAG_constants import (
-    COMPOSITE_RETRIEVER_NAMES,
+    CHILDREN_KEY,
+    COMPONENT_KEY,
+    PARAMS_KEY,
     RAG_PARAM_CHUNKING_MODEL,
     RAG_PARAM_DOCUMENTS,
     RAG_PARAM_RETRIEVER_MODEL,
 )
-from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
-    DenseEmbeddingRetriever,
+from DashAI.back.models.RAG.retrievers.composite.composite_retriever import (
+    CompositeRetriever,
 )
 from DashAI.back.models.RAG.retrievers.persistence_signature import (
     persistence_signature,
 )
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    CHILDREN_KEY,
-    COMPONENT_KEY,
-    PARAMS_KEY,
-)
-from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
+from DashAI.back.models.RAG.retrievers.unit_retriever import UnitRetriever
 from DashAI.back.services.RAG.chunking_service import ChunkingService
 from DashAI.back.services.RAG.config_equality import configs_equal
 from DashAI.back.services.RAG.index_job_service import get_index_job, get_live_index_job
 from DashAI.back.services.RAG.retriever_db_service import RetrieverDBService
-
-log = logging.getLogger(__name__)
 
 #: The session holds no documents, so there is nothing to index yet.
 STATUS_NO_DOCUMENTS = "no_documents"
@@ -127,7 +123,7 @@ class IndexStatusService:
         db : Session
             SQLAlchemy session used for the read-only lookups.
         registry : ComponentRegistry
-            Registry used to tell dense retrievers from sparse ones.
+            Registry that resolves the retriever classes of the configuration.
         job_queue : Optional[BaseJobQueue]
             Queue consulted for a running indexing job. Optional so callers
             that only care about what is persisted can omit it; without it the
@@ -175,10 +171,7 @@ class IndexStatusService:
         # Read from the parameters rather than the session's documents
         # relationship: _was_indexed_before compares against historized
         # parameters, and both sides have to come from the same source.
-        document_ids: list[int] = []
-        for doc_id in parameters.get(RAG_PARAM_DOCUMENTS) or []:
-            if doc_id:
-                document_ids.append(doc_id)
+        document_ids = self._document_ids(parameters)
 
         chunk_set = self._find_chunk_set(session_id, document_ids, parameters)
         counts = self._chunk_counts(chunk_set.id, document_ids) if chunk_set else {}
@@ -256,21 +249,65 @@ class IndexStatusService:
             return STATUS_STALE
         return STATUS_NOT_INDEXED
 
+    @staticmethod
+    def _document_ids(parameters: Dict[str, Any]) -> List[int]:
+        """Return the session's document ids, in the stored order.
+
+        Parameters
+        ----------
+        parameters : Dict[str, Any]
+            Session parameters, which always hold the documents list.
+
+        Returns
+        -------
+        List[int]
+            The ``data_document`` ids that are set.
+
+        Raises
+        ------
+        RAGPipelineConfigError
+            If the documents entry is missing or is not a list.
+        """
+        if RAG_PARAM_DOCUMENTS not in parameters:
+            raise RAGPipelineConfigError(
+                f"Session parameters have no '{RAG_PARAM_DOCUMENTS}' entry."
+            )
+        documents = parameters[RAG_PARAM_DOCUMENTS]
+        if not isinstance(documents, list):
+            raise RAGPipelineConfigError(
+                f"'{RAG_PARAM_DOCUMENTS}' must be a list, got "
+                f"{type(documents).__name__}."
+            )
+        return [doc_id for doc_id in documents if doc_id]
+
     def _pipeline_config(self, parameters: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        """Build the chunk-set config for a parameters payload, if complete."""
+        """Build the chunk-set config for a parameters payload, if complete.
+
+        Returns ``None`` while no chunking component is chosen yet. Once one is
+        chosen, its parameters must be present and a dict.
+
+        Raises
+        ------
+        RAGPipelineConfigError
+            If the chunking model has no ``params`` entry, or it is not a dict.
+        """
         chunking = parameters.get(RAG_PARAM_CHUNKING_MODEL)
-        if not isinstance(chunking, dict) or not chunking.get("component"):
+        if not isinstance(chunking, dict) or not chunking.get(COMPONENT_KEY):
             return None
-        params = chunking.get(PARAMS_KEY, {})
+        if PARAMS_KEY not in chunking:
+            raise RAGPipelineConfigError(
+                f"Stored chunking model has no '{PARAMS_KEY}' entry."
+            )
+        params = chunking[PARAMS_KEY]
         if not isinstance(params, dict):
             raise RAGPipelineConfigError(
-                "Stored 'params' of the chunking model is not a dict, got "
+                f"Stored '{PARAMS_KEY}' of the chunking model is not a dict, got "
                 f"{type(params).__name__}."
             )
         return {
             RAG_PARAM_CHUNKING_MODEL: {
-                "component": chunking["component"],
-                "params": params,
+                COMPONENT_KEY: chunking[COMPONENT_KEY],
+                PARAMS_KEY: params,
             }
         }
 
@@ -329,10 +366,7 @@ class IndexStatusService:
             config = self._pipeline_config(parameters)
             if config is None or configs_equal(config, current):
                 continue
-            document_ids: List[int] = []
-            for doc_id in parameters.get(RAG_PARAM_DOCUMENTS) or []:
-                if doc_id:
-                    document_ids.append(doc_id)
+            document_ids = self._document_ids(parameters)
             chunk_set = self._find_chunk_set(session_id, document_ids, parameters)
             if chunk_set and self._chunk_counts(chunk_set.id, document_ids):
                 return True
@@ -396,8 +430,12 @@ class IndexStatusService:
 
         Composite retrievers are never cached by the pipeline — only their
         children are — so a composite is ready exactly when all of its leaves
-        are. A composite without children has no leaves to check, so it is not
-        ready.
+        are. A composite must declare at least one child, as its schema requires.
+
+        An absent configuration (no retriever chosen yet, or an empty reference)
+        is not ready. A reference that is present but malformed is an error,
+        never a "not ready" answer; a reference with only a component or only
+        params is malformed.
 
         Parameters
         ----------
@@ -411,32 +449,68 @@ class IndexStatusService:
         -------
         bool
             ``True`` when the retriever and all of its children are fitted.
+
+        Raises
+        ------
+        RAGReferenceValidationError
+            If a present reference, component name, params or children entry is
+            malformed.
+        RAGComponentNotFoundError
+            If a referenced component is not registered.
+        RAGRetrieverError
+            If the component is neither a composite nor a unit retriever.
         """
-        if not isinstance(retriever, dict):
+        if retriever is None:
             return False
+        if not isinstance(retriever, dict):
+            raise RAGReferenceValidationError(
+                "A stored retriever must be a component reference, got "
+                f"{type(retriever).__name__}."
+            )
         # A stored session may still hold the frontend's ``properties`` wrapper;
         # reading the canonical form keeps the lookup key the same as setup's.
         canonical = normalize_payload(retriever)
-        component = canonical.get(COMPONENT_KEY)
+        if not canonical:
+            return False
+        for key in (COMPONENT_KEY, PARAMS_KEY):
+            if key not in canonical:
+                raise RAGReferenceValidationError(
+                    f"A stored retriever must have a '{key}' entry, got keys "
+                    f"{sorted(canonical)}."
+                )
+        component = canonical[COMPONENT_KEY]
         if not isinstance(component, str) or not component:
-            return False
-        params = canonical.get(PARAMS_KEY)
-        if not isinstance(params, dict):
-            return False
-        if component in COMPOSITE_RETRIEVER_NAMES or CHILDREN_KEY in params:
-            return self._composite_children_ready(
-                params.get(CHILDREN_KEY), chunk_set_id
+            raise RAGReferenceValidationError(
+                f"A stored retriever's '{COMPONENT_KEY}' must be a non-empty "
+                f"string, got {component!r}."
             )
-        return self._unit_ready(component, params, chunk_set_id)
+        params = canonical[PARAMS_KEY]
+        if not isinstance(params, dict):
+            raise RAGReferenceValidationError(
+                f"A stored retriever's '{PARAMS_KEY}' must be a dict, got "
+                f"{type(params).__name__}."
+            )
+        model_class = resolve_component_class(self._registry, component)
+        if issubclass(model_class, CompositeRetriever):
+            if CHILDREN_KEY not in params:
+                raise RAGReferenceValidationError(
+                    f"A stored composite retriever must have a '{CHILDREN_KEY}' entry."
+                )
+            return self._composite_children_ready(params[CHILDREN_KEY], chunk_set_id)
+        if not issubclass(model_class, UnitRetriever):
+            raise RAGRetrieverError(
+                f"{component} is neither a composite nor a unit retriever."
+            )
+        return self._unit_ready(model_class, params, chunk_set_id)
 
     def _composite_children_ready(self, children: Any, chunk_set_id: int) -> bool:
-        """Whether a composite's child list is non-empty and every child is fitted.
+        """Whether every child of a composite is fitted.
 
         Parameters
         ----------
         children : Any
-            The ``children`` parameter of a composite. Anything other than a
-            non-empty list is not ready.
+            The ``children`` parameter of a composite. It must be a non-empty
+            list, as the schema requires.
         chunk_set_id : int
             The chunk set the children were fitted on.
 
@@ -444,24 +518,40 @@ class IndexStatusService:
         -------
         bool
             ``True`` when every child is a fitted retriever.
+
+        Raises
+        ------
+        RAGReferenceValidationError
+            If ``children`` is not a non-empty list.
         """
-        if not isinstance(children, list) or not children:
-            return False
+        if not isinstance(children, list):
+            raise RAGReferenceValidationError(
+                f"'{CHILDREN_KEY}' must be a list of component references, got "
+                f"{type(children).__name__}."
+            )
+        if not children:
+            raise RAGReferenceValidationError(
+                f"'{CHILDREN_KEY}' must list at least one component reference."
+            )
         return all(self._retriever_ready(child, chunk_set_id) for child in children)
 
     def _unit_ready(
-        self, component: str, params: Dict[str, Any], chunk_set_id: int
+        self,
+        model_class: type[UnitRetriever],
+        params: Dict[str, Any],
+        chunk_set_id: int,
     ) -> bool:
         """Whether a unit retriever has a fitted row matching its signature.
 
         The lookup uses the retriever's persistence signature, so query-time
         knobs (``top_k``, the distance metric, retrieve-then-expand) never report
-        a stale index.
+        a stale index. The family decides which row to look for. Errors from the
+        signature or the lookup propagate.
 
         Parameters
         ----------
-        component : str
-            Registered name of the retriever.
+        model_class : type[UnitRetriever]
+            The registered unit retriever class.
         params : Dict[str, Any]
             The retriever's configuration parameters.
         chunk_set_id : int
@@ -470,32 +560,17 @@ class IndexStatusService:
         Returns
         -------
         bool
-            ``False`` when the component is unregistered, its configuration is
-            unresolvable, or no matching dense or sparse row exists.
+            ``False`` when no matching row exists for its family.
+
+        Raises
+        ------
+        RAGComponentNotFoundError
+            If a nested component is not registered.
+        RAGReferenceValidationError
+            If a nested component reference is malformed.
         """
-        if component not in self._registry:
-            return False
-        model_class = self._registry[component]["class"]
-        try:
-            signature = persistence_signature(model_class, params, self._registry)
-        except (RAGComponentNotFoundError, ValueError):
-            # An unresolvable nested component means nothing fitted can match it.
-            log.warning("Retriever %s has an unresolvable configuration.", component)
-            return False
-        try:
-            if issubclass(model_class, DenseEmbeddingRetriever):
-                return (
-                    self._retrievers.find_dense(component, signature, chunk_set_id)
-                    is not None
-                )
-            if issubclass(model_class, SparseRetriever):
-                return (
-                    self._retrievers.find_sparse(component, signature, chunk_set_id)
-                    is not None
-                )
-        except Exception:  # pragma: no cover - defensive, status must not 500
-            log.exception("Retriever lookup failed for %s", component)
-            return False
-        # A retriever that is neither dense nor sparse (e.g. a reranker with no
-        # children) has nothing persisted to check, so it is never a blocker.
-        return True
+        signature = persistence_signature(model_class, params, self._registry)
+        return (
+            model_class.find_cached(self._retrievers, signature, chunk_set_id)
+            is not None
+        )

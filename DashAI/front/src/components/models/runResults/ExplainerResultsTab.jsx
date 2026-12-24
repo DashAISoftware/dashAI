@@ -1,17 +1,19 @@
 import React, { useEffect, useRef } from "react";
 import PropTypes from "prop-types";
-import { Box, Typography, ToggleButton } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import { Box } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { Virtuoso } from "react-virtuoso";
 
-import PillToggleButtonGroup from "../../shared/PillToggleButtonGroup";
+import SegmentedControl from "../../shared/SegmentedControl";
 import ExplainersCard from "../../explainers/ExplainersCard";
+import OperationState from "./OperationState";
 import LazyExplainerCard from "../../explainers/LazyExplainerCard";
 import {
   explainerCacheKey,
   DEFAULT_CARD_HEIGHT,
 } from "../../explainers/explainerCache";
+
+const STICKY_TOGGLE_HEIGHT = 56;
 
 /**
  * The Explainability tab: a scope toggle (global / local) over the run's
@@ -55,12 +57,10 @@ export default function ExplainerResultsTab({
       const index = list.findIndex((e) => e.id === id);
       const targetIndex = index >= 0 ? index : list.length - 1;
       if (virtuosoRef.current && targetIndex >= 0) {
-        // align end, not center: a new explainer is appended last, so pinning
-        // its bottom lands the scroller fully down; followOutput holds it as
-        // the plot loads and the card grows.
         virtuosoRef.current.scrollToIndex({
           index: targetIndex,
-          align: "end",
+          align: "start",
+          offset: -STICKY_TOGGLE_HEIGHT,
           behavior: "smooth",
         });
       }
@@ -81,39 +81,31 @@ export default function ExplainerResultsTab({
           zIndex: 2,
           display: "flex",
           justifyContent: "flex-end",
-          mb: 2,
+          bgcolor: "background.paper",
+          pt: 1,
+          pb: 1,
+          mb: 1,
         }}
       >
-        <PillToggleButtonGroup
-          value={explainerFilter}
-          onChange={(e, newValue) => {
-            if (newValue !== null) setExplainerFilter(newValue);
-          }}
-          sx={{
-            bgcolor: (theme) => alpha(theme.palette.ui.box, 0.8),
-            backdropFilter: "blur(8px)",
-          }}
-        >
-          <ToggleButton value="global" sx={{ px: 1.5 }}>
-            {t("models:label.globalExplainers")}
-          </ToggleButton>
-          <ToggleButton value="local" sx={{ px: 1.5 }}>
-            {t("models:label.localExplainers")}
-          </ToggleButton>
-        </PillToggleButtonGroup>
+        <Box sx={{ width: 260 }}>
+          <SegmentedControl
+            ariaLabel={t("models:label.explainability")}
+            value={explainerFilter}
+            onChange={setExplainerFilter}
+            options={[
+              { value: "global", label: t("models:label.globalExplainers") },
+              { value: "local", label: t("models:label.localExplainers") },
+            ]}
+          />
+        </Box>
       </Box>
 
       {activeExplainers.length === 0 ? (
-        <Typography
-          variant="body2"
-          color="text.secondary"
-          align="center"
-          sx={{ py: 6 }}
-        >
+        <OperationState kind="empty" minHeight={200} emptyMark>
           {explainerFilter === "global"
             ? t("models:label.noGlobalExplainersYet")
             : t("models:label.noLocalExplainersYet")}
-        </Typography>
+        </OperationState>
       ) : fillHeight ? (
         // Virtualize against the scroller so many plugin cards stay cheap.
         // Keyed on scope so toggling scrolls back to the bottom.
@@ -122,8 +114,11 @@ export default function ExplainerResultsTab({
           ref={virtuosoRef}
           customScrollParent={scrollParent ?? undefined}
           data={activeExplainers}
-          followOutput="smooth"
-          initialTopMostItemIndex={Math.max(0, activeExplainers.length - 1)}
+          initialTopMostItemIndex={{
+            index: Math.max(0, activeExplainers.length - 1),
+            align: "start",
+            offset: -STICKY_TOGGLE_HEIGHT,
+          }}
           // Overscan margin. Must exceed the card preload margin so the item is
           // in the DOM before the observer shows it. defaultItemHeight seeds
           // the estimate for cards not yet measured.
@@ -173,7 +168,6 @@ export default function ExplainerResultsTab({
                   highlightedExplainerKey ===
                   `${explainerFilter}-${explainer.id}`
                 }
-                compact
               />
             );
           })}

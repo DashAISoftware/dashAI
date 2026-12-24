@@ -13,6 +13,8 @@ import {
   stopJobPolling,
 } from "../../../../utils/jobPoller";
 import { getApiErrorMessage } from "../../../../utils/apiError";
+import { getJobDetails } from "../../../../api/job";
+import redactPaths from "../../../../utils/redactPaths";
 import { DOCUMENT_STATUS } from "../../../../hooks/datasets/useDocuments";
 import { getFileExtension, uniqueName } from "./fileSelection";
 import {
@@ -473,22 +475,30 @@ export default function useDocumentUpload({ onReady } = {}) {
             (job) => settle({ document, job, failed: false }),
             (job) => settle({ document, job, failed: true }),
           );
-        }).then((result) => {
+        }).then(async (result) => {
           if (result.aborted || !isCurrent()) return null;
           if (!result.failed) {
             readyIdsRef.current.add(document.id);
             updateItem(key, { status: FILE_STATUS.READY });
             return document.id;
           }
+          const code = result.parseFailed
+            ? FAILURE_CODE.PARSE
+            : result.timedOut
+              ? FAILURE_CODE.TIMEOUT
+              : result.cancelled || isCancelledStatus(result.job?.status)
+                ? FAILURE_CODE.CANCELLED
+                : FAILURE_CODE.PARSE;
+          const details =
+            code === FAILURE_CODE.PARSE
+              ? await getJobDetails(jobId).catch(() => null)
+              : null;
+          if (!isCurrent()) return null;
           const failure = {
-            code: result.parseFailed
-              ? FAILURE_CODE.PARSE
-              : result.timedOut
-                ? FAILURE_CODE.TIMEOUT
-                : result.cancelled || isCancelledStatus(result.job?.status)
-                  ? FAILURE_CODE.CANCELLED
-                  : FAILURE_CODE.PARSE,
-            detail: "",
+            code,
+            detail: details?.error
+              ? redactPaths(String(details.error).trim())
+              : "",
           };
           processingFailures.push({ name: document.name, ...failure });
           updateItem(key, { status: FILE_STATUS.ERROR, failure });

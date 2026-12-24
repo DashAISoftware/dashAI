@@ -74,7 +74,9 @@ def test_dense_retriever_encodes_queries_with_the_query_role(tmp_path):
     """Queries use the query prompt and come back with a trace node."""
     retriever, model = _retriever(tmp_path)
 
-    results, trace = retriever.retrieve("what is passage one")
+    retrieved = retriever.retrieve("what is passage one")
+    results = retrieved.chunks
+    trace = retrieved.trace
     scored = retriever.score_chunks([0, 2], "what is passage one")
 
     assert len(results) == 2
@@ -100,7 +102,9 @@ def test_documents_without_chunks_do_not_block_indexing(tmp_path):
     """A document with no chunks is skipped, not embedded into an empty matrix."""
     retriever, model = _retriever(tmp_path, with_empty_document=True)
 
-    results, trace = retriever.retrieve("what is passage one")
+    retrieved = retriever.retrieve("what is passage one")
+    results = retrieved.chunks
+    trace = retrieved.trace
 
     assert len(results) == 2
     assert {chunk.document_id for chunk in results} == {DOCUMENT_ID}
@@ -143,7 +147,8 @@ def test_retrieve_after_close_reloads_the_model(tmp_path, monkeypatch):
     monkeypatch.setattr(retriever.embedding_model, "load_pretrained", _load_pretrained)
     retriever.close()
 
-    results, _ = retriever.retrieve("what is passage one")
+    retrieved = retriever.retrieve("what is passage one")
+    results = retrieved.chunks
 
     assert results
     assert len(reloaded) == 1

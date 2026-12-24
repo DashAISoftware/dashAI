@@ -74,10 +74,10 @@ class GradientBoostingRSchema(BaseSchema):
             zh="要运行的提升阶段数。",
         ),
         alias=MultilingualString(
-            en="N estimators",
-            es="N estimadores",
-            pt="N estimadores",
-            de="Anzahl Schätzer",
+            en="Number of estimators",
+            es="Número de estimadores",
+            pt="Número de estimadores",
+            de="Anzahl der Schätzer",
             zh="估计器数量",
         ),
     )  # type: ignore
@@ -367,11 +367,27 @@ class GradientBoostingRSchema(BaseSchema):
         low=2,
         high=255,
         description=MultilingualString(
-            en="Grow trees with max_leaf_nodes in best-first fashion.",
-            es="Crecer árboles con max_leaf_nodes de manera best-first.",
-            pt="Crescer árvores com max_leaf_nodes de maneira melhor-primeiro.",
-            de="Bäume mit max_leaf_nodes nach dem Best-First-Verfahren wachsen lassen.",
-            zh="以最优优先方式生长最多含max_leaf_nodes个叶节点的树。",
+            en=(
+                "Maximum number of leaf nodes per tree. Trees grow by expanding the "
+                "best nodes first until they reach this limit."
+            ),
+            es=(
+                "Número máximo de nodos hoja por árbol. Los árboles crecen "
+                "expandiendo primero los mejores nodos hasta llegar a este límite."
+            ),
+            pt=(
+                "Número máximo de nós folha por árvore. As árvores crescem "
+                "expandindo primeiro os melhores nós até atingir esse limite."
+            ),
+            de=(
+                "Maximale Anzahl der Blattknoten pro Baum. Die Bäume wachsen, indem "
+                "zuerst die besten Knoten erweitert werden, bis diese Grenze "
+                "erreicht ist."
+            ),
+            zh=(
+                "每棵树的最大叶节点数。树按最优优先的方式生长，"
+                "先扩展最好的节点，直到达到此上限。"
+            ),
         ),
         alias=MultilingualString(
             en="Max leaf nodes",
@@ -471,10 +487,10 @@ class GradientBoostingRSchema(BaseSchema):
             zh="停止训练前无改善的迭代次数。",
         ),
         alias=MultilingualString(
-            en="N iterations no change",
-            es="N iteraciones sin cambio",
-            pt="N iterações sem mudança",
-            de="N Iterationen ohne Änderung",
+            en="Number of iterations without improvement",
+            es="Número de iteraciones sin mejora",
+            pt="Número de iterações sem melhora",
+            de="Anzahl der Iterationen ohne Verbesserung",
             zh="无改善迭代次数",
         ),
     )  # type: ignore

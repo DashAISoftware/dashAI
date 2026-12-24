@@ -26,7 +26,7 @@ CONFIG = {"chunking_model": {"component": "CharacterChunkModel", "params": PARAM
 REGISTRY = {"CharacterChunkModel": {"class": CharacterChunkModel}}
 
 
-def _chunk(orm_db, tmp_path, session_name, pages_by_name):
+def _chunk(orm_db, tmp_path, session_name, pages_by_name, client):
     session = _insert_rag_session(orm_db, session_name)
     ids = [
         _insert_data_document(orm_db, tmp_path / "docs", name, pages).id
@@ -34,7 +34,9 @@ def _chunk(orm_db, tmp_path, session_name, pages_by_name):
     ]
     service = ChunkingService(orm_db, REGISTRY, str(tmp_path / "rag"))
     chunk_set = service.get_or_create_chunk_set(session.id, ids, CONFIG)
-    sources = DocumentService(orm_db).load(ids)
+    sources = DocumentService(
+        orm_db, component_registry=client.app.container["component_registry"]
+    ).load(ids)
     record_id, result = service.create(
         sources, chunk_set.id, "CharacterChunkModel", PARAMS
     )
@@ -45,12 +47,13 @@ def _link(orm_db, chunk_set_id):
     return orm_db.query(RAGChunkSetDocument).filter_by(chunk_set_id=chunk_set_id)
 
 
-def test_chunks_are_written_as_a_document_per_source(orm_db, tmp_path):
+def test_chunks_are_written_as_a_document_per_source(orm_db, tmp_path, client):
     _, chunk_set, _, result = _chunk(
         orm_db,
         tmp_path,
         "store_a",
         {"a.txt": ["First page text here.", "Second page text here."]},
+        client,
     )
 
     link = _link(orm_db, chunk_set.id).one()
@@ -68,7 +71,7 @@ def test_chunks_are_written_as_a_document_per_source(orm_db, tmp_path):
     assert chunks[len(chunks) - 1].page == 2
 
 
-def test_chunk_ids_are_ordinals_across_documents(orm_db, tmp_path):
+def test_chunk_ids_are_ordinals_across_documents(orm_db, tmp_path, client):
     _, _, _, result = _chunk(
         orm_db,
         tmp_path,
@@ -77,6 +80,7 @@ def test_chunk_ids_are_ordinals_across_documents(orm_db, tmp_path):
             "x.txt": ["one two three four five six seven eight"],
             "y.txt": ["nine ten eleven twelve thirteen fourteen"],
         },
+        client,
     )
 
     ordered = [
@@ -87,14 +91,20 @@ def test_chunk_ids_are_ordinals_across_documents(orm_db, tmp_path):
     assert [chunk.id for chunk in ordered] == list(range(len(ordered)))
 
 
-def test_a_second_run_reuses_the_stored_chunks(orm_db, tmp_path):
+def test_a_second_run_reuses_the_stored_chunks(orm_db, tmp_path, client):
     service, chunk_set, record_id, first = _chunk(
-        orm_db, tmp_path, "store_c", {"c.txt": ["Some text to split in pieces."]}
+        orm_db,
+        tmp_path,
+        "store_c",
+        {"c.txt": ["Some text to split in pieces."]},
+        client,
     )
     link = _link(orm_db, chunk_set.id).one()
     stamp = (Path(link.path) / "document.json").stat().st_mtime_ns
 
-    sources = DocumentService(orm_db).load([link.document_id])
+    sources = DocumentService(
+        orm_db, component_registry=client.app.container["component_registry"]
+    ).load([link.document_id])
     again_id, again = service.create(
         sources, chunk_set.id, "CharacterChunkModel", PARAMS
     )
@@ -111,11 +121,11 @@ def test_a_second_run_reuses_the_stored_chunks(orm_db, tmp_path):
     assert orm_db.query(RAGChunkingModel).count() == 1
 
 
-def test_a_cached_chunker_still_chunks_a_new_chunk_set(orm_db, tmp_path):
-    _chunk(orm_db, tmp_path, "cache_a", {"p.txt": ["Text of the first set."]})
+def test_a_cached_chunker_still_chunks_a_new_chunk_set(orm_db, tmp_path, client):
+    _chunk(orm_db, tmp_path, "cache_a", {"p.txt": ["Text of the first set."]}, client)
 
     _, second_set, _, result = _chunk(
-        orm_db, tmp_path, "cache_b", {"q.txt": ["Text of the second set."]}
+        orm_db, tmp_path, "cache_b", {"q.txt": ["Text of the second set."]}, client
     )
 
     assert result.chunks
@@ -123,8 +133,8 @@ def test_a_cached_chunker_still_chunks_a_new_chunk_set(orm_db, tmp_path):
     assert _link(orm_db, second_set.id).one().n_chunks > 0
 
 
-def test_a_document_without_text_stores_no_chunks(orm_db, tmp_path):
-    _, chunk_set, _, result = _chunk(orm_db, tmp_path, "empty", {"e.txt": [""]})
+def test_a_document_without_text_stores_no_chunks(orm_db, tmp_path, client):
+    _, chunk_set, _, result = _chunk(orm_db, tmp_path, "empty", {"e.txt": [""]}, client)
 
     link = _link(orm_db, chunk_set.id).one()
     assert link.n_chunks == 0
@@ -132,15 +142,19 @@ def test_a_document_without_text_stores_no_chunks(orm_db, tmp_path):
     assert result.chunks[link.document_id] == {}
 
 
-def test_loading_a_missing_document_is_refused(orm_db):
+def test_loading_a_missing_document_is_refused(orm_db, client):
     with pytest.raises(ValueError, match="not found"):
-        DocumentService(orm_db).load([999999])
+        DocumentService(
+            orm_db, component_registry=client.app.container["component_registry"]
+        ).load([999999])
 
 
-def test_loading_a_document_that_is_not_finished_is_refused(orm_db, tmp_path):
+def test_loading_a_document_that_is_not_finished_is_refused(orm_db, tmp_path, client):
     record = _insert_data_document(
         orm_db, tmp_path / "docs", "pending.txt", ["text"], DocumentStatus.STARTED
     )
 
     with pytest.raises(ValueError, match="not ready"):
-        DocumentService(orm_db).load([record.id])
+        DocumentService(
+            orm_db, component_registry=client.app.container["component_registry"]
+        ).load([record.id])

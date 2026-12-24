@@ -11,6 +11,8 @@ import { Input } from "./InputStyles";
  * @param {string} error text to indicate the reason the validation failed, undefined if there are no errors in validation
  * @param {string} description text to put in a tooltip that helps the user to understand the parameter
  * @param {Array.<string>} options the list of options for the dropdown
+ * @param {string} helperText text under the field when there is no error,
+ *   such as why it offers no option
  *
  */
 function SelectInput({
@@ -23,6 +25,7 @@ function SelectInput({
   options,
   optionNames = undefined,
   optionDescriptions = undefined,
+  helperText = undefined,
   disabled = false,
 }) {
   const emptyIsAnOption = Array.isArray(options) && options.includes("");
@@ -42,6 +45,16 @@ function SelectInput({
   const allOptions =
     value !== null && !options.includes(value) ? [...options, value] : options;
 
+  // The closed field shows the chosen option's name as plain text, so a select
+  // is as tall with a value as without one, and as tall as a text input. The
+  // option's description stays in the menu, where it helps to choose.
+  const renderValue = (selected) => {
+    const index = options.indexOf(selected);
+    return optionNames !== undefined && index !== -1
+      ? optionNames[index]
+      : selected;
+  };
+
   return (
     <FormInputWrapper name={name} description={description}>
       <Input
@@ -53,12 +66,14 @@ function SelectInput({
         value={value !== null ? value : ""}
         onChange={handleChange}
         error={error !== undefined}
-        helperText={error}
-        slotProps={
-          showsEmptyOption
-            ? { select: { displayEmpty: true }, inputLabel: { shrink: true } }
-            : undefined
-        }
+        helperText={error ?? helperText}
+        // MUI takes "" for no value: it would show nothing and leave the label
+        // over the box. When "" is an option and the value, that option is
+        // what is chosen.
+        slotProps={{
+          select: { renderValue, displayEmpty: showsEmptyOption },
+          inputLabel: showsEmptyOption ? { shrink: true } : undefined,
+        }}
       >
         {allOptions.map((option, index) => (
           <MenuItem key={option} value={option}>
@@ -112,6 +127,7 @@ SelectInput.propTypes = {
   options: PropTypes.arrayOf(PropTypes.string).isRequired,
   optionNames: PropTypes.arrayOf(PropTypes.string),
   optionDescriptions: PropTypes.arrayOf(PropTypes.string),
+  helperText: PropTypes.string,
 };
 
 export default SelectInput;

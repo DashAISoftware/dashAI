@@ -5,6 +5,7 @@ import plotly.express as px
 import pyarrow as pa
 import pytest
 
+from DashAI.back.core.schema_fields import column_problems
 from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
 from DashAI.back.exploration.explorers.histogram_plot import (
     HistogramPlotExplorer,
@@ -73,8 +74,8 @@ BASE_PARAMS = {
     "histfunc": "count",
     "histnorm": "",
     "weight_column": None,
-    "color_group": None,
-    "pattern_group": None,
+    "color_column": None,
+    "pattern_column": None,
 }
 BIN_EDGES = [0, 2, 4, 6]
 
@@ -146,12 +147,6 @@ def test_an_integer_weight_column_is_aggregated_too():
     assert figure.layout.yaxis.title.text == "sum of units"
 
 
-def test_a_weight_column_index_resolves_to_its_name():
-    figure = _weighted("sum", weight=1)
-    assert _bars(figure, "sum") == [60.0, 20.0, 6.0]
-    assert figure.layout.yaxis.title.text == "sum of price"
-
-
 WEIGHTED_LABELS = [
     ("count", "", "count of price"),
     ("count", "percent", "percent of count of price"),
@@ -198,7 +193,7 @@ def test_weighted_labels_reach_every_grouped_trace():
             **BASE_PARAMS,
             "histfunc": "sum",
             "weight_column": "price",
-            "color_group": "name",
+            "color_column": "name",
         }
     )
     assert len(figure.data) == 8
@@ -243,15 +238,36 @@ def test_an_explorer_saved_without_a_weight_column_runs_the_same_chart(tmp_path)
     assert artifact.payload == figure.to_json()
 
 
+def _weight_problems(weight):
+    columns_spec = {
+        name: {"type": type(column_type).__name__}
+        for name, column_type in _mixed_dataset().types.items()
+    }
+    return column_problems(
+        HistogramPlotSchema,
+        {**BASE_PARAMS, "histfunc": "sum", "weight_column": weight},
+        columns_spec,
+        scope_names=["value"],
+    )
+
+
+def test_a_numeric_weight_column_is_accepted():
+    for weight in (None, "price", "units", "value"):
+        assert _weight_problems(weight) == []
+
+
 def test_a_non_numeric_weight_column_is_rejected():
-    with pytest.raises(ValueError, match="'name' holds Text values"):
-        _weighted("sum", weight="name")
+    assert _weight_problems("name") == [
+        "The column 'name' of parameter 'weight_column' is Text, and the "
+        "parameter takes a column of type Float, Integer"
+    ]
 
 
-@pytest.mark.parametrize("weight", ["missing", 99])
-def test_a_weight_column_outside_the_dataset_is_rejected(weight):
-    with pytest.raises(ValueError, match="is not in the dataset"):
-        _weighted("sum", weight=weight)
+def test_a_weight_column_outside_the_dataset_is_rejected():
+    assert _weight_problems("missing") == [
+        "The column 'missing' of parameter 'weight_column' is not a column of "
+        "the dataset"
+    ]
 
 
 def test_the_weight_column_field_is_optional_and_translated():
@@ -266,6 +282,8 @@ def test_the_weight_column_field_is_optional_and_translated():
     }.items():
         assert field["title"].get(language) == title
         assert field["description"].get(language)
-    for weight in (None, "price", 1):
+    for weight in (None, "price"):
         params = {**BASE_PARAMS, "weight_column": weight}
         assert HistogramPlotSchema.model_validate(params).weight_column == weight
+    params = {**BASE_PARAMS, "weight_column": ""}
+    assert HistogramPlotSchema.model_validate(params).weight_column is None

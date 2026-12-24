@@ -85,7 +85,7 @@ function ModelsTableSelectMetric({
     >
       {compatibleMetrics.map((metric) => (
         <MenuItem key={metric.name} value={metric.name}>
-          {metric.name}
+          {metric.display_name || metric.name}
         </MenuItem>
       ))}
     </TextField>

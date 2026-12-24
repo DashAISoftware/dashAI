@@ -315,17 +315,17 @@ class SuryaOCRConverter(ImageReader):
         en=(
             "Reads multilingual text and document structure from images with "
             "Surya locally with Transformers and PyTorch; the model is downloaded "
-            "as a DashAI component."
+            "as a dashAI component."
         ),
         es=(
             "Lee texto multilingüe y la estructura de documentos en imágenes "
             "con Surya localmente mediante Transformers y PyTorch; el modelo se "
-            "descarga como componente de DashAI."
+            "descarga como componente de dashAI."
         ),
         pt=(
             "Lê texto multilíngue e a estrutura de documentos em imagens com "
             "Surya localmente com Transformers e PyTorch; o modelo é baixado "
-            "como componente do DashAI."
+            "como componente do dashAI."
         ),
         de=(
             "Liest mehrsprachigen Text und Dokumentstruktur aus Bildern mit "
@@ -335,7 +335,7 @@ class SuryaOCRConverter(ImageReader):
         zh=(
             "使用 Transformers 和 PyTorch 在本地运行 Surya，"
             "识别图像中的多语言文本和文档结构；"
-            "模型通过 DashAI 组件下载。"
+            "模型通过 dashAI 组件下载。"
         ),
     )
 

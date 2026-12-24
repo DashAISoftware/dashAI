@@ -1,5 +1,6 @@
 import { memo } from "react";
 import PropTypes from "prop-types";
+import cellText from "../../../utils/cellText";
 
 function renderValue(value, imageAlt) {
   if (value == null) return "";
@@ -44,6 +45,7 @@ const LeanCell = memo(function LeanCell({
   isPinned,
   pinnedOffset,
   imageAlt,
+  label = cellText,
 }) {
   const className = isPinned ? "lean-cell lean-cell--pinned" : "lean-cell";
   const style = isPinned ? { right: pinnedOffset ?? 0 } : undefined;
@@ -55,7 +57,7 @@ const LeanCell = memo(function LeanCell({
       </td>
     );
   }
-  const text = value == null ? "" : String(value);
+  const text = label(value);
   return (
     <td className={className} style={style} title={text || undefined}>
       {query ? highlight(text, query) : text}
@@ -69,6 +71,7 @@ LeanCell.propTypes = {
   isPinned: PropTypes.bool,
   pinnedOffset: PropTypes.number,
   imageAlt: PropTypes.string,
+  label: PropTypes.func,
 };
 
 export default LeanCell;

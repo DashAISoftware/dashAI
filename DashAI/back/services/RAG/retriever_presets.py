@@ -9,19 +9,19 @@ as a custom configuration; this is deliberate.
 
 from typing import Any, Dict, Final, List, Optional, Tuple
 
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import complete_component_params
 from DashAI.back.core.utils import MultilingualString
+from DashAI.back.models.RAG.component_references import (
+    CHILDREN_KEY,
+    COMPONENT_KEY,
+    PARAMS_KEY,
+)
 from DashAI.back.models.RAG.RAG_defaults import (
     DEFAULT_SEMANTIC_MODEL_NAME,
     DEFAULT_TOP_K,
     default_hybrid_retriever,
     default_keyword_retriever,
     default_semantic_retriever,
-)
-from DashAI.back.models.RAG.retrievers.ref_utils import (
-    CHILDREN_KEY,
-    COMPONENT_KEY,
-    PARAMS_KEY,
 )
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     ENABLE_FIELD,
@@ -87,7 +87,7 @@ def _keyword_preset(top_k: int, registry) -> Dict[str, Any]:
         The keyword preset recipe with its display metadata.
     """
     ref = default_keyword_retriever(top_k)
-    params = {**resolve_component_defaults(ref["component"], registry), **ref["params"]}
+    params = complete_component_params(ref["component"], ref["params"], registry)
     return {
         "key": KEYWORD_PRESET_KEY,
         "display_name": _KEYWORD_NAME,
@@ -114,7 +114,7 @@ def _semantic_preset(top_k: int, registry) -> Dict[str, Any]:
         The semantic preset recipe with its display metadata.
     """
     ref = default_semantic_retriever(top_k)
-    params = {**resolve_component_defaults(ref["component"], registry), **ref["params"]}
+    params = complete_component_params(ref["component"], ref["params"], registry)
     return {
         "key": SEMANTIC_PRESET_KEY,
         "display_name": _SEMANTIC_NAME,
@@ -149,7 +149,7 @@ def _with_schema_defaults(
     Dict[str, Any]
         A new params dict; ``params`` itself is not modified.
     """
-    completed = {**resolve_component_defaults(component, registry), **params}
+    completed = complete_component_params(component, params, registry)
     children = completed.get(CHILDREN_KEY)
     if isinstance(children, list):
         completed[CHILDREN_KEY] = [

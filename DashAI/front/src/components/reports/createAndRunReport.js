@@ -64,7 +64,6 @@ export async function createAndRunReport({
           console.error("Report job failed:", result);
           enqueueSnackbar(t("reports:message.failed"), {
             variant: "error",
-            autoHideDuration: SNACKBAR_AUTO_HIDE_MS,
           });
         }
         if (onCreated) onCreated();

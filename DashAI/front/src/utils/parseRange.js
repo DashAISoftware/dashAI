@@ -1,4 +1,4 @@
-import { t } from "i18next";
+import i18n from "./i18n";
 
 const rangeRegex = /^\s*\d+(\s*-\s*\d+)?(\s*,\s*\d+(\s*-\s*\d+)?)*\s*$/;
 
@@ -12,7 +12,7 @@ const rangeRegex = /^\s*\d+(\s*-\s*\d+)?(\s*,\s*\d+(\s*-\s*\d+)?)*\s*$/;
 export function parseRangeToIndex(range, maxValue) {
   const indexArray = [];
   if (!rangeRegex.test(range)) {
-    throw new Error(t("experiments:error.rangeFormat"));
+    throw new Error(i18n.t("experiments:error.rangeFormat"));
   }
   const ranges = range.replace(/\s+/g, "").split(",");
   ranges.forEach((range) => {
@@ -23,9 +23,9 @@ export function parseRangeToIndex(range, maxValue) {
       (!range.includes("-") && parseInt(range) > maxValue) ||
       parseInt(max) > maxValue
     ) {
-      throw new Error(t("experiments:error.rangeIndexTooHigh"));
+      throw new Error(i18n.t("experiments:error.rangeIndexTooHigh"));
     } else if (parseInt(min) > parseInt(max)) {
-      throw new Error(t("experiments:error.rangeOrder"));
+      throw new Error(i18n.t("experiments:error.rangeOrder"));
     } else {
       for (let i = parseInt(min); i <= parseInt(max); i++) {
         indexArray.push(i);

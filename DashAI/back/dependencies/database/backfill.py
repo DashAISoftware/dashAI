@@ -188,7 +188,7 @@ def backfill_rag_documents(
 
     documents_root = pathlib.Path(documents_path)
     with session_factory() as db:
-        removed = CleanupService(db).invalidate_legacy_artifacts()
+        removed = CleanupService(db, component_registry).invalidate_legacy_artifacts()
         if removed:
             log.debug("Removed %d legacy RAG chunk set(s).", removed)
 
@@ -284,7 +284,9 @@ def _convert_session_rows(
             )
         session.needs_reindex = True
         session.index_job_id = None
-        SessionDocumentService(db).sync_session_documents(session)
+        SessionDocumentService(db, component_registry=registry).sync_session_documents(
+            session
+        )
         _remap_chat_references(db, session.id, id_map)
 
     paths = [legacy.file_path for legacy in converted]

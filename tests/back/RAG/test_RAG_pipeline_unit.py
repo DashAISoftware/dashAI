@@ -35,11 +35,16 @@ from DashAI.back.models.RAG.RAG_pipeline import (
     RAGPipelineConfig,
     _chunk_label,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.trace_utils import chunk_ref
 
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
+
+
+class _RetrieverDouble(MagicMock):
+    """Retriever mock whose checked call goes through its ``retrieve`` mock."""
 
 
 def _valid_kwargs(**overrides) -> dict:
@@ -66,8 +71,15 @@ def _valid_kwargs(**overrides) -> dict:
 
 
 def _retriever_stub(chunks):
-    """A ``(chunks, trace)`` tuple, the shape every retriever now returns."""
-    return (chunks, {"name": "MockRetriever", "chunks": [chunk_ref(c) for c in chunks]})
+    """A :class:`RetrievalResult`, the shape every retriever now returns."""
+    return RetrievalResult(
+        chunks,
+        {
+            "name": "MockRetriever",
+            "chunks": [chunk_ref(c) for c in chunks],
+            "schema_summary": {"class": "MockRetriever", "params": {}},
+        },
+    )
 
 
 def _make_pipeline(
@@ -90,8 +102,12 @@ def _make_pipeline(
         documents = {1: doc1, 2: doc2}
 
     if retriever is None:
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
+
+    if isinstance(retriever, MagicMock):
+        # The mocked retrievers return no overlapping chunks.
+        retriever.collapse_overlapping_chunks.side_effect = lambda chunks: chunks
 
     if prompt_model is None:
         prompt_model = MagicMock()
@@ -123,6 +139,13 @@ class _SleepingRetriever:
     def __init__(self, sleep_seconds: float, chunks=None):
         self.sleep_seconds = sleep_seconds
         self.chunks = [] if chunks is None else chunks
+
+    def close(self) -> None:
+        """Part of the stage contract: nothing to release."""
+
+    def collapse_overlapping_chunks(self, chunks):
+        """Stub: this retriever returns no overlapping chunks."""
+        return chunks
 
     def retrieve(self, query):
         time.sleep(self.sleep_seconds)
@@ -363,7 +386,7 @@ class TestRAGPipelineGenerateRuntimeErrors:
 
     def test_retriever_raises_exception(self):
         """Retriever failure → RAGPipelineRuntimeError."""
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.side_effect = RuntimeError("index corrupted")
         pipeline = _make_pipeline(retriever=retriever)
         with pytest.raises(RAGPipelineRuntimeError, match="retrieval"):
@@ -372,7 +395,7 @@ class TestRAGPipelineGenerateRuntimeErrors:
     def test_document_id_not_in_pipeline_documents(self):
         """Retrieved chunk references unknown document → RAGPipelineRuntimeError."""
         chunk = Chunk(id=1, document_id=999, document_position=0, text="orphan")
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([chunk])
         pipeline = _make_pipeline(retriever=retriever)
         with pytest.raises(RAGPipelineRuntimeError, match="not found"):
@@ -381,7 +404,7 @@ class TestRAGPipelineGenerateRuntimeErrors:
     def test_prompt_format_raises_exception(self):
         """Prompt formatting failure → RAGPipelineRuntimeError."""
         chunk = Chunk(id=1, document_id=1, document_position=0, text="text")
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([chunk])
         prompt_model = MagicMock()
         prompt_model.format.side_effect = ValueError("bad template")
@@ -391,7 +414,7 @@ class TestRAGPipelineGenerateRuntimeErrors:
 
     def test_llm_returns_empty_output(self):
         """LLM returns empty list → RAGPipelineRuntimeError."""
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         llm = MagicMock()
         llm.generate.return_value = []
@@ -401,7 +424,7 @@ class TestRAGPipelineGenerateRuntimeErrors:
 
     def test_llm_returns_non_string_output(self):
         """LLM returns non-string → RAGPipelineRuntimeError."""
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         llm = MagicMock()
         llm.generate.return_value = [42]  # int, not str
@@ -411,7 +434,7 @@ class TestRAGPipelineGenerateRuntimeErrors:
 
     def test_llm_raises_exception(self):
         """LLM raises exception → RAGPipelineRuntimeError."""
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         llm = MagicMock()
         llm.generate.side_effect = RuntimeError("OOM")
@@ -431,7 +454,7 @@ class TestRAGPipelineGenerateHappyPath:
     def test_returns_correct_output(self):
         """Happy path: returns RAGGenerationOutput with message and chunks."""
         chunk = Chunk(id=1, document_id=1, document_position=0, text="hello world")
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([chunk])
         prompt_model = MagicMock()
         prompt_model.format.return_value = "formatted"
@@ -455,13 +478,17 @@ class TestRAGPipelineGenerateHappyPath:
         assert result.trace == [
             {
                 "query": "what is DashAI?",
-                "retriever": {"name": "MockRetriever", "chunks": ["1_0"]},
+                "retriever": {
+                    "name": "MockRetriever",
+                    "chunks": ["1_0"],
+                    "schema_summary": {"class": "MockRetriever", "params": {}},
+                },
             }
         ]
 
     def test_history_passed_to_llm(self):
         """History (input_data[:-1]) is forwarded to the LLM as prior messages."""
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         prompt_model = MagicMock()
         prompt_model.format.return_value = "formatted prompt"
@@ -488,7 +515,7 @@ class TestRAGPipelineGenerateHappyPath:
 
     def test_empty_chunks_returns_empty_dict(self):
         """When retriever returns no chunks, chunks dict is empty."""
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         llm = MagicMock()
         llm.generate.return_value = ["answer with no context"]
@@ -501,7 +528,7 @@ class TestRAGPipelineGenerateHappyPath:
         """Multiple chunks from different documents are correctly referenced."""
         chunk1 = Chunk(id=1, document_id=1, document_position=0, text="chunk A")
         chunk2 = Chunk(id=2, document_id=2, document_position=1, text="chunk B")
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([chunk1, chunk2])
         llm = MagicMock()
         llm.generate.return_value = ["multi-doc answer"]
@@ -523,7 +550,7 @@ class TestRAGPipelineTimings:
     """The pipeline measures each stage with perf_counter."""
 
     def _run(self):
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         llm = MagicMock()
         llm.generate.return_value = ["answer"]
@@ -709,7 +736,7 @@ class TestRAGPipelineCitations:
         """Build a pipeline that retrieves two chunks and returns ``answer``."""
         chunk1 = Chunk(id=1, document_id=1, document_position=0, text="chunk A")
         chunk2 = Chunk(id=2, document_id=2, document_position=1, text="chunk B")
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([chunk1, chunk2])
         llm = MagicMock()
         llm.generate.return_value = [answer]
@@ -755,7 +782,7 @@ class TestRAGPipelineCitations:
         self, pipeline_warnings
     ):
         """A citation when retrieval returned nothing returns the answer."""
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([])
         llm = MagicMock()
         llm.generate.return_value = ["claim [1]"]
@@ -780,7 +807,7 @@ class TestRAGPipelineCitations:
         """A chunk returned twice gets one number and cannot be mis-cited."""
         chunk = Chunk(id=1, document_id=1, document_position=0, text="chunk A")
         other = Chunk(id=2, document_id=2, document_position=1, text="chunk B")
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([chunk, chunk, other])
         prompt_model = MagicMock()
         prompt_model.format.return_value = "formatted"
@@ -814,7 +841,7 @@ class TestRAGPipelineCitations:
             text="c3 c4 c5",
             source_positions=(3, 4, 5),
         )
-        retriever = MagicMock()
+        retriever = _RetrieverDouble()
         retriever.retrieve.return_value = _retriever_stub([expanded])
         prompt_model = MagicMock()
         prompt_model.format.return_value = "formatted"

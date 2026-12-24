@@ -1,60 +1,39 @@
 import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { Box, Chip, Divider, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import DocumentIcon from "@mui/icons-material/Description";
 import { useDatasetsAndNotebooks } from "../../custom/contexts/DatasetsAndNotebooksContext";
 import { DOCUMENT_STATUS } from "../../../hooks/datasets/useDocuments";
 import { formatDate } from "../../../pages/results/constants/formatDate";
+import useComponentDisplayName from "../../../hooks/useComponentDisplayName";
 import useDocumentFolderSelection from "./useDocumentFolderSelection";
 import DocumentFolderPicker from "./DocumentFolderPicker";
 import DocumentPickerDialog from "./DocumentPickerDialog";
 import { documentStatusChip } from "./documentStatusChip";
-
-function DetailRow({ label, value }) {
-  return (
-    <Box
-      sx={{
-        display: "grid",
-        gridTemplateColumns: "minmax(0, 2fr) minmax(0, 3fr)",
-        gap: 1,
-        py: 0.75,
-      }}
-    >
-      <Typography variant="caption" color="text.secondary">
-        {label}
-      </Typography>
-      <Typography
-        variant="caption"
-        sx={{ wordBreak: "break-word", fontVariantNumeric: "tabular-nums" }}
-      >
-        {value}
-      </Typography>
-    </Box>
-  );
-}
+import DocumentStatusTag from "./DocumentStatusTag";
+import RightBarHeader from "../../threeSectionLayout/panelContainers/RightBarHeader";
+import { InfoGrid } from "../../models/session/InfoSheet";
 
 function DocumentDetails({ doc, attached }) {
   const { t } = useTranslation(["generative", "datasets", "common"]);
+  const loaderName = useComponentDisplayName(doc?.dataloader);
 
   if (!doc) {
     return (
       <Box
         sx={{
-          height: "100%",
+          flex: 1,
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          gap: 1,
-          px: 2,
-          textAlign: "center",
-          color: "text.secondary",
+          p: 6,
         }}
       >
-        <InfoOutlinedIcon />
-        <Typography variant="body2">
+        <Typography
+          variant="subtitle2"
+          sx={{ color: "text.secondary", textAlign: "center" }}
+        >
           {t("generative:documentsBar.selectToSeeDetails")}
         </Typography>
       </Box>
@@ -64,60 +43,64 @@ function DocumentDetails({ doc, attached }) {
   const counts = doc.content_counts || {};
   const finished = doc.status === DOCUMENT_STATUS.FINISHED;
   const chip = documentStatusChip(doc, attached, t);
-  const rows = [
-    [t("datasets:document.fileName"), doc.file_name],
-    [t("datasets:document.loader"), doc.dataloader],
-    [t("datasets:document.pages"), finished ? doc.total_pages : null],
-    [t("datasets:document.textCount"), finished ? (counts.Text ?? 0) : null],
-    [t("datasets:document.imageCount"), finished ? (counts.Image ?? 0) : null],
-    [t("common:created"), doc.created && formatDate(doc.created)],
-    [
-      t("common:lastModified"),
-      doc.last_modified && formatDate(doc.last_modified),
-    ],
-  ].filter(
-    ([, value]) => value !== null && value !== undefined && value !== "",
-  );
+  const cells = [
+    {
+      key: "fileName",
+      label: t("datasets:document.fileName"),
+      value: doc.file_name,
+      mono: true,
+      wide: true,
+      truncate: true,
+    },
+    {
+      key: "loader",
+      label: t("datasets:document.loader"),
+      value: loaderName,
+      wide: true,
+      truncate: true,
+    },
+    {
+      key: "pages",
+      label: t("datasets:document.pages"),
+      value: finished ? doc.total_pages : null,
+    },
+    {
+      key: "text",
+      label: t("datasets:document.textCount"),
+      value: finished ? (counts.Text ?? 0) : null,
+    },
+    {
+      key: "images",
+      label: t("datasets:document.imageCount"),
+      value: finished ? (counts.Image ?? 0) : null,
+    },
+    {
+      key: "created",
+      label: t("common:created"),
+      value: doc.created ? formatDate(doc.created) : null,
+      wide: true,
+    },
+  ];
 
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 1,
-          pt: 1,
-        }}
-      >
-        <DocumentIcon sx={{ fontSize: 72, color: "text.secondary" }} />
-        <Typography
-          variant="subtitle1"
-          sx={{ fontWeight: 600, textAlign: "center", wordBreak: "break-word" }}
-        >
-          {doc.name}
-        </Typography>
-        {chip && (
-          <Chip
-            size="small"
-            variant="outlined"
-            color={chip.color}
-            label={chip.label}
-          />
-        )}
-      </Box>
-      <Divider />
-      <Box>
-        <Typography
-          variant="overline"
-          color="text.secondary"
-          sx={{ display: "block", lineHeight: 2 }}
-        >
-          {t("datasets:document.details")}
-        </Typography>
-        {rows.map(([label, value]) => (
-          <DetailRow key={label} label={label} value={value} />
-        ))}
+    <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto", px: 3, py: 4 }}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+          <Typography
+            variant="h5"
+            component="h3"
+            sx={{
+              lineHeight: 1.35,
+              overflowWrap: "anywhere",
+            }}
+          >
+            {doc.name}
+          </Typography>
+          <Box>
+            <DocumentStatusTag status={chip} />
+          </Box>
+        </Box>
+        <InfoGrid cells={cells} minCellWidth={120} />
       </Box>
     </Box>
   );
@@ -205,7 +188,7 @@ export default function AddFromDataDialog({
           minHeight: 0,
           display: "flex",
           flexDirection: "column",
-          p: 2,
+          p: 4,
         }}
       >
         <DocumentFolderPicker
@@ -214,18 +197,28 @@ export default function AddFromDataDialog({
         />
       </Box>
       <Box
-        sx={{
+        sx={(theme) => ({
           flex: { xs: "0 0 38%", md: 1 },
           minWidth: 0,
           minHeight: 0,
-          borderTop: { xs: 1, md: 0 },
-          borderLeft: { xs: 0, md: 1 },
-          borderColor: "divider",
-          overflowY: "auto",
+          borderTop: {
+            xs: `1px solid ${theme.palette.divider}`,
+            md: "none",
+          },
+          borderLeft: {
+            xs: "none",
+            md: `1px solid ${theme.palette.divider}`,
+          },
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
           overscrollBehavior: "contain",
-          p: 2,
-        }}
+        })}
       >
+        <RightBarHeader
+          title={t("datasets:document.details")}
+          Icon={InfoOutlinedIcon}
+        />
         <DocumentDetails
           doc={focusedDoc}
           attached={focusedDoc ? attachedIds.has(focusedDoc.id) : false}
@@ -234,11 +227,6 @@ export default function AddFromDataDialog({
     </DocumentPickerDialog>
   );
 }
-
-DetailRow.propTypes = {
-  label: PropTypes.string.isRequired,
-  value: PropTypes.node.isRequired,
-};
 
 DocumentDetails.propTypes = {
   doc: PropTypes.object,

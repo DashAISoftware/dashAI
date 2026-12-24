@@ -1,5 +1,6 @@
 import React, { useState, useRef } from "react";
 import PropTypes from "prop-types";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
 import Plot from "../../../shared/LazyPlot";
 import { Box, IconButton, Tooltip, Menu, MenuItem } from "@mui/material";
@@ -10,7 +11,7 @@ import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
-import { useTranslation } from "react-i18next";
+import withClearLegend from "../../../../utils/plotlyLegendRoom";
 import { buildAxisResetUpdate } from "../../../../utils/plotlyAxes";
 import { buildPlotMargin } from "../../../../utils/plotlyMargin";
 
@@ -40,7 +41,9 @@ function PlotlyJsonVisualizer({
   }
 
   // Parse JSON if data is a string
-  const parsedData = typeof data === "string" ? JSON.parse(data) : data;
+  const parsedData = withClearLegend(
+    typeof data === "string" ? JSON.parse(data) : data,
+  );
 
   const plotData = minimalist
     ? {
@@ -219,27 +222,30 @@ function PlotlyJsonVisualizer({
     >
       {!compact && (
         <>
-          <Tooltip title={t("common:zoomIn")} arrow>
+          <Tooltip title={t("common:plot.zoomIn")} arrow>
             <IconButton
               size="small"
+              aria-label={t("common:plot.zoomIn")}
               onClick={() => handleZoomIn(plotRefProp)}
               sx={iconBtnSx}
             >
               <ZoomInIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
-          <Tooltip title={t("common:zoomOut")} arrow>
+          <Tooltip title={t("common:plot.zoomOut")} arrow>
             <IconButton
               size="small"
+              aria-label={t("common:plot.zoomOut")}
               onClick={() => handleZoomOut(plotRefProp)}
               sx={iconBtnSx}
             >
               <ZoomOutIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
-          <Tooltip title={t("common:resetAxes")} arrow>
+          <Tooltip title={t("common:plot.resetAxes")} arrow>
             <IconButton
               size="small"
+              aria-label={t("common:plot.resetAxes")}
               onClick={() => handleReset(plotRefProp)}
               sx={iconBtnSx}
             >
@@ -249,9 +255,10 @@ function PlotlyJsonVisualizer({
         </>
       )}
       {showFullscreenExit ? (
-        <Tooltip title={t("common:exitFullscreen")} arrow>
+        <Tooltip title={t("common:plot.exitFullscreen")} arrow>
           <IconButton
             size="small"
+            aria-label={t("common:plot.exitFullscreen")}
             onClick={() => setExpanded(false)}
             sx={iconBtnSx}
           >
@@ -259,9 +266,10 @@ function PlotlyJsonVisualizer({
           </IconButton>
         </Tooltip>
       ) : (
-        <Tooltip title={t("explainers:button.fullscreen")} arrow>
+        <Tooltip title={t("common:plot.fullscreen")} arrow>
           <IconButton
             size="small"
+            aria-label={t("common:plot.fullscreen")}
             onClick={() => setExpanded(true)}
             sx={iconBtnSx}
           >
@@ -272,6 +280,8 @@ function PlotlyJsonVisualizer({
       <Tooltip title={t("explainers:button.download")} arrow>
         <IconButton
           size="small"
+          aria-label={t("explainers:button.download")}
+          aria-haspopup="menu"
           onClick={(e) =>
             setDownloadMenu({
               mouseX: e.clientX,
@@ -396,7 +406,7 @@ function PlotlyJsonVisualizer({
             setDownloadMenu(null);
           }}
         >
-          PNG
+          {t("explainers:button.downloadPng")}
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -404,7 +414,7 @@ function PlotlyJsonVisualizer({
             setDownloadMenu(null);
           }}
         >
-          SVG
+          {t("explainers:button.downloadSvg")}
         </MenuItem>
       </Menu>
     </React.Fragment>

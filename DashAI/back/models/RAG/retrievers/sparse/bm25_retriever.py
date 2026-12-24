@@ -1,7 +1,7 @@
 import logging
 import os
 import pickle
-from typing import Any, Dict, List, Tuple
+from typing import ClassVar, Dict, List, Tuple
 
 import numpy as np
 from scipy.sparse import lil_matrix
@@ -14,12 +14,12 @@ from DashAI.back.core.schema_fields import (
     schema_field,
 )
 from DashAI.back.core.utils import MultilingualString
-from DashAI.back.models.RAG.documents import Chunk
-from DashAI.back.models.RAG.retrievers.capabilities import ChunkScorer
+from DashAI.back.models.RAG.retrievers.capabilities import ChunkVectorScorer
 from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
     TOP_K_FIELD,
     RetrievalExpansionSchema,
 )
+from DashAI.back.models.RAG.retrievers.retrieval_result import RetrievalResult
 from DashAI.back.models.RAG.retrievers.similarity import (
     BaseSimilarityMetric,
     CosineSimilarity,
@@ -29,7 +29,6 @@ from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import (
     SIMILARITY_FUNCTION_FIELD,
     SparseRetriever,
 )
-from DashAI.back.models.RAG.retrievers.trace_utils import retriever_trace
 
 log = logging.getLogger(__name__)
 
@@ -156,7 +155,7 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
         ),
         alias=MultilingualString(
             en="Selected chunks (top-k)",
-            es="Fragmentos seleccionados (top-k)",
+            es="Segmentos seleccionados (top-k)",
             pt="Trechos selecionados (top-k)",
             de="Ausgewählte Fragmente (Top-k)",
             zh="已选片段（top-k）",
@@ -164,7 +163,7 @@ class BM25RetrieverSchema(RetrievalExpansionSchema):
     )  # type: ignore
 
 
-class BM25Retriever(SparseRetriever, ChunkScorer):
+class BM25Retriever(SparseRetriever, ChunkVectorScorer):
     """Sparse retriever using BM25 (Okapi) ranking for document retrieval.
 
     Computes BM25-weighted term-frequency vectors and retrieves via
@@ -198,6 +197,7 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
     )
 
     SCHEMA = BM25RetrieverSchema
+    HONORS_TOP_K: ClassVar[bool] = True
 
     #: The distance metric and ``top_k`` are applied at query time; the
     #: vectorizer and the BM25 weights shape the fitted matrix.
@@ -362,9 +362,7 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
         """
         return self._top_k
 
-    def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> Tuple[List[Chunk], Dict[str, Any]]:
+    def retrieve(self, query: str, top_k: int | None = None) -> RetrievalResult:
         """Retrieve the top-k chunks by BM25-weighted similarity.
 
         Args:
@@ -386,8 +384,8 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
         results = [
             self._chunk_lookup[self.matrix_row_to_chunk_id[idx]] for idx in top_indices
         ]
-        results = self._apply_retrieval_expansion(results)
-        return results, retriever_trace(self, results)
+        results = self._finalize_retrieval(results)
+        return RetrievalResult(results, self.build_trace_node(results))
 
     def score_chunks(self, chunk_ids: List[int], query: str) -> List[Tuple[int, float]]:
         """Score a set of chunk IDs against the query.
@@ -421,18 +419,23 @@ class BM25Retriever(SparseRetriever, ChunkScorer):
         return scored
 
     def get_chunk_vectors(self, chunk_ids: List[int]) -> np.ndarray:
-        """Return the BM25-weighted vectors for the given chunk IDs.
+        """Return the BM25 vectors for the given chunk IDs.
+
+        Lets this retriever be the child of an :class:`MMRRerankerRetriever`,
+        which compares candidates through these vectors.
 
         Args:
             chunk_ids: List of chunk IDs whose vectors are needed.
 
         Returns:
-            A 2D numpy array of BM25-weighted vectors.
+            A 2D numpy array of BM25 vectors, one row per chunk found.
 
         Raises:
+            RAGRetrieverError: If the infrastructure has not been injected.
             ValueError: If none of the provided chunk IDs are found in
                 the matrix.
         """
+        self._check_infra()
         chunk_id_to_row = {
             chunk_id: row for row, chunk_id in self.matrix_row_to_chunk_id.items()
         }

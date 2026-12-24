@@ -47,7 +47,7 @@ class Llama31_8BInstruct(GGUFTextGenerationModel):  # noqa: N801
             "Meta Llama 3.1 8B Instruct is an 8B-parameter instruction-tuned language "
             "model, loaded as a Q4_K_M GGUF for efficient CPU or GPU inference. It "
             "offers strong reasoning, coding, and multilingual capabilities. This is "
-            "the largest text-generation model in DashAI and benefits from a GPU. "
+            "the largest text-generation model in dashAI and benefits from a GPU. "
             "Model available at "
             "https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF."
         ),
@@ -56,27 +56,27 @@ class Llama31_8BInstruct(GGUFTextGenerationModel):  # noqa: N801
             "ajustado para instrucciones, cargado como GGUF Q4_K_M para inferencia "
             "eficiente en CPU o GPU. Ofrece solida capacidad de razonamiento, "
             "programacion y multilingue. Es el modelo de generacion de texto mas "
-            "grande de DashAI y se beneficia de una GPU."
+            "grande de dashAI y se beneficia de una GPU."
         ),
         pt=(
             "Meta Llama 3.1 8B Instruct e um modelo de linguagem de 8B parametros "
             "ajustado para instrucoes, carregado como GGUF Q4_K_M para inferencia "
             "eficiente em CPU ou GPU. Oferece solida capacidade de raciocinio, "
             "programacao e multilingue. E o maior modelo de geracao de texto do "
-            "DashAI e se beneficia de uma GPU."
+            "dashAI e se beneficia de uma GPU."
         ),
         de=(
             "Meta Llama 3.1 8B Instruct ist ein 8B-Parameter-Instruktionsmodell, "
             "als Q4_K_M-GGUF fuer effiziente CPU- oder GPU-Inferenz geladen. Es "
             "bietet starke Faehigkeiten in Schlussfolgern, Programmierung und "
-            "Mehrsprachigkeit. Es ist das groesste Textgenerierungsmodell in DashAI "
+            "Mehrsprachigkeit. Es ist das groesste Textgenerierungsmodell in dashAI "
             "und profitiert von einer GPU."
         ),
         zh=(
             "Meta Llama 3.1 8B Instruct 是 80 亿参数的指令微调语言模型，"
             "以 Q4_K_M GGUF 格式加载，支持高效的 CPU 或 GPU 推理。"
             "它具备强大的推理、编程和多语言能力。"
-            "这是 DashAI 中最大的文本生成模型，使用 GPU 效果更佳。"
+            "这是 dashAI 中最大的文本生成模型，使用 GPU 效果更佳。"
         ),
     )
 

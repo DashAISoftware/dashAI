@@ -23,6 +23,9 @@ from DashAI.back.models.RAG.prompts.transformation import (
     DefaultQueryDecompositionPrompt,
     DefaultQueryExpansionPrompt,
     DefaultQueryRewritingPrompt,
+    default_query_decomposition_prompt,
+    default_query_expansion_prompt,
+    default_query_rewriting_prompt,
 )
 from DashAI.back.models.RAG.RAG_constants import RAG_PRESET_RECOMMENDED_FOR_KEY
 from DashAI.back.models.RAG.RAG_defaults import DEFAULT_FUNCTION_CALL_MAX_TRIALS
@@ -209,7 +212,10 @@ class TestFactoryBuildsTransformers:
         params = {
             "prompt": {
                 "component": "DefaultQueryRewritingPrompt",
-                "params": {"language": "en"},
+                "params": {
+                    "language": "en",
+                    "template": default_query_rewriting_prompt.TEMPLATES["en"],
+                },
             },
             "llm_model": {
                 "component": "TransformationStubLLM",
@@ -240,7 +246,10 @@ class TestFactoryBuildsTransformers:
         params = {
             "prompt": {
                 "component": "DefaultQueryRewritingPrompt",
-                "params": {"language": "es"},
+                "params": {
+                    "language": "es",
+                    "template": default_query_rewriting_prompt.TEMPLATES["es"],
+                },
             },
             "llm_model": {
                 "component": "TransformationStubLLM",
@@ -268,7 +277,10 @@ class TestFactoryBuildsTransformers:
         params = {
             "prompt": {
                 "component": "DefaultQueryExpansionPrompt",
-                "params": {"language": "en"},
+                "params": {
+                    "language": "en",
+                    "template": default_query_expansion_prompt.TEMPLATES["en"],
+                },
             },
             "llm_model": {
                 "component": "TransformationStubLLM",
@@ -286,7 +298,10 @@ class TestFactoryBuildsTransformers:
         params = {
             "prompt": {
                 "component": "DefaultQueryDecompositionPrompt",
-                "params": {"language": "en"},
+                "params": {
+                    "language": "en",
+                    "template": default_query_decomposition_prompt.TEMPLATES["en"],
+                },
             },
             "llm_model": {
                 "component": "TransformationStubLLM",
@@ -305,7 +320,10 @@ class TestFactoryBuildsTransformers:
         params = {
             "prompt": {
                 "component": "DefaultQueryRewritingPrompt",
-                "params": {"language": "en"},
+                "params": {
+                    "language": "en",
+                    "template": default_query_rewriting_prompt.TEMPLATES["en"],
+                },
             },
             "llm_model": {
                 "component": "TransformationStubLLM",

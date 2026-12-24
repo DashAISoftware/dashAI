@@ -2,11 +2,29 @@
 from DashAI.back.core.schema_fields.base_schema import (
     BaseSchema,
     check_rules,
+    field_errors_payload,
     violations_payload,
 )
 from DashAI.back.core.schema_fields.bool_field import bool_field
+from DashAI.back.core.schema_fields.column_field import (
+    COLUMN_KEY,
+    ColumnProblem,
+    ColumnSpec,
+    column_field,
+    column_fields,
+    column_problems,
+    column_value,
+    find_column_problems,
+    missing_columns,
+    schema_column_paths,
+    with_column_values,
+)
 from DashAI.back.core.schema_fields.component_field import component_field
-from DashAI.back.core.schema_fields.defaults import resolve_component_defaults
+from DashAI.back.core.schema_fields.defaults import (
+    complete_component_params,
+    fresh_component_defaults,
+    resolve_component_defaults,
+)
 from DashAI.back.core.schema_fields.enum_field import enum_field
 from DashAI.back.core.schema_fields.float_field import float_field
 from DashAI.back.core.schema_fields.int_field import int_field

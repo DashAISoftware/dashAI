@@ -6,11 +6,25 @@ export const MetricRow = ({ label, value }) => {
   const theme = useTheme();
 
   return (
-    <Box display="flex" justifyContent="space-between">
-      <Typography variant="body2" sx={{ color: theme.palette.text.secondary }}>
+    <Box
+      display="flex"
+      justifyContent="space-between"
+      gap={2}
+      sx={{ py: 0.75, borderBottom: `1px dashed ${theme.palette.divider}` }}
+    >
+      <Typography
+        variant="subtitle2"
+        sx={{ color: theme.palette.text.secondary }}
+      >
         {label}
       </Typography>
-      <Typography variant="body2" fontWeight="medium">
+      <Typography
+        variant="subtitle2"
+        sx={{
+          fontWeight: 600,
+          fontFamily: "fontFamilyMono",
+        }}
+      >
         {value}
       </Typography>
     </Box>

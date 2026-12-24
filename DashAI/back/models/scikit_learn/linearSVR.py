@@ -151,25 +151,22 @@ class LinearSVRSchema(BaseSchema):
         high=10,
         description=MultilingualString(
             en=(
-                "When fit_intercept is True, instance vector x becomes "
-                "[x, self.intercept_scaling] in the primal problem."
+                "When the intercept is fitted, the instance vector x becomes "
+                "[x, intercept scaling] in the primal problem."
             ),
             es=(
-                "Cuando fit_intercept es True, el vector de instancia x se convierte "
-                "en [x, self.intercept_scaling] en el problema primal."
+                "Cuando se ajusta el intercepto, el vector de instancia x se convierte "
+                "en [x, escala del intercepto] en el problema primal."
             ),
             pt=(
-                "Quando fit_intercept é True, o vetor de instância x se torna "
-                "[x, self.intercept_scaling] no problema primal."
+                "Quando o intercepto é ajustado, o vetor de instância x se torna "
+                "[x, escala do intercepto] no problema primal."
             ),
             de=(
-                "Wenn fit_intercept True ist, wird der Instanzvektor x zu "
-                "[x, self.intercept_scaling] im primalen Problem."
+                "Wenn der Achsenabschnitt angepasst wird, wird der Instanzvektor x im "
+                "primalen Problem zu [x, Achsenabschnitt-Skalierung]."
             ),
-            zh=(
-                "当fit_intercept为True时，实例向量x在原始问题中变为"
-                "[x, self.intercept_scaling]。"
-            ),
+            zh=("拟合截距时，实例向量 x 在原始问题中变为 [x, 截距缩放]。"),
         ),
         alias=MultilingualString(
             en="Intercept scaling",

@@ -1,0 +1,261 @@
+import { useState, type KeyboardEvent } from "react";
+import { Box, Tooltip, Typography } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
+import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import DeleteRoundedIcon from "@mui/icons-material/DeleteRounded";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import { useTranslation } from "react-i18next";
+import {
+  DeleteConfirmationModal,
+  ModelIcon,
+  RunEditDialog,
+  canTrainRun,
+  getComponentCredentialState,
+  getRunStatus,
+  isRunActive,
+  modelTone,
+  runStatusTone,
+  useCredentialStatuses,
+  useModelDownloadGate,
+  type SessionModel,
+  type SessionRun,
+  type SessionShape,
+} from "./runTypes";
+import RunAction from "./RunAction";
+import { safeLocalStorage } from "../../../utils/storage";
+import StatusMark from "../../shared/logo/StatusMark";
+import { runMarkState } from "../../../utils/statusMarkState";
+
+interface RunCardProps {
+  run: SessionRun;
+  models: SessionModel[];
+  session: SessionShape | null;
+  existingRuns: SessionRun[];
+  onTrain: (run: SessionRun) => void;
+  onDelete: (run: SessionRun) => void;
+  onRefresh?: () => void;
+  onOpen: () => void;
+  highlighted?: boolean;
+  trainTour?: boolean;
+}
+
+export default function RunCard({
+  run,
+  models,
+  session,
+  existingRuns,
+  onTrain,
+  onDelete,
+  onRefresh,
+  onOpen,
+  highlighted = false,
+  trainTour = false,
+}: RunCardProps) {
+  const theme = useTheme();
+  const { t } = useTranslation(["models", "common", "credentials"]);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+
+  const model = models.find((item) => item.name === run.model_name);
+  const modelName = model?.display_name || run.model_name;
+  const canTrain = canTrainRun(run.status);
+  const running = isRunActive(run.status);
+  const statusTone = runStatusTone(theme, run.status);
+  const statusLabel = getRunStatus(run.status, t);
+  const tone = modelTone(theme, model);
+  const { modelNotDownloaded } = useModelDownloadGate(model, run.model_name);
+  const { statuses, loaded } = useCredentialStatuses();
+  const { locked, requiredPlatforms } = getComponentCredentialState(
+    model ?? {},
+    statuses,
+    loaded,
+  );
+
+  const trainLabel = locked
+    ? t("credentials:requiredTooltip", { platform: requiredPlatforms })
+    : modelNotDownloaded
+      ? t("common:componentDownload.mustDownload")
+      : run.status === 3
+        ? t("common:retrain")
+        : t("common:trainVerb");
+
+  const ease = `${theme.layout.motion.base} ${theme.layout.motion.easing}`;
+
+  return (
+    <Box
+      role="group"
+      aria-label={run.name}
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
+      sx={{
+        position: "relative",
+        display: "flex",
+        alignItems: "stretch",
+        minHeight: 72,
+        cursor: "pointer",
+        bgcolor: "background.paper",
+        border: `1px solid ${theme.palette.ui.border}`,
+        borderRadius: `${theme.layout.radius.surface}px`,
+        outline: "none",
+        transition: `border-color ${ease}, transform ${ease}, box-shadow ${ease}`,
+        ...(highlighted && {
+          boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.4)}, 0 0 20px 6px ${alpha(theme.palette.primary.main, 0.18)}`,
+        }),
+        "&:hover": {
+          borderColor: alpha(theme.palette.primary.main, 0.6),
+          transform: "translateY(-2px)",
+        },
+        "&:hover .run-card-name": { color: "primary.main" },
+        "&:hover .run-card-chevron": { color: "primary.main" },
+        "&:hover .run-card-chevron svg": { transform: "translateX(2px)" },
+        "&:focus-visible": {
+          outline: `2px solid ${theme.palette.primary.main}`,
+          outlineOffset: 2,
+        },
+      }}
+    >
+      <Box
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          display: "flex",
+          alignItems: "center",
+          gap: 3,
+          pl: 4,
+          pr: 2,
+          py: 3,
+        }}
+      >
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: `${theme.layout.radius.control}px`,
+            bgcolor: alpha(tone, theme.palette.mode === "dark" ? 0.2 : 0.12),
+            "& svg": { fontSize: "22px !important" },
+          }}
+        >
+          <ModelIcon iconName={model?.metadata?.icon} color={tone} />
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            variant="h5"
+            component="p"
+            className="run-card-name"
+            noWrap
+            title={run.name}
+            sx={{ transition: `color ${ease}` }}
+          >
+            {run.name}
+          </Typography>
+          <Box
+            sx={{ display: "flex", alignItems: "center", gap: 1.5, mt: 0.5 }}
+          >
+            <Tooltip title={statusLabel}>
+              <StatusMark
+                color={statusTone}
+                state={runMarkState(run.status)}
+                label={statusLabel}
+              />
+            </Tooltip>
+            <Typography
+              variant="subtitle2"
+              noWrap
+              title={modelName}
+              sx={{ color: "text.secondary", minWidth: 0 }}
+            >
+              {modelName}
+            </Typography>
+          </Box>
+        </Box>
+        <Box
+          onClick={(event) => event.stopPropagation()}
+          sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
+        >
+          {canTrain && (
+            <RunAction
+              label={trainLabel}
+              disabled={modelNotDownloaded || locked}
+              dataTour={trainTour ? "train-button" : undefined}
+              onClick={() => onTrain(run)}
+            >
+              <PlayArrowRoundedIcon />
+            </RunAction>
+          )}
+          {!canTrain && running && (
+            <RunAction label={t("common:running")} busy onClick={() => {}}>
+              <PlayArrowRoundedIcon />
+            </RunAction>
+          )}
+          <RunAction
+            label={t("common:edit")}
+            disabled={running}
+            onClick={() => setEditOpen(true)}
+          >
+            <EditRoundedIcon />
+          </RunAction>
+          <RunAction
+            label={t("models:button.deleteRun")}
+            danger
+            disabled={running}
+            onClick={() => setDeleteOpen(true)}
+          >
+            <DeleteRoundedIcon />
+          </RunAction>
+        </Box>
+      </Box>
+      <Box
+        aria-hidden
+        className="run-card-chevron"
+        sx={{
+          width: 40,
+          flexShrink: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderLeft: `1px solid ${theme.palette.divider}`,
+          my: 2.5,
+          color: "text.disabled",
+          transition: `color ${ease}`,
+        }}
+      >
+        <ChevronRightRoundedIcon
+          sx={{ fontSize: 20, transition: `transform ${ease}` }}
+        />
+      </Box>
+      <Box onClick={(event) => event.stopPropagation()}>
+        <DeleteConfirmationModal
+          open={deleteOpen}
+          onClose={() => setDeleteOpen(false)}
+          onConfirm={() => {
+            setDeleteOpen(false);
+            safeLocalStorage.removeItem(`run-${run.id}-results-visible`);
+            safeLocalStorage.removeItem(`run-${run.id}-active-tab`);
+            onDelete(run);
+          }}
+          content={t("models:message.confirmDeleteRun")}
+        />
+        <RunEditDialog
+          run={run}
+          session={session}
+          existingRuns={existingRuns}
+          onRefresh={onRefresh}
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+        />
+      </Box>
+    </Box>
+  );
+}

@@ -22,7 +22,7 @@ function PillToggleButtonGroup({ sx, ...props }) {
         borderRadius: 1,
         "& .MuiToggleButtonGroup-grouped": {
           minHeight: 40,
-          fontSize: "0.85rem",
+          fontSize: "subtitle1.fontSize",
           fontWeight: 400,
           textTransform: "none",
           border: "1px solid transparent",

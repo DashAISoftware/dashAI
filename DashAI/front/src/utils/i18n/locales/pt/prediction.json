@@ -46,10 +46,10 @@
     "newPrediction": "Nova previsão",
     "noExperimentDataAvailable": "Não há dados de experimento disponíveis.",
     "noPredictionsYet": "Ainda não há previsões",
-    "predicting": "Prevendo...",
+    "predicting": "Prevendo",
     "prediction": "Previsão",
     "predictionInfo": "Informações da previsão",
-    "predictionInProgress": "A previsão está sendo executada...",
+    "predictionInProgress": "A previsão está sendo executada",
     "predictionResults": "Resultados da previsão",
     "predictions": "Previsões",
     "predictionStillRunning": "A previsão ainda está sendo executada",
@@ -72,7 +72,8 @@
     "futureFromDataset": "De um conjunto de dados",
     "futureTypedIn": "Digitadas à mão",
     "futureStepsDescription": "Quantos passos digitar",
-    "futureStepsMax": "Até {{max}} linhas são digitadas à mão; para mais, use um dataset"
+    "futureStepsMax": "Até {{max}} linhas são digitadas à mão; para mais, use um dataset",
+    "selectDatasetHint": "Apenas os conjuntos de dados com as colunas usadas no treinamento do modelo são listados"
   },
   "message": {
     "unevaluatedSteps_one": "O último passo vai além dos {{evaluated}} que o backtest mediu: o erro dele nunca foi avaliado.",
@@ -84,7 +85,9 @@
     "predictionsDeleted_one": "{{count}} previsão excluída com sucesso",
     "predictionsDeleted_many": "{{count}} previsões excluídas com sucesso",
     "predictionsDeleted_other": "{{count}} previsões excluídas com sucesso",
-    "exogenousFuture": "Este modelo leu variáveis exógenas, então prevê com os seus valores futuros: traga {{columns}} para cada passo a prever. O horizonte é o número de linhas."
+    "exogenousFuture": "Este modelo leu variáveis exógenas, então prevê com os seus valores futuros: traga {{columns}} para cada passo a prever. O horizonte é o número de linhas.",
+    "predictionCancelled": "Esta previsão foi cancelada",
+    "predictionFailedState": "A previsão falhou"
   },
   "unseen": {
     "title": "Categorias que o modelo não viu no treinamento",

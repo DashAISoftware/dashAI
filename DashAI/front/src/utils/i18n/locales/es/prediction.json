@@ -46,10 +46,10 @@
     "newPrediction": "Nueva predicción",
     "noExperimentDataAvailable": "No hay datos de experimento disponibles.",
     "noPredictionsYet": "Aún no hay predicciones",
-    "predicting": "Prediciendo...",
+    "predicting": "Prediciendo",
     "prediction": "Predicción",
     "predictionInfo": "Información de la predicción",
-    "predictionInProgress": "La predicción se está ejecutando...",
+    "predictionInProgress": "La predicción se está ejecutando",
     "predictionResults": "Resultados de la predicción",
     "predictions": "Predicciones",
     "predictionStillRunning": "La predicción aún se está ejecutando",
@@ -72,7 +72,8 @@
     "futureFromDataset": "Desde un dataset",
     "futureTypedIn": "Ingresadas a mano",
     "futureStepsDescription": "Cuántos pasos ingresar",
-    "futureStepsMax": "Se ingresan a mano hasta {{max}} filas; para más, usa un dataset"
+    "futureStepsMax": "Se ingresan a mano hasta {{max}} filas; para más, usa un dataset",
+    "selectDatasetHint": "Solo se listan los datasets con las columnas con que se entrenó el modelo"
   },
   "message": {
     "unevaluatedSteps_one": "El último paso va más allá de los {{evaluated}} que midió el backtest: su error nunca se evaluó.",
@@ -84,7 +85,9 @@
     "predictionsDeleted_one": "{{count}} predicción eliminada correctamente",
     "predictionsDeleted_many": "{{count}} predicciones eliminadas correctamente",
     "predictionsDeleted_other": "{{count}} predicciones eliminadas correctamente",
-    "exogenousFuture": "Este modelo leyó variables exógenas, así que pronostica con sus valores futuros: trae {{columns}} para cada paso a pronosticar. El horizonte es el número de filas."
+    "exogenousFuture": "Este modelo leyó variables exógenas, así que pronostica con sus valores futuros: trae {{columns}} para cada paso a pronosticar. El horizonte es el número de filas.",
+    "predictionCancelled": "Esta predicción fue cancelada",
+    "predictionFailedState": "La predicción falló"
   },
   "unseen": {
     "title": "Categorías que el modelo no vio al entrenar",

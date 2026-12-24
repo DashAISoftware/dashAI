@@ -84,7 +84,7 @@ function SetNameAndExplainerStep({
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-      <Typography variant="subtitle2">
+      <Typography variant="body1">
         {t("explainers:label.selectExplainer")}
       </Typography>
 
@@ -99,7 +99,7 @@ function SetNameAndExplainerStep({
           onSelect={setSelectedExplainer}
           flat
           searchPlaceholder={t("explainers:label.searchExplainers", {
-            defaultValue: "Search explainers...",
+            defaultValue: "Search explainers",
           })}
         />
       )}

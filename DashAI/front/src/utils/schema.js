@@ -1,5 +1,4 @@
 import * as Yup from "yup";
-import { t } from "i18next";
 import { getComponents } from "../api/component";
 import i18n from "./i18n";
 import { withRules } from "./ruleEngine";
@@ -15,6 +14,15 @@ import { withRules } from "./ruleEngine";
  * keeps them.
  */
 export const SCHEMA_RULES = Symbol.for("dashai.schemaRules");
+
+export const fieldTitle = (title, key) => {
+  if (title) return title;
+  return String(key ?? "")
+    .split(".")
+    .pop()
+    .replace(/_/g, " ")
+    .replace(/\w/g, (letter) => letter.toUpperCase());
+};
 
 /**
  * Read the cross-field rules off a formatted schema.
@@ -72,6 +80,21 @@ export async function resolveDefaults(
  * @param {object} subSchema one property of a formatted schema
  * @returns {null|string} the value an emptied input should submit
  */
+/**
+ * Whether a component's JSON schema declares a column field anywhere: in a
+ * parameter, a union, a list's items or a nested schema. The backend looks
+ * for the same key when it registers the component.
+ *
+ * @param {object} schema a JSON schema, or a piece of one
+ * @returns {boolean} whether `x-dashai-column` appears in it
+ */
+export const schemaHasColumnField = (schema) => {
+  if (Array.isArray(schema)) return schema.some(schemaHasColumnField);
+  if (schema === null || typeof schema !== "object") return false;
+  if (schema["x-dashai-column"] !== undefined) return true;
+  return Object.values(schema).some(schemaHasColumnField);
+};
+
 export const emptyValueFor = (subSchema) => {
   const branches = Array.isArray(subSchema?.anyOf)
     ? subSchema.anyOf
@@ -207,7 +230,7 @@ const generateField = (subSchema) => {
 
       categorical = categorical.test(
         "choices-validation",
-        () => t("configurableObject:atLeastTwoOptions"),
+        () => i18n.t("configurableObject:atLeastTwoOptions"),
         function (value) {
           if (!value?.optimize) return true;
           const choices = value.choices ?? [];
@@ -267,7 +290,7 @@ const generateField = (subSchema) => {
       })
       .test(
         "bounds-validation",
-        () => t("configurableObject:error.lowerAboveUpper"),
+        () => i18n.t("configurableObject:error.lowerAboveUpper"),
         function (value) {
           if (!value) return true;
           const { lower_bound, upper_bound } = value;
@@ -286,6 +309,16 @@ const generateField = (subSchema) => {
     }
 
     return field;
+  }
+
+  // A column of the dataset: its name, or null when an optional one is unset.
+  // Which columns it may name is the selector's business and the backend's.
+  // Required unless the declaration says otherwise, as in ColumnInput.
+  if (subSchema["x-dashai-column"] !== undefined) {
+    const column = Yup.string().nullable();
+    return subSchema["x-dashai-column"].required !== false
+      ? column.label(subSchema.title).required(requiredMessage)
+      : column;
   }
 
   // For normal fields (non-optimizable)
@@ -359,6 +392,12 @@ export const minValueMessage = ({ path, min }) =>
 export const maxValueMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.maxValue", { field: path, limit: max });
 
+export const greaterThanMessage = ({ path, more }) =>
+  i18n.t("configurableObject:mustBeGreaterThan", { field: path, limit: more });
+
+export const lessThanMessage = ({ path, less }) =>
+  i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less });
+
 const oneOfMessage = ({ path, resolved }) =>
   i18n.t("configurableObject:error.oneOf", {
     field: path,
@@ -373,11 +412,19 @@ export const tooFewValuesMessage = ({ path, min }) =>
 export const tooManyValuesMessage = ({ path, max }) =>
   i18n.t("configurableObject:error.tooManyValues", { field: path, limit: max });
 
-const applyRequired = (validator, required) => {
-  if (required) {
-    return validator.required(requiredMessage);
+const applyRequired = (validator, required, enumValues) => {
+  if (!required) return validator;
+  // "" is a value when the options offer it, as `emptyValueFor` says: a
+  // required field holding it is filled. Formik hands every "" to yup as
+  // undefined, so here undefined is that option, and only null is missing.
+  if (Array.isArray(enumValues) && enumValues.includes("")) {
+    return validator.test(
+      "required",
+      requiredMessage,
+      (value) => value !== null,
+    );
   }
-  return validator;
+  return validator.required(requiredMessage);
 };
 
 const applyEnum = (validator, enumValues) => {
@@ -401,17 +448,10 @@ const applyMinMax = (
     validator = validator.max(maximum, maxValueMessage);
   }
   if (exclusiveMinimum !== undefined) {
-    validator = validator.moreThan(exclusiveMinimum, ({ path, more }) =>
-      i18n.t("configurableObject:mustBeGreaterThan", {
-        field: path,
-        limit: more,
-      }),
-    );
+    validator = validator.moreThan(exclusiveMinimum, greaterThanMessage);
   }
   if (exclusiveMaximum !== undefined) {
-    validator = validator.lessThan(exclusiveMaximum, ({ path, less }) =>
-      i18n.t("configurableObject:mustBeLessThan", { field: path, limit: less }),
-    );
+    validator = validator.lessThan(exclusiveMaximum, lessThanMessage);
   }
   return validator;
 };
@@ -486,9 +526,7 @@ export const getValidator = (option) => {
     option.exclusiveMaximum,
   );
   validator = applyMultipleOf(validator, option.multipleOf);
-  if (!option.enum?.includes("")) {
-    validator = applyRequired(validator, option.required);
-  }
+  validator = applyRequired(validator, option.required, option.enum);
 
   return validator;
 };

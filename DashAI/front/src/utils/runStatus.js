@@ -29,19 +29,18 @@ export function getRunStatusColor(statusNumber) {
     case 4:
       return "error";
     case 5:
-      return "warning";
+      return "cancelled";
     default:
       return "default";
   }
 }
 
-// Not Started, Finished, Error or Cancelled — anything eligible for a (re)train action.
-export function canTrainRun(statusNumber) {
-  return statusNumber === 0 || isRunSettled(statusNumber);
-}
-
 export function isRunSettled(statusNumber) {
   return statusNumber === 3 || statusNumber === 4 || statusNumber === 5;
+}
+
+export function canTrainRun(statusNumber) {
+  return statusNumber === 0 || isRunSettled(statusNumber);
 }
 
 // Delivered or Started — currently executing, nothing new can be triggered.

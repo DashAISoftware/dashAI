@@ -41,6 +41,7 @@ from DashAI.back.dependencies.database.models import (
     Folder,
     Notebook,
 )
+from DashAI.back.dependencies.registry.component_registry import ComponentRegistry
 from DashAI.back.services.documents.document_batch_service import (
     DocumentBatchService,
     DocumentStorageError,
@@ -425,6 +426,7 @@ def create_data_document_from_notebook(
 @inject
 async def get_data_documents(
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
     """List every document.
 
@@ -446,7 +448,9 @@ async def get_data_documents(
     with session_factory() as db:
         try:
             documents = db.query(DataDocument).order_by(DataDocument.id).all()
-            usage = SessionDocumentService(db).sessions_by_document()
+            usage = SessionDocumentService(
+                db, component_registry=component_registry
+            ).sessions_by_document()
             result = []
             for document in documents:
                 schema = DataDocumentSchema.model_validate(document)
@@ -469,6 +473,7 @@ async def get_data_documents(
 async def get_data_document(
     document_id: int,
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
     """Get one document.
 
@@ -491,7 +496,9 @@ async def get_data_document(
     """
     with session_factory() as db:
         document = _get_document_or_404(db, document_id)
-        sessions = SessionDocumentService(db).sessions_using(document_id)
+        sessions = SessionDocumentService(
+            db, component_registry=component_registry
+        ).sessions_using(document_id)
         return DataDocumentSchema.model_validate(document).model_copy(
             update={
                 "sessions": [
@@ -592,6 +599,7 @@ async def delete_data_document(
     cascade_sessions: bool = Query(default=False),
     session_factory: "sessionmaker" = Depends(lambda: di["session_factory"]),
     job_queue: "BaseJobQueue" = Depends(lambda: di["job_queue"]),
+    component_registry: "ComponentRegistry" = Depends(lambda: di["component_registry"]),
 ):
     """Delete a document row, its notebooks and, once that commits, their folders.
 
@@ -629,9 +637,9 @@ async def delete_data_document(
     """
     with session_factory() as db:
         try:
-            DocumentService(db, job_queue).delete(
-                document_id, cascade_sessions=cascade_sessions
-            )
+            DocumentService(
+                db, job_queue, component_registry=component_registry
+            ).delete(document_id, cascade_sessions=cascade_sessions)
         except DocumentNotFoundError as e:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail=str(e)

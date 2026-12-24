@@ -41,10 +41,12 @@ def _owned_chunk_set(db, session_id) -> int:
     return chunk_set.id
 
 
-def test_attach_links_mirrors_and_historizes(orm_db, tmp_path):
+def test_attach_links_mirrors_and_historizes(orm_db, tmp_path, client):
     session = _insert_rag_session(orm_db, "svc_attach")
     document = _insert_data_document(orm_db, tmp_path, "a.txt", ["a"])
-    service = SessionDocumentService(orm_db)
+    service = SessionDocumentService(
+        orm_db, component_registry=client.app.container["component_registry"]
+    )
 
     attached = service.attach(session.id, [document.id, document.id])
     service.attach(session.id, [document.id])
@@ -62,7 +64,7 @@ def test_attach_links_mirrors_and_historizes(orm_db, tmp_path):
     )
 
 
-def test_attach_refuses_missing_unready_and_non_rag(orm_db, tmp_path):
+def test_attach_refuses_missing_unready_and_non_rag(orm_db, tmp_path, client):
     session = _insert_rag_session(orm_db, "svc_refuse")
     pending = _insert_data_document(
         orm_db, tmp_path, "p.txt", ["p"], status=DocumentStatus.STARTED
@@ -75,7 +77,9 @@ def test_attach_refuses_missing_unready_and_non_rag(orm_db, tmp_path):
     )
     orm_db.add(other)
     orm_db.commit()
-    service = SessionDocumentService(orm_db)
+    service = SessionDocumentService(
+        orm_db, component_registry=client.app.container["component_registry"]
+    )
 
     with pytest.raises(LookupError):
         service.attach(session.id, [987654])
@@ -85,12 +89,16 @@ def test_attach_refuses_missing_unready_and_non_rag(orm_db, tmp_path):
         service.attach(other.id, [pending.id])
 
 
-def test_changing_the_documents_discards_only_this_sessions_indexes(orm_db, tmp_path):
+def test_changing_the_documents_discards_only_this_sessions_indexes(
+    orm_db, tmp_path, client
+):
     first = _insert_rag_session(orm_db, "svc_first")
     second = _insert_rag_session(orm_db, "svc_second")
     document = _insert_data_document(orm_db, tmp_path, "s.txt", ["s"])
     extra = _insert_data_document(orm_db, tmp_path, "e.txt", ["e"])
-    service = SessionDocumentService(orm_db)
+    service = SessionDocumentService(
+        orm_db, component_registry=client.app.container["component_registry"]
+    )
     service.attach(first.id, [document.id])
     service.attach(second.id, [document.id])
     first_set = _owned_chunk_set(orm_db, first.id)
@@ -109,9 +117,13 @@ def test_changing_the_documents_discards_only_this_sessions_indexes(orm_db, tmp_
     assert [s.id for s in service.sessions_using(document.id)] == [second.id]
 
 
-def test_detaching_a_document_the_session_does_not_hold_is_refused(orm_db, tmp_path):
+def test_detaching_a_document_the_session_does_not_hold_is_refused(
+    orm_db, tmp_path, client
+):
     session = _insert_rag_session(orm_db, "svc_detach_missing")
     document = _insert_data_document(orm_db, tmp_path, "d.txt", ["d"])
 
     with pytest.raises(LookupError):
-        SessionDocumentService(orm_db).detach(session.id, document.id)
+        SessionDocumentService(
+            orm_db, component_registry=client.app.container["component_registry"]
+        ).detach(session.id, document.id)

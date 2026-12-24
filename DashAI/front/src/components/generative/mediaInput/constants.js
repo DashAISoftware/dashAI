@@ -40,15 +40,3 @@ export const isActive = (value) => {
   const { min, max } = parseCardinality(value);
   return max > 0 || min > 0;
 };
-
-export const formatRange = ({ min, max }) => {
-  if (min === max) return `exactly ${min}`;
-  if (max === Infinity) return `min ${min}, max ∞`;
-  return `min ${min}, max ${max}`;
-};
-
-export const kindTooltip = (label, enabled, current, { min, max }) => {
-  if (!enabled) return `${label} (not supported)`;
-  const maxLabel = max === Infinity ? "∞" : max;
-  return `${label} — ${current}/${maxLabel} (${formatRange({ min, max })})`;
-};
