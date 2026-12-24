@@ -288,11 +288,33 @@ class DescribeExplorer(PreviewInspectionExplorer):
         Any
             A ``pandas.DataFrame`` containing descriptive statistics (count,
             mean, std, min, percentiles, max for numeric columns; count,
-            unique, top, freq for object columns).
+            unique, top, freq for object columns). Dates, times and durations
+            are text, exact decimals are summarized as numbers, and raw bytes
+            are hexadecimal text.
         """
-        return dataset.to_pandas().describe(
+        from DashAI.back.types.text_form import binary_text, moment_text
+        from DashAI.back.types.value_types import Binary, Decimal
+
+        frame = dataset.to_pandas()
+        for column, column_type in dataset.types.items():
+            if isinstance(column_type, Decimal):
+                frame[column] = frame[column].astype(float)
+            elif isinstance(column_type, Binary):
+                frame[column] = frame[column].map(binary_text, na_action="ignore")
+
+        summary = frame.describe(
             percentiles=self.percentiles, include=self.include, exclude=self.exclude
         )
+        for column in summary.columns:
+            moments = frame[column]
+            plain_dates = getattr(moments.dtype, "tz", None) is None and (
+                moments.dtype.kind == "M"
+                and (moments.dropna() == moments.dropna().dt.normalize()).all()
+            )
+            summary[column] = summary[column].map(
+                lambda value, plain=plain_dates: moment_text(value, plain)
+            )
+        return summary
 
     def save_notebook(
         self,
@@ -356,7 +378,8 @@ class DescribeExplorer(PreviewInspectionExplorer):
         import numpy as np
         import pandas as pd
 
-        summary = pd.read_json(Path(exploration_path)).replace({np.nan: None}).T
+        saved = pd.read_json(Path(exploration_path), convert_dates=False)
+        summary = saved.replace({np.nan: None}).T
         return [
             TableArtifact(
                 payload=TablePayload(

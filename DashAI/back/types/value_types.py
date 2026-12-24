@@ -115,14 +115,19 @@ class Time(DashAIValue):
         Unit of time used. It should be 's' or 'ms'.
     """
 
-    format: str = "HH:mm:ss"
+    format: Optional[str] = "HH:mm:ss"
     dtype: str = "string"
 
-    def __init__(self, arrow_type: object, format: Optional[str]):
-        self.format = format if format else "HH:mm:ss"
+    def __init__(self, arrow_type: object, format: Optional[str] = None):
+        import pyarrow as pa
+
+        native = pa.types.is_time(arrow_type)
+        self.format = None if native else format or "HH:mm:ss"
         self.dtype = str(arrow_type)
 
     def to_string(self):
+        if self.format is None:
+            return {"type": "Time", "dtype": self.dtype}
         return {"type": "Time", "dtype": self.dtype, "format": self.format}
 
 
@@ -138,14 +143,19 @@ class Timestamp(DashAIValue):
         Timezone used for the timestamp. If None, the timestamp is timezone-naive.
     """
 
-    format: str = "YYYY-MM-DD HH:mm:ss"
+    format: Optional[str] = "YYYY-MM-DD HH:mm:ss"
     dtype: str = "string"
 
     def __init__(self, arrow_type: object, format: Optional[str] = None):
-        self.format = format if format else "YYYY-MM-DD HH:mm:ss"
+        import pyarrow as pa
+
+        native = pa.types.is_timestamp(arrow_type)
+        self.format = None if native else format or "YYYY-MM-DD HH:mm:ss"
         self.dtype = str(arrow_type)
 
     def to_string(self):
+        if self.format is None:
+            return {"type": "Timestamp", "dtype": self.dtype}
         return {"type": "Timestamp", "dtype": self.dtype, "format": self.format}
 
 
@@ -221,6 +231,9 @@ class Decimal(DashAIValue):
 class Date(DashAIValue):
     """Represents a date value.
 
+    A column of native dates always has the format ``%Y-%m-%d``, which is how
+    its values read once they are turned into text.
+
     Attributes
     ----------
     size : int
@@ -232,8 +245,11 @@ class Date(DashAIValue):
     format: str = "YYYY-MM-DD"
     dtype: str = "string"
 
-    def __init__(self, arrow_type: object, format: Optional[str]):
-        self.format = format if format else "YYYY-MM-DD"
+    def __init__(self, arrow_type: object, format: Optional[str] = None):
+        import pyarrow as pa
+
+        native = pa.types.is_date(arrow_type)
+        self.format = "%Y-%m-%d" if native else format or "YYYY-MM-DD"
         self.dtype = str(arrow_type)
 
     def to_string(self):
