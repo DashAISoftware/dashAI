@@ -150,42 +150,42 @@ class ImageEmbeddingConverter(AdvancedPreprocessingConverter, HuggingFaceWrapper
     SCHEMA = ImageEmbeddingSchema
     LEARNS_FROM_DATA = False
     DESCRIPTION = MultilingualString(
-        en="Embed an image column into dense float columns using a "
+        en="Embed an image column into dense decimal columns using a "
         "HuggingFace vision model. Each detected image column is encoded "
-        "and one Float column per embedding dimension is appended, named "
+        "and one Decimal column per embedding dimension is appended, named "
         "emb_{column}_{i}. The source image column is kept by default so "
         "a later stage can still access the original pixels.",
-        es="Convierte una columna de imagen en columnas float densas "
+        es="Convierte una columna de imagen en columnas decimales densas "
         "usando un modelo de visión de HuggingFace. Cada columna de "
-        "imagen detectada se codifica y se agrega una columna Float por "
+        "imagen detectada se codifica y se agrega una columna Decimal por "
         "dimensión del embedding, nombrada emb_{column}_{i}. La columna "
         "de imagen original se conserva de forma predeterminada para que "
         "una etapa posterior pueda seguir accediendo a los píxeles "
         "originales.",
-        pt="Converte uma coluna de imagem em colunas float densas usando "
+        pt="Converte uma coluna de imagem em colunas decimais densas usando "
         "um modelo de visão do HuggingFace. Cada coluna de imagem "
-        "detectada é codificada e uma coluna Float por dimensão do "
+        "detectada é codificada e uma coluna Decimal por dimensão do "
         "embedding é adicionada, nomeada emb_{column}_{i}. A coluna de "
         "imagem original é mantida por padrão para que uma etapa "
         "posterior ainda possa acessar os pixels originais.",
         de="Wandelt eine Bildspalte mithilfe eines "
-        "Bildverarbeitungsmodells von HuggingFace in dichte Float Spalten "
-        "um. Jede erkannte Bildspalte wird kodiert, und für jede "
-        "Embedding Dimension wird eine Float Spalte mit dem Namen "
-        "emb_{column}_{i} hinzugefügt. Die ursprüngliche Bildspalte "
+        "Bildverarbeitungsmodells von HuggingFace in dichte Spalten mit "
+        "Dezimalzahlen um. Jede erkannte Bildspalte wird kodiert, und für jede "
+        "Embedding Dimension wird eine Spalte vom Typ Dezimalzahl mit "
+        "dem Namen emb_{column}_{i} hinzugefügt. Die ursprüngliche Bildspalte "
         "bleibt standardmäßig erhalten, damit eine spätere Stufe "
         "weiterhin auf die ursprünglichen Pixel zugreifen kann.",
-        zh="使用HuggingFace视觉模型将图像列转换为稠密的浮点列。每个检测到"
-        "的图像列都会被编码，并为每个嵌入维度添加一个浮点列，命名为"
+        zh="使用HuggingFace视觉模型将图像列转换为稠密的小数列。每个检测到"
+        "的图像列都会被编码，并为每个嵌入维度添加一个小数列，命名为"
         "emb_{column}_{i}。默认情况下会保留原始图像列，以便后续阶段仍可"
         "以访问原始像素。",
     )
     SHORT_DESCRIPTION = MultilingualString(
-        en="Embeds an image column into dense float columns.",
-        es="Convierte una columna de imagen en columnas float densas.",
-        pt="Converte uma coluna de imagem em colunas float densas.",
-        de="Wandelt eine Bildspalte in dichte Float Spalten um.",
-        zh="将图像列转换为稠密的浮点列。",
+        en="Embeds an image column into dense decimal columns.",
+        es="Convierte una columna de imagen en columnas decimales densas.",
+        pt="Converte uma coluna de imagem em colunas decimais densas.",
+        de="Wandelt eine Bildspalte in dichte Spalten mit Dezimalzahlen um.",
+        zh="将图像列转换为稠密的小数列。",
     )
     DISPLAY_NAME = MultilingualString(
         en="Image Embedding",
