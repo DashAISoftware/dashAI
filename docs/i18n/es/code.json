@@ -44,11 +44,8 @@
   "home.section.discover.link.overview": {
     "message": "¿Qué es dashAI?"
   },
-  "home.section.discover.link.features": {
-    "message": "Características principales"
-  },
-  "home.section.discover.link.useCases": {
-    "message": "Casos de uso"
+  "home.section.discover.link.firstSteps": {
+    "message": "Primeros pasos"
   },
   "home.section.discover.link.concepts": {
     "message": "Conceptos clave"

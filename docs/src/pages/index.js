@@ -31,18 +31,18 @@ const GROUPS = [
             ),
           },
           {
-            to: "/discover/features",
+            to: "/discover/installation",
             label: (
-              <Translate id="home.section.discover.link.features">
-                Key features
+              <Translate id="home.section.discover.link.installation">
+                Installation
               </Translate>
             ),
           },
           {
-            to: "/discover/use-cases",
+            to: "/discover/first-steps",
             label: (
-              <Translate id="home.section.discover.link.useCases">
-                Use cases
+              <Translate id="home.section.discover.link.firstSteps">
+                First steps
               </Translate>
             ),
           },
@@ -59,14 +59,6 @@ const GROUPS = [
             label: (
               <Translate id="home.section.discover.link.tour">
                 Interface tour
-              </Translate>
-            ),
-          },
-          {
-            to: "/discover/installation",
-            label: (
-              <Translate id="home.section.discover.link.installation">
-                Installation
               </Translate>
             ),
           },

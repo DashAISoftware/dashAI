@@ -2,13 +2,10 @@
 const sidebars = {
   discoverSidebar: [
     "discover/overview",
-    "discover/features",
-    "discover/use-cases",
-    "discover/workbench",
-    "discover/concepts",
-    "discover/interface-tour",
     "discover/installation",
     "discover/first-steps",
+    "discover/concepts",
+    "discover/interface-tour",
   ],
 
   learnSidebar: [
