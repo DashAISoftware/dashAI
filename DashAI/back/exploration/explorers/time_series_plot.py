@@ -1,11 +1,13 @@
 from typing import TYPE_CHECKING, Any, Dict, List
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
-from DashAI.back.core.schema_fields import bool_field, schema_field
+from DashAI.back.core.schema_fields import bool_field, column_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
 from DashAI.back.exploration.base_explorer import BaseExplorerSchema
+from DashAI.back.exploration.chart_groups import check_group_count, group_names
 from DashAI.back.exploration.relationship_explorer import RelationshipExplorer
+from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.value_types import Date, Float, Integer
 
 if TYPE_CHECKING:
@@ -15,6 +17,9 @@ if TYPE_CHECKING:
 
 # Semantic types that can be plotted as a series against time.
 _VALUE_TYPES = ("Float", "Integer")
+
+LINE_GROUP = "__line__"
+MOST_LINES = 20
 
 
 class TimeSeriesPlotSchema(BaseExplorerSchema):
@@ -56,6 +61,43 @@ class TimeSeriesPlotSchema(BaseExplorerSchema):
             pt="Mostrar marcadores",
             de="Markierungen anzeigen",
             zh="显示标记",
+        ),
+    )  # type: ignore
+    group_column: schema_field(
+        column_field(allowed_types=(Categorical, Integer), required=False, scope="any"),
+        None,
+        description=MultilingualString(
+            en=(
+                "Optional. The column that splits each selected series into one line "
+                "per value. The chart takes up to 20 lines, and empty values get their "
+                "own line."
+            ),
+            es=(
+                "Opcional. La columna que divide cada serie seleccionada en una línea "
+                "por valor. El gráfico admite hasta 20 líneas, y los valores vacíos "
+                "tienen su propia línea."
+            ),
+            pt=(
+                "Opcional. A coluna que divide cada série selecionada em uma linha por "
+                "valor. O gráfico aceita até 20 linhas, e os valores vazios têm a sua "
+                "própria linha."
+            ),
+            de=(
+                "Optional. Die Spalte, die jede ausgewählte Reihe in eine Linie pro "
+                "Wert aufteilt. Das Diagramm zeigt bis zu 20 Linien, und leere Werte "
+                "erhalten eine eigene Linie."
+            ),
+            zh=(
+                "可选。将每个所选序列按其值拆分为多条折线的列，每个值一条。图表最多显示"
+                " 20 条折线，空值有自己的折线。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Group lines by",
+            es="Agrupar líneas por",
+            pt="Agrupar linhas por",
+            de="Linien gruppieren nach",
+            zh="折线分组列",
         ),
     )  # type: ignore
 
@@ -140,8 +182,11 @@ class TimeSeriesPlotExplorer(RelationshipExplorer):
             Configuration keyword arguments. Recognized keys:
             markers (bool, optional): Draw a point per observation in addition
             to the line. Defaults to False.
+            group_column (str, optional): Name of the column with one line per
+            value. Defaults to None, which draws one line per series.
         """
         self.markers = bool(kwargs.get("markers", False))
+        self.group_column = kwargs.get("group_column")
         super().__init__(**kwargs)
 
     @classmethod
@@ -198,7 +243,8 @@ class TimeSeriesPlotExplorer(RelationshipExplorer):
         ------
         ValueError
             If no selected column is a Date, or if the date values do not
-            match the format the column declares.
+            match the format the column declares, or if the chart would have
+            too many lines.
         """
         import plotly.express as px
 
@@ -226,6 +272,26 @@ class TimeSeriesPlotExplorer(RelationshipExplorer):
             getattr(dataset.types[date_column], "format", None) or DEFAULT_DATE_FORMAT
         )
         frame[date_column] = parse_date_column(frame[date_column], date_format)
+        options = {}
+        title = f"{', '.join(value_columns)} over {date_column}"
+        if self.group_column is not None:
+            frame[LINE_GROUP], order = group_names(
+                dataset.to_pandas()[self.group_column],
+                dataset.types.get(self.group_column),
+            )
+            check_group_count(
+                self.group_column,
+                len(order) * len(value_columns),
+                MOST_LINES,
+                "lines",
+            )
+            options = {
+                "color": LINE_GROUP,
+                "line_dash": "variable" if len(value_columns) > 1 else None,
+                "category_orders": {LINE_GROUP: order},
+                "labels": {LINE_GROUP: self.group_column, "variable": "series"},
+            }
+            title += f" by {self.group_column}"
         frame = frame.sort_values(date_column)
 
         figure = px.line(
@@ -233,7 +299,8 @@ class TimeSeriesPlotExplorer(RelationshipExplorer):
             x=date_column,
             y=value_columns,
             markers=self.markers,
-            title=f"{', '.join(value_columns)} over {date_column}",
+            title=title,
+            **options,
         )
         figure.update_layout(xaxis_title=date_column, yaxis_title="")
 
