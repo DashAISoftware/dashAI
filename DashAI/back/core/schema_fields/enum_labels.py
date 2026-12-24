@@ -237,6 +237,15 @@ SHARED_ENUM_LABELS: Dict[Tuple[str, ...], Dict[str, MultilingualString]] = {
             "非数值 (NaN)",
         ),
     },
+    # -- column types ------------------------------------------------------ #
+    ("Integer", "Float", "Text", "Categorical"): {
+        "Integer": _m("Integer", "Entero", "Inteiro", "Ganzzahl", "整数"),
+        "Float": _m("Decimal", "Decimal", "Decimal", "Dezimalzahl", "小数"),
+        "Text": _m("Text", "Texto", "Texto", "Text", "文本"),
+        "Categorical": _m(
+            "Categorical", "Categórica", "Categórica", "Kategorisch", "分类"
+        ),
+    },
     # -- text vectorizing -------------------------------------------------- #
     ("english",): {
         "english": _m(

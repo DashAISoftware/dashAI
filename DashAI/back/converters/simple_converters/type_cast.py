@@ -14,6 +14,7 @@ from DashAI.back.preprocessing.structure_types import (
 )
 from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.dashai_data_type import DashAIDataType
+from DashAI.back.types.type_labels import type_label
 from DashAI.back.types.value_types import Float, Integer, Text
 
 if TYPE_CHECKING:
@@ -108,36 +109,36 @@ class TypeCast(BasicPreprocessingConverter, BaseConverter):
     LEARNS_FROM_DATA = False
     DESCRIPTION = MultilingualString(
         en=(
-            "Changes the type of the selected columns (Integer, Float, Text, "
-            "or Categorical), using the same validation used in the dataset "
+            "Changes the type of the selected columns (Integer, Decimal, "
+            "Text, or Categorical), using the same validation used in the dataset "
             "upload preview. Columns that cannot be safely converted are "
             "either reported as an error or skipped, depending on "
             "'When conversion fails'."
         ),
         es=(
-            "Cambia el tipo de las columnas seleccionadas (Integer, Float, "
-            "Text o Categorical), usando la misma validación empleada en la "
+            "Cambia el tipo de las columnas seleccionadas (Entero, Decimal, "
+            "Texto o Categórica), usando la misma validación empleada en la "
             "vista previa de carga del dataset. Las columnas que no pueden "
             "convertirse de forma segura se reportan como error o se omiten, "
             "según 'Si la conversión falla'."
         ),
         pt=(
-            "Altera o tipo das colunas selecionadas (Integer, Float, Text ou "
-            "Categorical), usando a mesma validação empregada na pré-"
+            "Altera o tipo das colunas selecionadas (Inteiro, Decimal, Texto ou "
+            "Categórica), usando a mesma validação empregada na pré-"
             "visualização de upload do dataset. Colunas que não podem ser "
             "convertidas com segurança são reportadas como erro ou "
             "ignoradas, dependendo de 'Se a conversão falhar'."
         ),
         de=(
-            "Ändert den Typ der ausgewählten Spalten (Integer, Float, Text "
-            "oder Categorical) und verwendet dabei dieselbe Validierung wie "
+            "Ändert den Typ der ausgewählten Spalten (Ganzzahl, Dezimalzahl, "
+            "Text oder Kategorisch) und verwendet dabei dieselbe Validierung wie "
             "in der Upload-Vorschau des Datensatzes. Spalten, die nicht "
             "sicher konvertiert werden können, werden je nach Einstellung von "
             "'Wenn die Umwandlung fehlschlägt' entweder als Fehler gemeldet oder "
             "übersprungen."
         ),
-        zh="使用与数据集上传预览相同的验证规则，更改所选列的类型（Integer、"
-        "Float、Text 或 Categorical）。无法安全转换的列将根据“转换失败时”的设置"
+        zh="使用与数据集上传预览相同的验证规则，更改所选列的类型（整数、"
+        "小数、文本或分类）。无法安全转换的列将根据“转换失败时”的设置"
         "报告为错误或被跳过。",
     )
     SHORT_DESCRIPTION = MultilingualString(
@@ -283,7 +284,8 @@ class TypeCast(BasicPreprocessingConverter, BaseConverter):
             if not is_valid:
                 full_message = (
                     f"Column '{col}' cannot be converted from "
-                    f"'{current_type_str}' to '{self.new_type}': {message}"
+                    f"'{type_label(current_type_str)}' to "
+                    f"'{type_label(self.new_type)}': {message}"
                 )
                 if self.on_error == "raise":
                     raise ValueError(full_message)
@@ -383,7 +385,8 @@ class TypeCast(BasicPreprocessingConverter, BaseConverter):
                 if not is_valid:
                     full_message = (
                         f"Column '{col}' cannot be converted from "
-                        f"'{current_type_str}' to '{self.new_type}': {message}"
+                        f"'{type_label(current_type_str)}' to "
+                        f"'{type_label(self.new_type)}': {message}"
                     )
                     if self.on_error == "raise":
                         raise ValueError(full_message)

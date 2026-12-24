@@ -393,7 +393,7 @@ class ColumnArithmetic(FeatureEngineeringConverter, BaseConverter):
         for col in columns:
             if types.get(col) not in ("Float", "Integer"):
                 raise ValueError(
-                    f"Column '{col}' must be numeric (Float or Integer) to be "
+                    f"Column '{col}' must be numeric (Decimal or Integer) to be "
                     "used in ColumnArithmetic."
                 )
 
