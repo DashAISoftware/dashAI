@@ -198,6 +198,7 @@ from DashAI.back.exploration.explorers.dendrogram import DendrogramExplorer
 from DashAI.back.exploration.explorers.density_heatmap import DensityHeatmapExplorer
 from DashAI.back.exploration.explorers.describe_explorer import DescribeExplorer
 from DashAI.back.exploration.explorers.ecdf_plot import ECDFPlotExplorer
+from DashAI.back.exploration.explorers.funnel_chart import FunnelChartExplorer
 from DashAI.back.exploration.explorers.histogram_plot import HistogramPlotExplorer
 from DashAI.back.exploration.explorers.multibox_plot import MultiColumnBoxPlotExplorer
 from DashAI.back.exploration.explorers.named_entities import (
@@ -1000,6 +1001,7 @@ def get_initial_components():
         ClassOverlapExplorer,
         ViolinPlotExplorer,
         PieChartExplorer,
+        FunnelChartExplorer,
         # Converters
         ColumnRemover,
         Clustering,
