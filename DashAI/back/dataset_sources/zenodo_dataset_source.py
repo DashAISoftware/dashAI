@@ -12,6 +12,7 @@ from DashAI.back.dataset_sources.base_dataset_source import (
     BaseDatasetSource,
     DatasetEntry,
     SearchPage,
+    shorten_description,
 )
 from DashAI.back.dataset_sources.public_file import save_public_file
 
@@ -231,7 +232,9 @@ class ZenodoDatasetSource(BaseDatasetSource):
                     DatasetEntry(
                         id=str(record["id"]),
                         name=metadata.get("title", ""),
-                        description=_strip_html(metadata.get("description", "") or ""),
+                        description=shorten_description(
+                            _strip_html(metadata.get("description", "") or "")
+                        ),
                         tags=metadata.get("keywords", []) or [],
                         size_bytes=size_bytes,
                         url=record.get("links", {}).get("self_html", ""),
