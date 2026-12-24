@@ -13,10 +13,12 @@ from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.dashai_data_type import DashAIDataType
 from DashAI.back.types.dashai_image import DashAIImage
 from DashAI.back.types.date_utils import format_date_column
+from DashAI.back.types.text_form import has_text_form, text_values
 from DashAI.back.types.utils import (
     arrow_to_dashai_types,
     comma_float_to_float,
     get_types_from_arrow_metadata,
+    is_native_temporal,
     save_types_in_arrow_metadata,
     to_arrow_types,
 )
@@ -174,6 +176,10 @@ class DashAIDataset(Dataset, DashAIData):
 
         if self.types is None:
             raise ValueError("Dataset types are not defined.")
+
+        for column, column_type in self.types.items():
+            if isinstance(column_type, Decimal) and column in dataset_df.columns:
+                dataset_df[column] = dataset_df[column].astype(float)
 
         # --- Base ---
         self.compute_base_metadata()
@@ -806,6 +812,9 @@ def transform_dataset_with_schema(
             pa_type = to_arrow_types(dtype)
             if _type == "Categorical":
                 base_col = table.column(column_name)
+                if has_text_form(base_col.type):
+                    base_col = text_values(base_col)
+                    dtype = "string"
                 converted = info.get("converted", False)
 
                 # Always infer categories from actual data to ensure all values are
@@ -827,6 +836,12 @@ def transform_dataset_with_schema(
                 dashai_types[column_name] = DashAIImage(dtype=dtype)
                 dai_table[column_name] = table.column(column_name)
                 pa_type = table.schema.field(column_name).type
+            elif _type in ("Date", "Time", "Timestamp") and is_native_temporal(pa_type):
+                column = table.column(column_name)
+                if is_native_temporal(column.type):
+                    pa_type = column.type
+                dashai_types[column_name] = arrow_to_dashai_types(pa_type)
+                dai_table[column_name] = column
             else:
                 if _type in ["Date", "Time", "Timestamp"]:
                     # Since DashAI is not using date, time or timestamp types for its
@@ -869,8 +884,11 @@ def transform_dataset_with_schema(
                     )
 
                 else:
+                    column = table.column(column_name)
+                    if _type == "Text" and has_text_form(column.type):
+                        column = text_values(column)
                     dashai_types[column_name] = arrow_to_dashai_types(pa_type)
-                    dai_table[column_name] = table.column(column_name)
+                    dai_table[column_name] = column
 
             my_schema = my_schema.append(pa.field(column_name, pa_type))
 
