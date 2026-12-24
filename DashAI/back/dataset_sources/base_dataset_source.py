@@ -54,6 +54,9 @@ class DatasetEntry:
         Link to the dataset page on the source website.
     source : str
         Class name of the DatasetSource that produced this entry.
+    rows, columns, classes : int or None, optional
+        Size of the table and number of classes of its target. None if the
+        service does not give the value or the dataset has none.
     """
 
     id: str
@@ -63,6 +66,9 @@ class DatasetEntry:
     size_bytes: int | None
     url: str
     source: str
+    rows: int | None = None
+    columns: int | None = None
+    classes: int | None = None
 
 
 @dataclass

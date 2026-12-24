@@ -1,6 +1,7 @@
 """OpenML dataset source for DashAI."""
 
 import logging
+import math
 import os
 from typing import Any, Final
 
@@ -15,6 +16,28 @@ from DashAI.back.dataset_sources.base_dataset_source import (
 from DashAI.back.dataset_sources.public_file import save_public_file
 
 log = logging.getLogger(__name__)
+
+
+def _count(row: dict[str, Any], quality: str) -> int | None:
+    """Read a count that OpenML measured on a dataset.
+
+    Parameters
+    ----------
+    row : dict
+        One dataset of a listing.
+    quality : str
+        Name of the quality, such as ``"NumberOfClasses"``.
+
+    Returns
+    -------
+    int or None
+        The count. None if OpenML does not send it, or sends the zero that
+        stands for a dataset without classes.
+    """
+    value = row.get(quality)
+    if value is None or not math.isfinite(value) or value < 1:
+        return None
+    return int(value)
 
 
 class OpenMLDatasetSource(BaseDatasetSource):
@@ -92,8 +115,9 @@ class OpenMLDatasetSource(BaseDatasetSource):
     ) -> SearchPage:
         """Return active OpenML datasets matching a name query.
 
-        The listing of OpenML brings neither descriptions nor tags, so both stay
-        empty until ``get_info()`` asks for the dataset that the user opens.
+        The listing of OpenML brings the rows, columns and classes of each
+        dataset, but neither descriptions nor tags. Both stay empty until
+        ``get_info()`` asks for the dataset that the user opens.
 
         Parameters
         ----------
@@ -147,6 +171,9 @@ class OpenMLDatasetSource(BaseDatasetSource):
                     size_bytes=None,
                     url=f"https://www.openml.org/d/{row['did']}",
                     source=self.__class__.__name__,
+                    rows=_count(row, "NumberOfInstances"),
+                    columns=_count(row, "NumberOfFeatures"),
+                    classes=_count(row, "NumberOfClasses"),
                 )
                 for row in rows
             ]

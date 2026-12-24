@@ -42,7 +42,11 @@ def _openml(url, _body):
     rows = "".join(
         f"<oml:dataset><oml:did>{number}</oml:did><oml:name>set{number}</oml:name>"
         "<oml:version>1</oml:version><oml:status>active</oml:status>"
-        "<oml:format>ARFF</oml:format></oml:dataset>"
+        "<oml:format>ARFF</oml:format>"
+        '<oml:quality name="NumberOfInstances">3196.0</oml:quality>'
+        '<oml:quality name="NumberOfFeatures">37.0</oml:quality>'
+        f'<oml:quality name="NumberOfClasses">{number % 2 * 2}.0</oml:quality>'
+        "</oml:dataset>"
         for number in range(1, size + 1)
     )
     return f'<oml:data xmlns:oml="http://openml.org/openml">{rows}</oml:data>'
@@ -176,4 +180,13 @@ def test_opening_a_dataset_makes_one_request_with_the_full_description(asked):
     source, dataset_id, urls = asked
     info = source.get_info(dataset_id)
     assert len(info.description.strip()) >= len(LONG.strip())
+    assert len(urls) == 1
+
+
+@pytest.mark.parametrize("asked", ["OpenMLDatasetSource"], indirect=True)
+def test_the_openml_listing_brings_the_size_of_each_dataset(asked):
+    source, _, urls = asked
+    first, second = source.search("", limit=20).entries[:2]
+    assert (first.rows, first.columns, first.classes) == (3196, 37, 2)
+    assert (second.rows, second.columns, second.classes) == (3196, 37, None)
     assert len(urls) == 1

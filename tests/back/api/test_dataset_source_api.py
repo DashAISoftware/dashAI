@@ -145,6 +145,7 @@ def test_search_returns_entries(client: TestClient):
     assert len(data["results"]) == 1
     assert data["results"][0]["id"] == "mock/dataset"
     assert data["results"][0]["name"] == "Mock Dataset"
+    assert data["results"][0]["rows"] is None
 
 
 def test_search_empty_result(client: TestClient):

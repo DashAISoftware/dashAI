@@ -3,6 +3,7 @@
 from unittest.mock import MagicMock, patch
 
 import httpx
+import pandas as pd
 import pytest
 from huggingface_hub.utils import HfHubHTTPError
 
@@ -249,6 +250,35 @@ def test_openml_search_returns_dataset_entries():
     assert page.entries[0].source == "OpenMLDatasetSource"
     assert page.entries[0].url == "https://www.openml.org/d/61"
     assert page.next_cursor is None
+
+
+def _openml_sizes(rows):
+    with patch(
+        "DashAI.back.dataset_sources.openml_dataset_source.openml.datasets.list_datasets",
+        return_value=pd.DataFrame(rows),
+    ):
+        entries = OpenMLDatasetSource().search("", limit=5).entries
+    return [(entry.rows, entry.columns, entry.classes) for entry in entries]
+
+
+def test_openml_search_leaves_out_the_sizes_that_openml_does_not_send():
+    sizes = {"NumberOfInstances": 345, "NumberOfFeatures": 7}
+    rows = [
+        {"did": 61, "name": "iris", **sizes, "NumberOfClasses": 3},
+        {"did": 8, "name": "liver", **sizes, "NumberOfClasses": 0},
+        {"did": 471, "name": "draft", **sizes},
+        {"did": 1594, "name": "news20"},
+    ]
+    assert _openml_sizes(rows) == [
+        (345, 7, 3),
+        (345, 7, None),
+        (345, 7, None),
+        (None, None, None),
+    ]
+
+
+def test_openml_search_works_when_no_dataset_has_sizes():
+    assert _openml_sizes([{"did": 1594, "name": "news20"}]) == [(None, None, None)]
 
 
 def test_openml_search_empty_query_omits_data_name():
