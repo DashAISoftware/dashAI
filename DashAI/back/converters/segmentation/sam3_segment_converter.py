@@ -521,6 +521,7 @@ class SAM3SegmentConverter(HFPretrainedDownloadMixin, AdvancedPreprocessingConve
         de="SAM3 Segmentierer",
         zh="SAM3 分割器",
     )
+    IMAGE_PREVIEW = "sam3_segment.png"
 
     # Gated Hugging Face repo: HFPretrainedDownloadMixin derives hf_repos()
     # and _pretrained_source() from MODEL_NAME, and REQUIRED_CREDENTIALS

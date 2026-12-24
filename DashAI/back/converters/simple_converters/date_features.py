@@ -279,6 +279,7 @@ class DateFeaturesConverter(FeatureEngineeringConverter, BaseConverter):
         de="Datumsmerkmale",
         zh="日期特征",
     )
+    IMAGE_PREVIEW = "date_features.png"
 
     metadata = {
         "allowed_types": [Date],

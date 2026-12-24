@@ -179,6 +179,7 @@ class AutocorrelationExplorer(StatisticalExplorer):
         de="Autokorrelationsdiagramm",
         zh="自相关图",
     )
+    IMAGE_PREVIEW = "autocorrelation.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Draws the autocorrelation and partial autocorrelation of a "

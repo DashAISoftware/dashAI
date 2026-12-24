@@ -91,6 +91,7 @@ class NamedEntitiesExplorer(TextAnalysisExplorer, PretrainedTool):
         de="Benannte Entitäten",
         zh="命名实体",
     )
+    IMAGE_PREVIEW = "named_entities.png"
     DESCRIPTION = MultilingualString(
         en="Finds and counts the people, organizations and places named in text.",
         es="Encuentra y cuenta las personas, organizaciones y lugares nombrados.",

@@ -165,6 +165,7 @@ class ClassOverlapExplorer(DataComplexityExplorer):
         de="Klassenüberlappung",
         zh="类别重叠",
     )
+    IMAGE_PREVIEW = "class_overlap.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Measures how much the classes overlap using the F1, N1 and N2 "

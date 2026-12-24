@@ -156,6 +156,7 @@ class TimeSeriesWindowConverter(FeatureEngineeringConverter, BaseConverter):
         de="Zeitreihenfenster",
         zh="时间序列窗口",
     )
+    IMAGE_PREVIEW = "time_series_window.png"
 
     metadata = {
         "allowed_types": [Date],

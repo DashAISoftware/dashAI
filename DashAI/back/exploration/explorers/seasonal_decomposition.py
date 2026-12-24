@@ -187,6 +187,7 @@ class SeasonalDecompositionExplorer(RelationshipExplorer):
         de="Saisonale Zerlegung",
         zh="季节性分解",
     )
+    IMAGE_PREVIEW = "seasonal_decomposition.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Splits a series into trend, season and residual, drawn as four "

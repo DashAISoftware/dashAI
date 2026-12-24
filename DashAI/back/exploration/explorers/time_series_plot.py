@@ -84,6 +84,7 @@ class TimeSeriesPlotExplorer(RelationshipExplorer):
         de="Zeitreihendiagramm",
         zh="时间序列图",
     )
+    IMAGE_PREVIEW = "time_series_plot.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Draws one or more numeric columns against a date column as lines "

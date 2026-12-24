@@ -101,6 +101,7 @@ class Summarizer(AdvancedPreprocessingConverter, PretrainedTool, TextValueConver
         de="Zusammenfasser",
         zh="摘要生成器",
     )
+    IMAGE_PREVIEW = "summarizer.png"
     DESCRIPTION = MultilingualString(
         en="Replaces long texts with a summary in their own language (mT5 XLSum).",
         es=(

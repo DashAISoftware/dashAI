@@ -172,6 +172,7 @@ class RegexReplacer(BasicPreprocessingConverter, TextValueConverter):
         de="Regex Ersetzen / Schwärzen",
         zh="正则替换 / 脱敏",
     )
+    IMAGE_PREVIEW = "regex_replacer.png"
     DESCRIPTION = MultilingualString(
         en=(
             "Replaces the parts of text that match a regular expression, with "
