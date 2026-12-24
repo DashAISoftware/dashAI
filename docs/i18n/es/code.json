@@ -1,0 +1,413 @@
+{
+  "home.title": {
+    "message": "Documentación"
+  },
+  "home.description": {
+    "message": "Tutoriales, arquitectura y referencia de componentes de dashAI, la plataforma de aprendizaje automático de código abierto."
+  },
+  "home.section.discover.title": {
+    "message": "Introducción"
+  },
+  "home.section.discover.desc": {
+    "message": "Qué es dashAI y cómo empezar."
+  },
+  "home.section.learn.title": {
+    "message": "Tutoriales"
+  },
+  "home.section.learn.desc": {
+    "message": "Guías paso a paso para cada módulo."
+  },
+  "home.section.deepDive.title": {
+    "message": "Arquitectura"
+  },
+  "home.section.deepDive.desc": {
+    "message": "Cómo funciona dashAI por dentro."
+  },
+  "home.section.build.title": {
+    "message": "Desarrollo"
+  },
+  "home.section.build.desc": {
+    "message": "Cómo modificar y extender dashAI."
+  },
+  "home.section.components.title": {
+    "message": "Componentes"
+  },
+  "home.section.components.desc": {
+    "message": "Ficha de cada componente, con sus parámetros."
+  },
+  "home.lead": {
+    "message": "Documentación, guías y tutoriales para entrenar y comparar modelos sin escribir código."
+  },
+  "home.group.use": {
+    "message": "Usar dashAI"
+  },
+  "home.section.discover.link.overview": {
+    "message": "¿Qué es dashAI?"
+  },
+  "home.section.discover.link.features": {
+    "message": "Características principales"
+  },
+  "home.section.discover.link.useCases": {
+    "message": "Casos de uso"
+  },
+  "home.section.discover.link.concepts": {
+    "message": "Conceptos clave"
+  },
+  "home.section.discover.link.tour": {
+    "message": "Recorrido por la interfaz"
+  },
+  "home.section.discover.link.installation": {
+    "message": "Instalación"
+  },
+  "home.section.learn.link.dataset": {
+    "message": "Cargar un dataset"
+  },
+  "home.section.learn.link.notebook": {
+    "message": "Explorar y transformar datos en un notebook"
+  },
+  "home.section.learn.link.train": {
+    "message": "Entrenar un modelo"
+  },
+  "home.section.learn.link.comparison": {
+    "message": "Comparar modelos"
+  },
+  "home.section.learn.link.explainability": {
+    "message": "Explicar un modelo"
+  },
+  "home.section.learn.link.generative": {
+    "message": "Usar IA generativa"
+  },
+  "home.group.extend": {
+    "message": "Entender y extender dashAI"
+  },
+  "home.section.deepDive.link.architecture": {
+    "message": "Arquitectura del sistema"
+  },
+  "home.section.deepDive.link.components": {
+    "message": "Componentes"
+  },
+  "home.section.deepDive.link.api": {
+    "message": "API REST"
+  },
+  "home.section.deepDive.link.database": {
+    "message": "Base de datos"
+  },
+  "home.section.deepDive.link.replicability": {
+    "message": "Replicabilidad y exportación"
+  },
+  "home.section.build.link.setup": {
+    "message": "Entorno de desarrollo"
+  },
+  "home.section.build.link.testing": {
+    "message": "Pruebas"
+  },
+  "home.section.build.link.contributing": {
+    "message": "Contribuir"
+  },
+  "home.section.build.link.plugin": {
+    "message": "¿Qué es un plugin?"
+  },
+  "home.section.build.link.developPlugin": {
+    "message": "Desarrollar un plugin"
+  },
+  "home.section.components.link.models": {
+    "message": "Modelos"
+  },
+  "home.section.components.link.converters": {
+    "message": "Convertidores"
+  },
+  "home.section.components.link.metrics": {
+    "message": "Métricas"
+  },
+  "home.section.components.link.generative": {
+    "message": "Modelos generativos"
+  },
+  "home.section.components.link.all": {
+    "message": "Todos los componentes"
+  },
+  "home.action.start": {
+    "message": "Comenzar"
+  },
+  "home.action.install": {
+    "message": "Instalar dashAI"
+  },
+  "home.institutions.title": {
+    "message": "Instituciones y financiamiento"
+  },
+  "home.institutions.uchile.role": {
+    "message": "Institución beneficiaria (FCFM, DCC, IDIA)"
+  },
+  "home.institutions.cenia.role": {
+    "message": "Institución asociada"
+  },
+  "home.institutions.unholster.role": {
+    "message": "Colaborador activo: pruebas y retroalimentación"
+  },
+  "home.institutions.anid.role": {
+    "message": "Financiamiento, Fondef IDeA"
+  },
+  "mobileMenu.resources": {
+    "message": "Recursos"
+  },
+  "mobileMenu.downloads.title": {
+    "message": "Descargas"
+  },
+  "mobileMenu.downloads.desc": {
+    "message": "Instaladores para Windows, macOS y Linux."
+  },
+  "mobileMenu.github": {
+    "message": "Repositorio en GitHub"
+  },
+  "mobileMenu.theme.dark": {
+    "message": "Cambiar a modo oscuro"
+  },
+  "mobileMenu.theme.light": {
+    "message": "Cambiar a modo claro"
+  },
+  "mobileMenu.language": {
+    "message": "Idioma"
+  },
+  "sidebar.filter.label": {
+    "message": "Filtrar componentes"
+  },
+  "sidebar.filter.empty": {
+    "message": "Ningún componente coincide con ese texto."
+  },
+  "theme.SearchBar.label": {
+    "message": "Buscar"
+  },
+  "theme.SearchBar.noResultsText": {
+    "message": "Sin resultados"
+  },
+  "theme.SearchBar.seeAll": {
+    "message": "Ver todos los resultados"
+  },
+  "theme.SearchBar.searchInContext": {
+    "message": "Ver todos los resultados en \"{context}\""
+  },
+  "theme.SearchBar.seeAllOutsideContext": {
+    "message": "Ver todos los resultados fuera de \"{context}\""
+  },
+  "theme.SearchPage.existingResultsTitle": {
+    "message": "Resultados de búsqueda para \"{query}\""
+  },
+  "theme.SearchPage.emptyResultsTitle": {
+    "message": "Buscar en la documentación"
+  },
+  "theme.SearchPage.documentsFound.plurals": {
+    "message": "1 documento encontrado|{count} documentos encontrados"
+  },
+  "theme.SearchPage.noResultsText": {
+    "message": "No se encontraron documentos"
+  },
+  "theme.SearchPage.searchContext.everywhere": {
+    "message": "En toda la documentación"
+  },
+  "diagram.clientServer.caption": {
+    "message": "Procesos que se ejecutan en el equipo del usuario y cómo se comunican."
+  },
+  "diagram.clientServer.place": {
+    "message": "Equipo del usuario"
+  },
+  "diagram.clientServer.web.title": {
+    "message": "Interfaz web"
+  },
+  "diagram.clientServer.web.text": {
+    "message": "Aplicación web local."
+  },
+  "diagram.clientServer.web.forms": {
+    "message": "Formularios generados"
+  },
+  "diagram.clientServer.web.tables": {
+    "message": "Tablas y gráficos"
+  },
+  "diagram.clientServer.web.jobs": {
+    "message": "Seguimiento de trabajos"
+  },
+  "diagram.clientServer.api.title": {
+    "message": "Servidor local"
+  },
+  "diagram.clientServer.api.text": {
+    "message": "API REST."
+  },
+  "diagram.clientServer.api.validates": {
+    "message": "Valida los parámetros"
+  },
+  "diagram.clientServer.api.components": {
+    "message": "Expone los componentes"
+  },
+  "diagram.clientServer.api.enqueues": {
+    "message": "Encola los trabajos"
+  },
+  "diagram.clientServer.queue.title": {
+    "message": "Cola de trabajos"
+  },
+  "diagram.clientServer.queue.text": {
+    "message": "Proceso en segundo plano."
+  },
+  "diagram.clientServer.queue.trains": {
+    "message": "Entrena y evalúa modelos"
+  },
+  "diagram.clientServer.queue.explores": {
+    "message": "Explora y transforma datos"
+  },
+  "diagram.clientServer.queue.explains": {
+    "message": "Explica y predice"
+  },
+  "diagram.clientServer.enqueues": {
+    "message": "encola"
+  },
+  "diagram.clientServer.status": {
+    "message": "estado"
+  },
+  "diagram.clientServer.readsWrites": {
+    "message": "lee y escribe"
+  },
+  "diagram.clientServer.saves": {
+    "message": "guarda"
+  },
+  "diagram.clientServer.network": {
+    "message": "La red solo se usa para instalar o actualizar dashAI y sus plugins, descargar modelos e importar datasets remotos."
+  },
+  "diagram.clientServer.storage.title": {
+    "message": "Almacenamiento local"
+  },
+  "diagram.clientServer.storage.text": {
+    "message": "Datasets, modelos entrenados y resultados."
+  },
+  "diagram.clientServer.storage.code": {
+    "message": "SQLite y archivos en ~/.DashAI"
+  },
+  "diagram.registry.caption": {
+    "message": "Principales tipos de componente, sus clases base y el registro que los cataloga."
+  },
+  "diagram.registry.component.title": {
+    "message": "Clase de componente"
+  },
+  "diagram.registry.component.text": {
+    "message": "Declara su tipo, sus metadatos y, si es configurable, sus parámetros:"
+  },
+  "diagram.registry.inherits": {
+    "message": "hereda de la clase base de su tipo"
+  },
+  "diagram.registry.types": {
+    "message": "Tipos de componente"
+  },
+  "diagram.registry.models": {
+    "message": "Modelos y tareas"
+  },
+  "diagram.registry.data": {
+    "message": "Datos"
+  },
+  "diagram.registry.evaluation": {
+    "message": "Evaluación"
+  },
+  "diagram.registry.explainability": {
+    "message": "Explicabilidad"
+  },
+  "diagram.registry.generative": {
+    "message": "Generativo"
+  },
+  "diagram.registry.jobs": {
+    "message": "Trabajos"
+  },
+  "diagram.registry.registered": {
+    "message": "se registra"
+  },
+  "diagram.registry.registry.title": {
+    "message": "Registro de componentes"
+  },
+  "diagram.registry.registry.text": {
+    "message": "Catálogo por tipo y nombre, consultado por la API."
+  },
+  "diagram.registry.registry.code": {
+    "message": "initial_components.py y dashai.plugins"
+  },
+  "diagram.schemaForm.caption": {
+    "message": "Del esquema de un árbol de decisión a su formulario. Se muestran solo tres de sus parámetros."
+  },
+  "diagram.schemaForm.schema": {
+    "message": "Esquema"
+  },
+  "diagram.schemaForm.form": {
+    "message": "Formulario"
+  },
+  "diagram.schemaForm.hint": {
+    "message": "Cada campo declara su tipo, rango, valor por defecto y descripción."
+  },
+  "diagram.schemaForm.maxDepth": {
+    "message": "Profundidad máxima"
+  },
+  "diagram.schemaForm.criterion": {
+    "message": "Criterio"
+  },
+  "diagram.schemaForm.minSamplesLeaf": {
+    "message": "Mínimas muestras para hoja"
+  },
+  "diagram.schemaForm.save": {
+    "message": "Guardar"
+  },
+  "diagram.map.caption": {
+    "message": "Dónde participa cada tipo de componente. Cada nombre lleva a su categoría."
+  },
+  "diagram.map.load": {
+    "message": "Cargar datos"
+  },
+  "diagram.map.prepare": {
+    "message": "Explorar y preparar"
+  },
+  "diagram.map.train": {
+    "message": "Entrenar"
+  },
+  "diagram.map.evaluate": {
+    "message": "Evaluar"
+  },
+  "diagram.map.explain": {
+    "message": "Explicar"
+  },
+  "diagram.map.workflow": {
+    "message": "Flujo de aprendizaje automático"
+  },
+  "diagram.map.generative": {
+    "message": "IA generativa"
+  },
+  "diagram.map.rag": {
+    "message": "Consulta de documentos (RAG)"
+  },
+  "diagram.map.internal": {
+    "message": "Componentes internos"
+  },
+  "notFound.title": {
+    "message": "Página no encontrada"
+  },
+  "notFound.text": {
+    "message": "Es posible que la dirección tenga un error o que la página se haya movido."
+  },
+  "notFound.link": {
+    "message": "Ir al inicio de la documentación"
+  },
+  "theme.admonition.note": {
+    "message": "Nota",
+    "description": "The default label used for the Note admonition (:::note)"
+  },
+  "theme.admonition.tip": {
+    "message": "Tip",
+    "description": "The default label used for the Tip admonition (:::tip)"
+  },
+  "theme.admonition.info": {
+    "message": "Info",
+    "description": "The default label used for the Info admonition (:::info)"
+  },
+  "theme.admonition.warning": {
+    "message": "Aviso",
+    "description": "The default label used for the Warning admonition (:::warning)"
+  },
+  "theme.admonition.danger": {
+    "message": "Peligro",
+    "description": "The default label used for the Danger admonition (:::danger)"
+  },
+  "theme.admonition.caution": {
+    "message": "Precaución",
+    "description": "The default label used for the Caution admonition (:::caution)"
+  }
+}

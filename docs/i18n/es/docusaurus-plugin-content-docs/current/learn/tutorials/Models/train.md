@@ -39,7 +39,7 @@ Este paso tiene dos partes: definir columnas y definir la división de datos.
 
 **Columnas de Entrada y Salida**
 
-dashAI valida si el dataset seleccionado es compatible con la tarea elegida. Un banner en la parte superior del paso confirma la compatibilidad y muestra los tipos de columnas requeridos para entradas y salidas.
+DashAI valida si el dataset seleccionado es compatible con la tarea elegida. Un banner en la parte superior del paso confirma la compatibilidad y muestra los tipos de columnas requeridos para entradas y salidas.
 
 - **Input Columns**: Selecciona las características que el modelo usará para aprender. Cada columna se muestra como una etiqueta con su insignia de tipo (Float, Integer, Categorical). Haz clic dentro del campo y selecciona columnas del desplegable. Elimina cualquier columna haciendo clic en la `×` de su etiqueta.
 - **Output Columns**: Selecciona la columna objetivo que el modelo predecirá. La salida debe coincidir con el tipo requerido por la tarea (p. ej., Categorical para tareas de clasificación).
@@ -120,12 +120,12 @@ Una tabla resumen que muestra todos los modelos en la sesión con columnas:
 
 Cada modelo tiene una tarjeta expandible que muestra su nombre, algoritmo, insignia de estado actual y botones de acción:
 
-| Botón                  | Descripción                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| **EDIT**               | Reabre el modal de configuración para cambiar el nombre del modelo o los hiperparámetros.      |
-| **TRAIN**              | Inicia el entrenamiento de este modelo. Cambia a **RE-TRAIN** después de la primera ejecución. |
-| **Insignia de estado** | Muestra el estado actual: **Not Started**, **Finalizado** o **Error**.                         |
-| 🗑                      | Elimina el modelo de la sesión.                                                                |
+| Botón                  | Descripción                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **EDIT**               | Reabre el modal de configuración para cambiar el nombre del modelo o los hiperparámetros.                                             |
+| **TRAIN**              | Inicia el entrenamiento de este modelo. Cambia a **RE-TRAIN** después de la primera ejecución.                                        |
+| **Insignia de estado** | Muestra el estado actual: **No iniciado**, **Enviado** (en cola), **Iniciado** (en curso), **Finalizado**, **Error** o **Cancelado**. |
+| 🗑                      | Elimina el modelo de la sesión.                                                                                                       |
 
 **Para entrenar un modelo individual:** haz clic en **TRAIN** en su tarjeta.
 

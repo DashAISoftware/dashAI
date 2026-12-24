@@ -21,7 +21,7 @@ La barra superior siempre está visible y proporciona acceso a todos los módulo
 | **GENERATIVE** | Interactúa con modelos de generación de texto e imágenes                 |
 | **PLUGINS**    | Instala y gestiona plugins                                               |
 
-El **selector de idioma** (junto al ícono de globo) cambia el idioma de la interfaz (entre inglés y español). El botón del **monitor de hardware** muestra el uso de recursos del sistema. El botón de **tutoriales** abre guías paso a paso. El botón de **tema** alterna entre el modo claro y oscuro.
+El **selector de idioma** cambia el idioma de la interfaz entre inglés, español, portugués, alemán y chino. El botón del **monitor de hardware** muestra el uso de recursos del sistema. El botón de **tutoriales** abre guías paso a paso. El botón de **tema** alterna entre el modo claro y oscuro.
 
 ---
 
@@ -121,8 +121,9 @@ Los indicadores de estado aparecen en las tarjetas de modelos y en los resultado
 
 | Indicador       | Significado                                             |
 | --------------- | ------------------------------------------------------- |
-| **Not Started** | La operación fue configurada pero aún no se ejecutó     |
-| **Finished**    | La operación se completó con éxito                      |
+| **No iniciado** | La operación fue configurada pero aún no se ejecutó     |
+| **Finalizado**  | La operación se completó con éxito                      |
 | **Error**       | La operación falló; verifica los parámetros o los datos |
-| **Started**     | La operación se está ejecutando actualmente             |
-| **Delivered**   | La operación ha sido encolada                           |
+| **Iniciado**    | La operación se está ejecutando actualmente             |
+| **Enviado**     | La operación ha sido encolada                           |
+| **Cancelado**   | La operación se canceló antes de terminar               |

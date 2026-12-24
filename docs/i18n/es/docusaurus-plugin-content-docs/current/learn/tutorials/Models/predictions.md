@@ -5,7 +5,7 @@ sidebar_label: Predicciones
 
 # Predicciones
 
-Una vez que un modelo ha sido entrenado, puedes usarlo para generar predicciones sobre nuevos datos. dashAI admite dos modos de predicción: **Predicciones de Dataset** y **Predicciones Manuales**. Ambas se acceden desde la pestaña **PREDICTIONS** dentro de cada tarjeta de modelo.
+Una vez que un modelo ha sido entrenado, puedes usarlo para generar predicciones sobre nuevos datos. DashAI admite dos modos de predicción: **Predicciones de Dataset** y **Predicciones Manuales**. Ambas se acceden desde la pestaña **PREDICTIONS** dentro de cada tarjeta de modelo.
 
 ---
 

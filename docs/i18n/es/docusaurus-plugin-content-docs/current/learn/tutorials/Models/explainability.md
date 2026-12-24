@@ -5,7 +5,7 @@ sidebar_label: Explicabilidad
 
 # Explicabilidad
 
-La pestaña de Explicabilidad te permite adjuntar explicadores a un modelo entrenado para entender cómo toma sus decisiones. dashAI admite dos tipos de explicadores: **Explicadores Globales** y **Explicadores Locales**.
+La pestaña de Explicabilidad te permite adjuntar explicadores a un modelo entrenado para entender cómo toma sus decisiones. DashAI admite dos tipos de explicadores: **Explicadores Globales** y **Explicadores Locales**.
 
 ---
 

@@ -20,21 +20,34 @@ El botón **Nuevo Dataset/Notebook** en la parte superior de la barra lateral es
 
 ## Carga de Datos
 
-dashAI admite cuatro formatos de archivo. Cada uno tiene un cargador de datos dedicado que controla cómo se analiza el archivo.
+Se admiten estos formatos de archivo. Cada uno tiene un cargador de datos dedicado que controla cómo se analiza el archivo.
 
 ### Formatos Admitidos y Cargadores de Datos
 
-| Formato | Cargador de Datos | Extensiones     |
-| ------- | ----------------- | --------------- |
-| CSV     | `CSVDataLoader`   | `.csv`          |
-| Excel   | `ExcelDataLoader` | `.xlsx`, `.xls` |
-| JSON    | `JSONDataLoader`  | `.json`         |
+| Formato  | Cargador de Datos | Extensiones                      |
+| -------- | ----------------- | -------------------------------- |
+| CSV      | `CSVDataLoader`   | `.csv`                           |
+| Excel    | `ExcelDataLoader` | `.xlsx`, `.xls`                  |
+| JSON     | `JSONDataLoader`  | `.json`                          |
+| ARFF     | `ARFFDataLoader`  | `.arff`                          |
+| Imágenes | `ImageDataLoader` | `.zip` con una carpeta por clase |
+
+Los archivos CSV, Excel, ARFF y JSON también pueden subirse comprimidos en un archivo `.zip`.
+
+Los documentos se cargan con cargadores de documentos y se mantienen como documentos en lugar de tablas. Puedes explorarlos en un Notebook o usarlos en sesiones RAG:
+
+| Formato          | Cargadores de datos                                   | Extensiones                   |
+| ---------------- | ----------------------------------------------------- | ----------------------------- |
+| PDF              | `pypdf`, `pdfminer.six`, `pdfplumber`, `unstructured` | `.pdf`                        |
+| Word             | `python-docx`, `unstructured`                         | `.docx`                       |
+| Texto plano      | Cargador de texto plano                               | `.txt`, `.md`, `.rst`, `.tex` |
+| Otros documentos | `unstructured`                                        | `.pptx`, `.html`, `.htm`      |
 
 El flujo de carga es en línea. Todo ocurre dentro de la página de Datasets sin navegar a otra página.
 
 ### Inferencia de Tipos
 
-Después de cargar un archivo, dashAI lee una cantidad configurable de filas (**Filas de Inferencia**, por defecto 1000) y asigna automáticamente un tipo semántico a cada columna: `Categorical`, `Float` o `Integer`. Estos tipos se utilizan en toda la plataforma: en las pestañas del Explorador, en el módulo de Modelos para verificar la compatibilidad de columnas, y en los convertidores de Notebook para filtrar las operaciones aplicables.
+Después de cargar un archivo, dashAI lee una cantidad configurable de filas (**Filas de Inferencia**, por defecto 1000) y asigna automáticamente un tipo semántico a cada columna, como `Integer`, `Float`, `Text`, `Categorical` o `Date` (ver [Tipos Semánticos](/deep-dive/semantic-types)). Estos tipos se utilizan en toda la plataforma: en las pestañas del Explorador, en el módulo de Modelos para verificar la compatibilidad de columnas, y en los convertidores de Notebook para filtrar las operaciones aplicables.
 
 Puedes sobrescribir cualquier tipo inferido directamente en la vista previa de carga haciendo clic en el menú desplegable del encabezado de cada columna. Corregir los tipos en el momento de la carga previene problemas posteriores en experimentos y transformaciones.
 
@@ -158,50 +171,60 @@ El dataset original nunca se modifica. Todos los cambios están aislados en la c
 
 ### Herramientas de Explorador (pestaña EXPLORAR)
 
-Los Exploradores generan visualizaciones y resúmenes estadísticos del estado actual de los datos. No modifican los datos. Los exploradores disponibles están organizados en cinco categorías:
+Los Exploradores generan visualizaciones y resúmenes estadísticos del estado actual de los datos. No modifican los datos. Los exploradores disponibles están organizados en ocho categorías:
 
-| Categoría                      | Qué contiene                                                                                  |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| **Inspección de Vista Previa** | Describir Dataset (tabla de resumen estadístico), Mostrar Filas (vista paginada de registros) |
-| **Análisis de Relaciones**     | Mapa de calor de densidad, Gráfico de dispersión múltiple, Gráfico de dispersión              |
-| **Análisis Estadístico**       | Matriz de correlación, Matriz de covarianza                                                   |
-| **Análisis de Distribución**   | Diagrama de caja, Distribución empírica acumulada, Histograma, Nube de palabras               |
-| **Análisis Multidimensional**  | Gráfico de columnas múltiples, Categorías paralelas, Coordenadas paralelas                    |
+| Categoría                      | Qué contiene                                                                                                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Inspección de Vista Previa** | Describir Dataset (tabla de resumen estadístico)                                                                                                                                          |
+| **Análisis de Relaciones**     | Mapa de calor de densidad, Gráfico de dispersión múltiple, Gráfico de dispersión, Gráfico de serie temporal, Descomposición estacional                                                    |
+| **Análisis Estadístico**       | Matriz de correlación, Matriz de covarianza, Gráfico de autocorrelación, Auditoría del índice temporal                                                                                    |
+| **Análisis de Distribución**   | Diagrama de caja, Distribución empírica acumulada, Histograma, Nube de palabras                                                                                                           |
+| **Análisis Multidimensional**  | Diagrama de caja multicolumna, Categorías paralelas, Coordenadas paralelas                                                                                                                |
+| **Análisis de Agrupamiento**   | Perfil de agrupamiento, Gráfico de dispersión de agrupamiento, Mapa de calor de características por clúster, Distribución de características por clúster, Gráfico de silueta, Dendrograma |
+| **Complejidad de los Datos**   | Solapamiento de clases                                                                                                                                                                    |
+| **Análisis de Texto**          | Estadísticas de texto, Términos principales, Entidades nombradas                                                                                                                          |
+
+Los exploradores de Análisis de Agrupamiento leen el clúster de cada fila desde la columna que elijas en su parámetro **Etiquetas de clúster**, como la que agrega el convertidor **Clustering**. La etiqueta -1 marca ruido.
 
 Cada explorador tiene una configuración de dos pasos: primero seleccionar qué columnas incluir (alcance) y luego establecer los parámetros del explorador. Los resultados se renderizan en línea en la línea de tiempo del notebook debajo de la vista previa de datos.
 
 ### Herramientas de Convertidor (pestaña CONVERTIR)
 
-Los Convertidores modifican los datos. Cada uno se aplica a un conjunto configurable de columnas y filas, y la vista previa del dataset se actualiza inmediatamente después de que cada convertidor se ejecuta. Los convertidores disponibles están organizados en ocho categorías:
+Los Convertidores modifican los datos. Cada uno se aplica a un conjunto configurable de columnas y filas, y la vista previa del dataset se actualiza inmediatamente después de que cada convertidor se ejecuta. Los convertidores disponibles están organizados en once categorías:
 
 **Preprocesamiento Básico**
 
-| Convertidor          | Qué hace                                                                    |
-| -------------------- | --------------------------------------------------------------------------- |
-| `NaN Remover`        | Elimina filas que contienen al menos un valor faltante                      |
-| `Simple Imputer`     | Rellena valores faltantes con media, mediana, más frecuente o una constante |
-| `KNN Imputer`        | Rellena valores faltantes usando k vecinos más cercanos                     |
-| `Missing Indicator`  | Agrega columnas binarias que marcan qué valores faltaban                    |
-| `Column Remover`     | Elimina completamente las columnas seleccionadas del dataset                |
-| `Character Replacer` | Reemplaza caracteres o cadenas específicas en columnas de texto             |
+| Convertidor              | Qué hace                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `NaN Remover`            | Elimina filas que contienen al menos un valor faltante                                                                    |
+| `Simple Imputer`         | Rellena valores faltantes con media, mediana, más frecuente o una constante                                               |
+| `KNN Imputer`            | Rellena valores faltantes usando k vecinos más cercanos                                                                   |
+| `Missing Indicator`      | Agrega columnas binarias que marcan qué valores faltaban                                                                  |
+| `Column Remover`         | Elimina completamente las columnas seleccionadas del dataset                                                              |
+| `Character Replacer`     | Reemplaza caracteres o cadenas específicas en columnas de texto                                                           |
+| `Regex Replace / Redact` | Reemplaza el texto que coincide con una expresión regular, con ajustes predefinidos para ocultar correos, URL y teléfonos |
+| `Text Cleaner`           | Limpia texto extraído: normaliza Unicode, une palabras cortadas con guion y colapsa espacios                              |
+| `Type Cast`              | Cambia el tipo de las columnas seleccionadas (Integer, Float, Text o Categorical)                                         |
+| `Date Range`             | Agrega una columna de fechas a filas que ya están en orden temporal                                                       |
+| `Time Resampler`         | Lleva una tabla con fechas a una grilla regular de calendario, agregando las lecturas de cada período                     |
 
 **Codificación**
 
 | Convertidor       | Qué hace                                                             |
 | ----------------- | -------------------------------------------------------------------- |
 | `Binarizer`       | Mapea valores numéricos a 0 o 1 basándose en un umbral               |
-| `Label Binarizer` | Binariza etiquetas en un esquema uno contra todos                    |
 | `Label Encoder`   | Codifica etiquetas categóricas como enteros (para columnas objetivo) |
 | `One-Hot Encoder` | Crea una columna binaria para cada valor de categoría                |
 | `Ordinal Encoder` | Codifica categorías como enteros ordenados                           |
 
 **Escalado y Normalización**
 
-| Convertidor      | Qué hace                                                                |
-| ---------------- | ----------------------------------------------------------------------- |
-| `Max Abs Scaler` | Escala cada característica por su valor absoluto máximo (rango: -1 a 1) |
-| `Min-Max Scaler` | Escala características a un rango especificado (por defecto: 0 a 1)     |
-| `Normalizer`     | Escala cada fila (registro) a norma unitaria                            |
+| Convertidor           | Qué hace                                                                |
+| --------------------- | ----------------------------------------------------------------------- |
+| `Max Abs Scaler`      | Escala cada característica por su valor absoluto máximo (rango: -1 a 1) |
+| `Min-Max Scaler`      | Escala características a un rango especificado (por defecto: 0 a 1)     |
+| `Standard Scaler`     | Resta la media y escala cada característica a varianza unitaria         |
+| `Row Wise Normalizer` | Escala cada fila (registro) a norma unitaria                            |
 
 **Reducción de Dimensionalidad**
 
@@ -223,7 +246,7 @@ Los Convertidores modifican los datos. Cada uno se aplica a un conjunto configur
 | `Select FDR`                | Selecciona características controlando la tasa de falsos descubrimientos     |
 | `Select FPR`                | Selecciona características por umbral de significancia del valor p           |
 | `Select FWE`                | Selecciona características con corrección estricta de error por familia      |
-| `Generic Univariate Filter` | Selector univariante configurable que combina puntuación y modo de selección |
+| `Generic Univariate Select` | Selector univariante configurable que combina puntuación y modo de selección |
 
 **Métodos Polinomiales y de Kernel**
 
@@ -244,12 +267,44 @@ Los Convertidores modifican los datos. Cada uno se aplica a un conjunto configur
 
 **Preprocesamiento Avanzado**
 
-| Convertidor    | Qué hace                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------ |
-| `TF-IDF`       | Convierte texto en vectores de características TF-IDF (frecuencias de palabras ponderadas) |
-| `Bag of Words` | Convierte texto en vectores de conteo de palabras sin procesar                             |
-| `Tokenizer`    | Convierte texto en secuencias de índices de tokens enteros                                 |
-| `Embedding`    | Mapea secuencias de tokens a representaciones vectoriales semánticas densas                |
+| Convertidor         | Qué hace                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `TF-IDF`            | Convierte texto en vectores de características TF-IDF (frecuencias de palabras ponderadas)                       |
+| `Bag of Words`      | Convierte texto en vectores de conteo de palabras sin procesar                                                   |
+| `Tokenizer`         | Convierte texto en secuencias de índices de tokens enteros                                                       |
+| Embeddings de texto | Codifican texto en vectores densos con un modelo de Hugging Face (E5, Instructor, Sentence Transformers y otros) |
+| `Image Embedding`   | Codifica una columna de imágenes en vectores densos con un modelo de visión de Hugging Face                      |
+| Traducción          | Traduce una columna de texto con un modelo Opus-MT                                                               |
+| `Summarizer`        | Reemplaza textos largos por un resumen en su propio idioma                                                       |
+| `SAM3 Segmenter`    | Detecta en cada imagen los objetos descritos por un prompt y los agrega como columnas nuevas                     |
+
+**Ingeniería de Características**
+
+| Convertidor          | Qué hace                                                                                                          |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Column Arithmetic`  | Suma, resta, multiplica o divide columnas, o una columna y una constante                                          |
+| `Column Concat`      | Une columnas de texto, con un separador opcional                                                                  |
+| `Numeric Expansion`  | Agrega el log1p, el cuadrado o la raíz cuadrada de cada columna seleccionada                                      |
+| `Date Features`      | Extrae características de calendario (año, mes, día de la semana, trimestre y otras) de columnas de fecha         |
+| `Time Series Window` | Convierte una serie de tiempo en filas de valores anteriores y el valor que les siguió, para modelos de regresión |
+
+**Agrupamiento**
+
+| Convertidor  | Qué hace                                                                                                  |
+| ------------ | --------------------------------------------------------------------------------------------------------- |
+| `Clustering` | Agrupa las filas en clusters según su similitud numérica y agrega una columna con la etiqueta del cluster |
+
+**Procesamiento de Documentos**
+
+Estos convertidores se aplican a notebooks creados a partir de un documento:
+
+| Convertidor           | Qué hace                                                                    |
+| --------------------- | --------------------------------------------------------------------------- |
+| `Text Splitter`       | Divide los elementos de texto en oraciones, líneas o párrafos               |
+| `Item Filter`         | Descarta elementos demasiado cortos o largos, o que coinciden con un patrón |
+| `Language Filter`     | Conserva solo los elementos de texto en los idiomas elegidos                |
+| `OCR (Image to Text)` | Lee el texto dentro de las imágenes del documento (también `Surya OCR`)     |
+| `Image Captioning`    | Describe cada imagen del documento con una leyenda generada                 |
 
 ### Guardar un Dataset Transformado
 

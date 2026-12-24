@@ -11,12 +11,12 @@ levantar su servidor.
 
 ## Archivo de modelo o de sesión
 
-| | `.dashai-model` | `.dashai` |
-|---|---|---|
-| Contiene | Un run entrenado | Una sesión completa, su dataset y los runs elegidos |
-| Se abre con | Python, `load_model` | La app dashAI |
-| Predecir | Sí | Sí |
-| Re-entrenar o agregar modelos | No | Sí |
+|                               | `.dashai-model`      | `.dashai`                                           |
+| ----------------------------- | -------------------- | --------------------------------------------------- |
+| Contiene                      | Un run entrenado     | Una sesión completa, su dataset y los runs elegidos |
+| Se abre con                   | Python, `load_model` | La app dashAI                                       |
+| Predecir                      | Sí                   | Sí                                                  |
+| Re-entrenar o agregar modelos | No                   | Sí                                                  |
 
 Para compartir una sesión completa, ve [Compartir una sesión](share-session.md).
 
@@ -57,7 +57,7 @@ columna objetivo se ignora si viene incluida.
 
 ## Servirlo
 
-dashAI todavía no incluye un servidor para modelos exportados. Uno mínimo con
+Todavía no hay un servidor para modelos exportados en dashAI. Uno mínimo con
 FastAPI:
 
 ```python

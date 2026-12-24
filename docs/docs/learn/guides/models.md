@@ -16,24 +16,39 @@ The Models module manages the complete ML experimentation cycle: defining tasks,
 
 A task defines the type of machine learning problem. It determines which models are available, which column types are valid as inputs and outputs, and which evaluation metrics are computed.
 
-| Task                       | Input types                 | Output type                 | Use case                                |
-| -------------------------- | --------------------------- | --------------------------- | --------------------------------------- |
-| **Tabular Classification** | Float, Integer, Categorical | Categorical (1 column)      | Predict a category from structured data |
-| **Text Classification**    | Text                        | Categorical                 | Classify documents, reviews, messages   |
-| **Regression**             | Float, Integer, Categorical | Float or Integer (1 column) | Predict a continuous value              |
-| **Translation**            | Text                        | Text                        | Convert text between languages          |
+| Task                       | Input types                                                    | Output type                 | Use case                                       |
+| -------------------------- | -------------------------------------------------------------- | --------------------------- | ---------------------------------------------- |
+| **Tabular Classification** | Float, Integer, Categorical                                    | Categorical (1 column)      | Predict a category from structured data        |
+| **Text Classification**    | Text                                                           | Categorical                 | Classify documents, reviews, messages          |
+| **Image Classification**   | Image                                                          | Categorical                 | Assign a class to each image                   |
+| **Regression**             | Float, Integer, Categorical                                    | Float or Integer (1 column) | Predict a continuous value                     |
+| **Translation**            | Text                                                           | Text                        | Convert text between languages                 |
+| **Clustering**             | Float, Integer                                                 | None (no target column)     | Group similar rows without labels              |
+| **Forecasting**            | Time index (Date), series (Float or Integer), exogenous inputs | Future values of the series | Forecast a time series a number of steps ahead |
 
 ### Sessions
 
-A session ties together a dataset, a task configuration (input/output columns, data split), and all the models trained within that context. Sessions are persistent, so closing dashAI and reopening it returns you to the same state.
+A session ties together a dataset, a task configuration (column roles, evaluation strategy, and optional preprocessing), and all the models trained within that context. Sessions are persistent, so closing dashAI and reopening it returns you to the same state.
 
 The left sidebar organizes sessions by task type. Each session entry shows its name and the dataset it was created from. You can maintain multiple sessions for the same dataset and task to explore different column configurations or split strategies.
 
-### Data Splits
+### Evaluation Strategy
 
-dashAI supports three split strategies:
+The evaluation strategy decides how the data is divided to train and score the models of a session. The available strategies depend on the task:
 
-| Strategy                  | When to use                                                              |
+| Strategy             | Tasks                                   | How it works                                                                                    |
+| -------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Holdout**          | Classification, regression, translation | One split into training, validation, and test subsets                                           |
+| **Cross-Validation** | Classification, regression, translation | Several training and validation pairs (folds), plus an optional test set                        |
+| **Full Dataset**     | Clustering                              | The model is fitted and scored on every row                                                     |
+| **Temporal Holdout** | Forecasting                             | One cut in time order: the model trains on the earliest rows and is scored on the later ones    |
+| **Rolling Origin**   | Forecasting                             | The cut moves forward through the series, and the model is refitted with more history each time |
+
+#### Holdout
+
+A holdout split can be defined in three ways:
+
+| Method                    | When to use                                                              |
 | ------------------------- | ------------------------------------------------------------------------ |
 | **Predefined**            | Dataset already contains train/test/validation structure from the source |
 | **Random by proportion**  | Standard split using configurable ratios (default: 60/20/20)             |
@@ -44,6 +59,15 @@ For random splits, three additional options refine the behavior:
 - **Shuffle**: randomizes row order before splitting. Enabled by default. Disable only when row order is meaningful (e.g., time series).
 - **Stratify**: preserves the class distribution of the output column in each split. Critical for imbalanced datasets where minority classes could be underrepresented in smaller splits.
 - **Seed**: fixed random seed for reproducibility. Default is 42. Set a specific value when you need to compare models trained on identical splits.
+
+#### Cross-Validation
+
+Cross-validation divides the data into several **folds**: groups of rows of similar size. Each fold takes a turn as the validation set while the model trains on the others, so every row is used for validation once and the score does not depend on a single lucky or unlucky split. The available methods are K-Fold, Stratified K-Fold, Group K-Fold, Stratified Group K-Fold, Repeated K-Fold, Repeated Stratified K-Fold, and Leave-One-Out.
+
+- **Test size**: a share of the rows is set aside as a test set before the folds are made. No fold and no hyperparameter search sees those rows, so they give an unbiased final score. Setting it to 0 uses every row in the folds, which leaves the run without test metrics and without data to explain.
+- **Final model**: after scoring each fold, the model is fitted once more on all the rows the folds used. That is the model that is saved and used for predictions.
+- **Fold metrics**: each run shows its metric for every fold, and the statistical tests compare runs using those values.
+- **Nested cross-validation**: when a run optimizes hyperparameters, the same folds choose the parameters and report the score, so the score can be optimistic. The nested option runs a separate search inside each fold and scores the result on rows that search never saw, which gives a more honest estimate.
 
 ---
 
@@ -63,14 +87,14 @@ For random splits, three additional options refine the behavior:
 
 ### Regression (Scikit-learn)
 
-| Model                       | Notes                                                               |
-| --------------------------- | ------------------------------------------------------------------- |
-| `LinearRegression`          | Ordinary least squares. Simple, fast, interpretable                 |
-| `LinearSVR`                 | Support Vector Regression with a linear kernel                      |
-| `RidgeRegression`           | Linear regression with L2 regularization. Handles multicollinearity |
-| `RandomForestRegressor`     | Ensemble regression. Handles nonlinear relationships                |
-| `GradientBoostingRegressor` | Sequential ensemble. High accuracy, slower to train                 |
-| `MLPRegressor`              | Multilayer perceptron. Flexible nonlinear model                     |
+| Model                    | Notes                                                               |
+| ------------------------ | ------------------------------------------------------------------- |
+| `LinearRegression`       | Ordinary least squares. Simple, fast, interpretable                 |
+| `LinearSVR`              | Support Vector Regression with a linear kernel                      |
+| `RidgeRegression`        | Linear regression with L2 regularization. Handles multicollinearity |
+| `RandomForestRegression` | Ensemble regression. Handles nonlinear relationships                |
+| `GradientBoostingR`      | Sequential ensemble. High accuracy, slower to train                 |
+| `MLPRegression`          | Multilayer perceptron. Flexible nonlinear model                     |
 
 ### Text Classification (Hugging Face)
 
@@ -84,6 +108,32 @@ For random splits, three additional options refine the behavior:
 | Model                   | Notes                                                                |
 | ----------------------- | -------------------------------------------------------------------- |
 | `OpusMtEnESTransformer` | English to Spanish translation using the Helsinki-NLP Opus-MT models |
+
+### Image Classification (PyTorch)
+
+| Model                     | Notes                                                                   |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `ResNet18ImageClassifier` | ResNet-18 network, optionally starting from ImageNet pretrained weights |
+| `CNNImageClassifier`      | Convolutional network trained from scratch                              |
+| `MLPImageClassifier`      | Multilayer perceptron on the image pixels. A simple baseline            |
+
+### Clustering (Scikit-learn)
+
+| Model                     | Notes                                                        |
+| ------------------------- | ------------------------------------------------------------ |
+| `KMeansClustering`        | Groups rows around a chosen number of centers                |
+| `DBSCANClustering`        | Finds dense regions of rows and marks isolated rows as noise |
+| `AgglomerativeClustering` | Merges rows into clusters step by step, building a hierarchy |
+
+### Forecasting
+
+| Model                  | Notes                                                                 |
+| ---------------------- | --------------------------------------------------------------------- |
+| `NaiveForecaster`      | Repeats the last observed value. Use as a performance floor           |
+| `ARIMA`                | Classical statistical model for series with trend and autocorrelation |
+| `ExponentialSmoothing` | Weighted average of past values, with optional trend and seasonality  |
+
+These tables show a selection. The [Component Reference](/components) lists every model with its parameters.
 
 ---
 
@@ -101,16 +151,16 @@ Each numeric parameter has an **Optimize** toggle. Enabling it tells dashAI to a
 
 Two optimizers are available:
 
-| Optimizer             | Strategy                                                                                                                      |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **OptunaOptimizer**   | Bayesian optimization using Optuna's TPE sampler. Efficient, as it focuses trials on promising regions of the parameter space |
-| **HyperOptOptimizer** | Tree structured Parzen Estimator (TPE) via HyperOpt. Similar strategy to Optuna                                               |
+| Optimizer             | Strategy                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **OptunaOptimizer**   | Bayesian optimization using Optuna, with the TPE sampler by default. Efficient, as it focuses trials on promising regions of the parameter space |
+| **HyperOptOptimizer** | Tree structured Parzen Estimator (TPE) via HyperOpt. Similar strategy to Optuna                                                                  |
 
 During optimization, dashAI records per trial metrics and generates visualization plots:
 
 - **History plot**: metric value across all trials
-- **Parallel coordinates**: relationship between parameter combinations and metric values
 - **Slice plot**: effect of individual parameters on the metric
+- **Contour plot**: how pairs of parameters affect the metric (with two or more parameters)
 - **Importance plot**: which parameters have the most influence on the result
 
 ---
@@ -122,8 +172,11 @@ Each model in a session has a status that reflects its current state:
 | Status          | Meaning                                    |
 | --------------- | ------------------------------------------ |
 | **Not Started** | Model has been added but never trained     |
-| **Finalizado**  | Training completed successfully            |
+| **Delivered**   | Model has been queued for training         |
+| **Started**     | Training is in progress                    |
+| **Finished**    | Training completed successfully            |
 | **Error**       | Training failed; review parameters or data |
+| **Cancelled**   | Training was cancelled before it finished  |
 
 Action buttons per model:
 
@@ -141,30 +194,60 @@ Metrics are shown in the **LIVE METRICS** tab of each model card, split across t
 
 ### Classification Metrics
 
-| Metric              | What it measures                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| **Accuracy**        | Proportion of correct predictions overall                                            |
-| **F1**              | Harmonic mean of Precision and Recall. Better than Accuracy for imbalanced classes   |
-| **Precision**       | Of all predicted positives, how many were actually positive                          |
-| **Recall**          | Of all actual positives, how many were correctly predicted                           |
-| **ROCAUC**          | Area under the ROC curve. Measures separability across all classification thresholds |
-| **LogLoss**         | Penalizes confident wrong predictions. Lower is better                               |
-| **HammingDistance** | Fraction of labels that are incorrectly predicted                                    |
-| **CohenKappa**      | Agreement between predictions and true labels, correcting for chance                 |
+| Metric                               | What it measures                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------------ |
+| **Accuracy**                         | Proportion of correct predictions overall                                            |
+| **F1**                               | Harmonic mean of Precision and Recall. Better than Accuracy for imbalanced classes   |
+| **Precision**                        | Of all predicted positives, how many were actually positive                          |
+| **Recall**                           | Of all actual positives, how many were correctly predicted                           |
+| **ROCAUC**                           | Area under the ROC curve. Measures separability across all classification thresholds |
+| **LogLoss**                          | Penalizes confident wrong predictions. Lower is better                               |
+| **HammingDistance**                  | Fraction of labels that are incorrectly predicted                                    |
+| **CohenKappa**                       | Agreement between predictions and true labels, correcting for chance                 |
+| **Balanced Accuracy**                | Average of the recall of each class. Not inflated by a majority class                |
+| **Matthews Correlation Coefficient** | Correlation between predictions and true labels. Robust to class imbalance           |
+
+These metrics apply to tabular, text, and image classification.
 
 ### Regression Metrics
 
-| Metric   | What it measures                                              |
-| -------- | ------------------------------------------------------------- |
-| **RMSE** | Root Mean Squared Error, penalizes large errors more than MAE |
-| **MAE**  | Mean Absolute Error, the average magnitude of errors          |
+| Metric                    | What it measures                                                             |
+| ------------------------- | ---------------------------------------------------------------------------- |
+| **RMSE**                  | Root Mean Squared Error, penalizes large errors more than MAE                |
+| **MAE**                   | Mean Absolute Error, the average magnitude of errors                         |
+| **MSE**                   | Mean Squared Error, the square of RMSE                                       |
+| **R²**                    | Share of the variance of the target explained by the model                   |
+| **Explained Variance**    | Similar to R², but ignores a constant bias in the predictions                |
+| **Median Absolute Error** | Median magnitude of errors. Not affected by a few large errors               |
+| **MAPE**                  | Mean Absolute Percentage Error, the average error relative to the true value |
+| **SMAPE**                 | Symmetric MAPE, which stays defined when true values are close to zero       |
 
 ### Translation Metrics
 
-| Metric   | What it measures                                            |
-| -------- | ----------------------------------------------------------- |
-| **BLEU** | N-gram overlap between generated and reference translations |
-| **TER**  | Translation Edit Rate, edits needed to match reference      |
+| Metric   | What it measures                                                 |
+| -------- | ---------------------------------------------------------------- |
+| **BLEU** | N-gram overlap between generated and reference translations      |
+| **TER**  | Translation Edit Rate, edits needed to match reference           |
+| **chrF** | Character n-gram overlap. Less sensitive to word forms than BLEU |
+
+### Clustering Metrics
+
+Clustering has no true labels, so these metrics measure how compact and separated the clusters are:
+
+| Metric                      | What it measures                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| **Silhouette Score**        | How close each row is to its own cluster compared to the nearest other. Higher is better |
+| **Davies-Bouldin Index**    | Average similarity between each cluster and its most similar one. Lower is better        |
+| **Calinski-Harabasz Index** | Ratio of the spread between clusters to the spread within them. Higher is better         |
+
+### Forecasting Metrics
+
+Forecasting uses MAE, RMSE, MAPE, and SMAPE, plus:
+
+| Metric                | What it measures                                                                |
+| --------------------- | ------------------------------------------------------------------------------- |
+| **MASE**              | Error relative to a seasonal naive forecast. Below 1 beats that simple forecast |
+| **Interval Coverage** | Share of true values that fall inside the forecast's prediction interval        |
 
 ---
 
@@ -220,15 +303,25 @@ The **EXPLAINABILITY** tab of each trained model provides tools for understandin
 
 Analyze model behavior across the entire dataset: which features matter most overall, and how they relate to model output.
 
-| Explainer                          | What it produces                                                                             |
-| ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| **Kernel SHAP**                    | SHAP values for each feature, quantifying its contribution to predictions across the dataset |
-| **Permutation Feature Importance** | Ranks features by how much model performance drops when each feature is randomly shuffled    |
-| **Partial Dependence**             | Shows the marginal effect of one or two features on the predicted outcome                    |
+| Explainer                          | Tasks                              | What it produces                                                                          |
+| ---------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Permutation Feature Importance** | Tabular classification, regression | Ranks features by how much model performance drops when each feature is randomly shuffled |
+| **Partial Dependence**             | Tabular classification, regression | Shows how the prediction changes on average as one feature sweeps through its range       |
 
 ### Local Explainers
 
 Analyze model behavior for a specific prediction: why did the model produce this output for this particular input.
+
+| Explainer                  | Tasks                                        | What it produces                                                                      |
+| -------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **Kernel SHAP**            | Tabular classification, regression           | SHAP values for each feature, quantifying its contribution to one specific prediction |
+| **Contrastive SHAP**       | Tabular classification                       | Why the model predicted one class rather than another                                 |
+| **Nearest Counterfactual** | Tabular classification                       | The closest real examples that the model classifies differently                       |
+| **DiCE Counterfactuals**   | Tabular classification (Scikit-learn models) | Synthetic examples with minimal changes that flip the prediction to a chosen class    |
+| **LIME (text)**            | Text classification                          | The contribution of each word, estimated with a simple local model                    |
+| **Token Ablation**         | Text classification                          | The drop in the predicted class probability when each word is removed                 |
+| **Occlusion Saliency**     | Image classification                         | The image regions whose occlusion lowers the predicted class probability the most     |
+| **Grad-CAM**               | Image classification (convolutional models)  | The image regions that most influenced the prediction, from the network's gradients   |
 
 Local explainers help identify unexpected behavior on specific instances, which is valuable both for debugging models and for explaining individual decisions to stakeholders.
 

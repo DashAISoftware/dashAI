@@ -1,236 +1,373 @@
 import React from "react";
 import Link from "@docusaurus/Link";
+import Translate, { translate } from "@docusaurus/Translate";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import Layout from "@theme/Layout";
-import { ICONS, Watermark } from "../components/HomeIcons";
+import InstitutionsGrid from "../components/home/InstitutionsGrid";
+import LogoLine from "../components/logo/LogoLine";
+import sectionDescriptions from "../components/sectionDescriptions";
 import institutionsData from "@site/static/institutions/institutions.json";
 
-const SECTIONS = [
+// Texts are translated in i18n/<locale>/code.json.
+const GROUPS = [
   {
-    id: "discover",
-    num: "01",
-    title: "What is dashAI?",
-    tag: "START HERE",
-    chips: ["OVERVIEW", "INSTALL", "USE CASES"],
-    desc: "For new users: overview, key features, installation, and use cases.",
-    to: "/discover/overview",
+    id: "use",
+    title: <Translate id="home.group.use">Use dashAI</Translate>,
+    sections: [
+      {
+        id: "discover",
+        title: (
+          <Translate id="home.section.discover.title">Introduction</Translate>
+        ),
+        desc: sectionDescriptions.discoverSidebar,
+        links: [
+          {
+            to: "/discover/overview",
+            label: (
+              <Translate id="home.section.discover.link.overview">
+                What is dashAI?
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/features",
+            label: (
+              <Translate id="home.section.discover.link.features">
+                Key features
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/use-cases",
+            label: (
+              <Translate id="home.section.discover.link.useCases">
+                Use cases
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/concepts",
+            label: (
+              <Translate id="home.section.discover.link.concepts">
+                Key concepts
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/interface-tour",
+            label: (
+              <Translate id="home.section.discover.link.tour">
+                Interface tour
+              </Translate>
+            ),
+          },
+          {
+            to: "/discover/installation",
+            label: (
+              <Translate id="home.section.discover.link.installation">
+                Installation
+              </Translate>
+            ),
+          },
+        ],
+      },
+      {
+        id: "learn",
+        title: <Translate id="home.section.learn.title">Tutorials</Translate>,
+        desc: sectionDescriptions.learnSidebar,
+        links: [
+          {
+            to: "/learn/tutorials/upload-dataset",
+            label: (
+              <Translate id="home.section.learn.link.dataset">
+                Upload a dataset
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/notebook",
+            label: (
+              <Translate id="home.section.learn.link.notebook">
+                Explore and transform data in a notebook
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/Models/train",
+            label: (
+              <Translate id="home.section.learn.link.train">
+                Train a model
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/Models/comparison",
+            label: (
+              <Translate id="home.section.learn.link.comparison">
+                Compare models
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/Models/explainability",
+            label: (
+              <Translate id="home.section.learn.link.explainability">
+                Explain a model
+              </Translate>
+            ),
+          },
+          {
+            to: "/learn/tutorials/generative",
+            label: (
+              <Translate id="home.section.learn.link.generative">
+                Use generative AI
+              </Translate>
+            ),
+          },
+        ],
+      },
+    ],
   },
   {
-    id: "learn",
-    num: "02",
-    title: "Tutorials & Guides",
-    tag: "GUIDES",
-    chips: ["TUTORIALS", "MODULES", "ML FLOWS"],
-    desc: "Step by step tutorials, module guides, and complete ML flows.",
-    to: "/learn/tutorials/upload-dataset",
-  },
-  {
-    id: "deep-dive",
-    num: "03",
-    title: "Architecture & Internals",
-    tag: "ADVANCED",
-    chips: ["ARCHITECTURE", "REGISTRY", "METRICS"],
-    desc: "Platform architecture, component registry, metrics, and explainability.",
-    to: "/deep-dive/architecture",
-  },
-  {
-    id: "build",
-    num: "04",
-    title: "API & Development",
-    tag: "DEVELOP",
-    chips: ["REST API", "PLUGINS", "DEV SETUP"],
-    desc: "REST API reference, plugin development, dev setup, and contributing.",
-    to: "/build/dev-setup",
+    id: "extend",
+    title: (
+      <Translate id="home.group.extend">Understand and extend dashAI</Translate>
+    ),
+    sections: [
+      {
+        id: "deepDive",
+        title: (
+          <Translate id="home.section.deepDive.title">Architecture</Translate>
+        ),
+        desc: sectionDescriptions.deepDiveSidebar,
+        links: [
+          {
+            to: "/deep-dive/architecture",
+            label: (
+              <Translate id="home.section.deepDive.link.architecture">
+                System architecture
+              </Translate>
+            ),
+          },
+          {
+            to: "/deep-dive/components",
+            label: (
+              <Translate id="home.section.deepDive.link.components">
+                Components
+              </Translate>
+            ),
+          },
+          {
+            to: "/deep-dive/api",
+            label: (
+              <Translate id="home.section.deepDive.link.api">
+                REST API
+              </Translate>
+            ),
+          },
+          {
+            to: "/deep-dive/database",
+            label: (
+              <Translate id="home.section.deepDive.link.database">
+                Database
+              </Translate>
+            ),
+          },
+          {
+            to: "/deep-dive/replicability",
+            label: (
+              <Translate id="home.section.deepDive.link.replicability">
+                Replicability and export
+              </Translate>
+            ),
+          },
+        ],
+      },
+      {
+        id: "build",
+        title: <Translate id="home.section.build.title">Development</Translate>,
+        desc: sectionDescriptions.buildSidebar,
+        links: [
+          {
+            to: "/build/dev-setup",
+            label: (
+              <Translate id="home.section.build.link.setup">
+                Development environment
+              </Translate>
+            ),
+          },
+          {
+            to: "/build/testing",
+            label: (
+              <Translate id="home.section.build.link.testing">
+                Testing
+              </Translate>
+            ),
+          },
+          {
+            to: "/build/contributing",
+            label: (
+              <Translate id="home.section.build.link.contributing">
+                Contributing
+              </Translate>
+            ),
+          },
+          {
+            to: "/build/plugin-development/overview",
+            label: (
+              <Translate id="home.section.build.link.plugin">
+                What is a plugin?
+              </Translate>
+            ),
+          },
+          {
+            to: "/build/plugin-development/develop",
+            label: (
+              <Translate id="home.section.build.link.developPlugin">
+                Develop a plugin
+              </Translate>
+            ),
+          },
+        ],
+      },
+      {
+        id: "components",
+        title: (
+          <Translate id="home.section.components.title">Components</Translate>
+        ),
+        desc: sectionDescriptions.componentsSidebar,
+        links: [
+          {
+            to: "/components/models",
+            label: (
+              <Translate id="home.section.components.link.models">
+                Models
+              </Translate>
+            ),
+          },
+          {
+            to: "/components/converters",
+            label: (
+              <Translate id="home.section.components.link.converters">
+                Converters
+              </Translate>
+            ),
+          },
+          {
+            to: "/components/metrics",
+            label: (
+              <Translate id="home.section.components.link.metrics">
+                Metrics
+              </Translate>
+            ),
+          },
+          {
+            to: "/components/generativemodels",
+            label: (
+              <Translate id="home.section.components.link.generative">
+                Generative models
+              </Translate>
+            ),
+          },
+          {
+            to: "/components",
+            label: (
+              <Translate id="home.section.components.link.all">
+                All components
+              </Translate>
+            ),
+          },
+        ],
+      },
+    ],
   },
 ];
 
-const ArrowIcon = () => (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-);
+function Section({ title, desc, links }) {
+  return (
+    <section>
+      <h3>{title}</h3>
+      <p>{desc}</p>
+      <ul className="home-links">
+        {links.map(({ to, label }) => (
+          <li key={to}>
+            <Link to={to}>
+              <span>{label}</span>
+              <LogoLine />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function Home() {
-  const { siteConfig, i18n } = useDocusaurusContext();
-  const baseUrl = useBaseUrl("/");
-  const ackText =
-    institutionsData.acknowledgments.text[i18n.currentLocale] ||
-    institutionsData.acknowledgments.text.en;
-  const logos = [
-    ...institutionsData.institutions,
-    ...institutionsData.acknowledgments.logos,
-  ]
-    .filter((inst) => inst.logo)
-    .map((inst) => ({
-      name: inst.fullName || inst.name,
-      url: inst.url,
-      src: baseUrl + inst.logo,
-      small: inst.small,
-    }));
+  const { i18n } = useDocusaurusContext();
+  const logo = useBaseUrl("img/dashai-logo.svg");
+  const funding = institutionsData.acknowledgments.text;
 
   return (
-    <Layout title="Documentation" description={siteConfig.tagline}>
-      <div className="dashai-home">
-        {/* ── Hero ── */}
-        <section className="dashai-hero">
-          <Watermark className="dashai-wm dashai-wm--hero" />
-          <div className="dashai-hero__inner">
-            <span className="dashai-hero__pill">
-              <span className="dashai-hero__led" />
-              DOCUMENTATION
-              <span className="dashai-hero__sep">|</span>
-              <span className="dashai-hero__pill-accent">OPEN SOURCE</span>
-              <span className="dashai-hero__sep">|</span>
-              <span className="dashai-hero__pill-accent">MIT</span>
-            </span>
-            <h1 className="dashai-hero__title">
-              Your complete guide to{" "}
-              <span className="dashai-hero__accent">dashAI</span>.
-            </h1>
-            <p className="dashai-hero__sub">
-              Learn to train, evaluate, and explain machine learning models, no
-              code required. Browse tutorials, architecture deep dives, and the
-              full component reference.
-            </p>
-            <div className="dashai-hero__cta">
-              <Link
-                to="/discover/overview"
-                className="dashai-btn dashai-btn--blue"
-              >
-                Get Started <ArrowIcon />
-              </Link>
-              <Link to="/components/tasks" className="dashai-btn">
-                Component Reference
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Section 01 - doc sections ── */}
-        <section className="dashai-section">
-          <div className="dashai-wrap">
-            <div className="dashai-sec-head">
-              <span className="dashai-sec-head__eyebrow">
-                <span className="num">[ 01 ]</span> &nbsp; START EXPLORING
-              </span>
-              <h2 className="dashai-sec-head__title">
-                Where do you want to start?
-              </h2>
-              <p className="dashai-sec-head__lead">
-                Four paths through the docs, from your first dataset to the
-                platform's internals and API.
+    <Layout
+      title={translate({ id: "home.title", message: "Documentation" })}
+      description={translate({
+        id: "home.description",
+        message:
+          "Tutorials, architecture and component reference for dashAI, the open source machine learning platform.",
+      })}
+    >
+      <div className="home">
+        <div className="home__inner">
+          <header className="home__header">
+            <div>
+              <h1>
+                <img src={logo} alt="dashAI" /> <span>Docs</span>
+              </h1>
+              <p className="home__lead">
+                <Translate id="home.lead">
+                  Documentation, guides and tutorials to train and compare
+                  models without writing code.
+                </Translate>
               </p>
             </div>
-
-            <div className="dashai-cards">
-              {SECTIONS.map((sec) => (
-                <Link
-                  key={sec.id}
-                  to={sec.to}
-                  className={`dashai-landing-card dashai-landing-card--${sec.id}`}
-                >
-                  <div className="dashai-landing-card__header">
-                    <div className="dashai-landing-card__icon">
-                      {ICONS[sec.id]}
-                    </div>
-                    <span className="dashai-landing-card__badge dashai-landing-card__tag">
-                      {sec.tag}
-                    </span>
-                  </div>
-                  <div className="dashai-landing-card__title">{sec.title}</div>
-                  <div className="dashai-landing-card__desc">{sec.desc}</div>
-                  <div className="dashai-landing-card__footer">
-                    <div className="dashai-landing-card__chips">
-                      {sec.chips.map((chip) => (
-                        <span
-                          key={chip}
-                          className="dashai-landing-card__badge dashai-landing-card__chip"
-                        >
-                          {chip}
-                        </span>
-                      ))}
-                    </div>
-                    <span className="dashai-landing-card__arrow">→</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-
-            {/* New to dashAI? - inline strip below the cards */}
-            <div className="dashai-startcta">
-              <div className="dashai-startcta__icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z" />
-                </svg>
-              </div>
-              <div className="dashai-startcta__body">
-                <div className="dashai-startcta__heading">New to dashAI?</div>
-                <div className="dashai-startcta__text">
-                  Follow the Getting Started guide to set up the workbench and
-                  train your first model, step by step.
-                </div>
-              </div>
-              <Link to="/discover/workbench" className="dashai-cta__btn">
-                Get Started
+            <div className="home__actions">
+              <Link
+                className="home-button home-button--primary"
+                to="/discover/overview"
+              >
+                <Translate id="home.action.start">Get started</Translate>
+              </Link>
+              <Link
+                className="home-button"
+                to="https://www.dash-ai.com/download"
+              >
+                <Translate id="home.action.install">Install dashAI</Translate>
               </Link>
             </div>
-          </div>
-        </section>
+          </header>
 
-        {/* ── Acknowledgments - dark branded footer band ── */}
-        <section className="dashai-cta-band dashai-footer-band">
-          <Watermark className="dashai-wm dashai-wm--cta" />
-          <div className="dashai-wrap dashai-footer-band__inner">
-            <div className="dashai-footer-band__head">
-              <span className="dashai-footer-band__eyebrow">
-                <span className="num">[ 02 ]</span> &nbsp; ACKNOWLEDGMENTS
-              </span>
-              <h2 className="dashai-footer-band__title">
-                Built across institutions
-              </h2>
-              <p className="dashai-footer-band__lead">{ackText}</p>
+          {GROUPS.map(({ id, title, sections }) => (
+            <div key={id} className="home__group">
+              <h2>{title}</h2>
+              <div className={`home__sections home__sections--${id}`}>
+                {sections.map((section) => (
+                  <Section key={section.id} {...section} />
+                ))}
+              </div>
             </div>
-            <div className="dashai-ack__logos">
-              {logos.map((logo) => (
-                <a
-                  key={logo.name}
-                  href={logo.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="dashai-ack__logo-card"
-                  aria-label={logo.name}
-                >
-                  <img
-                    className={`dashai-ack__logo${
-                      logo.small ? " dashai-ack__logo--small" : ""
-                    }`}
-                    src={logo.src}
-                    alt={logo.name}
-                  />
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
+          ))}
+
+          <section className="home__funding">
+            <h2>
+              <Translate id="home.institutions.title">
+                Institutions and funding
+              </Translate>
+            </h2>
+            <p>{funding[i18n.currentLocale] || funding.en}</p>
+            <InstitutionsGrid />
+          </section>
+        </div>
       </div>
     </Layout>
   );

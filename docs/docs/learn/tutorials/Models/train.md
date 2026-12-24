@@ -47,7 +47,7 @@ This step has two parts: defining columns and defining the data split.
 
 **Input and Output Columns**
 
-dashAI validates whether the selected dataset is compatible with the chosen task.
+DashAI validates whether the selected dataset is compatible with the chosen task.
 A banner at the top of the step confirms compatibility and shows the required column
 types for inputs and outputs.
 
@@ -150,12 +150,12 @@ A summary table showing all models in the session with columns:
 Each model has an expandable card showing its name, algorithm, current status badge,
 and action buttons:
 
-| Button           | Description                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| **EDIT**         | Reopens the configuration modal to change the model name or hyperparameters.        |
-| **TRAIN**        | Starts training this model. Changes to **RE-TRAIN** after the first run.            |
-| **Status badge** | Shows the current state: **Not Started**, **Finalizado** (completed), or **Error**. |
-| 🗑                | Deletes the model from the session.                                                 |
+| Button           | Description                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **EDIT**         | Reopens the configuration modal to change the model name or hyperparameters.                                                                    |
+| **TRAIN**        | Starts training this model. Changes to **RE-TRAIN** after the first run.                                                                        |
+| **Status badge** | Shows the current state: **Not Started**, **Delivered** (queued), **Started** (running), **Finished** (completed), **Error**, or **Cancelled**. |
+| 🗑                | Deletes the model from the session.                                                                                                             |
 
 **To train a single model:** click **TRAIN** on its card.
 
@@ -169,7 +169,7 @@ at the bottom right of the screen.
 
 ## Step 5: Review Results
 
-After training completes, each model card shows a **Finalizado** badge and expands
+After training completes, each model card shows a **Finished** badge and expands
 to show four tabs:
 
 ### LIVE METRICS

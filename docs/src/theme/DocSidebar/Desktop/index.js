@@ -1,6 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useThemeConfig } from "@docusaurus/theme-common";
 import Content from "@theme/DocSidebar/Desktop/Content";
+import SidebarFilter from "@site/src/components/sidebar/SidebarFilter";
+import {
+  useHasSidebarFilter,
+  useSidebarFilter,
+} from "@site/src/components/sidebar/useSidebarFilter";
 
 function HamburgerIcon() {
   return (
@@ -22,21 +27,30 @@ function HamburgerIcon() {
   );
 }
 
-function getSectionFromPath(pathname) {
-  if (!pathname) {
-    return undefined;
+// Space left above the current item after scrolling to it, in pixels.
+const SCROLL_MARGIN = 48;
+
+/** Scroll the menu to the current page, only when its item is out of view. */
+function scrollToCurrentItem(container, smooth) {
+  const menu = container?.querySelector(".menu");
+  const item = menu?.querySelector('.menu__link[aria-current="page"]');
+  if (!item) {
+    return;
   }
 
-  // Strip locale prefix e.g. /es/, /fr/
-  const path = pathname.replace(/^\/[a-z]{2}(-[A-Z]{2})?\//, "/");
+  const menuRect = menu.getBoundingClientRect();
+  const itemRect = item.getBoundingClientRect();
+  if (itemRect.top >= menuRect.top && itemRect.bottom <= menuRect.bottom) {
+    return;
+  }
 
-  if (path.startsWith("/discover/")) return "discover";
-  if (path.startsWith("/learn/")) return "learn";
-  if (path.startsWith("/deep-dive/")) return "deep-dive";
-  if (path.startsWith("/build/")) return "build";
-  if (path.startsWith("/components/")) return "components";
-
-  return undefined;
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  menu.scrollTo({
+    top: menu.scrollTop + itemRect.top - menuRect.top - SCROLL_MARGIN,
+    behavior: smooth && !reducedMotion ? "smooth" : "auto",
+  });
 }
 
 export default function DocSidebarDesktop({
@@ -51,33 +65,30 @@ export default function DocSidebarDesktop({
     },
   } = useThemeConfig();
 
+  const containerRef = useRef(null);
+  const wasVisible = useRef(false);
+  const hasFilter = useHasSidebarFilter();
+  const { text, setText, query, items } = useSidebarFilter(sidebar);
+
+  useEffect(() => {
+    // No animation on the first load or when the sidebar is shown again.
+    scrollToCurrentItem(containerRef.current, wasVisible.current);
+    wasVisible.current = !isHidden;
+  }, [path, isHidden]);
+
+  useEffect(() => {
+    // The full list is back: show the current page again.
+    if (!query) {
+      scrollToCurrentItem(containerRef.current, false);
+    }
+  }, [query]);
+
   if (isHidden) {
     return null;
   }
 
-  const section = getSectionFromPath(path);
-
-  useEffect(() => {
-    if (typeof document === "undefined") {
-      return undefined;
-    }
-
-    const root = document.documentElement;
-    if (section) {
-      root.setAttribute("data-section", section);
-    } else {
-      root.removeAttribute("data-section");
-    }
-
-    return () => {
-      if (root.getAttribute("data-section") === section) {
-        root.removeAttribute("data-section");
-      }
-    };
-  }, [section]);
-
   return (
-    <div className="dashai-sidebar-desktop" data-section={section}>
+    <div ref={containerRef} className="dashai-sidebar-desktop">
       {/* Navbar-height header row - matches the top bar visually */}
       {hideable && (
         <div className="dashai-sidebar-header-row">
@@ -92,7 +103,15 @@ export default function DocSidebarDesktop({
           </button>
         </div>
       )}
-      <Content path={path} sidebar={sidebar} />
+      {hasFilter && (
+        <SidebarFilter
+          text={text}
+          onChange={setText}
+          isEmpty={items.length === 0}
+        />
+      )}
+      {/* The key opens the groups with results and goes back to the top */}
+      <Content key={query} path={path} sidebar={items} />
     </div>
   );
 }

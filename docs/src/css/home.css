@@ -1,0 +1,395 @@
+/* Documentation home: the logo with "Docs" as the title, and an index of the
+   main pages in rows. */
+.home {
+  position: relative;
+  overflow: hidden;
+  line-height: 1.6;
+}
+
+.home p {
+  margin: 0;
+  color: var(--dashai-text-secondary);
+}
+
+.home__inner {
+  position: relative;
+  max-width: 1336px;
+  margin: 0 auto;
+  padding: 64px clamp(16px, 4vw, 48px) 48px;
+}
+
+/* Isotype watermark. It bleeds off the top right corner and fades out before
+   the index, so no text is read over it. */
+.home::before {
+  content: "";
+  position: absolute;
+  top: -96px;
+  right: -72px;
+  width: 560px;
+  aspect-ratio: 219 / 237;
+  background: linear-gradient(200deg, #2c7aff 20%, transparent 72%);
+  -webkit-mask: url("../../static/img/dashai-isotype.svg") center / contain
+    no-repeat;
+  mask: url("../../static/img/dashai-isotype.svg") center / contain no-repeat;
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+/* Header */
+.home__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+/* Sizes in em: "Docs" has the cap height of the wordmark and shares its
+   baseline, so both read as one name. */
+.home h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3em;
+  margin: 0;
+  padding-bottom: 0.35em;
+  font-size: min(61px, 11.5vw);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.home h1 img {
+  position: relative;
+  top: 0.351em;
+  flex: none;
+  width: 4.754em;
+  aspect-ratio: 854 / 238;
+}
+
+.home p.home__lead {
+  max-width: 26em;
+  margin-top: 16px;
+  font-size: var(--text-20);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Buttons of the app. The primary one ends in the slant of the logo. */
+.home-button {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--dashai-border-hover);
+  border-radius: 8px;
+  background: var(--dashai-bg-base);
+  color: var(--dashai-text-primary);
+  font-weight: 500;
+  transition: 0.18s cubic-bezier(0.2, 0, 0, 1);
+  transition-property: border-color, background-color, padding;
+}
+
+.home-button:hover {
+  border-color: #2c7aff;
+  color: var(--dashai-text-primary);
+  text-decoration: none;
+}
+
+/* Darker than #2c7aff, so the white text has enough contrast */
+.home-button--primary {
+  padding-right: 30px;
+  border: 0;
+  background: #1f66e5;
+  color: #fefeff;
+  font-weight: 600;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+}
+
+.home-button--primary:hover {
+  padding-right: 36px;
+  background: #1a5fa3;
+  color: #fefeff;
+}
+
+.home-button:focus-visible {
+  outline: 2px solid var(--dashai-accent);
+  outline-offset: 2px;
+}
+
+/* The clip-path would hide an outline drawn outside */
+.home-button--primary:focus-visible {
+  outline-color: #fefeff;
+  outline-offset: -5px;
+}
+
+/* Index */
+.home h2 {
+  margin: 0 0 28px;
+  font-size: var(--text-32);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.home__group,
+.home__funding {
+  margin-top: 64px;
+}
+
+.home__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px 56px;
+}
+
+.home__sections--extend {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home h3 {
+  margin: 0 0 4px;
+  font-size: var(--text-20);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.home-links {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-links li {
+  border-top: 1px solid var(--dashai-border);
+}
+
+.home-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  color: var(--dashai-text-primary);
+}
+
+.home-links a:hover {
+  color: var(--dashai-accent-text);
+  text-decoration: none;
+}
+
+/* The text and the mark grow on hover, each from its side of the row */
+.home-links span {
+  transform-origin: 0 50%;
+  transition: transform 0.16s;
+}
+
+/* Not on narrow screens, where a long text would touch the mark */
+@media (min-width: 997px) {
+  .home-links a:hover span,
+  .home-links a:focus-visible span {
+    transform: scale(1.08);
+  }
+}
+
+/* A line of the logo in place of an arrow */
+.home-links svg {
+  flex: none;
+  width: 14px;
+  color: #a7c7ff;
+  transform-origin: 100% 50%;
+  transition:
+    transform 0.16s,
+    color 0.16s;
+}
+
+.home-links a:hover svg,
+.home-links a:focus-visible svg {
+  transform: scale(1.9);
+  color: #2c7aff;
+}
+
+.home__funding {
+  padding-top: 48px;
+  border-top: 1px solid var(--dashai-border);
+}
+
+.home__funding h2 {
+  margin-bottom: 12px;
+}
+
+.home__funding > p {
+  max-width: 720px;
+}
+
+@media (max-width: 860px) {
+  .home__inner {
+    padding-top: 48px;
+  }
+
+  .home::before {
+    top: -130px;
+    right: -70px;
+    width: 280px;
+  }
+
+  .home__sections,
+  .home__sections--extend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Institutions. Same design as InstitutionsGrid on www.dash-ai.com. */
+.institutions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.institution {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--dashai-border);
+  border-radius: 14px;
+  color: inherit;
+  transition: border-color 0.15s;
+}
+
+.institution:focus {
+  color: inherit;
+}
+
+a.institution:hover {
+  border-color: #a7c7ff;
+  color: inherit;
+}
+
+.institution__logo {
+  display: flex;
+  align-items: center;
+  height: 64px;
+}
+
+.institution__logo img {
+  width: auto;
+  max-width: 160px;
+  height: auto;
+  max-height: 60px;
+}
+
+.institution--cenia img {
+  max-height: 40px;
+}
+
+.institution--unholster img {
+  max-height: 26px;
+}
+
+.institution--group {
+  flex-flow: row wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 20px clamp(48px, 7.5vw, 108px);
+}
+
+.institution--group .institution__logo {
+  height: auto;
+}
+
+.institution__unit {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 4px clamp(24px, 5vw, 72px);
+  transition: opacity 0.15s;
+}
+
+.institution__unit:first-child {
+  padding-left: 0;
+}
+
+.institution__unit:last-child {
+  padding-right: 0;
+}
+
+.institution__unit + .institution__unit {
+  border-left: 1px solid var(--dashai-border);
+}
+
+.institution__unit:hover {
+  opacity: 0.7;
+}
+
+.institution__unit img {
+  max-height: 72px;
+}
+
+.institution__unit--idia img {
+  max-height: 40px;
+}
+
+.institution__name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.institution__name strong {
+  font-weight: 600;
+  color: var(--dashai-text-primary);
+}
+
+.institution__name span {
+  font-size: var(--text-14);
+  color: var(--dashai-text-secondary);
+}
+
+/* Same space before the first logo as between them, while they share the row
+   with the name */
+@media (min-width: 1024px) {
+  .institution--group {
+    padding-left: clamp(24px, 5vw, 72px);
+  }
+}
+
+@media (max-width: 860px) {
+  .institutions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .institutions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .institution__unit {
+    padding: 4px 14px;
+  }
+
+  .institution__unit img {
+    max-height: 52px;
+  }
+
+  .institution__unit--idia img {
+    max-height: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-button,
+  .home-links span,
+  .home-links svg,
+  .institution,
+  .institution__unit {
+    transition: none;
+  }
+}

@@ -27,12 +27,26 @@
   --ifm-color-primary-lighter: #85b5ff;
   --ifm-color-primary-lightest: #a7c7ff;
 
-  --ifm-code-font-size: 87.5%;
+  --ifm-link-color: var(--dashai-accent-text);
+  --ifm-link-hover-color: var(--dashai-accent-text);
+  --ifm-navbar-link-hover-color: var(--dashai-accent-text);
+  --ifm-menu-color-active: var(--dashai-accent-text);
+
+  --ifm-code-font-size: var(--text-14);
   --ifm-font-family-base: "Geist", system-ui, sans-serif;
   --ifm-heading-font-family: "Geist", system-ui, sans-serif;
   --ifm-font-family-monospace: "Geist Mono", "Courier New", monospace;
-  --ifm-font-size-base: 17.5px;
+  /* Text sizes of the app. Only the page title is larger than its biggest one */
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-16: 16px;
+  --text-20: 20px;
+  --text-24: 24px;
+  --text-32: 32px;
+  --ifm-font-size-base: var(--text-16);
   --ifm-line-height-base: 1.75;
+  --ifm-font-weight-bold: 600;
 
   --ifm-navbar-height: 56px;
   --ifm-navbar-background-color: rgba(254, 254, 255, 0.92);
@@ -45,17 +59,18 @@
   --dashai-border: rgba(0, 28, 52, 0.1);
   --dashai-border-hover: rgba(0, 28, 52, 0.16);
   --dashai-border-active: #2c7aff;
-  --dashai-text-primary: #001c34;
-  --dashai-text-secondary: rgba(0, 28, 52, 0.65);
-  --dashai-text-muted: rgba(0, 28, 52, 0.5);
-  --dashai-text-dim: rgba(0, 28, 52, 0.35);
+  --dashai-text-primary: #191817;
+  --dashai-text-secondary: rgba(25, 24, 23, 0.72);
+  --dashai-text-muted: rgba(25, 24, 23, 0.72);
+  --dashai-text-dim: rgba(25, 24, 23, 0.35);
 
   /* DashAI blue as accent */
   --dashai-accent: #2c7aff;
-  --dashai-accent-light: #5b9aff;
   --dashai-accent-glow: rgba(44, 122, 255, 0.06);
   --dashai-accent-border: rgba(44, 122, 255, 0.22);
-  --dashai-accent-text: #2c7aff;
+  /* Blue text uses the darker blue of the app (secondary.main): #2c7aff has a
+     contrast of 3.9 on white, under the 4.5 needed for small text */
+  --dashai-accent-text: #1a5fa3;
   --dashai-scroll-thumb: #a7c7ff;
   --dashai-scroll-thumb-hover: #85b5ff;
   --dashai-shadow: 0 20px 60px rgba(0, 28, 52, 0.12);
@@ -63,33 +78,9 @@
   --dashai-code-header: #f5f8ff;
 
   --dashai-success: #43a047;
-  --dashai-warning: #ed6c02;
+  --dashai-warning: #f9a825;
   --dashai-error: #d32f2f;
   --dashai-info: #2c7aff;
-
-  /* 4 macro-section colors mapped to DashAI brand palette (light) */
-  /* Blue   = exploration / understanding → Discover + Deep Dive */
-  /* Teal   = guides / learning           → Learn                */
-  /* Orange = action / building           → Build                */
-  --dashai-discover: #2c7aff;
-  --dashai-discover-bg: rgba(44, 122, 255, 0.07);
-  --dashai-discover-border: rgba(44, 122, 255, 0.2);
-  --dashai-learn: #005967;
-  --dashai-learn-bg: rgba(0, 89, 103, 0.09);
-  --dashai-learn-border: rgba(0, 89, 103, 0.22);
-  --dashai-deep-dive: #a54da9;
-  --dashai-deep-dive-bg: rgba(165, 77, 169, 0.09);
-  --dashai-deep-dive-border: rgba(165, 77, 169, 0.22);
-  --dashai-build: #79310c;
-  --dashai-build-bg: rgba(121, 49, 12, 0.08);
-  --dashai-build-border: rgba(121, 49, 12, 0.2);
-  --dashai-discover-glow: rgba(44, 122, 255, 0.04);
-  --dashai-learn-glow: rgba(0, 89, 103, 0.04);
-  --dashai-deep-dive-glow: rgba(165, 77, 169, 0.04);
-  --dashai-build-glow: rgba(121, 49, 12, 0.04);
-  --dashai-section-accent: var(--dashai-learn);
-  --dashai-section-bg: var(--dashai-learn-bg);
-  --dashai-section-border: var(--dashai-learn-border);
 
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.07);
 
@@ -134,13 +125,12 @@
   --dashai-border-hover: rgba(254, 254, 255, 0.16);
   --dashai-border-active: #a7c7ff;
   --dashai-text-primary: #fefeff;
-  --dashai-text-secondary: rgba(254, 254, 255, 0.7);
-  --dashai-text-muted: rgba(254, 254, 255, 0.5);
+  --dashai-text-secondary: rgba(254, 254, 255, 0.76);
+  --dashai-text-muted: rgba(254, 254, 255, 0.76);
   --dashai-text-dim: rgba(254, 254, 255, 0.4);
 
   /* DashAI blue as accent */
   --dashai-accent: #a7c7ff;
-  --dashai-accent-light: #c5d9ff;
   --dashai-accent-glow: rgba(167, 199, 255, 0.06);
   --dashai-accent-border: rgba(167, 199, 255, 0.22);
   --dashai-accent-text: #a7c7ff;
@@ -150,31 +140,8 @@
   --dashai-code-border: rgba(254, 254, 255, 0.1);
   --dashai-code-header: #232221;
 
-  --dashai-success: #90f1c4;
-  --dashai-warning: #ffa578;
+  --dashai-warning: #fbc02d;
   --dashai-error: #ff8383;
-  --dashai-info: #a7c7ff;
-
-  /* 4 macro-section colors (dark) - DashAI brand palette */
-  --dashai-discover: #a7c7ff;
-  --dashai-discover-bg: rgba(167, 199, 255, 0.07);
-  --dashai-discover-border: rgba(167, 199, 255, 0.2);
-  --dashai-learn: #90f1c4;
-  --dashai-learn-bg: rgba(144, 241, 196, 0.09);
-  --dashai-learn-border: rgba(144, 241, 196, 0.22);
-  --dashai-deep-dive: #fee8ff;
-  --dashai-deep-dive-bg: rgba(254, 232, 255, 0.09);
-  --dashai-deep-dive-border: rgba(254, 232, 255, 0.22);
-  --dashai-build: #ffa578;
-  --dashai-build-bg: rgba(255, 165, 120, 0.09);
-  --dashai-build-border: rgba(255, 165, 120, 0.22);
-  --dashai-discover-glow: rgba(167, 199, 255, 0.05);
-  --dashai-learn-glow: rgba(144, 241, 196, 0.05);
-  --dashai-deep-dive-glow: rgba(254, 232, 255, 0.05);
-  --dashai-build-glow: rgba(255, 165, 120, 0.05);
-  --dashai-section-accent: var(--dashai-learn);
-  --dashai-section-bg: var(--dashai-learn-bg);
-  --dashai-section-border: var(--dashai-learn-border);
 
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 
@@ -209,6 +176,12 @@
   --dashai-amber-border: rgba(121, 49, 12, 0.2);
 }
 
+/* Text colors of Docusaurus that would otherwise be its own grays */
+html:root {
+  --ifm-color-content: var(--dashai-text-primary);
+  --ifm-color-content-secondary: var(--dashai-text-secondary);
+}
+
 /* ── Base typography ── */
 html {
   font-size: var(--ifm-font-size-base);
@@ -220,6 +193,8 @@ body {
   line-height: var(--ifm-line-height-base);
 }
 
+/* Titles use the text color of the app, and the weights and line heights of
+   its long documents (DocumentRenderer) */
 h1,
 h2,
 h3,
@@ -227,29 +202,29 @@ h4,
 h5,
 h6 {
   font-family: var(--ifm-heading-font-family);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--dashai-text-primary);
 }
 
 h1 {
-  font-size: 1.857rem;
-  font-weight: 900;
-  line-height: 1.08;
+  font-size: var(--text-32);
+  font-weight: 650;
+  line-height: 1.3;
 }
 h2 {
-  font-size: 1.43rem;
-  font-weight: 700;
-  line-height: 1.15;
+  font-size: var(--text-24);
+  line-height: 1.35;
 }
 h3 {
-  font-size: 1.143rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--text-20);
+  line-height: 1.35;
 }
 
 p,
 li,
 td {
-  color: var(--dashai-text-secondary);
+  color: var(--dashai-text-primary);
 }
 
 code,
@@ -259,48 +234,18 @@ samp {
 }
 
 a {
-  color: var(--dashai-accent);
+  color: var(--dashai-accent-text);
 }
 
 a:hover,
 a:focus {
-  color: var(--dashai-accent-light);
+  color: var(--dashai-accent-text);
 }
 
 a:focus-visible {
   outline: 2px solid var(--dashai-accent);
   outline-offset: 2px;
   border-radius: 2px;
-}
-
-[data-section="discover"] {
-  --dashai-section-accent: var(--dashai-discover);
-  --dashai-section-bg: var(--dashai-discover-bg);
-  --dashai-section-border: var(--dashai-discover-border);
-}
-
-[data-section="learn"] {
-  --dashai-section-accent: var(--dashai-learn);
-  --dashai-section-bg: var(--dashai-learn-bg);
-  --dashai-section-border: var(--dashai-learn-border);
-}
-
-[data-section="deep-dive"] {
-  --dashai-section-accent: var(--dashai-deep-dive);
-  --dashai-section-bg: var(--dashai-deep-dive-bg);
-  --dashai-section-border: var(--dashai-deep-dive-border);
-}
-
-[data-section="build"] {
-  --dashai-section-accent: var(--dashai-build);
-  --dashai-section-bg: var(--dashai-build-bg);
-  --dashai-section-border: var(--dashai-build-border);
-}
-
-[data-section="components"] {
-  --dashai-section-accent: var(--dashai-discover);
-  --dashai-section-bg: var(--dashai-discover-bg);
-  --dashai-section-border: var(--dashai-discover-border);
 }
 
 /* ── Scrollbar ── */
@@ -338,10 +283,41 @@ a:focus-visible {
   margin: 0 8px;
 }
 
+/* The logo in the blue of the website. On hover it turns darker in light
+   mode and lighter in dark mode, as on the website. It is drawn as a mask so
+   its color can change; the image stays for its size and alt text. */
+.navbar__logo {
+  background: rgb(44, 122, 255);
+  -webkit-mask: url("../../static/img/dashai-logo.svg") center / contain
+    no-repeat;
+  mask: url("../../static/img/dashai-logo.svg") center / contain no-repeat;
+}
+
+.navbar__brand:hover .navbar__logo {
+  background: #1a5fa3;
+}
+
+[data-theme="dark"] .navbar__brand:hover .navbar__logo {
+  background: #a7c7ff;
+}
+
 .navbar__logo img {
   height: 20px;
   width: auto;
-  display: block;
+  opacity: 0;
+}
+
+/* "Docs" next to the logo, as in the title of the home: same cap height and
+   baseline as the wordmark, which is 20px high here */
+.navbar__title {
+  position: relative;
+  top: -0.3px;
+  margin-left: -4px;
+  font-size: 15.1px;
+  font-weight: 300;
+  line-height: 20px;
+  letter-spacing: -0.02em;
+  color: var(--dashai-text-primary);
 }
 
 .navbar__items--right {
@@ -356,7 +332,7 @@ a:focus-visible {
   padding: 5px 12px;
   border: 1px solid var(--dashai-border) !important;
   border-radius: 6px;
-  font-size: 0.8125rem;
+  font-size: var(--text-14);
   color: var(--dashai-text-secondary);
   transition:
     border-color 0.15s,
@@ -462,7 +438,7 @@ a:focus-visible {
   border: 1px solid var(--dashai-border) !important;
   border-radius: 8px !important;
   color: var(--dashai-text-primary) !important;
-  font-size: 0.8125rem !important;
+  font-size: var(--text-14) !important;
   font-family: var(--ifm-font-family-base) !important;
   padding: 6px 14px !important;
   transition:
@@ -488,12 +464,13 @@ a:focus-visible {
 }
 
 /* Kbd hint in search */
-[class*="searchBar_"] kbd {
+kbd[class*="searchHint_"] {
   border: 1px solid var(--dashai-border-hover);
   border-radius: 4px;
-  font-size: 0.625rem;
+  font-size: var(--text-12);
   color: var(--dashai-text-muted);
   background: none;
+  box-shadow: none;
   padding: 1px 5px;
 }
 
@@ -521,12 +498,12 @@ a:focus-visible {
 
 [class*="searchResult_"]:hover,
 [class*="searchResultItem_"]:hover {
-  border-left-color: var(--dashai-section-accent);
+  border-left-color: var(--dashai-accent);
 }
 
-/* Navbar section tab colors - bottom border accent */
+/* Navbar section tabs, with a line under the current one */
 .navbar__link {
-  font-size: 0.8125rem;
+  font-size: var(--text-14);
   font-weight: 500;
   position: relative;
   transition: color 0.2s;
@@ -560,51 +537,6 @@ a:focus-visible {
   opacity: 1;
 }
 
-.navbar-item--discover .navbar__link,
-.navbar-item--discover.navbar__item > .navbar__link {
-  color: var(--dashai-discover);
-}
-.navbar-item--discover .navbar__link--active::after,
-.navbar-item--discover.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-discover);
-}
-
-.navbar-item--learn .navbar__link,
-.navbar-item--learn.navbar__item > .navbar__link {
-  color: var(--dashai-learn);
-}
-.navbar-item--learn .navbar__link--active::after,
-.navbar-item--learn.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-learn);
-}
-
-.navbar-item--deep-dive .navbar__link,
-.navbar-item--deep-dive.navbar__item > .navbar__link {
-  color: var(--dashai-deep-dive);
-}
-.navbar-item--deep-dive .navbar__link--active::after,
-.navbar-item--deep-dive.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-deep-dive);
-}
-
-.navbar-item--build .navbar__link,
-.navbar-item--build.navbar__item > .navbar__link {
-  color: var(--dashai-build);
-}
-.navbar-item--build .navbar__link--active::after,
-.navbar-item--build.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-build);
-}
-
-.navbar-item--components .navbar__link,
-.navbar-item--components.navbar__item > .navbar__link {
-  color: var(--dashai-discover);
-}
-.navbar-item--components .navbar__link--active::after,
-.navbar-item--components.navbar__item > .navbar__link--active::after {
-  background: var(--dashai-discover);
-}
-
 /* ── Sidebar ── */
 .theme-doc-sidebar-container {
   border-right: 1px solid var(--dashai-border) !important;
@@ -612,76 +544,144 @@ a:focus-visible {
 
 .menu {
   background: var(--dashai-bg-surface);
-  font-size: 0.8125rem;
+  font-size: var(--text-14);
   padding: 8px 0;
 }
 
 .menu__link {
-  border-radius: 6px;
+  border-radius: 0;
   padding: 5px 12px;
-  color: var(--dashai-text-secondary);
-  font-size: 0.8125rem;
+  color: var(--dashai-text-primary);
+  font-size: var(--text-14);
+  font-weight: 400;
   line-height: 1.5;
-  transition:
-    background 0.12s,
-    color 0.12s;
+  transition: color 0.12s;
+}
+
+.menu__link:hover,
+.menu__link--active,
+.menu__link--active:hover,
+.menu__list-item-collapsible,
+.menu__list-item-collapsible:hover,
+.menu__list-item-collapsible--active {
+  background: none;
 }
 
 .menu__link:hover {
-  background: var(--dashai-bg-elevated);
+  color: var(--dashai-accent-text);
+}
+
+/* Only the current page is highlighted, not the categories that contain it */
+.menu__link--active:not([aria-current="page"]):not(:hover) {
   color: var(--dashai-text-primary);
 }
 
-.menu__link--active {
-  color: var(--dashai-accent-text) !important;
-  background: var(--dashai-accent-glow) !important;
-  font-weight: 600;
-  border-left: 2px solid var(--dashai-accent-text);
+.theme-doc-sidebar-menu {
+  --ifm-menu-color-background-active: transparent;
+  --ifm-menu-color-background-hover: transparent;
 }
 
-/* Section-colored active sidebar items */
-[data-section="discover"] .menu__link--active {
-  color: var(--dashai-discover) !important;
-  background: var(--dashai-discover-bg) !important;
-  border-left-color: var(--dashai-discover);
-}
-[data-section="learn"] .menu__link--active {
-  color: var(--dashai-learn) !important;
-  background: var(--dashai-learn-bg) !important;
-  border-left-color: var(--dashai-learn);
-}
-[data-section="deep-dive"] .menu__link--active {
-  color: var(--dashai-deep-dive) !important;
-  background: var(--dashai-deep-dive-bg) !important;
-  border-left-color: var(--dashai-deep-dive);
-}
-[data-section="build"] .menu__link--active {
-  color: var(--dashai-build) !important;
-  background: var(--dashai-build-bg) !important;
-  border-left-color: var(--dashai-build);
-}
-[data-section="components"] .menu__link--active {
-  color: var(--dashai-discover) !important;
-  background: var(--dashai-discover-bg) !important;
-  border-left-color: var(--dashai-discover);
+/* A thin line joins the pages of each category */
+.theme-doc-sidebar-menu .menu__list {
+  margin: 2px 0 10px 13px;
+  padding-left: 0;
+  border-left: 1px solid var(--dashai-border);
 }
 
-.menu__list-item-collapsible:hover {
-  background: var(--dashai-bg-elevated);
+.theme-doc-sidebar-menu .menu__list .menu__link {
+  padding-left: 15px;
 }
 
-.menu__caret::before {
-  border-color: var(--dashai-text-muted) transparent;
+.theme-doc-sidebar-menu
+  .menu__list
+  .menu__link:not(.menu__link--sublist, :hover, [aria-current="page"]) {
+  color: var(--dashai-text-secondary);
 }
 
-/* Sidebar category labels */
-.menu__list-item--collapsed .menu__link--sublist,
+/* The current page paints its part of the line */
+.theme-doc-sidebar-menu .menu__link[aria-current="page"] {
+  position: relative;
+  color: var(--dashai-accent-text);
+  font-weight: 500;
+}
+
+.theme-doc-sidebar-menu .menu__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--dashai-accent);
+}
+
+/* Sidebar category labels: only the open ones stand out, so the current page
+   is the first thing to see */
 .menu__link--sublist {
-  font-weight: 600;
+  font-weight: 500;
+}
+
+.menu__list-item--collapsed
+  > .menu__list-item-collapsible
+  > .menu__link--sublist:not([aria-current="page"]) {
+  font-weight: 400;
+}
+
+/* Category arrows: match the size of the label */
+.menu__link--sublist-caret::after,
+.menu__caret::before {
+  background-size: 1.15rem 1.15rem;
+  background-repeat: no-repeat;
+}
+
+/* Filter of the components sidebar */
+.sidebar-filter {
+  flex: none;
+  padding: 12px 16px 12px 20px;
+}
+
+.dashai-sidebar-desktop .sidebar-filter {
+  border-bottom: 1px solid var(--dashai-border);
+}
+
+.sidebar-filter input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--dashai-border);
+  border-radius: 6px;
+  background: var(--dashai-bg-surface);
   color: var(--dashai-text-primary);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: inherit;
+  font-size: var(--text-14);
+}
+
+.sidebar-filter input::placeholder {
+  color: var(--dashai-text-secondary);
+  opacity: 1;
+}
+
+.sidebar-filter input:focus-visible {
+  border-color: var(--dashai-border-active);
+  outline: 1px solid var(--dashai-border-active);
+}
+
+.sidebar-filter p {
+  margin: 0;
+  font-size: var(--text-14);
+  color: var(--dashai-text-secondary);
+}
+
+.sidebar-filter p:not(:empty) {
+  padding-top: 12px;
+}
+
+/* iPhones zoom the page when a field with smaller text gets the focus */
+@media (max-width: 996px) {
+  .sidebar-filter input {
+    height: 40px;
+    font-size: var(--text-16);
+  }
 }
 
 /* ── Swizzled sidebar - hamburger in header row ── */
@@ -740,97 +740,183 @@ a:focus-visible {
   max-width: 1400px;
 }
 
+/* The previous and next links are outside the article, so they share its side
+   padding to line up with the text */
+:root {
+  --docs-article-side: 48px;
+}
+
 article {
   max-width: 1200px;
-  padding: 32px 48px;
+  padding: 32px var(--docs-article-side);
+}
+
+.pagination-nav {
+  margin-right: var(--docs-article-side);
+  margin-left: var(--docs-article-side);
 }
 
 /* ── Table of Contents (right) ── */
 .table-of-contents {
-  font-size: 0.75rem;
-  border-left: 1px solid var(--dashai-border);
+  font-size: var(--text-13);
 }
 
 .table-of-contents__link {
-  color: var(--dashai-text-muted);
+  color: var(--dashai-text-secondary);
   transition: color 0.12s;
 }
 
 .table-of-contents__link:hover,
 .table-of-contents__link--active {
-  color: var(--dashai-accent);
+  color: var(--dashai-accent-text);
+}
+
+.table-of-contents__link--active {
   font-weight: 500;
 }
 
-[data-section="discover"] .table-of-contents__link:hover,
-[data-section="discover"] .table-of-contents__link--active {
-  color: var(--dashai-discover);
+/* Same guide line as the sidebar. The links start at the line in every level,
+   so the current one always paints its part of it. */
+.theme-doc-toc-desktop > .table-of-contents {
+  margin-left: 1px;
+  padding: 0;
+  border-left: 1px solid var(--dashai-border);
 }
 
-[data-section="learn"] .table-of-contents__link:hover,
-[data-section="learn"] .table-of-contents__link--active {
-  color: var(--dashai-learn);
+.theme-doc-toc-desktop .table-of-contents ul {
+  padding: 0;
 }
 
-[data-section="deep-dive"] .table-of-contents__link:hover,
-[data-section="deep-dive"] .table-of-contents__link--active {
-  color: var(--dashai-deep-dive);
+.theme-doc-toc-desktop .table-of-contents li {
+  margin: 0;
 }
 
-[data-section="build"] .table-of-contents__link:hover,
-[data-section="build"] .table-of-contents__link--active {
-  color: var(--dashai-build);
+.theme-doc-toc-desktop .table-of-contents__link {
+  position: relative;
+  display: block;
+  padding: 5px 8px 5px 15px;
+  line-height: 1.5;
 }
 
-[data-section="components"] .table-of-contents__link:hover,
-[data-section="components"] .table-of-contents__link--active {
-  color: var(--dashai-discover);
+.theme-doc-toc-desktop .table-of-contents ul .table-of-contents__link {
+  padding-left: 29px;
 }
 
-.table-of-contents__left-border {
-  border-left: 2px solid var(--dashai-border);
+.theme-doc-toc-desktop .table-of-contents__link--active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--dashai-accent);
 }
 
 /* "On This Page" label */
 .theme-doc-toc-desktop::before {
-  content: "ON THIS PAGE";
+  content: "On this page";
   display: block;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dashai-text-muted);
-  margin-bottom: 12px;
-  padding-left: 12px;
+  margin-bottom: 8px;
+  font-size: var(--text-13);
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--dashai-text-primary);
+  padding-left: 22px;
+}
+
+html[lang^="es"] .theme-doc-toc-desktop::before {
+  content: "En esta página";
+}
+
+/* Logo line before the label, which already uses ::before for its text */
+.theme-doc-toc-desktop::after {
+  --logo-line: url("../../static/img/dashai-line-tile.svg") 0 0 / 150% 100%
+    no-repeat;
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 14px;
+  aspect-ratio: 112.16 / 60.77;
+  background: var(--dashai-accent);
+  -webkit-mask: var(--logo-line);
+  mask: var(--logo-line);
+}
+
+/* ── Page not found ── */
+.not-found {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 48px 16px;
+}
+
+.not-found__box {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  padding: 56px 24px;
+  border: 1px dashed var(--dashai-border-hover);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.not-found__box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--dashai-accent);
+  -webkit-mask: url("../../static/img/dashai-line-pattern.svg") 0 0 / 120px
+    37.77px;
+  mask: url("../../static/img/dashai-line-pattern.svg") 0 0 / 120px 37.77px;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.not-found__box > * {
+  position: relative;
+}
+
+.not-found__mark {
+  display: block;
+  width: 72px;
+  aspect-ratio: 219 / 237;
+  margin: 0 auto 20px;
+  background: #a7c7ff;
+  -webkit-mask: url("../../static/img/dashai-isotype.svg") center / contain
+    no-repeat;
+  mask: url("../../static/img/dashai-isotype.svg") center / contain no-repeat;
+}
+
+[data-theme="dark"] .not-found__mark {
+  background: #3a3f48;
+}
+
+.not-found h1 {
+  margin-bottom: 8px;
+  font-size: var(--text-24);
+}
+
+.not-found p {
+  margin-bottom: 16px;
+  font-size: var(--text-16);
+  color: var(--dashai-text-secondary);
 }
 
 /* ── Code blocks ── */
+/* Geist Mono joins "==" and "--" into one sign, which is misleading in commands */
+code,
+pre {
+  font-variant-ligatures: none;
+}
+
 .prism-code {
   background: var(--dashai-bg-code) !important;
   border: 1px solid var(--dashai-code-border);
-  border-left: 3px solid var(--dashai-accent);
   border-radius: 8px;
-  font-size: 0.8125rem;
-}
-
-[data-section="discover"] .prism-code {
-  border-left-color: var(--dashai-discover);
-}
-
-[data-section="learn"] .prism-code {
-  border-left-color: var(--dashai-learn);
-}
-
-[data-section="deep-dive"] .prism-code {
-  border-left-color: var(--dashai-deep-dive);
-}
-
-[data-section="build"] .prism-code {
-  border-left-color: var(--dashai-build);
-}
-
-[data-section="components"] .prism-code {
-  border-left-color: var(--dashai-discover);
+  font-size: var(--text-14);
 }
 
 .codeBlockContainer_node_modules-\@docusaurus-theme-classic-lib-theme-CodeBlock-Content-styles-module {
@@ -844,7 +930,31 @@ code {
   border: 1px solid var(--dashai-border);
   border-radius: 4px;
   padding: 1px 5px;
-  font-size: 0.875em;
+  font-size: var(--text-14);
+}
+
+/* Inline code next to smaller or larger text */
+td code,
+th code,
+small,
+small code {
+  font-size: var(--text-13);
+}
+
+.table-of-contents code {
+  font-size: var(--text-12);
+}
+
+h1 code,
+h2 code,
+h3 code,
+.sk-params--method code,
+.sk-params--returns code {
+  font-size: inherit;
+}
+
+.theme-edit-this-page {
+  font-size: var(--text-14);
 }
 
 pre code {
@@ -853,30 +963,52 @@ pre code {
   padding: 0;
 }
 
-/* ── Admonitions (info / warning / tip) ── */
+/* ── Admonitions (note / info / tip / warning / danger) ── */
+/* The text is the normal one: the feedback color of the app is only in the
+   icon, the border and a soft background */
+.alert {
+  --alert-color: var(--dashai-text-secondary);
+  --ifm-alert-border-width: 1px;
+  --ifm-alert-border-left-width: 1px;
+  --ifm-alert-foreground-color: var(--dashai-text-primary);
+  --ifm-alert-background-color: color-mix(
+    in srgb,
+    var(--alert-color) 10%,
+    transparent
+  );
+  --ifm-alert-border-color: color-mix(
+    in srgb,
+    var(--alert-color) 45%,
+    transparent
+  );
+}
+
+.alert--secondary {
+  --ifm-alert-background-color: var(--dashai-bg-code);
+}
+
 .alert--info {
-  --ifm-alert-background-color: rgba(33, 150, 243, 0.1);
-  --ifm-alert-border-color: rgba(33, 150, 243, 0.24);
-  --ifm-alert-color: var(--dashai-info);
+  --alert-color: var(--dashai-info);
+}
+
+.alert--success {
+  --alert-color: var(--dashai-success);
 }
 
 .alert--warning {
-  --ifm-alert-background-color: rgba(237, 108, 2, 0.1);
-  --ifm-alert-border-color: rgba(237, 108, 2, 0.24);
-  --ifm-alert-color: var(--dashai-warning);
-}
-
-.alert--success,
-.alert--tip {
-  --ifm-alert-background-color: rgba(67, 160, 71, 0.1);
-  --ifm-alert-border-color: rgba(67, 160, 71, 0.24);
-  --ifm-alert-color: var(--dashai-success);
+  --alert-color: var(--dashai-warning);
 }
 
 .alert--danger {
-  --ifm-alert-background-color: rgba(211, 47, 47, 0.1);
-  --ifm-alert-border-color: rgba(211, 47, 47, 0.24);
-  --ifm-alert-color: var(--dashai-error);
+  --alert-color: var(--dashai-error);
+}
+
+.theme-admonition [class*="admonitionHeading"] {
+  text-transform: none;
+}
+
+.theme-admonition [class*="admonitionIcon"] svg {
+  fill: var(--alert-color);
 }
 
 /* ── Footer - minimal single bar ── */
@@ -898,7 +1030,7 @@ pre code {
 }
 
 .footer__copyright {
-  font-size: 0.71875rem; /* 11.5px */
+  font-size: var(--text-12);
   color: var(--dashai-text-dim);
   text-align: center;
   padding: 0;
@@ -909,787 +1041,13 @@ pre code {
   color: var(--dashai-text-dim);
 }
 
-/* ══ Homepage - full-bleed, fills viewport so the footer band sits at the bottom ══ */
-.dashai-home {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100vh - var(--ifm-navbar-height));
-}
-
-/* Centered inner container for full-bleed sections */
-.dashai-wrap {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 40px;
-  position: relative;
-  z-index: 1;
-}
-
-/* Decorative isotype watermark */
-.dashai-wm {
-  position: absolute;
-  pointer-events: none;
-  color: var(--dashai-accent);
-  opacity: 0.05;
-  z-index: 0;
-}
-.dashai-wm svg,
-.dashai-wm.dashai-wm svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.dashai-wm--hero {
-  top: -90px;
-  right: -70px;
-  width: 460px;
-  transform: rotate(-8deg);
-}
-.dashai-wm--cta {
-  bottom: -120px;
-  left: -90px;
-  width: 380px;
-  transform: rotate(-12deg);
-  color: var(--dashai-accent);
-  opacity: 0.05;
-}
-
-/* ── Hero ── */
-.dashai-hero {
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--dashai-border);
-  background:
-    radial-gradient(
-      1100px 440px at 82% -12%,
-      var(--dashai-discover-bg),
-      transparent 60%
-    ),
-    radial-gradient(
-      820px 360px at -5% 115%,
-      var(--dashai-accent-glow),
-      transparent 60%
-    );
-  padding: 92px 0 84px;
-}
-
-.dashai-hero__inner {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 40px;
-  position: relative;
-  z-index: 1;
-}
-
-.dashai-hero__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--dashai-text-secondary);
-  background: var(--dashai-bg-surface);
-  border: 1px solid var(--dashai-border);
-  padding: 6px 14px;
-  border-radius: 999px;
-  margin-bottom: 28px;
-}
-.dashai-hero__led {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--dashai-accent);
-  box-shadow: 0 0 0 4px var(--dashai-accent-glow);
-  flex-shrink: 0;
-}
-.dashai-hero__sep {
-  color: var(--dashai-text-dim);
-}
-.dashai-hero__pill-accent {
-  color: var(--dashai-accent);
-}
-
-.dashai-hero__title {
-  font-size: 3rem;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-  font-family: var(--ifm-heading-font-family);
-  color: var(--dashai-text-primary);
-  max-width: 18ch;
-  margin: 0 0 20px;
-}
-.dashai-hero__accent {
-  color: var(--dashai-accent);
-}
-.dashai-hero__sub {
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  font-weight: 300;
-  color: var(--dashai-text-secondary);
-  max-width: 58ch;
-  margin: 0 0 32px;
-}
-.dashai-hero__cta {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-/* ── Buttons ── */
-.dashai-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  padding: 10px 18px;
-  border-radius: 4px;
-  border: 1px solid var(--dashai-border-hover);
-  background: var(--dashai-bg-surface);
-  color: var(--dashai-text-primary) !important;
-  text-decoration: none !important;
-  transition:
-    border-color 0.15s,
-    background 0.15s,
-    transform 0.12s;
-}
-.dashai-btn:hover {
-  border-color: var(--dashai-border-active);
-  background: var(--dashai-accent-glow);
-  transform: translateY(-1px);
-  text-decoration: none !important;
-}
-.dashai-btn svg {
-  width: 16px;
-  height: 16px;
-}
-.dashai-btn--blue {
-  background: #2c7aff;
-  border-color: #2c7aff;
-  color: #fefeff !important;
-}
-.dashai-btn--blue:hover {
-  background: #1a5fa3;
-  border-color: #1a5fa3;
-}
-
-/* ── Section + section head ── */
-.dashai-section {
-  padding: 76px 0;
-}
-.dashai-section--ack {
-  padding-bottom: 88px;
-}
-
-.dashai-sec-head {
-  max-width: 62ch;
-  margin-bottom: 36px;
-}
-.dashai-sec-head__eyebrow {
-  display: block;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--dashai-text-muted);
-  margin-bottom: 14px;
-}
-.dashai-sec-head__eyebrow .num {
-  color: var(--dashai-accent);
-  font-weight: 500;
-}
-.dashai-sec-head__title {
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--dashai-text-primary);
-  margin: 0 0 10px;
-}
-.dashai-sec-head__lead {
-  font-size: 0.9375rem;
-  color: var(--dashai-text-secondary);
-  line-height: 1.6;
-  margin: 0;
-}
-
-/* 4 macro-section cards - wide grid */
-.dashai-cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-@media (max-width: 1100px) {
-  .dashai-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-@media (max-width: 600px) {
-  .dashai-cards {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Card - app HomeButton anatomy. Per-section accent flows through --card-* props. */
-.dashai-landing-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 22px 24px;
-  border: 1px solid var(--dashai-border);
-  border-radius: 4px;
-  background: var(--dashai-bg-surface);
-  text-decoration: none;
-  color: inherit;
-  position: relative;
-  overflow: hidden;
-  transition:
-    border-color 0.2s,
-    background 0.2s,
-    transform 0.15s;
-}
-
-.dashai-landing-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 10%;
-  right: 10%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--card-accent),
-    transparent
-  );
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-
-.dashai-landing-card:hover {
-  transform: translateY(-1px);
-  border-color: var(--card-border);
-  background: var(--card-glow);
-  text-decoration: none;
-  color: inherit;
-}
-
-.dashai-landing-card:hover::before {
-  opacity: 1;
-}
-
-.dashai-landing-card:hover .dashai-landing-card__arrow {
-  transform: translateX(3px);
-  color: var(--card-accent);
-}
-
-/* Per-section accent slots */
-.dashai-landing-card--discover {
-  --card-accent: var(--dashai-discover);
-  --card-dim: var(--dashai-discover-bg);
-  --card-border: var(--dashai-discover-border);
-  --card-glow: var(--dashai-discover-glow);
-}
-.dashai-landing-card--learn {
-  --card-accent: var(--dashai-learn);
-  --card-dim: var(--dashai-learn-bg);
-  --card-border: var(--dashai-learn-border);
-  --card-glow: var(--dashai-learn-glow);
-}
-.dashai-landing-card--deep-dive {
-  --card-accent: var(--dashai-deep-dive);
-  --card-dim: var(--dashai-deep-dive-bg);
-  --card-border: var(--dashai-deep-dive-border);
-  --card-glow: var(--dashai-deep-dive-glow);
-}
-.dashai-landing-card--build {
-  --card-accent: var(--dashai-build);
-  --card-dim: var(--dashai-build-bg);
-  --card-border: var(--dashai-build-border);
-  --card-glow: var(--dashai-build-glow);
-}
-
-.dashai-landing-card__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.dashai-landing-card__icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--card-dim);
-  color: var(--card-accent);
-  flex-shrink: 0;
-}
-
-.dashai-landing-card__icon svg {
-  width: 25px;
-  height: 25px;
-}
-
-/* Shared monospace badge - used by status tag and footer chips */
-.dashai-landing-card__badge {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.53125rem; /* 8.5px */
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  line-height: 1;
-  border-radius: 2px;
-  border: 1px solid var(--card-border);
-  background: var(--card-dim);
-  color: var(--card-accent);
-}
-
-.dashai-landing-card__tag {
-  display: inline-block;
-  padding: 3px 8px;
-}
-
-.dashai-landing-card__chip {
-  padding: 2px 7px;
-}
-
-.dashai-landing-card__title {
-  font-size: 1.25rem; /* 20px, app h4 */
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--dashai-text-primary);
-  line-height: 1.25;
-  margin: 0 0 5px;
-}
-
-.dashai-landing-card__desc {
-  font-size: 0.8125rem;
-  font-weight: 300;
-  color: var(--dashai-text-secondary);
-  line-height: 1.65;
-  margin: 0;
-  flex-grow: 1;
-}
-
-.dashai-landing-card__footer {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--dashai-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.dashai-landing-card__chips {
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.dashai-landing-card__arrow {
-  font-size: 1.375rem; /* 22px */
-  line-height: 1;
-  color: var(--dashai-text-dim);
-  transition:
-    color 0.15s,
-    transform 0.15s;
-  flex-shrink: 0;
-  margin-left: 16px;
-}
-
-/* "New to DashAI?" - full-bleed branded CTA band (distinct in both themes) */
-/* "New to DashAI?" - teal strip with a filled accent square, below the cards */
-.dashai-startcta {
-  margin-top: 28px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 18px 22px;
-  border: 1px solid var(--dashai-learn-border);
-  border-radius: 4px;
-  background: var(--dashai-learn-bg);
-}
-.dashai-startcta__icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--dashai-learn);
-  color: var(--dashai-bg-surface);
-  flex-shrink: 0;
-}
-.dashai-startcta__icon svg {
-  width: 20px;
-  height: 20px;
-}
-.dashai-startcta__body {
-  flex: 1;
-  min-width: 240px;
-}
-.dashai-startcta__heading {
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--dashai-text-primary);
-  margin-bottom: 3px;
-}
-.dashai-startcta__text {
-  font-size: 0.875rem;
-  font-weight: 300;
-  line-height: 1.55;
-  color: var(--dashai-text-secondary);
-}
-
-/* Full-bleed branded footer band (acknowledgments) */
-.dashai-cta-band {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      820px 320px at 88% 130%,
-      rgba(44, 122, 255, 0.22),
-      transparent 62%
-    ),
-    linear-gradient(115deg, #001c34 0%, #191817 100%);
-  border-top: 1px solid rgba(254, 254, 255, 0.12);
-  border-bottom: 1px solid rgba(254, 254, 255, 0.12);
-  padding: 56px 0;
-}
-
-.dashai-footer-band {
-  padding: 64px 0;
-  margin-top: auto;
-  background: transparent;
-  border-top: 1px solid var(--dashai-border);
-  border-bottom: none;
-}
-.dashai-footer-band__inner {
-  position: relative;
-  z-index: 1;
-}
-.dashai-footer-band__head {
-  max-width: 70ch;
-  margin-bottom: 32px;
-}
-.dashai-footer-band__eyebrow {
-  display: block;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--dashai-text-muted);
-  margin-bottom: 14px;
-}
-.dashai-footer-band__eyebrow .num {
-  color: var(--dashai-accent);
-  font-weight: 500;
-}
-.dashai-footer-band__title {
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--dashai-text-primary);
-  margin: 0 0 10px;
-}
-.dashai-footer-band__lead {
-  font-size: 0.9375rem;
-  font-weight: 300;
-  line-height: 1.6;
-  color: var(--dashai-text-secondary);
-  margin: 0;
-}
-
-.dashai-cta__btn {
-  padding: 7px 18px;
-  border-radius: 4px;
-  background: #2c7aff;
-  color: #fefeff !important;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-  text-decoration: none !important;
-  transition: background 0.15s;
-}
-
-.dashai-cta__btn:hover {
-  background: #1a5fa3;
-  color: #fefeff !important;
-  text-decoration: none !important;
-}
-
-/* Acknowledgments - open section, refined logo row */
-.dashai-ack__logos {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-  width: 100%;
-}
-
-@media (max-width: 900px) {
-  .dashai-ack__logos {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .dashai-ack__logos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.dashai-ack__logo-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100px;
-  padding: 18px;
-  background: #ffffff;
-  border: 1px solid var(--dashai-border);
-  border-radius: 4px;
-  transition:
-    border-color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-  cursor: pointer;
-  text-decoration: none;
-  min-width: 0;
-}
-
-.dashai-ack__logo-card:hover {
-  border-color: var(--dashai-border-active);
-  transform: translateY(-2px);
-  box-shadow: var(--dashai-shadow);
-  text-decoration: none;
-}
-
-.dashai-ack__logo {
-  max-width: 100%;
-  max-height: 52px;
-  object-fit: contain;
-  filter: grayscale(1);
-  opacity: 0.55;
-  transition:
-    filter 0.25s ease,
-    opacity 0.25s ease;
-}
-
-.dashai-ack__logo--small {
-  max-height: 68px;
-}
-
-.dashai-ack__logo-card:hover .dashai-ack__logo {
-  filter: grayscale(0);
-  opacity: 1;
-}
-
-/* kept for legacy compatibility */
-.dashai-info {
-  border-left: 3px solid var(--ifm-color-primary);
-  background: var(--dashai-accent-glow);
-  padding: 12px 16px;
-  border-radius: 0 8px 8px 0;
-  font-size: 0.875rem;
-  margin-bottom: 32px;
-  color: var(--dashai-text-muted);
-  line-height: 1.6;
-}
-
-.dashai-section-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-bottom: 14px;
-  color: var(--dashai-text-primary);
-}
-
-/* ── Homepage section cards ── */
-.dashai-section-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 32px;
-}
-
-.dashai-section-card {
-  display: block;
-  padding: 20px 22px;
-  border-radius: 10px;
-  border: 1px solid var(--dashai-border);
-  background: var(--dashai-bg-surface);
-  text-decoration: none;
-  color: inherit;
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s,
-    border-color 0.15s;
-  border-left: 3px solid transparent;
-}
-
-.dashai-section-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  text-decoration: none;
-  color: inherit;
-}
-
-[data-theme="dark"] .dashai-section-card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-}
-
-.dashai-section-card--discover {
-  border-left-color: var(--dashai-discover);
-  background: var(--dashai-discover-bg);
-}
-.dashai-section-card--learn {
-  border-left-color: var(--dashai-learn);
-  background: var(--dashai-learn-bg);
-}
-.dashai-section-card--deep-dive {
-  border-left-color: var(--dashai-deep-dive);
-  background: var(--dashai-deep-dive-bg);
-}
-.dashai-section-card--build {
-  border-left-color: var(--dashai-build);
-  background: var(--dashai-build-bg);
-}
-
-.dashai-section-card__label {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin: 0 0 6px;
-}
-
-.dashai-section-card--discover .dashai-section-card__label {
-  color: var(--dashai-discover);
-}
-.dashai-section-card--learn .dashai-section-card__label {
-  color: var(--dashai-learn);
-}
-.dashai-section-card--deep-dive .dashai-section-card__label {
-  color: var(--dashai-deep-dive);
-}
-.dashai-section-card--build .dashai-section-card__label {
-  color: var(--dashai-build);
-}
-
-.dashai-section-card__title {
-  font-size: 1rem;
-  font-weight: 600;
-  margin: 0 0 5px;
-  color: var(--dashai-text-primary);
-}
-
-.dashai-section-card__desc {
-  font-size: 0.8125rem;
-  color: var(--dashai-text-muted);
-  margin: 0;
-  line-height: 1.45;
-}
-
-/* ── Legacy card styles (kept for compatibility) ── */
-.dashai-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 32px;
-}
-
-.dashai-card {
-  display: block;
-  padding: 18px 20px;
-  border-radius: 10px;
-  border: 1px solid var(--dashai-border);
-  background: var(--dashai-bg-surface);
-  text-decoration: none;
-  color: inherit;
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s,
-    border-color 0.15s;
-}
-
-.dashai-card:hover {
-  border-color: var(--dashai-border-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  text-decoration: none;
-  color: inherit;
-}
-
-[data-theme="dark"] .dashai-card:hover {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-}
-
-.dashai-card__title {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  margin: 0 0 4px;
-  color: var(--dashai-text-primary);
-}
-
-.dashai-card__desc {
-  font-size: 0.8125rem;
-  color: var(--dashai-text-muted);
-  margin: 0;
-  line-height: 1.4;
-}
-
-.dashai-ack {
-  padding: 16px 20px;
-  border-radius: 10px;
-  border: 1px solid var(--dashai-border);
-  background: var(--dashai-bg-surface);
-  font-size: 0.8125rem;
-  color: var(--dashai-text-muted);
-}
-
-.dashai-ack__logos {
-  margin: 0 0 12px;
-}
-
-.dashai-ack p {
-  margin: 0 0 12px;
-}
-
-/* ── Doc page header block ── */
-.dashai-page-header {
-  border-left: 3px solid var(--ifm-color-primary);
-  background: var(--dashai-accent-glow);
-  padding: 14px 18px;
-  border-radius: 0 8px 8px 0;
-  margin-bottom: 28px;
-}
-
-.dashai-page-header--discover {
-  border-left-color: var(--dashai-discover);
-  background: var(--dashai-discover-bg);
-}
-.dashai-page-header--learn {
-  border-left-color: var(--dashai-learn);
-  background: var(--dashai-learn-bg);
-}
-.dashai-page-header--deep-dive {
-  border-left-color: var(--dashai-deep-dive);
-  background: var(--dashai-deep-dive-bg);
-}
-.dashai-page-header--build {
-  border-left-color: var(--dashai-build);
-  background: var(--dashai-build-bg);
-}
-
 /* ── Breadcrumbs ── */
+/* The links have a side padding: this lines up the icon with the text */
+.breadcrumbs {
+  --ifm-breadcrumb-item-background-active: transparent;
+  margin-left: -12px;
+}
+
 .breadcrumbs__item--active .breadcrumbs__link {
   color: var(--dashai-text-muted);
   background: none;
@@ -1697,35 +1055,47 @@ pre code {
 
 .breadcrumbs__link {
   color: var(--dashai-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-13);
 }
 
 .breadcrumbs__link:hover {
-  color: var(--dashai-accent);
+  color: var(--dashai-accent-text);
   background: none;
 }
 
-[data-section="discover"] .breadcrumbs__link:hover {
-  color: var(--dashai-discover);
-}
-
-[data-section="learn"] .breadcrumbs__link:hover {
-  color: var(--dashai-learn);
-}
-
-[data-section="deep-dive"] .breadcrumbs__link:hover {
-  color: var(--dashai-deep-dive);
-}
-
-[data-section="build"] .breadcrumbs__link:hover {
-  color: var(--dashai-build);
-}
-
-[data-section="components"] .breadcrumbs__link:hover {
-  color: var(--dashai-discover);
-}
-
 /* ── Pagination ── */
+/* Thin arrows, as in the sidebar, instead of the « » of the default theme */
+.pagination-nav__link .pagination-nav__label::before,
+.pagination-nav__link .pagination-nav__label::after {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.pagination-nav__link .pagination-nav__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pagination-nav__link--next .pagination-nav__label {
+  justify-content: flex-end;
+}
+
+.pagination-nav__link--prev .pagination-nav__label::before {
+  content: "";
+  margin-left: 2px;
+  transform: rotate(-45deg);
+}
+
+.pagination-nav__link--next .pagination-nav__label::after {
+  content: "";
+  margin-right: 2px;
+  transform: rotate(135deg);
+}
+
 .pagination-nav__link {
   border: 1px solid var(--dashai-border);
   background: var(--dashai-bg-surface);
@@ -1740,80 +1110,116 @@ pre code {
   background: var(--dashai-accent-glow);
 }
 
-[data-section="discover"] .pagination-nav__link:hover {
-  border-color: var(--dashai-discover-border);
-  background: var(--dashai-discover-bg);
-}
-
-[data-section="learn"] .pagination-nav__link:hover {
-  border-color: var(--dashai-learn-border);
-  background: var(--dashai-learn-bg);
-}
-
-[data-section="deep-dive"] .pagination-nav__link:hover {
-  border-color: var(--dashai-deep-dive-border);
-  background: var(--dashai-deep-dive-bg);
-}
-
-[data-section="build"] .pagination-nav__link:hover {
-  border-color: var(--dashai-build-border);
-  background: var(--dashai-build-bg);
-}
-
-[data-section="components"] .pagination-nav__link:hover {
-  border-color: var(--dashai-discover-border);
-  background: var(--dashai-discover-bg);
-}
-
 .pagination-nav__sublabel {
   color: var(--dashai-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-13);
 }
 
 .pagination-nav__label {
   color: var(--dashai-text-primary);
 }
 
-/* ── Tables ── */
-table {
-  border-collapse: collapse;
-  width: 100%;
+/* Phones: the arrow goes next to "Previous" and "Next", so the title has the
+   whole width of its box */
+@media (max-width: 600px) {
+  .pagination-nav {
+    gap: 12px;
+  }
+
+  .pagination-nav__link {
+    padding: 12px;
+  }
+
+  .pagination-nav__link .pagination-nav__label {
+    display: block;
+    font-size: var(--text-14);
+    line-height: 1.4;
+  }
+
+  .pagination-nav__link .pagination-nav__label::before,
+  .pagination-nav__link .pagination-nav__label::after {
+    display: none;
+  }
+
+  .pagination-nav__sublabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .pagination-nav__link--next .pagination-nav__sublabel {
+    justify-content: flex-end;
+  }
+
+  .pagination-nav__link--prev .pagination-nav__sublabel::before,
+  .pagination-nav__link--next .pagination-nav__sublabel::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 1.5px 0 0 1.5px;
+    transform: rotate(-45deg);
+  }
+
+  .pagination-nav__link--next .pagination-nav__sublabel::after {
+    transform: rotate(135deg);
+  }
 }
 
-th {
+/* ── Tables ── */
+/* Same as the tables in the messages of the app: a frame, a soft header and a
+   line between rows */
+.table-frame {
+  margin-bottom: var(--ifm-spacing-vertical);
+  overflow-x: auto;
+  border: 1px solid var(--dashai-border-hover);
+  border-radius: 8px;
+}
+
+.table-frame table {
+  display: table;
+  width: 100%;
+  margin: 0;
+}
+
+.table-frame thead,
+.table-frame tr,
+.table-frame tr:nth-child(2n) {
+  border: none;
+  background: none;
+}
+
+.table-frame th,
+.table-frame td {
+  border: none;
+  padding: 8px 12px;
+  font-size: var(--text-14);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-frame th {
   background: var(--dashai-bg-elevated);
   color: var(--dashai-text-primary);
-  font-weight: 600;
-  font-size: 0.8125rem;
+  text-align: left;
 }
 
-td,
-th {
-  border: 1px solid var(--dashai-border);
-  padding: 8px 12px;
-  font-size: 0.8125rem;
+.table-frame td {
+  border-top: 1px solid var(--dashai-border);
 }
 
-tr:nth-child(even) {
-  background: var(--dashai-bg-surface);
-}
-
-tr:nth-child(odd) {
-  background: color-mix(in srgb, var(--dashai-bg-elevated) 84%, transparent);
-}
-
-tbody tr:hover {
-  background: var(--dashai-accent-glow);
+.table-frame tbody tr:first-child td {
+  border-top-color: var(--dashai-border-hover);
 }
 
 .theme-doc-markdown a,
 .theme-doc-markdown a code {
-  color: var(--dashai-section-accent);
+  color: var(--dashai-accent-text);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
   text-decoration-color: color-mix(
     in srgb,
-    var(--dashai-section-accent) 45%,
+    var(--dashai-accent-text) 45%,
     transparent
   );
   text-underline-offset: 0.18em;
@@ -1822,11 +1228,11 @@ tbody tr:hover {
 .theme-doc-markdown a:hover,
 .theme-doc-markdown a:hover code {
   text-decoration-thickness: 2px;
-  text-decoration-color: var(--dashai-section-accent);
+  text-decoration-color: var(--dashai-accent-text);
 }
 
 .theme-doc-markdown a:focus-visible {
-  outline-color: var(--dashai-section-accent);
+  outline-color: var(--dashai-accent-text);
 }
 
 /* ── Search ── */
@@ -1835,97 +1241,382 @@ tbody tr:hover {
   border: 1px solid var(--dashai-border);
   color: var(--dashai-text-primary);
   border-radius: 6px;
-  font-size: 0.8125rem;
+  font-size: var(--text-14);
 }
 
 .navbar__search-input:focus {
   border-color: var(--dashai-border-active);
 }
 
-/* ── Mobile sidebar ── */
-.navbar-sidebar {
-  background: var(--ifm-navbar-background-color);
-  border-right: 1px solid var(--dashai-border);
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.12);
+/* ── Mobile menu, as in www.dash-ai.com ── */
+:root {
+  --ifm-navbar-sidebar-width: min(320px, 88vw);
 }
 
-[data-theme="dark"] .navbar-sidebar {
-  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
+.navbar-sidebar {
+  background: var(--dashai-bg-base);
+  box-shadow: none;
 }
 
 .navbar-sidebar__brand {
   height: var(--ifm-navbar-height);
-  padding: 0 12px;
+  padding: 0 6px 0 8px;
   border-bottom: 1px solid var(--dashai-border);
+  box-shadow: none;
+}
+
+.navbar-sidebar__close {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.navbar-sidebar__close svg {
-  color: var(--dashai-text-secondary);
-}
-
-.navbar-sidebar__close:hover svg {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   color: var(--dashai-text-primary);
 }
 
-/* Nav items inside sidebar */
+.navbar-sidebar__items {
+  height: calc(100% - var(--ifm-navbar-height));
+}
+
+.navbar-sidebar__item {
+  padding: 0;
+}
+
+.navbar-sidebar .theme-doc-sidebar-menu {
+  margin: 0;
+  padding: 8px;
+}
+
 .navbar-sidebar .menu__link {
+  font-size: var(--text-14);
+}
+
+.mobile-menu__group {
+  padding: 8px 0;
+  border-top: 1px solid var(--dashai-border);
+}
+
+.mobile-menu__group:first-child {
+  border-top: 0;
+}
+
+.mobile-menu__group h2 {
+  margin: 0;
+  padding: 8px 16px 4px;
+  font-size: var(--text-13);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
   color: var(--dashai-text-secondary);
-  border-radius: 6px;
-  font-size: 0.9rem;
 }
 
-.navbar-sidebar .menu__link:hover {
+.navbar-sidebar .mobile-menu__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: inherit;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  text-align: left;
   color: var(--dashai-text-primary);
-  background: var(--dashai-accent-glow);
 }
 
-.navbar-sidebar .menu__link--active {
-  color: var(--dashai-accent) !important;
-  font-weight: 600;
+.navbar-sidebar .mobile-menu__item:hover {
+  background: var(--dashai-bg-elevated);
+  text-decoration: none;
 }
 
-/* GitHub link row in sidebar */
-.navbar-sidebar .navbar-github-icon {
+.navbar-sidebar .menu__link--active.mobile-menu__item {
+  background: var(--dashai-blue-dim);
+}
+
+.menu__link--active .mobile-menu__title {
+  color: var(--dashai-accent-text);
+}
+
+.mobile-menu__item > svg {
+  flex: none;
+}
+
+.menu__link.mobile-menu__item > svg {
+  width: 10px;
+  margin-top: 8px;
+  color: #2c7aff;
+}
+
+.mobile-menu__title,
+.mobile-menu__desc {
+  display: block;
+}
+
+.mobile-menu__title {
+  font-weight: 500;
+}
+
+.mobile-menu__desc {
+  font-size: var(--text-13);
+  font-weight: 400;
+  color: var(--dashai-text-secondary);
+}
+
+.navbar-sidebar .mobile-menu__theme {
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.mobile-menu__languages {
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+}
+
+.mobile-menu__languages a {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: auto;
-  padding: 8px 12px;
-  border: none;
+  min-height: 40px;
+  padding: 0 10px;
   border-radius: 6px;
-  width: 100%;
-  color: var(--dashai-text-secondary);
-}
-
-.navbar-sidebar .navbar-github-icon:hover {
+  font-size: var(--text-14);
   color: var(--dashai-text-primary);
-  background: var(--dashai-accent-glow);
-  border: none;
 }
 
-.navbar-sidebar .navbar-github-icon__label {
-  display: inline;
-  font-size: 0.9rem;
+.mobile-menu__languages a:hover,
+.mobile-menu__languages a[aria-current] {
+  background: var(--dashai-bg-elevated);
+  text-decoration: none;
+}
+
+.mobile-menu__languages a[aria-current] {
+  font-weight: 500;
+}
+
+.mobile-menu__code {
+  width: 30px;
+  border-radius: 4px;
+  background: var(--dashai-border);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: var(--text-12);
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Darker than #2c7aff, so the white text has enough contrast */
+.mobile-menu__languages a[aria-current] .mobile-menu__code {
+  background: #1f66e5;
+  color: #fefeff;
 }
 
 /* Back button */
 .navbar-sidebar__back {
-  display: block;
+  position: static;
   width: 100%;
-  padding: 10px 16px;
-  margin-bottom: 4px;
-  text-align: left;
-  font-size: 0.875rem;
-  color: var(--dashai-text-secondary);
+  margin: 0;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--dashai-border);
-  transition: color 0.15s;
+  background: none;
+  text-align: left;
+  font-size: var(--text-14);
+  font-weight: 500;
+  color: var(--dashai-text-secondary);
 }
 
 .navbar-sidebar__back:hover {
-  color: var(--dashai-accent);
+  color: var(--dashai-accent-text);
+}
+
+/* ── "On this page" on phones and tablets: a row between two thin lines ── */
+article .theme-doc-toc-mobile {
+  margin: 20px 0 28px;
+  border: solid var(--dashai-border);
+  border-width: 1px 0;
+  border-radius: 0;
+  background: none;
+}
+
+article .theme-doc-toc-mobile > button {
+  min-height: 44px;
+  padding: 0;
+  font-size: var(--text-14);
+  font-weight: 500;
+  color: var(--dashai-text-primary);
+}
+
+article .theme-doc-toc-mobile > button::after {
+  width: 18px;
+  height: 18px;
+  background-size: 1.15rem 1.15rem;
+}
+
+article .theme-doc-toc-mobile > div > ul {
+  margin: 0;
+  padding: 0 0 10px;
+  border: 0;
+  font-size: var(--text-14);
+}
+
+article .theme-doc-toc-mobile ul ul {
+  padding-left: 16px;
+}
+
+article .theme-doc-toc-mobile ul li {
+  margin: 0;
+}
+
+article .theme-doc-toc-mobile li a {
+  padding: 7px 0;
+  line-height: 1.5;
+  color: var(--dashai-text-secondary);
+}
+
+article .theme-doc-toc-mobile li a:hover {
+  color: var(--dashai-accent-text);
+}
+
+/* Full width layout: the navbar spans the window, the sidebar sits on the left
+   edge, the table of contents on the right edge and the text is centered
+   between them */
+@media (min-width: 997px) {
+  :root {
+    --docs-edge: 24px;
+    --docs-toc-width: 280px;
+    --docs-text-max: 768px;
+  }
+
+  /* More specific than the :root of the theme, which loads later */
+  html:root {
+    --doc-sidebar-width: 304px;
+  }
+
+  .navbar {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .navbar__inner {
+    flex-wrap: nowrap;
+    padding: 0 var(--docs-edge);
+  }
+
+  /* The brand and the right items take the same space, so the section links
+     stay in the center of the window */
+  .navbar__inner > .navbar__items:first-child {
+    display: contents;
+  }
+
+  .navbar__brand {
+    flex: 1 0 0;
+    min-width: max-content;
+  }
+
+  .navbar__logo {
+    margin-left: 0;
+  }
+
+  .navbar__items--right {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: 12px;
+  }
+
+  /* Only the search box shrinks when space runs out */
+  [class*="navbarSearchContainer"] {
+    flex: 0 1 250px;
+    min-width: 0;
+  }
+
+  /* The labels line up with the logo */
+  .dashai-sidebar-desktop,
+  .dashai-sidebar-desktop .menu {
+    background: transparent;
+  }
+
+  .dashai-sidebar-desktop .menu {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  /* Text column and table of contents */
+  [class*="docMainContainer"] > .container {
+    max-width: none !important;
+    padding: 0;
+  }
+
+  [class*="docMainContainer"] .row {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  [class*="docMainContainer"] .row > .col:first-child {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none !important;
+    padding: 0;
+  }
+
+  [class*="docMainContainer"] .row > .col--3 {
+    flex: 0 0 var(--docs-toc-width);
+    min-width: 0;
+    max-width: none;
+    padding: 0 var(--docs-edge) 0 0;
+  }
+
+  [class*="docItemContainer"] {
+    max-width: calc(var(--docs-text-max) + 2 * var(--docs-article-side));
+    margin: 0 auto;
+  }
+}
+
+/* Narrow desktop: the language menu shows only its icon and the side columns
+   get smaller, so the links and the text fit */
+@media (min-width: 997px) and (max-width: 1290px) {
+  :root {
+    --docs-toc-width: 220px;
+    --docs-article-side: 32px;
+  }
+
+  .navbar__brand {
+    margin-right: 16px;
+  }
+
+  .navbar__item.dropdown .navbar__link {
+    gap: 0;
+    font-size: 0;
+  }
+
+  .navbar__item.dropdown .navbar__link svg {
+    margin-right: 0;
+  }
+
+  [class*="searchHintContainer"] {
+    display: none !important;
+  }
+}
+
+@media (min-width: 997px) and (max-width: 1160px) {
+  :root {
+    --docs-edge: 16px;
+    --docs-toc-width: 190px;
+    --docs-article-side: 24px;
+  }
+
+  html:root {
+    --doc-sidebar-width: 256px;
+  }
+
+  .navbar__brand {
+    flex: 0 0 auto;
+  }
 }
 
 /* ── Navbar mobile ── */
@@ -1956,7 +1647,7 @@ tbody tr:hover {
     flex: 1 1 auto;
     min-width: 0;
     width: auto !important;
-    max-width: 180px !important;
+    max-width: min(180px, 100vw - 210px) !important;
     margin-left: 8px !important;
   }
 
@@ -1980,36 +1671,17 @@ tbody tr:hover {
     gap: 4px;
   }
 
-  .dashai-home {
-    padding: 28px 20px;
-  }
-
-  .dashai-landing-hero {
-    padding: 30px 24px;
-  }
-
-  .dashai-landing-cards {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  :root {
+    --docs-article-side: 24px;
   }
 
   article {
-    padding: 28px 24px;
+    padding-top: 28px;
+    padding-bottom: 28px;
   }
 }
 
 @media (max-width: 768px) {
-  .dashai-cta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .dashai-cta__btn {
-    width: 100%;
-    text-align: center;
-  }
-
   .table-of-contents {
     border-left: none;
     padding-left: 0;
@@ -2018,26 +1690,13 @@ tbody tr:hover {
 
 /* ── Responsive ── */
 @media (max-width: 640px) {
-  .dashai-section-cards {
-    grid-template-columns: 1fr;
+  :root {
+    --docs-article-side: 20px;
   }
-  .dashai-cards {
-    grid-template-columns: 1fr;
-  }
-  .dashai-home {
-    padding: 24px 14px;
-  }
-  .dashai-landing-hero {
-    padding: 24px 18px;
-  }
-  .dashai-landing-hero__title {
-    font-size: 1.62rem;
-  }
-  .dashai-landing-hero__subtitle {
-    font-size: 0.9rem;
-  }
+
   article {
-    padding: 24px 20px;
+    padding-top: 24px;
+    padding-bottom: 24px;
   }
 }
 
@@ -2048,75 +1707,36 @@ tbody tr:hover {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 20px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: var(--text-12);
+  font-weight: 600;
   background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
+  color: var(--dashai-accent-text);
   border: 1px solid var(--dashai-blue-border);
   margin-bottom: 14px;
   vertical-align: middle;
   font-family: var(--ifm-font-family-base);
 }
 
-/* Per-type badge tints - brand palette: blue=models/data, teal=generative, amber=datasets/converters */
-.sk-badge--task {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--model {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--generativemodel {
-  background: var(--dashai-teal-dim);
-  color: var(--dashai-teal);
-  border-color: var(--dashai-teal-border);
-}
-.sk-badge--dataloader {
-  background: var(--dashai-amber-dim);
-  color: var(--dashai-amber);
-  border-color: var(--dashai-amber-border);
-}
-.sk-badge--metric {
-  background: var(--dashai-teal-dim);
-  color: var(--dashai-teal);
-  border-color: var(--dashai-teal-border);
-}
-.sk-badge--optimizer {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
+/* Badges are blue, except for the types of the Data module (brown) and the
+   Generative module (teal), which use the accent of their module in the app */
+.sk-badge--dataloader,
+.sk-badge--datasetsource,
+.sk-badge--converter,
 .sk-badge--explorer {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--globalexplainer {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--localexplainer {
-  background: var(--dashai-blue-dim);
-  color: var(--dashai-blue);
-  border-color: var(--dashai-blue-border);
-}
-.sk-badge--converter {
   background: var(--dashai-amber-dim);
   color: var(--dashai-amber);
   border-color: var(--dashai-amber-border);
 }
-.sk-badge--job {
-  background: var(--dashai-bg-elevated);
-  color: var(--dashai-text-muted);
-  border-color: var(--dashai-border);
-}
-.sk-badge--generativetask {
+
+.sk-badge--generativemodel,
+.sk-badge--generativetask,
+.sk-badge--generativeworkflow,
+.sk-badge--chunkingmodel,
+.sk-badge--vectordatabase,
+.sk-badge--similaritymetric,
+.sk-badge--retriever,
+.sk-badge--querytransformation,
+.sk-badge--prompt {
   background: var(--dashai-teal-dim);
   color: var(--dashai-teal);
   border-color: var(--dashai-teal-border);
@@ -2126,11 +1746,10 @@ tbody tr:hover {
 .sk-sig {
   background: var(--dashai-bg-elevated);
   border: 1px solid var(--dashai-border);
-  border-left: 3px solid var(--dashai-blue);
   border-radius: 6px;
   padding: 12px 18px;
   font-family: var(--ifm-font-family-monospace);
-  font-size: 0.875rem;
+  font-size: var(--text-14);
   margin-bottom: 24px;
   word-break: break-all;
   line-height: 1.5;
@@ -2141,7 +1760,7 @@ tbody tr:hover {
 }
 
 .sk-sig__name {
-  color: var(--dashai-blue);
+  color: var(--dashai-accent-text);
 }
 
 /* Parameter definition list */
@@ -2152,10 +1771,10 @@ tbody tr:hover {
 
 .sk-params dt {
   font-family: var(--ifm-font-family-monospace);
-  font-size: 0.875rem;
+  font-size: var(--text-14);
   padding: 14px 0 3px;
   border-top: 1px solid var(--dashai-border);
-  color: var(--dashai-blue) !important;
+  color: var(--dashai-accent-text) !important;
   margin-top: 4px;
   line-height: 1.5;
 }
@@ -2170,7 +1789,7 @@ tbody tr:hover {
   margin: 0;
   padding: 4px 0 14px 18px;
   color: var(--dashai-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--text-14);
   border-left: 2px solid var(--dashai-border);
   line-height: 1.65;
 }
@@ -2188,7 +1807,7 @@ tbody tr:hover {
 
 /* Method title */
 .sk-method > p:first-of-type strong code {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--dashai-text-primary);
   background: transparent;
   border-color: var(--dashai-border);
@@ -2197,7 +1816,7 @@ tbody tr:hover {
 }
 
 .sk-method__name {
-  color: var(--dashai-teal);
+  color: var(--dashai-accent-text);
 }
 
 .sk-method__sig {
@@ -2213,12 +1832,17 @@ tbody tr:hover {
 /* Tighten the param list inside method sections */
 .sk-params--method dt,
 .sk-params--returns dt {
-  font-size: 0.8125rem;
+  font-size: var(--text-13);
   padding-top: 8px;
 }
 
 .sk-params--method dd,
 .sk-params--returns dd {
-  font-size: 0.8125rem;
+  font-size: var(--text-13);
   padding-bottom: 7px;
+}
+
+/* Component reference overview: its tables share the same column widths */
+.docs-doc-id-components-overview .markdown th:first-child {
+  width: 30%;
 }

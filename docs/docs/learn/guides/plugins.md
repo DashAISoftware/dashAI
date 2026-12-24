@@ -12,7 +12,7 @@ The plugin system is dashAI's extensibility mechanism. It allows new capabilitie
 
 ## How the Plugin System Works
 
-dashAI discovers plugins through Python's **entry points** mechanism. When a Python package declares a `dashai.plugins` entry point in its `pyproject.toml`, dashAI's component registry automatically picks it up on startup and makes its components available in the appropriate sections of the interface.
+Plugins are discovered through Python's **entry points** mechanism. When a Python package declares a `dashai.plugins` entry point in its `pyproject.toml`, dashAI's component registry automatically picks it up on startup and makes its components available in the appropriate sections of the interface.
 
 This means:
 
@@ -45,10 +45,10 @@ Navigate to the **PLUGINS** section in the top navigation bar. From there you ca
 
 1. Search for plugins published on PyPI by name or keyword.
 2. View plugin descriptions, supported component types, and version information.
-3. Install with a single click, and dashAI handles the pip installation and component registration automatically.
-4. Restart dashAI if prompted, since some plugins require a restart to fully register their components.
+3. Install with a single click, and dashAI handles the installation and component registration automatically.
+4. Upgrade or uninstall installed plugins from the same section.
 
-Once installed, new components appear immediately (or after restart) in their respective sections without any further configuration.
+Once installed, new components appear in their respective sections without restarting dashAI or any further configuration.
 
 ---
 
@@ -63,11 +63,11 @@ plugin_name/
 ├── README.md
 └── src/
     └── plugin_name/
-        ├── my_model.py
-        └── MyModel.json
+        ├── __init__.py
+        └── my_model.py
 ```
 
-Each component is implemented as a Python class that extends the appropriate dashAI base class, paired with a JSON schema file that describes its parameters for the interface.
+Each component is implemented as a Python class that extends the appropriate dashAI base class. Its parameters are declared in a `BaseSchema` class, from which dashAI builds the configuration form.
 
 The `pyproject.toml` must declare one entry point per component class:
 
@@ -83,13 +83,13 @@ And must include the appropriate keywords so dashAI can categorize the plugin:
 keywords = ["DashAI", "Package", "Model", "Task"]
 ```
 
-Valid keywords: `DashAI`, `Package`, `Task`, `Model`, `Dataloader`, `Converter`, `Explainer`
+Valid keywords: `DashAI`, `Package`, `Task`, `Model`, `Metric`, `Dataloader`, `Converter`, `Explainer`
 
 ---
 
 ## Notable Published Plugins
 
-dashAI's image generation capabilities are themselves distributed as plugins:
+Some image generation models are distributed as plugins:
 
 | Plugin                                           | What it adds                                     |
 | ------------------------------------------------ | ------------------------------------------------ |
@@ -97,7 +97,7 @@ dashAI's image generation capabilities are themselves distributed as plugins:
 | `dashai-flux-model-package`                      | Flux model for text-to-image generation          |
 | `dashai-stable-diffusion-controlnet-canny-model` | ControlNet with Canny edge conditioning          |
 
-This architecture, where even first party capabilities are plugins, means the core platform stays lean and every feature is opt in based on your hardware and use case.
+Others, such as Stable Diffusion 2, 3, and XL and several ControlNets, come built in. Distributing large models as plugins keeps the core platform lean, so you install them only if your hardware and use case need them.
 
 ---
 
@@ -106,13 +106,13 @@ This architecture, where even first party capabilities are plugins, means the co
 Building a plugin requires:
 
 1. Creating a Python class that extends the right dashAI base class for your component type (e.g., `TabularClassificationModel` for a tabular classification model).
-2. Creating a JSON schema file that describes the component's parameters. This is what dashAI uses to generate the configuration UI automatically.
+2. Declaring the component's parameters in a `BaseSchema` class. This is what dashAI uses to generate the configuration UI automatically.
 3. Packaging the code with proper `pyproject.toml` entry points.
-4. Testing locally by placing the plugin in a `plugins/` folder inside your dashAI development directory.
+4. Testing locally by installing the plugin into the dashAI plugins folder, `~/.DashAI/plugins/py3.X` (see [Developing a Plugin](/build/plugin-development/develop)).
 5. Publishing to PyPI when ready.
 
 For a complete development guide including code examples, base class references, and a publishing walkthrough, see the [Plugin Development](/build/plugin-development/overview) section.
 
 :::info
-The entry point mechanism means any package on PyPI with the correct structure will work. There is no approval process or central registry beyond PyPI itself. You can also install plugins from local paths during development.
+The entry point mechanism means any package on PyPI with the correct structure will work. There is no approval process or central registry beyond PyPI itself. During development you can also install a plugin from a local folder into the plugins folder.
 :::
