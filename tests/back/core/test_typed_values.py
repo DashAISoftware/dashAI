@@ -1,9 +1,13 @@
 """A value takes the type its schema field declares, and only the type."""
 
 import pytest
+from pydantic import AfterValidator, BeforeValidator, StringConstraints
+from pydantic_core import core_schema
+from typing_extensions import Annotated
 
 from DashAI.back.core.schema_fields import (
     BaseSchema,
+    bool_field,
     enum_field,
     float_field,
     int_field,
@@ -14,6 +18,51 @@ from DashAI.back.core.schema_fields import (
     union_type,
 )
 from DashAI.back.core.schema_fields.typed_values import typed_value
+
+
+def _never(value):
+    raise AssertionError("the conversion ran a function of the field")
+
+
+class _Percentage(float):
+    """A type that carries its own transformation."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        return core_schema.no_info_after_validator_function(
+            lambda value: value / 100, core_schema.float_schema()
+        )
+
+
+class _TransformingSchema(BaseSchema):
+    """Fields as a plugin may declare them."""
+
+    after: schema_field(  # type: ignore
+        Annotated[float_field(ge=0.0, le=100.0), AfterValidator(_never)],
+        100.0,
+        description="",
+    )
+    before: schema_field(  # type: ignore
+        Annotated[float_field(), BeforeValidator(_never)], 100.0, description=""
+    )
+    either: schema_field(  # type: ignore
+        none_type(
+            union_type(
+                Annotated[float_field(), AfterValidator(_never)], enum_field(["all"])
+            )
+        ),
+        100.0,
+        description="",
+    )
+    listed: schema_field(  # type: ignore
+        list_field(none_type(Annotated[float_field(), AfterValidator(_never)])),
+        [100.0],
+        description="",
+    )
+    own_type: schema_field(_Percentage, 100.0, description="")  # type: ignore
+    text: schema_field(  # type: ignore
+        Annotated[str, StringConstraints(to_lower=True)], "a", description=""
+    )
 
 
 class _Schema(BaseSchema):
@@ -30,6 +79,25 @@ class _Schema(BaseSchema):
         fixed=1.0,
         description="",
     )
+    flag: schema_field(bool_field(), True, description="")  # type: ignore
+
+
+@pytest.mark.parametrize(
+    ("name", "value", "expected"),
+    [
+        ("after", 50, 50.0),
+        ("after", 500, 500),
+        ("before", 50, 50.0),
+        ("either", 50, 50.0),
+        ("either", "all", "all"),
+        ("listed", [50, None], [50.0, None]),
+        ("own_type", 50, 50),
+        ("own_type", "50", "50"),
+        ("text", "ABC", "ABC"),
+    ],
+)
+def test_the_functions_of_a_field_do_not_change_its_value(name, value, expected):
+    assert repr(typed_value(_TransformingSchema, name, value)) == repr(expected)
 
 
 @pytest.mark.parametrize(
@@ -47,6 +115,14 @@ class _Schema(BaseSchema):
         ("decimals", [1, 2.5], [1.0, 2.5]),
         ("searched", 1, 1.0),
         ("searched", "sqrt", "sqrt"),
+        ("searched", "log2", "log2"),
+        # Text that reads as the declared type is converted too.
+        ("decimal", "0.5", 0.5),
+        ("whole", "3", 3),
+        ("whole", "3.5", "3.5"),
+        ("searched", "0.5", 0.5),
+        ("flag", "false", False),
+        ("flag", "maybe", "maybe"),
         (
             "searched",
             {"optimize": False, "fixed_value": 1},

@@ -16,18 +16,35 @@ the parameters it stores.
 
 A field that admits both an integer and a decimal keeps the type it was sent:
 nothing tells which of the two a ``1`` stood for.
+
+Only the type changes, never the value. A field may declare a function that
+transforms its value, such as a plugin's percentage turned into a fraction.
+That is the model's to run, once, when it validates its parameters: run here
+too, the stored 50 would reach the model as 0.5 and end up as 0.005.
 """
 
 from functools import lru_cache
-from typing import Any, Dict, Optional, Tuple
+from types import UnionType
+from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
-from pydantic import TypeAdapter, ValidationError
-from typing_extensions import Annotated
+from pydantic import (
+    AfterValidator,
+    BeforeValidator,
+    PlainValidator,
+    TypeAdapter,
+    ValidationError,
+    WrapValidator,
+)
+from typing_extensions import Annotated, get_args, get_origin
 
+from DashAI.back.core.schema_fields.enum_field import EnumField
 from DashAI.back.core.schema_fields.search_space import SearchSpace
 
 #: The keys of a search envelope that hold one value of the parameter.
 _ENVELOPE_VALUES = ("fixed_value", "lower_bound", "upper_bound")
+
+#: The functions a field may run on its value.
+_FUNCTIONS = (AfterValidator, BeforeValidator, PlainValidator, WrapValidator)
 
 
 def typed_parameters(
@@ -102,18 +119,27 @@ def _typed_scalar(schema: type, name: str, value: Any) -> Any:
     if value is None:
         return None
     try:
-        typed = field_adapter(schema, name, "fixed").validate_python(value)
+        typed = field_adapter(schema, name, "type").validate_python(value)
     except ValidationError:
         # A value stored under an older schema: the library decides.
         return value
-    return typed if _is_plain(typed) else value
+    return typed if _is_same_value(value, typed) else value
 
 
-def _is_plain(value: Any) -> bool:
-    """Whether a validated value is still what JSON can hold."""
-    if isinstance(value, list):
-        return all(_is_plain(item) for item in value)
-    return value is None or type(value) in (bool, int, float, str)
+def _is_same_value(given: Any, typed: Any) -> bool:
+    """Whether a conversion changed at most the type of a value.
+
+    The declared functions are not run, but a type may still carry its own
+    (``__get_pydantic_core_schema__``) or one that rewrites text
+    (``StringConstraints``).
+    """
+    if isinstance(given, list) and isinstance(typed, list):
+        return len(given) == len(typed) and all(map(_is_same_value, given, typed))
+    if isinstance(given, str) and type(typed) is bool:
+        return True
+    if isinstance(given, str) and type(typed) in (int, float):
+        return type(typed)(float(given)) == typed or type(typed)(given) == typed
+    return type(typed) in (bool, int, float, str, type(None)) and given == typed
 
 
 def _typed_nested(value: Dict[str, Any], registry) -> Dict[str, Any]:
@@ -208,10 +234,11 @@ def field_adapter(schema: type, name: str, kind: str) -> TypeAdapter:
         The component's ``SCHEMA``.
     name : str
         The field's name.
-    kind : {"value", "fixed", "envelope"}
+    kind : {"value", "fixed", "envelope", "type"}
         What is validated: the field as declared, the parameter's own value
         without the search envelope around it, or a search envelope, also for
-        a field that is not declared as a search space.
+        a field that is not declared as a search space. ``type`` is the
+        parameter's own value without the functions the field runs on it.
 
     Returns
     -------
@@ -227,6 +254,30 @@ def field_adapter(schema: type, name: str, kind: str) -> TypeAdapter:
         inner = field.annotation.__pydantic_generic_metadata__["args"][0]
     if kind == "fixed":
         return TypeAdapter(annotation if inner is None else inner)
+    if kind == "type":
+        return TypeAdapter(_without_functions(annotation if inner is None else inner))
     if kind == "envelope" and inner is None:
         return TypeAdapter(SearchSpace[annotation])
     return TypeAdapter(annotation)
+
+
+def _without_functions(annotation: Any) -> Any:
+    """A field's type and limits, without the functions it runs on its value.
+
+    An ``enum_field`` checks its options with one of them, so it becomes the
+    literal of its options.
+    """
+    origin = get_origin(annotation)
+    if origin is Annotated:
+        inner, *metadata = get_args(annotation)
+        for item in metadata:
+            if isinstance(item, type) and issubclass(item, EnumField):
+                return Literal[item.OPTIONS]
+        kept = [item for item in metadata if not isinstance(item, _FUNCTIONS)]
+        inner = _without_functions(inner)
+        return Annotated[(inner, *kept)] if kept else inner
+    if origin in (Union, UnionType):
+        return Union[tuple(_without_functions(arg) for arg in get_args(annotation))]
+    if origin is list:
+        return List[_without_functions(get_args(annotation)[0])]
+    return annotation
