@@ -25,7 +25,9 @@ Para contribuir código directamente al proyecto central:
 2. Crea una rama para tu cambio.
 3. Sigue las guías de [Configuración de Desarrollo](/build/dev-setup) y [Testing](/build/testing) para
    ejecutar el proyecto localmente y verificar tus cambios.
-4. Abre un pull request contra la rama `develop` con una descripción clara de qué
+4. Antes de abrir el pull request, verifica que `uv run pytest tests/` y
+   `uv run ruff check` pasen, y agrega una nota sobre tu cambio en `CHANGELOG.rst`.
+5. Abre un pull request contra la rama `develop` con una descripción clara de qué
    cambiaste y por qué.
 
 Por favor, verifica si existe un issue relacionado o abre uno antes de comenzar

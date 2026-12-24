@@ -58,16 +58,19 @@ Puedes [crear converters personalizados](/build/plugin-development/overview) e i
 
 Una tarea define el tipo de problema de ML que deseas resolver. La tarea determina qué modelos están disponibles, qué tipos de columnas son válidos como entradas y salidas, y qué métricas se utilizan para evaluar los resultados.
 
-El módulo **Models** de dashAI admite cuatro tareas principales:
+El módulo **Models** de dashAI admite siete tareas:
 
-| Tarea                      | Qué predice                                                |
-| -------------------------- | ---------------------------------------------------------- |
-| **Clasificación tabular**  | Una categoría a partir de datos de tabla estructurados     |
-| **Regresión**              | Un valor numérico continuo a partir de datos estructurados |
-| **Clasificación de texto** | Una categoría asignada a un documento de texto             |
-| **Traducción**             | Texto convertido de un idioma a otro                       |
+| Tarea                         | Qué predice                                                |
+| ----------------------------- | ---------------------------------------------------------- |
+| **Clasificación tabular**     | Una categoría a partir de datos de tabla estructurados     |
+| **Regresión**                 | Un valor numérico continuo a partir de datos estructurados |
+| **Clasificación de texto**    | Una categoría asignada a un documento de texto             |
+| **Clasificación de imágenes** | Una categoría asignada a una imagen                        |
+| **Traducción**                | Texto convertido de un idioma a otro                       |
+| **Clustering**                | Grupos de filas similares, sin columna objetivo            |
+| **Pronóstico**                | Valores futuros de una serie de tiempo                     |
 
-El módulo **Generative** admite tareas separadas para generación de texto e imágenes. Consulta [IA Generativa](/learn/tutorials/generative) para más detalles.
+El módulo **Generative** admite tareas separadas para generación de texto, generación de imágenes, generación de imágenes con ControlNet y RAG (respuestas basadas en tus documentos). Consulta [IA Generativa](/learn/tutorials/generative) para más detalles.
 
 :::note
 Puedes extender dashAI [desarrollando nuevas tareas](/build/plugin-development/overview) e instalándolas mediante el módulo **Plugins**.
@@ -87,7 +90,7 @@ Las sesiones se agrupan por tipo de tarea en la barra lateral izquierda. Puedes 
 
 Un modelo es un algoritmo específico añadido a una sesión. Cada modelo tiene su propio nombre, configuración de hiperparámetros y estado de entrenamiento. Puedes agregar múltiples modelos del mismo tipo o de tipos distintos a la misma sesión y entrenarlos de forma independiente o todos a la vez con **Run All**.
 
-DashAI incluye una biblioteca creciente de modelos impulsados por scikit-learn, Hugging Face, PyTorch y TensorFlow.
+DashAI incluye una biblioteca creciente de modelos impulsados por scikit-learn, Hugging Face y PyTorch.
 
 :::note
 Puedes [desarrollar nuevas integraciones de modelos](/build/plugin-development/overview) y descubrir modelos adicionales mediante el módulo **Plugins**.
@@ -97,15 +100,16 @@ Puedes [desarrollar nuevas integraciones de modelos](/build/plugin-development/o
 
 ## Estado de entrenamiento
 
-Cada modelo en una sesión tiene uno de cinco estados posibles:
+Cada modelo en una sesión tiene uno de seis estados posibles:
 
 | Estado          | Significado                                           |
 | --------------- | ----------------------------------------------------- |
-| **Not Started** | El modelo fue añadido pero nunca entrenado            |
-| **Delivered**   | El modelo ha sido encolado                            |
-| **Started**     | El proceso de entrenamiento ha comenzado              |
-| **Finished**    | El entrenamiento se completó con éxito                |
+| **No iniciado** | El modelo fue añadido pero nunca entrenado            |
+| **Enviado**     | El modelo ha sido encolado                            |
+| **Iniciado**    | El proceso de entrenamiento ha comenzado              |
+| **Finalizado**  | El entrenamiento se completó con éxito                |
 | **Error**       | El entrenamiento falló; revisa los parámetros o datos |
+| **Cancelado**   | El entrenamiento se canceló antes de terminar         |
 
 ---
 
@@ -113,11 +117,13 @@ Cada modelo en una sesión tiene uno de cinco estados posibles:
 
 Las métricas miden qué tan bien se desempeña un modelo entrenado en cada división de datos. DashAI calcula automáticamente las métricas apropiadas para el tipo de tarea que estás resolviendo, lo que te permite comprender la efectividad de tu modelo en las distintas divisiones.
 
-Para **tareas de clasificación**, puedes revisar métricas como Accuracy (porcentaje de predicciones correctas), F1 (balance entre precisión y exhaustividad), Precision y Recall (verdaderos positivos en relación al total de positivos y al total de positivos reales), o ROCAUC (capacidad del modelo para distinguir entre clases). Las métricas adicionales incluyen LogLoss, HammingDistance y CohenKappa para un análisis más profundo.
+Para **tareas de clasificación**, puedes revisar métricas como Accuracy (porcentaje de predicciones correctas), F1 (balance entre precisión y exhaustividad), Precision y Recall (verdaderos positivos en relación al total de positivos y al total de positivos reales), o ROCAUC (capacidad del modelo para distinguir entre clases). Las métricas adicionales incluyen Balanced Accuracy, Matthews Correlation Coefficient, LogLoss, HammingDistance y CohenKappa para un análisis más profundo.
 
-Para **tareas de regresión**, las métricas se centran en el error de predicción: RMSE (raíz del error cuadrático medio) penaliza los errores más grandes, mientras que MAE (error absoluto medio) proporciona una magnitud de error promedio.
+Para **tareas de regresión**, las métricas se centran en el error de predicción: RMSE (raíz del error cuadrático medio) penaliza los errores más grandes, mientras que MAE (error absoluto medio) proporciona una magnitud de error promedio. R² mide la proporción de la varianza que explica el modelo, y MAPE expresa el error como porcentaje del valor real.
 
-Para **tareas de traducción**, las métricas incluyen BLEU (similitud con traducciones de referencia) y TER (número de ediciones necesarias para coincidir con una referencia).
+Para **tareas de traducción**, las métricas incluyen BLEU (similitud con traducciones de referencia), chrF (similitud a nivel de caracteres) y TER (número de ediciones necesarias para coincidir con una referencia).
+
+Para **tareas de clustering**, que no tienen etiquetas verdaderas, métricas como Silhouette Score miden qué tan compactos y separados están los clusters. Para **tareas de pronóstico**, métricas como MAE y MASE comparan el pronóstico con los valores que efectivamente vinieron después.
 
 :::note
 DashAI incluye un conjunto básico de métricas apropiadas para cada tarea. Si necesitas métricas adicionales para casos de uso especializados, puedes [desarrollar métricas personalizadas](/build/plugin-development/overview) y añadirlas mediante el módulo **Plugins**.

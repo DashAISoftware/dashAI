@@ -5,29 +5,38 @@ sidebar_label: Workflow Examples
 
 ## Training a Model
 
-This example walks through the entire process of training a text classification model,
-from user interaction to final results.
+This example walks through the entire process of training a tabular classification
+model on the Iris dataset, from user interaction to final results.
 
 ### Step 1: Create a Model Session
 
-The user selects a dataset, a task, input/output columns, metrics, and data splits in
-the frontend. The frontend sends:
+The user selects a dataset, a task, the role of each column, an evaluation strategy,
+metrics, and data splits in the frontend. The frontend sends:
 
 ```
 POST /api/v1/model-session/
 {
     "dataset_id": 1,
-    "task_name": "TextClassification",
-    "input_columns": ["text"],
-    "output_columns": ["label"],
+    "task_name": "TabularClassificationTask",
+    "name": "Iris experiment",
+    "column_roles": {
+        "features": [
+            {"kind": "raw", "name": "SepalLengthCm"},
+            {"kind": "raw", "name": "PetalLengthCm"}
+        ],
+        "target": [{"kind": "raw", "name": "Species"}]
+    },
     "train_metrics": ["Accuracy", "F1"],
     "validation_metrics": ["Accuracy"],
     "test_metrics": ["Accuracy"],
-    "splits": { "train": 0.7, "validation": 0.15, "test": 0.15 }
+    "evaluation_strategy": "HoldoutEvaluationStrategy",
+    "splits": "{\"train\": 0.7, \"validation\": 0.15, \"test\": 0.15, \"seed\": 42, \"shuffle\": true, \"stratify\": false}"
 }
 ```
 
-The API creates a `ModelSession` record in the database and returns its ID.
+`splits` is a JSON string. A session can also carry a `preprocessing` list of converter
+steps, which a `PreprocessingJob` fits before any model is trained. The API creates a
+`ModelSession` record in the database and returns it with its ID.
 
 ### Step 2: Create a Run
 
@@ -38,27 +47,26 @@ hyperparameter optimizer. The frontend sends:
 POST /api/v1/run/
 {
     "model_session_id": 1,
-    "model_name": "DistilBertTransformer",
-    "parameters": { "learning_rate": 1e-5, "num_epochs": 3 },
-    "optimizer_name": null,
+    "model_name": "KNeighborsClassifier",
+    "name": "KNN run",
+    "parameters": { "n_neighbors": 3, "weights": "uniform", "algorithm": "auto" },
+    "optimizer_name": "",
     "optimizer_parameters": {},
-    "goal_metric": "F1",
-    "name": "DistilBERT run"
+    "goal_metric": ""
 }
 ```
 
-The API creates a `Run` record with status `NOT_STARTED`.
+An empty `optimizer_name` trains the model once with the given parameters. The API
+creates a `Run` record with status `NOT_STARTED`.
 
 ### Step 3: Enqueue the Training Job
 
-The frontend requests job execution:
+The frontend requests job execution with multipart form data:
 
 ```
 POST /api/v1/job/
-{
-    "job_type": "ModelJob",
-    "kwargs": { "run_id": 1 }
-}
+job_type: ModelJob
+kwargs:   {"run_id": 1}
 ```
 
 The API instantiates a `ModelJob` with the given `run_id`, calls `job_queue.put(job)`,
@@ -66,35 +74,36 @@ and returns the Huey job ID to the frontend immediately.
 
 ### Step 4: Background Execution
 
-The Huey consumer picks up the `ModelJob` and calls `job.run()`. Inside `run()`:
+The Huey consumer picks up the `ModelJob` and runs it in the worker process. The job
+loads the `Run` and `ModelSession` records and runs a sequence of units:
 
-1. Load the `Run`, `ModelSession`, and `Dataset` records from the database.
-2. Load the dataset from its Arrow file.
-3. Instantiate the `Task` class (e.g., `TextClassification`) and call
-   `prepare_for_task()` to validate and format the data.
-4. Split the data into train/validation/test subsets based on the session's split
-   ratios.
-5. Instantiate the `Model` class (e.g., `DistilBertTransformer`) with the user's
-   parameters via `validate_and_transform()`.
-6. Call `model.train(x_train, y_train, x_val, y_val)`.
-7. For each split (train, validation, test), call `model.calculate_metrics()` which
-   computes all selected metrics and stores them in the `Metric` table.
-8. Save the trained model to disk at `~/.DashAI/runs/{run_id}/`.
-9. Update the `Run` status from `STARTED` to `FINISHED`.
+1. `LoadDatasetUnit` loads the dataset from its Arrow file.
+2. `BuildModelUnit` instantiates the model (e.g., `KNeighborsClassifier`) with the
+   user's parameters.
+3. `PrepareAndSplitUnit` prepares the data for the task and splits it into
+   train/validation/test subsets, as the evaluation strategy and the session's splits
+   define. With cross-validation, `PrepareAndFoldUnit` builds the folds instead. Once
+   the data is prepared, the job sets the run as `STARTED`.
+4. `FitModelUnit` trains the model, calling
+   `model.train(x_train, y_train, x_validation, y_validation)`. If a hyperparameter
+   optimizer is configured, it runs the optimizer's trials first, records per trial
+   metrics (`LevelEnum.TRIAL`), and saves the optimization plots (history, slice,
+   contour, importance).
+5. `EvaluateModelUnit` computes the selected metrics for each split and stores them in
+   the `Metric` table.
+6. `SaveModelUnit` saves the trained model under `~/.DashAI/runs/`.
 
-If a hyperparameter optimizer is configured, step 6 is replaced by
-`optimizer.optimize()`, which runs multiple trials, tracks per trial metrics
-(`LevelEnum.TRIAL`), and generates Plotly visualization plots (history, slice, contour,
-importance) saved alongside the run.
+The job then updates the `Run` status to `FINISHED`. Clustering and forecasting tasks
+use their own units (for example `FitWithoutTargetUnit` or `BacktestForecasterUnit`).
 
 ### Step 5: Retrieve Results
 
-The frontend polls for completion and retrieves results:
+The frontend follows the job and retrieves the results:
 
 ```
-GET /api/v1/job/status/{job_id}         # Poll until finished
-GET /api/v1/run/{run_id}                # Get run details with metrics
-GET /api/v1/run/plot/{run_id}/history   # Get optimization plots (if applicable)
+GET /api/v1/job/changes                    # Polled every second until the job finishes
+GET /api/v1/run/{run_id}                   # Get run details
+GET /api/v1/run/{run_id}/plots/{view}      # Get optimization plots (if applicable)
 ```
 
 The frontend displays the metrics and any optimization visualizations to the user.
@@ -103,7 +112,7 @@ The frontend displays the metrics and any optimization visualizations to the use
 
 ## Creating a Plot for a Dataset
 
-This example shows how a user creates a scatter plot exploration for a dataset.
+This example shows how a user creates a scatter plot exploration in a Notebook.
 
 ### Step 1: Select an Explorer
 
@@ -118,51 +127,47 @@ dynamically. The user selects `ScatterPlotExplorer`.
 
 ### Step 2: Configure and Launch the Exploration
 
-The user selects columns and sets parameters (e.g., color mapping). The frontend
-validates the explorer's parameters:
-
-```
-POST /api/v1/explorer/validate
-{
-    "exploration_type": "ScatterPlotExplorer",
-    "columns": ["sepal_length", "sepal_width"],
-    "parameters": { "color": "species" }
-}
-```
-
-After validation, the frontend creates the explorer and enqueues the job:
+The user selects columns and sets parameters (e.g., the column that colors the points).
+The frontend creates the explorer:
 
 ```
 POST /api/v1/explorer/
 {
     "notebook_id": 1,
     "exploration_type": "ScatterPlotExplorer",
-    "columns": ["sepal_length", "sepal_width"],
-    "parameters": { "color": "species" }
+    "columns": [{"columnName": "SepalLengthCm"}, {"columnName": "SepalWidthCm"}],
+    "parameters": { "color_group": "Species" }
 }
 ```
 
-This creates an `Explorer` record in the database and enqueues an `ExplorerJob`.
+The API validates the parameters against the explorer's schema and creates an
+`Explorer` record. The frontend then enqueues the exploration:
+
+```
+POST /api/v1/job/
+job_type: ExplorerJob
+kwargs:   {"explorer_id": 1}
+```
 
 ### Step 3: Background Execution
 
-The Huey consumer picks up the `ExplorerJob` and calls `job.run()`:
+The Huey consumer picks up the `ExplorerJob`, which runs these units:
 
-1. Load the `Explorer` record and the associated dataset.
-2. Instantiate the `ScatterPlotExplorer` component.
-3. Call `explorer.launch_exploration(dataset, explorer_info)`, which generates the
+1. `LoadDatasetUnit` loads the Notebook's copy of the dataset.
+2. `RunExplorationUnit` calls `explorer.launch_exploration()`, which generates the
    visualization.
-4. Call `explorer.save_notebook()` to persist the exploration as a notebook.
-5. Call `explorer.get_results()` to extract the renderable output.
-6. Save results to disk and update the `Explorer` status to `FINISHED`.
+3. `SaveExplorationUnit` calls `explorer.save_notebook()`, which saves the Plotly figure
+   as JSON in the notebook's folder.
+
+The job then updates the `Explorer` status to `FINISHED`.
 
 ### Step 4: Display Results
 
 The frontend retrieves the exploration results:
 
 ```
-GET /api/v1/explorer/{explorer_id}/results
+POST /api/v1/explorer/{explorer_id}/results/
 ```
 
-The response contains the plot data (typically a Plotly JSON specification), which the
-frontend renders as an interactive visualization.
+The response contains the plot data (a Plotly JSON specification), which the frontend
+renders as an interactive visualization.

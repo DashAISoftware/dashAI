@@ -120,12 +120,12 @@ Una tabla resumen que muestra todos los modelos en la sesión con columnas:
 
 Cada modelo tiene una tarjeta expandible que muestra su nombre, algoritmo, insignia de estado actual y botones de acción:
 
-| Botón                  | Descripción                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| **EDIT**               | Reabre el modal de configuración para cambiar el nombre del modelo o los hiperparámetros.      |
-| **TRAIN**              | Inicia el entrenamiento de este modelo. Cambia a **RE-TRAIN** después de la primera ejecución. |
-| **Insignia de estado** | Muestra el estado actual: **Not Started**, **Finalizado** o **Error**.                         |
-| 🗑                      | Elimina el modelo de la sesión.                                                                |
+| Botón                  | Descripción                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **EDIT**               | Reabre el modal de configuración para cambiar el nombre del modelo o los hiperparámetros.                                             |
+| **TRAIN**              | Inicia el entrenamiento de este modelo. Cambia a **RE-TRAIN** después de la primera ejecución.                                        |
+| **Insignia de estado** | Muestra el estado actual: **No iniciado**, **Enviado** (en cola), **Iniciado** (en curso), **Finalizado**, **Error** o **Cancelado**. |
+| 🗑                      | Elimina el modelo de la sesión.                                                                                                       |
 
 **Para entrenar un modelo individual:** haz clic en **TRAIN** en su tarjeta.
 

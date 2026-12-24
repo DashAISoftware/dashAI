@@ -37,17 +37,7 @@ git clone https://github.com/DashAISoftware/DashAI.git
 cd DashAI
 ```
 
-Crea una carpeta `plugins` en la raíz del repositorio para el desarrollo de tu plugin:
-
-```text
-DashAI/
-├── DashAI/
-├── plugins/                  ← Crea esta carpeta
-├── tests/
-├── ...
-```
-
-Este enfoque te permite probar tu plugin en tiempo real mientras lo desarrollas.
+Sigue la guía de [Configuración de Desarrollo](/build/dev-setup) para instalarlo con `uv sync`. Este enfoque te permite ejecutar dashAI y probar tu plugin mientras lo desarrollas.
 
 ---
 
@@ -55,7 +45,7 @@ Este enfoque te permite probar tu plugin en tiempo real mientras lo desarrollas.
 
 Los plugins pueden extender dashAI con:
 
-- **Modelos de Machine Learning** (`TabularClassificationModel`, `RegressionModel`, `TextGenerationModel`, etc.)
+- **Modelos de Machine Learning** (`TabularClassificationModel`, `RegressionModel`, `TextToTextGenerationTaskModel`, etc.)
 - **Data Loaders** (soporte para formatos de dataset adicionales)
 - **Data Converters** (preprocesamiento, ingeniería de características, transformaciones)
 - **Explorers** (herramientas de visualización y análisis de datos)
@@ -65,26 +55,51 @@ Los plugins pueden extender dashAI con:
 
 Para garantizar la compatibilidad, las clases de tu plugin **deben extender la clase base apropiada de dashAI**:
 
+Sus parámetros se declaran en Python con una clase `BaseSchema`, asignada a `SCHEMA`. Un modelo además implementa `train`, `predict`, `save` y `load`:
+
 ```python
-# Ejemplo: Crear un modelo de clasificación tabular
+from DashAI.back.core.schema_fields import BaseSchema, int_field, schema_field
 from DashAI.back.models.tabular_classification_model import TabularClassificationModel
 
 
+class MyCustomModelSchema(BaseSchema):
+    """Parámetros del modelo. dashAI construye el formulario de configuración a partir de ellos."""
+
+    max_depth: schema_field(
+        int_field(ge=1),
+        3,
+        description="Profundidad máxima del árbol.",
+    )
+
+
 class MyCustomModel(TabularClassificationModel):
-    def train(self, X, y):
+    SCHEMA = MyCustomModelSchema
+
+    def train(self, x_train, y_train, x_validation=None, y_validation=None):
         # Tu lógica de entrenamiento
-        pass
+        return self
+
+    def predict(self, x_pred):
+        # Devuelve una predicción por fila
+        ...
+
+    def save(self, filename):
+        # Guarda el modelo entrenado
+        ...
+
+    def load(self, filename):
+        # Restaura y devuelve un modelo guardado
+        ...
 ```
 
 ---
 
 ## Paso 2: Implementa tu Plugin
 
-1. Crea la carpeta del plugin dentro del directorio `plugins` (si usas la Opción 2)
-2. Escribe tus clases Python extendiendo las clases base apropiadas de dashAI
-3. Crea los archivos de configuración JSON necesarios
-4. Agrega el `pyproject.toml` con los entry points correctos (ver [Estructura de un Plugin](/build/plugin-development/structure))
-5. Escribe un README describiendo tu plugin
+1. Crea una carpeta para el paquete de tu plugin, fuera del repositorio de dashAI
+2. Escribe tus clases Python extendiendo las clases base apropiadas de dashAI, con un `BaseSchema` para sus parámetros
+3. Agrega el `pyproject.toml` con los entry points correctos (ver [Estructura de un Plugin](/build/plugin-development/structure))
+4. Escribe un README describiendo tu plugin
 
 ---
 
@@ -99,35 +114,22 @@ Estudia ejemplos funcionales para entender las mejores prácticas:
 
 ### Prueba tu Plugin Durante el Desarrollo
 
-1. Crea los archivos Python y JSON localmente (Opción 2: clonar el repositorio)
-2. Colócalos en la carpeta `/plugins`
-3. Inicia dashAI y verifica que tus componentes aparecen y funcionan correctamente
-4. Itera hasta estar seguro de la implementación
-
-### Verifica Conflictos de Dependencias
-
-Después de instalar nuevas dependencias, verifica que no existan conflictos:
+dashAI carga los plugins desde su carpeta de plugins, `~/.DashAI/plugins/py3.X`, donde `3.X` es la versión de Python con la que corre dashAI (por ejemplo `py3.12`). Para probar tu plugin antes de publicarlo, instálalo ahí desde la carpeta de tu plugin:
 
 ```bash
-pip check
+uv pip install --target ~/.DashAI/plugins/py3.12 --no-deps ./dashai-my-plugin
 ```
 
-**Sin conflictos:**
+`--no-deps` evita copiar las librerías de dashAI a esa carpeta; si tu plugin necesita una librería que dashAI no tiene, instálala de la misma forma. Luego reinicia dashAI, que registra los plugins instalados al iniciar. Verifica que tus componentes aparezcan y funcionen, y vuelve a instalar después de cada cambio.
 
-```text
-No broken requirements found.
-```
+:::warning
+No instales el plugin en el `.venv` de dashAI. Cada `uv run` sincroniza `.venv` con `uv.lock` y elimina los paquetes que no están en él.
+:::
 
-**Con conflictos:**
+### Declara Todas las Dependencias
 
-```text
-fastapi 0.106.0 has requirement starlette<0.28.0,>=0.27.0, but you have starlette 0.20.0.
-```
+Toda librería que importe tu plugin debe estar en las `dependencies` de su `pyproject.toml`. Al instalar un plugin, dashAI instala solo las dependencias que todavía no tiene, y sus propias versiones siempre tienen prioridad sobre las de un plugin.
 
-Resuelve cualquier conflicto antes de publicar tu plugin.
+### Usa Prints Mientras Desarrollas
 
-**Es importante que al instalar una nueva librería para un plugin o paquete, esta sea incluida entre las dependencias del plugin o paquete.**
-
-5. **Usa prints en el flujo de los componentes agregados**
-
-   Incluir prints en el flujo del componente que creaste puede ser muy útil para verificar el correcto funcionamiento del componente en el software.
+Incluir prints en el flujo de tu componente puede ser muy útil para verificar que funcione correctamente en dashAI.

@@ -16,24 +16,39 @@ El módulo de Modelos gestiona el ciclo completo de experimentación de ML: defi
 
 Una tarea define el tipo de problema de aprendizaje automático. Determina qué modelos están disponibles, qué tipos de columnas son válidos como entradas y salidas, y qué métricas de evaluación se calculan.
 
-| Tarea                      | Tipos de entrada            | Tipo de salida              | Caso de uso                                            |
-| -------------------------- | --------------------------- | --------------------------- | ------------------------------------------------------ |
-| **Clasificación Tabular**  | Float, Integer, Categorical | Categorical (1 columna)     | Predecir una categoría a partir de datos estructurados |
-| **Clasificación de Texto** | Texto                       | Categorical                 | Clasificar documentos, reseñas, mensajes               |
-| **Regresión**              | Float, Integer, Categorical | Float o Integer (1 columna) | Predecir un valor continuo                             |
-| **Traducción**             | Texto                       | Texto                       | Convertir texto entre idiomas                          |
+| Tarea                         | Tipos de entrada                                                    | Tipo de salida                 | Caso de uso                                                 |
+| ----------------------------- | ------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------- |
+| **Clasificación Tabular**     | Float, Integer, Categorical                                         | Categorical (1 columna)        | Predecir una categoría a partir de datos estructurados      |
+| **Clasificación de Texto**    | Texto                                                               | Categorical                    | Clasificar documentos, reseñas, mensajes                    |
+| **Clasificación de Imágenes** | Imagen                                                              | Categorical                    | Asignar una clase a cada imagen                             |
+| **Regresión**                 | Float, Integer, Categorical                                         | Float o Integer (1 columna)    | Predecir un valor continuo                                  |
+| **Traducción**                | Texto                                                               | Texto                          | Convertir texto entre idiomas                               |
+| **Clustering**                | Float, Integer                                                      | Ninguno (sin columna objetivo) | Agrupar filas similares sin etiquetas                       |
+| **Pronóstico**                | Índice temporal (Date), serie (Float o Integer), variables exógenas | Valores futuros de la serie    | Pronosticar una serie de tiempo varios pasos hacia adelante |
 
 ### Sesiones
 
-Una sesión une un dataset, una configuración de tarea (columnas de entrada/salida, división de datos) y todos los modelos entrenados dentro de ese contexto. Las sesiones son persistentes, por lo que cerrar dashAI y volver a abrirlo te regresa al mismo estado.
+Una sesión une un dataset, una configuración de tarea (roles de columnas, estrategia de evaluación y preprocesamiento opcional) y todos los modelos entrenados dentro de ese contexto. Las sesiones son persistentes, por lo que cerrar dashAI y volver a abrirlo te regresa al mismo estado.
 
 La barra lateral izquierda organiza las sesiones por tipo de tarea. Cada entrada de sesión muestra su nombre y el dataset desde el que fue creada. Puedes mantener múltiples sesiones para el mismo dataset y tarea para explorar diferentes configuraciones de columnas o estrategias de división.
 
-### Divisiones de Datos
+### Estrategia de Evaluación
 
-DashAI admite tres estrategias de división:
+La estrategia de evaluación decide cómo se dividen los datos para entrenar y evaluar los modelos de una sesión. Las estrategias disponibles dependen de la tarea:
 
-| Estrategia                      | Cuándo usarla                                                               |
+| Estrategia             | Tareas                               | Cómo funciona                                                                                            |
+| ---------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| **Holdout**            | Clasificación, regresión, traducción | Una división en subconjuntos de entrenamiento, validación y prueba                                       |
+| **Validación Cruzada** | Clasificación, regresión, traducción | Varios pares de entrenamiento y validación (folds), más un conjunto de prueba opcional                   |
+| **Dataset Completo**   | Clustering                           | El modelo se ajusta y evalúa sobre todas las filas                                                       |
+| **Holdout Temporal**   | Pronóstico                           | Un corte en orden temporal: el modelo entrena con las filas más antiguas y se evalúa con las posteriores |
+| **Origen Móvil**       | Pronóstico                           | El corte avanza a lo largo de la serie, y el modelo se vuelve a ajustar con más historia cada vez        |
+
+#### Holdout
+
+Una división holdout puede definirse de tres formas:
+
+| Método                          | Cuándo usarla                                                               |
 | ------------------------------- | --------------------------------------------------------------------------- |
 | **Predefinida**                 | El dataset ya contiene la estructura tren/prueba/validación desde el origen |
 | **Aleatoria por proporción**    | División estándar usando proporciones configurables (por defecto: 60/20/20) |
@@ -45,7 +60,18 @@ Para divisiones aleatorias, tres opciones adicionales refinan el comportamiento:
 - **Estratificar**: preserva la distribución de clases de la columna de salida en cada división. Crítico para datasets desequilibrados donde las clases minoritarias podrían estar subrepresentadas en divisiones más pequeñas.
 - **Semilla**: semilla aleatoria fija para reproducibilidad. El valor por defecto es 42. Establece un valor específico cuando necesitas comparar modelos entrenados en divisiones idénticas.
 
+#### Validación Cruzada
+
+La validación cruzada divide los datos en varios **folds**: grupos de filas de tamaño similar. Cada fold actúa por turno como conjunto de validación mientras el modelo entrena con los demás, de modo que cada fila se usa una vez para validar y el resultado no depende de una sola división favorable o desfavorable. Los métodos disponibles son K-Fold, Stratified K-Fold, Group K-Fold, Stratified Group K-Fold, Repeated K-Fold, Repeated Stratified K-Fold y Leave-One-Out.
+
+- **Tamaño de prueba**: una parte de las filas se aparta como conjunto de prueba antes de formar los folds. Ningún fold ni búsqueda de hiperparámetros ve esas filas, por lo que entregan una evaluación final sin sesgo. Con 0, todas las filas se usan en los folds, y la ejecución queda sin métricas de prueba y sin datos para explicar.
+- **Modelo final**: después de evaluar cada fold, el modelo se ajusta una vez más con todas las filas que usaron los folds. Ese es el modelo que se guarda y se usa para predecir.
+- **Métricas por fold**: cada ejecución muestra su métrica en cada fold, y las pruebas estadísticas comparan ejecuciones usando esos valores.
+- **Validación cruzada anidada**: cuando una ejecución optimiza hiperparámetros, los mismos folds eligen los parámetros y entregan la evaluación, por lo que el resultado puede ser optimista. La opción anidada ejecuta una búsqueda aparte dentro de cada fold y evalúa el resultado con filas que esa búsqueda nunca vio, lo que entrega una estimación más honesta.
+
 ---
+
+## Modelos Disponibles---
 
 ## Modelos Disponibles
 
@@ -63,14 +89,14 @@ Para divisiones aleatorias, tres opciones adicionales refinan el comportamiento:
 
 ### Regresión (Scikit-learn)
 
-| Modelo                      | Notas                                                               |
-| --------------------------- | ------------------------------------------------------------------- |
-| `LinearRegression`          | Mínimos cuadrados ordinarios. Simple, rápido, interpretable         |
-| `LinearSVR`                 | Regresión de Vectores de Soporte con kernel lineal                  |
-| `RidgeRegression`           | Regresión lineal con regularización L2. Maneja la multicolinealidad |
-| `RandomForestRegressor`     | Regresión por conjuntos. Maneja relaciones no lineales              |
-| `GradientBoostingRegressor` | Conjunto secuencial. Alta precisión, más lento de entrenar          |
-| `MLPRegressor`              | Perceptrón multicapa. Modelo no lineal flexible                     |
+| Modelo                   | Notas                                                               |
+| ------------------------ | ------------------------------------------------------------------- |
+| `LinearRegression`       | Mínimos cuadrados ordinarios. Simple, rápido, interpretable         |
+| `LinearSVR`              | Regresión de Vectores de Soporte con kernel lineal                  |
+| `RidgeRegression`        | Regresión lineal con regularización L2. Maneja la multicolinealidad |
+| `RandomForestRegression` | Regresión por conjuntos. Maneja relaciones no lineales              |
+| `GradientBoostingR`      | Conjunto secuencial. Alta precisión, más lento de entrenar          |
+| `MLPRegression`          | Perceptrón multicapa. Modelo no lineal flexible                     |
 
 ### Clasificación de Texto (Hugging Face)
 
@@ -84,6 +110,32 @@ Para divisiones aleatorias, tres opciones adicionales refinan el comportamiento:
 | Modelo                  | Notas                                                                    |
 | ----------------------- | ------------------------------------------------------------------------ |
 | `OpusMtEnESTransformer` | Traducción del inglés al español usando los modelos Helsinki-NLP Opus-MT |
+
+### Clasificación de Imágenes (PyTorch)
+
+| Modelo                    | Notas                                                                      |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `ResNet18ImageClassifier` | Red ResNet-18, que puede partir de pesos preentrenados en ImageNet         |
+| `CNNImageClassifier`      | Red convolucional entrenada desde cero                                     |
+| `MLPImageClassifier`      | Perceptrón multicapa sobre los píxeles de la imagen. Una línea base simple |
+
+### Clustering (Scikit-learn)
+
+| Modelo                    | Notas                                                                    |
+| ------------------------- | ------------------------------------------------------------------------ |
+| `KMeansClustering`        | Agrupa las filas en torno a un número elegido de centros                 |
+| `DBSCANClustering`        | Encuentra regiones densas de filas y marca las filas aisladas como ruido |
+| `AgglomerativeClustering` | Une las filas en clusters paso a paso, formando una jerarquía            |
+
+### Pronóstico
+
+| Modelo                 | Notas                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `NaiveForecaster`      | Repite el último valor observado. Úsalo como piso de rendimiento                     |
+| `ARIMA`                | Modelo estadístico clásico para series con tendencia y autocorrelación               |
+| `ExponentialSmoothing` | Promedio ponderado de los valores pasados, con tendencia y estacionalidad opcionales |
+
+Estas tablas muestran una selección. La [Referencia de Componentes](/components) lista todos los modelos con sus parámetros.
 
 ---
 
@@ -101,16 +153,16 @@ Cada parámetro numérico tiene un interruptor **Optimizar**. Habilitarlo le ind
 
 Hay dos optimizadores disponibles:
 
-| Optimizador           | Estrategia                                                                                                                                          |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **OptunaOptimizer**   | Optimización bayesiana usando el muestreador TPE de Optuna. Eficiente, ya que enfoca los ensayos en regiones prometedoras del espacio de parámetros |
-| **HyperOptOptimizer** | Estimador de Parzen estructurado en árbol (TPE) a través de HyperOpt. Estrategia similar a Optuna                                                   |
+| Optimizador           | Estrategia                                                                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **OptunaOptimizer**   | Optimización bayesiana usando Optuna, con el muestreador TPE por defecto. Eficiente, ya que enfoca los ensayos en regiones prometedoras del espacio de parámetros |
+| **HyperOptOptimizer** | Estimador de Parzen estructurado en árbol (TPE) a través de HyperOpt. Estrategia similar a Optuna                                                                 |
 
 Durante la optimización, dashAI registra métricas por ensayo y genera gráficos de visualización:
 
 - **Gráfico de historial**: valor de la métrica a través de todos los ensayos
-- **Coordenadas paralelas**: relación entre combinaciones de parámetros y valores de métricas
 - **Gráfico de corte**: efecto de parámetros individuales en la métrica
+- **Gráfico de contorno**: cómo afectan a la métrica los pares de parámetros (con dos o más parámetros)
 - **Gráfico de importancia**: qué parámetros tienen mayor influencia en el resultado
 
 ---
@@ -121,9 +173,12 @@ Cada modelo en una sesión tiene un estado que refleja su estado actual:
 
 | Estado          | Significado                                           |
 | --------------- | ----------------------------------------------------- |
-| **Not Started** | El modelo ha sido agregado pero nunca entrenado       |
+| **No iniciado** | El modelo ha sido agregado pero nunca entrenado       |
+| **Enviado**     | El modelo está en la cola de entrenamiento            |
+| **Iniciado**    | El entrenamiento está en curso                        |
 | **Finalizado**  | El entrenamiento se completó exitosamente             |
 | **Error**       | El entrenamiento falló; revisa los parámetros o datos |
+| **Cancelado**   | El entrenamiento se canceló antes de terminar         |
 
 Botones de acción por modelo:
 
@@ -141,30 +196,60 @@ Las métricas se muestran en la pestaña **MÉTRICAS EN VIVO** de cada tarjeta d
 
 ### Métricas de Clasificación
 
-| Métrica             | Qué mide                                                                             |
-| ------------------- | ------------------------------------------------------------------------------------ |
-| **Accuracy**        | Proporción de predicciones correctas en general                                      |
-| **F1**              | Media armónica de Precisión y Recall. Mejor que Accuracy para clases desequilibradas |
-| **Precision**       | De todos los positivos predichos, cuántos eran realmente positivos                   |
-| **Recall**          | De todos los positivos reales, cuántos fueron correctamente predichos                |
-| **ROCAUC**          | Área bajo la curva ROC. Mide la separabilidad en todos los umbrales de clasificación |
-| **LogLoss**         | Penaliza las predicciones incorrectas con alta confianza. Menor es mejor             |
-| **HammingDistance** | Fracción de etiquetas que son incorrectamente predichas                              |
-| **CohenKappa**      | Acuerdo entre predicciones y etiquetas verdaderas, corrigiendo por azar              |
+| Métrica                              | Qué mide                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| **Accuracy**                         | Proporción de predicciones correctas en general                                            |
+| **F1**                               | Media armónica de Precisión y Recall. Mejor que Accuracy para clases desequilibradas       |
+| **Precision**                        | De todos los positivos predichos, cuántos eran realmente positivos                         |
+| **Recall**                           | De todos los positivos reales, cuántos fueron correctamente predichos                      |
+| **ROCAUC**                           | Área bajo la curva ROC. Mide la separabilidad en todos los umbrales de clasificación       |
+| **LogLoss**                          | Penaliza las predicciones incorrectas con alta confianza. Menor es mejor                   |
+| **HammingDistance**                  | Fracción de etiquetas que son incorrectamente predichas                                    |
+| **CohenKappa**                       | Acuerdo entre predicciones y etiquetas verdaderas, corrigiendo por azar                    |
+| **Balanced Accuracy**                | Promedio del recall de cada clase. No se infla por una clase mayoritaria                   |
+| **Matthews Correlation Coefficient** | Correlación entre predicciones y etiquetas verdaderas. Robusta ante clases desequilibradas |
+
+Estas métricas se aplican a la clasificación tabular, de texto y de imágenes.
 
 ### Métricas de Regresión
 
-| Métrica  | Qué mide                                                         |
-| -------- | ---------------------------------------------------------------- |
-| **RMSE** | Error Cuadrático Medio, penaliza los errores grandes más que MAE |
-| **MAE**  | Error Absoluto Medio, la magnitud promedio de los errores        |
+| Métrica                   | Qué mide                                                                                |
+| ------------------------- | --------------------------------------------------------------------------------------- |
+| **RMSE**                  | Error Cuadrático Medio, penaliza los errores grandes más que MAE                        |
+| **MAE**                   | Error Absoluto Medio, la magnitud promedio de los errores                               |
+| **MSE**                   | Error Cuadrático Medio sin raíz, el cuadrado de RMSE                                    |
+| **R²**                    | Proporción de la varianza del objetivo que explica el modelo                            |
+| **Explained Variance**    | Similar a R², pero ignora un sesgo constante en las predicciones                        |
+| **Median Absolute Error** | Mediana de la magnitud de los errores. No se ve afectada por unos pocos errores grandes |
+| **MAPE**                  | Error Porcentual Absoluto Medio, el error promedio relativo al valor real               |
+| **SMAPE**                 | MAPE simétrico, que sigue definido cuando los valores reales son cercanos a cero        |
 
 ### Métricas de Traducción
 
-| Métrica  | Qué mide                                                                             |
-| -------- | ------------------------------------------------------------------------------------ |
-| **BLEU** | Superposición de n-gramas entre traducciones generadas y de referencia               |
-| **TER**  | Tasa de Edición de Traducción, ediciones necesarias para coincidir con la referencia |
+| Métrica  | Qué mide                                                                                      |
+| -------- | --------------------------------------------------------------------------------------------- |
+| **BLEU** | Superposición de n-gramas entre traducciones generadas y de referencia                        |
+| **TER**  | Tasa de Edición de Traducción, ediciones necesarias para coincidir con la referencia          |
+| **chrF** | Superposición de n-gramas de caracteres. Menos sensible a las formas de las palabras que BLEU |
+
+### Métricas de Clustering
+
+El clustering no tiene etiquetas verdaderas, así que estas métricas miden qué tan compactos y separados están los clusters:
+
+| Métrica                     | Qué mide                                                                                       |
+| --------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Silhouette Score**        | Qué tan cerca está cada fila de su propio cluster comparado con el más cercano. Mayor es mejor |
+| **Davies-Bouldin Index**    | Similitud promedio entre cada cluster y el más parecido a él. Menor es mejor                   |
+| **Calinski-Harabasz Index** | Razón entre la dispersión entre clusters y la dispersión dentro de ellos. Mayor es mejor       |
+
+### Métricas de Pronóstico
+
+El pronóstico usa MAE, RMSE, MAPE y SMAPE, además de:
+
+| Métrica               | Qué mide                                                                                 |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| **MASE**              | Error relativo a un pronóstico ingenuo estacional. Bajo 1 supera a ese pronóstico simple |
+| **Interval Coverage** | Proporción de valores reales que caen dentro del intervalo de predicción del pronóstico  |
 
 ---
 
@@ -220,15 +305,25 @@ La pestaña **EXPLICABILIDAD** de cada modelo entrenado proporciona herramientas
 
 Analizan el comportamiento del modelo en todo el dataset: qué características importan más en general y cómo se relacionan con la salida del modelo.
 
-| Explicador                         | Qué produce                                                                                                                        |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| **Kernel SHAP**                    | Valores SHAP para cada característica, cuantificando su contribución a las predicciones en todo el dataset                         |
-| **Permutation Feature Importance** | Clasifica las características según cuánto disminuye el rendimiento del modelo cuando cada característica se mezcla aleatoriamente |
-| **Partial Dependence**             | Muestra el efecto marginal de una o dos características en el resultado predicho                                                   |
+| Explicador                         | Tareas                           | Qué produce                                                                                                                        |
+| ---------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Permutation Feature Importance** | Clasificación tabular, regresión | Clasifica las características según cuánto disminuye el rendimiento del modelo cuando cada característica se mezcla aleatoriamente |
+| **Partial Dependence**             | Clasificación tabular, regresión | Muestra cómo cambia en promedio la predicción cuando una característica recorre su rango                                           |
 
 ### Explicadores Locales
 
 Analizan el comportamiento del modelo para una predicción específica: por qué el modelo produjo esta salida para esta entrada particular.
+
+| Explicador                 | Tareas                                              | Qué produce                                                                                         |
+| -------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Kernel SHAP**            | Clasificación tabular, regresión                    | Valores SHAP para cada característica, cuantificando su contribución a una predicción específica    |
+| **Contrastive SHAP**       | Clasificación tabular                               | Por qué el modelo predijo una clase en lugar de otra                                                |
+| **Nearest Counterfactual** | Clasificación tabular                               | Los ejemplos reales más cercanos que el modelo clasifica de otra forma                              |
+| **DiCE Counterfactuals**   | Clasificación tabular (modelos de Scikit-learn)     | Ejemplos sintéticos con cambios mínimos que llevan la predicción a una clase elegida                |
+| **LIME (text)**            | Clasificación de texto                              | La contribución de cada palabra, estimada con un modelo local simple                                |
+| **Token Ablation**         | Clasificación de texto                              | La caída en la probabilidad de la clase predicha al quitar cada palabra                             |
+| **Occlusion Saliency**     | Clasificación de imágenes                           | Las regiones de la imagen cuya oclusión más reduce la probabilidad de la clase predicha             |
+| **Grad-CAM**               | Clasificación de imágenes (modelos convolucionales) | Las regiones de la imagen que más influyeron en la predicción, a partir de los gradientes de la red |
 
 Los explicadores locales ayudan a identificar comportamientos inesperados en instancias específicas, lo que es valioso tanto para depurar modelos como para explicar decisiones individuales a las partes interesadas.
 

@@ -25,7 +25,9 @@ To contribute code directly to the core project:
 2. Create a branch for your change.
 3. Follow the [Dev Setup](/build/dev-setup) and [Testing](/build/testing) guides to run the project
    locally and verify your changes.
-4. Open a pull request against the `develop` branch with a clear description of what
+4. Before opening the pull request, check that `uv run pytest tests/` and
+   `uv run ruff check` pass, and add a note about your change to `CHANGELOG.rst`.
+5. Open a pull request against the `develop` branch with a clear description of what
    you changed and why.
 
 Please check for an existing issue or open one before starting significant work, so

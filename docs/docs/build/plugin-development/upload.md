@@ -85,11 +85,7 @@ When prompted, use:
 - **Username:** `__token__`
 - **Password:** `<your-pypi-token>`
 
-Your plugin is now live on PyPI! Users can install it with:
-
-```bash
-pip install dashai-my-plugin
-```
+Your plugin is now live on PyPI! Users can find it and install it from the **Plugins** module of dashAI.
 
 ---
 
@@ -97,7 +93,7 @@ pip install dashai-my-plugin
 
 ### Naming Convention
 
-Ensure your package uses the `dashai-` prefix (e.g., `dashai-my-plugin`) so dashAI automatically discovers it when installed.
+Ensure your package uses the `dashai-` prefix (e.g., `dashai-my-plugin`), so it appears in the **Plugins** module of dashAI.
 
 ### Package Metadata
 
