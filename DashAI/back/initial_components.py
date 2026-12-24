@@ -211,6 +211,7 @@ from DashAI.back.exploration.explorers.parallel_cordinates import (
     ParallelCordinatesExplorer,
 )
 from DashAI.back.exploration.explorers.pie_chart import PieChartExplorer
+from DashAI.back.exploration.explorers.scatter_3d_plot import Scatter3DPlotExplorer
 from DashAI.back.exploration.explorers.scatter_matrix import ScatterMatrixExplorer
 from DashAI.back.exploration.explorers.scatter_plot import ScatterPlotExplorer
 from DashAI.back.exploration.explorers.seasonal_decomposition import (
@@ -1002,6 +1003,7 @@ def get_initial_components():
         ViolinPlotExplorer,
         PieChartExplorer,
         FunnelChartExplorer,
+        Scatter3DPlotExplorer,
         # Converters
         ColumnRemover,
         Clustering,
