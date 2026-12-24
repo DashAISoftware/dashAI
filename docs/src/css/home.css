@@ -38,10 +38,9 @@
 /* Header */
 .home__header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
 }
 
 /* Sizes in em: "Docs" has the cap height of the wordmark and shares its
@@ -91,14 +90,12 @@
   background: var(--dashai-bg-base);
   color: var(--dashai-text-primary);
   font-weight: 500;
-  transition:
-    border-color 0.15s,
-    background-color 0.15s,
-    padding 0.15s;
+  transition: 0.18s cubic-bezier(0.2, 0, 0, 1);
+  transition-property: border-color, background-color, padding;
 }
 
 .home-button:hover {
-  border-color: var(--dashai-accent);
+  border-color: #2c7aff;
   color: var(--dashai-text-primary);
   text-decoration: none;
 }
