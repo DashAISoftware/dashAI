@@ -7,7 +7,10 @@ from DashAI.back.core.schema_fields import (
 )
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dependencies.database.models import Explorer, Notebook
-from DashAI.back.exploration.base_explorer import BaseExplorerSchema
+from DashAI.back.exploration.base_explorer import (
+    NON_NUMERIC_DTYPES,
+    BaseExplorerSchema,
+)
 from DashAI.back.exploration.multidimensional_explorer import MultidimensionalExplorer
 from DashAI.back.types.categorical import Categorical
 from DashAI.back.types.value_types import Float, Integer
@@ -27,27 +30,38 @@ class ParallelCategoriesSchema(BaseExplorerSchema):
     """
 
     color_column: schema_field(
-        column_field(allowed_types=(Float, Integer), required=False, scope="any"),
+        column_field(
+            allowed_types=(Float, Integer, Categorical),
+            non_allowed_dtypes=NON_NUMERIC_DTYPES,
+            required=False,
+            scope="any",
+        ),
         None,
         description=MultilingualString(
             en=(
-                "Optional. A numeric column that colors each line with its value on a "
-                "color scale. Without it, every line has the same color."
+                "Optional. A column of numbers, numeric or categorical, that colors "
+                "each line with its value on a color scale. Without it, every line "
+                "has the same color."
             ),
             es=(
-                "Opcional. Una columna numérica que colorea cada línea con su valor en "
-                "una escala de color. Sin ella, todas las líneas tienen el mismo "
-                "color."
+                "Opcional. Una columna de números, numérica o categórica, que colorea "
+                "cada línea con su valor en una escala de color. Sin ella, todas las "
+                "líneas tienen el mismo color."
             ),
             pt=(
-                "Opcional. Uma coluna numérica que colore cada linha com o seu valor "
-                "numa escala de cor. Sem ela, todas as linhas têm a mesma cor."
+                "Opcional. Uma coluna de números, numérica ou categórica, que colore "
+                "cada linha com o seu valor numa escala de cor. Sem ela, todas as "
+                "linhas têm a mesma cor."
             ),
             de=(
-                "Optional. Eine numerische Spalte, die jede Linie mit ihrem Wert auf "
-                "einer Farbskala einfärbt. Ohne sie haben alle Linien dieselbe Farbe."
+                "Optional. Eine Spalte mit Zahlen, numerisch oder kategorisch, die "
+                "jede Linie mit ihrem Wert auf einer Farbskala einfärbt. Ohne sie "
+                "haben alle Linien dieselbe Farbe."
             ),
-            zh="可选。一个数值列，按其数值在色阶上为每条线着色。不设置时，所有线条颜色相同。",
+            zh=(
+                "可选。取值为数字的列（数值或类别），按其数值在色阶上为每条线着色。"
+                "不设置时，所有线条颜色相同。"
+            ),
         ),
         alias=MultilingualString(
             en="Line color",

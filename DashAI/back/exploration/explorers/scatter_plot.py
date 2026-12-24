@@ -140,26 +140,35 @@ class ScatterPlotSchema(BaseExplorerSchema):
         ),
     )  # type: ignore
     size_column: schema_field(
-        column_field(allowed_types=(Float, Integer), required=False, scope="any"),
+        column_field(
+            allowed_types=(Float, Integer, Categorical),
+            non_allowed_dtypes=NON_NUMERIC_DTYPES,
+            required=False,
+            scope="any",
+        ),
         None,
         description=MultilingualString(
             en=(
-                "Optional. A numeric column that sets the size of each point. It may "
-                "also be the column of an axis."
+                "Optional. A column of numbers, numeric or categorical, that sets the "
+                "size of each point. It may also be the column of an axis."
             ),
             es=(
-                "Opcional. Una columna numérica que define el tamaño de cada punto. "
-                "Puede ser también la columna de un eje."
+                "Opcional. Una columna de números, numérica o categórica, que define "
+                "el tamaño de cada punto. Puede ser también la columna de un eje."
             ),
             pt=(
-                "Opcional. Uma coluna numérica que define o tamanho de cada ponto. "
-                "Também pode ser a coluna de um eixo."
+                "Opcional. Uma coluna de números, numérica ou categórica, que define "
+                "o tamanho de cada ponto. Também pode ser a coluna de um eixo."
             ),
             de=(
-                "Optional. Eine numerische Spalte, die die Größe jedes Punkts "
-                "festlegt. Sie kann auch die Spalte einer Achse sein."
+                "Optional. Eine Spalte mit Zahlen, numerisch oder kategorisch, die "
+                "die Größe jedes Punkts festlegt. Sie kann auch die Spalte einer "
+                "Achse sein."
             ),
-            zh="可选。设置每个数据点大小的数值列。它也可以是某个坐标轴的列。",
+            zh=(
+                "可选。取值为数字的列（数值或类别），设置每个数据点的大小。"
+                "它也可以是某个坐标轴的列。"
+            ),
         ),
         alias=MultilingualString(
             en="Point size",

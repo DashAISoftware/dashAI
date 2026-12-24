@@ -336,9 +336,11 @@ def test_the_parallel_plots_fail_on_a_colour_that_is_not_a_number(
     client, notebook, exploration_type
 ):
     """Their lines only take numbers. Plotly used to refuse a text colour
-    ("Invalid element"); now the colour field takes only numeric columns, so a
-    saved exploration with one fails before plotly runs, and the API refuses
-    to create it. Changed on purpose when the colour became a column field."""
+    ("Invalid element"); now the colour field takes only columns of numbers,
+    numeric or categorical, so a saved exploration with a text one fails before
+    plotly runs, and the API refuses to create it. Changed on purpose when the
+    colour became a column field; a categorical column of numbers is accepted
+    since, see ``test_numeric_categorical_columns.py``."""
     param, scope, others = COLOR_EXPLORERS[exploration_type]
     explorer_id = _create(
         client, notebook, exploration_type, scope, {**others, param: "Species"}
@@ -346,8 +348,8 @@ def test_the_parallel_plots_fail_on_a_colour_that_is_not_a_number(
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
     assert str(raised.value).startswith(
-        "The column 'Species' of parameter 'color_column' is Categorical, and "
-        "the parameter takes a column of type Float, Integer."
+        "The column 'Species' of parameter 'color_column' is stored as "
+        "'string', which the parameter does not take."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
 
@@ -609,9 +611,9 @@ def test_a_column_not_selected_is_no_longer_drawn(client, notebook, case):
 def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook):
     """Plotly sizes points only by numbers. It used to fail in plotly ("Error
     launching the exploration ScatterPlotExplorer."); now the size field takes
-    only numeric columns, so a saved exploration with one fails before plotly
-    runs, and the API refuses to create it. Changed on purpose when the size
-    became a column field."""
+    only columns of numbers, numeric or categorical, so a saved exploration
+    with a text one fails before plotly runs, and the API refuses to create
+    it. Changed on purpose when the size became a column field."""
     case = ("ScatterPlotExplorer", "size_column")
     scope, others, _ = OTHER_PARAMS[case]
     explorer_id = _create(
@@ -620,8 +622,8 @@ def test_the_scatter_plot_fails_on_a_size_that_is_not_a_number(client, notebook)
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
     assert str(raised.value).startswith(
-        "The column 'Species' of parameter 'size_column' is Categorical, and the "
-        "parameter takes a column of type Float, Integer."
+        "The column 'Species' of parameter 'size_column' is stored as 'string', "
+        "which the parameter does not take."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
 
