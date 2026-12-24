@@ -145,6 +145,39 @@ def in_lines(name: str) -> str:
     return "<br>".join(line.rstrip() for line in lines)
 
 
+def default_color_scale(values: "np.ndarray") -> List[List[Any]]:
+    """Return the scale Plotly gives to these values when the chart has none.
+
+    Written in the figure, the plot editor can show and change it. It comes
+    from the default template of this moment, and depends on the sign of the
+    values as in Plotly.
+
+    Parameters
+    ----------
+    values : np.ndarray
+        The numbers that the scale colors. Missing values are left out.
+
+    Returns
+    -------
+    List[List[Any]]
+        The position and the color of each stop.
+    """
+    import numpy as np
+    import plotly.io as pio
+
+    lowest, highest = np.nanmin(values), np.nanmax(values)
+    scales = pio.templates[pio.templates.default or "plotly"].layout.colorscale
+    if lowest == highest:
+        lowest, highest = lowest - 0.5, highest + 0.5
+    if lowest * highest < 0:
+        scale = scales.diverging
+    elif lowest >= 0:
+        scale = scales.sequential
+    else:
+        scale = scales.sequentialminus
+    return [list(stop) for stop in scale]
+
+
 def is_numeric(dataset: "DashAIDataset", column: str) -> bool:
     """Tell whether a column holds quantities instead of categories.
 

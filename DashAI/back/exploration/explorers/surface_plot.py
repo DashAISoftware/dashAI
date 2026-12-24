@@ -11,6 +11,7 @@ from DashAI.back.exploration.plotly_chart import (
     PlotlyChartMixin,
     chart_title,
     complete_points,
+    default_color_scale,
     grid_of,
     in_lines,
     selected_columns,
@@ -180,9 +181,10 @@ class SurfacePlotExplorer(PlotlyChartMixin, RelationshipExplorer):
                 },
                 "margin": SCENE_MARGIN,
                 "coloraxis": {
+                    "colorscale": default_color_scale(heights),
                     "colorbar": {
                         "title": {"text": in_lines(f"average of {z}"), "side": "right"}
-                    }
+                    },
                 },
             },
         )

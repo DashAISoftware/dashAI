@@ -9,6 +9,7 @@ from DashAI.back.exploration.plotly_chart import (
     PlotlyChartMixin,
     chart_title,
     complete_points,
+    default_color_scale,
     grid_of,
     in_lines,
     selected_columns,
@@ -202,7 +203,8 @@ class ContourPlotExplorer(PlotlyChartMixin, RelationshipExplorer):
                 "xaxis": {"title": {"text": x}},
                 "yaxis": {"title": {"text": y}},
                 "coloraxis": {
-                    "colorbar": {"title": {"text": in_lines(level), "side": "right"}}
+                    "colorscale": default_color_scale(levels),
+                    "colorbar": {"title": {"text": in_lines(level), "side": "right"}},
                 },
             },
         )

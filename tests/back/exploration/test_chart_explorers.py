@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import plotly.graph_objects as go
+import plotly.io as pio
 import pytest
 from PIL import Image
 
@@ -332,6 +334,54 @@ def test_contour_can_draw_the_average_of_a_column():
     figure = _draw(ContourPlotExplorer, value_column="c", filled=False)
     assert figure.data[0].contours.coloring == "lines"
     assert figure.layout.coloraxis.colorbar.title.text == "average of c"
+
+
+def _surface_of(heights):
+    rows = _dataset(a=[1.0, 2.0, 2.0], b=[1, 1, 2], c=heights)
+    return _draw(SurfacePlotExplorer, dataset=rows)
+
+
+def _contour_of(levels):
+    rows = _dataset(a=[1.0, 2.0, 2.0], b=[1, 1, 2], c=levels)
+    return _draw(ContourPlotExplorer, dataset=rows, value_column="c")
+
+
+@pytest.mark.parametrize("figure_of", [_surface_of, _contour_of])
+@pytest.mark.parametrize(
+    ("values", "name"),
+    [
+        ([1.0, 2.0, 3.0], "sequential"),
+        ([0.0, 2.0, 3.0], "sequential"),
+        ([-1.0, 2.0, 3.0], "diverging"),
+        ([0.0, 0.0, 0.0], "diverging"),
+        ([-3.0, -2.0, -1.0], "sequentialminus"),
+    ],
+)
+def test_the_figure_has_the_scale_that_plotly_would_choose(figure_of, values, name):
+    figure = figure_of(values)
+    expected = figure.layout.template.layout.colorscale[name]
+    assert figure.layout.coloraxis.colorscale == expected
+
+
+@pytest.fixture
+def other_scale(monkeypatch):
+    scale = ((0.0, "#ffffff"), (1.0, "#123456"))
+    template = go.layout.Template(layout={"colorscale": {"sequential": scale}})
+    pio.templates["test_colors"] = template
+    monkeypatch.setattr(pio.templates, "default", "test_colors")
+    yield scale
+    del pio.templates["test_colors"]
+
+
+@pytest.mark.parametrize("figure_of", [_surface_of, _contour_of])
+def test_the_scale_follows_the_default_template(figure_of, other_scale):
+    assert figure_of([1.0, 2.0, 3.0]).layout.coloraxis.colorscale == other_scale
+
+
+def test_a_contour_that_counts_rows_has_a_scale():
+    figure = _draw(ContourPlotExplorer)
+    expected = figure.layout.template.layout.colorscale.sequential
+    assert figure.layout.coloraxis.colorscale == expected
 
 
 @pytest.mark.parametrize("explorer_class", [SurfacePlotExplorer, ContourPlotExplorer])
