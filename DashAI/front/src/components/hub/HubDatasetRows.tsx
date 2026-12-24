@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Box, Pagination } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
@@ -39,7 +39,31 @@ export default function HubDatasetRows({
   busy = false,
 }: HubDatasetRowsProps) {
   const theme = useTheme();
-  const { t } = useTranslation(["hub", "common"]);
+  const { t, i18n } = useTranslation(["hub", "common"]);
+  const numberFormat = useMemo(
+    () => new Intl.NumberFormat(i18n.language),
+    [i18n.language],
+  );
+  const sizeOf = ({ rows, columns, classes }: DatasetEntry) =>
+    [
+      rows
+        ? t("hub:rowCount", { count: rows, value: numberFormat.format(rows) })
+        : "",
+      columns
+        ? t("hub:columnCount", {
+            count: columns,
+            value: numberFormat.format(columns),
+          })
+        : "",
+      classes
+        ? t("hub:classCount", {
+            count: classes,
+            value: numberFormat.format(classes),
+          })
+        : "",
+    ]
+      .filter(Boolean)
+      .join(t("hub:sizeSeparator"));
 
   const showSize = datasets.some((dataset) => dataset.size_bytes != null);
   const showDescription = datasets.some((dataset) => dataset.description);
@@ -72,7 +96,11 @@ export default function HubDatasetRows({
       }
       renderCells={(dataset, selected) => (
         <>
-          <RowListName name={dataset.name} selected={selected} />
+          <RowListName
+            name={dataset.name}
+            selected={selected}
+            detail={sizeOf(dataset)}
+          />
           {showDescription && (
             <RowListText text={oneLine(dataset.description)} />
           )}

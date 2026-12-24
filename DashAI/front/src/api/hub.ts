@@ -17,6 +17,9 @@ export interface DatasetEntry {
   size_bytes: number | null;
   url: string;
   source: string;
+  rows?: number | null;
+  columns?: number | null;
+  classes?: number | null;
 }
 
 export type DatasetInfo = Partial<
