@@ -416,6 +416,7 @@ export default function ArtifactViewer({
             <ArtifactRenderer
               artifact={expandedArtifact}
               height={expandedHeight}
+              wheelZoom
             />
           )}
         </ChartExpandDialog>
