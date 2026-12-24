@@ -1,9 +1,8 @@
 """OpenML dataset source for DashAI."""
 
 import logging
+import math
 import os
-from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache
 from typing import Any, Final
 
 import openml
@@ -18,47 +17,27 @@ from DashAI.back.dataset_sources.public_file import save_public_file
 
 log = logging.getLogger(__name__)
 
-# get_dataset is thread-safe because ``oslo.concurrency`` is installed (OpenML
-# uses its interprocess file locks internally), so calls can be fanned out
-# across threads without an extra lock.  The lru_cache on top means repeated
-# lookups never touch the network.
-#
-# Bound the fan-out so a large page does not open dozens of sockets at once.
-_MAX_META_WORKERS: Final = 8
 
-
-@lru_cache(maxsize=1024)
-def _fetch_dataset_meta(dataset_id: int) -> tuple[str, tuple[str, ...]]:
-    """Fetch description and tags for one OpenML dataset (cached).
-
-    Metadata only - never downloads the data file.  Results are memoized in
-    process via ``lru_cache``; OpenML additionally caches the description XML on
-    disk, so a cold miss here is still cheap on the second process run.
+def _count(row: dict[str, Any], quality: str) -> int | None:
+    """Read a count that OpenML measured on a dataset.
 
     Parameters
     ----------
-    dataset_id : int
-        OpenML dataset ID.
+    row : dict
+        One dataset of a listing.
+    quality : str
+        Name of the quality, such as ``"NumberOfClasses"``.
 
     Returns
     -------
-    tuple of (str, tuple of str)
-        ``(description, tags)``.  Tags are a tuple so the result stays hashable
-        and cacheable.
-
-    Raises
-    ------
-    Exception
-        Propagates any OpenML error so the failure is NOT cached; the caller is
-        responsible for isolating it.
+    int or None
+        The count. None if OpenML does not send it, or sends the zero that
+        stands for a dataset without classes.
     """
-    dataset = openml.datasets.get_dataset(
-        dataset_id,
-        download_data=False,
-        download_qualities=False,
-        download_features_meta_data=False,
-    )
-    return (dataset.description or "", tuple(dataset.tag or ()))
+    value = row.get(quality)
+    if value is None or not math.isfinite(value) or value < 1:
+        return None
+    return int(value)
 
 
 class OpenMLDatasetSource(BaseDatasetSource):
@@ -136,6 +115,10 @@ class OpenMLDatasetSource(BaseDatasetSource):
     ) -> SearchPage:
         """Return active OpenML datasets matching a name query.
 
+        The listing of OpenML brings the rows, columns and classes of each
+        dataset, but neither descriptions nor tags. Both stay empty until
+        ``get_info()`` asks for the dataset that the user opens.
+
         Parameters
         ----------
         query : str
@@ -179,41 +162,21 @@ class OpenMLDatasetSource(BaseDatasetSource):
 
             rows = result.to_dict("records")
 
-            def _meta(did: str) -> tuple[str, tuple[str, ...]] | None:
-                """Fetch enrichment for one id, isolating failures as None."""
-                try:
-                    return _fetch_dataset_meta(int(did))
-                except Exception:
-                    # One bad dataset must not break the whole page.
-                    log.warning("Could not enrich OpenML dataset %s", did)
-                    return None
-
-            # Fan out the per-dataset metadata fetches across threads.  Safe to
-            # parallelize because oslo.concurrency makes get_dataset thread-safe;
-            # executor.map preserves input order.
-            ids = [str(row.get("did", "")) for row in rows]
-            workers = min(_MAX_META_WORKERS, len(ids)) or 1
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                metas = list(pool.map(_meta, ids))
-
-            entries = []
-            for row, did, meta in zip(rows, ids, metas, strict=False):
-                description = ""
-                dataset_tags: list[str] = []
-                if meta is not None:
-                    description, real_tags = meta
-                    dataset_tags = list(real_tags)
-                entries.append(
-                    DatasetEntry(
-                        id=did,
-                        name=row.get("name", "") or "",
-                        description=description,
-                        tags=dataset_tags,
-                        size_bytes=None,
-                        url=f"https://www.openml.org/d/{did}",
-                        source=self.__class__.__name__,
-                    )
+            entries = [
+                DatasetEntry(
+                    id=str(row["did"]),
+                    name=row.get("name", "") or "",
+                    description="",
+                    tags=[],
+                    size_bytes=None,
+                    url=f"https://www.openml.org/d/{row['did']}",
+                    source=self.__class__.__name__,
+                    rows=_count(row, "NumberOfInstances"),
+                    columns=_count(row, "NumberOfFeatures"),
+                    classes=_count(row, "NumberOfClasses"),
                 )
+                for row in rows
+            ]
             has_next = len(entries) > limit
             if has_next:
                 entries = entries[:limit]
@@ -222,6 +185,40 @@ class OpenMLDatasetSource(BaseDatasetSource):
         except Exception:
             log.exception("Error searching OpenML datasets")
             return SearchPage()
+
+    def get_info(self, dataset_id: str) -> DatasetEntry | None:
+        """Return the full description and tags of a single OpenML dataset.
+
+        Parameters
+        ----------
+        dataset_id : str
+            OpenML dataset ID (integer as string, e.g. ``"61"``).
+
+        Returns
+        -------
+        DatasetEntry or None
+            Full metadata entry, or None on error.
+        """
+        try:
+            dataset = openml.datasets.get_dataset(
+                int(dataset_id),
+                download_data=False,
+                download_qualities=False,
+                download_features_meta_data=False,
+            )
+            tags = dataset.tag or []
+            return DatasetEntry(
+                id=dataset_id,
+                name=dataset.name,
+                description=dataset.description or "",
+                tags=[tags] if isinstance(tags, str) else list(tags),
+                size_bytes=None,
+                url=f"https://www.openml.org/d/{dataset_id}",
+                source=self.__class__.__name__,
+            )
+        except Exception:
+            log.debug("Could not fetch info for OpenML dataset %s", dataset_id)
+            return None
 
     def download_dataset(self, dataset_id: str, temp_path: str) -> str:
         """Download an OpenML dataset's raw data file from its source URL.

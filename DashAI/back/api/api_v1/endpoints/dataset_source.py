@@ -97,6 +97,9 @@ async def search_datasets(
                 "size_bytes": e.size_bytes,
                 "url": e.url,
                 "source": e.source,
+                "rows": e.rows,
+                "columns": e.columns,
+                "classes": e.classes,
             }
             for e in page.entries
         ],

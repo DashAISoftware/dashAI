@@ -23,28 +23,39 @@ export function RowListName({
   name,
   selected,
   adornment,
+  detail,
 }: {
   name: string;
   selected: boolean;
   adornment?: ReactNode;
+  detail?: string;
 }) {
   return (
-    <Box
-      role="gridcell"
-      sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}
-    >
-      <Typography
-        variant="subtitle1"
-        noWrap
-        title={name}
-        sx={{
-          fontWeight: 600,
-          color: selected ? "primary.main" : "text.primary",
-        }}
-      >
-        {name}
-      </Typography>
-      {adornment}
+    <Box role="gridcell" sx={{ minWidth: 0, py: detail ? 1.5 : 0 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+        <Typography
+          variant="subtitle1"
+          noWrap
+          title={name}
+          sx={{
+            fontWeight: 600,
+            color: selected ? "primary.main" : "text.primary",
+          }}
+        >
+          {name}
+        </Typography>
+        {adornment}
+      </Box>
+      {detail && (
+        <Typography
+          variant="subtitle2"
+          noWrap
+          title={detail}
+          sx={{ color: "text.secondary" }}
+        >
+          {detail}
+        </Typography>
+      )}
     </Box>
   );
 }

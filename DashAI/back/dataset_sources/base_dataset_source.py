@@ -7,6 +7,30 @@ from typing import Any, Final
 from DashAI.back.config_object import ConfigObject
 from DashAI.back.core.utils import MultilingualString
 
+SHORT_DESCRIPTION_LENGTH: Final[int] = 300
+
+
+def shorten_description(text: str | None) -> str:
+    """Cut a description to the length shown in a list of datasets.
+
+    Parameters
+    ----------
+    text : str or None
+        The description as the service sends it in a listing.
+
+    Returns
+    -------
+    str
+        The text in one line, with at most ``SHORT_DESCRIPTION_LENGTH``
+        characters. Empty if there is no description.
+    """
+    line = " ".join((text or "").split())
+    if len(line) <= SHORT_DESCRIPTION_LENGTH:
+        return line
+    cut = line[: SHORT_DESCRIPTION_LENGTH - 1]
+    head, _, _ = cut.rpartition(" ")
+    return (head if len(head) > SHORT_DESCRIPTION_LENGTH // 2 else cut) + "\u2026"
+
 
 @dataclass
 class DatasetEntry:
@@ -19,7 +43,9 @@ class DatasetEntry:
     name : str
         Human readable dataset name.
     description : str
-        Short description of the dataset.
+        Description of the dataset: a short one in the entries of ``search()``,
+        the full one in the entry of ``get_info()``. Empty if the service does
+        not give it.
     tags : list[str]
         List of topic/task tags.
     size_bytes : int or None
@@ -28,6 +54,9 @@ class DatasetEntry:
         Link to the dataset page on the source website.
     source : str
         Class name of the DatasetSource that produced this entry.
+    rows, columns, classes : int or None, optional
+        Size of the table and number of classes of its target. None if the
+        service does not give the value or the dataset has none.
     """
 
     id: str
@@ -37,6 +66,9 @@ class DatasetEntry:
     size_bytes: int | None
     url: str
     source: str
+    rows: int | None = None
+    columns: int | None = None
+    classes: int | None = None
 
 
 @dataclass
@@ -62,6 +94,11 @@ class BaseDatasetSource(ConfigObject, ABC):
     Subclasses connect to external dataset repositories (HuggingFace Hub,
     OpenML, Kaggle, etc.) and expose a uniform interface for searching,
     previewing, and downloading datasets.
+
+    A page of ``search()`` costs one request to the service, and ``get_info()``
+    costs one request about the dataset that the user opens. A listing never
+    asks for its datasets one by one: what the service leaves out of the page
+    stays empty until the dataset is opened.
     """
 
     TYPE: Final[str] = "DatasetSource"
@@ -77,6 +114,10 @@ class BaseDatasetSource(ConfigObject, ABC):
         **filters: Any,
     ) -> SearchPage:
         """Return datasets matching a query string.
+
+        Make a single request to the service. Fill the description of each
+        entry with ``shorten_description()`` if that request brings one, and
+        leave it empty otherwise.
 
         Parameters
         ----------
@@ -98,11 +139,12 @@ class BaseDatasetSource(ConfigObject, ABC):
         ...
 
     def get_info(self, dataset_id: str) -> DatasetEntry | None:
-        """Return full metadata for a single dataset, including description and tags.
+        """Return the details of the dataset that the user opened.
 
-        The default implementation returns None (no enrichment).
-        Sources that require extra requests to retrieve description/tags
-        should override this method.
+        Make a single request to the service and bring the full description.
+        Leave empty what that request does not bring: the interface keeps the
+        value of the listing. The default implementation returns None, and then
+        the interface shows only what the listing brought.
 
         Parameters
         ----------

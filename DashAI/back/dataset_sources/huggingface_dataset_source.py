@@ -1,26 +1,62 @@
 """HuggingFace Hub dataset source for DashAI."""
 
 import logging
-from itertools import islice
+import re
 from typing import Any, Final
+from urllib.parse import parse_qs, urlsplit
 
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.dataset_sources.base_dataset_source import (
     BaseDatasetSource,
     DatasetEntry,
     SearchPage,
+    shorten_description,
 )
 
 log = logging.getLogger(__name__)
+
+_CARD_METADATA = re.compile(r"\A\s*---\s*\n.*?\n---\s*(?:\n|\Z)", re.DOTALL)
+
+
+def _get(path: str, params: dict[str, Any] | None = None) -> Any:
+    """Make one request to HuggingFace Hub with the session of its library.
+
+    Parameters
+    ----------
+    path : str
+        What to ask for, starting with a slash.
+    params : dict or None, optional
+        Query parameters.
+
+    Returns
+    -------
+    httpx.Response
+        The answer.
+
+    Raises
+    ------
+    HfHubHTTPError
+        If the answer is an error.
+    """
+    from huggingface_hub import HfApi, get_session
+    from huggingface_hub.utils import build_hf_headers, hf_raise_for_status
+
+    answer = get_session().get(
+        f"{HfApi().endpoint}{path}",
+        params=params,
+        headers=build_hf_headers(),
+        timeout=30,
+    )
+    hf_raise_for_status(answer)
+    return answer
 
 
 class HuggingFaceDatasetSource(BaseDatasetSource):
     """Dataset source that fetches public datasets from HuggingFace Hub.
 
-    Uses ``huggingface_hub.HfApi``, with no authentication required for public
-    datasets.  ``HfApi.list_datasets`` exposes an iterator rather than native
-    cursors, so pagination is implemented by treating the cursor as a numeric
-    offset and slicing the iterator.
+    No authentication is required for public datasets.  A listing asks the Hub
+    API directly instead of ``HfApi.list_datasets``, because the latter hides
+    the cursor of the next page and would read every earlier page again.
     """
 
     OPTIONAL_CREDENTIALS = ["HuggingFaceCredential"]
@@ -94,59 +130,63 @@ class HuggingFaceDatasetSource(BaseDatasetSource):
         Parameters
         ----------
         query : str
-            Search string passed to ``HfApi.list_datasets``.
+            Search string.
         limit : int, optional
             Maximum number of results, by default 20.
         cursor : str or None, optional
-            Pagination cursor returned by the previous call (encoded numeric
-            offset).  ``None`` fetches the first page.
+            Cursor that the Hub gave with the previous page.  ``None`` fetches
+            the first page.
         **filters : Any
             Supported keys:
               tags (list[str]): Filter by HuggingFace tag strings.
-                Passed directly as the ``filter`` argument to ``list_datasets``.
+                A dataset must have all of them.
 
         Returns
         -------
         SearchPage
             Matching datasets and cursor for the next page (or ``None``).
         """
-        from huggingface_hub import HfApi
-
         try:
-            offset = int(cursor) if cursor else 0
             tags: list[str] = filters.get("tags") or []
-
-            iterator = HfApi().list_datasets(
-                search=query or None,
-                full=True,
-                limit=offset + limit + 1,
-                filter=tags if tags else None,
-            )
-            window = list(islice(iterator, offset, offset + limit + 1))
-            has_next = len(window) > limit
-            page = window[:limit]
+            params: dict[str, Any] = {
+                "limit": limit,
+                "expand": ["description", "tags", "mainSize"],
+            }
+            if query:
+                params["search"] = query
+            if tags:
+                params["filter"] = tags
+            if cursor:
+                params["cursor"] = cursor
+            answer = _get("/api/datasets", params)
 
             entries = [
                 DatasetEntry(
-                    id=item.id,
-                    name=item.id.split("/")[-1],
-                    description=getattr(item, "description", "") or "",
-                    tags=list(getattr(item, "tags", []) or []),
-                    size_bytes=None,
-                    url=f"https://huggingface.co/datasets/{item.id}",
+                    id=item["id"],
+                    name=item["id"].split("/")[-1],
+                    description=shorten_description(item.get("description")),
+                    tags=list(item.get("tags") or []),
+                    size_bytes=item.get("mainSize"),
+                    url=f"https://huggingface.co/datasets/{item['id']}",
                     source=self.__class__.__name__,
                 )
-                for item in page
+                for item in answer.json()
             ]
 
-            next_cursor = str(offset + limit) if has_next else None
+            next_url = answer.links.get("next", {}).get("url", "")
+            next_cursor = parse_qs(urlsplit(next_url).query).get("cursor", [None])[0]
             return SearchPage(entries=entries, next_cursor=next_cursor)
         except Exception:
             log.exception("Error searching HuggingFace datasets")
             return SearchPage()
 
     def get_info(self, dataset_id: str) -> "DatasetEntry | None":
-        """Return full metadata for a single HuggingFace dataset, including size.
+        """Return the full description of a single HuggingFace dataset.
+
+        The full text is the dataset card: the Hub API cuts the description to
+        some 600 characters.  The size and tags are left to the listing, which
+        already gives them.  Only a dataset without a readable card costs a
+        second request, for what the Hub API says about it.
 
         Parameters
         ----------
@@ -156,18 +196,31 @@ class HuggingFaceDatasetSource(BaseDatasetSource):
         Returns
         -------
         DatasetEntry or None
-            Full metadata entry, or None on error.
+            Metadata entry, or None on error.
         """
-        try:
-            from huggingface_hub import HfApi
+        from huggingface_hub import HfApi
+        from huggingface_hub.utils import HfHubHTTPError, validate_repo_id
 
-            item = HfApi().dataset_info(dataset_id)
+        try:
+            validate_repo_id(dataset_id)
+            try:
+                card = _get(f"/datasets/{dataset_id}/raw/main/README.md").text
+            except HfHubHTTPError:
+                card = ""
+            description = _CARD_METADATA.sub("", card.replace("\r\n", "\n")).strip()
+            tags: list[str] = []
+            size_bytes = None
+            if not description:
+                item = HfApi().dataset_info(dataset_id)
+                description = item.description or ""
+                tags = list(item.tags or [])
+                size_bytes = item.used_storage
             return DatasetEntry(
                 id=dataset_id,
                 name=dataset_id.split("/")[-1],
-                description=item.description or "",
-                tags=list(item.tags or []),
-                size_bytes=item.used_storage,
+                description=description,
+                tags=tags,
+                size_bytes=size_bytes,
                 url=f"https://huggingface.co/datasets/{dataset_id}",
                 source=self.__class__.__name__,
             )

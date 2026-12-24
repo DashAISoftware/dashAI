@@ -17,7 +17,14 @@ export interface DatasetEntry {
   size_bytes: number | null;
   url: string;
   source: string;
+  rows?: number | null;
+  columns?: number | null;
+  classes?: number | null;
 }
+
+export type DatasetInfo = Partial<
+  Pick<DatasetEntry, "id" | "description" | "tags" | "size_bytes">
+>;
 
 export interface DatasetSearchPage {
   results: DatasetEntry[];
@@ -47,13 +54,11 @@ export const searchDatasets = async (
 export const getDatasetInfo = async (
   sourceName: string,
   datasetId: string,
-): Promise<{ id?: string; description?: string; tags?: string[] }> => {
+): Promise<DatasetInfo> => {
   const encodedId = encodeURIComponent(datasetId);
-  const response = await api.get<{
-    id?: string;
-    description?: string;
-    tags?: string[];
-  }>(`${hubEndpoint}/${sourceName}/${encodedId}/info`);
+  const response = await api.get<DatasetInfo>(
+    `${hubEndpoint}/${sourceName}/${encodedId}/info`,
+  );
   return response.data;
 };
 

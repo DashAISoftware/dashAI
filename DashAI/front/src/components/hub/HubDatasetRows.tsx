@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { Box, Pagination } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
@@ -10,9 +10,6 @@ import SelectableRowList, {
   RowListText,
 } from "../shared/SelectableRowList";
 import { formatBytes } from "./hubUtils";
-
-const COLUMNS = "minmax(0, 1.3fr) minmax(0, 2fr) 132px";
-const COLUMNS_WITH_SIZE = "minmax(0, 1.3fr) minmax(0, 2fr) 72px 132px";
 
 interface HubDatasetRowsProps {
   datasets: DatasetEntry[];
@@ -42,12 +39,43 @@ export default function HubDatasetRows({
   busy = false,
 }: HubDatasetRowsProps) {
   const theme = useTheme();
-  const { t } = useTranslation(["hub", "common"]);
+  const { t, i18n } = useTranslation(["hub", "common"]);
+  const numberFormat = useMemo(
+    () => new Intl.NumberFormat(i18n.language),
+    [i18n.language],
+  );
+  const sizeOf = ({ rows, columns, classes }: DatasetEntry) =>
+    [
+      rows
+        ? t("hub:rowCount", { count: rows, value: numberFormat.format(rows) })
+        : "",
+      columns
+        ? t("hub:columnCount", {
+            count: columns,
+            value: numberFormat.format(columns),
+          })
+        : "",
+      classes
+        ? t("hub:classCount", {
+            count: classes,
+            value: numberFormat.format(classes),
+          })
+        : "",
+    ]
+      .filter(Boolean)
+      .join(t("hub:sizeSeparator"));
 
   const showSize = datasets.some((dataset) => dataset.size_bytes != null);
+  const showDescription = datasets.some((dataset) => dataset.description);
+  const columns = [
+    "minmax(0, 1.3fr)",
+    ...(showDescription ? ["minmax(0, 2fr)"] : []),
+    ...(showSize ? ["72px"] : []),
+    "132px",
+  ].join(" ");
   const headers = [
     t("common:name"),
-    t("hub:description"),
+    ...(showDescription ? [t("hub:description")] : []),
     ...(showSize ? [t("hub:size")] : []),
     "",
   ];
@@ -56,7 +84,7 @@ export default function HubDatasetRows({
     <SelectableRowList
       rows={datasets}
       rowKey={(dataset) => dataset.id}
-      columns={showSize ? COLUMNS_WITH_SIZE : COLUMNS}
+      columns={columns}
       headers={headers}
       ariaLabel={t("hub:datasetsOnSource")}
       busy={busy}
@@ -68,8 +96,14 @@ export default function HubDatasetRows({
       }
       renderCells={(dataset, selected) => (
         <>
-          <RowListName name={dataset.name} selected={selected} />
-          <RowListText text={oneLine(dataset.description)} />
+          <RowListName
+            name={dataset.name}
+            selected={selected}
+            detail={sizeOf(dataset)}
+          />
+          {showDescription && (
+            <RowListText text={oneLine(dataset.description)} />
+          )}
           {showSize && (
             <RowListMono text={formatBytes(dataset.size_bytes) ?? ""} />
           )}
