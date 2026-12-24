@@ -2,6 +2,9 @@
   "sidebar.learnSidebar.category.Tutorials": {
     "message": "Tutoriales"
   },
+  "sidebar.learnSidebar.category.Data": {
+    "message": "Datos"
+  },
   "sidebar.learnSidebar.category.Models": {
     "message": "Modelos"
   },

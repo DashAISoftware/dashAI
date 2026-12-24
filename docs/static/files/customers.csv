@@ -1,0 +1,1201 @@
+customer_id,age,city,plan,months,monthly_spend,support_calls,currency,left
+10001,53,Santiago,Basic,5,13.72,1,CLP,No
+10002,58,La Serena,Basic,36,10.18,0,CLP,No
+10003,46,Valparaíso,Basic,55,9.46,1,CLP,No
+10004,41,Valparaíso,Standard,13,21.58,0,CLP,Yes
+10005,28,Santiago,Basic,20,10.69,2,CLP,Yes
+10006,,Valparaíso,Basic,39,10.57,0,CLP,No
+10007,50,Santiago,Standard,45,21.45,2,CLP,Yes
+10008,33,Santiago,Basic,47,14.89,7,CLP,No
+10009,33,La Serena,Basic,8,11.96,0,CLP,No
+10010,44,Santiago,Basic,26,14.08,2,CLP,No
+10011,49,Santiago,Premium,12,30.61,0,CLP,No
+10012,39,Valparaíso,Standard,40,40.93,1,CLP,No
+10013,47,Santiago,Premium,52,46.7,0,CLP,No
+10014,18,Santiago,Basic,8,,0,CLP,Yes
+10015,36,Santiago,Premium,17,44.51,0,CLP,No
+10016,36,Valparaíso,Standard,48,14.29,0,CLP,No
+10017,58,Concepción,Standard,42,37.69,0,CLP,No
+10018,44,Santiago,Standard,22,27.42,2,CLP,No
+10019,47,La Serena,Standard,47,21.45,1,CLP,No
+10020,57,Santiago,Premium,24,44.24,0,CLP,No
+10021,25,Concepción,Basic,8,14.38,0,CLP,No
+10022,,Valparaíso,Basic,26,13.27,0,CLP,No
+10023,,La Serena,Standard,31,26.3,1,CLP,No
+10024,29,Santiago,Standard,60,24.04,0,CLP,No
+10025,28,Santiago,Premium,34,31.27,0,CLP,No
+10026,20,Santiago,Basic,1,13.56,0,CLP,No
+10027,18,Valparaíso,Standard,57,24.74,0,CLP,No
+10028,44,Valparaíso,Premium,29,47.31,0,CLP,No
+10029,64,Santiago,Standard,60,35.66,2,CLP,No
+10030,19,Valparaíso,Basic,5,10.27,0,CLP,No
+10031,52,Santiago,Basic,48,15.94,0,CLP,No
+10032,53,Santiago,Standard,22,22.92,0,CLP,No
+10033,30,Concepción,Basic,5,9.67,3,CLP,Yes
+10034,40,Santiago,Standard,17,22.23,1,CLP,No
+10035,50,Concepción,Basic,2,15.5,0,CLP,No
+10036,35,La Serena,Basic,36,8.31,1,CLP,Yes
+10037,55,Santiago,Basic,41,,0,CLP,No
+10038,71,Santiago,Basic,1,8.31,5,CLP,Yes
+10039,32,Concepción,Standard,57,22.12,1,CLP,No
+10040,27,Santiago,Standard,26,35.59,0,CLP,No
+10041,24,La Serena,Premium,3,44.19,0,CLP,No
+10042,29,Valparaíso,Basic,57,10.73,0,CLP,No
+10043,52,Santiago,Standard,6,17.34,0,CLP,No
+10044,42,La Serena,Premium,10,55.48,3,CLP,No
+10045,39,La Serena,Standard,54,28.35,0,CLP,No
+10046,38,Santiago,Standard,53,32.27,1,CLP,No
+10047,63,La Serena,Basic,36,12.19,0,CLP,No
+10048,58,Concepción,Basic,34,10.85,0,CLP,No
+10049,30,Santiago,Basic,44,11.03,1,CLP,No
+10050,52,Valparaíso,Standard,40,24.63,0,CLP,No
+10051,26,Santiago,Basic,30,12.33,0,CLP,No
+10052,40,Concepción,Premium,18,26.97,3,CLP,Yes
+10053,26,Santiago,Basic,18,11.94,0,CLP,No
+10054,30,La Serena,Basic,21,9.69,0,CLP,No
+10055,,Santiago,Basic,5,12.65,0,CLP,No
+10056,31,Santiago,Basic,60,11.59,2,CLP,No
+10057,54,Valparaíso,Basic,14,13.09,1,CLP,No
+10058,29,Concepción,Basic,60,12.28,0,CLP,No
+10059,43,Santiago,Basic,43,11.44,0,CLP,No
+10060,58,Santiago,Premium,49,44.02,0,CLP,No
+10061,18,Concepción,Basic,48,15.05,1,CLP,No
+10062,29,Santiago,Standard,24,18.06,1,CLP,No
+10063,18,Santiago,Basic,55,9.39,2,CLP,No
+10064,53,Concepción,Premium,60,37.79,1,CLP,No
+10065,24,Valparaíso,Standard,3,24.66,1,CLP,No
+10066,46,Valparaíso,Standard,7,,1,CLP,No
+10067,,Santiago,Basic,42,14.21,1,CLP,No
+10068,50,La Serena,Basic,13,11.98,0,CLP,No
+10069,34,Concepción,Basic,44,7.23,0,CLP,No
+10070,54,Santiago,Basic,17,13.8,4,CLP,No
+10071,49,Concepción,Standard,26,25.54,1,CLP,No
+10072,39,Santiago,Basic,6,15.3,0,CLP,No
+10073,33,Santiago,Basic,11,9.13,3,CLP,No
+10074,50,Santiago,Basic,52,11.68,0,CLP,No
+10075,56,Santiago,Premium,52,48.72,0,CLP,No
+10076,44,Concepción,Basic,39,11.04,4,CLP,No
+10077,65,Santiago,Basic,59,11.33,2,CLP,No
+10078,42,Santiago,Basic,60,19.94,2,CLP,No
+10079,50,Santiago,Standard,49,19.32,1,CLP,No
+10080,46,Santiago,Basic,5,10.89,0,CLP,No
+10081,26,Santiago,Basic,48,12.8,2,CLP,No
+10082,27,Valparaíso,Basic,17,10.32,0,CLP,No
+10083,,La Serena,Basic,15,12.78,0,CLP,Yes
+10084,41,Valparaíso,Basic,24,9.39,0,CLP,No
+10085,52,Santiago,Basic,17,,0,CLP,No
+10086,30,Santiago,Basic,3,10.33,1,CLP,No
+10087,46,Valparaíso,Standard,14,16.9,0,CLP,No
+10088,53,La Serena,Standard,42,15.82,0,CLP,No
+10089,32,La Serena,Standard,56,39.92,1,CLP,No
+10090,53,Santiago,Basic,8,14.71,3,CLP,No
+10091,47,Santiago,Standard,40,19.85,0,CLP,No
+10092,38,Santiago,Standard,52,21.06,4,CLP,No
+10093,58,Santiago,Basic,53,18.09,2,CLP,No
+10094,30,Concepción,Standard,3,22.19,0,CLP,No
+10095,20,Concepción,Basic,3,13.18,0,CLP,No
+10096,,Valparaíso,Basic,16,11.05,0,CLP,No
+10097,44,Valparaíso,Basic,30,11.53,0,CLP,No
+10098,18,La Serena,Basic,9,14.87,0,CLP,No
+10099,64,Concepción,Premium,53,55.21,2,CLP,No
+10100,41,Santiago,Premium,40,50.48,3,CLP,No
+10101,44,Santiago,Premium,33,38.43,0,CLP,No
+10102,52,Concepción,Basic,51,13.55,1,CLP,No
+10103,46,Valparaíso,Standard,35,26.02,2,CLP,No
+10104,37,Santiago,Standard,29,18.41,4,CLP,Yes
+10105,68,Santiago,Premium,47,31.88,0,CLP,No
+10106,29,Santiago,Standard,2,16.27,0,CLP,No
+10107,24,Concepción,Basic,11,10.71,0,CLP,No
+10108,61,Santiago,Basic,1,17.3,1,CLP,No
+10109,44,La Serena,Basic,12,10.8,2,CLP,Yes
+10110,43,Santiago,Basic,39,13.98,0,CLP,No
+10111,39,Santiago,Premium,35,53.5,1,CLP,No
+10112,26,Valparaíso,Basic,22,15.06,0,CLP,No
+10113,32,La Serena,Premium,58,30.5,4,CLP,No
+10114,,La Serena,Basic,59,12.32,1,CLP,Yes
+10115,45,Valparaíso,Premium,38,42.03,0,CLP,No
+10116,28,Santiago,Standard,5,24.93,3,CLP,No
+10117,75,Santiago,Basic,59,16.56,2,CLP,No
+10118,49,Santiago,Standard,14,21.35,0,CLP,No
+10119,44,Concepción,Premium,31,63.69,0,CLP,No
+10120,23,Santiago,Standard,35,26.19,2,CLP,No
+10121,42,Santiago,Basic,23,11.92,2,CLP,Yes
+10122,37,Valparaíso,Basic,11,10.82,1,CLP,No
+10123,33,Santiago,Standard,41,22.33,3,CLP,No
+10124,18,Valparaíso,Basic,20,12.01,3,CLP,Yes
+10125,34,Santiago,Standard,21,25.54,0,CLP,No
+10126,31,Santiago,Basic,15,9.23,3,CLP,Yes
+10127,46,Santiago,Premium,16,55.63,0,CLP,No
+10128,48,Santiago,Premium,11,68.3,0,CLP,No
+10129,,Santiago,Basic,51,11.64,5,CLP,Yes
+10130,44,Santiago,Basic,16,15.72,1,CLP,No
+10131,45,Concepción,Premium,55,39.71,0,CLP,No
+10132,20,Valparaíso,Basic,26,14.91,0,CLP,No
+10133,50,Santiago,Standard,42,19.68,0,CLP,No
+10134,38,Valparaíso,Premium,30,47.53,1,CLP,No
+10135,47,Santiago,Premium,26,48.62,1,CLP,No
+10136,62,Santiago,Basic,5,11.38,1,CLP,No
+10137,32,Concepción,Premium,52,62.18,0,CLP,No
+10138,40,Santiago,Standard,47,20.59,2,CLP,No
+10139,48,Santiago,Basic,55,8.51,1,CLP,No
+10140,30,Valparaíso,Standard,23,20.91,0,CLP,No
+10141,44,Valparaíso,Premium,53,46.65,4,CLP,No
+10142,38,Concepción,Basic,5,12.98,0,CLP,Yes
+10143,62,Valparaíso,Basic,11,13.7,5,CLP,Yes
+10144,27,Valparaíso,Basic,32,14.01,1,CLP,No
+10145,52,Valparaíso,Basic,4,11.27,1,CLP,Yes
+10146,54,Santiago,Basic,21,11.67,1,CLP,No
+10147,29,Santiago,Basic,2,13.65,0,CLP,No
+10148,26,Santiago,Basic,7,14.88,0,CLP,No
+10149,18,Santiago,Basic,19,10.77,0,CLP,No
+10150,33,Concepción,Basic,8,10.93,0,CLP,No
+10151,55,Concepción,Standard,4,22.99,0,CLP,No
+10152,30,Valparaíso,Standard,35,26.79,1,CLP,No
+10153,19,Santiago,Standard,7,38.48,0,CLP,No
+10154,48,Santiago,Basic,20,12.39,0,CLP,No
+10155,59,Valparaíso,Premium,3,40.8,0,CLP,Yes
+10156,48,Santiago,Standard,10,,0,CLP,No
+10157,,Concepción,Basic,55,13.39,1,CLP,No
+10158,35,La Serena,Premium,47,51.68,1,CLP,No
+10159,46,Santiago,Basic,57,16.38,0,CLP,No
+10160,42,La Serena,Basic,4,14.11,0,CLP,No
+10161,18,Concepción,Standard,29,24.87,0,CLP,No
+10162,45,Santiago,Standard,1,32.84,0,CLP,No
+10163,62,Concepción,Standard,19,26.65,0,CLP,No
+10164,26,La Serena,Basic,10,12.46,2,CLP,No
+10165,,Santiago,Basic,13,17.74,5,CLP,Yes
+10166,33,Concepción,Premium,38,70.92,0,CLP,No
+10167,65,Concepción,Standard,34,20.93,0,CLP,No
+10168,24,Santiago,Standard,23,22.24,0,CLP,Yes
+10169,43,Concepción,Standard,39,18.76,1,CLP,No
+10170,34,Concepción,Standard,14,15.97,0,CLP,No
+10171,51,Santiago,Basic,12,11.45,0,CLP,No
+10172,44,Valparaíso,Premium,56,47.85,0,CLP,No
+10173,35,La Serena,Premium,29,55.5,0,CLP,No
+10174,29,Concepción,Basic,36,15.01,6,CLP,Yes
+10175,36,Santiago,Standard,49,26.76,0,CLP,No
+10176,59,La Serena,Standard,59,26.57,0,CLP,No
+10177,51,Santiago,Premium,7,58.45,0,CLP,Yes
+10178,53,Santiago,Basic,24,10.09,0,CLP,No
+10179,35,Santiago,Basic,18,12.47,2,CLP,Yes
+10180,46,Santiago,Basic,33,13.01,0,CLP,No
+10181,73,Santiago,Premium,7,41.92,0,CLP,No
+10182,41,Santiago,Basic,33,11.19,0,CLP,No
+10183,45,Concepción,Premium,9,59.0,0,CLP,No
+10184,59,Valparaíso,Standard,49,21.55,1,CLP,No
+10185,40,La Serena,Basic,47,16.63,0,CLP,No
+10186,27,Santiago,Basic,49,11.2,0,CLP,No
+10187,40,Concepción,Basic,34,9.33,0,CLP,No
+10188,41,Santiago,Standard,58,33.69,1,CLP,No
+10189,44,Santiago,Basic,17,19.16,0,CLP,No
+10190,47,Santiago,Standard,30,24.71,0,CLP,No
+10191,30,Santiago,Basic,8,12.25,0,CLP,No
+10192,41,La Serena,Basic,41,11.16,2,CLP,No
+10193,42,Valparaíso,Basic,28,16.15,6,CLP,Yes
+10194,54,Valparaíso,Basic,44,14.93,0,CLP,No
+10195,,La Serena,Basic,9,11.42,8,CLP,Yes
+10196,41,La Serena,Basic,56,12.91,1,CLP,No
+10197,27,La Serena,Basic,3,10.69,1,CLP,Yes
+10198,40,La Serena,Basic,30,19.79,0,CLP,No
+10199,39,Concepción,Basic,19,16.67,1,CLP,No
+10200,19,Valparaíso,Standard,40,22.92,0,CLP,No
+10201,49,Santiago,Basic,16,,0,CLP,No
+10202,38,Concepción,Standard,39,30.82,0,CLP,No
+10203,64,Santiago,Basic,10,10.92,0,CLP,No
+10204,36,La Serena,Basic,55,17.58,0,CLP,No
+10205,65,Santiago,Premium,38,35.41,7,CLP,Yes
+10206,42,Valparaíso,Basic,55,11.61,1,CLP,No
+10207,48,Santiago,Basic,32,11.25,1,CLP,No
+10208,18,Santiago,Standard,22,15.7,2,CLP,No
+10209,59,Concepción,Basic,32,10.2,0,CLP,No
+10210,47,Valparaíso,Basic,30,10.51,0,CLP,No
+10211,27,La Serena,Basic,37,10.22,0,CLP,No
+10212,52,Valparaíso,Standard,48,27.71,0,CLP,No
+10213,32,Valparaíso,Premium,33,57.95,0,CLP,No
+10214,18,Valparaíso,Basic,41,,1,CLP,No
+10215,37,Santiago,Basic,59,7.52,1,CLP,No
+10216,24,Santiago,Basic,42,16.32,0,CLP,No
+10217,47,Valparaíso,Standard,34,23.84,0,CLP,No
+10218,43,Valparaíso,Basic,16,11.23,0,CLP,Yes
+10219,38,Santiago,Basic,57,10.16,0,CLP,No
+10220,45,La Serena,Standard,12,28.48,1,CLP,No
+10221,40,Santiago,Basic,20,10.51,0,CLP,No
+10222,32,Santiago,Basic,57,10.02,0,CLP,No
+10223,47,Santiago,Basic,16,11.08,0,CLP,No
+10224,30,Concepción,Basic,9,9.72,2,CLP,Yes
+10225,28,Concepción,Basic,25,13.48,0,CLP,No
+10226,59,Valparaíso,Premium,17,48.01,6,CLP,No
+10227,39,Santiago,Standard,55,16.42,0,CLP,No
+10228,36,La Serena,Basic,12,13.74,0,CLP,No
+10229,49,La Serena,Standard,6,21.33,1,CLP,No
+10230,62,Santiago,Premium,56,37.11,2,CLP,No
+10231,56,Concepción,Basic,58,12.73,0,CLP,No
+10232,41,Valparaíso,Basic,11,10.78,0,CLP,No
+10233,,Concepción,Standard,34,20.37,1,CLP,No
+10234,58,Santiago,Basic,3,16.88,1,CLP,No
+10235,24,Santiago,Standard,27,27.09,1,CLP,No
+10236,67,Valparaíso,Basic,60,10.63,1,CLP,No
+10237,29,Valparaíso,Basic,50,14.03,1,CLP,No
+10238,18,Santiago,Basic,23,11.26,1,CLP,Yes
+10239,63,Valparaíso,Standard,9,30.93,0,CLP,No
+10240,42,Concepción,Standard,36,14.79,1,CLP,No
+10241,41,Santiago,Basic,32,10.83,1,CLP,No
+10242,39,Concepción,Basic,11,12.28,0,CLP,No
+10243,40,Santiago,Standard,28,23.52,0,CLP,No
+10244,62,Concepción,Standard,45,21.19,0,CLP,No
+10245,24,Santiago,Basic,60,12.95,1,CLP,No
+10246,21,Santiago,Basic,15,10.74,0,CLP,No
+10247,51,Valparaíso,Standard,58,19.33,0,CLP,No
+10248,,Santiago,Basic,15,9.55,5,CLP,Yes
+10249,,Concepción,Standard,55,31.05,0,CLP,No
+10250,42,Santiago,Basic,1,17.21,3,CLP,Yes
+10251,43,Santiago,Basic,21,12.13,1,CLP,No
+10252,47,Valparaíso,Basic,52,12.72,1,CLP,No
+10253,44,Valparaíso,Basic,13,8.02,1,CLP,Yes
+10254,39,Valparaíso,Basic,16,12.5,0,CLP,No
+10255,41,Valparaíso,Premium,34,56.12,0,CLP,No
+10256,48,Valparaíso,Premium,37,34.43,0,CLP,No
+10257,74,Santiago,Standard,47,24.26,1,CLP,No
+10258,70,Santiago,Basic,24,10.24,0,CLP,No
+10259,56,Concepción,Basic,56,10.57,1,CLP,No
+10260,29,Concepción,Standard,1,27.61,0,CLP,No
+10261,56,Valparaíso,Standard,52,,3,CLP,No
+10262,52,Santiago,Premium,29,34.47,0,CLP,No
+10263,32,Concepción,Standard,29,,0,CLP,No
+10264,18,Santiago,Basic,53,13.76,2,CLP,No
+10265,28,Valparaíso,Premium,34,46.61,0,CLP,No
+10266,40,Valparaíso,Basic,1,10.64,0,CLP,No
+10267,50,La Serena,Standard,5,,1,CLP,No
+10268,52,Concepción,Standard,50,19.83,0,CLP,No
+10269,44,Santiago,Basic,5,8.78,1,CLP,No
+10270,34,La Serena,Basic,4,15.18,3,CLP,No
+10271,47,Santiago,Premium,57,58.13,0,CLP,No
+10272,49,Santiago,Basic,20,9.64,1,CLP,No
+10273,37,Santiago,Standard,30,18.89,0,CLP,No
+10274,,Santiago,Basic,17,12.9,1,CLP,No
+10275,38,Concepción,Premium,7,29.27,4,CLP,No
+10276,,Santiago,Basic,9,11.2,0,CLP,No
+10277,54,Santiago,Standard,51,21.21,1,CLP,No
+10278,66,Concepción,Standard,21,27.23,0,CLP,No
+10279,26,Valparaíso,Standard,38,28.25,5,CLP,No
+10280,50,Santiago,Basic,3,13.95,2,CLP,No
+10281,43,Santiago,Premium,31,48.81,5,CLP,No
+10282,43,Santiago,Basic,50,,0,CLP,No
+10283,,Valparaíso,Standard,32,,0,CLP,No
+10284,81,La Serena,Standard,59,18.28,0,CLP,No
+10285,43,Santiago,Standard,17,26.63,0,CLP,No
+10286,52,Santiago,Basic,37,14.8,3,CLP,No
+10287,70,La Serena,Basic,16,8.02,1,CLP,No
+10288,42,Concepción,Premium,24,43.21,0,CLP,No
+10289,49,Santiago,Premium,33,49.67,0,CLP,No
+10290,50,Santiago,Standard,57,13.3,1,CLP,No
+10291,22,Santiago,Standard,47,13.57,0,CLP,No
+10292,32,La Serena,Standard,10,26.81,7,CLP,Yes
+10293,64,Santiago,Premium,15,50.74,0,CLP,No
+10294,18,Santiago,Basic,36,15.14,0,CLP,Yes
+10295,65,Santiago,Basic,18,11.35,0,CLP,No
+10296,41,Santiago,Basic,41,14.89,1,CLP,No
+10297,48,Santiago,Premium,4,41.52,1,CLP,No
+10298,18,Valparaíso,Basic,42,15.76,1,CLP,No
+10299,38,Valparaíso,Basic,34,9.26,2,CLP,Yes
+10300,28,Santiago,Standard,17,32.17,1,CLP,No
+10301,25,Santiago,Premium,34,36.96,1,CLP,No
+10302,38,Santiago,Premium,42,34.46,2,CLP,Yes
+10303,47,Valparaíso,Basic,29,13.06,0,CLP,No
+10304,25,Santiago,Basic,34,7.94,0,CLP,No
+10305,51,Santiago,Basic,37,9.62,0,CLP,No
+10306,43,Valparaíso,Basic,34,17.27,0,CLP,No
+10307,29,Santiago,Basic,46,11.23,0,CLP,No
+10308,46,Concepción,Premium,55,51.12,1,CLP,No
+10309,18,Santiago,Standard,49,27.15,1,CLP,No
+10310,42,Concepción,Basic,5,11.48,1,CLP,No
+10311,34,Santiago,Basic,50,11.09,0,CLP,No
+10312,25,Santiago,Premium,14,46.17,1,CLP,No
+10313,18,Valparaíso,Basic,53,11.04,5,CLP,Yes
+10314,,Santiago,Basic,43,16.28,1,CLP,No
+10315,48,Concepción,Standard,13,20.14,1,CLP,No
+10316,33,Valparaíso,Premium,22,46.02,0,CLP,No
+10317,45,Santiago,Basic,46,12.87,1,CLP,No
+10318,30,Santiago,Basic,9,12.54,3,CLP,No
+10319,39,Santiago,Standard,54,28.39,0,CLP,No
+10320,51,Valparaíso,Premium,46,48.61,2,CLP,No
+10321,59,La Serena,Standard,21,24.57,4,CLP,No
+10322,67,Santiago,Basic,19,9.54,0,CLP,No
+10323,45,Santiago,Basic,60,8.73,1,CLP,Yes
+10324,35,Santiago,Premium,59,33.4,2,CLP,No
+10325,,Santiago,Basic,15,12.52,1,CLP,Yes
+10326,25,Concepción,Basic,12,10.7,0,CLP,No
+10327,,Valparaíso,Basic,36,10.08,0,CLP,Yes
+10328,39,Santiago,Standard,27,25.12,0,CLP,No
+10329,57,Santiago,Basic,31,10.85,0,CLP,No
+10330,18,Santiago,Basic,16,9.13,1,CLP,No
+10331,43,Concepción,Basic,33,10.77,0,CLP,Yes
+10332,70,Valparaíso,Standard,6,26.83,0,CLP,Yes
+10333,57,Santiago,Premium,15,29.27,1,CLP,No
+10334,51,Santiago,Basic,14,13.87,2,CLP,No
+10335,55,Santiago,Basic,27,9.14,0,CLP,No
+10336,36,Concepción,Standard,46,29.65,0,CLP,No
+10337,22,Santiago,Basic,51,10.9,5,CLP,No
+10338,22,Santiago,Basic,17,12.75,2,CLP,No
+10339,48,Santiago,Standard,51,27.75,2,CLP,No
+10340,39,La Serena,Basic,59,10.79,2,CLP,No
+10341,47,Santiago,Standard,58,29.4,1,CLP,No
+10342,22,Santiago,Premium,40,34.5,6,CLP,Yes
+10343,46,Santiago,Basic,25,13.93,0,CLP,No
+10344,61,Valparaíso,Standard,58,30.86,0,CLP,No
+10345,40,Valparaíso,Premium,55,41.13,0,CLP,No
+10346,43,Santiago,Standard,25,20.46,1,CLP,No
+10347,29,Valparaíso,Standard,52,23.97,5,CLP,Yes
+10348,18,Santiago,Basic,49,,1,CLP,No
+10349,40,Santiago,Premium,59,46.39,0,CLP,No
+10350,50,La Serena,Basic,35,11.55,4,CLP,No
+10351,30,Concepción,Premium,32,42.08,1,CLP,No
+10352,65,Santiago,Basic,4,14.13,1,CLP,No
+10353,24,La Serena,Premium,24,42.16,4,CLP,Yes
+10354,54,Santiago,Premium,41,35.44,1,CLP,No
+10355,,Concepción,Basic,52,9.67,0,CLP,No
+10356,28,Valparaíso,Basic,24,10.68,0,CLP,No
+10357,51,Concepción,Standard,42,15.45,1,CLP,No
+10358,49,Valparaíso,Premium,26,36.52,0,CLP,No
+10359,48,Concepción,Standard,22,24.89,0,CLP,No
+10360,37,La Serena,Premium,9,30.14,2,CLP,No
+10361,24,Concepción,Standard,9,37.53,0,CLP,No
+10362,18,Concepción,Standard,39,20.87,0,CLP,No
+10363,66,La Serena,Standard,21,19.73,2,CLP,No
+10364,53,Valparaíso,Standard,3,19.86,1,CLP,No
+10365,48,Santiago,Standard,52,26.58,0,CLP,No
+10366,67,Santiago,Premium,18,55.19,0,CLP,No
+10367,53,La Serena,Premium,22,48.73,1,CLP,No
+10368,18,Concepción,Standard,13,22.29,0,CLP,No
+10369,49,Concepción,Basic,13,,2,CLP,No
+10370,62,Concepción,Standard,40,26.22,0,CLP,No
+10371,36,Santiago,Basic,41,,0,CLP,No
+10372,48,Valparaíso,Standard,50,22.82,0,CLP,No
+10373,72,Santiago,Basic,46,7.63,1,CLP,No
+10374,46,Santiago,Basic,9,12.64,0,CLP,No
+10375,36,Santiago,Premium,21,39.18,0,CLP,No
+10376,40,Valparaíso,Basic,57,8.33,0,CLP,No
+10377,37,La Serena,Standard,47,43.65,0,CLP,No
+10378,43,Santiago,Basic,57,11.85,3,CLP,No
+10379,22,Santiago,Basic,53,,1,CLP,No
+10380,57,Santiago,Basic,26,8.69,3,CLP,No
+10381,42,Santiago,Basic,57,13.23,2,CLP,Yes
+10382,35,Concepción,Premium,59,31.5,1,CLP,No
+10383,21,Santiago,Standard,36,23.57,1,CLP,No
+10384,47,Santiago,Standard,23,25.83,0,CLP,No
+10385,37,Santiago,Basic,37,7.47,1,CLP,No
+10386,,Concepción,Standard,59,35.57,0,CLP,No
+10387,63,Santiago,Basic,4,11.13,0,CLP,No
+10388,28,Santiago,Basic,42,13.42,1,CLP,No
+10389,29,Valparaíso,Basic,35,9.05,2,CLP,No
+10390,38,Santiago,Standard,21,23.0,0,CLP,No
+10391,42,Concepción,Standard,60,20.61,3,CLP,Yes
+10392,73,Santiago,Basic,29,12.64,4,CLP,Yes
+10393,55,Santiago,Basic,40,13.26,1,CLP,No
+10394,27,Concepción,Basic,24,8.35,1,CLP,No
+10395,50,La Serena,Basic,26,10.74,0,CLP,No
+10396,35,Santiago,Premium,2,36.98,0,CLP,No
+10397,47,Santiago,Premium,51,52.05,1,CLP,No
+10398,44,La Serena,Basic,42,8.27,0,CLP,No
+10399,33,Santiago,Basic,24,13.88,0,CLP,No
+10400,39,La Serena,Basic,25,19.68,2,CLP,No
+10401,53,Santiago,Basic,24,11.69,0,CLP,No
+10402,49,Santiago,Basic,15,11.65,0,CLP,No
+10403,25,La Serena,Basic,14,14.41,4,CLP,No
+10404,41,La Serena,Basic,11,12.07,0,CLP,No
+10405,48,Santiago,Basic,7,8.63,0,CLP,Yes
+10406,23,Valparaíso,Basic,42,14.27,0,CLP,No
+10407,19,La Serena,Basic,21,7.18,0,CLP,No
+10408,61,Santiago,Basic,3,14.43,0,CLP,No
+10409,36,Santiago,Basic,24,13.07,0,CLP,No
+10410,42,Santiago,Basic,51,11.75,4,CLP,Yes
+10411,36,Valparaíso,Basic,53,13.95,2,CLP,No
+10412,47,Santiago,Basic,36,10.29,1,CLP,No
+10413,28,La Serena,Basic,27,9.66,0,CLP,No
+10414,34,Santiago,Basic,28,9.29,0,CLP,No
+10415,49,Santiago,Premium,33,47.62,0,CLP,No
+10416,22,Santiago,Standard,28,24.79,1,CLP,No
+10417,62,Santiago,Standard,40,26.19,0,CLP,No
+10418,52,Santiago,Premium,57,51.79,0,CLP,No
+10419,44,Concepción,Premium,24,41.15,0,CLP,No
+10420,64,Valparaíso,Standard,57,22.58,0,CLP,No
+10421,33,Valparaíso,Standard,31,30.06,2,CLP,No
+10422,45,Santiago,Standard,14,28.51,4,CLP,Yes
+10423,,Concepción,Standard,57,34.76,0,CLP,No
+10424,25,La Serena,Basic,16,8.83,6,CLP,Yes
+10425,33,Santiago,Basic,21,8.79,2,CLP,No
+10426,56,Santiago,Basic,4,13.27,2,CLP,No
+10427,37,Santiago,Premium,10,56.16,0,CLP,Yes
+10428,40,Santiago,Basic,10,8.05,2,CLP,No
+10429,47,Santiago,Standard,38,22.5,0,CLP,No
+10430,48,Santiago,Basic,33,9.64,1,CLP,No
+10431,41,Concepción,Standard,15,23.5,1,CLP,No
+10432,50,Santiago,Standard,20,24.15,3,CLP,No
+10433,28,Santiago,Standard,46,23.69,0,CLP,No
+10434,40,Santiago,Standard,33,20.58,0,CLP,No
+10435,59,La Serena,Premium,7,50.3,3,CLP,Yes
+10436,34,Santiago,Basic,44,12.8,0,CLP,No
+10437,71,Valparaíso,Basic,4,13.76,1,CLP,No
+10438,62,La Serena,Basic,25,14.28,0,CLP,Yes
+10439,40,Santiago,Basic,58,11.35,0,CLP,No
+10440,18,Santiago,Standard,48,22.14,0,CLP,No
+10441,52,Santiago,Basic,22,14.69,0,CLP,Yes
+10442,62,Santiago,Basic,3,7.8,2,CLP,Yes
+10443,49,Concepción,Basic,59,15.75,2,CLP,No
+10444,48,Santiago,Basic,57,17.05,2,CLP,No
+10445,29,Concepción,Basic,53,10.01,2,CLP,No
+10446,38,Concepción,Premium,51,61.29,0,CLP,No
+10447,36,Valparaíso,Basic,7,10.56,0,CLP,Yes
+10448,50,Concepción,Basic,25,9.87,3,CLP,No
+10449,36,Santiago,Premium,38,33.53,0,CLP,No
+10450,39,Santiago,Premium,43,48.97,3,CLP,Yes
+10451,56,Santiago,Basic,53,12.27,0,CLP,No
+10452,51,Santiago,Premium,48,43.21,1,CLP,No
+10453,48,Santiago,Standard,33,25.58,2,CLP,No
+10454,,Valparaíso,Premium,8,55.95,3,CLP,Yes
+10455,,Santiago,Premium,60,38.12,0,CLP,No
+10456,,Santiago,Standard,15,22.56,0,CLP,No
+10457,42,Concepción,Standard,34,28.11,0,CLP,No
+10458,,La Serena,Basic,39,13.39,2,CLP,No
+10459,64,Santiago,Basic,44,11.45,0,CLP,No
+10460,52,Santiago,Premium,15,36.23,1,CLP,No
+10461,35,Santiago,Basic,12,9.88,2,CLP,No
+10462,57,Santiago,Basic,33,10.21,0,CLP,No
+10463,,Concepción,Basic,26,13.3,2,CLP,No
+10464,59,Valparaíso,Standard,46,31.28,0,CLP,No
+10465,50,Santiago,Premium,55,42.52,1,CLP,No
+10466,52,Santiago,Standard,19,21.11,0,CLP,No
+10467,,Concepción,Premium,22,35.49,1,CLP,No
+10468,29,Valparaíso,Standard,41,,0,CLP,No
+10469,65,La Serena,Basic,10,10.95,0,CLP,Yes
+10470,51,Santiago,Basic,36,15.93,0,CLP,No
+10471,42,Valparaíso,Premium,20,55.66,0,CLP,No
+10472,,Valparaíso,Premium,24,40.25,0,CLP,No
+10473,,Santiago,Basic,41,13.2,1,CLP,No
+10474,26,Santiago,Standard,29,23.44,1,CLP,No
+10475,25,Valparaíso,Standard,45,,0,CLP,No
+10476,40,Santiago,Standard,27,26.41,0,CLP,No
+10477,57,Santiago,Premium,13,75.73,2,CLP,No
+10478,67,La Serena,Basic,40,10.39,1,CLP,No
+10479,56,Santiago,Standard,6,32.34,1,CLP,No
+10480,46,Santiago,Basic,18,17.21,0,CLP,No
+10481,67,La Serena,Basic,20,8.79,0,CLP,No
+10482,47,Valparaíso,Basic,37,14.75,0,CLP,No
+10483,67,Santiago,Premium,52,48.34,6,CLP,No
+10484,49,Concepción,Basic,16,9.99,0,CLP,Yes
+10485,18,Concepción,Basic,6,13.69,3,CLP,Yes
+10486,25,Santiago,Basic,33,10.77,3,CLP,Yes
+10487,67,La Serena,Basic,20,13.34,2,CLP,No
+10488,82,Santiago,Standard,48,21.15,0,CLP,No
+10489,29,Valparaíso,Basic,59,9.27,0,CLP,No
+10490,68,Santiago,Standard,11,22.48,0,CLP,No
+10491,34,Valparaíso,Basic,50,9.84,1,CLP,No
+10492,37,Concepción,Premium,41,48.53,0,CLP,No
+10493,33,Valparaíso,Standard,5,19.16,0,CLP,No
+10494,46,Santiago,Premium,44,49.31,0,CLP,No
+10495,29,Concepción,Standard,46,29.09,0,CLP,No
+10496,40,La Serena,Premium,18,,4,CLP,No
+10497,37,La Serena,Standard,54,27.26,0,CLP,No
+10498,28,La Serena,Premium,40,45.87,0,CLP,No
+10499,46,Valparaíso,Standard,8,28.38,0,CLP,No
+10500,,La Serena,Standard,1,26.85,0,CLP,No
+10501,51,Santiago,Standard,28,18.43,0,CLP,No
+10502,25,Santiago,Premium,39,54.97,0,CLP,No
+10503,63,Concepción,Standard,29,21.41,0,CLP,No
+10504,52,Concepción,Basic,3,11.04,1,CLP,No
+10505,58,Valparaíso,Basic,48,14.18,0,CLP,No
+10506,47,Santiago,Premium,1,56.36,0,CLP,No
+10507,35,Valparaíso,Basic,3,10.64,0,CLP,Yes
+10508,31,Valparaíso,Premium,7,39.17,0,CLP,No
+10509,18,Valparaíso,Basic,9,9.23,0,CLP,No
+10510,26,La Serena,Basic,46,13.51,2,CLP,No
+10511,48,Valparaíso,Basic,53,11.72,0,CLP,No
+10512,29,Santiago,Premium,46,36.93,0,CLP,No
+10513,41,Santiago,Premium,60,46.41,1,CLP,No
+10514,24,Valparaíso,Standard,15,27.4,0,CLP,Yes
+10515,56,Santiago,Basic,29,14.95,0,CLP,No
+10516,55,Concepción,Basic,46,9.46,0,CLP,No
+10517,53,Valparaíso,Basic,42,10.39,2,CLP,No
+10518,48,Concepción,Basic,4,10.85,0,CLP,No
+10519,33,Santiago,Standard,47,36.69,0,CLP,No
+10520,55,Valparaíso,Premium,55,22.01,0,CLP,No
+10521,61,Concepción,Basic,16,7.82,3,CLP,No
+10522,49,Santiago,Basic,58,10.06,7,CLP,No
+10523,,Valparaíso,Standard,21,19.71,1,CLP,No
+10524,35,La Serena,Basic,13,20.18,0,CLP,No
+10525,18,Santiago,Standard,6,24.1,0,CLP,No
+10526,39,Concepción,Basic,26,9.49,0,CLP,Yes
+10527,18,Santiago,Standard,4,26.91,1,CLP,Yes
+10528,47,La Serena,Basic,7,14.76,2,CLP,No
+10529,28,Santiago,Basic,59,14.05,5,CLP,Yes
+10530,50,Santiago,Premium,14,37.88,2,CLP,No
+10531,36,Santiago,Standard,24,27.23,0,CLP,No
+10532,18,Santiago,Premium,24,45.85,0,CLP,No
+10533,54,Valparaíso,Standard,57,27.38,0,CLP,No
+10534,46,Santiago,Basic,42,12.03,2,CLP,No
+10535,41,Valparaíso,Standard,18,19.17,1,CLP,No
+10536,35,Santiago,Basic,54,11.1,2,CLP,No
+10537,59,Valparaíso,Premium,38,,2,CLP,No
+10538,51,Valparaíso,Premium,29,43.98,0,CLP,No
+10539,44,La Serena,Basic,47,10.12,0,CLP,No
+10540,40,La Serena,Premium,29,45.92,0,CLP,No
+10541,18,La Serena,Basic,25,13.81,2,CLP,No
+10542,24,Santiago,Standard,54,24.11,0,CLP,No
+10543,32,Santiago,Basic,40,17.47,2,CLP,No
+10544,55,Valparaíso,Standard,26,23.18,5,CLP,Yes
+10545,50,Santiago,Standard,23,,0,CLP,No
+10546,35,Concepción,Standard,17,27.29,1,CLP,No
+10547,72,Santiago,Standard,28,29.64,1,CLP,No
+10548,63,Concepción,Standard,10,19.78,0,CLP,No
+10549,34,Santiago,Basic,42,12.1,0,CLP,No
+10550,37,La Serena,Standard,35,20.4,6,CLP,No
+10551,62,Santiago,Basic,42,9.96,0,CLP,No
+10552,57,Santiago,Premium,13,40.57,0,CLP,No
+10553,24,Santiago,Basic,47,10.51,2,CLP,Yes
+10554,59,Santiago,Basic,15,14.15,3,CLP,No
+10555,28,Concepción,Standard,50,25.18,0,CLP,No
+10556,47,Santiago,Basic,14,11.6,0,CLP,No
+10557,44,Santiago,Premium,41,44.76,0,CLP,No
+10558,41,Santiago,Premium,10,52.64,1,CLP,Yes
+10559,56,Santiago,Basic,19,9.4,2,CLP,No
+10560,57,Santiago,Premium,20,42.36,0,CLP,No
+10561,55,Santiago,Basic,28,15.55,0,CLP,No
+10562,39,Santiago,Standard,54,20.6,0,CLP,No
+10563,18,Valparaíso,Standard,58,27.76,0,CLP,No
+10564,56,Concepción,Premium,29,,3,CLP,Yes
+10565,53,Valparaíso,Basic,2,8.37,1,CLP,No
+10566,53,La Serena,Basic,27,11.37,0,CLP,No
+10567,40,Santiago,Standard,8,28.65,1,CLP,No
+10568,46,Valparaíso,Basic,38,10.36,1,CLP,No
+10569,31,La Serena,Basic,19,13.7,0,CLP,No
+10570,66,Valparaíso,Premium,30,27.47,1,CLP,No
+10571,66,Valparaíso,Standard,12,20.25,3,CLP,No
+10572,55,La Serena,Standard,12,23.38,1,CLP,Yes
+10573,26,Santiago,Basic,48,15.43,1,CLP,No
+10574,57,Concepción,Standard,22,33.98,2,CLP,No
+10575,50,Santiago,Premium,51,43.97,1,CLP,No
+10576,34,Santiago,Basic,6,8.88,0,CLP,No
+10577,49,Santiago,Basic,55,11.0,0,CLP,No
+10578,31,Santiago,Basic,41,12.77,0,CLP,No
+10579,61,Santiago,Premium,2,50.61,3,CLP,No
+10580,61,Valparaíso,Basic,23,11.45,1,CLP,No
+10581,48,Concepción,Premium,21,31.96,1,CLP,Yes
+10582,25,Valparaíso,Basic,18,11.55,2,CLP,No
+10583,30,Concepción,Basic,9,10.45,1,CLP,Yes
+10584,18,Santiago,Basic,54,11.78,0,CLP,No
+10585,,Santiago,Standard,20,26.11,0,CLP,No
+10586,36,Valparaíso,Basic,15,10.04,1,CLP,No
+10587,33,Valparaíso,Basic,40,16.96,1,CLP,Yes
+10588,49,Concepción,Basic,33,12.51,1,CLP,No
+10589,36,Valparaíso,Premium,59,56.71,0,CLP,No
+10590,32,Santiago,Basic,16,17.43,3,CLP,No
+10591,36,Valparaíso,Standard,40,27.24,3,CLP,Yes
+10592,18,Valparaíso,Standard,45,27.85,0,CLP,No
+10593,18,Santiago,Basic,50,13.72,0,CLP,No
+10594,,Santiago,Premium,50,39.65,1,CLP,No
+10595,52,Concepción,Basic,48,9.39,0,CLP,No
+10596,23,La Serena,Basic,52,11.29,0,CLP,No
+10597,45,Concepción,Basic,59,13.75,2,CLP,No
+10598,39,Valparaíso,Basic,54,10.11,1,CLP,No
+10599,34,Concepción,Standard,40,17.41,1,CLP,No
+10600,36,Santiago,Basic,19,15.43,0,CLP,Yes
+10601,72,Santiago,Premium,26,,1,CLP,No
+10602,43,Concepción,Basic,16,12.72,0,CLP,No
+10603,31,Santiago,Basic,8,10.23,0,CLP,No
+10604,47,Santiago,Premium,8,43.07,2,CLP,No
+10605,50,Santiago,Standard,1,23.73,2,CLP,No
+10606,54,Concepción,Standard,60,22.87,0,CLP,No
+10607,44,Santiago,Premium,40,70.0,2,CLP,No
+10608,23,Valparaíso,Standard,24,23.34,7,CLP,No
+10609,54,Santiago,Standard,13,22.24,3,CLP,No
+10610,41,Valparaíso,Basic,34,13.83,1,CLP,No
+10611,18,Concepción,Basic,47,12.37,0,CLP,No
+10612,77,Santiago,Basic,50,11.56,1,CLP,No
+10613,41,Santiago,Standard,10,25.44,0,CLP,Yes
+10614,28,La Serena,Standard,18,20.35,0,CLP,No
+10615,36,Valparaíso,Basic,49,12.35,5,CLP,No
+10616,18,Valparaíso,Basic,15,12.82,0,CLP,No
+10617,33,La Serena,Basic,14,13.66,2,CLP,No
+10618,37,Valparaíso,Premium,1,50.47,1,CLP,No
+10619,30,Santiago,Basic,14,11.95,2,CLP,Yes
+10620,26,Santiago,Standard,49,32.49,2,CLP,No
+10621,39,Santiago,Premium,19,36.42,1,CLP,No
+10622,43,La Serena,Basic,7,8.81,0,CLP,No
+10623,53,La Serena,Standard,43,,0,CLP,No
+10624,35,Valparaíso,Premium,20,38.0,4,CLP,Yes
+10625,36,Santiago,Standard,60,23.31,1,CLP,No
+10626,44,Valparaíso,Standard,36,18.88,3,CLP,No
+10627,42,Valparaíso,Basic,34,9.7,2,CLP,No
+10628,51,Santiago,Standard,28,24.31,0,CLP,No
+10629,68,Concepción,Standard,41,16.02,2,CLP,Yes
+10630,19,Santiago,Premium,22,51.55,2,CLP,Yes
+10631,63,Santiago,Standard,30,36.27,1,CLP,Yes
+10632,38,Valparaíso,Standard,21,22.68,0,CLP,No
+10633,40,Valparaíso,Basic,53,12.21,0,CLP,No
+10634,54,Santiago,Premium,5,59.7,1,CLP,Yes
+10635,41,Concepción,Standard,60,25.29,0,CLP,No
+10636,45,Santiago,Basic,41,13.93,0,CLP,No
+10637,48,Santiago,Basic,38,19.39,0,CLP,No
+10638,41,Santiago,Standard,52,31.95,3,CLP,No
+10639,64,Santiago,Basic,35,18.43,0,CLP,Yes
+10640,57,Santiago,Basic,3,8.94,2,CLP,No
+10641,36,Concepción,Standard,44,28.17,0,CLP,No
+10642,36,La Serena,Basic,14,11.7,1,CLP,No
+10643,40,Santiago,Basic,18,12.82,2,CLP,No
+10644,37,Valparaíso,Basic,36,12.18,0,CLP,No
+10645,54,La Serena,Basic,12,12.68,0,CLP,Yes
+10646,52,La Serena,Basic,21,8.87,0,CLP,No
+10647,51,Santiago,Basic,51,13.98,1,CLP,No
+10648,65,La Serena,Basic,47,8.13,0,CLP,No
+10649,41,Santiago,Basic,27,13.25,0,CLP,No
+10650,40,Concepción,Standard,12,,4,CLP,No
+10651,49,Santiago,Basic,33,11.28,0,CLP,No
+10652,38,Santiago,Premium,33,51.01,1,CLP,No
+10653,18,Santiago,Standard,47,21.61,2,CLP,No
+10654,51,Santiago,Premium,28,63.64,0,CLP,No
+10655,63,La Serena,Standard,45,30.73,1,CLP,No
+10656,64,Concepción,Basic,44,13.81,0,CLP,No
+10657,42,Valparaíso,Basic,18,16.79,1,CLP,Yes
+10658,53,Santiago,Standard,2,20.23,1,CLP,No
+10659,42,Concepción,Premium,3,54.38,6,CLP,No
+10660,29,Valparaíso,Standard,46,19.89,2,CLP,No
+10661,76,Santiago,Basic,3,9.31,1,CLP,No
+10662,62,Santiago,Premium,43,45.39,1,CLP,No
+10663,,Santiago,Standard,27,31.75,0,CLP,No
+10664,67,Valparaíso,Standard,51,20.21,2,CLP,No
+10665,31,Santiago,Premium,19,41.59,0,CLP,No
+10666,27,Concepción,Standard,26,19.02,1,CLP,No
+10667,23,Santiago,Standard,56,19.77,0,CLP,No
+10668,,Concepción,Basic,46,15.96,4,CLP,Yes
+10669,30,Valparaíso,Basic,60,15.14,2,CLP,No
+10670,58,Valparaíso,Premium,23,53.33,1,CLP,No
+10671,67,Valparaíso,Basic,41,9.88,4,CLP,Yes
+10672,54,La Serena,Standard,27,33.66,0,CLP,No
+10673,42,Santiago,Standard,16,15.32,0,CLP,No
+10674,41,La Serena,Premium,48,,0,CLP,No
+10675,,La Serena,Basic,9,13.55,1,CLP,No
+10676,55,Valparaíso,Basic,55,,0,CLP,No
+10677,55,La Serena,Basic,6,12.48,0,CLP,No
+10678,34,La Serena,Standard,29,25.59,1,CLP,No
+10679,27,Santiago,Basic,46,9.4,6,CLP,No
+10680,50,Concepción,Basic,18,8.19,2,CLP,No
+10681,49,Concepción,Standard,55,22.06,0,CLP,No
+10682,55,Valparaíso,Premium,53,38.31,1,CLP,No
+10683,42,La Serena,Basic,57,6.15,0,CLP,No
+10684,18,Santiago,Standard,5,10.25,0,CLP,No
+10685,41,La Serena,Basic,35,9.8,0,CLP,No
+10686,,Santiago,Basic,53,13.92,0,CLP,No
+10687,26,Concepción,Standard,39,26.89,0,CLP,No
+10688,39,Concepción,Standard,12,33.86,0,CLP,No
+10689,26,Valparaíso,Premium,55,40.73,2,CLP,No
+10690,51,Santiago,Standard,9,14.86,2,CLP,No
+10691,40,Valparaíso,Standard,28,21.33,0,CLP,No
+10692,44,Concepción,Basic,7,10.89,0,CLP,Yes
+10693,44,Concepción,Standard,41,16.97,0,CLP,No
+10694,47,Santiago,Basic,44,14.44,0,CLP,No
+10695,18,Santiago,Basic,58,12.39,0,CLP,No
+10696,32,Santiago,Premium,26,45.12,1,CLP,No
+10697,,Santiago,Basic,12,,3,CLP,No
+10698,45,La Serena,Basic,2,11.0,0,CLP,No
+10699,74,Concepción,Premium,48,60.07,0,CLP,No
+10700,29,Valparaíso,Standard,25,27.73,2,CLP,Yes
+10701,56,Santiago,Standard,46,25.79,0,CLP,No
+10702,64,Concepción,Basic,5,13.4,0,CLP,No
+10703,45,Santiago,Basic,57,,0,CLP,No
+10704,36,Santiago,Premium,27,46.4,1,CLP,No
+10705,64,Valparaíso,Basic,26,11.67,8,CLP,Yes
+10706,,Santiago,Basic,27,9.81,3,CLP,Yes
+10707,54,Concepción,Basic,6,9.62,0,CLP,Yes
+10708,36,Valparaíso,Basic,47,12.35,0,CLP,No
+10709,57,La Serena,Basic,33,10.99,0,CLP,No
+10710,41,Santiago,Standard,51,28.45,0,CLP,No
+10711,37,Santiago,Basic,2,10.3,1,CLP,No
+10712,,Concepción,Standard,55,21.43,0,CLP,No
+10713,52,La Serena,Basic,58,11.63,2,CLP,No
+10714,42,Santiago,Premium,1,37.64,1,CLP,No
+10715,56,La Serena,Basic,58,9.24,0,CLP,No
+10716,18,Santiago,Basic,13,9.7,1,CLP,No
+10717,49,Santiago,Basic,41,12.89,2,CLP,No
+10718,50,Valparaíso,Basic,12,7.29,1,CLP,Yes
+10719,57,La Serena,Basic,39,13.36,0,CLP,No
+10720,52,Valparaíso,Standard,37,22.53,2,CLP,No
+10721,77,Santiago,Standard,49,21.0,0,CLP,No
+10722,32,Concepción,Basic,51,10.92,1,CLP,No
+10723,18,Santiago,Standard,29,23.95,1,CLP,No
+10724,42,Santiago,Basic,57,9.6,0,CLP,No
+10725,18,La Serena,Basic,19,10.7,1,CLP,No
+10726,28,Concepción,Basic,22,11.37,4,CLP,No
+10727,58,Santiago,Basic,38,15.31,0,CLP,No
+10728,37,Santiago,Basic,34,14.53,0,CLP,No
+10729,54,Santiago,Standard,51,26.43,0,CLP,No
+10730,,Santiago,Basic,57,11.87,0,CLP,No
+10731,47,Santiago,Standard,31,20.88,1,CLP,No
+10732,35,Santiago,Basic,55,10.16,0,CLP,No
+10733,38,Santiago,Basic,20,9.36,0,CLP,No
+10734,24,Santiago,Premium,8,34.14,4,CLP,No
+10735,43,Santiago,Standard,18,31.99,2,CLP,No
+10736,33,Santiago,Basic,48,14.43,0,CLP,No
+10737,41,Santiago,Basic,34,9.0,0,CLP,No
+10738,38,Santiago,Basic,26,9.39,4,CLP,No
+10739,18,Concepción,Standard,39,23.87,1,CLP,Yes
+10740,49,Concepción,Premium,5,57.31,0,CLP,No
+10741,40,Santiago,Standard,39,19.68,1,CLP,Yes
+10742,41,Valparaíso,Standard,19,15.12,1,CLP,No
+10743,,Concepción,Standard,28,23.47,1,CLP,No
+10744,31,Santiago,Basic,10,8.31,0,CLP,No
+10745,41,Santiago,Basic,35,15.03,2,CLP,No
+10746,58,Valparaíso,Standard,24,21.66,1,CLP,Yes
+10747,38,Valparaíso,Basic,24,10.73,0,CLP,No
+10748,34,Valparaíso,Basic,42,17.25,1,CLP,No
+10749,56,Santiago,Basic,1,12.34,0,CLP,Yes
+10750,35,Santiago,Basic,40,12.0,0,CLP,No
+10751,33,Santiago,Premium,46,57.46,4,CLP,No
+10752,39,Santiago,Basic,8,8.27,4,CLP,No
+10753,38,Valparaíso,Basic,30,14.2,0,CLP,Yes
+10754,48,Santiago,Basic,6,13.28,1,CLP,No
+10755,35,La Serena,Premium,11,35.04,1,CLP,Yes
+10756,58,Santiago,Standard,20,32.31,2,CLP,No
+10757,40,Santiago,Standard,53,24.35,0,CLP,No
+10758,48,Concepción,Basic,33,18.72,0,CLP,No
+10759,41,Concepción,Standard,54,28.38,0,CLP,No
+10760,30,Valparaíso,Basic,28,13.83,0,CLP,No
+10761,45,Santiago,Basic,22,13.44,1,CLP,Yes
+10762,,Concepción,Basic,30,14.02,0,CLP,No
+10763,61,Valparaíso,Basic,25,15.66,0,CLP,No
+10764,35,Santiago,Standard,36,28.21,0,CLP,No
+10765,48,Santiago,Premium,4,39.09,1,CLP,Yes
+10766,60,Valparaíso,Basic,23,14.38,2,CLP,No
+10767,29,Concepción,Basic,51,9.65,1,CLP,Yes
+10768,66,Concepción,Basic,25,11.36,0,CLP,No
+10769,,La Serena,Standard,14,18.31,2,CLP,No
+10770,18,Santiago,Premium,3,58.89,0,CLP,No
+10771,,Valparaíso,Premium,46,33.1,0,CLP,No
+10772,48,Santiago,Premium,20,55.03,1,CLP,Yes
+10773,45,Santiago,Basic,23,15.21,0,CLP,Yes
+10774,60,Santiago,Basic,43,13.6,2,CLP,No
+10775,42,Santiago,Standard,5,26.95,1,CLP,No
+10776,36,La Serena,Premium,24,,3,CLP,No
+10777,68,Santiago,Premium,16,64.96,1,CLP,No
+10778,53,Valparaíso,Basic,8,10.38,1,CLP,No
+10779,46,Santiago,Basic,50,11.17,0,CLP,No
+10780,34,Valparaíso,Basic,52,9.65,0,CLP,No
+10781,25,Valparaíso,Standard,46,24.91,1,CLP,Yes
+10782,,Valparaíso,Basic,12,16.21,2,CLP,No
+10783,68,Valparaíso,Basic,33,,1,CLP,No
+10784,18,Santiago,Premium,32,58.8,0,CLP,No
+10785,25,Valparaíso,Basic,30,13.46,3,CLP,No
+10786,50,Concepción,Premium,8,58.16,2,CLP,No
+10787,47,Valparaíso,Basic,35,12.72,5,CLP,Yes
+10788,22,Valparaíso,Basic,38,10.64,2,CLP,No
+10789,24,Valparaíso,Premium,30,38.93,1,CLP,No
+10790,41,Concepción,Basic,24,13.58,2,CLP,Yes
+10791,46,Concepción,Premium,33,37.3,0,CLP,Yes
+10792,53,Valparaíso,Basic,55,13.54,0,CLP,No
+10793,50,Santiago,Basic,10,8.03,3,CLP,Yes
+10794,45,Valparaíso,Standard,54,25.02,1,CLP,No
+10795,19,Valparaíso,Standard,39,,0,CLP,No
+10796,21,Valparaíso,Premium,49,61.92,1,CLP,No
+10797,21,Valparaíso,Basic,11,11.5,0,CLP,No
+10798,38,Santiago,Standard,52,14.33,0,CLP,No
+10799,40,Valparaíso,Basic,33,14.03,3,CLP,No
+10800,25,La Serena,Basic,15,13.6,0,CLP,Yes
+10801,39,Concepción,Basic,16,10.69,2,CLP,No
+10802,54,Santiago,Basic,1,11.8,1,CLP,Yes
+10803,44,Concepción,Basic,58,14.33,0,CLP,No
+10804,51,La Serena,Standard,54,17.71,0,CLP,No
+10805,54,Santiago,Basic,20,,0,CLP,Yes
+10806,18,Valparaíso,Standard,13,21.03,2,CLP,No
+10807,28,Santiago,Standard,33,32.54,0,CLP,No
+10808,51,Santiago,Standard,12,11.89,0,CLP,No
+10809,49,La Serena,Basic,56,8.98,0,CLP,No
+10810,18,Santiago,Basic,6,13.04,1,CLP,No
+10811,23,Santiago,Standard,22,29.46,0,CLP,No
+10812,31,Santiago,Basic,43,14.12,1,CLP,No
+10813,53,Concepción,Basic,27,7.59,3,CLP,No
+10814,38,Valparaíso,Basic,47,16.51,0,CLP,No
+10815,23,Santiago,Basic,57,11.65,3,CLP,No
+10816,,Santiago,Standard,2,22.17,0,CLP,No
+10817,46,Santiago,Standard,22,43.03,3,CLP,No
+10818,47,Santiago,Standard,8,15.57,0,CLP,No
+10819,55,Santiago,Basic,45,13.87,0,CLP,No
+10820,,Valparaíso,Standard,36,24.42,1,CLP,No
+10821,46,Santiago,Standard,38,,3,CLP,No
+10822,58,Santiago,Basic,28,9.89,0,CLP,No
+10823,27,Santiago,Standard,60,17.77,0,CLP,No
+10824,57,La Serena,Standard,31,29.25,0,CLP,No
+10825,48,Concepción,Standard,1,18.78,3,CLP,No
+10826,54,Concepción,Basic,21,13.32,0,CLP,No
+10827,39,La Serena,Basic,57,13.64,0,CLP,No
+10828,34,Santiago,Standard,5,27.39,2,CLP,No
+10829,40,Santiago,Premium,55,52.44,5,CLP,Yes
+10830,32,Santiago,Basic,51,8.14,0,CLP,No
+10831,39,Santiago,Standard,9,23.59,2,CLP,No
+10832,35,Santiago,Standard,45,23.5,2,CLP,No
+10833,41,Concepción,Premium,32,44.92,2,CLP,Yes
+10834,26,Santiago,Standard,15,27.86,1,CLP,No
+10835,26,Concepción,Premium,23,41.27,1,CLP,No
+10836,29,Santiago,Standard,9,21.1,1,CLP,No
+10837,22,Santiago,Standard,6,22.14,4,CLP,Yes
+10838,18,La Serena,Basic,53,8.67,2,CLP,Yes
+10839,48,Concepción,Basic,27,9.75,5,CLP,Yes
+10840,49,Santiago,Basic,4,13.69,0,CLP,No
+10841,36,Valparaíso,Standard,31,35.73,2,CLP,No
+10842,45,Valparaíso,Basic,26,8.73,0,CLP,No
+10843,28,Valparaíso,Basic,37,9.53,0,CLP,No
+10844,,Santiago,Basic,1,10.27,0,CLP,No
+10845,41,Santiago,Basic,57,15.42,0,CLP,No
+10846,39,La Serena,Basic,1,12.27,1,CLP,Yes
+10847,62,Santiago,Standard,29,25.5,1,CLP,No
+10848,36,Concepción,Basic,46,13.87,0,CLP,No
+10849,34,Santiago,Standard,35,24.43,1,CLP,No
+10850,54,Santiago,Standard,22,27.96,1,CLP,No
+10851,36,Santiago,Premium,28,33.68,0,CLP,No
+10852,47,Valparaíso,Standard,52,25.49,0,CLP,No
+10853,27,Santiago,Premium,52,38.72,0,CLP,No
+10854,64,Santiago,Standard,8,16.13,3,CLP,No
+10855,56,Concepción,Standard,3,23.22,0,CLP,No
+10856,66,La Serena,Standard,22,14.96,0,CLP,No
+10857,32,Santiago,Basic,8,11.57,2,CLP,No
+10858,43,Santiago,Premium,52,34.36,5,CLP,Yes
+10859,18,Santiago,Standard,34,25.33,0,CLP,No
+10860,39,Concepción,Basic,52,15.31,0,CLP,No
+10861,31,Santiago,Standard,4,25.14,0,CLP,No
+10862,41,Santiago,Basic,17,10.93,1,CLP,No
+10863,39,Concepción,Basic,25,9.21,0,CLP,Yes
+10864,46,Santiago,Premium,47,56.29,1,CLP,No
+10865,37,Santiago,Standard,34,22.1,1,CLP,No
+10866,35,Santiago,Basic,9,15.01,0,CLP,Yes
+10867,22,La Serena,Basic,26,13.52,1,CLP,No
+10868,26,Valparaíso,Premium,8,38.8,0,CLP,No
+10869,45,Concepción,Basic,21,12.42,1,CLP,No
+10870,61,Valparaíso,Standard,58,26.11,2,CLP,No
+10871,42,La Serena,Basic,10,11.6,0,CLP,No
+10872,48,Santiago,Basic,2,10.65,3,CLP,Yes
+10873,,Concepción,Standard,35,16.52,0,CLP,No
+10874,52,Valparaíso,Basic,32,11.79,0,CLP,No
+10875,59,La Serena,Basic,11,10.59,0,CLP,No
+10876,47,Concepción,Basic,8,11.45,0,CLP,No
+10877,31,La Serena,Basic,31,17.17,3,CLP,Yes
+10878,18,Santiago,Standard,5,27.29,0,CLP,No
+10879,38,La Serena,Basic,38,8.51,4,CLP,Yes
+10880,30,Santiago,Basic,20,13.75,2,CLP,Yes
+10881,33,Santiago,Premium,54,,0,CLP,No
+10882,,Concepción,Premium,20,43.99,1,CLP,No
+10883,52,Santiago,Standard,45,23.54,2,CLP,No
+10884,,Valparaíso,Standard,22,24.99,1,CLP,No
+10885,68,La Serena,Basic,58,12.5,1,CLP,No
+10886,33,Valparaíso,Premium,47,43.33,0,CLP,No
+10887,29,Concepción,Premium,24,78.46,0,CLP,No
+10888,32,Valparaíso,Basic,3,10.73,1,CLP,No
+10889,21,Santiago,Standard,7,32.86,1,CLP,No
+10890,42,Santiago,Basic,47,14.95,2,CLP,No
+10891,44,Santiago,Standard,51,25.55,0,CLP,No
+10892,47,La Serena,Basic,17,8.87,0,CLP,No
+10893,41,Concepción,Standard,4,21.95,1,CLP,No
+10894,46,Santiago,Basic,54,10.44,1,CLP,No
+10895,43,Santiago,Basic,12,11.1,2,CLP,Yes
+10896,56,Santiago,Basic,7,10.76,2,CLP,No
+10897,46,La Serena,Basic,19,13.23,0,CLP,No
+10898,25,La Serena,Basic,27,16.61,0,CLP,No
+10899,56,Santiago,Standard,35,31.35,0,CLP,No
+10900,30,Valparaíso,Basic,31,10.66,1,CLP,No
+10901,50,Santiago,Standard,36,21.49,3,CLP,No
+10902,28,Valparaíso,Basic,30,13.17,2,CLP,No
+10903,49,Valparaíso,Standard,26,36.08,1,CLP,No
+10904,60,Concepción,Premium,47,30.59,0,CLP,No
+10905,33,Santiago,Basic,4,12.48,0,CLP,No
+10906,29,La Serena,Standard,48,19.95,1,CLP,No
+10907,,Valparaíso,Basic,55,9.19,0,CLP,No
+10908,35,La Serena,Basic,4,13.68,1,CLP,No
+10909,,Santiago,Basic,58,12.28,0,CLP,No
+10910,23,Santiago,Basic,7,10.74,5,CLP,No
+10911,55,Valparaíso,Basic,33,10.96,3,CLP,Yes
+10912,37,Valparaíso,Premium,28,36.38,0,CLP,No
+10913,64,Santiago,Basic,26,13.56,0,CLP,Yes
+10914,27,Concepción,Basic,50,14.0,0,CLP,No
+10915,62,Santiago,Basic,44,14.98,1,CLP,No
+10916,45,Santiago,Basic,58,15.09,0,CLP,No
+10917,,Santiago,Standard,57,18.75,2,CLP,No
+10918,27,Valparaíso,Premium,11,35.41,2,CLP,No
+10919,37,Santiago,Premium,58,65.25,1,CLP,No
+10920,38,Santiago,Basic,43,14.89,2,CLP,No
+10921,,Santiago,Standard,30,35.06,1,CLP,No
+10922,48,Santiago,Basic,34,12.84,1,CLP,No
+10923,34,La Serena,Premium,22,33.35,1,CLP,No
+10924,34,Concepción,Standard,50,23.43,0,CLP,No
+10925,39,Valparaíso,Basic,21,12.14,0,CLP,No
+10926,47,Santiago,Basic,26,11.09,1,CLP,Yes
+10927,38,Concepción,Standard,30,27.88,0,CLP,No
+10928,33,Concepción,Standard,8,25.7,0,CLP,No
+10929,55,Santiago,Basic,45,13.02,1,CLP,Yes
+10930,61,La Serena,Standard,50,21.93,1,CLP,No
+10931,47,Concepción,Standard,19,30.75,1,CLP,No
+10932,48,Concepción,Premium,50,32.01,0,CLP,No
+10933,18,Santiago,Premium,49,36.76,4,CLP,No
+10934,66,Concepción,Basic,1,11.34,0,CLP,No
+10935,75,Santiago,Basic,13,10.53,5,CLP,Yes
+10936,45,Valparaíso,Standard,30,22.55,1,CLP,No
+10937,41,Santiago,Basic,4,11.86,0,CLP,No
+10938,25,La Serena,Standard,35,15.41,2,CLP,No
+10939,24,La Serena,Basic,47,16.13,0,CLP,No
+10940,46,Santiago,Standard,8,38.17,0,CLP,Yes
+10941,,Santiago,Basic,44,8.66,0,CLP,No
+10942,43,Santiago,Basic,57,12.05,0,CLP,No
+10943,54,Santiago,Basic,48,11.78,0,CLP,No
+10944,31,Santiago,Basic,15,11.24,0,CLP,No
+10945,50,Santiago,Standard,14,17.91,0,CLP,No
+10946,48,Valparaíso,Standard,8,17.27,0,CLP,Yes
+10947,43,Santiago,Basic,56,11.76,2,CLP,No
+10948,61,Santiago,Basic,59,14.77,0,CLP,No
+10949,44,Santiago,Basic,9,13.95,0,CLP,No
+10950,55,Valparaíso,Standard,44,18.62,0,CLP,No
+10951,45,Valparaíso,Basic,41,11.24,0,CLP,No
+10952,54,La Serena,Standard,58,18.63,0,CLP,No
+10953,42,La Serena,Basic,45,11.72,0,CLP,No
+10954,25,La Serena,Basic,7,11.62,2,CLP,No
+10955,42,Valparaíso,Basic,4,17.21,1,CLP,No
+10956,,Santiago,Basic,31,17.67,0,CLP,No
+10957,49,Valparaíso,Basic,53,12.23,0,CLP,No
+10958,28,Valparaíso,Standard,8,24.04,0,CLP,No
+10959,45,Santiago,Basic,51,11.49,1,CLP,No
+10960,67,Valparaíso,Basic,8,14.5,0,CLP,Yes
+10961,43,Valparaíso,Basic,41,15.61,2,CLP,No
+10962,49,La Serena,Basic,46,17.72,1,CLP,Yes
+10963,64,Santiago,Standard,20,33.23,0,CLP,No
+10964,39,Santiago,Basic,58,10.31,2,CLP,No
+10965,42,La Serena,Basic,24,8.72,1,CLP,No
+10966,68,La Serena,Basic,26,11.41,3,CLP,No
+10967,41,La Serena,Standard,33,22.71,3,CLP,No
+10968,50,Santiago,Standard,42,26.74,0,CLP,No
+10969,48,Santiago,Standard,21,22.24,0,CLP,No
+10970,35,Santiago,Basic,9,12.67,1,CLP,No
+10971,28,Concepción,Basic,14,11.4,6,CLP,No
+10972,39,Concepción,Standard,27,16.97,2,CLP,No
+10973,,Concepción,Premium,43,50.35,1,CLP,No
+10974,31,Concepción,Basic,20,13.93,1,CLP,No
+10975,35,Valparaíso,Basic,45,12.48,1,CLP,No
+10976,64,Concepción,Premium,36,34.75,0,CLP,No
+10977,22,Santiago,Premium,46,32.04,7,CLP,Yes
+10978,34,Santiago,Basic,16,11.61,6,CLP,Yes
+10979,31,Valparaíso,Basic,60,11.47,0,CLP,No
+10980,63,Santiago,Basic,60,8.05,1,CLP,No
+10981,,Valparaíso,Basic,12,12.89,1,CLP,No
+10982,60,Santiago,Basic,2,12.46,0,CLP,Yes
+10983,47,Valparaíso,Premium,11,57.44,0,CLP,No
+10984,50,Concepción,Standard,22,19.5,2,CLP,No
+10985,18,Santiago,Basic,20,10.07,1,CLP,No
+10986,54,Concepción,Basic,4,11.59,1,CLP,No
+10987,42,Santiago,Basic,59,7.97,1,CLP,No
+10988,64,La Serena,Basic,46,11.55,1,CLP,No
+10989,63,Valparaíso,Standard,60,25.6,0,CLP,No
+10990,,Santiago,Premium,27,61.26,4,CLP,No
+10991,42,Valparaíso,Standard,47,27.48,0,CLP,No
+10992,45,Santiago,Premium,27,50.25,1,CLP,No
+10993,30,Santiago,Basic,57,10.56,1,CLP,No
+10994,50,Santiago,Basic,29,15.36,0,CLP,No
+10995,46,Santiago,Standard,53,20.25,1,CLP,No
+10996,42,Santiago,Basic,58,14.8,2,CLP,No
+10997,54,Concepción,Standard,29,20.91,1,CLP,No
+10998,34,La Serena,Basic,21,15.29,3,CLP,No
+10999,40,Valparaíso,Standard,12,31.96,3,CLP,No
+11000,48,Concepción,Standard,57,17.13,1,CLP,No
+11001,76,Santiago,Standard,24,19.6,2,CLP,Yes
+11002,26,Concepción,Basic,56,8.51,0,CLP,No
+11003,77,Santiago,Standard,37,20.43,0,CLP,No
+11004,30,Santiago,Basic,24,10.73,1,CLP,Yes
+11005,58,Valparaíso,Basic,36,12.3,0,CLP,No
+11006,39,Santiago,Standard,9,19.33,0,CLP,No
+11007,31,Santiago,Basic,51,9.88,3,CLP,No
+11008,31,La Serena,Basic,43,9.0,0,CLP,No
+11009,42,Concepción,Basic,18,12.67,0,CLP,No
+11010,43,Concepción,Standard,11,,1,CLP,Yes
+11011,25,Valparaíso,Basic,48,14.6,0,CLP,No
+11012,51,La Serena,Basic,31,13.54,0,CLP,No
+11013,67,Santiago,Basic,36,15.22,1,CLP,No
+11014,37,Santiago,Standard,6,15.45,1,CLP,No
+11015,26,Santiago,Standard,39,31.29,0,CLP,No
+11016,51,Santiago,Standard,39,22.96,0,CLP,No
+11017,51,Santiago,Basic,57,12.19,0,CLP,No
+11018,43,Valparaíso,Basic,25,17.9,1,CLP,No
+11019,29,Valparaíso,Basic,14,11.24,0,CLP,No
+11020,34,La Serena,Basic,8,10.97,0,CLP,No
+11021,21,La Serena,Premium,59,51.01,0,CLP,No
+11022,43,Valparaíso,Basic,50,10.54,3,CLP,No
+11023,26,Santiago,Standard,9,22.04,0,CLP,No
+11024,48,Concepción,Basic,55,9.84,1,CLP,Yes
+11025,26,Santiago,Basic,23,11.49,1,CLP,Yes
+11026,34,Valparaíso,Premium,13,61.02,2,CLP,No
+11027,34,Concepción,Standard,18,31.92,0,CLP,No
+11028,53,Santiago,Basic,20,13.77,1,CLP,No
+11029,,Santiago,Standard,33,20.12,2,CLP,No
+11030,37,La Serena,Premium,59,54.14,0,CLP,No
+11031,43,Santiago,Standard,39,20.72,2,CLP,No
+11032,21,Santiago,Basic,6,10.11,0,CLP,No
+11033,31,Santiago,Basic,52,9.55,1,CLP,No
+11034,43,La Serena,Basic,39,11.09,6,CLP,Yes
+11035,33,Valparaíso,Basic,10,11.78,1,CLP,No
+11036,47,Valparaíso,Basic,6,14.36,0,CLP,Yes
+11037,72,Santiago,Basic,24,11.02,1,CLP,No
+11038,37,Concepción,Basic,29,9.13,0,CLP,No
+11039,34,Santiago,Basic,14,8.3,4,CLP,No
+11040,29,Concepción,Basic,22,14.51,1,CLP,No
+11041,67,Santiago,Premium,17,41.23,0,CLP,No
+11042,25,Santiago,Standard,7,31.96,0,CLP,No
+11043,30,Valparaíso,Basic,15,11.12,3,CLP,Yes
+11044,44,Valparaíso,Premium,40,30.8,1,CLP,Yes
+11045,48,Santiago,Premium,23,23.66,0,CLP,No
+11046,18,Santiago,Basic,41,11.51,0,CLP,No
+11047,49,Santiago,Basic,19,10.2,2,CLP,No
+11048,39,Concepción,Basic,41,12.01,0,CLP,No
+11049,,La Serena,Basic,21,10.32,0,CLP,No
+11050,66,Valparaíso,Standard,13,24.16,3,CLP,Yes
+11051,26,Valparaíso,Standard,57,26.9,0,CLP,No
+11052,48,La Serena,Standard,32,35.54,0,CLP,No
+11053,39,Concepción,Standard,52,22.59,1,CLP,No
+11054,,Santiago,Standard,44,26.46,0,CLP,No
+11055,29,Santiago,Basic,8,14.22,1,CLP,No
+11056,59,Valparaíso,Basic,39,12.81,1,CLP,No
+11057,63,Concepción,Standard,30,,2,CLP,Yes
+11058,49,Santiago,Basic,59,13.05,0,CLP,No
+11059,24,Valparaíso,Basic,40,10.14,1,CLP,No
+11060,50,Santiago,Basic,17,10.91,1,CLP,No
+11061,25,La Serena,Standard,12,31.69,3,CLP,No
+11062,33,Santiago,Premium,9,37.96,4,CLP,No
+11063,18,Concepción,Basic,8,10.69,2,CLP,Yes
+11064,47,Santiago,Basic,1,11.93,0,CLP,Yes
+11065,38,Concepción,Premium,49,38.36,0,CLP,No
+11066,31,Valparaíso,Basic,7,12.76,0,CLP,No
+11067,,Valparaíso,Basic,45,8.21,0,CLP,No
+11068,51,Santiago,Basic,8,10.56,3,CLP,Yes
+11069,59,Santiago,Standard,57,23.79,0,CLP,No
+11070,52,Santiago,Basic,59,11.43,2,CLP,No
+11071,25,Santiago,Basic,33,11.11,1,CLP,Yes
+11072,,Santiago,Standard,41,20.27,1,CLP,Yes
+11073,66,Concepción,Premium,8,76.83,0,CLP,No
+11074,47,Santiago,Basic,13,13.23,0,CLP,No
+11075,25,Concepción,Basic,36,11.41,0,CLP,No
+11076,51,Santiago,Premium,59,36.17,0,CLP,No
+11077,40,La Serena,Standard,55,20.81,0,CLP,No
+11078,32,Santiago,Premium,43,45.9,0,CLP,No
+11079,55,Santiago,Premium,49,60.84,4,CLP,Yes
+11080,21,La Serena,Basic,50,10.58,2,CLP,No
+11081,45,Valparaíso,Basic,60,15.52,1,CLP,Yes
+11082,72,Santiago,Standard,4,24.25,1,CLP,Yes
+11083,18,Concepción,Premium,19,51.12,6,CLP,Yes
+11084,56,Santiago,Standard,9,31.99,1,CLP,No
+11085,18,Santiago,Basic,3,16.2,0,CLP,No
+11086,30,Santiago,Basic,32,13.15,3,CLP,No
+11087,51,Santiago,Standard,5,25.94,0,CLP,No
+11088,42,Santiago,Basic,10,10.17,0,CLP,No
+11089,47,La Serena,Standard,14,25.77,1,CLP,No
+11090,48,Valparaíso,Standard,37,25.27,2,CLP,No
+11091,38,La Serena,Standard,7,20.58,0,CLP,No
+11092,44,Santiago,Standard,55,24.34,0,CLP,No
+11093,47,Santiago,Standard,58,25.75,3,CLP,Yes
+11094,32,Santiago,Standard,32,29.78,0,CLP,No
+11095,34,Santiago,Basic,3,8.74,0,CLP,Yes
+11096,18,Santiago,Standard,12,27.5,1,CLP,No
+11097,53,Santiago,Standard,31,24.3,0,CLP,No
+11098,41,Concepción,Basic,29,10.21,0,CLP,No
+11099,,Concepción,Standard,27,24.24,5,CLP,No
+11100,71,Santiago,Standard,53,19.36,0,CLP,No
+11101,60,Concepción,Basic,50,14.13,0,CLP,No
+11102,58,La Serena,Basic,10,10.28,1,CLP,No
+11103,51,La Serena,Basic,7,10.15,0,CLP,No
+11104,50,Santiago,Basic,21,12.22,1,CLP,No
+11105,29,Valparaíso,Basic,11,16.77,0,CLP,No
+11106,46,Santiago,Basic,35,,0,CLP,No
+11107,43,Santiago,Standard,30,21.23,1,CLP,No
+11108,42,La Serena,Basic,51,12.5,0,CLP,No
+11109,42,Santiago,Basic,3,11.07,3,CLP,No
+11110,62,Concepción,Premium,13,37.6,0,CLP,No
+11111,39,Santiago,Standard,29,,1,CLP,No
+11112,48,Santiago,Basic,37,9.42,0,CLP,No
+11113,52,Santiago,Standard,4,28.85,0,CLP,No
+11114,59,Concepción,Basic,10,9.0,1,CLP,Yes
+11115,33,Santiago,Premium,2,43.03,0,CLP,No
+11116,60,Valparaíso,Standard,60,27.62,3,CLP,No
+11117,58,Santiago,Premium,41,39.04,0,CLP,No
+11118,37,Santiago,Basic,11,11.03,0,CLP,No
+11119,40,Santiago,Standard,35,23.05,0,CLP,No
+11120,18,Santiago,Basic,40,11.66,1,CLP,No
+11121,27,Concepción,Basic,17,9.91,3,CLP,No
+11122,58,Santiago,Basic,57,10.92,0,CLP,No
+11123,46,Santiago,Basic,40,10.81,0,CLP,No
+11124,58,Santiago,Standard,52,23.68,2,CLP,No
+11125,40,Valparaíso,Standard,15,27.32,2,CLP,No
+11126,32,La Serena,Standard,52,27.23,0,CLP,No
+11127,35,Valparaíso,Basic,18,13.99,0,CLP,Yes
+11128,48,La Serena,Basic,23,9.11,1,CLP,No
+11129,57,Concepción,Premium,37,37.73,0,CLP,No
+11130,42,La Serena,Standard,10,29.15,2,CLP,No
+11131,41,Santiago,Basic,57,12.66,0,CLP,No
+11132,53,Valparaíso,Standard,19,30.83,1,CLP,No
+11133,50,La Serena,Standard,52,17.99,0,CLP,No
+11134,59,Valparaíso,Basic,60,10.48,1,CLP,No
+11135,24,Santiago,Standard,59,20.97,0,CLP,No
+11136,70,Santiago,Premium,39,39.46,0,CLP,No
+11137,46,Concepción,Standard,45,18.59,1,CLP,No
+11138,41,Santiago,Basic,11,11.85,2,CLP,Yes
+11139,23,Santiago,Basic,42,13.08,0,CLP,No
+11140,74,Valparaíso,Basic,23,14.07,0,CLP,No
+11141,33,La Serena,Basic,11,15.48,0,CLP,No
+11142,46,Santiago,Standard,55,33.68,0,CLP,No
+11143,24,Santiago,Basic,52,11.27,0,CLP,No
+11144,52,Valparaíso,Standard,52,25.91,0,CLP,No
+11145,35,Santiago,Standard,27,21.0,0,CLP,No
+11146,48,Santiago,Basic,60,9.21,0,CLP,No
+11147,30,Santiago,Basic,4,13.73,3,CLP,Yes
+11148,43,Valparaíso,Basic,53,11.97,3,CLP,No
+11149,42,Santiago,Standard,60,17.15,2,CLP,No
+11150,25,Concepción,Basic,38,9.98,0,CLP,No
+11151,42,Valparaíso,Basic,46,9.09,1,CLP,No
+11152,60,Valparaíso,Basic,3,14.28,4,CLP,Yes
+11153,51,La Serena,Premium,58,42.7,0,CLP,No
+11154,34,La Serena,Premium,33,58.66,0,CLP,No
+11155,35,Santiago,Standard,60,20.6,0,CLP,No
+11156,40,Valparaíso,Basic,45,10.1,0,CLP,No
+11157,51,Santiago,Basic,25,11.16,4,CLP,No
+11158,51,La Serena,Basic,50,10.89,0,CLP,No
+11159,59,Concepción,Basic,12,14.88,0,CLP,No
+11160,18,Santiago,Standard,17,24.13,0,CLP,No
+11161,18,Santiago,Standard,11,29.53,0,CLP,No
+11162,40,Santiago,Basic,13,11.88,0,CLP,No
+11163,28,Santiago,Standard,41,32.81,3,CLP,No
+11164,60,Santiago,Basic,42,11.05,0,CLP,No
+11165,75,Santiago,Standard,45,19.81,0,CLP,No
+11166,39,La Serena,Basic,23,13.53,0,CLP,No
+11167,40,Valparaíso,Standard,50,17.18,0,CLP,No
+11168,59,Santiago,Premium,15,50.97,0,CLP,No
+11169,51,Santiago,Basic,13,13.31,0,CLP,No
+11170,34,Valparaíso,Standard,9,24.37,1,CLP,No
+11171,52,Santiago,Standard,2,23.83,0,CLP,No
+11172,43,Santiago,Basic,40,14.36,3,CLP,No
+11173,,Valparaíso,Basic,13,11.7,2,CLP,No
+11174,37,Santiago,Basic,3,9.27,0,CLP,No
+11175,23,Valparaíso,Basic,51,11.77,0,CLP,No
+11176,68,Valparaíso,Standard,52,25.29,0,CLP,No
+11177,51,Santiago,Basic,12,12.44,0,CLP,No
+11178,42,Santiago,Basic,46,8.8,0,CLP,No
+11179,51,Valparaíso,Standard,42,24.99,2,CLP,No
+11180,,Santiago,Basic,57,11.75,0,CLP,No
+11181,65,Santiago,Basic,8,13.73,2,CLP,Yes
+11182,21,Valparaíso,Basic,54,9.16,3,CLP,No
+11183,38,Santiago,Basic,36,16.57,3,CLP,No
+11184,28,Valparaíso,Standard,59,22.5,1,CLP,No
+11185,34,Santiago,Standard,1,28.26,0,CLP,No
+11186,29,Santiago,Basic,34,11.91,1,CLP,No
+11187,43,Santiago,Standard,32,24.38,0,CLP,No
+11188,51,Concepción,Standard,24,18.99,0,CLP,No
+11189,42,Santiago,Basic,50,12.46,3,CLP,Yes
+11190,26,Santiago,Standard,60,26.3,0,CLP,No
+11191,39,Santiago,Standard,50,24.08,1,CLP,No
+11192,31,Valparaíso,Basic,7,13.04,1,CLP,No
+11193,58,Concepción,Basic,30,10.32,1,CLP,No
+11194,57,Santiago,Basic,21,7.04,1,CLP,Yes
+11195,,Concepción,Premium,44,38.9,2,CLP,No
+11196,25,Santiago,Basic,39,13.0,1,CLP,No
+11197,30,Santiago,Premium,25,29.61,0,CLP,No
+11198,37,Santiago,Basic,35,13.04,0,CLP,No
+11199,39,Valparaíso,Premium,20,42.79,2,CLP,No
+11200,18,Valparaíso,Basic,33,8.68,0,CLP,No

@@ -14,8 +14,12 @@ const sidebars = {
       label: "Tutorials",
       collapsed: false,
       items: [
-        "learn/tutorials/upload-dataset",
-        "learn/tutorials/notebook",
+        {
+          type: "category",
+          label: "Data",
+          collapsed: false,
+          items: ["learn/tutorials/upload-dataset", "learn/tutorials/notebook"],
+        },
         "learn/tutorials/generative",
         {
           type: "category",
@@ -38,7 +42,6 @@ const sidebars = {
       label: "Module Guides",
       collapsed: false,
       items: [
-        "learn/guides/datasets",
         "learn/guides/models",
         "learn/guides/generative",
         "learn/guides/plugins",
