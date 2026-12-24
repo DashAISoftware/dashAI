@@ -25,7 +25,7 @@
       "integerSequentialRange": "整数形成连续范围（如 1, 2, 3, ...），因此视为数值型而非分类型。",
       "integerDenseSmallRange": "整数形成密集的小范围，因此视为数值型。",
       "integerWideRangeFewValues": "整数跨越较大范围但唯一值较少，看起来像编码，因此由分类器模型在分类型和整数型之间做出选择。",
-      "floatHasDecimals": "浮点值有实际小数，因此视为数值型，不会作为分类型。",
+      "floatHasDecimals": "小数值有实际的小数部分，因此视为数值型，不会作为分类型。",
       "lowCardinality": "相对于行数，唯一值较少，因此归类为分类型。",
       "mlClassifierCategorical": "分类器模型对此列的分类评分超过了分类阈值。",
       "mlClassifierNotCategorical": "分类器模型认为此列不是分类型。",
@@ -693,7 +693,7 @@
   },
   "columnType": {
     "Integer": "整数",
-    "Float": "浮点数",
+    "Float": "小数",
     "Text": "文本",
     "Time": "时间",
     "Timestamp": "日期和时间",
