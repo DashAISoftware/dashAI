@@ -58,16 +58,19 @@ You can [create custom converters](/build/plugin-development/overview) and insta
 
 A task defines the type of ML problem you want to solve. The task determines which models are available, which column types are valid as inputs and outputs, and which metrics are used to evaluate results.
 
-DashAI's **Models** module supports four core tasks:
+DashAI's **Models** module supports seven tasks:
 
 | Task                       | What it predicts                                        |
 | -------------------------- | ------------------------------------------------------- |
 | **Tabular Classification** | A category from structured table data                   |
 | **Regression**             | A continuous numerical value from structured table data |
 | **Text Classification**    | A category assigned to a text document                  |
+| **Image Classification**   | A category assigned to an image                         |
 | **Translation**            | Text converted from one language to another             |
+| **Clustering**             | Groups of similar rows, without a target column         |
+| **Forecasting**            | Future values of a time series                          |
 
-The **Generative** module supports separate tasks for text and image generation. See [Generative AI](/learn/tutorials/generative) for details.
+The **Generative** module supports separate tasks for text generation, image generation, ControlNet image generation, and RAG (answers grounded in your documents). See [Generative AI](/learn/tutorials/generative) for details.
 
 :::note
 You can extend dashAI by [developing new tasks](/build/plugin-development/overview) and installing them via the **Plugins** module.
@@ -87,7 +90,7 @@ Sessions are grouped by task type in the left sidebar. You can have multiple ses
 
 A model is a specific algorithm added to a session. Each model has its own name, hyperparameter configuration, and training status. You can add multiple models of the same or different types to the same session and train them independently or all at once with **Run All**.
 
-DashAI includes a growing library of models powered by scikit-learn, Hugging Face, PyTorch, and TensorFlow.
+DashAI includes a growing library of models powered by scikit-learn, Hugging Face, and PyTorch.
 
 :::note
 You can [develop new model integrations](/build/plugin-development/overview) and discover additional models through the **Plugins** module.
@@ -97,15 +100,16 @@ You can [develop new model integrations](/build/plugin-development/overview) and
 
 ## Training Status
 
-Each model in a session has one of five statuses:
+Each model in a session has one of six statuses:
 
 | Status          | Meaning                                    |
 | --------------- | ------------------------------------------ |
 | **Not Started** | The model has been added but never trained |
-| **Delivered**   | The models has been queued                 |
+| **Delivered**   | The model has been queued                  |
 | **Started**     | The training process has started           |
 | **Finished**    | Training completed successfully            |
 | **Error**       | Training failed; review parameters or data |
+| **Cancelled**   | Training was cancelled before it finished  |
 
 ---
 
@@ -113,11 +117,13 @@ Each model in a session has one of five statuses:
 
 Metrics measure how well a trained model performs on each data split. DashAI automatically calculates metrics appropriate for the type of task you are solving, allowing you to understand your model's effectiveness across different data splits.
 
-For **classification tasks**, you can review metrics like Accuracy (percentage of correct predictions), F1 (balance between precision and recall), Precision and Recall (true positives relative to total positives and total actual positives), or ROCAUC (model's ability to distinguish between classes). Additional metrics include LogLoss, HammingDistance, and CohenKappa for deeper analysis.
+For **classification tasks**, you can review metrics like Accuracy (percentage of correct predictions), F1 (balance between precision and recall), Precision and Recall (true positives relative to total positives and total actual positives), or ROCAUC (model's ability to distinguish between classes). Additional metrics include Balanced Accuracy, Matthews Correlation Coefficient, LogLoss, HammingDistance, and CohenKappa for deeper analysis.
 
-For **regression tasks**, metrics focus on prediction error: RMSE (root mean squared error) penalizes larger errors, while MAE (mean absolute error) provides an average error magnitude.
+For **regression tasks**, metrics focus on prediction error: RMSE (root mean squared error) penalizes larger errors, while MAE (mean absolute error) provides an average error magnitude. R² measures the share of the variance explained by the model, and MAPE expresses the error as a percentage of the true value.
 
-For **translation tasks**, metrics include BLEU (similarity to reference translations) and TER (number of edits needed to match a reference).
+For **translation tasks**, metrics include BLEU (similarity to reference translations), chrF (character level similarity), and TER (number of edits needed to match a reference).
+
+For **clustering tasks**, which have no true labels, metrics such as the Silhouette Score measure how compact and well separated the clusters are. For **forecasting tasks**, metrics such as MAE and MASE compare the forecast with the values that actually followed.
 
 :::note
 DashAI includes a core set of metrics appropriate for each task. If you need additional metrics for specialized use cases, you can [develop custom metrics](/build/plugin-development/overview) and add them via the **Plugins** module.

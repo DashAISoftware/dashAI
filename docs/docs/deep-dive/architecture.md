@@ -27,7 +27,7 @@ The entry point is `DashAI/__main__.py`, which uses Typer as CLI. On startup it:
 
 1. Resolves the local data path (defaults to `~/.DashAI`).
 2. Starts the Huey consumer. In development (normal Python install) this is an external
-   **subprocess**; in bundled mode (PyInstaller) it runs as an in process **thread**.
+   **subprocess**; in bundled mode (PyInstaller or AppImage) it runs as an in process **thread**.
 3. Starts the FastAPI server via Uvicorn.
 4. Optionally opens a browser or a PyWebView window.
 
