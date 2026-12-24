@@ -1846,3 +1846,11 @@ article .theme-doc-toc-mobile li a:hover {
 .docs-doc-id-components-overview .markdown th:first-child {
   width: 30%;
 }
+
+/* Screenshots of the app */
+.markdown p > img {
+  display: block;
+  margin: 8px 0;
+  border: 1px solid var(--dashai-border);
+  border-radius: 12px;
+}
