@@ -21,6 +21,7 @@ import ImagePreviewDialog from "./ImagePreviewDialog";
 import DialogHeader from "./DialogHeader";
 import PlotLayoutForm from "../notebooks/explorer/plotLayout/PlotLayoutForm";
 import PlotlyJsonVisualizer from "../notebooks/explorer/visualizations/PlotlyJsonVisualizer";
+import { hasFrames } from "../../utils/plotlyAnimation";
 import { applyThemeToLayout } from "../../utils/plotlyTheme";
 import { downloadArtifact } from "../../utils/downloadArtifact";
 import { dialogSurfaceSx, iconTileSx } from "../../styles/surfaces";
@@ -146,7 +147,11 @@ export default function ArtifactViewer({
 
   const saveEdit = async () => {
     try {
-      const edited = { data: editData, layout: editLayout };
+      const edited = {
+        data: editData,
+        layout: editLayout,
+        ...(hasFrames(figure) && { frames: figure.frames }),
+      };
       if (onSaveEdit && editData) {
         await onSaveEdit(edited);
       }
@@ -349,7 +354,11 @@ export default function ArtifactViewer({
                 data={
                   toDisplay({
                     type: "plotly",
-                    payload: { data: editData, layout: editLayout },
+                    payload: {
+                      data: editData,
+                      layout: editLayout,
+                      frames: figure?.frames,
+                    },
                   }).payload
                 }
                 fillHeight

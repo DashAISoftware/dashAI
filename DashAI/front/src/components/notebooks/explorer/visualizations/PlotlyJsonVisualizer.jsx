@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@mui/material/styles";
@@ -12,6 +12,7 @@ import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import withClearLegend from "../../../../utils/plotlyLegendRoom";
+import { imageSource, ownFigure } from "../../../../utils/plotlyAnimation";
 import { buildAxisResetUpdate } from "../../../../utils/plotlyAxes";
 import { buildPlotMargin } from "../../../../utils/plotlyMargin";
 
@@ -41,8 +42,12 @@ function PlotlyJsonVisualizer({
   }
 
   // Parse JSON if data is a string
-  const parsedData = withClearLegend(
-    typeof data === "string" ? JSON.parse(data) : data,
+  const parsedData = useMemo(
+    () =>
+      ownFigure(
+        withClearLegend(typeof data === "string" ? JSON.parse(data) : data),
+      ),
+    [data],
   );
 
   const plotData = minimalist
@@ -125,7 +130,7 @@ function PlotlyJsonVisualizer({
     const el = ref?.current?.el;
     const Plotly = getPlotly(ref);
     if (el && Plotly) {
-      Plotly.downloadImage(el, {
+      Plotly.downloadImage(imageSource(el), {
         format,
         filename: "dashai-plot",
         height: 800,
@@ -323,6 +328,7 @@ function PlotlyJsonVisualizer({
             id="plotly-graph"
             data={plotData.data}
             layout={plotLayout}
+            frames={plotData.frames}
             revision={revisionRef.current}
             style={{
               width: "100%",
@@ -355,6 +361,7 @@ function PlotlyJsonVisualizer({
               <Plot
                 ref={fullscreenPlotRef}
                 data={plotData.data}
+                frames={plotData.frames}
                 layout={{
                   ...plotData.layout,
                   paper_bgcolor: plotData.layout?.paper_bgcolor || themeBg,

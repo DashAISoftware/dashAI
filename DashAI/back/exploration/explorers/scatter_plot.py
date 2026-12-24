@@ -12,8 +12,14 @@ from DashAI.back.exploration.base_explorer import (
     BaseExplorerSchema,
 )
 from DashAI.back.exploration.relationship_explorer import RelationshipExplorer
+from DashAI.back.exploration.scatter_groups import (
+    animate,
+    animation_names,
+    finish_panels,
+    panel_arguments,
+)
 from DashAI.back.types.categorical import Categorical
-from DashAI.back.types.value_types import Float, Integer
+from DashAI.back.types.value_types import Date, Float, Integer
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -124,6 +130,88 @@ class ScatterPlotSchema(BaseExplorerSchema):
             zh="点大小",
         ),
     )  # type: ignore
+    panel_column: schema_field(
+        column_field(allowed_types=(Categorical, Integer), required=False, scope="any"),
+        None,
+        description=MultilingualString(
+            en=(
+                "Optional. The column that splits the plot into panels: one panel per "
+                "value, all with the same axes. It takes up to 12 different values, "
+                "and empty values get their own panel."
+            ),
+            es=(
+                "Opcional. La columna que divide el gráfico en paneles: un panel por "
+                "valor, todos con los mismos ejes. Admite hasta 12 valores distintos, "
+                "y los valores vacíos tienen su propio panel."
+            ),
+            pt=(
+                "Opcional. A coluna que divide o gráfico em painéis: um painel por "
+                "valor, todos com os mesmos eixos. Aceita até 12 valores distintos, e "
+                "os valores vazios têm o seu próprio painel."
+            ),
+            de=(
+                "Optional. Die Spalte, die das Diagramm in Felder aufteilt: ein Feld "
+                "pro Wert, alle mit denselben Achsen. Sie darf bis zu 12 verschiedene "
+                "Werte haben, und leere Werte erhalten ein eigenes Feld."
+            ),
+            zh=(
+                "可选。将图表拆分为多个面板的列：每个值一个面板，所有面板使用相同的坐标"
+                "轴。最多支持 12 个不同的值，空值有自己的面板。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Split into panels by",
+            es="Dividir en paneles por",
+            pt="Dividir em painéis por",
+            de="In Felder aufteilen nach",
+            zh="面板拆分列",
+        ),
+    )  # type: ignore
+    animation_column: schema_field(
+        column_field(
+            allowed_types=(Categorical, Integer, Float, Date),
+            required=False,
+            scope="any",
+        ),
+        None,
+        description=MultilingualString(
+            en=(
+                "Optional. The column that animates the plot: one step per value, with "
+                "a play button and a slider. Numbers and dates go from lowest to "
+                "highest, and other values keep the order of the data. It takes from 2 "
+                "to 60 different values."
+            ),
+            es=(
+                "Opcional. La columna que anima el gráfico: un paso por valor, con un "
+                "botón para reproducir y un control deslizante. Los números y las "
+                "fechas van de menor a mayor, y los demás valores mantienen el orden "
+                "de los datos. Admite de 2 a 60 valores distintos."
+            ),
+            pt=(
+                "Opcional. A coluna que anima o gráfico: um passo por valor, com um "
+                "botão para reproduzir e um controle deslizante. Os números e as datas "
+                "vão do menor ao maior, e os outros valores mantêm a ordem dos dados. "
+                "Aceita de 2 a 60 valores distintos."
+            ),
+            de=(
+                "Optional. Die Spalte, die das Diagramm animiert: ein Schritt pro "
+                "Wert, mit einer Wiedergabetaste und einem Schieberegler. Zahlen und "
+                "Daten laufen vom niedrigsten zum höchsten Wert, andere Werte behalten "
+                "die Reihenfolge der Daten. Sie muss 2 bis 60 verschiedene Werte haben."
+            ),
+            zh=(
+                "可选。使图表产生动画的列：每个值一步，并带有播放按钮和滑块。数字和日期"
+                "从小到大排列，其他值保持数据中的顺序。需要 2 到 60 个不同的值。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Animate by",
+            es="Animar por",
+            pt="Animar por",
+            de="Animieren nach",
+            zh="动画列",
+        ),
+    )  # type: ignore
 
 
 class ScatterPlotExplorer(RelationshipExplorer):
@@ -188,10 +276,16 @@ class ScatterPlotExplorer(RelationshipExplorer):
             the points their symbol. Defaults to None.
             size_column (str, optional): Name of the numeric column that
             sets the size of each point. Defaults to None.
+            panel_column (str, optional): Name of the column with one panel
+            per value. Defaults to None.
+            animation_column (str, optional): Name of the column with one
+            step of animation per value. Defaults to None.
         """
         self.color_column = kwargs.get("color_column")
         self.symbol_column = kwargs.get("symbol_column")
         self.size_column = kwargs.get("size_column")
+        self.panel_column = kwargs.get("panel_column")
+        self.animation_column = kwargs.get("animation_column")
         super().__init__(**kwargs)
 
     def launch_exploration(self, dataset: "DashAIDataset", explorer_info: Explorer):
@@ -209,6 +303,12 @@ class ScatterPlotExplorer(RelationshipExplorer):
         -------
         plotly.graph_objects.Figure
             An interactive scatter plot figure.
+
+        Raises
+        ------
+        ValueError
+            If the panels or the animation would have too many parts, or the
+            animation a single one.
         """
         import plotly.express as px
 
@@ -219,15 +319,28 @@ class ScatterPlotExplorer(RelationshipExplorer):
         symbolColumn = self.symbol_column if self.symbol_column in _df.columns else None
         sizeColumn = self.size_column if self.size_column in _df.columns else None
 
+        options, steps = {}, []
+        if self.panel_column is not None:
+            options.update(panel_arguments(_df, dataset, self.panel_column))
+        if self.animation_column is not None:
+            carried, steps = animation_names(_df, dataset, self.animation_column)
+            options.update(carried)
+
         fig = px.scatter(
             _df,
             x=cols[0],
             y=cols[1],
             color=colorColumn,
+            **options,
             symbol=symbolColumn,
             size=sizeColumn,
             title=f"Scatter Plot of {cols[0]} vs {cols[1]}",
         )
+
+        if self.panel_column is not None:
+            finish_panels(fig)
+        if self.animation_column is not None:
+            animate(fig, self.animation_column, steps)
 
         if explorer_info.name is not None and explorer_info.name != "":
             fig.update_layout(title=f"{explorer_info.name}")

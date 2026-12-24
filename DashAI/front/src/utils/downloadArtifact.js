@@ -1,3 +1,5 @@
+import { imageSource } from "./plotlyAnimation";
+
 /**
  * Escape one CSV cell: wrap in quotes when it contains a comma, quote, or
  * newline, doubling embedded quotes. null/undefined become an empty cell.
@@ -60,7 +62,7 @@ export function downloadArtifact(artifact, opts = {}) {
       if (!opts.plotEl) return;
       const format = opts.format || "png";
       // Plotly is attached to window by react-plotly.js/plotly.js.
-      window.Plotly.downloadImage(opts.plotEl, {
+      window.Plotly.downloadImage(imageSource(opts.plotEl), {
         format,
         filename: name,
         height: 800,
