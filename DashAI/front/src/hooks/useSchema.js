@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getComponents } from "../api/component";
 import { formattedModel, generateYupSchema } from "../utils/schema";
 import { useTranslation } from "react-i18next";
+import i18n from "../utils/i18n";
 
 /**
  * This hook is used to get the schema of a model, it will return the schema and the initial values of the model
@@ -19,41 +20,47 @@ import { useTranslation } from "react-i18next";
 // to dedupe that one burst of near-simultaneous mounts, short enough that
 // everything else still gets a fresh fetch per mount, same as before.
 const CACHE_TTL_MS = 10_000;
-const schemaCache = new Map(); // modelName -> { value, expiresAt }
+const schemaCache = new Map(); // language:modelName -> { value, expiresAt }
 // In-flight fetches, shared across near-simultaneous consumers of the same
 // modelName (e.g. a wizard step's own prefetch and the form it renders a
 // step later) so only one request goes out instead of one per consumer.
-const pendingSchemaFetches = new Map(); // modelName -> Promise<formattedSchema>
+const pendingSchemaFetches = new Map(); // language:modelName -> Promise<formattedSchema>
+
+function schemaKey(modelName) {
+  return `${i18n.language}:${modelName}`;
+}
 
 function getCachedSchema(modelName) {
   if (!modelName) return null;
-  const entry = schemaCache.get(modelName);
+  const key = schemaKey(modelName);
+  const entry = schemaCache.get(key);
   if (!entry) return null;
   if (Date.now() > entry.expiresAt) {
-    schemaCache.delete(modelName);
+    schemaCache.delete(key);
     return null;
   }
   return entry.value;
 }
 
-function setCachedSchema(modelName, value) {
-  schemaCache.set(modelName, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+function setCachedSchema(key, value) {
+  schemaCache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
 function fetchSchema(modelName) {
-  if (pendingSchemaFetches.has(modelName)) {
-    return pendingSchemaFetches.get(modelName);
+  const key = schemaKey(modelName);
+  if (pendingSchemaFetches.has(key)) {
+    return pendingSchemaFetches.get(key);
   }
   const promise = getComponents({ model: modelName })
     .then((result) => formattedModel(result?.schema))
     .then((formattedSchema) => {
-      setCachedSchema(modelName, formattedSchema);
+      setCachedSchema(key, formattedSchema);
       return formattedSchema;
     })
     .finally(() => {
-      pendingSchemaFetches.delete(modelName);
+      pendingSchemaFetches.delete(key);
     });
-  pendingSchemaFetches.set(modelName, promise);
+  pendingSchemaFetches.set(key, promise);
   return promise;
 }
 

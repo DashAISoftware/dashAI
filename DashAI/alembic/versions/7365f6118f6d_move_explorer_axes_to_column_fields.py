@@ -1,7 +1,7 @@
 """move the axes of scatter, density heatmap and box plot explorations to parameters
 
 Revision ID: 7365f6118f6d
-Revises: ea38d4ac8efc
+Revises: 6ac09b35144b
 Create Date: 2026-12-21 12:00:00
 
 ScatterPlotExplorer, DensityHeatmapExplorer and BoxPlotExplorer used to read
@@ -35,7 +35,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "7365f6118f6d"
-down_revision: Union[str, None] = "ea38d4ac8efc"
+down_revision: Union[str, None] = "6ac09b35144b"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

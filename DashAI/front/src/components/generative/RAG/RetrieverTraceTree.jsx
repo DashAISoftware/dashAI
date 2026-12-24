@@ -36,8 +36,8 @@ const missingChipSx = {
   borderRadius: "4px",
   px: 0.5,
   color: "text.secondary",
-  fontFamily: "monospace",
-  fontSize: "0.75rem",
+  fontFamily: "fontFamilyMono",
+  fontSize: "code.fontSize",
   lineHeight: 1.4,
 };
 
@@ -163,8 +163,7 @@ function TreeChunkRow({ chunkRef, info, score, interactive, onClick }) {
           >
             {info.document_name ?? chunkRef}
           </Box>
-          {" · "}
-          <Box component="span" sx={{ color: "text.secondary" }}>
+          <Box component="span" sx={{ color: "text.secondary", ml: 1 }}>
             {resolveChunkLabel(info, t)}
           </Box>
         </Typography>
@@ -193,7 +192,7 @@ function TreeChunkRow({ chunkRef, info, score, interactive, onClick }) {
  * Read-only renderer for one retriever node of a RAG trace.
  *
  * Draws a left-to-right tree that mirrors CompositeRetrieverBuilder's geometry:
- * a card (purple for composites, amber for leaves) followed by its own chunk
+ * a card (teal for composites, brown for leaves) followed by its own chunk
  * rows with their cross-encoder scores inline, and its children recursively.
  *
  * @param {object} props
@@ -312,16 +311,16 @@ function RetrieverTraceTree({
             py: 1,
             border: "1px solid",
             borderColor: isComposite
-              ? "accent.purpleBorder"
-              : "accent.amberBorder",
+              ? "accent.tealBorder"
+              : "accent.brownBorder",
             borderRadius: 1,
             backgroundColor: "background.paper",
           }}
         >
           {isComposite ? (
-            <AccountTreeIcon sx={{ fontSize: 18, color: "accent.purple" }} />
+            <AccountTreeIcon sx={{ fontSize: 18, color: "accent.teal" }} />
           ) : (
-            <SchemaIcon sx={{ fontSize: 18, color: "accent.amber" }} />
+            <SchemaIcon sx={{ fontSize: 18, color: "accent.brown" }} />
           )}
           <Box
             sx={{
@@ -331,7 +330,9 @@ function RetrieverTraceTree({
               maxWidth: 480,
             }}
           >
-            <Typography variant="body2">{node.name}</Typography>
+            <Typography variant="body2">
+              {component?.display_name || node.name}
+            </Typography>
             {caption && (
               <Typography
                 variant="caption"

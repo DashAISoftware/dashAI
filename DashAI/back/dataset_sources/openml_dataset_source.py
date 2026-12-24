@@ -6,7 +6,6 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from typing import Any, Final
 
-import httpx
 import openml
 
 from DashAI.back.core.utils import MultilingualString
@@ -15,6 +14,7 @@ from DashAI.back.dataset_sources.base_dataset_source import (
     DatasetEntry,
     SearchPage,
 )
+from DashAI.back.dataset_sources.public_file import save_public_file
 
 log = logging.getLogger(__name__)
 
@@ -100,7 +100,7 @@ class OpenMLDatasetSource(BaseDatasetSource):
             "OpenML是一个致力于可重现机器学习研究的开放科学平台。"
             "它托管了数千个精心整理的基准就绪数据集，广泛用于学术论文和竞赛，"
             "涵盖分类、回归和聚类任务。数据集经过标准化和版本控制，"
-            "非常适合比较模型和重现已发布结果。按名称搜索，直接下载到DashAI。"
+            "非常适合比较模型和重现已发布结果。按名称搜索，直接下载到dashAI。"
             "[https://www.openml.org](https://www.openml.org)"
         ),
         de=(
@@ -253,11 +253,7 @@ class OpenMLDatasetSource(BaseDatasetSource):
                 f"OpenML returned no data URL for dataset '{dataset_id}'."
             )
 
-        resp = httpx.get(url, timeout=120, follow_redirects=True)
-        resp.raise_for_status()
-
         ext = os.path.splitext(url.split("?")[0])[1] or ".dat"
         out_path = os.path.join(temp_path, f"openml_{dataset_id}{ext}")
-        with open(out_path, "wb") as f:
-            f.write(resp.content)
+        save_public_file(url, out_path)
         return out_path

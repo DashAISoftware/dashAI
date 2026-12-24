@@ -160,6 +160,27 @@ export const hubTourSteps = [
     stage: "grid",
   },
   {
+    target: '[data-tour="hub-dataset-open"]',
+    content: (
+      <Trans i18nKey="hubTour:openDatafile">
+        <div>
+          <h3></h3>
+          <p></p>
+          <p>
+            <strong></strong>
+          </p>
+        </div>
+      </Trans>
+    ),
+    placement: "left",
+    disableBeacon: true,
+    spotlightClicks: true,
+    hideFooter: true,
+    isInteractive: true,
+    disableBackButton: true,
+    stage: "grid",
+  },
+  {
     target: '[data-tour="hub-dataset-add"]',
     content: (
       <Trans i18nKey="hubTour:addToDashAI">
@@ -173,7 +194,7 @@ export const hubTourSteps = [
         </div>
       </Trans>
     ),
-    placement: "left",
+    placement: "bottom",
     disableBeacon: true,
     spotlightClicks: true,
     hideFooter: true,

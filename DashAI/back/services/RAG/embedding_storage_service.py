@@ -4,12 +4,13 @@ import logging
 import os
 import shutil
 
+from DashAI.back.models.RAG.retrievers.dense.dense_embedding_retriever import (
+    DenseEmbeddingRetriever,
+)
 from DashAI.back.services.RAG.retriever_db_service import RetrieverDBService
 from DashAI.back.services.RAG.storage_layout import EMBEDDINGS_DIRNAME
 
 logger = logging.getLogger(__name__)
-
-EMBEDDINGS_FILENAME = "embeddings.npy"
 
 
 class EmbeddingStorageService:
@@ -41,32 +42,6 @@ class EmbeddingStorageService:
     # Path helpers
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def build_matrix_dir_name(
-        doc_id: int, content_key: str, embedding_model_id: int
-    ) -> str:
-        """Build the content-addressed folder name of one document's matrix.
-
-        Parameters
-        ----------
-        doc_id : int
-            Owning document id.
-        content_key : str
-            Content hash of the document's chunks, independent of any database
-            id, so the same content resolves to the same folder across sessions.
-        embedding_model_id : int
-            Embedding model identifier.
-
-        Returns
-        -------
-        str
-            ``doc_id-{doc_id}__content-{content_key}__embedding_model_id-{id}``.
-        """
-        return (
-            f"doc_id-{doc_id}__content-{content_key}__"
-            f"embedding_model_id-{embedding_model_id}"
-        )
-
     def _matrix_dir(
         self, doc_id: int, content_key: str, embedding_model_id: int
     ) -> str:
@@ -78,7 +53,9 @@ class EmbeddingStorageService:
         return os.path.join(
             self._env_RAG_path,
             EMBEDDINGS_DIRNAME,
-            self.build_matrix_dir_name(doc_id, content_key, embedding_model_id),
+            DenseEmbeddingRetriever.matrix_dir_name(
+                doc_id, content_key, embedding_model_id
+            ),
         )
 
     def _matrix_path(
@@ -86,11 +63,10 @@ class EmbeddingStorageService:
     ) -> str:
         """Full path to the ``embeddings.npy`` file.
 
-        Delegates to :meth:`_matrix_dir` and appends the filename.
+        Delegates to :meth:`_matrix_dir` and the dense family's file name.
         """
-        return os.path.join(
-            self._matrix_dir(doc_id, content_key, embedding_model_id),
-            EMBEDDINGS_FILENAME,
+        return DenseEmbeddingRetriever.matrix_path(
+            self._matrix_dir(doc_id, content_key, embedding_model_id)
         )
 
     # ------------------------------------------------------------------

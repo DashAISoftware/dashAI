@@ -29,7 +29,7 @@ def test_the_pipeline_tables_go_and_come_back(tmp_path):
     )
     command.upgrade(cfg, down_revision)
     engine = sa.create_engine(f"sqlite:///{db_path}")
-    assert PIPELINE_TABLES <= _tables(engine)
+    assert _tables(engine) >= PIPELINE_TABLES
     before = _tables(engine)
 
     command.upgrade(cfg, REVISION)

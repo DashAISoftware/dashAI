@@ -101,7 +101,7 @@ export default function GeneratorConfigurationStep({
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
       <Typography
-        variant="subtitle2"
+        variant="body1"
         component="h3"
         sx={{ mb: 0, fontWeight: 600 }}
       >

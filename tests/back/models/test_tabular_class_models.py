@@ -121,7 +121,7 @@ def fixture_model_params() -> dict:
         "svc": {
             "C": 1.0,
             "coef0": 0.0,
-            "degree": 3.0,
+            "degree": 3,
             "gamma": "scale",
             "kernel": "rbf",
             "max_iter": -1,

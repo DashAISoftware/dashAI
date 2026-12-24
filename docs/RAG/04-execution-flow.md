@@ -28,8 +28,8 @@ Frontend calls `POST /api/v1/generative-session/`. The endpoint delegates to
    explicit `None` disables it and is preserved, so a later `PUT` can turn an
    existing transformation off. A `{component, params}` dict enables the stage
    and must name a registered `BaseQueryTransformation` whose nested `prompt`
-   (a `QueryTransformationPrompt` family member, checked against the
-   transformer's `TRANSFORMATION_PROMPT_BASE`) and `llm_model` (a
+   (a `QueryTransformationPrompt` family member, checked against the family its
+   schema field declares) and `llm_model` (a
    `TextToTextGenerationTaskModel`) refs are present and correctly typed. A
    caller-supplied nested prompt template is validated here; default
    transformation prompts may omit or blank theirs.

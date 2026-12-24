@@ -63,7 +63,7 @@
     "noDatasetsAvailableGoToDataTab": "Ve a <1>pestaña de datos</1> para subir uno primero.",
     "noModelsAvailable": "No hay modelos disponibles",
     "noOptimizersNoMetric": "Sin optimización de hiperparámetros",
-    "noSplitConfigNeeded": "Este tipo de tarea entrena con el dataset completo — no requiere configurar una partición de entrenamiento, validación y prueba.",
+    "noSplitConfigNeeded": "Esta tarea entrena con el dataset completo, así que no hay partición de entrenamiento, validación o prueba que configurar.",
     "optimizer": "Optimizador",
     "optimizerMetric": "Métrica de optimización",
     "parameterModification": "Modificación de hiperparámetros",
@@ -137,7 +137,7 @@
   "splitPreview": {
     "title": "Vista previa de la división",
     "unavailable": "Este divisor aún no declara su forma, así que no hay nada que dibujar.",
-    "loading": "Dibujando la división…",
+    "loading": "Dibujando la división",
     "failed": "No se pudo calcular la vista previa ({{reason}}). Puedes continuar: la sesión revisa estos hiperparámetros al crearse.",
     "retry": "Reintentar",
     "invalid": "El divisor no puede usar estos hiperparámetros; revisa los campos marcados de su formulario.",

@@ -1,3 +1,5 @@
+from typing import Dict
+
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.tasks.supervised_task import SupervisedTask
 from DashAI.back.types.categorical import Categorical
@@ -32,3 +34,18 @@ class RegressionTask(SupervisedTask):
         "inputs_cardinality": "n",
         "outputs_cardinality": 1,
     }
+
+    @classmethod
+    def prediction_column_type(cls) -> Dict[str, str]:
+        """A regression predicts continuous values, whatever its target's type.
+
+        A target that happened to hold only integer-looking values is still
+        predicted at 1.5, and saving that as the target's ``int64`` would make
+        Arrow refuse the truncation.
+
+        Returns
+        -------
+        dict
+            A float64 ``Float``.
+        """
+        return {"type": "Float", "dtype": "float64"}

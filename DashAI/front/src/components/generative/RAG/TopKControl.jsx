@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, Slider, Stack, Typography } from "@mui/material";
+import { Box, Slider, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { TOP_K_MAX, TOP_K_MIN, isSliderTopK } from "./retrieverTopK";
 
-/** The values labelled under the slider. */
 const SLIDER_MARKS = [
   { value: TOP_K_MIN, label: String(TOP_K_MIN) },
   { value: TOP_K_MAX, label: String(TOP_K_MAX) },
@@ -31,7 +30,6 @@ export default function TopKControl({ value, adjustable, onCommit }) {
   const { t } = useTranslation(["generative"]);
   const [pending, setPending] = useState(value);
 
-  // The value also changes from outside (a preset, the advanced dialog).
   useEffect(() => {
     setPending(value);
   }, [value]);
@@ -39,7 +37,7 @@ export default function TopKControl({ value, adjustable, onCommit }) {
   const showSlider = adjustable && isSliderTopK(value);
 
   return (
-    <Stack spacing={0.5}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
       {showSlider ? (
         <>
           <Box
@@ -47,12 +45,17 @@ export default function TopKControl({ value, adjustable, onCommit }) {
               display: "flex",
               justifyContent: "space-between",
               alignItems: "baseline",
+              gap: 2,
             }}
           >
-            <Typography variant="subtitle2">
+            <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
               {t("generative:rag.config.topK.label")}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              component="p"
+              variant="code"
+              sx={{ fontWeight: 500, color: "text.secondary" }}
+            >
               {pending}
             </Typography>
           </Box>
@@ -71,14 +74,14 @@ export default function TopKControl({ value, adjustable, onCommit }) {
           />
         </>
       ) : (
-        <Typography variant="subtitle2">
+        <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
           {t("generative:rag.config.topK.selected", { value })}
         </Typography>
       )}
-      <Typography variant="caption" color="text.secondary">
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         {t("generative:rag.config.topK.description")}
       </Typography>
-    </Stack>
+    </Box>
   );
 }
 

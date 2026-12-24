@@ -1,6 +1,7 @@
 import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
-import { Button, useMediaQuery } from "@mui/material";
+import DashButton from "../../shared/DashButton";
+import { useMediaQuery } from "@mui/material";
 import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
 
 /**
@@ -65,17 +66,17 @@ export default function DocumentPickerDialog({
       }}
       actions={
         <>
-          <Button onClick={handleClose} disabled={confirming}>
+          <DashButton onClick={handleClose} disabled={confirming}>
             {t("common:cancel")}
-          </Button>
-          <Button
-            variant="contained"
+          </DashButton>
+          <DashButton
+            tone="primary"
             loading={confirming && !reduceMotion}
             disabled={confirmDisabled || confirming}
             onClick={onConfirm}
           >
             {confirmLabel}
-          </Button>
+          </DashButton>
         </>
       }
     >

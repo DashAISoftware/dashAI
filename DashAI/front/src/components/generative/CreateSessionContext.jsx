@@ -17,16 +17,19 @@ import {
 import {
   generateSequentialName,
   getNextAvailableName,
+  toSentenceCase,
 } from "../../utils/nameGenerator";
-import {
-  buildYupSchema,
-  formatTaskNameForSession,
-  preprocessSchema,
-} from "./utils";
+import { buildYupSchema, componentLabel, preprocessSchema } from "./utils";
 import { useGenerative } from "./GenerativeContext";
+import {
+  getParameterErrorMessages,
+  getParameterErrors,
+} from "./parameterErrors";
 import { getComponents } from "../../api/component";
 import { INFERENCE_WORKFLOW_NAME } from "../../constants/generativeWorkflows";
 import { useTourContext } from "../tour/TourProvider";
+import { getApiDetail } from "../../utils/apiError";
+import { NAME_CONFLICT_DETAIL } from "./RAG/upload/uploadConstants";
 
 const CreateSessionContext = createContext(null);
 
@@ -36,7 +39,7 @@ export function CreateSessionProvider({ children }) {
   const navigate = useNavigate();
   const { modelName } = useParams();
   const { enqueueSnackbar } = useSnackbar();
-  const { t } = useTranslation(["generative", "common"]);
+  const { t, i18n } = useTranslation(["generative", "common"]);
   const { tasks, sessions: existingSessions, setSessions } = useGenerative();
   const tourContext = useTourContext();
 
@@ -45,6 +48,7 @@ export function CreateSessionProvider({ children }) {
   const [loadingModels, setLoadingModels] = useState(true);
   const [selectedModel, setSelectedModel] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [parameterErrors, setParameterErrors] = useState([]);
 
   // Load all generative models grouped by their compatible task. Exposed as
   // refetchModels so callers (e.g. an inline download control) can refresh the
@@ -126,6 +130,7 @@ export function CreateSessionProvider({ children }) {
     onSubmit: async (values) => {
       if (!selectedModel) return;
       setSubmitting(true);
+      setParameterErrors([]);
       try {
         let effectiveName = values.name;
         let created;
@@ -139,7 +144,10 @@ export function CreateSessionProvider({ children }) {
             parameters: values,
           });
         } catch (createError) {
-          if (createError?.response?.status === 409) {
+          if (
+            createError?.response?.status === 409 &&
+            getApiDetail(createError).includes(NAME_CONFLICT_DETAIL)
+          ) {
             effectiveName = getNextAvailableName(
               effectiveName,
               existingSessions,
@@ -166,6 +174,11 @@ export function CreateSessionProvider({ children }) {
         }
         navigate(`/app/generative/sessions/${created.id}`);
       } catch (error) {
+        const errors = getParameterErrors(error);
+        if (getParameterErrorMessages(t, errors, processedProperties).length) {
+          setParameterErrors(errors);
+          return;
+        }
         console.error("Error creating session:", error);
         enqueueSnackbar(t("generative:error.failedToCreateSession"), {
           variant: "error",
@@ -183,6 +196,7 @@ export function CreateSessionProvider({ children }) {
   const handleSelectModel = useCallback(
     (model) => {
       setSelectedModel(model);
+      setParameterErrors([]);
       const props = model?.schema?.properties
         ? preprocessSchema(model.schema.properties)
         : {};
@@ -191,14 +205,21 @@ export function CreateSessionProvider({ children }) {
         return acc;
       }, {});
       const { defaultName } = generateSequentialName({
-        base: `${t("common:session")}_${
-          model.task_display_name || formatTaskNameForSession(model.task_name)
-        }`,
+        base: toSentenceCase(
+          t("common:defaultName.session", {
+            task: componentLabel({
+              display_name: model.task_display_name,
+              name: model.task_name,
+            }),
+          }),
+          i18n.language,
+        ),
         items: existingSessions,
         getName: (session) => session.name,
         filter: (session) =>
           session.task_name === model.task_name &&
           session.workflow_name === INFERENCE_WORKFLOW_NAME,
+        spaced: true,
       });
       formik.resetForm({
         values: {
@@ -208,7 +229,7 @@ export function CreateSessionProvider({ children }) {
         },
       });
     },
-    [existingSessions, t],
+    [existingSessions, t, i18n.language],
   );
 
   // A model whose download was removed can no longer be used to create a
@@ -277,6 +298,8 @@ export function CreateSessionProvider({ children }) {
     formik,
     processedProperties,
     submitting,
+    parameterErrors,
+    clearParameterErrors: () => setParameterErrors([]),
     handleNext,
     handleBack,
     handleCreate,

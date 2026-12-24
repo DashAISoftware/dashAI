@@ -61,17 +61,19 @@ export default function useRunEditForm({
   const [editedOptimizerParams, setEditedOptimizerParams] = useState(
     run.optimizer_parameters || {},
   );
-  const [editedGoalMetric, setEditedGoalMetric] = useState(
-    run.goal_metric || "",
-  );
   const [formInitialParameters, setFormInitialParameters] = useState(
     run.parameters || {},
   );
   const [formInitialOptimizerParams, setFormInitialOptimizerParams] = useState(
     run.optimizer_parameters || {},
   );
+  const [modelParametersError, setModelParametersError] = useState(false);
   const [formKey, setFormKey] = useState(0);
-  const [formError, setFormError] = useState(false);
+  const [optimizerParametersError, setOptimizerParametersError] =
+    useState(false);
+  const [editedGoalMetric, setEditedGoalMetric] = useState(
+    run.goal_metric || "",
+  );
 
   const normalizeNestedConfig = useCallback((nested) => {
     if (!nested) return { splitterType: null, nSplits: 2 };
@@ -108,13 +110,15 @@ export default function useRunEditForm({
     if (!enabled) return;
     setEditedName(run.name || "");
     setEditedParameters(run.parameters || {});
+    setFormInitialParameters(run.parameters || {});
     setEditedOptimizer(run.optimizer_name || "");
     setEditedOptimizerParams(run.optimizer_parameters || {});
+    setFormInitialOptimizerParams(run.optimizer_parameters || {});
+    setModelParametersError(false);
+    setOptimizerParametersError(false);
     setEditedGoalMetric(run.goal_metric || "");
     setEditedUseNestedCV(!!run.nested);
     setEditedInnerConfig(normalizeNestedConfig(run.nested));
-    setFormInitialParameters(run.parameters || {});
-    setFormInitialOptimizerParams(run.optimizer_parameters || {});
     setFormKey((key) => key + 1);
   }, [runId, enabled, run.nested, normalizeNestedConfig]);
 
@@ -307,8 +311,11 @@ export default function useRunEditForm({
     setFormInitialOptimizerParams({});
   };
 
-  const keepFormEdits = () => {
+  const seedModelForm = () => {
     setFormInitialParameters(editedParameters);
+  };
+
+  const seedOptimizerForm = () => {
     setFormInitialOptimizerParams(editedOptimizerParams);
   };
 
@@ -316,9 +323,18 @@ export default function useRunEditForm({
     editedName,
     setEditedName,
     editedParameters,
+    formInitialParameters,
+    formKey,
+    seedModelForm,
+    modelParametersError,
+    setModelParametersError,
     handleParametersChange,
     editedOptimizer,
     editedOptimizerParams,
+    formInitialOptimizerParams,
+    seedOptimizerForm,
+    optimizerParametersError,
+    setOptimizerParametersError,
     setEditedOptimizerParams,
     handleOptimizerParamsChange,
     handleOptimizerSelected,
@@ -339,11 +355,5 @@ export default function useRunEditForm({
     setEditedUseNestedCV,
     editedInnerConfig,
     setEditedInnerConfig,
-    formInitialParameters,
-    formInitialOptimizerParams,
-    formKey,
-    keepFormEdits,
-    formError,
-    setFormError,
   };
 }

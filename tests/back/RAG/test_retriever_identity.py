@@ -43,7 +43,12 @@ from DashAI.back.dependencies.database.models import (
     RAGSparseRetriever,
 )
 from DashAI.back.models.RAG.documents import Chunk
-from DashAI.back.models.RAG.exceptions import RAGComponentNotFoundError
+from DashAI.back.models.RAG.exceptions import (
+    RAGComponentNotFoundError,
+    RAGReferenceValidationError,
+    RAGRetrieverError,
+    RAGRetrieverMissingParameterError,
+)
 from DashAI.back.models.RAG.retrievers.composite.mmr_reranker_retriever import (
     MMRRerankerRetriever,
 )
@@ -66,15 +71,22 @@ from DashAI.back.models.RAG.retrievers.retrieval_expansion import (
 )
 from DashAI.back.models.RAG.retrievers.similarity import CosineSimilarity
 from DashAI.back.models.RAG.retrievers.sparse.bm25_retriever import BM25Retriever
+from DashAI.back.models.RAG.retrievers.sparse.sparse_retriever import SparseRetriever
 from DashAI.back.models.RAG.retrievers.vector_database import InMemoryVectorDatabase
 from DashAI.back.models.RAG.transformation import (
     LLMQueryDecomposer,
     LLMQueryExpander,
     LLMQueryRewriter,
 )
+from DashAI.back.models.RAG.utils import (
+    IDENTITY_TOKEN_LENGTH,
+    hash_function,
+    identity_token,
+)
 from DashAI.back.services.RAG import retriever_presets
 from DashAI.back.services.RAG.cleanup_service import CleanupService
 from DashAI.back.services.RAG.index_status_service import IndexStatusService
+from DashAI.back.services.RAG.retriever_db_service import RetrieverDBService
 from DashAI.back.services.RAG.retriever_setup_service import RetrieverSetupService
 from DashAI.back.services.RAG.session_configuration_service import (
     SessionConfigurationService,
@@ -140,10 +152,8 @@ def test_sparse_storage_folder_ignores_the_expansion_options(orm_db):
     service = _setup_service(orm_db)
     params = bm25_retriever_params()
 
-    plain = service._build_sparse_persistence_for(BM25Retriever, params)
-    enabled = service._build_sparse_persistence_for(
-        BM25Retriever, {**params, **ENABLED_PARAMS}
-    )
+    plain = BM25Retriever.build_persistence(service, params)
+    enabled = BM25Retriever.build_persistence(service, {**params, **ENABLED_PARAMS})
 
     assert plain.model_dir == enabled.model_dir
 
@@ -163,8 +173,8 @@ def test_sparse_storage_folder_ignores_nested_expansion_options(orm_db):
         ],
     }
 
-    plain = service._build_sparse_persistence_for(BM25Retriever, legacy)
-    nested = service._build_sparse_persistence_for(BM25Retriever, configured)
+    plain = BM25Retriever.build_persistence(service, legacy)
+    nested = BM25Retriever.build_persistence(service, configured)
 
     assert plain.model_dir == nested.model_dir
 
@@ -177,8 +187,8 @@ def test_sparse_storage_folder_is_shared_across_chunk_sets(orm_db):
     first = _setup_service(orm_db, chunks=chunks, chunk_set_id=7)
     second = _setup_service(orm_db, chunks=chunks, chunk_set_id=41)
 
-    first_folder = first._build_sparse_persistence_for(BM25Retriever, params)
-    second_folder = second._build_sparse_persistence_for(BM25Retriever, params)
+    first_folder = BM25Retriever.build_persistence(first, params)
+    second_folder = BM25Retriever.build_persistence(second, params)
 
     assert first_folder.model_dir == second_folder.model_dir
 
@@ -191,8 +201,8 @@ def test_sparse_storage_folder_changes_with_the_corpus(orm_db):
     second = _setup_service(orm_db, chunks=_artifact_corpus("gamma delta"))
 
     assert (
-        first._build_sparse_persistence_for(BM25Retriever, params).model_dir
-        != second._build_sparse_persistence_for(BM25Retriever, params).model_dir
+        BM25Retriever.build_persistence(first, params).model_dir
+        != BM25Retriever.build_persistence(second, params).model_dir
     )
 
 
@@ -202,9 +212,9 @@ def test_sparse_storage_folder_ignores_query_time_parameters(orm_db):
     service = _setup_service(orm_db, chunks=chunks)
     params = bm25_retriever_params()
 
-    base = service._build_sparse_persistence_for(BM25Retriever, params)
-    retuned = service._build_sparse_persistence_for(
-        BM25Retriever, {**params, "top_k": 9, **ENABLED_PARAMS}
+    base = BM25Retriever.build_persistence(service, params)
+    retuned = BM25Retriever.build_persistence(
+        service, {**params, "top_k": 9, **ENABLED_PARAMS}
     )
 
     assert base.model_dir == retuned.model_dir
@@ -219,8 +229,8 @@ def test_sparse_storage_folder_changes_with_the_chunking_configuration(orm_db):
     second = _setup_service(orm_db, chunks=chunks, chunking_key="chunking-b")
 
     assert (
-        first._build_sparse_persistence_for(BM25Retriever, params).model_dir
-        != second._build_sparse_persistence_for(BM25Retriever, params).model_dir
+        BM25Retriever.build_persistence(first, params).model_dir
+        != BM25Retriever.build_persistence(second, params).model_dir
     )
 
 
@@ -229,10 +239,8 @@ def test_sparse_storage_folder_still_tracks_a_fitted_parameter(orm_db):
     service = _setup_service(orm_db, chunks=_artifact_corpus())
     params = bm25_retriever_params()
 
-    plain = service._build_sparse_persistence_for(BM25Retriever, params)
-    changed = service._build_sparse_persistence_for(
-        BM25Retriever, {**params, "k1": 2.0}
-    )
+    plain = BM25Retriever.build_persistence(service, params)
+    changed = BM25Retriever.build_persistence(service, {**params, "k1": 2.0})
 
     assert plain.model_dir != changed.model_dir
 
@@ -248,9 +256,11 @@ def test_dense_matrix_dirs_are_shared_across_chunk_sets(orm_db):
     second = _setup_service(orm_db, chunks=chunks, chunk_set_id=41)
 
     assert (
-        first._build_dense_persistence(5, _dense_params(_EMBEDDING_PARAMS)).matrix_dirs
-        == second._build_dense_persistence(
-            5, _dense_params(_EMBEDDING_PARAMS)
+        DenseEmbeddingRetriever.persistence_for(
+            first, 5, _dense_params(_EMBEDDING_PARAMS)
+        ).matrix_dirs
+        == DenseEmbeddingRetriever.persistence_for(
+            second, 5, _dense_params(_EMBEDDING_PARAMS)
         ).matrix_dirs
     )
 
@@ -263,9 +273,11 @@ def test_dense_matrix_dirs_change_with_the_chunking_configuration(orm_db):
     second = _setup_service(orm_db, chunks=chunks, chunking_key="chunking-b")
 
     assert (
-        first._build_dense_persistence(5, _dense_params(_EMBEDDING_PARAMS)).matrix_dirs
-        != second._build_dense_persistence(
-            5, _dense_params(_EMBEDDING_PARAMS)
+        DenseEmbeddingRetriever.persistence_for(
+            first, 5, _dense_params(_EMBEDDING_PARAMS)
+        ).matrix_dirs
+        != DenseEmbeddingRetriever.persistence_for(
+            second, 5, _dense_params(_EMBEDDING_PARAMS)
         ).matrix_dirs
     )
 
@@ -276,9 +288,11 @@ def test_dense_matrix_dirs_change_with_the_document_content(orm_db):
     second = _setup_service(orm_db, chunks=_artifact_corpus("gamma delta"))
 
     assert (
-        first._build_dense_persistence(5, _dense_params(_EMBEDDING_PARAMS)).matrix_dirs
-        != second._build_dense_persistence(
-            5, _dense_params(_EMBEDDING_PARAMS)
+        DenseEmbeddingRetriever.persistence_for(
+            first, 5, _dense_params(_EMBEDDING_PARAMS)
+        ).matrix_dirs
+        != DenseEmbeddingRetriever.persistence_for(
+            second, 5, _dense_params(_EMBEDDING_PARAMS)
         ).matrix_dirs
     )
 
@@ -304,8 +318,8 @@ def test_a_matrix_indexed_before_content_folders_is_reused(orm_db, tmp_path):
         orm_db, chunks=_artifact_corpus(), env_rag_path=str(tmp_path)
     )
 
-    assert service._build_dense_persistence(
-        5, _dense_params(_EMBEDDING_PARAMS)
+    assert DenseEmbeddingRetriever.persistence_for(
+        service, 5, _dense_params(_EMBEDDING_PARAMS)
     ).matrix_dirs[1] == str(_legacy_dir(tmp_path))
 
 
@@ -314,15 +328,15 @@ def test_the_content_folder_wins_over_an_older_one(orm_db, tmp_path):
     service = _setup_service(
         orm_db, chunks=_artifact_corpus(), env_rag_path=str(tmp_path)
     )
-    content_dir = service._build_dense_persistence(
-        5, _dense_params(_EMBEDDING_PARAMS)
+    content_dir = DenseEmbeddingRetriever.persistence_for(
+        service, 5, _dense_params(_EMBEDDING_PARAMS)
     ).matrix_dirs[1]
     _write_matrix(Path(content_dir))
     _write_matrix(_legacy_dir(tmp_path))
 
     assert (
-        service._build_dense_persistence(
-            5, _dense_params(_EMBEDDING_PARAMS)
+        DenseEmbeddingRetriever.persistence_for(
+            service, 5, _dense_params(_EMBEDDING_PARAMS)
         ).matrix_dirs[1]
         == content_dir
     )
@@ -337,8 +351,8 @@ def test_an_older_matrix_of_another_chunk_set_is_not_reused(orm_db, tmp_path):
 
     assert (
         "__content-"
-        in service._build_dense_persistence(
-            5, _dense_params(_EMBEDDING_PARAMS)
+        in DenseEmbeddingRetriever.persistence_for(
+            service, 5, _dense_params(_EMBEDDING_PARAMS)
         ).matrix_dirs[1]
     )
 
@@ -1083,7 +1097,9 @@ def test_cache_hit_keeps_the_expansion_options_on_the_live_model(
         assert expanded.model.expand_window == 3
         assert expanded.model.persistence.model_dir == plain.model.persistence.model_dir
 
-        retrieved, trace = expanded.model.retrieve("c3")
+        outcome = expanded.model.retrieve("c3")
+        retrieved = outcome.chunks
+        trace = outcome.trace
 
         assert len(retrieved) == 1
         assert retrieved[0].document_position == 2
@@ -1104,8 +1120,8 @@ def test_changing_the_distance_metric_keeps_the_sparse_storage_folder(orm_db):
     }
 
     assert (
-        service._build_sparse_persistence_for(BM25Retriever, params).model_dir
-        == service._build_sparse_persistence_for(BM25Retriever, other_metric).model_dir
+        BM25Retriever.build_persistence(service, params).model_dir
+        == BM25Retriever.build_persistence(service, other_metric).model_dir
     )
 
 
@@ -1199,7 +1215,7 @@ def test_changing_the_distance_metric_does_not_delete_a_unit_retriever(
 # ── Embedding batch size ─────────────────────────────────────────────────────
 
 _EMBEDDING_PARAMS: Dict[str, Any] = {
-    "device": "cpu",
+    "device": "CPU",
     "batch_size": 32,
     "normalize": True,
     "overflow_strategy": "truncate",
@@ -1290,14 +1306,14 @@ def test_batch_size_resolves_to_the_same_embedding_model_row(orm_db):
         pipeline_id=1,
         chunking_key="test-chunking",
     )
-    small = service._build_dense_persistence_for(
-        _dense_params({**_EMBEDDING_PARAMS, "batch_size": 8})
+    small = DenseEmbeddingRetriever.build_persistence(
+        service, _dense_params({**_EMBEDDING_PARAMS, "batch_size": 8})
     )
-    large = service._build_dense_persistence_for(
-        _dense_params({**_EMBEDDING_PARAMS, "batch_size": 64})
+    large = DenseEmbeddingRetriever.build_persistence(
+        service, _dense_params({**_EMBEDDING_PARAMS, "batch_size": 64})
     )
-    unnormalized = service._build_dense_persistence_for(
-        _dense_params({**_EMBEDDING_PARAMS, "normalize": False})
+    unnormalized = DenseEmbeddingRetriever.build_persistence(
+        service, _dense_params({**_EMBEDDING_PARAMS, "normalize": False})
     )
 
     assert small.embedding_model_id == large.embedding_model_id
@@ -1465,12 +1481,14 @@ def test_device_does_not_change_the_dense_signature():
 def test_device_resolves_to_the_same_embedding_model_row(orm_db):
     """A device change keeps the stored row, so documents are not embedded again."""
     service = _embedding_service(orm_db)
-    cpu = service._build_dense_persistence_for(_dense_params(_EMBEDDING_PARAMS))
-    gpu = service._build_dense_persistence_for(
-        _dense_params({**_EMBEDDING_PARAMS, DEVICE_FIELD: _GPU_DEVICE})
+    cpu = DenseEmbeddingRetriever.build_persistence(
+        service, _dense_params(_EMBEDDING_PARAMS)
     )
-    unnormalized = service._build_dense_persistence_for(
-        _dense_params({**_EMBEDDING_PARAMS, "normalize": False})
+    gpu = DenseEmbeddingRetriever.build_persistence(
+        service, _dense_params({**_EMBEDDING_PARAMS, DEVICE_FIELD: _GPU_DEVICE})
+    )
+    unnormalized = DenseEmbeddingRetriever.build_persistence(
+        service, _dense_params({**_EMBEDDING_PARAMS, "normalize": False})
     )
 
     assert gpu.embedding_model_id == cpu.embedding_model_id
@@ -1480,10 +1498,11 @@ def test_device_resolves_to_the_same_embedding_model_row(orm_db):
 def test_persisted_embedding_row_leaves_out_the_query_time_params(orm_db):
     """The stored row keeps the vector-shaping options and drops batch and device."""
     service = _embedding_service(orm_db)
-    persistence = service._build_dense_persistence_for(
+    persistence = DenseEmbeddingRetriever.build_persistence(
+        service,
         _dense_params(
             {**_EMBEDDING_PARAMS, BATCH_SIZE_FIELD: 8, DEVICE_FIELD: _GPU_DEVICE}
-        )
+        ),
     )
     row = orm_db.get(RAGEmbeddingModel, persistence.embedding_model_id)
     vector_params = {
@@ -1506,8 +1525,12 @@ def test_legacy_embedding_row_with_query_time_params_is_not_reused(orm_db):
     orm_db.commit()
     service = _embedding_service(orm_db)
 
-    first = service._build_dense_persistence_for(_dense_params(_EMBEDDING_PARAMS))
-    second = service._build_dense_persistence_for(_dense_params(_EMBEDDING_PARAMS))
+    first = DenseEmbeddingRetriever.build_persistence(
+        service, _dense_params(_EMBEDDING_PARAMS)
+    )
+    second = DenseEmbeddingRetriever.build_persistence(
+        service, _dense_params(_EMBEDDING_PARAMS)
+    )
 
     created = orm_db.get(RAGEmbeddingModel, first.embedding_model_id)
     assert first.embedding_model_id != legacy.id
@@ -1657,7 +1680,9 @@ def test_a_component_ref_with_non_dict_params_names_the_component():
 # ── Cleanup needs the registry only when it must compare ─────────────────────
 
 
-def test_cleanup_without_a_registry_works_when_the_retriever_is_unchanged(orm_db):
+def test_cleanup_without_a_registry_works_when_the_retriever_is_unchanged(
+    orm_db, client
+):
     """An unchanged retriever is compared raw, so no registry is needed."""
     parameters = {
         "documents": [],
@@ -1667,42 +1692,30 @@ def test_cleanup_without_a_registry_works_when_the_retriever_is_unchanged(orm_db
         },
     }
 
-    CleanupService(orm_db).cleanup_orphaned_resources(
-        999, parameters, copy.deepcopy(parameters)
-    )
+    CleanupService(
+        orm_db, client.app.container["component_registry"]
+    ).cleanup_orphaned_resources(999, parameters, copy.deepcopy(parameters))
 
 
-def test_unchanged_retriever_with_a_missing_plugin_does_not_raise(orm_db):
+def test_unchanged_retriever_with_a_missing_plugin_does_not_raise(orm_db, client):
     """A retriever whose plugin is gone is left alone while it is unchanged."""
     parameters = {
         "documents": [],
         "retriever_model": {"component": "PluginOnlyRetriever", "params": {"x": 1}},
     }
 
-    CleanupService(orm_db).cleanup_orphaned_resources(
-        999, parameters, copy.deepcopy(parameters)
-    )
+    CleanupService(
+        orm_db, client.app.container["component_registry"]
+    ).cleanup_orphaned_resources(999, parameters, copy.deepcopy(parameters))
     CleanupService(orm_db, {}).cleanup_orphaned_resources(
         999, parameters, copy.deepcopy(parameters)
     )
 
 
-def test_changed_retriever_without_a_registry_raises_a_clear_error(orm_db):
-    """A real change must be compared, which needs a registry."""
-    old_parameters = {
-        "documents": [],
-        "retriever_model": {
-            "component": "BM25Retriever",
-            "params": bm25_retriever_params(),
-        },
-    }
-    new_parameters = copy.deepcopy(old_parameters)
-    new_parameters["retriever_model"]["params"]["k1"] = 2.0
-
-    with pytest.raises(ValueError, match="registry"):
-        CleanupService(orm_db).cleanup_orphaned_resources(
-            999, old_parameters, new_parameters
-        )
+def test_cleanup_service_requires_a_component_registry(orm_db):
+    """The registry is a required argument, so a service without one is refused."""
+    with pytest.raises(TypeError):
+        CleanupService(orm_db)  # type: ignore[call-arg]
 
 
 def test_changed_retriever_whose_old_plugin_is_gone_is_treated_as_changed(
@@ -1798,40 +1811,40 @@ def test_changing_a_composite_knob_keeps_its_child_state(
 # ── Index status readiness ───────────────────────────────────────────────────
 
 
-def test_a_composite_with_a_non_dict_child_is_not_ready(orm_db):
-    """A junk child cannot be verified, so the composite is not ready."""
+def test_a_composite_with_a_non_dict_child_raises(orm_db):
+    """A malformed child is an error, not a silent not-ready answer."""
     retriever = {
         "component": "ParallelRetriever",
         "params": {"merge_strategy": "round_robin", "children": ["junk"]},
     }
     service = IndexStatusService(orm_db, _COMPOSITE_REGISTRY)
 
-    assert service._retriever_ready(retriever, 7) is False
+    with pytest.raises(RAGReferenceValidationError):
+        service._retriever_ready(retriever, 7)
 
 
-def test_a_composite_without_children_is_not_ready(orm_db):
-    """A composite with no ``children`` key has nothing to verify, so not ready."""
+def test_a_composite_without_children_raises(orm_db):
+    """A composite with no ``children`` key is malformed, so it raises."""
     retriever = {
         "component": "ParallelRetriever",
         "params": {"merge_strategy": "round_robin"},
     }
     service = IndexStatusService(orm_db, _COMPOSITE_REGISTRY)
 
-    assert service._retriever_ready(retriever, 7) is False
+    with pytest.raises(RAGReferenceValidationError):
+        service._retriever_ready(retriever, 7)
 
 
-def test_an_unregistered_nested_component_is_not_ready(orm_db):
-    """An unknown nested component reports not-ready instead of raising."""
+def test_an_unregistered_nested_component_raises(orm_db):
+    """An unknown nested component fails loudly instead of reporting not-ready."""
     params = {
         **bm25_retriever_params(),
         "vectorizer": {"component": "MissingConverter", "params": {}},
     }
     service = IndexStatusService(orm_db, _REGISTRY)
 
-    assert (
+    with pytest.raises(RAGComponentNotFoundError):
         service._retriever_ready({"component": "BM25Retriever", "params": params}, 7)
-        is False
-    )
 
 
 def test_a_wrapped_stored_retriever_is_matched_like_setup_matches_it(orm_db, tmp_path):
@@ -1946,3 +1959,207 @@ def test_composite_cleanup_removes_its_child_bridges(client: TestClient, tmp_pat
         assert (
             db.query(RAGRetrieverChild).filter_by(child_id=child_bridge_id).count() == 0
         )
+
+
+# ── Family persistence contract ──────────────────────────────────────────────
+
+
+def test_identity_token_is_a_short_hash_that_ignores_key_order():
+    """The token is the prefix of the SHA-256 of the key-sorted JSON payload."""
+    token = identity_token({"b": 1, "a": [1, 2]})
+
+    assert token == identity_token({"a": [1, 2], "b": 1})
+    assert len(token) == IDENTITY_TOKEN_LENGTH == 16
+    assert token == hash_function('{"a": [1, 2], "b": 1}')[:IDENTITY_TOKEN_LENGTH]
+
+
+@pytest.mark.parametrize(
+    "reference",
+    [
+        None,
+        "AllMiniLML6V2Embedding",
+        {"component": "AllMiniLML6V2Embedding"},
+        {"component": "AllMiniLML6V2Embedding", "params": "not-a-dict"},
+    ],
+)
+def test_a_dense_retriever_without_a_well_formed_embedding_model_is_rejected(
+    orm_db, reference
+):
+    """A missing or malformed embedding reference never yields a fabricated row."""
+    service = _embedding_service(orm_db)
+    params = _dense_params(_EMBEDDING_PARAMS)
+    if reference is None:
+        del params["embedding_model"]
+    else:
+        params["embedding_model"] = reference
+
+    with pytest.raises(RAGRetrieverMissingParameterError, match="embedding_model"):
+        DenseEmbeddingRetriever.build_persistence(service, params)
+
+
+def test_a_cached_row_whose_bridge_record_is_gone_fails_loudly(
+    client: TestClient, tmp_path, monkeypatch
+):
+    """A cached retriever without its bridge cannot be returned with no id."""
+    registry = _registry(client)
+    session_factory = client.app.container["session_factory"]
+    params = bm25_retriever_params()
+    corpus = _cache_corpus()
+
+    with session_factory() as db:
+        session = _insert_rag_session(db, f"no_bridge_{uuid.uuid4().hex[:6]}")
+        chunk_set = RAGChunkSet(
+            signature=uuid.uuid4().hex, parameters={}, session_id=session.id
+        )
+        db.add(chunk_set)
+        pipeline = RAGPipeline(session_id=session.id, name="")
+        db.add(pipeline)
+        db.commit()
+        service = RetrieverSetupService(
+            db,
+            registry,
+            str(tmp_path),
+            corpus,
+            chunk_set.id,
+            pipeline.id,
+            "test-chunking",
+        )
+        service.setup("BM25Retriever", dict(params))
+
+        monkeypatch.setattr(
+            RetrieverDBService,
+            "find_bridge_for_sub_table",
+            lambda self, sub_db_model, class_name: None,
+        )
+        with pytest.raises(RAGRetrieverError, match="no bridge record"):
+            service.setup("BM25Retriever", dict(params))
+
+
+@pytest.mark.parametrize("failing_step", ["build_model", "init_model"])
+def test_a_failed_dense_setup_leaves_no_embedding_row(
+    client: TestClient, tmp_path, monkeypatch, failing_step
+):
+    """The embedding-model row a failed setup flushed must not be committed later."""
+    registry = _registry(client)
+    session_factory = client.app.container["session_factory"]
+
+    def failing(*args, **kwargs):
+        raise RuntimeError(f"{failing_step} failed")
+
+    if failing_step == "build_model":
+        monkeypatch.setattr(RetrieverSetupService, "build_model", failing)
+    else:
+        monkeypatch.setattr(DenseEmbeddingRetriever, "init_model", failing)
+
+    with session_factory() as db:
+        session = _insert_rag_session(db, f"embed_rollback_{uuid.uuid4().hex[:6]}")
+        chunk_set = RAGChunkSet(
+            signature=uuid.uuid4().hex, parameters={}, session_id=session.id
+        )
+        db.add(chunk_set)
+        pipeline = RAGPipeline(session_id=session.id, name="")
+        db.add(pipeline)
+        db.commit()
+        service = RetrieverSetupService(
+            db,
+            registry,
+            str(tmp_path),
+            _cache_corpus(),
+            chunk_set.id,
+            pipeline.id,
+            "test-chunking",
+        )
+        rows_before = db.query(RAGEmbeddingModel).count()
+
+        with pytest.raises(RuntimeError, match=f"{failing_step} failed"):
+            service.setup("DenseEmbeddingRetriever", _dense_params(_EMBEDDING_PARAMS))
+
+        db.commit()
+        assert db.query(RAGEmbeddingModel).count() == rows_before
+
+
+def test_a_failed_setup_keeps_the_callers_pending_work(
+    client: TestClient, tmp_path, monkeypatch
+):
+    """A failed setup rolls back only its own rows, never the caller's pending work."""
+    registry = _registry(client)
+    session_factory = client.app.container["session_factory"]
+    pending_signature = uuid.uuid4().hex
+
+    def failing_init(self):
+        raise RuntimeError("init failed")
+
+    monkeypatch.setattr(DenseEmbeddingRetriever, "init_model", failing_init)
+    with session_factory() as db:
+        session = _insert_rag_session(db, f"pending_keep_{uuid.uuid4().hex[:6]}")
+        chunk_set = RAGChunkSet(
+            signature=uuid.uuid4().hex, parameters={}, session_id=session.id
+        )
+        db.add(chunk_set)
+        pipeline = RAGPipeline(session_id=session.id, name="")
+        db.add(pipeline)
+        db.commit()
+        db.add(
+            RAGChunkSet(
+                signature=pending_signature, parameters={}, session_id=session.id
+            )
+        )
+        service = RetrieverSetupService(
+            db,
+            registry,
+            str(tmp_path),
+            _cache_corpus(),
+            chunk_set.id,
+            pipeline.id,
+            "test-chunking",
+        )
+
+        with pytest.raises(RuntimeError, match="init failed"):
+            service.setup("DenseEmbeddingRetriever", _dense_params(_EMBEDDING_PARAMS))
+
+        db.commit()
+        assert db.query(RAGChunkSet).filter_by(signature=pending_signature).count() == 1
+
+
+def test_a_failed_save_reports_a_cleanup_failure_without_masking_it(
+    client: TestClient, tmp_path, monkeypatch, caplog
+):
+    """The save error propagates; a failing cleanup is logged with its context."""
+    registry = _registry(client)
+    session_factory = client.app.container["session_factory"]
+    params = bm25_retriever_params()
+
+    def failing_rows(cls, service, model, sorted_params, bridge_id):
+        raise RuntimeError("save failed")
+
+    def failing_cleanup(cls, service, model):
+        raise OSError("cleanup failed")
+
+    monkeypatch.setattr(SparseRetriever, "save_rows", classmethod(failing_rows))
+    monkeypatch.setattr(
+        SparseRetriever, "discard_unsaved", classmethod(failing_cleanup)
+    )
+    with session_factory() as db:
+        session = _insert_rag_session(db, f"save_cleanup_{uuid.uuid4().hex[:6]}")
+        chunk_set = RAGChunkSet(
+            signature=uuid.uuid4().hex, parameters={}, session_id=session.id
+        )
+        db.add(chunk_set)
+        pipeline = RAGPipeline(session_id=session.id, name="")
+        db.add(pipeline)
+        db.commit()
+        service = RetrieverSetupService(
+            db,
+            registry,
+            str(tmp_path),
+            _cache_corpus(),
+            chunk_set.id,
+            pipeline.id,
+            "test-chunking",
+        )
+
+        with pytest.raises(RuntimeError, match="save failed"):
+            service.setup("BM25Retriever", dict(params))
+
+    assert "Could not clean up the artifacts of a failed BM25Retriever." in caplog.text
+    assert "cleanup failed" in caplog.text

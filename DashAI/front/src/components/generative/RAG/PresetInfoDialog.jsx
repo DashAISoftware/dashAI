@@ -1,20 +1,12 @@
 import PropTypes from "prop-types";
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { useTranslation } from "react-i18next";
+import RAGAdvancedDialog from "../../shared/RAGAdvancedDialog";
+import DashButton from "../../shared/DashButton";
+import Callout from "../../shared/Callout";
 
-/**
- * The texts of a preset's info dialog, in reading order: the preset field that
- * holds each one and the translation key of its heading.
- */
 const INFO_SECTIONS = [
   { field: "what_it_does", headingKey: "whatItDoes" },
   { field: "recommended_for", headingKey: "recommendedFor" },
@@ -23,9 +15,10 @@ const INFO_SECTIONS = [
 /**
  * Small dialog that explains a preset: what it does and when to use it.
  *
- * A text the preset does not carry is reported with an error alert naming the
- * field, instead of being left out: a missing text is a malformed preset, and
- * hiding it would make the card look as if it had nothing to say.
+ * A text the preset does not carry is reported with an error callout naming
+ * the missing section, instead of being left out: a missing text is a
+ * malformed preset, and hiding it would make the card look as if it had
+ * nothing to say.
  *
  * @param {object}   props
  * @param {boolean}  props.open - Whether the dialog is shown.
@@ -36,44 +29,52 @@ const INFO_SECTIONS = [
  */
 export default function PresetInfoDialog({ open, onClose, preset }) {
   const { t } = useTranslation(["generative", "common"]);
-  const titleId = "preset-info-dialog-title";
+  const theme = useTheme();
 
   return (
-    <Dialog
+    <RAGAdvancedDialog
       open={open}
       onClose={onClose}
+      title={preset?.display_name ?? ""}
       maxWidth="xs"
-      fullWidth
-      aria-labelledby={titleId}
+      minHeight={0}
+      actions={
+        <DashButton tone="primary" onClick={onClose}>
+          {t("common:close")}
+        </DashButton>
+      }
     >
-      <DialogTitle id={titleId}>{preset?.display_name}</DialogTitle>
-      <DialogContent>
-        <Stack spacing={2}>
-          {INFO_SECTIONS.map(({ field, headingKey }) => {
-            const text = preset?.[field];
-            return (
-              <Stack key={field} spacing={0.5}>
-                <Typography variant="subtitle2">
-                  {t(`generative:rag.config.presetInfo.${headingKey}`)}
+      <Stack spacing={3}>
+        {INFO_SECTIONS.map(({ field, headingKey }) => {
+          const text = preset?.[field];
+          const heading = t(`generative:rag.config.presetInfo.${headingKey}`);
+          return (
+            <Box key={field}>
+              <Typography
+                component="h3"
+                variant="body1"
+                sx={{ fontWeight: 600, mb: 1 }}
+              >
+                {heading}
+              </Typography>
+              {text ? (
+                <Typography variant="body2" color="text.secondary">
+                  {text}
                 </Typography>
-                {text ? (
-                  <Typography variant="body2" color="text.secondary">
-                    {text}
-                  </Typography>
-                ) : (
-                  <Alert severity="error" sx={{ py: 0.5 }}>
-                    {t("generative:rag.config.presetInfo.missing", { field })}
-                  </Alert>
-                )}
-              </Stack>
-            );
-          })}
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>{t("common:close")}</Button>
-      </DialogActions>
-    </Dialog>
+              ) : (
+                <Callout
+                  tone={theme.palette.error.main}
+                  Icon={ErrorOutlineIcon}
+                  title={t("generative:rag.config.presetInfo.missing", {
+                    field: heading,
+                  })}
+                />
+              )}
+            </Box>
+          );
+        })}
+      </Stack>
+    </RAGAdvancedDialog>
   );
 }
 

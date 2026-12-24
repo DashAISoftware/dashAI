@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Alert,
-  Button,
   CircularProgress,
   FormControlLabel,
   Stack,
@@ -10,7 +9,8 @@ import {
   Typography,
 } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import PresetCardList from "./PresetCardList";
+import DashButton from "../../shared/DashButton";
+import PresetList from "./PresetList";
 import AdvancedAppliedCard from "./AdvancedAppliedCard";
 import QueryTransformationAdvancedModal from "../../../pages/generative/RAGSession/advanced/QueryTransformationAdvancedModal";
 import useQueryTransformationOptions from "../../../hooks/useQueryTransformationOptions";
@@ -24,6 +24,7 @@ import {
   prepareStageFromPreset,
   resolveDefaultGeneratorName,
 } from "../../../utils/ragQueryTransformation";
+import LoadingText from "../../shared/LoadingText";
 import { LLM_MODEL_KEY } from "../../../constants/rag";
 
 /**
@@ -61,8 +62,6 @@ export default function QueryTransformationPicker({
     [transformers],
   );
 
-  // The preset the stage matches, whichever language model runs it. Null for a
-  // stage edited in the advanced dialog, and while the presets are loading.
   const matchedPreset = useMemo(
     () =>
       enabled && isPresetReference(value)
@@ -128,13 +127,14 @@ export default function QueryTransformationPicker({
           />
         }
         label={t("generative:rag.config.queryTransformation.enable")}
+        slotProps={{ typography: { variant: "subtitle2" } }}
       />
 
       {loading && (
         <Stack direction="row" spacing={1} alignItems="center">
           <CircularProgress size={14} />
           <Typography variant="caption" color="text.secondary">
-            {t("common:loading")}
+            <LoadingText>{t("common:loading")}</LoadingText>
           </Typography>
         </Stack>
       )}
@@ -159,7 +159,7 @@ export default function QueryTransformationPicker({
         </Typography>
       )}
 
-      <PresetCardList
+      <PresetList
         presets={presets}
         activeKey={matchedPreset?.key ?? null}
         onSelect={applyPreset}
@@ -178,15 +178,13 @@ export default function QueryTransformationPicker({
         </Alert>
       )}
 
-      <Button
-        variant="outlined"
-        size="small"
+      <DashButton
         fullWidth
         disabled={loading || Boolean(loadError)}
         onClick={() => setShowAdvanced(true)}
       >
         {t("generative:rag.config.queryTransformation.advanced")}
-      </Button>
+      </DashButton>
 
       <QueryTransformationAdvancedModal
         open={showAdvanced}

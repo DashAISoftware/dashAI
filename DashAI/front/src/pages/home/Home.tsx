@@ -1,0 +1,508 @@
+import type { ComponentType } from "react";
+import { Box, Typography } from "@mui/material";
+import { alpha, useTheme, type Theme } from "@mui/material/styles";
+import type { SvgIconProps } from "@mui/material/SvgIcon";
+import { Link as RouterLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import FileUploadIcon from "@mui/icons-material/FileUpload";
+import ScienceIcon from "@mui/icons-material/Science";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import ExtensionIcon from "@mui/icons-material/Extension";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import DocsIcon from "@mui/icons-material/DescriptionOutlined";
+import TutorialsIcon from "@mui/icons-material/SchoolOutlined";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import WebsiteIcon from "@mui/icons-material/LanguageOutlined";
+import DiscordIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
+import MailingListIcon from "@mui/icons-material/CampaignOutlined";
+import MailIcon from "@mui/icons-material/MailOutlineOutlined";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import { TourProvider } from "../../components/tour/TourProvider";
+import { TOUR_KEYS } from "../../constants/tours";
+import DashMark from "../../components/shell/DashMark";
+import BulletMark from "../../components/shared/logo/BulletMark";
+import HomeCardLines from "../../components/shared/logo/HomeCardLines";
+import SubtitleMark from "../../components/shared/logo/SubtitleMark";
+import LogoDivider from "../../components/shared/logo/LogoDivider";
+import { iconTileSx } from "../../styles/surfaces";
+
+type AccentName = "brown" | "blue" | "teal" | "purple";
+
+interface HomePath {
+  key: string;
+  to: string;
+  nameKey: string;
+  pathKey: string;
+  descriptionKey: string;
+  chipKeys: string[];
+  accent: AccentName;
+  Icon: ComponentType<SvgIconProps>;
+  tourAttr: string;
+}
+
+interface HomeLink {
+  key: string;
+  href: string;
+  Icon: ComponentType<SvgIconProps>;
+}
+
+const PATHS: HomePath[] = [
+  {
+    key: "data",
+    to: "/app/data",
+    nameKey: "common:data",
+    pathKey: "home:path.data",
+    descriptionKey: "home:description.datasets",
+    chipKeys: [
+      "home:chip.dataImport",
+      "home:chip.dataCleaning",
+      "home:chip.dataTransformation",
+    ],
+    accent: "brown",
+    Icon: FileUploadIcon,
+    tourAttr: "datasets-button",
+  },
+  {
+    key: "models",
+    to: "/app/models",
+    nameKey: "common:models",
+    pathKey: "home:path.models",
+    descriptionKey: "home:description.models",
+    chipKeys: [
+      "home:chip.modelComparison",
+      "home:chip.tabularClassification",
+      "home:chip.textClassification",
+    ],
+    accent: "blue",
+    Icon: ScienceIcon,
+    tourAttr: "models-button",
+  },
+  {
+    key: "generative",
+    to: "/app/generative",
+    nameKey: "common:generative",
+    pathKey: "home:path.generative",
+    descriptionKey: "home:description.generative",
+    chipKeys: [
+      "home:chip.inference",
+      "home:chip.rag",
+      "home:chip.generativeTasks",
+    ],
+    accent: "teal",
+    Icon: AutoAwesomeIcon,
+    tourAttr: "generative-button",
+  },
+];
+
+const PLUGIN_CHIPS = [
+  "home:chip.installation",
+  "home:chip.extensions",
+  "home:chip.customIntegrations",
+];
+
+const LINK_GROUPS: { labelKey: string; links: HomeLink[] }[] = [
+  {
+    labelKey: "home:label.resources",
+    links: [
+      {
+        key: "documentation",
+        href: "https://docs.dash-ai.com/",
+        Icon: DocsIcon,
+      },
+      {
+        key: "tutorials",
+        href: "https://docs.dash-ai.com/learn/tutorials/upload-dataset",
+        Icon: TutorialsIcon,
+      },
+      {
+        key: "github",
+        href: "https://github.com/DashAISoftware/DashAI",
+        Icon: GitHubIcon,
+      },
+      { key: "website", href: "https://www.dash-ai.com", Icon: WebsiteIcon },
+    ],
+  },
+  {
+    labelKey: "home:label.community",
+    links: [
+      {
+        key: "discord",
+        href: "https://discord.gg/n9y2hEjFng",
+        Icon: DiscordIcon,
+      },
+      {
+        key: "mailingList",
+        href: "https://groups.google.com/g/dashai-updates",
+        Icon: MailingListIcon,
+      },
+      {
+        key: "directMail",
+        href: "mailto:dashai.nocode@gmail.com",
+        Icon: MailIcon,
+      },
+    ],
+  },
+];
+
+const sheetLinkSx = (theme: Theme) => ({
+  position: "relative" as const,
+  display: "flex",
+  minWidth: 0,
+  textDecoration: "none",
+  color: "inherit",
+  backgroundColor: theme.palette.background.paper,
+  border: `1px solid ${theme.palette.ui.borderMed}`,
+  borderRadius: `${theme.layout.radius.sheet}px`,
+  transition: `border-color ${theme.layout.motion.base} ${theme.layout.motion.easing}, transform ${theme.layout.motion.base} ${theme.layout.motion.easing}`,
+  "&:hover": {
+    borderColor: alpha(theme.palette.primary.main, 0.5),
+    transform: "translateY(-2px)",
+  },
+  "&:hover .home-card-arrow, &:focus-visible .home-card-arrow": {
+    transform: "translateX(3px)",
+  },
+  "&:focus-visible": {
+    outline: `2px solid ${theme.palette.primary.main}`,
+    outlineOffset: 2,
+  },
+});
+
+function CardArrow({ tone }: { tone: string }) {
+  const theme = useTheme();
+  return (
+    <ArrowForwardIcon
+      aria-hidden
+      className="home-card-arrow"
+      sx={{
+        fontSize: 22,
+        flexShrink: 0,
+        color: tone,
+        transition: `transform ${theme.layout.motion.base} ${theme.layout.motion.easing}`,
+      }}
+    />
+  );
+}
+
+function PathTile({ path }: { path: HomePath }) {
+  const theme = useTheme();
+  const { t } = useTranslation(["home", "common"]);
+  const tone = theme.palette.accent[path.accent];
+  const { Icon } = path;
+
+  return (
+    <Box
+      component={RouterLink}
+      to={path.to}
+      data-tour={path.tourAttr}
+      sx={[
+        sheetLinkSx(theme),
+        { flexDirection: "column", p: "22px 20px 20px" },
+      ]}
+    >
+      <Box sx={{ display: "flex", alignItems: "center", gap: 2.5, mb: 4 }}>
+        <Box sx={iconTileSx(theme, tone, 38)}>
+          <Icon sx={{ fontSize: 21 }} />
+        </Box>
+        <Typography variant="h5" component="h2" color="text.primary">
+          {t(path.nameKey)}
+        </Typography>
+        <HomeCardLines color={tone} sx={{ ml: "auto" }} />
+      </Box>
+      <Typography variant="subtitle1" color="text.primary">
+        {t(path.pathKey)}
+      </Typography>
+      <Typography
+        variant="subtitle2"
+        sx={{ color: "text.secondary", mt: 1.5, minHeight: 40 }}
+      >
+        {t(path.descriptionKey)}
+      </Typography>
+      <Box sx={{ display: "flex", alignItems: "flex-end", gap: 3, mt: 1 }}>
+        <Box
+          component="ul"
+          sx={{ listStyle: "none", p: 0, m: 0, flex: 1, minWidth: 0 }}
+        >
+          {path.chipKeys.map((chipKey) => (
+            <Box
+              component="li"
+              key={chipKey}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                mt: 1.75,
+                typography: "caption",
+                color: "text.secondary",
+              }}
+            >
+              <BulletMark color={tone} />
+              {t(chipKey)}
+            </Box>
+          ))}
+        </Box>
+        <CardArrow tone={tone} />
+      </Box>
+    </Box>
+  );
+}
+
+function PluginsStrip() {
+  const theme = useTheme();
+  const { t } = useTranslation(["home", "common"]);
+  const tone = theme.palette.accent.purple;
+
+  return (
+    <Box
+      component={RouterLink}
+      to="/app/plugins/browse"
+      data-tour="plugins-button"
+      sx={[
+        sheetLinkSx(theme),
+        {
+          alignItems: "center",
+          gap: 4,
+          px: 5,
+          py: 4,
+          flexWrap: { xs: "wrap", md: "nowrap" },
+        },
+      ]}
+    >
+      <Box sx={iconTileSx(theme, tone, 38)}>
+        <ExtensionIcon sx={{ fontSize: 21 }} />
+      </Box>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography variant="h5" component="h2" color="text.primary">
+          {t("common:plugins")}
+        </Typography>
+        <Typography variant="subtitle1" color="text.primary" sx={{ mt: 0.5 }}>
+          {t("home:plugins.title")}
+        </Typography>
+        <Typography
+          variant="subtitle2"
+          sx={{ color: "text.secondary", mt: 0.5 }}
+        >
+          {t("home:description.plugins")}
+        </Typography>
+        <Box
+          component="ul"
+          sx={{
+            listStyle: "none",
+            p: 0,
+            m: 0,
+            mt: 1.5,
+            display: "flex",
+            flexWrap: "wrap",
+            columnGap: 4,
+            rowGap: 1,
+          }}
+        >
+          {PLUGIN_CHIPS.map((chipKey) => (
+            <Box
+              component="li"
+              key={chipKey}
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 2,
+                typography: "caption",
+                color: "text.secondary",
+              }}
+            >
+              <BulletMark color={tone} />
+              {t(chipKey)}
+            </Box>
+          ))}
+        </Box>
+      </Box>
+      <CardArrow tone={tone} />
+    </Box>
+  );
+}
+
+function LinkPills() {
+  const theme = useTheme();
+  const { t } = useTranslation(["home"]);
+
+  return (
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+      {LINK_GROUPS.map((group) => (
+        <Box
+          key={group.labelKey}
+          component="section"
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2.5,
+            flexWrap: "wrap",
+          }}
+        >
+          <Box
+            sx={{
+              width: 118,
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              flexShrink: 0,
+            }}
+          >
+            <SubtitleMark />
+            <Typography
+              variant="sectionLabel"
+              component="h2"
+              color="text.secondary"
+              sx={{ m: 0 }}
+            >
+              {t(group.labelKey)}
+            </Typography>
+          </Box>
+          {group.links.map(({ key, href, Icon }) => {
+            const external = href.startsWith("http");
+            return (
+              <Box
+                key={key}
+                component="a"
+                href={href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 1.5,
+                  height: 30,
+                  px: 3,
+                  borderRadius: 999,
+                  border: `1px solid ${theme.palette.ui.borderMed}`,
+                  backgroundColor: "background.paper",
+                  color: "text.secondary",
+                  fontSize: "subtitle2.fontSize",
+                  fontWeight: 500,
+                  textDecoration: "none",
+                  transition: `border-color ${theme.layout.motion.fast} ${theme.layout.motion.easing}, color ${theme.layout.motion.fast} ${theme.layout.motion.easing}`,
+                  "& .ext": { opacity: 0, transition: "opacity 120ms" },
+                  "&:hover, &:focus-visible": {
+                    borderColor: theme.palette.primary.main,
+                    color: theme.palette.primary.main,
+                    "& .ext": { opacity: 1 },
+                  },
+                  "&:focus-visible": {
+                    outline: `2px solid ${theme.palette.primary.main}`,
+                    outlineOffset: 2,
+                  },
+                }}
+              >
+                <Icon sx={{ fontSize: 15 }} />
+                {t(`home:link.${key}`)}
+                {external && (
+                  <OpenInNewIcon className="ext" sx={{ fontSize: 12 }} />
+                )}
+              </Box>
+            );
+          })}
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
+function HomeBackground() {
+  const theme = useTheme();
+  return (
+    <Box
+      aria-hidden
+      sx={{
+        position: "absolute",
+        inset: 0,
+        overflow: "hidden",
+        pointerEvents: "none",
+        zIndex: 0,
+        background:
+          "radial-gradient(1100px 440px at 82% -12%, rgba(44,122,255,0.07), transparent 60%), radial-gradient(820px 360px at -5% 115%, rgba(44,122,255,0.06), transparent 60%)",
+      }}
+    >
+      <DashMark
+        sx={{
+          position: "absolute",
+          top: -90,
+          right: -70,
+          width: 460,
+          height: "auto",
+          opacity: 0.05,
+          transform: "rotate(-8deg)",
+          color:
+            theme.palette.mode === "dark"
+              ? theme.palette.primary.light
+              : theme.palette.primary.main,
+        }}
+      />
+    </Box>
+  );
+}
+
+export default function Home() {
+  const { t } = useTranslation(["home"]);
+
+  return (
+    <TourProvider tourKey={TOUR_KEYS.HOME}>
+      <Box
+        sx={{
+          position: "relative",
+          minHeight: "100%",
+          bgcolor: "background.box",
+          display: "flex",
+        }}
+      >
+        <HomeBackground />
+        <Box
+          sx={{
+            position: "relative",
+            zIndex: 1,
+            flex: 1,
+            minWidth: 0,
+            px: { xs: 4, md: 6 },
+            py: 6,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            gap: 4.5,
+          }}
+        >
+          <Box sx={{ px: 2 }}>
+            <Typography variant="h1" color="text.primary">
+              {t("home:hero.title")}
+            </Typography>
+            <Typography
+              variant="subtitle1"
+              sx={{ color: "text.secondary", mt: 1 }}
+            >
+              {t("home:hero.subtitle")}
+            </Typography>
+          </Box>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+              gap: 4,
+            }}
+          >
+            {PATHS.map((path) => (
+              <PathTile key={path.key} path={path} />
+            ))}
+          </Box>
+          <PluginsStrip />
+          <LogoDivider sx={{ mx: 1 }} />
+          <Box sx={{ px: 1, pt: 1 }}>
+            <LinkPills />
+          </Box>
+          <Typography
+            variant="sectionLabel"
+            component="p"
+            color="text.secondary"
+            sx={{ px: 1, m: 0 }}
+          >
+            {t("home:label.copyright", { year: new Date().getFullYear() })}
+          </Typography>
+        </Box>
+      </Box>
+    </TourProvider>
+  );
+}

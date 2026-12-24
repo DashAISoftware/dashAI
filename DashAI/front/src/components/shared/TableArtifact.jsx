@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { Box, TablePagination } from "@mui/material";
+import { Box } from "@mui/material";
+import TablePageButtons from "./TablePageButtons";
+import cellText from "../../utils/cellText";
 import { useTheme, alpha } from "@mui/material/styles";
 
 import "./leanDatasetTable/leanDatasetTable.css";
@@ -65,7 +67,7 @@ export default function TableArtifact({
                         highlightedCells.has(`${rowIndex}-${columnIndex}`)
                           ? {
                               backgroundColor: alpha(
-                                theme.palette.accent.coral,
+                                theme.palette.accent.purple,
                                 0.25,
                               ),
                               fontWeight: "bold",
@@ -73,7 +75,7 @@ export default function TableArtifact({
                           : undefined
                       }
                     >
-                      {value === null ? "-" : String(value)}
+                      {cellText(value)}
                     </td>
                   ))}
                 </tr>
@@ -82,20 +84,11 @@ export default function TableArtifact({
           </tbody>
         </table>
       </div>
-      <TablePagination
-        component="div"
-        sx={{
-          backgroundColor: "var(--lean-body-bg)",
-          border: "1px solid rgba(128, 128, 128, 0.3)",
-          borderTop: "none",
-          borderBottomLeftRadius: 4,
-          borderBottomRightRadius: 4,
-        }}
+      <TablePageButtons
         count={rows.length}
         page={page}
-        rowsPerPage={TABLE_ROWS_PER_PAGE}
-        rowsPerPageOptions={[]}
-        onPageChange={(_e, p) => setPage(p)}
+        pageSize={TABLE_ROWS_PER_PAGE}
+        onPageChange={setPage}
       />
     </Box>
   );

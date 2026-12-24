@@ -146,6 +146,7 @@ class DefaultRAGGenerationPrompt(RAGGenerationPrompt):
     """
 
     SCHEMA = DefaultRAGGenerationPromptSchema
+    TEMPLATE_INJECTED_FROM_METADATA = True
     #: Registered component used when a user forks this default.
     CUSTOM_CLASS: str = "CustomRAGGenerationPrompt"
     DESCRIPTION: str = MultilingualString(

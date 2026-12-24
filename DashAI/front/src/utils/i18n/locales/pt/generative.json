@@ -4,18 +4,20 @@
   },
   "button": {
     "backToTaskSelection": "Voltar para seleção de tarefa",
+    "copyAnswer": "Copiar resposta",
     "createSession": "Criar uma sessão",
     "dismissReply": "Descartar",
     "generativeHub": "Central generativa",
-    "retryReply": "Tentar novamente"
+    "retryReply": "Tentar novamente",
+    "stopReply": "Parar a geração"
   },
   "citation": {
     "chipLabel": "Ver fonte da citação {{number}}",
     "page": "Página {{page}}"
   },
   "documentsBar": {
-    "addFromData": "Adicionar de Dados",
-    "addFromDataTitle": "Adicionar documentos de Dados",
+    "addFromData": "Adicionar de dados",
+    "addFromDataTitle": "Adicionar documentos de dados",
     "attached_many": "{{count}} documentos adicionados a esta sessão",
     "attached_one": "{{count}} documento adicionado a esta sessão",
     "attached_other": "{{count}} documentos adicionados a esta sessão",
@@ -32,7 +34,6 @@
     "noDocumentsFound": "Nenhum documento encontrado",
     "noDocumentsInSession": "Nenhum documento nesta sessão",
     "preview": "Visualizar",
-    "searchPlaceholder": "Pesquisar documentos",
     "searchDocumentsAndSessions": "Pesquisar documentos e sessões",
     "selectToSeeDetails": "Selecione um documento para ver seus detalhes",
     "title": "Documentos",
@@ -98,7 +99,7 @@
     },
     "attachFailedSummary_one": "{{count}} documento foi processado, mas não pôde ser adicionado a esta sessão",
     "attachFailedSummary_other": "{{count}} documentos foram processados, mas não puderam ser adicionados a esta sessão",
-    "attachRetrying": "Adicionando os documentos a esta sessão…",
+    "attachRetrying": "Adicionando os documentos a esta sessão",
     "retryAttach": "Tentar anexar novamente",
     "timeoutReason": "o arquivo demorou demais para ser processado",
     "loadersFailed": "Não foi possível carregar os processadores",
@@ -152,7 +153,8 @@
     "replyFailed": "O modelo não conseguiu responder",
     "retryFailed": "Não foi possível tentar a resposta novamente",
     "sessionNameEmpty": "O nome da sessão não pode estar vazio",
-    "sessionNameExists": "Já existe uma sessão com este nome"
+    "sessionNameExists": "Já existe uma sessão com este nome",
+    "stopFailed": "Não foi possível parar a resposta"
   },
   "label": {
     "attachAudio": "Anexar áudio",
@@ -169,7 +171,7 @@
     "createNewSession": "Criar uma nova sessão",
     "createNewSessionDescription": "Escolha um modelo, configure seus hiperparâmetros e comece a conversar.",
     "deleteSessionConfirmation": "Tem certeza de que deseja excluir esta sessão? Esta ação não pode ser desfeita.",
-    "downloadRequired": "download necessário",
+    "downloadRequired": "Download necessário",
     "exportIncludes": "O arquivo inclui:",
     "exportItemConfiguration": "Configuração: tarefa, modelo e hiperparâmetros",
     "exportItemDocuments_one": "{{count}} documento",
@@ -185,7 +187,6 @@
     "includeConversationImages": "As imagens do chat também são incluídas.",
     "includeConversation_one": "Conversa ({{count}} mensagem)",
     "includeConversation_other": "Conversa ({{count}} mensagens)",
-    "modelChangeEvent": "Modelo alterado: <1></1>",
     "modelHasNoParameters": "Este modelo não tem hiperparâmetros configuráveis.",
     "modelNotDownloaded": "O modelo desta sessão ainda não foi baixado. Baixe-o para continuar.",
     "modelRequiresCredentials": "Este modelo requer autenticar {{platform}} antes de poder usá-lo.",
@@ -196,17 +197,16 @@
     "noDescriptionAvailable": "Não há descrição disponível",
     "noInputAvailable": "Não há entrada disponível para esta tarefa",
     "noSessionsFound": "Nenhuma sessão encontrada",
-    "parameterChangeEvent": "Hiperparâmetros atualizados: <1></1>",
     "parameterChangeHistory": "Histórico de alterações de hiperparâmetros para a sessão atual",
     "pickAModelGroupedByTask": "Escolha um modelo. Os modelos estão agrupados por tarefa.",
     "readMore": "Ler mais",
     "scrollToBottom": "Ir para o final",
-    "searchModels": "Buscar modelos...",
+    "searchDocumentsSessions": "Pesquisar documentos e sessões",
+    "searchModels": "Buscar modelos",
     "searchSessions": "Buscar sessões",
     "selectGenerativeTask": "Selecione uma tarefa generativa para começar uma nova sessão",
     "selectModel": "Selecione um modelo",
     "selectModelAndConfigureParameters": "Selecione um modelo e configure seus parâmetros.",
-    "selectModelCrumb": "Selecionar modelo",
     "selectSessionToViewParameters": "Selecione uma sessão para ver e editar seus hiperparâmetros.",
     "selectSessionsToDelete": "Selecionar sessões para excluir",
     "sessionDescription": "Descrição da sessão",
@@ -221,13 +221,16 @@
     "typeYourMessage": "Digite uma mensagem",
     "unfinishedNotExported_one": "{{count}} mensagem em andamento ou com erro não é exportada.",
     "unfinishedNotExported_other": "{{count}} mensagens em andamento ou com erro não são exportadas.",
-    "untitledSession": "Sessão sem título"
+    "untitledSession": "Sessão sem título",
+    "importSessionWarning": "Uma sessão generativa traz suas configurações, prompts e documentos, e os modelos que ela usa executam código neste computador. Importe apenas sessões de pessoas em quem você confia.",
+    "importingSessionHelp": "Pode demorar um pouco se a sessão incluir documentos."
   },
   "message": {
     "sessionCreatedSuccess": "Sessão criada com sucesso.",
     "sessionDeleted": "Sessão excluída com sucesso",
     "sessionUpdated": "Sessão atualizada com sucesso",
-    "replyCancelled": "A resposta foi cancelada"
+    "replyCancelled": "A resposta foi cancelada",
+    "generatingReply": "Gerando resposta"
   },
   "rag": {
     "advanced": {
@@ -246,9 +249,9 @@
     },
     "chatProgress": {
       "generatingAnswer": "Usando as fontes para gerar a resposta",
-      "loadingModel": "Carregando modelo...",
+      "loadingModel": "Carregando modelo",
       "searchingSources": "Buscando fontes com a consulta: {{queries}}",
-      "transformingQuery": "Transformando a consulta…"
+      "transformingQuery": "Transformando a consulta"
     },
     "chunking": {
       "advancedButton": "Abrir configuração avançada"
@@ -260,7 +263,7 @@
       "validationError": "Erro de validação"
     },
     "common": {
-      "loading": "Carregando..."
+      "loading": "Carregando"
     },
     "composite": {
       "addChild": "Adicionar nó recuperador",
@@ -369,9 +372,9 @@
         "chunking_model": {
           "what": "A fragmentação divide cada documento em passagens menores antes da indexação. O recuperador procura nessas passagens e o modelo responde a partir das que recebe, então o tamanho do fragmento decide quanto texto chega com cada fonte.",
           "recommendations": [
-            "Escolha o tamanho do fragmento pelo conteúdo: fragmentos pequenos (cerca de 250 caracteres) servem para perguntas frequentes e buscas precisas; fragmentos do tamanho de um parágrafo (cerca de 500) servem para prosa geral; fragmentos de página ou seção (2000-4000) servem para relatórios longos em que cada resposta precisa de contexto amplo.",
+            "Escolha o tamanho do fragmento pelo conteúdo: fragmentos pequenos (cerca de 250 caracteres) servem para perguntas frequentes e buscas precisas; fragmentos do tamanho de um parágrafo (cerca de 500) servem para prosa geral; fragmentos de página ou seção (2000 a 4000) servem para relatórios longos em que cada resposta precisa de contexto amplo.",
             "Compromisso: fragmentos menores melhoram a precisão da recuperação e consomem menos contexto, mas podem dividir ideias; fragmentos maiores preservam o contexto, mas ocupam mais da janela do modelo e podem enterrar a frase relevante.",
-            "Mantenha a sobreposição em torno de 10-20% do tamanho do fragmento: ela protege frases que cruzam uma fronteira, mas sobreposição excessiva duplica texto, infla o índice e consome contexto.",
+            "Mantenha a sobreposição em torno de 10 a 20% do tamanho do fragmento: ela protege frases que cruzam uma fronteira, mas sobreposição excessiva duplica texto, infla o índice e consome contexto.",
             "Escolha a unidade pelo conteúdo e pelo orçamento: caracteres se comportam de forma previsível entre idiomas; tokens correspondem ao orçamento real do modelo, então prefira tokens quando a janela de contexto estiver apertada. Reindexe após qualquer alteração."
           ]
         },
@@ -389,7 +392,7 @@
           "what": "A recuperação ordena os fragmentos indexados em relação à pergunta e devolve os melhores. Esses fragmentos são a única evidência que o gerador pode usar, então esta etapa decide em que a resposta pode basear-se.",
           "recommendations": [
             "Recuperadores por palavras-chave (BM25, TF-IDF) são melhores para nomes exatos, códigos e termos raros; recuperadores densos são melhores para paráfrases e sinônimos. Métodos esparsos são mais rápidos e baratos, enquanto os densos exigem um modelo de embeddings e mais memória.",
-            "O top-k troca cobertura por precisão: 5-10 é uma boa faixa inicial para respostas focadas; aumente para perguntas amplas ou comparativas, aceitando mais ruído e consumo de contexto.",
+            "O top-k troca cobertura por precisão: 5 a 10 é uma boa faixa inicial para respostas focadas; aumente para perguntas amplas ou comparativas, aceitando mais ruído e consumo de contexto.",
             "Recuperadores compostos (paralelos, sequenciais, com reranking) combinam vantagens mas multiplicam custo e latência. Use-os quando um único recuperador claramente deixar de encontrar evidências, não como padrão.",
             "Recuperar e expandir restaura o contexto próximo e reduz respostas fragmentadas, mas consome mais orçamento de contexto. Use quando os fragmentos forem pequenos; dispense quando já contiverem seções completas."
           ]
@@ -397,8 +400,8 @@
         "generation_model": {
           "what": "O modelo gerador escreve a resposta final a partir dos fragmentos recuperados e do modelo de prompt. Sua janela de contexto e seus limites de saída determinam quanta evidência cabe e quanto a resposta pode se estender.",
           "recommendations": [
-            "Escolha pelo tipo de implantação: modelos locais pequenos (cerca de 1-3B de parâmetros) são rápidos e privados, mas mais fracos em raciocínio complexo; modelos locais maiores ou externos melhoram a qualidade, mas exigem mais memória, tempo ou custo de API.",
-            "A temperatura troca fidelidade por variedade: 0-0,3 para respostas factuais baseadas em documentos; 0,7-1,0 apenas para brainstorming ou redação criativa.",
+            "Escolha pelo tipo de implantação: modelos locais pequenos (cerca de 1 a 3B de parâmetros) são rápidos e privados, mas mais fracos em raciocínio complexo; modelos locais maiores ou externos melhoram a qualidade, mas exigem mais memória, tempo ou custo de API.",
+            "A temperatura troca fidelidade por variedade: 0 a 0,3 para respostas factuais baseadas em documentos; 0,7 a 1,0 apenas para brainstorming ou redação criativa.",
             "Os tokens máximos e a janela de contexto trocam comprimento da resposta e evidência por memória: janelas maiores acomodam mais fragmentos, mas tornam a geração mais lenta e podem exceder a RAM ou a VRAM.",
             "Modelos locais exigem download e hardware adequado; provedores externos exigem credenciais e podem receber seus documentos. Escolha a opção que corresponde às suas restrições de privacidade e latência."
           ]
@@ -419,8 +422,9 @@
       "chunkCount_other": "{{count}} fragmentos",
       "indexCancelled": "A indexação foi interrompida antes de terminar",
       "indexFailed": "Falha na indexação",
-      "indexing": "Indexando…",
+      "indexing": "Indexando",
       "indexingChatBlocked": "Indexando os documentos, quando terminar o chat será habilitado.",
+      "indexingInProgress": "Indexando documentos",
       "notIndexed": "Não indexado",
       "reindexingChatBlocked": "Reindexando os documentos, quando terminar o chat será habilitado.",
       "retryIndexing": "Tentar novamente"
@@ -455,7 +459,6 @@
         "startFromHelp": "Substitui o modelo abaixo. O seu é mantido até você escolher um.",
         "template": "Modelo",
         "templatePlaceholder": "Cada mensagem do usuário chega como {input}\nOs trechos recuperados chegam como {chunks}",
-        "unnamedPrompt": "Prompt {{id}}",
         "malformedData": "Alguns prompts retornados pelo servidor estão incompletos e foram omitidos: {{names}}"
       },
       "field": {
@@ -473,8 +476,8 @@
         "sessionOnlyHelp": "Editar aqui altera apenas esta sessão. Edite prompts compartilhados na biblioteca de prompts."
       },
       "languages": {
-        "en": "English",
-        "es": "Español",
+        "en": "Inglês",
+        "es": "Espanhol",
         "pt": "Português"
       },
       "library": {
@@ -544,6 +547,7 @@
         "usedBy": "Usado por",
         "notUsed": "Nenhuma sessão RAG usa este prompt.",
         "selectPrompt": "Selecione um prompt para ver seu modelo e suas sessões.",
+        "untitled": "Prompt sem título",
         "details": "Detalhes do prompt"
       }
     },
@@ -595,11 +599,11 @@
     "allQueriesChip": "todas",
     "chunkLabel": "Fragmento {{position}}",
     "chunkLabelWithPage": "Fragmento {{position}}, página {{page}}",
-    "chunkRangeLabel": "Trechos {{first}}–{{last}}",
-    "chunkRangeLabelWithPage": "Trechos {{first}}–{{last}}, página {{page}}",
+    "chunkRangeLabel": "Trechos {{first}} a {{last}}",
+    "chunkRangeLabelWithPage": "Trechos {{first}} a {{last}}, página {{page}}",
     "chunkListLabel": "Trechos {{positions}}",
     "chunkListLabelWithPage": "Trechos {{positions}}, página {{page}}",
-    "unitsAndChunksLabel": "{{units}} unidades · {{chunks}} trechos",
+    "unitsAndChunksLabel": "{{units}} unidades, {{chunks}} trechos",
     "chunksLabel_many": "{{count}} fragmento(s)",
     "chunksLabel_one": "{{count}} fragmento(s)",
     "chunksLabel_other": "{{count}} fragmento(s)",
@@ -665,5 +669,74 @@
   },
   "importError": {
     "wrongKind": "Este arquivo não é uma sessão generativa. Sessões de modelos são importadas pelo módulo de Modelos."
+  },
+  "filter": {
+    "group": "Tarefa ou fluxo de trabalho",
+    "model": "Modelo"
+  },
+  "create": {
+    "crumb": "Nova sessão",
+    "stepModel": "Modelo",
+    "stepSession": "Sessão",
+    "nameHint": "Exibido na lista de sessões",
+    "descriptionHint": "Opcional, exibida nas informações da sessão",
+    "descriptionPlaceholder": "Insira uma descrição..."
+  },
+  "chat": {
+    "parameters": "Parâmetros da sessão",
+    "moreParameters_one": "+{{count}} mais",
+    "moreParameters_other": "+{{count}} mais",
+    "allParameters": "Todos os parâmetros",
+    "rename": "Renomear sessão",
+    "history": "Histórico de alterações",
+    "export": "Exportar sessão",
+    "otherDocuments_one": "{{count}} outro documento",
+    "otherDocuments_many": "{{count}} outros documentos",
+    "otherDocuments_other": "{{count}} outros documentos"
+  },
+  "info": {
+    "workflow": "Fluxo de trabalho"
+  },
+  "history": {
+    "empty": "Ainda não há alterações de parâmetros",
+    "changes_one": "{{count}} alteração",
+    "changes_other": "{{count}} alterações",
+    "modelChanged": "Modelo alterado",
+    "parametersUpdated": "Hiperparâmetros atualizados",
+    "changedTo": "mudou para",
+    "settingOf": "{{component}}: {{setting}}",
+    "ragParameters": {
+      "chunkingModel": "Fragmentação",
+      "queryTransformation": "Transformação de consultas",
+      "retrieverModel": "Recuperação",
+      "generationModel": "Modelo",
+      "prompt": "Prompt",
+      "documents": "Documentos"
+    }
+  },
+  "attach": {
+    "notSupported": "Não suportado por este modelo",
+    "exactly": "Exatamente {{n}}",
+    "upTo": "Até {{max}}",
+    "between": "De {{min}} a {{max}}",
+    "atLeast": "Pelo menos {{min}}",
+    "any": "Qualquer quantidade",
+    "remove": "Remover {{name}}"
+  },
+  "parameterError": {
+    "invalidValue": "{{field}} tem um valor inválido",
+    "maxLength": "{{field}} deve ter no máximo {{limit}} caracteres",
+    "maxValue": "{{field}} deve ser menor ou igual a {{limit}}",
+    "minLength": "{{field}} deve ter pelo menos {{limit}} caracteres",
+    "minValue": "{{field}} deve ser maior ou igual a {{limit}}",
+    "multipleOf": "{{field}} deve ser múltiplo de {{factor}}",
+    "mustBeGreaterThan": "{{field}} deve ser maior que {{limit}}",
+    "mustBeInteger": "{{field}} deve ser um número inteiro",
+    "mustBeLessThan": "{{field}} deve ser menor que {{limit}}",
+    "mustBeNumber": "{{field}} deve ser um número",
+    "oneOf": "{{field}} deve ser um destes valores: {{values}}",
+    "requiredField": "{{field}} precisa de um valor",
+    "tooFewValues": "{{field}} tem poucos valores, o mínimo é {{limit}}",
+    "tooManyValues": "{{field}} tem valores demais, o máximo é {{limit}}"
   }
 }

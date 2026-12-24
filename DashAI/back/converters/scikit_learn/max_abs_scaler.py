@@ -1,5 +1,6 @@
 from sklearn.preprocessing import MaxAbsScaler as MaxAbsScalerOperation
 
+from DashAI.back.converters.capabilities import ColumnScaler
 from DashAI.back.converters.category.scaling_and_normalization import (
     ScalingAndNormalizationConverter,
 )
@@ -20,7 +21,10 @@ class MaxAbsScalerSchema(BaseSchema):
 
 
 class MaxAbsScaler(
-    ScalingAndNormalizationConverter, SklearnWrapper, MaxAbsScalerOperation
+    ScalingAndNormalizationConverter,
+    ColumnScaler,
+    SklearnWrapper,
+    MaxAbsScalerOperation,
 ):
     """Scale each feature by its maximum absolute value to the range [-1, 1].
 

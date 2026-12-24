@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { formatPValue, formatStatistic } from "../../utils/statisticalTests";
 import NotEvaluableCell from "./NotEvaluableCell";
 import TechnicalDetails from "./TechnicalDetails";
+import useStatisticalTestDetails from "./useStatisticalTestDetails";
 
 /**
  * Renders the results of a per-run test, where the same test is applied
@@ -35,6 +36,7 @@ const PerRunResults = forwardRef(function PerRunResults(
   ref,
 ) {
   const { t } = useTranslation(["models", "common"]);
+  const { perRunSections } = useStatisticalTestDetails();
 
   if (!results || results.length === 0) return null;
 
@@ -121,21 +123,7 @@ const PerRunResults = forwardRef(function PerRunResults(
         </TableBody>
       </Table>
 
-      <TechnicalDetails
-        sx={{ mt: 2 }}
-        data={results.map(({ name, resp, error }) =>
-          resp
-            ? {
-                run: name,
-                statistic: resp.statistic,
-                p_value: resp.p_value,
-                significant: resp.significant,
-                alpha: resp.alpha,
-                details: resp.details,
-              }
-            : { run: name, error },
-        )}
-      />
+      <TechnicalDetails sx={{ mt: 2 }} sections={perRunSections(results)} />
     </Box>
   );
 });

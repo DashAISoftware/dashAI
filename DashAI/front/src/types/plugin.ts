@@ -13,8 +13,8 @@ export interface IPlugin {
   id: number;
   name: string;
   author: string;
+  license?: string | null;
   verified: boolean;
-  license: string;
   installed_version: string;
   lastest_version: string;
   tags: ITag[];

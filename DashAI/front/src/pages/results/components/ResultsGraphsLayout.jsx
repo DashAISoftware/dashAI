@@ -14,6 +14,7 @@ function ResultsGraphsLayout({
   chartData,
   onToggleRun,
   sessionId,
+  metricLabels = {},
 }) {
   return (
     <Box
@@ -31,6 +32,7 @@ function ResultsGraphsLayout({
           handleToggleMetric={handleToggleMetric}
           handleSelectAll={handleSelectAll}
           handleClearAll={handleClearAll}
+          labels={metricLabels}
         />
       </Box>
 
@@ -58,6 +60,7 @@ ResultsGraphsLayout.propTypes = {
   chartData: PropTypes.object.isRequired,
   onToggleRun: PropTypes.func.isRequired,
   sessionId: PropTypes.number,
+  metricLabels: PropTypes.objectOf(PropTypes.string),
 };
 
 export default ResultsGraphsLayout;

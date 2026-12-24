@@ -7,6 +7,7 @@ from DashAI.back.core.schema_fields import (
     float_field,
     int_field,
     none_type,
+    schema_field,
     search_space,
 )
 from DashAI.back.core.utils import MultilingualString
@@ -53,8 +54,8 @@ class SVCSchema(BaseSchema):
     )  # type: ignore
     coef0: search_space(
         float_field(),
-        fixed=1.0,
-        low=1.0,
+        fixed=0.0,
+        low=0.0,
         high=10.0,
         description=MultilingualString(
             en=(
@@ -84,11 +85,11 @@ class SVCSchema(BaseSchema):
         ),
     )  # type: ignore
     degree: search_space(
-        float_field(ge=0.0),
-        fixed=1.0,
+        int_field(ge=0),
+        fixed=3,
         step=1,
-        low=1.0,
-        high=10.0,
+        low=1,
+        high=10,
         description=MultilingualString(
             en="The 'degree' parameter is only significant for 'poly' kernel.",
             es="El parámetro 'grado' solo es significativo para el kernel 'poly'.",
@@ -135,31 +136,27 @@ class SVCSchema(BaseSchema):
         high=10,
         description=MultilingualString(
             en=(
-                "The 'max_iter' parameter determines the iteration limit for the "
-                "solver. It must be of type positive integer "
-                "or -1 to indicate no limit."
+                "Iteration limit for the solver. It must be a positive integer, or -1 "
+                "for no limit."
             ),
             es=(
-                "El parámetro 'max_iter' determina el límite de iteraciones para el "
-                "solucionador. Debe ser un entero positivo "
-                "o -1 para indicar sin límite."
+                "Límite de iteraciones del solucionador. Debe ser un entero positivo, "
+                "o -1 para no tener límite."
             ),
             pt=(
-                "O parâmetro 'max_iter' determina o limite de iterações para o "
-                "solucionador. Deve ser um inteiro positivo "
-                "ou -1 para indicar sem limite."
+                "Limite de iterações do solucionador. Deve ser um inteiro positivo, "
+                "ou -1 para não ter limite."
             ),
             de=(
-                "Der Parameter 'max_iter' bestimmt das Iterationslimit für den "
-                "Löser. Muss eine positive ganze Zahl oder "
-                "-1 für kein Limit sein."
+                "Iterationslimit für den Löser. Muss eine positive ganze Zahl oder -1 "
+                "für kein Limit sein."
             ),
-            zh="参数'max_iter'确定求解器的最大迭代次数，正整数或-1表示无限制。",
+            zh="求解器的迭代次数上限，须为正整数，-1 表示无限制。",
         ),
         alias=MultilingualString(
-            en="max iterations",
-            es="max iteraciones",
-            pt="máx iterações",
+            en="Max iterations",
+            es="Máximas iteraciones",
+            pt="Máximas iterações",
             de="Maximale Iterationen",
             zh="最大迭代次数",
         ),
@@ -192,8 +189,8 @@ class SVCSchema(BaseSchema):
     )  # type: ignore
     tol: search_space(
         float_field(gt=0.0),
-        fixed=1.0,
-        low=1.0,
+        fixed=1e-3,
+        low=1e-3,
         high=10.0,
         description=MultilingualString(
             en=("The parameter 'tol' determines the tolerance for the stop criterion."),
@@ -247,6 +244,40 @@ class SVCSchema(BaseSchema):
             pt="Peso da classe",
             de="Klassengewicht",
             zh="类别权重",
+        ),
+    )  # type: ignore
+    random_state: schema_field(
+        none_type(int_field(ge=0)),
+        placeholder=None,
+        description=MultilingualString(
+            en=(
+                "The seed of the pseudorandom number generator. Pass an int for "
+                "reproducible output, or None to not set a specific seed."
+            ),
+            es=(
+                "La semilla del generador de números pseudoaleatorios. Pase un int "
+                "para salida reproducible, o None para no fijar una semilla."
+            ),
+            pt=(
+                "A semente do gerador de números pseudoaleatórios. Passe um int para "
+                "saída reproduzível, ou None para não definir uma semente específica."
+            ),
+            de=(
+                "Der Startwert des Pseudozufallszahlengenerators. Übergeben Sie eine "
+                "ganze Zahl für reproduzierbare Ausgaben oder None für keinen "
+                "bestimmten Startwert."
+            ),
+            zh=(
+                "伪随机数生成器的种子。传入整数可获得可复现的输出，"
+                "传入 None 则不设置特定种子。"
+            ),
+        ),
+        alias=MultilingualString(
+            en="Random state",
+            es="Estado aleatorio",
+            pt="Estado aleatório",
+            de="Zufallszustand",
+            zh="随机状态",
         ),
     )  # type: ignore
 

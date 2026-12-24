@@ -180,6 +180,7 @@ class DefaultAgenticRerankerPrompt(AgenticRerankerPrompt):
     """Default prompt template for selecting the best candidate chunks."""
 
     SCHEMA = DefaultAgenticRerankerPromptSchema
+    TEMPLATE_INJECTED_FROM_METADATA = True
     #: Registered component used when a user forks this default.
     CUSTOM_CLASS: str = "CustomAgenticRerankerPrompt"
     DESCRIPTION: str = MultilingualString(

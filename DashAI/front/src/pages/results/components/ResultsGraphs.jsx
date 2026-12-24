@@ -7,8 +7,10 @@ import { useTranslation } from "react-i18next";
 
 import { getComponents } from "../../../api/component";
 import { heatmapMaking, smallMultiplesMaking } from "../constants/graphsMaking";
-import layoutMaking from "../constants/layoutMaking";
+import { heatmapLayout } from "../../../styles/heatmapDesign";
 import ResultsGraphsLayout from "./ResultsGraphsLayout";
+import EmptyStateMark from "../../../components/shared/logo/EmptyStateMark";
+import { logoPatternSx } from "../../../components/shared/logo/logoPatternSx";
 
 function ResultsGraphs({
   runs,
@@ -26,6 +28,7 @@ function ResultsGraphs({
   const [chartData, setChartData] = useState({});
   // { MetricName: { maximize: bool } } — fetched once on mount
   const [metricsMetadata, setMetricsMetadata] = useState({});
+  const [metricLabels, setMetricLabels] = useState({});
   // Run ids the user deselected from the legend — excluded from the charts
   // but still listed (dimmed) so they can be toggled back on.
   const [hiddenRunIds, setHiddenRunIds] = useState(() => new Set());
@@ -38,10 +41,13 @@ function ResultsGraphs({
   useEffect(() => {
     const applyMetrics = (components) => {
       const meta = {};
+      const labels = {};
       components.forEach((c) => {
         meta[c.name] = c.metadata;
+        labels[c.name] = c.display_name || c.name;
       });
       setMetricsMetadata(meta);
+      setMetricLabels(labels);
     };
 
     if (metricsProp) {
@@ -128,6 +134,7 @@ function ResultsGraphs({
         metricsKey,
         theme,
         metricsMetadata,
+        metricLabels,
       );
 
       // Heatmap is a single all-runs trace, unchanged.
@@ -138,11 +145,23 @@ function ResultsGraphs({
         metricsKey,
         theme,
         metricsMetadata,
+        metricLabels,
         [t("models:label.heatmapWorst"), t("models:label.heatmapBest")],
+        t("common:na"),
       );
 
-      const { generalLayout } = layoutMaking("heatmap", {}, theme);
-      setChartData({ generalLayout, bar: panels, legend, yaxis, heatmap });
+      const baseLayout = heatmapLayout(theme, heatmap[0]?.y ?? []);
+      setChartData({
+        heatmapLayout: {
+          ...baseLayout,
+          xaxis: { ...baseLayout.xaxis, showgrid: false },
+          yaxis: { ...baseLayout.yaxis, showgrid: false, autorange: true },
+        },
+        bar: panels,
+        legend,
+        yaxis,
+        heatmap,
+      });
     } catch (error) {
       enqueueSnackbar(t("models:error.errorProcesingExperimentResults"), {
         variant: "error",
@@ -156,6 +175,7 @@ function ResultsGraphs({
     selectedMetrics,
     theme,
     metricsMetadata,
+    metricLabels,
     enqueueSnackbar,
     t,
   ]);
@@ -198,8 +218,19 @@ function ResultsGraphs({
 
   if (finishedRuns.length === 0) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", py: 16 }}>
-        <Typography color="text.secondary">
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 2,
+          py: 16,
+          ...logoPatternSx(theme),
+        }}
+      >
+        <EmptyStateMark />
+        <Typography variant="body1" color="text.secondary">
           {t("models:label.noCompletedRuns")}
         </Typography>
       </Box>
@@ -215,6 +246,7 @@ function ResultsGraphs({
       handleToggleMetric={handleToggleMetric}
       handleSelectAll={handleSelectAll}
       handleClearAll={handleClearAll}
+      metricLabels={metricLabels}
       chartData={chartData}
       onToggleRun={handleToggleRun}
       sessionId={finishedRuns[0]?.model_session_id}

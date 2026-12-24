@@ -83,7 +83,7 @@ function ItemSelectorWithInfo({
                   {selectedItem.schema?.images === undefined
                     ? null
                     : displayImages(selectedItem.schema.images)}
-                  <Typography>
+                  <Typography variant="body1">
                     {selectedItem.description !== null
                       ? selectedItem.description
                       : selectedItem.schema?.description}
@@ -92,7 +92,7 @@ function ItemSelectorWithInfo({
               </>
             ) : (
               <Grid size={{ xs: 12 }}>
-                <Typography variant="subtitle1">
+                <Typography variant="body1">
                   {t("selectAnItemToShowInfo")}
                 </Typography>
               </Grid>

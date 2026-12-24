@@ -1,4 +1,4 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Dict, Sequence, Type
 
 from DashAI.back.models.base_model import BaseModel
@@ -7,6 +7,45 @@ if TYPE_CHECKING:
     from numpy import ndarray
 
     from DashAI.back.dataloaders.classes.dashai_dataset import DashAIDataset
+
+
+class AssignsNewRows(ABC):
+    """Capability: assigns rows it was not fitted on to the clusters it found.
+
+    A clustering model has it when its class inherits it. K-Means and Gaussian
+    Mixture have it: each cluster is a centre or a distribution, and a new row
+    goes to the closest or most likely one. Density and hierarchical models
+    (DBSCAN, HDBSCAN, Agglomerative, Spectral) do not: their clusters are the
+    rows they were fitted on, and nothing in the fitted model says where an
+    unseen row would land. They are never given an approximate assignment.
+
+    Kept apart from the labels of the fit (``get_cluster_labels()`` with no
+    rows), which every clustering model has. A model only implements it; the
+    clustering task is what decides that a model without it cannot predict
+    (``ClusteringTask.can_predict_with``), and asks a model with it through
+    this method (``ClusteringTask.model_output``).
+
+    A mixin rather than an abstract method of ``ClusteringModel``, so a model
+    that cannot assign new rows, including one written by a user, is not asked
+    to implement it.
+    """
+
+    @abstractmethod
+    def assign_clusters(self, x: "DashAIDataset") -> "ndarray":
+        """Assign each row of ``x`` to one of the clusters found by the fit.
+
+        Parameters
+        ----------
+        x : DashAIDataset
+            Rows with the columns the model was fitted on, in the same space:
+            whatever preprocessing preceded the fit has already been applied.
+
+        Returns
+        -------
+        numpy.ndarray
+            One integer cluster label per row of ``x``.
+        """
+        raise NotImplementedError
 
 
 class ClusteringModel(BaseModel):
@@ -65,18 +104,20 @@ class ClusteringModel(BaseModel):
     def get_cluster_labels(
         self, x: "DashAIDataset" = None
     ) -> "ndarray | Sequence[int]":
-        """Return cluster labels for fitted data or provided samples.
+        """Return the labels of the fit, or assign the samples given.
 
-        Algorithms that support assigning labels to new samples may use ``x``.
-        Algorithms that only expose labels for the fitted dataset should return
-        those stored labels when ``x`` is omitted.
+        Without ``x``, every model returns the labels it found for the rows it
+        was fitted on: what metrics and the ``Clustering`` converter read.
+        With ``x``, only a model with the ``AssignsNewRows`` capability
+        assigns the rows; any other raises ``ValueError``, whatever the rows.
+        A model must never hand back the labels of its fit for rows it was
+        given, even as many as the fit: it cannot tell them apart.
 
         Parameters
         ----------
         x : DashAIDataset, optional
-            Input samples to assign to clusters. If omitted, the method should
-            return labels discovered during fitting when the backend supports
-            only fitted-data labels.
+            Input samples to assign to clusters. If omitted, the labels of
+            the fit are returned.
 
         Returns
         -------

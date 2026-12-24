@@ -49,16 +49,16 @@ class RandomForestClassifierSchema(BaseSchema):
             zh="森林中决策树的数量，必须为大于或等于1的整数。",
         ),
         alias=MultilingualString(
-            en="N estimators",
-            es="N estimadores",
-            pt="N estimadores",
-            de="Anzahl Schätzer",
+            en="Number of estimators",
+            es="Número de estimadores",
+            pt="Número de estimadores",
+            de="Anzahl der Schätzer",
             zh="估计器数量",
         ),
     )  # type: ignore
     max_depth: search_space(
-        int_field(ge=1),
-        fixed=2,
+        none_type(int_field(ge=1)),
+        fixed=None,
         low=2,
         high=10,
         description=MultilingualString(
@@ -161,8 +161,8 @@ class RandomForestClassifierSchema(BaseSchema):
         ),
     )  # type: ignore
     max_leaf_nodes: search_space(
-        int_field(ge=2),
-        fixed=2,
+        none_type(int_field(ge=2)),
+        fixed=None,
         low=2,
         high=10,
         description=MultilingualString(

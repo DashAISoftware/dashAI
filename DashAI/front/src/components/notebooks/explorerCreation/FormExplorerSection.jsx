@@ -9,9 +9,9 @@ import { enqueueExplorerJob } from "../../../api/job";
 import { SchemaColumnsProvider } from "../../../contexts/SchemaColumnsContext";
 import { useNotebookColumns } from "../notebookColumns";
 import { startJobPolling } from "../../../utils/jobPoller";
-import { stripFolders } from "../../../utils/pathText";
 import { schemaHasColumnField } from "../../../utils/schema";
 import { useTranslation } from "react-i18next";
+import redactPaths from "../../../utils/redactPaths";
 
 export default function FormExplorerSection({
   step,
@@ -87,7 +87,7 @@ export default function FormExplorerSection({
           () => {
             enqueueSnackbar(
               t("datasets:message.explorerProcessedSuccessfully", {
-                name: tool.name,
+                name: tool.display_name || tool.name,
               }),
               {
                 variant: "success",
@@ -104,7 +104,8 @@ export default function FormExplorerSection({
               enqueueSnackbar(
                 t("datasets:error.errorProcessingExplorer", {
                   error:
-                    stripFolders(result?.error_msg) || t("common:unknownError"),
+                    redactPaths(result?.error_msg || "") ||
+                    t("common:unknownError"),
                 }),
                 { variant: "error" },
               );
@@ -122,7 +123,7 @@ export default function FormExplorerSection({
       enqueueSnackbar(
         typeof detail === "string" && detail !== ""
           ? t("datasets:error.failedToCreateExplorerWithDetail", {
-              error: stripFolders(detail),
+              error: redactPaths(detail),
             })
           : t("datasets:error.failedToCreateExplorer"),
         { variant: "error" },

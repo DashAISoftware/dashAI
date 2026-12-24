@@ -6,7 +6,7 @@ import sqlalchemy as sa
 from alembic import command
 from alembic.config import Config
 
-_BASE_REVISION = "ea38d4ac8efc"
+_BASE_REVISION = "6ac09b35144b"
 _REVISION = "7365f6118f6d"
 
 
