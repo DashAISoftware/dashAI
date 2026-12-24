@@ -128,7 +128,7 @@ class OrdinalEncoderSchema(AddColumnsConverterSchema):
     )  # type: ignore
     # Added in version 1.3
     min_frequency: schema_field(
-        none_type(union_type(int_field(ge=1), float_field(ge=0.0, le=1.0))),
+        none_type(union_type(int_field(ge=1), float_field(gt=0.0, lt=1.0))),
         None,
         description=MultilingualString(
             en="Minimum frequency of a category to be considered as frequent.",
