@@ -209,6 +209,7 @@ from DashAI.back.exploration.explorers.parallel_categories import (
 from DashAI.back.exploration.explorers.parallel_cordinates import (
     ParallelCordinatesExplorer,
 )
+from DashAI.back.exploration.explorers.pie_chart import PieChartExplorer
 from DashAI.back.exploration.explorers.scatter_matrix import ScatterMatrixExplorer
 from DashAI.back.exploration.explorers.scatter_plot import ScatterPlotExplorer
 from DashAI.back.exploration.explorers.seasonal_decomposition import (
@@ -998,6 +999,7 @@ def get_initial_components():
         DendrogramExplorer,
         ClassOverlapExplorer,
         ViolinPlotExplorer,
+        PieChartExplorer,
         # Converters
         ColumnRemover,
         Clustering,
