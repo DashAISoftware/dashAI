@@ -651,7 +651,7 @@ def test_the_histogram_refuses_a_weight_that_is_not_a_number(client, notebook):
     )
     assert response.status_code == 400
     assert response.json()["detail"] == (
-        "The column 'Species' of parameter 'weight_column' is Categorical, and "
+        "The column 'Species' of “Weight column” is Categorical, and "
         "the parameter takes a column of type Float, Integer"
     )
 
@@ -661,7 +661,7 @@ def test_the_histogram_refuses_a_weight_that_is_not_a_number(client, notebook):
     with pytest.raises(JobError) as raised:
         ExplorerJob(explorer_id=explorer_id).run()
     assert str(raised.value) == (
-        "The column 'Species' of parameter 'weight_column' is Categorical, and "
+        "The column 'Species' of “Weight column” is Categorical, and "
         "the parameter takes a column of type Float, Integer."
     )
     assert _status(client, explorer_id) == ExplorerStatus.ERROR
