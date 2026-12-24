@@ -35,7 +35,10 @@ const PlotLayoutForm = memo(function PlotLayoutForm({
             key: `trace-${i}`,
             label: t("datasets:label.traceIdx", {
               index: i + 1,
-              trace: trace.name || trace.type,
+              trace:
+                (trace.name || "")
+                  .replace(/_<br>/g, "_")
+                  .replace(/<br>/g, " ") || trace.type,
             }),
           }))
         : []),
