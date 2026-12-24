@@ -218,6 +218,7 @@ from DashAI.back.exploration.explorers.seasonal_decomposition import (
     SeasonalDecompositionExplorer,
 )
 from DashAI.back.exploration.explorers.silhouette_plot import SilhouettePlotExplorer
+from DashAI.back.exploration.explorers.surface_plot import SurfacePlotExplorer
 from DashAI.back.exploration.explorers.text_statistics import (
     TextStatisticsExplorer,
 )
@@ -1004,6 +1005,7 @@ def get_initial_components():
         PieChartExplorer,
         FunnelChartExplorer,
         Scatter3DPlotExplorer,
+        SurfacePlotExplorer,
         # Converters
         ColumnRemover,
         Clustering,
