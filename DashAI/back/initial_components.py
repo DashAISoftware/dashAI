@@ -192,6 +192,7 @@ from DashAI.back.exploration.explorers.clustering_profile import (
 from DashAI.back.exploration.explorers.clustering_scatter import (
     ClusteringScatterExplorer,
 )
+from DashAI.back.exploration.explorers.contour_plot import ContourPlotExplorer
 from DashAI.back.exploration.explorers.corr_matrix import CorrelationMatrixExplorer
 from DashAI.back.exploration.explorers.cov_matrix import CovarianceMatrixExplorer
 from DashAI.back.exploration.explorers.dendrogram import DendrogramExplorer
@@ -1006,6 +1007,7 @@ def get_initial_components():
         FunnelChartExplorer,
         Scatter3DPlotExplorer,
         SurfacePlotExplorer,
+        ContourPlotExplorer,
         # Converters
         ColumnRemover,
         Clustering,
