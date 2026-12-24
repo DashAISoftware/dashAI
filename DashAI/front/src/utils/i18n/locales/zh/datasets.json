@@ -97,6 +97,7 @@
     "loadingDatasetPreview": "加载数据集预览时出错",
     "noDatasetDataAvailable": "无可用数据集数据",
     "noDatasetFileAvailable": "无可用数据集文件",
+    "noColumnForField": "此数据集中没有适用于“{{field}}”的列。",
     "noValidColumnsForExplorer": "此探索器没有有效的可用列。",
     "noValidColumnsWithDtypesMentioned": "此数据集没有所需类型（{{dtypes}}）的列。",
     "notebookNameEmpty": "笔记本名称不能为空",

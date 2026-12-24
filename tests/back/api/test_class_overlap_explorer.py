@@ -79,6 +79,7 @@ def test_the_class_column_is_a_required_column_field(client):
     field = response.json()["schema"]["properties"]["target_column"]
     assert field["x-dashai-column"] == {
         "allowed_types": [],
+        "non_allowed_dtypes": [],
         "required": True,
         "scope": "outside",
     }

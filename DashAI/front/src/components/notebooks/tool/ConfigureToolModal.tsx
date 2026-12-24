@@ -31,6 +31,7 @@ import {
   type ITableSource,
 } from "../../../api/datasets";
 import { notebookTable } from "../../../utils/tableSource";
+import { hasScopeStep as hasScopeStepJs } from "../../../utils/columnEligibility";
 import { isDocumentNotebook as isDocumentNotebookJs } from "../notebookColumns";
 import { useExplorersAndConverters } from "../context/ExplorersAndConvertersContext";
 import {
@@ -45,7 +46,11 @@ interface ToolShape {
   display_name?: string;
   description?: string;
   schema?: { properties?: Record<string, unknown> };
-  metadata?: { icon?: string; color?: string };
+  metadata?: {
+    icon?: string;
+    color?: string;
+    input_cardinality?: { exact?: number; min?: number; max?: number };
+  };
   [key: string]: unknown;
 }
 
@@ -96,6 +101,10 @@ const DocumentComposition =
 
 const isDocumentNotebook = isDocumentNotebookJs as unknown as (
   notebook: NotebookShape,
+) => boolean;
+
+const hasScopeStep = hasScopeStepJs as unknown as (
+  metadata: ToolShape["metadata"],
 ) => boolean;
 
 const CategoryIcon = CategoryIconView as unknown as ComponentType<{
@@ -173,7 +182,11 @@ export default function ConfigureToolModal({
   const theme = useTheme();
   const titleId = useId();
   const { t } = useTranslation(["datasets", "common"]);
-  const [step, setStep] = useState(0);
+  // A tool that takes no scope starts on its parameters, step 1: the form
+  // sections number their steps 0, scope, and 1, parameters, either way.
+  const withScope = hasScopeStep(tool?.metadata);
+  const firstStep = withScope ? 0 : 1;
+  const [step, setStep] = useState(firstStep);
   const [imageOpen, setImageOpen] = useState(false);
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const { columnTypes: contextColumnTypes } =
@@ -221,15 +234,24 @@ export default function ConfigureToolModal({
     [table],
   );
 
+  // Going back before the first step, as the parameters' cancel does when
+  // there is no scope step, closes the dialog. The form sections also pass
+  // an updater function, as to React's setState.
+  const goToStep = (next: number | ((current: number) => number)) => {
+    const target = typeof next === "function" ? next(step) : next;
+    if (target < firstStep) handleClose();
+    else setStep(target);
+  };
+
   if (!tool) return null;
 
-  const steps =
-    Object.values(tool.schema?.properties ?? {}).length > 0
-      ? [
-          t("datasets:label.configureScope"),
-          t("datasets:label.configureParameters"),
-        ]
-      : [t("datasets:label.configureScope")];
+  const hasParameters = Object.values(tool.schema?.properties ?? {}).length > 0;
+  const steps = [
+    ...(withScope ? [t("datasets:label.configureScope")] : []),
+    ...(hasParameters || !withScope
+      ? [t("datasets:label.configureParameters")]
+      : []),
+  ];
   const totalColumns = Object.keys(columnTypes ?? {}).length;
   const isDocument = isDocumentNotebook(notebook);
   const imageUrl = `${api.defaults.baseURL}/v1/component/image/${tool.name}/`;
@@ -320,8 +342,8 @@ export default function ConfigureToolModal({
               key={label}
               index={index + 1}
               label={label}
-              active={step === index}
-              done={step > index}
+              active={step - firstStep === index}
+              done={step - firstStep > index}
             />
           ))}
         </Box>
@@ -348,7 +370,7 @@ export default function ConfigureToolModal({
         >
           <FormSection
             step={step}
-            setStep={setStep}
+            setStep={goToStep}
             handleClose={handleClose}
             tool={tool}
             notebook={notebook}

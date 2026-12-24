@@ -50,6 +50,11 @@ class ColumnSpec:
     allowed_types : Tuple[str, ...]
         Names of the DashAI types the column may have, as the dataset's
         columns report them. Empty means any type.
+    non_allowed_dtypes : Tuple[str, ...]
+        Storage dtypes the column may not have, as the dataset's columns
+        report them, with the empty string for a dtype the dataset does not
+        name. The same blacklist as a component's ``non_allowed_dtypes``
+        metadata. Empty means any dtype.
     required : bool
         Whether the component cannot run without the column.
     scope : str
@@ -64,6 +69,7 @@ class ColumnSpec:
     """
 
     allowed_types: Tuple[str, ...] = ()
+    non_allowed_dtypes: Tuple[str, ...] = ()
     required: bool = True
     scope: str = "outside"
 
@@ -80,10 +86,12 @@ class ColumnSpec:
         Returns
         -------
         Dict[str, Any]
-            ``allowed_types``, ``required`` and ``scope``.
+            ``allowed_types``, ``non_allowed_dtypes``, ``required`` and
+            ``scope``.
         """
         return {
             "allowed_types": list(self.allowed_types),
+            "non_allowed_dtypes": list(self.non_allowed_dtypes),
             "required": self.required,
             "scope": self.scope,
         }
@@ -98,6 +106,7 @@ class ColumnSpec:
 
 def column_field(
     allowed_types: Iterable[Any] = (),
+    non_allowed_dtypes: Iterable[str] = (),
     required: bool = True,
     scope: str = "outside",
 ) -> Type[Optional[str]]:
@@ -122,6 +131,10 @@ def column_field(
     allowed_types : Iterable[Any], optional
         DashAI type classes, or their names, the column may have. Empty, the
         default, means any type.
+    non_allowed_dtypes : Iterable[str], optional
+        Storage dtypes the column may not have, such as
+        ``NON_NUMERIC_DTYPES`` for a column drawn on a numeric axis. Empty,
+        the default, means any dtype.
     required : bool, optional
         Whether the component cannot run without the column, True by default.
     scope : str, optional
@@ -140,6 +153,7 @@ def column_field(
     """
     spec = ColumnSpec(
         allowed_types=tuple(type_names(allowed_types)),
+        non_allowed_dtypes=tuple(non_allowed_dtypes),
         required=required,
         scope=scope,
     )
@@ -292,7 +306,8 @@ class ColumnProblem:
     kind : str
         ``unset`` when a required field has no column, ``document`` when the
         data has no columns, ``absent`` when the column is not in the data,
-        ``type`` when the column's type is not allowed, and ``in_scope`` when
+        ``type`` when the column's type is not allowed, ``dtype`` when its
+        storage dtype is not allowed, and ``in_scope`` when
         the column is also selected in the scope and the field does not allow
         it.
     message : str
@@ -365,6 +380,18 @@ def find_column_problems(
                 )
             )
             continue
+        column_dtype = columns_spec[column].get("dtype") or ""
+        if column_dtype in spec.non_allowed_dtypes:
+            shown = repr(column_dtype) if column_dtype else "an unnamed dtype"
+            problems.append(
+                ColumnProblem(
+                    name,
+                    "dtype",
+                    f"The column {column!r} of parameter '{name}' is stored as "
+                    f"{shown}, which the parameter does not take",
+                )
+            )
+            continue
         if scope is not None and spec.scope == "outside" and column in scope:
             problems.append(
                 ColumnProblem(
@@ -393,7 +420,8 @@ def column_problems(
     params : Mapping[str, Any]
         The component's parameters.
     columns_spec : Mapping[str, Mapping[str, Any]]
-        Column name to its ``type``, as the dataset's columns report it.
+        Column name to its ``type`` and ``dtype``, as the dataset's columns
+        report them. A missing or None ``dtype`` reads as the empty string.
     scope_names : Optional[Iterable[str]], optional
         The columns selected in the scope. None skips the scope check.
     is_document : bool, optional

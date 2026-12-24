@@ -165,6 +165,7 @@ def test_the_components_endpoint_serves_the_declaration(client):
     field = response.json()["schema"]["properties"]["group_column"]
     assert field["x-dashai-column"] == {
         "allowed_types": ["Integer", "Categorical"],
+        "non_allowed_dtypes": [],
         "required": True,
         "scope": "outside",
     }
