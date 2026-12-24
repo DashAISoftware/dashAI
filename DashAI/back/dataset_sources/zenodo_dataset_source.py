@@ -13,6 +13,7 @@ from DashAI.back.dataset_sources.base_dataset_source import (
     DatasetEntry,
     SearchPage,
 )
+from DashAI.back.dataset_sources.public_file import save_public_file
 
 log = logging.getLogger(__name__)
 
@@ -38,6 +39,60 @@ def _strip_html(text: str) -> str:
         Plain text with HTML tags removed.
     """
     return re.sub(r"<[^>]+>", "", text)
+
+
+def _record_url(record_id: str) -> str:
+    """Build the address of a record.
+
+    Parameters
+    ----------
+    record_id : str
+        The number of the record, as it arrives in the request.
+
+    Returns
+    -------
+    str
+        Its address in the Zenodo API.
+
+    Raises
+    ------
+    ValueError
+        If it is not made only of digits.
+    """
+    if not re.fullmatch(r"[0-9]+", record_id):
+        raise ValueError(f"{record_id!r} is not the number of a Zenodo record.")
+    return f"{_ZENODO_API}/records/{record_id}"
+
+
+def _file_path(folder: str, name: str) -> str:
+    """Tell where to save a file, whose name was chosen by its author.
+
+    Parameters
+    ----------
+    folder : str
+        The folder of the download.
+    name : str
+        The name of the file, as Zenodo sends it.
+
+    Returns
+    -------
+    str
+        The path of the file, directly inside the folder.
+
+    Raises
+    ------
+    ValueError
+        If it is not a plain file name in this system.
+    """
+    folder = os.path.abspath(folder)
+    path = os.path.abspath(os.path.join(folder, name))
+    is_reserved = os.name == "nt" and re.search(r'[<>:"|?*]', name)
+    if os.path.split(path) != (folder, name) or is_reserved:
+        raise ValueError(
+            f"The Zenodo record has a file named {name!r}, which cannot be saved "
+            "with that name on this computer. Nothing was downloaded."
+        )
+    return path
 
 
 class ZenodoDatasetSource(BaseDatasetSource):
@@ -205,7 +260,7 @@ class ZenodoDatasetSource(BaseDatasetSource):
             Full metadata entry, or None on error.
         """
         try:
-            resp = httpx.get(f"{_ZENODO_API}/records/{dataset_id}", timeout=15)
+            resp = httpx.get(_record_url(dataset_id), timeout=15)
             resp.raise_for_status()
             record = resp.json()
             metadata = record.get("metadata", {})
@@ -242,18 +297,17 @@ class ZenodoDatasetSource(BaseDatasetSource):
         Raises
         ------
         ValueError
-            If the record has no downloadable files.
+            If ``dataset_id`` is not a record number, the record has no
+            downloadable files, or one of them does not have a plain name.
         """
-        files_resp = httpx.get(
-            f"{_ZENODO_API}/records/{dataset_id}/files",
-            timeout=15,
-        )
+        files_resp = httpx.get(f"{_record_url(dataset_id)}/files", timeout=15)
         files_resp.raise_for_status()
         files = files_resp.json().get("entries", [])
 
         if not files:
             raise ValueError(f"Zenodo record {dataset_id} has no downloadable files.")
 
+        downloads = []
         for file_entry in files:
             filename = file_entry.get("key")
             download_url = file_entry.get("links", {}).get("content")
@@ -262,11 +316,10 @@ class ZenodoDatasetSource(BaseDatasetSource):
                     "Skipping malformed file entry in Zenodo record %s", dataset_id
                 )
                 continue
-            file_resp = httpx.get(download_url, timeout=120, follow_redirects=True)
-            file_resp.raise_for_status()
-            out_path = os.path.join(temp_path, filename)
-            with open(out_path, "wb") as f:
-                f.write(file_resp.content)
-            log.debug("Downloaded %s → %s", filename, out_path)
+            downloads.append((download_url, _file_path(temp_path, filename)))
+
+        for download_url, out_path in downloads:
+            save_public_file(download_url, out_path)
+            log.debug("Downloaded %s", out_path)
 
         return temp_path

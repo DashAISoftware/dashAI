@@ -93,15 +93,30 @@ class DatafileJob(BaseJob):
                 except exc.SQLAlchemyError as e:
                     log.exception(e)
 
+    def _download_dir(self) -> Path:
+        """Locate the folder of the download, which is deleted when it fails.
+
+        Returns
+        -------
+        Path
+            The folder, which may not exist yet.
+
+        Raises
+        ------
+        JobError
+            If the id of the request is not a whole number.
+        """
+        datafile_id = self.kwargs["datafile_id"]
+        if type(datafile_id) is not int:
+            raise JobError(f"{datafile_id!r} is not the number of a download.")
+        return di["config"]["DATAFILE_PATH"] / str(datafile_id)
+
     def on_cancel(self) -> None:
         """Remove the partial download of a cancelled or killed job."""
         import shutil
 
         try:
-            download_dir = di["config"]["DATAFILE_PATH"] / str(
-                self.kwargs["datafile_id"]
-            )
-            shutil.rmtree(download_dir, ignore_errors=True)
+            shutil.rmtree(self._download_dir(), ignore_errors=True)
         except Exception:
             log.exception("on_cancel cleanup failed for DatafileJob")
 
@@ -114,13 +129,12 @@ class DatafileJob(BaseJob):
 
         component_registry = di["component_registry"]
         session_factory = di["session_factory"]
-        config = di["config"]
 
         datafile_id: int = self.kwargs["datafile_id"]
         source_name: str = self.kwargs["source_name"]
         dataset_source_id: str = self.kwargs["dataset_source_id"]
 
-        download_dir: Path = config["DATAFILE_PATH"] / str(datafile_id)
+        download_dir = self._download_dir()
 
         try:
             sources = component_registry._registry.get("DatasetSource", {})
