@@ -3,6 +3,7 @@
 from typing import List, Optional
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import MAIN_COLORS, NEUTRAL
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.base_report import BaseReport
 from DashAI.back.reports.regression.predicted_vs_actual import flat_predictions
@@ -76,7 +77,7 @@ class ResidualPlot(BaseReport):
                 y=[0, 0],
                 mode="lines",
                 name="Zero error",
-                line={"dash": "dash", "width": 1, "color": "#9e9e9e"},
+                line={"dash": "dash", "width": 1, "color": NEUTRAL},
                 hoverinfo="skip",
             )
         )
@@ -86,7 +87,7 @@ class ResidualPlot(BaseReport):
                 y=residuals.tolist(),
                 mode="markers",
                 name="Residuals",
-                marker={"size": 6, "opacity": 0.7, "color": "#ef5350"},
+                marker={"size": 6, "opacity": 0.7, "color": MAIN_COLORS[0]},
             )
         )
         figure.update_layout(

@@ -3,6 +3,7 @@
 from typing import List, Optional
 
 from DashAI.back.core.artifacts import Artifact, PlotlyArtifact
+from DashAI.back.core.chart_theme import MAIN_COLORS, NEUTRAL
 from DashAI.back.core.schema_fields import BaseSchema, int_field, schema_field
 from DashAI.back.core.utils import MultilingualString
 from DashAI.back.reports.base_report import BaseReport
@@ -101,11 +102,11 @@ class ResidualHistogram(BaseReport):
             go.Histogram(
                 x=residuals.tolist(),
                 nbinsx=int(self.bins),
-                marker={"color": "#ffa726"},
+                marker={"color": MAIN_COLORS[0]},
                 name="Residuals",
             )
         )
-        figure.add_vline(x=0, line_dash="dash", line_color="#9e9e9e")
+        figure.add_vline(x=0, line_dash="dash", line_color=NEUTRAL)
         figure.update_layout(
             title=(
                 f"Residual distribution (mean {residuals.mean():.4g}, "
